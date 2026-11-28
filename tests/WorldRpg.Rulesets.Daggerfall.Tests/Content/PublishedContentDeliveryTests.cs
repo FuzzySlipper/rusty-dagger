@@ -1044,16 +1044,19 @@ public sealed class PublishedContentDeliveryTests
     }
 
     [AnimationsContainerFact]
-    public void The_townspeoples_clips_ship_in_the_animations_container_as_the_art_pack_names_them()
+    public void The_townspeoples_and_enemies_clips_ship_in_the_animations_container_as_the_art_pack_names_them()
     {
         ProductContent content = AdmittedContent();
-        JsonElement clips = JsonDocument.Parse(content.ReadBytes("worldrpg/packs/daggerfall.art-replacements/payload.json").ToArray()).RootElement
-            .GetProperty("artReplacements").GetProperty("splatPeople").GetProperty("clips");
+        JsonElement art = JsonDocument.Parse(content.ReadBytes("worldrpg/packs/daggerfall.art-replacements/payload.json").ToArray()).RootElement
+            .GetProperty("artReplacements");
+        // The townspeople's clips and the splat enemies', which share some of them.
+        JsonElement[] clips = [.. new[] { "splatPeople", "splatEnemies" }.SelectMany(section => art.GetProperty(section).GetProperty("clips").EnumerateObject())
+            .Select(clip => clip.Value).DistinctBy(clip => clip.GetProperty("path").GetString())];
         IReadOnlyDictionary<string, ContentReferenceInfo> shipped = TestDataContainers.Entries(TestDataContainers.Animations);
         // The container holds exactly the clips the pack names, each the bytes it names.
         Assert.Equal([.. shipped.Keys.Order(StringComparer.Ordinal)],
-            [.. clips.EnumerateObject().Select(clip => clip.Value.GetProperty("path").GetString()!).Order(StringComparer.Ordinal)]);
-        Assert.All(clips.EnumerateObject().Select(clip => clip.Value), clip =>
+            [.. clips.Select(clip => clip.GetProperty("path").GetString()!).Order(StringComparer.Ordinal)]);
+        Assert.All(clips, clip =>
         {
             ContentReferenceInfo entry = shipped[clip.GetProperty("path").GetString()!];
             Assert.Equal(DaggerfallContentHash.Parse(clip.GetProperty("sha256").GetString()!, "the art pack"), entry.Sha256);
