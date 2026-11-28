@@ -94,7 +94,7 @@ internal sealed record DaggerfallSplatPeopleTuning(uint PixelGrid, float PixelCo
 /// <summary>
 /// How a character with a hybrid body draws (Patch 2026-11-28: the splats' hands and detail far outshine a mesh, so take the
 /// best of both): <paramref name="Bodies"/> draws the hybrid body where the art has one, else the plain one; on a pixel grid
-/// of <paramref name="PixelGrid"/> (0 smooth: on a grid the base mesh shows between the splats' blocks); keeping
+/// of <paramref name="PixelGrid"/> (0 smooth; on a grid its blocks average base mesh and splats alike, hiding blemishes); keeping
 /// <paramref name="LightFloor"/> of its paint however dark; its splats drawing over their base mesh within
 /// <paramref name="SurfaceBias"/> metres, and within <paramref name="CloseBias"/> inside <paramref name="CloseNear"/> metres of
 /// the camera, easing back by <paramref name="CloseFar"/> (a hood brim the mesh holds more solid than the paint); and reading
