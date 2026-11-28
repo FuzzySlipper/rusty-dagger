@@ -1,0 +1,4 @@
+scripts/route.py main: FAILED (tooling): the lane or the router stopped before scripts/verify.sh finished: rsync error: some files/attrs were not transferred (see previous errors) (code 23) at main.c(1956) [generator=3.5.0]
+rusty-dagger verify at 9af7c037952e25e36944acdc4e819ce1d03418c4 FAILED in 4.6 min
+verify on den-m5, 4.6 min, FAIL: /home/agent/dev/rusty-dagger/local/build/route/main-9af7c037952e-20261128T083033/verify.log
+    lane: run 5bdcf5e1ca8dfb96eecfde259c2b351d of verify on den-m5 at 9af7c037952e25e36944acdc4e819ce1d03418c4 (0 s)
