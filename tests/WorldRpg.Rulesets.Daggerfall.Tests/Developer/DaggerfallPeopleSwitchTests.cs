@@ -164,10 +164,15 @@ public sealed class DaggerfallPeopleSwitchTests
         Assert.Equal((3U, .15F, SplatShadowCaster.Ellipsoids, 0F, 0F, false, .6F),
             (look.PixelGrid, look.LightFloor, look.ShadowCaster, look.SurfaceBias, look.CloseBias, look.Material, look.DiffuseWrap));
 
-        // The look commands change both bodies' looks for the run: a grid reaches the hybrid too.
+        // The look commands change both bodies' looks for the run: a grid reaches the hybrid too, and a light floor.
         Assert.True(people.SplatLook(5, .5, "none", 0).Succeeded);
         Assert.Equal(5U, animation.Splats[^1].PixelGrid);
         Assert.Equal(5U, animation.Splats.Last(request => request.Appearance == hybrid.Appearance).PixelGrid);
+        var floor = people.SplatFloor(.08);
+        Assert.Equal("Gsplat people keep 0.08 of their paint however dark the light.", floor.Message);
+        Assert.Equal(.08F, animation.Splats.Last(request => request.Appearance == hybrid.Appearance).LightFloor);
+        Assert.Equal(.08F, animation.Splats[^1].LightFloor);
+        Assert.False(people.SplatFloor(1.5).Succeeded);
         Assert.True(people.SplatHybrid("on").Succeeded);
         Assert.Same(hybrid, Assert.IsType<SplatCrowd>(people.Crowd).Figure);
         Assert.Equal(2, animation.OpenedPaths.Count);

@@ -265,6 +265,15 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
         });
     }
 
+    public DebugCommandResult SplatFloor(double floor)
+    {
+        if (!(floor is >= 0 and <= 1)) return DaggerfallDeveloperReplies.Refused("people.splat-floor takes FLOOR from 0 to 1.");
+        Restyle(style => style with { LightFloor = (float)floor });
+        return DebugCommandResult.Success(floor == 0
+            ? "Gsplat people take the scene's own light however dark it is."
+            : $"Gsplat people keep {floor:0.##} of their paint however dark the light.");
+    }
+
     public DebugCommandResult SplatFade(double near, double far, double bias)
     {
         if (!double.IsFinite(near) || !double.IsFinite(far) || !double.IsFinite(bias) || near < 0 || far < 0 || bias < 0 || bias > .5 || (far > 0 && far <= near))

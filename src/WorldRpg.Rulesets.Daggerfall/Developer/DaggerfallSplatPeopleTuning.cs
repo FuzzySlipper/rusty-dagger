@@ -18,7 +18,7 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <paramref name="DiffuseWrap"/> past the terminator, so a torch beside a painted face shades it softly instead of
 /// cutting it in half with black. A character with a hybrid body (its splats over a skinned base mesh that fills what
 /// they leave open and casts the shadow) draws it as <paramref name="Hybrid"/> says. These looks are the gsplat enemies'
-/// too. people.splat-look, people.splat-shadow, people.splat-hybrid, people.splat-pace and people.splat-blinks change them
+/// too. people.splat-look, people.splat-shadow, people.splat-floor, people.splat-hybrid, people.splat-pace and people.splat-blinks change them
 /// for a run.
 /// </summary>
 internal sealed record DaggerfallSplatPeopleTuning(uint PixelGrid, float PixelCoverage, bool OwnPalette, float PoseRate, float LightFloor,
