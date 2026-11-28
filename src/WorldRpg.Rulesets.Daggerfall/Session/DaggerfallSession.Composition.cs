@@ -1839,10 +1839,15 @@ internal sealed partial class DaggerfallSession
             // The gsplat townspeople's clips ship in their own container; without it walkers draw their sprites, said once.
             if (composition.ArtReplacements?.SplatPeople is not null && composition.Animations is null)
                 warnPeople($"{DaggerfallAnimations.ContainerName} is not installed, so the gsplat townspeople have no clips and walkers draw their sprites.");   // Developer
+            // A look content names that the art set does not depict draws its wearers' sprites, said once.
+            if (composition.ArtReplacements is { } lookArt
+                && definitions.ActorCatalog.Looks.Where(look => !lookArt.Depicts(look)).Order(StringComparer.Ordinal).ToArray() is { Length: > 0 } undepicted)
+                warnPeople($"The art set does not depict look {string.Join(", ", undepicted)}, so actors wearing it draw their sprites.");   // Scene
             _people = new DaggerfallPeopleSwitch(composition.ArtReplacements?.PeopleRig, composition.ArtReplacements?.SplatPeople, composition.Animations,
                 () => _engine.PartsRigs, () => _engine.Animation, () => _engine.Content, _tuning.CivilianWander.MovementSpeedUnitsPerSecond, _tuning.SplatPeople,
                 State.Actors, peopleStage, [.. definitions.Catalogs.Races.SelectMany(race => race.Townspeople.Values.SelectMany(archives => archives))],
-                id => Population.Townsperson(id), id => Population.Seed(id), () => DrawnArt is not null, warnPeople);   // Developer
+                id => State.Actors.TryGet(id, out ActorState? looked) && looked.Actor.TryGet<ActorRenderComponent>(out ActorRenderComponent? render) ? render.Spec.LookId : null,
+                id => Population.Seed(id), () => DrawnArt is not null, warnPeople);   // Developer
             _enemySplats = new DaggerfallEnemySplatSwitch(composition.ArtReplacements?.SplatEnemies, composition.Animations,
                 () => _engine.Animation, () => _engine.Content, _tuning.SplatPeople, () => DrawnArt is not null, warnPeople);   // Developer
             DaggerfallActorInspection actorInspection = new(State.Actors, State.PlayerControl, _roster, _senses, _enemyBehavior, _enemyMagic,

@@ -399,14 +399,6 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
         && actor.Actor.TryGet<ActorHarmPolicy>(out ActorHarmPolicy? harm)
         && harm.IsCombatant;
 
-    /// <summary>
-    /// The classic townsperson art walker <paramref name="actorId"/> wears, as classic Daggerfall dresses a townsperson:
-    /// one of its race's archives for its gender, chosen by its stable name seed; null for one its race gives none.
-    /// </summary>
-    internal int? Townsperson(long actorId) => npcs.TryGet(actorId, out DaggerfallNpc? npc)
-        && definitions.Catalogs.TryGetRace(npc.Appearance.Race, out DaggerfallRaceDefinition race)
-        ? race.Townsperson(npc.Appearance.Gender, npc.Appearance.NameSeed) : null;
-
     /// <summary>Walker <paramref name="actorId"/>'s stable name seed, saved with it; 0 for an actor that is no townsperson.</summary>
     internal int Seed(long actorId) => npcs.TryGet(actorId, out DaggerfallNpc? npc) ? npc.Appearance.NameSeed : 0;
 

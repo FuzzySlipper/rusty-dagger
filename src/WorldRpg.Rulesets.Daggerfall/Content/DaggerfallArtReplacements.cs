@@ -113,6 +113,18 @@ internal sealed record DaggerfallSplatPeople(IReadOnlyDictionary<string, Daggerf
         .Where(character => character.Value.Archive is int)
         .ToDictionary(character => character.Value.Archive!.Value, character => character.Key);
 
+    /// <summary>
+    /// The character that draws <paramref name="look"/>, an art record: the character keyed by it, else for a classic
+    /// townsperson record (<c>npc-</c> and its archive) the character stating that archive; null when the set has none.
+    /// </summary>
+    internal string? ForLook(string? look) =>
+        look is null ? null
+        : Characters.ContainsKey(look) ? look
+        : look.StartsWith("npc-", StringComparison.Ordinal)
+            && int.TryParse(look.AsSpan(4), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int archive)
+            && ByArchive.TryGetValue(archive, out string? character) ? character
+        : null;
+
     /// <summary>The walks <paramref name="person"/>'s walkers walk: the skirt walks in a long skirt, the walks otherwise.</summary>
     internal IReadOnlyList<string> WalksOf(DaggerfallSplatPerson person) => person.Skirt is null ? Walks : SkirtWalks;
 }
@@ -462,6 +474,10 @@ internal sealed class DaggerfallArtReplacements
     /// <summary>The refreshed standing people keyed by stable cast/asset id (e.g. <c>npc-022</c>), taking precedence over shared classic archive/record keys.</summary>
     internal IReadOnlyDictionary<string, DaggerfallArtSprite> PeopleByAssetId { get; private init; } =
         new Dictionary<string, DaggerfallArtSprite>(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Whether the set depicts <paramref name="look"/>, an art record: as a refreshed person, a gsplat townsperson or a fighting splat character.</summary>
+    internal bool Depicts(string look) =>
+        PeopleByAssetId.ContainsKey(look) || SplatPeople?.ForLook(look) is not null || SplatEnemies?.Characters.ContainsKey(look) == true;
 
     /// <summary>Resolves the refreshed standing person sprite for an optional cast/asset id before falling back to classic <paramref name="source"/>.</summary>
     internal DaggerfallArtSprite? Person(string? assetId, (int Archive, int Record)? source) =>

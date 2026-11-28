@@ -246,27 +246,17 @@ public sealed class SceneClutterAndCrowdTests
         Assert.False(actor.Actor.Has<WanderMemoryComponent>());
         Assert.Equal(DaggerfallActorKinds.StaticNpc, actor.Actor.TypeId.Value);
 
+        // The appearance offers every live actor to the people crowd, standing (no wandering) and whatever its kind.
         RecordingWalkerCrowd crowd = new();
         DaggerfallSiteAppearance appearance = session.ActiveAppearance;
         appearance.UsePeopleRigs(() => crowd);
-
-        // Baseline: Billboard render spec does NOT dispatch through IWalkerCrowd.
         List<AppearanceFact> facts = [];
-        appearance.AppendActorFacts(facts, session.State.Actors, DaggerfallPresentationObjectIds.ActiveLocationSlot);
-        Assert.DoesNotContain(crowd.ShownActors, id => id == actorId);
-
-        // Mutate Tier-2 ActorRenderComponent to SplatCharacter on the same non-civilian entity:
-        // crowd dispatch activates without requiring Civilian kind or WanderMemoryComponent.
-        actor.Actor.Get<ActorRenderComponent>().SetVisual(
-            ActorVisualSpec.SplatCivilian(address.Archive, address.Record, "Female", crowdHint: "385"));
-        facts.Clear();
-        crowd.ShownActors.Clear();
         appearance.AppendActorFacts(facts, session.State.Actors, DaggerfallPresentationObjectIds.ActiveLocationSlot);
         Assert.Contains(crowd.ShownActors, id => id == actorId);
         Assert.False(crowd.LastWalking[actorId]);
 
-        // DaggerfallPeopleSwitch resolves the splat character from ActorRenderComponent.CrowdCharacterHint
-        // even when townsperson(id) returns null, and stops when ActorRenderComponent swaps to DirectionalMobile.
+        // The people switch draws the actor only while its look is a gsplat townsperson character, read from
+        // ActorRenderComponent, and stops when the look goes.
         DaggerfallArtReplacements art = DaggerfallPeopleSwitchTests.Art();
         AnimationRecorder animation = AnimationRecorder.Create();
         animation.Clips = DaggerfallPeopleSwitchTests.Clips(art.SplatPeople!);
@@ -282,22 +272,18 @@ public sealed class SceneClutterAndCrowdTests
             session.State.Actors,
             new DaggerfallPeopleStage(session.State.Actors, _ => false, session.State.PlayerControl, (at, _) => WorldPoint.From(at)),
             [],
-            townsperson: _ => null,
+            look: id => session.State.Actors.Get(id).Actor.Get<ActorRenderComponent>().Spec.LookId,
             seed: _ => 7,
             refreshed: () => true,
             warn: _ => { });
-
-        Appearance? splatShown = peopleSwitch.Show(9001, actorId, 1.7f, walking: false);
-        Assert.NotNull(splatShown);
-
-        // Mutate back to DirectionalMobile: both DaggerfallSiteAppearance and DaggerfallPeopleSwitch stop crowd dispatch.
-        actor.Actor.Get<ActorRenderComponent>().SetVisual(ActorVisualSpec.DirectionalMobile(146, "Female"));
         Assert.Null(peopleSwitch.Show(9001, actorId, 1.7f, walking: false));
 
-        facts.Clear();
-        crowd.ShownActors.Clear();
-        appearance.AppendActorFacts(facts, session.State.Actors, DaggerfallPresentationObjectIds.ActiveLocationSlot);
-        Assert.DoesNotContain(crowd.ShownActors, id => id == actorId);
+        ActorRenderComponent render = actor.Actor.Get<ActorRenderComponent>();
+        render.SetVisual(render.Spec with { LookId = "npc-385" });
+        Assert.NotNull(peopleSwitch.Show(9001, actorId, 1.7f, walking: false));
+
+        render.SetVisual(ActorVisualSpec.DirectionalMobile(146, "Female"));
+        Assert.Null(peopleSwitch.Show(9001, actorId, 1.7f, walking: false));
     }
 
     [Fact]

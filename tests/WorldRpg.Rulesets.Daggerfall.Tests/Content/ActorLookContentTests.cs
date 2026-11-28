@@ -5,49 +5,51 @@ using Xunit;
 namespace WorldRpg.Rulesets.Daggerfall.Tests;
 
 /// <summary>
-/// Den #11224: an actor's look is chosen in content, on its template or spec. A spec inherits its template's look unless
-/// it states its own, and the look is validated as it loads.
+/// Den #11224: an actor's look is an art record named in content, on its template or spec, one for every gender or one
+/// per gender. A spec inherits its template's look unless it names its own. Content says nothing of how a look draws.
 /// </summary>
 public sealed class ActorLookContentTests
 {
     [Fact]
-    public void The_orc_sellsword_draws_as_a_barbarian_splat_by_gender_and_specs_without_a_look_have_none()
+    public void The_orc_sellsword_looks_like_the_barbarian_records_by_gender_and_specs_without_a_look_have_none()
     {
         DaggerfallActorCatalog catalog = TestPayload.Definitions.ActorCatalog;
         DaggerfallActorLook look = Assert.IsType<DaggerfallActorLook>(catalog.Specs["hire-orc-sellsword"].Look);
-        Assert.Equal((DaggerfallActorLookKind.Mobile, (int?)143), (look.Kind, look.MobileId));
-        Assert.Equal(("npc-470", "npc-469"), (look.SplatFor("male"), look.SplatFor("female")));
-        Assert.Null(look.SplatFor("unspecified"));
+        Assert.Equal(("npc-470", "npc-469", (string?)null), (look.For("male"), look.For("Female"), look.For("unspecified")));
         Assert.Null(catalog.Specs["hire-road-guard"].Look);
-        DaggerfallActorDefinition published = TestPayload.Definitions.RequireActor(new DaggerfallActorId("hire-orc-sellsword"));
-        Assert.Same(look, published.Look);
-        Assert.Equal(143, published.DrawnMobileId);
+        Assert.Same(look, TestPayload.Definitions.RequireActor(new DaggerfallActorId("hire-orc-sellsword")).Look);
+        Assert.Contains("npc-470", catalog.Looks);
     }
 
     [Fact]
-    public void A_templates_look_reaches_its_specs_unless_they_state_their_own()
+    public void A_cast_individual_names_its_own_look()
     {
-        JsonObject sections = TestPayload.Sections("actorTemplateClasses", "actorSpecsPartyHire");
-        JsonObject warrior = Template(sections, "actorTemplateClasses", "warrior");
-        warrior["look"] = new JsonObject { ["kind"] = "mobile", ["mobileId"] = 144 };
+        DaggerfallActorLook look = Assert.IsType<DaggerfallActorLook>(TestPayload.Definitions.ActorCatalog.Specs.Values
+            .First(spec => spec.Family == ActorSpawnerFamily.Cast && spec.Look is not null).Look);
+        Assert.NotNull(look.Every);
+        Assert.Contains(TestPayload.Definitions.ActorCatalog.ProjectCastIndividuals().Values, cast => cast.Look == look.Every);
+    }
+
+    [Fact]
+    public void A_templates_look_reaches_its_specs_unless_they_name_their_own()
+    {
+        JsonObject sections = TestPayload.Sections("actorTemplateClasses");
+        Template(sections, "actorTemplateClasses", "warrior")["look"] = "npc-470";
         DaggerfallDefinitions definitions = DaggerfallBaseContent.Read(TestPayload.Splice(sections));
 
         DaggerfallActorLook inherited = Assert.IsType<DaggerfallActorLook>(definitions.ActorCatalog.Specs["hire-road-guard"].Look);
-        Assert.Equal((DaggerfallActorLookKind.Mobile, (int?)144), (inherited.Kind, inherited.MobileId));
         Assert.Same(definitions.ActorCatalog.Templates["warrior"].Look, inherited);
-        Assert.Equal(143, definitions.ActorCatalog.Specs["hire-orc-sellsword"].Look!.MobileId);
+        Assert.Equal(("npc-470", "npc-470"), (inherited.For("male"), inherited.For("female")));
+        Assert.Equal("npc-469", definitions.ActorCatalog.Specs["hire-orc-sellsword"].Look!.For("female"));
     }
 
     [Theory]
-    [InlineData("{\"kind\":\"portrait\"}", "unknown kind 'portrait'")]
-    [InlineData("{\"kind\":\"mobile\"}", "mobileId exactly when its kind is mobile")]
-    [InlineData("{\"kind\":\"townsperson\",\"mobileId\":143}", "mobileId exactly when its kind is mobile")]
-    [InlineData("{\"kind\":\"billboard\",\"splat\":{\"male\":\"381\"}}", "names no splat character")]
-    [InlineData("{\"kind\":\"townsperson\",\"splat\":{\"elder\":\"381\"}}", "unknown gender 'elder'")]
-    [InlineData("{\"kind\":\"townsperson\",\"splat\":{\"male\":\"\"}}", "must name a splat character")]
-    [InlineData("{\"kind\":\"mobile\",\"mobileId\":9999}", "names mobile 9999, which no spec binds")]
-    [InlineData("{\"kind\":\"townsperson\",\"rig\":\"woman\"}", "unknown field 'rig'")]
-    public void A_look_content_cannot_draw_is_refused_as_it_loads(string look, string refusal)
+    [InlineData("{\"kind\":\"mobile\"}", "names unknown gender 'kind'")]
+    [InlineData("{\"elder\":\"npc-381\"}", "names unknown gender 'elder'")]
+    [InlineData("{\"male\":\"\"}", "must name an art record id")]
+    [InlineData("{}", "names no art record")]
+    [InlineData("143", "look' must be")]
+    public void A_look_that_names_no_art_record_is_refused_as_it_loads(string look, string refusal)
     {
         JsonObject sections = TestPayload.Sections("actorSpecsPartyHire");
         Spec(sections, "actorSpecsPartyHire", "hire-road-guard")["look"] = JsonNode.Parse(look);
@@ -57,15 +59,13 @@ public sealed class ActorLookContentTests
     }
 
     [Fact]
-    public void A_spec_that_binds_a_classic_mobile_draws_only_in_a_mobile_look()
+    public void Two_cast_individuals_cannot_both_look_like_one_record()
     {
-        JsonObject sections = TestPayload.Sections("actorSpecsEnemies");
-        JsonObject bound = sections["actorSpecsEnemies"]!["specs"]!.AsArray()
-            .First(spec => spec!["classicBinding"] is JsonObject)!.AsObject();
-        bound["look"] = new JsonObject { ["kind"] = "townsperson" };
+        JsonObject sections = TestPayload.Sections("actorSpecsCast");
+        JsonObject[] cast = [.. sections["actorSpecsCast"]!["specs"]!.AsArray().Select(spec => spec!.AsObject()).Where(spec => spec["look"] is not null).Take(2)];
+        cast[1]["look"] = cast[0]["look"]!.DeepClone();
         DaggerfallContentException refused = Assert.Throws<DaggerfallContentException>(() => DaggerfallBaseContent.Read(TestPayload.Splice(sections)));
-        Assert.Contains(refused.Diagnostics, diagnostic => diagnostic.Contains(bound["id"]!.GetValue<string>(), StringComparison.Ordinal)
-            && diagnostic.Contains("must be a mobile look", StringComparison.Ordinal));
+        Assert.Contains(refused.Diagnostics, diagnostic => diagnostic.Contains("already the look of", StringComparison.Ordinal));
     }
 
     private static JsonObject Template(JsonObject sections, string section, string id) =>

@@ -32,8 +32,6 @@ internal sealed class DaggerfallEnemySplatSwitch(
     private readonly Dictionary<(string Id, string Variant, string LiveryKey), (Appearance Appearance, EnemySplatFigure Figure, Color? Tint)> characters = [];
     private readonly Dictionary<string, RenderResource> packs = new(StringComparer.Ordinal);
     private readonly HashSet<(string Id, string Variant)> broken = [];
-    /// <summary>The characters a look named that the art set lacks, said once each.</summary>
-    private readonly HashSet<string> unknown = new(StringComparer.Ordinal);
     /// <summary>How the enemies' bodies are finished, a hybrid body apart: the tuning's looks until a developer sets another for the run.</summary>
     private DaggerfallSplatLook look = tuning.Look;
     private DaggerfallSplatLook hybridLook = tuning.HybridLook;
@@ -44,16 +42,12 @@ internal sealed class DaggerfallEnemySplatSwitch(
     private bool yielded;
     private bool letGo;
 
-    public Appearance? Show(ulong id, long actor, int mobileId, string? gender, string? character, string state, uint actionSequence, bool defeated, Color? tint, string? liveryKey)
+    public Appearance? Show(ulong id, long actor, int? mobileId, string? gender, string? lookId, string state, uint actionSequence, bool defeated, Color? tint, string? liveryKey)
     {
         if (yielded || !enabled || !refreshed() || splats is null || clips is null) return null;
-        if (forcedCharacter is null && character is not null && !splats.Characters.ContainsKey(character))
-        {
-            if (unknown.Add(character))
-                warn($"No splat enemy '{character}' is in the art set, so actors whose look names it draw their classic sprites.");
-            return null;
-        }
-        string? resolvedId = forcedCharacter ?? character ?? splats.Resolve(mobileId, gender);
+        if (lookId is null && mobileId is null) return null;
+        // A look draws as its own character or not at all; only an actor without one takes the character its mobile binds.
+        string? resolvedId = forcedCharacter ?? lookId ?? splats.Resolve(mobileId!.Value, gender);
         if (resolvedId is null || !splats.Characters.TryGetValue(resolvedId, out DaggerfallSplatEnemy? enemy)) return null;
         string activeVariant = enemy.Bodies.ContainsKey(variant) ? variant : "gaussians";
         if (!enemy.Bodies.ContainsKey(activeVariant) || broken.Contains((resolvedId, activeVariant))) return null;

@@ -8,47 +8,44 @@ using Xunit;
 namespace WorldRpg.Rulesets.Daggerfall.Tests;
 
 /// <summary>
-/// Den #11224: both factory paths draw an actor in the look content gives it, and only the documented fallback picks a
-/// look from what kind of actor it is.
+/// Den #11224: the factory gives an actor the look content names, an art record, and its own classic sprite; it never
+/// chooses how the look is drawn. Only the documented fallback, a townsperson's race art, reads what kind of person it is.
 /// </summary>
 public sealed class ActorLookFactoryTests
 {
     private static readonly DaggerfallDefinitions Definitions = TestPayload.Definitions;
 
     [Theory]
-    [InlineData("Male", "male", "npc-470")]
-    [InlineData("Female", "female", "npc-469")]
-    public void A_registry_person_from_a_spec_with_a_look_draws_in_it_as_its_gender(string gender, string spriteKey, string character)
+    [InlineData("Male", "npc-470")]
+    [InlineData("Female", "npc-469")]
+    public void A_registry_person_from_a_spec_with_a_look_wears_it_by_gender_over_its_own_billboard(string gender, string look)
     {
         ActorVisualSpec visual = Materialize(Npc(DaggerfallNpcKind.Static, gender), "hire-orc-sellsword");
-        Assert.Equal((ActorVisualKind.DirectionalMobile, (int?)143, spriteKey, character),
-            (visual.Kind, visual.MobileId, visual.Gender, visual.CrowdCharacterHint));
+        Assert.Equal((ActorVisualKind.Billboard, (int?)210, (int?)4, look), (visual.Kind, visual.Archive, visual.Record, visual.LookId));
     }
 
     [Fact]
-    public void Without_a_look_a_townsperson_walks_as_its_splat_and_anyone_else_stands_as_its_billboard()
+    public void Without_a_look_a_townsperson_wears_its_race_art_and_anyone_else_none()
     {
-        ActorVisualSpec walker = Materialize(Npc(DaggerfallNpcKind.Civilian, "Female"), spawnerId: null);
-        Assert.Equal((ActorVisualKind.SplatCharacter, (int?)210, (int?)4), (walker.Kind, walker.Archive, walker.Record));
+        DaggerfallNpc walker = Npc(DaggerfallNpcKind.Civilian, "Female");
+        Assert.True(Definitions.Catalogs.TryGetRace("breton", out DaggerfallRaceDefinition breton));
+        int archive = Assert.IsType<int>(breton.Townsperson("Female", walker.Appearance.NameSeed));
+        ActorVisualSpec townsperson = Materialize(walker, spawnerId: null);
+        Assert.Equal((ActorVisualKind.Billboard, (int?)210, $"npc-{archive}"), (townsperson.Kind, townsperson.Archive, townsperson.LookId));
+
         ActorVisualSpec guard = Materialize(Npc(DaggerfallNpcKind.Static, "Male"), "hire-road-guard");
-        Assert.Equal((ActorVisualKind.Billboard, (int?)210, (int?)4, (string?)null), (guard.Kind, guard.Archive, guard.Record, guard.CrowdCharacterHint));
+        Assert.Equal((ActorVisualKind.Billboard, (int?)210, (string?)null), (guard.Kind, guard.Archive, guard.LookId));
     }
 
     [Fact]
-    public void A_look_overrides_the_fallback_whatever_kind_of_person_wears_it()
+    public void A_spec_look_overrides_the_fallback_whatever_kind_of_person_wears_it()
     {
-        DaggerfallNpc walker = Npc(DaggerfallNpcKind.Civilian, "Male");
-        Assert.Equal(ActorVisualKind.Billboard, DaggerfallActorFactory.NpcVisual(walker, Look(DaggerfallActorLookKind.Billboard), "male", null).Kind);
-        DaggerfallNpc standing = Npc(DaggerfallNpcKind.Static, "Male");
-        ActorVisualSpec townsperson = DaggerfallActorFactory.NpcVisual(standing,
-            Look(DaggerfallActorLookKind.Townsperson, splats: new() { [ActorGender.Male] = "383-A" }), "male", null);
-        Assert.Equal((ActorVisualKind.SplatCharacter, "383-A", (int?)210), (townsperson.Kind, townsperson.CrowdCharacterHint, townsperson.Archive));
-        // A townsperson look naming no character keeps a cast individual's own asset as the one it draws as.
-        Assert.Equal("npc-022", DaggerfallActorFactory.NpcVisual(standing, Look(DaggerfallActorLookKind.Townsperson), "male", "npc-022").CrowdCharacterHint);
+        ActorVisualSpec walker = Materialize(Npc(DaggerfallNpcKind.Civilian, "Male"), "hire-orc-sellsword");
+        Assert.Equal("npc-470", walker.LookId);
     }
 
     [Fact]
-    public void A_definition_actor_draws_in_its_look_and_takes_its_gendered_splat_when_its_gender_resolves()
+    public void A_definition_actor_keeps_its_classic_sprite_and_takes_its_gendered_look_when_its_gender_resolves()
     {
         DaggerfallActorDefinition hire = Definitions.RequireActor(new DaggerfallActorId("hire-orc-sellsword"));
         using ActorsState actors = new();
@@ -56,17 +53,18 @@ public sealed class ActorLookFactoryTests
         ActorState actor = DaggerfallActorFactory.CreateNonPlayerActor(actors, 4_000_101, hire,
             mechanics.CreateStats(hire, new DaggerfallVitalValues(30, 0, 0)), new ActorPose(new WorldPoint(0f, 0f, 0f), 0f));
         ActorRenderComponent render = actor.Actor.Get<ActorRenderComponent>();
-        Assert.Equal((ActorVisualKind.DirectionalMobile, (int?)143, (string?)null), (render.Spec.Kind, render.Spec.MobileId, render.Spec.CrowdCharacterHint));
+        Assert.Equal((ActorVisualKind.Billboard, (string?)null), (render.Spec.Kind, render.Spec.LookId));
 
         Color livery = new(0.5F, 0.25F, 0.25F, 1F);
         render.SetVisual(render.Spec with { Tint = livery, LiveryKey = "test" });
         DaggerfallActorFactory.SetGender(actor.Actor, hire, "female");
         Assert.Equal("female", actor.Actor.Get<DaggerfallActorGender>().Value);
-        Assert.Equal(("female", "npc-469", (Color?)livery, "test"), (render.Spec.Gender, render.Spec.CrowdCharacterHint, render.Spec.Tint, render.Spec.LiveryKey));
+        Assert.Equal(("female", "npc-469", (Color?)livery, "test"), (render.Spec.Gender, render.Spec.LookId, render.Spec.Tint, render.Spec.LiveryKey));
 
-        // A bound enemy without a look draws as its own classic mobile, as the fallback always did.
+        // A bound enemy draws as its own classic mobile and names no look, so its art finds it by mobile and gender.
         DaggerfallActorDefinition enemy = Definitions.Actors.Values.First(definition => definition.MobileId is not null && definition.Look is null);
-        Assert.Equal((ActorVisualKind.DirectionalMobile, enemy.MobileId), (DaggerfallActorFactory.DefinitionVisual(enemy).Kind, DaggerfallActorFactory.DefinitionVisual(enemy).MobileId));
+        ActorVisualSpec bound = DaggerfallActorFactory.DefinitionVisual(enemy, "male");
+        Assert.Equal((ActorVisualKind.DirectionalMobile, enemy.MobileId, "male", (string?)null), (bound.Kind, bound.MobileId, bound.Gender, bound.LookId));
     }
 
     private static ActorVisualSpec Materialize(DaggerfallNpc npc, string? spawnerId)
@@ -78,15 +76,12 @@ public sealed class ActorLookFactoryTests
         return actor.Actor.Get<ActorRenderComponent>().Spec;
     }
 
-    private static DaggerfallActorLook Look(DaggerfallActorLookKind kind, int? mobile = null, Dictionary<ActorGender, string>? splats = null) =>
-        new(kind, mobile, splats ?? []);
-
     private static DaggerfallNpc Npc(DaggerfallNpcKind kind, string gender) => new(
         4_000_100,
         kind,
         "test/look",
         new DaggerfallNpcSite(17, "Daggerfall", string.Empty),
-        new DaggerfallNpcAppearance("Breton", gender, 210, 4, 3, 0),
+        new DaggerfallNpcAppearance("breton", gender, 210, 4, 3, 0),
         "person",
         ["talk"],
         DaggerfallNpcPresence.Active,

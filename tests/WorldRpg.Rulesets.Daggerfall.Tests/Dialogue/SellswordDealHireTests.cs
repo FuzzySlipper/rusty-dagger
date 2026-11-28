@@ -78,8 +78,8 @@ public sealed class SellswordDealHireTests
     }
 
     /// <summary>
-    /// Den #11224: the sellsword's spec gives it a look in content, a barbarian's splat by gender. It stands in the tavern
-    /// in it, keeps it hired beside the party, and after a reload, its classic mobile's sprite admitted beneath it.
+    /// Den #11224: the sellsword's spec names its look in content, the barbarian records by gender. It wears that look in
+    /// the tavern, hired beside the party and after a reload, over its own billboard.
     /// </summary>
     [Fact]
     public void An_orc_sellsword_draws_in_its_specs_look_in_the_tavern_beside_the_party_and_after_a_reload()
@@ -106,10 +106,9 @@ public sealed class SellswordDealHireTests
     {
         ActorVisualSpec look = session.State.Actors.Get(orc.DurableId).Actor.Get<ActorRenderComponent>().Spec;
         string gender = orc.Appearance.Gender.ToLowerInvariant();
-        Assert.Equal((ActorVisualKind.DirectionalMobile, (int?)143, gender, gender == "female" ? "npc-469" : "npc-470"),
-            (look.Kind, look.MobileId, look.Gender, look.CrowdCharacterHint));
-        NormalizedActorSprite drawn = Assert.IsType<NormalizedActorSprite>(session.ActiveAppearance.SpriteFor(orc.DurableId));
-        Assert.Contains("primaryAttack", drawn.States.Keys);
+        Assert.Equal((ActorVisualKind.Billboard, (int?)orc.Appearance.BillboardArchive, gender, gender == "female" ? "npc-469" : "npc-470"),
+            (look.Kind, look.Archive, look.Gender, look.LookId));
+        Assert.NotNull(session.ActiveAppearance.SpriteFor(orc.DurableId));
     }
 
     [Fact]

@@ -172,8 +172,9 @@ public sealed class DaggerfallPopulationSessionTests
             restored.State.Npcs.All.OrderBy(n => n.DurableId).Select(entry => (entry.DurableId, entry.Appearance.Race, entry.Appearance.Gender, entry.Appearance.NameSeed)));
         long[] townsfolk = [.. session.State.Npcs.All.Where(DaggerfallCivilians.IsSourcePopulation).Select(npc => npc.DurableId)];
         Assert.NotEmpty(townsfolk);
-        Assert.All(townsfolk, id => Assert.NotNull(session.Population.Townsperson(id)));
-        Assert.Equal(townsfolk.Select(session.Population.Townsperson), townsfolk.Select(restored.Population.Townsperson));
+        Assert.All(townsfolk, id => Assert.NotNull(DaggerfallActorFactory.TownspersonLook(TestPayload.Definitions, session.State.Npcs.Require(id))));
+        Assert.Equal(townsfolk.Select(id => DaggerfallActorFactory.TownspersonLook(TestPayload.Definitions, session.State.Npcs.Require(id))),
+            townsfolk.Select(id => DaggerfallActorFactory.TownspersonLook(TestPayload.Definitions, restored.State.Npcs.Require(id))));
     }
 
     [Fact]
@@ -405,8 +406,8 @@ public sealed class DaggerfallPopulationSessionTests
             Assert.Equal(
                 new DaggerfallNames(definitions, engine.Context.Random).NpcName(person.Snapshot.Appearance, residentRecord.Id.Region),
                 person.Snapshot.DisplayName);
-            Assert.Equal(raceDefinition.Townsperson(expectedGender, placement.NameSeed),
-                session.Population.Townsperson(person.Snapshot.DurableId));
+            Assert.Equal($"npc-{raceDefinition.Townsperson(expectedGender, placement.NameSeed)}",
+                session.State.Actors.Get(person.Snapshot.DurableId).Actor.Get<ActorRenderComponent>().Spec.LookId);
             admittedBeforeReconcile[placement.Id] = (person.Snapshot.DurableId, person.Snapshot.DisplayName,
                 person.Snapshot.Appearance, person.Snapshot.Role);
         }

@@ -231,7 +231,7 @@ public sealed class ActorSpritePresentationTests
         using ActorsState actors = ActorsAt(new WorldPoint(0F, 0F, 0F));
         ActorState questor = actors.CreateActor(40, new Rusty.Engine.Entities.EntityTypeId(DaggerfallActorKinds.StaticNpc),
             HealthyMechanics(), new ActorPose(new WorldPoint(1F, 0F, 1F), 0F), "health");
-        questor.Actor.Add(new ActorRenderComponent(ActorVisualSpec.Billboard(182, 0, onBase: true)));
+        questor.Actor.Add(new ActorRenderComponent(ActorVisualSpec.Billboard(182, 0)));
         bool refreshed = true;
         using var presentation = new DaggerfallSiteAppearance(content, graphics, MediaInputs());
         presentation.UseEffectArt(PresentationRecorder.Create().Service, AnimationRecorder.Create().Service, art, () => refreshed);
@@ -251,6 +251,50 @@ public sealed class ActorSpritePresentationTests
         Assert.Contains("person.png", graphics.OpenedResourcePaths);
         refreshed = false;
         Assert.NotEqual(person, Drawn());
+    }
+
+    /// <summary>
+    /// Den #11224: a standing billboard has no move or idle states of its own, yet its actor's activity still reaches the
+    /// depiction of its look: it moves as it gives chase and rests as it stops, with the look the depiction draws.
+    /// </summary>
+    [Fact]
+    public void A_billboards_activity_reaches_its_looks_depiction_though_its_sprite_has_no_states()
+    {
+        List<string> releases = []; var graphics = new AppearanceFake(releases);
+        ContentFake content = MediaContent(releases);
+        content.Add("person.png", Hash);
+        NormalizedBillboardSprite billboard = new("person.png", Hash, 8, 8, [new NormalizedAtlasFrame(7, 0, 0, 8, 8)], 7, new Vector2(.5F, .5F), new Vector2(2F, 4F));
+        using ActorsState actors = ActorsAt(new WorldPoint(0F, 0F, 0F));
+        ActorState hire = actors.CreateActor(41, new Rusty.Engine.Entities.EntityTypeId(DaggerfallActorKinds.StaticNpc),
+            HealthyMechanics(), new ActorPose(new WorldPoint(1F, 0F, 1F), 0F), "health");
+        hire.Actor.Add(new ActorRenderComponent(ActorVisualSpec.Billboard(182, 17, "npc-470", "male")));
+        RecordingFighters fighters = new();
+        using var presentation = new DaggerfallSiteAppearance(content, graphics, MediaInputs());
+        presentation.UseEnemySplats(() => fighters);
+        presentation.AdmitActor(41, billboard.Standing((182, 17)));
+        string Shown()
+        {
+            presentation.AppendActorFacts([], actors, DaggerfallPresentationObjectIds.ActiveLocationSlot);
+            return fighters.Shown[^1];
+        }
+        Assert.Equal("npc-470:idle", Shown());
+        presentation.React(new EnemyBehaviorTransitionFact(41, EnemyBehaviorState.Idle, EnemyBehaviorState.Chase, 1, 1), actors);
+        Assert.Equal("npc-470:move", Shown());
+        presentation.React(new EnemyBehaviorTransitionFact(41, EnemyBehaviorState.Chase, EnemyBehaviorState.Idle, 1, 2), actors);
+        Assert.Equal("npc-470:idle", Shown());
+    }
+
+    private sealed class RecordingFighters : WorldRpg.Kit.Presentation.IEnemySplatCrowd
+    {
+        internal List<string> Shown { get; } = [];
+        public Appearance? Show(ulong id, long actor, int? mobileId, string? gender, string? lookId, string state, uint actionSequence, bool defeated, Color? tint, string? liveryKey)
+        {
+            Shown.Add($"{lookId}:{state}");
+            return null;
+        }
+        public void Publishing() { }
+        public void Settle() { }
+        public void Advance(float seconds) { }
     }
 
     [Fact]

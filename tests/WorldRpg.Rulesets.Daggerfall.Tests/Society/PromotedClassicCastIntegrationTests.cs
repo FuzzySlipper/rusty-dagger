@@ -47,7 +47,7 @@ public sealed class PromotedClassicCastIntegrationTests
         {
             DaggerfallCastIndividualDefinition cast = definitions.People.Individuals[id];
             Assert.Equal(factionId, cast.FactionId);
-            Assert.Equal(assetId, cast.VisualAssetId);
+            Assert.Equal(assetId, cast.Look);
             Assert.True(seenAssetIds.Add(assetId), $"Duplicate cast visualAssetId '{assetId}'.");
             Assert.Equal(site, cast.HomeSite);
             Assert.Equal(block, cast.HomeBlock);
@@ -205,8 +205,8 @@ public sealed class PromotedClassicCastIntegrationTests
         // which is also in town-alchemist's generic pool.
         DaggerfallCastIndividualDefinition greatKnight = definitions.People.Individuals["the-great-knight"];
         DaggerfallCastIndividualDefinition baltham = definitions.People.Individuals["baltham-greyman"];
-        Assert.Equal((182, 23, "npc-022"), (greatKnight.Archive, greatKnight.Record, greatKnight.VisualAssetId));
-        Assert.Equal((182, 23, "npc-042"), (baltham.Archive, baltham.Record, baltham.VisualAssetId));
+        Assert.Equal((182, 23, "npc-022"), (greatKnight.Archive, greatKnight.Record, greatKnight.Look));
+        Assert.Equal((182, 23, "npc-042"), (baltham.Archive, baltham.Record, baltham.Look));
 
         DaggerfallSiteProfile baseProfile = Assembled(DaggerfallWorldProfileIds.Exterior(Charing));
         NormalizedBillboardSprite classicBillboard = new("classic/182-23.png", hash, 16, 32,
@@ -314,9 +314,9 @@ public sealed class PromotedClassicCastIntegrationTests
         ActorState genericActor = session.State.Actors.Get(genericId);
 
         // 1. Live ActorRenderComponent carries distinct cast asset bindings while the generic occupant carries none.
-        Assert.Equal(("cast/npc-022", "npc-022"), (knightActor.Actor.Get<ActorRenderComponent>().Spec.AssetKey, knightActor.Actor.Get<ActorRenderComponent>().Spec.CrowdCharacterHint));
-        Assert.Equal(("cast/npc-042", "npc-042"), (balthamActor.Actor.Get<ActorRenderComponent>().Spec.AssetKey, balthamActor.Actor.Get<ActorRenderComponent>().Spec.CrowdCharacterHint));
-        Assert.Equal(("sprite/texture-182-23", (string?)null), (genericActor.Actor.Get<ActorRenderComponent>().Spec.AssetKey, genericActor.Actor.Get<ActorRenderComponent>().Spec.CrowdCharacterHint));
+        Assert.Equal("npc-022", knightActor.Actor.Get<ActorRenderComponent>().Spec.LookId);
+        Assert.Equal("npc-042", balthamActor.Actor.Get<ActorRenderComponent>().Spec.LookId);
+        Assert.Null(genericActor.Actor.Get<ActorRenderComponent>().Spec.LookId);
 
         // 2. Refreshed standing person selection: StartNew already wired composition.ArtReplacements into
         //    ActiveAppearance; all three actors open and draw distinct refreshed textures/appearances.
@@ -334,7 +334,7 @@ public sealed class PromotedClassicCastIntegrationTests
         Assert.Contains("refreshed/cast/npc-042.png", graphics.OpenedResourcePaths);
         Assert.Contains("refreshed/people/texture-182-23.png", graphics.OpenedResourcePaths);
 
-        // 3. Baked gsplat selection: cast Billboard actors resolve their distinct baked cast splats via CrowdCharacterHint,
+        // 3. Baked gsplat selection: cast Billboard actors resolve their distinct baked cast splats by their look,
         //    while the generic 182/23 occupant stays untouched on its generic billboard visual.
         List<string> splatWarnings = [];
         using DaggerfallPeopleSwitch peopleSwitch = new(
@@ -349,7 +349,7 @@ public sealed class PromotedClassicCastIntegrationTests
             session.State.Actors,
             new DaggerfallPeopleStage(session.State.Actors, _ => false, session.State.PlayerControl, (at, _) => WorldPoint.From(at)),
             [],
-            townsperson: _ => null,
+            look: id => session.State.Actors.TryGet(id, out ActorState? looked) ? looked.Actor.Get<ActorRenderComponent>().Spec.LookId : null,
             seed: _ => 7,
             refreshed: () => refreshed,
             warn: splatWarnings.Add);

@@ -2,18 +2,20 @@ using Rusty.Engine;
 
 namespace WorldRpg.Rulesets.Daggerfall;
 
-/// <summary>How an actor is drawn in the world, decoupled from gameplay kind.</summary>
+/// <summary>An actor's classic sprite, which it draws as when its look has no refreshed depiction; decoupled from gameplay kind.</summary>
 internal enum ActorVisualKind
 {
     Billboard,
     DirectionalMobile,
-    SplatCharacter,
-    PartsRig,
     PortraitOnly,
     None,
 }
 
-/// <summary>Decoupled visual specification for a live actor in <c>EntityStore</c>.</summary>
+/// <summary>
+/// Decoupled visual specification for a live actor in <c>EntityStore</c>: the classic sprite it draws as (a billboard's
+/// archive and record, or a classic mobile), and its <see cref="LookId"/>, the art record content names as its look,
+/// which the appearance resolves to that record's refreshed depiction (a splat character, a refreshed sprite).
+/// </summary>
 internal sealed record ActorVisualSpec(
     ActorVisualKind Kind,
     string AssetKey,
@@ -22,17 +24,14 @@ internal sealed record ActorVisualSpec(
     int? MobileId = null,
     string? Gender = null,
     bool OnBase = true,
-    string? CrowdCharacterHint = null,
+    string? LookId = null,
     Color? Tint = null,
     string? LiveryKey = null)
 {
     internal static ActorVisualSpec NoneSpec { get; } = new(ActorVisualKind.None, string.Empty, OnBase: true);
 
-    internal static ActorVisualSpec Billboard(int archive, int record, bool onBase = true, string? assetKey = null, string? crowdHint = null) =>
-        new(ActorVisualKind.Billboard, assetKey ?? $"sprite/texture-{archive}-{record}", Archive: archive, Record: record, OnBase: onBase, CrowdCharacterHint: crowdHint);
-
-    internal static ActorVisualSpec SplatCivilian(int archive, int record, string? gender = null, string? crowdHint = null) =>
-        new(ActorVisualKind.SplatCharacter, $"sprite/texture-{archive}-{record}", Archive: archive, Record: record, Gender: gender, OnBase: true, CrowdCharacterHint: crowdHint);
+    internal static ActorVisualSpec Billboard(int archive, int record, string? lookId = null, string? gender = null) =>
+        new(ActorVisualKind.Billboard, $"sprite/texture-{archive}-{record}", Archive: archive, Record: record, Gender: gender, OnBase: true, LookId: lookId);
 
     internal static ActorVisualSpec DirectionalMobile(int mobileId, string? gender = null, bool onBase = true) =>
         new(ActorVisualKind.DirectionalMobile, $"actor/mobile-{mobileId}", MobileId: mobileId, Gender: gender, OnBase: onBase);

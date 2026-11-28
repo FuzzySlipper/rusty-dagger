@@ -190,31 +190,30 @@ public sealed class DaggerfallEnemySplatSwitchTests
     }
 
     /// <summary>
-    /// Den #11224: a look that names a splat character draws as it, whatever its mobile binds; one the art set lacks draws
-    /// the classic sprite and is said once.
+    /// Den #11224: an actor's look draws as that splat character, whatever classic sprite (or none) it has. A look the set
+    /// has no fighting character for draws nothing here, never the one a mobile binds; only an actor without a look takes that.
     /// </summary>
     [Fact]
-    public void A_character_the_look_names_draws_in_place_of_the_mobiles_and_a_missing_one_falls_back_with_a_warning()
+    public void A_look_draws_as_its_own_character_and_only_an_actor_without_one_takes_its_mobiles()
     {
         DaggerfallSplatEnemies enemies = Art().SplatEnemies!;
         AnimationRecorder animation = AnimationRecorder.Create();
         animation.Clips = Clips(enemies);
-        List<string> warnings = [];
-        using DaggerfallEnemySplatSwitch sw = Switch(enemies, animation, warnings.Add);
+        using DaggerfallEnemySplatSwitch sw = Switch(enemies, animation);
 
-        Assert.NotNull(sw.Show(400, 30, 143, "female", "npc-469", "idle", 0, false, null, null));
-        Assert.NotNull(sw.Show(401, 31, 146, "male", "npc-470", "idle", 0, false, null, null));
+        Assert.NotNull(sw.Show(400, 30, null, "female", "npc-469", "idle", 0, false, null, null));
+        Assert.NotNull(sw.Show(401, 31, 146, "male", "npc-470", "primaryAttack", 1, false, null, null));
         Assert.Equal(2, animation.OpenedPaths.Count);
         Assert.All(animation.OpenedPaths, path => Assert.Matches("npc-4(69|70)", path));
 
-        Assert.Null(sw.Show(402, 32, 143, "male", "npc-orc", "idle", 0, false, null, null));
-        Assert.Null(sw.Show(403, 33, 143, "male", "npc-orc", "move", 0, false, null, null));
-        Assert.Single(warnings, warning => warning.Contains("npc-orc", StringComparison.Ordinal));
+        Assert.Null(sw.Show(402, 32, 146, "male", "npc-381", "idle", 0, false, null, null));
+        Assert.Null(sw.Show(403, 33, null, "male", null, "idle", 0, false, null, null));
+        Assert.NotNull(sw.Show(404, 34, 146, "male", null, "idle", 0, false, null, null));
     }
 
-    private static DaggerfallEnemySplatSwitch Switch(DaggerfallSplatEnemies enemies, AnimationRecorder animation, Action<string>? warn = null) =>
+    private static DaggerfallEnemySplatSwitch Switch(DaggerfallSplatEnemies enemies, AnimationRecorder animation) =>
         new(enemies, Shipped(enemies), () => animation.Service, () => new ContentFake([]),
-            DaggerfallSplatPeopleTuning.Default, () => true, warn ?? (_ => { }));
+            DaggerfallSplatPeopleTuning.Default, () => true, _ => { });
 
     private static DaggerfallAnimations Shipped(DaggerfallSplatEnemies enemies)
     {

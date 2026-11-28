@@ -131,9 +131,9 @@ public sealed class DaggerfallSourcePopulationTests
             string gender = (placement.Flags & 0x20) != 0 ? "Female" : "Male";
             Assert.Equal((race, gender, (int)placement.NameSeed), (npc.Appearance.Race, npc.Appearance.Gender, npc.Appearance.NameSeed));
             // Each wears one of its race's townsperson archives for its gender, the one its seed picks.
-            int archive = Assert.IsType<int>(stage.Population.Townsperson(npc.DurableId));
-            Assert.Contains(archive, dressed.Townspeople[gender]);
-            Assert.Equal(dressed.Townsperson(gender, placement.NameSeed), archive);
+            string look = Assert.IsType<string>(DaggerfallActorFactory.TownspersonLook(TestPayload.Definitions, npc));
+            Assert.Contains(look, dressed.Townspeople[gender].Select(archive => $"npc-{archive}"));
+            Assert.Equal($"npc-{dressed.Townsperson(gender, placement.NameSeed)}", look);
         }
         Assert.Empty(stage.Reports);
     }
@@ -160,7 +160,7 @@ public sealed class DaggerfallSourcePopulationTests
     {
         using Stage stage = new(Town(20, "Sentinel"), Placements("Sentinel"));
         stage.Population.Reconcile();
-        var byDay = stage.Townsfolk.ToDictionary(npc => npc.StableKey, npc => (npc.DurableId, npc.Appearance, stage.Population.Townsperson(npc.DurableId)));
+        var byDay = stage.Townsfolk.ToDictionary(npc => npc.StableKey, npc => (npc.DurableId, npc.Appearance, DaggerfallActorFactory.TownspersonLook(TestPayload.Definitions, npc)));
         Assert.NotEmpty(byDay);
 
         stage.Day = false;
@@ -172,7 +172,7 @@ public sealed class DaggerfallSourcePopulationTests
 
         stage.Day = true;
         stage.Population.ReconcileImmediate();
-        Assert.Equal(byDay, stage.Townsfolk.ToDictionary(npc => npc.StableKey, npc => (npc.DurableId, npc.Appearance, stage.Population.Townsperson(npc.DurableId))));
+        Assert.Equal(byDay, stage.Townsfolk.ToDictionary(npc => npc.StableKey, npc => (npc.DurableId, npc.Appearance, DaggerfallActorFactory.TownspersonLook(TestPayload.Definitions, npc))));
         Assert.All(stage.Townsfolk, npc => Assert.Equal(DaggerfallNpcPresence.Active, npc.Presence));
     }
 }

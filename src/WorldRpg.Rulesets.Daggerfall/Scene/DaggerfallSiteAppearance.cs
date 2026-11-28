@@ -342,20 +342,20 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
     /// never had an entry, so retiring one is a no-op rather than an error.
     /// </summary>
     /// <summary>Admits media for one dynamic actor after its canonical mechanics actor has been created.</summary>
-    internal void AddActor(long durableId, NormalizedActorSprite sprite, int? mobileId = null, string? assetId = null)
+    internal void AddActor(long durableId, NormalizedActorSprite sprite, int? mobileId = null, string? lookId = null)
     {
         if (disposed) throw new ObjectDisposedException(nameof(DaggerfallSiteAppearance));
         ArgumentNullException.ThrowIfNull(sprite);
         if (durableId <= 0) throw new ArgumentOutOfRangeException(nameof(durableId));
         if (actors.ContainsKey(durableId)) throw new InvalidOperationException($"Actor {durableId} already has an appearance.");
-        ActorVisual visual = CreateActorVisual(durableId, sprite, mobileId, assetId);
+        ActorVisual visual = CreateActorVisual(durableId, sprite, mobileId, lookId);
         try { actors.Add(durableId, visual); }
         catch { List<Exception>? failures = null; visual.Dispose(ref failures); if (failures is { Count: > 0 }) throw new AggregateException(failures); throw; }
     }
 
-    internal void AdmitActor(long durableId, NormalizedActorSprite sprite, string? assetId = null)
+    internal void AdmitActor(long durableId, NormalizedActorSprite sprite, string? lookId = null)
     {
-        if (!actors.ContainsKey(durableId)) AddActor(durableId, sprite, assetId: assetId);
+        if (!actors.ContainsKey(durableId)) AddActor(durableId, sprite, lookId: lookId);
     }
 
     /// <summary>Whether a dynamic actor currently has a live visual in this projection.</summary>
@@ -585,16 +585,16 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
                 : null;
             bool sleeping = sleepOverlay?.IsSleeping == true;
             bool sleepingOnBed = sleeping && sleepOverlay!.SleepingOnBed;
-            // A walking person or a cast individual with a stable asset binding drawn through the crowd reads Tier-2 ActorRenderComponent.
-            bool crowdVisual = render?.Spec.Kind is ActorVisualKind.SplatCharacter or ActorVisualKind.PartsRig
-                || (render?.Spec.Kind == ActorVisualKind.Billboard && !string.IsNullOrWhiteSpace(render.Spec.CrowdCharacterHint));
+            // The look's refreshed depiction draws where the art has one: a people character, else a fighting character
+            // (named by the look, or bound to the classic mobile), else the classic sprite. A person walks while it wanders
+            // or moves as its activity says.
             bool walking = !sleeping
-                && actor.Actor.TryGet<WanderMemoryComponent>(out WanderMemoryComponent? wander)
-                && IWalkerCrowd.Walks(wander.State);
-            Appearance? rigged = !actor.IsDefeated && crowdVisual
+                && (actor.Actor.TryGet<WanderMemoryComponent>(out WanderMemoryComponent? wander) && IWalkerCrowd.Walks(wander.State)
+                    || visual.State == "move");
+            Appearance? rigged = !actor.IsDefeated && render is not null
                 ? peopleRigs()?.Show(id, actor.DurableId, visual.Sprite.Size.Y, walking) : null;
-            Appearance? enemyRigged = rigged is null && render?.Spec.Kind == ActorVisualKind.DirectionalMobile && render.Spec.MobileId is int enemyMobileId
-                ? enemySplats()?.Show(id, actor.DurableId, enemyMobileId, render.Spec.Gender, render.Spec.CrowdCharacterHint, visual.State, visual.ActionSequence, actor.IsDefeated, render.Spec.Tint, render.Spec.LiveryKey)
+            Appearance? enemyRigged = rigged is null && render is not null
+                ? enemySplats()?.Show(id, actor.DurableId, render.Spec.MobileId, render.Spec.Gender, render.Spec.LookId, visual.State, visual.ActionSequence, actor.IsDefeated, render.Spec.Tint, render.Spec.LiveryKey)
                 : null;
             Appearance? chosen = rigged ?? enemyRigged ?? (actor.IsDefeated
                 ? DrawnCorpse(visual)
@@ -1275,11 +1275,11 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
         catch (Exception exception) { (failures ??= []).Add(exception); }
     }
 
-    private ActorVisual CreateActorVisual(long entityId, NormalizedActorSprite sprite, int? mobileId = null, string? assetId = null)
+    private ActorVisual CreateActorVisual(long entityId, NormalizedActorSprite sprite, int? mobileId = null, string? lookId = null)
     {
         if (mobileId is null && inputs.Project.Actors.TryGetValue(entityId, out var placement))
             mobileId = mobileDefinitions?.RequireActor(placement.ActorId).MobileId;
-        ActorVisual visual = new(entityId, sprite, mobileId is int id ? mobileDefinitions?.Mobiles.Mobiles.GetValueOrDefault(id) : null, assetId)
+        ActorVisual visual = new(entityId, sprite, mobileId is int id ? mobileDefinitions?.Mobiles.Mobiles.GetValueOrDefault(id) : null, lookId)
             { LocationOrdinal = NextLocationVisualOrdinal() };
         try
         {
@@ -1377,7 +1377,13 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
     /// </summary>
     private bool StartAttack(long entityId, long targetId, ulong generation, ulong simulationStep, PresentationEventIdentity presentationEvent, bool rangedAttack = false)
     {
-        if (!actors.TryGetValue(entityId, out ActorVisual? visual) || visual.Live is null || (visual.Sprite.AttackSequences.Count == 0 && visual.Sprite.RangedAttackSequence is null)) return false;
+        if (!actors.TryGetValue(entityId, out ActorVisual? visual) || visual.Live is null) return false;
+        if (visual.Sprite.AttackSequences.Count == 0 && visual.Sprite.RangedAttackSequence is null)
+        {
+            // No authored swing to wait on: the strike lands at once, and the actor's activity says it struck.
+            StartState(entityId, rangedAttack ? "rangedAttack1" : "primaryAttack", visual);
+            return false;
+        }
         NormalizedAttackSequence selected;
         string stateName;
         if (rangedAttack && visual.Sprite.RangedAttackSequence is { } ranged && visual.Sprite.States.ContainsKey(ranged.State))
@@ -1733,7 +1739,15 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
 
     private void StartState(long entityId, string stateName, ActorVisual visual, NormalizedAttackSequence? attack = null)
     {
-        if (visual.Live is null || !visual.Sprite.States.TryGetValue(stateName, out NormalizedSpriteState? state)) return;
+        if (visual.Live is null) return;
+        if (!visual.Sprite.States.TryGetValue(stateName, out NormalizedSpriteState? state))
+        {
+            // A sprite without this state (a standing billboard) keeps its frame, but the actor's activity still changes,
+            // so a refreshed depiction of its look moves, strikes and flinches as it does.
+            visual.State = stateName;
+            if (stateName is "primaryAttack" or "rangedAttack1" or "rangedAttack2" or "hurt") visual.ActionSequence++;
+            return;
+        }
         IReadOnlyList<int> source = attack?.SourceFrames ?? Enumerable.Range(0, state.SelectOrientation(0).Count).ToArray();
         List<int> sourceFrameIndices = [];
         List<SpritePlaybackStep> playbackSteps = [];
@@ -1791,7 +1805,9 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
         visual.Defeated = true;
     }
 
-    private static string PreferredRestState(NormalizedActorSprite sprite) => sprite.PreferredRestState ?? (sprite.States.ContainsKey("idle") ? "idle" : "move");
+    /// <summary>The state an actor rests in: its sprite's own, its idle, a mobile's move where it has no idle, and idle for a sprite without states.</summary>
+    private static string PreferredRestState(NormalizedActorSprite sprite) =>
+        sprite.PreferredRestState ?? (sprite.States.ContainsKey("idle") || sprite.States.Count == 0 ? "idle" : "move");
     internal static int RelativeSector(float actorHeadingRadians, float actorToCameraX, float actorToCameraZ)
     {
         if (!float.IsFinite(actorHeadingRadians) || !float.IsFinite(actorToCameraX) || !float.IsFinite(actorToCameraZ)) throw new ArgumentOutOfRangeException(nameof(actorHeadingRadians));
@@ -1867,13 +1883,13 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
         }
     }
 
-    internal sealed class ActorVisual(long entityId, NormalizedActorSprite sprite, DaggerfallMobileDefinition? mobile, string? assetId = null)
+    internal sealed class ActorVisual(long entityId, NormalizedActorSprite sprite, DaggerfallMobileDefinition? mobile, string? lookId = null)
     {
         internal long EntityId { get; } = entityId;
         internal ulong LocationOrdinal { get; init; }
         internal NormalizedActorSprite Sprite { get; } = sprite;
         /// <summary>Optional stable cast/asset id (e.g. <c>npc-022</c>) overriding shared classic archive/record refreshed art.</summary>
-        internal string? AssetId { get; } = assetId;
+        internal string? LookId { get; } = lookId;
         /// <summary>The mobile it draws as, whose glow and shadow its classic sprites take; none for a person.</summary>
         internal DaggerfallMobileDefinition? Mobile { get; } = mobile;
         /// <summary>Optional heraldic livery tint applied to this actor's sprite appearances.</summary>

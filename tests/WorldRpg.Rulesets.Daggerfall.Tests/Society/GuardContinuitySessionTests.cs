@@ -41,7 +41,8 @@ public sealed class GuardContinuitySessionTests
         Assert.True(guardBefore.Actor.Get<ActorHarmPolicy>().IsLawProtectedCivilian);
         Assert.Equal("city-watch", guardBefore.Actor.Get<FactionComponent>().CreatureFactionId);
         Assert.Equal(ActorOriginKind.SeededSlot, guardBefore.Actor.Get<ActorOriginComponent>().Origin.Kind);
-        Assert.Equal(ActorVisualKind.SplatCharacter, guardBefore.Actor.Get<ActorRenderComponent>().Spec.Kind);
+        Assert.Equal(ActorVisualKind.Billboard, guardBefore.Actor.Get<ActorRenderComponent>().Spec.Kind);
+        Assert.StartsWith("npc-", guardBefore.Actor.Get<ActorRenderComponent>().Spec.LookId);
 
         // Speak to the gate guard first -> sets Met = true on live overlay.
         f.TalkTo(guardId);
@@ -246,7 +247,8 @@ public sealed class GuardContinuitySessionTests
         ActorState gateGuard = s.State.Actors.Get(gateGuardId);
         Assert.True(gateGuard.Actor.Get<ActorHarmPolicy>().IsLawProtectedCivilian);
         Assert.Null(s.DefinitionsByActor[gateGuardId].MobileId);
-        Assert.Equal(ActorVisualKind.SplatCharacter, gateGuard.Actor.Get<ActorRenderComponent>().Spec.Kind);
+        Assert.Equal(ActorVisualKind.Billboard, gateGuard.Actor.Get<ActorRenderComponent>().Spec.Kind);
+        Assert.StartsWith("npc-", gateGuard.Actor.Get<ActorRenderComponent>().Spec.LookId);
         Assert.True(gateGuard.Actor.Get<ActorOverlayComponent>().Met);
         Assert.Empty(gateGuard.Actor.Get<ActorOverlayComponent>().WitnessedCrimes);
     }

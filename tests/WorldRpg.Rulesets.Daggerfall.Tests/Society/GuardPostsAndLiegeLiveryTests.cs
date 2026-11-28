@@ -260,7 +260,7 @@ public sealed class GuardPostsAndLiegeLiveryTests
             session.State.Actors,
             stage,
             [385],
-            _ => 385,
+            _ => "npc-385",
             _ => 1,
             () => true,
             _ => { });

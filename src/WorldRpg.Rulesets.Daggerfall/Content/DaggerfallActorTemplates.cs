@@ -282,31 +282,20 @@ internal sealed record DaggerfallPartyHireTerms(
     bool RequiresVouch,
     bool CanDelveDungeons);
 
-/// <summary>How a <see cref="DaggerfallActorLook"/> draws its actor.</summary>
-internal enum DaggerfallActorLookKind
-{
-    /// <summary>Stands as its billboard sprite.</summary>
-    Billboard,
-    /// <summary>Walks and stands as a townsperson splat character from the art pack's <c>splatPeople</c>, else its sprite.</summary>
-    Townsperson,
-    /// <summary>Moves, fights and falls as a classic mobile: its splat character from the art pack's <c>splatEnemies</c>, else its directional sprite.</summary>
-    Mobile,
-}
-
 /// <summary>
-/// The look content gives an actor (a template's <c>look</c>, which its specs inherit unless they state their own): how it
-/// draws, the classic mobile a <see cref="DaggerfallActorLookKind.Mobile"/> look draws as, and the art pack's splat
-/// character for each gender, where content names one. A gender it names none for takes the one its art binds: a
-/// townsperson's by its sprite's archive, a mobile's by its mobile id and gender. Without a look, the factory's fallback
-/// draws a walking townsperson as its splat character and anyone else as its sprite or mobile.
+/// The art record an actor is drawn as (an asset id such as <c>npc-470</c>), named in content on a template or spec, which
+/// its specs inherit unless they name their own: one look for every gender, or one per gender. How a look draws is the
+/// art's concern: the refreshed depictions the art pack gives that record while the refreshed art draws, else the
+/// actor's own classic sprite.
 /// </summary>
-internal sealed record DaggerfallActorLook(DaggerfallActorLookKind Kind, int? MobileId, IReadOnlyDictionary<ActorGender, string> Splats)
+internal sealed record DaggerfallActorLook(string? Every, IReadOnlyDictionary<ActorGender, string> ByGender)
 {
-    /// <summary>The splat character content names for an actor of <paramref name="gender"/> (a sprite key or slug), or null.</summary>
-    internal string? SplatFor(string? gender) =>
-        ActorGenderFormat.TryParse(gender, out ActorGender parsed) && Splats.TryGetValue(parsed, out string? named) ? named
-        : string.Equals(gender, "unspecified", StringComparison.OrdinalIgnoreCase) && Splats.TryGetValue(ActorGender.Neutral, out string? neutral) ? neutral
-        : null;
+    /// <summary>The look of an actor of <paramref name="gender"/> (a slug or sprite key): its gender's, else the one for every gender.</summary>
+    internal string? For(string? gender) =>
+        ActorGenderFormat.TryParse(gender, out ActorGender parsed) && ByGender.TryGetValue(parsed, out string? look) ? look : Every;
+
+    /// <summary>Every look it names.</summary>
+    internal IEnumerable<string> All => ByGender.Values.Concat(Every is null ? [] : [Every]);
 }
 
 /// <summary>
@@ -356,7 +345,6 @@ internal sealed record DaggerfallActorSpawnerSpec(
     WorldPoint? HomePosition = null,
     string? FamilyId = null,
     ActorSocialGrouping SocialGrouping = ActorSocialGrouping.None,
-    string? VisualAssetId = null,
     DaggerfallPartyHireTerms? HireTerms = null,
     DaggerfallActorLook? Look = null);
 
@@ -409,6 +397,10 @@ internal sealed record DaggerfallActorCatalog(
         new ReadOnlyDictionary<string, DaggerfallActorSpawnerSpec>(new Dictionary<string, DaggerfallActorSpawnerSpec>(StringComparer.Ordinal)),
         new ReadOnlyDictionary<int, DaggerfallActorSpawnerSpec>(new Dictionary<int, DaggerfallActorSpawnerSpec>()),
         EmptySchedules);
+
+    /// <summary>Every art record a template or spec names as a look.</summary>
+    internal IEnumerable<string> Looks => Templates.Values.Select(template => template.Look).Concat(Specs.Values.Select(spec => spec.Look))
+        .OfType<DaggerfallActorLook>().SelectMany(look => look.All).Distinct(StringComparer.Ordinal);
 
     /// <summary>Projects resolved actor templates with real vitals into <see cref="ArchetypeProfile"/> records.</summary>
     internal IReadOnlyDictionary<string, ArchetypeProfile> ProjectArchetypes() =>
@@ -466,7 +458,7 @@ internal sealed record DaggerfallActorCatalog(
                         FormatHarm(spec.Harm),
                         ArchetypeId: spec.TemplateId,
                         FamilyId: spec.FamilyId,
-                        VisualAssetId: spec.VisualAssetId)
+                        Look: spec.Look?.For(spec.Genders.Count > 0 ? ActorGenderFormat.Slug(spec.Genders[0].Gender) : null))
                     {
                         HomeSite = spec.HomeSite,
                         HomePosition = spec.HomePosition,
@@ -856,7 +848,7 @@ internal static partial class DaggerfallBaseContent
         // 3. Read spawner specs & project DaggerfallActorDefinition + DaggerfallMobileCatalogSet
         Dictionary<string, DaggerfallActorSpawnerSpec> specs = new(StringComparer.Ordinal);
         Dictionary<int, DaggerfallActorSpawnerSpec> specsByMobile = [];
-        Dictionary<string, DaggerfallActorSpawnerSpec> specsByVisualAsset = new(StringComparer.OrdinalIgnoreCase);
+        Dictionary<string, DaggerfallActorSpawnerSpec> castByLook = new(StringComparer.OrdinalIgnoreCase);
         Dictionary<DaggerfallActorId, DaggerfallActorDefinition> actors = [];
         Dictionary<int, DaggerfallMobileDefinition> mobiles = [];
         Dictionary<string, DaggerfallMobileDefinition> mobilesByActor = new(StringComparer.Ordinal);
@@ -890,11 +882,11 @@ internal static partial class DaggerfallBaseContent
                     if (!specsByMobile.TryAdd(binding.MobileId, spec))
                         diagnostics.Add($"Actor spawner spec '{spec.Id}' claims classic mobileId {binding.MobileId}, already claimed by '{specsByMobile[binding.MobileId].Id}'.");
                 }
-                if (!string.IsNullOrWhiteSpace(spec.VisualAssetId))
-                {
-                    if (!specsByVisualAsset.TryAdd(spec.VisualAssetId, spec))
-                        diagnostics.Add($"Actor spawner spec '{spec.Id}' claims visual assetId '{spec.VisualAssetId}', already claimed by '{specsByVisualAsset[spec.VisualAssetId].Id}'.");
-                }
+                // A cast individual is one person, so no two name the same art record as their own look.
+                if (spec.Family == ActorSpawnerFamily.Cast && spec.Look is { } castLook && !ReferenceEquals(castLook, resolvedTemplates[spec.TemplateId].Look))
+                    foreach (string look in castLook.All)
+                        if (!castByLook.TryAdd(look, spec))
+                            diagnostics.Add($"Cast spawner spec '{spec.Id}' looks like '{look}', already the look of '{castByLook[look].Id}'.");
             }
         }
 
@@ -1016,15 +1008,6 @@ internal static partial class DaggerfallBaseContent
                     mobilesByActor.TryAdd(spec.Id, mobile);
             }
         }
-
-        // A mobile look draws as a classic mobile, which a creature or enemy spec binds.
-        foreach ((string owner, DaggerfallActorLook? look) in resolvedTemplates.Values.Select(t => ($"Actor template '{t.Id}'", t.Look))
-            .Concat(specs.Values.Select(s => ($"Actor spawner spec '{s.Id}'", s.Look))))
-            if (look?.MobileId is int lookMobile && !mobiles.ContainsKey(lookMobile))
-                diagnostics.Add($"{owner} look names mobile {lookMobile}, which no spec binds.");
-        // A spec that binds a classic mobile has no billboard art of its own, so it draws as a mobile.
-        foreach (DaggerfallActorSpawnerSpec bound in specs.Values.Where(s => s.ClassicBinding is not null && s.Look is { Kind: not DaggerfallActorLookKind.Mobile }))
-            diagnostics.Add($"Actor spawner spec '{bound.Id}' binds classic mobile {bound.ClassicBinding!.MobileId}, so its look must be a mobile look.");
 
         DaggerfallActorCatalog catalog = new(
             new ReadOnlyDictionary<string, DaggerfallActorTemplateDefinition>(resolvedTemplates),
@@ -1366,50 +1349,32 @@ internal static partial class DaggerfallBaseContent
             ReadActorLook(el, $"Actor template '{id}'", diagnostics));
     }
 
-    private static readonly HashSet<string> LookFields = new(["kind", "mobileId", "splat"], StringComparer.Ordinal);
-
-    /// <summary>Reads an owner's <c>look</c>: its kind, a mobile look's <c>mobileId</c>, and the splat character it names by gender.</summary>
+    /// <summary>Reads an owner's <c>look</c>: one art record for every gender, or an object naming one per gender.</summary>
     private static DaggerfallActorLook? ReadActorLook(JsonElement owner, string context, DaggerfallContentDiagnostics diagnostics)
     {
         if (!owner.TryGetProperty("look", out JsonElement value) || value.ValueKind == JsonValueKind.Null) return null;
-        JsonElement look = Object(value, $"{context} look", diagnostics);
-        if (look.ValueKind != JsonValueKind.Object) return null;
-        foreach (JsonProperty field in look.EnumerateObject())
-            if (!LookFields.Contains(field.Name)) diagnostics.Add($"{context} look has unknown field '{field.Name}'.");
-        string kindText = Text(look, "kind", diagnostics);
-        DaggerfallActorLookKind? kind = kindText switch
+        if (value.ValueKind == JsonValueKind.String)
+            return LookId(value, $"{context} look", diagnostics) is { } every ? new(every, new Dictionary<ActorGender, string>().AsReadOnly()) : null;
+        JsonElement byGender = Object(value, $"{context} look", diagnostics);
+        if (byGender.ValueKind != JsonValueKind.Object) return null;
+        Dictionary<ActorGender, string> looks = [];
+        foreach (JsonProperty entry in byGender.EnumerateObject())
         {
-            "billboard" => DaggerfallActorLookKind.Billboard,
-            "townsperson" => DaggerfallActorLookKind.Townsperson,
-            "mobile" => DaggerfallActorLookKind.Mobile,
-            _ => null,
-        };
-        if (kind is null)
-        {
-            diagnostics.Add($"{context} look has unknown kind '{kindText}'; it is billboard, townsperson or mobile.");
-            return null;
+            if (!ActorGenderFormat.TryParse(entry.Name, out ActorGender gender))
+                diagnostics.Add($"{context} look names unknown gender '{entry.Name}'.");
+            else if (LookId(entry.Value, $"{context} look '{entry.Name}'", diagnostics) is { } look)
+                looks[gender] = look;
         }
-        int? mobileId = OptionalInteger(look, "mobileId", diagnostics);
-        if ((kind == DaggerfallActorLookKind.Mobile) != mobileId.HasValue)
-            diagnostics.Add($"{context} look must name a mobileId exactly when its kind is mobile.");
-        Dictionary<ActorGender, string> splats = [];
-        if (look.TryGetProperty("splat", out JsonElement splatValue) && splatValue.ValueKind != JsonValueKind.Null)
-        {
-            if (kind == DaggerfallActorLookKind.Billboard)
-                diagnostics.Add($"{context} look is a billboard, which draws its sprite and names no splat character.");
-            JsonElement named = Object(splatValue, $"{context} look splat", diagnostics);
-            if (named.ValueKind == JsonValueKind.Object)
-                foreach (JsonProperty entry in named.EnumerateObject())
-                {
-                    if (!ActorGenderFormat.TryParse(entry.Name, out ActorGender gender))
-                        diagnostics.Add($"{context} look splat names unknown gender '{entry.Name}'.");
-                    else if (entry.Value.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(entry.Value.GetString()))
-                        diagnostics.Add($"{context} look splat '{entry.Name}' must name a splat character.");
-                    else
-                        splats[gender] = entry.Value.GetString()!;
-                }
-        }
-        return new(kind.Value, mobileId, splats.AsReadOnly());
+        if (looks.Count == 0) diagnostics.Add($"{context} look names no art record.");
+        return new(null, looks.AsReadOnly());
+    }
+
+    private static string? LookId(JsonElement value, string context, DaggerfallContentDiagnostics diagnostics)
+    {
+        string? id = value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+        if (!string.IsNullOrWhiteSpace(id) && ValidId(id)) return id;
+        diagnostics.Add($"{context} must name an art record id, such as npc-470.");
+        return null;
     }
 
     private static Dictionary<string, DaggerfallActorScheduleProfile> ReadActorSchedules(
@@ -1692,7 +1657,6 @@ internal static partial class DaggerfallBaseContent
         int? factionId = null;
         int? visualArchive = null;
         int? visualRecord = null;
-        string? visualAssetId = null;
         string? homeBlock = null;
         string? homeSlotId = null;
         DaggerfallSiteId? homeSite = null;
@@ -1782,9 +1746,6 @@ internal static partial class DaggerfallBaseContent
             visualRecord = Integer(vis, "record", diagnostics);
             if (visualArchive < 0 || visualRecord < 0)
                 diagnostics.Add($"Cast spawner spec '{id}' has invalid visual ({visualArchive}.{visualRecord}).");
-            visualAssetId = OptionalText(vis, "assetId", diagnostics);
-            if (visualAssetId is not null && !ValidId(visualAssetId))
-                diagnostics.Add($"Cast spawner spec '{id}' has invalid visual.assetId '{visualAssetId}'.");
 
             if (item.TryGetProperty("home", out JsonElement homeEl) && homeEl.ValueKind != JsonValueKind.Null)
             {
@@ -1906,7 +1867,6 @@ internal static partial class DaggerfallBaseContent
             homePosition,
             familyId,
             socialGrouping,
-            visualAssetId,
             hireTerms,
             ReadActorLook(item, $"Actor spawner spec '{id}'", diagnostics) ?? template.Look);
     }

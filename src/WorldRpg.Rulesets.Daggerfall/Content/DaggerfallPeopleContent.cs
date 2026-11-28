@@ -410,7 +410,7 @@ internal sealed record DaggerfallCastIndividualDefinition(
     string Harm,
     string? ArchetypeId = null,
     string? FamilyId = null,
-    string? VisualAssetId = null)
+    string? Look = null)
 {
     internal DaggerfallSiteId? HomeSite { get; init; }
 
@@ -1043,7 +1043,7 @@ internal static class DaggerfallPeopleContent
                     else if (faction.Type != IndividualFactionType)
                         diagnostics.Add($"Cast individual '{id}' references faction {factionId} ('{faction.Name}') of type {faction.Type}, expected Individual (4).");
                 }
-                if (!result.TryAdd(id, new(id, factionId, name, race, gender, archive, record, homeBlock, homeSlotId, interaction, harm, archetypeId, VisualAssetId: visualAssetId)
+                if (!result.TryAdd(id, new(id, factionId, name, race, gender, archive, record, homeBlock, homeSlotId, interaction, harm, archetypeId, Look: visualAssetId)
                     { HomeSite = homeSite, HomePosition = homePosition }))
                     diagnostics.Add($"People pack '{packId}' repeats cast individual '{id}'.");
             }

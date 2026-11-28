@@ -342,20 +342,35 @@ internal static class DaggerfallActorFactory
     }
 
     /// <summary>
-    /// The look content gives a registry NPC: its spawner spec's (a cast individual's own spec when it names none), which
-    /// is its template's unless the spec states one, else its archetype template's; null when content gives none.
+    /// The art record registry NPC <paramref name="npc"/> is drawn as: the cast individual's look when it is one (or wears
+    /// one's faction), else its spawner spec's, which is its template's unless the spec names its own, else its archetype
+    /// template's. The fallback, where content names no look: a townsperson wears its race's townspeople art by its gender
+    /// and name seed (<c>npc-</c> and the archive), as the walkers always have; anyone else has no look and draws its sprite.
     /// </summary>
-    internal static DaggerfallActorLook? ResolveNpcLook(DaggerfallDefinitions? definitions, DaggerfallNpc npc, ArchetypeProfile profile, string? spawnerId)
+    internal static string? ResolveNpcLook(DaggerfallDefinitions? definitions, DaggerfallNpc npc, ArchetypeProfile profile, string? spawnerId)
     {
         if (definitions is null) return null;
-        string? specId = spawnerId ?? (npc.StableKey.StartsWith("cast:", StringComparison.Ordinal) ? npc.StableKey["cast:".Length..] : null);
-        return specId is not null && definitions.ActorCatalog.Specs.TryGetValue(specId, out DaggerfallActorSpawnerSpec? spec) ? spec.Look
-            : definitions.ActorCatalog.Templates.TryGetValue(profile.Id, out DaggerfallActorTemplateDefinition? template) ? template.Look
-            : null;
+        string gender = npc.Appearance.Gender;
+        if (CastOf(npc, definitions)?.Look is { } castLook) return castLook;
+        if ((spawnerId is not null && definitions.ActorCatalog.Specs.TryGetValue(spawnerId, out DaggerfallActorSpawnerSpec? spec) ? spec.Look
+                : definitions.ActorCatalog.Templates.TryGetValue(profile.Id, out DaggerfallActorTemplateDefinition? template) ? template.Look
+                : null)?.For(gender) is { } contentLook)
+            return contentLook;
+        return npc.Kind == DaggerfallNpcKind.Civilian ? TownspersonLook(definitions, npc) : null;
     }
 
+    /// <summary>
+    /// A townsperson's art as classic Daggerfall dresses one: the record of one of its race's townspeople archives for its
+    /// gender, chosen by its stable name seed; null where its race gives none.
+    /// </summary>
+    internal static string? TownspersonLook(DaggerfallDefinitions definitions, DaggerfallNpc npc) =>
+        definitions.Catalogs.TryGetRace(npc.Appearance.Race, out DaggerfallRaceDefinition race)
+        && race.Townsperson(npc.Appearance.Gender, npc.Appearance.NameSeed) is int archive
+            ? $"npc-{archive.ToString(System.Globalization.CultureInfo.InvariantCulture)}"
+            : null;
+
     internal static void ApplyNpcComponents(ActorState actor, DaggerfallNpc npc, ArchetypeProfile profile, DaggerfallDefinitions? definitions,
-        DaggerfallActorLook? look)
+        string? look)
     {
         actor.Actor.Get<ActorHarmPolicy>().Set(profile.DefaultHarm);
         actor.Actor.Get<ActorInteractionPolicy>().Set(profile.DefaultInteraction);
@@ -381,7 +396,8 @@ internal static class DaggerfallActorFactory
         ActorGender npcGender = ActorGenderFormat.TryParse(npc.Appearance.Gender, out ActorGender parsedGender)
             ? parsedGender
             : (StableHash.NonZeroFnv1a64($"daggerfall.npc-gender:{npc.DurableId}") & 1UL) == 0UL ? ActorGender.Male : ActorGender.Female;
-        actor.Actor.Get<ActorRenderComponent>().SetVisual(NpcVisual(npc, look, ActorGenderFormat.SpriteKey(npcGender), ResolveCastVisualAssetId(npc, definitions)));
+        actor.Actor.Get<ActorRenderComponent>().SetVisual(ActorVisualSpec.Billboard(npc.Appearance.BillboardArchive, npc.Appearance.BillboardRecord,
+            look, ActorGenderFormat.SpriteKey(npcGender)));
 
         string npcRace = !string.IsNullOrWhiteSpace(npc.Appearance.Race) ? npc.Appearance.Race : "breton";
         string npcFaction = primaryFactionId is int fid
@@ -391,40 +407,12 @@ internal static class DaggerfallActorFactory
     }
 
     /// <summary>
-    /// How registry NPC <paramref name="npc"/> of <paramref name="gender"/> (a sprite key) draws in <paramref name="look"/>,
-    /// wearing its own billboard art. A cast individual's own visual asset is the character it draws as where the look names
-    /// none. Without a look, the fallback: a townsperson walks as its splat character, anyone else stands as its billboard.
-    /// </summary>
-    internal static ActorVisualSpec NpcVisual(DaggerfallNpc npc, DaggerfallActorLook? look, string gender, string? castAssetId)
-    {
-        int archive = npc.Appearance.BillboardArchive, record = npc.Appearance.BillboardRecord;
-        ActorVisualSpec billboard = ActorVisualSpec.Billboard(archive, record, onBase: true,
-            assetKey: castAssetId is { Length: > 0 } ? $"cast/{castAssetId}" : null, crowdHint: castAssetId);
-        return look?.Kind switch
-        {
-            DaggerfallActorLookKind.Billboard => billboard,
-            DaggerfallActorLookKind.Townsperson => ActorVisualSpec.SplatCivilian(archive, record, npc.Appearance.Gender, look.SplatFor(gender) ?? castAssetId),
-            DaggerfallActorLookKind.Mobile => ActorVisualSpec.DirectionalMobile(look.MobileId!.Value, gender) with { CrowdCharacterHint = look.SplatFor(gender) },
-            _ => npc.Kind == DaggerfallNpcKind.Civilian
-                ? ActorVisualSpec.SplatCivilian(archive, record, npc.Appearance.Gender, crowdHint: castAssetId)
-                : billboard,
-        };
-    }
-
-    /// <summary>
     /// How an actor made from <paramref name="definition"/> draws, as a <paramref name="gender"/> (a sprite key, or null
-    /// before it has one): in its content look, else the fallback, its classic mobile when it binds one, a townsperson's
-    /// splat character for a civilian, and its billboard otherwise.
+    /// before it has one): its classic mobile when its spec binds one, else its billboard, in the look content names for it.
     /// </summary>
-    internal static ActorVisualSpec DefinitionVisual(DaggerfallActorDefinition definition, string? gender = null) => definition.Look switch
-    {
-        { Kind: DaggerfallActorLookKind.Billboard } => new(ActorVisualKind.Billboard, definition.Id.Value, Gender: gender),
-        { Kind: DaggerfallActorLookKind.Townsperson } look => new(ActorVisualKind.SplatCharacter, definition.Id.Value, Gender: gender, CrowdCharacterHint: look.SplatFor(gender)),
-        { Kind: DaggerfallActorLookKind.Mobile } look => ActorVisualSpec.DirectionalMobile(look.MobileId!.Value, gender) with { CrowdCharacterHint = look.SplatFor(gender) },
-        _ => definition.MobileId is int mobileId ? ActorVisualSpec.DirectionalMobile(mobileId, gender)
-            : definition.Kind == DaggerfallActorKinds.Civilian ? new(ActorVisualKind.SplatCharacter, definition.Id.Value, Gender: gender)
-            : new(ActorVisualKind.Billboard, definition.Id.Value, Gender: gender),
-    };
+    internal static ActorVisualSpec DefinitionVisual(DaggerfallActorDefinition definition, string? gender = null) =>
+        (definition.MobileId is int mobileId ? ActorVisualSpec.DirectionalMobile(mobileId, gender)
+            : new ActorVisualSpec(ActorVisualKind.Billboard, definition.Id.Value, Gender: gender)) with { LookId = definition.Look?.For(gender) };
 
     /// <summary>
     /// Gives a definition actor its resolved <paramref name="gender"/> (a sprite key) and draws it as that gender in its
@@ -438,15 +426,14 @@ internal static class DaggerfallActorFactory
         render.SetVisual(DefinitionVisual(definition, gender) with { Tint = render.Spec.Tint, LiveryKey = render.Spec.LiveryKey });
     }
 
-    private static string? ResolveCastVisualAssetId(DaggerfallNpc npc, DaggerfallDefinitions? definitions)
+    private static DaggerfallCastIndividualDefinition? CastOf(DaggerfallNpc npc, DaggerfallDefinitions definitions)
     {
-        if (definitions is null) return null;
         DaggerfallCastIndividualDefinition? cast = null;
         if (npc.StableKey.StartsWith("cast:", StringComparison.Ordinal))
             definitions.TryGetCastOrNoble(npc.StableKey["cast:".Length..], out cast);
         else if (npc.Appearance.FactionId > 0)
             definitions.TryGetCastOrNobleByFaction(npc.Appearance.FactionId, out cast);
-        return cast?.VisualAssetId;
+        return cast;
     }
 
     /// <summary>Resolves authored encounter definitions and content-backed NPC archetype definitions.</summary>

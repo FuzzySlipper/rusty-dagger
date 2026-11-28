@@ -51,9 +51,9 @@
       "interaction": "full-dialogue",
       "visual": {
         "archive": 182,
-        "record": 23,
-        "assetId": "npc-042"
+        "record": 23
       },
+      "look": "npc-042",
       "home": {
         "site": {
           "region": 17,
@@ -84,9 +84,9 @@
       "interaction": "full-dialogue",
       "visual": {
         "archive": 183,
-        "record": 4,
-        "assetId": "npc-045"
+        "record": 4
       },
+      "look": "npc-045",
       "home": {
         "site": {
           "region": 22,
@@ -117,9 +117,9 @@
       "interaction": "full-dialogue",
       "visual": {
         "archive": 183,
-        "record": 11,
-        "assetId": "npc-070"
+        "record": 11
       },
+      "look": "npc-070",
       "home": {
         "site": {
           "region": 22,
@@ -178,9 +178,9 @@
       "interaction": "full-dialogue",
       "visual": {
         "archive": 182,
-        "record": 0,
-        "assetId": "npc-030"
+        "record": 0
       },
+      "look": "npc-030",
       "home": {
         "site": {
           "region": 23,
@@ -467,9 +467,9 @@
       "interaction": "full-dialogue",
       "visual": {
         "archive": 182,
-        "record": 24,
-        "assetId": "npc-066"
+        "record": 24
       },
+      "look": "npc-066",
       "home": {
         "site": {
           "region": 21,
@@ -500,9 +500,9 @@
       "interaction": "full-dialogue",
       "visual": {
         "archive": 180,
-        "record": 3,
-        "assetId": "npc-041"
+        "record": 3
       },
+      "look": "npc-041",
       "home": {
         "site": {
           "region": 17,
@@ -589,9 +589,9 @@
       "interaction": "full-dialogue",
       "visual": {
         "archive": 182,
-        "record": 19,
-        "assetId": "npc-025"
+        "record": 19
       },
+      "look": "npc-025",
       "home": {
         "site": {
           "region": 50,
@@ -650,9 +650,9 @@
       "interaction": "full-dialogue",
       "visual": {
         "archive": 182,
-        "record": 20,
-        "assetId": "npc-028"
+        "record": 20
       },
+      "look": "npc-028",
       "home": {
         "site": {
           "region": 39,
@@ -711,9 +711,9 @@
       "interaction": "full-dialogue",
       "visual": {
         "archive": 183,
-        "record": 5,
-        "assetId": "npc-067"
+        "record": 5
       },
+      "look": "npc-067",
       "home": {
         "site": {
           "region": 21,
@@ -1168,9 +1168,9 @@
       "interaction": "full-dialogue",
       "visual": {
         "archive": 182,
-        "record": 23,
-        "assetId": "npc-022"
+        "record": 23
       },
+      "look": "npc-022",
       "home": {
         "site": {
           "region": 17,

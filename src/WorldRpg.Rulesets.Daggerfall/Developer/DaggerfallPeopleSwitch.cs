@@ -11,9 +11,10 @@ using WorldRpg.Rulesets.Daggerfall.Presentation;
 namespace WorldRpg.Rulesets.Daggerfall;
 
 /// <summary>
-/// How walking townspeople draw, through every site appearance. By default each draws as the art set's gsplat character
-/// (<see cref="DaggerfallSplatPeople"/>) of its classic townsperson art, while the refreshed art draws; a walker whose
-/// art has no character draws its sprite, said once as a warning. The developer switches draw every walker as one
+/// How people whose look the art set draws as a gsplat townsperson character draw, through every site appearance: by
+/// default as that character (<see cref="DaggerfallSplatPeople.ForLook"/>), while the refreshed art draws, walking while
+/// they walk and idling while they stand. Townsperson art without a character is said once as a warning, and its wearers
+/// draw their sprites. The developer switches draw every walker as one
 /// figure instead and back: people.rig as the art set's parts-rig test figure (<see cref="DaggerfallPeopleRig"/>) in one
 /// of its view sets, people.splat ID as one gsplat character, people.splat own as their own characters again, and off
 /// as their sprites. The gsplat people draw in the tuning's look until people.splat-look changes it for the run; a character
@@ -42,13 +43,13 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <param name="actors">The actors, counted for who walks here now.</param>
 /// <param name="stage">The staging people.spawn stands its walkers with.</param>
 /// <param name="townspeople">Every classic townsperson archive a walker may wear, each of which should have a character.</param>
-/// <param name="townsperson">The classic townsperson archive a walker wears, by actor; null when it wears none.</param>
+/// <param name="look">An actor's look, the art record it is drawn as (its render component's), or null when it has none.</param>
 /// <param name="seed">A walker's stable seed, by actor, which picks its gait.</param>
 /// <param name="refreshed">Whether the refreshed art draws; while the classic art does, walkers draw their sprites.</param>
 /// <param name="warn">Says what the walkers draw that the art set did not mean them to.</param>
 internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, DaggerfallSplatPeople? splats, DaggerfallAnimations? clips, Func<IPartsRigsService> partsRigs,
     Func<IAnimationService> animation, Func<IContentService> content, float walkerSpeed, DaggerfallSplatPeopleTuning tuning, ActorsState actors,
-    DaggerfallPeopleStage stage, IReadOnlyCollection<int> townspeople, Func<long, int?> townsperson, Func<long, int> seed, Func<bool> refreshed, Action<string> warn)
+    DaggerfallPeopleStage stage, IReadOnlyCollection<int> townspeople, Func<long, string?> look, Func<long, int> seed, Func<bool> refreshed, Action<string> warn)
     : IWalkerCrowd, IDisposable, IDeveloperPeopleCommands
 {
     /// <summary>The rig pages are painted far finer than a classic person's pixels, so they are sampled smooth.</summary>
@@ -75,9 +76,8 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
     private readonly Dictionary<string, RenderResource> packs = new(StringComparer.Ordinal);
     /// <summary>The characters that would not open, said once each; walkers wearing their art draw their sprites.</summary>
     private readonly HashSet<string> broken = new(StringComparer.Ordinal);
-    /// <summary>The characters a look named that the art set lacks, said once each.</summary>
-    private readonly HashSet<string> unknown = new(StringComparer.Ordinal);
-    private bool unclothed;
+    /// <summary>The classic townsperson archives, whose records are a townsperson's look.</summary>
+    private readonly HashSet<int> townspersonArt = [.. townspeople];
     /// <summary>Whether walkers drawn in a long skirt walk at their walk's own pace, not the walkers': the tuning's until people.splat-pace.</summary>
     private bool slow = tuning.SkirtsSlow;
     /// <summary>Whether walkers drawn as a character with eyes blink: the default, until people.splat-blinks off.</summary>
@@ -102,20 +102,9 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
 
     public Appearance? Show(ulong id, long actor, float heightMetres, bool walking)
     {
-        if (yielded) return null;
-        if (actors.TryGet(actor, out ActorState? state)
-            && state.Actor.TryGet<ActorRenderComponent>(out ActorRenderComponent? render)
-            && render.Spec.Kind == ActorVisualKind.Billboard)
-        {
-            if (!own || !refreshed()
-                || splats is null
-                || splatCrowd?.Figure is not null
-                || render.Spec.CrowdCharacterHint is not { Length: > 0 } hint
-                || !splats.Characters.ContainsKey(hint))
-                return null;
-            Crowd ??= Splats();
-            return splatCrowd?.Show(id, actor, heightMetres, walking);
-        }
+        // Only a person who looks like a townsperson walks through these crowds: a classic townsperson's record, or one the
+        // art set draws as a gsplat townsperson.
+        if (yielded || !LooksLikeTownsperson(actor) && splatCrowd?.Assigned.ContainsKey(actor) != true) return null;
         if (own) Crowd ??= Splats();
         Appearance? character = splatCrowd?.Show(id, actor, heightMetres, walking);
         // A walker drawn as a character goes at its gait's pace, which its walk's stride keeps; one drawn otherwise at the walkers' own.
@@ -394,10 +383,7 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
 
     private ActorState[] Walking() =>
     [
-        .. actors.All.Where(actor =>
-            actor.Actor.TryGet<ActorRenderComponent>(out ActorRenderComponent? render)
-            && render.Spec.Kind is ActorVisualKind.SplatCharacter or ActorVisualKind.PartsRig
-            && (!actor.Actor.TryGet<WanderMemoryComponent>(out WanderMemoryComponent? wander) || wander.State != WanderState.Unloaded)),
+        .. actors.All.Where(actor => actor.Actor.TryGet<WanderMemoryComponent>(out WanderMemoryComponent? wander) && wander.State != WanderState.Unloaded),
     ];
 
     /// <summary>
@@ -419,38 +405,17 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
         return splatCrowd;
     }
 
-    private (string Id, int? Archive)? ResolveCrowdCharacter(long actor)
-    {
-        if (splats is null) return null;
-        if (actors.TryGet(actor, out ActorState? state)
-            && state.Actor.TryGet<ActorRenderComponent>(out ActorRenderComponent? render))
-        {
-            if (render.Spec.Kind == ActorVisualKind.Billboard)
-            {
-                return render.Spec.CrowdCharacterHint is { Length: > 0 } castHint
-                    && splats.Characters.ContainsKey(castHint)
-                    ? (castHint, null)
-                    : null;
-            }
-            if (render.Spec.Kind is not (ActorVisualKind.SplatCharacter or ActorVisualKind.PartsRig))
-                return null;
-            if (render.Spec.CrowdCharacterHint is { Length: > 0 } hint)
-            {
-                if (splats.Characters.ContainsKey(hint)) return (hint, render.Spec.Archive);
-                if (unknown.Add(hint)) warn($"No gsplat character '{hint}' is in the art set, so people whose look names it draw as their own art's.");
-            }
-            if (render.Spec.Archive is int specArchive
-                && splats.ByArchive.TryGetValue(specArchive, out string? specId))
-                return (specId, specArchive);
-        }
-        if (townsperson(actor) is not { } archive)
-        {
-            if (!unclothed) warn("A walker wears no classic townsperson art (its race has none), so it draws its sprite.");
-            unclothed = true;
-            return null;
-        }
-        return splats.ByArchive.TryGetValue(archive, out string? id) ? (id, archive) : null;
-    }
+    /// <summary>Whether actor <paramref name="actor"/>'s look is a classic townsperson's record (<c>npc-</c> and one of their archives) or a gsplat townsperson's.</summary>
+    private bool LooksLikeTownsperson(long actor) =>
+        look(actor) is { } record
+        && (record.StartsWith("npc-", StringComparison.Ordinal)
+                && int.TryParse(record.AsSpan(4), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int archive)
+                && townspersonArt.Contains(archive)
+            || splats?.ForLook(record) is not null);
+
+    /// <summary>The gsplat character actor <paramref name="actor"/>'s look draws as, with the townsperson archive it states, or null.</summary>
+    private (string Id, int? Archive)? ResolveCrowdCharacter(long actor) =>
+        splats?.ForLook(look(actor)) is { } id ? (id, splats.Characters[id].Archive) : null;
 
     private string? ResolveCrowdCharacterId(long actor) => ResolveCrowdCharacter(actor)?.Id;
 
