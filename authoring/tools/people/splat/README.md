@@ -230,6 +230,19 @@ to it after the fact, and motion from Tripo's presets, a retarget, a scripted ga
   - **Axes (015, 024):** `rigid_weapon.py` after bound on every body (`bound-cleaned*-tidy`, `16k-face-share-cleaned`,
     `16k-face-share-cleaned*-tidy`, `16k-graft*-tidy`; originals in `bound/pre-rigid`). The default box took the thigh
     and, on 024, the cloak edge: 015 `--beyond 0.45 --wrist-y 1.06`, 024 `--beyond 0.44 --z-range -0.12,0.7`.
+- **Batch 3 (2026-11-28: 029 daedra seducer, 035 fire, 036 iron, 037 flesh and 038 ice atronach).**
+  - **Tripo site meshes:** `"mesher": "tripo"` copies `02-guide/wip/mesh-tripo/model.glb` (multiview: the four clay
+    views in the Front/Left/Right/Back slots, H3.1, texture off, 200k faces, 30 credits; task id in `source.txt`). Tripo
+    asks once for an over-18 confirmation on some figures (035, 037): Patch confirms it himself.
+  - **Short traced arms:** `fit_rig.py --min-arm 0.7` (default) extends an arm that traces under 0.7 of the template along
+    its own traced direction (029's arms close to the body, 0.34/0.64) instead of the A-pose template arm.
+  - **The GPU lab is ComfyUI-only** (Patch 2026-11-28, after two lab crashes during a round 0 there): the clip still
+    queues on the lab's ComfyUI, `static-npc bake ID --gpu den-nimo --to fuse` runs frames, mattes, cams and fuse on a
+    Halo, and the Colab lane takes `STEPS="bake:r0 bound graft walk"` (r0, rings, r1 on Colab; VACE queues on the lab's
+    ComfyUI). Colab has no Solv3R, so cams stay on the Halo.
+  - **Off-key clip backdrops:** clips made after a lab ComfyUI restart came back on pale pink, lavender or white rooms
+    with floor shadows; BiRefNet still cut them clean. A Colab runtime that fails ssh setup three times (038) drops the
+    lane: rerun it.
 - **Stick guides centre on the hips** (`stick_fit.py`) and the guide's head sits over the neck (`blender_path.py`), both
   since 2026-11-27: a big forward-leaning orc (007) was centred on its bounding box, and its head floated 35 cm forward.
 - H3 drew batch 1's magenta key as a pale lilac studio with floor shadows (as on 457); BiRefNet cut it clean (007's mattes).
