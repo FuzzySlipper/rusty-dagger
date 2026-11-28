@@ -576,7 +576,7 @@ internal sealed class DaggerfallActorRoster
                 MaterializeCivilian(npc, pose);
                 created = true;
             }
-            appearance.AdmitActor(id, sprite.Standing((npc.Appearance.BillboardArchive, npc.Appearance.BillboardRecord)), ActorLookId(id));
+            appearance.AdmitActor(id, sprite.Standing((npc.Appearance.BillboardArchive, npc.Appearance.BillboardRecord)));
             return id;
         }
         catch
@@ -638,7 +638,7 @@ internal sealed class DaggerfallActorRoster
             {
                 if (!appearance.HasActor(npc.DurableId)
                     && active.BillboardSprites.TryGetValue((npc.Appearance.BillboardArchive, npc.Appearance.BillboardRecord), out NormalizedBillboardSprite? existingSprite))
-                    appearance.AdmitActor(npc.DurableId, existingSprite.Standing((npc.Appearance.BillboardArchive, npc.Appearance.BillboardRecord)), ActorLookId(npc.DurableId));
+                    appearance.AdmitActor(npc.DurableId, existingSprite.Standing((npc.Appearance.BillboardArchive, npc.Appearance.BillboardRecord)));
                 continue;
             }
             if (npc.X is not float x || npc.Y is not float y || npc.Z is not float z)
@@ -716,7 +716,7 @@ internal sealed class DaggerfallActorRoster
                             created = true;
                         }
                         if (!TryAdmitDirectionalMobileAppearance(profile, appearance, id))
-                            appearance.AdmitActor(id, placement.Sprite, ActorLookId(id));
+                            appearance.AdmitActor(id, placement.Sprite);
                         _npcs.Bind(id, profile.ProfileKey);
                         batch.Add(id);
                     }
@@ -830,7 +830,7 @@ internal sealed class DaggerfallActorRoster
         if (!TryAdmitDirectionalMobileAppearance(profile, appearance, recruitId)
             && profile.BillboardSprites.TryGetValue(spriteKey, out NormalizedBillboardSprite? billboard))
         {
-            appearance.AdmitActor(recruitId, billboard.Standing(spriteKey), ActorLookId(recruitId));
+            appearance.AdmitActor(recruitId, billboard.Standing(spriteKey));
         }
         _npcs.Bind(recruitId, profile.ProfileKey);
     }
@@ -1045,11 +1045,10 @@ internal sealed class DaggerfallActorRoster
                 baselineFamilyId: castFamilyId);
         }
         DaggerfallSiteAppearance appearance = siteAppearance ?? _appearance();
-        string? lookId = ActorLookId(id);
         if (sourcePlacement is not null)
-            appearance.AdmitActor(id, sourcePlacement.Sprite, lookId);
+            appearance.AdmitActor(id, sourcePlacement.Sprite);
         else if (profile.BillboardSprites.TryGetValue((cast.Archive, cast.Record), out NormalizedBillboardSprite? sprite))
-            appearance.AdmitActor(id, sprite.Standing((cast.Archive, cast.Record)), lookId);
+            appearance.AdmitActor(id, sprite.Standing((cast.Archive, cast.Record)));
         _npcs.Bind(id, profile.ProfileKey);
         return id;
     }
@@ -1649,7 +1648,7 @@ internal sealed class DaggerfallActorRoster
                 && !TryAdmitDirectionalMobileAppearance(profile, appearance, id)
                 && profile.BillboardSprites.TryGetValue((npc.Appearance.BillboardArchive, npc.Appearance.BillboardRecord), out NormalizedBillboardSprite? sprite))
             {
-                appearance.AdmitActor(id, sprite.Standing((npc.Appearance.BillboardArchive, npc.Appearance.BillboardRecord)), ActorLookId(id));
+                appearance.AdmitActor(id, sprite.Standing((npc.Appearance.BillboardArchive, npc.Appearance.BillboardRecord)));
             }
             if (npc.Presence == DaggerfallNpcPresence.Active) _npcs.Bind(id, profile.ProfileKey);
             _npcs.ReleasePose(id);
@@ -1731,7 +1730,7 @@ internal sealed class DaggerfallActorRoster
                 && !TryAdmitDirectionalMobileAppearance(profile, appearance, entry.DurableId)
                 && profile.BillboardSprites.TryGetValue((npc.Appearance.BillboardArchive, npc.Appearance.BillboardRecord), out NormalizedBillboardSprite? sprite))
             {
-                appearance.AdmitActor(entry.DurableId, sprite.Standing((npc.Appearance.BillboardArchive, npc.Appearance.BillboardRecord)), ActorLookId(entry.DurableId));
+                appearance.AdmitActor(entry.DurableId, sprite.Standing((npc.Appearance.BillboardArchive, npc.Appearance.BillboardRecord)));
             }
             if (npc.Presence == DaggerfallNpcPresence.Active) _npcs.Bind(entry.DurableId, profile.ProfileKey);
             _npcs.ReleasePose(entry.DurableId);
@@ -1832,7 +1831,7 @@ internal sealed class DaggerfallActorRoster
         if (!TryAdmitDirectionalMobileAppearance(profile, appearance, entry.DurableId)
             && profile.BillboardSprites.TryGetValue((npc.Appearance.BillboardArchive, npc.Appearance.BillboardRecord), out NormalizedBillboardSprite? sprite))
         {
-            appearance.AdmitActor(entry.DurableId, sprite.Standing((npc.Appearance.BillboardArchive, npc.Appearance.BillboardRecord)), ActorLookId(entry.DurableId));
+            appearance.AdmitActor(entry.DurableId, sprite.Standing((npc.Appearance.BillboardArchive, npc.Appearance.BillboardRecord)));
         }
         _npcs.Bind(entry.DurableId, profile.ProfileKey);
         _npcs.ReleasePose(entry.DurableId);
@@ -2097,18 +2096,13 @@ internal sealed class DaggerfallActorRoster
         if (!TryAdmitDirectionalMobileAppearance(destination, appearance, durableId)
             && destination.BillboardSprites.TryGetValue((npc.Appearance.BillboardArchive, npc.Appearance.BillboardRecord), out NormalizedBillboardSprite? sprite))
         {
-            appearance.AdmitActor(durableId, sprite.Standing((npc.Appearance.BillboardArchive, npc.Appearance.BillboardRecord)), ActorLookId(durableId));
+            appearance.AdmitActor(durableId, sprite.Standing((npc.Appearance.BillboardArchive, npc.Appearance.BillboardRecord)));
         }
         _npcs.Bind(durableId, destination.ProfileKey);
         _npcs.ReleasePose(durableId);
         return durableId;
     }
 
-    private string? ActorLookId(long durableId) =>
-        _actors.TryGet(durableId, out ActorState? actor)
-        && actor.Actor.TryGet<ActorRenderComponent>(out ActorRenderComponent? render)
-            ? render.Spec.LookId
-            : null;
 
     private static DaggerfallNpcSite ResolveHomeSocialBinding(DaggerfallWorldProfileKey homeProfile, DaggerfallSiteRecord homeLocation)
     {

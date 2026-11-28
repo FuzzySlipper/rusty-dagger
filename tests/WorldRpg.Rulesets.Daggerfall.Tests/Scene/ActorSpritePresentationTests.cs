@@ -254,15 +254,22 @@ public sealed class ActorSpritePresentationTests
     }
 
     /// <summary>
-    /// Den #11224: a standing billboard has no move or idle states of its own, yet its actor's activity still reaches the
-    /// depiction of its look: it moves as it gives chase and rests as it stops, with the look the depiction draws.
+    /// Den #11224: a standing billboard has no move or strike states of its own, and while the refreshed art draws its
+    /// refreshed sprite its classic one is never built; yet its actor's activity still reaches the depiction of its look:
+    /// it moves as it gives chase, strikes as it attacks and rests as it stops, with the look the depiction draws.
     /// </summary>
     [Fact]
-    public void A_billboards_activity_reaches_its_looks_depiction_though_its_sprite_has_no_states()
+    public void A_billboards_activity_reaches_its_looks_depiction_though_no_classic_sprite_plays_it()
     {
         List<string> releases = []; var graphics = new AppearanceFake(releases);
         ContentFake content = MediaContent(releases);
+        content.Add("refreshed/people/texture-182-record-017.png", Hash);
         content.Add("person.png", Hash);
+        DaggerfallArtReplacements art = DaggerfallArtReplacements.Read(Encoding.UTF8.GetBytes("""
+            {"artReplacements": {"images": [], "people": [{"replaces": {"archive": 182, "record": 17}, "path": "refreshed/people/texture-182-record-017.png",
+              "byteLength": 1, "sha256": "0000000000000001000000000000000200000000000000030000000000000004", "width": 20, "height": 40,
+              "frames": [{"x": 0, "y": 0, "width": 20, "height": 40}], "placement": {"size": {"width": 3, "height": 7}, "pivot": {"x": 0.5, "y": 0.4}, "foot": {"x": 0.45, "y": 0}}}]}}
+            """), "test.art");
         NormalizedBillboardSprite billboard = new("person.png", Hash, 8, 8, [new NormalizedAtlasFrame(7, 0, 0, 8, 8)], 7, new Vector2(.5F, .5F), new Vector2(2F, 4F));
         using ActorsState actors = ActorsAt(new WorldPoint(0F, 0F, 0F));
         ActorState hire = actors.CreateActor(41, new Rusty.Engine.Entities.EntityTypeId(DaggerfallActorKinds.StaticNpc),
@@ -270,6 +277,7 @@ public sealed class ActorSpritePresentationTests
         hire.Actor.Add(new ActorRenderComponent(ActorVisualSpec.Billboard(182, 17, "npc-470", "male")));
         RecordingFighters fighters = new();
         using var presentation = new DaggerfallSiteAppearance(content, graphics, MediaInputs());
+        presentation.UseEffectArt(PresentationRecorder.Create().Service, AnimationRecorder.Create().Service, art, () => true);
         presentation.UseEnemySplats(() => fighters);
         presentation.AdmitActor(41, billboard.Standing((182, 17)));
         string Shown()
@@ -277,19 +285,58 @@ public sealed class ActorSpritePresentationTests
             presentation.AppendActorFacts([], actors, DaggerfallPresentationObjectIds.ActiveLocationSlot);
             return fighters.Shown[^1];
         }
-        Assert.Equal("npc-470:idle", Shown());
+        Assert.Equal("npc-470:", Shown());
+        Assert.DoesNotContain("person.png", graphics.OpenedResourcePaths);
         presentation.React(new EnemyBehaviorTransitionFact(41, EnemyBehaviorState.Idle, EnemyBehaviorState.Chase, 1, 1), actors);
         Assert.Equal("npc-470:move", Shown());
-        presentation.React(new EnemyBehaviorTransitionFact(41, EnemyBehaviorState.Chase, EnemyBehaviorState.Idle, 1, 2), actors);
+        presentation.React(new EnemyAttackStartedFact(41, 1, WillHit: true, 1, 2), actors);
+        Assert.Equal("npc-470:primaryAttack#1", Shown() + "#" + fighters.Sequences[^1]);
+        Assert.Contains(presentation.TakeAttackImpacts(), impact => impact.AttackerId == 41);
+        presentation.React(new EnemyBehaviorTransitionFact(41, EnemyBehaviorState.Attack, EnemyBehaviorState.Idle, 1, 3), actors);
         Assert.Equal("npc-470:idle", Shown());
+        Assert.DoesNotContain("person.png", graphics.OpenedResourcePaths);
+    }
+
+    /// <summary>
+    /// Den #11224: an actor's refreshed sprite depicts the look its render component names, whoever admitted it: a
+    /// definition actor admitted without one still draws its look's record, not its source sprite's replacement.
+    /// </summary>
+    [Fact]
+    public void A_definition_actors_refreshed_sprite_depicts_its_look()
+    {
+        List<string> releases = []; var graphics = new AppearanceFake(releases);
+        ContentFake content = MediaContent(releases);
+        content.Add("refreshed/people/texture-182-record-000.png", Hash);
+        content.Add("refreshed/cast/npc-022.png", Hash);
+        content.Add("person.png", Hash);
+        DaggerfallArtReplacements art = DaggerfallArtReplacements.Read(Encoding.UTF8.GetBytes("""
+            {"artReplacements": {"images": [], "people": [
+              {"replaces": {"archive": 182, "record": 0}, "path": "refreshed/people/texture-182-record-000.png",
+               "byteLength": 1, "sha256": "0000000000000001000000000000000200000000000000030000000000000004", "width": 20, "height": 40,
+               "frames": [{"x": 0, "y": 0, "width": 20, "height": 40}], "placement": {"size": {"width": 3, "height": 7}, "pivot": {"x": 0.5, "y": 0.4}, "foot": {"x": 0.45, "y": 0}}},
+              {"assetId": "npc-022", "path": "refreshed/cast/npc-022.png",
+               "byteLength": 1, "sha256": "0000000000000001000000000000000200000000000000030000000000000004", "width": 20, "height": 40,
+               "frames": [{"x": 0, "y": 0, "width": 20, "height": 40}], "placement": {"size": {"width": 3, "height": 7}, "pivot": {"x": 0.5, "y": 0.4}, "foot": {"x": 0.45, "y": 0}}}]}}
+            """), "test.art");
+        NormalizedBillboardSprite billboard = new("person.png", Hash, 8, 8, [new NormalizedAtlasFrame(7, 0, 0, 8, 8)], 7, new Vector2(.5F, .5F), new Vector2(2F, 4F));
+        using ActorsState actors = ActorsAt(new WorldPoint(0F, 0F, 0F));
+        using var presentation = new DaggerfallSiteAppearance(content, graphics, MediaInputs());
+        presentation.UseLooks(id => id == 42 ? "npc-022" : null);
+        presentation.UseEffectArt(PresentationRecorder.Create().Service, AnimationRecorder.Create().Service, art, () => true);
+        presentation.AddActor(42, billboard.Standing((182, 0)), mobileId: null);
+        presentation.AddActor(43, billboard.Standing((182, 0)), mobileId: null);
+        Assert.Contains("refreshed/cast/npc-022.png", graphics.OpenedResourcePaths);
+        Assert.Contains("refreshed/people/texture-182-record-000.png", graphics.OpenedResourcePaths);
     }
 
     private sealed class RecordingFighters : WorldRpg.Kit.Presentation.IEnemySplatCrowd
     {
         internal List<string> Shown { get; } = [];
+        internal List<uint> Sequences { get; } = [];
         public Appearance? Show(ulong id, long actor, int? mobileId, string? gender, string? lookId, string state, uint actionSequence, bool defeated, Color? tint, string? liveryKey)
         {
             Shown.Add($"{lookId}:{state}");
+            Sequences.Add(actionSequence);
             return null;
         }
         public void Publishing() { }

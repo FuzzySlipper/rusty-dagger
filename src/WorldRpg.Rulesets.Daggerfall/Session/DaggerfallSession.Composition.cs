@@ -137,7 +137,7 @@ internal sealed partial class DaggerfallSession
             DaggerfallActorAssembly assembled = DaggerfallActorFactory.Create(_random, definitions, inputs,
                 saved is null ? null : saved.ToActorSaves(inputs.ProfileKey),
                 materializeActiveSite, composition.StartPose);
-            ActorsState actors = assembled.Actors;
+            ActorsState actors = _lookedActors = assembled.Actors;
             partiallyConstructed.Add(actors);
             DaggerfallCharacterState character = assembled.Character;
             DaggerfallVariableStore variables = new(definitions.QuestSources.Tables.Globals.Lookup);
@@ -1846,7 +1846,7 @@ internal sealed partial class DaggerfallSession
             _people = new DaggerfallPeopleSwitch(composition.ArtReplacements?.PeopleRig, composition.ArtReplacements?.SplatPeople, composition.Animations,
                 () => _engine.PartsRigs, () => _engine.Animation, () => _engine.Content, _tuning.CivilianWander.MovementSpeedUnitsPerSecond, _tuning.SplatPeople,
                 State.Actors, peopleStage, [.. definitions.Catalogs.Races.SelectMany(race => race.Townspeople.Values.SelectMany(archives => archives))],
-                id => State.Actors.TryGet(id, out ActorState? looked) && looked.Actor.TryGet<ActorRenderComponent>(out ActorRenderComponent? render) ? render.Spec.LookId : null,
+                ActorLook,
                 id => Population.Seed(id), () => DrawnArt is not null, warnPeople);   // Developer
             _enemySplats = new DaggerfallEnemySplatSwitch(composition.ArtReplacements?.SplatEnemies, composition.Animations,
                 () => _engine.Animation, () => _engine.Content, _tuning.SplatPeople, () => DrawnArt is not null, warnPeople);   // Developer
@@ -2162,6 +2162,13 @@ internal sealed partial class DaggerfallSession
         return sheets;
     }
 
+    /// <summary>The session's actors from construction on: the first site appearance draws them before <see cref="State"/> holds them.</summary>
+    private readonly ActorsState _lookedActors;
+
+    /// <summary>An actor's look: the art record its render component names, or null.</summary>
+    private string? ActorLook(long id) =>
+        _lookedActors.TryGet(id, out ActorState? actor) && actor.Actor.TryGet<ActorRenderComponent>(out ActorRenderComponent? render) ? render.Spec.LookId : null;
+
     /// <summary>Binds live session policy once whenever a site appearance is created.</summary>
     private void ConfigureSiteAppearance(DaggerfallSiteAppearance appearance)
     {
@@ -2172,6 +2179,7 @@ internal sealed partial class DaggerfallSession
         appearance.UsePlayerBeastForm(() => State.RacialOverrides.Current is { State.BeastForm: true } form ? form.State.Kind : null);
         appearance.UsePeopleRigs(() => _people);
         appearance.UseEnemySplats(() => _enemySplats);
+        appearance.UseLooks(ActorLook);
         appearance.UseNatureField(record => _horizon.GrowsPlaced(record));
         if (_tuning.Viewmodel.Style != DaggerfallViewmodelStyle.Classic && _composition.HeldArt is { } art)
             appearance.UseHeldArt(_engine, art, _tuning.Viewmodel.Style, _composition.ArtReplacements?.Tints ?? new Dictionary<string, DaggerfallDyeTint>(), HeldItem, HeldShield, equipment => HeldArms(art, equipment));

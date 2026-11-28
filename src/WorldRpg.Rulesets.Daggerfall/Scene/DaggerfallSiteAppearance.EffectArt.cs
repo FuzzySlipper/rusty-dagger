@@ -124,7 +124,7 @@ internal sealed partial class DaggerfallSiteAppearance
     {
         if (visual.Refreshed is not null || visual.Defeated) return;
         // A painted hem or foot can reach below the classic frame, so the person stands on the art's own base.
-        visual.Refreshed = RefreshedPerson(visual.LookId, visual.Sprite.SourceTexture, onBase: true, tint: visual.Tint);
+        visual.Refreshed = RefreshedPerson(looks(visual.EntityId), visual.Sprite.SourceTexture, onBase: true, tint: visual.Tint);
     }
 
     /// <summary>
@@ -160,7 +160,7 @@ internal sealed partial class DaggerfallSiteAppearance
     {
         if (visual.Defeated) return null;
         if (drawRefreshedEffects() && visual.Refreshed is not null)
-            return visual.SleepingRefreshed ??= RefreshedPerson(visual.LookId, visual.Sprite.SourceTexture, onBase: true, BillboardMode.None, visual.Tint);
+            return visual.SleepingRefreshed ??= RefreshedPerson(looks(visual.EntityId), visual.Sprite.SourceTexture, onBase: true, BillboardMode.None, visual.Tint);
         if (ClassicLive(visual) is null || visual.Atlas is null)
             return null;
         return visual.SleepingClassic ??= CreateSpriteFromExistingAtlas(
