@@ -103,7 +103,7 @@ internal sealed record DaggerfallSplatPeopleTuning(uint PixelGrid, float PixelCo
 internal sealed record DaggerfallSplatHybridTuning(bool Bodies, uint PixelGrid, float LightFloor, float SurfaceBias, float CloseNear, float CloseFar,
     float CloseBias, bool Material)
 {
-    internal static DaggerfallSplatHybridTuning Default { get; } = new(true, 0, 0F, .03F, 1.2F, 3F, .08F, true);
+    internal static DaggerfallSplatHybridTuning Default { get; } = new(true, 2, .05F, .03F, 1.2F, 3F, .08F, true);
 
     internal void Validate()
     {

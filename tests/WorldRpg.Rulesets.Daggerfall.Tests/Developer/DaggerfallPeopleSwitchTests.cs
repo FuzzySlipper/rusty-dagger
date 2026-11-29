@@ -141,15 +141,15 @@ public sealed class DaggerfallPeopleSwitchTests
         Assert.Equal(HybridPath, townsman.Hybrid!.Path);
         using DaggerfallPeopleSwitch people = Switch(art, PartsRigsRecorder.Create(), animation);
 
-        // The tuning draws hybrid bodies: his splats over the base mesh that fills their holes and casts the shadow, smooth,
-        // without a light floor, drawing over the mesh by the surface and close bias, his Gaussians' material read.
+        // The tuning draws hybrid bodies: his splats over the base mesh that fills their holes and casts the shadow, on a 2 px grid,
+        // keeping 0.05 of his paint in the dark, drawing over the mesh by the surface and close bias, his Gaussians' material read.
         Assert.True(people.Splat("385").Succeeded);
         SplatFigure hybrid = Assert.IsType<SplatCrowd>(people.Crowd).Figure!;
         Assert.Equal($"385 ({townsman.Name}, hybrid)", hybrid.Name);
         Assert.Equal([HybridPath], animation.OpenedPaths);
         SplatAppearanceRequest look = animation.Splats[^1];
         Assert.Same(hybrid.Appearance, look.Appearance);
-        Assert.Equal((0U, 0F, SplatShadowCaster.None, .03F, 1.2F, 3F, .08F, true, .6F),
+        Assert.Equal((2U, .05F, SplatShadowCaster.None, .03F, 1.2F, 3F, .08F, true, .6F),
             (look.PixelGrid, look.LightFloor, look.ShadowCaster, look.SurfaceBias, look.CloseNear, look.CloseFar, look.CloseBias, look.Material, look.DiffuseWrap));
 
         // people.splat-hybrid off draws his plain splat body in the plain look, wrapped as the hybrid is.

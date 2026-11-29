@@ -50,13 +50,14 @@ public sealed class DaggerfallEnemySplatSwitchTests
         animation.Clips = Clips(enemies);
         using DaggerfallEnemySplatSwitch sw = Switch(enemies, animation);
 
-        // Mobile 135 (Warrior Male -> npc-466) draws his hybrid body by default, in the tuning's hybrid look: smooth, casting
-        // as its base mesh, his splats drawing over it by the surface and close bias, their material read, light wrapped.
+        // Mobile 135 (Warrior Male -> npc-466) draws his hybrid body by default, in the tuning's hybrid look: on a 2 px grid,
+        // keeping 0.05 of his paint in the dark, casting as its base mesh, his splats drawing over it by the surface and close
+        // bias, their material read, light wrapped.
         Appearance? hybrid = sw.Show(200, 10, 135, "Male", null, "idle", 0, false, null, null);
         Assert.NotNull(hybrid);
         Assert.Equal([enemies.Characters["npc-466"].Bodies["hybrid"].Path], animation.OpenedPaths);
         SplatAppearanceRequest look = animation.Splats[^1];
-        Assert.Equal((0U, 0F, SplatShadowCaster.None, .03F, .08F, true, .6F),
+        Assert.Equal((2U, .05F, SplatShadowCaster.None, .03F, .08F, true, .6F),
             (look.PixelGrid, look.LightFloor, look.ShadowCaster, look.SurfaceBias, look.CloseBias, look.Material, look.DiffuseWrap));
         sw.Publishing();
         sw.Settle();
