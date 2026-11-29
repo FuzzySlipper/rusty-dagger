@@ -589,11 +589,12 @@ public sealed class AssembledPresentationEngineTests(ITestOutputHelper output)
             output.WriteLine($"The entrance at {entrance.Position} is {distance} units from the landing.");
             Assert.True(distance < reach, $"The entrance at {entrance.Position} is {distance} units from the landing at {settled}.");
             // And the traveller walks there over the ground, through the Engine's collision and around the walls in the way,
-            // to a metre in front of the door, and uses it from where they stopped: no step of the way is placed by the test.
+            // lining up a few metres out in front of the door, as a raised door is climbed to from the front, then to a metre in
+            // front of it, and uses it from where they stopped: no step of the way is placed by the test.
             (DaggerfallSitePortal Portal, DurableIdentityReference _, EntityId Entity) door = run.Session.Sites.Projection.Portals.All
                 .Single(value => value.Portal.Id == entrance.Id);
-            Vector3 approach = door.Portal.Position.ToVector() + Assert.NotNull(door.Portal.Normal);
-            bool reached = host.Call(_ => run.WalkAround(approach, .5F));
+            Vector3 normal = Assert.NotNull(door.Portal.Normal), approach = door.Portal.Position.ToVector() + normal;
+            bool reached = host.Call(_ => run.WalkAround(approach + (normal * 4F), 1F) && run.WalkAround(approach, .5F));
             Steps(host, run, 5);
             WorldPoint walked = run.Session.Exterior.ExteriorSitePosition(run.Session.State.PlayerControl.Position!.Value);
             float remaining = Vector2.Distance(new(door.Portal.Position.X, door.Portal.Position.Z),
