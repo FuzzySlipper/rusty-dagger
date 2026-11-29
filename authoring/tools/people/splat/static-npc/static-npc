@@ -417,7 +417,7 @@ def step_clip(n, a):
 
 def step_bake(n, a):
     cfg = n.cfg; d = n.clip_dir(); n.need(d / 'frames', step='clip')
-    rings = json.loads(n.prompt('rings.json', a.force).read_text())
+    rings = json.loads(n.prompt('rings.json', a.force or bool(cfg.get('no_rings'))).read_text())   # no_rings: the rings are never used (creature-004)
     (n.k / 'cut').mkdir(parents=True, exist_ok=True); shutil.copy(n.cut / 'front-cut.png', n.k / 'cut/front-cut.png')
     (n.k / 'bake.env').write_text(f"CLIP={d.relative_to(n.work)}\nSIZE={cfg['size']}\n")
     (n.k / 'prompts.json').write_text(json.dumps(rings, indent=1) + '\n')
