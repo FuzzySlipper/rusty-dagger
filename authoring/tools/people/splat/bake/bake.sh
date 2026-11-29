@@ -117,6 +117,12 @@ halo() {   # halo PURPOSE CMD...: run CMD in bake/ on the Halo (synced there and
   asset-resources run --host $HALO --resource $res --owner claude --purpose "Villager $ID bake: $p" -- \
     authoring/tools/people/splat/hosts/strix-cpu/run.sh $HALO $D -- bash -c "$*" 2>&1 | grep -v '^resource-board'
 }
+# A Halo's stages run as jobs in its ComfyUI queue (Patch 2026-11-28: "bake.sh should switch to queue nodes"), so they wait for
+# and block that ComfyUI's own prompts (VACE, BiRefNet, clips) instead of sharing the GPU with them: the "Splat bake stage script"
+# node runs the staged lab-STAGE.sh after a prompt that unloads ComfyUI's models (authoring/tools/people/splat/hosts/comfy/,
+# installed through the Halos' ComfyUI spec). hosts/comfy/gpu-stage.sh picks the route: the queue where the node answers on
+# 8188, else ssh as before; VIA_COMFY=0 always ssh. RunPod and Colab hosts have no ComfyUI and use ssh. The GPU lab's stages keep
+# their own route below (the lab is ComfyUI-only for clips: queueing splat stages there waits for Patch's OK).
 lab() {    # lab RESOURCE PURPOSE PUT FETCH CMD: CMD is written to bake/lab-STAGE.sh and run with bash in $LAB on the lab; under one lock:
            # tar PUT (paths under bake/, plus the script) to the lab, run it, fetch FETCH back.
   local res=$1 p=$2 put=$3 fetch=$4 cmd=$5
@@ -125,12 +131,12 @@ lab() {    # lab RESOURCE PURPOSE PUT FETCH CMD: CMD is written to bake/lab-STAG
   [ -n "${DRY:-}" ] && { echo "DRY lab $LAB ($res): put [$put] fetch [$fetch]"; cat $D/lab-$STAGE.sh; return 0; }
   guard_tools lab
   if [ "$GPU" != gpu-lab ]; then
-    export D GW GPU p put fetch ID STAGE
+    export D GW GPU p put fetch ID STAGE VIA_COMFY
     flock -w ${LOCK_WAIT:-7200} /tmp/halo-gpu-$GPU.lock bash -c '
       echo "$(date +%s) before $ID $STAGE on $GPU" >> $D/vram.log
       ssh -o BatchMode=yes $GPU "mkdir -p $GW" && tar czf - -C $D $put | ssh -o BatchMode=yes $GPU "tar xzf - --no-same-owner -C $GW"
       asset-resources run --host $GPU --resource $GRES --owner claude --purpose "Villager $ID bake on the Halo GPU: $p" -- \
-        ssh -o BatchMode=yes $GPU "export OMP_NUM_THREADS=8; cd $GW && nice -n 5 bash lab-$STAGE.sh" 2>&1 | grep -v "^resource-board"
+        bash authoring/tools/people/splat/hosts/comfy/gpu-stage.sh $GPU $GW $STAGE 2>&1 | grep -v "^resource-board"
       rc=${PIPESTATUS[0]}
       [ -n "$fetch" ] && { ssh -o BatchMode=yes $GPU "cd $GW && tar czf - $fetch 2>/dev/null" | tar xzf - -C $D; }
       exit $rc'

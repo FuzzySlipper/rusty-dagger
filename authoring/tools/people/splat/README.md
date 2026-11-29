@@ -31,7 +31,7 @@ CMS concept (front, back optional)  ──keys, clay, Meshy mesh──▶  02-gu
 | `bake/` | `bake.sh` and `pipeline.sh`: a bake from the orbit clip, stage by stage, on the GPU lab and a Halo |
 | `mesh-splat/`, `solv3r/`, `gsplat/` | the bake's own tools: cut-outs and mattes, camera solve and fuse, the splat trainer, VACE rings, the `.vsplat` and GLB writers |
 | `mesh/`, `image/` | Meshy multi-image-to-3D; Qwen image edit (the clay) |
-| `hosts/` | running steps on the Strix Halos: `strix-cpu/` (CPU steps and Blender), `strix-gpu/` (ROCm gsplat) |
+| `hosts/` | running steps on the Strix Halos: `strix-cpu/` (CPU steps and Blender), `strix-gpu/` (ROCm gsplat), `comfy/` (the GPU stages as ComfyUI queue jobs); `runpod/`, `colab/` |
 
 Every character's files live in `local/art/generated/people/dagger-characters/ID/`, the tree the CMS reads:
 - `00-brief` through `09-game`, the stage folders;
@@ -292,6 +292,9 @@ is on disk, after manual work or for an older character.
   `/workspace/RUN/tools` under `/tmp/gpu-lab-claude.lock`.
 - **Strix Halos (den-m5, den-nimo):** the bake's CPU stages run there. Run `hosts/strix-cpu/setup.sh den-m5 den-nimo` once
   after the tools change. It syncs them to `~/.local/state/asset-cpu/rusty-dagger`, apart from asset-pipeline's copy.
+  With `GPU=den-m5` or `GPU=den-nimo`, the GPU stages run as jobs in that Halo's ComfyUI queue (since 2026-11-28,
+  `hosts/comfy/README.md`). They wait for its VACE and BiRefNet prompts instead of sharing the GPU. If no node answers on
+  8188, the stage falls back to ssh. `VIA_COMFY=0` forces ssh.
 - **Colab (Patch's compute units):** the splat bakes (`r1`, `bound`, `graft`, `walk`) run on Colab L4s through the `colab-bake`
   ssh aliases (`hosts/colab/README.md`); ComfyUI work stays on the 5090. Two runtimes at most. After `colab stop -s NAME` run
   `ssh -O exit ALIAS`, or the next lane rides the dead master. A refused allocation right after a stop clears in a few minutes;
