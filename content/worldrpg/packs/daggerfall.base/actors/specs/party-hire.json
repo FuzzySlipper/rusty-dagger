@@ -7,6 +7,10 @@
       "published": true,
       "displayName": "Road Guard",
       "role": "road-guard",
+      "look": {
+        "male": "npc-470",
+        "female": "npc-469"
+      },
       "genders": [
         {
           "gender": "male",
@@ -65,6 +69,10 @@
       "published": true,
       "displayName": "Mercenary Scout",
       "role": "mercenary",
+      "look": {
+        "male": "npc-462",
+        "female": "npc-463"
+      },
       "genders": [
         {
           "gender": "male",
@@ -179,6 +187,10 @@
       "published": true,
       "displayName": "Knightly Retainer",
       "role": "knight-retainer",
+      "look": {
+        "male": "npc-470",
+        "female": "npc-469"
+      },
       "genders": [
         {
           "gender": "male",
@@ -237,6 +249,10 @@
       "published": true,
       "displayName": "Guild Battlemage",
       "role": "battle-mage",
+      "look": {
+        "male": "npc-472",
+        "female": "npc-471"
+      },
       "genders": [
         {
           "gender": "male",

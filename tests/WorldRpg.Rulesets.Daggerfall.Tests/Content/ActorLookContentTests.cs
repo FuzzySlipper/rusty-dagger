@@ -16,9 +16,25 @@ public sealed class ActorLookContentTests
         DaggerfallActorCatalog catalog = TestPayload.Definitions.ActorCatalog;
         DaggerfallActorLook look = Assert.IsType<DaggerfallActorLook>(catalog.Specs["hire-orc-sellsword"].Look);
         Assert.Equal(("npc-470", "npc-469", (string?)null), (look.For("male"), look.For("Female"), look.For("unspecified")));
-        Assert.Null(catalog.Specs["hire-road-guard"].Look);
+        Assert.Null(catalog.Specs["town-fighters-guild-member"].Look);
         Assert.Same(look, TestPayload.Definitions.RequireActor(new DaggerfallActorId("hire-orc-sellsword")).Look);
         Assert.Contains("npc-470", catalog.Looks);
+    }
+
+    /// <summary>Den #11231: every hire draws as a splat character of its role; a missing role takes the nearest for now.</summary>
+    [Theory]
+    [InlineData("hire-road-guard", "npc-470", "npc-469")]
+    [InlineData("hire-mercenary", "npc-462", "npc-463")]
+    [InlineData("hire-orc-sellsword", "npc-470", "npc-469")]
+    [InlineData("hire-knight-retainer", "npc-470", "npc-469")]
+    [InlineData("hire-battle-mage", "npc-472", "npc-471")]
+    public void Every_hire_looks_like_a_splat_character_by_gender(string spec, string male, string female)
+    {
+        DaggerfallActorLook look = Assert.IsType<DaggerfallActorLook>(TestPayload.Definitions.ActorCatalog.Specs[spec].Look);
+        Assert.Equal((male, female), (look.For("male"), look.For("female")));
+        DaggerfallArtReplacements art = DaggerfallArtReplacements.Read(TestContentFiles.Read(Path.Combine(TestData.RepositoryRoot, "content",
+            "worldrpg/packs/daggerfall.art-replacements/payload.json")), "daggerfall.art-replacements");
+        Assert.True(art.Depicts(male) && art.Depicts(female));
     }
 
     [Fact]
@@ -37,10 +53,10 @@ public sealed class ActorLookContentTests
         Template(sections, "actorTemplateClasses", "warrior")["look"] = "npc-470";
         DaggerfallDefinitions definitions = DaggerfallBaseContent.Read(TestPayload.Splice(sections));
 
-        DaggerfallActorLook inherited = Assert.IsType<DaggerfallActorLook>(definitions.ActorCatalog.Specs["hire-road-guard"].Look);
+        DaggerfallActorLook inherited = Assert.IsType<DaggerfallActorLook>(definitions.ActorCatalog.Specs["town-fighters-guild-member"].Look);
         Assert.Same(definitions.ActorCatalog.Templates["warrior"].Look, inherited);
         Assert.Equal(("npc-470", "npc-470"), (inherited.For("male"), inherited.For("female")));
-        Assert.Equal("npc-469", definitions.ActorCatalog.Specs["hire-orc-sellsword"].Look!.For("female"));
+        Assert.Equal("npc-469", definitions.ActorCatalog.Specs["hire-road-guard"].Look!.For("female"));
     }
 
     [Theory]

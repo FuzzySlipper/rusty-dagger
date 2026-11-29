@@ -33,7 +33,7 @@ public sealed class ActorLookFactoryTests
         ActorVisualSpec townsperson = Materialize(walker, spawnerId: null);
         Assert.Equal((ActorVisualKind.Billboard, (int?)210, $"npc-{archive}"), (townsperson.Kind, townsperson.Archive, townsperson.LookId));
 
-        ActorVisualSpec guard = Materialize(Npc(DaggerfallNpcKind.Static, "Male"), "hire-road-guard");
+        ActorVisualSpec guard = Materialize(Npc(DaggerfallNpcKind.Static, "Male"), "town-fighters-guild-member");
         Assert.Equal((ActorVisualKind.Billboard, (int?)210, (string?)null), (guard.Kind, guard.Archive, guard.LookId));
     }
 
