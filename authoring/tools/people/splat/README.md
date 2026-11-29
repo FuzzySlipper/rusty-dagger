@@ -243,6 +243,28 @@ to it after the fact, and motion from Tripo's presets, a retarget, a scripted ga
   - **Off-key clip backdrops:** clips made after a lab ComfyUI restart came back on pale pink, lavender or white rooms
     with floor shadows; BiRefNet still cut them clean. A Colab runtime that fails ssh setup three times (038) drops the
     lane: rerun it.
+- **Batch 4 and Patch's review fixes (2026-11-29: 016 giant, 025/026 frost/fire daedra, 027 daedroth, 031 daedra lord,
+  033 ancient lich; review of 015/024/028/029/030/032).** Binding repairs after `bound`, on every published body (`bound-cleaned*-tidy`,
+  `16k-face-share-cleaned`, `16k-face-share-cleaned*-tidy`, `16k-graft*-tidy`), each written to a fresh folder with the original
+  moved aside (`bound/pre-rigid`, `pre-panel`, `pre-cuff`, `pre-fix`), then `static-npc publish` and an md5 check of the published
+  `binding.npz` against the work bodies (`08-final/bound` holds the full bake's):
+  - **Weapons:** `rigid_weapon.py` with a box per creature, plotted first: the default box took thigh strips (016, 027) or cut
+    blade tips (026, 031). A `rigid_prop` staff can still leave its foot on a toe and its top on the upper arm: 033's left a
+    splinter on the floor in the walk, so `rigid_weapon.py` over the whole staff column too (`--y-range -0.05,1.9`, a
+    `--z-range` round the staff, `--arm-z/--arm-clear` keeping the forearm off).
+  - **Front panels between the legs** (024, 028, 032: "broken bits on legs"): asset-pipeline `tools/splat-rig/panel_weights.py`
+    shares the panel between both legs and Hips, so it stretches instead of tearing (tune `--hem`/`--width` by plot).
+  - **Stray bindings** (`tools/splat-rig/adopt_weights.py`): a cloak's skirt bones take the backs of knee and boot cuffs just
+    past the cloak's leg margin (028, 024, 033: "legs attached to cloak"): `--bones 'Skirt*' --shin-dist 0,0.12-0.16
+    --y-range 0.05,KNEE --to` the legs; a hand that hangs by a thigh guard takes its edge (031): `--bones LeftForeArm,LeftHand`
+    and a box; pauldrons on the shoulder bones slide on the chest because the walk turns the clavicles with the arm swing:
+    `--bones LeftShoulder,RightShoulder --move-to Spine2 --fraction 0.75`.
+  - **A rig centred on a bounding box that a shield or staff widened leans** (015, 021): `fit_rig.py` now centres on the head band.
+  - **Check without a GPU:** skin the centres with `clips-tidy/data/poses-bound400k-walking.npz` (`bound400k.npz`, the full bake
+    in the render frame, same order as `bound-cleaned*-tidy`) or `poses-body-walking.npz` (`body.npz`, the graft size) and draw
+    them as discs; old against new binding shows a torn cuff or a left-behind splinter clearly.
+  - **Colab:** a runtime that will not start at all (bake3, 2026-11-29) fails every setup try; run the lanes one after another
+    on the runtime that works.
 - **Stick guides centre on the hips** (`stick_fit.py`) and the guide's head sits over the neck (`blender_path.py`), both
   since 2026-11-27: a big forward-leaning orc (007) was centred on its bounding box, and its head floated 35 cm forward.
 - H3 drew batch 1's magenta key as a pale lilac studio with floor shadows (as on 457); BiRefNet cut it clean (007's mattes).
