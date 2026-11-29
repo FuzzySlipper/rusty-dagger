@@ -587,6 +587,14 @@ public sealed class SiteAppearanceLifecycleTests
         Assert.Equal(appearance.LightRequests.Count, appearance.DisposedLights);
     }
 
+    /// <summary>The site's enemy striking from <paramref name="step"/>, so the next draw replaces its resting playback.</summary>
+    private static ActorsState Striking(ulong step)
+    {
+        ActorsState actors = ActorsWithNpc(11, HealthyMechanics(), new WorldPoint(0f, 0f, 0f));
+        actors.Get(11).Activity.Start(ActorActivityKind.Strike, 1, step, steps: 10);
+        return actors;
+    }
+
     [Fact]
     public void Appearance_failures_release_staged_handles_and_keep_the_previous_playback_live()
     {
@@ -600,11 +608,14 @@ public sealed class SiteAppearanceLifecycleTests
         AppearanceFake replacementFailure = new(releases);
         using DaggerfallSiteAppearance presentation = new(content, replacementFailure, MediaInputs());
         SpritePlaybackHandle original = Assert.Single(replacementFailure.CreatedPlaybacks).Handle;
+        using ActorsState actors = Striking(1);
         replacementFailure.FailSpritePlaybackControlAt = replacementFailure.ControlRequests.Count + 1;
-        Assert.Throws<InvalidOperationException>(() => presentation.React(new EnemyAttackStartedFact(11, 12, true, 7, 9)));
-
         presentation.Advance(OuterUpdate(1));
-        Assert.Equal(original, Assert.Single(replacementFailure.AdvanceRequests).Playback.Handle);
+        Assert.Throws<InvalidOperationException>(() => presentation.AppendActorFacts([], actors, DaggerfallPresentationObjectIds.ActiveLocationSlot));
+
+        presentation.Advance(OuterUpdate(2));
+        Assert.All(replacementFailure.AdvanceRequests, request => Assert.Equal(original, request.Playback.Handle));
+        Assert.Equal(2, replacementFailure.AdvanceRequests.Count);
         Assert.Equal(1, replacementFailure.DisposedPlaybacks);
     }
 
@@ -616,14 +627,15 @@ public sealed class SiteAppearanceLifecycleTests
         AppearanceFake appearance = new(releases);
         AudioRecorder audio = AudioRecorder.Create();
         DaggerfallSiteAppearance presentation = new(content, appearance, MediaInputs(), audio.Service);
-        EnemyAttackStartedFact hit = new(11, 12, true, 17, 23);
+        SpritePlayback resting = Visual(presentation).Playback!;
 
         presentation.BeginAdmittedUpdate();
-        presentation.React(hit);
-        SpritePlayback staged = Visual(presentation).Playback!;
+        presentation.Advance(OuterUpdate(1));
+        using ActorsState actors = Striking(1);
         appearance.FailPublishAt = appearance.PublishCalls + 1;
-        using ActorsState actors = EmptyActors();
         Assert.Throws<InvalidOperationException>(() => presentation.Publish(actors));
+        SpritePlayback staged = Visual(presentation).Playback!;
+        Assert.NotEqual(resting.Handle, staged.Handle);
 
         presentation.Dispose();
 
@@ -678,6 +690,9 @@ public sealed class SiteAppearanceLifecycleTests
         presentation.BeginAdmittedUpdate();
         presentation.React(new PlayerAttackStartedFact(2, 3));
         presentation.React(new EnemyAttackStartedFact(11, 12, true, 2, 3));
+        presentation.Advance(OuterUpdate(3));
+        using ActorsState striking = Striking(3);
+        presentation.AppendActorFacts([], striking, DaggerfallPresentationObjectIds.ActiveLocationSlot);
         presentation.React(new AttackWhiffedFact(DaggerfallActorIdentity.PlayerEntityId, 12, false, 2, 3));
         presentation.React(new AttackWhiffedFact(DaggerfallActorIdentity.PlayerEntityId, 12, false, 2, 3));
         using ActorsState actors = ActorsAt(new WorldPoint(2F, 0F, 3F));
@@ -743,7 +758,9 @@ public sealed class SiteAppearanceLifecycleTests
         AppearanceFake appearance = new(releases);
         using DaggerfallSiteAppearance presentation = new(content, appearance, MediaInputs());
         SpritePlayback original = Visual(presentation).Playback!;
-        presentation.React(new EnemyAttackStartedFact(11, 12, true, 1, 2));
+        presentation.Advance(OuterUpdate(2));
+        using ActorsState actors = Striking(2);
+        presentation.AppendActorFacts([], actors, DaggerfallPresentationObjectIds.ActiveLocationSlot);
 
         Assert.Equal(0, appearance.DisposedPlaybacks);
         presentation.BeginAdmittedUpdate();
