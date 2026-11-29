@@ -1523,8 +1523,11 @@ internal sealed class DaggerfallExteriorWorld : IDaggerfallWaterSurface
         : LocalToProfile(local.ToVector());
 
     /// <summary>Moves the exterior origin under the player once it strays a cell away; true when it moved.</summary>
-    internal bool RebaseExteriorIfNeeded()
+    internal bool RebaseExteriorIfNeeded() => RebaseExteriorIfNeeded(excludeOutsideEnvelope: false, out _);
+
+    private bool RebaseExteriorIfNeeded(bool excludeOutsideEnvelope, out EntityId[] excluded)
     {
+        excluded = [];
         if (ActiveProfile.Kind != DaggerfallWorldProfileKind.Exterior
             || _player.Position is not WorldPoint position) return false;
         float cellSize = DaggerfallExteriorCellResidency.CellSize;
@@ -1535,7 +1538,7 @@ internal sealed class DaggerfallExteriorWorld : IDaggerfallWaterSurface
         long x = horizontal ? checked(origin.CellX + (long)Math.Floor(position.X)) : origin.CellX;
         long y = vertical ? checked(origin.CellY + (long)Math.Floor(position.Y)) : origin.CellY;
         long z = horizontal ? checked(origin.CellZ + (long)Math.Floor(position.Z)) : origin.CellZ;
-        CommitExteriorOrigin(origin, x, y, z);
+        excluded = CommitExteriorOrigin(origin, x, y, z, excludeOutsideEnvelope);
         return true;
     }
 
@@ -1552,7 +1555,7 @@ internal sealed class DaggerfallExteriorWorld : IDaggerfallWaterSurface
     {
         WorldOriginReadout origin = ReadEngineOrigin();
         if (origin.CellX == 0 && origin.CellY == 0 && origin.CellZ == 0) return;
-        CommitExteriorOrigin(origin, 0, 0, 0, excludeOutsideEnvelope: true);
+        _ = CommitExteriorOrigin(origin, 0, 0, 0, excludeOutsideEnvelope: true);
     }
 
     /// <summary>
@@ -1564,7 +1567,8 @@ internal sealed class DaggerfallExteriorWorld : IDaggerfallWaterSurface
     /// The player is shifted beside it: its pose is player-control state rather than an entity
     /// Transform the rebaser could see, and its motion anchors move through CharacterMotion.Rebased.
     /// </summary>
-    private void CommitExteriorOrigin(WorldOriginReadout current, long x, long y, long z, bool excludeOutsideEnvelope = false)
+    /// <returns>The roots left out of the Engine batch for lying beyond the local envelope.</returns>
+    private EntityId[] CommitExteriorOrigin(WorldOriginReadout current, long x, long y, long z, bool excludeOutsideEnvelope)
     {
         RequireExteriorProfile();
         if (_player.Position is not WorldPoint position)
@@ -1588,6 +1592,7 @@ internal sealed class DaggerfallExteriorWorld : IDaggerfallWaterSurface
             // would continue with potentially mismatched collision and product poses.
             throw new DaggerfallOriginCommitException(error);
         }
+        return excluded;
     }
 
     private (WorldOriginCommitReceipt Receipt, EntityId[] Excluded) CommitThroughRebaser(EntityStore store, EntityId[] roots,
@@ -1964,11 +1969,20 @@ internal sealed class DaggerfallExteriorWorld : IDaggerfallWaterSurface
     /// Follows a recall within the active exterior: the player is held inside the world edge, the origin follows them and
     /// the window moves. A recall can land past the ground's reach: the arrival stands once it is there.
     /// </summary>
+    /// <remarks>
+    /// A recall is a jump, and the locations it leaves keep their actors until the window lets them go, so those can lie
+    /// beyond the local envelope when the origin moves: the rebase leaves them out, as a reset does, carrying only their
+    /// Transforms for the capture that unloads them. One the window keeps would stand where the Engine no longer holds it,
+    /// and is refused.
+    /// </remarks>
     internal void FollowRecall()
     {
         HoldPlayerInsideWorldEdge();
-        _ = RebaseExteriorIfNeeded();
+        _ = RebaseExteriorIfNeeded(excludeOutsideEnvelope: true, out EntityId[] left);
         UpdateExteriorResidency();
+        if (left.Where(_actors.Store.IsAlive).ToArray() is { Length: > 0 } stranded)
+            throw new DaggerfallOriginCommitException(new InvalidOperationException(
+                $"A recall left entities {string.Join(", ", stranded)} beyond the local envelope, and no location the window let go held them."));
         _groundAwaited = true;
     }
 

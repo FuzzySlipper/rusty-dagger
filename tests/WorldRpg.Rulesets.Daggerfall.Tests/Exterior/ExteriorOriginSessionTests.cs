@@ -161,6 +161,8 @@ public sealed class ExteriorOriginSessionTests(Xunit.Abstractions.ITestOutputHel
 
             session.State.PlayerControl.MoveTo(new Vector3(1000f, 1f, 5f));
             long actor = session.SpawnActor("rat", new ActorPose(new WorldPoint(1002f, 1f, 5f), 0f));
+            // The rat stands on the open ground over where it was placed; the rebase keeps it where it stands beside the player.
+            Vector3 apart = session.State.Actors.Get(actor).Position.ToVector() - session.State.PlayerControl.Position!.Value.ToVector();
             session.Exterior.RebaseExteriorIfNeeded();
             Vector3 delta = session.Exterior.LocalCompensation;
             Assert.NotEqual(Vector3.Zero, delta);
@@ -172,8 +174,11 @@ public sealed class ExteriorOriginSessionTests(Xunit.Abstractions.ITestOutputHel
             NavigationStepResult afterRoute = spatial.EvaluateNavigationStep(new(recorded.Session!,
                 routePoint + delta, routePoint + delta, 1f, 1000));
             Assert.Equal(beforeRoute.Outcome, afterRoute.Outcome);
-            Assert.Equal(new Vector3(2f, 0f, 0f), session.State.Actors.Get(actor).Position.ToVector()
-                - session.State.PlayerControl.Position!.Value.ToVector());
+            Vector3 stillApart = session.State.Actors.Get(actor).Position.ToVector() - session.State.PlayerControl.Position!.Value.ToVector();
+            Assert.Equal(2f, apart.X, 3);
+            Assert.Equal(apart.X, stillApart.X, 3);
+            Assert.Equal(apart.Y, stillApart.Y, 2);
+            Assert.Equal(apart.Z, stillApart.Z, 3);
             // The collider moved with the rest of the session's collision.
             float drawnHere = Drawn(probes[10]);
             SpatialHit rebasedGround = Hit(new(probes[10].X + delta.X + .005F, drawnHere + delta.Y + 20F, probes[10].Z + delta.Z + .005F), 50F);
@@ -353,8 +358,10 @@ public sealed class ExteriorOriginSessionTests(Xunit.Abstractions.ITestOutputHel
         Vector3 restoredPlayerLocal = restored.State.PlayerControl.Position!.Value.ToVector();
         Vector3 expectedPlayerProfile = restored.Exterior.LocalToProfile(restoredPlayerLocal);
         Vector3 expectedReturnPlayer = expectedPlayerProfile;
-        // A dropped pile keeps the origin-normalized local frame rather than the profile frame.
-        Vector3 expectedGround = restoredPlayerLocal - restored.Exterior.LocalCompensation;
+        // A dropped pile keeps the origin-normalized local frame rather than the profile frame. It was let go the tuning's
+        // drop height above where the player stands and is kept where its body rests, which these fake dynamics never move.
+        Vector3 expectedGround = restoredPlayerLocal - restored.Exterior.LocalCompensation
+            + (Vector3.UnitY * DaggerfallTuning.Defaults.LooseItems.DropHeight);
         Vector3 expectedActorProfile = restored.Exterior.LocalToProfile(
             restored.State.Actors.Get(actorId).Position.ToVector());
         Assert.True(restored.TryTransitionTo(interior.ProfileKey));
@@ -681,8 +688,10 @@ public sealed class ExteriorOriginSessionTests(Xunit.Abstractions.ITestOutputHel
         using (DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, new(definitions, exterior, DaggerfallTuning.Defaults)))
         {
             session.AdmitSiteProfiles(profiles);
-            // Walk 20 km east; the in-play rebase keeps the player and a nearby rat close to the origin.
+            // Walk 20 km east; the window follows the player and lets Charing and its walkers go, as the update does
+            // before the in-play rebase, which keeps the player and a nearby rat close to the origin.
             session.State.PlayerControl.MoveTo(new Vector3(20000f, 1f, 5f));
+            session.Exterior.FollowPlayerOnTheRoad();
             far = session.SpawnActor("rat", new ActorPose(new WorldPoint(20002f, 1f, 5f), 0f));
             Assert.True(session.Exterior.RebaseExteriorIfNeeded());
             farProfile = session.Exterior.LocalToProfile(session.State.Actors.Get(far).Position.ToVector());
