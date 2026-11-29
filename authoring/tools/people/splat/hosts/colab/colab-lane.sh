@@ -14,7 +14,10 @@ T=$D/$SES.tsv
 first=${1%%:*}
 t0=$(date +%s); echo "== setup $first $(date +%T)" >> $D/$SES.log
 # The first connection creates the runtime and now and then fails with nothing printed (creature-007, 2026-11-27): close the
-# ssh master and try again, three tries in all.
+# ssh master and try again, three tries in all. Create the runtime first with the alias's own proxy command (stdin closed: it
+# returns once the session is READY): bake3 failed all three tries on every lane of 2026-11-29 while creating, then connected at once.
+pc=$(ssh -G $first 2>/dev/null | sed -n 's/^proxycommand //p')
+case "$pc" in *"colab ssh"*) timeout 600 bash -c "$pc" < /dev/null > /dev/null 2>> $D/$SES.log ;; esac
 for try in 1 2 3; do
   authoring/tools/people/splat/hosts/runpod/setup.sh $first >> $D/$SES.log 2>&1 && break
   echo "!! setup try $try failed (rc $?) $(date +%T)" >> $D/$SES.log; ssh -O exit $first >> $D/$SES.log 2>&1
