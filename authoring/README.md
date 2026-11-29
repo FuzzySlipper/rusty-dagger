@@ -51,7 +51,9 @@ dotnet run --project src/Daggerfall.Source.Tool -- export-items
   Keep assigned numbers when editing the list, and leave retired numbers reserved.
   Named NPCs use 001–100 and billboards use 101–380. IDs 400–450 are reserved for portraits. Wandering NPCs keep their
   original three-digit numbers. Enemy class sprite sets use 457–472 and mounted figures 496–500; 473–495 stay free
-  because they name those sets' source archives. Search accepts old references such as `mobile-452`, `npc-flat-23355`, or `182-59`.
+  because they name those sets' source archives. Authored hire characters use 501–550: a `hire-SPEC-GENDER` primary key
+  (`hire-knight-retainer-female`) makes a person with no classic art yet, linked to that party-hire spec, for the
+  concept pipeline. The same key on a classic record's line (`464 npc-482 hire-mercenary-male`) links the hire to it. Search accepts old references such as `mobile-452`, `npc-flat-23355`, or `182-59`.
   [NpcReferenceBriefs.json](../src/Daggerfall.Source.Tool/ReferenceExports/NpcReferenceBriefs.json) keeps the neutral
   description and costume, color, prop and pose tags by NPC ID. Keep pose separate from the brief. In the chart, combine
   costume filters, use **Compare** to select cards, and choose **Find similar** to rank matches by costume, color and props.

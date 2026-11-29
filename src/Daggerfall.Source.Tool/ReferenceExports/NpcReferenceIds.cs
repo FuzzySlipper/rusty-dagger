@@ -1,6 +1,11 @@
 namespace Daggerfall.Source.Tool.ReferenceExports;
 
-internal sealed record NpcReferenceId(string Id, string PrimarySource, string[] Aliases, string[] PortraitSources, string? Name);
+/// <summary>An NPC number's sources. A <c>hire-SPEC-GENDER</c> key names the party hire, by its spec and gender, that this
+/// person is the intended look of; as the primary key it makes an authored person who has no classic art yet.</summary>
+internal sealed record NpcReferenceId(string Id, string PrimarySource, string[] Aliases, string[] PortraitSources, string[] HireSources, string? Name)
+{
+    public const string HirePrefix = "hire-";
+}
 
 /// <summary>Editorial IDs stay fixed when another source record is added or consolidated.</summary>
 internal static class NpcReferenceIds
@@ -24,7 +29,8 @@ internal static class NpcReferenceIds
                 if (!numbers.Add(alias[4..]))
                     throw new InvalidDataException($"Previous NPC ID '{alias}' is assigned more than once.");
             string[] portraitSources = [.. fields.Skip(2).Where(source => source.StartsWith("npc-face-", StringComparison.Ordinal))];
-            NpcReferenceId reference = new($"npc-{fields[0]}", fields[1], aliases, portraitSources, parts.Length > 1 ? parts[1] : null);
+            string[] hireSources = [.. fields.Skip(1).Where(source => source.StartsWith(NpcReferenceId.HirePrefix, StringComparison.Ordinal))];
+            NpcReferenceId reference = new($"npc-{fields[0]}", fields[1], aliases, portraitSources, hireSources, parts.Length > 1 ? parts[1] : null);
             foreach (string source in fields.Skip(1))
                 if (!bySource.TryAdd(source, reference))
                     throw new InvalidDataException($"NPC reference source '{source}' is assigned more than once.");

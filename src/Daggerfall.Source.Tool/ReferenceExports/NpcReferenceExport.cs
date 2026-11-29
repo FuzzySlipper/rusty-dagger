@@ -249,6 +249,7 @@ internal static class NpcReferenceExport
             entries.Add(new(id, source.Name, kind, art, [], facts, [.. links], aliases));
         }
 
+        AddHirePeople(export, basePayload, ids, entries);
         NpcReferencePages.Write(export, world, factions, NpcReferenceMerges.Apply(export, entries, merges));
 
         string? FindId(string source)
@@ -265,6 +266,69 @@ internal static class NpcReferenceExport
                 .SequenceEqual(File.ReadAllBytes(Path.Combine(root, "art", pair.Second.File))));
 
     private sealed record EnemyClass(int Archive, int MobileId, string Name, string Gender);
+
+    /// <summary>
+    /// Links every NPC number with a hire key to the party hire it is the intended look of, from that hire's spec in
+    /// <c>daggerfall.base/actors/specs/party-hire.json</c>. A record with classic art gains the hire's facts; a number whose
+    /// primary key is a hire key becomes an authored person with no classic art yet, so it enters the concept pipeline.
+    /// The hire draws its spec's current look until this person's art ships and the spec names it.
+    /// </summary>
+    private static void AddHirePeople(ReferenceExport export, string basePayload, IReadOnlyDictionary<string, NpcReferenceId> ids,
+        List<NpcEntry> entries)
+    {
+        NpcReferenceId[] hired = [.. ids.Values.Where(reference => reference.HireSources.Length > 0).Distinct().OrderBy(reference => reference.Id, StringComparer.Ordinal)];
+        if (hired.Length == 0) return;
+        using JsonDocument hires = BasePackFiles.ReadSectionDocument(basePayload, "actorSpecsPartyHire");
+        Dictionary<string, JsonElement> specs = hires.RootElement.GetProperty("specs").EnumerateArray()
+            .ToDictionary(spec => spec.GetProperty("id").GetString()!, StringComparer.Ordinal);
+        foreach (NpcReferenceId reference in hired)
+        {
+            Dictionary<string, string> facts = [];
+            List<string> names = [];
+            foreach (string key in reference.HireSources)
+            {
+                // A hire key is the spec id and the gender: hire-knight-retainer-female.
+                int dash = key.LastIndexOf('-');
+                string specId = key[..dash], gender = key[(dash + 1)..];
+                if (gender is not ("male" or "female") || !specs.TryGetValue(specId, out JsonElement spec))
+                {
+                    export.Warn($"{reference.Id} names hire key '{key}', but no party-hire spec '{specId}' is hired as '{gender}'.");
+                    continue;
+                }
+                string role = spec.GetProperty("displayName").GetString()!;
+                JsonElement terms = spec.GetProperty("hireTerms");
+                string venue = terms.GetProperty("venue").GetString()!;
+                if (terms.TryGetProperty("guildFactionId", out JsonElement guild) && guild.ValueKind == JsonValueKind.Number) venue += $" (guild faction {guild.GetInt32()})";
+                Append(facts, "Hire", $"{role} ({specId}), {gender}");
+                Append(facts, "Hire template", spec.GetProperty("template").GetString()!);
+                Append(facts, "Hire venue", venue);
+                Append(facts, "Hire's race now", spec.TryGetProperty("race", out JsonElement race) && race.ValueKind == JsonValueKind.String
+                    ? race.GetString()! : "The hiring region's people");
+                Append(facts, "Hire's look now", CurrentLook(spec, gender) ?? "Its classic billboard pool");
+                names.Add($"{role} ({gender})");
+            }
+            if (names.Count == 0) continue;
+            int existing = entries.FindIndex(entry => entry.Id == reference.Id);
+            if (existing >= 0)
+            {
+                NpcEntry entry = entries[existing];
+                Dictionary<string, string> merged = new(entry.Facts);
+                foreach ((string fact, string value) in facts) merged[fact] = value;
+                entries[existing] = entry with { Facts = merged, Aliases = [.. entry.Aliases, .. reference.HireSources] };
+                continue;
+            }
+            facts["World use"] = "An authored hire character with no classic art. Its concept, splat character and art follow the people pipeline.";
+            entries.Add(new(reference.Id, reference.Name ?? string.Join(", ", names), "Hire character", [], [], facts, [], [.. reference.HireSources]));
+        }
+
+        static void Append(Dictionary<string, string> facts, string fact, string value) =>
+            facts[fact] = facts.TryGetValue(fact, out string? earlier) && earlier != value ? $"{earlier}; {value}" : value;
+
+        static string? CurrentLook(JsonElement spec, string gender) =>
+            !spec.TryGetProperty("look", out JsonElement look) ? null
+            : look.ValueKind == JsonValueKind.String ? look.GetString()
+            : look.TryGetProperty(gender, out JsonElement byGender) ? byGender.GetString() : null;
+    }
 
     /// <summary>
     /// Adds authored named cast individuals from <c>daggerfall.base/actors/specs/cast.json</c> whose faction ID is not

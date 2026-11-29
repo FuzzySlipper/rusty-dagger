@@ -347,7 +347,7 @@
 461 npc-479
 462 npc-480
 463 npc-481
-464 npc-482
+464 npc-482 hire-mercenary-male
 465 npc-483
 466 npc-484
 467 npc-485
@@ -363,3 +363,9 @@
 498 npc-493
 499 npc-494
 500 npc-495
+
+# 501–550 Authored hire characters: the intended looks of party hires that no classic sprite set depicts.
+# The primary key names the hire, hire-SPEC-GENDER. A classic record that a hire should look like carries that key instead.
+501 hire-knight-retainer-male | Knight retainer (male)
+502 hire-knight-retainer-female | Knight retainer (female)
+503 hire-orc-sellsword-male | Orc sellsword (male)
