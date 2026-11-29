@@ -391,16 +391,25 @@ internal sealed class DaggerfallEnemyBehaviorModule
     }
 
     /// <summary>
-    /// A changed decision: the fact that tells it, and the rest the enemy's activity holds for it, moving while it chases
-    /// or flees and idle once it stops.
+    /// A changed decision: the fact that tells it, and the rest the enemy's activity holds for it, which its strikes and
+    /// flinches return to: moving while pursuit walks it somewhere (chasing, searching, backing off, strafing, fleeing), and
+    /// idle while it stands (idle, at its attack, blocked, having lost its target). Death is its own line.
     /// </summary>
     private static void Transitioned(ActorState actor, EnemyBehaviorState previous, EnemyBehaviorState current, ulong generation,
         ulong simulationStep, FactBuffer<IProductFact> facts)
     {
         facts.Append(new EnemyBehaviorTransitionFact(actor.DurableId, previous, current, generation, simulationStep));
-        if (current == EnemyBehaviorState.Idle) actor.Activity.Rest(ActorActivityKind.Idle, generation, simulationStep);
-        else if (current is EnemyBehaviorState.Chase or EnemyBehaviorState.Flee) actor.Activity.Rest(ActorActivityKind.Move, generation, simulationStep);
+        if (RestFor(current) is { } rest) actor.Activity.Rest(rest, generation, simulationStep);
     }
+
+    /// <summary>The rest an enemy's activity holds in a behaviour state; none for death, which <c>ReactToDeath</c> writes.</summary>
+    internal static ActorActivityKind? RestFor(EnemyBehaviorState state) => state switch
+    {
+        EnemyBehaviorState.Chase or EnemyBehaviorState.Search or EnemyBehaviorState.Retreat or EnemyBehaviorState.Strafe
+            or EnemyBehaviorState.Flee => ActorActivityKind.Move,
+        EnemyBehaviorState.Dead => null,
+        _ => ActorActivityKind.Idle,
+    };
 
     /// <summary>One enemy's decision this step: control, target, pursuit with its motor, then the single action.</summary>
     private EnemyBehaviorState UpdateEnemy(ActorState actor, WorldPoint playerPosition, ulong generation, ulong simulationStep,

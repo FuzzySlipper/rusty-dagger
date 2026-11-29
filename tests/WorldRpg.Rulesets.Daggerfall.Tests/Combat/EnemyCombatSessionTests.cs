@@ -302,6 +302,49 @@ public sealed class EnemyCombatSessionTests
         Assert.Equal(resumedHealth, PlayerHealth(resumed));
     }
 
+    /// <summary>
+    /// Den #11228, R11228-1: a fighter that chases into reach rests standing at its attack, so its strike returns it to
+    /// its combat idle, not to the run it chased in on.
+    /// </summary>
+    [Fact]
+    public void A_strike_begun_at_the_end_of_a_chase_returns_the_fighter_to_its_idle()
+    {
+        List<string> releases = [];
+        (DaggerfallSession session, _, PerceptionFake perception) = VisibleEnemySession(releases, distance: 5d);
+        using DaggerfallSession disposable = session;
+        ActorState enemy = session.State.Actors.Get(HoldActor(1));
+        session.Update(new ProductUpdate(OuterUpdate(1), []));
+        Assert.Equal(EnemyBehaviorState.Chase, session.EnemyBehavior.LastEvidence[HoldActor(1)].State);
+        Assert.Equal(ActorActivityKind.Move, enemy.Activity.At(1, 1).Kind);
+
+        perception.Receipt = Receipt(new PerceptionPair((ulong)HoldActor(1), 1, 1d, 1d, PerceptionPairKind.Visible, 1d));
+        session.Update(new ProductUpdate(OuterUpdate(2), []));
+        Assert.Equal(EnemyBehaviorState.Attack, session.EnemyBehavior.LastEvidence[HoldActor(1)].State);
+        ActorActivity strike = enemy.Activity.At(1, 2);
+        Assert.Equal(ActorActivityKind.Strike, strike.Kind);
+
+        ulong after = strike.StartedStep + strike.Steps;
+        for (ulong step = 3; step <= after; step++) session.Update(new ProductUpdate(OuterUpdate(step), []));
+        Assert.Equal(EnemyBehaviorState.Attack, session.EnemyBehavior.LastEvidence[HoldActor(1)].State);
+        Assert.Equal(ActorActivityKind.Idle, enemy.Activity.At(1, after).Kind);
+    }
+
+    /// <summary>Den #11228: an enemy rests moving while pursuit walks it somewhere and idle while it stands; death is its own line.</summary>
+    [Theory]
+    [InlineData("Chase", ActorActivityKind.Move)]
+    [InlineData("Search", ActorActivityKind.Move)]
+    [InlineData("Retreat", ActorActivityKind.Move)]
+    [InlineData("Strafe", ActorActivityKind.Move)]
+    [InlineData("Flee", ActorActivityKind.Move)]
+    [InlineData("Idle", ActorActivityKind.Idle)]
+    [InlineData("Attack", ActorActivityKind.Idle)]
+    [InlineData("Blocked", ActorActivityKind.Idle)]
+    [InlineData("TargetLost", ActorActivityKind.Idle)]
+    [InlineData("Unloaded", ActorActivityKind.Idle)]
+    [InlineData("Dead", null)]
+    public void Each_behaviour_state_rests_moving_or_standing(string state, ActorActivityKind? rest) =>
+        Assert.Equal(rest, DaggerfallEnemyBehaviorModule.RestFor(Enum.Parse<EnemyBehaviorState>(state)));
+
     [Fact]
     public void An_enemy_that_loses_reach_before_the_damage_frame_cancels_its_swing()
     {
