@@ -1113,7 +1113,15 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
         {
             WorldPoint gateLocal = profileToLocal(gateAnchor);
             if (postLocal.HorizontalDistanceTo(gateLocal) > 0.05F)
-                actor.ApplyPose(new ActorPose(actor.Position, YawToward(postLocal, gateLocal)));
+            {
+                float gateYaw = YawToward(postLocal, gateLocal);
+                actor.ApplyPose(new ActorPose(actor.Position, gateYaw));
+                if (actor.Actor.TryGet<ActorOriginComponent>(out ActorOriginComponent? originComp)
+                    && !originComp.IsRelocated)
+                {
+                    originComp.RecordIdleWanderPose(WorldPoint.From(localToProfile(actor.Position.ToVector())), gateYaw);
+                }
+            }
         }
     }
 

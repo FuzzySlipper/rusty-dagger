@@ -790,11 +790,15 @@ public sealed class DaggerfallPopulationSessionTests
         long bankerId = bankerNpc.DurableId;
         int expectedMaxHp = merchant.RollDeterministicHealth(bankerId);
 
-        // 1. Party-staging path (MaterializeLedgerActorAt): join WithParty (sparse capture + unload), travel to awaySite, stage into 3D.
+        // 1. Party-staging path (MaterializeLedgerActorAt): join WithParty (sparse capture + unload), travel to awaySite
+        // (exterior arrival auto-stages WithParty companions per #11109), then board and exercise direct StagePartyMembers too.
         session.OverlandParties.JoinParty(bankerId, ActorPartyRole.Companion);
         Assert.False(session.State.Actors.TryGet(bankerId, out _));
         Assert.True(session.TryTransitionTo(awaySite.ProfileKey));
+        Assert.Equal([bankerId], session.OverlandParties.StagedPartyMemberIds);
 
+        Assert.Equal([bankerId], session.OverlandParties.BoardStagedPartyMembers());
+        Assert.False(session.State.Actors.TryGet(bankerId, out _));
         IReadOnlyList<long> stagedIds = session.OverlandParties.StagePartyMembers(awaySite, new WorldPoint(4f, 1f, 4f), 0f);
         Assert.Equal([bankerId], stagedIds);
         ActorState staged = session.State.Actors.Get(bankerId);
