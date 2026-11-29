@@ -2,6 +2,7 @@ using System.Numerics;
 using Rusty.Engine;
 using Rusty.Engine.Debugging;
 using WorldRpg.Kit;
+using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Presentation;
 using WorldRpg.Rulesets.Daggerfall.Content;
 
@@ -42,7 +43,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
     private bool yielded;
     private bool letGo;
 
-    public Appearance? Show(ulong id, long actor, int? mobileId, string? gender, string? lookId, string state, uint actionSequence, bool defeated, Color? tint, string? liveryKey)
+    public Appearance? Show(ulong id, long actor, int? mobileId, string? gender, string? lookId, ActorActivity activity, bool defeated, Color? tint, string? liveryKey)
     {
         if (yielded || !enabled || !refreshed() || splats is null || clips is null) return null;
         if (lookId is null && mobileId is null) return null;
@@ -56,7 +57,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
         {
             EnemySplatFigure figure = Open(splats, resolvedId, activeVariant, enemy, key, tint);
             crowd ??= new(animation);
-            return crowd.Show(id, actor, figure, state, actionSequence, defeated);
+            return crowd.Show(id, actor, figure, activity, defeated);
         }
         catch (Exception exception)
         {

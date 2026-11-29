@@ -344,6 +344,12 @@
       "archerLeadFraction": 1.0
     }
   },
+  "activity": {
+    "strikeSeconds": 0.8,
+    "shootSeconds": 1.0,
+    "castSeconds": 1.0,
+    "flinchSeconds": 0.5
+  },
   "attacks": {
     "powerThresholdSeconds": 0.2,
     "powerDamageMultiplier": 2,

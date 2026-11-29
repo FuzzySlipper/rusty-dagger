@@ -47,7 +47,6 @@ public sealed class RangedCombatSessionTests
         WorldRpg.Kit.Inventory.MechanicsInventoryCoordinator quiver = Assert.IsType<WorldRpg.Kit.Inventory.MechanicsInventoryCoordinator>(session.State.ActorInventories.InventoryFor(archer));
         double beforeHealth = PlayerHealth(session);
 
-        appearance.AdvanceReceiptForAll = CrossedMarker(1, markerId: AuthoredRangedMarker(archer));
         for (ulong step = 1; step <= 30; step++) session.Update(new ProductUpdate(OuterUpdate(step), []));
 
         Assert.Equal(beforeHealth, PlayerHealth(session));
@@ -77,13 +76,11 @@ public sealed class RangedCombatSessionTests
         double beforeHealth = PlayerHealth(session);
 
         // The line is clear at release; the wall is only there for the arrow already flying.
-        appearance.AdvanceReceiptForAll = CrossedMarker(1, markerId: AuthoredRangedMarker(archer));
-        session.Update(new ProductUpdate(OuterUpdate(1), []));
-        appearance.AdvanceReceiptForAll = null;
+        ulong next = RunToDamageFrame(session, 1);
         spatial.FloorHit = request => request.Direction.Y < -.5f
             ? default
             : default(SpatialHit) with { Present = true, Kind = SpatialHitKind.StaticMesh };
-        session.Update(new ProductUpdate(OuterUpdate(2), []));
+        session.Update(new ProductUpdate(OuterUpdate(next), []));
 
         Assert.Equal(beforeHealth, PlayerHealth(session));
         Assert.Contains("blocked by cover", session.Presentation.LastOutcome ?? string.Empty);
@@ -104,9 +101,7 @@ public sealed class RangedCombatSessionTests
         double separation = definitions.EnemyRanged.MinimumDistance + 2d;
         perception.Receipt = Receipt(new PerceptionPair((ulong)archer, 1, separation, 1d,
             PerceptionPairKind.Visible, 1d));
-        appearance.AdvanceReceiptForAll = CrossedMarker(1, markerId: AuthoredRangedMarker(archer));
-
-        session.Update(new ProductUpdate(OuterUpdate(1), []));
+        ulong next = RunToDamageFrame(session, 1);
         Appearance mesh = appearance.StaticMeshByPath[arrow.Path];
         AppearanceFact released = Assert.Single(appearance.Snapshots.Last(), fact =>
             ReferenceEquals(fact.Appearance, mesh));
@@ -116,14 +111,13 @@ public sealed class RangedCombatSessionTests
         // enemy decisions does not cancel a missile already in flight.
         perception.Receipt = Receipt(new PerceptionPair((ulong)archer, 1, separation, 0d,
             PerceptionPairKind.FacingRejected, 0d));
-        appearance.AdvanceReceiptForAll = null;
-        session.Update(new ProductUpdate(OuterUpdate(2), []));
+        session.Update(new ProductUpdate(OuterUpdate(next), []));
         AppearanceFact moving = Assert.Single(appearance.Snapshots.Last(), fact =>
             ReferenceEquals(fact.Appearance, mesh));
         Assert.Equal(released.ObjectId, moving.ObjectId);
         Assert.NotEqual(released.Transform.Translation, moving.Transform.Translation);
 
-        for (ulong step = 3; step <= 120; step++) session.Update(new ProductUpdate(OuterUpdate(step), []));
+        for (ulong step = next + 1; step <= next + 118; step++) session.Update(new ProductUpdate(OuterUpdate(step), []));
         Assert.DoesNotContain(appearance.Snapshots.Last(), fact => ReferenceEquals(fact.Appearance, mesh));
 
         // The mesh is drawn on the arrow's own line: it leaves the archer's eye, one step along by the
@@ -162,13 +156,12 @@ public sealed class RangedCombatSessionTests
         double healthBefore = session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health")).Current;
         // The archer sees the player at that separation, facing them, with the line clear.
         perception.Receipt = Receipt(new PerceptionPair(checked((ulong)archer), 1, separation, 1d, PerceptionPairKind.Visible, 1d));
-        // The swing is decided and released on its authored frame, but the arrow is still in flight.
-        appearance.AdvanceReceiptForAll = CrossedMarker(1, markerId: AuthoredRangedMarker(archer));
-        session.Update(new ProductUpdate(OuterUpdate(1), []));
+        // The shot is decided and released on its authored frame, but the arrow is still in flight.
+        ulong next = RunToDamageFrame(session, 1);
         Assert.Equal(healthBefore, session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health")).Current);
 
-        ulong arrivedStep = 1;
-        for (ulong step = 2; step <= 240 && session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health")).Current == healthBefore; step++)
+        ulong arrivedStep = next - 1;
+        for (ulong step = next; step <= next + 238 && session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health")).Current == healthBefore; step++)
         {
             session.Update(new ProductUpdate(OuterUpdate(step), []));
             arrivedStep = step;
@@ -219,13 +212,12 @@ public sealed class RangedCombatSessionTests
         double separation = definitions.EnemyRanged.MinimumDistance + 2d;
         perception.Receipt = Receipt(new PerceptionPair((ulong)archer, 1, separation, 1d,
             PerceptionPairKind.Visible, 1d));
-        appearance.AdvanceReceiptForAll = CrossedMarker(1, markerId: AuthoredRangedMarker(archer));
         double healthBefore = PlayerHealth(session);
 
-        // Release on the outer boundary after three admitted simulation steps. Every later update
+        // Release on the update whose three admitted simulation steps reach the release frame. Every later update
         // catches up three steps, and the arrow keeps its 25 m/s across each batch.
-        session.Update(new ProductUpdate(OuterUpdate(1) with { SimulationStep = 1, AdmittedStepCount = 3 }, []));
-        appearance.AdvanceReceiptForAll = null;
+        ulong next = RunToDamageFrame(session, 1, admitted: 3);
+        ulong released = next - 1;
         perception.Receipt = Receipt(new PerceptionPair((ulong)archer, 1, separation, 0d,
             PerceptionPairKind.FacingRejected, 0d));
         DaggerfallMissileVisual arrow = Assert.Single(inputs.ClassicPresentation.WorldVisuals,
@@ -235,7 +227,7 @@ public sealed class RangedCombatSessionTests
 
         // Each update carries the arrow three steps' flight at 25 m/s: the shot is still travelling after
         // fifteen admitted steps, and a flight that counted one step per update would still be well short.
-        for (ulong start = 4; start <= 13; start += 3)
+        for (ulong start = next; start <= next + 9; start += 3)
             session.Update(new ProductUpdate(OuterUpdate(start) with
             {
                 SimulationStep = start,
@@ -246,7 +238,7 @@ public sealed class RangedCombatSessionTests
             ReferenceEquals(fact.Appearance, appearance.StaticMeshByPath[arrow.Path]));
 
         ulong arrivalStep = 0;
-        for (ulong start = 16; start <= 100; start += 3)
+        for (ulong start = next + 12; start <= next + 96; start += 3)
         {
             session.Update(new ProductUpdate(OuterUpdate(start) with
             {
@@ -260,7 +252,7 @@ public sealed class RangedCombatSessionTests
             }
         }
 
-        Assert.InRange(arrivalStep, 18UL, 21UL);
+        Assert.InRange(arrivalStep - released, 15UL, 18UL);
         // One further admitted boundary gives the appearance owner a completed flight receipt and
         // retires the world mesh with that flight's identity.
         ulong afterArrival = checked(arrivalStep + 3);
@@ -312,13 +304,12 @@ public sealed class RangedCombatSessionTests
         perception.Receipt = Receipt(new PerceptionPair((ulong)archer, 1, separation, 1d, PerceptionPairKind.Visible, 1d));
         double healthBefore = session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health")).Current;
 
-        appearance.AdvanceReceiptForAll = CrossedMarker(1, markerId: AuthoredRangedMarker(archer));
-        session.Update(new ProductUpdate(OuterUpdate(1), []));
+        ulong next = RunToDamageFrame(session, 1);
         WorldPoint releaseAim = session.State.PlayerControl.Position!.Value;
         session.State.PlayerControl.Restore(new WorldPoint(releaseAim.X + 1f, releaseAim.Y, releaseAim.Z), default);
         // Do not start a later shot while the first one flies; this test isolates the first release.
-        appearance.AdvanceReceiptForAll = null;
-        for (ulong step = 2; step <= 240; step++) session.Update(new ProductUpdate(OuterUpdate(step), []));
+        perception.Receipt = Receipt(new PerceptionPair((ulong)archer, 1, separation, 0d, PerceptionPairKind.FacingRejected, 0d));
+        for (ulong step = next; step <= next + 238; step++) session.Update(new ProductUpdate(OuterUpdate(step), []));
 
         Assert.Equal(healthBefore, session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health")).Current);
         Assert.Contains("misses you", engine.PublishedField("lastOutcome"), StringComparison.OrdinalIgnoreCase);
@@ -459,11 +450,11 @@ public sealed class RangedCombatSessionTests
         List<string> releases = [];
         RulesetSavePayload saved;
         double healthAtRelease;
+        ulong next;
         using (DaggerfallSession original = CreateArcherSession(root, definitions, inputs, releases, out AppearanceFake appearance, out PerceptionFake perception))
         {
             perception.Receipt = Receipt(new PerceptionPair((ulong)HoldActor(5), 1, 8d, 1d, PerceptionPairKind.Visible, 1d));
-            appearance.AdvanceReceiptForAll = CrossedMarker(1, markerId: AuthoredRangedMarker(HoldActor(5)));
-            original.Update(new ProductUpdate(OuterUpdate(1), []));
+            next = RunToDamageFrame(original, 1);
             DaggerfallMissileVisual arrow = Assert.Single(inputs.ClassicPresentation.WorldVisuals,
                 visual => visual.MediaId == "visual.missile.arrow");
             Assert.Contains(appearance.Snapshots.Last(), fact =>
@@ -481,12 +472,12 @@ public sealed class RangedCombatSessionTests
         using DaggerfallSession resumed = DaggerfallSession.Restore(resumedEngine.Context, new(definitions, inputs, DaggerfallTuning.Defaults, composition), saved);
         DaggerfallMissileVisual restoredArrow = Assert.Single(inputs.ClassicPresentation.WorldVisuals,
             visual => visual.MediaId == "visual.missile.arrow");
-        resumed.Update(new ProductUpdate(OuterUpdate(2), []));
+        resumed.Update(new ProductUpdate(OuterUpdate(next), []));
         Assert.DoesNotContain(resumedAppearance.Snapshots.Last(), fact =>
             ReferenceEquals(fact.Appearance, resumedAppearance.StaticMeshByPath[restoredArrow.Path]));
         // The original release would arrive within this bound. A resumed session has no in-flight
         // record, so crossing that deadline cannot replay a shot from the discarded runtime queue.
-        for (ulong step = 3; step <= 240; step++) resumed.Update(new ProductUpdate(OuterUpdate(step), []));
+        for (ulong step = next + 1; step <= next + 238; step++) resumed.Update(new ProductUpdate(OuterUpdate(step), []));
 
         Assert.Equal(healthAtRelease, resumed.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health")).Current);
     }
@@ -680,20 +671,14 @@ public sealed class RangedCombatSessionTests
         double separation = definitions.EnemyRanged.MinimumDistance + 2d;
         perception.Receipt = Receipt(new PerceptionPair((ulong)archer, 1, separation, 1d,
             PerceptionPairKind.Visible, 1d));
-        appearance.AdvanceReceiptForAll = CrossedMarker(1, markerId: AuthoredRangedMarker(archer));
         double healthBefore = PlayerHealth(session);
-        session.Update(new ProductUpdate(OuterUpdate(1) with
-        {
-            SimulationStep = 1,
-            AdmittedStepCount = admittedStepCount,
-        }, []));
-        appearance.AdvanceReceiptForAll = null;
+        ulong next = RunToDamageFrame(session, 1, admitted: admittedStepCount);
         perception.Receipt = Receipt(new PerceptionPair((ulong)archer, 1, separation, 0d,
             PerceptionPairKind.FacingRejected, 0d));
         DaggerfallMissileVisual arrow = Assert.Single(inputs.ClassicPresentation.WorldVisuals,
             visual => visual.MediaId == "visual.missile.arrow");
 
-        for (ulong start = checked((ulong)admittedStepCount + 1); start <= 100; start = checked(start + admittedStepCount))
+        for (ulong start = next; start <= next + 100; start = checked(start + admittedStepCount))
         {
             session.Update(new ProductUpdate(OuterUpdate(start) with
             {
@@ -711,7 +696,7 @@ public sealed class RangedCombatSessionTests
                 }, []));
                 Assert.DoesNotContain(appearance.Snapshots.Last(), fact =>
                     ReferenceEquals(fact.Appearance, appearance.StaticMeshByPath[arrow.Path]));
-                return checked(arrivalStep - admittedStepCount);
+                return checked(arrivalStep - (next - 1));
             }
         }
 
@@ -753,5 +738,4 @@ public sealed class RangedCombatSessionTests
         request.Origin + request.Direction * distance, -request.Direction, distance, 0d, 0d, false, true);
 
     /// <summary>The damage marker the placed archer's authored ranged sequence publishes.</summary>
-    private static ulong AuthoredRangedMarker(long placedEntityId) => AuthoredMarker(placedEntityId, "rangedFrames");
 }

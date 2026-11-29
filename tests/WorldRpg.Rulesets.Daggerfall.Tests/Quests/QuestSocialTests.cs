@@ -119,9 +119,7 @@ public sealed class QuestSocialTests
         f.Perception.Responder = request => Receipt(request.Observers.ToArray().SelectMany(observer => request.Targets.ToArray()
             .Select(target => new PerceptionPair(observer.Entity, target.Entity, Vector3.Distance(observer.Origin, target.Center), 1, PerceptionPairKind.Visible, 1))).ToArray());
         f.Update();
-        ulong marker = checked((ulong)f.Inputs.MobileSprites[146].AttackSequences[0].SourceFrames.ToList().IndexOf(-1) + 1);
         session.Touches(DaggerfallActorIdentity.PlayerEntityId);
-        f.Appearance.AdvanceReceiptForAll = CrossedMarker(1, markerId: marker);
         // The guard's blow lands when its wind-up ends.
         for (ulong step = 0; step < WindUpEnd(10) && session.State.Crime.ScriptedCrime is not null; step++)
         {

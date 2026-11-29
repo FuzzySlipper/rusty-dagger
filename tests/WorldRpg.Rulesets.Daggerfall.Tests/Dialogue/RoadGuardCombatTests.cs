@@ -315,19 +315,10 @@ public sealed class RoadGuardCombatTests
         killer.Stats.GetStat(StatId.Parse("agility")).BaseValue = 100;
         killer.Stats.GetStat(StatId.Parse("strength")).BaseValue = 100;
         reloaded.Touches(guardNpc.DurableId);
-        int orcMobile = fixture.Definitions.RequireActor(new("orc")).MobileId!.Value;
-        NormalizedActorSprite orcSprite = fixture.ExteriorProfile.MobileSprites[orcMobile];
-        ulong[] orcMarkers = [.. orcSprite.AttackSequences
-            .Select(seq => seq.SourceFrames.ToList().IndexOf(-1))
-            .Where(idx => idx >= 0)
-            .Select(idx => checked((ulong)idx + 1))
-            .Distinct()];
         reloaded.EnemyBehavior.Overrides.SetTarget(killerId, guardNpc.DurableId);
         restoredHealth.SetCurrent(1d, clamp: true);
         for (ulong step = 3; step <= 180 && !restoredGuard.IsDefeated; step++)
         {
-            if (orcMarkers.Length > 0)
-                reloadedAppearance.AdvanceReceiptForAll = CrossedMarker(1, markerId: orcMarkers[(int)(step % (ulong)orcMarkers.Length)]);
             reloaded.Update(new ProductUpdate(OuterUpdate(step), []));
         }
         Assert.True(restoredGuard.IsDefeated,

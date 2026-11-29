@@ -254,9 +254,9 @@ public sealed class ActorSpritePresentationTests
     }
 
     /// <summary>
-    /// Den #11224: a standing billboard has no move or strike states of its own, and while the refreshed art draws its
-    /// refreshed sprite its classic one is never built; yet its actor's activity still reaches the depiction of its look:
-    /// it moves as it gives chase, strikes as it attacks and rests as it stops, with the look the depiction draws.
+    /// Den #11224, #11228: a standing billboard has no move or strike states of its own, and while the refreshed art draws
+    /// its refreshed sprite its classic one is never built; yet its actor's activity reaches the depiction of its look: it
+    /// moves as it gives chase, strikes and flinches, and returns to its rest by the activity's own length.
     /// </summary>
     [Fact]
     public void A_billboards_activity_reaches_its_looks_depiction_though_no_classic_sprite_plays_it()
@@ -280,20 +280,24 @@ public sealed class ActorSpritePresentationTests
         presentation.UseEffectArt(PresentationRecorder.Create().Service, AnimationRecorder.Create().Service, art, () => true);
         presentation.UseEnemySplats(() => fighters);
         presentation.AdmitActor(41, billboard.Standing((182, 17)));
-        string Shown()
+        string Shown(ulong step)
         {
-            presentation.AppendActorFacts([], actors, DaggerfallPresentationObjectIds.ActiveLocationSlot);
+            Draw(presentation, actors, step);
             return fighters.Shown[^1];
         }
-        Assert.Equal("npc-470:", Shown());
+        Assert.Equal("npc-470:Idle", Shown(1));
         Assert.DoesNotContain("person.png", graphics.OpenedResourcePaths);
-        presentation.React(new EnemyBehaviorTransitionFact(41, EnemyBehaviorState.Idle, EnemyBehaviorState.Chase, 1, 1), actors);
-        Assert.Equal("npc-470:move", Shown());
-        presentation.React(new EnemyAttackStartedFact(41, 1, WillHit: true, 1, 2), actors);
-        Assert.Equal("npc-470:primaryAttack#1", Shown() + "#" + fighters.Sequences[^1]);
-        Assert.Contains(presentation.TakeAttackImpacts(), impact => impact.AttackerId == 41);
-        presentation.React(new EnemyBehaviorTransitionFact(41, EnemyBehaviorState.Attack, EnemyBehaviorState.Idle, 1, 3), actors);
-        Assert.Equal("npc-470:idle", Shown());
+        hire.Activity.Rest(ActorActivityKind.Move, 1, 1);
+        Assert.Equal("npc-470:Move", Shown(1));
+        hire.Activity.Start(ActorActivityKind.Strike, 1, 2, steps: 3);
+        uint strike = hire.Activity.At(1, 2).Sequence;
+        Assert.Equal(("npc-470:Strike", strike), (Shown(2), fighters.Sequences[^1]));
+        Assert.Equal("npc-470:Strike", Shown(4));
+        hire.Activity.Start(ActorActivityKind.Flinch, 1, 4, steps: 2);
+        Assert.Equal("npc-470:Flinch", Shown(4));
+        Assert.Equal("npc-470:Flinch", Shown(5));
+        // Nothing but the activity's length returns it to its rest.
+        Assert.Equal("npc-470:Move", Shown(6));
         Assert.DoesNotContain("person.png", graphics.OpenedResourcePaths);
     }
 
@@ -333,10 +337,10 @@ public sealed class ActorSpritePresentationTests
     {
         internal List<string> Shown { get; } = [];
         internal List<uint> Sequences { get; } = [];
-        public Appearance? Show(ulong id, long actor, int? mobileId, string? gender, string? lookId, string state, uint actionSequence, bool defeated, Color? tint, string? liveryKey)
+        public Appearance? Show(ulong id, long actor, int? mobileId, string? gender, string? lookId, ActorActivity activity, bool defeated, Color? tint, string? liveryKey)
         {
-            Shown.Add($"{lookId}:{state}");
-            Sequences.Add(actionSequence);
+            Shown.Add($"{lookId}:{activity.Kind}");
+            Sequences.Add(activity.Sequence);
             return null;
         }
         public void Publishing() { }
@@ -481,17 +485,27 @@ public sealed class ActorSpritePresentationTests
         Assert.Equal(1, DaggerfallSiteAppearance.RelativeSector(0f, -MathF.Sin(twentyThree), -MathF.Cos(twentyThree)));
     }
 
+    /// <summary>Draws the actors after an outer update reaching <paramref name="step"/>, each sprite playing its actor's activity.</summary>
+    private static void Draw(DaggerfallSiteAppearance presentation, ActorsState actors, ulong step)
+    {
+        presentation.Advance(OuterUpdate(step));
+        presentation.AppendActorFacts([], actors, DaggerfallPresentationObjectIds.ActiveLocationSlot);
+    }
+
     [Fact]
-    public void Enemy_idle_transition_returns_to_the_authored_preferred_rest_state()
+    public void An_enemy_moving_then_idle_plays_its_move_then_its_authored_preferred_rest_state()
     {
         List<string> releases = [];
         using DaggerfallSiteAppearance presentation = new(MediaContent(releases), new AppearanceFake(releases), MediaInputs(preferredRestState: "ratIdle"));
+        using ActorsState actors = ActorsWithNpc(11, HealthyMechanics(), new WorldPoint(0f, 0f, 0f));
 
-        presentation.React(new EnemyBehaviorTransitionFact(11, EnemyBehaviorState.Idle, EnemyBehaviorState.Chase, 1, 1));
-        Assert.Equal("move", Visual(presentation).State);
-        presentation.React(new EnemyBehaviorTransitionFact(11, EnemyBehaviorState.Chase, EnemyBehaviorState.Idle, 1, 2));
+        actors.Get(11).Activity.Rest(ActorActivityKind.Move, 1, 1);
+        Draw(presentation, actors, 1);
+        Assert.Equal("move", Visual(presentation).ActiveState!.Name);
+        actors.Get(11).Activity.Rest(ActorActivityKind.Idle, 1, 2);
+        Draw(presentation, actors, 2);
 
-        Assert.Equal("ratIdle", Visual(presentation).State);
+        Assert.Equal("ratIdle", Visual(presentation).ActiveState!.Name);
     }
 
     [Fact]
@@ -505,13 +519,14 @@ public sealed class ActorSpritePresentationTests
 
         presentation.UpdateDirections(actors, new WorldPoint(0f, 0f, -1f));
         Assert.Equal(0u, appearance.SetFrameRequests.Last().FrameId);
-        presentation.React(new EnemyAttackStartedFact(11, 12, true, 1, 1));
+        actors.Get(11).Activity.Start(ActorActivityKind.Strike, 1, 1, steps: 10);
+        Draw(presentation, actors, 1);
         int playbackCount = appearance.PlaybackRequests.Count;
         appearance.AdvanceReceipts.Enqueue(new SpritePlaybackAdvanceResult(
             ReadOnlyMemory<SpritePlaybackMarkerCrossing>.Empty,
             new SpritePlaybackReadout(2, 0, SpritePlaybackState.Playing, 0d, 0, 1, false),
             true));
-        presentation.Advance(OuterUpdate(1));
+        presentation.Advance(OuterUpdate(2));
         presentation.UpdateDirections(actors, new WorldPoint(1f, 0f, 0f));
 
         Assert.Equal(playbackCount, appearance.PlaybackRequests.Count);
@@ -526,12 +541,13 @@ public sealed class ActorSpritePresentationTests
         using DaggerfallSiteAppearance presentation = new(MediaContent(releases), appearance, MediaInputs(primaryFrames: [1], directional: true, shortAttackDirection: true));
         using ActorsState actors = ActorsWithNpc(11, HealthyMechanics(), new WorldPoint(0f, 0f, 0f));
 
-        presentation.React(new EnemyAttackStartedFact(11, 12, true, 1, 1));
+        actors.Get(11).Activity.Start(ActorActivityKind.Strike, 1, 1, steps: 10);
+        Draw(presentation, actors, 1);
         appearance.AdvanceReceipts.Enqueue(new SpritePlaybackAdvanceResult(
             ReadOnlyMemory<SpritePlaybackMarkerCrossing>.Empty,
             new SpritePlaybackReadout(2, 0, SpritePlaybackState.Playing, 0d, 3, 1, false),
             true));
-        presentation.Advance(OuterUpdate(1));
+        presentation.Advance(OuterUpdate(2));
         int frameUpdates = appearance.SetFrameRequests.Count;
         presentation.UpdateDirections(actors, new WorldPoint(1f, 0f, 0f));
 
@@ -539,111 +555,59 @@ public sealed class ActorSpritePresentationTests
     }
 
     [Fact]
-    public void Attack_alternate_selection_is_keyed_by_stable_event_identity_and_respects_authored_weights()
+    public void A_strike_plays_the_attack_sequence_its_activity_drew()
     {
         List<string> releases = [];
-        ContentFake content = MediaContent(releases);
         AppearanceFake appearance = new(releases);
-        KeyedRandomFake random = KeyedRandomFake.Create(40);
-        DaggerfallSiteProfile favoredAlternate = MediaInputs(primaryChance: 60);
+        using DaggerfallSiteAppearance presentation = new(MediaContent(releases), appearance, MediaInputs());
+        using ActorsState actors = ActorsWithNpc(11, HealthyMechanics(), new WorldPoint(0f, 0f, 0f));
 
-        using (DaggerfallSiteAppearance first = new(content, appearance, favoredAlternate, random: random.Service))
-        {
-            first.React(new EnemyAttackStartedFact(11, 12, true, 7, 9));
-            SpritePlaybackCreateRequest selected = appearance.PlaybackRequests.Last();
-            Assert.Equal([3u], selected.Frames.Span.ToArray().Select(frame => frame.FrameId));
-
-            int beforeDuplicate = appearance.PlaybackRequests.Count;
-            first.React(new EnemyAttackStartedFact(11, 12, true, 7, 9));
-            Assert.Equal(beforeDuplicate, appearance.PlaybackRequests.Count);
-        }
-
-        AppearanceFake secondAppearance = new(releases);
-        using (DaggerfallSiteAppearance second = new(content, secondAppearance, MediaInputs(primaryChance: 20), random: KeyedRandomFake.Create(40).Service))
-        {
-            second.React(new EnemyAttackStartedFact(11, 12, true, 7, 9));
-            Assert.Equal([2u], secondAppearance.PlaybackRequests.Last().Frames.Span.ToArray().Select(frame => frame.FrameId));
-        }
-
-        Assert.Equal("daggerfall.media.attack-alternate.v1", random.Requests[0].Scope);
-        Assert.Single(random.Requests); // A start cannot choose the hit cue before an applied result.
+        actors.Get(11).Activity.Start(ActorActivityKind.Strike, 1, 1, steps: 10, variant: 1);
+        Draw(presentation, actors, 1);
+        Assert.Equal([3u], appearance.PlaybackRequests.Last().Frames.Span.ToArray().Select(frame => frame.FrameId));
+        actors.Get(11).Activity.Start(ActorActivityKind.Strike, 1, 2, steps: 10, variant: 0);
+        Draw(presentation, actors, 2);
+        Assert.Equal([2u], appearance.PlaybackRequests.Last().Frames.Span.ToArray().Select(frame => frame.FrameId));
+        // Drawn again on the same activity, the strike plays on.
+        int playing = appearance.PlaybackRequests.Count;
+        Draw(presentation, actors, 3);
+        Assert.Equal(playing, appearance.PlaybackRequests.Count);
     }
 
     [Fact]
-    public void A_ranged_attack_plays_its_published_ranged_state_without_the_melee_roll()
+    public void A_shot_plays_its_published_ranged_state()
     {
         List<string> releases = [];
-        ContentFake content = MediaContent(releases);
         AppearanceFake appearance = new(releases);
-        KeyedRandomFake random = KeyedRandomFake.Create(40);
-        using DaggerfallSiteAppearance presentation = new(content, appearance, MediaInputs(rangedFrames: [3, 2, 0, 0, 0, -1, 1, 1, 2, 3]), random: random.Service);
+        using DaggerfallSiteAppearance presentation = new(MediaContent(releases), appearance, MediaInputs(rangedFrames: [3, 2, 0, 0, 0, -1, 1, 1, 2, 3]));
+        using ActorsState actors = ActorsWithNpc(11, HealthyMechanics(), new WorldPoint(0f, 0f, 0f));
 
-        presentation.React(new EnemyAttackStartedFact(11, 12, true, 7, 9) { Ranged = true });
+        actors.Get(11).Activity.Start(ActorActivityKind.Shoot, 1, 1, steps: 10);
+        Draw(presentation, actors, 1);
 
-        // An admitted ranged attack selects the published ranged sequence; its authored
-        // frame order plays verbatim, and the marker step becomes the playback marker the donor
-        // launches its missile on, with no alternate roll drawn.
-        Assert.Equal("rangedAttack1", Visual(presentation).State);
+        // The ranged sequence's authored frame order plays verbatim, and its marker step is the playback marker the donor
+        // launches its missile on.
+        Assert.Equal("rangedAttack1", Visual(presentation).ActiveState!.Name);
         SpritePlaybackCreateRequest request = appearance.PlaybackRequests.Last();
         Assert.Equal(new uint[] { 3, 2, 0, 0, 0, 1, 1, 2, 3 }, request.Frames.Span.ToArray().Select(frame => frame.FrameId).ToArray());
         Assert.Equal([new SpritePlaybackMarker(6, 5)], request.Markers.Span.ToArray());
-        Assert.DoesNotContain(random.Requests, request => request.Scope == "daggerfall.media.attack-alternate.v1");
     }
 
     [Fact]
-    public void A_mobile_without_a_ranged_declaration_keeps_playing_its_melee_pool()
+    public void A_mobile_without_a_ranged_declaration_shoots_with_its_melee_pool()
     {
         List<string> releases = [];
-        ContentFake content = MediaContent(releases);
         AppearanceFake appearance = new(releases);
-        using DaggerfallSiteAppearance presentation = new(content, appearance, MediaInputs(primaryFrames: [0, -1, 1], includeAlternate: false));
+        using DaggerfallSiteAppearance presentation = new(MediaContent(releases), appearance, MediaInputs(primaryFrames: [0, -1, 1], includeAlternate: false));
+        using ActorsState actors = ActorsWithNpc(11, HealthyMechanics(), new WorldPoint(0f, 0f, 0f));
 
-        presentation.React(new EnemyAttackStartedFact(11, 12, true, 7, 9) { Ranged = true });
+        actors.Get(11).Activity.Start(ActorActivityKind.Shoot, 1, 1, steps: 10);
+        Draw(presentation, actors, 1);
 
-        Assert.Equal("primaryAttack", Visual(presentation).State);
+        Assert.Equal("primaryAttack", Visual(presentation).ActiveState!.Name);
         SpritePlaybackCreateRequest request = appearance.PlaybackRequests.Last();
         Assert.Equal(new uint[] { 2, 3 }, request.Frames.Span.ToArray().Select(frame => frame.FrameId).ToArray());
         Assert.Equal([new SpritePlaybackMarker(2, 1)], request.Markers.Span.ToArray());
-    }
-
-    [Fact]
-    public void Marker_crossings_are_consumed_once_without_emitting_a_second_combat_presentation()
-    {
-        List<string> releases = [];
-        ContentFake content = MediaContent(releases);
-        AppearanceFake appearance = new(releases);
-        AudioRecorder audio = AudioRecorder.Create();
-        appearance.AdvanceReceipts.Enqueue(new SpritePlaybackAdvanceResult(
-            new[] { new SpritePlaybackMarkerCrossing(2, 3, 1, 0, 1) },
-            new SpritePlaybackReadout(3, 1, SpritePlaybackState.Playing, 0D, 0, 1, false),
-            true));
-        appearance.AdvanceReceipts.Enqueue(new SpritePlaybackAdvanceResult(
-            new[] { new SpritePlaybackMarkerCrossing(2, 3, 1, 0, 1) },
-            new SpritePlaybackReadout(3, 1, SpritePlaybackState.Playing, 0D, 0, 2, false),
-            true));
-
-        using DaggerfallSiteAppearance presentation = new(content, appearance, MediaInputs(primaryFrames: [0, -1, 1]), audio.Service);
-        presentation.React(new EnemyAttackStartedFact(11, 12, true, 3, 4));
-        int playbacksBefore = appearance.PlaybackRequests.Count;
-        int audioBefore = audio.Emits.Count;
-
-        presentation.Advance(OuterUpdate(1));
-        presentation.Advance(OuterUpdate(2));
-
-        Assert.Equal(playbacksBefore, appearance.PlaybackRequests.Count);
-        // The marker admits one strike. No hit is audible until the ruleset applies it.
-        Assert.Equal(audioBefore, audio.Emits.Count);
-        AttackImpactNotice impact = Assert.Single(presentation.TakeAttackImpacts());
-        Assert.False(impact.Expired);
-        Assert.Equal(11, impact.AttackerId);
-        Assert.Equal(12, impact.TargetId);
-        Assert.Empty(presentation.TakeAttackImpacts());
-        FieldInfo actorsField = typeof(DaggerfallSiteAppearance).GetField("actors", BindingFlags.Instance | BindingFlags.NonPublic)!;
-        System.Collections.IDictionary visuals = (System.Collections.IDictionary)actorsField.GetValue(presentation)!;
-        object visual = visuals[11L]!;
-        FieldInfo crossingField = visual.GetType().GetField("<LastMarkerCrossing>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!;
-        ulong consumed = (ulong)crossingField.GetValue(visual)!;
-        Assert.Equal((ulong)1, consumed);
     }
 
     [Fact]
@@ -677,47 +641,63 @@ public sealed class ActorSpritePresentationTests
     }
 
     [Fact]
-    public void Completed_one_shot_returns_to_rest_on_the_next_distinct_outer_update_even_when_engine_does_not_advance()
+    public void A_one_shot_returns_to_rest_by_its_activitys_length_not_by_its_sprites_playback()
     {
         List<string> releases = [];
-        ContentFake content = MediaContent(releases);
         AppearanceFake appearance = new(releases);
-        using DaggerfallSiteAppearance presentation = new(content, appearance, MediaInputs());
-        presentation.React(new EnemyAttackStartedFact(11, 12, true, 7, 9) { Ranged = true });
-        int beforeCompletion = appearance.PlaybackRequests.Count;
-        appearance.AdvanceReceipts.Enqueue(new SpritePlaybackAdvanceResult(
+        using DaggerfallSiteAppearance presentation = new(MediaContent(releases), appearance, MediaInputs());
+        using ActorsState actors = ActorsWithNpc(11, HealthyMechanics(), new WorldPoint(0f, 0f, 0f));
+        actors.Get(11).Activity.Start(ActorActivityKind.Strike, 1, 1, steps: 3);
+        Draw(presentation, actors, 1);
+        int striking = appearance.PlaybackRequests.Count;
+
+        // The Engine reports the swing's frames done at once; the sprite holds its last until the strike's steps pass.
+        appearance.AdvanceReceiptForAll = new SpritePlaybackAdvanceResult(
             ReadOnlyMemory<SpritePlaybackMarkerCrossing>.Empty,
             new SpritePlaybackReadout(2, 0, SpritePlaybackState.Completed, 0D, 0, 1, true),
-            true));
-        appearance.AdvanceReceipts.Enqueue(new SpritePlaybackAdvanceResult(
+            true);
+        Draw(presentation, actors, 2);
+        Draw(presentation, actors, 3);
+        Assert.Equal(striking, appearance.PlaybackRequests.Count);
+
+        Draw(presentation, actors, 4);
+        Assert.Equal(striking + 1, appearance.PlaybackRequests.Count);
+        Assert.Equal("idle", Visual(presentation).ActiveState!.Name);
+    }
+
+    [Fact]
+    public void A_flinch_a_blow_holds_plays_its_hurt_frames_again_until_it_ends()
+    {
+        List<string> releases = [];
+        AppearanceFake appearance = new(releases);
+        using DaggerfallSiteAppearance presentation = new(MediaContent(releases), appearance, MediaInputs());
+        using ActorsState actors = ActorsWithNpc(11, HealthyMechanics(), new WorldPoint(0f, 0f, 0f));
+        actors.Get(11).Activity.Start(ActorActivityKind.Flinch, 1, 1, steps: 3);
+        Draw(presentation, actors, 1);
+        Assert.Equal("hurt", Visual(presentation).ActiveState!.Name);
+        int flinching = appearance.PlaybackRequests.Count;
+
+        appearance.AdvanceReceiptForAll = new SpritePlaybackAdvanceResult(
             ReadOnlyMemory<SpritePlaybackMarkerCrossing>.Empty,
-            new SpritePlaybackReadout(2, 0, SpritePlaybackState.Completed, 0D, 0, 2, true),
-            false));
-
-        presentation.Advance(OuterUpdate(1));
-        Assert.Equal(beforeCompletion, appearance.PlaybackRequests.Count);
-
-        presentation.Advance(OuterUpdate(2));
-        Assert.Equal(beforeCompletion + 1, appearance.PlaybackRequests.Count);
-        Assert.Equal([0u], appearance.PlaybackRequests.Last().Frames.Span.ToArray().Select(frame => frame.FrameId));
-        int advancesAfterRest = appearance.AdvanceRequests.Count;
-
-        presentation.Advance(OuterUpdate(2));
-        Assert.Equal(advancesAfterRest, appearance.AdvanceRequests.Count);
-        Assert.Equal(beforeCompletion + 1, appearance.PlaybackRequests.Count);
+            new SpritePlaybackReadout(1, 0, SpritePlaybackState.Completed, 0D, 0, 1, true),
+            true);
+        Draw(presentation, actors, 2);
+        Assert.Equal((flinching + 1, "hurt"), (appearance.PlaybackRequests.Count, Visual(presentation).ActiveState!.Name));
+        Draw(presentation, actors, 4);
+        Assert.Equal("idle", Visual(presentation).ActiveState!.Name);
     }
 
     [Fact]
     public void Trailing_attack_marker_is_rejected_before_engine_playback_creation()
     {
         List<string> releases = [];
-        ContentFake content = MediaContent(releases);
         AppearanceFake appearance = new(releases);
-        DaggerfallSiteProfile inputs = MediaInputs(primaryFrames: [0, -1]);
-        using DaggerfallSiteAppearance presentation = new(content, appearance, inputs);
+        using DaggerfallSiteAppearance presentation = new(MediaContent(releases), appearance, MediaInputs(primaryFrames: [0, -1]));
+        using ActorsState actors = ActorsWithNpc(11, HealthyMechanics(), new WorldPoint(0f, 0f, 0f));
         int before = appearance.PlaybackRequests.Count;
+        actors.Get(11).Activity.Start(ActorActivityKind.Strike, 1, 1, steps: 3);
 
-        Assert.Throws<InvalidOperationException>(() => presentation.React(new EnemyAttackStartedFact(11, 12, true, 7, 9)));
+        Assert.Throws<InvalidOperationException>(() => Draw(presentation, actors, 1));
         Assert.Equal(before, appearance.PlaybackRequests.Count);
     }
 
@@ -739,47 +719,6 @@ public sealed class ActorSpritePresentationTests
         Assert.All(frames, frame => Assert.True(frame.HasSize));
         Assert.Equal(crops.Select(crop => crop.DisplaySize), frames.Select(frame => (Vector2?)frame.Size));
         Assert.Equal(Vector2.One, appearance.SpriteRequests.Single().Size);
-    }
-
-    [Fact]
-    public void Non_advanced_receipts_cannot_consume_markers_or_complete_a_one_shot()
-    {
-        List<string> releases = [];
-        ContentFake content = MediaContent(releases);
-        AppearanceFake appearance = new(releases);
-        AudioRecorder audio = AudioRecorder.Create();
-        using DaggerfallSiteAppearance presentation = new(content, appearance, MediaInputs(primaryFrames: [0, -1, 1]), audio.Service);
-        presentation.React(new EnemyAttackStartedFact(11, 12, true, 2, 3));
-        appearance.AdvanceReceipts.Enqueue(new SpritePlaybackAdvanceResult(
-            new[] { new SpritePlaybackMarkerCrossing(2, 3, 1, 0, 1) },
-            new SpritePlaybackReadout(3, 1, SpritePlaybackState.Completed, 0D, 0, 1, true),
-            false));
-
-        presentation.Advance(OuterUpdate(1));
-
-        DaggerfallSiteAppearance.ActorVisual visual = Visual(presentation);
-        Assert.Equal((ulong)0, visual.LastMarkerCrossing);
-        Assert.False(visual.CompletedOuterUpdate);
-        Assert.Empty(audio.Emits);
-    }
-
-    [Fact]
-    public void Missed_attack_markers_never_emit_hit_variants()
-    {
-        List<string> releases = [];
-        ContentFake content = MediaContent(releases);
-        AppearanceFake appearance = new(releases);
-        AudioRecorder audio = AudioRecorder.Create();
-        using DaggerfallSiteAppearance presentation = new(content, appearance, MediaInputs(primaryFrames: [0, -1, 1]), audio.Service);
-        presentation.React(new EnemyAttackStartedFact(11, 12, false, 2, 3));
-        appearance.AdvanceReceipts.Enqueue(new SpritePlaybackAdvanceResult(
-            new[] { new SpritePlaybackMarkerCrossing(2, 3, 1, 0, 1) },
-            new SpritePlaybackReadout(3, 1, SpritePlaybackState.Playing, 0D, 0, 1, false),
-            true));
-
-        presentation.Advance(OuterUpdate(1));
-
-        Assert.DoesNotContain(audio.Emits, emitted => emitted.SignalId.Contains("hit", StringComparison.Ordinal));
     }
 
     [Fact]

@@ -79,7 +79,7 @@ public sealed class EnemyTacticEquivalenceTests
         spatial.KeepPosition = true;
         PerceptionFake perception = PerceptionFake.Create();
         // Every playback completes as it advances, so a swing or shot clears and the next can begin.
-        AppearanceFake appearance = new(releases) { AdvanceReceiptForAll = CompletedMarker(1) };
+        AppearanceFake appearance = new(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, appearance, perception.Service,
             random: HashedRandom.Create());
         ProductInputConfiguration input = new(default, default, ReadOnlyMemory<ProductInputDescriptor>.Empty, ReadOnlyMemory<ProductInputMapping>.Empty);

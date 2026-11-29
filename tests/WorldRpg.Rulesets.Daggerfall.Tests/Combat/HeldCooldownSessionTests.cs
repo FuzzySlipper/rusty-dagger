@@ -132,10 +132,8 @@ public sealed class HeldCooldownSessionTests
         session.Touches(DaggerfallActorIdentity.PlayerEntityId);
 
         // Decided on step 1, the blow is due when the Engine's count reaches the wind-up's end.
-        appearance.AdvanceReceiptForAll = CrossedMarker(1, markerId: AuthoredMeleeMarker(HoldActor(1)));
         Tick([]);
         Assert.Equal(EnemyBehaviorState.Attack, session.EnemyBehavior.LastEvidence[HoldActor(1)].State);
-        appearance.AdvanceReceiptForAll = null;
         while (clock.Next < 5) Tick([]);
 
         hold(session, Tick, () => clock.Facts());

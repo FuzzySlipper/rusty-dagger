@@ -122,7 +122,7 @@ public sealed class ScoredEnemySessionTests
             Spatial = SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases);
             PerceptionFake perception = PerceptionFake.Create();
             // Every playback completes as it advances, so a swing or shot clears and the next can begin.
-            AppearanceFake appearance = new(releases) { AdvanceReceiptForAll = CompletedMarker(1) };
+            AppearanceFake appearance = new(releases);
             EngineContextFake engine = EngineContextFake.Create(content, Spatial.Service, appearance, perception.Service);
             Session = DaggerfallSession.StartNew(engine.Context, new(TestPayload.Definitions, inputs, DaggerfallTuning.Defaults));
             // The Engine sees every pair at its distance, and every walk arrives where it was going in one step.

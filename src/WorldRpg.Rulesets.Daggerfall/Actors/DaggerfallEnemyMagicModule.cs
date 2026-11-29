@@ -59,6 +59,7 @@ internal sealed class DaggerfallEnemyMagicModule
     private readonly Func<long, DaggerfallActorDefinition?> _definition;
     private readonly Func<long, WorldPoint, PursuitTarget, bool> _laneClear;
     private readonly Func<DaggerfallEnemySpellAttempt, DaggerfallCastResult> _execute;
+    private readonly DaggerfallActorActivities _activities;
     private readonly Dictionary<long, DaggerfallEnemySpellEvidence> _last = [];
 
     internal DaggerfallEnemyMagicModule(
@@ -69,7 +70,8 @@ internal sealed class DaggerfallEnemyMagicModule
         Func<long, DaggerfallActorDefinition?> definition,
         Func<int, DaggerfallMobileDefinition?> mobileCatalog,
         Func<long, WorldPoint, PursuitTarget, bool> laneClear,
-        Func<DaggerfallEnemySpellAttempt, DaggerfallCastResult> execute)
+        Func<DaggerfallEnemySpellAttempt, DaggerfallCastResult> execute,
+        DaggerfallActorActivities activities)
     {
         _spells = spells ?? throw new ArgumentNullException(nameof(spells));
         _catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
@@ -79,6 +81,7 @@ internal sealed class DaggerfallEnemyMagicModule
         _mobileCatalog = mobileCatalog ?? throw new ArgumentNullException(nameof(mobileCatalog));
         _laneClear = laneClear ?? throw new ArgumentNullException(nameof(laneClear));
         _execute = execute ?? throw new ArgumentNullException(nameof(execute));
+        _activities = activities ?? throw new ArgumentNullException(nameof(activities));
     }
 
     internal IReadOnlyDictionary<long, DaggerfallEnemySpellEvidence> LastEvidence => _last;
@@ -184,6 +187,7 @@ internal sealed class DaggerfallEnemyMagicModule
             generation, simulationStep);
         // A cast that reached no one is still a released, paid action (a contact touch that met no body).
         bool admitted = result.Outcome is DaggerfallCastOutcome.Released or DaggerfallCastOutcome.DeliveryCompleted or DaggerfallCastOutcome.Missed;
+        if (admitted) _activities.Cast(attempt.ActorId);
         gates?.Add(new(Policy, "cast", admitted ? DaggerfallGateOutcome.Passed : DaggerfallGateOutcome.Refused, result.Outcome.ToString(),
             [new("intended", intended), .. result.Bundle is { } bundle ? [new DaggerfallGateValue("sequence", bundle.Sequence)] : Array.Empty<DaggerfallGateValue>()]));
         return admitted;

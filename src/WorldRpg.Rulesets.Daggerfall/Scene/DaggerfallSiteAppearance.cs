@@ -153,18 +153,11 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
     private readonly Dictionary<RangedShotIdentity, ulong> arrowVisualEntityIds = [];
     private readonly List<EffectVisual> effects = [];
     private ViewmodelVisual? viewmodel;
-    // The next swing may select any authored strike. Report a bounded observation window
-    // covering its longest animation at the current ruleset tick rate (or authored fallback).
-    /// <summary>
-    /// Reports an enemy hit swing whose authored damage frame has not been consumed yet.
-    /// The session uses this presentation-owned state to keep post-enemy actions behind the
-    /// same admitted animation boundary; it does not mirror combat health or create a second
-    /// combat queue.
-    /// </summary>
-    internal bool HasPendingEnemyHitTarget(long targetId) => actors.Values.Any(visual =>
-        visual.ActiveAttack is { Identity.Target: var target, Identity.Attacker: var attacker, Identity.Outcome: "hit", ImpactReported: false }
-        && target == targetId
-        && attacker != DaggerfallActorIdentity.PlayerEntityId);
+    /// <summary>The admitted step the last outer update reached, at which each actor's activity is drawn.</summary>
+    private (ulong Generation, ulong Step) drawnStep;
+
+    /// <summary>The classic sprite an actor was admitted with, whose sequences time its activity; null when it has no appearance here.</summary>
+    internal NormalizedActorSprite? ClassicSprite(long entityId) => actors.TryGetValue(entityId, out ActorVisual? visual) ? visual.Sprite : null;
 
     /// <summary>
     /// Registers a product-owned visual coordinator to contribute facts to this class's one
@@ -195,7 +188,6 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
     private readonly HashSet<PresentationEventIdentity> deliveredEvents = [];
     private readonly HashSet<PresentationEventIdentity> appliedImpacts = [];
     private readonly HashSet<(string Instance, DaggerfallEffectOutcomeKind Kind, ulong Generation, ulong Step)> effectFeedback = [];
-    private readonly List<AttackImpactNotice> attackImpacts = [];
     private readonly List<SpriteAtlas> atlases = [];
     // Each treasure pile's classic atlas, opened the first time classic art draws that pile.
     private readonly Dictionary<int, SpriteAtlas> groundContainerAtlases = [];
@@ -591,19 +583,23 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
             // The look's refreshed depiction draws where the art has one: a people character, else a fighting character
             // (named by the look, or bound to the classic mobile), else the classic sprite. A person walks while it wanders
             // or moves as its activity says.
+            ActorActivity activity = actor.Activity.At(drawnStep.Generation, drawnStep.Step);
             bool walking = !sleeping
                 && (actor.Actor.TryGet<WanderMemoryComponent>(out WanderMemoryComponent? wander) && IWalkerCrowd.Walks(wander.State)
-                    || visual.State == "move");
+                    || activity.Kind == ActorActivityKind.Move);
             Appearance? rigged = !actor.IsDefeated && render is not null
                 ? peopleRigs()?.Show(id, actor.DurableId, visual.Sprite.Size.Y, walking) : null;
             Appearance? enemyRigged = rigged is null && render is not null
-                ? enemySplats()?.Show(id, actor.DurableId, render.Spec.MobileId, render.Spec.Gender, render.Spec.LookId, visual.State, visual.ActionSequence, actor.IsDefeated, render.Spec.Tint, render.Spec.LiveryKey)
+                ? enemySplats()?.Show(id, actor.DurableId, render.Spec.MobileId, render.Spec.Gender, render.Spec.LookId, activity, actor.IsDefeated, render.Spec.Tint, render.Spec.LiveryKey)
                 : null;
             Appearance? chosen = rigged ?? enemyRigged ?? (actor.IsDefeated
                 ? DrawnCorpse(visual)
                 : sleeping
                     ? DrawnSleeping(visual)
                     : DrawnLive(visual));
+            // The classic sprite plays the activity it is drawn in; drawn as anything else, it starts over when it is next drawn.
+            if (chosen is not null && chosen == visual.Live) PlayActivity(visual, activity);
+            else visual.PlayedActivity = null;
             if (chosen is null) continue;
             Transform transform = ComposeActorTransform(actor, rigged is not null || enemyRigged is not null, chosen == visual.CorpseMesh,
                 visual.CorpseMeshScale, visual.Sprite.Size.Y, sleeping, sleepingOnBed);
@@ -645,11 +641,7 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
     /// <summary>Resident actor reactions without duplicating the active projection's global audio and effects.</summary>
     internal void ReactResidentActor(IProductFact fact, ActorsState state)
     {
-        switch (fact)
-        {
-            case AttackHitFact { FullyAbsorbed: false } hit: StartState(hit.TargetId, "hurt", null); break;
-            case ActorDiedFact or EnemyBehaviorTransitionFact: React(fact, state); break;
-        }
+        if (fact is ActorDiedFact) React(fact, state);
     }
 
     /// <summary>
@@ -834,9 +826,8 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
                 StartWeaponAction("idle");
                 break;
             case EnemyAttackStartedFact started:
-                // An enemy swing starts here; its consequence arrives later, when the
-                // authored damage frame is reached. A sequence with no damage frame
-                // resolves inside this same update instead of never landing.
+                // An enemy swing sounds as it starts; the actor's activity plays it, and combat lands it on the activity's
+                // clock.
                 PresentationEventIdentity startEvent = Event(started.AttackerId, started.TargetId, started.OriginatingGeneration, started.OriginatingSimulationStep, started.WillHit ? "hit" : "miss");
                 if (deliveredEvents.Contains(startEvent)) break;
                 deliveredEvents.Add(startEvent);
@@ -845,15 +836,9 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
                     && CanVoice(attackingVisual.Sprite.Feedback)
                     && DrawCue(startEvent, "attack", 1, 100) <= audioTuning.AttackCueChancePercent)
                     EmitAtActor(attackingVisual.Sprite.Feedback!.AttackCue, startEvent, started.AttackerId, actorState);
-                if (!StartAttack(started.AttackerId, started.TargetId, started.OriginatingGeneration, started.OriginatingSimulationStep, startEvent, started.Ranged))
-                    attackImpacts.Add(new AttackImpactNotice(started.AttackerId, started.TargetId, started.OriginatingGeneration, started.OriginatingSimulationStep, Expired: false));
                 break;
             case AttackHitFact hit:
                 PresentationEventIdentity hitEvent = Event(hit.AttackerId, hit.TargetId, hit.OriginatingGeneration, hit.OriginatingSimulationStep, "hit");
-                // A player swing has no separate start fact, so its presentation begins
-                // here. An enemy swing already began, and must not restart playback.
-                if (hit.AttackerId == DaggerfallActorIdentity.PlayerEntityId && deliveredEvents.Add(hitEvent))
-                    StartAttack(hit.AttackerId, hit.TargetId, hit.OriginatingGeneration, hit.OriginatingSimulationStep, hitEvent);
                 if (!appliedImpacts.Add(hitEvent)) break;
                 // Armour that took the whole blow sounds the strike landing, without a flesh hit's pitch, hurt or blood.
                 if (hit.FullyAbsorbed) { EmitOutcomeCue(DaggerfallOutcomeCue.Absorbed, hitEvent, hit.AttackerId, hit.TargetId, hit.Feedback.Weapon, actorState); break; }
@@ -868,7 +853,6 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
                 EmitAtActor(SelectHitCue(hitEvent, hit.Feedback.Weapon), hitEvent,
                     hit.TargetId == DaggerfallActorIdentity.PlayerEntityId ? hit.AttackerId : hit.TargetId,
                     actorState, pitch: audioTuning.ContactPitch);
-                StartState(hit.TargetId, "hurt", null);
                 if (hit.TargetId != DaggerfallActorIdentity.PlayerEntityId && actorState is not null) SpawnBlood(hit, hitEvent, actorState);
                 break;
             case AttackNegatedFact negated:
@@ -876,10 +860,6 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
                 if (!appliedImpacts.Add(negatedEvent)) break;
                 EmitOutcomeCue(negated.Negation == HarmNegation.Deflected ? DaggerfallOutcomeCue.Deflected : DaggerfallOutcomeCue.Absorbed,
                     negatedEvent, negated.AttackerId, negated.TargetId, negated.Feedback.Weapon, actorState);
-                break;
-            case ActorStruckFact { Reaction.HoldSeconds: > 0d } struck when actors.TryGetValue(struck.TargetId, out ActorVisual? struckVisual)
-                && struckVisual.Sprite.States.TryGetValue("hurt", out NormalizedSpriteState? hurt):
-                struckVisual.HurtRepeats = (int)(struck.Reaction.HoldSeconds * hurt.EffectiveFramesPerSecond / Math.Max(1, hurt.SelectOrientation(0).Count));
                 break;
             case AttackWhiffedFact whiff:
                 PresentationEventIdentity whiffEvent = Event(whiff.AttackerId, whiff.TargetId ?? 0, whiff.OriginatingGeneration, whiff.OriginatingSimulationStep, "whiff");
@@ -891,15 +871,6 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
                 break;
             case ActorDiedFact died:
                 TransitionToCorpse(died.ActorId);
-                break;
-            case EnemyBehaviorTransitionFact transition:
-                // A changed range/quiver can select movement while the accepted shot is still
-                // awaiting its release frame. Kit's pending attack, not the next AI choice,
-                // decides whether that animation is still live.
-                if (actorState?.TryGet(transition.ActorId, out var acting) == true
-                    && acting.Actor.TryGet<AttackState>(out var attackState) && attackState.Pending is not null) break;
-                if (transition.Current == EnemyBehaviorState.Idle && actors.TryGetValue(transition.ActorId, out ActorVisual? visual)) EnsureRestState(transition.ActorId, PreferredRestState(visual.Sprite));
-                else if (transition.Current is EnemyBehaviorState.Chase or EnemyBehaviorState.Flee) EnsureRestState(transition.ActorId, "move");
                 break;
         }
     }
@@ -953,47 +924,18 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
         StepFlipbooks(update);
         StepHeld(update);
         AppearanceOuterUpdate identity = new(update.Generation, update.ControlRevision, update.SimulationStep, update.AdmittedStepCount);
+        drawnStep = (update.Generation, update.SimulationStep + update.AdmittedStepCount - (update.AdmittedStepCount > 0 ? 1UL : 0UL));
         foreach (ActorVisual visual in actors.Values)
         {
             if (visual.Playback is null) continue;
             if (visual.LastOuterUpdate == identity) continue;
-            SpritePlaybackAdvanceResult receipt = appearance.AdvanceSpritePlayback(new SpritePlaybackAdvanceRequest(visual.Playback));
-            if (receipt.Advanced)
-            {
-                visual.LastPlaybackFrameIndex = receipt.Readout.FrameIndex;
-                foreach (SpritePlaybackMarkerCrossing crossing in receipt.Crossings.Span)
-                {
-                    if (crossing.CrossingSequence <= visual.LastMarkerCrossing) continue;
-                    visual.LastMarkerCrossing = crossing.CrossingSequence;
-                    if (visual.ActiveAttack is not { } crossingAttack) continue;
-                    // One decided swing owns one strike beat, even when the authored sequence carries
-                    // several damage frames: the first damage-frame crossing sounds and reports, and
-                    // later beats of the same swing do neither. Engine's marker contract is
-                    // deliberately semantics-free, so the beat is identified by the marker the author
-                    // designated as the damage frame; any other marker kind crossing this swing (a cue,
-                    // an alternate beat) names a frame that is not the strike and lands nothing.
-                    if (crossingAttack.ImpactReported) continue;
-                    if (crossingAttack.DamageMarkerId is not ulong damageMarker || crossing.MarkerId != damageMarker) continue;
-                    visual.ActiveAttack = crossingAttack with { ImpactReported = true };
-                    // The marker admits an impact; only an applied result can sound a hit.
-                    attackImpacts.Add(new AttackImpactNotice(crossingAttack.Identity.Attacker, crossingAttack.Identity.Target, crossingAttack.Identity.Generation, crossingAttack.Identity.SimulationStep, Expired: false));
-                }
-            }
-            if (!receipt.Readout.Completed || visual.State is "idle" or "move") { visual.LastOuterUpdate = identity; continue; }
-            // A swing that ended without reaching a damage frame must not land later.
-            // An Engine receipt that reports completion without advancing is not
-            // authoritative, so the swing stays live for a frame that can still land.
-            if (receipt.Advanced && visual.ActiveAttack is { } endedAttack)
-            {
-                if (!endedAttack.ImpactReported)
-                    attackImpacts.Add(new AttackImpactNotice(endedAttack.Identity.Attacker, endedAttack.Identity.Target, endedAttack.Identity.Generation, endedAttack.Identity.SimulationStep, Expired: true));
-                visual.ActiveAttack = null;
-            }
-            // Publish the Engine's completed final frame for this outer update.
-            // The following admitted update returns to the authored rest state.
-            if (visual.CompletedOuterUpdate) StartState(visual.EntityId, visual.HurtRepeats-- > 0 ? "hurt" : PreferredRestState(visual.Sprite), null);
-            else if (receipt.Advanced) visual.CompletedOuterUpdate = true;
             visual.LastOuterUpdate = identity;
+            SpritePlaybackAdvanceResult receipt = appearance.AdvanceSpritePlayback(new SpritePlaybackAdvanceRequest(visual.Playback));
+            if (receipt.Advanced) visual.LastPlaybackFrameIndex = receipt.Readout.FrameIndex;
+            // A one-shot's frames hold their last until its activity returns to the rest, but a flinch a blow holds plays its
+            // hurt frames again for as long as it lasts.
+            if (receipt.Advanced && receipt.Readout.Completed && visual.PlayedActivity is { Kind: ActorActivityKind.Flinch })
+                StartState("hurt", visual);
         }
         foreach (EffectVisual effect in effects.ToArray())
         {
@@ -1310,7 +1252,8 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
             visual.Live = CreateSpriteFromExistingAtlas(visual.Atlas, visual.Texture, visual.Sprite, visual.Mobile, tint: visual.Tint);
         else
             (visual.Atlas, visual.Texture, visual.Live) = CreateSpriteWithTexture(content, visual.Sprite, visual.Mobile, tint: visual.Tint);
-        StartState(visual.EntityId, PreferredRestState(visual.Sprite), visual);
+        StartState(PreferredRestState(visual.Sprite), visual);
+        visual.PlayedActivity = null;
         return visual.Live;
     }
 
@@ -1373,56 +1316,6 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
         return (atlas, texture.Handle);
     }
 
-    /// <summary>
-    /// Starts one attack's authored playback and reports whether it carries a damage
-    /// frame. Without one there is no strike beat to wait for, so the caller resolves
-    /// the swing immediately; the same fallback already covers its hit cue.
-    /// </summary>
-    private bool StartAttack(long entityId, long targetId, ulong generation, ulong simulationStep, PresentationEventIdentity presentationEvent, bool rangedAttack = false)
-    {
-        if (!actors.TryGetValue(entityId, out ActorVisual? visual)) return false;
-        if (visual.Live is null || visual.Sprite.AttackSequences.Count == 0 && visual.Sprite.RangedAttackSequence is null)
-        {
-            // No classic swing to wait on (none drawn, or none authored): the strike lands at once, and the actor's
-            // activity says it struck.
-            StartState(entityId, rangedAttack ? "rangedAttack1" : "primaryAttack", visual);
-            return false;
-        }
-        NormalizedAttackSequence selected;
-        string stateName;
-        if (rangedAttack && visual.Sprite.RangedAttackSequence is { } ranged && visual.Sprite.States.ContainsKey(ranged.State))
-        {
-            // The accepted attack selects its own animation; a close melee fallback stays melee.
-            selected = ranged;
-            stateName = ranged.State;
-        }
-        else
-        {
-            if (visual.Sprite.AttackSequences.Count == 0) return false;
-            selected = SelectAttack(visual.Sprite.AttackSequences, generation, simulationStep, entityId, targetId);
-            stateName = "primaryAttack";
-        }
-        StartState(entityId, stateName, visual, selected);
-        // The authored damage frame is the playback marker at its own source position: a source step
-        // number is carried as a marker, and its identity is that step's place in the sequence.
-        ulong? damageMarker = null;
-        for (int index = 0; index < selected.SourceFrames.Count; index++)
-            if (selected.SourceFrames[index] == -1) { damageMarker = checked((ulong)index + 1); break; }
-        visual.ActiveAttack = new ActiveAttackPresentation(presentationEvent, damageMarker);
-        bool hasDamageFrame = damageMarker is not null;
-
-        return hasDamageFrame;
-    }
-
-    /// <summary>Drains the swings whose authored damage frame was reached or passed this update.</summary>
-    internal IReadOnlyList<AttackImpactNotice> TakeAttackImpacts()
-    {
-        if (attackImpacts.Count == 0) return [];
-        AttackImpactNotice[] drained = attackImpacts.ToArray();
-        attackImpacts.Clear();
-        return drained;
-    }
-
     private void SpawnBlood(AttackHitFact hit, PresentationEventIdentity identity, ActorsState actors)
     {
         if (!actors.TryGet(hit.TargetId, out ActorState? target)) return;
@@ -1483,11 +1376,6 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
         if (position is null) return;
         string clip = DaggerfallSpellElements.Name(cast.Element) is { } element ? $"{element}Cast" : "";
         Emit(clip, identity, 0, position);
-        if (caster != DaggerfallActorIdentity.PlayerEntityId && this.actors.TryGetValue(caster, out ActorVisual? casterVisual))
-        {
-            casterVisual.State = "cast";
-            casterVisual.ActionSequence++;
-        }
     }
 
     internal void RetireUnavailableMagic(ActorsState actors, Func<ulong, bool> itemAvailable)
@@ -1636,22 +1524,7 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
     }
 
     // Media draws key on the blow they dress, with salts apart from combat's own.
-    private const string MediaAttackAlternateScope = "daggerfall.media.attack-alternate.v1";
-    private const int MediaAttackAlternateSalt = 41;
     private const int MediaHitCueSalt = 42;
-
-    private NormalizedAttackSequence SelectAttack(IReadOnlyList<NormalizedAttackSequence> sequences, ulong generation, ulong step, long attacker, long target)
-    {
-        if (sequences.Count == 1 || random is null) return sequences[0];
-        int roll = checked((int)random.DrawKeyed(new KeyedRngRequest(DaggerfallRandomKey.Seed, MediaAttackAlternateScope, DaggerfallRandomKey.For(generation, step, attacker, target, MediaAttackAlternateSalt), 1, 100)).Value);
-        int cumulative = 0;
-        foreach (NormalizedAttackSequence sequence in sequences.Skip(1))
-        {
-            cumulative = checked(cumulative + sequence.Chance);
-            if (roll <= cumulative) return sequence;
-        }
-        return sequences[0];
-    }
 
     private void EmitPlayerVampireVoice(PresentationEventIdentity identity)
     {
@@ -1736,23 +1609,32 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
     private void EmitAtActor(string cue, PresentationEventIdentity identity, long actorId, ActorsState? state, float? pitch = null)
         => Emit(cue, identity, 0, state is not null && state.TryGet(actorId, out ActorState actor) ? actor.Position : null, pitch: pitch, enemyActor: actorId == DaggerfallActorIdentity.PlayerEntityId ? null : actorId);
 
-    private void StartState(long entityId, string stateName, NormalizedAttackSequence? attack)
+    /// <summary>
+    /// Plays an actor's activity on its classic sprite, once for each activity begun: its rest state, its move, the attack
+    /// sequence a strike or shot drew, or its hurt frames. A sprite without that state keeps what it plays, as a cast does.
+    /// </summary>
+    private void PlayActivity(ActorVisual visual, ActorActivity activity)
     {
-        if (actors.TryGetValue(entityId, out ActorVisual? visual)) StartState(entityId, stateName, visual, attack);
+        if (visual.Defeated || visual.PlayedActivity?.Sequence == activity.Sequence) return;
+        visual.PlayedActivity = activity;
+        NormalizedActorSprite sprite = visual.Sprite;
+        NormalizedAttackSequence? Swing() => activity.Variant >= 0 && activity.Variant < sprite.AttackSequences.Count ? sprite.AttackSequences[activity.Variant] : null;
+        switch (activity.Kind)
+        {
+            case ActorActivityKind.Idle: StartState(PreferredRestState(sprite), visual); break;
+            case ActorActivityKind.Move: StartState(sprite.States.ContainsKey("move") ? "move" : PreferredRestState(sprite), visual); break;
+            case ActorActivityKind.Strike: StartState("primaryAttack", visual, Swing()); break;
+            case ActorActivityKind.Shoot when sprite.RangedAttackSequence is { } shot && sprite.States.ContainsKey(shot.State):
+                StartState(shot.State, visual, shot);
+                break;
+            case ActorActivityKind.Shoot: StartState("primaryAttack", visual, Swing()); break;
+            case ActorActivityKind.Flinch: StartState("hurt", visual); break;
+        }
     }
 
-    private void StartState(long entityId, string stateName, ActorVisual visual, NormalizedAttackSequence? attack = null)
+    private void StartState(string stateName, ActorVisual visual, NormalizedAttackSequence? attack = null)
     {
-        if (visual.Defeated) return;
-        if (visual.Live is null || !visual.Sprite.States.TryGetValue(stateName, out NormalizedSpriteState? state))
-        {
-            // Without its classic sprite drawn (refreshed art draws it) or without this state (a standing billboard), no
-            // sprite plays it, but the actor's activity still changes, so a refreshed depiction of its look moves, strikes
-            // and flinches as it does.
-            visual.State = stateName;
-            if (stateName is "primaryAttack" or "rangedAttack1" or "rangedAttack2" or "hurt") visual.ActionSequence++;
-            return;
-        }
+        if (visual.Defeated || visual.Live is null || !visual.Sprite.States.TryGetValue(stateName, out NormalizedSpriteState? state)) return;
         IReadOnlyList<int> source = attack?.SourceFrames ?? Enumerable.Range(0, state.SelectOrientation(0).Count).ToArray();
         List<int> sourceFrameIndices = [];
         List<SpritePlaybackStep> playbackSteps = [];
@@ -1771,26 +1653,11 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
         catch { staged.Dispose(); throw; }
         SpritePlayback? previous = visual.Playback;
         visual.Playback = staged;
-        visual.State = stateName;
-        if (stateName is "primaryAttack" or "rangedAttack1" or "rangedAttack2" or "hurt") visual.ActionSequence++;
-        visual.ActiveAttack = null;
-        visual.CompletedOuterUpdate = false;
-        visual.LastMarkerCrossing = 0;
         visual.LastPlaybackFrameIndex = 0;
         visual.ActiveState = state;
         visual.SourceFrameIndices = sourceFrameIndices;
         visual.Orientation = 0;
         if (previous is not null) Retire(previous);
-    }
-
-    private void EnsureRestState(long entityId, string requested)
-    {
-        if (!actors.TryGetValue(entityId, out ActorVisual? visual) || visual.Defeated || visual.State == requested || visual.HurtRepeats > 0) return;
-        // Once Kit has no pending attack, a behavior transition may clear its old swing.
-        // Without clearing this marker, a later idle playback receipt
-        // could be mistaken for the canceled strike and keep the session gated indefinitely.
-        visual.ActiveAttack = null;
-        StartState(entityId, requested, visual);
     }
 
     private void TransitionToCorpse(long entityId)
@@ -1806,7 +1673,7 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
         visual.SleepingClassic = null;
         visual.Refreshed = null;
         visual.SleepingRefreshed = null;
-        visual.ActiveAttack = null;
+        visual.PlayedActivity = null;
         visual.Defeated = true;
     }
 
@@ -1919,18 +1786,13 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
         /// <summary>The scale that draws the corpse mesh at the width of the corpse sprite it replaces.</summary>
         internal float CorpseMeshScale { get; set; } = 1f;
         internal SpritePlayback? Playback { get; set; }
-        internal string State { get; set; } = string.Empty;
-        internal uint ActionSequence { get; set; }
+        /// <summary>The activity its classic sprite plays, or null when the sprite plays none yet.</summary>
+        internal ActorActivity? PlayedActivity { get; set; }
         internal bool Defeated { get; set; }
-        internal bool CompletedOuterUpdate { get; set; }
-        /// <summary>How many more times the hurt frames play, while a blow holds the actor.</summary>
-        internal int HurtRepeats { get; set; }
-        internal ulong LastMarkerCrossing { get; set; }
         internal uint LastPlaybackFrameIndex { get; set; }
         internal NormalizedSpriteState? ActiveState { get; set; }
         internal IReadOnlyList<int> SourceFrameIndices { get; set; } = Array.Empty<int>();
         internal int Orientation { get; set; }
-        internal ActiveAttackPresentation? ActiveAttack { get; set; }
         internal AppearanceOuterUpdate? LastOuterUpdate { get; set; }
         internal AppearanceOuterUpdate? LastFeedbackUpdate { get; set; }
         internal double? AttractRemainingSeconds { get; set; }
@@ -2017,5 +1879,4 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
 
     internal readonly record struct PresentationEventIdentity(ulong Generation, ulong SimulationStep, long Attacker, long Target, string Outcome);
     internal readonly record struct AppearanceOuterUpdate(ulong Generation, ulong ControlRevision, ulong SimulationStep, uint AdmittedStepCount);
-    internal readonly record struct ActiveAttackPresentation(PresentationEventIdentity Identity, ulong? DamageMarkerId = null, bool ImpactReported = false);
 }

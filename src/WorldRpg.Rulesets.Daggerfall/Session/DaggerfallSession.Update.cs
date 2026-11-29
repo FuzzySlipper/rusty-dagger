@@ -449,6 +449,7 @@ internal sealed partial class DaggerfallSession
         _playerTime.ClearWorldAction();                                                           // Time
         _latestUpdateGeneration = generation;                                                     // Session
         _latestSimulationStep = simulationStep;                                                   // Session
+        _activities.Step(generation, simulationStep, update.DeltaSeconds);                        // Combat
         if (State.DungeonActions.TryGetValue(_activeProfileKey, out DaggerfallDungeonActionGraph? actionGraph))
             actionGraph.Advance(update.DeltaSeconds);                                             // Interiors
         DaggerfallMolagBalEffects.Reconcile(State.Effects, _artifacts.MolagBalEquipped);          // Magic
@@ -532,11 +533,11 @@ internal sealed partial class DaggerfallSession
             _sites.Projection.Inputs.Geometry.NavigationGridId);                                   // Exterior: the wild grid walkers path on
         _enemyBehavior.Update(State.PlayerControl, generation, simulationStep, update.DeltaSeconds, _facts);   // Actors
         // Enemy attack-start facts must reach presentation before the post-enemy actions below.
-        // A hit marker is consumed by the outer admitted update after this simulation step; if
-        // that swing is already in flight, keep input and progression behind its same boundary.
-        // Immediate (no damage-frame) swings are resolved here so a lethal result also stops the
-        // remainder of this step. DeliverFacts remains a stable-batch boundary; any facts emitted
-        // by these reactions wait for the existing caller boundary.
+        // Strikes whose damage frame comes due on this step, immediate (no damage-frame) ones among
+        // them, are resolved here so a lethal result also stops the remainder of this step; while a
+        // strike at the player is still in flight, input and progression wait for the update's
+        // boundary. DeliverFacts remains a stable-batch boundary; any facts emitted by these
+        // reactions wait for the existing caller boundary.
         DeliverFacts();                                                                           // Session
         ApplyAttackImpacts();                                                                     // Combat
         // Enemy reactions resolve inside this admitted step. A lethal reaction owns the rest of
@@ -1560,8 +1561,8 @@ internal sealed partial class DaggerfallSession
 
     /// <summary>
     /// A death's consequences, after the quests' foes heard it (React): the held soul is captured, a dead player's open
-    /// identify and item-making choices close, the effects that end on death end, a corpse rests on the floor and becomes
-    /// its loot container, and the kill's rewards are paid.
+    /// identify and item-making choices close, the effects that end on death end, a corpse rests on the floor, dead, and
+    /// becomes its loot container, and the kill's rewards are paid.
     /// </summary>
     private void ReactToDeath(ActorDiedFact died)
     {
@@ -1578,6 +1579,7 @@ internal sealed partial class DaggerfallSession
         if (died.ActorId != DaggerfallActorIdentity.PlayerEntityId && State.Actors.TryGet(died.ActorId, out ActorState fallen))
         {
             fallen.ApplyPose(new ActorPose(_grounding.RestingPosition(fallen.Position), fallen.HeadingYawRadians)); // Actors
+            fallen.Activity.Die(died.OriginatingGeneration, died.OriginatingSequence);           // Actors
             _persistence.RecordActorDeath(fallen, _activeProfileKey, point => WorldPoint.From(_exterior.LocalToProfile(point.ToVector()))); // Session: ActorLedger Dead
             OfficeLedger.ReactToDeath(died.ActorId, checked((int)_time.Calendar.DayNumber), _site.ActiveSite, _time.Calendar.MinuteNumber); // Society: OfficeLedger vacancy window & OfficeChanged
             CourierDispatches.ReactToCourierDeath(died.ActorId, _time.Calendar.MinuteNumber, checked((int)_time.Calendar.DayNumber)); // Society: slain board-game courier
@@ -1798,7 +1800,7 @@ internal sealed partial class DaggerfallSession
 
     /// <summary>
     /// The impacts' list: Combat's held enemy impacts that have reached their frame land and their facts are delivered,
-    /// then the player's and the appearances' finished swings apply at the update's generation.
+    /// then the player's swings and the enemy strikes whose damage frame came due apply at the update's generation.
     /// </summary>
     private void ApplyAttackImpacts()
     {
@@ -1807,7 +1809,7 @@ internal sealed partial class DaggerfallSession
             _combat.LandDueImpacts(held, step, _facts);                                           // Combat
             DeliverFacts();                                                                       // Session
         }
-        AttackImpactNotice[] impacts = [.. PlayerAttack.TakeImpacts(), .. _sites.Appearances.SelectMany(appearance => appearance.TakeAttackImpacts())];   // Combat, Scene
+        AttackImpactNotice[] impacts = [.. PlayerAttack.TakeImpacts(), .. _activities.TakeDueImpacts()];   // Combat
         if (impacts.Length == 0) return;
         if (_latestUpdateGeneration is not ulong generation) return;
         State.Kit.AttackExecution.ApplyImpacts(impacts, generation, _facts);                      // Combat
@@ -1900,10 +1902,8 @@ internal sealed partial class DaggerfallSession
     }
 
     /// <summary>
-    /// What the departing projection takes with it. A swing it was still timing ends with it: it is retired and its
-    /// impact handed back to the shared state inside the generation that admitted it (not the destination's), so the
-    /// player is not left charged against an animation that no longer exists; the caller's normal fact boundary
-    /// publishes any consequence.
+    /// What the departing projection takes with it. The player's swing ends with it and is retired inside the generation
+    /// that admitted it (not the destination's); the caller's normal fact boundary publishes any consequence.
     /// </summary>
     void IDaggerfallSiteTransitionHost.RetireDepartingProjection(DaggerfallSiteProjection source)
     {
@@ -1911,9 +1911,6 @@ internal sealed partial class DaggerfallSession
         LooseItems.LetGo();                                                                       // Items
         source.DeactivateWaterTriggers(_latestSimulationStep ?? 0UL);                             // Exterior
         if (_latestUpdateGeneration is ulong swinging) PlayerAttack.Retire(swinging, "site changed"); // Combat
-        IReadOnlyList<AttackImpactNotice> departing = source.Appearance.TakeAttackImpacts();      // Scene
-        if (departing.Count != 0 && _latestUpdateGeneration is ulong generation)
-            State.Kit.AttackExecution.ApplyImpacts(departing, generation, _facts);                // Combat
         _combat.ClearRangedFlight();                                                              // Combat
         _buildingGreeting.Release();                                                              // Interiors
         DungeonText.CancelOnUnload();                                                             // Text

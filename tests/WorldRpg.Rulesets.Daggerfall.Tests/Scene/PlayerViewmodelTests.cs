@@ -167,11 +167,8 @@ public sealed class PlayerViewmodelTests
         SpritePlaybackCreateRequest strike = appearance.PlaybackRequests.Last();
         Assert.All(strike.Frames.Span[..NormalizedClassicWeapon.MeleeWeaponHitFrame].ToArray(), frame => Assert.Equal(.25d, frame.DurationSeconds, 6));
 
-        // The rules' clock delivers the blow: the playback carries no marker, and any frame it reports delivers nothing.
+        // The rules' clock delivers the blow: the playback carries no marker.
         Assert.True(strike.Markers.IsEmpty);
-        appearance.AdvanceReceiptForAll = WeaponHitReading(NormalizedClassicWeapon.MeleeWeaponHitFrame, (uint)NormalizedClassicWeapon.MeleeWeaponHitFrame);
-        presentation.Advance(OuterUpdate(1));
-        Assert.Empty(presentation.TakeAttackImpacts());
     }
 
     [Fact]

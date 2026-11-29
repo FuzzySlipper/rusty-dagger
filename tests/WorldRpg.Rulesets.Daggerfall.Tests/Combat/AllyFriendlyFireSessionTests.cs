@@ -55,13 +55,10 @@ public sealed class AllyFriendlyFireSessionTests
             request.Start.Translation,
             [.. request.Entities.ToArray().Select(collider => collider.Entity)]);
 
-        ulong[] attackMarkers = stage.AttackMarkers("orc");
         int swingsBefore = stage.Spatial.OverlapContactsRequests.Count;
         bool allyASwung = false, allyBSwung = false;
         for (int step = 0; step < 180 && (!allyASwung || !allyBSwung || stage.Health(foe) >= 950d); step++)
         {
-            if (attackMarkers.Length > 0)
-                stage.Appearance.AdvanceReceiptForAll = CrossedMarker(1, markerId: attackMarkers[step % attackMarkers.Length]);
             stage.Step();
             if (stage.Session.EnemyBehavior.LastEvidence.TryGetValue(allyA, out var evA) && evA.State == EnemyBehaviorState.Attack)
                 allyASwung = true;
@@ -126,10 +123,9 @@ public sealed class AllyFriendlyFireSessionTests
         // Clear line of fire at release, then an ally and the player cross the arrow's flight path.
         stage.SetRayBodies(foeBody);
 
-        ulong rangedMarker = AuthoredMarker(archer, "rangedFrames");
-        stage.Appearance.AdvanceReceiptForAll = CrossedMarker(1, markerId: rangedMarker);
+        // The archer decides its shot, and looses it at its release frame.
         stage.Step();
-        stage.Appearance.AdvanceReceiptForAll = null;
+        for (int step = 0; step < 120 && stage.Session.StrikeInFlightAt(foe); step++) stage.Step();
 
         int probesBefore = stage.Spatial.FloorProbes.Count;
         stage.SetRayBodies(allyFrontBody, playerBody, foeBody);
@@ -174,13 +170,10 @@ public sealed class AllyFriendlyFireSessionTests
             request.Start.Translation,
             [.. request.Entities.ToArray().Select(collider => collider.Entity)]);
 
-        ulong[] attackMarkers = stage.AttackMarkers("orc");
         int swingsBefore = stage.Spatial.OverlapContactsRequests.Count;
         bool orcASwung = false, orcBSwung = false;
         for (int step = 0; step < 180 && (!orcASwung || !orcBSwung || stage.Health(Player) == 1000d); step++)
         {
-            if (attackMarkers.Length > 0)
-                stage.Appearance.AdvanceReceiptForAll = CrossedMarker(1, markerId: attackMarkers[step % attackMarkers.Length]);
             stage.Step();
             if (stage.Session.EnemyBehavior.LastEvidence.TryGetValue(orcA, out var evA) && evA.State == EnemyBehaviorState.Attack)
                 orcASwung = true;
@@ -368,17 +361,6 @@ public sealed class AllyFriendlyFireSessionTests
             Session.Civilians.Materialize(id, new ActorPose(WorldPoint.From(position), 0f));
             Session.State.Npcs.Bind(id, Session.Sites.ActiveProfile);
             return id;
-        }
-
-        internal ulong[] AttackMarkers(string actorId)
-        {
-            int mobile = TestPayload.Definitions.RequireActor(new(actorId)).MobileId!.Value;
-            NormalizedActorSprite sprite = Inputs.MobileSprites[mobile];
-            return [.. sprite.AttackSequences
-                .Select(seq => seq.SourceFrames.ToList().IndexOf(-1))
-                .Where(idx => idx >= 0)
-                .Select(idx => checked((ulong)idx + 1))
-                .Distinct()];
         }
 
         internal string StateOf(long id) =>

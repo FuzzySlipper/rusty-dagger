@@ -53,13 +53,7 @@ public sealed class NamiraSessionTests
         using var restored = DaggerfallSession.Restore(Engine(out var appearance, out var perception).Context, composition, save);
         restored.State.Kit.Rules.RegisterAction(definitions.RequireActor(inputs.Project.Actors[enemy].ActorId).ActionId!, new CertainStrike());
         perception.Receipt = Receipt(new PerceptionPair(checked((ulong)enemy), 1, 1d, 1d, PerceptionPairKind.Visible, 1d));
-        // The minimum draw selects the orc's first authored alternate, whose strike beat differs
-        // from its primary sequence. Deliver that real marker rather than a primary-only fixture.
-        var alternate = inputs.ActorSprites[enemy].AttackSequences[1];
-        Assert.True(alternate.Chance > 0);
-        ulong marker = checked((ulong)alternate.SourceFrames.ToList().IndexOf(-1) + 1);
         restored.Touches(DaggerfallActorIdentity.PlayerEntityId);
-        appearance.AdvanceReceiptForAll = CrossedMarker(1, markerId: marker);
         restored.Update(new ProductUpdate(OuterUpdate(1), []));
         RunWindUp(restored, 2, 1);
         Assert.True(restored.State.Actors.Get(enemy).IsDefeated, $"Enemy {enemy}, behavior {restored.EnemyBehavior.LastEvidence[enemy].State}, condition {restored.State.ItemInstances.RequireUnique(durable).CurrentCondition}, outcome {restored.Presentation.LastOutcome}");

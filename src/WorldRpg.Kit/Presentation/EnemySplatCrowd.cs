@@ -1,19 +1,21 @@
 using Rusty.Engine;
+using WorldRpg.Kit.Actors;
 
 namespace WorldRpg.Kit.Presentation;
 
 /// <summary>
 /// Draws enemies as skinned splat (or billboard-card / core) figures in place of their classic directional sprites,
-/// driving idle, move, melee/staff/bow/cast attacks, hurt reactions and death playback from each enemy's live state.
+/// driving idle, move, melee/staff/bow/cast attacks, hurt reactions and death playback from each enemy's activity.
 /// </summary>
 public interface IEnemySplatCrowd
 {
     /// <summary>
     /// The appearance object <paramref name="id"/> shows in the snapshot being built for enemy <paramref name="actor"/>,
     /// or null when it should draw its classic sprite or corpse instead: the character of its look (<paramref name="lookId"/>), or
-    /// with no look the one its art binds to its classic <paramref name="mobileId"/> and <paramref name="gender"/>.
+    /// with no look the one its art binds to its classic <paramref name="mobileId"/> and <paramref name="gender"/>, playing
+    /// the clip of its <paramref name="activity"/>.
     /// </summary>
-    Appearance? Show(ulong id, long actor, int? mobileId, string? gender, string? lookId, string state, uint actionSequence, bool defeated, Color? tint, string? liveryKey);
+    Appearance? Show(ulong id, long actor, int? mobileId, string? gender, string? lookId, ActorActivity activity, bool defeated, Color? tint, string? liveryKey);
 
     /// <summary>Before the snapshot is published: releases animation instances for enemies not in the snapshot.</summary>
     void Publishing();
@@ -65,7 +67,7 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine) : IDisposabl
         seconds += elapsed;
     }
 
-    public Appearance? Show(ulong id, long actor, EnemySplatFigure figure, string state, uint actionSequence, bool defeated)
+    public Appearance? Show(ulong id, long actor, EnemySplatFigure figure, ActorActivity activity, bool defeated)
     {
         if (disposed) return null;
         seen.Add(id);
@@ -81,7 +83,7 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine) : IDisposabl
             entry.PlayedSequence = 0;
             entry.Skirt = null;
         }
-        (string wantedClip, bool loop, float speed, uint seq) = SelectPlayback(figure, actor, state, actionSequence, defeated);
+        (string wantedClip, bool loop, float speed, uint seq) = SelectPlayback(figure, actor, activity, defeated);
         entry.WantedClip = wantedClip;
         entry.WantedLoop = loop;
         entry.WantedSpeed = speed;
@@ -123,21 +125,26 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine) : IDisposabl
         DriveSkirts(elapsed);
     }
 
-    private (string Clip, bool Loop, float Speed, uint Sequence) SelectPlayback(EnemySplatFigure figure, long actor, string state, uint actionSequence, bool defeated)
+    /// <summary>
+    /// The clip an activity plays: a rest loops, and a one-shot plays once for each of its sequences, until its activity
+    /// returns to the rest and the rest's clip fades in.
+    /// </summary>
+    private (string Clip, bool Loop, float Speed, uint Sequence) SelectPlayback(EnemySplatFigure figure, long actor, ActorActivity activity, bool defeated)
     {
         if (!string.IsNullOrEmpty(OverrideClip))
         {
             bool loopOverride = OverrideClip is "idle" or "combat-idle" or "mage-idle" or "walk" or "gentle" or "run" or "run-sword";
             return (OverrideClip, loopOverride, OverrideClip == figure.MoveClip ? figure.MoveRate : 1F, 1);
         }
-        if (defeated) return (figure.DeathClip, false, 1.1F, 1);
-        return state switch
+        if (defeated || activity.Kind == ActorActivityKind.Dead) return (figure.DeathClip, false, 1.1F, 1);
+        uint sequence = activity.Sequence;
+        return activity.Kind switch
         {
-            "move" => (figure.MoveClip, true, figure.MoveRate, 0),
-            "primaryAttack" => ((actor + actionSequence) % 2 == 0 ? figure.AttackClip : figure.AlternateAttackClip, false, 1.85F, actionSequence),
-            "rangedAttack1" or "rangedAttack2" => (figure.BowClip, false, 1.5F, actionSequence),
-            "cast" => (figure.CastClip, false, 1.6F, actionSequence),
-            "hurt" => (figure.HurtClip, false, 1.7F, actionSequence),
+            ActorActivityKind.Move => (figure.MoveClip, true, figure.MoveRate, 0),
+            ActorActivityKind.Strike => ((actor + sequence) % 2 == 0 ? figure.AttackClip : figure.AlternateAttackClip, false, 1.85F, sequence),
+            ActorActivityKind.Shoot => (figure.BowClip, false, 1.5F, sequence),
+            ActorActivityKind.Cast => (figure.CastClip, false, 1.6F, sequence),
+            ActorActivityKind.Flinch => (figure.HurtClip, false, 1.7F, sequence),
             _ => (figure.IdleClip, true, 1F, 0),
         };
     }

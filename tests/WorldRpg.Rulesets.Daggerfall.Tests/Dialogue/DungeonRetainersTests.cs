@@ -492,17 +492,11 @@ public sealed class DungeonRetainersTests
             NavigationPathOutcome.Reached,
             request.From,
             default, default, 0f, 1, 1, 1, 1, 0, false, default, default);
-        int orcMobile = fixture.Definitions.RequireActor(new("orc")).MobileId!.Value;
-        ulong[] killerMarkers = fixture.DungeonProfile.MobileSprites.TryGetValue(orcMobile, out NormalizedActorSprite? killerSprite)
-            ? [.. killerSprite.AttackSequences.Select(seq => seq.SourceFrames.ToList().IndexOf(-1)).Where(idx => idx >= 0).Select(idx => checked((ulong)idx + 1)).Distinct()]
-            : [];
         session.EnemyBehavior.Overrides.SetTarget(killerId, knight.DurableId);
         Track knightHp = liveKnight.Stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Health.Value));
         knightHp.SetCurrent(1d, clamp: true);
         for (ulong step = 2; step <= 180 && !liveKnight.IsDefeated; step++)
         {
-            if (killerMarkers.Length > 0)
-                fixture.Appearance.AdvanceReceiptForAll = CrossedMarker(1, markerId: killerMarkers[(int)((step / 5) % (ulong)killerMarkers.Length)], crossing: step);
             session.Update(new ProductUpdate(OuterUpdate(step), []));
         }
         Assert.True(liveKnight.IsDefeated,

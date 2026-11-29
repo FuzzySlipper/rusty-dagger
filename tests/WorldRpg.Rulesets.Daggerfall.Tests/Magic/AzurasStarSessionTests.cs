@@ -71,9 +71,7 @@ public sealed class AzurasStarSessionTests
         s.State.Actors.Get(f.Enemy).Stats.GetTrack(TrackId.Parse("health")).SetCurrent(1);
         f.Perception.Responder = request => f.Respond(request, combat: true);
         s.Touches(f.Enemy);
-        f.Appearance.AdvanceReceiptForAll = CrossedMarker(1, markerId: 2);
         f.Update();
-        f.Appearance.AdvanceReceiptForAll = null;
         for (ulong step = 0; step < WindUpEnd(0); step++) f.Update(); // The ally's blow lands when its wind-up ends.
         Assert.True(s.State.Actors.Get(f.Enemy).IsDefeated);
         Assert.Null(s.State.ItemInstances.RequireUnique(f.Source).CapturedSoulMobileId);

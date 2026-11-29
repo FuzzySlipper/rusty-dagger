@@ -207,10 +207,8 @@ public sealed class ProductModeSessionTests
         Assert.Equal(snapshotBefore, appearance.Snapshots[^1]);
 
         // Ordinary play is the sensitivity control: the same perception now runs behavior, its
-        // delivered attack-start fact drives appearance and the outer path advances playback.
+        // strikes play on the appearance and the outer path advances playback.
         session.ApplyProductMode(ProductMode.Playing);
-        // Complete each authored swing so this fixture does not leave a hit marker pending forever.
-        appearance.AdvanceReceiptForAll = CompletedMarker(1);
         for (ulong step = 2; step <= 121; step++) session.Update(new ProductUpdate(OuterUpdate(step), []));
         Assert.Equal(EnemyBehaviorState.Attack, session.EnemyBehavior.LastEvidence[HoldActor(1)].State);
         Assert.True(appearance.ControlRequests.Count > factReactionsBefore);

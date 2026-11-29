@@ -118,16 +118,11 @@ public sealed class LoadingScreenSessionTests
         session.SpawnActor("rat", new(WorldPoint.From(standing + side), 0));
         long player = session.State.Actors.Player.DurableId;
         run.SeeEverything();
-        bool Pending() => session.Sites.Appearances.Any(appearance => appearance.HasPendingEnemyHitTarget(player));
-        for (int swing = 0; swing < 40 && !Pending(); swing++)
+        bool Pending() => session.StrikeInFlightAt(player);
+        for (int step = 0; step < 1200 && !Pending(); step++)
         {
             session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health")).SetCurrent(1000, clamp: true);
-            // Let the last swing finish, then give the next time to start; a hit's swing plays without reaching
-            // its hit frame, so the hit stays pending.
-            run.Appearance.AdvanceReceiptForAll = TestSessions.CompletedMarker(1);
             run.Step();
-            run.Appearance.AdvanceReceiptForAll = TestSessions.Reading(1, 0);
-            for (int step = 0; step < 30 && !Pending(); step++) run.Step();
         }
         Assert.True(Pending(), "The rat's hit on the player is pending.");
 

@@ -263,7 +263,6 @@ public sealed class PlayerAttackSessionTests
             new PerceptionPair(checked((ulong)placement.EntityId), (ulong)DaggerfallActorIdentity.PlayerEntityId, 0.5d, 1d, PerceptionPairKind.Visible, 1d))]);
         using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, new(withoutPolicies, inputs, DaggerfallTuning.Defaults));
         double healthBefore = session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health")).Current;
-        appearance.AdvanceReceiptForAll = CrossedMarker(1, markerId: AuthoredMeleeMarker(HoldActor(1)));
 
         session.Update(new ProductUpdate(OuterUpdate(1), []));
 

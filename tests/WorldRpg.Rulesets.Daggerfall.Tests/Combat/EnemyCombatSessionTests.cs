@@ -111,11 +111,9 @@ public sealed class EnemyCombatSessionTests
         session.Touches(DaggerfallActorIdentity.PlayerEntityId);
         // The swing is decided on the admitted step; its authored damage frame hands it to the
         // published wind-up, and the blow lands on the player's body when that ends.
-        appearance.AdvanceReceiptForAll = CrossedMarker(1, markerId: AuthoredMeleeMarker(HoldActor(1)));
         session.Update(new ProductUpdate(OuterUpdate(1), []));
         Assert.Equal(EnemyBehaviorState.Attack, session.EnemyBehavior.LastEvidence[HoldActor(1)].State);
         Assert.Equal(healthBefore, session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health")).Current);
-        appearance.AdvanceReceiptForAll = null;
         RunWindUp(session, 2, 1);
         double healthAfterAttack = session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health")).Current;
         Assert.True(healthAfterAttack < healthBefore);
@@ -167,9 +165,7 @@ public sealed class EnemyCombatSessionTests
             new PerceptionPair((ulong)HoldActor(1), 1, 1d, 1d, PerceptionPairKind.Visible, 1d),
             new PerceptionPair(1, checked((ulong)corpse), 1d, 1d, PerceptionPairKind.Visible, 1d));
         session.Touches(DaggerfallActorIdentity.PlayerEntityId);
-        appearance.AdvanceReceiptForAll = CrossedMarker(1, markerId: AuthoredMeleeMarker(HoldActor(1)));
         session.Update(new ProductUpdate(OuterUpdate(1), []));
-        appearance.AdvanceReceiptForAll = null;
         for (ulong step = 2; step < WindUpEnd(1); step++) session.Update(new ProductUpdate(OuterUpdate(step), []));
         Assert.False(session.State.Actors.Player.IsDefeated);
 
@@ -206,9 +202,7 @@ public sealed class EnemyCombatSessionTests
 
         // The enemy's strike lands at its own frame and wind-up, independently of the player's swing.
         session.Touches(DaggerfallActorIdentity.PlayerEntityId);
-        appearance.AdvanceReceiptForAll = CrossedMarker(1, markerId: AuthoredMeleeMarker(HoldActor(1)));
         session.Update(new ProductUpdate(OuterUpdate(4), []));
-        appearance.AdvanceReceiptForAll = null;
         RunWindUp(session, 5, 1);
         Assert.True(session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health")).Current < healthBefore);
     }
@@ -224,9 +218,7 @@ public sealed class EnemyCombatSessionTests
         Assert.Equal(EnemyBehaviorState.Attack, session.EnemyBehavior.LastEvidence[HoldActor(1)].State);
         session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health")).SetCurrent(1, clamp: true);
         session.Touches(DaggerfallActorIdentity.PlayerEntityId);
-        appearance.AdvanceReceiptForAll = CrossedMarker(1, markerId: AuthoredMeleeMarker(HoldActor(1)));
         session.Update(new ProductUpdate(OuterUpdate(2), []));
-        appearance.AdvanceReceiptForAll = null;
         for (ulong step = 3; step < WindUpEnd(1); step++) session.Update(new ProductUpdate(OuterUpdate(step), []));
 
         // The swing asked for in the update whose blow kills the player is never made.
@@ -304,60 +296,10 @@ public sealed class EnemyCombatSessionTests
         long resumedHealth = PlayerHealth(resumed);
         resumed.Touches(DaggerfallActorIdentity.PlayerEntityId);
 
-        resumedAppearance.AdvanceReceiptForAll = CrossedMarker(1, markerId: AuthoredMeleeMarker(HoldActor(1)));
         resumed.Update(new ProductUpdate(OuterUpdate(2), []));
-        resumedAppearance.AdvanceReceiptForAll = null;
         RunWindUp(resumed, 3, 1);
 
         Assert.Equal(resumedHealth, PlayerHealth(resumed));
-    }
-
-    [Fact]
-    public void A_swing_with_several_damage_frames_sounds_and_lands_once()
-    {
-        List<string> releases = [];
-        ContentFake content = MediaContent(releases);
-        AppearanceFake appearance = new(releases);
-        AudioRecorder audio = AudioRecorder.Create();
-        // Authored sequences really do carry two or three -1 frames, so both cross in
-        // one advance. One decided swing still owns exactly one strike beat.
-        appearance.AdvanceReceipts.Enqueue(new SpritePlaybackAdvanceResult(
-            new[]
-            {
-                new SpritePlaybackMarkerCrossing(2, 3, 1, 0, 1),
-                new SpritePlaybackMarkerCrossing(4, 3, 1, 0, 2),
-            },
-            new SpritePlaybackReadout(3, 1, SpritePlaybackState.Playing, 0D, 0, 2, false),
-            true));
-        using DaggerfallSiteAppearance presentation = new(content, appearance, MediaInputs(primaryFrames: [0, -1, 1, -1, 0]), audio.Service);
-
-        presentation.React(new EnemyAttackStartedFact(11, 12, true, 3, 4));
-        presentation.Advance(OuterUpdate(1));
-
-        Assert.Empty(audio.Emits);
-        AttackHitFact applied = new(11, 12, 3, 3, 0, true, 3, 4);
-        presentation.React(applied);
-        presentation.React(applied);
-        Assert.Single(audio.Emits);
-        AttackImpactNotice impact = Assert.Single(presentation.TakeAttackImpacts());
-        Assert.False(impact.Expired);
-    }
-
-    [Fact]
-    public void A_swing_without_an_authored_damage_frame_resolves_immediately()
-    {
-        List<string> releases = [];
-        ContentFake content = MediaContent(releases);
-        AppearanceFake appearance = new(releases);
-        AudioRecorder audio = AudioRecorder.Create();
-        // Media without a -1 frame has no strike beat to wait for, so the decision
-        // resolves where it is made rather than hanging unresolved.
-        using DaggerfallSiteAppearance presentation = new(content, appearance, MediaInputs(), audio.Service);
-
-        presentation.React(new EnemyAttackStartedFact(11, 12, true, 3, 4));
-
-        AttackImpactNotice impact = Assert.Single(presentation.TakeAttackImpacts());
-        Assert.False(impact.Expired);
     }
 
     [Fact]
@@ -374,10 +316,8 @@ public sealed class EnemyCombatSessionTests
         // Still visible, but beyond the authored reach: the behaviour chases instead
         // of attacking, which cancels the swing already in flight.
         perception.Receipt = Receipt(new PerceptionPair((ulong)HoldActor(1), 1, 5d, 1d, PerceptionPairKind.Visible, 5d));
-        appearance.AdvanceReceiptForAll = CrossedMarker(1, markerId: AuthoredMeleeMarker(HoldActor(1)));
         session.Update(new ProductUpdate(OuterUpdate(2), []));
         Assert.Equal(EnemyBehaviorState.Chase, session.EnemyBehavior.LastEvidence[HoldActor(1)].State);
-        appearance.AdvanceReceiptForAll = null;
         RunWindUp(session, 3, 1);
 
         Assert.Equal(healthBefore, PlayerHealth(session));
@@ -395,38 +335,10 @@ public sealed class EnemyCombatSessionTests
         session.Update(new ProductUpdate(OuterUpdate(1), []));
 
         session.State.Actors.Get(HoldActor(1)).Stats.GetTrack(TrackId.Parse("health")).SetCurrent(-999, clamp: true);
-        appearance.AdvanceReceiptForAll = CrossedMarker(1, markerId: AuthoredMeleeMarker(HoldActor(1)));
         session.Update(new ProductUpdate(OuterUpdate(2), []));
-        appearance.AdvanceReceiptForAll = null;
         RunWindUp(session, 3, 1);
 
         Assert.Equal(EnemyBehaviorState.Dead, session.EnemyBehavior.LastEvidence[HoldActor(1)].State);
-        Assert.Equal(healthBefore, PlayerHealth(session));
-    }
-
-    [Fact]
-    public void An_enemy_swing_that_expires_never_lands_even_when_a_frame_crosses_later()
-    {
-        List<string> releases = [];
-        (DaggerfallSession session, AppearanceFake appearance, _) = VisibleEnemySession(releases);
-        using DaggerfallSession disposable = session;
-        long healthBefore = PlayerHealth(session);
-        session.Touches(DaggerfallActorIdentity.PlayerEntityId);
-        session.Update(new ProductUpdate(OuterUpdate(1), []));
-
-        // The animation ends without ever reaching its damage frame.
-        appearance.AdvanceReceiptForAll = new SpritePlaybackAdvanceResult(
-            Array.Empty<SpritePlaybackMarkerCrossing>(),
-            new SpritePlaybackReadout(3, 1, SpritePlaybackState.Completed, 0D, 0, 3, true),
-            true);
-        session.Update(new ProductUpdate(OuterUpdate(2), []));
-        Assert.Equal(healthBefore, PlayerHealth(session));
-
-        // A crossing arriving afterwards cannot land the expired swing.
-        appearance.AdvanceReceiptForAll = CrossedMarker(1, markerId: AuthoredMeleeMarker(HoldActor(1)));
-        session.Update(new ProductUpdate(OuterUpdate(3), []));
-        appearance.AdvanceReceiptForAll = null;
-        RunWindUp(session, 4, 1);
         Assert.Equal(healthBefore, PlayerHealth(session));
     }
 
@@ -445,80 +357,6 @@ public sealed class EnemyCombatSessionTests
 
         Assert.Equal(EnemyBehaviorState.Attack, session.EnemyBehavior.LastEvidence[HoldActor(1)].State);
         Assert.Equal(healthBefore, PlayerHealth(session));
-    }
-
-    [Fact]
-    public void A_non_advanced_completed_receipt_does_not_cancel_a_swing_that_can_still_land()
-    {
-        List<string> releases = [];
-        ContentFake content = MediaContent(releases);
-        AppearanceFake appearance = new(releases);
-        AudioRecorder audio = AudioRecorder.Create();
-        appearance.AdvanceReceipts.Enqueue(new SpritePlaybackAdvanceResult(
-            Array.Empty<SpritePlaybackMarkerCrossing>(),
-            new SpritePlaybackReadout(3, 1, SpritePlaybackState.Completed, 0D, 0, 1, true),
-            false));
-        appearance.AdvanceReceipts.Enqueue(new SpritePlaybackAdvanceResult(
-            new[] { new SpritePlaybackMarkerCrossing(2, 3, 1, 0, 1) },
-            new SpritePlaybackReadout(3, 1, SpritePlaybackState.Playing, 0D, 0, 2, false),
-            true));
-        using DaggerfallSiteAppearance presentation = new(content, appearance, MediaInputs(primaryFrames: [0, -1, 1]), audio.Service);
-        presentation.React(new EnemyAttackStartedFact(11, 12, true, 3, 4));
-
-        // Completion without an advance is not authoritative, so nothing expires yet.
-        presentation.Advance(OuterUpdate(1));
-        Assert.Empty(presentation.TakeAttackImpacts());
-
-        // The next advanced frame reaches the authored damage frame and the swing lands.
-        presentation.Advance(OuterUpdate(2));
-        AttackImpactNotice impact = Assert.Single(presentation.TakeAttackImpacts());
-        Assert.False(impact.Expired);
-    }
-
-    [Fact]
-    public void A_marker_the_author_did_not_designate_as_the_damage_frame_lands_no_strike()
-    {
-        List<string> releases = [];
-        ContentFake content = MediaContent(releases);
-        AppearanceFake appearance = new(releases);
-        AudioRecorder audio = AudioRecorder.Create();
-        // Engine's marker contract is deliberately semantics-free, so the strike beat is the crossing
-        // whose identity is the authored damage frame. This sequence publishes markers 2 and 4; a
-        // crossing of anything else names no beat, and it must neither sound nor land.
-        appearance.AdvanceReceiptForAll = new SpritePlaybackAdvanceResult(
-            new[] { new SpritePlaybackMarkerCrossing(3, 3, 1, 0, 1) },
-            new SpritePlaybackReadout(3, 1, SpritePlaybackState.Playing, 0D, 0, 1, false),
-            true);
-        using DaggerfallSiteAppearance presentation = new(content, appearance, MediaInputs(primaryFrames: [0, -1, 1, -1, 0]), audio.Service);
-        presentation.React(new EnemyAttackStartedFact(11, 12, true, 3, 4));
-
-        presentation.Advance(OuterUpdate(1));
-
-        Assert.Empty(presentation.TakeAttackImpacts());
-        Assert.Empty(audio.Emits);
-    }
-
-    [Fact]
-    public void A_swing_that_ends_without_reaching_its_damage_frame_reports_an_expired_impact()
-    {
-        List<string> releases = [];
-        ContentFake content = MediaContent(releases);
-        AppearanceFake appearance = new(releases);
-        AudioRecorder audio = AudioRecorder.Create();
-        appearance.AdvanceReceipts.Enqueue(new SpritePlaybackAdvanceResult(
-            Array.Empty<SpritePlaybackMarkerCrossing>(),
-            new SpritePlaybackReadout(3, 1, SpritePlaybackState.Completed, 0D, 0, 1, true),
-            true));
-        using DaggerfallSiteAppearance presentation = new(content, appearance, MediaInputs(primaryFrames: [0, -1, 1]), audio.Service);
-
-        presentation.React(new EnemyAttackStartedFact(11, 12, true, 3, 4));
-        presentation.Advance(OuterUpdate(1));
-
-        // Playback ended before the beat: the swing must be reported as expired rather
-        // than left pending, so it can never land after the animation is over.
-        AttackImpactNotice impact = Assert.Single(presentation.TakeAttackImpacts());
-        Assert.True(impact.Expired);
-        Assert.Empty(audio.Emits);
     }
 
     [Fact]
@@ -545,9 +383,7 @@ public sealed class EnemyCombatSessionTests
         Assert.Equal(EnemyBehaviorState.Attack, session.EnemyBehavior.LastEvidence[HoldActor(1)].State);
         Assert.Equal(healthBefore, session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health")).Current);
 
-        appearance.AdvanceReceiptForAll = CrossedMarker(1, markerId: AuthoredMeleeMarker(HoldActor(1)));
         session.Update(new ProductUpdate(OuterUpdate(2), []));
-        appearance.AdvanceReceiptForAll = null;
         RunWindUp(session, 3, 1);
         double healthAfterImpact = session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health")).Current;
         Assert.True(healthAfterImpact < healthBefore);
@@ -579,10 +415,8 @@ public sealed class EnemyCombatSessionTests
         // Losing sight cancels the swing; a crossing from the already-playing animation
         // must not land the strike the attacker is no longer making.
         perception.Receipt = Receipt(new PerceptionPair((ulong)HoldActor(1), 1, 1d, 0d, PerceptionPairKind.Occluded, 0d));
-        appearance.AdvanceReceiptForAll = CrossedMarker(1, markerId: AuthoredMeleeMarker(HoldActor(1)));
         session.Update(new ProductUpdate(OuterUpdate(2), []));
         Assert.Equal(EnemyBehaviorState.Search, session.EnemyBehavior.LastEvidence[HoldActor(1)].State);
-        appearance.AdvanceReceiptForAll = null;
         RunWindUp(session, 3, 1);
 
         Assert.Equal(healthBefore, session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health")).Current);

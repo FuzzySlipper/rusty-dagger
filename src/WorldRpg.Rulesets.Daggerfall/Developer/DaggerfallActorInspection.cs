@@ -23,10 +23,11 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <param name="equipment">An actor's equipment, read from its live facade.</param>
 /// <param name="team">The team an actor fights for now, quest overrides included.</param>
 /// <param name="step">The latest admitted simulation step, null before the first.</param>
+/// <param name="activities">What each actor is doing now.</param>
 internal sealed class DaggerfallActorInspection(ActorsState actors, PlayerControlState player, DaggerfallActorRoster roster,
     DaggerfallEnemySenses senses, DaggerfallEnemyBehaviorModule behavior, DaggerfallEnemyMagicModule magic,
     DaggerfallCasting casting, DaggerfallCombatRules combat, DaggerfallEffectLifecycle effects,
-    Func<long, EquipmentRead?> equipment, Func<long, string?> team, Func<ulong?> step,
+    Func<long, EquipmentRead?> equipment, Func<long, string?> team, Func<ulong?> step, DaggerfallActorActivities activities,
     DaggerfallDefinitions? definitions = null, DaggerfallNpcRegistry? npcs = null, DaggerfallNames? names = null,
     Func<ulong>? worldSocialSeed = null, DaggerfallSocialState? socialState = null,
     DaggerfallSocialConsequences? socialConsequences = null, DaggerfallIntroductions? introductions = null,
@@ -214,6 +215,11 @@ internal sealed class DaggerfallActorInspection(ActorsState actors, PlayerContro
         }
         w.WriteEndObject();
 
+        ActorActivity activity = activities.Now(actor);
+        w.WriteStartObject("activity");
+        w.WriteString("kind", activity.Kind.ToString()); w.WriteNumber("sequence", activity.Sequence);
+        w.WriteNumber("startedStep", activity.StartedStep); w.WriteNumber("steps", activity.Steps); w.WriteNumber("variant", activity.Variant);
+        w.WriteEndObject();
         WriteBehavior(w, actor, memory);
         WriteAttack(w, actor);
         WriteSpells(w, actor, definition);

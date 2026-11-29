@@ -2,6 +2,7 @@ using System.Numerics;
 using System.Text;
 using System.Text.Json.Nodes;
 using Rusty.Engine;
+using WorldRpg.Kit.Actors;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using Xunit;
 
@@ -14,6 +15,9 @@ namespace WorldRpg.Rulesets.Daggerfall.Tests;
 /// </summary>
 public sealed class DaggerfallEnemySplatSwitchTests
 {
+    /// <summary>An activity of <paramref name="kind"/>, begun as the <paramref name="sequence"/>th.</summary>
+    private static ActorActivity Doing(ActorActivityKind kind, uint sequence) => new(kind, sequence, 1, 0, ActorActivity.IsOneShot(kind) ? 60UL : 0UL, 0);
+
     [Fact]
     public void Every_human_enemy_mobile_id_maps_to_a_shipped_splat_with_all_five_variants_and_combat_clips()
     {
@@ -53,7 +57,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
         // Mobile 135 (Warrior Male -> npc-466) draws his hybrid body by default, in the tuning's hybrid look: on a 2 px grid,
         // keeping 0.05 of his paint in the dark, casting as its base mesh, his splats drawing over it by the surface and close
         // bias, their material read, light wrapped.
-        Appearance? hybrid = sw.Show(200, 10, 135, "Male", null, "idle", 0, false, null, null);
+        Appearance? hybrid = sw.Show(200, 10, 135, "Male", null, Doing(ActorActivityKind.Idle, 0), false, null, null);
         Assert.NotNull(hybrid);
         Assert.Equal([enemies.Characters["npc-466"].Bodies["hybrid"].Path], animation.OpenedPaths);
         SplatAppearanceRequest look = animation.Splats[^1];
@@ -64,7 +68,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
 
         // His gaussians draw in the plain look.
         Assert.True(sw.EnemiesSplatVariant("gaussians").Succeeded);
-        Appearance? gaussians = sw.Show(200, 10, 135, "Male", null, "idle", 0, false, null, null);
+        Appearance? gaussians = sw.Show(200, 10, 135, "Male", null, Doing(ActorActivityKind.Idle, 0), false, null, null);
         Assert.NotSame(hybrid, gaussians);
         Assert.Equal(enemies.Characters["npc-466"].Bodies["gaussians"].Path, animation.OpenedPaths[^1]);
         look = animation.Splats[^1];
@@ -76,7 +80,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
 
         // Switching to cards-core opens the cards-core GLB and disposes the superseded gaussians appearance after Settle.
         Assert.True(sw.EnemiesSplatVariant("cards-core").Succeeded);
-        Appearance? cardsCore = sw.Show(200, 10, 135, "Male", null, "idle", 0, false, null, null);
+        Appearance? cardsCore = sw.Show(200, 10, 135, "Male", null, Doing(ActorActivityKind.Idle, 0), false, null, null);
         Assert.NotNull(cardsCore);
         Assert.NotSame(gaussians, cardsCore);
         Assert.Equal(enemies.Characters["npc-466"].Bodies["cards-core"].Path, animation.OpenedPaths[^1]);
@@ -89,7 +93,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
 
         // enemies.splat off drops back to classic sprites (null) and releases the active instance (2 total including ReplaceInstance) & appearance.
         Assert.True(sw.EnemiesSplat("off").Succeeded);
-        Assert.Null(sw.Show(200, 10, 135, "Male", null, "idle", 0, false, null, null));
+        Assert.Null(sw.Show(200, 10, 135, "Male", null, Doing(ActorActivityKind.Idle, 0), false, null, null));
         sw.Publishing();
         Assert.Equal(3, animation.ReleasedInstances);
         sw.Settle();
@@ -105,50 +109,50 @@ public sealed class DaggerfallEnemySplatSwitchTests
         using DaggerfallEnemySplatSwitch sw = Switch(enemies, animation);
 
         // Melee warrior (npc-466) starts in combat-idle, transitions through run-sword, attack-sword / attack-sword-2, bow, cast, hurt, death.
-        Step(200, 10, 135, "idle", 0, false);
+        Step(200, 10, 135, ActorActivityKind.Idle, 0, false);
         Assert.Equal(("combat-idle", AnimationLoopMode.Repeat), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
 
-        Step(200, 10, 135, "move", 0, false);
+        Step(200, 10, 135, ActorActivityKind.Move, 0, false);
         Assert.Equal(("run-sword", AnimationLoopMode.Repeat), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
 
-        Step(200, 10, 135, "primaryAttack", 1, false);
+        Step(200, 10, 135, ActorActivityKind.Strike, 1, false);
         Assert.Equal(("attack-sword-2", AnimationLoopMode.Once), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
 
-        Step(200, 10, 135, "primaryAttack", 2, false);
+        Step(200, 10, 135, ActorActivityKind.Strike, 2, false);
         Assert.Equal(("attack-sword", AnimationLoopMode.Once), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
 
         // Staff caster (mobile 128 Female -> npc-467) uses mage-idle and 2H staff attack-melee.
-        Assert.NotNull(sw.Show(201, 11, 128, "Female", null, "idle", 0, false, null, null));
+        Assert.NotNull(sw.Show(201, 11, 128, "Female", null, Doing(ActorActivityKind.Idle, 0), false, null, null));
         sw.Publishing(); sw.Settle();
         Assert.Equal(("mage-idle", AnimationLoopMode.Repeat), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
-        Assert.NotNull(sw.Show(201, 11, 128, "Female", null, "primaryAttack", 1, false, null, null));
+        Assert.NotNull(sw.Show(201, 11, 128, "Female", null, Doing(ActorActivityKind.Strike, 1), false, null, null));
         sw.Publishing(); sw.Settle();
         Assert.Equal(("attack-melee", AnimationLoopMode.Once), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
 
-        Step(200, 10, 135, "rangedAttack1", 3, false);
+        Step(200, 10, 135, ActorActivityKind.Shoot, 3, false);
         Assert.Equal(("attack-bow", AnimationLoopMode.Once), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
 
-        Step(200, 10, 135, "cast", 4, false);
+        Step(200, 10, 135, ActorActivityKind.Cast, 4, false);
         Assert.Equal(("attack-cast", AnimationLoopMode.Once), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
 
-        Step(200, 10, 135, "hurt", 5, false);
+        Step(200, 10, 135, ActorActivityKind.Flinch, 5, false);
         Assert.Equal(("hurt", AnimationLoopMode.Once), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
 
-        Step(200, 10, 135, "idle", 5, defeated: true);
+        Step(200, 10, 135, ActorActivityKind.Idle, 5, defeated: true);
         Assert.Equal(("death", AnimationLoopMode.Once), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
 
         // Developer clip override forces a clip regardless of state, and auto restores live state playback.
         Assert.False(sw.EnemiesSplatClip("backflip").Succeeded);
         Assert.True(sw.EnemiesSplatClip("attack-bow").Succeeded);
-        Step(200, 10, 135, "idle", 0, false);
+        Step(200, 10, 135, ActorActivityKind.Idle, 0, false);
         Assert.Equal(("attack-bow", AnimationLoopMode.Once), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
         Assert.True(sw.EnemiesSplatClip("auto").Succeeded);
-        Step(200, 10, 135, "idle", 0, false);
+        Step(200, 10, 135, ActorActivityKind.Idle, 0, false);
         Assert.Equal(("combat-idle", AnimationLoopMode.Repeat), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
 
-        void Step(ulong id, long actor, int mobileId, string state, uint seq, bool defeated)
+        void Step(ulong id, long actor, int mobileId, ActorActivityKind kind, uint seq, bool defeated)
         {
-            Assert.NotNull(sw.Show(id, actor, mobileId, "Male", null, state, seq, defeated, null, null));
+            Assert.NotNull(sw.Show(id, actor, mobileId, "Male", null, Doing(kind, seq), defeated, null, null));
             sw.Publishing();
             sw.Settle();
         }
@@ -165,8 +169,8 @@ public sealed class DaggerfallEnemySplatSwitchTests
         // City Watch (mobile 146 -> npc-399) with two distinct liege livery tints creates two distinct appearances.
         Color blue = new(.2F, .4F, .9F, 1F);
         Color red = new(.9F, .2F, .2F, 1F);
-        Appearance? blueGuard = sw.Show(300, 20, 146, "Male", null, "idle", 0, false, blue, "daggerfall");
-        Appearance? redGuard = sw.Show(301, 21, 146, "Male", null, "idle", 0, false, red, "wayrest");
+        Appearance? blueGuard = sw.Show(300, 20, 146, "Male", null, Doing(ActorActivityKind.Idle, 0), false, blue, "daggerfall");
+        Appearance? redGuard = sw.Show(301, 21, 146, "Male", null, Doing(ActorActivityKind.Idle, 0), false, red, "wayrest");
         Assert.NotNull(blueGuard);
         Assert.NotNull(redGuard);
         Assert.NotSame(blueGuard, redGuard);
@@ -202,14 +206,14 @@ public sealed class DaggerfallEnemySplatSwitchTests
         animation.Clips = Clips(enemies);
         using DaggerfallEnemySplatSwitch sw = Switch(enemies, animation);
 
-        Assert.NotNull(sw.Show(400, 30, null, "female", "npc-469", "idle", 0, false, null, null));
-        Assert.NotNull(sw.Show(401, 31, 146, "male", "npc-470", "primaryAttack", 1, false, null, null));
+        Assert.NotNull(sw.Show(400, 30, null, "female", "npc-469", Doing(ActorActivityKind.Idle, 0), false, null, null));
+        Assert.NotNull(sw.Show(401, 31, 146, "male", "npc-470", Doing(ActorActivityKind.Strike, 1), false, null, null));
         Assert.Equal(2, animation.OpenedPaths.Count);
         Assert.All(animation.OpenedPaths, path => Assert.Matches("npc-4(69|70)", path));
 
-        Assert.Null(sw.Show(402, 32, 146, "male", "npc-381", "idle", 0, false, null, null));
-        Assert.Null(sw.Show(403, 33, null, "male", null, "idle", 0, false, null, null));
-        Assert.NotNull(sw.Show(404, 34, 146, "male", null, "idle", 0, false, null, null));
+        Assert.Null(sw.Show(402, 32, 146, "male", "npc-381", Doing(ActorActivityKind.Idle, 0), false, null, null));
+        Assert.Null(sw.Show(403, 33, null, "male", null, Doing(ActorActivityKind.Idle, 0), false, null, null));
+        Assert.NotNull(sw.Show(404, 34, 146, "male", null, Doing(ActorActivityKind.Idle, 0), false, null, null));
     }
 
     private static DaggerfallEnemySplatSwitch Switch(DaggerfallSplatEnemies enemies, AnimationRecorder animation) =>

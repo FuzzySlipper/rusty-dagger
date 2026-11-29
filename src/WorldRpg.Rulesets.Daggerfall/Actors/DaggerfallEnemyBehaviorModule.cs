@@ -390,6 +390,18 @@ internal sealed class DaggerfallEnemyBehaviorModule
         LastPerception = perceptions;
     }
 
+    /// <summary>
+    /// A changed decision: the fact that tells it, and the rest the enemy's activity holds for it, moving while it chases
+    /// or flees and idle once it stops.
+    /// </summary>
+    private static void Transitioned(ActorState actor, EnemyBehaviorState previous, EnemyBehaviorState current, ulong generation,
+        ulong simulationStep, FactBuffer<IProductFact> facts)
+    {
+        facts.Append(new EnemyBehaviorTransitionFact(actor.DurableId, previous, current, generation, simulationStep));
+        if (current == EnemyBehaviorState.Idle) actor.Activity.Rest(ActorActivityKind.Idle, generation, simulationStep);
+        else if (current is EnemyBehaviorState.Chase or EnemyBehaviorState.Flee) actor.Activity.Rest(ActorActivityKind.Move, generation, simulationStep);
+    }
+
     /// <summary>One enemy's decision this step: control, target, pursuit with its motor, then the single action.</summary>
     private EnemyBehaviorState UpdateEnemy(ActorState actor, WorldPoint playerPosition, ulong generation, ulong simulationStep,
         float deltaSeconds, FactBuffer<IProductFact> facts, Dictionary<long, EnemyBehaviorEvidence> evidence,
@@ -406,7 +418,7 @@ internal sealed class DaggerfallEnemyBehaviorModule
             _lastSources.Remove(actor.DurableId);
             _lastTargetDistances.Remove(actor.DurableId);
             if (restrictedPrevious != PursuitState.Idle)
-                facts.Append(new EnemyBehaviorTransitionFact(actor.DurableId, ToDaggerState(restrictedPrevious), EnemyBehaviorState.Idle, generation, simulationStep));
+                Transitioned(actor, ToDaggerState(restrictedPrevious), EnemyBehaviorState.Idle, generation, simulationStep, facts);
             evidence.Add(actor.DurableId, new(actor.DurableId, EnemyBehaviorState.Idle, null, null));
             return EnemyBehaviorState.Idle;
         }
@@ -443,7 +455,7 @@ internal sealed class DaggerfallEnemyBehaviorModule
                     _lastSources.Remove(actor.DurableId);
                     _lastTargetDistances.Remove(actor.DurableId);
                     if (prevYield != PursuitState.Chase)
-                        facts.Append(new EnemyBehaviorTransitionFact(actor.DurableId, ToDaggerState(prevYield), EnemyBehaviorState.Chase, generation, simulationStep));
+                        Transitioned(actor, ToDaggerState(prevYield), EnemyBehaviorState.Chase, generation, simulationStep, facts);
                     evidence.Add(actor.DurableId, new EnemyBehaviorEvidence(actor.DurableId, EnemyBehaviorState.Chase, null, yieldNav)
                     {
                         Target = new PursuitTarget(DaggerfallActorIdentity.PlayerEntityId, playerPosition),
@@ -501,7 +513,7 @@ internal sealed class DaggerfallEnemyBehaviorModule
                     _lastSources.Remove(actor.DurableId);
                     _lastTargetDistances.Remove(actor.DurableId);
                     if (prevFollow != PursuitState.Chase)
-                        facts.Append(new EnemyBehaviorTransitionFact(actor.DurableId, ToDaggerState(prevFollow), EnemyBehaviorState.Chase, generation, simulationStep));
+                        Transitioned(actor, ToDaggerState(prevFollow), EnemyBehaviorState.Chase, generation, simulationStep, facts);
                     evidence.Add(actor.DurableId, new EnemyBehaviorEvidence(actor.DurableId, EnemyBehaviorState.Chase, null, navStep)
                     {
                         Target = new PursuitTarget(DaggerfallActorIdentity.PlayerEntityId, playerPosition),
@@ -521,7 +533,7 @@ internal sealed class DaggerfallEnemyBehaviorModule
             _lastSources.Remove(actor.DurableId);
             _lastTargetDistances.Remove(actor.DurableId);
             if (previousState != desired)
-                facts.Append(new EnemyBehaviorTransitionFact(actor.DurableId, ToDaggerState(previousState), ToDaggerState(desired), generation, simulationStep));
+                Transitioned(actor, ToDaggerState(previousState), ToDaggerState(desired), generation, simulationStep, facts);
             evidence.Add(actor.DurableId, new(actor.DurableId, ToDaggerState(desired), null, null));
             return ToDaggerState(desired);
         }
@@ -553,7 +565,7 @@ internal sealed class DaggerfallEnemyBehaviorModule
         EnemyBehaviorState current = ToDaggerState(pursuit.Current);
         if (previous != current)
         {
-            facts.Append(new EnemyBehaviorTransitionFact(actor.DurableId, previous, current, generation, simulationStep));
+            Transitioned(actor, previous, current, generation, simulationStep, facts);
         }
         string? route = pursuit.Navigation is null || !_navigation.TryRoute(actor.Actor.Entity, out ulong? grid) ? null
             : grid is ulong id ? $"grid:{id}" : "straight-line";

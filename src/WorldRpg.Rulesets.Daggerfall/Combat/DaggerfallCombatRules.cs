@@ -24,6 +24,7 @@ internal sealed partial class DaggerfallCombatRules : IAttackRules<IProductFact>
     private const string StaminaTrack = "stamina";
     private const string FatigueTrack = "fatigue";
     private readonly DaggerfallStrikes? _strikes;
+    private readonly DaggerfallActorActivities? _activities;
     private readonly Func<long, long, bool, bool> _passesThrough;
     private bool _playerHarmsCivilians;
     private readonly IRandomService _random;
@@ -103,9 +104,11 @@ internal sealed partial class DaggerfallCombatRules : IAttackRules<IProductFact>
         DaggerfallAttackTuning attackTuning,
         Func<long, bool>? targetUnaware = null, Action<long>? alertTarget = null, Func<DaggerfallAdrenalineRush?>? playerRush = null,
         ActorContact? contact = null, Func<long, DaggerfallStrikePose?>? strikePose = null, Func<CharacterStepEnvironment?>? contactEnvironment = null,
-        Func<long, Vector3>? actorVelocity = null, DaggerfallStrikes? strikes = null, Func<long, long, bool, bool>? passesThrough = null)
+        Func<long, Vector3>? actorVelocity = null, DaggerfallStrikes? strikes = null, Func<long, long, bool, bool>? passesThrough = null,
+        DaggerfallActorActivities? activities = null)
     {
         _strikes = strikes;
+        _activities = activities;
         _passesThrough = passesThrough ?? ((_, _, _) => false);
         _contact = contact;
         _strikePose = strikePose;
@@ -210,8 +213,12 @@ internal sealed partial class DaggerfallCombatRules : IAttackRules<IProductFact>
     public void Started(AttackRequest request, PreparedAttack attack, FactBuffer<IProductFact> facts)
     {
         // A player swing announces itself at admission, where its guard and stamina cost live; an
-        // enemy swing announces the decision its authored damage frame will carry out.
-        if (request.AttackerId != PlayerId) facts.Append(new EnemyAttackStartedFact(request.AttackerId, request.TargetId!.Value, attack.Outcome.Hit, request.Generation, request.SimulationStep) { Feedback = PreparedFeedback(attack), Ranged = ((DaggerfallPreparedAttack)attack).IsRanged });
+        // enemy swing announces the decision its authored damage frame will carry out, and strikes on the activity clock
+        // that brings that frame due.
+        if (request.AttackerId == PlayerId) return;
+        bool ranged = ((DaggerfallPreparedAttack)attack).IsRanged;
+        facts.Append(new EnemyAttackStartedFact(request.AttackerId, request.TargetId!.Value, attack.Outcome.Hit, request.Generation, request.SimulationStep) { Feedback = PreparedFeedback(attack), Ranged = ranged });
+        _activities?.Strike(request, ranged);
     }
     public void Apply(AttackRequest request, PreparedAttack attack, FactBuffer<IProductFact> facts)
     {
@@ -537,8 +544,11 @@ internal sealed partial class DaggerfallCombatRules : IAttackRules<IProductFact>
         facts.Append(new DamageAppliedFact(attacker, target, DaggerfallDamageCause.PhysicalAttack,
             applied.CalculatedDamage, applied.ActualHealthLost, body, generation, step));
         if (applied.ActualHealthLost > 0)
+        {
             facts.Append(new ActorDamagedFact(target, attacker, DaggerfallDamageCause.PhysicalAttack,
                 applied.CalculatedDamage, applied.ActualHealthLost) { TargetDefeated = applied.Defeated });
+            _activities?.Flinch(target);
+        }
         if (applied.Defeated)
             facts.Append(new ActorDiedFact(target, attacker, DaggerfallDamageCause.PhysicalAttack,
                 applied.CalculatedDamage, applied.ActualHealthLost, generation, step));

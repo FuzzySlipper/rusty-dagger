@@ -36,7 +36,10 @@ internal static class CombatRandomKey
     internal const int MonsterReflexSaltBase = 10;
     internal const int MonsterDamageSaltBase = 30;
     internal const int MonsterConsequenceSaltBase = 60;
-    // 41 and 42 are Scene's media draws (DaggerfallSiteAppearance).
+    /// <summary>Which of an enemy's authored attack sequences a strike plays (<see cref="DaggerfallActorActivities"/>).</summary>
+    internal const string StrikeVariantScope = "dagger.combat.strike-variant.v1";
+    internal const int StrikeVariantSalt = 41;
+    // 42 is Scene's hit cue draw (DaggerfallSiteAppearance).
     internal const int RazorSavingThrowSalt = 43;
     internal const int MolagBalSavingThrowSalt = 44;
     internal const int MolagBalStrengthSalt = 45;

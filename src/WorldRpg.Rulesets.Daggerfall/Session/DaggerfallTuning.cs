@@ -61,6 +61,7 @@ internal sealed record DaggerfallTuning(
     internal DaggerfallSurfaceReliefTuning SurfaceRelief { get; init; } = DaggerfallSurfaceReliefTuning.Default;
     internal DaggerfallWaterTuning Water { get; init; } = DaggerfallWaterTuning.Default;
     internal DaggerfallContactTuning Contact { get; init; } = DaggerfallContactTuning.Default;
+    internal DaggerfallActivityTuning Activity { get; init; } = DaggerfallActivityTuning.Default;
     internal DaggerfallAttackTuning Attacks { get; init; } = DaggerfallAttackTuning.Default;
     internal DaggerfallHazardTuning Hazards { get; init; } = DaggerfallHazardTuning.Default;
     internal DaggerfallRestTuning Rest { get; init; } = DaggerfallRestTuning.Default;
@@ -177,6 +178,7 @@ internal sealed record DaggerfallTuning(
             SurfaceRelief = DaggerfallSurfaceReliefTuning.Read(root.GetProperty("surfaceRelief")),
             Water = DaggerfallWaterTuning.Read(root.GetProperty("water")),
             Contact = DaggerfallContactTuning.Read(root.GetProperty("contact")),
+            Activity = DaggerfallActivityTuning.Read(root.GetProperty("activity")),
             Attacks = DaggerfallAttackTuning.Read(root.GetProperty("attacks")),
             Hazards = DaggerfallHazardTuning.Read(root.GetProperty("hazards")),
             Rest = DaggerfallRestTuning.Read(root.GetProperty("rest")),

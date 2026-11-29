@@ -85,6 +85,7 @@ public sealed class ActorsState : IDisposable
         if (capabilities.HasFlag(ActorCapabilities.Attacks)) actor.Add(new AttackState());
         actor.Add(new EffectsComponent(entity));
         actor.Add(new ActorVitals(TrackId.Parse(defeatTrack)));
+        actor.Add(new ActorActivityComponent());
         if (capabilities.HasFlag(ActorCapabilities.Progression)) actor.Add(new ProgressionState());
         return actor;
     }
@@ -160,6 +161,8 @@ public sealed class ActorState(Actor actor)
     public EffectsComponent Effects => Actor.Get<EffectsComponent>();
     public InventoryComponent Inventory => Actor.Get<InventoryComponent>();
     public EquipmentComponent Equipment => Actor.Get<EquipmentComponent>();
+    /// <summary>What the actor is doing, which every depiction of it animates from.</summary>
+    public ActorActivityComponent Activity => Actor.Get<ActorActivityComponent>();
     public ActorPose Pose => ActorTransform.ToPose(CanonicalTransform);
     public WorldPoint Position => WorldPoint.From(CanonicalTransform.Translation);
     public float Heading => ActorTransform.Heading(CanonicalTransform.Rotation);

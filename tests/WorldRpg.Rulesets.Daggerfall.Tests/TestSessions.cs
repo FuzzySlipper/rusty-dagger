@@ -750,6 +750,26 @@ internal static class TestSessions
     internal static void SweptInto(this DaggerfallSession session, long actor) =>
         ((DaggerfallCombatRules)typeof(DaggerfallSession).GetField("_combat", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(session)!).SetSweptTarget(actor);
 
+    /// <summary>Whether an enemy strike at <paramref name="target"/> has yet to reach its damage frame.</summary>
+    internal static bool StrikeInFlightAt(this DaggerfallSession session, long target) =>
+        ((DaggerfallActorActivities)typeof(DaggerfallSession).GetField("_activities", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(session)!).HoldsStrikeAt(target);
+
+    /// <summary>
+    /// Runs ordinary updates of <paramref name="admitted"/> steps from <paramref name="step"/> until no enemy strike at
+    /// <paramref name="target"/> waits for its damage frame any more, as a swing or shot reaches it on the activity clock;
+    /// returns the next update's step.
+    /// </summary>
+    internal static ulong RunToDamageFrame(DaggerfallSession session, ulong step, long target = DaggerfallActorIdentity.PlayerEntityId, uint admitted = 1)
+    {
+        for (int update = 0; update < 600; update++)
+        {
+            session.Update(new ProductUpdate(OuterUpdate(step) with { AdmittedStepCount = admitted }, []));
+            step += admitted;
+            if (!session.StrikeInFlightAt(target)) return step;
+        }
+        throw new InvalidOperationException($"No strike at {target} reached its damage frame.");
+    }
+
     /// <summary>Resolves an explicit strike whose swing volume touches its target, as standing in reach of it would.</summary>
     internal static void Strike(this DaggerfallSession session, ExplicitMeleeRequest request)
     {
@@ -812,44 +832,10 @@ internal static class TestSessions
     /// <summary>The Daggerfall session the Host runs now: the title's, a new game's or a loaded one's.</summary>
     internal static DaggerfallSession RunningSession(WorldRpgProduct product) => Assert.IsType<DaggerfallSession>(product.Session);
 
-    /// <summary>One advanced sprite frame whose authored damage frame was crossed.</summary>
-    /// <summary>A playback receipt that completes without crossing a marker, which is what clears a swing.</summary>
-    /// <summary>
-    /// The receipt the Engine returns when a player swing reaches its hit frame: the reading plus the
-    /// crossing of the hit marker the swing's playback carries.
-    /// </summary>
-    internal static SpritePlaybackAdvanceResult WeaponHitReading(uint frameId, uint frameIndex, ulong sequence = 1) => new(
-        new[] { new SpritePlaybackMarkerCrossing(1, frameId, frameIndex, 0, sequence) },
-        new SpritePlaybackReadout(frameId, frameIndex, SpritePlaybackState.Playing, 0d, 0, 0, false), true);
-
+    /// <summary>A playback receipt that completes, as a sprite's one-shot does at its last frame.</summary>
     internal static SpritePlaybackAdvanceResult CompletedMarker(uint frame) => new(
         Array.Empty<SpritePlaybackMarkerCrossing>(),
         new SpritePlaybackReadout(frame, 1, SpritePlaybackState.Completed, 0D, 0, frame, true),
-        true);
-
-    /// <summary>
-    /// The damage marker the placed actor's own authored melee sequence publishes. A fixture that
-    /// fabricates the crossing the appearance would emit names the marker the author designated for the
-    /// actor actually swinging, derived here from the same content the session loads.
-    /// </summary>
-    internal static ulong AuthoredMeleeMarker(long placedEntityId) => AuthoredMarker(placedEntityId, "primaryFrames");
-
-    internal static ulong AuthoredMarker(long placedEntityId, string framesProperty)
-    {
-        DaggerfallActorDefinition actor = TestPayload.Definitions.RequireActor(ReadInputs(TestData.RepositoryRoot).Project.Actors[placedEntityId].ActorId);
-        JsonObject media = JsonNode.Parse(TestContentFiles.ReadCopy(Path.Combine(TestData.RepositoryRoot, "content", DaggerfallWorldMedia.Root, DaggerfallWorldMedia.DungeonSidecarRelativePath)))!.AsObject();
-        JsonObject mobile = media["actors"]!.AsArray().Select(value => value!.AsObject())
-            .Single(value => value["mobileId"]!.GetValue<int>() == actor.MobileId);
-        List<int> frames = [.. mobile["sourceAttackSequence"]![framesProperty]!.AsArray().Select(value => value!.GetValue<int>())];
-        int index = frames.IndexOf(-1);
-        Assert.True(index >= 0, $"placed actor {placedEntityId} has no authored damage frame in {framesProperty}");
-        return checked((ulong)index + 1);
-    }
-
-    /// <summary>A crossing of the named authored marker, identified the way the product identifies it.</summary>
-    internal static SpritePlaybackAdvanceResult CrossedMarker(uint frame, ulong markerId = 2, ulong crossing = 1) => new(
-        new[] { new SpritePlaybackMarkerCrossing(markerId, 3, 1, 0, crossing) },
-        new SpritePlaybackReadout(frame, 1, SpritePlaybackState.Playing, 0D, 0, frame, false),
         true);
 
     internal static ProductInputEvent Input(InputEventKind kind, InputEdge edge = InputEdge.None, KeyboardControl keyboard = KeyboardControl.None, float x = 0F, float y = 0F, InputPhase phase = InputPhase.None, string intent = "") => new(kind, edge, InputDevice.None, InputChannel.None, InputAxis.None, keyboard, PointerButton.None, ControllerButton.None, ControllerAxis.None, InputClearReason.None, InputValueKind.None, phase, InputProvenance.None, default, default, default, x, y, ReadOnlyMemory<byte>.Empty, ReadOnlyMemory<byte>.Empty, Encoding.UTF8.GetBytes(intent), ReadOnlyMemory<byte>.Empty, ReadOnlyMemory<byte>.Empty);

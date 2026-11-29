@@ -516,6 +516,8 @@ internal sealed partial class DaggerfallSession
                 actor => actors.TryGet(actor, out ActorState target) && target.Actor.TryGet<ActorHarmPolicy>(out ActorHarmPolicy? harm) && harm.IsLawProtectedCivilian,
                 (attacker, target) => definitions.CreatureFactions.AreAllies(EffectiveActorTeam(attacker), EffectiveActorTeam(target)));
             StrikeFeel = new DaggerfallStrikeFeel(_tuning.Attacks.Strike, _camera, () => _engine.GameplayTime.Read().Rate);
+            _activities = new DaggerfallActorActivities(_tuning.Activity, actors, _random,
+                id => _sites?.Appearances.Select(appearance => appearance.ClassicSprite(id)).FirstOrDefault(sprite => sprite is not null));
             _combat = new DaggerfallCombatRules(_random, actors, equipmentCoordinator, actorInventories.InventoryFor, itemInstances, definitions, authored, targeting, use => skillUses.Record(use),
                 actorInventories.EquipmentFor, _itemCondition, combatRules,
                 () => assembled.PlayerControl.Position, () => character, (target, coating) => _poisoning!.DeliverWeaponPoison(target, coating), () => _heldEnchantments.AttackChanceModifier, _artifacts.TransformWithWabbajack, effects.MagicDefenseFor,
@@ -531,9 +533,9 @@ internal sealed partial class DaggerfallSession
                 _contact, StrikeAim.StrikePose, () => _sites?.Exterior.CharacterEnvironment(assembled.PlayerControl.Motion),
                 // Only the player's own controller reports a velocity; site actors step between poses.
                 actor => actor == actors.Player.DurableId ? assembled.PlayerControl.Motion.ControlledVelocity : Vector3.Zero,
-                new DaggerfallStrikes(_tuning.Attacks.Strike, actors, _reactions, () => assembled.PlayerControl.Position,
+                new DaggerfallStrikes(_tuning.Attacks.Strike, actors, _reactions, _activities, () => assembled.PlayerControl.Position,
                     id => DefinitionsByActor.TryGetValue(id, out DaggerfallActorDefinition? struck) ? struck.Weight : null, id => EnemyBehavior.NavigationMode(id)),
-                StrikeAim.PassesThrough) { PlayerCurse = () => racialOverrides.Current };
+                StrikeAim.PassesThrough, _activities) { PlayerCurse = () => racialOverrides.Current };
             _equipmentMoves.Changed += _combat.EquipmentChanged;
             GameplayServices<IProductFact> kit = new(actors, _combat.Targeting, _combat.Attacks, _combat.Execution, _combat.Rules, inventory, equipmentCoordinator);
             _enemyBehavior = new DaggerfallEnemyBehaviorModule(
@@ -726,9 +728,9 @@ internal sealed partial class DaggerfallSession
             _movement = new DaggerfallPlayerMovement(_input, _spatial, _locomotion, _climbing, _levitation, State.Swimming, State.PlayerControl,
                 State.Actors, State.Character, State.SkillUses, State.Effects, State.Transport, _random, _tuning.Locomotion, _tuning.Time.GameSecondsPerRealSecond,
                 Presentation);
-            // An enemy hit on the player is in flight while Combat holds its impact or a site appearance still times it.
+            // An enemy hit on the player is in flight while its strike has yet to reach its damage frame or Combat holds its impact.
             _actTiming = new DaggerfallPlayerActTiming(() => _combat.HoldsImpactAt(DaggerfallActorIdentity.PlayerEntityId)
-                || _sites.Appearances.Any(appearance => appearance.HasPendingEnemyHitTarget(DaggerfallActorIdentity.PlayerEntityId)), InputRefusals);
+                || _activities.HoldsStrikeAt(DaggerfallActorIdentity.PlayerEntityId), InputRefusals);
             _creation = new DaggerfallCharacterCreation(State.Character, definitions, _random);
             _atlasTiles = composition.Data is { } atlasData && DaggerfallAtlas.Read(atlasData) is { } atlas ? new(atlas, atlasData, engine.Ui) : null;
             MapPosition = new DaggerfallMapPosition(travelPolicy, State.Transport, _site, _random,
@@ -1046,7 +1048,7 @@ internal sealed partial class DaggerfallSession
                 (caster, target) => StrikeAim.PassesThrough(caster, target, harmsCivilians: false));
             _enemyMagic = new(definitions.EnemySpells, definitions.Magic, Casting, _random,
                 id => authored.GetValueOrDefault(id),
-                id => definitions.Mobiles.Mobiles.GetValueOrDefault(id), enemySpells.LaneClear, enemySpells.Execute);
+                id => definitions.Mobiles.Mobiles.GetValueOrDefault(id), enemySpells.LaneClear, enemySpells.Execute, _activities);
             // Every mobile fights with the tactic its record names; the legacy tactic is the only one compiled yet.
             DaggerfallContactEngagement engagement = new(_tuning.Contact);
             DaggerfallScoredEnemyTactic Scored(DaggerfallScoredPreset preset) => new(preset, _combat.EnemyAttackOptions, _combat.LineOfFireClear, _enemyMagic.SpellOptions, _enemyMagic.Aim,
@@ -1852,7 +1854,7 @@ internal sealed partial class DaggerfallSession
                 () => _engine.Animation, () => _engine.Content, _tuning.SplatPeople, () => DrawnArt is not null, warnPeople);   // Developer
             DaggerfallActorInspection actorInspection = new(State.Actors, State.PlayerControl, _roster, _senses, _enemyBehavior, _enemyMagic,
                 Casting, _combat, State.Effects, id => State.Actors.TryGet(id, out _) ? actorInventories.EquipmentFor(id).Read() : null, EffectiveActorTeam,
-                () => _latestSimulationStep, definitions, State.Npcs, questNames, () => _worldSocialSeed,
+                () => _latestSimulationStep, _activities, definitions, State.Npcs, questNames, () => _worldSocialSeed,
                 State.Social, SocialConsequences, Introductions, State.ActorLedger, () => _site.ActiveSite,
                 GuardPosts, () => _sites.Projection.Inputs, ExteriorPlacementsFor);                                       // Developer
             // One object per module type: the Engine's catalogue binds an instance to the first type it matches.

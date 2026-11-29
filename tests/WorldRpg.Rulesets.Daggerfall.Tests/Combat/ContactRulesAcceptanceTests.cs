@@ -96,10 +96,8 @@ public sealed class ContactRulesAcceptanceTests
         Assert.NotNull(session.State.Actors.Get(Enemy).Attack.Pending);
 
         // The strike's frame comes at once; the blow waits for the published wind-up, then connects.
-        appearance.AdvanceReceiptForAll = CrossedMarker(1, markerId: AuthoredMeleeMarker(Enemy));
         session.Update(new ProductUpdate(OuterUpdate(2), []));
         Assert.Equal(health, Health(session, Player));
-        appearance.AdvanceReceiptForAll = null;
         session.Update(new ProductUpdate(OuterUpdate(2) with { SimulationStep = 62, AdmittedStepCount = 60 }, []));
 
         Assert.True(Health(session, Player) < health, session.Commands<PlaytestDebugModule>().Observe().Message);
@@ -185,7 +183,6 @@ public sealed class ContactRulesAcceptanceTests
             request.Origin + request.Direction * .2f, -request.Direction, .2d, 0d, 0d, false, true);
         double separation = TestPayload.Definitions.EnemyRanged.MinimumDistance + 2d;
         perception.Receipt = Receipt(new PerceptionPair((ulong)archer, 1, separation, 1d, PerceptionPairKind.Visible, 1d));
-        appearance.AdvanceReceiptForAll = CrossedMarker(1, markerId: AuthoredMarker(archer, "rangedFrames"));
         double health = Health(session, Player);
 
         for (ulong step = 1; step <= 120 && Health(session, Player) == health; step++)

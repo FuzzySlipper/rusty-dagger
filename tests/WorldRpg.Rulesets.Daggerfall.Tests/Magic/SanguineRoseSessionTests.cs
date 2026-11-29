@@ -144,12 +144,8 @@ public sealed class SanguineRoseSessionTests
         f.Session.Touches(f.Enemy);
         double playerHealth = Health(f.Session.State.Actors.Player.Actor);
         double enemyHealth = Health(f.Session.State.Actors.Get(f.Enemy).Actor);
-        // EnemyBasics Daedroth alternate 2 is [4,-1,5,0]; the minimum draw selects its 33% branch.
-        Assert.Equal(new[] { 4, -1, 5, 0 }, f.Inputs.MobileSprites[27].AttackSequences[1].SourceFrames);
-        f.Appearance.AdvanceReceiptForAll = CrossedMarker(1, markerId: 2);
         f.Update();
         Assert.Equal(EnemyBehaviorState.Attack, f.Session.EnemyBehavior.LastEvidence[ally].State);
-        f.Appearance.AdvanceReceiptForAll = null;
         for (ulong step = 0; step < WindUpEnd(0); step++) f.Update(); // The blow lands when its wind-up ends.
         double after = Health(f.Session.State.Actors.Get(f.Enemy).Actor);
         f.Update();

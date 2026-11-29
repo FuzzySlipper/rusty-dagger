@@ -65,13 +65,12 @@ public sealed class GeneratedRangedEnemySessionTests
         quiver.Consume(new(stack.Id, stack.Quantity - 1));
         f.Update();
         Assert.Equal(0UL, Arrows(f, id));
-        var sequence = f.Inputs.MobileSprites[141].RangedAttackSequence!;
-        int index = sequence.SourceFrames.ToList().IndexOf(-1);
-        f.Appearance.AdvanceReceiptForAll = CrossedMarker(1, checked((ulong)index + 1));
+        // The shot leaves at its release frame.
+        Assert.True(f.Session.StrikeInFlightAt(DaggerfallActorIdentity.PlayerEntityId));
+        for (int update = 0; update < 120 && f.Session.StrikeInFlightAt(DaggerfallActorIdentity.PlayerEntityId); update++) f.Update();
         var arrow = f.Inputs.ClassicPresentation.WorldVisuals.Single(row => row.MediaId == "visual.missile.arrow");
-        f.Update();
         Assert.True(f.Appearance.Snapshots.Last().Any(fact => ReferenceEquals(fact.Appearance, f.Appearance.StaticMeshByPath[arrow.Path])),
-            $"Outcome: {f.Session.Presentation.LastOutcome}; marker: {index + 1}; actor: {f.Session.EnemyBehavior.LastEvidence[id]}; probes: {string.Join(';', f.Spatial.FloorProbes.TakeLast(4))}");
+            $"Outcome: {f.Session.Presentation.LastOutcome}; actor: {f.Session.EnemyBehavior.LastEvidence[id]}; probes: {string.Join(';', f.Spatial.FloorProbes.TakeLast(4))}");
     }
 
     private static long Spawn(SanguineRoseSessionTests.Fixture f, float distance)

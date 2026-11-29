@@ -179,24 +179,6 @@ public sealed class CombatFeedbackTests
         Assert.Equal(new Vector3(2, 0, 3), audio.Voices[1].Position);
     }
 
-    [Fact]
-    public void Interrupted_and_multiframe_playback_cannot_claim_an_unapplied_hit()
-    {
-        List<string> releases = [];
-        AppearanceFake appearance = new(releases);
-        AudioRecorder audio = AudioRecorder.Create();
-        using DaggerfallSiteAppearance presentation = new(MediaContent(releases), appearance,
-            MediaInputs(primaryFrames: [0, -1, 1, -1, 0], includeAlternate: false), audio.Service);
-        presentation.React(new EnemyAttackStartedFact(11, 12, true, 1, 1));
-        presentation.React(new EnemyBehaviorTransitionFact(11, EnemyBehaviorState.Attack, EnemyBehaviorState.Idle, 1, 2));
-        Assert.Null(Visual(presentation).ActiveAttack);
-        appearance.AdvanceReceiptForAll = new(new[] { new SpritePlaybackMarkerCrossing(2, 3, 1, 0, 1), new SpritePlaybackMarkerCrossing(4, 3, 1, 0, 2) },
-            new SpritePlaybackReadout(3, 1, SpritePlaybackState.Playing, 0, 0, 2, false), true);
-        presentation.Advance(OuterUpdate(3));
-        Assert.Empty(audio.Emits);
-        Assert.Empty(presentation.TakeAttackImpacts());
-    }
-
     [Theory]
     [InlineData("sound.347", 1)]
     [InlineData("sound.3", 0)]
