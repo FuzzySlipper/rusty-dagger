@@ -177,9 +177,11 @@ public sealed class DaggerfallCinematicPresentationTests
             Presentation = new(engine, TestSessions.Data(Content), Catalog);
         }
 
+        /// <summary>The content installs the data container alone, as a player's does, so the classic-art one is refused.</summary>
         private ContentBundle OpenContainer(ContentContainerOpenRequest request)
         {
-            Assert.Equal(DaggerfallData.DataContainerName, request.Path);
+            if (request.Path != DaggerfallData.DataContainerName)
+                throw new EngineCallException("content", "open_container", 1, new[] { new EngineDiagnostic("PRODUCT_SOURCE_IO", $"No container '{request.Path}'.", "test") });
             return new(new ContentBundleHandle(1), () => BundlesReleased++);
         }
         private ContentReference OpenReference(ContentBundleReferenceRequest request)

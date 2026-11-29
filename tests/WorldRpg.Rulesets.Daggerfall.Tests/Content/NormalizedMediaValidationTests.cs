@@ -27,7 +27,7 @@ public sealed class NormalizedMediaValidationTests
             definitions));
 
         // An authored actor's rest state is refused where its location places it and the media does not publish the state.
-        DaggerfallDefinitions unknownAuthoredState = DaggerfallBaseContent.Read(TestPayload.Replaced(("\"preferredRestState\": \"ratIdle\"", "\"preferredRestState\": \"missingState\"")));
+        DaggerfallDefinitions unknownAuthoredState = DaggerfallBaseContent.Read(TestPayload.Replaced(("\"preferredRestState\": \"ratIdle\"", "\"preferredRestState\": \"missingState\"")), TestPayload.Data);
         ProductContent content = FullContent(root);
         DaggerfallData data = TestSessions.Data(content);
         DaggerfallWorldMedia world = DaggerfallWorldMedia.Read(data);

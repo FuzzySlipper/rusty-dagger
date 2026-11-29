@@ -37,7 +37,7 @@ public sealed class DaggerfallAudioBundleTests
 
         using AudioClip clip = audio.OpenClip(engineAudio.Service, mediaId);
 
-        Assert.Equal([SiteBundle], contentService.OpenBundleRequests);
+        Assert.Equal([SiteBundle], contentService.OpenedContainers);
         Assert.Equal([contentPath], contentService.OpenReferenceRequests);
         Assert.Equal(1, engineAudio.OpenedFromContent);
         Assert.Equal(0, contentService.ReadBodyRequests);
@@ -94,7 +94,7 @@ public sealed class DaggerfallAudioBundleTests
             appearance.React(new PlayerAttackStartedFact(7, 11));
             appearance.React(new PlayerAttackStartedFact(7, 12));
 
-            Assert.Equal([SiteBundle], contentService.OpenBundleRequests);
+            Assert.Equal([SiteBundle], contentService.OpenedContainers);
             Assert.Equal([contentPath], contentService.OpenReferenceRequests);
             Assert.Equal(1, audio.OpenedFromContent);
             Assert.Equal(2, audio.Emitted);
@@ -154,7 +154,8 @@ public sealed class DaggerfallAudioBundleTests
     {
         private string bundlePath = null!;
         internal IContentService Service { get; private set; } = null!;
-        internal List<string> OpenBundleRequests { get; } = [];
+        /// <summary>The containers opened; the content installs the data container alone, so the classic-art one is refused.</summary>
+        internal List<string> OpenedContainers { get; } = [];
         internal List<string> OpenReferenceRequests { get; } = [];
         internal int ReadBodyRequests { get; private set; }
 
@@ -181,9 +182,9 @@ public sealed class DaggerfallAudioBundleTests
 
         private ContentBundle Open(string container)
         {
-            OpenBundleRequests.Add(container);
             if (container != SiteBundle)
                 throw new EngineCallException("content", "open_container", 1, new[] { new EngineDiagnostic("PRODUCT_SOURCE_IO", $"No container '{container}'.", "test") });
+            OpenedContainers.Add(container);
             return new ContentBundle(new ContentBundleHandle(1), static () => { });
         }
 
