@@ -646,6 +646,22 @@ class PeoplePackTests(TestCase):
             self.assertEqual(people["npc-042"]["curation"]["castIds"], ["lady-brisienna"])
             self.assertEqual(people["npc-010"]["curation"]["castIds"], [])
 
+            # A look belongs to one cast individual, as the game requires: a second claim is refused before writing.
+            specs_doc = json.loads(cast_path.read_text(encoding="utf-8"))
+            other = dict(specs_doc["specs"][0], id="lady-northbridge", displayName="Lady Northbridge")
+            del other["look"]
+            specs_doc["specs"].append(other)
+            self._write(cast_path, specs_doc)
+            with self.assertRaises(ValidationError) as ctx:
+                ws.people_pack.update_cast("lady-northbridge", {"look": "npc-042"}, ws.catalog(), ws.concept_store)
+            self.assertEqual(ctx.exception.issues[0]["field"], "specs[1].look")
+            self.assertIn("'lady-brisienna' and 'lady-northbridge'", ctx.exception.issues[0]["message"])
+            self.assertNotIn("look", json.loads(cast_path.read_text(encoding="utf-8"))["specs"][1])
+            # An unclaimed record still saves and reloads.
+            ws.people_pack.update_cast("lady-northbridge", {"look": "npc-010"}, ws.catalog(), ws.concept_store)
+            reloaded = ws.people_pack.get_cast("lady-northbridge", ws.catalog(), ws.concept_store)
+            self.assertEqual((reloaded["look"], reloaded["art"]["npcId"]), ("npc-010", "npc-010"))
+
             # A look must name a People record.
             with self.assertRaises(ValidationError) as ctx:
                 ws.people_pack.update_cast("lady-brisienna", {"look": "creature-004"}, ws.catalog(), ws.concept_store)

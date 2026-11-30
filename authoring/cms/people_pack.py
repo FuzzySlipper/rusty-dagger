@@ -622,6 +622,7 @@ def validate_unified_cast_specs_document(
     if not isinstance(doc, dict) or not isinstance(doc.get("specs"), list):
         return [ValidationIssue("specs", "Cast specs file must contain a 'specs' array.")]
     seen: set[str] = set()
+    cast_by_look: dict[str, str] = {}
     for index, entry in enumerate(doc["specs"]):
         path = f"specs[{index}]"
         if not isinstance(entry, dict):
@@ -634,6 +635,18 @@ def validate_unified_cast_specs_document(
             issues.append(ValidationIssue(f"{path}.id", f"Duplicate cast spec ID '{cid}'."))
         else:
             seen.add(cid)
+
+        # A cast individual is one person, so no two name the same art record as their own look (the game rejects it).
+        look = entry.get("look")
+        for value in [look] if isinstance(look, str) else look.values() if isinstance(look, dict) else ():
+            if not isinstance(value, str):
+                continue
+            if value in cast_by_look:
+                issues.append(ValidationIssue(
+                    f"{path}.look", f"'{value}' is the look of both '{cast_by_look[value]}' and '{cid}'; a look belongs to one cast individual.",
+                ))
+            else:
+                cast_by_look[value] = cid
 
         if entry.get("family") != "cast":
             issues.append(ValidationIssue(f"{path}.family", "Cast spec must declare family 'cast'."))
