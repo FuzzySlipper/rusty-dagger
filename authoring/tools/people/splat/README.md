@@ -290,6 +290,7 @@ Settings live in `00-brief/npc.json`:
 | `creature` | `quadruped`, `spider`, `ghost`, `flyer` or `biped` (set by `init --creature`): the creature prompts and no walker steps. |
 | `no_rings` | Skip the repaint rings, refs, VACE and match: r1-data is the orbit alone (non-human creatures). |
 | `key_fill` | Grey key-coloured pixels inside the matte (`orbit_views.py --key-fill T`). |
+| `fit_height` | A creature's largest extent in px of the 1920 keys and guide (default 1675). 1400 for wings raised towards the camera in the side views (harpy, dragonling 034): at 1675 the perspective guide cut their tips. |
 | `skirt_rig_opts` | Options for `skirt_bones.py rig`: `"--cloak"` for a long cape behind the legs (with `skirt_bones: 6`), `"--slit"` for a skirt that parts at the front. |
 | `gpu_host` | Where the bake's GPU stages run: `gpu-lab`, or a Colab ssh alias (`colab-bake`); the Colab lane sets and resets it. |
 

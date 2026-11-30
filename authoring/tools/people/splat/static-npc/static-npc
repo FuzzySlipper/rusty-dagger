@@ -153,6 +153,13 @@ class Npc:
         return self.cfg.get('creature')
 
     @property
+    def fit_height(self):
+        """npc.json "fit_height": px of the 1920 frame a creature's largest extent fills in its keys and guide (default 1675). Wings
+        raised towards the camera in the side views (harpy creature-013, dragonling 034, 2026-11-29) grow past the frame in the
+        perspective guide at 1675; 1400 keeps them in. Keys and guide change together (guided_clip.sh GUIDE_ZOOM)."""
+        return int(self.cfg.get('fit_height', 1675))
+
+    @property
     def walker(self):
         return bool(self.cfg.get('walker'))
 
@@ -262,7 +269,7 @@ def step_keys(n, a):
         sh(['python3', 'authoring/tools/people/splat/mesh-splat/flood_cut.py', 'cut', ap / f'{v}.png', n.cut / f'{v}-cut.png', '--tolerance', str(tol)]
            + (['--open-holes', str(n.cfg['open_holes'])] if n.cfg.get('open_holes') else []))   # npc.json "open_holes": an arm akimbo
     sh(['python3', 'authoring/tools/people/splat/mesh-splat/flood_cut.py', 'keyframes', n.keys] + [f"{v}={n.cut / f'{v}-cut.png'}" for v in n.views]
-       + ['--size', '1920', '--height', '1675', '--floor', '1799', '--fit-extent' if n.creature else '--equal-height'])
+       + ['--size', '1920', '--height', str(n.fit_height), '--floor', '1799', '--fit-extent' if n.creature else '--equal-height'])
     print(f'{n.id}: check the cut-outs ({n.cut.relative_to(REPO)}) at full size: tolerance 16 ate a robe edge on 128, 9 is the default')
 
 
@@ -386,7 +393,7 @@ def step_guide(n, a):
         n.need(n.mesh / 'model.glb', step='mesh'); n.need(n.cut / 'front-cut.png', step='keys'); n.guide.mkdir(parents=True, exist_ok=True)
         shutil.copy(n.prompt('orbit.txt', a.force), n.guide / 'prompt.txt')
         sh(['bash', 'authoring/tools/people/splat/scaffold/guided_clip.sh', n.work, n.rid, 'guide', str(n.cfg['size'])],
-           env={**n.env, **n.key_env, 'FIT': str(n.mesh / 'model.glb'), 'CREATURE': '1'}); return
+           env={**n.env, **n.key_env, 'FIT': str(n.mesh / 'model.glb'), 'CREATURE': '1', 'GUIDE_ZOOM': f'{n.fit_height / 1675:.4f}'}); return
     n.need(n.scaffold / 'scaffold.glb', step='rig'); n.need(n.cut / 'front-cut.png', step='keys')
     if not n.walker:
         n.need(n.guide / 'fit-static.json', step='rig')

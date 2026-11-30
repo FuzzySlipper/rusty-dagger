@@ -33,7 +33,7 @@ guide)
   elif [ -n "${FIT:-}" ]; then cp "$FIT" $G/fit.json   # FIT=joints.json: stick joints written by hand (a static NPC with no rig: 021)
   else python3 $T/stick_fit.py $CH/02-guide/scaffold/scaffold.glb $G/fit.json > /dev/null || exit 2; fi
   St=$R/halo-guide-$SZ; mkdir -p $St; cp $T/blender_path.py $G/$FN $St/
-  P="--path eyelevel --fov 27 --size $SZ --frames 73${CREATURE:+ --fit-extent 1}"
+  P="--path eyelevel --fov 27 --size $SZ --frames 73${CREATURE:+ --fit-extent 1 --zoom ${GUIDE_ZOOM:-1}}"   # GUIDE_ZOOM: npc.json fit_height / 1675 (static-npc)
   asset-resources run --host den-m5 --resource m5-asset-cpu --owner claude --purpose "Blender stick-figure orbit guide for villager $ID at $SZ px" -- \
     authoring/tools/people/splat/hosts/strix-cpu/run.sh den-m5 $St --fresh -- bash -c "blender -b --factory-startup -t 0 --python blender_path.py -- $FN out/stick-L11 $P --pass shaded --rig keyfill --key 2.1 --fill 0.5 --back 0.45 --dome 0.08 && blender -b --factory-startup -t 0 --python blender_path.py -- $FN out/stick $P --pass depth" 2>&1 | grep -E "rendered|Error|Traceback" || true
   [ -d $St/out/stick/depth ] || { echo "guided_clip.sh: no guide output" >&2; exit 3; }
