@@ -191,7 +191,11 @@ fix to a new folder, keep the original in `bound/pre-rigid` or `bound/pre-blade`
 (`--walker`) and goes the whole route above; the spriggan (creature-002) did. For the others the steps are `keys`, `clay`,
 `mesh`, `guide`, `clip`, `bake` and `r1` on Colab; the bound route's Mixamo scaffold does not fit them, so binding and motion
 are asset-pipeline experiments (`docs/creature-splats.md` there): a Tripo rig from the Tripo site, the round-1 free fit bound
-to it after the fact, and motion from Tripo's presets, a retarget, a scripted gait or anymove.
+to it after the fact, and motion from Tripo's presets, a retarget, a scripted gait, anymove or, for flyers painted in flight
+(bat, harpy, dragonlings, batch 7), a hand-placed rig with an in-place wing beat (`flyer_rig.py`).
+- **`"fit_height"`** for wings raised towards the camera: the creature's largest extent fills 1675 px by default, and in the
+  perspective guide the near wingtips of the harpy and dragonling 034 left the frame; 1400 kept them in. The guide step
+  rewrites the keys on the key colour at the same size (`static-npc keys` alone writes them on grey).
 - **Back clay prompts say the face is hidden** ("the face is on the far side: no face, no eyes and no teeth are visible").
   Listing the face made Qwen turn the head round (rat, ghost).
 - **`"no_rings": true`** for quadrupeds, spiders and flyers: the repaint rings are human VACE prompts and repainted the
