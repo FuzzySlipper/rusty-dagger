@@ -2,8 +2,9 @@
 
 Each scene of a cost file goes somewhere (a place, then the nearest open ground of a kind), sets the season, hour and
 weather, lets the horizon settle and then, for each variant (the whole world first, then with one feature turned off),
-reads the renderer's per-pass GPU time (`engine.renderer`, `gpu.passes`, medians of its recent frames), its frame
-times, and the updates' own cost from the runtime telemetry (callback and post-callback, sampled for a few seconds).
+reads the renderer's per-pass GPU time (`engine.renderer`, `gpu.passes`, medians of its recent frames, totalled over
+the top-level passes: a pass timed inside another is already in its time), its frame times, and the updates' own cost
+from the runtime telemetry (callback and post-callback, sampled for a few seconds).
 
 It talks to any host started with live debug, by its origin: a hosted playtest session's (`--session`), or another
 machine's (`--origin http://host:port`, for example den-win11's native build). The view is whatever the host renders
@@ -27,6 +28,9 @@ from pathlib import Path
 REPOSITORY = Path(__file__).resolve().parents[2]
 SETTLE_SECONDS = 60
 MEASURE_SECONDS = 8
+# Timed passes that run inside another timed pass's span, so already in its time (the Engine's docs/performance.md and
+# docs/splat-characters.md). Interim until gpu.passes reports the nesting itself (rusty-engine #11273).
+INSIDE = {"splats": "world", "splats-occlusion": "world", "water-copy": "world"}
 
 
 class Host:
@@ -78,12 +82,17 @@ class Host:
         frames = renderer.get("stream", {}).get("medianMs") or renderer.get("window", {}).get("medianMs") or {}
         callbacks, posts = [v[0] for v in seen.values()], [v[1] for v in seen.values()]
         return {
-            "gpuMs": round(sum(passes.values()), 3), "passes": passes, "frameMs": frames,
+            "gpuMs": total(passes), "passes": passes, "frameMs": frames,
             "updates": len(seen),
             "callbackMs": {"p50": round(statistics.median(callbacks), 1), "max": round(max(callbacks), 1)},
             "postMs": {"p50": round(statistics.median(posts), 1), "max": round(max(posts), 1)},
             "adapter": renderer.get("adapter"),
         }
+
+
+def total(passes):
+    """A frame's GPU milliseconds: its top-level passes."""
+    return round(sum(ms for name, ms in passes.items() if name not in INSIDE), 3)
 
 
 def main():
@@ -137,7 +146,7 @@ def main():
 
 
 def table(results):
-    lines = []
+    lines = ["GPU ms is the top-level passes; " + ", ".join(f"{n} is inside {o}" for n, o in INSIDE.items()) + ".", ""]
     for row in results:
         whole = next(iter(row["variants"].values()))
         names = sorted({name for v in row["variants"].values() for name in v["passes"]}, key=lambda n: -whole["passes"].get(n, 0))
@@ -147,7 +156,7 @@ def table(results):
         for label, v in row["variants"].items():
             # A stream reports its render time, a window its draw time.
             frame = v["frameMs"].get("render", v["frameMs"].get("draw", 0))
-            lines.append(f"| {label} | {v['gpuMs']:.2f} | " + " | ".join(f"{v['passes'].get(n, 0):.2f}" for n in names)
+            lines.append(f"| {label} | {total(v['passes']):.2f} | " + " | ".join(f"{v['passes'].get(n, 0):.2f}" for n in names)
                          + f" | {frame:.1f} | {v['callbackMs']['p50']}/{v['callbackMs']['max']} | {v['postMs']['p50']}/{v['postMs']['max']} |")
         lines.append("")
     return "\n".join(lines)
