@@ -48,7 +48,7 @@ for f in sorted(glob.glob(f'{d}/shaded/*.png')):
     Image.fromarray(np.rint(a[..., :3] * al + bg * (1 - al)).astype(np.uint8)).save(f'{d}/shaded-flat/{os.path.basename(f)}')
 PY
   for v in "$G/$SZ/stick/depth $G/$SZ/stick/depth.mp4" "$G/$SZ/stick-L11/shaded-flat $G/$SZ/stick-L11/shaded.mp4"; do set -- $v; ffmpeg -loglevel error -y -framerate 24 -i $1/%03d.png -c:v libx264 -qp 0 -pix_fmt yuv444p $2; done
-  Hh=$(python3 -c "print(round(1898/2176*$SZ))"); Fl=$(python3 -c "print(round(2039/2176*$SZ))")
+  Hh=$(python3 -c "print(round(1898/2176*$SZ*${GUIDE_ZOOM:-1}))"); Fl=$(python3 -c "print(round(2039/2176*$SZ))")   # a creature: keys shrink with its guide (fit_height)
   python3 authoring/tools/people/splat/mesh-splat/flood_cut.py keyframes $C/wip/keys-$SZ front=$C/wip/cut/front-cut.png $([ -f $C/wip/cut/back-cut.png ] && echo back=$C/wip/cut/back-cut.png) $([ -f $C/wip/cut/side-cut.png ] && echo side=$C/wip/cut/side-cut.png) $(for v in right left; do [ -f $C/wip/cut/$v-cut.png ] && echo $v=$C/wip/cut/$v-cut.png; done) ${BACKDROP:+--bg $BACKDROP} --size $SZ --height $Hh --floor $Fl $([ -n "${CREATURE:-}" ] && echo --fit-extent || echo --equal-height) > /dev/null || exit 4
   echo "guide $SZ: $(ffprobe -v error -count_frames -select_streams v -show_entries stream=nb_read_frames,width -of csv=p=0 $G/$SZ/stick-L11/shaded.mp4) $(ffprobe -v error -count_frames -select_streams v -show_entries stream=nb_read_frames,width -of csv=p=0 $G/$SZ/stick/depth.mp4)" ;;
 clip)
