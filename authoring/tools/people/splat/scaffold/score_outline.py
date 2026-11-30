@@ -200,8 +200,11 @@ def main():
         uvs, zs = project(means, cams["viewmats"][i], k)
         ref = Image.new("L", (size, size), 0)
         dr = ImageDraw.Draw(ref)
-        rad = np.maximum(0.7, sc * k[0, 0] / np.maximum(zs, 1e-6))
-        for (x, y), r in zip(uvs[::4], rad[::4]):
+        # points behind a camera are skipped and discs capped: one bad camera of creature-003's bake (view 66, centres behind
+        # it) drew discs millions of px wide and the scoring ran for hours (2026-11-30)
+        rad = np.clip(sc * k[0, 0] / np.maximum(zs, 1e-6), 0.7, size / 8)
+        front = zs > 1e-3
+        for (x, y), r in zip(uvs[front][::4], rad[front][::4]):
             dr.ellipse([x - r, y - r, x + r, y + r], fill=255)
         rf = np.asarray(ref) > 0
         row = {"view": i}
