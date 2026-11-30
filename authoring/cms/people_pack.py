@@ -481,6 +481,33 @@ def _spec_gender_to_legacy(spec: dict) -> str | None:
     return None
 
 
+def cast_ids_wearing(npc_id: str, pairs, index: dict, catalog) -> list[str]:
+    """The cast individuals whose art record is npc_id: those whose look names it, and those without a look whose
+    classic sprite is one of its (archive, record) pairs."""
+    cast_ids = [
+        cid for look, ids in index["look_cast_ids"].items() if catalog.resolve(look) == npc_id for cid in ids
+    ]
+    for pair in pairs:
+        for cid in index["visual_cast_ids"].get(pair, ()):
+            ind = index["individuals_by_id"].get(cid) or {}
+            if not isinstance(ind.get("look"), str) and cid not in cast_ids:
+                cast_ids.append(cid)
+    return cast_ids
+
+
+def _with_look(spec: dict, look: str) -> dict:
+    """The spec with its look set, placed after its classic visual as the authored specs have it."""
+    if "look" in spec:
+        return spec | {"look": look}
+    out = {}
+    for key, value in spec.items():
+        out[key] = value
+        if key == "visual":
+            out["look"] = look
+    out.setdefault("look", look)
+    return out
+
+
 def _cast_spec_to_individual(spec: dict) -> dict:
     home = spec.get("home") if isinstance(spec.get("home"), dict) else None
     return {
@@ -490,6 +517,7 @@ def _cast_spec_to_individual(spec: dict) -> dict:
         "race": spec.get("race"),
         "gender": _spec_gender_to_legacy(spec) or "Male",
         "visual": spec.get("visual") or {},
+        "look": spec.get("look"),
         "homeBlock": home.get("block") if home else None,
         "homeSlotId": home.get("slotId") if home else None,
         "homePosition": home.get("position") if home else None,
@@ -952,10 +980,14 @@ class PeoplePackStore:
             visual_cast_ids: dict[tuple[int, int], list[str]] = defaultdict(list)
             visual_spawner_refs: dict[tuple[int, int], list[dict]] = defaultdict(list)
 
+            # A cast individual's art record is its look; one without a look shows its classic sprite's record.
+            look_cast_ids: dict[str, list[str]] = defaultdict(list)
             for ind in individuals:
                 vis = ind.get("visual") or {}
                 if _is_int(vis.get("archive")) and _is_int(vis.get("record")):
                     visual_cast_ids[(vis["archive"], vis["record"])].append(ind["id"])
+                if isinstance(ind.get("look"), str):
+                    look_cast_ids[ind["look"]].append(ind["id"])
 
             for sp in spawners:
                 sid = sp["id"]
@@ -1041,6 +1073,7 @@ class PeoplePackStore:
                 "cast_usage": cast_usage,
                 "visual_slot_counts": visual_slot_counts,
                 "visual_cast_ids": visual_cast_ids,
+                "look_cast_ids": look_cast_ids,
                 "visual_spawner_refs": visual_spawner_refs,
             }
 
@@ -1149,10 +1182,22 @@ class PeoplePackStore:
                 memo[npc_id] = art
         return {"archive": archive, "record": record, "key": pair_key} | art
 
+    def cast_art(self, ind: dict, catalog, concept_store, memo: dict) -> dict:
+        """The art record a cast individual wears: its look, or else the record its classic sprite belongs to."""
+        vis = ind.get("visual") or {}
+        sprite = self.enrich_visual(catalog, concept_store, vis.get("archive", -1), vis.get("record", -1), memo)
+        look = ind.get("look")
+        if not isinstance(look, str):
+            return sprite | {"source": "classic-sprite"}
+        if look not in memo:
+            memo[look] = self._npc_art_info(catalog, concept_store, catalog.resolve(look))
+        return memo[look] | {"source": "look", "look": look}
+
     def _enrich_cast(self, ind: dict, index: dict, lookups: dict, catalog, concept_store, memo: dict) -> dict:
         vis = ind.get("visual") or {}
         archive, record = vis.get("archive", -1), vis.get("record", -1)
-        art = self.enrich_visual(catalog, concept_store, archive, record, memo)
+        art = self.cast_art(ind, catalog, concept_store, memo)
+        sprite = self.enrich_visual(catalog, concept_store, archive, record, memo)
         faction = lookups["factions"].get(ind.get("factionId"))
         shared_with = [cid for cid in index["visual_cast_ids"].get((archive, record), []) if cid != ind["id"]]
         usage = index["cast_usage"].get(ind["id"], {"slotCount": 0, "blocks": []})
@@ -1160,6 +1205,7 @@ class PeoplePackStore:
             **ind,
             "factionName": faction["name"] if faction else None,
             "art": art,
+            "classicSprite": sprite,
             "usage": usage,
             "sharedVisualWith": shared_with,
             "needsConceptArt": not art["hasApprovedConcept"],
@@ -1224,8 +1270,7 @@ class PeoplePackStore:
         memo: dict = {}
         needing = 0
         for ind in index["individuals"]:
-            vis = ind.get("visual") or {}
-            art = self.enrich_visual(catalog, concept_store, vis.get("archive", -1), vis.get("record", -1), memo)
+            art = self.cast_art(ind, catalog, concept_store, memo)
             if not art["hasApprovedConcept"]:
                 needing += 1
         return {
@@ -1291,12 +1336,17 @@ class PeoplePackStore:
             raise ValidationError("Cast update must be a JSON object.")
         cast_path, cast_unified, _, _, _ = self._resolve_sources()
         lookups = self._base_lookups()
-        allowed = {"name", "race", "gender", "interaction", "harm", "visual"}
+        allowed = {"name", "race", "gender", "interaction", "harm", "visual"} | ({"look"} if cast_unified else set())
         unknown = sorted(set(body) - allowed)
         if unknown:
             raise ValidationError(
                 f"Unsupported cast fields: {', '.join(unknown)}.",
                 [ValidationIssue(field, "This field cannot be edited here.") for field in unknown],
+            )
+        if "look" in body and body["look"] not in catalog.npcs:
+            raise ValidationError(
+                "Cast individual validation failed.",
+                [ValidationIssue("look", f"Look must name a People record (npc-###); '{body['look']}' is not one.")],
             )
 
         if cast_unified:
@@ -1330,6 +1380,8 @@ class PeoplePackStore:
                                 next_entry["visual"] = {"archive": vis.get("archive"), "record": vis.get("record")}
                             else:
                                 next_entry["visual"] = vis
+                        if "look" in body:
+                            next_entry = _with_look(next_entry, body["look"])
                         updated_list.append(next_entry)
                     else:
                         updated_list.append(entry)
@@ -2015,14 +2067,11 @@ class PeoplePackStore:
                 pairs.append((int(arch_str), int(rec_str)))
         pairs.sort()
 
-        cast_ids = []
+        cast_ids = cast_ids_wearing(npc_id, pairs, index, catalog)
         spawner_refs = []
         slot_count = 0
         for pair in pairs:
             slot_count += index["visual_slot_counts"].get(pair, 0)
-            for cid in index["visual_cast_ids"].get(pair, ()):
-                if cid not in cast_ids:
-                    cast_ids.append(cid)
             for ref in index["visual_spawner_refs"].get(pair, ()):
                 spawner_refs.append(ref | {"archive": pair[0], "record": pair[1]})
 

@@ -504,114 +504,158 @@ class PeoplePackTests(TestCase):
                 self.workspace.catalog(), self.workspace.concept_store,
             )
 
+    def _unified_workspace(self, root: Path):
+        """A workspace whose cast lives in daggerfall.base actors/specs/cast.json, as the game reads it."""
+        lib = Library(root / "local/art/reference/npc", root / "pipeline", repo=root)
+        self._write(lib.npcs / "manifest.json", {
+            "entries": [
+                {"id": "npc-010", "name": "Lady Brisienna", "kind": "Named NPC", "image": "b.png"},
+                {"id": "npc-042", "name": "Baltham Greyman", "kind": "Named NPC", "image": "b.png"},
+            ],
+            "aliases": {"334-6": "npc-010"},
+        })
+        (lib.npcs / "art/b.png").parent.mkdir(parents=True, exist_ok=True)
+        (lib.npcs / "art/b.png").touch()
+        base_dir = lib.base_payload.parent
+        self._write(lib.base_payload, {
+            "sections": {
+                "factions": "world/factions.json",
+                "buildingNames": "world/building-names.json",
+                "vocabulary": "core/vocabulary.json",
+                "items": "items/items.json",
+                "actorTemplateBases": "actors/templates/bases.json",
+                "actorTemplateRoles": "actors/templates/roles.json",
+                "actorSpecsTownsfolk": "actors/specs/townsfolk.json",
+                "actorSpecsCast": "actors/specs/cast.json",
+            },
+        })
+        self._write(base_dir / "world/factions.json", {
+            "factions": [{"id": 506, "name": "Lady Brisienna", "type": 4, "typeName": "Individual", "region": 17, "parent": 0}],
+        })
+        self._write(base_dir / "world/building-names.json", {"regionNames": [f"R{i}" for i in range(25)]})
+        self._write(base_dir / "core/vocabulary.json", {
+            "attributes": ["strength", "intelligence", "willpower", "agility", "endurance", "personality", "speed", "luck"],
+            "skills": ["etiquette"],
+        })
+        self._write(base_dir / "items/items.json", [])
+        self._write(base_dir / "actors/templates/bases.json", {
+            "templates": [{
+                "id": "humanoid",
+                "attributes": {"strength": 45, "intelligence": 45, "willpower": 45, "agility": 45, "endurance": 45, "personality": 50, "speed": 45, "luck": 45},
+            }],
+        })
+        self._write(base_dir / "actors/templates/roles.json", {
+            "templates": [
+                {
+                    "id": rid,
+                    "extends": "humanoid",
+                    "health": {"minimum": 20, "maximum": 30},
+                    "fatigue": 50,
+                    "magicka": 0,
+                    "armor": 0,
+                    "level": 1,
+                    "defaultHarm": "protected",
+                    "defaultInteraction": "full-dialogue",
+                    "walks": False,
+                    "loadout": [],
+                }
+                for rid in ("civilian", "static-npc", "clutter-person", "questor", "guard", "combatant")
+            ],
+        })
+        self._write(base_dir / "actors/specs/townsfolk.json", {
+            "specs": [{
+                "id": "town-banker",
+                "family": "town",
+                "template": "civilian",
+                "role": "bank teller",
+                "interaction": "full-dialogue",
+                "harm": "law-protected-civilian",
+                "deriveRegionalFaction": True,
+                "visualMode": "pool",
+                "defaultPool": [{"archive": 334, "record": 6, "gender": "Female", "weight": 1}],
+                "regionalPools": {},
+            }],
+        })
+        self._write(base_dir / "actors/specs/cast.json", {
+            "specs": [{
+                "id": "lady-brisienna",
+                "family": "cast",
+                "template": "static-npc",
+                "displayName": "Lady Brisienna",
+                "genders": [{"gender": "female", "weight": 1}],
+                "race": "breton",
+                "factionId": 506,
+                "naming": "designated",
+                "harm": "protected",
+                "interaction": "full-dialogue",
+                "visual": {"archive": 334, "record": 6},
+                "home": {"block": "PALAAA00.RMB", "site": {"region": 17, "index": 1045}, "slotId": "b:0:p02"},
+            }],
+        })
+        self._write(lib.people_pack / "payload.json", {"blocksFolder": "blocks"})
+        self._write(lib.people_pack / "blocks/rmb-interiors.json", {
+            "kind": "rmb-interior",
+            "blocks": {
+                "PALAAA00.RMB": {
+                    "0": {
+                        "buildingType": 16,
+                        "buildingFactionId": 506,
+                        "slots": [{
+                            "slotId": "b:0:p02",
+                            "spawner": "lady-brisienna",
+                            "position": [1.0, 0.0, 2.0],
+                            "interaction": "full-dialogue",
+                            "factionId": 506,
+                            "visual": {"archive": 334, "record": 6, "gender": "Female"},
+                        }],
+                    },
+                },
+            },
+        })
+
+        ws = Workspace(lib, root / "links.json", root / "merges.json", ReviewStore(root / "r.sqlite3"), ConceptStore(root / "c"))
+        return ws, lib, base_dir
+
+    def test_cast_look_is_its_art_record_and_the_look_picker_writes_it(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ws, lib, base_dir = self._unified_workspace(root)
+            cast_path = base_dir / "actors/specs/cast.json"
+
+            # Without a look, the classic sprite's record stands in.
+            before = ws.people_pack.get_cast("lady-brisienna", ws.catalog(), ws.concept_store)
+            self.assertEqual((before["art"]["npcId"], before["art"]["source"]), ("npc-010", "classic-sprite"))
+            self.assertEqual([c["id"] for c in ws.character("npc-010")["peoplePack"]["cast"]], ["lady-brisienna"])
+
+            # The picker writes the look into the cast spec the game reads; the classic sprite is untouched.
+            updated = ws.people_pack.update_cast("lady-brisienna", {"look": "npc-042"}, ws.catalog(), ws.concept_store)
+            self.assertEqual((updated["art"]["npcId"], updated["art"]["source"]), ("npc-042", "look"))
+            self.assertEqual(updated["art"]["npcName"], "Baltham Greyman")
+            self.assertEqual(updated["classicSprite"]["npcId"], "npc-010")
+            spec = json.loads(cast_path.read_text(encoding="utf-8"))["specs"][0]
+            self.assertEqual(spec["look"], "npc-042")
+            self.assertEqual(list(spec).index("look"), list(spec).index("visual") + 1)
+            self.assertEqual(spec["visual"], {"archive": 334, "record": 6})
+
+            # A reload reads it back, and the cast counts toward the look's People record, not the sprite's.
+            reloaded = ws.people_pack.get_cast("lady-brisienna", ws.catalog(), ws.concept_store)
+            self.assertEqual(reloaded["art"]["npcId"], "npc-042")
+            self.assertEqual([c["id"] for c in ws.character("npc-042")["peoplePack"]["cast"]], ["lady-brisienna"])
+            self.assertEqual(ws.character("npc-010")["peoplePack"]["cast"], [])
+            people = {row["id"]: row for row in ws.overview()["people"]}
+            self.assertEqual(people["npc-042"]["curation"]["castIds"], ["lady-brisienna"])
+            self.assertEqual(people["npc-010"]["curation"]["castIds"], [])
+
+            # A look must name a People record.
+            with self.assertRaises(ValidationError) as ctx:
+                ws.people_pack.update_cast("lady-brisienna", {"look": "creature-004"}, ws.catalog(), ws.concept_store)
+            self.assertEqual(ctx.exception.issues[0]["field"], "look")
+            self.assertEqual(json.loads(cast_path.read_text(encoding="utf-8"))["specs"][0]["look"], "npc-042")
+
     def test_unified_actor_specs_edit_and_validate_cast_homes_and_reject_mechanic_overrides(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
-            lib = Library(root / "local/art/reference/npc", root / "pipeline", repo=root)
-            self._write(lib.npcs / "manifest.json", {
-                "entries": [{"id": "npc-010", "name": "Lady Brisienna", "kind": "Named NPC", "image": "b.png"}],
-                "aliases": {"334-6": "npc-010"},
-            })
-            (lib.npcs / "art/b.png").parent.mkdir(parents=True, exist_ok=True)
-            (lib.npcs / "art/b.png").touch()
-            base_dir = lib.base_payload.parent
-            self._write(lib.base_payload, {
-                "sections": {
-                    "factions": "world/factions.json",
-                    "buildingNames": "world/building-names.json",
-                    "vocabulary": "core/vocabulary.json",
-                    "items": "items/items.json",
-                    "actorTemplateBases": "actors/templates/bases.json",
-                    "actorTemplateRoles": "actors/templates/roles.json",
-                    "actorSpecsTownsfolk": "actors/specs/townsfolk.json",
-                    "actorSpecsCast": "actors/specs/cast.json",
-                },
-            })
-            self._write(base_dir / "world/factions.json", {
-                "factions": [{"id": 506, "name": "Lady Brisienna", "type": 4, "typeName": "Individual", "region": 17, "parent": 0}],
-            })
-            self._write(base_dir / "world/building-names.json", {"regionNames": [f"R{i}" for i in range(25)]})
-            self._write(base_dir / "core/vocabulary.json", {
-                "attributes": ["strength", "intelligence", "willpower", "agility", "endurance", "personality", "speed", "luck"],
-                "skills": ["etiquette"],
-            })
-            self._write(base_dir / "items/items.json", [])
-            self._write(base_dir / "actors/templates/bases.json", {
-                "templates": [{
-                    "id": "humanoid",
-                    "attributes": {"strength": 45, "intelligence": 45, "willpower": 45, "agility": 45, "endurance": 45, "personality": 50, "speed": 45, "luck": 45},
-                }],
-            })
-            self._write(base_dir / "actors/templates/roles.json", {
-                "templates": [
-                    {
-                        "id": rid,
-                        "extends": "humanoid",
-                        "health": {"minimum": 20, "maximum": 30},
-                        "fatigue": 50,
-                        "magicka": 0,
-                        "armor": 0,
-                        "level": 1,
-                        "defaultHarm": "protected",
-                        "defaultInteraction": "full-dialogue",
-                        "walks": False,
-                        "loadout": [],
-                    }
-                    for rid in ("civilian", "static-npc", "clutter-person", "questor", "guard", "combatant")
-                ],
-            })
-            self._write(base_dir / "actors/specs/townsfolk.json", {
-                "specs": [{
-                    "id": "town-banker",
-                    "family": "town",
-                    "template": "civilian",
-                    "role": "bank teller",
-                    "interaction": "full-dialogue",
-                    "harm": "law-protected-civilian",
-                    "deriveRegionalFaction": True,
-                    "visualMode": "pool",
-                    "defaultPool": [{"archive": 334, "record": 6, "gender": "Female", "weight": 1}],
-                    "regionalPools": {},
-                }],
-            })
-            self._write(base_dir / "actors/specs/cast.json", {
-                "specs": [{
-                    "id": "lady-brisienna",
-                    "family": "cast",
-                    "template": "static-npc",
-                    "displayName": "Lady Brisienna",
-                    "genders": [{"gender": "female", "weight": 1}],
-                    "race": "breton",
-                    "factionId": 506,
-                    "naming": "designated",
-                    "harm": "protected",
-                    "interaction": "full-dialogue",
-                    "visual": {"archive": 334, "record": 6},
-                    "home": {"block": "PALAAA00.RMB", "site": {"region": 17, "index": 1045}, "slotId": "b:0:p02"},
-                }],
-            })
-            self._write(lib.people_pack / "payload.json", {"blocksFolder": "blocks"})
-            self._write(lib.people_pack / "blocks/rmb-interiors.json", {
-                "kind": "rmb-interior",
-                "blocks": {
-                    "PALAAA00.RMB": {
-                        "0": {
-                            "buildingType": 16,
-                            "buildingFactionId": 506,
-                            "slots": [{
-                                "slotId": "b:0:p02",
-                                "spawner": "lady-brisienna",
-                                "position": [1.0, 0.0, 2.0],
-                                "interaction": "full-dialogue",
-                                "factionId": 506,
-                                "visual": {"archive": 334, "record": 6, "gender": "Female"},
-                            }],
-                        },
-                    },
-                },
-            })
-
-            ws = Workspace(lib, root / "links.json", root / "merges.json", ReviewStore(root / "r.sqlite3"), ConceptStore(root / "c"))
+            ws, lib, base_dir = self._unified_workspace(root)
             report = ws.people_pack.validate_all()
             self.assertTrue(report["valid"], report["issues"])
             self.assertEqual(report["counts"]["cast"], 1)

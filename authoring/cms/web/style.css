@@ -395,6 +395,11 @@ button[data-mark][aria-pressed="true"] { color: var(--accent); border-color: var
 .picker-thumb { width: 52px; height: 64px; flex: 0 0 52px; }
 .picker-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
 .picker-info strong { font-size: .86rem; }
+.people-picker-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.people-picker-card { align-items: flex-start; }
+.people-picker-art { display: flex; gap: 4px; align-items: flex-end; flex: 0 0 auto; }
+.people-picker-concept { width: 110px; height: 150px; }
+.people-picker-concept img { object-fit: contain; }
 
 /* People editorial curation: multi-select merge, reference-guarded retirement, and art-need tiles */
 .danger { color: #ffb5ac; border-color: #8a443d; background: #3b201d; }

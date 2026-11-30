@@ -663,11 +663,14 @@ export interface CastIndividual {
   race: string | null;
   gender: 'Male' | 'Female';
   visual: { archive: number; record: number };
+  look: string | null;
   homeBlock: string;
   homeSlotId: string;
   interaction: string;
   harm: string;
-  art: VisualArtInfo;
+  /** The art record the individual wears: its look, or the classic sprite's record when it has none. */
+  art: VisualArtInfo & { source: 'look' | 'classic-sprite'; look?: string };
+  classicSprite: VisualArtInfo;
   usage: { slotCount: number; blocks: string[] };
   sharedVisualWith: string[];
   needsConceptArt: boolean;

@@ -4,6 +4,7 @@ import re
 
 from base_pack import read_section as read_base_section
 from library import read_json
+from people_pack import cast_ids_wearing
 from router import ConflictError, NotFoundError
 
 _PAIR_RE = re.compile(r"^(\d+)-(\d+)$")
@@ -298,11 +299,9 @@ def enrich_people_rows(rows: list[dict], catalog, concept_store, people_pack) ->
         spawner_ids: list[str] = []
         slot_count = 0
         if index is not None:
+            cast_ids = cast_ids_wearing(npc_id, pairs, index, catalog)
             for pair in pairs:
                 slot_count += index["visual_slot_counts"].get(pair, 0)
-                for cid in index["visual_cast_ids"].get(pair, ()):
-                    if cid not in cast_ids:
-                        cast_ids.append(cid)
                 for ref in index["visual_spawner_refs"].get(pair, ()):
                     sid = ref["spawnerId"]
                     if sid not in spawner_ids:

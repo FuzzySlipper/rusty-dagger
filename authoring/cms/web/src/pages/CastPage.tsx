@@ -9,9 +9,11 @@ import type {
 } from '../types';
 import { ArtDataCard, ArtDataChip } from '../components/ArtDataLink';
 import { DirtyBar, FieldRow, ValidationSummary } from '../components/FormControls';
+import { PeoplePickerModal } from '../components/PeoplePickerModal';
 import { VisualPickerModal } from '../components/VisualPickerModal';
 import { Breadcrumb, Chip, Empty, FactList, PageHeading, SpritePreview } from '../components/ui';
 import { useSessionState } from '../hooks/useSessionState';
+import { useApp } from '../state';
 
 type ArtFilter = '' | 'needs-concept' | 'needs-final' | 'shared-visual' | 'has-concept';
 
@@ -109,7 +111,7 @@ function CastBrowserView() {
     <>
       <PageHeading
         title="Cast individuals"
-        intro="Unique named characters in daggerfall.people/cast/individuals.json, linked to their CMS art records."
+        intro="Unique named characters in daggerfall.base actors/specs/cast.json, each wearing the People record its look names."
         action={
           <a class="button" href={blocksUrl()}>
             Browse all {data.counts.slots.toLocaleString()} block slots
@@ -246,7 +248,7 @@ function CastBrowserView() {
                       <Chip state="approved" label="Concept approved" />
                     )}
                     {row.art.hasFinalAsset ? <Chip state="approved" label="Final ready" /> : null}
-                    {row.sharedVisualWith.length ? (
+                    {row.art.source === 'classic-sprite' && row.sharedVisualWith.length ? (
                       <Chip state="failed" label={`Shared sprite (${row.sharedVisualWith.join(', ')})`} />
                     ) : null}
                     <Chip state={row.harm} />
@@ -263,7 +265,9 @@ function CastBrowserView() {
                   />
                 ) : (
                   <span class="chip failed">
-                    Unmapped sprite {row.visual.archive}.{row.visual.record}
+                    {row.art.source === 'look'
+                      ? `Unknown look ${row.art.look}`
+                      : `Unmapped sprite ${row.visual.archive}.${row.visual.record}`}
                   </span>
                 )}
                 <div class="actions">
@@ -295,6 +299,7 @@ interface CastDraft {
   harm: string;
   archive: number;
   record: number;
+  look: string | null;
 }
 
 function draftFromCast(cast: CastIndividual): CastDraft {
@@ -306,6 +311,7 @@ function draftFromCast(cast: CastIndividual): CastDraft {
     harm: cast.harm,
     archive: cast.visual.archive,
     record: cast.visual.record,
+    look: cast.look,
   };
 }
 
@@ -320,6 +326,8 @@ function CastDetailView({ id }: { id: string }) {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [issues, setIssues] = useState<ValidationIssue[]>([]);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [lookPickerOpen, setLookPickerOpen] = useState(false);
+  const { catalog } = useApp();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -356,7 +364,8 @@ function CastDetailView({ id }: { id: string }) {
       base.interaction !== draft.interaction ||
       base.harm !== draft.harm ||
       base.archive !== draft.archive ||
-      base.record !== draft.record
+      base.record !== draft.record ||
+      base.look !== draft.look
     );
   }, [cast, draft]);
 
@@ -376,11 +385,12 @@ function CastDetailView({ id }: { id: string }) {
           interaction: draft.interaction,
           harm: draft.harm,
           visual: { archive: draft.archive, record: draft.record },
+          ...(draft.look ? { look: draft.look } : {}),
         },
       });
       setCast(updated);
       setDraft(draftFromCast(updated));
-      setSaveStatus('Saved to cast/individuals.json.');
+      setSaveStatus('Saved to actors/specs/cast.json.');
     } catch (err) {
       if (err instanceof ApiError) {
         setSaveError(err.message);
@@ -435,17 +445,37 @@ function CastDetailView({ id }: { id: string }) {
 
       <div class="depictions">
         <article class="panel depiction">
-          <h2>Classic sprite</h2>
-          <SpritePreview url={cast.art.classic} alt={cast.name} pixel />
+          <h2>Look</h2>
+          {cast.art.npcId ? (
+            <ArtDataCard
+              href={subjectUrl(cast.art.npcId)}
+              id={cast.art.npcId}
+              title={cast.art.npcName ?? cast.art.npcId}
+              subtitle={`${cast.art.npcKind ?? ''} · ${cast.art.pipelineCount} pipelines`}
+              thumbnail={cast.art.classic}
+              reviewCategory="people"
+              reviewId={cast.art.npcId}
+              badge={
+                cast.art.hasFinalAsset
+                  ? { state: 'approved', label: 'Final ready' }
+                  : { state: 'needs-check', label: 'Needs final' }
+              }
+            />
+          ) : (
+            <Empty>
+              {cast.art.source === 'look'
+                ? `The look ${cast.art.look} is not a People record.`
+                : 'No look set, and no People record has this classic sprite.'}
+            </Empty>
+          )}
           <div class="output">
-            <div>
-              <code>
-                TEXTURE.{cast.visual.archive} record {cast.visual.record}
-              </code>
-              <p>{cast.art.npcId ? `Linked to ${cast.art.npcId} (${cast.art.npcName})` : 'Not linked in NPC chart'}</p>
-            </div>
-            <button type="button" onClick={() => setPickerOpen(true)}>
-              Change sprite
+            <p class="muted">
+              {cast.art.source === 'look'
+                ? 'The People record the game draws for this individual.'
+                : "No look set: the game draws the classic sprite's record."}
+            </p>
+            <button type="button" class="primary" onClick={() => setLookPickerOpen(true)}>
+              Change look…
             </button>
           </div>
         </article>
@@ -474,25 +504,23 @@ function CastDetailView({ id }: { id: string }) {
         </article>
 
         <article class="panel depiction">
-          <h2>Linked CMS art record</h2>
-          {cast.art.npcId ? (
-            <ArtDataCard
-              href={subjectUrl(cast.art.npcId)}
-              id={cast.art.npcId}
-              title={cast.art.npcName ?? cast.art.npcId}
-              subtitle={`${cast.art.npcKind ?? ''} · ${cast.art.pipelineCount} pipelines`}
-              thumbnail={cast.art.classic}
-              reviewCategory="people"
-              reviewId={cast.art.npcId}
-              badge={
-                cast.art.hasFinalAsset
-                  ? { state: 'approved', label: 'Final ready' }
-                  : { state: 'needs-check', label: 'Needs final' }
-              }
-            />
-          ) : (
-            <Empty>No matching npc-### record found for this archive/record.</Empty>
-          )}
+          <h2>Classic sprite</h2>
+          <SpritePreview url={cast.classicSprite.classic} alt={cast.name} pixel />
+          <div class="output">
+            <div>
+              <code>
+                TEXTURE.{cast.visual.archive} record {cast.visual.record}
+              </code>
+              <p>
+                {cast.classicSprite.npcId
+                  ? `Sprite of ${cast.classicSprite.npcId} (${cast.classicSprite.npcName})`
+                  : 'Not in the NPC chart'}
+              </p>
+            </div>
+            <button type="button" onClick={() => setPickerOpen(true)}>
+              Change classic sprite
+            </button>
+          </div>
           {cast.sharedVisualWith.length ? (
             <p class="muted">
               Shares this sprite with:{' '}
@@ -510,7 +538,7 @@ function CastDetailView({ id }: { id: string }) {
       <section class="panel">
         <div class="section-heading">
           <h2>Cast metadata</h2>
-          <span class="muted">Edits write only to cast/individuals.json</span>
+          <span class="muted">Edits write only to actors/specs/cast.json</span>
         </div>
 
         <ValidationSummary error={saveError} issues={issues} />
@@ -593,6 +621,16 @@ function CastDetailView({ id }: { id: string }) {
             </select>
           </FieldRow>
 
+          <FieldRow label="Look (People record)" hint="The art record the game draws">
+            <div class="actions">
+              <code>{draft.look ?? 'none'}</code>
+              {draft.look ? <span>{catalog?.people.find(row => row.id === draft.look)?.name ?? ''}</span> : null}
+              <button type="button" onClick={() => setLookPickerOpen(true)}>
+                Pick look…
+              </button>
+            </div>
+          </FieldRow>
+
           <FieldRow label="Classic sprite (archive / record)">
             <div class="actions">
               <input
@@ -614,7 +652,7 @@ function CastDetailView({ id }: { id: string }) {
                 }
               />
               <button type="button" onClick={() => setPickerOpen(true)}>
-                Pick sprite…
+                Pick classic sprite…
               </button>
             </div>
           </FieldRow>
@@ -670,9 +708,17 @@ function CastDetailView({ id }: { id: string }) {
         )}
       </section>
 
+      <PeoplePickerModal
+        open={lookPickerOpen}
+        title={`Choose the look for ${cast.name}`}
+        current={draft.look}
+        onSelect={person => setDraft({ ...draft, look: person.id })}
+        onClose={() => setLookPickerOpen(false)}
+      />
+
       <VisualPickerModal
         open={pickerOpen}
-        title={`Choose sprite for ${cast.name}`}
+        title={`Choose classic sprite for ${cast.name}`}
         current={{ archive: draft.archive, record: draft.record }}
         onSelect={(visual: VisualOption) => setDraft({ ...draft, archive: visual.archive, record: visual.record })}
         onClose={() => setPickerOpen(false)}
