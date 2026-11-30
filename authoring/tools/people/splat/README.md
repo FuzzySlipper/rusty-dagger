@@ -193,6 +193,9 @@ fix to a new folder, keep the original in `bound/pre-rigid` or `bound/pre-blade`
 are asset-pipeline experiments (`docs/creature-splats.md` there): a Tripo rig from the Tripo site, the round-1 free fit bound
 to it after the fact, and motion from Tripo's presets, a retarget, a scripted gait, anymove or, for flyers painted in flight
 (bat, harpy, dragonlings, batch 7), a hand-placed rig with an in-place wing beat (`flyer_rig.py`).
+- **Check the keys for key-coloured holes before the clip.** `open_holes` 300 opened the gargoyle's grey skin highlights (the
+  painting's background grey) as holes, so its keys showed key colour inside the body and H3 painted them as glowing runes, green
+  and then magenta (creature-022, 2026-11-30). 20000 opened only the real gaps between limbs.
 - **`"fit_height"`** for wings raised towards the camera: the creature's largest extent fills 1675 px by default, and in the
   perspective guide the near wingtips of the harpy and dragonling 034 left the frame; 1400 kept them in. The guide step
   rewrites the keys on the key colour at the same size (`static-npc keys` alone writes them on grey).
