@@ -189,11 +189,17 @@ fix to a new folder, keep the original in `bound/pre-rigid` or `bound/pre-blade`
 `static-npc init creature-NNN --creature quadruped|spider|ghost|flyer|biped` (2026-11-26). A creature runs as `cNNN`
 (`work/cNNN/A`; `bound.py run_num`) and publishes under its own id. A humanoid creature (orc, zombie, daedra, lich) is a walker
 (`--walker`) and goes the whole route above; the spriggan (creature-002) did. For the others the steps are `keys`, `clay`,
-`mesh`, `guide`, `clip`, `bake` and `r1` on Colab; the bound route's Mixamo scaffold does not fit them, so binding and motion
-are asset-pipeline experiments (`docs/creature-splats.md` there): a Tripo rig from the Tripo site, the round-1 free fit bound
-to it after the fact, and motion from Tripo's presets, a retarget, a scripted gait, anymove or, for flyers painted in flight
-(bat, harpy, dragonlings, batch 7), a hand-placed rig with an in-place wing beat (`flyer_rig.py`); for swimmers, serpents and
-floaters (slaughterfish, lamia, dreugh, batch 9), hand-placed chains (`hand_rig.py`) with travelling waves (`chain_wave.py`).
+`mesh` (a Tripo site mesh), `guide`, `clip`, `bake --gpu den-m5 --to fuse`, then round 0 and 1 on Colab (`STEPS="bake:r0"`). The
+bound route's Mixamo scaffold does not fit them, so the rig and motion are asset-pipeline tools (`docs/creature-splats.md` there,
+"The route"): a rig placed by hand on the mesh (`hand_rig.py`, `flyer_rig.py`) or an anymove rig, the round-1 free fit bound to
+it after the fact, and motion from a Mixamo walk retargeted about the rig's rest, a scripted gait (spider, scorpion), an
+in-place wing beat (flyers), travelling waves (`chain_wave.py`: slaughterfish, lamia, dreugh) or an anymove capture
+(quadrupeds); `creature_playable.py` publishes the Workbench set.
+- **Shipping** (Patch 2026-12-01, every creature: "all good to be finalized and marked ready for dagger export"): `static-npc ship
+  creature-NNN --said "..."`. A humanoid creature ships like a villager (`--size 16k-graft-tidy`: Engine GLB, core, CMS link).
+  The others file their Workbench playable as `09-game/bound/final` (`--from PLAYABLE_DIR` when `work/cNNN/A` has several),
+  approved, in `ready.json` with `engine_glb` null: no Engine GLB yet (`bound_to_glb.py` writes the 22 Mixamo bones; these
+  rigs are their own) and no runtime size below the full 400k bake.
 - **`keys` cuts a creature's paintings with AlphaAnything Klein** (`image/klein_cut.py`, Patch 2026-11-30) on a Halo's ComfyUI
   (`cut_host`, default den-m5; about 45 s a painting). It describes the whole figure from `cut_description` (name the thin and
   detached parts: wings, tail, flail chain) and uses only the alpha, on the painting's own pixels, cut at 128. It fails when
