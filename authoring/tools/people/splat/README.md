@@ -197,9 +197,12 @@ in-place wing beat (flyers), travelling waves (`chain_wave.py`: slaughterfish, l
 (quadrupeds); `creature_playable.py` publishes the Workbench set.
 - **Shipping** (Patch 2026-12-01, every creature: "all good to be finalized and marked ready for dagger export"): `static-npc ship
   creature-NNN --said "..."`. A humanoid creature ships like a villager (`--size 16k-graft-tidy`: Engine GLB, core, CMS link).
-  The others file their Workbench playable as `09-game/bound/final` (`--from PLAYABLE_DIR` when `work/cNNN/A` has several),
-  approved, in `ready.json` with `engine_glb` null: no Engine GLB yet (`bound_to_glb.py` writes the 22 Mixamo bones; these
-  rigs are their own) and no runtime size below the full 400k bake.
+  The others file their Workbench playable as `09-game/bound/final` (`--from PLAYABLE_DIR` when `work/cNNN/A` has several) and
+  get an Engine GLB on their own skeleton (`scaffold/creature_to_glb.py`, 2026-12-01): `ID.glb`, every rig joint under its own
+  name (8 to 65), the full ~400k bake (19-20 MB), plus `ID-walking.glb`, a clip pack on the same joints, as a static NPC's clips
+  are; play it with `AssociateAnimationClipPackByJointNames` (Mixamo clips do not fit these rigs). `ready.json` marks them
+  `creature_rig: true` with `clips`. `ship --glb-only` rewrites the GLB of a creature already filed. All 26 pass the glTF
+  validator and rusty-engine's importer (`rusty-asset-import plan`) with 0 diagnostics. Not yet: a smaller runtime size.
 - **`keys` cuts a creature's paintings with AlphaAnything Klein** (`image/klein_cut.py`, Patch 2026-11-30) on a Halo's ComfyUI
   (`cut_host`, default den-m5; about 45 s a painting). It describes the whole figure from `cut_description` (name the thin and
   detached parts: wings, tail, flail chain) and uses only the alpha, on the painting's own pixels, cut at 128. It fails when
