@@ -152,6 +152,7 @@
         "archive": 184,
         "record": 1
       },
+      "look": "npc-050",
       "home": {
         "block": "S0000041.RDB",
         "slotId": "d:p01"
@@ -563,6 +564,7 @@
         "archive": 184,
         "record": 0
       },
+      "look": "npc-062",
       "home": {
         "block": "S0000081.RDB",
         "slotId": "d:p07"
@@ -624,6 +626,7 @@
         "archive": 182,
         "record": 25
       },
+      "look": "npc-051",
       "home": {
         "block": "S0000040.RDB",
         "slotId": "d:p18"
@@ -886,6 +889,7 @@
         "archive": 334,
         "record": 15
       },
+      "look": "npc-076",
       "home": {
         "block": "FIGHAA01.RMB",
         "site": {
@@ -1263,6 +1267,7 @@
         "archive": 182,
         "record": 54
       },
+      "look": "npc-024",
       "home": {
         "block": "N0000048.RDB",
         "site": {
