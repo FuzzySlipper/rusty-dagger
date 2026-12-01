@@ -9,7 +9,7 @@ shell. A creature's final (static-npc ship) is its free round-1 fit placed on it
 metres, the Gaussians moved into it by the fit's transform (ROUTE_DIR/score/transform.json, ROUTE_DIR = work/cNNN/A/bound-ROUTE)
 and the playable's scale k. bound_run.sh csize runs the steps; this file is its two local ends.
 
-prep: ROUTE_DIR/r1-hull.npz in the final's frame (+Y up, metres, floor 0, facing +Z), with the playable's opacity cut (0.02), as
+prep: ROUTE_DIR/r1-hull.npz (or, with none, the round-1 splat it was made from) in the final's frame (+Y up, metres, floor 0, facing +Z), with the playable's opacity cut (0.02), as
 OUT_DIR/src/splat.npz; OUT_DIR/dist.json, the distil cameras' target (the centre of the opaque Gaussians) and distance (their
 bounding sphere fills 90% of a 30 degree view); OUT_DIR/identity.json, the transform export_bound.py takes for a splat already in
 the rig's frame.
@@ -48,7 +48,10 @@ def link(src, dst):
 def prep(final, route, out):
     k = json.loads((final / 'creature_playable.json').read_text())['scale']
     T = json.loads((route / 'score/transform.json').read_text()); s, R, t = T['scale'], np.array(T['rotation']), np.array(T['translation'])
-    sp = np.load(route / 'r1-hull.npz')
+    src = route / 'r1-hull.npz'
+    if not src.exists():   # the first creatures (009, 2026-11-26) were made before hull_filter.py: their playable is the round-1 splat
+        src = route.parent / 'bake/r1/splat.npz'
+    sp = np.load(src)
     op = 1 / (1 + np.exp(-sp['opacities'].reshape(-1))); keep = op >= MIN_OPACITY
     means = k * ((sp['means'].astype(np.float64) - t) @ R) / s
     rot = (Rotation.from_matrix(R.T) * Rotation.from_quat(sp['quats'][:, [1, 2, 3, 0]])).as_quat()[:, [3, 0, 1, 2]]
