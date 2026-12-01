@@ -27,7 +27,10 @@ Steps, in order (each checks that the one before it has run):
             scales the references to 1280 px, npc.json "ref_size", so four fit the GPU lab at 1920)
             sets npc.json "side": keys, clay (00-brief/clay-side.txt), Meshy and the orbit take it as a third view (<Picture 3>), and
             "side_guide": true also pins it at its frame of the orbit
-  keys      cut both paintings from their background (flood_cut, --tolerance) and make the 1920 px keyframes
+  keys      cut both paintings from their background and make the 1920 px keyframes. Creatures: AlphaAnything Klein on a Halo
+            (image/klein_cut.py, about 45 s a painting; npc.json "cut_description" names the whole figure and its thin or detached
+            parts; "cut_host", default den-m5), which keeps grey skin the flood cut opened as holes (022, 2026-11-30). Others, or
+            npc.json "cutter": "flood", or --cutter flood: flood_cut (--tolerance, "open_holes").
   clay      Qwen edits both keyframes to plain grey clay on the GPU lab (00-brief/clay-*.txt)
   mesh      Meshy multi-view mesh of the clay pair, untextured (20 credits); on a content block, local Hunyuan3D-2mv instead
             (Patch 2026-11-22), or --mesher hy2mv from the start
@@ -73,6 +76,7 @@ import argparse
 import json
 import os
 import shutil
+import shlex
 import subprocess
 import sys
 from pathlib import Path
@@ -265,12 +269,25 @@ def step_init(n, a):
 def step_keys(n, a):
     ap = n.ch / '01-concept/approved'; n.need(*(ap / f'{v}.png' for v in n.views), step='init')
     tol = a.tolerance or n.cfg['tolerance']; n.cut.mkdir(parents=True, exist_ok=True)
+    cutter = a.cutter or n.cfg.get('cutter') or ('klein' if n.creature else 'flood')
+    holes = ['--open-holes', str(n.cfg['open_holes'])] if n.cfg.get('open_holes') else []   # npc.json "open_holes": an arm akimbo
     for v in n.views:
-        sh(['python3', 'authoring/tools/people/splat/mesh-splat/flood_cut.py', 'cut', ap / f'{v}.png', n.cut / f'{v}-cut.png', '--tolerance', str(tol)]
-           + (['--open-holes', str(n.cfg['open_holes'])] if n.cfg.get('open_holes') else []))   # npc.json "open_holes": an arm akimbo
+        if cutter == 'flood':
+            sh(['python3', 'authoring/tools/people/splat/mesh-splat/flood_cut.py', 'cut', ap / f'{v}.png', n.cut / f'{v}-cut.png',
+                '--tolerance', str(tol)] + holes)
+            continue
+        host = n.cfg.get('cut_host', 'den-m5')   # a Halo whose ComfyUI has the AlphaAnything node
+        desc = n.cfg.get('cut_description') or (f"The complete {n.cfg.get('name', 'creature').lower()}, including every limb, "
+                                                "wing, tail and horn, and anything it holds or wears.")
+        sh(f"flock -w 3600 /tmp/halo-gpu-{host}.lock asset-resources run --host {host} --resource {host.removeprefix('den-')}-comfy "
+           f"--owner claude --purpose 'Klein cut-out ({v}) for {n.id}' -- python3 authoring/tools/people/splat/image/klein_cut.py "
+           f"{ap}/{v}.png {n.cut}/{v}-cut.png --comfy http://{HALOS[host]}:8188 --tolerance {tol} {' '.join(holes)} "
+           f"--description {shlex.quote(desc)}", log=n.cut / f'{v}-klein.log')
+        print((n.cut / f'{v}-klein.log').read_text().strip().splitlines()[-1])
     sh(['python3', 'authoring/tools/people/splat/mesh-splat/flood_cut.py', 'keyframes', n.keys] + [f"{v}={n.cut / f'{v}-cut.png'}" for v in n.views]
        + ['--size', '1920', '--height', str(n.fit_height), '--floor', '1799', '--fit-extent' if n.creature else '--equal-height'])
-    print(f'{n.id}: check the cut-outs ({n.cut.relative_to(REPO)}) at full size: tolerance 16 ate a robe edge on 128, 9 is the default')
+    print(f'{n.id}: check the cut-outs ({n.cut.relative_to(REPO)}) at full size ({cutter}): tolerance 16 ate a robe edge on 128, '
+          'and the flood cut opened grey skin as holes on 022')
 
 
 def step_clay(n, a):
@@ -698,6 +715,7 @@ def main():
     ap.add_argument('--side', choices=('right', 'left'), help='init --from with a side.png: which side of the figure it shows (default right)')
     ap.add_argument('--back-required', action='store_true', help='init: fail when the CMS has no approved back (default: front-only)'); ap.add_argument('--name', help='init: a short name')
     ap.add_argument('--tolerance', type=int, help='keys: flood_cut tolerance (default 9)')
+    ap.add_argument('--cutter', choices=['klein', 'flood'], help='keys: AlphaAnything Klein on a Halo (creatures\' default) or flood_cut (the others\')')
     ap.add_argument('--gpu', help='clay, clip, bake, r1, bound, walk: where the GPU work runs (npc.json "gpu_host"; default gpu-lab; den-m5, den-nimo, or runpod-* for the gsplat steps)')
     ap.add_argument('--mesher', choices=['meshy', 'hy2mv', 'tripo'], help='mesh: default meshy, hy2mv on a content block, tripo for a Tripo site mesh made by hand')
     ap.add_argument('--rigger', choices=['meshy', 'fit'], help="rig (walker): meshy (API rig, default; falls back to fit when Meshy can't estimate the pose) or fit (fit_rig.py: the target skeleton fitted to the mesh)")
