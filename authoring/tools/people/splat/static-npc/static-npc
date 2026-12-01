@@ -63,8 +63,9 @@ Steps, in order (each checks that the one before it has run):
             ID.core.glb with the core as a second primitive, rusty-engine #10990's contract; ID-core.glb for the Workbench;
             npc.json "core_tris", default 2400 as on npc-023, 0 for none), the overview page, and the CMS link to the character.
             A non-humanoid creature (no 09-game/bound/sizes): --said alone (--from PLAYABLE_DIR when work/cNNN/A has several
-            bound-*/playable folders): its Workbench playable becomes 09-game/bound/final by hard links, approved by Patch; no
-            Engine GLB, its rig is not Mixamo (Patch 2026-12-01: "finalized and marked ready for dagger export").
+            bound-*/playable folders): its Workbench playable becomes 09-game/bound/final by hard links, approved by Patch, with the
+            Engine GLB on its own skeleton and its clip packs (creature_to_glb.py: ID.glb, ID-walking.glb; Patch 2026-12-01:
+            "finalized and marked ready for dagger export"). --glb-only rewrites the GLB of one already filed.
   status    which steps have their outputs
   sync      write the CMS stage states (#pipelines) from what is on disk; every other step keeps them current as it runs
 
@@ -608,35 +609,77 @@ def cms_link(n):
         print(f'{n.id}: CMS link failed ({e}); POST {{"addPipeline": "{n.id}"}} to /api/characters/{cfg.get("cms", n.id)}/links later')
 
 
+def creature_glb(n, fin):
+    """The Engine's skinned splat GLB on the creature's own skeleton and its clip packs (scaffold/creature_to_glb.py), then the glTF
+    validator when it is in the npx cache (as bound.py runs it), its counts into ID.glb.json."""
+    sh(['python3', 'authoring/tools/people/splat/scaffold/creature_to_glb.py', fin, fin, n.id], log=fin / 'glb.log')
+    val = subprocess.run('ls -d "$HOME"/.npm/_npx/*/node_modules/gltf-validator 2>/dev/null | head -1', shell=True, capture_output=True, text=True).stdout.strip()
+    rep = json.loads((fin / f'{n.id}.glb.json').read_text())
+    if val:
+        js = ("const v=require(process.argv[1]);const fs=require('fs');(async()=>{const r=await v.validateBytes(new Uint8Array(fs.readFileSync(process.argv[2])));"
+              "console.log(`${r.issues.numErrors} errors, ${r.issues.numWarnings} warnings`);})();")
+        files = [f'{n.id}.glb'] + [c['file'] for c in rep['clips'].values()]
+        rep['validator'] = {f: subprocess.run(['node', '-e', js, val, str(fin / f)], capture_output=True, text=True).stdout.strip() for f in files}
+        (fin / f'{n.id}.glb.json').write_text(json.dumps(rep, indent=1) + '\n')
+        bad = [f for f, r in rep['validator'].items() if not r.startswith('0 errors')]
+        if bad:
+            raise SystemExit(f'{n.id}: the glTF validator found errors in {bad}')
+    print(f"{n.id}: Engine GLB {n.id}.glb ({rep['joints']} joints, {rep['splats']} splats, {rep['bytes'] / 1e6:.1f} MB), clips {sorted(rep['clips'])}"
+          + (f", validator {rep.get('validator')}" if val else ''))
+
+
 def ship_creature(n, a):
     """A non-humanoid creature (no 09-game/bound/sizes: its round-1 free fit is bound after the fact to a rig of its own, asset-pipeline
     docs/creature-splats.md): file its Workbench playable (full-bake.vsplat, scaffold.glb with the rig and clips, character.json) as
-    09-game/bound/final by hard links and record Patch's approval. No Engine GLB: bound_to_glb.py maps the 22 Mixamo bones and these
-    rigs are not Mixamo (Patch 2026-12-01: "all good to be finalized and marked ready for dagger export")."""
-    if not a.said:
-        raise SystemExit('static-npc ship: --said "Patch\'s words" (ship only after his look)')
-    found = sorted(n.k.glob('bound-*/playable/character.json'))
-    src = Path(a.from_dir) if a.from_dir else (found[0].parent if len(found) == 1 else None)
-    if src is None or not (src / 'character.json').exists():
-        raise SystemExit(f'static-npc ship {n.id}: give --from PLAYABLE_DIR, one of {[str(f.parent.relative_to(REPO)) for f in found]}')
-    src = src.resolve(); man = json.loads((src / 'character.json').read_text())
-    fin = n.ch / '09-game/bound/final'
-    if fin.exists():
-        old = fin.with_name(f"final.before-{__import__('time').strftime('%Y%m%d-%H%M%S')}"); fin.rename(old); print(f'{n.id}: the old final is {old.name}')
-    def link(s_, d_):
-        try:
-            os.link(s_, d_)
-        except OSError:
-            shutil.copy2(s_, d_)
-    shutil.copytree(src, fin, copy_function=link)
-    route = src.parent.name.removeprefix('bound-'); size = Path(man['body']).stem
-    note = (f"runtime body: {size} - Patch ({a.on or __import__('time').strftime('%Y-%m-%d')}): \"{a.said}\". Creature: the round-1 free fit bound "
-            f"to its own rig ({route}, {src.parent.relative_to(n.ch)}), the Workbench playable filed as the final; clips {sorted(man.get('clips', {}))}. "
-            "No Engine GLB yet: its rig is not the Mixamo skeleton bound_to_glb.py writes.")
-    sh([REPO / 'authoring/tools/people/splat/character/dagger-char', 'approve', n.id, '09-game', '--by', 'Patch', '--note', note])
+    09-game/bound/final by hard links, write the Engine GLB on the creature's own skeleton with its clip packs (creature_to_glb.py;
+    bound_to_glb.py maps only the 22 Mixamo bones), and record Patch's approval with the final in 09-game's bound_final (size, his
+    words, date, route), as `dagger-char bound --step choose` does for a humanoid: the step tracker rewrites the stage note when the
+    step ends, and page.py reads bound_final. Patch 2026-12-01: "all good to be finalized and marked ready for dagger export".
+    --glb-only writes the GLB of a creature already filed again (its words from bound_final, or --said)."""
+    import re, time
+    sys.path.insert(0, str(REPO / 'authoring/tools/people/splat/character')); import dagger_char as dc
+    fin = n.ch / '09-game/bound/final'; g = json.loads((n.ch / 'character.json').read_text())['stages']['09-game']
+    bf = g.get('bound_final') or {}
+    if a.glb_only:
+        n.need(fin / 'character.json', step='ship')
+        said = a.said or bf.get('said') or (re.search(r'Patch \([0-9-]+\): "(.*?)"\.', g.get('note', '')) or [None, None])[1]
+        ino = (fin / 'full-bake.vsplat').stat().st_ino   # the final's files are hard links into the playable it was filed from
+        route = bf.get('route') or next((p_.parent.parent.name.removeprefix('bound-') for p_ in n.k.glob('bound-*/playable/full-bake.vsplat')
+                                         if p_.stat().st_ino == ino), None) or (re.search(r'own rig \((\w+),', g.get('note', '')) or [None, '?'])[1]
+        on = a.on or bf.get('on') or time.strftime('%Y-%m-%d')
+        if not said:
+            raise SystemExit(f'static-npc ship {n.id} --glb-only: no words of Patch recorded; give --said')
+    else:
+        if not a.said:
+            raise SystemExit('static-npc ship: --said "Patch\'s words" (ship only after his look)')
+        found = sorted(n.k.glob('bound-*/playable/character.json'))
+        src = Path(a.from_dir) if a.from_dir else (found[0].parent if len(found) == 1 else None)
+        if src is None or not (src / 'character.json').exists():
+            raise SystemExit(f'static-npc ship {n.id}: give --from PLAYABLE_DIR, one of {[str(f.parent.relative_to(REPO)) for f in found]}')
+        src = src.resolve()
+        if fin.exists():
+            old = fin.with_name(f"final.before-{time.strftime('%Y%m%d-%H%M%S')}"); fin.rename(old); print(f'{n.id}: the old final is {old.name}')
+
+        def link(s_, d_):
+            try:
+                os.link(s_, d_)
+            except OSError:
+                shutil.copy2(s_, d_)
+        shutil.copytree(src, fin, copy_function=link)
+        said, on, route = a.said, a.on or time.strftime('%Y-%m-%d'), src.parent.name.removeprefix('bound-')
+    man = json.loads((fin / 'character.json').read_text()); size = Path(man['body']).stem
+    creature_glb(n, fin)
+    note = (f"runtime body: {size} - Patch ({on}): \"{said}\". Creature: the round-1 free fit bound to its own rig ({route}), the Workbench "
+            f"playable filed as the final; Engine GLB {n.id}.glb on its own skeleton (creature_to_glb.py), clips {sorted(man.get('clips', {}))} as clip packs.")
+
+    def fn(m):
+        m['stages']['09-game']['bound_final'] = {'size': size, 'said': said, 'on': on, 'route': route, 'engine_glb': f'{n.id}.glb', 'recorded': dc.NOW()}
+        dc.set_state(m, '09-game', 'approved', note, by='static-npc ship', approved_by=f'Patch, {on}')
+    dc.patch(n.id, fn)
     print(f'{n.id}: final {fin.relative_to(REPO)} ({size}, {route})')
     sh([REPO / 'authoring/tools/people/splat/character/dagger-char', 'page'])
-    cms_link(n)
+    if not a.glb_only:
+        cms_link(n)
 
 
 def step_ship(n, a):
@@ -754,6 +797,7 @@ def main():
     ap.add_argument('--creature', choices=['quadruped', 'spider', 'ghost', 'flyer', 'biped'], help='init: an animated creature that is not a humanoid (creature-NNN)')
     ap.add_argument('--from', dest='from_dir', help='init: take front.png (and back.png, side.png) from this folder instead of the CMS approval; ship (a non-humanoid creature): the playable folder to file when it has several')
     ap.add_argument('--on', help="ship (creature): the date of Patch's decision (default today)")
+    ap.add_argument('--glb-only', action='store_true', help='ship (creature already filed): write its Engine GLB and clip packs again')
     ap.add_argument('--side', choices=('right', 'left'), help='init --from with a side.png: which side of the figure it shows (default right)')
     ap.add_argument('--back-required', action='store_true', help='init: fail when the CMS has no approved back (default: front-only)'); ap.add_argument('--name', help='init: a short name')
     ap.add_argument('--tolerance', type=int, help='keys: flood_cut tolerance (default 9)')

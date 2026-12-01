@@ -1,0 +1,225 @@
+#!/usr/bin/env python3
+"""Write a non-humanoid creature as the Engine's skinned splat GLB on its own skeleton, and its clips as clip packs.
+
+    creature_to_glb.py FINAL_DIR OUT_DIR ID [--surface SURFACE.npz]
+
+FINAL_DIR is a creature's 09-game/bound/final/ as `static-npc ship` files it: the Workbench playable that asset-pipeline's
+creature_playable.py writes (character.json naming the body .vsplat and scaffold.glb, the creature's rig in metres with its mesh
+and clips). Those rigs are the creature's own (hand-placed chains, flyer and anymove rigs, Tripo's), not the 22 Mixamo bones
+bound_to_glb.py maps, so this keeps them as they are (Patch 2026-12-01: test the creatures in game).
+
+Writes into OUT_DIR:
+- ID.glb: the body. Every rig joint under its own name, in the rig's depth-first order (the .vsplat joints block's order), its
+  rest from the rig's nodes, inverse binds from those rests; the Gaussians in the .vsplat's space (the rig's bind space: +Y up,
+  metres, the creature facing +Z as the Workbench plays it). Layout, encodings and the read-back checks are vsplat_to_glb.py's
+  (posing the rest skin reproduces the .vsplat; per-joint weight totals). asset.extras.creature lists the clips.
+- ID-CLIP.glb for each clip in character.json (a creature has one, `walking`): a clip pack as the art pack's and static_clips.py's
+  are: the same joints, a skin over them and one animation named CLIP, no mesh. Rotation and translation channels are copied from
+  the rig's animation as authored (the rig's own metres: no k or A fit); scale channels are dropped. The Engine binds it with
+  AssociateAnimationClipPackByJointNames.
+- ID.glb.json: the checks.
+
+Refuses a rig whose joints or the nodes above them carry a scale away from 1 (the clip's translations would be in other units)
+or a transform above the top joint, and a skin with more than one top joint or over 256 joints.
+"""
+import argparse
+import json
+import os
+import struct
+import sys
+from pathlib import Path
+
+import numpy as np
+from scipy.spatial.transform import Rotation as Rot
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE)); sys.path.insert(0, str(HERE.parent / 'gsplat'))
+from retarget_clip import read_glb                                            # noqa: E402
+import vsplat_to_glb as V                                                     # noqa: E402
+
+ARRAY_BUFFER = 34962
+
+
+def depth_first(doc, joints):
+    at = {node: k for k, node in enumerate(joints)}; out = []
+
+    def visit(n):
+        if n in at:
+            out.append(at[n])
+        for c in doc['nodes'][n].get('children', []):
+            visit(c)
+    for r in doc['scenes'][doc.get('scene', 0)]['nodes']:
+        visit(r)
+    return out
+
+
+def creature_skin(v, rig):
+    doc, acc = read_glb(rig); sk = doc['skins'][0]; joints = sk['joints']
+    if len(joints) > 256:
+        raise SystemExit(f'{rig}: {len(joints)} joints; a splat primitive indexes at most 256')
+    order = depth_first(doc, joints); jn = [joints[k] for k in order]
+    names = [doc['nodes'][j]['name'] for j in jn]
+    if len(set(names)) != len(names):
+        raise SystemExit(f'{rig}: joint names repeat')
+    if len(names) != len(v['joints']):
+        raise SystemExit(f"{rig}: {len(names)} joints, the .vsplat's joints block {len(v['joints'])}")
+    parent_of = {c: p for p, n in enumerate(doc['nodes']) for c in n.get('children', [])}
+    for i, n in enumerate(doc['nodes']):
+        s = n.get('scale', [1, 1, 1])
+        if (i in jn or any(i == a for j in jn for a in ancestors(j, parent_of))) and np.abs(np.asarray(s) - 1).max() > 1e-3:
+            raise SystemExit(f"{rig}: node {n.get('name')} has scale {s}")
+        if 'matrix' in n:
+            raise SystemExit(f"{rig}: node {n.get('name')} has a matrix")
+    tops = [k for k, j in enumerate(jn) if parent_of.get(j) not in jn]
+    if tops != [0]:
+        raise SystemExit(f'{rig}: top joints {[names[k] for k in tops]}; one is needed')
+    for a in ancestors(jn[0], parent_of):
+        n = doc['nodes'][a]
+        if any(not np.allclose(n.get(k, d), d, atol=1e-6) for k, d in (('translation', [0, 0, 0]), ('rotation', [0, 0, 0, 1]))):
+            raise SystemExit(f"{rig}: {n.get('name')} above the top joint is not identity")
+    parents = [jn.index(parent_of[j]) if k else -1 for k, j in enumerate(jn)]
+    T = [np.asarray(doc['nodes'][j].get('translation', [0, 0, 0]), float) for j in jn]
+    Q = [np.asarray(doc['nodes'][j].get('rotation', [0, 0, 0, 1]), float) for j in jn]
+    Q = [q / np.linalg.norm(q) for q in Q]
+    world = []
+    for k in range(len(jn)):
+        m = V.matrix(Q[k], T[k]); world.append(m if parents[k] < 0 else world[parents[k]] @ m)
+    world = np.array(world)
+    bind = np.linalg.inv(acc(sk['inverseBindMatrices']).reshape(-1, 4, 4).transpose(0, 2, 1))[order]
+    err_bind = float(np.abs(world[:, :3, 3] - bind[:, :3, 3]).max())
+    err_vs = float(np.abs(world[:, :3, 3] - v['joints']).max())
+    if err_bind > 1e-4 or err_vs > 1e-4:
+        raise SystemExit(f'{rig}: node rests differ from the inverse binds by {err_bind:.2e} m, from the .vsplat joints by {err_vs:.2e} m')
+    return {'names': names, 'parents': parents, 'translation': T, 'rotation': Q, 'world': world,
+            'character_rotation': np.array([0.0, 0.0, 0.0, 1.0]), 'bind_turn': Rot.identity(), 'feet': (), 'rig': 'creature',
+            'bone_to_joint': {b: b for b in range(len(names))}, 'nodes': jn, 'doc': doc, 'acc': acc}
+
+
+def ancestors(j, parent_of):
+    out = []
+    while j in parent_of:
+        j = parent_of[j]; out.append(j)
+    return out
+
+
+def clip_pack(skin, clip, rig_raw):
+    """A GLB with the body's joints (names, rests, inverse binds), a skin, and the rig's animation CLIP's rotation and translation
+    channels on those joints; no mesh."""
+    doc = skin['doc']; an = next((a for a in doc['animations'] if a['name'] == clip), None)
+    if an is None:
+        raise SystemExit(f"no animation {clip} in the rig ({[a['name'] for a in doc['animations']]})")
+    jl, = struct.unpack_from('<I', rig_raw, 12); blob_in = rig_raw[20 + jl + 8:]
+    out = {'asset': {'version': '2.0', 'generator': 'rusty-dagger creature_to_glb.py', 'extras': {'clip': clip}},
+           'scene': 0, 'scenes': [{'nodes': [0]}], 'nodes': [], 'skins': [], 'animations': [],
+           'accessors': [], 'bufferViews': [], 'buffers': []}
+    blob = bytearray()
+
+    def put(raw, target=None):
+        while len(blob) % 4:
+            blob.append(0)
+        e = {'buffer': 0, 'byteOffset': len(blob), 'byteLength': len(raw)}
+        if target:
+            e['target'] = target
+        out['bufferViews'].append(e); blob.extend(raw); return len(out['bufferViews']) - 1
+
+    def copy_acc(i):
+        a = dict(doc['accessors'][i]); v = doc['bufferViews'][a['bufferView']]
+        width = {'SCALAR': 1, 'VEC3': 3, 'VEC4': 4}[a['type']]
+        if a['componentType'] != 5126 or v.get('byteStride') not in (None, 4 * width):
+            raise SystemExit(f'animation accessor {i}: only tightly packed floats are copied')
+        start = v.get('byteOffset', 0) + a.get('byteOffset', 0)
+        a['bufferView'] = put(bytes(blob_in[start:start + a['count'] * width * 4])); a.pop('byteOffset', None)
+        out['accessors'].append(a); return len(out['accessors']) - 1
+
+    first = 1
+    out['nodes'].append({'name': 'character', 'children': [first]})
+    kids = [[] for _ in skin['names']]
+    for i, p in enumerate(skin['parents']):
+        if p >= 0:
+            kids[p].append(first + i)
+    for i, name in enumerate(skin['names']):
+        n = {'name': name, 'translation': [float(x) for x in skin['translation'][i]], 'rotation': [float(x) for x in skin['rotation'][i]]}
+        if kids[i]:
+            n['children'] = kids[i]
+        out['nodes'].append(n)
+    ibm = np.array([np.linalg.inv(w) for w in skin['world']]).transpose(0, 2, 1).reshape(-1, 16).astype(np.float32)
+    out['accessors'].append({'bufferView': put(ibm.tobytes()), 'componentType': 5126, 'count': len(ibm), 'type': 'MAT4'})
+    out['skins'].append({'name': 'body', 'joints': [first + i for i in range(len(skin['names']))], 'skeleton': first,
+                         'inverseBindMatrices': len(out['accessors']) - 1})
+    to_new = {j: first + k for k, j in enumerate(skin['nodes'])}
+    samplers, channels, seen = [], [], {}
+    for ch in an['channels']:
+        node, path = ch['target'].get('node'), ch['target']['path']
+        if node not in to_new or path not in ('rotation', 'translation'):
+            continue
+        s = an['samplers'][ch['sampler']]
+        key = (s['input'], s['output'], s.get('interpolation', 'LINEAR'))
+        if key not in seen:
+            samplers.append({'input': copy_acc(s['input']), 'output': copy_acc(s['output']), 'interpolation': key[2]}); seen[key] = len(samplers) - 1
+        channels.append({'sampler': seen[key], 'target': {'node': to_new[node], 'path': path}})
+    out['animations'].append({'name': clip, 'samplers': samplers, 'channels': channels})
+    while len(blob) % 4:
+        blob.append(0)
+    out['buffers'].append({'byteLength': len(blob)})
+    text = json.dumps(out, separators=(',', ':')).encode(); text += b' ' * ((-len(text)) % 4)
+    total = 12 + 8 + len(text) + 8 + len(blob)
+    data = (b'glTF' + struct.pack('<II', 2, total) + struct.pack('<I', len(text)) + b'JSON' + text
+            + struct.pack('<I', len(blob)) + b'BIN\0' + bytes(blob))
+    times = [doc['accessors'][s_['input']].get('max', [0])[0] for s_ in an['samplers']]
+    rep = {'clip': clip, 'channels': len(channels), 'rotation': sum(c['target']['path'] == 'rotation' for c in channels),
+           'translation': sum(c['target']['path'] == 'translation' for c in channels), 'seconds': round(float(max(times)), 3),
+           'animated_joints': len({c['target']['node'] for c in channels}), 'bytes': len(data)}
+    return data, rep
+
+
+def check_pack(data, skin):
+    """Read the pack back: the same joint names, parents and rests as the body; its IBMs the inverses of those rests."""
+    mj, = struct.unpack_from('<I', data, 12); doc = json.loads(data[20:20 + mj])
+    assert 'meshes' not in doc and len(doc['skins']) == 1 and len(doc['animations']) == 1
+    names = [doc['nodes'][j]['name'] for j in doc['skins'][0]['joints']]
+    assert names == skin['names'], 'pack joints differ from the body'
+    for k, j in enumerate(doc['skins'][0]['joints']):
+        n = doc['nodes'][j]
+        assert np.allclose(n['translation'], skin['translation'][k], atol=1e-6) and np.allclose(n['rotation'], skin['rotation'][k], atol=1e-6)
+    return True
+
+
+def write(path, data):
+    tmp = str(path) + '.part'
+    with open(tmp, 'wb') as f:
+        f.write(data)
+    os.replace(tmp, path)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('final', type=Path); ap.add_argument('out', type=Path); ap.add_argument('id')
+    ap.add_argument('--surface', help="splat_surface_normals.py's npz for this .vsplat: adds _NORMAL and _ALBEDO")
+    a = ap.parse_args()
+    man = json.loads((a.final / 'character.json').read_text())
+    vs = a.final / man['body']; rig = a.final / man['rig']
+    v = V.read_vsplat(str(vs))
+    if a.surface:
+        V.read_surface(a.surface, v)
+    skin = creature_skin(v, rig)
+    clips = {name: c.get('animation', name) for name, c in man.get('clips', {}).items()}
+    extras = {'source': vs.name, 'rig': 'creature', 'from_rig': f'the creature\'s own rig ({len(skin["names"])} joints: {", ".join(skin["names"][:6])}...)',
+              'splats': int(v['n']), 'spec': 'rusty-engine docs/splat-characters.md (a skinned splat GLB names its rig: its skin\'s joints)',
+              'creature': {'clips': {name: f'{a.id}-{name}.glb' for name in clips}, 'note': 'play these clip packs (by joint names); Mixamo clips do not fit this rig'}}
+    data = V.build_glb(skin, V.splat_attributes(v, skin), extras)
+    report = V.check(data, v, skin, len(skin['names']))
+    a.out.mkdir(parents=True, exist_ok=True)
+    write(a.out / f'{a.id}.glb', data)
+    report.update({'out': str(a.out / f'{a.id}.glb'), 'bytes': len(data), 'rig': 'creature', 'joint_names': skin['names'], 'clips': {}})
+    raw = rig.read_bytes()
+    for name, anim in clips.items():
+        pdata, prep = clip_pack(skin, anim, raw)
+        check_pack(pdata, skin)
+        write(a.out / f'{a.id}-{name}.glb', pdata)
+        report['clips'][name] = dict(prep, file=f'{a.id}-{name}.glb')
+    (a.out / f'{a.id}.glb.json').write_text(json.dumps(report, indent=1) + '\n')
+    print(json.dumps({k: report[k] for k in ('joints', 'splats', 'bytes', 'sole_y', 'rest_position_max_error_m', 'ibm_identity_max_error', 'clips')}, indent=1))
+
+
+if __name__ == '__main__':
+    main()

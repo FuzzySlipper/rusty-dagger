@@ -203,8 +203,11 @@ def ready(root, ms):
                 if (fin / f).exists():
                     out[-1][k] = f"{m['id']}/09-game/bound/final/{f}"
             gj = fin / f"{m['id']}.glb.json"
-            if gj.exists() and json.loads(gj.read_text()).get('static'):   # a static NPC: not a walker; ID-idle.glb and ID-look.glb are its clips
+            gr = json.loads(gj.read_text()) if gj.exists() else {}
+            if gr.get('static'):   # a static NPC: not a walker; ID-idle.glb and ID-look.glb are its clips
                 out[-1].update({'static': True, 'clips': {c: f"{m['id']}/09-game/bound/final/{m['id']}-{c}.glb" for c in ('idle', 'look')}})
+            elif gr.get('rig') == 'creature':   # a non-humanoid creature on its own skeleton (creature_to_glb.py): its clip packs, not Mixamo's
+                out[-1].update({'creature_rig': True, 'clips': {c: f"{m['id']}/09-game/bound/final/{r['file']}" for c, r in gr.get('clips', {}).items()}})
         else:
             k = ([k for k, *_ in dc.STAGES if m['stages'][k]['state'] != 'empty'] or [dc.STAGES[0][0]])[-1]   # the furthest stage with work in it (the first for a fresh one, e.g. 397-B)
             wait.append({'id': m['id'], 'name': m['name'], 'held_at': k, 'state': m['stages'][k]['state'], 'note': m['stages'][k].get('note', '')[:200]})
@@ -494,7 +497,8 @@ def write_all(root):
         'folder holds the runtime body (splat.npz, binding.npz, and the .vsplat with rig and clips named in character.json), relative to this file. '
         'engine_glb is the same body as the Engine\'s skinned splat GLB on the 22 Mixamo body bones (Mixamo clips play by name; a static NPC (static: true) '
         'is not a walker: only its short chain is weighted and it plays its own clips, named in clips; '
-        'authoring/tools/people/splat/scaffold/bound_to_glb.py), with ID.glb.json (checks) and ID-clip-fit.json (Mixamo Walking and Idle fit) beside it. cards_glb (and cards_core_glb, with the inset core) is the same character as 6,144 textured billboard cards on the same joints (splatKind billboard, rusty-engine #11002).',
+        'authoring/tools/people/splat/scaffold/bound_to_glb.py), with ID.glb.json (checks) and ID-clip-fit.json (Mixamo Walking and Idle fit) beside it. cards_glb (and cards_core_glb, with the inset core) is the same character as 6,144 textured billboard cards on the same joints (splatKind billboard, rusty-engine #11002). '
+        'A non-humanoid creature (creature_rig: true) is on its own skeleton, not the Mixamo bones (scaffold/creature_to_glb.py): play its clip packs, named in clips, by joint names.',
         'ready': rd, 'not_ready': wt}, indent=1) + '\n')
     bad = check_images(root)
     if bad:
