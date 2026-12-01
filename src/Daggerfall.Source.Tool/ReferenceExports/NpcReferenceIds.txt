@@ -369,3 +369,12 @@
 501 hire-knight-retainer-male | Knight retainer (male)
 502 hire-knight-retainer-female | Knight retainer (female)
 503 hire-orc-sellsword-male | Orc sellsword (male)
+
+# 551–600 Authored town characters: people a town's board condition brings out whom no classic sprite set depicts.
+# The primary key names the role, town-ROLE-GENDER.
+551 town-recruiter-male | Recruitment crier (male)
+552 town-recruiter-female | Recruitment crier (female)
+553 town-witch-finder-male | Witch-finder (male)
+554 town-witch-finder-female | Witch-finder (female)
+555 town-reveller-male | Festival reveller (male)
+556 town-reveller-female | Festival reveller (female)

@@ -250,6 +250,7 @@ internal static class NpcReferenceExport
         }
 
         AddHirePeople(export, basePayload, ids, entries);
+        AddTownPeople(ids, entries);
         NpcReferencePages.Write(export, world, factions, NpcReferenceMerges.Apply(export, entries, merges));
 
         string? FindId(string source)
@@ -328,6 +329,26 @@ internal static class NpcReferenceExport
             !spec.TryGetProperty("look", out JsonElement look) ? null
             : look.ValueKind == JsonValueKind.String ? look.GetString()
             : look.TryGetProperty(gender, out JsonElement byGender) ? byGender.GetString() : null;
+    }
+
+    /// <summary>
+    /// Adds every NPC number whose primary key is a <c>town-ROLE-GENDER</c> key as an authored town character: one of the
+    /// people a town's board condition brings out (recruiters, witch-finders, revellers). It has no classic art, so it
+    /// enters the concept pipeline, and its concept sets the look before any splat character is made.
+    /// </summary>
+    private static void AddTownPeople(IReadOnlyDictionary<string, NpcReferenceId> ids, List<NpcEntry> entries)
+    {
+        foreach (NpcReferenceId reference in ids.Values
+            .Where(reference => reference.PrimarySource.StartsWith(NpcReferenceId.TownPrefix, StringComparison.Ordinal))
+            .Distinct().OrderBy(reference => reference.Id, StringComparer.Ordinal))
+        {
+            Dictionary<string, string> facts = new()
+            {
+                ["World use"] = "An authored town character with no classic art: one of the people a town's board condition brings out. "
+                    + "Its concept, splat character and art follow the people pipeline.",
+            };
+            entries.Add(new(reference.Id, reference.Name ?? reference.PrimarySource, "Town character", [], [], facts, [], [reference.PrimarySource]));
+        }
     }
 
     /// <summary>
