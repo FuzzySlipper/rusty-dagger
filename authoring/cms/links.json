@@ -1,4 +1,239 @@
 {
+  "creature-000": {
+    "pipelines": [
+      "creature-000"
+    ]
+  },
+  "creature-001": {
+    "pipelines": [
+      "creature-001"
+    ]
+  },
+  "creature-002": {
+    "pipelines": [
+      "creature-002"
+    ]
+  },
+  "creature-003": {
+    "pipelines": [
+      "creature-003"
+    ]
+  },
+  "creature-004": {
+    "pipelines": [
+      "creature-004"
+    ]
+  },
+  "creature-005": {
+    "pipelines": [
+      "creature-005"
+    ]
+  },
+  "creature-006": {
+    "pipelines": [
+      "creature-006"
+    ]
+  },
+  "creature-007": {
+    "pipelines": [
+      "creature-007"
+    ]
+  },
+  "creature-008": {
+    "pipelines": [
+      "creature-008"
+    ]
+  },
+  "creature-009": {
+    "pipelines": [
+      "creature-009"
+    ]
+  },
+  "creature-011": {
+    "pipelines": [
+      "creature-011"
+    ]
+  },
+  "creature-012": {
+    "pipelines": [
+      "creature-012"
+    ]
+  },
+  "creature-013": {
+    "pipelines": [
+      "creature-013"
+    ]
+  },
+  "creature-014": {
+    "pipelines": [
+      "creature-014"
+    ]
+  },
+  "creature-015": {
+    "pipelines": [
+      "creature-015"
+    ]
+  },
+  "creature-016": {
+    "pipelines": [
+      "creature-016"
+    ]
+  },
+  "creature-017": {
+    "pipelines": [
+      "creature-017"
+    ]
+  },
+  "creature-018": {
+    "pipelines": [
+      "creature-018"
+    ]
+  },
+  "creature-019": {
+    "pipelines": [
+      "creature-019"
+    ]
+  },
+  "creature-020": {
+    "pipelines": [
+      "creature-020"
+    ]
+  },
+  "creature-021": {
+    "pipelines": [
+      "creature-021"
+    ]
+  },
+  "creature-022": {
+    "pipelines": [
+      "creature-022"
+    ]
+  },
+  "creature-023": {
+    "pipelines": [
+      "creature-023"
+    ]
+  },
+  "creature-024": {
+    "pipelines": [
+      "creature-024"
+    ]
+  },
+  "creature-025": {
+    "pipelines": [
+      "creature-025"
+    ]
+  },
+  "creature-026": {
+    "pipelines": [
+      "creature-026"
+    ]
+  },
+  "creature-027": {
+    "pipelines": [
+      "creature-027"
+    ]
+  },
+  "creature-028": {
+    "pipelines": [
+      "creature-028"
+    ]
+  },
+  "creature-030": {
+    "pipelines": [
+      "creature-030"
+    ]
+  },
+  "creature-031": {
+    "pipelines": [
+      "creature-031"
+    ]
+  },
+  "creature-032": {
+    "pipelines": [
+      "creature-032"
+    ]
+  },
+  "creature-033": {
+    "pipelines": [
+      "creature-033"
+    ]
+  },
+  "creature-034": {
+    "pipelines": [
+      "creature-034"
+    ]
+  },
+  "creature-035": {
+    "pipelines": [
+      "creature-035"
+    ]
+  },
+  "creature-036": {
+    "pipelines": [
+      "creature-036"
+    ]
+  },
+  "creature-037": {
+    "pipelines": [
+      "creature-037"
+    ]
+  },
+  "creature-038": {
+    "pipelines": [
+      "creature-038"
+    ]
+  },
+  "creature-040": {
+    "pipelines": [
+      "creature-040"
+    ]
+  },
+  "creature-041": {
+    "pipelines": [
+      "creature-041"
+    ]
+  },
+  "creature-042": {
+    "pipelines": [
+      "creature-042"
+    ]
+  },
+  "creature-202": {
+    "pipelines": [
+      "creature-202"
+    ]
+  },
+  "creature-203": {
+    "pipelines": [
+      "creature-203"
+    ]
+  },
+  "creature-204": {
+    "pipelines": [
+      "creature-204"
+    ]
+  },
+  "creature-205": {
+    "pipelines": [
+      "creature-205"
+    ]
+  },
+  "creature-206": {
+    "pipelines": [
+      "creature-206"
+    ]
+  },
+  "creature-207": {
+    "pipelines": [
+      "creature-207"
+    ]
+  },
+  "creature-208": {
+    "pipelines": [
+      "creature-208"
+    ]
+  },
   "npc-017": {
     "pipelines": [
       "017"
