@@ -202,7 +202,16 @@ in-place wing beat (flyers), travelling waves (`chain_wave.py`: slaughterfish, l
   name (8 to 65), the full ~400k bake (19-20 MB), plus `ID-walking.glb`, a clip pack on the same joints, as a static NPC's clips
   are; play it with `AssociateAnimationClipPackByJointNames` (Mixamo clips do not fit these rigs). `ready.json` marks them
   `creature_rig: true` with `clips`. `ship --glb-only` rewrites the GLB of a creature already filed. All 26 pass the glTF
-  validator and rusty-engine's importer (`rusty-asset-import plan`) with 0 diagnostics. Not yet: a smaller runtime size.
+  validator and rusty-engine's importer (`rusty-asset-import plan`) with 0 diagnostics.
+- **Runtime size** (Patch 2026-12-01, "Yes, distil them"): `static-npc csize creature-NNN` (on Colab: `STEPS=csize
+  hosts/colab/colab-lane.sh bake2 colab-bake2:creature-NNN ...`). `bound_run.sh csize N` puts the round-1 bake in the final's
+  metres (`scaffold/creature_size.py prep`), renders 252 views round it at 2176 px aimed at its own centre and size, seeds N
+  (npc.json `sizes`, 32000), trains 15,000 steps with no scaffold shell, and binds the result to the rig (`export_bound.py`,
+  identity transform); the step then makes it the final's body (`32k.vsplat`, the full bake a variant), writes `ID.glb` from it
+  and keeps the full bake's as `ID-full-bake.glb`. About 25 min on an L4. All 26 (2026-12-01): 32,000 Gaussians, 25.6-28.9 dB on held-out
+  views against the full bake (median 27.6), 1.67 MB instead of 19-20; the GLBs pass the validator and rusty-engine's importer;
+  Workbench sets `creature-NNN-creature-playable-20261201-r01` (32k, the full bake a variant). A creature made before
+  hull_filter.py (009) distils from its round-1 splat.
 - **`keys` cuts a creature's paintings with AlphaAnything Klein** (`image/klein_cut.py`, Patch 2026-11-30) on a Halo's ComfyUI
   (`cut_host`, default den-m5; about 45 s a painting). It describes the whole figure from `cut_description` (name the thin and
   detached parts: wings, tail, flail chain) and uses only the alpha, on the painting's own pixels, cut at 128. It fails when
