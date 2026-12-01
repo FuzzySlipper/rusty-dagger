@@ -66,6 +66,9 @@ Steps, in order (each checks that the one before it has run):
             bound-*/playable folders): its Workbench playable becomes 09-game/bound/final by hard links, approved by Patch, with the
             Engine GLB on its own skeleton and its clip packs (creature_to_glb.py: ID.glb, ID-walking.glb; Patch 2026-12-01:
             "finalized and marked ready for dagger export"). --glb-only rewrites the GLB of one already filed.
+  csize     a shipped non-humanoid creature's runtime body: bound_run.sh csize distils its round-1 bake to --sizes N (default
+            npc.json sizes, 32000) on --gpu (Colab: colab-lane.sh STEPS=csize), binds it to its rig and makes it the final's body and
+            ID.glb; the full bake stays as a variant and ID-full-bake.glb (2026-12-01, Patch: "Yes, distil them").
   status    which steps have their outputs
   sync      write the CMS stage states (#pipelines) from what is on disk; every other step keeps them current as it runs
 
@@ -682,6 +685,50 @@ def ship_creature(n, a):
         cms_link(n)
 
 
+def step_csize(n, a):
+    """A shipped non-humanoid creature's runtime body (2026-12-01, Patch: "Yes, distil them"): bound_run.sh csize distils its round-1
+    bake to N Gaussians (--sizes, default npc.json sizes, 32000) on the GPU host (--gpu or npc.json gpu_host: a Colab runtime through
+    colab-lane.sh STEPS=csize), binds it to the creature's rig, then makes it the final: NAME.vsplat as character.json's body with
+    the full bake as a variant, the full bake's GLB kept as ID-full-bake.glb, ID.glb written again from the distilled body
+    (creature_to_glb.py), and 09-game bound_final's size set to NAME."""
+    import time
+    sys.path.insert(0, str(REPO / 'authoring/tools/people/splat/character')); import dagger_char as dc
+    fin = n.ch / '09-game/bound/final'; n.need(fin / 'character.json', step='ship')
+    g = json.loads((n.ch / 'character.json').read_text())['stages']['09-game']; bf = g.get('bound_final') or {}
+    if not bf.get('route'):
+        raise SystemExit(f'{n.id}: no route in 09-game bound_final (ship it first)')
+    count = int(a.sizes.split(',')[0]) if a.sizes else int(n.cfg['sizes'][0]); name = f'{count // 1000}k'
+    route = n.k / f"bound-{bf['route']}"; out = route / 'sizes' / name
+    env = {**n.env, **n.gpu_env, 'CHAR': n.id, 'BOUND_NAME': route.name, 'SCAFFOLD': str(fin / 'scaffold.glb')}
+    sh(['authoring/tools/people/splat/scaffold/bound_run.sh', n.work, f'{n.rid}-A', 'csize', str(count)], env=env)
+    n.need(out / f'{name}.vsplat', step='csize')
+    if (fin / f'{n.id}.glb').exists() and not (fin / f'{n.id}-full-bake.glb').exists():
+        (fin / f'{n.id}.glb').rename(fin / f'{n.id}-full-bake.glb')
+        if (fin / f'{n.id}.glb.json').exists():
+            (fin / f'{n.id}.glb.json').rename(fin / f'{n.id}-full-bake.glb.json')
+    for f in (f'{name}.vsplat', 'creature_size.json'):
+        if (fin / f).exists():
+            (fin / f).unlink()
+        os.link(out / f, fin / f)
+    man = json.loads((fin / 'character.json').read_text())
+    full = man.get('variants', {}).get('full-bake') or man['body']
+    man.update(body=f'{name}.vsplat', variants={'full-bake': full})
+    (fin / 'character.json').unlink(); (fin / 'character.json').write_text(json.dumps(man, indent=2) + '\n')   # unlink first: it is a hard link into the playable
+    creature_glb(n, fin)
+    rep = json.loads((out / 'creature_size.json').read_text()); sc = rep.get('score', {})
+
+    def fn(m):
+        st = m['stages']['09-game']; st['bound_final'] = dict(st.get('bound_final') or {}, size=name, full_bake_glb=f'{n.id}-full-bake.glb',
+                                                              distil={'gaussians': rep['gaussians'], 'score': sc, 'on': time.strftime('%Y-%m-%d')})
+        b = st['bound_final']
+        st['note'] = (f"runtime body: {name} - Patch ({b.get('on')}): \"{b.get('said')}\". Creature: the round-1 free fit bound to its own rig "
+                      f"({b.get('route')}), distilled to {rep['gaussians']} Gaussians and bound again; Engine GLB {n.id}.glb on its own skeleton, "
+                      f"the full bake's {n.id}-full-bake.glb beside it, clips as clip packs.")
+    dc.patch(n.id, fn)
+    sh([REPO / 'authoring/tools/people/splat/character/dagger-char', 'page'])
+    print(f"{n.id}: final body {name} ({rep['gaussians']} Gaussians) {json.dumps(sc)[:200]}")
+
+
 def step_ship(n, a):
     cfg = n.cfg
     if n.creature and not (n.ch / '09-game/bound/sizes').exists():
@@ -786,7 +833,7 @@ def step_sync(n, a):
 
 STEPS = {'init': step_init, 'keys': step_keys, 'clay': step_clay, 'mesh': step_mesh, 'rig': step_rig, 'guide': step_guide,
          'clip': step_clip, 'bake': step_bake, 'bound': step_bound, 'preview': step_preview, 'r1': step_r1, 'walk': step_walk, 'hands': step_hands,
-         'graft': step_graft, 'publish': step_publish, 'ship': step_ship, 'status': step_status, 'sync': step_sync}
+         'graft': step_graft, 'publish': step_publish, 'ship': step_ship, 'csize': step_csize, 'status': step_status, 'sync': step_sync}
 
 
 def main():

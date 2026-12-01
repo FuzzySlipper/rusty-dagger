@@ -12,6 +12,7 @@
 #   bound              the full-size bound bake: 200,000 start points on the scaffold coloured from the pictures, the distance grid
 #                      (2.5 cm reach, 2.4 times that round the hands), round 1's pictures, cameras and trainer settings on the GPU lab,
 #                      review sheets (round 1 above, bound below), binding to the rig -> bound/bound, bound/binding.npz
+#   csize [N]          a non-humanoid creature's runtime body (BOUND_NAME=bound-ROUTE SCAFFOLD=FINAL/scaffold.glb CHAR=creature-NNN; creature_size.py)
 #   distil [N] [SHARE] a runtime body of N Gaussians (default 16000) with SHARE of the seed on the face (default 0.25): 252 renders of
 #                      the full bake at 2176 px, seed with a face share, 15000 steps held to the same shell, binding
 #                      -> bound/sizes/<N/1000>k-face-share
@@ -128,6 +129,31 @@ EOF
   [ -f $O/splat.npz ] || exit 5
   python3 $T/export_bound.py $O/splat.npz $SC $TR $O/discs.bin --binding $O/binding.npz --loose-bones $LOOSE --loose-factor $LOOSE_FACTOR > $O/binding.json || exit 6
   tail -n 2 $BD/distil-$NAME.log | cut -c1-400; cat $O/binding.json ;;
+csize)
+  # csize [N]: a non-humanoid creature's runtime body (2026-12-01): its round-1 bake in the final's metres (creature_size.py prep;
+  # BOUND_NAME=bound-ROUTE, the route folder with r1-hull.npz and score/; SCAFFOLD= the final's scaffold.glb; CHAR=creature-NNN),
+  # 252 renders round it at 2176 px aimed at its own centre and size, N seeds, 15000 steps free (no scaffold shell: the bake is
+  # the free fit), bound to the rig (identity transform) -> BD/sizes/<N/1000>k with NAME.vsplat and character.json (creature_size.py finish)
+  N=${1:-32000}; NAME=$((N / 1000))k; O=$BD/sizes/$NAME; FIN=$CH/09-game/bound/final; mkdir -p $O $BD/stage-csize
+  python3 $T/creature_size.py prep $FIN $BD $BD/stage-csize > $BD/csize.json || exit 2
+  TG=$(python3 -c "import json;print(','.join(str(x) for x in json.load(open('$BD/stage-csize/dist.json'))['target']))")
+  DS=$(python3 -c "import json;print(json.load(open('$BD/stage-csize/dist.json'))['distance'])")
+  DD=cdist-data-$(md5sum < $BD/stage-csize/src/splat.npz | cut -c1-8)
+  { echo '#!/bin/bash'
+    echo "# GPU side of $ID's creature distil to $NAME, run in $LAB"
+    echo "PY=$GPY"
+    echo "[ -f $DD/views.json ] || \$PY distill_dataset.py src/splat.npz $DD --size 2176 --distance $DS --target=$TG --elevations=-55,-35,-15,0,15,35,60 > cdist.log 2>&1 || { tail -n 5 cdist.log; exit 2; }"
+    echo "echo \"dataset \$(ls $DD/images | wc -l) views\""
+    echo "\$PY budget_seed.py $DD src/splat.npz $NAME-data --count $N --link > $NAME.seed.json || { cat $NAME.seed.json; exit 3; }"
+    echo "\$PY -u train_loop_splat.py $NAME-data $NAME --cap $N --steps 15000 --ring 0 --freeze-poses --anchor-weight 1 --opacity-reg 0 > $NAME.train.log 2>&1 || { tail -n 5 $NAME.train.log; exit 4; }"
+    echo "grep -E 'SCORE' $NAME.train.log"; } > $BD/stage-csize/lab-csize.sh
+  cp $C/budget_seed.py $C/distill_dataset.py $C/train_loop_splat.py $BD/stage-csize/
+  lab "Creature $ID runtime body: $NAME from its round-1 bake" $BD/stage-csize "budget_seed.py distill_dataset.py train_loop_splat.py lab-csize.sh src/splat.npz" lab-csize.sh $BD/csize-$NAME.log "" || exit 4
+  rx "tar czf - -C $LAB $NAME/splat.npz $NAME/score.json $NAME.seed.json $NAME.train.log" 2>/dev/null | tar xzf - -C $BD/sizes --transform "s,^$NAME\\.,$NAME/,"
+  [ -f $O/splat.npz ] || exit 5
+  python3 $T/export_bound.py $O/splat.npz $SC $BD/stage-csize/identity.json $O/discs.bin --binding $O/binding.npz > $O/binding.json || exit 6
+  python3 $T/creature_size.py finish $FIN $O $NAME || exit 7
+  tail -n 2 $BD/csize-$NAME.log | cut -c1-400; cat $O/binding.json ;;
 clean)
   NAME=${1:-16k-face-share}
   # CLEAN_OPTS="--no-face --no-crown": a character whose hair is greenish or who wears a crown (npc-024, 2026-11-23: the face rule
