@@ -61,7 +61,10 @@ Steps, in order (each checks that the one before it has run):
   ship      after Patch's look: --size NAME --said "his words". The chosen size becomes 09-game/bound/final (dagger-char bound
             choose: ID.glb with the eye mask, ID-idle.glb, ID-look.glb, ready.json), the matte inset core beside it (core_extract.py:
             ID.core.glb with the core as a second primitive, rusty-engine #10990's contract; ID-core.glb for the Workbench;
-            npc.json "core_tris", default 2400 as on npc-023, 0 for none), the overview page, and the CMS link to the character
+            npc.json "core_tris", default 2400 as on npc-023, 0 for none), the overview page, and the CMS link to the character.
+            A non-humanoid creature (no 09-game/bound/sizes): --said alone (--from PLAYABLE_DIR when work/cNNN/A has several
+            bound-*/playable folders): its Workbench playable becomes 09-game/bound/final by hard links, approved by Patch; no
+            Engine GLB, its rig is not Mixamo (Patch 2026-12-01: "finalized and marked ready for dagger export").
   status    which steps have their outputs
   sync      write the CMS stage states (#pipelines) from what is on disk; every other step keeps them current as it runs
 
@@ -593,8 +596,53 @@ def step_graft(n, a):
     print(f'{n.id}: run publish to show the grafted size beside the plain one in the Workbench')
 
 
+def cms_link(n):
+    import urllib.request
+    cfg = n.cfg
+    req = urllib.request.Request(f"{cfg['cms_url']}/api/characters/{cfg.get('cms', n.id)}/links", method='POST',
+                                 data=json.dumps({'addPipeline': n.id}).encode(), headers={'Content-Type': 'application/json'})
+    try:
+        urllib.request.urlopen(req, timeout=30).read()
+        print(f"{n.id}: linked in the CMS ({cfg['cms_url']}/#character/{cfg.get('cms', n.id)}); commit authoring/cms/links.json")
+    except Exception as e:   # the CMS down: the final is filed all the same
+        print(f'{n.id}: CMS link failed ({e}); POST {{"addPipeline": "{n.id}"}} to /api/characters/{cfg.get("cms", n.id)}/links later')
+
+
+def ship_creature(n, a):
+    """A non-humanoid creature (no 09-game/bound/sizes: its round-1 free fit is bound after the fact to a rig of its own, asset-pipeline
+    docs/creature-splats.md): file its Workbench playable (full-bake.vsplat, scaffold.glb with the rig and clips, character.json) as
+    09-game/bound/final by hard links and record Patch's approval. No Engine GLB: bound_to_glb.py maps the 22 Mixamo bones and these
+    rigs are not Mixamo (Patch 2026-12-01: "all good to be finalized and marked ready for dagger export")."""
+    if not a.said:
+        raise SystemExit('static-npc ship: --said "Patch\'s words" (ship only after his look)')
+    found = sorted(n.k.glob('bound-*/playable/character.json'))
+    src = Path(a.from_dir) if a.from_dir else (found[0].parent if len(found) == 1 else None)
+    if src is None or not (src / 'character.json').exists():
+        raise SystemExit(f'static-npc ship {n.id}: give --from PLAYABLE_DIR, one of {[str(f.parent.relative_to(REPO)) for f in found]}')
+    src = src.resolve(); man = json.loads((src / 'character.json').read_text())
+    fin = n.ch / '09-game/bound/final'
+    if fin.exists():
+        old = fin.with_name(f"final.before-{__import__('time').strftime('%Y%m%d-%H%M%S')}"); fin.rename(old); print(f'{n.id}: the old final is {old.name}')
+    def link(s_, d_):
+        try:
+            os.link(s_, d_)
+        except OSError:
+            shutil.copy2(s_, d_)
+    shutil.copytree(src, fin, copy_function=link)
+    route = src.parent.name.removeprefix('bound-'); size = Path(man['body']).stem
+    note = (f"runtime body: {size} - Patch ({a.on or __import__('time').strftime('%Y-%m-%d')}): \"{a.said}\". Creature: the round-1 free fit bound "
+            f"to its own rig ({route}, {src.parent.relative_to(n.ch)}), the Workbench playable filed as the final; clips {sorted(man.get('clips', {}))}. "
+            "No Engine GLB yet: its rig is not the Mixamo skeleton bound_to_glb.py writes.")
+    sh([REPO / 'authoring/tools/people/splat/character/dagger-char', 'approve', n.id, '09-game', '--by', 'Patch', '--note', note])
+    print(f'{n.id}: final {fin.relative_to(REPO)} ({size}, {route})')
+    sh([REPO / 'authoring/tools/people/splat/character/dagger-char', 'page'])
+    cms_link(n)
+
+
 def step_ship(n, a):
     cfg = n.cfg
+    if n.creature and not (n.ch / '09-game/bound/sizes').exists():
+        return ship_creature(n, a)
     if not a.size or not a.said:
         raise SystemExit('static-npc ship: --size NAME and --said "Patch\'s words" (ship only after his look)')
     D = REPO / 'authoring/tools/people/splat/character/dagger-char'
@@ -606,14 +654,7 @@ def step_ship(n, a):
         r = json.loads((fin / f'{n.id}-core.json').read_text())
         print(f"{n.id}: core {r['triangles']} triangles, {r['rest_poke_points_consensus']} rest pokes, splats behind it from the front {r['early_z']['front']['splat_pct']}%")
     sh([D, 'page'])
-    import urllib.request
-    req = urllib.request.Request(f"{cfg['cms_url']}/api/characters/{cfg.get('cms', n.id)}/links", method='POST',
-                                 data=json.dumps({'addPipeline': n.id}).encode(), headers={'Content-Type': 'application/json'})
-    try:
-        urllib.request.urlopen(req, timeout=30).read()
-        print(f"{n.id}: linked in the CMS ({cfg['cms_url']}/#character/{cfg.get('cms', n.id)}); commit authoring/cms/links.json")
-    except Exception as e:   # the CMS down: the final is filed all the same
-        print(f'{n.id}: CMS link failed ({e}); POST {{"addPipeline": "{n.id}"}} to /api/characters/{cfg.get("cms", n.id)}/links later')
+    cms_link(n)
 
 
 def step_status(n, a):
@@ -711,7 +752,8 @@ def main():
     ap.add_argument('--cms', help='init: the CMS character id (default ID when it is npc-NNN)');
     ap.add_argument('--walker', action='store_true', help='init: a figure that walks (Meshy API rig, Mixamo clips, the walk step)')
     ap.add_argument('--creature', choices=['quadruped', 'spider', 'ghost', 'flyer', 'biped'], help='init: an animated creature that is not a humanoid (creature-NNN)')
-    ap.add_argument('--from', dest='from_dir', help='init: take front.png (and back.png, side.png) from this folder instead of the CMS approval')
+    ap.add_argument('--from', dest='from_dir', help='init: take front.png (and back.png, side.png) from this folder instead of the CMS approval; ship (a non-humanoid creature): the playable folder to file when it has several')
+    ap.add_argument('--on', help="ship (creature): the date of Patch's decision (default today)")
     ap.add_argument('--side', choices=('right', 'left'), help='init --from with a side.png: which side of the figure it shows (default right)')
     ap.add_argument('--back-required', action='store_true', help='init: fail when the CMS has no approved back (default: front-only)'); ap.add_argument('--name', help='init: a short name')
     ap.add_argument('--tolerance', type=int, help='keys: flood_cut tolerance (default 9)')
