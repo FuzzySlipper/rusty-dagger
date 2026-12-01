@@ -192,7 +192,14 @@ fix to a new folder, keep the original in `bound/pre-rigid` or `bound/pre-blade`
 `mesh`, `guide`, `clip`, `bake` and `r1` on Colab; the bound route's Mixamo scaffold does not fit them, so binding and motion
 are asset-pipeline experiments (`docs/creature-splats.md` there): a Tripo rig from the Tripo site, the round-1 free fit bound
 to it after the fact, and motion from Tripo's presets, a retarget, a scripted gait, anymove or, for flyers painted in flight
-(bat, harpy, dragonlings, batch 7), a hand-placed rig with an in-place wing beat (`flyer_rig.py`).
+(bat, harpy, dragonlings, batch 7), a hand-placed rig with an in-place wing beat (`flyer_rig.py`); for swimmers, serpents and
+floaters (slaughterfish, lamia, dreugh, batch 9), hand-placed chains (`hand_rig.py`) with travelling waves (`chain_wave.py`).
+- **`keys` cuts a creature's paintings with AlphaAnything Klein** (`image/klein_cut.py`, Patch 2026-11-30) on a Halo's ComfyUI
+  (`cut_host`, default den-m5; about 45 s a painting). It describes the whole figure from `cut_description` (name the thin and
+  detached parts: wings, tail, flail chain) and uses only the alpha, on the painting's own pixels, cut at 128. It fails when
+  the generated picture differs from the painting by a mean RGB over 40 inside the alpha (5-9 on 022, 011, 041, 042), and
+  prints the IoU with the flood cut (0.90 on the dreugh, whose leg gaps the flood cut fills). `--cutter flood` or npc.json
+  `"cutter": "flood"` goes back to `flood_cut` (still the default for villagers).
 - **Check the keys for key-coloured holes before the clip.** `open_holes` 300 opened the gargoyle's grey skin highlights (the
   painting's background grey) as holes, so its keys showed key colour inside the body and H3 painted them as glowing runes, green
   and then magenta (creature-022, 2026-11-30). 20000 opened only the real gaps between limbs.
@@ -297,6 +304,9 @@ Settings live in `00-brief/npc.json`:
 | `creature` | `quadruped`, `spider`, `ghost`, `flyer` or `biped` (set by `init --creature`): the creature prompts and no walker steps. |
 | `no_rings` | Skip the repaint rings, refs, VACE and match: r1-data is the orbit alone (non-human creatures). |
 | `key_fill` | Grey key-coloured pixels inside the matte (`orbit_views.py --key-fill T`). |
+| `cutter` | `klein` (creatures' default) or `flood` (the others'): how `keys` cuts the paintings. |
+| `cut_description` | Klein's description of the whole figure, e.g. "The complete gargoyle, including both wings, the horns, the fur loincloth and the spiked flail with its chain." Default: "The complete NAME, including every limb, wing, tail and horn, and anything it holds or wears." |
+| `cut_host` | The Halo whose ComfyUI runs the Klein cut (default den-m5; den-nimo once its AlphaAnything node is active). |
 | `fit_height` | A creature's largest extent in px of the 1920 keys and guide (default 1675). 1400 for wings raised towards the camera in the side views (harpy, dragonling 034): at 1675 the perspective guide cut their tips. |
 | `skirt_rig_opts` | Options for `skirt_bones.py rig`: `"--cloak"` for a long cape behind the legs (with `skirt_bones: 6`), `"--slit"` for a skirt that parts at the front. |
 | `gpu_host` | Where the bake's GPU stages run: `gpu-lab`, or a Colab ssh alias (`colab-bake`); the Colab lane sets and resets it. |
