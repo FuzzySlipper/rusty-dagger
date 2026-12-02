@@ -49,8 +49,25 @@ public readonly record struct SplatBodySize(float HalfWidth, float HalfDepth, fl
 }
 
 /// <summary>
+/// How a body lay when it came to rest: each of its joints' placement in its own model space, by joint name, so it is
+/// drawn there again without falling again.
+/// </summary>
+public sealed record SplatLay(IReadOnlyList<SplatLaidJoint> Joints);
+
+/// <summary>One joint of a <see cref="SplatLay"/>: where it lies and how it is turned in the body's model space.</summary>
+public readonly record struct SplatLaidJoint(string Joint, Vector3 Translation, Quaternion Rotation);
+
+/// <summary>
+/// What lets a crowd's dead fall as ragdolls: the Engine's Dynamics, the collision they fall onto (none while there is no
+/// site), how they fall, how many steps a second they simulate, and how long one may fall before it is laid where it is.
+/// </summary>
+public sealed record SplatFalls(Func<IDynamicsService> Dynamics, Func<SpatialSession?> Collision, SplatRagdollTuning Tuning,
+    int StepsPerSecond, float LongestFallSeconds, Action<string>? Refused = null);
+
+/// <summary>
 /// A skinned splat enemy figure, its bound combat clip names, the uniform scale its body draws at, the boxes on its
-/// joints it is hit by (none: it is hit as its actor's box), and the room its body takes at rest.
+/// joints it is hit by (none: it is hit as its actor's box), the room its body takes at rest, its joints' names, and the
+/// ragdoll it falls as when it dies (none: it plays its death clip).
 /// </summary>
 public sealed record EnemySplatFigure(
     string Name,
@@ -68,19 +85,28 @@ public sealed record EnemySplatFigure(
     SplatSkirtRig? Skirt = null,
     float Scale = 1F,
     IReadOnlyList<SplatHitBox>? HitBody = null,
-    SplatBodySize? RestSize = null);
+    SplatBodySize? RestSize = null,
+    IReadOnlyList<string>? JointNames = null,
+    SplatRagdollRig? Ragdoll = null);
 
 /// <summary>
 /// Manages per-instance animation playback and cloth skirt/cloak physics for live and defeated splat enemies, and poses
-/// each one's hit body where its skeleton was drawn.
+/// each one's hit body where its skeleton was drawn. With <paramref name="falls"/>, a figure with a ragdoll falls as one
+/// when it dies, in one Dynamics world on the site's collision, onto the floor, stairs and the other dead; once its bodies
+/// sleep (or it has fallen as long as it may) it is laid as it lies (<see cref="Lay"/>) and the ragdoll let go. A body laid
+/// before, as a save keeps it (<see cref="Lie"/>), is drawn so at once, without falling again.
 /// </summary>
-public sealed class EnemySplatCrowd(Func<IAnimationService> engine) : IDisposable, IPosedActorBodies
+public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? falls = null) : IDisposable, IPosedActorBodies
 {
     private readonly Dictionary<ulong, EnemyInstance> shown = [];
     private readonly HashSet<ulong> seen = [];
     // The figure each enemy actor showed in the last snapshot, and its body as posed there, read once an update.
     private readonly Dictionary<long, ulong> drawnAs = [];
     private readonly Dictionary<long, PosedActorBody?> posed = [];
+    // How each dead enemy lies, kept past its instance so a save keeps it; and the lays a save gave that are not yet drawn.
+    private readonly Dictionary<long, SplatLay> laid = [];
+    private DynamicsWorld? world;
+    private float fallSeconds;
     private static readonly Transform Unplaced = new(System.Numerics.Vector3.Zero, System.Numerics.Quaternion.Identity, System.Numerics.Vector3.One);
     private float seconds;
     private bool disposed;
@@ -108,13 +134,18 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine) : IDisposabl
         }
         else if (entry.Figure != figure)
         {
+            entry.Ragdoll?.Dispose();
+            entry.Ragdoll = null;
             entry.Instance = Engine.ReplaceInstance(entry.Instance, new(figure.Appearance, id));
             entry.Figure = figure;
             entry.PlayedClip = null;
             entry.PlayedSequence = 0;
             entry.Skirt = null;
+            entry.Lying = false;
         }
         drawnAs[actor] = id;
+        entry.Actor = actor;
+        entry.Dead = defeated;
         (string wantedClip, bool loop, float speed, uint seq) = SelectPlayback(figure, actor, activity, defeated);
         entry.WantedClip = wantedClip;
         entry.WantedLoop = loop;
@@ -129,6 +160,8 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine) : IDisposabl
         List<Exception>? failures = null;
         foreach (ulong id in shown.Keys.Where(id => !seen.Contains(id)).ToArray())
         {
+            // One leaving the scene mid-fall is laid as it was last drawn.
+            if (shown[id].Ragdoll is not null) LayDown(shown[id]);
             Release(shown[id].Instance, ref failures);
             shown.Remove(id);
         }
@@ -161,7 +194,113 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine) : IDisposabl
         float elapsed = seconds;
         seconds = 0;
         DriveSkirts(elapsed);
+        Fall(elapsed);
     }
+
+    /// <summary>How the enemy's body lies now that it has come to rest, or null while it lives, falls or has never been laid.</summary>
+    public SplatLay? Lay(long actor) => laid.GetValueOrDefault(actor);
+
+    /// <summary>Lays the dead enemy's body as <paramref name="lay"/> keeps it, without falling, from when it is next drawn.</summary>
+    public void Lie(long actor, SplatLay lay)
+    {
+        laid[actor] = lay;
+        if (drawnAs.TryGetValue(actor, out ulong id) && shown.TryGetValue(id, out EnemyInstance? entry)) entry.Lying = false;
+    }
+
+    /// <summary>Forgets how the enemy's body lay: it is gone, or no longer drawn as a splat.</summary>
+    public void Forget(long actor) => laid.Remove(actor);
+
+    /// <summary>
+    /// Lays every falling body as it was last drawn and lets the Dynamics world go: the site it fell in is leaving, or its
+    /// origin moved under it.
+    /// </summary>
+    public void LetGo()
+    {
+        foreach (EnemyInstance entry in shown.Values.Where(entry => entry.Ragdoll is not null)) LayDown(entry);
+        world?.Dispose();
+        world = null;
+    }
+
+    /// <summary>
+    /// The dead: one laid before is drawn as it lay; one with a ragdoll and none yet, posed by the Engine since it died, falls
+    /// as one from where it stood; then the world steps, and each fallen body at rest, or fallen as long as it may, is laid.
+    /// </summary>
+    private void Fall(float elapsed)
+    {
+        foreach (EnemyInstance entry in shown.Values)
+        {
+            if (!entry.Dead || entry.Lying) continue;
+            if (laid.TryGetValue(entry.Actor, out SplatLay? lay))
+            {
+                Draw(entry, lay);
+                continue;
+            }
+            // A ragdoll takes the pose the Engine drew for the instance, so it falls once the Engine has drawn one.
+            if (falls is null || entry.Figure.Ragdoll is not { } rig || entry.Ragdoll is not null
+                || falls.Collision() is not { } collision || !Engine.ReadJointPose(entry.Instance).Reported) continue;
+            if (world is null)
+            {
+                world = falls.Dynamics().CreateWorld(new DynamicsWorldConfig(new Vector3(0, -9.81F, 0)));
+                falls.Dynamics().BindWorldCollision(new(world, collision));
+            }
+            try
+            {
+                entry.Ragdoll = falls.Dynamics().CreateRagdoll(new(world, entry.Instance, rig.Bones.ToArray(), rig.Links.ToArray(), DeadGroup, DeadGroup,
+                    falls.Tuning.Friction, 0, falls.Tuning.LinearDamping, falls.Tuning.AngularDamping, 1));
+                entry.Fell = fallSeconds;
+            }
+            catch (EngineCallException refused)
+            {
+                // Nothing is lost: the body lies as it was last drawn, said once.
+                falls.Refused?.Invoke($"{entry.Figure.Name} could not fall as a ragdoll, so it lies as it was drawn: {refused.Message}");
+                LayDown(entry);
+            }
+        }
+        if (world is null || falls is null || !shown.Values.Any(entry => entry.Ragdoll is not null)) return;
+        fallSeconds += elapsed;
+        if (elapsed > 0 && falls.Collision() is { } site)
+        {
+            uint steps = (uint)Math.Max(1, MathF.Ceiling(elapsed * falls.StepsPerSecond));
+            falls.Dynamics().BindWorldCollision(new(world, site));
+            falls.Dynamics().Step(new(world, elapsed / steps, steps, ReadOnlyMemory<DynamicsAction>.Empty));
+        }
+        foreach (EnemyInstance entry in shown.Values)
+            if (entry.Ragdoll is { } ragdoll && (falls.Dynamics().ReadRagdoll(ragdoll).Resting || fallSeconds - entry.Fell >= falls.LongestFallSeconds))
+                LayDown(entry);
+    }
+
+    /// <summary>Lays a falling body as it was last drawn and lets its ragdoll go.</summary>
+    private void LayDown(EnemyInstance entry)
+    {
+        AnimationJointPoseResult pose = Engine.ReadJointPose(entry.Instance);
+        IReadOnlyList<string>? names = entry.Figure.JointNames;
+        if (pose.Reported && names is not null && pose.Joints.Length == names.Count)
+        {
+            ReadOnlySpan<JointPose> joints = pose.Joints.Span;
+            SplatLaidJoint[] lay = new SplatLaidJoint[joints.Length];
+            for (int joint = 0; joint < joints.Length; joint++)
+                lay[joint] = new SplatLaidJoint(names[joint], joints[joint].Model.Translation, joints[joint].Model.Rotation);
+            laid[entry.Actor] = new SplatLay(lay);
+        }
+        entry.Ragdoll?.Dispose();
+        entry.Ragdoll = null;
+        if (laid.TryGetValue(entry.Actor, out SplatLay? kept)) Draw(entry, kept);
+    }
+
+    /// <summary>Holds every joint the lay names where it lay, in the body's model space.</summary>
+    private void Draw(EnemyInstance entry, SplatLay lay)
+    {
+        IReadOnlyList<string>? names = entry.Figure.JointNames;
+        if (names is null) return;
+        Dictionary<string, int> index = names.Select((name, at) => (name, at)).ToDictionary(pair => pair.name, pair => pair.at, StringComparer.Ordinal);
+        JointOverride[] held = [.. lay.Joints.Where(joint => index.ContainsKey(joint.Joint))
+            .Select(joint => JointOverride.Place((uint)index[joint.Joint], PoseSpace.Model, joint.Translation, joint.Rotation, 1F))];
+        Engine.SetPose(new(entry.Instance, ReadOnlyMemory<TwoBoneIk>.Empty, held));
+        entry.Lying = true;
+    }
+
+    /// <summary>The collision group the dead fall in: they meet the site and one another, nothing else.</summary>
+    private const uint DeadGroup = 1u << 4;
 
     /// <summary>
     /// The clip an activity plays: a rest loops, and a one-shot plays once for each of its sequences, until its activity
@@ -264,10 +403,16 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine) : IDisposabl
         if (disposed) return;
         disposed = true;
         List<Exception>? failures = null;
-        foreach (EnemyInstance entry in shown.Values) Release(entry.Instance, ref failures);
+        foreach (EnemyInstance entry in shown.Values)
+        {
+            entry.Ragdoll?.Dispose();
+            Release(entry.Instance, ref failures);
+        }
         shown.Clear();
         drawnAs.Clear();
         posed.Clear();
+        world?.Dispose();
+        world = null;
         if (failures is { Count: > 0 }) throw new AggregateException(failures);
     }
 
@@ -291,5 +436,13 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine) : IDisposabl
         internal bool PlayedLoop { get; set; }
         internal uint PlayedSequence { get; set; }
         internal SplatSkirtSheet? Skirt { get; set; }
+        internal long Actor { get; set; }
+        /// <summary>Whether the actor it draws is dead.</summary>
+        internal bool Dead { get; set; }
+        internal DynamicsRagdoll? Ragdoll { get; set; }
+        /// <summary>When its fall began, on the crowd's fall clock.</summary>
+        internal float Fell { get; set; }
+        /// <summary>Whether it is drawn as it lies, held by pose overrides.</summary>
+        internal bool Lying { get; set; }
     }
 }

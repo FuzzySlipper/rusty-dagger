@@ -52,6 +52,7 @@ internal sealed record DaggerfallTuning(
     internal DaggerfallSpritesTuning Sprites { get; init; } = DaggerfallSpritesTuning.Default;
     internal DaggerfallSplatPeopleTuning SplatPeople { get; init; } = DaggerfallSplatPeopleTuning.Default;
     internal DaggerfallHangingTuning Hanging { get; init; } = DaggerfallHangingTuning.Default;
+    internal DaggerfallDeathFallTuning DeathFalls { get; init; } = DaggerfallDeathFallTuning.Default;
     internal DaggerfallLooseItemTuning LooseItems { get; init; } = DaggerfallLooseItemTuning.Default;
     internal DaggerfallWildNavigationTuning WildNavigation { get; init; } = DaggerfallWildNavigationTuning.Default;
     /// <summary>What a site's projection and the exterior world read of these.</summary>
@@ -171,6 +172,7 @@ internal sealed record DaggerfallTuning(
             Sprites = DaggerfallSpritesTuning.Read(root.GetProperty("sprites")),
             SplatPeople = DaggerfallSplatPeopleTuning.Read(root.GetProperty("splatPeople")),
             Hanging = DaggerfallHangingTuning.Read(root.GetProperty("hanging")),
+            DeathFalls = DaggerfallDeathFallTuning.Read(root.GetProperty("deathFalls")),
             LooseItems = DaggerfallLooseItemTuning.Read(root.GetProperty("looseItems")),
             WildNavigation = DaggerfallWildNavigationTuning.Read(root.GetProperty("wildNavigation")),
             Flora = DaggerfallFloraTuning.Read(root.GetProperty("flora")),

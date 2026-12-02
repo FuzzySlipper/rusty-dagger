@@ -1880,6 +1880,7 @@ internal sealed partial class DaggerfallSession
     void IDaggerfallExteriorHost.RebaseTransientWorld(Vector3 delta)
     {
         LooseItems.LetGo();                                                                       // Items: their piles moved with the origin
+        _enemySplats?.LetGoFalls();                                                               // Developer: falling dead are laid as they are
         _combat.RebaseRangedFlight(delta);                                                        // Combat
         Casting.Rebase(delta);                                                                    // Magic
         _encounters.RebasePending(_activeProfileKey.LogicalId, delta);                            // Actors
@@ -1909,6 +1910,7 @@ internal sealed partial class DaggerfallSession
     {
         if (_hanging?.Site == source.Appearance) { _hanging.Dispose(); _hanging = null; }       // Scene
         LooseItems.LetGo();                                                                       // Items
+        _enemySplats?.LetGoFalls();                                                               // Developer
         source.DeactivateWaterTriggers(_latestSimulationStep ?? 0UL);                             // Exterior
         if (_latestUpdateGeneration is ulong swinging) PlayerAttack.Retire(swinging, "site changed"); // Combat
         _combat.ClearRangedFlight();                                                              // Combat

@@ -15,7 +15,9 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <c>cards-core</c>, <c>hybrid</c>: the splats over a skinned base mesh), classic sprite fallback (<c>enemies.splat off</c>),
 /// and developer clip inspection. They draw their hybrid bodies where they have one while the tuning's
 /// <c>splatPeople.hybrid</c> says so, and their gaussians otherwise, in the tuning's look for each. Each drawn one is hit
-/// by the boxes on its joints where its skeleton was drawn (<see cref="Posed"/>); a sprite keeps its actor's box.
+/// by the boxes on its joints where its skeleton was drawn (<see cref="Posed"/>); a sprite keeps its actor's box. With
+/// <paramref name="falls"/>, one with a hit body falls as a ragdoll built on its own skeleton when it dies, and lies as it
+/// came to rest, which its corpse saves (<see cref="LaySave"/>, <see cref="Lie"/>); one without plays its death clip.
 /// </summary>
 internal sealed class DaggerfallEnemySplatSwitch(
     DaggerfallSplatEnemies? splats,
@@ -24,14 +26,18 @@ internal sealed class DaggerfallEnemySplatSwitch(
     Func<IContentService> content,
     DaggerfallSplatPeopleTuning tuning,
     Func<bool> refreshed,
-    Action<string> warn)
+    Action<string> warn,
+    SplatFalls? falls = null)
     : IEnemySplatCrowd, IPosedActorBodies, IDisposable, IDeveloperEnemySplatCommands
 {
     private static readonly Transform Unplaced = new(Vector3.Zero, Quaternion.Identity, Vector3.One);
     private static readonly string[] Variants = ["gaussians", "core", "cards", "cards-core", Hybrid];
     private const string Hybrid = "hybrid";
 
-    private readonly Dictionary<(string Id, string Variant), (RenderResource Body, SplatSkirtRig? Skirt, Dictionary<string, string> Clips, SplatHitBox[]? HitBody, SplatBodySize? RestSize)> bodies = [];
+    private readonly Dictionary<(string Id, string Variant), (RenderResource Body, SplatSkirtRig? Skirt, Dictionary<string, string> Clips, SplatHitBox[]? HitBody, SplatBodySize? RestSize,
+        string[] Joints, ReadOnlyMemory<AnimationJointInfo> Rig, ReadOnlyMemory<JointPose> RestPose)> bodies = [];
+    // The dead's lays a save gave before the crowd that draws them was made.
+    private readonly Dictionary<long, SplatLay> lays = [];
     private readonly Dictionary<(string Id, string Variant, string LiveryKey), (Appearance Appearance, EnemySplatFigure Figure, Color? Tint)> characters = [];
     private readonly Dictionary<string, RenderResource> packs = new(StringComparer.Ordinal);
     private readonly HashSet<(string Id, string Variant)> broken = [];
@@ -54,14 +60,13 @@ internal sealed class DaggerfallEnemySplatSwitch(
         if (resolvedId is null || !splats.Characters.TryGetValue(resolvedId, out DaggerfallSplatEnemy? enemy)) return null;
         string activeVariant = enemy.Bodies.ContainsKey(variant) ? variant : "gaussians";
         if (!enemy.Bodies.ContainsKey(activeVariant) || broken.Contains((resolvedId, activeVariant))) return null;
-        // One with no death clip of its own lies as its classic corpse.
-        if (defeated && !enemy.Plays("death")) return null;
+        // One with no death clip of its own lies as its classic corpse, unless it falls as a ragdoll.
+        if (defeated && !enemy.Plays("death") && (falls is null || enemy.HitBody is not { Count: > 0 })) return null;
         string key = tint is { } c ? (liveryKey ?? DaggerfallHeraldry.Hex(c)) : string.Empty;
         try
         {
             EnemySplatFigure figure = Open(splats, resolvedId, activeVariant, enemy, key, tint);
-            crowd ??= new(animation);
-            return crowd.Show(id, actor, figure, activity, defeated);
+            return Crowd().Show(id, actor, figure, activity, defeated);
         }
         catch (Exception exception)
         {
@@ -74,6 +79,35 @@ internal sealed class DaggerfallEnemySplatSwitch(
     public void Publishing() => crowd?.Publishing();
 
     public PosedActorBody? Posed(long actor) => crowd?.Posed(actor);
+
+    /// <summary>How the dead enemy's body lies, as its corpse saves it, or null while it falls, lives or isn't drawn as a splat.</summary>
+    internal DaggerfallCorpseLaySave? LaySave(long actor) => (crowd?.Lay(actor) ?? lays.GetValueOrDefault(actor)) is { } lay
+        ? new DaggerfallCorpseLaySave([.. lay.Joints.Select(joint => joint.Joint)],
+            [.. lay.Joints.SelectMany(joint => (float[])[joint.Translation.X, joint.Translation.Y, joint.Translation.Z,
+                joint.Rotation.X, joint.Rotation.Y, joint.Rotation.Z, joint.Rotation.W])])
+        : null;
+
+    /// <summary>Lays the dead enemy's body as its saved corpse kept it, without falling again.</summary>
+    internal void Lie(long actor, DaggerfallCorpseLaySave saved)
+    {
+        SplatLay lay = new([.. saved.Joints.Select((joint, at) => new SplatLaidJoint(joint,
+            new Vector3(saved.Places[at * 7], saved.Places[at * 7 + 1], saved.Places[at * 7 + 2]),
+            new Quaternion(saved.Places[at * 7 + 3], saved.Places[at * 7 + 4], saved.Places[at * 7 + 5], saved.Places[at * 7 + 6])))]);
+        if (crowd is { } made) made.Lie(actor, lay);
+        else lays[actor] = lay;
+    }
+
+    /// <summary>Lays every falling body where it is: the site is leaving, or its origin moved.</summary>
+    internal void LetGoFalls() => crowd?.LetGo();
+
+    private EnemySplatCrowd Crowd()
+    {
+        if (crowd is not null) return crowd;
+        crowd = new(animation, falls);
+        foreach ((long actor, SplatLay lay) in lays) crowd.Lie(actor, lay);
+        lays.Clear();
+        return crowd;
+    }
 
     /// <summary>The room the enemy's body takes standing at rest, as drawn, while it is drawn as a splat with a hit body.</summary>
     internal SplatBodySize? Size(long actor) => crowd?.Size(actor);
@@ -123,7 +157,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
     public DebugCommandResult EnemiesSplatClip(string clip)
     {
         if (Unplayable() is { } refused) return refused;
-        crowd ??= new(animation);
+        EnemySplatCrowd crowd = Crowd();
         if (clip is "auto" or "off")
         {
             crowd.OverrideClip = null;
@@ -269,9 +303,11 @@ internal sealed class DaggerfallEnemySplatSwitch(
                 SplatSkirtRig? skirtRig = enemy.Skirt is { } worn
                     ? SplatSkirtRig.Resolve(worn, engine.ReadJoints(body).Span, engine.SampleModelJointPose(new(body, "", 0, "", 0, 0, false, Unplaced)).Span)
                     : null;
-                SplatHitBox[]? hitBody = HitBody(id, enemy, engine.ReadJoints(body).Span);
-                openedBody = (body, skirtRig, boundClips, hitBody, hitBody is null ? null
-                    : RestSize(EnemySplatCrowd.Pose(hitBody, engine.SampleModelJointPose(new(body, "", 0, "", 0, 0, false, Unplaced)).Span)));
+                ReadOnlyMemory<AnimationJointInfo> rig = engine.ReadJoints(body).ToArray();
+                ReadOnlyMemory<JointPose> rest = engine.SampleModelJointPose(new(body, "", 0, "", 0, 0, false, Unplaced)).ToArray();
+                SplatHitBox[]? hitBody = HitBody(id, enemy, rig.Span);
+                openedBody = (body, skirtRig, boundClips, hitBody, hitBody is null || rest.Length != rig.Length ? null : RestSize(EnemySplatCrowd.Pose(hitBody, rest.Span)),
+                    [.. rig.ToArray().Select(joint => joint.Id)], rig, rest);
                 bodies.Add(bodyKey, openedBody);
             }
             catch
@@ -304,7 +340,9 @@ internal sealed class DaggerfallEnemySplatSwitch(
             string deathClip = Clip("death", idleClip);
             EnemySplatFigure figure = new($"{id} ({enemy.Name}) [{activeVariant}]", appearance,
                 idleClip, moveClip, attackClip, altAttackClip, castClip, bowClip, hurtClip, deathClip,
-                tuning.CrossfadeSeconds, moveRate, openedBody.Skirt, enemy.Scale, openedBody.HitBody, openedBody.RestSize);
+                tuning.CrossfadeSeconds, moveRate, openedBody.Skirt, enemy.Scale, openedBody.HitBody, openedBody.RestSize, openedBody.Joints,
+                falls is not null && openedBody.HitBody is { } boxes && openedBody.RestPose.Length == openedBody.Rig.Length
+                    ? SplatRagdollRig.From(openedBody.Rig.Span, boxes, openedBody.RestPose.Span, enemy.Scale, falls.Tuning) : null);
             characters.Add(cacheKey, (appearance, figure, tint));
             return figure;
         }

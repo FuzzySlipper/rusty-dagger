@@ -72,17 +72,35 @@ internal sealed record DaggerfallItemMetadataSave(
 
 internal sealed record DaggerfallEquipmentSave(string SlotId, ulong ItemEntityId);
 
-internal sealed record DaggerfallCorpseSave(long ActorId, ulong ContainerId, ulong OriginatingSequence, bool IsRegistered, bool IsInteractable, DaggerfallStackSave[] Stacks, DaggerfallUniqueSave[] UniqueItems)
+/// <summary>A corpse: its container and contents, and, for a body drawn as a splat character that came to rest, how it lay.</summary>
+internal sealed record DaggerfallCorpseSave(long ActorId, ulong ContainerId, ulong OriginatingSequence, bool IsRegistered, bool IsInteractable, DaggerfallStackSave[] Stacks, DaggerfallUniqueSave[] UniqueItems,
+    DaggerfallCorpseLaySave? Lay = null)
 {
     internal void Validate()
     {
         ArgumentNullException.ThrowIfNull(Stacks);
         ArgumentNullException.ThrowIfNull(UniqueItems);
+        Lay?.Validate();
         if (ActorId <= 0 || ContainerId == 0)
             throw new ArgumentOutOfRangeException(nameof(ContainerId), "A saved corpse must name positive actor and container identities.");
         if (!IsRegistered && (Stacks.Length != 0 || UniqueItems.Length != 0))
             throw new ArgumentException("An unregistered corpse cannot contain inventory.");
         new DaggerfallInventorySave(Stacks, UniqueItems, []).Validate();
+    }
+}
+
+/// <summary>
+/// How a dead body drawn on a skeleton lay when it came to rest: each joint by name, and its place in the body's model space
+/// in <see cref="Places"/>, seven numbers a joint (x, y, z, then its turn x, y, z, w), so a load draws it there again.
+/// </summary>
+internal sealed record DaggerfallCorpseLaySave(string[] Joints, float[] Places)
+{
+    internal void Validate()
+    {
+        ArgumentNullException.ThrowIfNull(Joints);
+        ArgumentNullException.ThrowIfNull(Places);
+        if (Places.Length != Joints.Length * 7 || Places.Any(value => !float.IsFinite(value)) || Joints.Any(string.IsNullOrEmpty))
+            throw new ArgumentException($"A saved corpse's lay names {Joints.Length} joints but places {Places.Length} numbers, or a joint without a name or place.");
     }
 }
 

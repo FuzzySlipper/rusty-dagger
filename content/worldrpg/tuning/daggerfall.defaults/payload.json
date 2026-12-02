@@ -1168,6 +1168,19 @@
     "diffuseWrap": 0.6,
     "hybrid": { "bodies": true, "pixelGrid": 2, "lightFloor": 0.05, "surfaceBias": 0.03, "closeNear": 1.2, "closeFar": 3.0, "closeBias": 0.08, "material": true }
   },
+  "deathFalls": {
+    "stepsPerSecond": 60,
+    "longestFallSeconds": 6,
+    "swing": 0.9,
+    "twist": 0.35,
+    "jointDamping": 0.1,
+    "linearDamping": 0.1,
+    "angularDamping": 0.8,
+    "friction": 0.8,
+    "density": 985,
+    "minimumKilograms": 1,
+    "maximumKilograms": 30
+  },
   "hanging": {
     "activationRadius": 4,
     "releaseSeconds": 2,

@@ -55,6 +55,9 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
     internal Func<DaggerfallSummoningSave> Summoning { get; set; } = () => DaggerfallSummoningSave.Empty;
     internal Func<DaggerfallHandEquipCountdown> EquipCountdown { get; set; } = () => new(0, 0);
     internal Func<long> PoisonDraws { get; set; } = () => 0;
+    /// <summary>How a dead body drawn as a splat character lies, which its corpse keeps; and lays a restored corpse's body so.</summary>
+    internal Func<long, DaggerfallCorpseLaySave?> CorpseLay { get; set; } = _ => null;
+    internal Action<long, DaggerfallCorpseLaySave> LayCorpse { get; set; } = (_, _) => { };
     internal Func<DaggerfallWeatherSave> Weather { get; set; } = null!;
     internal Func<DaggerfallReadySpell?> ReadySpell {get;set;}=()=>null;
     internal Func<DaggerfallCreateItemRequest?> PendingCreateItem { get; set; } = () => null;
@@ -140,7 +143,8 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
                 corpse.IsRegistered,
                 corpse.IsInteractable,
                 stacks,
-                uniques);
+                uniques,
+                CorpseLay(corpse.ActorId));
         }).ToArray();
         DaggerfallActorInventorySave[] actorInventories = capturedActorInventories.Values
             .Where(inv => !prunedDeterministicIds.Contains(inv.EntityId))
@@ -1025,7 +1029,10 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
         if (inventory is not null)
             ApplyActorInventories([inventory]);
         if (corpse is not null)
+        {
             _corpseLoot.Restore([corpse], CorpseIdentities([corpse]));
+            LayCorpses([corpse]);
+        }
         if (effects is { Length: > 0 })
         {
             _effects.Restore(effects);
@@ -1039,8 +1046,15 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
         ArgumentNullException.ThrowIfNull(delta);
         ApplyActorInventories(delta.ActorInventories);
         _corpseLoot.Restore(delta.Corpses, CorpseIdentities(delta.Corpses));
+        LayCorpses(delta.Corpses);
         _effects.Restore(delta.Effects);
         _ = DaggerfallTempleBlessingEffects.ExpireDue(_effects, _time);
+    }
+
+    private void LayCorpses(IEnumerable<DaggerfallCorpseSave> corpses)
+    {
+        foreach (DaggerfallCorpseSave corpse in corpses)
+            if (corpse.Lay is { } lay) LayCorpse(corpse.ActorId, lay);
     }
 
     private DaggerfallCorpseSave[] CaptureCorpses(IEnumerable<long> actorIds)
@@ -1052,7 +1066,7 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
                 ? CaptureContents(State.Containers.Read(corpse.Owner), DaggerfallItemOwner.Corpse(corpse.ActorId))
                 : ([], []);
             return new DaggerfallCorpseSave(corpse.ActorId, corpse.ContainerIdentity.Value, corpse.OriginatingSequence,
-                corpse.IsRegistered, corpse.IsInteractable, stacks, uniques);
+                corpse.IsRegistered, corpse.IsInteractable, stacks, uniques, CorpseLay(corpse.ActorId));
         }).ToArray();
     }
 
@@ -1198,6 +1212,7 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
         });
         // Native continuation and held input start fresh; durable pose and corpse relationships are restored.
         _corpseLoot.Restore(saved.Corpses, CorpseIdentities(saved.Corpses));
+        LayCorpses(saved.Corpses);
         State.Kit.AttackExecution.RestoreCooldowns(saved.CombatCooldowns.Select(value => new AttackCooldown(value.AttackerId, value.RemainingSteps)));
         // Actors, their shared stats/tracks, and item identities exist before active effects rebuild
         // their reversible contributions. Resume deliberately does not replay an initial magic round.
