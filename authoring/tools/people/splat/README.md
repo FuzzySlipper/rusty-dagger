@@ -312,6 +312,12 @@ in-place wing beat (flyers), travelling waves (`chain_wave.py`: slaughterfish, l
     --clavicle-keep 0.5` (the Mixamo walk holds the left clavicle 13-28 degrees turned, so nothing below its joint may follow it),
     `wrist_move.py --keep-wrist --elbow 0.53` (move the elbow with the wrist) and `joint_needles.py` (needle Gaussians along a
     straight wide-A arm stuck out of the bent elbow).
+  - **Neck, head and shoulders too low on a fitted rig** (029, Patch 2026-12-02 with the bone overlay: "shifting weirdly between
+    chest and head"): `fit_rig.py` kept the template's heights, and her Head sat 10 cm below the chin, the Neck at the cleavage, the
+    shoulder joints mid upper arm. asset-pipeline `tools/splat-rig/upper_refit.py rig --set JOINT=x,y,z ...` moves joints (the rest
+    keep their world positions) and `bind` rebinds face, neck, hair and shoulder caps; then `chest_bones.py bind` and `wrist_move.py
+    bind`. `fit_rig.py` now fits the neck and head to the front profile when the chin shows clearly; it would raise the neck 8-11 cm on
+    015, 021, 030, 035, 036, 037 and npc-467 too, which shipped on the old rigs.
   - **Check without a GPU:** skin the centres with `clips-tidy/data/poses-bound400k-walking.npz` (`bound400k.npz`, the full bake
     in the render frame, same order as `bound-cleaned*-tidy`) or `poses-body-walking.npz` (`body.npz`, the graft size) and draw
     them as discs; old against new binding shows a torn cuff or a left-behind splinter clearly.
