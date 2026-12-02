@@ -11,11 +11,11 @@ public interface IEnemySplatCrowd
 {
     /// <summary>
     /// The appearance object <paramref name="id"/> shows in the snapshot being built for enemy <paramref name="actor"/>,
-    /// or null when it should draw its classic sprite or corpse instead: the character of its look (<paramref name="lookId"/>), or
+    /// with the scale it draws at, or null when it should draw its classic sprite or corpse instead: the character of its look (<paramref name="lookId"/>), or
     /// with no look the one its art binds to its classic <paramref name="mobileId"/> and <paramref name="gender"/>, playing
     /// the clip of its <paramref name="activity"/>.
     /// </summary>
-    Appearance? Show(ulong id, long actor, int? mobileId, string? gender, string? lookId, ActorActivity activity, bool defeated, Color? tint, string? liveryKey);
+    EnemySplatDrawn? Show(ulong id, long actor, int? mobileId, string? gender, string? lookId, ActorActivity activity, bool defeated, Color? tint, string? liveryKey);
 
     /// <summary>Before the snapshot is published: releases animation instances for enemies not in the snapshot.</summary>
     void Publishing();
@@ -27,7 +27,10 @@ public interface IEnemySplatCrowd
     void Advance(float seconds);
 }
 
-/// <summary>A skinned splat enemy figure and its bound combat clip names.</summary>
+/// <summary>An enemy's splat figure as drawn: its appearance, and the uniform scale its body draws at in the world.</summary>
+public readonly record struct EnemySplatDrawn(Appearance Appearance, float Scale);
+
+/// <summary>A skinned splat enemy figure, its bound combat clip names, and the uniform scale its body draws at.</summary>
 public sealed record EnemySplatFigure(
     string Name,
     Appearance Appearance,
@@ -41,7 +44,8 @@ public sealed record EnemySplatFigure(
     string DeathClip,
     float CrossfadeSeconds,
     float MoveRate,
-    SplatSkirtRig? Skirt = null);
+    SplatSkirtRig? Skirt = null,
+    float Scale = 1F);
 
 /// <summary>
 /// Manages per-instance animation playback and cloth skirt/cloak physics for live and defeated splat enemies.
@@ -67,7 +71,7 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine) : IDisposabl
         seconds += elapsed;
     }
 
-    public Appearance? Show(ulong id, long actor, EnemySplatFigure figure, ActorActivity activity, bool defeated)
+    public EnemySplatDrawn? Show(ulong id, long actor, EnemySplatFigure figure, ActorActivity activity, bool defeated)
     {
         if (disposed) return null;
         seen.Add(id);
@@ -88,7 +92,7 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine) : IDisposabl
         entry.WantedLoop = loop;
         entry.WantedSpeed = speed;
         entry.WantedSequence = seq;
-        return figure.Appearance;
+        return new(figure.Appearance, figure.Scale);
     }
 
     public void Publishing()

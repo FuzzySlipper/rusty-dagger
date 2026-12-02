@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json.Nodes;
 using Rusty.Engine;
 using WorldRpg.Kit.Actors;
+using WorldRpg.Kit.Presentation;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using Xunit;
 
@@ -72,7 +73,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
     }
 
     [Fact]
-    public void A_creature_without_a_hybrid_body_draws_its_gaussians_and_fights_with_the_shared_clips()
+    public void A_creature_without_a_hybrid_body_draws_its_gaussians_at_its_chosen_scale_and_fights_with_the_shared_clips()
     {
         DaggerfallSplatEnemies enemies = Art().SplatEnemies!;
         // The Giant (mobile 16) has no hybrid body yet; the tuning's hybrid variant falls back to its gaussians.
@@ -81,10 +82,14 @@ public sealed class DaggerfallEnemySplatSwitchTests
         animation.Clips = Clips(enemies);
         using DaggerfallEnemySplatSwitch sw = Switch(enemies, animation);
 
-        Assert.NotNull(sw.Show(400, 40, 16, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
+        // The Giant draws larger than its 1.8 m bake, at the scale the art pack chose for it; a human enemy at its own size.
+        EnemySplatDrawn giant = Assert.NotNull(sw.Show(400, 40, 16, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
+        Assert.Equal(enemies.Characters["creature-016"].Scale, giant.Scale);
+        Assert.True(giant.Scale > 1.5F);
+        Assert.Equal(1F, Assert.NotNull(sw.Show(401, 41, 146, "Male", null, Doing(ActorActivityKind.Idle, 0), false, null, null)).Scale);
         sw.Publishing();
         sw.Settle();
-        Assert.Equal(enemies.Characters["creature-016"].Bodies["gaussians"].Path, Assert.Single(animation.OpenedPaths));
+        Assert.Equal(enemies.Characters["creature-016"].Bodies["gaussians"].Path, animation.OpenedPaths[0]);
         Assert.Equal("combat-idle", animation.Playbacks[^1].Clip);
 
         Assert.NotNull(sw.Show(400, 40, 16, null, null, Doing(ActorActivityKind.Strike, 1), false, null, null));
@@ -150,7 +155,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
         // Mobile 135 (Warrior Male -> npc-466) draws his hybrid body by default, in the tuning's hybrid look: on a 2 px grid,
         // keeping 0.05 of his paint in the dark, casting as its base mesh, his splats drawing over it by the surface and close
         // bias, their material read, light wrapped.
-        Appearance? hybrid = sw.Show(200, 10, 135, "Male", null, Doing(ActorActivityKind.Idle, 0), false, null, null);
+        Appearance? hybrid = sw.Show(200, 10, 135, "Male", null, Doing(ActorActivityKind.Idle, 0), false, null, null)?.Appearance;
         Assert.NotNull(hybrid);
         Assert.Equal([enemies.Characters["npc-466"].Bodies["hybrid"].Path], animation.OpenedPaths);
         SplatAppearanceRequest look = animation.Splats[^1];
@@ -161,7 +166,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
 
         // His gaussians draw in the plain look.
         Assert.True(sw.EnemiesSplatVariant("gaussians").Succeeded);
-        Appearance? gaussians = sw.Show(200, 10, 135, "Male", null, Doing(ActorActivityKind.Idle, 0), false, null, null);
+        Appearance? gaussians = sw.Show(200, 10, 135, "Male", null, Doing(ActorActivityKind.Idle, 0), false, null, null)?.Appearance;
         Assert.NotSame(hybrid, gaussians);
         Assert.Equal(enemies.Characters["npc-466"].Bodies["gaussians"].Path, animation.OpenedPaths[^1]);
         look = animation.Splats[^1];
@@ -173,7 +178,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
 
         // Switching to cards-core opens the cards-core GLB and disposes the superseded gaussians appearance after Settle.
         Assert.True(sw.EnemiesSplatVariant("cards-core").Succeeded);
-        Appearance? cardsCore = sw.Show(200, 10, 135, "Male", null, Doing(ActorActivityKind.Idle, 0), false, null, null);
+        Appearance? cardsCore = sw.Show(200, 10, 135, "Male", null, Doing(ActorActivityKind.Idle, 0), false, null, null)?.Appearance;
         Assert.NotNull(cardsCore);
         Assert.NotSame(gaussians, cardsCore);
         Assert.Equal(enemies.Characters["npc-466"].Bodies["cards-core"].Path, animation.OpenedPaths[^1]);
@@ -262,8 +267,8 @@ public sealed class DaggerfallEnemySplatSwitchTests
         // City Watch (mobile 146 -> npc-399) with two distinct liege livery tints creates two distinct appearances.
         Color blue = new(.2F, .4F, .9F, 1F);
         Color red = new(.9F, .2F, .2F, 1F);
-        Appearance? blueGuard = sw.Show(300, 20, 146, "Male", null, Doing(ActorActivityKind.Idle, 0), false, blue, "daggerfall");
-        Appearance? redGuard = sw.Show(301, 21, 146, "Male", null, Doing(ActorActivityKind.Idle, 0), false, red, "wayrest");
+        Appearance? blueGuard = sw.Show(300, 20, 146, "Male", null, Doing(ActorActivityKind.Idle, 0), false, blue, "daggerfall")?.Appearance;
+        Appearance? redGuard = sw.Show(301, 21, 146, "Male", null, Doing(ActorActivityKind.Idle, 0), false, red, "wayrest")?.Appearance;
         Assert.NotNull(blueGuard);
         Assert.NotNull(redGuard);
         Assert.NotSame(blueGuard, redGuard);

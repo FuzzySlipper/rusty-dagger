@@ -589,9 +589,10 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
                     || activity.Kind == ActorActivityKind.Move);
             Appearance? rigged = !actor.IsDefeated && render is not null
                 ? peopleRigs()?.Show(id, actor.DurableId, visual.Sprite.Size.Y, walking) : null;
-            Appearance? enemyRigged = rigged is null && render is not null
+            EnemySplatDrawn? enemyDrawn = rigged is null && render is not null
                 ? enemySplats()?.Show(id, actor.DurableId, render.Spec.MobileId, render.Spec.Gender, render.Spec.LookId, activity, actor.IsDefeated, render.Spec.Tint, render.Spec.LiveryKey)
                 : null;
+            Appearance? enemyRigged = enemyDrawn?.Appearance;
             Appearance? chosen = rigged ?? enemyRigged ?? (actor.IsDefeated
                 ? DrawnCorpse(visual)
                 : sleeping
@@ -603,6 +604,8 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
             if (chosen is null) continue;
             Transform transform = ComposeActorTransform(actor, rigged is not null || enemyRigged is not null, chosen == visual.CorpseMesh,
                 visual.CorpseMeshScale, visual.Sprite.Size.Y, sleeping, sleepingOnBed);
+            // A splat character draws at the size chosen for it in the world.
+            if (chosen == enemyRigged && enemyDrawn is { Scale: not 1F } drawn) transform = transform with { Scale = new Vector3(drawn.Scale) };
             facts.Add(new AppearanceFact(id, false, 0, transform, chosen,
                 actorActive?.Invoke(actor.DurableId) != false && (actor.IsDefeated || perception?.Invoke(actor.DurableId).Invisible != true), RenderLayer.Scene));
         }

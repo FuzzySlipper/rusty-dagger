@@ -43,7 +43,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
     private bool yielded;
     private bool letGo;
 
-    public Appearance? Show(ulong id, long actor, int? mobileId, string? gender, string? lookId, ActorActivity activity, bool defeated, Color? tint, string? liveryKey)
+    public EnemySplatDrawn? Show(ulong id, long actor, int? mobileId, string? gender, string? lookId, ActorActivity activity, bool defeated, Color? tint, string? liveryKey)
     {
         if (yielded || !enabled || !refreshed() || splats is null || clips is null) return null;
         if (lookId is null && mobileId is null) return null;
@@ -295,7 +295,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
             string deathClip = Clip("death", idleClip);
             EnemySplatFigure figure = new($"{id} ({enemy.Name}) [{activeVariant}]", appearance,
                 idleClip, moveClip, attackClip, altAttackClip, castClip, bowClip, hurtClip, deathClip,
-                tuning.CrossfadeSeconds, moveRate, openedBody.Skirt);
+                tuning.CrossfadeSeconds, moveRate, openedBody.Skirt, enemy.Scale);
             characters.Add(cacheKey, (appearance, figure, tint));
             return figure;
         }

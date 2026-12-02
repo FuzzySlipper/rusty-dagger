@@ -301,6 +301,30 @@ public sealed class ActorSpritePresentationTests
         Assert.DoesNotContain("person.png", graphics.OpenedResourcePaths);
     }
 
+    /// <summary>Den #11343: a splat character draws at the scale chosen for it, standing where its actor stands.</summary>
+    [Fact]
+    public void A_splat_figure_draws_at_its_chosen_scale_on_its_actors_feet()
+    {
+        List<string> releases = []; var graphics = new AppearanceFake(releases);
+        ContentFake content = MediaContent(releases);
+        content.Add("person.png", Hash);
+        NormalizedBillboardSprite billboard = new("person.png", Hash, 8, 8, [new NormalizedAtlasFrame(7, 0, 0, 8, 8)], 7, new Vector2(.5F, .5F), new Vector2(2F, 4F));
+        using ActorsState actors = ActorsAt(new WorldPoint(0F, 0F, 0F));
+        ActorState giant = actors.CreateActor(41, new Rusty.Engine.Entities.EntityTypeId(DaggerfallActorKinds.StaticNpc),
+            HealthyMechanics(), new ActorPose(new WorldPoint(1F, 0F, 1F), 0F), "health");
+        giant.Actor.Add(new ActorRenderComponent(ActorVisualSpec.DirectionalMobile(16, null)));
+        using Appearance figure = new(new AppearanceHandle(77), static () => { });
+        RecordingFighters fighters = new() { Drawn = new(figure, 1.75F) };
+        using var presentation = new DaggerfallSiteAppearance(content, graphics, MediaInputs());
+        presentation.UseEnemySplats(() => fighters);
+        presentation.AdmitActor(41, billboard.Standing((182, 17)));
+        presentation.Advance(OuterUpdate(1));
+        List<AppearanceFact> facts = [];
+        presentation.AppendActorFacts(facts, actors, DaggerfallPresentationObjectIds.ActiveLocationSlot);
+        AppearanceFact drawn = Assert.Single(facts, fact => fact.Appearance == figure);
+        Assert.Equal((new Vector3(1F, 0F, 1F), new Vector3(1.75F)), (drawn.Transform.Translation, drawn.Transform.Scale));
+    }
+
     /// <summary>
     /// Den #11224: an actor's refreshed sprite depicts the look its render component names, whoever admitted it: a
     /// definition actor admitted without one still draws its look's record, not its source sprite's replacement.
@@ -337,11 +361,13 @@ public sealed class ActorSpritePresentationTests
     {
         internal List<string> Shown { get; } = [];
         internal List<uint> Sequences { get; } = [];
-        public Appearance? Show(ulong id, long actor, int? mobileId, string? gender, string? lookId, ActorActivity activity, bool defeated, Color? tint, string? liveryKey)
+        /// <summary>What every Show draws: null, the classic sprite.</summary>
+        internal WorldRpg.Kit.Presentation.EnemySplatDrawn? Drawn { get; set; }
+        public WorldRpg.Kit.Presentation.EnemySplatDrawn? Show(ulong id, long actor, int? mobileId, string? gender, string? lookId, ActorActivity activity, bool defeated, Color? tint, string? liveryKey)
         {
             Shown.Add($"{lookId}:{activity.Kind}");
             Sequences.Add(activity.Sequence);
-            return null;
+            return Drawn;
         }
         public void Publishing() { }
         public void Settle() { }

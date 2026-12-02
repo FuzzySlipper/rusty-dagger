@@ -8,7 +8,7 @@ Takes characters from ready.json (local/art/generated/people/dagger-characters: 
 
 and its entry in payload.json's artReplacements.splatEnemies.characters, under the People or Creatures record its pipeline
 serves (authoring/cms/links.json: the look content names, npc-017 for pipeline 017): name, role, the classic mobiles it draws for, its
-bodies, its clips, its palette and its long skirt.
+bodies, the scale it draws at, its clips, its palette and its long skirt.
 
 A character on the 22 Mixamo body bones plays the section's shared clips, each fitted to its legs (k and A: Hips at
 (k x, A + k y, k z), with the speed a fitted move travels): walk, idle and gentle by the final's own fit (ID-clip-fit.json),
@@ -69,21 +69,26 @@ OWN_CLIPS = {'walking': 'walk', 'idle': 'idle', 'attack': 'attack-melee', 'hurt'
 # Own clips the game has no activity to play by yet: a static NPC's look round, left out until it has one.
 UNPLAYED = ('look',)
 CLIP_FOLDER = 'splat-enemies'
-# The humanoid creatures on the Mixamo bones: the classic monster's name and the fighting role its clips are chosen by
-# (DaggerfallEnemySplatSwitch: staff and caster strike with the staff clips, the others with the sword's).
+# Each creature by its mobile: the classic monster's name, the fighting role its clips are chosen by (DaggerfallEnemySplatSwitch:
+# staff and caster strike with the staff clips, the others with the sword's), and the scale its body draws at in the world.
+# The bakes come out at whatever size they were made (the humanoid ones all about 1.8 m tall); the scales are a first choice
+# from the classic sprites' proportions against the human enemies' (rusty-dagger #11343), for Patch to tune.
 CREATURES = {
-    2: ('Spriggan', 'melee'), 7: ('Orc', 'melee'), 12: ('Orc Sergeant', 'melee'), 15: ('Skeletal Warrior', 'melee'),
-    16: ('Giant', 'melee'), 17: ('Zombie', 'melee'), 19: ('Mummy', 'melee'), 21: ('Orc Shaman', 'staff'),
-    24: ('Orc Warlord', 'melee'), 25: ('Frost Daedra', 'melee'), 26: ('Fire Daedra', 'melee'), 27: ('Daedroth', 'melee'),
-    28: ('Vampire', 'melee'), 30: ('Vampire Ancient', 'melee'), 31: ('Daedra Lord', 'melee'), 32: ('Lich', 'staff'),
-    33: ('Ancient Lich', 'staff'), 35: ('Fire Atronach', 'melee'), 36: ('Iron Atronach', 'melee'),
-    37: ('Flesh Atronach', 'melee'), 38: ('Ice Atronach', 'melee'),
+    # humanoid, on the Mixamo bones (1.8 m bakes)
+    2: ('Spriggan', 'melee', 1.0), 7: ('Orc', 'melee', 1.05), 12: ('Orc Sergeant', 'melee', 1.08),
+    15: ('Skeletal Warrior', 'melee', 1.0), 16: ('Giant', 'melee', 1.75), 17: ('Zombie', 'melee', 1.0), 19: ('Mummy', 'melee', 1.0),
+    21: ('Orc Shaman', 'staff', 1.05), 24: ('Orc Warlord', 'melee', 1.12), 25: ('Frost Daedra', 'melee', 1.25),
+    26: ('Fire Daedra', 'melee', 1.25), 27: ('Daedroth', 'melee', 1.35), 28: ('Vampire', 'melee', 1.0),
+    30: ('Vampire Ancient', 'melee', 1.0), 31: ('Daedra Lord', 'melee', 1.4), 32: ('Lich', 'staff', 1.0),
+    33: ('Ancient Lich', 'staff', 1.0), 35: ('Fire Atronach', 'melee', 1.15), 36: ('Iron Atronach', 'melee', 1.35),
+    37: ('Flesh Atronach', 'melee', 1.3), 38: ('Ice Atronach', 'melee', 1.3),
     # on their own rigs
-    0: ('Rat', 'melee'), 1: ('Imp', 'melee'), 3: ('Giant Bat', 'melee'), 4: ('Grizzly Bear', 'melee'),
-    5: ('Sabertooth Tiger', 'melee'), 6: ('Spider', 'melee'), 8: ('Centaur', 'melee'), 9: ('Werewolf', 'melee'),
-    11: ('Slaughterfish', 'melee'), 13: ('Harpy', 'melee'), 14: ('Wereboar', 'melee'), 18: ('Ghost', 'melee'),
-    20: ('Giant Scorpion', 'melee'), 22: ('Gargoyle', 'melee'), 23: ('Wraith', 'melee'), 34: ('Dragonling', 'melee'),
-    40: ('Dragonling', 'melee'), 41: ('Dreugh', 'melee'), 42: ('Lamia', 'melee'),
+    0: ('Rat', 'melee', 1.0), 1: ('Imp', 'melee', 1.0), 3: ('Giant Bat', 'melee', 1.3), 4: ('Grizzly Bear', 'melee', 1.0),
+    5: ('Sabertooth Tiger', 'melee', 1.0), 6: ('Spider', 'melee', 1.4), 8: ('Centaur', 'melee', 0.85),
+    9: ('Werewolf', 'melee', 1.15), 11: ('Slaughterfish', 'melee', 1.3), 13: ('Harpy', 'melee', 1.0),
+    14: ('Wereboar', 'melee', 1.15), 18: ('Ghost', 'melee', 1.0), 20: ('Giant Scorpion', 'melee', 1.6),
+    22: ('Gargoyle', 'melee', 1.15), 23: ('Wraith', 'melee', 1.0), 34: ('Dragonling', 'melee', 1.0),
+    40: ('Dragonling', 'melee', 1.0), 41: ('Dreugh', 'melee', 1.2), 42: ('Lamia', 'melee', 1.15),
 }
 
 
@@ -159,12 +164,12 @@ def main():
         existing = section['characters'].get(cid)
         number = int(cid.removeprefix('creature-')) if cid.startswith('creature-') else None
         if number in CREATURES:
-            name, role = CREATURES[number]
+            name, role, scale = CREATURES[number]
             bindings = [{'mobileId': number}]
         elif existing:
-            name, role, bindings = existing['name'], existing['role'], existing['bindings']
+            name, role, bindings, scale = existing['name'], existing['role'], existing['bindings'], existing.get('scale', 1.0)
         elif ready[pipeline].get('static'):
-            name, role, bindings = ready[pipeline]['name'], 'static', []
+            name, role, bindings, scale = ready[pipeline]['name'], 'static', [], 1.0
         else:
             raise SystemExit(f'{cid} is neither a creature in CREATURES nor already in the section: state its name, role and bindings')
         source = args.characters / ready[pipeline]['engine_glb']
@@ -184,7 +189,7 @@ def main():
             bodies[variant] = people.entry(target)
         if existing and 'hybrid' in existing['bodies']:
             bodies['hybrid'] = existing['bodies']['hybrid']
-        character = {'name': name, 'role': role, 'bindings': bindings, 'bodies': bodies}
+        character = {'name': name, 'role': role, 'bindings': bindings, 'bodies': bodies} | ({'scale': scale} if scale != 1.0 else {})
         if own_rig:
             unknown = sorted(set(ready[pipeline]['clips']) - set(OWN_CLIPS) - set(UNPLAYED))
             if unknown:

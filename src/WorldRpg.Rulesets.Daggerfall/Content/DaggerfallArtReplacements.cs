@@ -153,11 +153,12 @@ internal sealed record DaggerfallSplatEnemyBinding(int MobileId, string? Gender)
 /// <summary>
 /// One shipped splat enemy character with its optional geometry variants (gaussians, core, cards, cards-core, hybrid) and
 /// either the shared combat clips fitted to its Mixamo bones (<paramref name="Fits"/>) or, for a creature on its own rig,
-/// its own clip packs by the name the crowd plays (<paramref name="Clips"/>), which are made on its joints and play unfitted.
+/// its own clip packs by the name the crowd plays (<paramref name="Clips"/>), which are made on its joints and play unfitted;
+/// its body draws at <paramref name="Scale"/> times its own metres, the size chosen for it in the world.
 /// </summary>
 internal sealed record DaggerfallSplatEnemy(string Name, string Role, IReadOnlyList<DaggerfallSplatEnemyBinding> Bindings,
     IReadOnlyDictionary<string, DaggerfallArtFile> Bodies, IReadOnlyDictionary<string, DaggerfallSplatClipFit> Fits,
-    IReadOnlyList<Color> Palette, SplatSkirt? Skirt = null, IReadOnlyDictionary<string, DaggerfallArtFile>? Clips = null)
+    IReadOnlyList<Color> Palette, SplatSkirt? Skirt = null, IReadOnlyDictionary<string, DaggerfallArtFile>? Clips = null, float Scale = 1F)
 {
     /// <summary>Whether it has a clip named <paramref name="clip"/> to play.</summary>
     internal bool Plays(string clip) => Clips?.ContainsKey(clip) ?? Fits.ContainsKey(clip);
@@ -1136,10 +1137,19 @@ internal sealed class DaggerfallArtReplacements
                 Color[] palette = [.. character.Value.GetProperty("palette").EnumerateArray().Select(colour => Color.FromSrgbHex(
                     int.Parse(colour.GetString()!.TrimStart('#'), System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture), 1F))];
                 return new DaggerfallSplatEnemy(character.Value.GetProperty("name").GetString()!,
-                    character.Value.GetProperty("role").GetString()!, bindings, bodies, fits, palette, ReadEnemySkirt(character.Name, character.Value), own);
+                    character.Value.GetProperty("role").GetString()!, bindings, bodies, fits, palette, ReadEnemySkirt(character.Name, character.Value), own,
+                    Scale(character.Name, character.Value));
             }, StringComparer.Ordinal);
             return new(clips, splats.GetProperty("joint").GetString()!, splats.GetProperty("producer").GetString()!,
                 splats.GetProperty("license").GetString()!, characters);
+
+            float Scale(string id, JsonElement character)
+            {
+                if (!character.TryGetProperty("scale", out JsonElement scale)) return 1F;
+                float value = scale.GetSingle();
+                return float.IsFinite(value) && value > 0F ? value
+                    : throw new InvalidOperationException($"Content pack '{packId}' states splat enemy {id}'s scale as {value}, not a size above 0.");
+            }
 
             SplatSkirt? ReadEnemySkirt(string id, JsonElement character)
             {

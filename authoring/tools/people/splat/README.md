@@ -204,7 +204,7 @@ in-place wing beat (flyers), travelling waves (`chain_wave.py`: slaughterfish, l
   `creature_rig: true` with `clips`. `ship --glb-only` rewrites the GLB of a creature already filed. All 26 pass the glTF
   validator and rusty-engine's importer (`rusty-asset-import plan`) with 0 diagnostics.
 - **Into the game:** `authoring/tools/people/splat-enemies.py creature-NNN ...` puts a shipped creature in the art pack's
-  `splatEnemies` as the classic monster of mobile NNN (its name and role in the script's `CREATURES`): a humanoid one with
+  `splatEnemies` as the classic monster of mobile NNN (its name, role and world scale in the script's `CREATURES`): a humanoid one with
   the shared combat clips fitted to it, an own-rig one with its own clip packs (`OWN_CLIPS`: a clip it lacks plays its walk,
   and without a death clip it falls as its classic corpse). Then `scripts/data-sync.sh ship art` and `ship animations.rpak`.
 - **Runtime size** (Patch 2026-12-01, "Yes, distil them"): `static-npc csize creature-NNN` (on Colab: `STEPS=csize
