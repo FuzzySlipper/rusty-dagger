@@ -1,0 +1,11 @@
+scripts/route.py main: FAILED (product): scripts/verify.sh failed
+rusty-dagger verify at 5c3da86b5f5b863ed7916024033f65ea275b9ac5 FAILED in 16.4 min
+verify on den-k8, 16.4 min, FAIL: /home/agent/dev/rusty-dagger/local/build/route/main-5c3da86b5f5b-20261202T023009/verify.log
+    lane: run 8168cb4aadf42c7af50fb61f93c9216d of verify on den-k8 at 5c3da86b5f5b863ed7916024033f65ea275b9ac5 (0 s)
+    lane: tooling took 11 s, peak memory 38 MiB
+    skipped authoring/tools/paper-doll tests: local/art/reference/items is absent; run `dotnet run --project src/Daggerfall.Source.Tool -- export-items`
+    Passed!  - Failed:     0, Passed:    12, Skipped:     0, Total:    12, Duration: 406 ms - WorldRpg.Architecture.Tests.dll (net10.0)
+    Failed Daggerfall.Import.Tests.ImportToolCommandTests.Report_writes_nothing_and_update_writes_exact_builder_output(name: "people-extract") [95 ms]
+    Failed!  - Failed:     1, Passed:   540, Skipped:     0, Total:   541, Duration: 13 m 42 s - Daggerfall.Import.Tests.dll (net10.0)
+    lane: verify took 914 s, peak memory 7651 MiB
+    lane: verify failed (exit 1)
