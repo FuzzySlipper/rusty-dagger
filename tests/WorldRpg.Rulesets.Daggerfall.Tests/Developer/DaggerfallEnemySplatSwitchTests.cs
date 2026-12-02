@@ -22,7 +22,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
     public void Every_human_enemy_mobile_id_maps_to_a_shipped_splat_with_all_five_variants_and_combat_clips()
     {
         DaggerfallSplatEnemies enemies = Art().SplatEnemies!;
-        Assert.Equal(15, enemies.Characters.Count);
+        Assert.Equal(15, enemies.Characters.Keys.Count(id => id.StartsWith("npc-", StringComparison.Ordinal)));
 
         // Every Daggerfall human enemy mobile ID (128..146) maps cleanly for both Male and Female.
         for (int mobileId = 128; mobileId <= 146; mobileId++)
@@ -39,11 +39,80 @@ public sealed class DaggerfallEnemySplatSwitchTests
         // the core combat clip fits.
         string[] requiredVariants = ["gaussians", "core", "cards", "cards-core", "hybrid"];
         string[] requiredClips = ["combat-idle", "mage-idle", "run", "run-sword", "attack-sword", "attack-sword-2", "attack-melee", "attack-melee-2", "attack-cast", "attack-bow", "hurt", "death"];
-        foreach ((string id, DaggerfallSplatEnemy enemy) in enemies.Characters)
+        foreach ((string id, DaggerfallSplatEnemy enemy) in enemies.Characters.Where(pair => pair.Key.StartsWith("npc-", StringComparison.Ordinal)))
         {
             Assert.All(requiredVariants, variant => Assert.True(enemy.Bodies.ContainsKey(variant), $"{id} missing variant {variant}"));
             Assert.All(requiredClips, clip => Assert.True(enemy.Fits.ContainsKey(clip), $"{id} missing fit for {clip}"));
         }
+
+        // A creature (creature-NNN) is the classic monster of mobile NNN, of either gender. A humanoid one, on the Mixamo bones,
+        // has its gaussians and core bodies and every combat clip fitted; one on its own rig its gaussians and its own walk.
+        string[] creatures = [.. enemies.Characters.Keys.Where(id => id.StartsWith("creature-", StringComparison.Ordinal))];
+        Assert.NotEmpty(creatures);
+        foreach (string id in creatures)
+        {
+            int mobileId = int.Parse(id.AsSpan("creature-".Length), System.Globalization.CultureInfo.InvariantCulture);
+            Assert.True(mobileId < 128, $"{id} is not a classic monster");
+            Assert.Equal(id, enemies.Resolve(mobileId, null));
+            Assert.Equal(id, enemies.Resolve(mobileId, "Female"));
+            DaggerfallSplatEnemy creature = enemies.Characters[id];
+            if (creature.Clips is { } own)
+            {
+                Assert.True(creature.Bodies.ContainsKey("gaussians"), $"{id} missing its gaussians");
+                Assert.True(own.ContainsKey("walk"), $"{id} missing its own walk");
+                Assert.Empty(creature.Fits);
+                continue;
+            }
+            Assert.All(["gaussians", "core"], variant => Assert.True(creature.Bodies.ContainsKey(variant), $"{id} missing variant {variant}"));
+            Assert.All(requiredClips, clip => Assert.True(creature.Fits.ContainsKey(clip), $"{id} missing fit for {clip}"));
+        }
+    }
+
+    [Fact]
+    public void A_creature_without_a_hybrid_body_draws_its_gaussians_and_fights_with_the_shared_clips()
+    {
+        DaggerfallSplatEnemies enemies = Art().SplatEnemies!;
+        // The Giant (mobile 16) has no hybrid body yet; the tuning's hybrid variant falls back to its gaussians.
+        Assert.False(enemies.Characters["creature-016"].Bodies.ContainsKey("hybrid"));
+        AnimationRecorder animation = AnimationRecorder.Create();
+        animation.Clips = Clips(enemies);
+        using DaggerfallEnemySplatSwitch sw = Switch(enemies, animation);
+
+        Assert.NotNull(sw.Show(400, 40, 16, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
+        sw.Publishing();
+        sw.Settle();
+        Assert.Equal(enemies.Characters["creature-016"].Bodies["gaussians"].Path, Assert.Single(animation.OpenedPaths));
+        Assert.Equal("combat-idle", animation.Playbacks[^1].Clip);
+
+        Assert.NotNull(sw.Show(400, 40, 16, null, null, Doing(ActorActivityKind.Strike, 1), false, null, null));
+        sw.Publishing();
+        sw.Settle();
+        Assert.StartsWith("attack-sword", animation.Playbacks[^1].Clip, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_creature_on_its_own_rig_plays_its_own_clips_unfitted_and_lies_as_its_classic_corpse_without_a_death_clip()
+    {
+        DaggerfallSplatEnemies enemies = Art().SplatEnemies!;
+        // The Rat (mobile 0) is on its own skeleton with only its walk: no Mixamo pack binds to it and nothing is fitted.
+        DaggerfallSplatEnemy rat = enemies.Characters["creature-000"];
+        Assert.Equal("creature-000", enemies.Resolve(0, null));
+        Assert.Equal(["walk"], rat.Clips!.Keys);
+        AnimationRecorder animation = AnimationRecorder.Create();
+        animation.Clips = [new("walk", "walk", 2F, true, 1)];
+        using DaggerfallEnemySplatSwitch sw = Switch(enemies, animation);
+
+        Assert.NotNull(sw.Show(500, 50, 0, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
+        sw.Publishing();
+        sw.Settle();
+        Assert.Equal(rat.Clips["walk"].Path, Assert.Single(animation.OpenedPackPaths));
+        Assert.Single(animation.JointNameBindings);
+        Assert.Empty(animation.Fits);
+        // It rests and moves in its walk, the only clip it has.
+        Assert.Equal(("walk", AnimationLoopMode.Repeat), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
+
+        // Defeated, it has no death clip of its own, so it draws its classic corpse.
+        Assert.Null(sw.Show(500, 50, 0, null, null, Doing(ActorActivityKind.Dead, 1), true, null, null));
     }
 
     [Fact]
@@ -224,7 +293,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
     {
         BundleContentFake service = new();
         service.Container(DaggerfallAnimations.ContainerName);
-        foreach ((string _, DaggerfallArtFile clip) in enemies.Clips)
+        foreach (DaggerfallArtFile clip in enemies.Clips.Values.Concat(enemies.Characters.Values.SelectMany(enemy => enemy.Clips?.Values ?? [])))
             service.AddEntry(DaggerfallAnimations.ContainerName, clip.Path, clip.Sha256, 1,
                 () => throw new InvalidOperationException("The recording animation service reads no clip pack's bytes."));
         return new(new ProductContent(Array.Empty<ProductContentFile>(), service).OpenContainer(DaggerfallAnimations.ContainerName));

@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""splat-enemies: ready Dagger characters into the art pack's `splatEnemies` section, as the fighters their mobile binds.
+
+Takes characters from ready.json (local/art/generated/people/dagger-characters: 09-game approved by Patch) and writes, for each,
+
+  content/worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/ID.glb     its gaussians body (ready.json engine_glb)
+  media/splat-enemies/ID.core.glb, ID-cards.glb, ID-cards.core.glb                   its other bodies, where the final has them
+
+and its entry in payload.json's artReplacements.splatEnemies.characters: name, role, the classic mobiles it draws for, its
+bodies, its clips, its palette and its long skirt.
+
+A character on the 22 Mixamo body bones plays the section's shared clips, each fitted to its legs (k and A: Hips at
+(k x, A + k y, k z), with the speed a fitted move travels): walk, idle and gentle by the final's own fit (ID-clip-fit.json),
+the combat clips fitted here by splat_glb_clip_fit.py from the sources in COMBAT, PINOC/Mixamo exports. Every joint of its body
+must be one the clip packs name, or the Engine will not bind them: the script stops on one that is not. A creature on its own
+rig (ready.json creature_rig) plays its own clip packs instead (its `clips`, unfitted: made on its joints in its metres), each
+under the name the game plays it by (OWN_CLIPS). A hybrid body (`bodies.hybrid`) is splat-hybrids.py's and is kept.
+
+A creature (creature-NNN, NNN below 128) is the classic monster of mobile NNN and takes its name and role from CREATURES. Any
+other character must already be in the section, and keeps its name, role and bindings.
+
+It writes the section's clip packs to local/build/animations/splat-enemies (the shared ones and each own-rig creature's) and
+packs animations.rpak with splat-people.py's. The GLBs are art and never live in Git: commit the payload, then publish them
+with `scripts/data-sync.sh ship art` and the container with `scripts/data-sync.sh ship animations.rpak`.
+
+    authoring/tools/people/splat-enemies.py ID [ID...] [--characters DIR]
+"""
+import argparse
+import importlib.util
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+PACK = ROOT / 'content/worldrpg/packs/daggerfall.art-replacements'
+MEDIA = PACK / 'media/splat-enemies'
+CHARACTERS = ROOT / 'local/art/generated/people/dagger-characters'
+FIT = ROOT / 'authoring/tools/people/splat/gsplat/splat_glb_clip_fit.py'
+MIXAMO = Path('/data/assets/splat-characters/pinoc-clips/mixamo')
+# Each combat clip pack by its name in the section: the source it was cut from, and whether its k is the leg ratio (a clip
+# that stands) rather than the least planted-toe drift (one that steps).
+COMBAT = {
+    'combat-idle': ('combat-1h/sword-and-shield-idle.glb', True),
+    'mage-idle': ('library/fighting-stance-idle.glb', True),
+    'run': ('library/running.glb', False),
+    'run-sword': ('combat-1h/sword-and-shield-run.glb', False),
+    'attack-sword': ('combat-1h/sword-and-shield-slash.glb', False),
+    'attack-sword-2': ('combat-1h/sword-and-shield-attack.glb', False),
+    'attack-melee': ('staff-468/staff-strike-2.glb', True),
+    'attack-melee-2': ('staff-468/staff-strike-3.glb', True),
+    'attack-cast': ('library/cast-spell-forward.glb', True),
+    'attack-bow': ('library/bow-draw-and-release.glb', True),
+    'hurt': ('library/hit-reaction-back.glb', True),
+    'death': ('library/death-backwards.glb', True),
+}
+# The clips that travel, whose fit states the speed they move at.
+MOVES = ('walk', 'gentle', 'run', 'run-sword')
+# The shared clips the section borrows from splat-people.py's packs.
+BORROWED = ('walk', 'gentle', 'idle')
+# An own-rig creature's clips in ready.json, by the name the game plays each by.
+OWN_CLIPS = {'walking': 'walk', 'idle': 'idle', 'attack': 'attack-melee', 'hurt': 'hurt', 'death': 'death'}
+CLIP_FOLDER = 'splat-enemies'
+# The humanoid creatures on the Mixamo bones: the classic monster's name and the fighting role its clips are chosen by
+# (DaggerfallEnemySplatSwitch: staff and caster strike with the staff clips, the others with the sword's).
+CREATURES = {
+    2: ('Spriggan', 'melee'), 7: ('Orc', 'melee'), 12: ('Orc Sergeant', 'melee'), 15: ('Skeletal Warrior', 'melee'),
+    16: ('Giant', 'melee'), 17: ('Zombie', 'melee'), 19: ('Mummy', 'melee'), 21: ('Orc Shaman', 'staff'),
+    24: ('Orc Warlord', 'melee'), 25: ('Frost Daedra', 'melee'), 26: ('Fire Daedra', 'melee'), 27: ('Daedroth', 'melee'),
+    28: ('Vampire', 'melee'), 30: ('Vampire Ancient', 'melee'), 31: ('Daedra Lord', 'melee'), 32: ('Lich', 'staff'),
+    33: ('Ancient Lich', 'staff'), 35: ('Fire Atronach', 'melee'), 36: ('Iron Atronach', 'melee'),
+    37: ('Flesh Atronach', 'melee'), 38: ('Ice Atronach', 'melee'),
+    # on their own rigs
+    0: ('Rat', 'melee'), 1: ('Imp', 'melee'), 3: ('Giant Bat', 'melee'), 4: ('Grizzly Bear', 'melee'),
+    5: ('Sabertooth Tiger', 'melee'), 6: ('Spider', 'melee'), 8: ('Centaur', 'melee'), 9: ('Werewolf', 'melee'),
+    11: ('Slaughterfish', 'melee'), 13: ('Harpy', 'melee'), 14: ('Wereboar', 'melee'), 18: ('Ghost', 'melee'),
+    20: ('Giant Scorpion', 'melee'), 22: ('Gargoyle', 'melee'), 23: ('Wraith', 'melee'), 34: ('Dragonling', 'melee'),
+    40: ('Dragonling', 'melee'), 41: ('Dreugh', 'melee'), 42: ('Lamia', 'melee'),
+}
+
+
+def sibling(name):
+    """A sibling tool written as a script (its file name has a hyphen), loaded as a module."""
+    spec = importlib.util.spec_from_file_location(name.replace('-', '_'), Path(__file__).with_name(f'{name}.py'))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+people = sibling('splat-people')
+hybrids = sibling('splat-hybrids')
+
+
+def own_clip(source, name, out):
+    """A creature's clip pack (creature_to_glb.py: its joints and one clip) with its clip renamed name."""
+    gltf, binary = people.read_glb(source)
+    if len(gltf.get('animations', [])) != 1:
+        raise SystemExit(f'{source} carries {len(gltf.get("animations", []))} clips, not one')
+    gltf['animations'][0]['name'] = name
+    out.parent.mkdir(parents=True, exist_ok=True)
+    people.write_glb(out, gltf, binary)
+
+
+def combat_fits(body):
+    """The pelvis fit of every combat clip to BODY, fitted here."""
+    specs = [f'{name}={MIXAMO / source}' + (':leg' if leg else '') for name, (source, leg) in COMBAT.items()]
+    with tempfile.TemporaryDirectory() as scratch:
+        out = Path(scratch) / 'fit.json'
+        run = subprocess.run(['python3', '-I', str(FIT), str(body), str(out), *specs], capture_output=True, text=True)
+        if run.returncode or not out.exists():
+            raise SystemExit(f'{body.name}: the combat fit failed\n{run.stderr[-1500:]}')
+        return json.loads(out.read_text())['clips']
+
+
+def fit_entry(name, fit):
+    return {'k': fit['k'], 'A': fit['A']} | ({'speed': round(fit['fitted']['speed_m_s'], 6)} if name in MOVES else {})
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument('ids', nargs='+', help='ready characters to write into the section')
+    parser.add_argument('--characters', type=Path, default=os.environ.get('DAGGER_CHAR_ROOT') or CHARACTERS,
+                        help='character stage root containing ready.json')
+    args = parser.parse_args()
+    ready = {r['id']: r for r in json.loads((args.characters / 'ready.json').read_text())['ready']}
+    payload_path = PACK / 'payload.json'
+    payload = json.loads(payload_path.read_text())
+    section = payload['artReplacements']['splatEnemies']
+    extra = people.mixamo_joints(ready.values(), args.characters)
+    rusty = hybrids.pinned_rusty()
+    MEDIA.mkdir(parents=True, exist_ok=True)
+    folder = people.ANIMATIONS / CLIP_FOLDER
+    if folder.exists():
+        shutil.rmtree(folder)
+    folder.mkdir(parents=True)
+    for name, (source, _) in COMBAT.items():
+        people.clip_pack(MIXAMO / source, name, folder / f'{name}.glb', extra)
+        section['clips'][name] = people.entry(folder / f'{name}.glb', people.ANIMATIONS)
+    for name in BORROWED:
+        section['clips'][name] = payload['artReplacements']['splatPeople']['clips'][name]
+    for cid in args.ids:
+        if cid not in ready:
+            raise SystemExit(f'{cid} is not in ready.json')
+        if ready[cid].get('static'):
+            raise SystemExit(f'{cid} is a static NPC, not a fighter')
+        existing = section['characters'].get(cid)
+        number = int(cid.removeprefix('creature-')) if cid.startswith('creature-') else None
+        if number in CREATURES:
+            name, role = CREATURES[number]
+            bindings = [{'mobileId': number}]
+        elif existing:
+            name, role, bindings = existing['name'], existing['role'], existing['bindings']
+        else:
+            raise SystemExit(f'{cid} is neither a creature in CREATURES nor already in the section: state its name, role and bindings')
+        source = args.characters / ready[cid]['engine_glb']
+        own_rig = bool(ready[cid].get('creature_rig'))
+        if not own_rig and (missing := sorted(set(people.skin_joints(source)) - set(extra))):
+            raise SystemExit(f'{cid} has joints the clip packs do not name, so the Engine would not bind them: {", ".join(missing)}')
+        bodies = {}
+        for variant, suffix in (('gaussians', '.glb'), ('core', '.core.glb'), ('cards', '-cards.glb'), ('cards-core', '-cards.core.glb')):
+            found = source.with_name(f'{cid}{suffix}')
+            if not found.exists():
+                continue
+            target = MEDIA / f'{cid}{suffix}'
+            shutil.copyfile(found, target)
+            check = subprocess.run([str(rusty), 'asset', 'check', str(target)], capture_output=True, text=True)
+            if check.returncode:
+                raise SystemExit(f'{cid}: the Engine refuses {target.name}\n{check.stdout[-1500:]}{check.stderr[-500:]}')
+            bodies[variant] = people.entry(target)
+        if existing and 'hybrid' in existing['bodies']:
+            bodies['hybrid'] = existing['bodies']['hybrid']
+        character = {'name': name, 'role': role, 'bindings': bindings, 'bodies': bodies}
+        if own_rig:
+            unknown = sorted(set(ready[cid]['clips']) - set(OWN_CLIPS))
+            if unknown:
+                raise SystemExit(f'{cid} has clips the game plays under no name: {", ".join(unknown)} (OWN_CLIPS)')
+            character['fits'] = {}
+            character['clips'] = {}
+            for made, played in OWN_CLIPS.items():
+                if made in ready[cid]['clips']:
+                    out = folder / cid / f'{played}.glb'
+                    own_clip(args.characters / ready[cid]['clips'][made], played, out)
+                    character['clips'][played] = people.entry(out, people.ANIMATIONS)
+            if 'walk' not in character['clips']:
+                raise SystemExit(f'{cid} has no walking clip to move and rest by')
+            skirt = None
+        else:
+            own = json.loads(source.with_name(f'{cid}-clip-fit.json').read_text())['clips']
+            skirt = people.skirt(source)
+            fits = {name_: fit_entry(name_, own[name_]) for name_ in BORROWED if name_ in own and (skirt or name_ != 'gentle')}
+            character['fits'] = fits | {name_: fit_entry(name_, fit) for name_, fit in combat_fits(source).items()}
+        character['palette'] = people.palette(MEDIA / f'{cid}.glb')
+        if skirt:
+            character['skirt'] = skirt
+        section['characters'][cid] = character
+        print(f'{cid} {name} ({role}): {", ".join(bodies)}; '
+              + (f'own clips {", ".join(character["clips"])}' if own_rig else f'{len(character["fits"])} fits{", skirted" if skirt else ""}'))
+    people.pack_animations(payload)
+    payload_path.write_text(json.dumps(payload, indent=1, ensure_ascii=False) + '\n')
+    print(f'stated artReplacements.splatEnemies and packed {people.CONTAINER.relative_to(ROOT)}; publish the bodies with '
+          f'scripts/data-sync.sh ship art and the container with scripts/data-sync.sh ship animations.rpak')
+
+
+if __name__ == '__main__':
+    main()

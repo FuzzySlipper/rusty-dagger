@@ -150,10 +150,18 @@ internal sealed record DaggerfallSplatClipFit(float Scale, float Lift, float? Sp
 /// <summary>A mobile/gender binding pointing a classic human enemy mobile to one shipped splat enemy.</summary>
 internal sealed record DaggerfallSplatEnemyBinding(int MobileId, string? Gender);
 
-/// <summary>One shipped splat enemy character with its optional geometry variants (gaussians, core, cards, cards-core, hybrid) and combat clip fits.</summary>
+/// <summary>
+/// One shipped splat enemy character with its optional geometry variants (gaussians, core, cards, cards-core, hybrid) and
+/// either the shared combat clips fitted to its Mixamo bones (<paramref name="Fits"/>) or, for a creature on its own rig,
+/// its own clip packs by the name the crowd plays (<paramref name="Clips"/>), which are made on its joints and play unfitted.
+/// </summary>
 internal sealed record DaggerfallSplatEnemy(string Name, string Role, IReadOnlyList<DaggerfallSplatEnemyBinding> Bindings,
     IReadOnlyDictionary<string, DaggerfallArtFile> Bodies, IReadOnlyDictionary<string, DaggerfallSplatClipFit> Fits,
-    IReadOnlyList<Color> Palette, SplatSkirt? Skirt = null);
+    IReadOnlyList<Color> Palette, SplatSkirt? Skirt = null, IReadOnlyDictionary<string, DaggerfallArtFile>? Clips = null)
+{
+    /// <summary>Whether it has a clip named <paramref name="clip"/> to play.</summary>
+    internal bool Plays(string clip) => Clips?.ContainsKey(clip) ?? Fits.ContainsKey(clip);
+}
 
 /// <summary>The shipped splat enemies, their combat clip packs in animations.rpak, and lookup by mobile id and gender.</summary>
 internal sealed record DaggerfallSplatEnemies(IReadOnlyDictionary<string, DaggerfallArtFile> Clips, string Joint, string Producer, string License,
@@ -1118,6 +1126,9 @@ internal sealed class DaggerfallArtReplacements
                         binding.TryGetProperty("gender", out JsonElement g) && g.ValueKind == JsonValueKind.String ? g.GetString() : null))];
                 Dictionary<string, DaggerfallArtFile> bodies = character.Value.GetProperty("bodies").EnumerateObject()
                     .ToDictionary(body => body.Name, body => File(body.Value, $"Splat enemy {character.Name}'s {body.Name} body"), StringComparer.Ordinal);
+                Dictionary<string, DaggerfallArtFile>? own = character.Value.TryGetProperty("clips", out JsonElement ownClips)
+                    ? ownClips.EnumerateObject().ToDictionary(clip => clip.Name, clip => File(clip.Value, $"Splat enemy {character.Name}'s clip {clip.Name}"), StringComparer.Ordinal)
+                    : null;
                 Dictionary<string, DaggerfallSplatClipFit> fits = character.Value.GetProperty("fits").EnumerateObject()
                     .ToDictionary(fit => fit.Name, fit => new DaggerfallSplatClipFit(
                         fit.Value.GetProperty("k").GetSingle(), fit.Value.GetProperty("A").GetSingle(),
@@ -1125,7 +1136,7 @@ internal sealed class DaggerfallArtReplacements
                 Color[] palette = [.. character.Value.GetProperty("palette").EnumerateArray().Select(colour => Color.FromSrgbHex(
                     int.Parse(colour.GetString()!.TrimStart('#'), System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture), 1F))];
                 return new DaggerfallSplatEnemy(character.Value.GetProperty("name").GetString()!,
-                    character.Value.GetProperty("role").GetString()!, bindings, bodies, fits, palette, ReadEnemySkirt(character.Name, character.Value));
+                    character.Value.GetProperty("role").GetString()!, bindings, bodies, fits, palette, ReadEnemySkirt(character.Name, character.Value), own);
             }, StringComparer.Ordinal);
             return new(clips, splats.GetProperty("joint").GetString()!, splats.GetProperty("producer").GetString()!,
                 splats.GetProperty("license").GetString()!, characters);

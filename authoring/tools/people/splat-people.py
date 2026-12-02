@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """splat-people: the gsplat townspeople every town walker draws as, and the art pack's `splatPeople` section.
 
-Takes the ready Dagger characters (local/art/generated/people/dagger-characters/ready.json: 09-game approved by Patch, each with
-the Engine's skinned-splat GLB on the 22 Mixamo body bones and its fit to every clip in PACKS) and writes:
+Takes the ready townspeople (local/art/generated/people/dagger-characters/ready.json: 09-game approved by Patch, named for the
+classic archive they draw, each with the Engine's skinned-splat GLB on the 22 Mixamo body bones and its fit to every clip in
+PACKS; the fighters are splat-enemies.py's) and writes:
 
   content/worldrpg/packs/daggerfall.art-replacements/media/splat-people/ID.glb
       each character's skinned-splat GLB, as asset-pipeline wrote it; art never lives in Git, so these ship through the
@@ -11,8 +12,9 @@ the Engine's skinned-splat GLB on the 22 Mixamo body bones and its fit to every 
       each clip of PACKS as a clip pack: the PINOC Mixamo export's skeleton, skin and one clip named NAME, without the
       X Bot mesh it is exported with. The exports name their clips alike (Armature.001|Scene), and one character carries
       several packs, so each takes its own name. The Engine binds a pack by joint names only when it names every joint
-      of the character, so each pack also names the skirt joints the characters carry, under their own parents with no
-      channels.
+      of the character, so each pack also names the skirt joints every character on those bones carries, townspeople and
+      fighters alike, under their own parents with no channels. The container also holds splat-enemies.py's clips, taken
+      from the one it replaces when this checkout has not written them.
 
 Animation clips never live in Git (Patch, 2026-11-22): their sources stay on the NAS and the packed clips ship in
 animations.rpak, which sits in the data store's ship/ root beside first-person.rpak and reaches every checkout through
@@ -176,6 +178,47 @@ def palette(body):
     return [f'#{r:02x}{g:02x}{b:02x}' for r, g, b in np.clip(np.round(centres), 0, 255).astype(int)]
 
 
+def mixamo_joints(ready_list, root):
+    """Every skin joint of the ready characters on the Mixamo body bones (townspeople and fighters alike, which play the same
+    walk and idle packs), each with its parent: a clip pack names them all, or the Engine will not bind it to them."""
+    extra = {}
+    for ready in ready_list:
+        if ready.get('static') or ready.get('creature_rig'):
+            continue
+        for joint, parent in skin_joints(root / ready['engine_glb']).items():
+            if extra.setdefault(joint, parent) != parent:
+                raise SystemExit(f'{ready["id"]} hangs {joint} from {parent}, and another character from {extra[joint]}')
+    return extra
+
+
+def pack_animations(payload):
+    """Packs animations.rpak from ANIMATIONS: every clip the art pack's splatPeople and splatEnemies sections state, their
+    characters' own clips too, by the path and digest stated. A clip the folder lacks (the other section's writer ran in
+    another checkout) is taken from the container it replaces when its bytes are the ones stated, or the packing stops."""
+    if CONTAINER.parent.is_symlink() or not os.access(CONTAINER.parent, os.W_OK):
+        raise SystemExit(f'{CONTAINER.parent} is linked or read-only: give this checkout a local/data of its own to pack animations.rpak')
+    art = payload['artReplacements']
+    stated = {clip['path']: clip['sha256'] for section in ('splatPeople', 'splatEnemies')
+              for clip in [*art[section]['clips'].values(),
+                           *(c for character in art[section]['characters'].values() for c in character.get('clips', {}).values())]}
+    held = {}
+    if CONTAINER.exists():
+        data = CONTAINER.read_bytes()
+        held = {e['path']: data[e['offset']:e['offset'] + e['byteLength']]
+                for e in json.loads(data[data.rindex(b'{"entries"'):])['entries']}
+    for path, sha in sorted(stated.items()):
+        file = ANIMATIONS / path
+        if file.exists() and hashlib.sha256(file.read_bytes()).hexdigest() == sha:
+            continue
+        if hashlib.sha256(held.get(path, b'')).hexdigest() != sha:
+            raise SystemExit(f'the art pack states {path} as {sha[:12]}, which neither {file} nor {CONTAINER.name} holds')
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_bytes(held[path])
+    if extra := sorted(str(f.relative_to(ANIMATIONS)) for f in ANIMATIONS.rglob('*.glb') if str(f.relative_to(ANIMATIONS)) not in stated):
+        raise SystemExit(f'{ANIMATIONS} holds clips the art pack does not state: {", ".join(extra)}')
+    subprocess.run(['rusty', 'pack-content', str(ANIMATIONS), '--output', str(CONTAINER)], check=True, stdout=subprocess.DEVNULL)
+
+
 def entry(path, root=ROOT / 'content'):
     """A file as the payload states it: its path under root (the content, or the container's staging), length and digest."""
     data = path.read_bytes()
@@ -230,9 +273,12 @@ def main():
                         help="character stage root containing ready.json")
     parser.add_argument('--clips', type=Path, default=CLIPS, help="the PINOC Mixamo exports PACKS names, looped and cleaned")
     args = parser.parse_args()
-    # a static NPC (asset-pipeline static-npc: stands in one place, its own idle and look clips, no Mixamo fit) is not a walker
-    ready_list = [r for r in json.loads((args.characters / 'ready.json').read_text())['ready'] if not r.get('static')]
-    bodies, fits, skirts, extra = {}, {}, {}, {}
+    every = json.loads((args.characters / 'ready.json').read_text())['ready']
+    # A townsperson is named for the classic archive it draws (ARCHIVE or ARCHIVE-VARIANT); the fighters (npc-NNN, creature-NNN)
+    # are splat-enemies.py's, and a static NPC (asset-pipeline static-npc: its own idle and look clips, no Mixamo fit) is not a walker.
+    ready_list = [r for r in every if r['id'][0].isdigit() and not r.get('static')]
+    extra = mixamo_joints(every, args.characters)
+    bodies, fits, skirts = {}, {}, {}
     for ready in ready_list:
         body = bodies[ready['id']] = args.characters / ready['engine_glb']
         fits[ready['id']] = json.loads(body.with_name(f'{ready["id"]}-clip-fit.json').read_text())['clips']
@@ -240,9 +286,6 @@ def main():
         packs = (SKIRT_WALKS if skirts[ready['id']] else WALKS) + IDLES
         if any(fits[ready['id']].get(name, {}).get('path') != PACKS[name] for name in packs):
             raise SystemExit(f'{ready["id"]} was not fitted to {", ".join(PACKS[name] for name in packs)}')
-        for joint, parent in skin_joints(body).items():
-            if extra.setdefault(joint, parent) != parent:
-                raise SystemExit(f'{ready["id"]} hangs {joint} from {parent}, and another character from {extra[joint]}')
     if CONTAINER.parent.is_symlink() or not os.access(CONTAINER.parent, os.W_OK):
         raise SystemExit(f'{CONTAINER.parent} is linked or read-only: give this checkout a local/data of its own to pack animations.rpak')
     for folder in (MEDIA, ANIMATIONS / CLIP_FOLDER):
@@ -253,7 +296,6 @@ def main():
     for name, file in PACKS.items():
         clip_pack(args.clips / file, name, ANIMATIONS / CLIP_FOLDER / f'{name}.glb', extra)
         clips[name] = entry(ANIMATIONS / CLIP_FOLDER / f'{name}.glb', ANIMATIONS)
-    subprocess.run(['rusty', 'pack-content', str(ANIMATIONS), '--output', str(CONTAINER)], check=True, stdout=subprocess.DEVNULL)
     characters = {}
     for ready in ready_list:
         cid, fit = ready['id'], fits[ready['id']]
@@ -277,6 +319,7 @@ def main():
         'clips': clips, 'walks': list(WALKS), 'skirtWalks': list(SKIRT_WALKS), 'idles': list(IDLES), 'joint': TOP_JOINT,
         'producer': 'PINOC (Viggle): library and generated motions, Mixamo rig', 'license': 'PINOC clip',
         'characters': characters}
+    pack_animations(payload)
     payload_path.write_text(json.dumps(payload, indent=1, ensure_ascii=False) + '\n')
     if blind := sorted(cid for cid, character in characters.items() if 'eyes' not in character):
         print(f'{len(blind)} characters have no eyes marked and will not blink: {", ".join(blind)}')

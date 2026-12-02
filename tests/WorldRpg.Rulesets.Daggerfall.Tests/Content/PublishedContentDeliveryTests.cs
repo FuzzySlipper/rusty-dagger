@@ -1049,8 +1049,10 @@ public sealed class PublishedContentDeliveryTests
         ProductContent content = AdmittedContent();
         JsonElement art = JsonDocument.Parse(content.ReadBytes("worldrpg/packs/daggerfall.art-replacements/payload.json").ToArray()).RootElement
             .GetProperty("artReplacements");
-        // The townspeople's clips and the splat enemies', which share some of them.
-        JsonElement[] clips = [.. new[] { "splatPeople", "splatEnemies" }.SelectMany(section => art.GetProperty(section).GetProperty("clips").EnumerateObject())
+        // The townspeople's clips and the splat enemies', which share some of them, and each own-rig creature's own.
+        JsonElement[] clips = [.. new[] { "splatPeople", "splatEnemies" }.SelectMany(section => art.GetProperty(section).GetProperty("clips").EnumerateObject()
+                .Concat(art.GetProperty(section).GetProperty("characters").EnumerateObject()
+                    .SelectMany(character => character.Value.TryGetProperty("clips", out JsonElement own) ? own.EnumerateObject() : [])))
             .Select(clip => clip.Value).DistinctBy(clip => clip.GetProperty("path").GetString())];
         IReadOnlyDictionary<string, ContentReferenceInfo> shipped = TestDataContainers.Entries(TestDataContainers.Animations);
         // The container holds exactly the clips the pack names, each the bytes it names.

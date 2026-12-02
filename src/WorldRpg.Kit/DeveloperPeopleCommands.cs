@@ -68,7 +68,7 @@ public interface IDeveloperPeopleStageCommands : IDebugCommandModule
 /// </summary>
 public interface IDeveloperEnemySplatCommands : IDebugCommandModule
 {
-    [DebugCommand("enemies.splat", Description = "Developer: draw human enemies as their shipped splat characters (on), as one character ID (e.g. npc-471), or as classic directional sprites (off).")]
+    [DebugCommand("enemies.splat", Description = "Developer: draw enemies, people and monsters, as their shipped splat characters (on), as one character ID (e.g. npc-471 or creature-016), or as classic directional sprites (off).")]
     DebugCommandResult EnemiesSplat(string mode);
 
     [DebugCommand("enemies.splat-variant", Description = "Developer: switch enemy splat geometry variant between gaussians, core, cards, cards-core and hybrid (the splats over a skinned base mesh, the default where an enemy has one) for live A/B comparison.")]
