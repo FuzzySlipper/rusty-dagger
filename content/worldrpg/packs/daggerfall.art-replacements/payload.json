@@ -173779,8 +173779,8 @@
      "clips": {
       "walk": {
        "path": "splat-enemies/creature-001/walk.glb",
-       "byteLength": 174256,
-       "sha256": "a62c04f390037bb2e79b6d466ef33d58d5b89c9e6d72b58a96b001de06a0c90b"
+       "byteLength": 177552,
+       "sha256": "b88efc0cd8de2f326e0c25d951c09059f2652f16e341193ce2d2cf8b78030aee"
       }
      },
      "palette": [

@@ -76,6 +76,9 @@ BORROWED = ('walk', 'gentle', 'idle')
 OWN_CLIPS = {'walking': 'walk', 'idle': 'idle', 'attack': 'attack-melee', 'hurt': 'hurt', 'death': 'death'}
 # Own clips the game has no activity to play by yet: a static NPC's look round, left out until it has one.
 UNPLAYED = ('look',)
+# A flyer's hover (creature_hover.py: the Imp, whose rig has no wings to beat) is what it moves and rests in, in the air,
+# so it plays under its walk's name in place of the walk.
+HOVER = 'hovering'
 CLIP_FOLDER = 'splat-enemies'
 # Each creature by its mobile: the classic monster's name, the fighting role its clips are chosen by (DaggerfallEnemySplatSwitch:
 # staff and caster strike with the staff clips, the others with the sword's), and the scale its body draws at in the world.
@@ -235,15 +238,18 @@ def main():
         if animal:
             character['scenery'] = [{'archive': ANIMAL_ARCHIVE, 'record': record} for record in animal['classicRecords']]
         if own_rig:
-            unknown = sorted(set(ready[pipeline]['clips']) - set(OWN_CLIPS) - set(UNPLAYED))
+            made_clips = dict(ready[pipeline]['clips'])
+            if HOVER in made_clips:
+                made_clips['walking'] = made_clips.pop(HOVER)
+            unknown = sorted(set(made_clips) - set(OWN_CLIPS) - set(UNPLAYED))
             if unknown:
                 raise SystemExit(f'{cid} has clips the game plays under no name: {", ".join(unknown)} (OWN_CLIPS)')
             character['fits'] = {}
             character['clips'] = {}
             for made, played in OWN_CLIPS.items():
-                if made in ready[pipeline]['clips']:
+                if made in made_clips:
                     out = folder / cid / f'{played}.glb'
-                    own_clip(args.characters / ready[pipeline]['clips'][made], played, out, MEDIA / f'{cid}.glb')
+                    own_clip(args.characters / made_clips[made], played, out, MEDIA / f'{cid}.glb')
                     character['clips'][played] = people.entry(out, people.ANIMATIONS)
             if not {'walk', 'idle'} & set(character['clips']):
                 raise SystemExit(f'{cid} has neither a walk nor an idle to rest by')
