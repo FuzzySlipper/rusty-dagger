@@ -1155,11 +1155,11 @@
     "floraWindWholeTexels": true
   },
   "splatPeople": {
-    "pixelGrid": 3,
+    "pixelGrid": 2,
     "pixelCoverage": 0.5,
     "ownPalette": false,
     "poseRate": 0,
-    "lightFloor": 0.15,
+    "lightFloor": 0.05,
     "crossfadeSeconds": 0.25,
     "shadowCaster": "ellipsoids",
     "skirtedPace": "slow",
