@@ -41,7 +41,10 @@ internal sealed class DaggerfallOverlandPartyCoordinator
     private readonly Func<DaggerfallSiteId, (int X, int Y)?>? _siteCoordinates;
     private readonly Action<long>? _provokeHostile;
     private readonly Func<int, ActorPose, long?>? _spawnClashMobile;
-    private readonly Func<string, WorldPoint, float, float, SpawnDirection, ActorPose?>? _tryResolveSpawnPose;
+    /// <summary>A clear pose for the named actor definition (null for none of its own) between two distances of a point.</summary>
+    private readonly Func<string, string?, WorldPoint, float, float, SpawnDirection, ActorPose?>? _tryResolveSpawnPose;
+    /// <summary>The actor definition a clash's rival of this mobile spawns as.</summary>
+    private readonly Func<int, string?>? _clashRival;
     private readonly Action<long>? _onTrafficMemberReturned;
 
     private sealed record PendingIntercept(
@@ -97,7 +100,8 @@ internal sealed class DaggerfallOverlandPartyCoordinator
         Func<DaggerfallSiteId, (int X, int Y)?>? siteCoordinates = null,
         Action<long>? provokeHostile = null,
         Func<int, ActorPose, long?>? spawnClashMobile = null,
-        Func<string, WorldPoint, float, float, SpawnDirection, ActorPose?>? tryResolveSpawnPose = null,
+        Func<string, string?, WorldPoint, float, float, SpawnDirection, ActorPose?>? tryResolveSpawnPose = null,
+        Func<int, string?>? clashRival = null,
         Action<long>? onTrafficMemberReturned = null)
     {
         _expedition = expedition ?? throw new ArgumentNullException(nameof(expedition));
@@ -115,6 +119,7 @@ internal sealed class DaggerfallOverlandPartyCoordinator
         _provokeHostile = provokeHostile;
         _spawnClashMobile = spawnClashMobile;
         _tryResolveSpawnPose = tryResolveSpawnPose;
+        _clashRival = clashRival;
         _onTrafficMemberReturned = onTrafficMemberReturned;
     }
 
@@ -625,9 +630,10 @@ internal sealed class DaggerfallOverlandPartyCoordinator
         string op = $"overland-clash:{pending.BandId}:{pending.AttemptOrdinal++}:{memberIndex}";
         // Prefer the intended opposing anchor ~7-11m ahead of the player (beyond the 4m primary side), then a closer
         // clear spot ahead, then any unobstructed angle around the player — always respecting walls and ClearFloor.
-        return _tryResolveSpawnPose(op + ":ahead", pending.PlayerAnchor, 7.0f, 11.0f, SpawnDirection.Ahead)
-            ?? _tryResolveSpawnPose(op + ":mid-ahead", pending.PlayerAnchor, 5.0f, 9.0f, SpawnDirection.Ahead)
-            ?? _tryResolveSpawnPose(op + ":around", pending.PlayerAnchor, 5.0f, 11.0f, SpawnDirection.Any);
+        string? rival = _clashRival?.Invoke(pending.RivalMobileId);
+        return _tryResolveSpawnPose(op + ":ahead", rival, pending.PlayerAnchor, 7.0f, 11.0f, SpawnDirection.Ahead)
+            ?? _tryResolveSpawnPose(op + ":mid-ahead", rival, pending.PlayerAnchor, 5.0f, 9.0f, SpawnDirection.Ahead)
+            ?? _tryResolveSpawnPose(op + ":around", rival, pending.PlayerAnchor, 5.0f, 11.0f, SpawnDirection.Any);
     }
 
     private void OrientClashSidesFacingEachOther(IReadOnlyList<long> primaryIds, IReadOnlyList<long> rivalIds)
@@ -1007,8 +1013,9 @@ internal sealed class DaggerfallOverlandPartyCoordinator
         if (_tryResolveSpawnPose is not null)
         {
             string op = $"dungeon-retainer-stage:{actorId}:{ordinal}";
-            return _tryResolveSpawnPose(op + ":behind", anchorLocalPose, 1.25f, 3.0f, SpawnDirection.Behind)
-                ?? _tryResolveSpawnPose(op + ":any", anchorLocalPose, 1.25f, 3.5f, SpawnDirection.Any);
+            string? retainer = _roster.Definitions.GetValueOrDefault(actorId)?.Id.Value;
+            return _tryResolveSpawnPose(op + ":behind", retainer, anchorLocalPose, 1.25f, 3.0f, SpawnDirection.Behind)
+                ?? _tryResolveSpawnPose(op + ":any", retainer, anchorLocalPose, 1.25f, 3.5f, SpawnDirection.Any);
         }
         return null;
     }

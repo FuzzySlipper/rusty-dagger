@@ -1716,7 +1716,7 @@ internal sealed partial class DaggerfallSession
         if (!_sites.Projection.Inputs.MobileSprites.ContainsKey(result.HostileMobile)) return;  // Scene
         while (Summoning.Last is { HostilesRemaining: > 0 } pending)                            // Quests
         {
-            if (!_placement.TrySpawnPose($"summoning:{pending.Sequence}:foe:{pending.Spawned.Length}","daggerfall.daedric-summoning",player,
+            if (!_placement.TrySpawnPose($"summoning:{pending.Sequence}:foe:{pending.Spawned.Length}","daggerfall.daedric-summoning",actor.Id.Value,player,
                 pending.Refusal ? 8 : 4,64,out ActorPose pose)) return;                          // Actors
             long id=_roster.Spawn(actor.Id.Value,pose); _enemyBehavior.MakeHostile(id);          // Actors
             Summoning.Spawned(id);                                                              // Quests

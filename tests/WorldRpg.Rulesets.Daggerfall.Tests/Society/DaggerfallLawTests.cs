@@ -1,3 +1,6 @@
+using WorldRpg.Kit.Controls;
+using Rusty.Engine;
+using System.Numerics;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Crime;
 using Xunit;
@@ -7,6 +10,27 @@ namespace WorldRpg.Rulesets.Daggerfall.Tests;
 /// <summary>The law's own rules, from a reported crime to release, built from its inputs without a session.</summary>
 public sealed class DaggerfallLawTests
 {
+    [Fact]
+    public void An_arriving_watchman_stands_where_his_own_body_fits()
+    {
+        // A low gap: nothing reaching higher than 0.8 m over the floor fits. Placement is asked for the watchman by name, so
+        // a body that fits there stands there; with no body of his own he takes the shared capsule, which does not.
+        CharacterShapeConfig small = new(.35F, .3F, .12F, .02F, .01F);
+        string watch = TestPayload.Definitions.Actors.Values.Single(definition => definition.MobileId == 146).Id.Value;
+        Vector3 floor = new(0f, -1f, -3f);
+        foreach (bool sized in new[] { true, false })
+        {
+            using SocietyStage stage = new(bodies: id => sized && id == watch ? small : null);
+            stage.Player.MoveTo(Vector3.Zero);
+            stage.Spatial.FloorHit = request => request.Direction.Y < -.5f
+                ? new SpatialHit { Present = true, Kind = SpatialHitKind.Entity, Point = floor, Normal = Vector3.UnitY, Distance = 1 }
+                : default;
+            stage.Spatial.OverlapHit = request => request.Center.Y + request.HalfHeight + request.Radius > floor.Y + .8f
+                ? new SpatialHit { Present = true, Kind = SpatialHitKind.StaticMesh } : default;
+            Assert.Equal(sized, stage.Law.TryGuardArrivalPose("arrive", new WorldPoint(0f, 0f, 0f), out _));
+        }
+    }
+
     [Fact]
     public void A_reported_crime_costs_regional_standing_and_opens_a_pursuit_after_the_watchs_delay()
     {

@@ -214,11 +214,12 @@ internal sealed class DaggerfallActorPlacement(ActorsState actors, PlayerControl
     /// <summary>
     /// A clear pose around <paramref name="origin"/> on a floor, facing it, with room for a whole controller capsule,
     /// drawn with keyed draws under <paramref name="operation"/> in <paramref name="randomScope"/>; false after
-    /// eight refused attempts. The capsule is the one <paramref name="definitionId"/>'s body walks in (a small creature's
-    /// fits where the shared one does not), or the shared one for a body of no size of its own.
+    /// eight refused attempts. The capsule is the one the placed actor's body walks in (<paramref name="definitionId"/>: a
+    /// small creature's fits where the shared one does not), or the shared one for a body of no size of its own. Every caller
+    /// names what it places, so none can forget to: null only where no actor definition is placed.
     /// </summary>
-    internal bool TrySpawnPose(string operation, string randomScope, WorldPoint origin, float minimumDistance, float maximumDistance, out ActorPose pose,
-        SpawnDirection direction = SpawnDirection.Behind, string? definitionId = null)
+    internal bool TrySpawnPose(string operation, string randomScope, string? definitionId, WorldPoint origin, float minimumDistance, float maximumDistance,
+        out ActorPose pose, SpawnDirection direction = SpawnDirection.Behind)
     {
         CharacterShapeConfig shape = (definitionId is null ? null : bodies?.Invoke(definitionId)) ?? spatial.CurrentController.Shape;
         CharacterStepEnvironment stepEnvironment = environment();

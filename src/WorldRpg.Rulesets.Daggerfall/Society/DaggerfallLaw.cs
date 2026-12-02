@@ -357,12 +357,15 @@ internal sealed class DaggerfallLaw(
     /// <summary>Admits a newly minted city watchman reinforcement at this pose, hostile to the player, scaled to the settlement's watch tier.</summary>
     internal long AdmitCityWatch(ActorPose pose, DaggerfallGuardTierProfile? tierOverride = null)
     {
-        var watch = definitions.Actors.Values.Single(definition => definition.MobileId == 146);
+        DaggerfallActorDefinition watch = CityWatch;
         DaggerfallGuardTierProfile profile = tierOverride ?? ActiveWatchProfile;
         long id = spawnTiered is not null ? spawnTiered(watch.Id.Value, pose, profile) : spawn(watch.Id.Value, pose);
         makeHostile(id);
         return id;
     }
+
+    /// <summary>The city watchman every arriving reinforcement is.</summary>
+    private DaggerfallActorDefinition CityWatch => definitions.Actors.Values.Single(definition => definition.MobileId == 146);
 
     /// <summary>Where an arriving watchman stands: around the player outdoors, around the lowest outer door indoors, facing the player.</summary>
     internal bool TryGuardArrivalPose(string operation, WorldPoint standing, out ActorPose pose)
@@ -382,7 +385,7 @@ internal sealed class DaggerfallLaw(
             minimum = 0;
             maximum = DaggerfallActorPlacement.SummonSeparation * 2; // Space a small arriving group around the entrance clearance.
         }
-        if (!placement.TrySpawnPose(operation, "daggerfall.guard-arrival.v1", origin, minimum, maximum, out pose)) return false;
+        if (!placement.TrySpawnPose(operation, "daggerfall.guard-arrival.v1", CityWatch.Id.Value, origin, minimum, maximum, out pose)) return false;
         pose = new(pose.Position, MathF.Atan2(standing.X - pose.Position.X, -(standing.Z - pose.Position.Z)));
         return true;
     }

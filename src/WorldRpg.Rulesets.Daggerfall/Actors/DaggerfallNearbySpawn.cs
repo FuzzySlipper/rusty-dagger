@@ -58,8 +58,8 @@ internal sealed class DaggerfallNearbySpawn(IReadOnlyDictionary<DaggerfallActorI
         for (int index = 0; index < count; index++)
         {
             string operation = $"bring:{sequence}:{index}";
-            if (!placement.TrySpawnPose(operation, RandomScope, origin, nearest, metres, out ActorPose pose, SpawnDirection.Ahead, actor)
-                && !placement.TrySpawnPose(operation + ":around", RandomScope, origin, nearest, metres, out pose, SpawnDirection.Any, actor))
+            if (!placement.TrySpawnPose(operation, RandomScope, actor, origin, nearest, metres, out ActorPose pose, SpawnDirection.Ahead)
+                && !placement.TrySpawnPose(operation + ":around", RandomScope, actor, origin, nearest, metres, out pose, SpawnDirection.Any))
                 return new([.. brought], $"No clear floor within {metres:0.#} m of the player, in sight of them, for {(count - index == 1 ? "one more" : $"{count - index} more")}.");
             long id = spawn(actor, pose);
             if (definition.Kind is DaggerfallActorKinds.Monster or DaggerfallActorKinds.EnemyClass) turnOnPlayer(id);

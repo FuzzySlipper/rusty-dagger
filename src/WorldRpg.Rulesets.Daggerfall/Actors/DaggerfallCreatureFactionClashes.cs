@@ -139,7 +139,7 @@ internal sealed class DaggerfallCreatureFactionClashes(
             Vector3 desiredB = sideBCenter + forward * rowOffset;
 
             ActorPose poseA;
-            if (placement.TrySpawnPose($"clash:{plan.FactionA}:{i}", "daggerfall.creature-clash", WorldPoint.From(desiredA), 1.5f, 4.5f, out ActorPose foundA, SpawnDirection.Any, plan.DefinitionA.Id.Value))
+            if (placement.TrySpawnPose($"clash:{plan.FactionA}:{i}", "daggerfall.creature-clash", plan.DefinitionA.Id.Value, WorldPoint.From(desiredA), 1.5f, 4.5f, out ActorPose foundA, SpawnDirection.Any))
                 poseA = new(foundA.Position, ActorHeading.Yaw(sideBCenter - foundA.Position.ToVector()));
             else if (!requireClearFloor)
                 poseA = new(WorldPoint.From(desiredA), facingAToB);
@@ -149,7 +149,7 @@ internal sealed class DaggerfallCreatureFactionClashes(
             sideAIds.Add(spawn(plan.DefinitionA.Id.Value, poseA, false, true));
 
             ActorPose poseB;
-            if (placement.TrySpawnPose($"clash:{plan.FactionB}:{i}", "daggerfall.creature-clash", WorldPoint.From(desiredB), 1.5f, 4.5f, out ActorPose foundB, SpawnDirection.Any, plan.DefinitionB.Id.Value))
+            if (placement.TrySpawnPose($"clash:{plan.FactionB}:{i}", "daggerfall.creature-clash", plan.DefinitionB.Id.Value, WorldPoint.From(desiredB), 1.5f, 4.5f, out ActorPose foundB, SpawnDirection.Any))
                 poseB = new(foundB.Position, ActorHeading.Yaw(sideACenter - foundB.Position.ToVector()));
             else if (!requireClearFloor)
                 poseB = new(WorldPoint.From(desiredB), facingBToA);

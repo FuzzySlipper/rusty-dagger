@@ -103,7 +103,7 @@ internal sealed class DaggerfallFeudVendetta(
     DaggerfallNames names,
     Func<ulong> worldSocialSeed,
     Func<int> playerLevel,
-    Func<string, WorldPoint, float, float, ActorPose?> trySpawnPose,
+    Func<string, string, WorldPoint, float, float, ActorPose?> trySpawnPose,
     Func<string, ActorPose, int?, long> spawnCombatant,
     Action<long> armVendettaKin,
     Action<long> disarmVendettaKin,
@@ -539,7 +539,7 @@ internal sealed class DaggerfallFeudVendetta(
                 string opKey = string.Create(
                     CultureInfo.InvariantCulture,
                     $"vendetta:{standing.FamilyId}:w{state.DispatchedWaveCount}:m{i}");
-                if (trySpawnPose(opKey, pPos, MinHunterAmbushDistanceMeters, HunterAmbushDistanceMeters) is not { } spawnPose)
+                if (trySpawnPose(opKey, enemyDef.Id.Value, pPos, MinHunterAmbushDistanceMeters, HunterAmbushDistanceMeters) is not { } spawnPose)
                     continue;
 
                 long hunterId = spawnCombatant(enemyDef.Id.Value, spawnPose, hunterLevel);

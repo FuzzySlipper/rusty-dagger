@@ -67,7 +67,7 @@ internal sealed class DaggerfallQuestFoes(DaggerfallQuestInstances quests, Actor
         bool wilderness = location.Profile.ProfileKind == DaggerfallWorldProfileKind.Exterior && location.ExteriorLocation is null;
         // Source CreateFoe uses the same floor/clearance admission as the existing summon
         // owner, with its authored near-player ranges for a location versus wilderness.
-        if (!placement.TrySpawnPose(operation, "daggerfall.quest.foe-placement", player, wilderness ? spawning.MinimumWildernessDistance : spawning.MinimumFoeDistance,
+        if (!placement.TrySpawnPose(operation, "daggerfall.quest.foe-placement", foe.Definition, player, wilderness ? spawning.MinimumWildernessDistance : spawning.MinimumFoeDistance,
             wilderness ? spawning.MaximumWildernessDistance : spawning.MaximumFoeDistance, out var pose)) return null;
         long id = spawn(foe.Definition, pose);
         makeHostile(id, false);

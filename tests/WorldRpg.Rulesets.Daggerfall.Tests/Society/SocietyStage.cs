@@ -19,7 +19,8 @@ namespace WorldRpg.Rulesets.Daggerfall.Tests;
 /// </summary>
 internal sealed class SocietyStage : IDisposable
 {
-    internal SocietyStage(long roll = 1)
+    /// <param name="bodies">The capsule an actor definition's body walks in, where placement asks; none keeps the shared one.</param>
+    internal SocietyStage(long roll = 1, Func<string, CharacterShapeConfig?>? bodies = null)
     {
         Definitions = TestPayload.Definitions;
         DaggerfallActorDefinition player = Definitions.RequireActor(new DaggerfallActorId("player"));
@@ -40,9 +41,11 @@ internal sealed class SocietyStage : IDisposable
         Crimes = new DaggerfallCrimes(Crime, Actors, Npcs, Player, Sites, ActorDefinitions, Definitions, ItemInstances, SkillUses,
             Overrides, Random.Service, Perception.Service, () => new SpatialSession(new SpatialSessionHandle(1), static () => { }),
             () => Calendar, Granted.Add, Provoked.Add);
-        _ = CombatCollaborators.Targeting(Actors, ActorDefinitions, out _spatial, out _);
+        _ = CombatCollaborators.Targeting(Actors, ActorDefinitions, out _spatial, out SpatialFake spatial);
+        Spatial = spatial;
         Placement = new DaggerfallActorPlacement(Actors, Player, Npcs.IsGameplayActive, ActorDefinitions, _ => null, _ => false, _ => true,
-            _ => false, _ => false, () => false, _spatial, Perception.Service, Random.Service, () => default, detectionDistance: 10d, fieldOfViewYDegrees: 60f);
+            _ => false, _ => false, () => false, _spatial, Perception.Service, Random.Service, () => default, detectionDistance: 10d, fieldOfViewYDegrees: 60f,
+            bodies: bodies);
         Active = DaggerfallWorldProfileIds.Exterior(Site.Id);
         Law = new DaggerfallLaw(Crime, Social, Definitions, DaggerfallTuning.Defaults.Law, Crimes, Actors, Npcs, Player, Sites, Placement,
             SkillUses, Overrides,
@@ -84,6 +87,8 @@ internal sealed class SocietyStage : IDisposable
     internal DaggerfallCalendar Calendar { get; set; } = DaggerfallCalendar.Start;
     internal DaggerfallCrimes Crimes { get; }
     internal DaggerfallActorPlacement Placement { get; }
+    /// <summary>The spatial fake answering placement's floor and clearance queries.</summary>
+    internal SpatialFake Spatial { get; }
     internal DaggerfallLaw Law { get; }
     internal DaggerfallWorldProfileKey Active { get; set; }
     internal ulong Gold { get; set; }

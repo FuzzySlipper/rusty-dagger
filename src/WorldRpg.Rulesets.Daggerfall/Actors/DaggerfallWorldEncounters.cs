@@ -134,11 +134,11 @@ internal sealed class DaggerfallWorldEncounters(DaggerfallEncounterRuntime encou
         // A band's later members stand beside the first placed, as it was staged on the map; where there is no room
         // beside it, they come as any encounter does.
         ActorPose pose = default;
-        bool beside = first is { } leader && placement.TrySpawnPose(operation, "daggerfall.encounter.band", leader.Position,
-            BandSpacing.Minimum, BandSpacing.Maximum, out pose, SpawnDirection.Any, pending.ActorDefinition);
-        if (!beside && !placement.TrySpawnPose(operation, "daggerfall.encounter.placement", standing, DaggerfallEncounterPolicy.MinimumSpawnDistance(context),
-                DaggerfallEncounterPolicy.MaximumSpawnDistance, out pose,
-                DaggerfallEncounterPolicy.PlacesOutsideView(context) ? SpawnDirection.BesideView : SpawnDirection.Any, pending.ActorDefinition))
+        bool beside = first is { } leader && placement.TrySpawnPose(operation, "daggerfall.encounter.band", pending.ActorDefinition,
+            leader.Position, BandSpacing.Minimum, BandSpacing.Maximum, out pose, SpawnDirection.Any);
+        if (!beside && !placement.TrySpawnPose(operation, "daggerfall.encounter.placement", pending.ActorDefinition, standing,
+                DaggerfallEncounterPolicy.MinimumSpawnDistance(context), DaggerfallEncounterPolicy.MaximumSpawnDistance, out pose,
+                DaggerfallEncounterPolicy.PlacesOutsideView(context) ? SpawnDirection.BesideView : SpawnDirection.Any))
             return null;
         pose = pending.Band switch
         {

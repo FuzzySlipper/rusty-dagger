@@ -143,14 +143,14 @@ public sealed class DaggerfallActorPlacementTests
             ? new SpatialHit { Present = true, Kind = SpatialHitKind.Entity, Point = floor, Normal = Vector3.UnitY, Distance = 1 }
             : default;
 
-        Assert.True(stage.Placement.TrySpawnPose("test", "test.scope", new WorldPoint(0f, 0f, 0f), 2f, 6f, out ActorPose pose));
+        Assert.True(stage.Placement.TrySpawnPose("test", "test.scope", null, new WorldPoint(0f, 0f, 0f), 2f, 6f, out ActorPose pose));
         Assert.Equal(WorldPoint.From(floor), pose.Position);
         Assert.Equal(MathF.Atan2(0f - floor.X, -(0f - floor.Z)), pose.HeadingYawRadians);
         Assert.All(stage.Random.Requests, draw => Assert.Equal("test.scope", draw.Scope));
         Assert.Contains(stage.Random.Requests, draw => draw.Key == "test:attempt:0:angle" && draw.Minimum == 90 && draw.Maximum == 270);
 
         stage.Spatial.FloorHit = _ => default;
-        Assert.False(stage.Placement.TrySpawnPose("none", "test.scope", new WorldPoint(0f, 0f, 0f), 2f, 6f, out _));
+        Assert.False(stage.Placement.TrySpawnPose("none", "test.scope", null, new WorldPoint(0f, 0f, 0f), 2f, 6f, out _));
         Assert.Contains(stage.Random.Requests, draw => draw.Key == "none:attempt:7:distance");
     }
 
@@ -167,10 +167,10 @@ public sealed class DaggerfallActorPlacementTests
         stage.Spatial.OverlapHit = request => request.Center.Y + request.HalfHeight + request.Radius > floor.Y + .8f
             ? new SpatialHit { Present = true, Kind = SpatialHitKind.StaticMesh } : default;
 
-        Assert.True(stage.Placement.TrySpawnPose("rat", "test.scope", new WorldPoint(0f, 0f, 0f), 2f, 6f, out ActorPose pose, definitionId: "rat"));
+        Assert.True(stage.Placement.TrySpawnPose("rat", "test.scope", "rat", new WorldPoint(0f, 0f, 0f), 2f, 6f, out ActorPose pose));
         Assert.Equal(WorldPoint.From(floor), pose.Position);
-        Assert.False(stage.Placement.TrySpawnPose("giant", "test.scope", new WorldPoint(0f, 0f, 0f), 2f, 6f, out _, definitionId: "giant"));
-        Assert.False(stage.Placement.TrySpawnPose("none", "test.scope", new WorldPoint(0f, 0f, 0f), 2f, 6f, out _));
+        Assert.False(stage.Placement.TrySpawnPose("giant", "test.scope", "giant", new WorldPoint(0f, 0f, 0f), 2f, 6f, out _));
+        Assert.False(stage.Placement.TrySpawnPose("none", "test.scope", null, new WorldPoint(0f, 0f, 0f), 2f, 6f, out _));
     }
 
     [Fact]

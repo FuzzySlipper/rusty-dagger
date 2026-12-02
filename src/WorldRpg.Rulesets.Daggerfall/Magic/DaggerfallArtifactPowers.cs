@@ -32,7 +32,7 @@ internal sealed record DaggerfallCorruptionOrigin(long ActorId, ulong ItemId)
 /// eligibility test given (which sees an actor's effective team).
 /// </param>
 /// <param name="displayable">Whether the site can show a mobile.</param>
-/// <param name="spawnPose">A clear pose between two distances of a point, drawn under the operation and random scope.</param>
+/// <param name="spawnPose">A clear pose for the named actor definition between two distances of a point, drawn under the operation and random scope.</param>
 /// <param name="spawn">Places an actor of a definition at a pose, allied to the player or not; its id.</param>
 /// <param name="protectedTarget">Whether a quest protects an actor from being copied or transformed.</param>
 /// <param name="transform">Turns a site actor into the mobile given.</param>
@@ -42,7 +42,7 @@ internal sealed class DaggerfallArtifactPowers(DaggerfallDefinitions definitions
     MechanicsEquipmentCoordinator playerEquipment, DaggerfallActorInventories actorInventories,
     Func<long, Actor?> actorOf, Func<long, DaggerfallActorDefinition?> definitionOf,
     Func<WorldPoint, double, Func<DaggerfallActorDefinition, bool>, IEnumerable<PerceptionPair>> nearbyFoes, Func<int, bool> displayable,
-    Func<string, string, WorldPoint, float, float, ActorPose?> spawnPose, Func<string, ActorPose, bool, long> spawn,
+    Func<string, string, string, WorldPoint, float, float, ActorPose?> spawnPose, Func<string, ActorPose, bool, long> spawn,
     Func<long, bool> protectedTarget, Func<long, int, DaggerfallWabbajackResult> transform)
 {
     // SanguineRoseEffect's radius and FoeSpawner's placement envelope, in normalized world metres.
@@ -59,7 +59,7 @@ internal sealed class DaggerfallArtifactPowers(DaggerfallDefinitions definitions
         DaggerfallActorDefinition daedroth = definitions.Actors.Values.Single(actor => actor.MobileId == 27);
         if (!displayable(daedroth.MobileId!.Value))
             return new(false, "This site cannot display the Sanguine Rose summon.");
-        if (SummonPose(source, player) is not { } pose)
+        if (SummonPose(source, daedroth, player) is not { } pose)
             return new(false, "This site has no clear ground for the Sanguine Rose summon.");
         // The emitted actor belongs to the site, independently of its source item's later lifetime.
         _ = spawn(daedroth.Id.Value, pose, true);
@@ -86,7 +86,7 @@ internal sealed class DaggerfallArtifactPowers(DaggerfallDefinitions definitions
             return new(false, "Skull of Corruption cannot copy a protected quest target.");
         if (definition.MobileId is not int mobile || !displayable(mobile))
             return new(false, "This site cannot display the Skull of Corruption copy.");
-        if (SummonPose(source, player, "daggerfall.skull-corruption.v1") is not { } pose)
+        if (SummonPose(source, definition, player, "daggerfall.skull-corruption.v1") is not { } pose)
             return new(false, "This site has no clear ground for the Skull of Corruption copy.");
         // The donor creates a fresh allied mobile of the target's type; it does not duplicate
         // the target's wounds, inventory, quest bindings or native handles.
@@ -99,11 +99,11 @@ internal sealed class DaggerfallArtifactPowers(DaggerfallDefinitions definitions
             : "Skull of Corruption created an allied copy.");
     }
 
-    private ActorPose? SummonPose(KitUniqueInventoryItem source, WorldPoint player, string randomScope = "daggerfall.sanguine-rose.v1")
+    private ActorPose? SummonPose(KitUniqueInventoryItem source, DaggerfallActorDefinition summoned, WorldPoint player, string randomScope = "daggerfall.sanguine-rose.v1")
     {
         ulong identity = inventory.GetDurableItemId(new(source.EntityId)).Value;
         int condition = instances.RequireUnique(identity).CurrentCondition;
-        return spawnPose($"source:{identity}:condition:{condition}", randomScope, player,
+        return spawnPose($"source:{identity}:condition:{condition}", randomScope, summoned.Id.Value, player,
             SummonMinimumDistance, SummonMaximumDistance);
     }
 

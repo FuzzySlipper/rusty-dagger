@@ -748,9 +748,10 @@ internal sealed partial class DaggerfallSession : ISaveableGameSession, IModeAwa
     private ActorPose? TryResolveRetainerCatchUpPose(long actorId, WorldPoint playerPos)
     {
         string scope = $"retainer-catchup:{_activeProfileKey.LogicalId}:{actorId}:{(int)MathF.Round(playerPos.X)}:{(int)MathF.Round(playerPos.Y)}:{(int)MathF.Round(playerPos.Z)}";
-        if (_placement.TrySpawnPose("retainer-behind", scope, playerPos, 1.25f, 3.5f, out ActorPose behind, SpawnDirection.Behind))
+        string? retainer = DefinitionsByActor.GetValueOrDefault(actorId)?.Id.Value;
+        if (_placement.TrySpawnPose("retainer-behind", scope, retainer, playerPos, 1.25f, 3.5f, out ActorPose behind, SpawnDirection.Behind))
             return behind;
-        if (_placement.TrySpawnPose("retainer-any", scope, playerPos, 1.25f, 4.0f, out ActorPose any, SpawnDirection.Any))
+        if (_placement.TrySpawnPose("retainer-any", scope, retainer, playerPos, 1.25f, 4.0f, out ActorPose any, SpawnDirection.Any))
             return any;
         HashSet<long> moving = [actorId];
         Vector3 forward = ActorHeading.Forward(State.PlayerControl.YawRadians);

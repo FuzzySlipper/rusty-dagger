@@ -479,7 +479,7 @@ internal sealed partial class DaggerfallSession
                 id => DefinitionsByActor.TryGetValue(id, out var definition) ? definition : null,
                 (origin, radius, eligible) => _placement.QueryEnemies(DaggerfallActorIdentity.PlayerEntityId, origin, Vector3.UnitZ, radius, -1d, eligible),
                 mobile => _sites.Projection.Inputs.MobileSprites.ContainsKey(mobile),
-                (operation, scope, origin, minimum, maximum) => _placement.TrySpawnPose(operation, scope, origin, minimum, maximum, out var pose) ? pose : null,
+                (operation, scope, summoned, origin, minimum, maximum) => _placement.TrySpawnPose(operation, scope, summoned, origin, minimum, maximum, out var pose) ? pose : null,
                 (definition, pose, allied) => _roster!.Spawn(definition, pose, playerAllied: allied),
                 id => quests.ProtectsActor(id), (id, mobile) => _roster!.Transform(id, mobile));
             DaggerfallContactInputs contactInputs = new(definitions, () => character, _random,
@@ -795,7 +795,8 @@ internal sealed partial class DaggerfallSession
                 spawn =>
                 {
                     if (!_sites.Projection.Inputs.MobileSprites.ContainsKey(spawn.Mobile)
-                        || !_placement.TrySpawnPose(spawn.Operation, spawn.RandomScope, spawn.Origin, spawn.MinimumDistance, spawn.MaximumDistance, out var pose)) return false;
+                        || !_placement.TrySpawnPose(spawn.Operation, spawn.RandomScope, spawn.Definition.Id.Value, spawn.Origin, spawn.MinimumDistance,
+                            spawn.MaximumDistance, out var pose)) return false;
                     _enemyBehavior.MakeHostile(_roster!.Spawn(spawn.Definition.Id.Value, pose, playerAllied: false));
                     return true;
                 });
@@ -1131,19 +1132,13 @@ internal sealed partial class DaggerfallSession
                     id, _activeProfileKey, point => WorldPoint.From(_exterior.LocalToProfile(point.ToVector()))),
                 siteCoordinates: siteId => _site.TryFind(siteId, out DaggerfallSiteRecord rec) ? (rec.MapPixelX, rec.MapPixelY) : null,
                 provokeHostile: id => { _enemyBehavior.MakeHostile(id); _enemyBehavior.Provoke(id, _time.Calendar.MinuteNumber); },
-                spawnClashMobile: (mobileId, pose) =>
-                {
-                    DaggerfallActorDefinition? def = definitions.Actors.Values
-                        .Where(a => a.MobileId == mobileId)
-                        .OrderBy(a => a.Id.Value, StringComparer.Ordinal)
-                        .FirstOrDefault();
-                    if (def is null) return null;
-                    return SpawnActor(def.Id.Value, pose, lairTruce: false, factionInfighting: true);
-                },
-                tryResolveSpawnPose: (operation, origin, minimum, maximum, direction) =>
-                    _placement.TrySpawnPose(operation, "daggerfall.overland-clash", origin, minimum, maximum, out ActorPose pose, direction)
+                spawnClashMobile: (mobileId, pose) => ClashRival(mobileId) is { } rival
+                    ? SpawnActor(rival, pose, lairTruce: false, factionInfighting: true) : null,
+                tryResolveSpawnPose: (operation, placed, origin, minimum, maximum, direction) =>
+                    _placement.TrySpawnPose(operation, "daggerfall.overland-clash", placed, origin, minimum, maximum, out ActorPose pose, direction)
                         ? pose
                         : null,
+                clashRival: ClashRival,
                 onTrafficMemberReturned: id => _ = State.Merchants.RetireProvider(id));
             if (saved?.Expedition.PendingTransientClashes is { Length: > 0 } pendingClashes)
                 OverlandParties.RestorePendingTransientClashes(pendingClashes);
@@ -1219,8 +1214,8 @@ internal sealed partial class DaggerfallSession
                 questNames,
                 () => _worldSocialSeed,
                 () => State.Progression.Level,
-                (opKey, origin, minDist, maxDist) => _placement.TrySpawnPose(
-                    opKey, "daggerfall.vendetta-hunter.v1", origin, minDist, maxDist,
+                (opKey, hunter, origin, minDist, maxDist) => _placement.TrySpawnPose(
+                    opKey, "daggerfall.vendetta-hunter.v1", hunter, origin, minDist, maxDist,
                     out ActorPose pose, SpawnDirection.Any) ? pose : null,
                 (definitionId, pose, level) => SpawnActor(definitionId, pose, level),
                 id => _roster.ArmVendettaKin(id),
@@ -2257,6 +2252,12 @@ internal sealed partial class DaggerfallSession
     /// The capsule an actor of this definition stands and walks in: its template's body, shrunk only
     /// (DaggerfallActorCapsule), or the shared controller's for one with no body of its own.
     /// </summary>
+    /// <summary>The actor definition an overland clash's rival of this mobile spawns as, or null for none.</summary>
+    private string? ClashRival(int mobileId) => _definitions.Actors.Values
+        .Where(actor => actor.MobileId == mobileId)
+        .OrderBy(actor => actor.Id.Value, StringComparer.Ordinal)
+        .FirstOrDefault()?.Id.Value;
+
     private CharacterShapeConfig? BodyCapsule(DaggerfallActorDefinition? actor) =>
         DaggerfallActorCapsule.For(actor?.Capabilities.Body, _spatial.CurrentController.Shape);
 
