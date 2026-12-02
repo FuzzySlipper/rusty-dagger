@@ -11,7 +11,9 @@ its head, and sways its tail. The legs, pelvis, spine and chest keep their rest.
 Each motion is a rotation about a world axis (the GLB's: +Y up, the creature facing +Z) at a bone, turned into the bone's own
 frame through its parent's rest, so a chain bent at rest still turns the same way; every wave completes whole cycles in the
 clip, so it loops without a seam. OUT.glb is a clip pack as creature_to_glb.py writes one: the walking pack's joints, rests,
-skin and inverse binds, and one animation named `idle` with rotation channels only.
+skin and inverse binds, and one animation named `idle` with rotation channels only. Written as ID-idle.glb beside a final's
+ID.glb.json (creature_to_glb.py's report), it is also listed in that report's clips, where ready.json takes a final's clips from;
+run it again after creature_to_glb.py rewrites the report.
 """
 import argparse
 import json
@@ -124,6 +126,11 @@ def main():
     data, channels = idle_pack(a.walking, a.seconds)
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_bytes(data)
+    report = a.out.with_name(a.out.name.removesuffix('-idle.glb') + '.glb.json')
+    if a.out.name.endswith('-idle.glb') and report.exists():
+        rep = json.loads(report.read_text())
+        rep.setdefault('clips', {})['idle'] = {'clip': 'idle', 'file': a.out.name, 'seconds': a.seconds, 'bytes': len(data), 'by': 'creature_idle.py'}
+        report.write_text(json.dumps(rep, indent=1) + '\n')
     print(f'{a.out}: idle, {a.seconds:g} s, {channels} joints turned, {len(data)} bytes')
 
 
