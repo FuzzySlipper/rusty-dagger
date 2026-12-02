@@ -118,7 +118,6 @@ internal static class DaggerfallProvincialNobility
     private const ulong CanonSeed = 0x5052_4F56_4E4F_424CUL;
     private const int ProvinceFactionType = 7;
     private const int IndividualFactionType = 4;
-    private const int PalaceBuildingType = 16;
 
     private static readonly (string Title, string Gender)[] RulerRankTable =
     [
@@ -201,8 +200,8 @@ internal static class DaggerfallProvincialNobility
             string houseLabel = ResolveHouseLabel(familyId, regionName, houseSurname);
             dynastyLabels[familyId] = houseLabel;
 
-            // Find the province's capital seat building and its free talkable slots (never colliding with cast.json homes).
-            CapitalSeatPlacement? seat = FindCapitalSeat(definitions, region);
+            // The province's capital seat (content) and its free talkable slots, never colliding with cast.json homes.
+            DaggerfallProvincialSeat? seat = definitions.ProvincialSeats.GetValueOrDefault(region);
             string climateName = seat is not null
                 ? definitions.Grids.Climate.GetCell(seat.Site.MapPixelX + 1, seat.Site.MapPixelY).Name
                 : "Woodlands";
@@ -402,91 +401,7 @@ internal static class DaggerfallProvincialNobility
             new ReadOnlyDictionary<string, string>(dynastyLabels));
     }
 
-    private sealed record CapitalSeatPlacement(
-        DaggerfallSiteRecord Site,
-        string Block,
-        int BlockX,
-        int BlockY,
-        int BuildingIndex,
-        int BuildingType);
-
-    private static CapitalSeatPlacement? FindCapitalSeat(DaggerfallDefinitions definitions, int region)
-    {
-        DaggerfallSiteRecord[] towns =
-        [
-            .. definitions.Locations.Records
-                // Kind and blocks are the catalog's own; buildings are a location's detail, read only for the towns
-                // the search below reaches, so a province's capital is found without reading every location.
-                .Where(site => site.Id.Region == region
-                    && site.Kind is DaggerfallSiteKind.TownCity or DaggerfallSiteKind.TownHamlet or DaggerfallSiteKind.TownVillage
-                    && site.Exterior is { Blocks.Count: > 0 })
-                .OrderBy(site => site.Kind)
-                .ThenByDescending(site => site.Exterior!.Width * site.Exterior.Height)
-                .ThenBy(site => site.Id.Index),
-        ];
-
-        // Pass 1: Prefer a capital palace (buildingType == 16) with talkable interior slots on a unique block.
-        CapitalSeatPlacement? palace = FindSeatInTowns(definitions, towns, bt => bt == PalaceBuildingType);
-        if (palace is not null)
-            return palace;
-
-        // Pass 2: Provinces without a palace (e.g. Betony, Dak'fron) seat their court in the capital's main hall/tavern.
-        foreach (int preferredType in new[] { 18, 15, 14 })
-        {
-            CapitalSeatPlacement? hall = FindSeatInTowns(definitions, towns, bt => bt == preferredType);
-            if (hall is not null)
-                return hall;
-        }
-
-        return FindSeatInTowns(definitions, towns, _ => true);
-    }
-
-    private static CapitalSeatPlacement? FindSeatInTowns(
-        DaggerfallDefinitions definitions,
-        DaggerfallSiteRecord[] towns,
-        Func<int, bool> matchesBuildingType)
-    {
-        foreach (DaggerfallSiteRecord town in towns)
-        {
-            DaggerfallSiteExterior ext = town.Exterior!;
-            Dictionary<string, int> blockCounts = new(StringComparer.OrdinalIgnoreCase);
-            foreach (DaggerfallSiteBlock block in ext.Blocks)
-                blockCounts[block.SourceName] = blockCounts.GetValueOrDefault(block.SourceName) + 1;
-
-            foreach (DaggerfallSiteBuildingSource building in ext.Buildings.Values
-                .Where(b => matchesBuildingType(b.Source.BuildingType))
-                .OrderBy(b => b.Id.BlockY)
-                .ThenBy(b => b.Id.BlockX)
-                .ThenBy(b => b.Id.Index))
-            {
-                DaggerfallSiteBlock? placedBlock = ext.Blocks.FirstOrDefault(
-                    blk => blk.X == building.Id.BlockX && blk.Y == building.Id.BlockY);
-                if (placedBlock is null || blockCounts.GetValueOrDefault(placedBlock.SourceName) != 1)
-                    continue;
-                if (!definitions.People.TryGetRmbInteriorSlots(placedBlock.SourceName, building.Id.Index, out DaggerfallPeopleBuildingSlots? slots)
-                    || slots is null)
-                {
-                    continue;
-                }
-                bool hasTalkable = slots.Slots.Any(s =>
-                    string.Equals(s.Interaction, "full-dialogue", StringComparison.Ordinal)
-                    && !string.Equals(s.SpawnerId, "town-clutter-person", StringComparison.Ordinal));
-                if (!hasTalkable)
-                    continue;
-
-                return new CapitalSeatPlacement(
-                    town,
-                    placedBlock.SourceName,
-                    building.Id.BlockX,
-                    building.Id.BlockY,
-                    building.Id.Index,
-                    building.Source.BuildingType);
-            }
-        }
-        return null;
-    }
-
-    private static List<string> CollectFreeTalkableSlots(DaggerfallDefinitions definitions, CapitalSeatPlacement seat)
+    private static List<string> CollectFreeTalkableSlots(DaggerfallDefinitions definitions, DaggerfallProvincialSeat seat)
     {
         if (!definitions.People.TryGetRmbInteriorSlots(seat.Block, seat.BuildingIndex, out DaggerfallPeopleBuildingSlots? building)
             || building is null)

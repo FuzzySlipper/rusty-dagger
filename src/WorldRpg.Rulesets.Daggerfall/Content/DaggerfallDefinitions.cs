@@ -320,6 +320,8 @@ internal sealed class DaggerfallDefinitions(DaggerfallCatalogSet catalogs, Dagge
     internal DaggerfallBoardSeatSet BoardSeats { get; init; } = DaggerfallBoardSeatSet.Empty;
     /// <summary>The arms of the board's seats and regions (#11144).</summary>
     internal DaggerfallHeraldry Heraldry { get; init; } = DaggerfallHeraldry.Empty;
+    /// <summary>Each province's capital seat, by region (<c>world/provincial-seats.json</c>).</summary>
+    internal IReadOnlyDictionary<int, DaggerfallProvincialSeat> ProvincialSeats { get; init; } = new Dictionary<int, DaggerfallProvincialSeat>();
 
     /// <summary>The political board's canon start and cards; null when the base pack carries no board.</summary>
     internal DaggerfallPoliticalCanon? PoliticalCanon { get; init; }

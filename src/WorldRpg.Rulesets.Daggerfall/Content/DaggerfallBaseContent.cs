@@ -163,6 +163,7 @@ internal static partial class DaggerfallBaseContent
             DaggerfallLocationSet locations = ReadLocations(root, data, diagnostics);
             DaggerfallFactionsSet factions = ReadFactions(root, locations.Regions, diagnostics);
             DaggerfallBoardSeatSet boardSeats = ReadBoardSeats(root, factions, diagnostics);
+            IReadOnlyDictionary<int, DaggerfallProvincialSeat> provincialSeats = ReadProvincialSeats(root, locations, diagnostics);
             DaggerfallCreatureFactionSet creatureFactions = root.TryGetProperty("creatureFactions", out JsonElement creatureFactionsEl)
                 ? DaggerfallCreatureFactionSet.Read(creatureFactionsEl, diagnostics)
                 : DaggerfallCreatureFactionSet.ClassicDefault;
@@ -211,6 +212,7 @@ internal static partial class DaggerfallBaseContent
                 BoardSeats = boardSeats,
                 PoliticalCanon = politicalCanon,
                 Heraldry = heraldry,
+                ProvincialSeats = provincialSeats,
                 CreatureFactions = creatureFactions,
                 BuildingNames = buildingNames,
                 EnemySpells = enemySpells,
