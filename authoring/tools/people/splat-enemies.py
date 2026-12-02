@@ -71,24 +71,24 @@ UNPLAYED = ('look',)
 CLIP_FOLDER = 'splat-enemies'
 # Each creature by its mobile: the classic monster's name, the fighting role its clips are chosen by (DaggerfallEnemySplatSwitch:
 # staff and caster strike with the staff clips, the others with the sword's), and the scale its body draws at in the world.
-# The bakes come out at whatever size they were made (the humanoid ones all about 1.8 m tall); the scales are a first choice
-# from the classic sprites' proportions against the human enemies' (rusty-dagger #11343), for Patch to tune.
+# The bakes come out at whatever size they were made (the humanoid ones all about 1.8 m tall); the scales are Patch's, from a
+# Workbench review of each creature beside two townspeople (rusty-dagger #11343, 2026-12-02).
 CREATURES = {
     # humanoid, on the Mixamo bones (1.8 m bakes)
-    2: ('Spriggan', 'melee', 1.0), 7: ('Orc', 'melee', 1.05), 12: ('Orc Sergeant', 'melee', 1.08),
-    15: ('Skeletal Warrior', 'melee', 1.0), 16: ('Giant', 'melee', 1.75), 17: ('Zombie', 'melee', 1.0), 19: ('Mummy', 'melee', 1.0),
+    2: ('Spriggan', 'melee', 1.5), 7: ('Orc', 'melee', 1.45), 12: ('Orc Sergeant', 'melee', 1.35),
+    15: ('Skeletal Warrior', 'melee', 1.5), 16: ('Giant', 'melee', 1.75), 17: ('Zombie', 'melee', 1.0), 19: ('Mummy', 'melee', 1.5),
     21: ('Orc Shaman', 'staff', 1.05), 24: ('Orc Warlord', 'melee', 1.12), 25: ('Frost Daedra', 'melee', 1.25),
-    26: ('Fire Daedra', 'melee', 1.25), 27: ('Daedroth', 'melee', 1.35), 28: ('Vampire', 'melee', 1.0),
-    30: ('Vampire Ancient', 'melee', 1.0), 31: ('Daedra Lord', 'melee', 1.4), 32: ('Lich', 'staff', 1.0),
-    33: ('Ancient Lich', 'staff', 1.0), 35: ('Fire Atronach', 'melee', 1.15), 36: ('Iron Atronach', 'melee', 1.35),
+    26: ('Fire Daedra', 'melee', 1.25), 27: ('Daedroth', 'melee', 1.35), 28: ('Vampire', 'melee', 1.5),
+    30: ('Vampire Ancient', 'melee', 1.5), 31: ('Daedra Lord', 'melee', 1.4), 32: ('Lich', 'staff', 1.5),
+    33: ('Ancient Lich', 'staff', 1.5), 35: ('Fire Atronach', 'melee', 1.15), 36: ('Iron Atronach', 'melee', 1.35),
     37: ('Flesh Atronach', 'melee', 1.3), 38: ('Ice Atronach', 'melee', 1.3),
     # on their own rigs
-    0: ('Rat', 'melee', 1.0), 1: ('Imp', 'melee', 1.0), 3: ('Giant Bat', 'melee', 1.3), 4: ('Grizzly Bear', 'melee', 1.0),
-    5: ('Sabertooth Tiger', 'melee', 1.0), 6: ('Spider', 'melee', 1.4), 8: ('Centaur', 'melee', 0.85),
-    9: ('Werewolf', 'melee', 1.15), 11: ('Slaughterfish', 'melee', 1.3), 13: ('Harpy', 'melee', 1.0),
-    14: ('Wereboar', 'melee', 1.15), 18: ('Ghost', 'melee', 1.0), 20: ('Giant Scorpion', 'melee', 1.6),
-    22: ('Gargoyle', 'melee', 1.15), 23: ('Wraith', 'melee', 1.0), 34: ('Dragonling', 'melee', 1.0),
-    40: ('Dragonling', 'melee', 1.0), 41: ('Dreugh', 'melee', 1.2), 42: ('Lamia', 'melee', 1.15),
+    0: ('Rat', 'melee', 2.0), 1: ('Imp', 'melee', 2.0), 3: ('Giant Bat', 'melee', 2.3), 4: ('Grizzly Bear', 'melee', 2.0),
+    5: ('Sabertooth Tiger', 'melee', 2.0), 6: ('Spider', 'melee', 1.4), 8: ('Centaur', 'melee', 0.85),
+    9: ('Werewolf', 'melee', 1.15), 11: ('Slaughterfish', 'melee', 1.95), 13: ('Harpy', 'melee', 2.0),
+    14: ('Wereboar', 'melee', 1.15), 18: ('Ghost', 'melee', 1.5), 20: ('Giant Scorpion', 'melee', 1.6),
+    22: ('Gargoyle', 'melee', 1.15), 23: ('Wraith', 'melee', 1.5), 34: ('Dragonling', 'melee', 1.5),
+    40: ('Dragonling', 'melee', 1.5), 41: ('Dreugh', 'melee', 2.4), 42: ('Lamia', 'melee', 1.73),
 }
 
 

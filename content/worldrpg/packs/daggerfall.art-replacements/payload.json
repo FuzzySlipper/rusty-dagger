@@ -152520,6 +152520,7 @@
        "sha256": "aa806bd7be120f403c959beddfa9774280b0bf928d4db4af719cd4d01d5cb4e1"
       }
      },
+     "scale": 1.5,
      "fits": {
       "walk": {
        "k": 0.8053,
@@ -152636,7 +152637,7 @@
        "sha256": "28fae7abee8721b34f19e2e4bcbe00ee0e8f43e0792a5dc1259287fec44f8f84"
       }
      },
-     "scale": 1.05,
+     "scale": 1.45,
      "fits": {
       "walk": {
        "k": 0.7546,
@@ -152753,7 +152754,7 @@
        "sha256": "0957ec1212751091c8bced459d841bd6f64a040627f4d124a3fe59d0da7e2d6a"
       }
      },
-     "scale": 1.08,
+     "scale": 1.35,
      "fits": {
       "walk": {
        "k": 0.8897,
@@ -152870,6 +152871,7 @@
        "sha256": "29b393c3ce5a2656770c579f08b38cc44f7a548768ef2e0d406a6e3d9858abd1"
       }
      },
+     "scale": 1.5,
      "fits": {
       "walk": {
        "k": 0.8038,
@@ -153219,6 +153221,7 @@
        "sha256": "41bd15550195182ab85f563d18fc5714d7125b22023f36213391833eec601e18"
       }
      },
+     "scale": 1.5,
      "fits": {
       "walk": {
        "k": 0.7888,
@@ -154359,6 +154362,7 @@
        "sha256": "4c70df7cbf057898b17403e6a8d3e01787be3cd10e710b68e3e08297024329aa"
       }
      },
+     "scale": 1.5,
      "fits": {
       "walk": {
        "k": 0.7892,
@@ -154914,6 +154918,7 @@
        "sha256": "6953150c751c228b604955d0af5d98ce8c0432c8cf8436c348b18307a65b43f7"
       }
      },
+     "scale": 1.5,
      "fits": {
       "walk": {
        "k": 0.8145,
@@ -156025,6 +156030,7 @@
        "sha256": "f95b64b184628a336fd372877e98674e6544ddd9a3af629e2dfc8f264f9702ff"
       }
      },
+     "scale": 1.5,
      "fits": {
       "walk": {
        "k": 0.81,
@@ -156580,6 +156586,7 @@
        "sha256": "02dc8ed747eebb6dad0bd8f262d01194767e2090d6a1ef9989a3ced2803f6921"
       }
      },
+     "scale": 1.5,
      "fits": {
       "walk": {
        "k": 0.8096,
@@ -157598,6 +157605,7 @@
        "sha256": "78b8a38f7990247376d8800297f8f79cde0f12752cc99a3ca24145a6ede877cd"
       }
      },
+     "scale": 2.0,
      "fits": {},
      "clips": {
       "walk": {
@@ -157656,6 +157664,7 @@
        "sha256": "0e4b67f179a1649fdea32191a73518c7d2e6fbaf0e7eafd2cbf66ceb3c7b93f0"
       }
      },
+     "scale": 2.0,
      "fits": {},
      "clips": {
       "walk": {
@@ -157714,7 +157723,7 @@
        "sha256": "0f06982dc8e0a264cf56f84d9f4ff1a7edc77f7d1d1d89e76e9b35d6b2837477"
       }
      },
-     "scale": 1.3,
+     "scale": 2.3,
      "fits": {},
      "clips": {
       "walk": {
@@ -157773,6 +157782,7 @@
        "sha256": "52e1b3a09c7877ac6c32ee6df6c1b6201732954e8f0407046bce4067f0990528"
       }
      },
+     "scale": 2.0,
      "fits": {},
      "clips": {
       "walk": {
@@ -157831,6 +157841,7 @@
        "sha256": "01d5e5200b2a84378cd1adf37b8f56cba0f28708def436fc03de6907c450b1b3"
       }
      },
+     "scale": 2.0,
      "fits": {},
      "clips": {
       "walk": {
@@ -158066,7 +158077,7 @@
        "sha256": "763cd8bc8d94c93ec102780ea164fc5cad80cc0749adb98a4ddd6d8f8ec00653"
       }
      },
-     "scale": 1.3,
+     "scale": 1.95,
      "fits": {},
      "clips": {
       "walk": {
@@ -158125,6 +158136,7 @@
        "sha256": "74510e451bff38480e2985757a9666ff23671a228ef49334d7bd94eb95b29514"
       }
      },
+     "scale": 2.0,
      "fits": {},
      "clips": {
       "walk": {
@@ -158242,6 +158254,7 @@
        "sha256": "d70767f0dfee6dbd4f829d7cfd792b7d30209e3615de216b0ab92d6b6c3a9a85"
       }
      },
+     "scale": 1.5,
      "fits": {},
      "clips": {
       "walk": {
@@ -158418,6 +158431,7 @@
        "sha256": "b5361d1d582771ba345b6feea3d4db4af36fc70016f4b1135fc0ef8bc5c87a8f"
       }
      },
+     "scale": 1.5,
      "fits": {},
      "clips": {
       "walk": {
@@ -158476,6 +158490,7 @@
        "sha256": "a23bf3ccff0c9dee4f7f6dd14d2b7198e18f9a27d2f56eac7cc78123c2713869"
       }
      },
+     "scale": 1.5,
      "fits": {},
      "clips": {
       "walk": {
@@ -158534,6 +158549,7 @@
        "sha256": "e7568233af1f3334b5bdd550aaa4593d7e0c0a584e7055bb452a1e7af33b2915"
       }
      },
+     "scale": 1.5,
      "fits": {},
      "clips": {
       "walk": {
@@ -158592,7 +158608,7 @@
        "sha256": "79c45671daa8c7acea4ecc05731b564733ff193601f257c5b087d32ba3543cf6"
       }
      },
-     "scale": 1.2,
+     "scale": 2.4,
      "fits": {},
      "clips": {
       "walk": {
@@ -158651,7 +158667,7 @@
        "sha256": "33177bff83ac817f0b8fc275967f2a8737ae084a766f64ec2678fb3bb9cf22dd"
       }
      },
-     "scale": 1.15,
+     "scale": 1.73,
      "fits": {},
      "clips": {
       "walk": {
