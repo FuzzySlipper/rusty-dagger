@@ -266,6 +266,10 @@ public sealed class PursuitAndCorpseLootTests
         pursuit.Hold(actor, new(64, 0, 2, 8), flyer, .1f);
         Assert.Equal(new Vector3(0, 1.2f, 0), spatial.NavigationRequests.Last().Target);
         Assert.Null(pursuit.Hold(actor, new(64, 0, 2, 8), flyer with { Perched = true }, .1f));
+        // Landed just short of its floor, as flight leaves it, it stands on the floor itself.
+        actor.ApplyPose(new(new(0, .09f, 0), 0));
+        Assert.Null(pursuit.Hold(actor, new(64, 0, 2, 8), flyer with { Perched = true }, .1f));
+        Assert.Equal(0f, actor.Position.Y);
         Assert.Null(pursuit.Hold(actor, new(64, 0, 2, 8), new PursuitPolicy(ActorNavigationMode.Ground), .1f));
         Assert.Equal(before + 1, spatial.NavigationRequests.Count);
 

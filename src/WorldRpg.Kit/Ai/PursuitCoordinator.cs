@@ -412,11 +412,19 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
     /// </summary>
     private NavigationStepResult? HoldHeight(ActorState actor, PursuitTuning tuning, PursuitPolicy policy, PursuitState desired, float deltaSeconds)
     {
-        if (policy.NavigationMode != ActorNavigationMode.Flying || policy.HoverHeight <= 0f || FloorUnder(actor.Position) is not float floor
-            || MathF.Abs(floor + Held(policy, desired) - actor.Position.Y) <= HoverSlack)
+        if (policy.NavigationMode != ActorNavigationMode.Flying || policy.HoverHeight <= 0f || FloorUnder(actor.Position) is not float floor)
+            return null;
+        float held = Held(policy, desired);
+        // Landed, it stands on its floor as a walker does: flight stops short of the floor by the controller's clearance.
+        if (held == 0f && actor.Position.Y - floor is >= 0f and <= PerchSettle)
+        {
+            if (actor.Position.Y != floor) actor.ApplyPose(new(actor.Position with { Y = floor }, actor.HeadingYawRadians));
+            return null;
+        }
+        if (MathF.Abs(floor + held - actor.Position.Y) <= HoverSlack)
             return null;
         return _navigation.Evaluate(actor, new ActorNavigationRequest(
-            actor.Position with { Y = floor + Held(policy, desired) },
+            actor.Position with { Y = floor + held },
             checked(tuning.ChaseSpeedUnitsPerSecond * deltaSeconds * policy.SpeedMultiplier),
             tuning.NavigationMaximumVisited,
             policy.NavigationMode,
@@ -426,6 +434,9 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
     /// <summary>The height over its own floor a hovering flyer holds while it waits or strikes: none while it waits perched.</summary>
     private static float Held(PursuitPolicy policy, PursuitState desired) =>
         policy.Perched && desired == PursuitState.Idle ? 0f : policy.HoverHeight;
+
+    /// <summary>How far above its floor a perched flyer settles onto it rather than flying down.</summary>
+    private const float PerchSettle = .25f;
 
     /// <summary>How far a waiting or striking flyer may sit off its hover height before it climbs or sinks back to it.</summary>
     private const float HoverSlack = .1f;
