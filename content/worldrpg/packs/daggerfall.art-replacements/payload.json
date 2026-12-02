@@ -158904,8 +158904,8 @@
       },
       "idle": {
        "path": "splat-enemies/creature-202/idle.glb",
-       "byteLength": 46020,
-       "sha256": "f82d47863406c2315ad98f299aa7767ee452fb22d7b1936a529efe475131fd31"
+       "byteLength": 36108,
+       "sha256": "f0e9d1d2c8408adefd12f13416fd1c11c79297a2182432a0c0c6b089366cd9ab"
       }
      },
      "palette": [
@@ -158969,8 +158969,8 @@
       },
       "idle": {
        "path": "splat-enemies/creature-203/idle.glb",
-       "byteLength": 46020,
-       "sha256": "e4ac4ca410c5ae71496e98cd2e3e6f6c35992fdf45fe7411a44e21d15124a535"
+       "byteLength": 36108,
+       "sha256": "d1df73c5207133d395c979a27f657d953b7c5bbe223faae721f2458e2116b519"
       }
      },
      "palette": [
@@ -159034,8 +159034,8 @@
       },
       "idle": {
        "path": "splat-enemies/creature-204/idle.glb",
-       "byteLength": 46040,
-       "sha256": "08f12594be877b8fa05853c855dabd553f0a21bbe93325bf3791ee493a878c7c"
+       "byteLength": 36124,
+       "sha256": "cfd2185a493d97a6cf4a78c4dda2c0e4cb213f474dd65f01a678538c0b551051"
       }
      },
      "palette": [
@@ -159103,8 +159103,8 @@
       },
       "idle": {
        "path": "splat-enemies/creature-205/idle.glb",
-       "byteLength": 46028,
-       "sha256": "a4890ed3dbeb51136bc2bf4232d1e77f37fae187c3a6c03084aed5a291179b8d"
+       "byteLength": 36116,
+       "sha256": "081ca1a684202518cd2e4c2aee52e7b23677859c86f2e298cce2ac3284f500aa"
       }
      },
      "palette": [
@@ -159172,8 +159172,8 @@
       },
       "idle": {
        "path": "splat-enemies/creature-206/idle.glb",
-       "byteLength": 46008,
-       "sha256": "03682de772cd34eaede47b98d2b57af7fc21257890ec31fd765ab8fe73c48caf"
+       "byteLength": 36096,
+       "sha256": "de04c2dd8f179dfb5b4cc7c8c54ed3cc08b6d3694e6aec0a14341781aa203873"
       }
      },
      "palette": [
@@ -159241,8 +159241,8 @@
       },
       "idle": {
        "path": "splat-enemies/creature-207/idle.glb",
-       "byteLength": 46040,
-       "sha256": "8acdaaa5ed3e95a868b60849c3279886a768881a6ba0a9f47332a86612ea50fc"
+       "byteLength": 36128,
+       "sha256": "f7d6e3cdf101040dd1a24ea6c01eae6aced46fb16309eddbbaa6cde8573b373c"
       }
      },
      "palette": [
@@ -159310,8 +159310,8 @@
       },
       "idle": {
        "path": "splat-enemies/creature-208/idle.glb",
-       "byteLength": 46028,
-       "sha256": "fc0f2e73274f7c38f1816e10bd7a8ae9384d7d5df24a5d20d43992053614787b"
+       "byteLength": 36116,
+       "sha256": "ca121093e5594a2e34b936df9c896874b383ca456309df947e0e5c636812ddef"
       }
      },
      "palette": [

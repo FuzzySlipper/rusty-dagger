@@ -13,7 +13,8 @@ namespace WorldRpg.Rulesets.Daggerfall.Tests;
 
 /// <summary>
 /// Den #11344: a domestic animal's classic scenery flat (TEXTURE.201) draws, while refreshed art is drawn, as the animal's
-/// splat character standing where the flat stands, resting in its idle, and as its flat when the splat characters draw none.
+/// splat character standing where the flat stands, on the open ground under it, resting in its idle, and as its flat when the
+/// splat characters draw none.
 /// </summary>
 public sealed class DomesticAnimalPresentationTests
 {
@@ -40,6 +41,18 @@ public sealed class DomesticAnimalPresentationTests
         presentation.AppendLocationFacts(facts, DaggerfallPresentationObjectIds.ActiveLocationSlot);
         AppearanceFact drawn = Assert.Single(facts, fact => fact.Appearance == figure);
         Assert.Equal((new Vector3(4F, 0F, 6F), new Vector3(1.2F)), (drawn.Transform.Translation, drawn.Transform.Scale));
+        // She stands on the open ground under her flat, a little above the floor her flat was sunk to...
+        presentation.UseOpenGround(_ => .07F);
+        List<AppearanceFact> grounded = [];
+        presentation.AppendLocationFacts(grounded, DaggerfallPresentationObjectIds.ActiveLocationSlot);
+        Assert.Equal(new Vector3(4F, .07F, 6F), Assert.Single(grounded, fact => fact.Appearance == figure).Transform.Translation);
+        // ...but not on ground far from it, which is not the ground her flat was placed on.
+        presentation.UseOpenGround(_ => 1F);
+        grounded.Clear();
+        presentation.AppendLocationFacts(grounded, DaggerfallPresentationObjectIds.ActiveLocationSlot);
+        Assert.Equal(new Vector3(4F, 0F, 6F), Assert.Single(grounded, fact => fact.Appearance == figure).Transform.Translation);
+        animals.Shown.RemoveRange(1, animals.Shown.Count - 1);
+
         // Only the cow is an animal; she rests in her idle.
         Assert.Equal(["creature-205:Idle"], animals.Shown);
         int drawnFacts = facts.Count;

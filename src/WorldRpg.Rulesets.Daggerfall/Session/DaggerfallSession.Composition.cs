@@ -2183,6 +2183,7 @@ internal sealed partial class DaggerfallSession
         appearance.UseEnemySplats(() => _enemySplats);
         appearance.UseLooks(ActorLook);
         appearance.UseNatureField(record => _horizon.GrowsPlaced(record));
+        appearance.UseOpenGround(point => _grounding.TerrainHeight(WorldPoint.From(point)));
         if (_tuning.Viewmodel.Style != DaggerfallViewmodelStyle.Classic && _composition.HeldArt is { } art)
             appearance.UseHeldArt(_engine, art, _tuning.Viewmodel.Style, _composition.ArtReplacements?.Tints ?? new Dictionary<string, DaggerfallDyeTint>(), HeldItem, HeldShield, equipment => HeldArms(art, equipment));
         appearance.UseSurfaceRelief(_tuning.SurfaceRelief, () => (_controls.Settings.SurfaceRelief, _controls.Settings.ReliefDistance));

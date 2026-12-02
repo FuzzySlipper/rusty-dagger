@@ -5,8 +5,8 @@
 
 The domestic animals (creature-202 to 208) ship only `walking`, on the anymove wolf skeleton (pelvis, spine1, spine2, chest,
 neck1, neck2, head, tail1-5, the four legs). Their rig's rest is the standing clay they were baked in, within a few degrees of
-their walk's mean stance, so the idle stands at rest and moves only what a standing animal moves: it breathes (the spine and
-chest lift and settle), slowly looks to either side and dips its head, and sways its tail. The legs and pelvis keep their rest.
+their walk's mean stance, so the idle stands at rest and moves only its head and tail: it slowly looks to either side and dips
+its head, and sways its tail. The legs, pelvis, spine and chest keep their rest.
 
 Each motion is a rotation about a world axis (the GLB's: +Y up, the creature facing +Z) at a bone, turned into the bone's own
 frame through its parent's rest, so a chain bent at rest still turns the same way; every wave completes whole cycles in the
@@ -24,15 +24,15 @@ from scipy.spatial.transform import Rotation as Rot
 
 FPS = 24
 # bone, world axis, degrees, cycles in the clip, phase (cycle fraction). X turns the body down/up (pitch), Y side to side (yaw).
+# Nothing between the pelvis and the neck turns: the front legs hang from the chest, so a breath in the spine swung the front
+# feet (Patch 2026-12-02, the camel: "should just move its head"). The legs stay at rest.
 WAVES = (
-    # breathing: a slow lift of the back and chest, four breaths in eight seconds
-    ('spine1', 'x', 0.5, 4, 0.0), ('spine2', 'x', 0.6, 4, 0.05), ('chest', 'x', -0.8, 4, 0.1),
     # looking: once to each side, the turn shared down the neck; the head dips a little twice as it goes
     ('neck1', 'y', 4.0, 1, 0.0), ('neck2', 'y', 5.0, 1, 0.03), ('head', 'y', 6.0, 1, 0.06),
     ('neck1', 'x', 3.0, 2, 0.25), ('head', 'x', 3.0, 2, 0.3),
-    # the tail: a wave down it, growing to the tip
-    ('tail1', 'y', 3.0, 3, 0.0), ('tail2', 'y', 5.0, 3, -0.08), ('tail3', 'y', 7.0, 3, -0.16),
-    ('tail4', 'y', 9.0, 3, -0.24), ('tail5', 'y', 11.0, 3, -0.32),
+    # the tail: a gentle wave down it, growing to the tip
+    ('tail1', 'y', 2.0, 3, 0.0), ('tail2', 'y', 3.0, 3, -0.08), ('tail3', 'y', 4.0, 3, -0.16),
+    ('tail4', 'y', 5.0, 3, -0.24), ('tail5', 'y', 6.0, 3, -0.32),
 )
 AXES = {'x': np.array([1.0, 0, 0]), 'y': np.array([0, 1.0, 0])}
 

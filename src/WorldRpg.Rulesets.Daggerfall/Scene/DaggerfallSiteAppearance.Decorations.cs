@@ -22,6 +22,14 @@ internal sealed partial class DaggerfallSiteAppearance
     private Func<(int Archive, int Record), bool> grownInField = _ => false;
     /// <summary>The splat characters the refreshed set has, among them the domestic animals that stand in for scenery flats.</summary>
     private DaggerfallSplatEnemies? splatAnimals;
+    /// <summary>The height of the open ground under a scene point, or null where none is known (an interior, ground not yet in).</summary>
+    private Func<Vector3, float?> openGround = _ => null;
+    /// <summary>
+    /// How far from its flat's own foot an animal may be moved to the open ground under it. Classic exterior flats are sunk a
+    /// little into the ground, which hides a sprite's foot but buries a body's; ground further off than this is not the ground
+    /// the flat was placed on (a raised floor, a step), so the flat's own foot stands.
+    /// </summary>
+    private const float AnimalGroundReach = .25F;
     private static readonly ActorActivity Resting = new(ActorActivityKind.Idle, 0, 0, 0, 0, 0);
 
     private sealed record DecorationVisual(DaggerfallSiteDecoration Definition, ulong Ordinal)
@@ -219,6 +227,9 @@ internal sealed partial class DaggerfallSiteAppearance
     /// </summary>
     internal void UseNatureField(Func<(int Archive, int Record), bool> grown) => grownInField = grown;
 
+    /// <summary>Stands the domestic animals on the open ground <paramref name="ground"/> answers under a scene point.</summary>
+    internal void UseOpenGround(Func<Vector3, float?> ground) => openGround = ground;
+
     /// <summary>Where each placed nature decoration stands in the world, its foot, with its summer and winter records.</summary>
     internal IEnumerable<(Vector3 Foot, (int Archive, int Record) Summer, (int Archive, int Record) Winter)> PlacedNature() => decorations
         .Where(decoration => DaggerfallNatureArchives.Contains(decoration.Definition.Source.Archive))
@@ -274,12 +285,18 @@ internal sealed partial class DaggerfallSiteAppearance
     }
 
     /// <summary>
-    /// Where a domestic animal stands: on the floor its flat stands on, at <paramref name="scale"/>, facing its own way about
-    /// the vertical from its placement's id, so a pen of them do not all face alike.
+    /// Where a domestic animal stands: on the open ground under its flat where that is within <see cref="AnimalGroundReach"/>
+    /// of the flat's own floor, else on that floor, at <paramref name="scale"/>, facing its own way about the vertical from its
+    /// placement's id, so a pen of them do not all face alike.
     /// </summary>
-    private Transform AnimalPose(DecorationVisual decoration, float scale) =>
-        Compose(worldAppearance.Transform, new Transform(Foot(decoration.Definition),
+    private Transform AnimalPose(DecorationVisual decoration, float scale)
+    {
+        Transform pose = Compose(worldAppearance.Transform, new Transform(Foot(decoration.Definition),
             PartsRigFigure.Facing(StableHash.Fnv1a64(decoration.Definition.Id) % 360 * MathF.PI / 180), new Vector3(scale)));
+        return openGround(pose.Translation) is float ground && MathF.Abs(ground - pose.Translation.Y) <= AnimalGroundReach
+            ? pose with { Translation = pose.Translation with { Y = ground } }
+            : pose;
+    }
 
     /// <summary>The active site's hanging meshes, drawn in place of their sprites while refreshed art is drawn: what <see cref="DaggerfallHanging"/> swings.</summary>
     internal IEnumerable<DaggerfallHangingPiece> HangingPieces() => decorations
