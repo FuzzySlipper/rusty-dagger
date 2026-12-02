@@ -144,7 +144,9 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine) : IDisposabl
         posed.Clear();
         foreach (EnemyInstance entry in shown.Values)
         {
-            bool changed = entry.PlayedClip != entry.WantedClip || (!entry.WantedLoop && entry.PlayedSequence != entry.WantedSequence);
+            // A creature whose strike or flinch falls back to its rest clip plays that clip once, then must loop it again.
+            bool changed = entry.PlayedClip != entry.WantedClip || entry.PlayedLoop != entry.WantedLoop
+                || (!entry.WantedLoop && entry.PlayedSequence != entry.WantedSequence);
             if (!changed) continue;
             bool fades = entry.PlayedClip is not null;
             float fade = fades ? (entry.WantedLoop ? entry.Figure.CrossfadeSeconds : MathF.Min(entry.Figure.CrossfadeSeconds, .12F)) : 0F;
@@ -153,6 +155,7 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine) : IDisposabl
                 entry.WantedLoop ? AnimationLoopMode.Repeat : AnimationLoopMode.Once,
                 entry.WantedSpeed, 1F, !fades || !entry.WantedLoop, fade, fades, phase));
             entry.PlayedClip = entry.WantedClip;
+            entry.PlayedLoop = entry.WantedLoop;
             entry.PlayedSequence = entry.WantedSequence;
         }
         float elapsed = seconds;
@@ -285,6 +288,7 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine) : IDisposabl
         internal float WantedSpeed { get; set; } = 1F;
         internal uint WantedSequence { get; set; }
         internal string? PlayedClip { get; set; }
+        internal bool PlayedLoop { get; set; }
         internal uint PlayedSequence { get; set; }
         internal SplatSkirtSheet? Skirt { get; set; }
     }
