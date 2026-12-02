@@ -290,32 +290,7 @@ public sealed class GuardContinuitySessionTests
             DaggerfallPopulationPlacement[] civilianWalkers = [.. baseTown.Population
                 .Where(p => !p.IsGuard)
                 .Take(4)];
-            Town = new DaggerfallSiteProfile(
-                new ProjectFacts(baseTown.Project.PlayerPosition, new Dictionary<long, AuthoredActor>()),
-                baseTown.Geometry,
-                baseTown.WorldAppearance,
-                baseTown.InitialLook,
-                baseTown.Materials,
-                baseTown.ActorSprites,
-                baseTown.MobileSprites,
-                baseTown.Audio,
-                baseTown.ClassicPresentation,
-                baseTown.Site,
-                baseTown.Doors,
-                baseTown.ProfileKind,
-                baseTown.ProfileKey.LogicalId,
-                Array.Empty<DaggerfallSitePortal>(),
-                baseTown.Anchors.Values.ToArray(),
-                baseTown.Lights,
-                baseTown.GroundContainerSprites,
-                baseTown.DungeonMap,
-                baseTown.DungeonActions,
-                baseTown.DungeonActionModels,
-                baseTown.InteriorBuilding,
-                baseTown.QuestMarkers,
-                billboardSprites: baseTown.BillboardSprites,
-                terrainTextures: baseTown.TerrainTextures,
-                population: [gateGuardPlacement, .. civilianWalkers]);
+            Town = TownWithPopulation(baseTown, [gateGuardPlacement, .. civilianWalkers]);
             DaggerfallSiteProfile emptyBase = ReadInputs(TestData.RepositoryRoot);
             OtherSite = SameContentAt(emptyBase, baseTown.Site!.Value, DaggerfallWorldProfileKind.Interior, "guard-continuity-other",
                 new ProjectFacts(emptyBase.Project.PlayerPosition, new Dictionary<long, AuthoredActor>()));

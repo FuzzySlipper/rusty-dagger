@@ -102,7 +102,10 @@ public sealed class QuestGuardSpawnTests
         internal Fixture(bool immediate, DaggerfallDefinitions? definitions = null)
         {
             definitions ??= QuestWorldAdmissionTests.Definitions(actions: ["spawncityguards" + (immediate ? " immediate" : "")]);
-            profile = Assembled(DaggerfallWorldProfileIds.Exterior(Charing));
+            // Charing's own watchman keeps his beat at midnight too (#11100), so the town walks without him: each test
+            // brings the watch it means to.
+            DaggerfallSiteProfile town = Assembled(DaggerfallWorldProfileIds.Exterior(Charing));
+            profile = TownWithPopulation(town, [.. town.Population.Where(placement => !placement.IsGuard)]);
             composition = new(definitions, profile, DaggerfallTuning.Defaults with { Law = new(5, 5, 2, 2, 12.8f, 51.2f, 3.2) }) { Profiles = new([profile]) };
             Session = DaggerfallSession.StartNew(Engine().Context, composition);
             var site = definitions.Locations.Records.Single(x => x.Id == profile.Site);

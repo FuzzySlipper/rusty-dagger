@@ -899,6 +899,34 @@ internal static class TestSessions
         kind == DaggerfallWorldProfileKind.Dungeon ? source.DungeonActions : [],
         kind == DaggerfallWorldProfileKind.Dungeon ? source.DungeonActionModels : []);
 
+    /// <summary>A town's exterior walked by <paramref name="population"/> in place of its own source population, with no portals.</summary>
+    internal static DaggerfallSiteProfile TownWithPopulation(DaggerfallSiteProfile town, IReadOnlyList<DaggerfallPopulationPlacement> population) => new(
+        new ProjectFacts(town.Project.PlayerPosition, new Dictionary<long, AuthoredActor>()),
+        town.Geometry,
+        town.WorldAppearance,
+        town.InitialLook,
+        town.Materials,
+        town.ActorSprites,
+        town.MobileSprites,
+        town.Audio,
+        town.ClassicPresentation,
+        town.Site,
+        town.Doors,
+        town.ProfileKind,
+        town.ProfileKey.LogicalId,
+        Array.Empty<DaggerfallSitePortal>(),
+        town.Anchors.Values.ToArray(),
+        town.Lights,
+        town.GroundContainerSprites,
+        town.DungeonMap,
+        town.DungeonActions,
+        town.DungeonActionModels,
+        town.InteriorBuilding,
+        town.QuestMarkers,
+        billboardSprites: town.BillboardSprites,
+        terrainTextures: town.TerrainTextures,
+        population: population);
+
     internal static DaggerfallSavePayload RoundTrip(DaggerfallSavePayload value) => DaggerfallSavePayload.Read(DaggerfallSavePayload.Encode(value));
 }
 
