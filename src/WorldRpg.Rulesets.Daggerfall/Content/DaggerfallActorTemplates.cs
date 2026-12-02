@@ -1149,8 +1149,8 @@ internal static partial class DaggerfallBaseContent
             "spectral" => ActorMovementMedium.Spectral,
             _ => (ActorMovementMedium?)null,
         }, ActorMovementMedium.Ground);
-        // How high a flyer holds itself above the feet of whom it pursues, in metres: its body clear of the floor, at the
-        // height its art flies (rusty-dagger #11348).
+        // How high a flyer holds itself above the floor while it has a target, in metres: its body clear of the floor, at
+        // the height its art flies (rusty-dagger #11348).
         double hover = OptionalNumber(el, "hover", diagnostics) ?? 0d;
         if (hover is < 0d or > MaximumHover)
             diagnostics.Add($"Actor template '{id}' has hover {hover}, outside 0 to {MaximumHover} m.");

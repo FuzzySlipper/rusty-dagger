@@ -210,8 +210,9 @@ public sealed class PursuitAndCorpseLootTests
     }
 
     /// <summary>
-    /// A hovering flyer (#11348) chases a goal its hover height above the target's feet, backs off at that height, and
-    /// climbs to it in place while it strikes from below it; at its height it strikes without moving.
+    /// A hovering flyer (#11348) chases a goal its hover height above the floor under its target, whether the target's
+    /// position is its feet or its body's middle (the player's), backs off at that height, and climbs to it in place while
+    /// it waits or strikes from the floor; at its height it strikes without moving.
     /// </summary>
     [Fact]
     public void A_hovering_flyer_pursues_and_strikes_at_its_height_above_the_target()
@@ -221,6 +222,7 @@ public sealed class PursuitAndCorpseLootTests
         var actor = actors.CreateActor(42, new("enemy"), Stats(), new(new(0, 0, 0), 0), "health");
         var perception = PerceptionDouble.Create();
         var spatial = SpatialDouble.Create();
+        spatial.Floor = 0f;
         using SpatialMovementSystem movement = new(spatial.Service, ContentDouble.Create().Service,
             new SpatialContentArtifact("spatial/test", new ContentSha256(1, 2, 3, 4), 1), new SpatialTuning(.5, 8, 8, 1));
         var attacks = new RecordingAttacks(1.5);
@@ -235,6 +237,10 @@ public sealed class PursuitAndCorpseLootTests
 
         Assert.Equal(PursuitState.Chase, Update(new(0, 0, 8), 8, flyer).Current);
         Assert.Equal(new Vector3(0, 1.2f, 8), spatial.NavigationRequests.Last().Target);
+        Assert.Equal(PursuitState.Chase, Update(new(0, .9f, 8), 8, flyer).Current);
+        Assert.Equal(new Vector3(0, 1.2f, 8), spatial.NavigationRequests.Last().Target);
+        Assert.Equal(PursuitState.Idle, Update(new(0, 0, 8), 8, flyer with { Maneuver = PursuitState.Idle }).Current);
+        Assert.Equal(new Vector3(0, 1.2f, 0), spatial.NavigationRequests.Last().Target);
         Assert.Equal(PursuitState.Retreat, Update(new(0, 0, 8), 8, flyer with { Maneuver = PursuitState.Retreat }).Current);
         Assert.Equal(new Vector3(0, 1.2f, -2), spatial.NavigationRequests.Last().Target);
 
@@ -246,9 +252,9 @@ public sealed class PursuitAndCorpseLootTests
         Assert.Equal(asked, spatial.NavigationRequests.Count);
         Assert.Equal(2, attacks.Attacks.Count);
 
-        // A flyer with no hover height still flies at its target's feet.
-        Assert.Equal(PursuitState.Chase, Update(new(0, 0, 8), 8, flyer with { HoverHeight = 0f }).Current);
-        Assert.Equal(new Vector3(0, 0, 8), spatial.NavigationRequests.Last().Target);
+        // A flyer with no hover height still flies at its target's own height.
+        Assert.Equal(PursuitState.Chase, Update(new(0, .9f, 8), 8, flyer with { HoverHeight = 0f }).Current);
+        Assert.Equal(new Vector3(0, .9f, 8), spatial.NavigationRequests.Last().Target);
         Assert.Throws<ArgumentOutOfRangeException>(() => (flyer with { HoverHeight = -1f }).Validate());
     }
 
@@ -411,6 +417,8 @@ public sealed class PursuitAndCorpseLootTests
     {
         internal ISpatialService Service { get; private set; } = null!;
         internal List<NavigationStepRequest> NavigationRequests { get; } = [];
+        /// <summary>The height of a floor under every point, or null for none anywhere.</summary>
+        internal float? Floor { get; set; }
         internal static SpatialDouble Create()
         {
             ISpatialService service = DispatchProxy.Create<ISpatialService, SpatialDouble>();
@@ -425,10 +433,13 @@ public sealed class PursuitAndCorpseLootTests
             nameof(ISpatialService.CreateSession) => new SpatialSession(new SpatialSessionHandle(1), static () => { }),
             nameof(ISpatialService.ReplaceContentArtifact) => new SpatialContentArtifactReplaceReceipt(),
             nameof(ISpatialService.EvaluateNavigationStep) => Evaluate((NavigationStepRequest)arguments![0]!),
-            // No floor anywhere: a ground goal keeps the walker's height.
-            nameof(ISpatialService.CastRay) => default(SpatialHit),
+            // No floor anywhere unless one is set: a ground goal keeps the walker's height.
+            nameof(ISpatialService.CastRay) => Floor is float floor ? FloorHit((SpatialRaycastRequest)arguments![0]!, floor) : default(SpatialHit),
             _ => throw new NotSupportedException(method?.Name),
         };
+
+        private static SpatialHit FloorHit(SpatialRaycastRequest request, float floor) => new(true, SpatialHitKind.StaticMesh, 0, 1, 1, 1, 0, 0, 0,
+            default, request.Origin with { Y = floor }, Vector3.UnitY, request.Origin.Y - floor, 0d, 0d, false, true);
 
         private NavigationStepResult Evaluate(NavigationStepRequest request)
         {

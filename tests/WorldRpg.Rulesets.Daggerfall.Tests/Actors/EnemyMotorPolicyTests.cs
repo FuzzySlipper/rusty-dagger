@@ -67,9 +67,9 @@ public sealed class EnemyMotorPolicyTests
         Assert.Equal(-1, strafe.StrafeDirection);
     }
 
-    /// <summary>A flyer pursues at its template's hover height (#11348); a walker, levitating or not, at its target's feet.</summary>
+    /// <summary>A flyer holds its template's hover height (#11348); a walker, levitating or not, holds none.</summary>
     [Fact]
-    public void A_flyer_pursues_at_its_template_hover_and_a_levitating_walker_at_the_feet()
+    public void A_flyer_holds_its_template_hover_and_a_levitating_walker_none()
     {
         DaggerfallDefinitions definitions = TestPayload.Definitions;
         Dictionary<long, DaggerfallActorDefinition> actors = new()
