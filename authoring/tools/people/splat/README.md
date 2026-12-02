@@ -306,6 +306,12 @@ in-place wing beat (flyers), travelling waves (`chain_wave.py`: slaughterfish, l
     bare arm's wrist as the narrowest slice above the hand.
   - **Panels, not a skirt** (029 v3: a front flap and one sheer panel on one leg, the other leg bare): no skirt bones (`npc.json`
     `skirt: false`), `panel_weights.py` on the pre-skirt bodies, then `static-npc walk` and `publish`.
+  - **Second pass on 029/010 (Patch 2026-12-02), found by measuring** each Gaussian's drift against a bone over the walk and the
+    neighbour-distance stretch, not by eye: `hip_blend.py` (buttocks led wholly by the thigh: Hips blended into each thigh by distance
+    down it), `leg_trench.py` (dark crease where the legs touch at rest, recoloured to the leg's skin), `chest_bones.py
+    --clavicle-keep 0.5` (the Mixamo walk holds the left clavicle 13-28 degrees turned, so nothing below its joint may follow it),
+    `wrist_move.py --keep-wrist --elbow 0.53` (move the elbow with the wrist) and `joint_needles.py` (needle Gaussians along a
+    straight wide-A arm stuck out of the bent elbow).
   - **Check without a GPU:** skin the centres with `clips-tidy/data/poses-bound400k-walking.npz` (`bound400k.npz`, the full bake
     in the render frame, same order as `bound-cleaned*-tidy`) or `poses-body-walking.npz` (`body.npz`, the graft size) and draw
     them as discs; old against new binding shows a torn cuff or a left-behind splinter clearly.
