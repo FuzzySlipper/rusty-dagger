@@ -414,7 +414,9 @@ internal sealed partial class DaggerfallSession
                         teamA,
                         teamB),
                 isProvoked: id => _enemyBehavior!.IsProvoked(id, _time.Calendar.MinuteNumber),
-                isForcedHostile: id => _enemyBehavior!.IsForcedHostile(id));
+                isForcedHostile: id => _enemyBehavior!.IsForcedHostile(id),
+                bodies: id => definitions.Actors.TryGetValue(new DaggerfallActorId(id), out DaggerfallActorDefinition? placed)
+                    ? BodyCapsule(placed.MobileId, null, placed.Look?.For(null)) : null);             // Actors: a body places where its capsule fits
             _senses = new DaggerfallEnemySenses(actors, assembled.PlayerControl, definitions, authored, EffectiveTeamOverride,
                 id => _enemyBehavior!.IsPacified(id), () => _enemyBehavior!.LastPerception, effects, _locomotion,
                 () => State!.WeaponDrawn, () => _combat!.PlayerHoldsBow(), () => _time.Calendar.MinuteNumber, _random,
@@ -501,7 +503,8 @@ internal sealed partial class DaggerfallSession
             ActorNavigationCoordinator navigation = new(engine.Spatial, _spatial.Session, actors.Store, _spatial.CurrentController,
                 actor => _exterior.CharacterEnvironment(actor.Actor.Store.Get(actor.Actor.Entity, EngineComponentTypes.CharacterMotion)),
                 () => WildNavigation.Grids(_sites.Projection.Inputs.Geometry.NavigationGridId), WildNavigation.WalkerOffEveryGrid,
-                actor => DaggerfallActorCapsule.For(_enemySplats?.Size(actor.DurableId), _spatial.CurrentController.Shape)); // Actors
+                actor => actor.Actor.TryGet<ActorRenderComponent>(out ActorRenderComponent? render) && render is not null
+                    ? BodyCapsule(render.Spec.MobileId, render.Spec.Gender, render.Spec.LookId) : null); // Actors
             Navigation = navigation;
             _reactions = new ActorReactions(navigation);
             Traps = new DaggerfallTraps(_tuning.Hazards, actors, _reactions, () => assembled.PlayerControl.Position,
@@ -2249,6 +2252,13 @@ internal sealed partial class DaggerfallSession
         .Where(actor => actor.DurableId != DaggerfallActorIdentity.PlayerEntityId && !actor.IsDefeated
             && actor.Actor.TryGet<ActorHarmPolicy>(out ActorHarmPolicy? harm) && harm.IsCombatant)
         .Select(actor => actor.Position.ToVector());
+
+    /// <summary>
+    /// The capsule an actor of this mobile, gender and look stands and walks in: its splat character's body, shrunk only
+    /// (DaggerfallActorCapsule), or the shared controller's for a body of no size of its own.
+    /// </summary>
+    private CharacterShapeConfig? BodyCapsule(int? mobileId, string? gender, string? lookId) =>
+        DaggerfallActorCapsule.For(_enemySplats?.BodyOf(mobileId, gender, lookId), _spatial.CurrentController.Shape);
 
     private DaggerfallHostileStandingSnapshot ReadHostileStanding(int region)
     {

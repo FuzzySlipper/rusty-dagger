@@ -31,6 +31,26 @@ public sealed record PosedActorBody(IReadOnlyList<PosedBodyPart> Parts, Vector3 
         }
     }
 
+    /// <summary>
+    /// The world box around each part, in part order: what sight is blocked by where a query takes only boxes (the
+    /// Engine's perception), so the air between parts stays open, where the box around the whole body would fill it.
+    /// </summary>
+    public IReadOnlyList<(Vector3 Minimum, Vector3 Maximum)> PartBounds => _partBounds ??= [.. Parts.Select(Bounds)];
+    private (Vector3 Minimum, Vector3 Maximum)[]? _partBounds;
+
+    /// <summary>The world box around one turned part: each half extent along its turned axis, laid on the world's.</summary>
+    public static (Vector3 Minimum, Vector3 Maximum) Bounds(PosedBodyPart part)
+    {
+        Vector3 half = part.Shape.HalfExtents;
+        Matrix4x4 turn = Matrix4x4.CreateFromQuaternion(part.Pose.Rotation);
+        Vector3 reach = new(
+            MathF.Abs(turn.M11) * half.X + MathF.Abs(turn.M21) * half.Y + MathF.Abs(turn.M31) * half.Z,
+            MathF.Abs(turn.M12) * half.X + MathF.Abs(turn.M22) * half.Y + MathF.Abs(turn.M32) * half.Z,
+            MathF.Abs(turn.M13) * half.X + MathF.Abs(turn.M23) * half.Y + MathF.Abs(turn.M33) * half.Z);
+        Vector3 at = part.Pose.Translation + Vector3.Transform(part.Shape.Center, part.Pose.Rotation);
+        return (at - reach, at + reach);
+    }
+
     /// <summary>The bone of the part a contact names, or null for a part this body doesn't have.</summary>
     public string? Bone(uint part)
     {

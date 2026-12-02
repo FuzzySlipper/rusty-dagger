@@ -4,11 +4,12 @@
 Reads an Engine skinned-splat GLB (POSITION, _COLOR, JOINTS_0, WEIGHTS_0 and its skin) and gives each joint the splats it
 moves most, the faint ones and its strays left out. A joint carrying enough of them gets a box fitted to them in its own
 bind frame: turned to their main axes, spanning most of them along each, so a wing is a thin plate and a leg a long bar.
-The game places each box on its joint as the character is posed, so a strike meets the body where it is drawn. Boxes are in
+The game places each box on its joint as the character is posed, so a strike meets the body where it is drawn; the room
+the boxes take in the bind pose (restSize: half width, half depth, height) sizes where it stands and walks. Boxes are in
 the joint's frame and the GLB's units (centre, rotation as x y z w, half extents); the game scales them with the joint.
 
     splat_hit_body.py GLB            print the boxes as JSON
-    splat_hit_body.py --payload      state every splat enemy's hitBody in the art pack's payload, from its gaussians body
+    splat_hit_body.py --payload      state every splat enemy's hitBody and restSize in the art pack's payload, from its gaussians body
 
 splat-enemies.py states a character's hitBody as it writes it; --payload refits them all after this fit changes.
 """
@@ -158,6 +159,26 @@ def fit(path):
     return boxes
 
 
+def rest_size(path, boxes):
+    """How much room the boxes take in the bind pose, about the feet at the model's origin: half width (X), half depth (Z), height."""
+    gltf, accessor = read_glb(path)
+    skin = gltf['skins'][0]
+    names = [gltf['nodes'][node].get('name', f'joint{index}') for index, node in enumerate(skin['joints'])]
+    inverse_bind = accessor(skin['inverseBindMatrices']).reshape(-1, 4, 4).transpose(0, 2, 1)
+    corners = []
+    for box in boxes:
+        x, y, z, w = box['rotation']
+        turn = np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+                         [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+                         [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
+        bind = np.linalg.inv(inverse_bind[names.index(box['joint'])])
+        for signs in np.array(np.meshgrid([-1, 1], [-1, 1], [-1, 1])).T.reshape(-1, 3):
+            local = np.array(box['centre']) + turn @ (np.array(box['half']) * signs)
+            corners.append((bind @ np.r_[local, 1])[:3])
+    corners = np.array(corners)
+    return rounded([np.abs(corners[:, 0]).max(), np.abs(corners[:, 2]).max(), corners[:, 1].max()])
+
+
 def state_payload():
     pack = Path(__file__).resolve().parents[5] / 'content/worldrpg/packs/daggerfall.art-replacements'
     payload_path = pack / 'payload.json'
@@ -166,6 +187,7 @@ def state_payload():
     for cid, character in characters.items():
         body = pack.parent.parent.parent / character['bodies']['gaussians']['path']
         character['hitBody'] = fit(body)
+        character['restSize'] = rest_size(body, character['hitBody'])
         print(f'{cid}: {len(character["hitBody"])} boxes')
     payload_path.write_text(json.dumps(payload, indent=1, ensure_ascii=False) + '\n')
 

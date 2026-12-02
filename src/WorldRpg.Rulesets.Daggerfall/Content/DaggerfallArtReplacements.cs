@@ -162,12 +162,13 @@ internal sealed record DaggerfallSplatHitBox(string Joint, Vector3 Centre, Quate
 /// its own clip packs by the name the crowd plays (<paramref name="Clips"/>), which are made on its joints and play unfitted;
 /// its body draws at <paramref name="Scale"/> times its own metres, the size chosen for it in the world. A domestic animal binds
 /// no mobile: it stands in place of the classic scenery flats it states (<paramref name="Scenery"/>, by archive and record).
-/// Each is hit by the boxes on its joints (<paramref name="HitBody"/>), where it is drawn.
+/// Each is hit by the boxes on its joints (<paramref name="HitBody"/>), where it is drawn, and takes the room they take
+/// in its bind pose (<paramref name="RestSize"/>, in its own units) where it stands and walks.
 /// </summary>
 internal sealed record DaggerfallSplatEnemy(string Name, string Role, IReadOnlyList<DaggerfallSplatEnemyBinding> Bindings,
     IReadOnlyDictionary<string, DaggerfallArtFile> Bodies, IReadOnlyDictionary<string, DaggerfallSplatClipFit> Fits,
     IReadOnlyList<Color> Palette, SplatSkirt? Skirt = null, IReadOnlyDictionary<string, DaggerfallArtFile>? Clips = null, float Scale = 1F,
-    IReadOnlyList<(int Archive, int Record)>? Scenery = null, IReadOnlyList<DaggerfallSplatHitBox>? HitBody = null)
+    IReadOnlyList<(int Archive, int Record)>? Scenery = null, IReadOnlyList<DaggerfallSplatHitBox>? HitBody = null, SplatBodySize? RestSize = null)
 {
     /// <summary>Whether it has a clip named <paramref name="clip"/> to play.</summary>
     internal bool Plays(string clip) => Clips?.ContainsKey(clip) ?? Fits.ContainsKey(clip);
@@ -1157,7 +1158,7 @@ internal sealed class DaggerfallArtReplacements
                     : null;
                 return new DaggerfallSplatEnemy(character.Value.GetProperty("name").GetString()!,
                     character.Value.GetProperty("role").GetString()!, bindings, bodies, fits, palette, ReadEnemySkirt(character.Name, character.Value), own,
-                    Scale(character.Name, character.Value), scenery, HitBody(character.Name, character.Value));
+                    Scale(character.Name, character.Value), scenery, HitBody(character.Name, character.Value), RestSize(character.Name, character.Value));
             }, StringComparer.Ordinal);
             return new(clips, splats.GetProperty("joint").GetString()!, splats.GetProperty("producer").GetString()!,
                 splats.GetProperty("license").GetString()!, characters);
@@ -1175,6 +1176,14 @@ internal sealed class DaggerfallArtReplacements
                         Quaternion.Normalize(new(turn[0].GetSingle(), turn[1].GetSingle(), turn[2].GetSingle(), turn[3].GetSingle())), half);
                 })];
                 static Vector3 Point(JsonElement point) => new(point[0].GetSingle(), point[1].GetSingle(), point[2].GetSingle());
+            }
+
+            SplatBodySize? RestSize(string id, JsonElement character)
+            {
+                if (!character.TryGetProperty("restSize", out JsonElement size)) return null;
+                SplatBodySize rest = new(size[0].GetSingle(), size[1].GetSingle(), size[2].GetSingle());
+                return float.IsFinite(rest.HalfWidth + rest.HalfDepth + rest.Height) && rest.HalfWidth > 0F && rest.HalfDepth > 0F && rest.Height > 0F ? rest
+                    : throw new InvalidOperationException($"Content pack '{packId}' states splat enemy {id}'s rest size as {rest}, not a body.");
             }
 
             float Scale(string id, JsonElement character)

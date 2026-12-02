@@ -16,7 +16,7 @@ public sealed class DaggerfallActorPlacementTests
 
     private sealed class Stage : IDisposable
     {
-        internal Stage(long[]? active = null)
+        internal Stage(long[]? active = null, Func<string, CharacterShapeConfig?>? bodies = null)
         {
             DaggerfallActorDefinition monster = TestPayload.Definitions.Actors.Values.First(actor => actor.Kind == DaggerfallActorKinds.Monster);
             Actors.CreatePlayer(DaggerfallActorIdentity.PlayerEntityId, new EntityTypeId("player"), TestSessions.HealthyMechanics(), "health", DaggerfallActorFactory.PlayerCapabilities);
@@ -30,7 +30,7 @@ public sealed class DaggerfallActorPlacementTests
             Spatial = fake;
             Placement = new DaggerfallActorPlacement(Actors, Player, id => id != Hidden, Definitions,
                 id => Teams.GetValueOrDefault(id), id => id == Pacified, id => id != Protected, Restrained.Contains, Joins.Contains, () => Infighting,
-                _spatial, Perception.Service, Random.Service, () => default, detectionDistance: 10d, fieldOfViewYDegrees: 60f);
+                _spatial, Perception.Service, Random.Service, () => default, detectionDistance: 10d, fieldOfViewYDegrees: 60f, bodies: bodies);
         }
 
         private readonly SpatialMovementSystem _spatial;
@@ -152,6 +152,25 @@ public sealed class DaggerfallActorPlacementTests
         stage.Spatial.FloorHit = _ => default;
         Assert.False(stage.Placement.TrySpawnPose("none", "test.scope", new WorldPoint(0f, 0f, 0f), 2f, 6f, out _));
         Assert.Contains(stage.Random.Requests, draw => draw.Key == "none:attempt:7:distance");
+    }
+
+    [Fact]
+    public void A_small_body_is_placed_where_its_own_capsule_fits_and_a_large_one_keeps_the_shared_capsule()
+    {
+        // A low crawlspace: nothing reaching higher than 0.8 m over the floor fits.
+        CharacterShapeConfig rat = new(.35F, .3F, .12F, .02F, .01F);
+        using Stage stage = new(bodies: id => id == "rat" ? rat : null);
+        Vector3 floor = new(0f, -1f, -3f);
+        stage.Spatial.FloorHit = request => request.Direction.Y < -.5f
+            ? new SpatialHit { Present = true, Kind = SpatialHitKind.Entity, Point = floor, Normal = Vector3.UnitY, Distance = 1 }
+            : default;
+        stage.Spatial.OverlapHit = request => request.Center.Y + request.HalfHeight + request.Radius > floor.Y + .8f
+            ? new SpatialHit { Present = true, Kind = SpatialHitKind.StaticMesh } : default;
+
+        Assert.True(stage.Placement.TrySpawnPose("rat", "test.scope", new WorldPoint(0f, 0f, 0f), 2f, 6f, out ActorPose pose, definitionId: "rat"));
+        Assert.Equal(WorldPoint.From(floor), pose.Position);
+        Assert.False(stage.Placement.TrySpawnPose("giant", "test.scope", new WorldPoint(0f, 0f, 0f), 2f, 6f, out _, definitionId: "giant"));
+        Assert.False(stage.Placement.TrySpawnPose("none", "test.scope", new WorldPoint(0f, 0f, 0f), 2f, 6f, out _));
     }
 
     [Fact]

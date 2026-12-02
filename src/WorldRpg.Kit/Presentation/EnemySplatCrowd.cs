@@ -379,14 +379,9 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
             SpatialPose at = SpatialPose.Of(joint).Then(new SpatialPose(box.Centre * joint.Scale, box.Rotation));
             Vector3 half = box.HalfExtents * scale;
             parts[index] = new PosedBodyPart((uint)index + 1, box.Bone, SpatialShape.Box(half, Vector3.Zero), at);
-            // The world box around this one: each half extent along its turned axis, laid on the world's.
-            Matrix4x4 turn = Matrix4x4.CreateFromQuaternion(at.Rotation);
-            Vector3 reach = new(
-                MathF.Abs(turn.M11) * half.X + MathF.Abs(turn.M21) * half.Y + MathF.Abs(turn.M31) * half.Z,
-                MathF.Abs(turn.M12) * half.X + MathF.Abs(turn.M22) * half.Y + MathF.Abs(turn.M32) * half.Z,
-                MathF.Abs(turn.M13) * half.X + MathF.Abs(turn.M23) * half.Y + MathF.Abs(turn.M33) * half.Z);
-            minimum = Vector3.Min(minimum, at.Translation - reach);
-            maximum = Vector3.Max(maximum, at.Translation + reach);
+            (Vector3 low, Vector3 high) = PosedActorBody.Bounds(parts[index]);
+            minimum = Vector3.Min(minimum, low);
+            maximum = Vector3.Max(maximum, high);
         }
         return new PosedActorBody(parts, minimum, maximum);
     }

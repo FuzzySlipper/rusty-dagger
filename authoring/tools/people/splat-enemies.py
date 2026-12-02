@@ -257,6 +257,7 @@ def main():
             character['fits'] = fits | {name_: fit_entry(name_, fit) for name_, fit in combat_fits(source).items()}
         character['palette'] = people.palette(MEDIA / f'{cid}.glb')
         character['hitBody'] = hit_body.fit(MEDIA / f'{cid}.glb')
+        character['restSize'] = hit_body.rest_size(MEDIA / f'{cid}.glb', character['hitBody'])
         if skirt:
             character['skirt'] = skirt
         section['characters'][cid] = character

@@ -49,7 +49,7 @@ internal sealed class DaggerfallActivationSight(
     }
 
     /// <summary>
-    /// Standing body boxes for every live site actor, keyed by durable identity (matching NPC activation query
+    /// Standing body boxes for every live site actor (one a part for a body drawn on a skeleton), keyed by durable identity (matching NPC activation query
     /// identities so Engine perception ignores a target's own body while nearer actors block targets behind them).
     /// </summary>
     internal ReadOnlyMemory<SpatialEntityCollider> ActorOccluders()
@@ -61,7 +61,10 @@ internal sealed class DaggerfallActivationSight(
             if (actor.IsDefeated || actor.DurableId == DaggerfallActorIdentity.PlayerEntityId) continue;
             if (posed?.Posed(actor.DurableId) is { } body)
             {
-                colliders.Add(new SpatialEntityCollider(checked((ulong)actor.DurableId), body.Minimum, body.Maximum, 0, 0, true, false, false));
+                // A body drawn on a skeleton blocks sight with its parts, each its own box, so a target seen between a
+                // bat's wings or under a beast's belly stays in sight.
+                foreach ((Vector3 low, Vector3 high) in body.PartBounds)
+                    colliders.Add(new SpatialEntityCollider(checked((ulong)actor.DurableId), low, high, 0, 0, true, false, false));
                 continue;
             }
             (float halfWidth, float height) = BodyExtent(site, actor);

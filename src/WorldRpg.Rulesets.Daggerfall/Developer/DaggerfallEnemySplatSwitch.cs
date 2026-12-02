@@ -35,7 +35,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
     private static readonly string[] Variants = ["gaussians", "core", "cards", "cards-core", Hybrid];
     private const string Hybrid = "hybrid";
 
-    private readonly Dictionary<(string Id, string Variant), (RenderResource Body, SplatSkirtRig? Skirt, Dictionary<string, string> Clips, SplatHitBox[]? HitBody, SplatBodySize? RestSize,
+    private readonly Dictionary<(string Id, string Variant), (RenderResource Body, SplatSkirtRig? Skirt, Dictionary<string, string> Clips, SplatHitBox[]? HitBody,
         string[] Joints, ReadOnlyMemory<AnimationJointInfo> Rig, ReadOnlyMemory<JointPose> RestPose)> bodies = [];
     // The dead's lays a save gave before the crowd that draws them was made.
     private readonly Dictionary<long, SplatLay> lays = [];
@@ -115,6 +115,19 @@ internal sealed class DaggerfallEnemySplatSwitch(
         foreach ((long actor, SplatLay lay) in lays) crowd.Lie(actor, lay);
         lays.Clear();
         return crowd;
+    }
+
+    /// <summary>
+    /// The room the character a mobile, gender and look draw as takes standing at rest, at the size it is drawn, from the
+    /// art pack; null when it draws no splat character with a hit body (classic art, splats off, or none bound). An actor
+    /// about to be placed and one walking both stand in this, so a small creature fits where its body fits.
+    /// </summary>
+    internal SplatBodySize? BodyOf(int? mobileId, string? gender, string? lookId)
+    {
+        if (yielded || !enabled || !refreshed() || splats is null || lookId is null && mobileId is null) return null;
+        string? resolvedId = forcedCharacter ?? lookId ?? splats.Resolve(mobileId!.Value, gender);
+        return resolvedId is not null && splats.Characters.TryGetValue(resolvedId, out DaggerfallSplatEnemy? enemy)
+            && enemy.HitBody is { Count: > 0 } && enemy.RestSize is { } rest ? rest.Scaled(enemy.Scale) : null;
     }
 
     /// <summary>Whether the actor was drawn as its splat character in the last snapshot.</summary>
@@ -316,8 +329,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
                 ReadOnlyMemory<AnimationJointInfo> rig = engine.ReadJoints(body).ToArray();
                 ReadOnlyMemory<JointPose> rest = engine.SampleModelJointPose(new(body, "", 0, "", 0, 0, false, Unplaced)).ToArray();
                 SplatHitBox[]? hitBody = HitBody(id, enemy, rig.Span);
-                openedBody = (body, skirtRig, boundClips, hitBody, hitBody is null || rest.Length != rig.Length ? null : RestSize(EnemySplatCrowd.Pose(hitBody, rest.Span)),
-                    [.. rig.ToArray().Select(joint => joint.Id)], rig, rest);
+                openedBody = (body, skirtRig, boundClips, hitBody, [.. rig.ToArray().Select(joint => joint.Id)], rig, rest);
                 bodies.Add(bodyKey, openedBody);
             }
             catch
@@ -351,7 +363,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
             string deathClip = Clip("death", idleClip);
             EnemySplatFigure figure = new($"{id} ({enemy.Name}) [{activeVariant}]", appearance,
                 idleClip, moveClip, attackClip, altAttackClip, castClip, bowClip, hurtClip, deathClip,
-                tuning.CrossfadeSeconds, moveRate, openedBody.Skirt, enemy.Scale, openedBody.HitBody, openedBody.RestSize, openedBody.Joints,
+                tuning.CrossfadeSeconds, moveRate, openedBody.Skirt, enemy.Scale, openedBody.HitBody, openedBody.HitBody is null ? null : enemy.RestSize, openedBody.Joints,
                 falls is not null && openedBody.HitBody is { } boxes && openedBody.RestPose.Length == openedBody.Rig.Length
                     ? SplatRagdollRig.From(openedBody.Rig.Span, boxes, openedBody.RestPose.Span, enemy.Scale, falls.Tuning) : null)
             {
@@ -407,10 +419,6 @@ internal sealed class DaggerfallEnemySplatSwitch(
         fit.Speed is not null ? new(fit.Scale, fit.Scale, 0F)
         : clip.StartsWith("attack", StringComparison.Ordinal) ? new(0F, fit.Scale, 0F)
         : new(fit.Scale);
-
-    /// <summary>The room a body's hit boxes take at rest, about its feet at the model's origin.</summary>
-    private static SplatBodySize RestSize(PosedActorBody rest) =>
-        new(MathF.Max(-rest.Minimum.X, rest.Maximum.X), MathF.Max(-rest.Minimum.Z, rest.Maximum.Z), rest.Maximum.Y);
 
     private void Finish(Appearance appearance, DaggerfallSplatEnemy enemy, string bodyVariant, Color? tint)
     {

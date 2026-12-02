@@ -135,10 +135,10 @@ internal sealed class DaggerfallWorldEncounters(DaggerfallEncounterRuntime encou
         // beside it, they come as any encounter does.
         ActorPose pose = default;
         bool beside = first is { } leader && placement.TrySpawnPose(operation, "daggerfall.encounter.band", leader.Position,
-            BandSpacing.Minimum, BandSpacing.Maximum, out pose, SpawnDirection.Any);
+            BandSpacing.Minimum, BandSpacing.Maximum, out pose, SpawnDirection.Any, pending.ActorDefinition);
         if (!beside && !placement.TrySpawnPose(operation, "daggerfall.encounter.placement", standing, DaggerfallEncounterPolicy.MinimumSpawnDistance(context),
                 DaggerfallEncounterPolicy.MaximumSpawnDistance, out pose,
-                DaggerfallEncounterPolicy.PlacesOutsideView(context) ? SpawnDirection.BesideView : SpawnDirection.Any))
+                DaggerfallEncounterPolicy.PlacesOutsideView(context) ? SpawnDirection.BesideView : SpawnDirection.Any, pending.ActorDefinition))
             return null;
         pose = pending.Band switch
         {

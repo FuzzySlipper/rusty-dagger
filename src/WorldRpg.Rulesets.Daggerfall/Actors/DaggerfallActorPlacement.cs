@@ -53,7 +53,8 @@ internal sealed class DaggerfallActorPlacement(ActorsState actors, PlayerControl
     Func<bool>? hasFactionInfightingPotential = null,
     Func<string?, string?, bool>? boardConditionDrivesClash = null,
     Func<long, bool>? isProvoked = null,
-    Func<long, bool>? isForcedHostile = null)
+    Func<long, bool>? isForcedHostile = null,
+    Func<string, CharacterShapeConfig?>? bodies = null)
 {
     private readonly IActorSight _sight = sight ?? PoseSight.Instance;
     private readonly DaggerfallCreatureFactionSet _creatureFactions = creatureFactions ?? DaggerfallCreatureFactionSet.ClassicDefault;
@@ -213,11 +214,13 @@ internal sealed class DaggerfallActorPlacement(ActorsState actors, PlayerControl
     /// <summary>
     /// A clear pose around <paramref name="origin"/> on a floor, facing it, with room for a whole controller capsule,
     /// drawn with keyed draws under <paramref name="operation"/> in <paramref name="randomScope"/>; false after
-    /// eight refused attempts.
+    /// eight refused attempts. The capsule is the one <paramref name="definitionId"/>'s body walks in (a small creature's
+    /// fits where the shared one does not), or the shared one for a body of no size of its own.
     /// </summary>
     internal bool TrySpawnPose(string operation, string randomScope, WorldPoint origin, float minimumDistance, float maximumDistance, out ActorPose pose,
-        SpawnDirection direction = SpawnDirection.Behind)
+        SpawnDirection direction = SpawnDirection.Behind, string? definitionId = null)
     {
+        CharacterShapeConfig shape = (definitionId is null ? null : bodies?.Invoke(definitionId)) ?? spatial.CurrentController.Shape;
         CharacterStepEnvironment stepEnvironment = environment();
         SpatialEntityCollider[] colliders = Colliders();
         SpatialEntityCollider[] rayActors = colliders.Where(actor => actor.Entity != actors.Player.Actor.Entity.Value).ToArray();
@@ -247,7 +250,7 @@ internal sealed class DaggerfallActorPlacement(ActorsState actors, PlayerControl
                 if (distance < minimumDistance) continue;
             }
             Vector3 candidate = origin.ToVector() + rayDirection * distance;
-            if (ClearFloor(candidate, colliders, stepEnvironment) is not { } feet) continue;
+            if (ClearFloor(candidate, colliders, stepEnvironment, shape) is not { } feet) continue;
             pose = new(feet, MathF.Atan2(origin.X - feet.X, -(origin.Z - feet.Z)));
             return true;
         }
@@ -261,7 +264,7 @@ internal sealed class DaggerfallActorPlacement(ActorsState actors, PlayerControl
     /// null when there is none.
     /// </summary>
     internal WorldPoint? StandingAt(Vector3 at, IReadOnlySet<long> moving) =>
-        ClearFloor(at + Vector3.UnitY * SummonSeparation, Colliders(moving), environment());
+        ClearFloor(at + Vector3.UnitY * SummonSeparation, Colliders(moving), environment(), spatial.CurrentController.Shape);
 
     // These are call-local spawn-clearance envelopes, not another retained collision world.
     private SpatialEntityCollider[] Colliders(IReadOnlySet<long>? moving = null) => [.. actors.All
@@ -272,18 +275,19 @@ internal sealed class DaggerfallActorPlacement(ActorsState actors, PlayerControl
                 center + new Vector3(SummonClearanceRadius), 0, 0, true, false, false);
         }).Append(spatial.ProjectCharacterCollider(player, actors.Player.Actor.Entity.Value))];
 
-    private WorldPoint? ClearFloor(Vector3 above, SpatialEntityCollider[] colliders, CharacterStepEnvironment stepEnvironment)
+    private WorldPoint? ClearFloor(Vector3 above, SpatialEntityCollider[] colliders, CharacterStepEnvironment stepEnvironment, CharacterShapeConfig shape)
     {
         // The floor is the world's: a look down that started inside another actor's clearance box would otherwise
         // take that box's underside for floor and stand the new actor inside it.
         SpatialHit floor = spatial.CastRay(above, -Vector3.UnitY, SummonFloorDistance, ReadOnlyMemory<SpatialEntityCollider>.Empty, stepEnvironment);
         if (!floor.Present || floor.StartSolid || floor.Normal.Y <= 0f) return null;
-        SpatialHit clearance = spatial.OverlapCapsule(floor.Point + Vector3.UnitY * SummonSeparation,
-            0d, SummonClearanceRadius, colliders, stepEnvironment);
+        // The donor's separation sphere, lowered and shrunk with a smaller body's capsule (the shared one keeps it whole).
+        CharacterShapeConfig shared = spatial.CurrentController.Shape;
+        SpatialHit clearance = spatial.OverlapCapsule(floor.Point + Vector3.UnitY * (SummonSeparation * MathF.Min(1F, shape.StandingHeight / shared.StandingHeight)),
+            0d, SummonClearanceRadius * MathF.Min(1F, shape.Radius / shared.Radius), colliders, stepEnvironment);
         if (clearance.Present) return null;
-        // Actor poses are feet. Admit the entire controller capsule at its projected center,
+        // Actor poses are feet. Admit the entire capsule the actor walks in at its projected center,
         // not only the donor's small separation sphere, before handing this pose to the roster.
-        CharacterShapeConfig shape = spatial.CurrentController.Shape;
         Vector3 center = floor.Point + Vector3.UnitY * (shape.StandingHeight * .5f + shape.ContactSkin + shape.ClearancePadding);
         SpatialHit body = spatial.OverlapCapsule(center, shape.StandingHeight * .5f - shape.Radius,
             shape.Radius + shape.ClearancePadding, colliders, stepEnvironment);
