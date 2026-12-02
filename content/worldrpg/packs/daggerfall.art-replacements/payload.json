@@ -158671,6 +158671,173 @@
       "#ce8e65",
       "#c9bda9"
      ]
+    },
+    "npc-017": {
+     "name": "The Oracle (hunched crone, static NPC)",
+     "role": "static",
+     "bindings": [],
+     "bodies": {
+      "gaussians": {
+       "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-017.glb",
+       "byteLength": 2180052,
+       "sha256": "c1c829d7da1d18944866d6ba6e34e9004684f9db766e7c36bc8fcab8c3bc2f77"
+      }
+     },
+     "fits": {},
+     "clips": {
+      "idle": {
+       "path": "splat-enemies/npc-017/idle.glb",
+       "byteLength": 100652,
+       "sha256": "1f5bac11ac3b5066330efd0c5b76489819656700e78f28925a97f426e4e07ded"
+      }
+     },
+     "palette": [
+      "#2f211d",
+      "#7b380f",
+      "#501702",
+      "#674a31",
+      "#aa8359",
+      "#906d4a",
+      "#f9f7f3",
+      "#d8955d",
+      "#1d1617",
+      "#fadea7",
+      "#093f87",
+      "#543928",
+      "#2d0302",
+      "#020a22",
+      "#e4b683",
+      "#bd996f",
+      "#2d1806",
+      "#858288",
+      "#432b1c",
+      "#b26a3a",
+      "#cccacd",
+      "#7c5a3b",
+      "#190401",
+      "#1a222f",
+      "#36343b",
+      "#01010d",
+      "#68666d",
+      "#120d11",
+      "#0c0101",
+      "#000000",
+      "#a6a3a9",
+      "#4e4d53"
+     ]
+    },
+    "npc-023": {
+     "name": "Lady Brisienna",
+     "role": "static",
+     "bindings": [],
+     "bodies": {
+      "gaussians": {
+       "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-023.glb",
+       "byteLength": 3082828,
+       "sha256": "b22195026c81f7cbd868b7aa757b0e86d7fdb87bb3e93317df6588c3d55c73bd"
+      },
+      "core": {
+       "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-023.core.glb",
+       "byteLength": 3175324,
+       "sha256": "5e0dc0648733b046a48a53277ca641fa002a81e7e39e77412d344adfd6d21d07"
+      }
+     },
+     "fits": {},
+     "clips": {
+      "idle": {
+       "path": "splat-enemies/npc-023/idle.glb",
+       "byteLength": 100660,
+       "sha256": "78cbf14a890783a51a0b99834a1b815726d3b013790069d9d3dc0989e0ba0fce"
+      }
+     },
+     "palette": [
+      "#408ab5",
+      "#101c91",
+      "#b06943",
+      "#1f1717",
+      "#160201",
+      "#625958",
+      "#050340",
+      "#fcdf8f",
+      "#07212e",
+      "#b1aec1",
+      "#570e03",
+      "#8e5134",
+      "#4d4440",
+      "#6b4834",
+      "#a6938b",
+      "#f9f1dc",
+      "#ea8e38",
+      "#7c310d",
+      "#184a5b",
+      "#7e7477",
+      "#c33807",
+      "#523223",
+      "#dfb9a1",
+      "#38312f",
+      "#856a51",
+      "#010311",
+      "#0f100e",
+      "#b98762",
+      "#31231b",
+      "#000000",
+      "#e2a671",
+      "#310902"
+     ]
+    },
+    "npc-024": {
+     "name": "The Underking",
+     "role": "static",
+     "bindings": [],
+     "bodies": {
+      "gaussians": {
+       "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-024.glb",
+       "byteLength": 2181556,
+       "sha256": "69f4180c0b363dbbaa1fad011a5de988ffa3a6aa3a418d219dbf011367d719fd"
+      }
+     },
+     "fits": {},
+     "clips": {
+      "idle": {
+       "path": "splat-enemies/npc-024/idle.glb",
+       "byteLength": 100652,
+       "sha256": "8c771a89848edc938e6e4f60603056393b18456d1232bf0e4e2628c00659570d"
+      }
+     },
+     "palette": [
+      "#380a04",
+      "#594705",
+      "#030d12",
+      "#042227",
+      "#e9926d",
+      "#97483a",
+      "#534b45",
+      "#8f8880",
+      "#271d1e",
+      "#f0d0a1",
+      "#f9f7e2",
+      "#cf5841",
+      "#160e15",
+      "#229da9",
+      "#0b4c55",
+      "#c4a587",
+      "#6b0e09",
+      "#053103",
+      "#01011e",
+      "#763930",
+      "#b71b0b",
+      "#3e2523",
+      "#76655a",
+      "#b1b6bb",
+      "#010110",
+      "#180302",
+      "#010109",
+      "#a5755f",
+      "#562e29",
+      "#02073f",
+      "#200d7a",
+      "#000000"
+     ]
     }
    }
   }

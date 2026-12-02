@@ -22,7 +22,10 @@ public sealed class DaggerfallEnemySplatSwitchTests
     public void Every_human_enemy_mobile_id_maps_to_a_shipped_splat_with_all_five_variants_and_combat_clips()
     {
         DaggerfallSplatEnemies enemies = Art().SplatEnemies!;
-        Assert.Equal(15, enemies.Characters.Keys.Count(id => id.StartsWith("npc-", StringComparison.Ordinal)));
+        // The human fighters are the people (npc-NNN) who fight with the shared clips; a static NPC plays its own.
+        Dictionary<string, DaggerfallSplatEnemy> humans = enemies.Characters
+            .Where(pair => pair.Key.StartsWith("npc-", StringComparison.Ordinal) && pair.Value.Clips is null).ToDictionary();
+        Assert.Equal(15, humans.Count);
 
         // Every Daggerfall human enemy mobile ID (128..146) maps cleanly for both Male and Female.
         for (int mobileId = 128; mobileId <= 146; mobileId++)
@@ -39,7 +42,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
         // the core combat clip fits.
         string[] requiredVariants = ["gaussians", "core", "cards", "cards-core", "hybrid"];
         string[] requiredClips = ["combat-idle", "mage-idle", "run", "run-sword", "attack-sword", "attack-sword-2", "attack-melee", "attack-melee-2", "attack-cast", "attack-bow", "hurt", "death"];
-        foreach ((string id, DaggerfallSplatEnemy enemy) in enemies.Characters.Where(pair => pair.Key.StartsWith("npc-", StringComparison.Ordinal)))
+        foreach ((string id, DaggerfallSplatEnemy enemy) in humans)
         {
             Assert.All(requiredVariants, variant => Assert.True(enemy.Bodies.ContainsKey(variant), $"{id} missing variant {variant}"));
             Assert.All(requiredClips, clip => Assert.True(enemy.Fits.ContainsKey(clip), $"{id} missing fit for {clip}"));
@@ -113,6 +116,27 @@ public sealed class DaggerfallEnemySplatSwitchTests
 
         // Defeated, it has no death clip of its own, so it draws its classic corpse.
         Assert.Null(sw.Show(500, 50, 0, null, null, Doing(ActorActivityKind.Dead, 1), true, null, null));
+    }
+
+    [Fact]
+    public void A_static_npc_draws_only_by_its_look_and_rests_in_its_own_idle()
+    {
+        DaggerfallSplatEnemies enemies = Art().SplatEnemies!;
+        // The Underking (cast look npc-024) binds no mobile: only the actor whose look names him draws him.
+        DaggerfallSplatEnemy underking = enemies.Characters["npc-024"];
+        Assert.Empty(underking.Bindings);
+        Assert.Equal(["idle"], underking.Clips!.Keys);
+        AnimationRecorder animation = AnimationRecorder.Create();
+        animation.Clips = [new("idle", "idle", 4F, true, 1)];
+        using DaggerfallEnemySplatSwitch sw = Switch(enemies, animation);
+
+        Assert.NotNull(sw.Show(600, 60, null, "Male", "npc-024", Doing(ActorActivityKind.Move, 0), false, null, null));
+        sw.Publishing();
+        sw.Settle();
+        Assert.Equal(underking.Clips["idle"].Path, Assert.Single(animation.OpenedPackPaths));
+        Assert.Empty(animation.Fits);
+        // He has no walk, so even moving he plays his idle.
+        Assert.Equal(("idle", AnimationLoopMode.Repeat), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
     }
 
     [Fact]

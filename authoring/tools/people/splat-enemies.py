@@ -6,7 +6,8 @@ Takes characters from ready.json (local/art/generated/people/dagger-characters: 
   content/worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/ID.glb     its gaussians body (ready.json engine_glb)
   media/splat-enemies/ID.core.glb, ID-cards.glb, ID-cards.core.glb                   its other bodies, where the final has them
 
-and its entry in payload.json's artReplacements.splatEnemies.characters: name, role, the classic mobiles it draws for, its
+and its entry in payload.json's artReplacements.splatEnemies.characters, under the People or Creatures record its pipeline
+serves (authoring/cms/links.json: the look content names, npc-017 for pipeline 017): name, role, the classic mobiles it draws for, its
 bodies, its clips, its palette and its long skirt.
 
 A character on the 22 Mixamo body bones plays the section's shared clips, each fitted to its legs (k and A: Hips at
@@ -16,8 +17,10 @@ must be one the clip packs name, or the Engine will not bind them: the script st
 rig (ready.json creature_rig) plays its own clip packs instead (its `clips`, unfitted: made on its joints in its metres), each
 under the name the game plays it by (OWN_CLIPS). A hybrid body (`bodies.hybrid`) is splat-hybrids.py's and is kept.
 
-A creature (creature-NNN, NNN below 128) is the classic monster of mobile NNN and takes its name and role from CREATURES. Any
-other character must already be in the section, and keeps its name, role and bindings.
+A creature (creature-NNN, NNN below 128) is the classic monster of mobile NNN and takes its name and role from CREATURES. A
+static NPC (ready.json static: its own idle on a short chain of the Mixamo bones) binds no mobile: it draws only where content
+names it as an actor's look (a cast individual's), plays its own clips like an own-rig creature, and takes ready.json's name.
+Any other character must already be in the section, and keeps its name, role and bindings.
 
 It writes the section's clip packs to local/build/animations/splat-enemies (the shared ones and each own-rig creature's) and
 packs animations.rpak with splat-people.py's. The GLBs are art and never live in Git: commit the payload, then publish them
@@ -38,6 +41,7 @@ ROOT = Path(__file__).resolve().parents[3]
 PACK = ROOT / 'content/worldrpg/packs/daggerfall.art-replacements'
 MEDIA = PACK / 'media/splat-enemies'
 CHARACTERS = ROOT / 'local/art/generated/people/dagger-characters'
+LINKS = ROOT / 'authoring/cms/links.json'
 FIT = ROOT / 'authoring/tools/people/splat/gsplat/splat_glb_clip_fit.py'
 MIXAMO = Path('/data/assets/splat-characters/pinoc-clips/mixamo')
 # Each combat clip pack by its name in the section: the source it was cut from, and whether its k is the leg ratio (a clip
@@ -62,6 +66,8 @@ MOVES = ('walk', 'gentle', 'run', 'run-sword')
 BORROWED = ('walk', 'gentle', 'idle')
 # An own-rig creature's clips in ready.json, by the name the game plays each by.
 OWN_CLIPS = {'walking': 'walk', 'idle': 'idle', 'attack': 'attack-melee', 'hurt': 'hurt', 'death': 'death'}
+# Own clips the game has no activity to play by yet: a static NPC's look round, left out until it has one.
+UNPLAYED = ('look',)
 CLIP_FOLDER = 'splat-enemies'
 # The humanoid creatures on the Mixamo bones: the classic monster's name and the fighting role its clips are chosen by
 # (DaggerfallEnemySplatSwitch: staff and caster strike with the staff clips, the others with the sword's).
@@ -140,11 +146,16 @@ def main():
         section['clips'][name] = people.entry(folder / f'{name}.glb', people.ANIMATIONS)
     for name in BORROWED:
         section['clips'][name] = payload['artReplacements']['splatPeople']['clips'][name]
-    for cid in args.ids:
-        if cid not in ready:
-            raise SystemExit(f'{cid} is not in ready.json')
-        if ready[cid].get('static'):
-            raise SystemExit(f'{cid} is a static NPC, not a fighter')
+    records = {}
+    for record, link in json.loads(LINKS.read_text()).items():
+        for pipeline in link.get('pipelines', []):
+            records.setdefault(pipeline, []).append(record)
+    for pipeline in args.ids:
+        if pipeline not in ready:
+            raise SystemExit(f'{pipeline} is not in ready.json')
+        if len(records.get(pipeline, [])) != 1:
+            raise SystemExit(f'{pipeline} serves {len(records.get(pipeline, []))} People or Creatures records in {LINKS.name}, not one')
+        cid = records[pipeline][0]
         existing = section['characters'].get(cid)
         number = int(cid.removeprefix('creature-')) if cid.startswith('creature-') else None
         if number in CREATURES:
@@ -152,15 +163,17 @@ def main():
             bindings = [{'mobileId': number}]
         elif existing:
             name, role, bindings = existing['name'], existing['role'], existing['bindings']
+        elif ready[pipeline].get('static'):
+            name, role, bindings = ready[pipeline]['name'], 'static', []
         else:
             raise SystemExit(f'{cid} is neither a creature in CREATURES nor already in the section: state its name, role and bindings')
-        source = args.characters / ready[cid]['engine_glb']
-        own_rig = bool(ready[cid].get('creature_rig'))
+        source = args.characters / ready[pipeline]['engine_glb']
+        own_rig = bool(ready[pipeline].get('creature_rig') or ready[pipeline].get('static'))
         if not own_rig and (missing := sorted(set(people.skin_joints(source)) - set(extra))):
             raise SystemExit(f'{cid} has joints the clip packs do not name, so the Engine would not bind them: {", ".join(missing)}')
         bodies = {}
         for variant, suffix in (('gaussians', '.glb'), ('core', '.core.glb'), ('cards', '-cards.glb'), ('cards-core', '-cards.core.glb')):
-            found = source.with_name(f'{cid}{suffix}')
+            found = source.with_name(f'{pipeline}{suffix}')
             if not found.exists():
                 continue
             target = MEDIA / f'{cid}{suffix}'
@@ -173,21 +186,21 @@ def main():
             bodies['hybrid'] = existing['bodies']['hybrid']
         character = {'name': name, 'role': role, 'bindings': bindings, 'bodies': bodies}
         if own_rig:
-            unknown = sorted(set(ready[cid]['clips']) - set(OWN_CLIPS))
+            unknown = sorted(set(ready[pipeline]['clips']) - set(OWN_CLIPS) - set(UNPLAYED))
             if unknown:
                 raise SystemExit(f'{cid} has clips the game plays under no name: {", ".join(unknown)} (OWN_CLIPS)')
             character['fits'] = {}
             character['clips'] = {}
             for made, played in OWN_CLIPS.items():
-                if made in ready[cid]['clips']:
+                if made in ready[pipeline]['clips']:
                     out = folder / cid / f'{played}.glb'
-                    own_clip(args.characters / ready[cid]['clips'][made], played, out)
+                    own_clip(args.characters / ready[pipeline]['clips'][made], played, out)
                     character['clips'][played] = people.entry(out, people.ANIMATIONS)
-            if 'walk' not in character['clips']:
-                raise SystemExit(f'{cid} has no walking clip to move and rest by')
+            if not {'walk', 'idle'} & set(character['clips']):
+                raise SystemExit(f'{cid} has neither a walk nor an idle to rest by')
             skirt = None
         else:
-            own = json.loads(source.with_name(f'{cid}-clip-fit.json').read_text())['clips']
+            own = json.loads(source.with_name(f'{pipeline}-clip-fit.json').read_text())['clips']
             skirt = people.skirt(source)
             fits = {name_: fit_entry(name_, own[name_]) for name_ in BORROWED if name_ in own and (skirt or name_ != 'gentle')}
             character['fits'] = fits | {name_: fit_entry(name_, fit) for name_, fit in combat_fits(source).items()}

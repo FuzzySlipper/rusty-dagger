@@ -410,6 +410,7 @@
         "archive": 180,
         "record": 1
       },
+      "look": "npc-023",
       "home": {
         "block": "PALAAA00.RMB",
         "site": {
