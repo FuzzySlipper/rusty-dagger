@@ -11,7 +11,9 @@ bound_to_glb.py maps, so this keeps them as they are (Patch 2026-12-01: test the
 Writes into OUT_DIR:
 - ID.glb: the body. Every rig joint under its own name, in the rig's depth-first order (the .vsplat joints block's order), its
   rest from the rig's nodes, inverse binds from those rests; the Gaussians in the .vsplat's space (the rig's bind space: +Y up,
-  metres, the creature facing +Z as the Workbench plays it). Layout, encodings and the read-back checks are vsplat_to_glb.py's
+  metres, the creature facing +Z as the Workbench plays it), moved level so the body's middle (the middle of its Gaussians'
+  1st to 99th percentiles across and along) stands over the origin: the game draws a creature at its actor's place and turns it
+  about there, so a long-necked one whose rig sits back would swing round its hips off its actor (Dragonling 040, #11348). Layout, encodings and the read-back checks are vsplat_to_glb.py's
   (posing the rest skin reproduces the .vsplat; per-joint weight totals). asset.extras.creature lists the clips.
 - ID-CLIP.glb for each clip in character.json (a creature has one, `walking`): a clip pack as the art pack's and static_clips.py's
   are: the same joints, a skin over them and one animation named CLIP, no mesh. Rotation and translation channels are copied from
@@ -95,6 +97,19 @@ def creature_skin(v, rig):
             'bone_to_joint': {b: b for b in range(len(names))}, 'nodes': jn, 'doc': doc, 'acc': acc}
 
 
+def recentre(v, skin):
+    """Moves the body, its joints and the top joint's rest level so the middle of its Gaussians stands over the origin; returns
+    the move (the clips' top-joint translations take it too)."""
+    position = np.asarray(v['position'])
+    middle = (np.percentile(position, 1, axis=0) + np.percentile(position, 99, axis=0)) / 2
+    shift = np.array([-middle[0], 0.0, -middle[2]])
+    v['position'] = position + shift
+    v['joints'] = np.asarray(v['joints']) + shift
+    skin['translation'][0] = skin['translation'][0] + shift
+    skin['world'][:, :3, 3] += shift
+    return shift
+
+
 def ancestors(j, parent_of):
     out = []
     while j in parent_of:
@@ -102,7 +117,7 @@ def ancestors(j, parent_of):
     return out
 
 
-def clip_pack(skin, clip, rig_raw):
+def clip_pack(skin, clip, rig_raw, shift):
     """A GLB with the body's joints (names, rests, inverse binds), a skin, and the rig's animation CLIP's rotation and translation
     channels on those joints; no mesh."""
     doc = skin['doc']; an = next((a for a in doc['animations'] if a['name'] == clip), None)
@@ -122,13 +137,18 @@ def clip_pack(skin, clip, rig_raw):
             e['target'] = target
         out['bufferViews'].append(e); blob.extend(raw); return len(out['bufferViews']) - 1
 
-    def copy_acc(i):
+    def copy_acc(i, offset=None):
         a = dict(doc['accessors'][i]); v = doc['bufferViews'][a['bufferView']]
         width = {'SCALAR': 1, 'VEC3': 3, 'VEC4': 4}[a['type']]
         if a['componentType'] != 5126 or v.get('byteStride') not in (None, 4 * width):
             raise SystemExit(f'animation accessor {i}: only tightly packed floats are copied')
         start = v.get('byteOffset', 0) + a.get('byteOffset', 0)
-        a['bufferView'] = put(bytes(blob_in[start:start + a['count'] * width * 4])); a.pop('byteOffset', None)
+        raw = bytes(blob_in[start:start + a['count'] * width * 4])
+        if offset is not None:
+            values = np.frombuffer(raw, np.float32).reshape(-1, 3) + np.asarray(offset, np.float32)
+            raw = values.astype(np.float32).tobytes()
+            a['min'], a['max'] = [float(x) for x in values.min(0)], [float(x) for x in values.max(0)]
+        a['bufferView'] = put(raw); a.pop('byteOffset', None)
         out['accessors'].append(a); return len(out['accessors']) - 1
 
     first = 1
@@ -153,9 +173,12 @@ def clip_pack(skin, clip, rig_raw):
         if node not in to_new or path not in ('rotation', 'translation'):
             continue
         s = an['samplers'][ch['sampler']]
-        key = (s['input'], s['output'], s.get('interpolation', 'LINEAR'))
+        # The top joint's translations carry the body: they move with it.
+        moved = path == 'translation' and node == skin['nodes'][0]
+        key = (s['input'], s['output'], s.get('interpolation', 'LINEAR'), moved)
         if key not in seen:
-            samplers.append({'input': copy_acc(s['input']), 'output': copy_acc(s['output']), 'interpolation': key[2]}); seen[key] = len(samplers) - 1
+            samplers.append({'input': copy_acc(s['input']), 'output': copy_acc(s['output'], shift if moved else None),
+                             'interpolation': key[2]}); seen[key] = len(samplers) - 1
         channels.append({'sampler': seen[key], 'target': {'node': to_new[node], 'path': path}})
     out['animations'].append({'name': clip, 'samplers': samplers, 'channels': channels})
     while len(blob) % 4:
@@ -202,6 +225,7 @@ def main():
     if a.surface:
         V.read_surface(a.surface, v)
     skin = creature_skin(v, rig)
+    shift = recentre(v, skin)
     clips = {name: c.get('animation', name) for name, c in man.get('clips', {}).items()}
     extras = {'source': vs.name, 'rig': 'creature', 'from_rig': f'the creature\'s own rig ({len(skin["names"])} joints: {", ".join(skin["names"][:6])}...)',
               'splats': int(v['n']), 'spec': 'rusty-engine docs/splat-characters.md (a skinned splat GLB names its rig: its skin\'s joints)',
@@ -210,15 +234,17 @@ def main():
     report = V.check(data, v, skin, len(skin['names']))
     a.out.mkdir(parents=True, exist_ok=True)
     write(a.out / f'{a.id}.glb', data)
-    report.update({'out': str(a.out / f'{a.id}.glb'), 'bytes': len(data), 'rig': 'creature', 'joint_names': skin['names'], 'clips': {}})
+    report.update({'out': str(a.out / f'{a.id}.glb'), 'bytes': len(data), 'rig': 'creature', 'joint_names': skin['names'], 'clips': {},
+                   'recentred_m': [round(float(x), 4) for x in shift]})
     raw = rig.read_bytes()
     for name, anim in clips.items():
-        pdata, prep = clip_pack(skin, anim, raw)
+        pdata, prep = clip_pack(skin, anim, raw, shift)
         check_pack(pdata, skin)
         write(a.out / f'{a.id}-{name}.glb', pdata)
         report['clips'][name] = dict(prep, file=f'{a.id}-{name}.glb')
     (a.out / f'{a.id}.glb.json').write_text(json.dumps(report, indent=1) + '\n')
-    print(json.dumps({k: report[k] for k in ('joints', 'splats', 'bytes', 'sole_y', 'rest_position_max_error_m', 'ibm_identity_max_error', 'clips')}, indent=1))
+    print(json.dumps({k: report[k] for k in ('joints', 'splats', 'bytes', 'sole_y', 'rest_position_max_error_m', 'ibm_identity_max_error', 'recentred_m',
+                                             'clips')}, indent=1))
 
 
 if __name__ == '__main__':

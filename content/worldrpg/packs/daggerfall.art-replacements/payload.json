@@ -158545,8 +158545,8 @@
      "bodies": {
       "gaussians": {
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/creature-040.glb",
-       "byteLength": 1669380,
-       "sha256": "e7568233af1f3334b5bdd550aaa4593d7e0c0a584e7055bb452a1e7af33b2915"
+       "byteLength": 1669400,
+       "sha256": "9cdc37c3b750bd3b8efcad5d8fb7e90f149f63885453758f2bbfb4a3afefb6d3"
       }
      },
      "scale": 1.5,
@@ -158554,8 +158554,8 @@
      "clips": {
       "walk": {
        "path": "splat-enemies/creature-040/walk.glb",
-       "byteLength": 24016,
-       "sha256": "1f977c20e9b74d445f8978d9dda972032dc7377ed883de9f22120ebfe5a2a774"
+       "byteLength": 24176,
+       "sha256": "4ebb4ed876b6231bfe6282217c2d6f12dffd33b4e3d8f2eb21eed34c45fd8466"
       }
      },
      "palette": [

@@ -15,7 +15,8 @@ A character on the 22 Mixamo body bones plays the section's shared clips, each f
 the combat clips fitted here by splat_glb_clip_fit.py from the sources in COMBAT, PINOC/Mixamo exports. Every joint of its body
 must be one the clip packs name, or the Engine will not bind them: the script stops on one that is not. A creature on its own
 rig (ready.json creature_rig) plays its own clip packs instead (its `clips`, unfitted: made on its joints in its metres), each
-under the name the game plays it by (OWN_CLIPS). A hybrid body (`bodies.hybrid`) is splat-hybrids.py's and is kept.
+under the name the game plays it by (OWN_CLIPS), its top joint moved with the body where creature_to_glb.py moved the body to
+stand centred over its origin. A hybrid body (`bodies.hybrid`) is splat-hybrids.py's and is kept.
 
 A creature (creature-NNN, NNN below 128) is the classic monster of mobile NNN and takes its name and role from CREATURES. A
 domestic animal (authoring/cms DOMESTIC_ANIMALS: the horses, camel, cow, pig, cat and dog) binds no mobile: it stands in place of
@@ -34,6 +35,7 @@ import importlib.util
 import json
 import os
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -110,12 +112,40 @@ people = sibling('splat-people')
 hybrids = sibling('splat-hybrids')
 
 
-def own_clip(source, name, out):
-    """A creature's clip pack (creature_to_glb.py: its joints and one clip) with its clip renamed name."""
+def own_clip(source, name, out, body):
+    """A creature's clip pack (its joints and one clip) with its clip renamed name, its top joint moved to where BODY's rests.
+
+    creature_to_glb.py moves a creature's body level to stand centred over its origin (Dragonling 040, #11348), and its own clip
+    with it; a clip made on the rig as authored, by any other route, still holds the top joint's translations where the rig had
+    it, and would carry the body back off centre. Its rest and translations take the body's move here."""
     gltf, binary = people.read_glb(source)
     if len(gltf.get('animations', [])) != 1:
         raise SystemExit(f'{source} carries {len(gltf.get("animations", []))} clips, not one')
     gltf['animations'][0]['name'] = name
+    body_gltf, _ = people.read_glb(body)
+    top, body_top = gltf['nodes'][gltf['skins'][0]['joints'][0]], body_gltf['nodes'][body_gltf['skins'][0]['joints'][0]]
+    if top.get('name') != body_top.get('name'):
+        raise SystemExit(f'{source} tops its joints with {top.get("name")}, its body {body.name} with {body_top.get("name")}')
+    shift = [b - c for b, c in zip(body_top.get('translation', [0, 0, 0]), top.get('translation', [0, 0, 0]))]
+    if max(map(abs, shift)) > 1e-6:
+        binary = bytearray(binary)
+        top['translation'] = [c + d for c, d in zip(top.get('translation', [0, 0, 0]), shift)]
+        animation = gltf['animations'][0]
+        for channel in animation['channels']:
+            if channel['target'].get('node') != gltf['skins'][0]['joints'][0] or channel['target']['path'] != 'translation':
+                continue
+            index = animation['samplers'][channel['sampler']]['output']
+            accessor, view = gltf['accessors'][index], gltf['bufferViews'][gltf['accessors'][index]['bufferView']]
+            shared = sum(sampler['output'] == index for sampler in animation['samplers'])
+            if accessor['componentType'] != 5126 or accessor['type'] != 'VEC3' or view.get('byteStride') not in (None, 12) or shared != 1:
+                raise SystemExit(f'{source}: the top joint\'s translations are not packed floats of their own, so they cannot follow the body')
+            at = view.get('byteOffset', 0) + accessor.get('byteOffset', 0)
+            values = [x + shift[k % 3] for k, x in enumerate(struct.unpack_from(f'<{3 * accessor["count"]}f', binary, at))]
+            struct.pack_into(f'<{len(values)}f', binary, at, *values)
+            values = struct.unpack_from(f'<{len(values)}f', binary, at)
+            accessor['min'] = [min(values[k::3]) for k in range(3)]
+            accessor['max'] = [max(values[k::3]) for k in range(3)]
+        binary = bytes(binary)
     out.parent.mkdir(parents=True, exist_ok=True)
     people.write_glb(out, gltf, binary)
 
@@ -210,7 +240,7 @@ def main():
             for made, played in OWN_CLIPS.items():
                 if made in ready[pipeline]['clips']:
                     out = folder / cid / f'{played}.glb'
-                    own_clip(args.characters / ready[pipeline]['clips'][made], played, out)
+                    own_clip(args.characters / ready[pipeline]['clips'][made], played, out, MEDIA / f'{cid}.glb')
                     character['clips'][played] = people.entry(out, people.ANIMATIONS)
             if not {'walk', 'idle'} & set(character['clips']):
                 raise SystemExit(f'{cid} has neither a walk nor an idle to rest by')
