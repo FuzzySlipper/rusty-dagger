@@ -415,9 +415,11 @@ internal static class DaggerfallProvincialNobility
         DaggerfallSiteRecord[] towns =
         [
             .. definitions.Locations.Records
+                // Kind and blocks are the catalog's own; buildings are a location's detail, read only for the towns
+                // the search below reaches, so a province's capital is found without reading every location.
                 .Where(site => site.Id.Region == region
-                    && site.Exterior is { Blocks.Count: > 0, Buildings.Count: > 0 }
-                    && site.Kind is DaggerfallSiteKind.TownCity or DaggerfallSiteKind.TownHamlet or DaggerfallSiteKind.TownVillage)
+                    && site.Kind is DaggerfallSiteKind.TownCity or DaggerfallSiteKind.TownHamlet or DaggerfallSiteKind.TownVillage
+                    && site.Exterior is { Blocks.Count: > 0 })
                 .OrderBy(site => site.Kind)
                 .ThenByDescending(site => site.Exterior!.Width * site.Exterior.Height)
                 .ThenBy(site => site.Id.Index),
