@@ -296,6 +296,16 @@ in-place wing beat (flyers), travelling waves (`chain_wave.py`: slaughterfish, l
     and a box; pauldrons on the shoulder bones slide on the chest because the walk turns the clavicles with the arm swing:
     `--bones LeftShoulder,RightShoulder --move-to Spine2 --fraction 0.75`.
   - **A rig centred on a bounding box that a shield or staff widened leans** (015, 021): `fit_rig.py` now centres on the head band.
+  - **Torsos that shift with the arms or spine, and breast bones** (029, 010, Patch 2026-12-02): asset-pipeline
+    `tools/splat-rig/chest_bones.py rig` adds LeftBreast/RightBreast under Spine2 to the character's rig (installed as
+    `02-guide/scaffold/scaffold.glb`, fit_rig's kept as `scaffold-fit.glb`; the joints are appended, so old bindings keep their
+    meaning, and the clips leave them at rest on the chest); `bind` takes clavicle and arm weight off the chest, makes the ribcage
+    rigid on Spine2 above the under-bust and puts the breasts on their bones. Region per character from a depth-per-height table.
+  - **A wrist in the palm** (029's wide-A hands: the thumb stayed on the forearm and the hand split in the walk):
+    `tools/splat-rig/wrist_move.py` moves the Hand joints back to the body's wrists and rebinds; `fit_rig.py` now finds a spread
+    bare arm's wrist as the narrowest slice above the hand.
+  - **Panels, not a skirt** (029 v3: a front flap and one sheer panel on one leg, the other leg bare): no skirt bones (`npc.json`
+    `skirt: false`), `panel_weights.py` on the pre-skirt bodies, then `static-npc walk` and `publish`.
   - **Check without a GPU:** skin the centres with `clips-tidy/data/poses-bound400k-walking.npz` (`bound400k.npz`, the full bake
     in the render frame, same order as `bound-cleaned*-tidy`) or `poses-body-walking.npz` (`body.npz`, the graft size) and draw
     them as discs; old against new binding shows a torn cuff or a left-behind splinter clearly.
