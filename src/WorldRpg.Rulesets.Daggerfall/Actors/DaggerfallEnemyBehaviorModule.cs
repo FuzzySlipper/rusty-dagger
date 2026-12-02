@@ -551,6 +551,8 @@ internal sealed class DaggerfallEnemyBehaviorModule
                 _followBlockedTicks.Remove(actor.DurableId);
             }
             PursuitState desired = actor.IsDefeated ? PursuitState.Dead : PursuitState.Idle;
+            // A hovering flyer with no one to pursue still holds its height, or its floor perched.
+            _pursuit.Hold(actor, _pursuitTuning, _movementPolicy(actor.DurableId), deltaSeconds);
             PursuitState previousState = actor.Pursuit.TransitionTo(desired);
             _combat.InterruptPendingAttack(actor.DurableId, generation);
             _lastDecisions.Remove(actor.DurableId);

@@ -376,17 +376,9 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
                     desired = PursuitState.Blocked;
                 }
             }
-            else if (desired is PursuitState.Attack or PursuitState.Idle && hovers && FloorUnder(actor.Position) is float floor
-                && MathF.Abs(floor + Held(policy, desired) - actor.Position.Y) > HoverSlack)
+            else if (desired is PursuitState.Attack or PursuitState.Idle)
             {
-                // A hovering flyer waits and strikes at its height over its own floor: one placed on the floor, or that
-                // came within reach low, climbs or sinks to it in place; a perched one waiting sinks to the floor itself.
-                navigation = _navigation.Evaluate(actor, new ActorNavigationRequest(
-                    actor.Position with { Y = floor + Held(policy, desired) },
-                    checked(tuning.ChaseSpeedUnitsPerSecond * deltaSeconds * policy.SpeedMultiplier),
-                    tuning.NavigationMaximumVisited,
-                    policy.NavigationMode,
-                    deltaSeconds));
+                navigation = HoldHeight(actor, tuning, policy, desired, deltaSeconds);
             }
         }
 
@@ -400,6 +392,35 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
         else
             _attacks.InterruptPendingAttack(actor.DurableId, generation);
         return new PursuitEvidence(previous, desired, visibility, navigation) { AttackEligible = attackEligible };
+    }
+
+    /// <summary>
+    /// Holds a hovering flyer that pursues no one (its ruleset gave it no target) at its height over its own floor, or on
+    /// the floor perched, as it would hold while it waits with one; nothing for any other actor.
+    /// </summary>
+    public NavigationStepResult? Hold(ActorState actor, PursuitTuning tuning, PursuitPolicy policy, float deltaSeconds)
+    {
+        ArgumentNullException.ThrowIfNull(actor);
+        tuning.Validate();
+        policy.Validate();
+        return actor.IsDefeated ? null : HoldHeight(actor, tuning, policy, PursuitState.Idle, deltaSeconds);
+    }
+
+    /// <summary>
+    /// A hovering flyer waits and strikes at its height over its own floor: one placed on the floor, or that came within
+    /// reach low, climbs or sinks to it in place; a perched one waiting sinks to the floor itself. Null when it is there.
+    /// </summary>
+    private NavigationStepResult? HoldHeight(ActorState actor, PursuitTuning tuning, PursuitPolicy policy, PursuitState desired, float deltaSeconds)
+    {
+        if (policy.NavigationMode != ActorNavigationMode.Flying || policy.HoverHeight <= 0f || FloorUnder(actor.Position) is not float floor
+            || MathF.Abs(floor + Held(policy, desired) - actor.Position.Y) <= HoverSlack)
+            return null;
+        return _navigation.Evaluate(actor, new ActorNavigationRequest(
+            actor.Position with { Y = floor + Held(policy, desired) },
+            checked(tuning.ChaseSpeedUnitsPerSecond * deltaSeconds * policy.SpeedMultiplier),
+            tuning.NavigationMaximumVisited,
+            policy.NavigationMode,
+            deltaSeconds));
     }
 
     /// <summary>The height over its own floor a hovering flyer holds while it waits or strikes: none while it waits perched.</summary>

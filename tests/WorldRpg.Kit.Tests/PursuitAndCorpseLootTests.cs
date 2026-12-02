@@ -260,6 +260,15 @@ public sealed class PursuitAndCorpseLootTests
         Assert.Equal(PursuitState.Attack, Update(new(0, 0, 1), 1, flyer with { Perched = true }).Current);
         Assert.Equal(new Vector3(0, 1.2f, 0), spatial.NavigationRequests.Last().Target);
 
+        // With no one to pursue it still holds its height, or rests on its floor perched.
+        actor.ApplyPose(new(new(0, 0, 0), 0));
+        int before = spatial.NavigationRequests.Count;
+        pursuit.Hold(actor, new(64, 0, 2, 8), flyer, .1f);
+        Assert.Equal(new Vector3(0, 1.2f, 0), spatial.NavigationRequests.Last().Target);
+        Assert.Null(pursuit.Hold(actor, new(64, 0, 2, 8), flyer with { Perched = true }, .1f));
+        Assert.Null(pursuit.Hold(actor, new(64, 0, 2, 8), new PursuitPolicy(ActorNavigationMode.Ground), .1f));
+        Assert.Equal(before + 1, spatial.NavigationRequests.Count);
+
         // A flyer with no hover height still flies at its target's own height.
         Assert.Equal(PursuitState.Chase, Update(new(0, .9f, 8), 8, flyer with { HoverHeight = 0f }).Current);
         Assert.Equal(new Vector3(0, .9f, 8), spatial.NavigationRequests.Last().Target);
