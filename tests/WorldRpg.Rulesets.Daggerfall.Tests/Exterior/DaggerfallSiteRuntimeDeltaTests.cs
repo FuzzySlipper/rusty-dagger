@@ -56,7 +56,7 @@ public sealed class DaggerfallSiteRuntimeDeltaTests
         new(id, "rat", 0f, 0f, 0f, 0f, DaggerfallStatsSaveBoundary.Capture(TestSessions.HealthyMechanics(), new EntityId((ulong)id)))
         { Level = 1, SpawnDistance = 0, Passive = false };
 
-    private static DaggerfallCorpseSave Corpse(long actor) => new(actor, (ulong)actor + 100, 1, true, true, [], []);
+    private static DaggerfallCorpseSave Corpse(long actor) => new(actor, (ulong)actor + 100, 1, true, true, [], [], 0);
 
     private static DaggerfallActiveEffectSave Effect(string instance, long? caster, long target)
     {

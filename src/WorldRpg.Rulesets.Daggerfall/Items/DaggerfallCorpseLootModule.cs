@@ -41,6 +41,8 @@ internal sealed class DaggerfallCorpseLootModule
     private readonly Func<WorldPoint, Vector3> _playerEye;
     /// <summary>Where a corpse is sighted and reached: as activation sights it, where its body lies once it has fallen.</summary>
     private readonly Func<ActorState, WorldPoint> _lies;
+    /// <summary>The world's clock now, in seconds (<see cref="DaggerfallCalendar.SecondNumber"/>), which a death is stamped with.</summary>
+    private readonly Func<long> _worldSecond;
 
     /// <summary>
     /// How far above where a corpse lies the player sights it, with no body to sight it by: a ray to its floor contact
@@ -71,8 +73,10 @@ internal sealed class DaggerfallCorpseLootModule
         DaggerfallCharacterState character,
         DurableIdentityAllocator? identities = null,
         Func<WorldPoint, Vector3>? playerEye = null,
-        Func<ActorState, WorldPoint>? lies = null)
+        Func<ActorState, WorldPoint>? lies = null,
+        Func<long>? worldSecond = null)
     {
+        _worldSecond = worldSecond ?? (() => 0);
         _playerEye = playerEye ?? (feet => feet.ToVector());
         _lies = lies ?? (actor => WorldPoint.From(actor.Position.ToVector() + (Vector3.UnitY * CorpseSightLift)));
         _perception = perception ?? throw new ArgumentNullException(nameof(perception));
@@ -108,7 +112,8 @@ internal sealed class DaggerfallCorpseLootModule
     internal IReadOnlyDictionary<long, CorpseContainer> Corpses => _actors.All
         .Select(actor => actor.Actor.TryGet<CorpseLootComponent>(out CorpseLootComponent? corpse) && corpse is not null
             ? new CorpseContainer(actor.DurableId, corpse.Owner, corpse.OriginatingSequence, corpse.HasRegisteredInventory, corpse.IsInteractable,
-                _identityLedger.IdentityOf(actor.DurableId, corpse.Owner, _actors.Entities))
+                _identityLedger.IdentityOf(actor.DurableId, corpse.Owner, _actors.Entities),
+                actor.Actor.TryGet<DaggerfallBodyDeath>(out DaggerfallBodyDeath? death) && death is not null ? death.WorldSecond : 0)
             : null)
         .Where(corpse => corpse is not null)
         .Cast<CorpseContainer>()
@@ -142,6 +147,7 @@ internal sealed class DaggerfallCorpseLootModule
                 value.IsInteractable,
                 RestoreSeeds(value));
             actor.Actor.Add(corpse);
+            actor.Actor.Add(new DaggerfallBodyDeath(value.Died));
             RegisterRestoredMetadata(value);
         }
     }
@@ -186,6 +192,7 @@ internal sealed class DaggerfallCorpseLootModule
             // corpse marker. Even an empty generated corpse is targetable once so
             // the player receives a truthful semantic result.
             state.Actor.Add(_corpseLoot.Create(corpseIdentity, CorpseType, fact.OriginatingSequence, generated?.Seeds ?? []));
+            state.Actor.Add(new DaggerfallBodyDeath(_worldSecond()));
             if (generated is not null)
                 _population.RegisterGeneratedMetadata(generated, _itemInstances);
         }
@@ -478,7 +485,7 @@ internal sealed class DaggerfallCorpseLootModule
 
 /// <summary>Ruleset-owned durable mapping from a defeated actor to its Engine inventory owner.</summary>
 internal sealed record CorpseContainer(long ActorId, EntityId Owner, ulong OriginatingSequence, bool IsRegistered, bool IsInteractable,
-    DurableIdentityReference ContainerIdentity);
+    DurableIdentityReference ContainerIdentity, long Died);
 
 /// <summary>One validated take request: the selection and revision a take applies, if it commits.</summary>
 internal sealed record PendingCorpseLoot(long ActorId, CorpseLootComponent Corpse, IReadOnlyList<LootAwardedFact> Facts, bool IsEmpty,

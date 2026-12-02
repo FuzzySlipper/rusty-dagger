@@ -175,6 +175,9 @@ public readonly record struct DaggerfallCalendar(int Year, int Month, int Day, i
     /// <summary>How many whole minutes have passed since the calendar's first day: the count minute-keyed rules use.</summary>
     public long MinuteNumber => (DayNumber * HoursPerDay * MinutesPerHour) + (Hour * MinutesPerHour) + Minute;
 
+    /// <summary>How many whole seconds have passed since the calendar's first day: when something happened, by the world's clock.</summary>
+    public long SecondNumber => (MinuteNumber * SecondsPerMinute) + Second;
+
     /// <summary>
     /// Advances the calendar by an interval, and reports what boundaries it crossed.
     /// </summary>

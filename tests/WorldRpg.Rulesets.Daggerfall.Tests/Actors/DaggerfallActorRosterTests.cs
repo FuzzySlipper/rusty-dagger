@@ -35,7 +35,7 @@ public sealed class DaggerfallActorRosterTests
             new(actor, new([new("arrows", definition.Id.Value, 3, null!)], [new(definition.Id.Value, item, null!)], [])),
             new(actor + 1, new([], [], [])),
         ];
-        DaggerfallCorpseSave[] corpses = [new(actor, container, 1, true, true, [], [new(definition.Id.Value, corpseItem, null!)])];
+        DaggerfallCorpseSave[] corpses = [new(actor, container, 1, true, true, [], [new(definition.Id.Value, corpseItem, null!)], 0)];
         List<ulong> cancelled = [];
 
         Assert.Throws<InvalidOperationException>(() => stage.Roster.RetireDetached(Saved(actor), inventories, corpses, "bandit", cancelled.Add));

@@ -21,8 +21,14 @@ internal sealed record DaggerfallCorpseTuning(int CharacterLimit)
 /// </summary>
 internal sealed class DaggerfallRestedBody;
 
-/// <summary>One dead body drawn as its character: its actor, when it died, whether its container is empty, and whether it must stay (a quest's foe, or an authored placement, which only rests).</summary>
-internal readonly record struct DaggerfallBody(long ActorId, ulong Death, bool Empty, bool Kept);
+/// <summary>
+/// When a body died, by the world's clock (<see cref="DaggerfallCalendar.SecondNumber"/>): its age, which a save keeps, so the
+/// oldest rest first however many runs, each counting its own Engine steps from zero, they died across.
+/// </summary>
+internal sealed record DaggerfallBodyDeath(long WorldSecond);
+
+/// <summary>One dead body drawn as its character: its actor, when it died by the world's clock, whether its container is empty, and whether it must stay (a quest's foe, or an authored placement, which only rests).</summary>
+internal readonly record struct DaggerfallBody(long ActorId, long Death, bool Empty, bool Kept);
 
 /// <summary>What becomes of a body past the area's limit.</summary>
 internal enum DaggerfallBodyRest
@@ -44,7 +50,7 @@ internal static class DaggerfallCorpseRest
     /// One body as the limit weighs it. Its container is read only when it registered one: a body with nothing to loot
     /// has no container to read, and is empty.
     /// </summary>
-    internal static DaggerfallBody Body(long actorId, ulong death, bool registered, Func<InventoryView> contents, bool kept)
+    internal static DaggerfallBody Body(long actorId, long death, bool registered, Func<InventoryView> contents, bool kept)
     {
         bool empty = !registered || contents() is { Stacks.Count: 0, UniqueItems.Count: 0 };
         return new DaggerfallBody(actorId, death, empty, kept);

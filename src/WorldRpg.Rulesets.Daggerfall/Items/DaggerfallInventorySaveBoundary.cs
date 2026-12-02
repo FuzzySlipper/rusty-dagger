@@ -73,11 +73,12 @@ internal sealed record DaggerfallItemMetadataSave(
 internal sealed record DaggerfallEquipmentSave(string SlotId, ulong ItemEntityId);
 
 /// <summary>
-/// A corpse: its container and contents; for a body drawn as a splat character that came to rest, how it lay; and
-/// whether the body rests as a body container, no longer drawn as its character (#11351).
+/// A corpse: its container and contents; when it died, by the world's clock (<see cref="DaggerfallBodyDeath"/>); for a body
+/// drawn as a splat character that came to rest, how it lay; and whether the body rests as a body container, no longer
+/// drawn as its character (#11351).
 /// </summary>
 internal sealed record DaggerfallCorpseSave(long ActorId, ulong ContainerId, ulong OriginatingSequence, bool IsRegistered, bool IsInteractable, DaggerfallStackSave[] Stacks, DaggerfallUniqueSave[] UniqueItems,
-    DaggerfallCorpseLaySave? Lay = null, bool Rested = false)
+    long Died, DaggerfallCorpseLaySave? Lay = null, bool Rested = false)
 {
     internal void Validate()
     {
@@ -86,6 +87,8 @@ internal sealed record DaggerfallCorpseSave(long ActorId, ulong ContainerId, ulo
         Lay?.Validate();
         if (ActorId <= 0 || ContainerId == 0)
             throw new ArgumentOutOfRangeException(nameof(ContainerId), "A saved corpse must name positive actor and container identities.");
+        if (Died < 0)
+            throw new ArgumentOutOfRangeException(nameof(Died), Died, "A saved corpse died at a world second on or after the calendar's first.");
         if (!IsRegistered && (Stacks.Length != 0 || UniqueItems.Length != 0))
             throw new ArgumentException("An unregistered corpse cannot contain inventory.");
         new DaggerfallInventorySave(Stacks, UniqueItems, []).Validate();

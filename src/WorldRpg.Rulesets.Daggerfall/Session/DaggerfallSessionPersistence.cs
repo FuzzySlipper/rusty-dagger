@@ -144,6 +144,7 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
                 corpse.IsInteractable,
                 stacks,
                 uniques,
+                corpse.Died,
                 Rested(corpse.ActorId) ? null : CorpseLay(corpse.ActorId),
                 Rested(corpse.ActorId));
         }).ToArray();
@@ -1074,7 +1075,7 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
                 : ([], []);
             // A body leaving with its area rests as a body container: coming back shows the container, not the character (#11351).
             return new DaggerfallCorpseSave(corpse.ActorId, corpse.ContainerIdentity.Value, corpse.OriginatingSequence,
-                corpse.IsRegistered, corpse.IsInteractable, stacks, uniques, Rested: true);
+                corpse.IsRegistered, corpse.IsInteractable, stacks, uniques, corpse.Died, Rested: true);
         }).ToArray();
     }
 

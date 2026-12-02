@@ -905,7 +905,8 @@ internal sealed partial class DaggerfallSession
                 State.Character,
                 _actorIdentities,
                 feet => sight.Eye(DaggerfallActorIdentity.PlayerEntityId, feet),
-                actor => _sight.Corpse(actor));
+                actor => _sight.Corpse(actor),
+                () => _time.Calendar.SecondNumber);
             _itemOwnership = new DaggerfallItemOwnership(State.Actors, State.InventoryStore, actor => _corpseLoot.Corpses[actor].Owner);
             _itemLifetime = new DaggerfallItemLifetime(State.Actors.Entities, State.InventoryStore, State.ItemInstances, _uniqueItems, _itemOwnership);
             _groundContainers = new DaggerfallGroundContainers(containers, State.ItemInstances, playerEntity, _actorIdentities, activeProfile, questItemExits);
