@@ -317,7 +317,10 @@ in-place wing beat (flyers), travelling waves (`chain_wave.py`: slaughterfish, l
     shoulder joints mid upper arm. asset-pipeline `tools/splat-rig/upper_refit.py rig --set JOINT=x,y,z ...` moves joints (the rest
     keep their world positions) and `bind` rebinds face, neck, hair and shoulder caps; then `chest_bones.py bind` and `wrist_move.py
     bind`. `fit_rig.py` now fits the neck and head to the front profile when the chin shows clearly; it would raise the neck 8-11 cm on
-    015, 021, 030, 035, 036, 037 and npc-467 too, which shipped on the old rigs.
+    015, 021, 030, 035, 036, 037 and npc-467 too. Those seven were refitted the same day (Patch: "Refit all seven"): the new
+    fit's neck, head and shoulder joints on each rig, `upper_refit.py bind --hair-lum 0`, `wrist_move.py bind` (`--keep-rigid`, so
+    weapons and shields keep their one bone) where an arm moved, `chest_bones.py bind --no-breasts`; Workbench `ID-bound-*-20261202-r01`,
+    not re-shipped until Patch has looked.
   - **Check without a GPU:** skin the centres with `clips-tidy/data/poses-bound400k-walking.npz` (`bound400k.npz`, the full bake
     in the render frame, same order as `bound-cleaned*-tidy`) or `poses-body-walking.npz` (`body.npz`, the graft size) and draw
     them as discs; old against new binding shows a torn cuff or a left-behind splinter clearly.
