@@ -51,7 +51,9 @@ public sealed class ImportToolCommandTests
     // The relief takes minutes over the real map, three times here: ReliefBakeTests covers the bake on a small one.
     public static IEnumerable<object[]> UpdateCommands => ToolPrograms.Commands.Values
         // The relief bake and the atlas drawn from it run on the whole map; AtlasBakeTests and ReliefBakeTests cover them.
-        .Where(command => command.Options.Any(option => option.Name == "--update") && command.Name is not ("relief-bake" or "atlas"))
+        // people-extract seeded the daggerfall.people pack once (#11016); the pack is edited in place since, so no builder
+        // output stands for it.
+        .Where(command => command.Options.Any(option => option.Name == "--update") && command.Name is not ("relief-bake" or "atlas" or "people-extract"))
         .Select(command => new object[] { command.Name });
 
     [Theory]
