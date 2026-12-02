@@ -50,6 +50,28 @@ public sealed class DaggerfallCombatDamagePolicyTests
     }
 
     [Fact]
+    public void A_big_bodys_blow_meets_whoever_stands_within_its_span_and_still_reaches_on_from_its_front()
+    {
+        // #11354: a creature whose body spans 2.4 m ahead strikes from that front, yet one who has stepped inside its span
+        // is still in its blow's way; and its reach carries on from its front, not from its middle.
+        foreach ((float ahead, bool hit) in new[] { (1F, true), (2.4F + 1.5F, true), (20F, false) })
+        {
+            using DamagePolicyFixture fixture = new();
+            fixture.EquipNpcWeapon(2, "iron-longsword", 9001);
+            fixture.EnemyFront = 2.4F;
+            DaggerfallStrikePose pose = fixture.EnemyPose;
+            fixture.TouchesAt(DaggerfallActorIdentity.PlayerEntityId,
+                pose.Eye + pose.Forward * ahead - Vector3.UnitY * (float)DaggerfallContactTuning.Default.SwingDrop);
+            fixture.Script(body: BareFeet, damage: 7);
+
+            BlowResolution result = fixture.Run(new AttackRequest(2, DaggerfallActorIdentity.PlayerEntityId, 5, 9, .125d, Delayed: true));
+
+            Assert.True(result.Admitted);
+            Assert.True(hit == result.Outcome.Hit, $"A body {ahead} m ahead of the eye was {(result.Outcome.Hit ? "" : "not ")}hit.");
+        }
+    }
+
+    [Fact]
     public void An_untargeted_player_swing_is_admitted_without_a_target_and_never_rejected()
     {
         using DamagePolicyFixture fixture = new();
@@ -842,7 +864,8 @@ public sealed class DaggerfallCombatDamagePolicyTests
                     Reactions = new ActorReactions(new ActorNavigationCoordinator(spatialFake.Service, _spatial.Session)),
                     new DaggerfallActorActivities(DaggerfallActivityTuning.Default, _actors, _random, _ => null),
                     () => _playerPosition, _ => null, _ => ActorNavigationMode.Ground),
-                strikePose: actor => CombatCollaborators.StrikePose(_actors, actor, _playerPosition),
+                strikePose: actor => CombatCollaborators.StrikePose(_actors, actor, _playerPosition) is { } pose && actor == 2
+                    ? pose with { Front = EnemyFront } : CombatCollaborators.StrikePose(_actors, actor, _playerPosition),
                 actorVelocity: id => id == DaggerfallActorIdentity.PlayerEntityId ? PlayerVelocity : Vector3.Zero);
             Spatial = spatialFake;
         }
@@ -881,6 +904,27 @@ public sealed class DaggerfallCombatDamagePolicyTests
 
         /// <summary>The swing and touch volumes meet the given actor's body.</summary>
         internal void Touches(long actorId) => Spatial.OverlapContactsResult = _ => TestSessions.Touching(EntityOf(actorId));
+
+        /// <summary>How far ahead of its eye the fixture's enemy fronts its body, as one whose template authors a body does.</summary>
+        internal float EnemyFront { get; set; }
+
+        /// <summary>A swing or touch box meets the given actor's body only where it holds <paramref name="at"/>, as the Engine's box would.</summary>
+        internal void TouchesAt(long actorId, Vector3 at)
+        {
+            _touchesWhereItStands = true;
+            Spatial.OverlapContactsResult = request =>
+            {
+                Vector3 local = Vector3.Transform(at - request.Start.Translation, Quaternion.Conjugate(request.Start.Rotation)) - request.Shape.Center;
+                Vector3 half = request.Shape.HalfExtents;
+                bool holds = MathF.Abs(local.X) <= half.X && MathF.Abs(local.Y) <= half.Y && MathF.Abs(local.Z) <= half.Z;
+                return holds ? TestSessions.Touching(EntityOf(actorId)) : new(ReadOnlyMemory<SpatialContact>.Empty, false, false, 1, 1);
+            };
+        }
+
+        private bool _touchesWhereItStands;
+
+        /// <summary>The fixture enemy's strike pose.</summary>
+        internal DaggerfallStrikePose EnemyPose => CombatCollaborators.StrikePose(_actors, 2, _playerPosition)!.Value;
 
         /// <summary>The player's sweep met the given actor, whom the swing's impact takes.</summary>
         internal void Swept(long actorId) => _combat.SetSweptTarget(actorId);
@@ -1045,7 +1089,7 @@ public sealed class DaggerfallCombatDamagePolicyTests
         /// <summary>Admits one attack whose volume touches its target, and carries it through its hit frame and any wind-up.</summary>
         internal BlowResolution Run(AttackRequest request, out IReadOnlyList<IProductFact> published)
         {
-            Touches(request.TargetId!.Value);
+            if (!_touchesWhereItStands) Touches(request.TargetId!.Value);
             List<IProductFact> facts = [.. StartSwing(request, out bool admitted)];
             if (request.AttackerId == DaggerfallActorIdentity.PlayerEntityId) Swept(request.TargetId.Value);
             if (request.Delayed)

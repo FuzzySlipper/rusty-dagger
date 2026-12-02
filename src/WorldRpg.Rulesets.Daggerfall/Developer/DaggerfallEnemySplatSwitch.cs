@@ -117,24 +117,8 @@ internal sealed class DaggerfallEnemySplatSwitch(
         return crowd;
     }
 
-    /// <summary>
-    /// The room the character a mobile, gender and look draw as takes standing at rest, at the size it is drawn, from the
-    /// art pack; null when it draws no splat character with a hit body (classic art, splats off, or none bound). An actor
-    /// about to be placed and one walking both stand in this, so a small creature fits where its body fits.
-    /// </summary>
-    internal SplatBodySize? BodyOf(int? mobileId, string? gender, string? lookId)
-    {
-        if (yielded || !enabled || !refreshed() || splats is null || lookId is null && mobileId is null) return null;
-        string? resolvedId = forcedCharacter ?? lookId ?? splats.Resolve(mobileId!.Value, gender);
-        return resolvedId is not null && splats.Characters.TryGetValue(resolvedId, out DaggerfallSplatEnemy? enemy)
-            && enemy.HitBody is { Count: > 0 } && enemy.RestSize is { } rest ? rest.Scaled(enemy.Scale) : null;
-    }
-
     /// <summary>Whether the actor was drawn as its splat character in the last snapshot.</summary>
     internal bool DrawsAsCharacter(long actor) => crowd?.Drawn(actor) == true;
-
-    /// <summary>The room the enemy's body takes standing at rest, as drawn, while it is drawn as a splat with a hit body.</summary>
-    internal SplatBodySize? Size(long actor) => crowd?.Size(actor);
 
     public void Advance(float seconds) => crowd?.Advance(seconds);
 
@@ -363,7 +347,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
             string deathClip = Clip("death", idleClip);
             EnemySplatFigure figure = new($"{id} ({enemy.Name}) [{activeVariant}]", appearance,
                 idleClip, moveClip, attackClip, altAttackClip, castClip, bowClip, hurtClip, deathClip,
-                tuning.CrossfadeSeconds, moveRate, openedBody.Skirt, enemy.Scale, openedBody.HitBody, openedBody.HitBody is null ? null : enemy.RestSize, openedBody.Joints,
+                tuning.CrossfadeSeconds, moveRate, openedBody.Skirt, enemy.Scale, openedBody.HitBody, openedBody.Joints,
                 falls is not null && openedBody.HitBody is { } boxes && openedBody.RestPose.Length == openedBody.Rig.Length
                     ? SplatRagdollRig.From(openedBody.Rig.Span, boxes, openedBody.RestPose.Span, enemy.Scale, falls.Tuning) : null)
             {

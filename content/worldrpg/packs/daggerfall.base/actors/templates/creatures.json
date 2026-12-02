@@ -39,7 +39,12 @@
         }
       ],
       "resistanceFlags": 68,
-      "fixedRace": "rat"
+      "fixedRace": "rat",
+      "body": {
+        "halfWidth": 0.58,
+        "halfDepth": 1.52,
+        "height": 0.86
+      }
     },
     {
       "id": "imp",
@@ -95,7 +100,12 @@
         "spell.010",
         "spell.028",
         "spell.042"
-      ]
+      ],
+      "body": {
+        "halfWidth": 1.43,
+        "halfDepth": 0.55,
+        "height": 2.42
+      }
     },
     {
       "id": "spriggan",
@@ -147,7 +157,12 @@
       "allowedGenders": [
         "female"
       ],
-      "fixedRace": "spriggan"
+      "fixedRace": "spriggan",
+      "body": {
+        "halfWidth": 0.88,
+        "halfDepth": 0.31,
+        "height": 2.61
+      }
     },
     {
       "id": "giant-bat",
@@ -192,7 +207,12 @@
       "movement": "flying",
       "hover": 0.6,
       "perches": true,
-      "fixedRace": "giant-bat"
+      "fixedRace": "giant-bat",
+      "body": {
+        "halfWidth": 1.4,
+        "halfDepth": 0.59,
+        "height": 1.58
+      }
     },
     {
       "id": "grizzly-bear",
@@ -242,7 +262,12 @@
         }
       ],
       "tactic": "beast",
-      "fixedRace": "grizzly-bear"
+      "fixedRace": "grizzly-bear",
+      "body": {
+        "halfWidth": 1.26,
+        "halfDepth": 2.55,
+        "height": 2.84
+      }
     },
     {
       "id": "sabertooth-tiger",
@@ -290,7 +315,12 @@
           "maximumDamage": 15
         }
       ],
-      "fixedRace": "sabertooth-tiger"
+      "fixedRace": "sabertooth-tiger",
+      "body": {
+        "halfWidth": 0.84,
+        "halfDepth": 2.65,
+        "height": 2.1
+      }
     },
     {
       "id": "spider",
@@ -330,7 +360,12 @@
           "maximumDamage": 15
         }
       ],
-      "fixedRace": "spider"
+      "fixedRace": "spider",
+      "body": {
+        "halfWidth": 1.24,
+        "halfDepth": 1.15,
+        "height": 1.05
+      }
     },
     {
       "id": "orc",
@@ -375,7 +410,12 @@
       "fixedEquipmentVariant": 0,
       "resistanceFlags": 64,
       "languageSkill": "orcish",
-      "fixedRace": "orc"
+      "fixedRace": "orc",
+      "body": {
+        "halfWidth": 1.03,
+        "halfDepth": 0.99,
+        "height": 2.52
+      }
     },
     {
       "id": "centaur",
@@ -422,7 +462,12 @@
       "fixedEquipmentVariant": 1,
       "resistanceFlags": 2,
       "languageSkill": "centaurian",
-      "fixedRace": "centaur"
+      "fixedRace": "centaur",
+      "body": {
+        "halfWidth": 0.76,
+        "halfDepth": 1.7,
+        "height": 2.35
+      }
     },
     {
       "id": "werewolf",
@@ -477,7 +522,12 @@
       "traits": [
         "humanoid",
         "lycanthrope"
-      ]
+      ],
+      "body": {
+        "halfWidth": 0.8,
+        "halfDepth": 0.86,
+        "height": 1.93
+      }
     },
     {
       "id": "nymph",
@@ -565,7 +615,12 @@
           "maximumDamage": 12
         }
       ],
-      "fixedRace": "slaughterfish"
+      "fixedRace": "slaughterfish",
+      "body": {
+        "halfWidth": 0.77,
+        "halfDepth": 1.96,
+        "height": 0.97
+      }
     },
     {
       "id": "orc-sergeant",
@@ -606,7 +661,12 @@
       ],
       "fixedEquipmentVariant": 1,
       "resistanceFlags": 0,
-      "fixedRace": "orc-sergeant"
+      "fixedRace": "orc-sergeant",
+      "body": {
+        "halfWidth": 1.06,
+        "halfDepth": 0.59,
+        "height": 2.39
+      }
     },
     {
       "id": "harpy",
@@ -655,7 +715,12 @@
       "allowedGenders": [
         "female"
       ],
-      "fixedRace": "harpy"
+      "fixedRace": "harpy",
+      "body": {
+        "halfWidth": 2.06,
+        "halfDepth": 1.14,
+        "height": 3.85
+      }
     },
     {
       "id": "wereboar",
@@ -710,7 +775,12 @@
       "traits": [
         "humanoid",
         "lycanthrope"
-      ]
+      ],
+      "body": {
+        "halfWidth": 0.9,
+        "halfDepth": 0.96,
+        "height": 1.95
+      }
     },
     {
       "id": "skeletal-warrior",
@@ -754,7 +824,12 @@
       "lootTableKey": "H",
       "takesExtraBluntDamage": true,
       "seesThroughInvisibility": true,
-      "fixedRace": "skeletal-warrior"
+      "fixedRace": "skeletal-warrior",
+      "body": {
+        "halfWidth": 1.25,
+        "halfDepth": 0.42,
+        "height": 2.66
+      }
     },
     {
       "id": "giant",
@@ -797,7 +872,12 @@
       ],
       "lootTableKey": "F",
       "languageSkill": "giantish",
-      "fixedRace": "giant"
+      "fixedRace": "giant",
+      "body": {
+        "halfWidth": 1.58,
+        "halfDepth": 1.34,
+        "height": 3.2
+      }
     },
     {
       "id": "zombie",
@@ -838,7 +918,12 @@
         }
       ],
       "lootTableKey": "G",
-      "fixedRace": "zombie"
+      "fixedRace": "zombie",
+      "body": {
+        "halfWidth": 0.49,
+        "halfDepth": 0.5,
+        "height": 1.78
+      }
     },
     {
       "id": "ghost",
@@ -885,7 +970,12 @@
       "spellPolicy": "fixed",
       "spells": [
         "spell.033"
-      ]
+      ],
+      "body": {
+        "halfWidth": 0.98,
+        "halfDepth": 0.73,
+        "height": 2.7
+      }
     },
     {
       "id": "mummy",
@@ -930,7 +1020,12 @@
       "lootTableKey": "E",
       "seesThroughInvisibility": true,
       "immunityFlags": 64,
-      "fixedRace": "mummy"
+      "fixedRace": "mummy",
+      "body": {
+        "halfWidth": 0.9,
+        "halfDepth": 0.36,
+        "height": 2.61
+      }
     },
     {
       "id": "giant-scorpion",
@@ -970,7 +1065,12 @@
           "maximumDamage": 25
         }
       ],
-      "fixedRace": "giant-scorpion"
+      "fixedRace": "giant-scorpion",
+      "body": {
+        "halfWidth": 1.31,
+        "halfDepth": 1.55,
+        "height": 2.03
+      }
     },
     {
       "id": "orc-shaman",
@@ -1017,7 +1117,12 @@
         "spell.021",
         "spell.024",
         "spell.030"
-      ]
+      ],
+      "body": {
+        "halfWidth": 1.16,
+        "halfDepth": 0.52,
+        "height": 2.68
+      }
     },
     {
       "id": "gargoyle",
@@ -1063,7 +1168,12 @@
       "allowedGenders": [
         "neutral"
       ],
-      "fixedRace": "gargoyle"
+      "fixedRace": "gargoyle",
+      "body": {
+        "halfWidth": 1.34,
+        "halfDepth": 1.01,
+        "height": 2.31
+      }
     },
     {
       "id": "wraith",
@@ -1112,7 +1222,12 @@
       "spells": [
         "spell.027",
         "spell.030"
-      ]
+      ],
+      "body": {
+        "halfWidth": 1.02,
+        "halfDepth": 0.94,
+        "height": 2.71
+      }
     },
     {
       "id": "orc-warlord",
@@ -1156,7 +1271,12 @@
       "lootTableKey": "T",
       "fixedEquipmentVariant": 2,
       "resistanceFlags": 0,
-      "fixedRace": "orc-warlord"
+      "fixedRace": "orc-warlord",
+      "body": {
+        "halfWidth": 1.09,
+        "halfDepth": 0.72,
+        "height": 2.86
+      }
     },
     {
       "id": "frost-daedra",
@@ -1206,7 +1326,12 @@
       "spells": [
         "spell.016",
         "spell.020"
-      ]
+      ],
+      "body": {
+        "halfWidth": 0.82,
+        "halfDepth": 0.64,
+        "height": 2.15
+      }
     },
     {
       "id": "fire-daedra",
@@ -1257,7 +1382,12 @@
       "spells": [
         "spell.014",
         "spell.024"
-      ]
+      ],
+      "body": {
+        "halfWidth": 0.74,
+        "halfDepth": 0.38,
+        "height": 2.26
+      }
     },
     {
       "id": "daedroth",
@@ -1308,7 +1438,12 @@
         "spell.021",
         "spell.022",
         "spell.030"
-      ]
+      ],
+      "body": {
+        "halfWidth": 1.08,
+        "halfDepth": 1.25,
+        "height": 2.49
+      }
     },
     {
       "id": "vampire",
@@ -1368,7 +1503,12 @@
       "spellPolicy": "fixed",
       "spells": [
         "spell.048"
-      ]
+      ],
+      "body": {
+        "halfWidth": 0.66,
+        "halfDepth": 0.36,
+        "height": 2.62
+      }
     },
     {
       "id": "daedra-seducer",
@@ -1457,7 +1597,12 @@
       "spells": [
         "spell.008",
         "spell.047"
-      ]
+      ],
+      "body": {
+        "halfWidth": 0.81,
+        "halfDepth": 0.56,
+        "height": 2.62
+      }
     },
     {
       "id": "daedra-lord",
@@ -1511,7 +1656,12 @@
         "spell.014",
         "spell.058",
         "spell.063"
-      ]
+      ],
+      "body": {
+        "halfWidth": 0.66,
+        "halfDepth": 0.42,
+        "height": 2.5
+      }
     },
     {
       "id": "lich",
@@ -1564,7 +1714,12 @@
         "spell.014",
         "spell.033",
         "spell.058"
-      ]
+      ],
+      "body": {
+        "halfWidth": 0.74,
+        "halfDepth": 0.58,
+        "height": 2.68
+      }
     },
     {
       "id": "ancient-lich",
@@ -1598,7 +1753,12 @@
         "spell.030",
         "spell.033",
         "spell.058"
-      ]
+      ],
+      "body": {
+        "halfWidth": 0.65,
+        "halfDepth": 0.54,
+        "height": 2.42
+      }
     },
     {
       "id": "dragonling",
@@ -1642,7 +1802,12 @@
       "movement": "flying",
       "hover": 0.5,
       "languageSkill": "dragonish",
-      "fixedRace": "dragonling"
+      "fixedRace": "dragonling",
+      "body": {
+        "halfWidth": 1.21,
+        "halfDepth": 1.51,
+        "height": 2.76
+      }
     },
     {
       "id": "fire-atronach",
@@ -1687,7 +1852,12 @@
       "attackModifierFlags": 4,
       "immunityFlags": 77,
       "lowToleranceFlags": 16,
-      "fixedRace": "fire-atronach"
+      "fixedRace": "fire-atronach",
+      "body": {
+        "halfWidth": 0.56,
+        "halfDepth": 0.28,
+        "height": 1.97
+      }
     },
     {
       "id": "iron-atronach",
@@ -1732,7 +1902,12 @@
       "attackModifierFlags": 4,
       "immunityFlags": 101,
       "lowToleranceFlags": 2,
-      "fixedRace": "iron-atronach"
+      "fixedRace": "iron-atronach",
+      "body": {
+        "halfWidth": 0.88,
+        "halfDepth": 0.39,
+        "height": 2.36
+      }
     },
     {
       "id": "flesh-atronach",
@@ -1778,7 +1953,12 @@
       "attackModifierFlags": 4,
       "immunityFlags": 69,
       "lowToleranceFlags": 4,
-      "fixedRace": "flesh-atronach"
+      "fixedRace": "flesh-atronach",
+      "body": {
+        "halfWidth": 0.72,
+        "halfDepth": 0.28,
+        "height": 2.28
+      }
     },
     {
       "id": "ice-atronach",
@@ -1824,7 +2004,12 @@
       "attackModifierFlags": 4,
       "immunityFlags": 85,
       "lowToleranceFlags": 8,
-      "fixedRace": "ice-atronach"
+      "fixedRace": "ice-atronach",
+      "body": {
+        "halfWidth": 0.78,
+        "halfDepth": 0.37,
+        "height": 2.21
+      }
     },
     {
       "id": "horse",
@@ -1874,7 +2059,12 @@
       "immunityFlags": 69,
       "lowToleranceFlags": 16,
       "fixedRace": "dragonling-40",
-      "hover": 0.7
+      "hover": 0.7,
+      "body": {
+        "halfWidth": 2.26,
+        "halfDepth": 2.1,
+        "height": 1.58
+      }
     },
     {
       "id": "dreugh",
@@ -1928,7 +2118,12 @@
       "fixedRace": "dreugh",
       "traits": [
         "humanoid"
-      ]
+      ],
+      "body": {
+        "halfWidth": 2.19,
+        "halfDepth": 1.19,
+        "height": 4.9
+      }
     },
     {
       "id": "lamia",
@@ -1985,7 +2180,12 @@
       "fixedRace": "lamia",
       "traits": [
         "humanoid"
-      ]
+      ],
+      "body": {
+        "halfWidth": 1.11,
+        "halfDepth": 2.03,
+        "height": 3.01
+      }
     }
   ]
 }

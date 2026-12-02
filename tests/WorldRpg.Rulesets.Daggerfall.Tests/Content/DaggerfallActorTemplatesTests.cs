@@ -87,6 +87,29 @@ public sealed class DaggerfallActorTemplatesTests
         }
     }
 
+    /// <summary>
+    /// A creature's template states the room its body takes, its gameplay size however it is drawn (#11354); one with
+    /// none keeps the shared body, and a body of no room or past the largest is refused.
+    /// </summary>
+    [Fact]
+    public void Templates_state_their_bodies_and_a_body_of_no_room_is_refused()
+    {
+        IReadOnlyDictionary<string, DaggerfallActorTemplateDefinition> templates = TestPayload.Definitions.ActorCatalog.Templates;
+        DaggerfallActorBody bear = Assert.NotNull(templates["grizzly-bear"].Capabilities.Body);
+        Assert.True(bear.Span > 2F && bear.Height > 2F, $"A grizzly's body is {bear}.");
+        Assert.True(Assert.NotNull(templates["rat"].Capabilities.Body).Height < 1F);
+        Assert.NotNull(templates["warrior"].Capabilities.Body);
+        Assert.Null(templates["nymph"].Capabilities.Body);
+
+        foreach (string body in new[] { """{ "halfWidth": 0, "halfDepth": 1, "height": 1 }""", """{ "halfWidth": 1, "halfDepth": 6, "height": 1 }""", "2" })
+        {
+            JsonObject sections = TestPayload.Sections("actorTemplateCreatures");
+            sections["actorTemplateCreatures"]!["templates"]!.AsArray().First(t => t!["id"]!.GetValue<string>() == "rat")!["body"] = JsonNode.Parse(body);
+            DaggerfallContentException refused = Assert.Throws<DaggerfallContentException>(() => DaggerfallBaseContent.Read(TestPayload.Splice(sections)));
+            Assert.Contains(refused.Diagnostics, d => d.Contains("needs a body's halfWidth", StringComparison.Ordinal));
+        }
+    }
+
     [Fact]
     public void Encounter_tables_resolve_spawner_spec_ids_into_published_mobiles()
     {

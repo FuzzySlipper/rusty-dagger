@@ -11,7 +11,12 @@
       "magicka": 65,
       "defaultHarm": "law-protected-civilian",
       "defaultInteraction": "full-dialogue",
-      "walks": false
+      "walks": false,
+      "body": {
+        "halfWidth": 0.49,
+        "halfDepth": 0.29,
+        "height": 1.79
+      }
     },
     {
       "id": "spellsword",
@@ -19,7 +24,12 @@
       "careerRef": "class01",
       "lootTableKey": "P",
       "castsMagic": true,
-      "spellPolicy": "class-tiers"
+      "spellPolicy": "class-tiers",
+      "body": {
+        "halfWidth": 0.51,
+        "halfDepth": 0.46,
+        "height": 1.77
+      }
     },
     {
       "id": "battlemage",
@@ -33,13 +43,23 @@
       },
       "castsMagic": true,
       "hasRangedAttack2": true,
-      "spellPolicy": "class-tiers"
+      "spellPolicy": "class-tiers",
+      "body": {
+        "halfWidth": 0.45,
+        "halfDepth": 0.54,
+        "height": 1.77
+      }
     },
     {
       "id": "sorcerer",
       "extends": "combat-class",
       "careerRef": "class03",
-      "lootTableKey": "U"
+      "lootTableKey": "U",
+      "body": {
+        "halfWidth": 0.46,
+        "halfDepth": 0.52,
+        "height": 1.87
+      }
     },
     {
       "id": "healer",
@@ -47,7 +67,12 @@
       "careerRef": "class04",
       "lootTableKey": "U",
       "castsMagic": true,
-      "spellPolicy": "class-tiers"
+      "spellPolicy": "class-tiers",
+      "body": {
+        "halfWidth": 0.49,
+        "halfDepth": 0.29,
+        "height": 1.79
+      }
     },
     {
       "id": "nightblade",
@@ -57,34 +82,59 @@
       "castsMagic": true,
       "hasRangedAttack2": true,
       "languageSkill": "streetwise",
-      "spellPolicy": "class-tiers"
+      "spellPolicy": "class-tiers",
+      "body": {
+        "halfWidth": 0.45,
+        "halfDepth": 0.54,
+        "height": 1.77
+      }
     },
     {
       "id": "bard",
       "extends": "combat-class",
       "careerRef": "class06",
-      "lootTableKey": "O"
+      "lootTableKey": "O",
+      "body": {
+        "halfWidth": 0.44,
+        "halfDepth": 0.48,
+        "height": 1.79
+      }
     },
     {
       "id": "burglar",
       "extends": "combat-class",
       "careerRef": "class07",
       "lootTableKey": "O",
-      "languageSkill": "streetwise"
+      "languageSkill": "streetwise",
+      "body": {
+        "halfWidth": 0.44,
+        "halfDepth": 0.48,
+        "height": 1.79
+      }
     },
     {
       "id": "rogue",
       "extends": "combat-class",
       "careerRef": "class08",
       "lootTableKey": "O",
-      "languageSkill": "streetwise"
+      "languageSkill": "streetwise",
+      "body": {
+        "halfWidth": 0.44,
+        "halfDepth": 0.52,
+        "height": 1.77
+      }
     },
     {
       "id": "acrobat",
       "extends": "combat-class",
       "careerRef": "class09",
       "lootTableKey": "O",
-      "languageSkill": "streetwise"
+      "languageSkill": "streetwise",
+      "body": {
+        "halfWidth": 0.44,
+        "halfDepth": 0.48,
+        "height": 1.79
+      }
     },
     {
       "id": "thief",
@@ -130,7 +180,12 @@
       "action": "thief-strike",
       "xpReward": 50,
       "lootTableKey": "T",
-      "languageSkill": "streetwise"
+      "languageSkill": "streetwise",
+      "body": {
+        "halfWidth": 0.44,
+        "halfDepth": 0.48,
+        "height": 1.79
+      }
     },
     {
       "id": "assassin",
@@ -142,13 +197,23 @@
       "magicka": 15,
       "defaultHarm": "law-protected-civilian",
       "defaultInteraction": "full-dialogue",
-      "walks": false
+      "walks": false,
+      "body": {
+        "halfWidth": 0.44,
+        "halfDepth": 0.52,
+        "height": 1.77
+      }
     },
     {
       "id": "monk",
       "extends": "combat-class",
       "careerRef": "class12",
-      "lootTableKey": "T"
+      "lootTableKey": "T",
+      "body": {
+        "halfWidth": 0.48,
+        "halfDepth": 0.42,
+        "height": 1.76
+      }
     },
     {
       "id": "archer",
@@ -198,7 +263,12 @@
       "action": "archer-shot",
       "xpReward": 50,
       "lootTableKey": "C",
-      "prefersRanged": true
+      "prefersRanged": true,
+      "body": {
+        "halfWidth": 0.44,
+        "halfDepth": 0.47,
+        "height": 1.76
+      }
     },
     {
       "id": "ranger",
@@ -209,13 +279,23 @@
       "tendencies": {
         "courage": 0.4,
         "discipline": 0.3
+      },
+      "body": {
+        "halfWidth": 0.44,
+        "halfDepth": 0.47,
+        "height": 1.76
       }
     },
     {
       "id": "barbarian",
       "extends": "combat-class",
       "careerRef": "class15",
-      "lootTableKey": "T"
+      "lootTableKey": "T",
+      "body": {
+        "halfWidth": 0.48,
+        "halfDepth": 0.42,
+        "height": 1.76
+      }
     },
     {
       "id": "warrior",
@@ -226,20 +306,35 @@
       "magicka": 0,
       "defaultHarm": "law-protected-civilian",
       "defaultInteraction": "full-dialogue",
-      "walks": false
+      "walks": false,
+      "body": {
+        "halfWidth": 0.48,
+        "halfDepth": 0.42,
+        "height": 1.76
+      }
     },
     {
       "id": "knight",
       "extends": "combat-class",
       "careerRef": "class17",
-      "lootTableKey": "T"
+      "lootTableKey": "T",
+      "body": {
+        "halfWidth": 0.48,
+        "halfDepth": 0.42,
+        "height": 1.76
+      }
     },
     {
       "id": "city-watch",
       "extends": "combat-class",
       "careerRef": "class18",
       "hasRangedAttack1": false,
-      "cityWatchArrest": true
+      "cityWatchArrest": true,
+      "body": {
+        "halfWidth": 0.45,
+        "halfDepth": 0.45,
+        "height": 1.72
+      }
     }
   ]
 }

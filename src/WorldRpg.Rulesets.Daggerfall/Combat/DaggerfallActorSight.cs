@@ -1,7 +1,6 @@
 using System.Numerics;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Combat;
-using WorldRpg.Kit.Presentation;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Rulesets.Daggerfall.Content;
 
@@ -23,10 +22,10 @@ namespace WorldRpg.Rulesets.Daggerfall.Modules.Combat;
 /// <param name="playerBody">How far above its feet the player's body's middle is.</param>
 /// <param name="personSightHeight">Where a walking person is sighted, above its feet, or null.</param>
 /// <param name="posed">The actors drawn on a skeleton, sighted where their bodies are posed.</param>
-/// <param name="drawnBody">The room an actor drawn as a splat character takes at rest, at the size it is drawn.</param>
+/// <param name="bodies">The room an actor's body takes, as its template authors it, or null for none of its own.</param>
 internal sealed class DaggerfallActorSight(IReadOnlyDictionary<long, DaggerfallActorDefinition> definitions, DaggerfallDefinitions catalog,
     Func<DaggerfallSiteProfile> currentInputs, float playerEye, float playerBody, Func<long, double?>? personSightHeight = null,
-    IPosedActorBodies? posed = null, Func<long, SplatBodySize?>? drawnBody = null) : IActorSight
+    IPosedActorBodies? posed = null, Func<long, DaggerfallActorBody?>? bodies = null) : IActorSight
 {
     /// <summary>A walker's eye, as a share of its sprite's height above the floor.</summary>
     private const float EyeShare = .9F;
@@ -34,9 +33,9 @@ internal sealed class DaggerfallActorSight(IReadOnlyDictionary<long, DaggerfallA
     /// <summary>
     /// Between an actor and the one it watches, both ends rise by the same height, the lower of the watcher's eye and
     /// the middle of the body it watches: the line clears the floor between them, while the facing along it stays the
-    /// poses'. A body drawn as a splat character sees from as far ahead as its body spans and is seen at its flank, so
-    /// the distance along the line, which reach and the senses are tuned to, runs between the bodies as drawn: a big
-    /// creature closes to strike from the edge of its body, not its middle (#11354).
+    /// poses'. An actor whose template authors a body sees from as far ahead as its body spans and is seen at its flank,
+    /// so the distance along the line, which reach and the senses are tuned to, runs between the bodies: a big creature
+    /// closes to strike from the edge of its body, not its middle, however it is drawn (#11354).
     /// </summary>
     public (Vector3 From, Vector3 To) Line(long observer, WorldPoint from, long target, WorldPoint to)
     {
@@ -44,7 +43,7 @@ internal sealed class DaggerfallActorSight(IReadOnlyDictionary<long, DaggerfallA
         Vector3 start = from.ToVector(), end = to.ToVector();
         Vector2 across = new(end.X - start.X, end.Z - start.Z);
         float apart = across.Length();
-        float front = drawnBody?.Invoke(observer)?.Span ?? 0F, flank = drawnBody?.Invoke(target)?.HalfWidth ?? 0F;
+        float front = bodies?.Invoke(observer)?.Span ?? 0F, flank = bodies?.Invoke(target)?.HalfWidth ?? 0F;
         if (observer != target && apart > Untouched && front + flank > 0F)
         {
             // The bodies' fronts never cross: they keep at least a hand apart along the line.

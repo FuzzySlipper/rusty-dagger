@@ -67,11 +67,11 @@ internal sealed class DaggerfallContactDelivery(IDaggerfallPhysicalHarmOperation
     /// <summary>An enemy archer holds a shot that another body or the world would stop before its target.</summary>
     public bool HoldsFire(long archer, long target) => !LineOfFireClear(archer, target);
 
-    /// <summary>Whether a shot from the archer's eye at its target's would meet the target first.</summary>
+    /// <summary>Whether a shot from the archer's muzzle at its target's eye would meet the target first.</summary>
     private bool LineOfFireClear(long archer, long target)
     {
         if (ops.StrikePose(archer) is not DaggerfallStrikePose from || ops.StrikePose(target) is not DaggerfallStrikePose to) return false;
-        SegmentContact first = ops.Contact.Segment(archer, from.Eye, to.Eye, ops.ContactEnvironment());
+        SegmentContact first = ops.Contact.Segment(archer, from.Muzzle, to.Eye, ops.ContactEnvironment());
         return first.Kind == ContactKind.None || first.Kind == ContactKind.Actor && first.ActorId == target;
     }
 
@@ -95,8 +95,10 @@ internal sealed class DaggerfallContactDelivery(IDaggerfallPhysicalHarmOperation
         }
         if (ops.StrikePose(request.AttackerId) is not DaggerfallStrikePose pose) { Whiff(request, attack, facts); return; }
         double reach = admission.Attack.Reach ?? ops.ReachOf(request.AttackerId) ?? tuning.DefaultReach;
-        // The swing sweeps a box in front of the attacker's eye, as deep as the attack's reach.
-        (SpatialShape swing, SpatialPose at) = DaggerfallContactVolume.Ahead(pose.Eye, pose.Forward, tuning.SwingWidth, tuning.SwingHeight, tuning.SwingDrop, reach);
+        // The swing sweeps a box from the attacker's eye, as deep as the attack's reach beyond the front of its body, so it
+        // meets whoever stands within its body's span as well as at its reach's end.
+        (SpatialShape swing, SpatialPose at) = DaggerfallContactVolume.Ahead(pose.Eye, pose.Forward, tuning.SwingWidth, tuning.SwingHeight, tuning.SwingDrop,
+            reach + pose.Front);
         VolumeContact touched = ops.Contact.Volume(request.AttackerId, swing, at, pose.Eye, ops.ContactEnvironment(), Passes(admission));
         if (touched.Actors.Count == 0) { Whiff(request, attack, facts); return; }
         foreach (ActorVolumeContact contact in touched.Actors) Connect(request, attack, contact.ActorId, facts, contact.Bone);
@@ -171,17 +173,17 @@ internal sealed class DaggerfallContactDelivery(IDaggerfallPhysicalHarmOperation
         foreach (Shot shot in _shots) shot.Position += delta;
     }
 
-    /// <summary>An arrow's start: the shooter's eye, aimed along the player's look or at a named target's eye.</summary>
+    /// <summary>An arrow's start: the shooter's muzzle, aimed along the player's look or at a named target's eye.</summary>
     private Shot? Launch(DeferredAttackImpact release, ulong? releaseStep = null)
     {
         AttackRequest request = release.Request;
         if (!ops.IsLiveCombatant(request.AttackerId) || ops.StrikePose(request.AttackerId) is not DaggerfallStrikePose pose) return null;
         Vector3 aim = request.AttackerId != PlayerId && request.TargetId is long target && ops.StrikePose(target) is DaggerfallStrikePose targeted
-            ? Lead(pose.Eye, targeted.Eye, ops.VelocityOf(target)) - pose.Eye : pose.Forward;
+            ? Lead(pose.Muzzle, targeted.Eye, ops.VelocityOf(target)) - pose.Muzzle : pose.Forward;
         if (!float.IsFinite(aim.LengthSquared()) || aim.LengthSquared() <= 1e-6f) return null;
         var attack = (PreparedPhysicalAttack)release.Attack;
         double range = attack.Admission?.Attack.Reach ?? ops.ReachOf(request.AttackerId) ?? tuning.DefaultRange;
-        return new Shot(release, pose.Eye, Vector3.Normalize(aim), range, releaseStep ?? request.SimulationStep);
+        return new Shot(release, pose.Muzzle, Vector3.Normalize(aim), range, releaseStep ?? request.SimulationStep);
     }
 
     /// <summary>

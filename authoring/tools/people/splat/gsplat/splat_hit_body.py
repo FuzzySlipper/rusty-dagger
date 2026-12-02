@@ -4,12 +4,14 @@
 Reads an Engine skinned-splat GLB (POSITION, _COLOR, JOINTS_0, WEIGHTS_0 and its skin) and gives each joint the splats it
 moves most, the faint ones and its strays left out. A joint carrying enough of them gets a box fitted to them in its own
 bind frame: turned to their main axes, spanning most of them along each, so a wing is a thin plate and a leg a long bar.
-The game places each box on its joint as the character is posed, so a strike meets the body where it is drawn; the room
-the boxes take in the bind pose (restSize: half width, half depth, height) sizes where it stands and walks. Boxes are in
-the joint's frame and the GLB's units (centre, rotation as x y z w, half extents); the game scales them with the joint.
+The game places each box on its joint as the character is posed, so a strike meets the body where it is drawn. Boxes are
+in the joint's frame and the GLB's units (centre, rotation as x y z w, half extents); the game scales them with the joint.
+The room the boxes take in the bind pose, at the size a character is drawn, measures the gameplay body its actor template
+authors ("body": half width, half depth, height, in metres); the template is that body's one home, not the art.
 
     splat_hit_body.py GLB            print the boxes as JSON
-    splat_hit_body.py --payload      state every splat enemy's hitBody and restSize in the art pack's payload, from its gaussians body
+    splat_hit_body.py --payload      state every splat enemy's hitBody in the art pack's payload, from its gaussians body
+    splat_hit_body.py --bodies       print each bound mobile's body as drawn, to author or check its template's body
 
 splat-enemies.py states a character's hitBody as it writes it; --payload refits them all after this fit changes.
 """
@@ -187,14 +189,30 @@ def state_payload():
     for cid, character in characters.items():
         body = pack.parent.parent.parent / character['bodies']['gaussians']['path']
         character['hitBody'] = fit(body)
-        character['restSize'] = rest_size(body, character['hitBody'])
         print(f'{cid}: {len(character["hitBody"])} boxes')
     payload_path.write_text(json.dumps(payload, indent=1, ensure_ascii=False) + '\n')
+
+
+def print_bodies():
+    """Each bound mobile's body in the bind pose at the size it is drawn, in metres; a mobile drawn per gender gives each."""
+    pack = Path(__file__).resolve().parents[5] / 'content/worldrpg/packs/daggerfall.art-replacements'
+    characters = json.loads((pack / 'payload.json').read_text())['artReplacements']['splatEnemies']['characters']
+    for cid, character in characters.items():
+        if not character.get('hitBody') or not character.get('bindings'):
+            continue
+        body = pack.parent.parent.parent / character['bodies']['gaussians']['path']
+        scale = character.get('scale', 1)
+        half_width, half_depth, height = (round(value * scale, 2) for value in rest_size(body, character['hitBody']))
+        for binding in character['bindings']:
+            print(json.dumps({'mobileId': binding['mobileId'], 'gender': binding.get('gender'), 'character': cid,
+                              'body': {'halfWidth': half_width, 'halfDepth': half_depth, 'height': height}}))
 
 
 if __name__ == '__main__':
     if sys.argv[1:] == ['--payload']:
         state_payload()
+    elif sys.argv[1:] == ['--bodies']:
+        print_bodies()
     elif len(sys.argv) == 2:
         print(json.dumps(fit(sys.argv[1]), indent=1))
     else:

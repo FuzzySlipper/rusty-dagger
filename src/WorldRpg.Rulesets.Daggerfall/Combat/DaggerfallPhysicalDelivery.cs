@@ -119,5 +119,12 @@ internal interface IDaggerfallPhysicalHarmOperations
     void ApplyConnectedHarm(AttackRequest request, long target, PreparedPhysicalAttack attack, FactBuffer<IProductFact> facts);
 }
 
-/// <summary>Where an actor strikes from (its eye) and the direction it faces or aims.</summary>
-internal readonly record struct DaggerfallStrikePose(Vector3 Eye, Vector3 Forward);
+/// <summary>
+/// Where an actor strikes from (its eye, over its middle), the direction it faces or aims, and how far ahead of its eye its
+/// body fronts: its blow reaches that much further, and its shots leave from its <see cref="Muzzle"/> there.
+/// </summary>
+internal readonly record struct DaggerfallStrikePose(Vector3 Eye, Vector3 Forward, float Front = 0F)
+{
+    /// <summary>Where its shots leave from: its eye, carried forward to the front of its body.</summary>
+    internal Vector3 Muzzle => Eye + Forward * Front;
+}

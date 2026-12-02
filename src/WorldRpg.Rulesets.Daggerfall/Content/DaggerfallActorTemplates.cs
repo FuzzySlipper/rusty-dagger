@@ -161,6 +161,7 @@ internal sealed record DaggerfallActorCapabilities(
     ActorMovementMedium Movement = ActorMovementMedium.Ground,
     float Hover = 0F,
     bool Perches = false,
+    DaggerfallActorBody? Body = null,
     bool CanOpenDoors = false,
     bool SeesThroughInvisibility = false,
     bool CastsMagic = false,
@@ -1161,6 +1162,17 @@ internal static partial class DaggerfallBaseContent
         bool perches = OptionalBool(el, "perches");
         if (perches && hover <= 0d)
             diagnostics.Add($"Actor template '{id}' perches, which only a flyer that hovers does.");
+        // The room its body takes, its gameplay size however it is drawn (#11354); none keeps the shared body.
+        DaggerfallActorBody? body = null;
+        if (el.TryGetProperty("body", out JsonElement bodyEl) && bodyEl.ValueKind != JsonValueKind.Null)
+        {
+            DaggerfallActorBody read = bodyEl.ValueKind == JsonValueKind.Object
+                ? new((float)(OptionalNumber(bodyEl, "halfWidth", diagnostics) ?? 0d), (float)(OptionalNumber(bodyEl, "halfDepth", diagnostics) ?? 0d),
+                    (float)(OptionalNumber(bodyEl, "height", diagnostics) ?? 0d))
+                : default;
+            if (read.IsValid) body = read;
+            else diagnostics.Add($"Actor template '{id}' needs a body's halfWidth and halfDepth above 0 and up to {DaggerfallActorBody.MaximumSpan} m, and its height up to {DaggerfallActorBody.MaximumHeight} m.");
+        }
 
         DaggerfallEnemyGroup enemyGroup = ParseEnum(OptionalText(el, "enemyGroup", diagnostics) ?? "none", id, "enemyGroup", diagnostics, static s => s switch
         {
@@ -1291,6 +1303,7 @@ internal static partial class DaggerfallBaseContent
             Movement: movement,
             Hover: (float)hover,
             Perches: perches,
+            Body: body,
             CanOpenDoors: OptionalBool(el, "canOpenDoors"),
             SeesThroughInvisibility: OptionalBool(el, "seesThroughInvisibility"),
             CastsMagic: OptionalBool(el, "castsMagic"),

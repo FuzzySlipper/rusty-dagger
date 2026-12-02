@@ -39,22 +39,6 @@ public readonly record struct EnemySplatDrawn(Appearance Appearance, float Scale
 public readonly record struct SplatHitBox(uint Joint, string Bone, Vector3 Centre, Quaternion Rotation, Vector3 HalfExtents);
 
 /// <summary>
-/// How much room a splat figure's body takes standing at rest, in its own units: half its width (X) and depth (Z) about
-/// its feet, and its height above them.
-/// </summary>
-public readonly record struct SplatBodySize(float HalfWidth, float HalfDepth, float Height)
-{
-    /// <summary>This size drawn at <paramref name="scale"/>.</summary>
-    public SplatBodySize Scaled(float scale) => new(HalfWidth * scale, HalfDepth * scale, Height * scale);
-
-    /// <summary>
-    /// How far its body spans from its feet across the floor: a beast's length ahead, or a giant's arms out to the side
-    /// as it stands at rest, which a swing carries ahead of it.
-    /// </summary>
-    public float Span => MathF.Max(HalfWidth, HalfDepth);
-}
-
-/// <summary>
 /// How a body lay when it came to rest: each of its joints' placement in its own model space, by joint name, so it is
 /// drawn there again without falling again.
 /// </summary>
@@ -91,7 +75,6 @@ public sealed record EnemySplatFigure(
     SplatSkirtRig? Skirt = null,
     float Scale = 1F,
     IReadOnlyList<SplatHitBox>? HitBody = null,
-    SplatBodySize? RestSize = null,
     IReadOnlyList<string>? JointNames = null,
     SplatRagdollRig? Ragdoll = null)
 {
@@ -389,11 +372,6 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
 
     /// <summary>Whether the enemy was drawn as a splat figure in the last snapshot.</summary>
     public bool Drawn(long actor) => !disposed && drawnAs.ContainsKey(actor);
-
-    /// <summary>The room the enemy's body takes at rest, as drawn at its scale, or null when it isn't drawn as a splat or has no hit body.</summary>
-    public SplatBodySize? Size(long actor) =>
-        !disposed && drawnAs.TryGetValue(actor, out ulong id) && shown.TryGetValue(id, out EnemyInstance? entry)
-            && entry.Figure.RestSize is { } rest ? rest.Scaled(entry.Figure.Scale) : null;
 
     /// <summary>The boxes placed on the joints of a drawn pose, and the world box that holds them.</summary>
     public static PosedActorBody Pose(IReadOnlyList<SplatHitBox> boxes, ReadOnlySpan<JointPose> joints)

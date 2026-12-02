@@ -3,7 +3,6 @@ using Rusty.Engine;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Combat;
 using WorldRpg.Kit.Controls;
-using WorldRpg.Kit.Presentation;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Modules.Combat;
 
@@ -24,12 +23,13 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <param name="isSameSide">Whether two actors fight on the same side or allied factions.</param>
 internal sealed class DaggerfallStrikeAim(ActorsState actors, Func<WorldPoint?> playerPosition, Func<Vector3> look, float eyeHeight,
     ActorContact contact, Func<CharacterStepEnvironment?> environment, double aimRange, Func<long, bool> isPlayerAlly, Func<long, bool> isCivilian,
-    Func<long, long, bool>? isSameSide = null, Func<long, SplatBodySize?>? drawnBody = null)
+    Func<long, long, bool>? isSameSide = null, Func<long, DaggerfallActorBody?>? bodies = null)
 {
     /// <summary>
     /// Where an actor strikes or looses from and which way it faces: the player from the camera eye along
-    /// the current look, a site actor from near the top of its body along its heading, and one drawn as a splat character
-    /// from as far ahead as its body spans, so a big creature's blow carries its reach from the edge of its body (#11354).
+    /// the current look, a site actor from near the top of its body along its heading. One whose template authors a body
+    /// fronts it by as far as its body spans: its blow carries its reach on from that front and its shots leave from it,
+    /// while what stands within its span is still in its blow's way (#11354).
     /// </summary>
     internal DaggerfallStrikePose? StrikePose(long actor)
     {
@@ -39,8 +39,8 @@ internal sealed class DaggerfallStrikeAim(ActorsState actors, Func<WorldPoint?> 
                 : null;
         if (!actors.TryGet(actor, out ActorState site) || site.IsDefeated) return null;
         Vector3 forward = ActorHeading.Forward(site.HeadingYawRadians);
-        return new(site.Position.ToVector() + Vector3.UnitY * (DaggerfallContactBody.Envelope.Height * DaggerfallContactBody.EyeFraction)
-            + forward * (drawnBody?.Invoke(actor)?.Span ?? 0F), forward);
+        return new(site.Position.ToVector() + Vector3.UnitY * (DaggerfallContactBody.Envelope.Height * DaggerfallContactBody.EyeFraction),
+            forward, bodies?.Invoke(actor)?.Span ?? 0F);
     }
 
     /// <summary>
