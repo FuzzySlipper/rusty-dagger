@@ -264,7 +264,8 @@ internal sealed partial class DaggerfallSession
             _camera = new FirstPersonCameraSystem(engine.CameraView, assembled.PlayerControl, tuning.Camera);
             partiallyConstructed.Add(_camera);
             DaggerfallActorSight sight = new(authored, definitions, () => _sites.Projection.Inputs, (float)tuning.Camera.EyeHeight,
-                _spatial.CurrentController.Shape.StandingHeight * .5F, id => _sight.PersonHeight(id), this);
+                _spatial.CurrentController.Shape.StandingHeight * .5F, id => _sight.PersonHeight(id), this,
+                actor => _enemySplats?.Size(actor));
             TargetingService targeting = new(engine.Perception, _spatial, actors,
                 new DaggerfallTargetingPolicy(authored, tuning.MeleeTargeting, sight, npcs.IsGameplayActive));
             CombatResolution combatRules = new();
@@ -515,7 +516,8 @@ internal sealed partial class DaggerfallSession
                 _tuning.Camera.EyeHeight, _contact, () => _sites?.Exterior.CharacterEnvironment(assembled.PlayerControl.Motion), _tuning.Attacks.AimRange,
                 IsPlayerAllied,
                 actor => actors.TryGet(actor, out ActorState target) && target.Actor.TryGet<ActorHarmPolicy>(out ActorHarmPolicy? harm) && harm.IsLawProtectedCivilian,
-                (attacker, target) => definitions.CreatureFactions.AreAllies(EffectiveActorTeam(attacker), EffectiveActorTeam(target)));
+                (attacker, target) => definitions.CreatureFactions.AreAllies(EffectiveActorTeam(attacker), EffectiveActorTeam(target)),
+                actor => _enemySplats?.Size(actor));                                               // Combat: a drawn body strikes from its front
             StrikeFeel = new DaggerfallStrikeFeel(_tuning.Attacks.Strike, _camera, () => _engine.GameplayTime.Read().Rate);
             _activities = new DaggerfallActorActivities(_tuning.Activity, actors, _random,
                 id => _sites?.Appearances.Select(appearance => appearance.ClassicSprite(id)).FirstOrDefault(sprite => sprite is not null));

@@ -94,6 +94,12 @@ public sealed class DaggerfallEnemySplatSwitchTests
         sw.Settle();
         Assert.Equal(enemies.Characters["creature-016"].Bodies["gaussians"].Path, animation.OpenedPaths[0]);
         Assert.Equal("combat-idle", animation.Playbacks[^1].Clip);
+        // Its strikes stay over its feet: a fitted strike keeps only its pelvis's rise and fall, while a move walks in place
+        // and an idle keeps its sway (#11354).
+        float k = enemies.Characters["creature-016"].Fits["attack-sword-2"].Scale;
+        Assert.Equal(new Vector3(0F, k, 0F), animation.Fits.First(fit => fit.Clip == "attack-sword-2").Scale);
+        Assert.Equal(0F, animation.Fits.First(fit => fit.Clip == "run-sword").Scale.Z);
+        Assert.NotEqual(0F, animation.Fits.First(fit => fit.Clip == "combat-idle").Scale.Z);
 
         Assert.NotNull(sw.Show(400, 40, 16, null, null, Doing(ActorActivityKind.Strike, 1), false, null, null));
         sw.Publishing();

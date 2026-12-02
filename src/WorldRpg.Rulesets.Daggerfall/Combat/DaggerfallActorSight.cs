@@ -1,6 +1,7 @@
 using System.Numerics;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Combat;
+using WorldRpg.Kit.Presentation;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Rulesets.Daggerfall.Content;
 
@@ -22,23 +23,41 @@ namespace WorldRpg.Rulesets.Daggerfall.Modules.Combat;
 /// <param name="playerBody">How far above its feet the player's body's middle is.</param>
 /// <param name="personSightHeight">Where a walking person is sighted, above its feet, or null.</param>
 /// <param name="posed">The actors drawn on a skeleton, sighted where their bodies are posed.</param>
+/// <param name="drawnBody">The room an actor drawn as a splat character takes at rest, at the size it is drawn.</param>
 internal sealed class DaggerfallActorSight(IReadOnlyDictionary<long, DaggerfallActorDefinition> definitions, DaggerfallDefinitions catalog,
     Func<DaggerfallSiteProfile> currentInputs, float playerEye, float playerBody, Func<long, double?>? personSightHeight = null,
-    IPosedActorBodies? posed = null) : IActorSight
+    IPosedActorBodies? posed = null, Func<long, SplatBodySize?>? drawnBody = null) : IActorSight
 {
     /// <summary>A walker's eye, as a share of its sprite's height above the floor.</summary>
     private const float EyeShare = .9F;
 
     /// <summary>
     /// Between an actor and the one it watches, both ends rise by the same height, the lower of the watcher's eye and
-    /// the middle of the body it watches: the line clears the floor between them, while the distance and the facing
-    /// along it stay those between the poses, which reach and the senses are tuned to.
+    /// the middle of the body it watches: the line clears the floor between them, while the facing along it stays the
+    /// poses'. A body drawn as a splat character sees from as far ahead as its body spans and is seen at its flank, so
+    /// the distance along the line, which reach and the senses are tuned to, runs between the bodies as drawn: a big
+    /// creature closes to strike from the edge of its body, not its middle (#11354).
     /// </summary>
     public (Vector3 From, Vector3 To) Line(long observer, WorldPoint from, long target, WorldPoint to)
     {
         Vector3 lift = Vector3.UnitY * MathF.Min(EyeLift(observer, from), BodyLift(target, to));
-        return (from.ToVector() + lift, to.ToVector() + lift);
+        Vector3 start = from.ToVector(), end = to.ToVector();
+        Vector2 across = new(end.X - start.X, end.Z - start.Z);
+        float apart = across.Length();
+        float front = drawnBody?.Invoke(observer)?.Span ?? 0F, flank = drawnBody?.Invoke(target)?.HalfWidth ?? 0F;
+        if (observer != target && apart > Untouched && front + flank > 0F)
+        {
+            // The bodies' fronts never cross: they keep at least a hand apart along the line.
+            float share = MathF.Min(1F, MathF.Max(0F, apart - Untouched) / (front + flank));
+            Vector3 way = new(across.X / apart, 0F, across.Y / apart);
+            start += way * (front * share);
+            end -= way * (flank * share);
+        }
+        return (start + lift, end + lift);
     }
+
+    /// <summary>How far apart two bodies' fronts stay along a sight line however far they reach, in metres.</summary>
+    private const float Untouched = .1F;
 
     /// <summary>Where an actor looks from, standing at <paramref name="feet"/>: the player's attack and its looting look from here.</summary>
     internal Vector3 Eye(long durableId, WorldPoint feet) => feet.ToVector() + Vector3.UnitY * EyeLift(durableId, feet);

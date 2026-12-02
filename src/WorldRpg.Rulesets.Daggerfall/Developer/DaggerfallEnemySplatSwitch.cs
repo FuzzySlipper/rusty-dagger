@@ -295,8 +295,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
                         if (!art.Clips.TryGetValue(clipName, out DaggerfallArtFile? clipFile)) continue;
                         RenderResource pack = Pack(engine, clipFile);
                         engine.AssociateAnimationClipPackByJointNames(new(body, pack, art.Producer, art.License));
-                        engine.FitAnimationClipTranslation(new(body, pack, clipName, art.Joint,
-                            fit.Speed is null ? new(fit.Scale) : new(fit.Scale, fit.Scale, 0F), new(0F, fit.Lift, 0F)));
+                        engine.FitAnimationClipTranslation(new(body, pack, clipName, art.Joint, FitScale(clipName, fit), new(0F, fit.Lift, 0F)));
                     }
                 }
                 Dictionary<string, string> boundClips = engine.ReadClips(body).ToArray().ToDictionary(c => c.Name, c => c.Id, StringComparer.Ordinal);
@@ -380,6 +379,16 @@ internal sealed class DaggerfallEnemySplatSwitch(
         }
         return placed;
     }
+
+    /// <summary>
+    /// How a fitted clip's pelvis travel scales: a move walks in place (the actor carries it forward), and a strike stays
+    /// over its feet too, since the actor never moves while it swings: the shared sword clips step up to 2.7 m forward,
+    /// which a big figure carried through the player it struck (#11354). Every other clip keeps its travel.
+    /// </summary>
+    private static Vector3 FitScale(string clip, DaggerfallSplatClipFit fit) =>
+        fit.Speed is not null ? new(fit.Scale, fit.Scale, 0F)
+        : clip.StartsWith("attack", StringComparison.Ordinal) ? new(0F, fit.Scale, 0F)
+        : new(fit.Scale);
 
     /// <summary>The room a body's hit boxes take at rest, about its feet at the model's origin.</summary>
     private static SplatBodySize RestSize(PosedActorBody rest) =>

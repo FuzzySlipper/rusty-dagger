@@ -46,6 +46,12 @@ public readonly record struct SplatBodySize(float HalfWidth, float HalfDepth, fl
 {
     /// <summary>This size drawn at <paramref name="scale"/>.</summary>
     public SplatBodySize Scaled(float scale) => new(HalfWidth * scale, HalfDepth * scale, Height * scale);
+
+    /// <summary>
+    /// How far its body spans from its feet across the floor: a beast's length ahead, or a giant's arms out to the side
+    /// as it stands at rest, which a swing carries ahead of it.
+    /// </summary>
+    public float Span => MathF.Max(HalfWidth, HalfDepth);
 }
 
 /// <summary>
