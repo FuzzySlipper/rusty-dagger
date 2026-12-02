@@ -616,9 +616,11 @@ internal sealed class DaggerfallEnemyBehaviorModule
             _lastTargetDistances.Remove(actor.DurableId);
         }
         bool actionAlreadyAdmitted = _admittedActions.Contains(actor.DurableId);
+        // A perched flyer acts only once it is up: it takes off first, and its first strike or cast follows (#11353).
+        bool grounded = _perches?.Grounded(actor, generation, simulationStep) == true;
         DaggerfallEnemyActionChoice choice = tactic.Act(new(actor, target.Value, pursuit.Visibility, SensesOf(actor.DurableId, target.Value.DurableId),
-            targetRateOfApproach, !actionAlreadyAdmitted, Lane(actor, target.Value), generation, simulationStep, deltaSeconds), _gates);
-        bool magicAdmitted = !actionAlreadyAdmitted && choice.Spell is { } spell && _cast!(spell, generation, simulationStep, _gates);
+            targetRateOfApproach, !actionAlreadyAdmitted && !grounded, Lane(actor, target.Value), generation, simulationStep, deltaSeconds), _gates);
+        bool magicAdmitted = !actionAlreadyAdmitted && !grounded && choice.Spell is { } spell && _cast!(spell, generation, simulationStep, _gates);
         bool struck = false;
         // The donor chooses a single action: an admitted spell owns this update's action window,
         // whether or not a strike was chosen or could be, and vetoes the delayed physical swing.
@@ -635,6 +637,8 @@ internal sealed class DaggerfallEnemyBehaviorModule
             _gates?.Add(new("attack", "physical", DaggerfallGateOutcome.Refused, IneligibleReason(), MotorValues()));
         else if (actionAlreadyAdmitted)
             _gates?.Add(new("attack", "physical", DaggerfallGateOutcome.Refused, "action-taken-this-update"));
+        else if (grounded)
+            _gates?.Add(new("attack", "physical", DaggerfallGateOutcome.Refused, "taking-off"));
         else if (magicAdmitted)
             _gates?.Add(new("attack", "physical", DaggerfallGateOutcome.Refused, "spell-took-action"));
         // An enemy that is still swinging or recovering simply waits: its pacing is not a refused

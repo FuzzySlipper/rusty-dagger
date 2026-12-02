@@ -329,6 +329,59 @@ public sealed class EnemyCombatSessionTests
         Assert.Equal(ActorActivityKind.Idle, enemy.Activity.At(1, after).Kind);
     }
 
+    /// <summary>
+    /// Den #11353, R11353-1: a perched flyer whose target appears within its reach takes off first and strikes only once its
+    /// take-off has played, so no admitted strike is ever drawn over by the take-off.
+    /// </summary>
+    [Fact]
+    public void A_perched_flyer_with_its_target_in_reach_takes_off_before_it_strikes()
+    {
+        string root = TestData.RepositoryRoot;
+        DaggerfallDefinitions definitions = TestPayload.Definitions;
+        DaggerfallSiteProfile inputs = ReadInputs(root);
+        List<string> releases = [];
+        ContentFake content = new(releases);
+        PopulateContent(content, inputs);
+        SpatialFake spatial = SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases);
+        spatial.KeepPosition = true;
+        PerceptionFake perception = PerceptionFake.Create();
+        AppearanceFake appearance = new(releases);
+        EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, appearance, perception.Service);
+        DaggerfallTuning tuning = DaggerfallTuning.Defaults with { Flight = new(.05d, .5d, .1d) };
+        using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, new(definitions, inputs, tuning));
+        WorldPoint playerPosition = session.State.PlayerControl.Position ?? throw new InvalidOperationException("The test session has no player position.");
+        long batId = session.SpawnActor("giant-bat", new ActorPose(playerPosition with { Z = playerPosition.Z - 1f }, 0f));
+        ActorState bat = session.State.Actors.Get(batId);
+        session.Touches(DaggerfallActorIdentity.PlayerEntityId);
+
+        // Unseen, it rests until it perches.
+        ulong step = 0;
+        for (int i = 0; i < 12; i++) session.Update(new ProductUpdate(OuterUpdate(++step), []));
+        Assert.Equal(ActorActivityKind.Perch, bat.Activity.At(1, step).Kind);
+
+        // Its target appears within reach: it takes off, with no strike admitted while it rises.
+        perception.Receipt = Receipt(new PerceptionPair(checked((ulong)batId), 1, 1d, 1d, PerceptionPairKind.Visible, 1d));
+        session.Update(new ProductUpdate(OuterUpdate(++step), []));
+        ActorActivity takeOff = bat.Activity.At(1, step);
+        Assert.Equal(ActorActivityKind.TakeOff, takeOff.Kind);
+        for (; step < takeOff.StartedStep + takeOff.Steps - 1;)
+        {
+            session.Update(new ProductUpdate(OuterUpdate(++step), []));
+            Assert.Null(bat.Attack.Pending);
+            Assert.Equal(ActorActivityKind.TakeOff, bat.Activity.At(1, step).Kind);
+        }
+
+        // Up, its first strike follows, drawn as the strike it is.
+        ulong struckAt = 0;
+        for (int i = 0; i < 30 && struckAt == 0; i++)
+        {
+            session.Update(new ProductUpdate(OuterUpdate(++step), []));
+            if (bat.Attack.Pending is not null) struckAt = step;
+        }
+        Assert.NotEqual(0UL, struckAt);
+        Assert.Equal(ActorActivityKind.Strike, bat.Activity.At(1, struckAt).Kind);
+    }
+
     /// <summary>Den #11228: an enemy rests moving while pursuit walks it somewhere and idle while it stands; death is its own line.</summary>
     [Theory]
     [InlineData("Chase", ActorActivityKind.Move)]

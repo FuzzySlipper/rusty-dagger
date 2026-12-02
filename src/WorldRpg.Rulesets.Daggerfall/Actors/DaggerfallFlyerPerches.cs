@@ -37,6 +37,13 @@ internal sealed class DaggerfallFlyerPerches(Func<long, bool> perches, Daggerfal
     internal bool Perched(long actorId) => _perched.Contains(actorId);
 
     /// <summary>
+    /// Whether <paramref name="actor"/> is down, or still taking off at <paramref name="step"/>: it strikes and casts only
+    /// once its take-off has played, so its first action follows the take-off rather than being drawn over by it.
+    /// </summary>
+    internal bool Grounded(ActorState actor, ulong generation, ulong step) =>
+        _perched.Contains(actor.DurableId) || actor.Activity.At(generation, step).Kind == ActorActivityKind.TakeOff;
+
+    /// <summary>
     /// Counts <paramref name="actor"/>'s rest after its decision this step (<paramref name="decided"/>, with its target
     /// <paramref name="inSight"/> or not), and lands or launches it.
     /// </summary>
