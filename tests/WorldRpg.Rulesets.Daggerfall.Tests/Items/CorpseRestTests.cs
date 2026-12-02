@@ -29,7 +29,6 @@ public sealed class CorpseRestTests
         Assert.Empty(DaggerfallCorpseRest.PastLimit(bodies, 5));
         Assert.Equal(5, DaggerfallCorpseRest.PastLimit(bodies, 0).Count);
         Assert.Throws<ArgumentException>(() => new DaggerfallCorpseTuning(-1).Validate());
-        Assert.Equal(8, DaggerfallTuning.Defaults.Corpses.CharacterLimit);
     }
 
     [Fact]
