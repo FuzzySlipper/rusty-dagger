@@ -27,7 +27,7 @@ internal sealed class DaggerfallActivationSight(
     /// <summary>Where a corpse is sighted and reached: the middle of its body as it lies, or of its lying sprite above the floor contact.</summary>
     internal WorldPoint Corpse(ActorState actor)
     {
-        if (posed?.Posed(actor.DurableId) is { } body) return WorldPoint.From(body.Centre);
+        if (posed?.Posed(actor.DurableId) is { } body) return WorldPoint.From(body.Core);
         if (ActorSprite(actor, inputs()) is not { } sprite) return actor.Position;
         float height = (sprite.Corpse ?? sprite).Size.Y;
         return WorldPoint.From(actor.Position.ToVector() + (Vector3.UnitY * (height * .5F)));
@@ -40,7 +40,7 @@ internal sealed class DaggerfallActivationSight(
     /// </summary>
     internal double? PersonHeight(long id)
     {
-        if (posed?.Posed(id) is { } body && actors.TryGet(id, out ActorState? drawn)) return body.Centre.Y - drawn.Position.Y;
+        if (posed?.Posed(id) is { } body && actors.TryGet(id, out ActorState? drawn)) return body.Core.Y - drawn.Position.Y;
         DaggerfallSiteProfile site = inputs();
         if (npcs.TryGet(id, out DaggerfallNpc? npc)
             && site.BillboardSprites.TryGetValue((npc.Appearance.BillboardArchive, npc.Appearance.BillboardRecord), out NormalizedBillboardSprite? billboard))

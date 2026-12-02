@@ -37,6 +37,8 @@ public sealed class SplatHitBodyTests
         AssertNear(new Vector3(-.8f, 1f, -.3f), body.Minimum);
         AssertNear(new Vector3(.4f, 1.4f, .3f), body.Maximum);
         Assert.Equal("forewing_L", body.Bone(2));
+        // Aimed at its bulkiest part, the pelvis, not the middle of the box around its pelvis and wing.
+        Assert.Equal(pelvis.Pose.Translation, body.Core);
         Assert.Null(body.Bone(3));
     }
 

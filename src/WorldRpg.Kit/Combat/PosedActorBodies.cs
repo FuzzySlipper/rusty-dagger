@@ -12,8 +12,24 @@ public readonly record struct PosedBodyPart(uint Part, string Bone, SpatialShape
 /// <summary>An actor's body as it is drawn now on its skeleton: the parts a strike meets, and the box that holds them all.</summary>
 public sealed record PosedActorBody(IReadOnlyList<PosedBodyPart> Parts, Vector3 Minimum, Vector3 Maximum)
 {
-    /// <summary>The middle of the box that holds the body.</summary>
-    public Vector3 Centre => (Minimum + Maximum) * .5f;
+    /// <summary>
+    /// Where the body is aimed at and sighted: the middle of its bulkiest part (a torso, a bat's body), which the middle
+    /// of the box that holds it all can miss (the air between a bat's raised wings).
+    /// </summary>
+    public Vector3 Core
+    {
+        get
+        {
+            PosedBodyPart bulkiest = Parts[0];
+            float most = -1f;
+            foreach (PosedBodyPart part in Parts)
+            {
+                Vector3 half = part.Shape.HalfExtents;
+                if (half.X * half.Y * half.Z > most) (bulkiest, most) = (part, half.X * half.Y * half.Z);
+            }
+            return bulkiest.Pose.Translation;
+        }
+    }
 
     /// <summary>The bone of the part a contact names, or null for a part this body doesn't have.</summary>
     public string? Bone(uint part)

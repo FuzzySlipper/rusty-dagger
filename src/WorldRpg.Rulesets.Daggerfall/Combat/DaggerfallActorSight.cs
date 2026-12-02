@@ -43,15 +43,15 @@ internal sealed class DaggerfallActorSight(IReadOnlyDictionary<long, DaggerfallA
     /// <summary>Where an actor looks from, standing at <paramref name="feet"/>: the player's attack and its looting look from here.</summary>
     internal Vector3 Eye(long durableId, WorldPoint feet) => feet.ToVector() + Vector3.UnitY * EyeLift(durableId, feet);
 
-    /// <summary>Where an actor is looked at, standing at <paramref name="feet"/>: the middle of its body, as posed when it is drawn so.</summary>
+    /// <summary>Where an actor is looked at, standing at <paramref name="feet"/>: the middle of its body, its bulkiest part as posed when it is drawn so.</summary>
     internal Vector3 Body(long durableId, WorldPoint feet) =>
-        posed?.Posed(durableId) is { } body ? body.Centre : feet.ToVector() + Vector3.UnitY * BodyLift(durableId, feet);
+        posed?.Posed(durableId) is { } body ? body.Core : feet.ToVector() + Vector3.UnitY * BodyLift(durableId, feet);
 
     private float EyeLift(long durableId, WorldPoint feet) =>
         posed?.Posed(durableId) is { } body ? (body.Maximum.Y - (float)feet.Y) * EyeShare : EyeLift(durableId);
 
     private float BodyLift(long durableId, WorldPoint feet) =>
-        posed?.Posed(durableId) is { } body ? body.Centre.Y - (float)feet.Y : BodyLift(durableId);
+        posed?.Posed(durableId) is { } body ? body.Core.Y - (float)feet.Y : BodyLift(durableId);
 
     /// <summary>
     /// How far above its feet an actor looks from. A person with no mobile (a townsperson hired or sent to guard a convoy,
