@@ -3,6 +3,7 @@ using Rusty.Engine;
 using Rusty.Engine.Debugging;
 using WorldRpg.Kit;
 using WorldRpg.Kit.Actors;
+using WorldRpg.Kit.Combat;
 using WorldRpg.Kit.Presentation;
 using WorldRpg.Rulesets.Daggerfall.Content;
 
@@ -13,7 +14,8 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// classic directional sprites, supporting live variant switching (<c>gaussians</c>, <c>core</c>, <c>cards</c>,
 /// <c>cards-core</c>, <c>hybrid</c>: the splats over a skinned base mesh), classic sprite fallback (<c>enemies.splat off</c>),
 /// and developer clip inspection. They draw their hybrid bodies where they have one while the tuning's
-/// <c>splatPeople.hybrid</c> says so, and their gaussians otherwise, in the tuning's look for each.
+/// <c>splatPeople.hybrid</c> says so, and their gaussians otherwise, in the tuning's look for each. Each drawn one is hit
+/// by the boxes on its joints where its skeleton was drawn (<see cref="Posed"/>); a sprite keeps its actor's box.
 /// </summary>
 internal sealed class DaggerfallEnemySplatSwitch(
     DaggerfallSplatEnemies? splats,
@@ -23,13 +25,13 @@ internal sealed class DaggerfallEnemySplatSwitch(
     DaggerfallSplatPeopleTuning tuning,
     Func<bool> refreshed,
     Action<string> warn)
-    : IEnemySplatCrowd, IDisposable, IDeveloperEnemySplatCommands
+    : IEnemySplatCrowd, IPosedActorBodies, IDisposable, IDeveloperEnemySplatCommands
 {
     private static readonly Transform Unplaced = new(Vector3.Zero, Quaternion.Identity, Vector3.One);
     private static readonly string[] Variants = ["gaussians", "core", "cards", "cards-core", Hybrid];
     private const string Hybrid = "hybrid";
 
-    private readonly Dictionary<(string Id, string Variant), (RenderResource Body, SplatSkirtRig? Skirt, Dictionary<string, string> Clips)> bodies = [];
+    private readonly Dictionary<(string Id, string Variant), (RenderResource Body, SplatSkirtRig? Skirt, Dictionary<string, string> Clips, SplatHitBox[]? HitBody, SplatBodySize? RestSize)> bodies = [];
     private readonly Dictionary<(string Id, string Variant, string LiveryKey), (Appearance Appearance, EnemySplatFigure Figure, Color? Tint)> characters = [];
     private readonly Dictionary<string, RenderResource> packs = new(StringComparer.Ordinal);
     private readonly HashSet<(string Id, string Variant)> broken = [];
@@ -70,6 +72,11 @@ internal sealed class DaggerfallEnemySplatSwitch(
     }
 
     public void Publishing() => crowd?.Publishing();
+
+    public PosedActorBody? Posed(long actor) => crowd?.Posed(actor);
+
+    /// <summary>The room the enemy's body takes standing at rest, as drawn, while it is drawn as a splat with a hit body.</summary>
+    internal SplatBodySize? Size(long actor) => crowd?.Size(actor);
 
     public void Advance(float seconds) => crowd?.Advance(seconds);
 
@@ -262,7 +269,9 @@ internal sealed class DaggerfallEnemySplatSwitch(
                 SplatSkirtRig? skirtRig = enemy.Skirt is { } worn
                     ? SplatSkirtRig.Resolve(worn, engine.ReadJoints(body).Span, engine.SampleModelJointPose(new(body, "", 0, "", 0, 0, false, Unplaced)).Span)
                     : null;
-                openedBody = (body, skirtRig, boundClips);
+                SplatHitBox[]? hitBody = HitBody(id, enemy, engine.ReadJoints(body).Span);
+                openedBody = (body, skirtRig, boundClips, hitBody, hitBody is null ? null
+                    : RestSize(EnemySplatCrowd.Pose(hitBody, engine.SampleModelJointPose(new(body, "", 0, "", 0, 0, false, Unplaced)).Span)));
                 bodies.Add(bodyKey, openedBody);
             }
             catch
@@ -295,7 +304,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
             string deathClip = Clip("death", idleClip);
             EnemySplatFigure figure = new($"{id} ({enemy.Name}) [{activeVariant}]", appearance,
                 idleClip, moveClip, attackClip, altAttackClip, castClip, bowClip, hurtClip, deathClip,
-                tuning.CrossfadeSeconds, moveRate, openedBody.Skirt, enemy.Scale);
+                tuning.CrossfadeSeconds, moveRate, openedBody.Skirt, enemy.Scale, openedBody.HitBody, openedBody.RestSize);
             characters.Add(cacheKey, (appearance, figure, tint));
             return figure;
         }
@@ -305,6 +314,38 @@ internal sealed class DaggerfallEnemySplatSwitch(
             throw;
         }
     }
+
+    /// <summary>
+    /// Its hit boxes on this body's joints; none, said once, when the art states none or names a joint the body lacks, so
+    /// it is hit as its actor's box.
+    /// </summary>
+    private SplatHitBox[]? HitBody(string id, DaggerfallSplatEnemy enemy, ReadOnlySpan<AnimationJointInfo> joints)
+    {
+        if (enemy.HitBody is not { Count: > 0 } boxes)
+        {
+            warn($"Splat enemy {id} states no hit body, so it is hit as its actor's box.");
+            return null;
+        }
+        SplatHitBox[] placed = new SplatHitBox[boxes.Count];
+        for (int index = 0; index < boxes.Count; index++)
+        {
+            DaggerfallSplatHitBox box = boxes[index];
+            int joint = -1;
+            for (int at = 0; at < joints.Length && joint < 0; at++)
+                if (string.Equals(joints[at].Id, box.Joint, StringComparison.Ordinal)) joint = at;
+            if (joint < 0)
+            {
+                warn($"Splat enemy {id}'s hit box {index} sits on joint {box.Joint}, which its body lacks, so it is hit as its actor's box.");
+                return null;
+            }
+            placed[index] = new SplatHitBox((uint)joint, box.Joint, box.Centre, box.Rotation, box.HalfExtents);
+        }
+        return placed;
+    }
+
+    /// <summary>The room a body's hit boxes take at rest, about its feet at the model's origin.</summary>
+    private static SplatBodySize RestSize(PosedActorBody rest) =>
+        new(MathF.Max(-rest.Minimum.X, rest.Maximum.X), MathF.Max(-rest.Minimum.Z, rest.Maximum.Z), rest.Maximum.Y);
 
     private void Finish(Appearance appearance, DaggerfallSplatEnemy enemy, string bodyVariant, Color? tint)
     {

@@ -89,7 +89,7 @@ internal sealed class DaggerfallContactDelivery(IDaggerfallPhysicalHarmOperation
         // The player's timed swing has already swept its arc through the hit window, and met whom it met.
         if (request.AttackerId == PlayerId && request.Delayed)
         {
-            if (ops.TakeSweptTarget() is long swept) Connect(request, attack, swept, facts);
+            if (ops.TakeSweptTarget() is { } swept) Connect(request, attack, swept.Target, facts, swept.Bone);
             else Whiff(request, attack, facts);
             return;
         }
@@ -99,7 +99,7 @@ internal sealed class DaggerfallContactDelivery(IDaggerfallPhysicalHarmOperation
         (SpatialShape swing, SpatialPose at) = DaggerfallContactVolume.Ahead(pose.Eye, pose.Forward, tuning.SwingWidth, tuning.SwingHeight, tuning.SwingDrop, reach);
         VolumeContact touched = ops.Contact.Volume(request.AttackerId, swing, at, pose.Eye, ops.ContactEnvironment(), Passes(admission));
         if (touched.Actors.Count == 0) { Whiff(request, attack, facts); return; }
-        foreach (ActorVolumeContact contact in touched.Actors) Connect(request, attack, contact.ActorId, facts);
+        foreach (ActorVolumeContact contact in touched.Actors) Connect(request, attack, contact.ActorId, facts, contact.Bone);
     }
 
     /// <summary>Takes a released projectile into flight; false when the impact is not a flight.</summary>
@@ -211,7 +211,7 @@ internal sealed class DaggerfallContactDelivery(IDaggerfallPhysicalHarmOperation
         switch (contact.Kind)
         {
             case ContactKind.Actor:
-                Connect(request, (PreparedPhysicalAttack)shot.Release.Attack, contact.ActorId!.Value, facts);
+                Connect(request, (PreparedPhysicalAttack)shot.Release.Attack, contact.ActorId!.Value, facts, contact.Bone);
                 return true;
             case ContactKind.World:
                 facts.Append(new RangedShotBlockedFact(request.AttackerId, request.TargetId ?? 0, request.Generation, request.SimulationStep));
@@ -224,10 +224,12 @@ internal sealed class DaggerfallContactDelivery(IDaggerfallPhysicalHarmOperation
     /// <summary>
     /// One blow that connected with <paramref name="targetId"/>: contact, negation before the roll, the
     /// damage roll with backstab and critical bonus (or the monster's landed slots), mitigation, then the
-    /// shared application.
+    /// shared application. A blow that met a body drawn on a skeleton says at which <paramref name="bone"/>, which gives
+    /// it nothing more (what a bone means is Patch's call).
     /// </summary>
-    private void Connect(AttackRequest request, PreparedPhysicalAttack attack, long targetId, FactBuffer<IProductFact> facts)
+    private void Connect(AttackRequest request, PreparedPhysicalAttack attack, long targetId, FactBuffer<IProductFact> facts, string? bone = null)
     {
+        if (bone is not null) facts.Append(new AttackMetBoneFact(request.AttackerId, targetId, bone, request.Generation, request.SimulationStep));
         DaggerfallAdmittedAttack admission = attack.Admission!;
         if (!ops.TryResolve(request.AttackerId, out Combatant attacker) || !ops.TryResolve(targetId, out Combatant target)) return;
         bool enemy = admission.EnemyAttack;

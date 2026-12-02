@@ -173,7 +173,7 @@ internal sealed class DaggerfallPlayerAttack(DaggerfallAttackTuning tuning, Dagg
         LastSwing = _swing ??= new SwingSweep(contact, DaggerfallActorIdentity.PlayerEntityId, tuning.Arc(_attack!, combat.PlayerWeaponSkill(), combat.PlayerWeaponTemplate()),
             passes: actor => aim.PassesThrough(actor, _harmsCivilians));
         if (_swing.Advance(pose.Eye, pose.Forward, (float)cycle, environment()) is not long struck) return false;
-        combat.SetSweptTarget(struck);
+        combat.SetSweptTarget(struck, _swing.Bone);
         return true;
     }
 

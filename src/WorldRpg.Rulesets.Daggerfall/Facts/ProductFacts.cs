@@ -94,6 +94,11 @@ internal sealed record AttackHitFact(long AttackerId, long TargetId, int Calcula
     /// <summary>The target's protection took the whole blow: it connected but cost no health.</summary>
     internal bool FullyAbsorbed => Mitigated.Absorbed > 0 && ActualHealthLost <= 0d;
 }
+/// <summary>
+/// A blow or shot met a body drawn on a skeleton at <paramref name="Bone"/>. Nothing reads a meaning into the bone yet:
+/// headshots or limb harm are Patch's call.
+/// </summary>
+internal sealed record AttackMetBoneFact(long AttackerId, long TargetId, string Bone, ulong OriginatingGeneration, ulong OriginatingSimulationStep) : IProductFact;
 /// <summary>A player's blow landed on a body: what it did to it, and whether it was one of the heavy ones.</summary>
 internal sealed record ActorStruckFact(long TargetId, DaggerfallStrikeReaction Reaction, bool Heavy, ulong OriginatingGeneration, ulong OriginatingSimulationStep) : IProductFact;
 /// <summary>The damage a target's mitigation took off one connected blow: deflected aside and absorbed by its protection.</summary>

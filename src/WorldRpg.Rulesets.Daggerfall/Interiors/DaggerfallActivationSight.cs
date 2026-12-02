@@ -1,6 +1,7 @@
 using System.Numerics;
 using Rusty.Engine;
 using WorldRpg.Kit.Actors;
+using WorldRpg.Kit.Combat;
 using WorldRpg.Kit.World;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Rulesets.Daggerfall.Content;
@@ -10,19 +11,23 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <summary>
 /// Where a body or a person is sighted for use, from the sprite sizes the active site's inputs carry. A visibility ray
 /// to where an actor stands or lies can end on, or under, the ground there and read as occluded from every side, as
-/// DaggerfallTargetingPolicy.AimPoint notes for grounded actors, so each is sighted at the middle of its sprite.
+/// DaggerfallTargetingPolicy.AimPoint notes for grounded actors, so each is sighted at the middle of its sprite. One drawn
+/// on a skeleton is sighted, and stands in others' sight, where its body is posed.
 /// </summary>
 /// <param name="inputs">The active site's inputs: its placed and mobile sprites and its people's billboards.</param>
 /// <param name="definitions">The roster's definition of each live actor, which names its mobile.</param>
+/// <param name="posed">The actors drawn on a skeleton.</param>
 internal sealed class DaggerfallActivationSight(
     Func<DaggerfallSiteProfile> inputs,
     DaggerfallNpcRegistry npcs,
     ActorsState actors,
-    IReadOnlyDictionary<long, DaggerfallActorDefinition> definitions)
+    IReadOnlyDictionary<long, DaggerfallActorDefinition> definitions,
+    IPosedActorBodies? posed = null)
 {
-    /// <summary>Where a corpse is sighted and reached: the middle of its lying sprite above the floor contact.</summary>
+    /// <summary>Where a corpse is sighted and reached: the middle of its body as it lies, or of its lying sprite above the floor contact.</summary>
     internal WorldPoint Corpse(ActorState actor)
     {
+        if (posed?.Posed(actor.DurableId) is { } body) return WorldPoint.From(body.Centre);
         if (ActorSprite(actor, inputs()) is not { } sprite) return actor.Position;
         float height = (sprite.Corpse ?? sprite).Size.Y;
         return WorldPoint.From(actor.Position.ToVector() + (Vector3.UnitY * (height * .5F)));
@@ -35,6 +40,7 @@ internal sealed class DaggerfallActivationSight(
     /// </summary>
     internal double? PersonHeight(long id)
     {
+        if (posed?.Posed(id) is { } body && actors.TryGet(id, out ActorState? drawn)) return body.Centre.Y - drawn.Position.Y;
         DaggerfallSiteProfile site = inputs();
         if (npcs.TryGet(id, out DaggerfallNpc? npc)
             && site.BillboardSprites.TryGetValue((npc.Appearance.BillboardArchive, npc.Appearance.BillboardRecord), out NormalizedBillboardSprite? billboard))
@@ -53,6 +59,11 @@ internal sealed class DaggerfallActivationSight(
         foreach (ActorState actor in actors.All)
         {
             if (actor.IsDefeated || actor.DurableId == DaggerfallActorIdentity.PlayerEntityId) continue;
+            if (posed?.Posed(actor.DurableId) is { } body)
+            {
+                colliders.Add(new SpatialEntityCollider(checked((ulong)actor.DurableId), body.Minimum, body.Maximum, 0, 0, true, false, false));
+                continue;
+            }
             (float halfWidth, float height) = BodyExtent(site, actor);
             Vector3 feet = actor.Position.ToVector();
             Vector3 reach = new(halfWidth, 0f, halfWidth);

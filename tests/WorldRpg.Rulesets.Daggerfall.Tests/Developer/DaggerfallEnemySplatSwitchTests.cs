@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json.Nodes;
 using Rusty.Engine;
 using WorldRpg.Kit.Actors;
+using WorldRpg.Kit.Combat;
 using WorldRpg.Kit.Presentation;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using Xunit;
@@ -341,6 +342,46 @@ public sealed class DaggerfallEnemySplatSwitchTests
         Assert.Null(sw.Show(402, 32, 146, "male", "npc-381", Doing(ActorActivityKind.Idle, 0), false, null, null));
         Assert.Null(sw.Show(403, 33, null, "male", null, Doing(ActorActivityKind.Idle, 0), false, null, null));
         Assert.NotNull(sw.Show(404, 34, 146, "male", null, Doing(ActorActivityKind.Idle, 0), false, null, null));
+    }
+
+    [Fact]
+    public void A_drawn_splat_enemy_is_hit_by_its_boxes_on_its_own_joints_where_it_was_drawn_and_a_sprite_by_its_box()
+    {
+        DaggerfallSplatEnemies enemies = Art().SplatEnemies!;
+        // Every shipped character states the boxes it is hit by.
+        Assert.All(enemies.Characters, pair => Assert.NotEmpty(pair.Value.HitBody ?? []));
+        DaggerfallSplatEnemy bat = enemies.Characters["creature-003"];
+        string[] bones = [.. bat.HitBody!.Select(box => box.Joint).Distinct()];
+        AnimationRecorder animation = AnimationRecorder.Create();
+        animation.Clips = [new("walk", "walk", 2F, true, 1)];
+        animation.Joints = [.. bones.Select((bone, at) => new AnimationJointInfo(bone, at == 0 ? uint.MaxValue : 0))];
+        List<string> warnings = [];
+        using DaggerfallEnemySplatSwitch sw = new(enemies, Shipped(enemies), () => animation.Service, () => new ContentFake([]),
+            DaggerfallSplatPeopleTuning.Default, () => true, warnings.Add);
+
+        Assert.NotNull(sw.Show(300, 30, 3, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
+        sw.Publishing();
+        sw.Settle();
+        Assert.Null(sw.Posed(30)); // Not yet drawn by the Engine.
+        Assert.Null(sw.Posed(31)); // Not drawn as a splat at all.
+
+        // The next update, drawn with every joint 2 m up: each box rides its own joint.
+        Transform up = new(new Vector3(0f, 2f, 0f), Quaternion.Identity, Vector3.One);
+        animation.Live = [.. bones.Select(_ => new JointPose(up, up))];
+        Assert.NotNull(sw.Show(300, 30, 3, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
+        sw.Publishing();
+        sw.Settle();
+        PosedActorBody? body = sw.Posed(30);
+        Assert.NotNull(body);
+        Assert.Equal(bat.HitBody!.Select(box => box.Joint), body.Parts.Select(part => part.Bone));
+        Assert.Equal(bat.HitBody![0].Centre + new Vector3(0f, 2f, 0f), body.Parts[0].Pose.Translation);
+        Assert.Empty(warnings);
+
+        sw.EnemiesSplat("off");
+        Assert.Null(sw.Show(300, 30, 3, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
+        sw.Publishing();
+        sw.Settle();
+        Assert.Null(sw.Posed(30));
     }
 
     private static DaggerfallEnemySplatSwitch Switch(DaggerfallSplatEnemies enemies, AnimationRecorder animation) =>

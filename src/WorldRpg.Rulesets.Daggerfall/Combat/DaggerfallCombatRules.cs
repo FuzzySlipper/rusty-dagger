@@ -51,7 +51,7 @@ internal sealed partial class DaggerfallCombatRules : IAttackRules<IProductFact>
     private readonly Func<int> _attackChanceModifier;
     private readonly DaggerfallAttackTuning _attackTuning;
     private string _playerAttack = DaggerfallAttackIds.Fast[0];
-    private long? _sweptTarget;
+    private (long Target, string? Bone)? _sweptTarget;
     private bool _playerFinisher;
     private readonly Func<long, bool> _targetUnaware;
     private readonly Action<long> _alertTarget;
@@ -249,8 +249,8 @@ internal sealed partial class DaggerfallCombatRules : IAttackRules<IProductFact>
     internal int? PlayerWeaponTemplate() => EquippedWeapon(PlayerId) is { } weapon
         ? _catalog.SourceTemplateFor(_catalog.RequireItem(new DaggerfallItemId(weapon.Definition.Value)))?.Index : null;
 
-    /// <summary>Records whom the player's sweep met, which the blow's impact takes.</summary>
-    internal void SetSweptTarget(long target) => _sweptTarget = target;
+    /// <summary>Records whom the player's sweep met, and the bone it met when the body is drawn on a skeleton, which the blow's impact takes.</summary>
+    internal void SetSweptTarget(long target, string? bone = null) => _sweptTarget = (target, bone);
 
     /// <summary>Names the attack the next player admission carries, from the attack clock.</summary>
     internal void SelectPlayerAttack(string attack, bool finisher = false, bool harmsCivilians = false) =>
@@ -871,9 +871,9 @@ internal sealed partial class DaggerfallCombatRules : IAttackRules<IProductFact>
         _strikes?.Land(request, target, attack, facts);
     void IDaggerfallPhysicalHarmOperations.DrainFatigue(AttackRequest request, long target, int damage, FactBuffer<IProductFact> facts) =>
         ApplyFatigueConsequence(request.AttackerId, target, damage, request.Generation, request.SimulationStep, facts);
-    long? IDaggerfallPhysicalHarmOperations.TakeSweptTarget()
+    (long Target, string? Bone)? IDaggerfallPhysicalHarmOperations.TakeSweptTarget()
     {
-        long? target = _sweptTarget;
+        (long Target, string? Bone)? target = _sweptTarget;
         _sweptTarget = null;
         return target;
     }

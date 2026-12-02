@@ -48,6 +48,9 @@ public sealed class SwingSweep(ActorContact contact, long source, SwingArc arc, 
     /// <summary>Every ray cast so far.</summary>
     public IReadOnlyList<SwingRay> Rays => _rays;
 
+    /// <summary>The bone the latest body met was met at, when that body is drawn on a skeleton.</summary>
+    public string? Bone { get; private set; }
+
     /// <summary>Sweeps on to <paramref name="cycle"/> (0 to 1) of the arc; the body met first, or null for none.</summary>
     public long? Advance(Vector3 eye, Vector3 forward, float cycle, CharacterStepEnvironment? environment = null)
     {
@@ -62,6 +65,7 @@ public sealed class SwingSweep(ActorContact contact, long source, SwingArc arc, 
             _rays.Add(new(eye, met.Kind == ContactKind.None ? to : met.Point, met.Kind));
             if (met.Kind != ContactKind.Actor || !_struck.Add(met.ActorId!.Value)) continue;
             _cycle = at;
+            Bone = met.Bone;
             return met.ActorId;
         }
         _cycle = cycle;

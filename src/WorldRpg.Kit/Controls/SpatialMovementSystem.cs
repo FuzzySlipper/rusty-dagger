@@ -413,19 +413,36 @@ public sealed class SpatialMovementSystem : IDisposable
     }
 
     /// <summary>
-    /// Every caller-supplied entity collider and world source a shape placed at <paramref name="pose"/>
-    /// overlaps, through the Engine, with the current call-local obstacles answering as entities. The
-    /// result is copied, so it stays valid across later queries.
+    /// Every caller-supplied entity collider, posed entity part and world source a shape placed at
+    /// <paramref name="pose"/> overlaps, through the Engine, with the current call-local obstacles answering as
+    /// entities. The result is copied, so it stays valid across later queries.
     /// </summary>
     public (SpatialContact[] Contacts, bool WorldContact, bool Truncated) OverlapContacts(SpatialShape shape, SpatialPose pose,
-        ReadOnlyMemory<SpatialEntityCollider> entities, CharacterStepEnvironment? environment = null, uint maxContacts = 0)
+        ReadOnlyMemory<SpatialEntityCollider> entities, CharacterStepEnvironment? environment = null, uint maxContacts = 0,
+        ReadOnlyMemory<SpatialEntityPart> parts = default)
     {
         if (_disposed) throw new ObjectDisposedException(nameof(SpatialMovementSystem));
         ValidateColliders(entities.Span, nameof(entities));
         SpatialContactResult result = _spatial.OverlapContacts(SpatialContactQueryRequest.Overlap(_session, shape, pose,
-            QueryColliders(entities, environment), ReadOnlyMemory<SpatialEntityPart>.Empty, ReadOnlyMemory<ulong>.Empty,
+            QueryColliders(entities, environment), parts, ReadOnlyMemory<ulong>.Empty,
             new SpatialQueryFilter(uint.MaxValue, uint.MaxValue), excludeWorld: false, maxContacts));
         return (result.Contacts.ToArray(), result.WorldContact, result.Truncated);
+    }
+
+    /// <summary>
+    /// Everything a shape meets moving without turning from <paramref name="start"/> to <paramref name="end"/>, in order
+    /// of impact, through the Engine: caller-supplied entity colliders, posed entity parts, the world, and the current
+    /// call-local obstacles answering as entities. The result is copied.
+    /// </summary>
+    public SpatialContact[] SweepContacts(SpatialShape shape, Vector3 start, Vector3 end,
+        ReadOnlyMemory<SpatialEntityCollider> entities, ReadOnlyMemory<SpatialEntityPart> parts, CharacterStepEnvironment? environment = null)
+    {
+        if (_disposed) throw new ObjectDisposedException(nameof(SpatialMovementSystem));
+        ValidateColliders(entities.Span, nameof(entities));
+        SpatialContactResult result = _spatial.SweepContacts(SpatialContactQueryRequest.Sweep(_session, shape,
+            SpatialPose.At(start), SpatialPose.At(end), QueryColliders(entities, environment), parts, ReadOnlyMemory<ulong>.Empty,
+            new SpatialQueryFilter(uint.MaxValue, uint.MaxValue), Vector3.Zero, excludeWorld: false, 0));
+        return result.Contacts.ToArray();
     }
 
     private static ReadOnlyMemory<SpatialEntityCollider> QueryColliders(

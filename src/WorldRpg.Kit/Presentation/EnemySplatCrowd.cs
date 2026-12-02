@@ -1,5 +1,7 @@
+using System.Numerics;
 using Rusty.Engine;
 using WorldRpg.Kit.Actors;
+using WorldRpg.Kit.Combat;
 
 namespace WorldRpg.Kit.Presentation;
 
@@ -30,7 +32,26 @@ public interface IEnemySplatCrowd
 /// <summary>An enemy's splat figure as drawn: its appearance, and the uniform scale its body draws at in the world.</summary>
 public readonly record struct EnemySplatDrawn(Appearance Appearance, float Scale);
 
-/// <summary>A skinned splat enemy figure, its bound combat clip names, and the uniform scale its body draws at.</summary>
+/// <summary>
+/// One box of a splat figure's hit body, on the joint it moves with (<paramref name="Joint"/>, its ReadJoints index,
+/// named <paramref name="Bone"/>): its centre, turn and half extents in the joint's frame, in the body's own units.
+/// </summary>
+public readonly record struct SplatHitBox(uint Joint, string Bone, Vector3 Centre, Quaternion Rotation, Vector3 HalfExtents);
+
+/// <summary>
+/// How much room a splat figure's body takes standing at rest, in its own units: half its width (X) and depth (Z) about
+/// its feet, and its height above them.
+/// </summary>
+public readonly record struct SplatBodySize(float HalfWidth, float HalfDepth, float Height)
+{
+    /// <summary>This size drawn at <paramref name="scale"/>.</summary>
+    public SplatBodySize Scaled(float scale) => new(HalfWidth * scale, HalfDepth * scale, Height * scale);
+}
+
+/// <summary>
+/// A skinned splat enemy figure, its bound combat clip names, the uniform scale its body draws at, the boxes on its
+/// joints it is hit by (none: it is hit as its actor's box), and the room its body takes at rest.
+/// </summary>
 public sealed record EnemySplatFigure(
     string Name,
     Appearance Appearance,
@@ -45,15 +66,21 @@ public sealed record EnemySplatFigure(
     float CrossfadeSeconds,
     float MoveRate,
     SplatSkirtRig? Skirt = null,
-    float Scale = 1F);
+    float Scale = 1F,
+    IReadOnlyList<SplatHitBox>? HitBody = null,
+    SplatBodySize? RestSize = null);
 
 /// <summary>
-/// Manages per-instance animation playback and cloth skirt/cloak physics for live and defeated splat enemies.
+/// Manages per-instance animation playback and cloth skirt/cloak physics for live and defeated splat enemies, and poses
+/// each one's hit body where its skeleton was drawn.
 /// </summary>
-public sealed class EnemySplatCrowd(Func<IAnimationService> engine) : IDisposable
+public sealed class EnemySplatCrowd(Func<IAnimationService> engine) : IDisposable, IPosedActorBodies
 {
     private readonly Dictionary<ulong, EnemyInstance> shown = [];
     private readonly HashSet<ulong> seen = [];
+    // The figure each enemy actor showed in the last snapshot, and its body as posed there, read once an update.
+    private readonly Dictionary<long, ulong> drawnAs = [];
+    private readonly Dictionary<long, PosedActorBody?> posed = [];
     private static readonly Transform Unplaced = new(System.Numerics.Vector3.Zero, System.Numerics.Quaternion.Identity, System.Numerics.Vector3.One);
     private float seconds;
     private bool disposed;
@@ -87,6 +114,7 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine) : IDisposabl
             entry.PlayedSequence = 0;
             entry.Skirt = null;
         }
+        drawnAs[actor] = id;
         (string wantedClip, bool loop, float speed, uint seq) = SelectPlayback(figure, actor, activity, defeated);
         entry.WantedClip = wantedClip;
         entry.WantedLoop = loop;
@@ -104,13 +132,16 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine) : IDisposabl
             Release(shown[id].Instance, ref failures);
             shown.Remove(id);
         }
+        foreach (long actor in drawnAs.Where(pair => !seen.Contains(pair.Value)).Select(pair => pair.Key).ToArray()) drawnAs.Remove(actor);
         seen.Clear();
+        posed.Clear();
         if (failures is { Count: > 0 }) throw new AggregateException(failures);
     }
 
     public void Settle()
     {
         if (disposed) return;
+        posed.Clear();
         foreach (EnemyInstance entry in shown.Values)
         {
             bool changed = entry.PlayedClip != entry.WantedClip || (!entry.WantedLoop && entry.PlayedSequence != entry.WantedSequence);
@@ -153,6 +184,51 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine) : IDisposabl
         };
     }
 
+    /// <summary>
+    /// The enemy's hit body where the Engine last drew its skeleton: each box on its joint, scaled as the joint draws.
+    /// Null for an enemy not drawn as a splat, one whose figure has no hit body, or one not yet posed.
+    /// </summary>
+    public PosedActorBody? Posed(long actor)
+    {
+        if (disposed || !drawnAs.TryGetValue(actor, out ulong id) || !shown.TryGetValue(id, out EnemyInstance? entry)
+            || entry.Figure.HitBody is not { Count: > 0 } boxes) return null;
+        if (posed.TryGetValue(actor, out PosedActorBody? known)) return known;
+        AnimationJointPoseResult pose = Engine.ReadJointPose(entry.Instance);
+        return posed[actor] = pose.Reported ? Pose(boxes, pose.Joints.Span) : null;
+    }
+
+    /// <summary>The room the enemy's body takes at rest, as drawn at its scale, or null when it isn't drawn as a splat or has no hit body.</summary>
+    public SplatBodySize? Size(long actor) =>
+        !disposed && drawnAs.TryGetValue(actor, out ulong id) && shown.TryGetValue(id, out EnemyInstance? entry)
+            && entry.Figure.RestSize is { } rest ? rest.Scaled(entry.Figure.Scale) : null;
+
+    /// <summary>The boxes placed on the joints of a drawn pose, and the world box that holds them.</summary>
+    public static PosedActorBody Pose(IReadOnlyList<SplatHitBox> boxes, ReadOnlySpan<JointPose> joints)
+    {
+        PosedBodyPart[] parts = new PosedBodyPart[boxes.Count];
+        Vector3 minimum = new(float.PositiveInfinity), maximum = new(float.NegativeInfinity);
+        for (int index = 0; index < boxes.Count; index++)
+        {
+            SplatHitBox box = boxes[index];
+            if (box.Joint >= joints.Length)
+                throw new InvalidOperationException($"Hit box {index} sits on joint {box.Joint} ({box.Bone}), past the {joints.Length} joints drawn.");
+            Transform joint = joints[(int)box.Joint].World;
+            Vector3 scale = Vector3.Abs(joint.Scale);
+            SpatialPose at = SpatialPose.Of(joint).Then(new SpatialPose(box.Centre * joint.Scale, box.Rotation));
+            Vector3 half = box.HalfExtents * scale;
+            parts[index] = new PosedBodyPart((uint)index + 1, box.Bone, SpatialShape.Box(half, Vector3.Zero), at);
+            // The world box around this one: each half extent along its turned axis, laid on the world's.
+            Matrix4x4 turn = Matrix4x4.CreateFromQuaternion(at.Rotation);
+            Vector3 reach = new(
+                MathF.Abs(turn.M11) * half.X + MathF.Abs(turn.M21) * half.Y + MathF.Abs(turn.M31) * half.Z,
+                MathF.Abs(turn.M12) * half.X + MathF.Abs(turn.M22) * half.Y + MathF.Abs(turn.M32) * half.Z,
+                MathF.Abs(turn.M13) * half.X + MathF.Abs(turn.M23) * half.Y + MathF.Abs(turn.M33) * half.Z);
+            minimum = Vector3.Min(minimum, at.Translation - reach);
+            maximum = Vector3.Max(maximum, at.Translation + reach);
+        }
+        return new PosedActorBody(parts, minimum, maximum);
+    }
+
     private void DriveSkirts(float elapsed)
     {
         List<(EnemyInstance Entry, JointPose[] Pose)> driven = [];
@@ -187,6 +263,8 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine) : IDisposabl
         List<Exception>? failures = null;
         foreach (EnemyInstance entry in shown.Values) Release(entry.Instance, ref failures);
         shown.Clear();
+        drawnAs.Clear();
+        posed.Clear();
         if (failures is { Count: > 0 }) throw new AggregateException(failures);
     }
 

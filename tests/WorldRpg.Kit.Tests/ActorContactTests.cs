@@ -135,6 +135,71 @@ public sealed class ActorContactTests
         Assert.Equal([3L], scene.Contact.Volume(1, Reach(1f, 5f), SpatialPose.Identity, Chest).Actors.Select(actor => actor.ActorId));
     }
 
+    [Fact]
+    public void A_posed_actor_is_met_by_its_parts_so_a_segment_beside_its_box_passes_and_one_through_a_part_names_the_bone()
+    {
+        Bodies posed = new();
+        // Actor 2 is drawn on a skeleton with one part held high above where its box would stand: a wing at 2.5 to 3 m.
+        posed.Set(2, Part(1, "wing", new Vector3(2f, 2.75f, 0f), new Vector3(.25f)));
+        using Scene scene = new(posed: posed);
+
+        SegmentContact chest = scene.Contact.Segment(1, Chest, Chest + new Vector3(10f, 0f, 0f));
+        Assert.Equal((ContactKind.Actor, (long?)3, (string?)null), (chest.Kind, chest.ActorId, chest.Bone));
+        Assert.Equal(3.7d, chest.Distance, 3);
+
+        Vector3 high = new(0f, 2.75f, 0f);
+        SegmentContact wing = scene.Contact.Segment(1, high, high + new Vector3(10f, 0f, 0f));
+        Assert.Equal((ContactKind.Actor, (long?)2, "wing"), (wing.Kind, wing.ActorId, wing.Bone));
+        Assert.Equal(1.75d, wing.Distance, 2);
+        Assert.DoesNotContain(scene.Spatial.Sweeps[^1].Entities.ToArray(), collider => collider.Entity == scene.Entity(2));
+    }
+
+    [Fact]
+    public void A_volume_touches_a_posed_actor_only_where_a_part_is_and_names_the_bone()
+    {
+        Bodies posed = new();
+        posed.Set(2, Part(1, "tail", new Vector3(2f, 2.75f, 0f), new Vector3(.25f)));
+        using Scene scene = new(posed: posed);
+        Assert.Equal([3L], scene.Contact.Volume(1, Reach(1f, 5f), SpatialPose.Identity, Chest).Actors.Select(actor => actor.ActorId));
+
+        VolumeContact high = scene.Contact.Volume(1, SpatialShape.Aabb(new(1f, 2.5f, -.5f), new(5f, 3f, .5f)), SpatialPose.Identity, Chest);
+        ActorVolumeContact tail = Assert.Single(high.Actors);
+        Assert.Equal((2L, "tail"), (tail.ActorId, tail.Bone));
+    }
+
+    [Fact]
+    public void A_posed_actor_stands_in_clearance_as_the_box_holding_its_posed_body_and_others_keep_their_envelope()
+    {
+        Bodies posed = new();
+        posed.Set(2, Part(1, "wing", new Vector3(2f, 2.75f, 0f), new Vector3(.25f)));
+        using Scene scene = new(posed: posed);
+        SpatialEntityCollider[] colliders = scene.Contact.Colliders(1);
+        SpatialEntityCollider drawn = Assert.Single(colliders, collider => collider.Entity == scene.Entity(2));
+        Assert.Equal((new Vector3(1.75f, 2.5f, -.25f), new Vector3(2.25f, 3f, .25f)), (drawn.Min, drawn.Max));
+        SpatialEntityCollider boxed = Assert.Single(colliders, collider => collider.Entity == scene.Entity(3));
+        Assert.Equal((new Vector3(3.7f, 0f, -.3f), new Vector3(4.3f, 1.8f, .3f)), (boxed.Min, boxed.Max));
+    }
+
+    [Fact]
+    public void With_no_actor_posed_a_segment_is_the_envelope_ray_it_always_was()
+    {
+        using Scene scene = new(posed: new Bodies());
+        SegmentContact first = scene.Contact.Segment(1, Chest, Chest + new Vector3(10f, 0f, 0f));
+        Assert.Equal((ContactKind.Actor, (long?)2, (string?)null), (first.Kind, first.ActorId, first.Bone));
+        Assert.Single(scene.Spatial.Requests);
+        Assert.Empty(scene.Spatial.Sweeps);
+    }
+
+    private static PosedActorBody Part(uint part, string bone, Vector3 centre, Vector3 half) =>
+        new([new PosedBodyPart(part, bone, SpatialShape.Box(half, Vector3.Zero), SpatialPose.At(centre))], centre - half, centre + half);
+
+    private sealed class Bodies : IPosedActorBodies
+    {
+        private readonly Dictionary<long, PosedActorBody> _bodies = [];
+        internal void Set(long actor, PosedActorBody body) => _bodies[actor] = body;
+        public PosedActorBody? Posed(long actor) => _bodies.GetValueOrDefault(actor);
+    }
+
     internal sealed class Scene : IDisposable
     {
         internal ActorsState Actors { get; } = new();
@@ -145,14 +210,14 @@ public sealed class ActorContactTests
         private readonly SpatialMovementSystem _movement;
         private readonly PlayerControlState _player = new(new WorldPoint(0f, 1f, 0f), 0f, 0f);
 
-        internal Scene(Func<long, bool>? eligible = null)
+        internal Scene(Func<long, bool>? eligible = null, IPosedActorBodies? posed = null)
         {
             Actors.CreatePlayer(1, new EntityTypeId("player"), Stats(), "health");
             Actors.CreateActor(2, new EntityTypeId("near"), Stats(), new ActorPose(new WorldPoint(2, 0, 0), 0), "health");
             Actors.CreateActor(3, new EntityTypeId("far"), Stats(), new ActorPose(new WorldPoint(4, 0, 0), 0), "health");
             _movement = new SpatialMovementSystem(Spatial.Service, ContentDouble.Create().Service,
                 new SpatialContentArtifact("spatial/test", Hash, 1), new SpatialTuning(.5, 8, 8, 1));
-            Contact = new ActorContact(Actors, _movement, () => _player, Body, eligible ?? (_ => true));
+            Contact = new ActorContact(Actors, _movement, () => _player, Body, eligible ?? (_ => true), posed);
         }
         internal ulong Entity(long id) => Actors.Get(id).Actor.Entity.Value;
         public void Dispose() { _movement.Dispose(); Actors.Dispose(); }
@@ -188,6 +253,7 @@ public sealed class ActorContactTests
         public ISpatialService Service { get; private set; } = null!;
         public List<SpatialRaycastRequest> Requests { get; } = [];
         public List<SpatialContactQueryRequest> Overlaps { get; } = [];
+        public List<SpatialContactQueryRequest> Sweeps { get; } = [];
         public float? WallAt { get; set; }
         public bool WorldOverlap { get; set; }
         public static SpatialDouble Create()
@@ -205,6 +271,7 @@ public sealed class ActorContactTests
             nameof(ISpatialService.ReplaceContentArtifact) => new SpatialContentArtifactReplaceReceipt(),
             nameof(ISpatialService.CastRay) => Cast((SpatialRaycastRequest)arguments![0]!),
             nameof(ISpatialService.OverlapContacts) => Overlap((SpatialContactQueryRequest)arguments![0]!),
+            nameof(ISpatialService.SweepContacts) => Sweep((SpatialContactQueryRequest)arguments![0]!),
             _ => throw new NotSupportedException(method?.Name),
         };
 
@@ -229,14 +296,35 @@ public sealed class ActorContactTests
             Vector3 min = request.Shape.Center - request.Shape.HalfExtents + request.Start.Translation;
             Vector3 max = request.Shape.Center + request.Shape.HalfExtents + request.Start.Translation;
             Vector3 center = (min + max) / 2f;
-            SpatialContact[] contacts = [.. request.Entities.ToArray()
-                .Where(collider => collider.Min.X <= max.X && collider.Max.X >= min.X && collider.Min.Y <= max.Y && collider.Max.Y >= min.Y
-                    && collider.Min.Z <= max.Z && collider.Max.Z >= min.Z)
-                .OrderBy(collider => collider.Entity)
-                .Select(collider => new SpatialContact(SpatialHitKind.Entity, collider.Entity, 0, 0, 0, 0, 0,
-                    Vector3.Clamp(center, collider.Min, collider.Max), Vector3.Zero, 0d, .1d, false))];
+            SpatialContact[] contacts = [.. Boxes(request)
+                .Where(box => box.Min.X <= max.X && box.Max.X >= min.X && box.Min.Y <= max.Y && box.Max.Y >= min.Y
+                    && box.Min.Z <= max.Z && box.Max.Z >= min.Z)
+                .OrderBy(box => box.Entity).ThenBy(box => box.Part)
+                .Select(box => new SpatialContact(SpatialHitKind.Entity, box.Entity, box.Part, 0, 0, 0, 0,
+                    Vector3.Clamp(center, box.Min, box.Max), Vector3.Zero, 0d, .1d, false))];
             return new(contacts, WorldOverlap, false, 1, 1);
         }
+
+        /// <summary>A point swept from start to end meets the supplied boxes and parts (unturned) and the wall, nearest first.</summary>
+        private SpatialContactResult Sweep(SpatialContactQueryRequest request)
+        {
+            Sweeps.Add(request);
+            Vector3 origin = request.Start.Translation, delta = request.End.Translation - origin;
+            float length = delta.Length();
+            Vector3 direction = delta / length;
+            List<SpatialContact> met = [];
+            if (WallAt is float wall && wall <= length)
+                met.Add(new(SpatialHitKind.StaticMesh, 0, 0, 0, 1, 1, 1, origin + direction * wall, -direction, wall / length, 0d, false));
+            foreach ((ulong entity, uint part, Vector3 lo, Vector3 hi) in Boxes(request))
+                if (Enter(origin, direction, lo, hi) is double t && t <= length)
+                    met.Add(new(SpatialHitKind.Entity, entity, part, 0, 0, 0, 0, origin + direction * (float)t, -direction, t / length, 0d, false));
+            return new(met.OrderBy(contact => contact.Fraction).ToArray(), WallAt is not null, false, 1, 1);
+        }
+
+        private static IEnumerable<(ulong Entity, uint Part, Vector3 Min, Vector3 Max)> Boxes(SpatialContactQueryRequest request) =>
+            request.Entities.ToArray().Select(collider => (collider.Entity, 0u, collider.Min, collider.Max))
+                .Concat(request.Parts.ToArray().Select(part => (part.Entity, part.Part,
+                    part.Pose.Translation + part.Shape.Center - part.Shape.HalfExtents, part.Pose.Translation + part.Shape.Center + part.Shape.HalfExtents)));
 
         /// <summary>Where a ray first enters a box, ignoring a box it starts inside the way a cast from a body leaves it.</summary>
         private static double? Enter(Vector3 origin, Vector3 direction, Vector3 min, Vector3 max)

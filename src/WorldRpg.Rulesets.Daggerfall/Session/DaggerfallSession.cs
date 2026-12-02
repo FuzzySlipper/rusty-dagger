@@ -40,8 +40,11 @@ namespace WorldRpg.Rulesets.Daggerfall;
 internal sealed partial class DaggerfallSession : ISaveableGameSession, IModeAwareGameSession, IEntryScreenSession, IEntryScreenStartupSession, ICharacterCreationSession, ISaveRequestingGameSession, IPlayerPreferencesSession, IPlayerDefeatOutcomeSession, IGameBundleChoiceSession, IQuitRequestingGameSession,
     IDaggerfallSiteTransitionHost, IDaggerfallRestSurroundings, IDaggerfallExpeditionSurroundings, IDaggerfallTeleportSites, IDaggerfallTransformationConsumer,
     IDaggerfallConvoyFight,
-    IDaggerfallMusicPlace, IPresentationYieldingSession
+    IDaggerfallMusicPlace, IPresentationYieldingSession, IPosedActorBodies
 {
+    /// <summary>An actor's body as its splat character was last drawn, which contact and sight meet in place of its box.</summary>
+    PosedActorBody? IPosedActorBodies.Posed(long actor) => _enemySplats?.Posed(actor);                         // Developer
+
     private readonly DaggerfallGameRandom _random;
     private readonly ulong _worldSocialSeed;
     internal ulong WorldSocialSeed => _worldSocialSeed;

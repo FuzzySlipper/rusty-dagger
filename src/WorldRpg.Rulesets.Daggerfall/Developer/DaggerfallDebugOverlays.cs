@@ -21,7 +21,7 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <summary>
 /// Dagger's debug overlay sets (world.overlays, world.overlay-on/off, inspect.targets): what the interaction query sees,
 /// the people and their services, doors and portals, creatures and their senses, the site's markers, and the player's
-/// body. Each set is built from the owners' live facts at presentation (<see cref="Publish"/>, the last line of the
+/// body, and what strikes meet of each actor (<c>bodies</c>: a splat character's posed hit boxes, any other's box). Each set is built from the owners' live facts at presentation (<see cref="Publish"/>, the last line of the
 /// session's presentation), only while it is on, and drawn by the Engine's inspection overlays; nothing here changes
 /// play. The transient <see cref="ProbeOverlaySet"/> draws the last spatial probe or clearance query run from the console.
 /// </summary>
@@ -32,7 +32,7 @@ internal sealed class DaggerfallDebugOverlays(IEngineContext engine, PlayerContr
     PlayerInputSystem input, ActorsState actors, DaggerfallNpcRegistry npcs, TargetingService targeting, DaggerfallActorRoster roster,
     DaggerfallEnemySenses senses, DaggerfallEnemyBehaviorModule enemyBehavior, DaggerfallCombatRules combat, DaggerfallPlayerAttack playerAttack,
     SpatialMovementSystem spatial, DaggerfallSiteCrossing sites, DaggerfallActivation activation, DaggerfallBuildingEntrance entrance,
-    Func<DaggerfallDialogueService?> dialogue, double lootReach) : IDeveloperInspectionCommands
+    Func<DaggerfallDialogueService?> dialogue, double lootReach, IPosedActorBodies posed) : IDeveloperInspectionCommands
 {
     internal const string InteractionOverlaySet = "interaction";
     internal const string PeopleOverlaySet = "people";
@@ -42,11 +42,12 @@ internal sealed class DaggerfallDebugOverlays(IEngineContext engine, PlayerContr
     internal const string PlayerOverlaySet = "player";
     internal const string ProbeOverlaySet = "probe";
     internal const string SwingOverlaySet = "swing";
+    internal const string BodiesOverlaySet = "bodies";
     /// <summary>How far from the player the place-wide sets draw: a town has thousands of doors and markers.</summary>
     private const float OverlayRadius = 60F;
 
     private static readonly IReadOnlyList<string> DaggerOverlaySets =
-        [InteractionOverlaySet, PeopleOverlaySet, DoorsOverlaySet, ActorsOverlaySet, MarkersOverlaySet, PlayerOverlaySet, SwingOverlaySet];
+        [InteractionOverlaySet, PeopleOverlaySet, DoorsOverlaySet, ActorsOverlaySet, MarkersOverlaySet, PlayerOverlaySet, SwingOverlaySet, BodiesOverlaySet];
     private readonly HashSet<string> _on = new(StringComparer.Ordinal);
 
     public IReadOnlyList<string> Sets => DaggerOverlaySets;
@@ -91,6 +92,7 @@ internal sealed class DaggerfallDebugOverlays(IEngineContext engine, PlayerContr
                 case MarkersOverlaySet: MarkersOverlay(items, position); break;
                 case PlayerOverlaySet: PlayerOverlay(items, position); break;
                 case SwingOverlaySet: SwingOverlay(items); break;
+                case BodiesOverlaySet: BodiesOverlay(items, position); break;
             }
             engine.Graphics.PublishOverlaySet(new(name, items.ToArray()));
         }
@@ -112,6 +114,27 @@ internal sealed class DaggerfallDebugOverlays(IEngineContext engine, PlayerContr
             items.Add(OverlayItem.Segment(OverlayPlace.World, rays[ray].From, rays[ray].To, color, onTop: true));
             if (ray > 0) items.Add(OverlayItem.Segment(OverlayPlace.World, rays[ray - 1].To, rays[ray].To, color, onTop: true));
             if (rays[ray].Kind != ContactKind.None) items.Add(OverlayItem.Marker(OverlayPlace.World, rays[ray].To, .1F, color, onTop: true));
+        }
+    }
+
+    /// <summary>
+    /// What a strike meets of each live actor near the player: a splat character's hit boxes where it was last drawn, each
+    /// labelled with its bone, or any other's upright envelope box.
+    /// </summary>
+    private void BodiesOverlay(List<OverlayItem> items, WorldPoint position)
+    {
+        foreach (ActorState actor in actors.All)
+        {
+            if (actor.IsDefeated || position.HorizontalDistanceTo(actor.Position) > OverlayRadius) continue;
+            if (posed.Posed(actor.DurableId) is not { } body)
+            {
+                ActorBodyEnvelope envelope = DaggerfallContactBody.Envelope;
+                items.Add(OverlayItem.WireBox(OverlayPlace.World, actor.Position.ToVector() + Vector3.UnitY * envelope.Height * .5F,
+                    new(envelope.HalfWidth, envelope.Height * .5F, envelope.HalfWidth), Quaternion.Identity, Ink.Body, onTop: true));
+                continue;
+            }
+            foreach (PosedBodyPart part in body.Parts)
+                items.Add(OverlayItem.WireBox(OverlayPlace.World, part.Pose.Translation, part.Shape.HalfExtents, part.Pose.Rotation, Ink.Hostile, onTop: true));
         }
     }
 

@@ -1,5 +1,6 @@
 using System.Numerics;
 using WorldRpg.Kit.Actors;
+using WorldRpg.Kit.Combat;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Rulesets.Daggerfall.Content;
 
@@ -10,8 +11,9 @@ namespace WorldRpg.Rulesets.Daggerfall.Modules.Combat;
 /// so its body is looked at halfway up its sprite and it looks from near the sprite's top; the player looks from the
 /// camera's eye and is looked at halfway up its standing body; a person is looked at where activation sights them,
 /// halfway up their sprite, and looks from near its top as a walker does.
-/// Flyers, spectres and swimmers keep the points their poses name. The player's attack looks from its eye to a body;
-/// one actor watching another looks along a line lifted evenly off the floor (<see cref="Line"/>).
+/// Flyers, spectres and swimmers keep the points their poses name. An actor drawn on a skeleton is looked at the middle
+/// of its body as posed, and looks from near its top. The player's attack looks from its eye to a body; one actor
+/// watching another looks along a line lifted evenly off the floor (<see cref="Line"/>).
 /// </summary>
 /// <param name="definitions">Each live actor's definition.</param>
 /// <param name="catalog">Which actors walk (<see cref="DaggerfallDefinitions.Walks"/>).</param>
@@ -19,8 +21,10 @@ namespace WorldRpg.Rulesets.Daggerfall.Modules.Combat;
 /// <param name="playerEye">How far above its feet the player's eye is.</param>
 /// <param name="playerBody">How far above its feet the player's body's middle is.</param>
 /// <param name="personSightHeight">Where a walking person is sighted, above its feet, or null.</param>
+/// <param name="posed">The actors drawn on a skeleton, sighted where their bodies are posed.</param>
 internal sealed class DaggerfallActorSight(IReadOnlyDictionary<long, DaggerfallActorDefinition> definitions, DaggerfallDefinitions catalog,
-    Func<DaggerfallSiteProfile> currentInputs, float playerEye, float playerBody, Func<long, double?>? personSightHeight = null) : IActorSight
+    Func<DaggerfallSiteProfile> currentInputs, float playerEye, float playerBody, Func<long, double?>? personSightHeight = null,
+    IPosedActorBodies? posed = null) : IActorSight
 {
     /// <summary>A walker's eye, as a share of its sprite's height above the floor.</summary>
     private const float EyeShare = .9F;
@@ -32,15 +36,22 @@ internal sealed class DaggerfallActorSight(IReadOnlyDictionary<long, DaggerfallA
     /// </summary>
     public (Vector3 From, Vector3 To) Line(long observer, WorldPoint from, long target, WorldPoint to)
     {
-        Vector3 lift = Vector3.UnitY * MathF.Min(EyeLift(observer), BodyLift(target));
+        Vector3 lift = Vector3.UnitY * MathF.Min(EyeLift(observer, from), BodyLift(target, to));
         return (from.ToVector() + lift, to.ToVector() + lift);
     }
 
     /// <summary>Where an actor looks from, standing at <paramref name="feet"/>: the player's attack and its looting look from here.</summary>
-    internal Vector3 Eye(long durableId, WorldPoint feet) => feet.ToVector() + Vector3.UnitY * EyeLift(durableId);
+    internal Vector3 Eye(long durableId, WorldPoint feet) => feet.ToVector() + Vector3.UnitY * EyeLift(durableId, feet);
 
-    /// <summary>Where an actor is looked at, standing at <paramref name="feet"/>: the middle of its body.</summary>
-    internal Vector3 Body(long durableId, WorldPoint feet) => feet.ToVector() + Vector3.UnitY * BodyLift(durableId);
+    /// <summary>Where an actor is looked at, standing at <paramref name="feet"/>: the middle of its body, as posed when it is drawn so.</summary>
+    internal Vector3 Body(long durableId, WorldPoint feet) =>
+        posed?.Posed(durableId) is { } body ? body.Centre : feet.ToVector() + Vector3.UnitY * BodyLift(durableId, feet);
+
+    private float EyeLift(long durableId, WorldPoint feet) =>
+        posed?.Posed(durableId) is { } body ? (body.Maximum.Y - (float)feet.Y) * EyeShare : EyeLift(durableId);
+
+    private float BodyLift(long durableId, WorldPoint feet) =>
+        posed?.Posed(durableId) is { } body ? body.Centre.Y - (float)feet.Y : BodyLift(durableId);
 
     /// <summary>
     /// How far above its feet an actor looks from. A person with no mobile (a townsperson hired or sent to guard a convoy,

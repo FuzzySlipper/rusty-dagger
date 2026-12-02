@@ -151,16 +151,23 @@ internal sealed record DaggerfallSplatClipFit(float Scale, float Lift, float? Sp
 internal sealed record DaggerfallSplatEnemyBinding(int MobileId, string? Gender);
 
 /// <summary>
+/// One box a splat character is hit by, on the joint named <paramref name="Joint"/>: its centre, turn and half extents
+/// in the joint's frame, in the body's own units (fitted to the splats the joint moves by splat_hit_body.py).
+/// </summary>
+internal sealed record DaggerfallSplatHitBox(string Joint, Vector3 Centre, Quaternion Rotation, Vector3 HalfExtents);
+
+/// <summary>
 /// One shipped splat enemy character with its optional geometry variants (gaussians, core, cards, cards-core, hybrid) and
 /// either the shared combat clips fitted to its Mixamo bones (<paramref name="Fits"/>) or, for a creature on its own rig,
 /// its own clip packs by the name the crowd plays (<paramref name="Clips"/>), which are made on its joints and play unfitted;
 /// its body draws at <paramref name="Scale"/> times its own metres, the size chosen for it in the world. A domestic animal binds
 /// no mobile: it stands in place of the classic scenery flats it states (<paramref name="Scenery"/>, by archive and record).
+/// Each is hit by the boxes on its joints (<paramref name="HitBody"/>), where it is drawn.
 /// </summary>
 internal sealed record DaggerfallSplatEnemy(string Name, string Role, IReadOnlyList<DaggerfallSplatEnemyBinding> Bindings,
     IReadOnlyDictionary<string, DaggerfallArtFile> Bodies, IReadOnlyDictionary<string, DaggerfallSplatClipFit> Fits,
     IReadOnlyList<Color> Palette, SplatSkirt? Skirt = null, IReadOnlyDictionary<string, DaggerfallArtFile>? Clips = null, float Scale = 1F,
-    IReadOnlyList<(int Archive, int Record)>? Scenery = null)
+    IReadOnlyList<(int Archive, int Record)>? Scenery = null, IReadOnlyList<DaggerfallSplatHitBox>? HitBody = null)
 {
     /// <summary>Whether it has a clip named <paramref name="clip"/> to play.</summary>
     internal bool Plays(string clip) => Clips?.ContainsKey(clip) ?? Fits.ContainsKey(clip);
@@ -1150,10 +1157,25 @@ internal sealed class DaggerfallArtReplacements
                     : null;
                 return new DaggerfallSplatEnemy(character.Value.GetProperty("name").GetString()!,
                     character.Value.GetProperty("role").GetString()!, bindings, bodies, fits, palette, ReadEnemySkirt(character.Name, character.Value), own,
-                    Scale(character.Name, character.Value), scenery);
+                    Scale(character.Name, character.Value), scenery, HitBody(character.Name, character.Value));
             }, StringComparer.Ordinal);
             return new(clips, splats.GetProperty("joint").GetString()!, splats.GetProperty("producer").GetString()!,
                 splats.GetProperty("license").GetString()!, characters);
+
+            IReadOnlyList<DaggerfallSplatHitBox>? HitBody(string id, JsonElement character)
+            {
+                if (!character.TryGetProperty("hitBody", out JsonElement boxes)) return null;
+                return [.. boxes.EnumerateArray().Select(box =>
+                {
+                    Vector3 half = Point(box.GetProperty("half"));
+                    if (!float.IsFinite(half.X + half.Y + half.Z) || half.X <= 0F || half.Y <= 0F || half.Z <= 0F)
+                        throw new InvalidOperationException($"Content pack '{packId}' states a hit box of splat enemy {id} with half extents {half}, not a box.");
+                    JsonElement turn = box.GetProperty("rotation");
+                    return new DaggerfallSplatHitBox(box.GetProperty("joint").GetString()!, Point(box.GetProperty("centre")),
+                        Quaternion.Normalize(new(turn[0].GetSingle(), turn[1].GetSingle(), turn[2].GetSingle(), turn[3].GetSingle())), half);
+                })];
+                static Vector3 Point(JsonElement point) => new(point[0].GetSingle(), point[1].GetSingle(), point[2].GetSingle());
+            }
 
             float Scale(string id, JsonElement character)
             {

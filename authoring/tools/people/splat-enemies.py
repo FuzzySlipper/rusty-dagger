@@ -8,7 +8,7 @@ Takes characters from ready.json (local/art/generated/people/dagger-characters: 
 
 and its entry in payload.json's artReplacements.splatEnemies.characters, under the People or Creatures record its pipeline
 serves (authoring/cms/links.json: the look content names, npc-017 for pipeline 017): name, role, the classic mobiles it draws for, its
-bodies, the scale it draws at, its clips, its palette and its long skirt.
+bodies, the scale it draws at, its clips, its palette, its long skirt, and the boxes it is hit by (splat/gsplat/splat_hit_body.py).
 
 A character on the 22 Mixamo body bones plays the section's shared clips, each fitted to its legs (k and A: Hips at
 (k x, A + k y, k z), with the speed a fitted move travels): walk, idle and gentle by the final's own fit (ID-clip-fit.json),
@@ -110,6 +110,9 @@ def sibling(name):
 
 people = sibling('splat-people')
 hybrids = sibling('splat-hybrids')
+_hit = importlib.util.spec_from_file_location('splat_hit_body', Path(__file__).parent / 'splat/gsplat/splat_hit_body.py')
+hit_body = importlib.util.module_from_spec(_hit)
+_hit.loader.exec_module(hit_body)
 
 
 def own_clip(source, name, out, body):
@@ -251,6 +254,7 @@ def main():
             fits = {name_: fit_entry(name_, own[name_]) for name_ in BORROWED if name_ in own and (skirt or name_ != 'gentle')}
             character['fits'] = fits | {name_: fit_entry(name_, fit) for name_, fit in combat_fits(source).items()}
         character['palette'] = people.palette(MEDIA / f'{cid}.glb')
+        character['hitBody'] = hit_body.fit(MEDIA / f'{cid}.glb')
         if skirt:
             character['skirt'] = skirt
         section['characters'][cid] = character

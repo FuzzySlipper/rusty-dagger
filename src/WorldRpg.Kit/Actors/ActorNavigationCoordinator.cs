@@ -66,6 +66,7 @@ public sealed class ActorNavigationCoordinator
     // Actors held in collision with no clear spot in reach, each reported once until it steps (CharacterPenetration).
     private readonly HashSet<EntityId> _heldInCollision = [];
     private readonly CharacterControllerConfig _characterControllerConfig;
+    private readonly Func<ActorState, CharacterShapeConfig?>? _shapes;
     private readonly Func<ActorState, CharacterStepEnvironment>? _environmentProvider;
     private readonly Func<IReadOnlyList<ulong>> _grids;
     private readonly Action<Vector3>? _offEveryGrid;
@@ -83,11 +84,13 @@ public sealed class ActorNavigationCoordinator
     /// carries it. None names no grid, so the Engine reads the grid published last.
     /// </param>
     /// <param name="offEveryGrid">Told where a walker stands when no grid takes its start and it walks straight instead.</param>
+    /// <param name="shapes">The capsule an actor walks in where it has one of its own (its body's size); none walks in the controller's.</param>
     public ActorNavigationCoordinator(ISpatialService spatial, SpatialSession session,
         EntityStore? actors = null, CharacterControllerConfig? characterControllerConfig = null,
         Func<ActorState, CharacterStepEnvironment>? environmentProvider = null, Func<IReadOnlyList<ulong>>? grids = null,
-        Action<Vector3>? offEveryGrid = null)
+        Action<Vector3>? offEveryGrid = null, Func<ActorState, CharacterShapeConfig?>? shapes = null)
     {
+        _shapes = shapes;
         _grids = grids ?? (static () => [0UL]);
         _offEveryGrid = offEveryGrid;
         _spatial = spatial ?? throw new ArgumentNullException(nameof(spatial));
@@ -334,13 +337,14 @@ public sealed class ActorNavigationCoordinator
             ExternalImpulse: Vector3.Zero,
             request.StepSeconds,
             checked(motion.LastCommandSequence + 1));
-        Vector3 centerOffset = CenterOffset(motion);
+        CharacterControllerConfig controller = ControllerFor(actor);
+        Vector3 centerOffset = CenterOffset(controller, motion);
         CharacterStepReceipt accepted;
         try
         {
             accepted = _spatial.ProposeCharacterStep(new CharacterStepRequest(
                 _session, before.Position.ToVector() + centerOffset, motion, environment.Support,
-                environment.Obstacles, environment.MeshInstances, _characterControllerConfig, command));
+                environment.Obstacles, environment.MeshInstances, controller, command));
         }
         catch (EngineCallException failure) when (CharacterPenetration.IsUnresolved(failure))
         {
@@ -384,13 +388,14 @@ public sealed class ActorNavigationCoordinator
             : default;
         CharacterControllerCommand command = new(movement, Vector2.Zero, before.HeadingYawRadians, JumpPressed: false, JumpHeld: false,
             CrouchRequested: false, ExternalVelocity: Vector3.Zero, ExternalImpulse: Vector3.Zero, stepSeconds, checked(motion.LastCommandSequence + 1));
-        Vector3 centerOffset = CenterOffset(motion);
+        CharacterControllerConfig controller = ControllerFor(actor);
+        Vector3 centerOffset = CenterOffset(controller, motion);
         CharacterStepReceipt accepted;
         try
         {
             accepted = _spatial.ProposeCharacterStep(new CharacterStepRequest(
                 _session, before.Position.ToVector() + centerOffset, motion, environment.Support,
-                environment.Obstacles, environment.MeshInstances, _characterControllerConfig, command));
+                environment.Obstacles, environment.MeshInstances, controller, command));
         }
         catch (EngineCallException failure) when (CharacterPenetration.IsUnresolved(failure))
         {
@@ -411,11 +416,15 @@ public sealed class ActorNavigationCoordinator
         actor.Actor.Store.Set(actor.Actor.Entity, EngineComponentTypes.CharacterMotion, motion with { ExternalVelocity = Vector3.Zero, ControlledVelocity = Vector3.Zero });
     }
 
+    /// <summary>The controller an actor steps under: the shared one, in the capsule of its own body where it has one.</summary>
+    private CharacterControllerConfig ControllerFor(ActorState actor) =>
+        _shapes?.Invoke(actor) is { } shape ? _characterControllerConfig with { Shape = shape } : _characterControllerConfig;
+
     // Navigation/actor poses are feet; the Engine character proposal takes a capsule center.
     // Keep that projection local so switching movement medium never changes the actor's origin.
-    private Vector3 CenterOffset(CharacterMotion motion)
+    private static Vector3 CenterOffset(CharacterControllerConfig controller, CharacterMotion motion)
     {
-        CharacterShapeConfig shape = _characterControllerConfig.Shape;
+        CharacterShapeConfig shape = controller.Shape;
         float height = motion.Stance == CharacterStance.Crouched ? shape.CrouchedHeight : shape.StandingHeight;
         return Vector3.UnitY * (height * .5f + shape.ContactSkin + shape.ClearancePadding);
     }
@@ -428,8 +437,9 @@ public sealed class ActorNavigationCoordinator
     private void StandClear(ActorState actor, CharacterMotion motion, CharacterStepEnvironment environment, EngineCallException failure)
     {
         ActorPose before = actor.Pose;
-        Vector3 centerOffset = CenterOffset(motion);
-        if (CharacterPenetration.NearestClearCentre(_spatial, _session, _characterControllerConfig, motion.Stance,
+        CharacterControllerConfig controller = ControllerFor(actor);
+        Vector3 centerOffset = CenterOffset(controller, motion);
+        if (CharacterPenetration.NearestClearCentre(_spatial, _session, controller, motion.Stance,
                 before.Position.ToVector() + centerOffset, environment) is { } clear)
         {
             actor.Actor.Store.Set(actor.Actor.Entity, EngineComponentTypes.CharacterMotion,

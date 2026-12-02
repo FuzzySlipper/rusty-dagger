@@ -207,7 +207,7 @@ internal sealed partial class DaggerfallSession
             _grounding = new DaggerfallActorGrounding(engine.Spatial, _spatial,
                 tuning.EnemyBehavior.SpawnGroundProbeLift, tuning.EnemyBehavior.SpawnGroundProbeDistance);
             partiallyConstructed.Add(_spatial);
-            _contact = new ActorContact(actors, _spatial, () => assembled.PlayerControl, DaggerfallContactBody.Envelope, id => SpellTargets.IsEligible(id));
+            _contact = new ActorContact(actors, _spatial, () => assembled.PlayerControl, DaggerfallContactBody.Envelope, id => SpellTargets.IsEligible(id), this);
             Dictionary<DaggerfallWorldProfileKey, DaggerfallDungeonActionGraph> dungeonActions = [];
             IReadOnlyList<(DaggerfallWorldProfileKey Key, DaggerfallSiteProfile Inputs)> actionProfiles =
                 DaggerfallInteriors.ActionProfiles(inputs, profiles, saved?.DungeonActions.Select(snapshot => snapshot.ProfileId));
@@ -264,7 +264,7 @@ internal sealed partial class DaggerfallSession
             _camera = new FirstPersonCameraSystem(engine.CameraView, assembled.PlayerControl, tuning.Camera);
             partiallyConstructed.Add(_camera);
             DaggerfallActorSight sight = new(authored, definitions, () => _sites.Projection.Inputs, (float)tuning.Camera.EyeHeight,
-                _spatial.CurrentController.Shape.StandingHeight * .5F, id => _sight.PersonHeight(id));
+                _spatial.CurrentController.Shape.StandingHeight * .5F, id => _sight.PersonHeight(id), this);
             TargetingService targeting = new(engine.Perception, _spatial, actors,
                 new DaggerfallTargetingPolicy(authored, tuning.MeleeTargeting, sight, npcs.IsGameplayActive));
             CombatResolution combatRules = new();
@@ -499,7 +499,8 @@ internal sealed partial class DaggerfallSession
             WildNavigation = new DaggerfallWildNavigation(engine.Spatial, _spatial, tuning.WildNavigation);
             ActorNavigationCoordinator navigation = new(engine.Spatial, _spatial.Session, actors.Store, _spatial.CurrentController,
                 actor => _exterior.CharacterEnvironment(actor.Actor.Store.Get(actor.Actor.Entity, EngineComponentTypes.CharacterMotion)),
-                () => WildNavigation.Grids(_sites.Projection.Inputs.Geometry.NavigationGridId), WildNavigation.WalkerOffEveryGrid);
+                () => WildNavigation.Grids(_sites.Projection.Inputs.Geometry.NavigationGridId), WildNavigation.WalkerOffEveryGrid,
+                actor => DaggerfallActorCapsule.For(_enemySplats?.Size(actor.DurableId), _spatial.CurrentController.Shape)); // Actors
             Navigation = navigation;
             _reactions = new ActorReactions(navigation);
             Traps = new DaggerfallTraps(_tuning.Hazards, actors, _reactions, () => assembled.PlayerControl.Position,
@@ -1689,7 +1690,7 @@ internal sealed partial class DaggerfallSession
                 questClaims: State.Quests.ClaimsBuilding,
                 shopClosedNotice: (siteId, building) => ShopContinuity.GetClosedNotice(siteId, building.Id, checked((int)_time.Calendar.DayNumber)));
             Locks = new DaggerfallLocks(State.Actors, State.SkillUses, State.Equipment, _site, definitions, _random);
-            _sight = new DaggerfallActivationSight(() => _sites.Projection.Inputs, State.Npcs, State.Actors, _roster.Definitions);
+            _sight = new DaggerfallActivationSight(() => _sites.Projection.Inputs, State.Npcs, State.Actors, _roster.Definitions, this);
             DungeonActions = new DaggerfallDungeonActions(State.DungeonActions, () => _activeProfileKey,
                 () => _sites.Projection.Inputs, () => _doors, () => _sites.Projection.Motion,
                 _sites.Interiors.ActionTriggers, _spatial, () => _exterior.CharacterEnvironment(State.PlayerControl.Motion),
@@ -1814,7 +1815,7 @@ internal sealed partial class DaggerfallSession
             });                                                                                   // Developer
             _overlays = new DaggerfallDebugOverlays(engine, State.PlayerControl, _camera, _input, State.Actors, State.Npcs, State.Kit.Targeting,
                 _roster, _senses, _enemyBehavior, _combat, PlayerAttack, _spatial, _sites, Activation, Entrance, () => _dialogue,
-                tuning.LootInteraction.MaximumDistance);                                          // Developer
+                tuning.LootInteraction.MaximumDistance, this);                                    // Developer
             DaggerfallSpatialInspection spatialInspection = new(engine, _spatial, _sites, State.PlayerControl, _input, State.Actors, Activation,
                 _controls, () => _latestUpdateGeneration, () => _latestSimulationStep, _overlays, WildNavigation);    // Developer
             _playtest = new DaggerfallPlaytestState(_controls, () => _mode, State.Actors, State.Effects, _combat, () => State.WeaponDrawn, PlayerAttack,
