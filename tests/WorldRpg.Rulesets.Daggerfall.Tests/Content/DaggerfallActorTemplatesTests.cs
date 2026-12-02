@@ -58,6 +58,29 @@ public sealed class DaggerfallActorTemplatesTests
         Assert.Equal(67, definitions.Actors.Count); // player + 42 published creatures + 19 enemy classes + 5 party-hire specs
     }
 
+    /// <summary>
+    /// A flyer's template states the height it hovers at over whom it pursues (#11348), which an extending template may
+    /// restate; a walker hovers at none, and a hover authored on one, or out of range, is refused.
+    /// </summary>
+    [Fact]
+    public void Flying_templates_state_their_hover_and_only_flyers_may()
+    {
+        IReadOnlyDictionary<string, DaggerfallActorTemplateDefinition> templates = TestPayload.Definitions.ActorCatalog.Templates;
+        Assert.Equal(.6F, templates["giant-bat"].Capabilities.Hover);
+        Assert.Equal(.5F, templates["dragonling"].Capabilities.Hover);
+        Assert.Equal(.7F, templates["dragonling-40"].Capabilities.Hover);
+        Assert.Equal(0F, templates["gargoyle"].Capabilities.Hover);
+        Assert.Equal(0F, templates["ghost"].Capabilities.Hover);
+
+        foreach ((string id, double hover, string refusal) in new[] { ("rat", .5d, "only a flying actor"), ("giant-bat", 5d, "outside 0 to") })
+        {
+            JsonObject sections = TestPayload.Sections("actorTemplateCreatures");
+            sections["actorTemplateCreatures"]!["templates"]!.AsArray().First(t => t!["id"]!.GetValue<string>() == id)!["hover"] = hover;
+            DaggerfallContentException refused = Assert.Throws<DaggerfallContentException>(() => DaggerfallBaseContent.Read(TestPayload.Splice(sections)));
+            Assert.Contains(refused.Diagnostics, d => d.Contains(refusal, StringComparison.Ordinal));
+        }
+    }
+
     [Fact]
     public void Encounter_tables_resolve_spawner_spec_ids_into_published_mobiles()
     {

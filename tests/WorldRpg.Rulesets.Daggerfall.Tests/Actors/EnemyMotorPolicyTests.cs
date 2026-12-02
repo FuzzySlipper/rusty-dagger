@@ -1,4 +1,6 @@
+using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Ai;
+using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Modules.Behavior;
 using Xunit;
 
@@ -63,6 +65,24 @@ public sealed class EnemyMotorPolicyTests
         Assert.Equal(PursuitState.Strafe, strafe.Maneuver);
         Assert.Equal(.25f, strafe.SpeedMultiplier);
         Assert.Equal(-1, strafe.StrafeDirection);
+    }
+
+    /// <summary>A flyer pursues at its template's hover height (#11348); a walker, levitating or not, at its target's feet.</summary>
+    [Fact]
+    public void A_flyer_pursues_at_its_template_hover_and_a_levitating_walker_at_the_feet()
+    {
+        DaggerfallDefinitions definitions = TestPayload.Definitions;
+        Dictionary<long, DaggerfallActorDefinition> actors = new()
+        {
+            [1] = definitions.Actors[new("giant-bat")],
+            [2] = definitions.Actors[new("orc")],
+        };
+        PursuitPolicy Policy(long id, bool levitating = false) =>
+            DaggerfallEnemyBehaviorModule.PolicyFor(id, actors, definitions, DaggerfallPursuitManeuverTuning.Default, levitating: levitating);
+
+        Assert.Equal((ActorNavigationMode.Flying, .6F), (Policy(1).NavigationMode, Policy(1).HoverHeight));
+        Assert.Equal((ActorNavigationMode.Ground, 0F), (Policy(2).NavigationMode, Policy(2).HoverHeight));
+        Assert.Equal((ActorNavigationMode.Flying, 0F), (Policy(2, levitating: true).NavigationMode, Policy(2, levitating: true).HoverHeight));
     }
 
     private static PursuitPolicy Select(DaggerfallEnemyMotorMemory memory, DaggerfallEnemyMotorContext context,

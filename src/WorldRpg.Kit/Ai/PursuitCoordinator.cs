@@ -49,6 +49,11 @@ public readonly record struct PursuitPolicy(
     public uint BlockedFailures { get; init; } = 2;
     /// <summary>Where a <see cref="PursuitState.Flee"/> maneuver runs to, by Engine navigation; required by it and read by nothing else.</summary>
     public WorldPoint? Destination { get; init; }
+    /// <summary>
+    /// How far above its target's feet a <see cref="ActorNavigationMode.Flying"/> actor's pose holds while it pursues: it
+    /// flies at that height, keeps it as it backs off or circles, and climbs to it while it strikes. Zero flies at the feet.
+    /// </summary>
+    public float HoverHeight { get; init; }
 
     public PursuitPolicy Validate()
     {
@@ -64,6 +69,7 @@ public readonly record struct PursuitPolicy(
         if (CanRetreat && (!float.IsFinite(RetreatDistance) || RetreatDistance <= 0f)) throw new ArgumentOutOfRangeException(nameof(RetreatDistance));
         if (CanStrafe && (!float.IsFinite(StrafeDistance) || StrafeDistance <= 0f)) throw new ArgumentOutOfRangeException(nameof(StrafeDistance));
         if (BlockedFailures == 0) throw new ArgumentOutOfRangeException(nameof(BlockedFailures));
+        if (!float.IsFinite(HoverHeight) || HoverHeight < 0f) throw new ArgumentOutOfRangeException(nameof(HoverHeight));
         return this;
     }
 }
@@ -313,9 +319,14 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
                 : policy.Maneuver == PursuitState.Retreat && policy.CanRetreat ? PursuitState.Retreat
                 : policy.Maneuver == PursuitState.Strafe && policy.CanStrafe ? PursuitState.Strafe
                 : attackEligible ? PursuitState.Attack : policy.Maneuver == PursuitState.Idle ? PursuitState.Idle : PursuitState.Chase;
+            // A hovering flyer's goal rides its hover height above the feet it heads for.
+            bool hovers = policy.NavigationMode == ActorNavigationMode.Flying && policy.HoverHeight > 0f;
             if (desired is PursuitState.Chase or PursuitState.Search or PursuitState.Retreat or PursuitState.Strafe or PursuitState.Flee)
             {
                 WorldPoint destination = fleeing ? policy.Destination!.Value : search ?? target.Position;
+                if (hovers) destination = destination with { Y = destination.Y + policy.HoverHeight };
+                // Backing off or circling keeps the actor's own height, a hovering flyer's the height it holds.
+                float keptHeight = hovers ? destination.Y : actor.Position.Y;
                 WorldPoint navigationTarget = policy.NavigationMode is ActorNavigationMode.Ground or ActorNavigationMode.WaterWalking
                     ? new WorldPoint(destination.X, fleeing ? actor.Position.Y : GoalHeight(actor.Position, destination), destination.Z) : destination;
                 if (desired == PursuitState.Retreat)
@@ -325,7 +336,7 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
                     if (away.LengthSquared() > .0001f)
                     {
                         away = Vector3.Normalize(away) * policy.RetreatDistance;
-                        navigationTarget = WorldPoint.From(actor.Position.ToVector() + away);
+                        navigationTarget = WorldPoint.From(actor.Position.ToVector() + away) with { Y = keptHeight };
                     }
                 }
                 else if (desired == PursuitState.Strafe)
@@ -339,7 +350,7 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
                         Vector3 radius = actor.Position.ToVector() - target.Position.ToVector();
                         radius.Y = 0;
                         Vector3 next = target.Position.ToVector() + Vector3.Normalize(radius + side) * radius.Length();
-                        navigationTarget = new(next.X, actor.Position.Y, next.Z);
+                        navigationTarget = new(next.X, keptHeight, next.Z);
                     }
                 }
                 navigation = _navigation.Evaluate(actor, new ActorNavigationRequest(
@@ -362,6 +373,18 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
                     desired = PursuitState.Blocked;
                 }
             }
+            else if (desired == PursuitState.Attack && hovers
+                && MathF.Abs(target.Position.Y + policy.HoverHeight - actor.Position.Y) > HoverSlack)
+            {
+                // A hovering flyer strikes from its height: one that came within reach low, or off the floor where it
+                // was placed, climbs or sinks to it in place.
+                navigation = _navigation.Evaluate(actor, new ActorNavigationRequest(
+                    actor.Position with { Y = target.Position.Y + policy.HoverHeight },
+                    checked(tuning.ChaseSpeedUnitsPerSecond * deltaSeconds * policy.SpeedMultiplier),
+                    tuning.NavigationMaximumVisited,
+                    policy.NavigationMode,
+                    deltaSeconds));
+            }
         }
 
         PursuitState previous = memory.TransitionTo(desired);
@@ -375,6 +398,9 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
             _attacks.InterruptPendingAttack(actor.DurableId, generation);
         return new PursuitEvidence(previous, desired, visibility, navigation) { AttackEligible = attackEligible };
     }
+
+    /// <summary>How far a striking flyer may sit off its hover height before it climbs or sinks back to it.</summary>
+    private const float HoverSlack = .1f;
 
     /// <summary>How far above a ground goal its floor is looked for, and how far below.</summary>
     private const float GoalFloorLift = .25f, GoalFloorSearch = 16f;

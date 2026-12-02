@@ -179,9 +179,15 @@ internal sealed class DaggerfallEnemyBehaviorModule
         // The effect owner may grant a non-player actor the same movement protections as the
         // player. Those typed capabilities select the Engine mode; no actor-local vertical or
         // water timer is introduced here.
+        // A flyer flies at its template's hover height over whom it pursues, as the donor's flyers aim for the face; one
+        // only levitating flies at their feet.
+        float hover = mode == ActorNavigationMode.Flying ? actor.Capabilities.Hover : 0F;
         if (levitating) mode = ActorNavigationMode.Flying;
         else if (waterWalking) mode = ActorNavigationMode.WaterWalking;
-        return new PursuitPolicy(mode, CanRetreat: true, CanStrafe: true, maneuvers.RetreatDistance, maneuvers.StrafeDistance, EmitTargetLost: true);
+        return new PursuitPolicy(mode, CanRetreat: true, CanStrafe: true, maneuvers.RetreatDistance, maneuvers.StrafeDistance, EmitTargetLost: true)
+        {
+            HoverHeight = hover,
+        };
 
     }
 

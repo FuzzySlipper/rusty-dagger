@@ -159,6 +159,7 @@ internal sealed record DaggerfallActorCapabilities(
     bool TakesExtraBluntDamage = false,
     bool CityWatchArrest = false,
     ActorMovementMedium Movement = ActorMovementMedium.Ground,
+    float Hover = 0F,
     bool CanOpenDoors = false,
     bool SeesThroughInvisibility = false,
     bool CastsMagic = false,
@@ -617,6 +618,8 @@ internal static class DaggerfallActorInstanceResolver
 internal static partial class DaggerfallBaseContent
 {
     internal const int MaximumTemplateInheritanceDepth = 4;
+    /// <summary>The highest a flyer may hover: a dungeon passage leaves little more room over its body.</summary>
+    private const double MaximumHover = 2d;
 
     private static readonly string[] TemplateSectionNames =
         ["actorTemplateBases", "actorTemplateCreatures", "actorTemplateClasses", "actorTemplateRoles"];
@@ -1146,6 +1149,13 @@ internal static partial class DaggerfallBaseContent
             "spectral" => ActorMovementMedium.Spectral,
             _ => (ActorMovementMedium?)null,
         }, ActorMovementMedium.Ground);
+        // How high a flyer holds itself above the feet of whom it pursues, in metres: its body clear of the floor, at the
+        // height its art flies (rusty-dagger #11348).
+        double hover = OptionalNumber(el, "hover", diagnostics) ?? 0d;
+        if (hover is < 0d or > MaximumHover)
+            diagnostics.Add($"Actor template '{id}' has hover {hover}, outside 0 to {MaximumHover} m.");
+        else if (hover > 0d && movement != ActorMovementMedium.Flying)
+            diagnostics.Add($"Actor template '{id}' authors hover, which only a flying actor holds.");
 
         DaggerfallEnemyGroup enemyGroup = ParseEnum(OptionalText(el, "enemyGroup", diagnostics) ?? "none", id, "enemyGroup", diagnostics, static s => s switch
         {
@@ -1274,6 +1284,7 @@ internal static partial class DaggerfallBaseContent
             TakesExtraBluntDamage: OptionalBool(el, "takesExtraBluntDamage"),
             CityWatchArrest: OptionalBool(el, "cityWatchArrest"),
             Movement: movement,
+            Hover: (float)hover,
             CanOpenDoors: OptionalBool(el, "canOpenDoors"),
             SeesThroughInvisibility: OptionalBool(el, "seesThroughInvisibility"),
             CastsMagic: OptionalBool(el, "castsMagic"),

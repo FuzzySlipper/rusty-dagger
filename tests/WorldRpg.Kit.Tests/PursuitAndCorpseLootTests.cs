@@ -209,6 +209,49 @@ public sealed class PursuitAndCorpseLootTests
         Assert.Equal(new Vector3(0, 1, -12), spatial.NavigationRequests.Single().Target);
     }
 
+    /// <summary>
+    /// A hovering flyer (#11348) chases a goal its hover height above the target's feet, backs off at that height, and
+    /// climbs to it in place while it strikes from below it; at its height it strikes without moving.
+    /// </summary>
+    [Fact]
+    public void A_hovering_flyer_pursues_and_strikes_at_its_height_above_the_target()
+    {
+        using ActorsState actors = new();
+        actors.CreatePlayer(1, new("player"), Stats(), "health");
+        var actor = actors.CreateActor(42, new("enemy"), Stats(), new(new(0, 0, 0), 0), "health");
+        var perception = PerceptionDouble.Create();
+        var spatial = SpatialDouble.Create();
+        using SpatialMovementSystem movement = new(spatial.Service, ContentDouble.Create().Service,
+            new SpatialContentArtifact("spatial/test", new ContentSha256(1, 2, 3, 4), 1), new SpatialTuning(.5, 8, 8, 1));
+        var attacks = new RecordingAttacks(1.5);
+        var pursuit = new PursuitCoordinator<TestFact>(perception.Service, movement,
+            new ActorNavigationCoordinator(spatial.Service, movement.Session), attacks);
+        var flyer = new PursuitPolicy(ActorNavigationMode.Flying, CanRetreat: true, RetreatDistance: 2f) { HoverHeight = 1.2f, BlockedFailures = 100 };
+        PursuitEvidence Update(WorldPoint target, double distance, PursuitPolicy policy)
+        {
+            perception.Pairs = new PerceptionPair[] { new(42, 1, distance, 1, PerceptionPairKind.Visible, distance) };
+            return pursuit.Update(actor, new PursuitMemoryComponent(), new(1, target), new(64, 0, 2, 8), new(0, 8), 1, 1, .1f, new(), policy);
+        }
+
+        Assert.Equal(PursuitState.Chase, Update(new(0, 0, 8), 8, flyer).Current);
+        Assert.Equal(new Vector3(0, 1.2f, 8), spatial.NavigationRequests.Last().Target);
+        Assert.Equal(PursuitState.Retreat, Update(new(0, 0, 8), 8, flyer with { Maneuver = PursuitState.Retreat }).Current);
+        Assert.Equal(new Vector3(0, 1.2f, -2), spatial.NavigationRequests.Last().Target);
+
+        Assert.Equal(PursuitState.Attack, Update(new(0, 0, 1), 1, flyer).Current);
+        Assert.Equal(new Vector3(0, 1.2f, 0), spatial.NavigationRequests.Last().Target);
+        actor.ApplyPose(new(new(0, 1.2f, 0), 0));
+        int asked = spatial.NavigationRequests.Count;
+        Assert.Equal(PursuitState.Attack, Update(new(0, 0, 1), 1, flyer).Current);
+        Assert.Equal(asked, spatial.NavigationRequests.Count);
+        Assert.Equal(2, attacks.Attacks.Count);
+
+        // A flyer with no hover height still flies at its target's feet.
+        Assert.Equal(PursuitState.Chase, Update(new(0, 0, 8), 8, flyer with { HoverHeight = 0f }).Current);
+        Assert.Equal(new Vector3(0, 0, 8), spatial.NavigationRequests.Last().Target);
+        Assert.Throws<ArgumentOutOfRangeException>(() => (flyer with { HoverHeight = -1f }).Validate());
+    }
+
     [Fact]
     public void A_flee_without_a_destination_is_refused()
     {

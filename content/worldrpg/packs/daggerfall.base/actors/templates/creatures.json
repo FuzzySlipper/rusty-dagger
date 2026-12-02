@@ -84,6 +84,7 @@
       "minMetalToHit": "steel",
       "lootTableKey": "D",
       "movement": "flying",
+      "hover": 0.5,
       "seesThroughInvisibility": true,
       "languageSkill": "impish",
       "fixedRace": "imp",
@@ -188,6 +189,7 @@
         }
       ],
       "movement": "flying",
+      "hover": 0.6,
       "fixedRace": "giant-bat"
     },
     {
@@ -645,6 +647,7 @@
       "minMetalToHit": "dwarven",
       "lootTableKey": "D",
       "movement": "flying",
+      "hover": 0.4,
       "languageSkill": "harpy",
       "allowedGenders": [
         "female"
@@ -1634,6 +1637,7 @@
         }
       ],
       "movement": "flying",
+      "hover": 0.5,
       "languageSkill": "dragonish",
       "fixedRace": "dragonling"
     },
@@ -1866,7 +1870,8 @@
       "resistanceFlags": 2,
       "immunityFlags": 69,
       "lowToleranceFlags": 16,
-      "fixedRace": "dragonling-40"
+      "fixedRace": "dragonling-40",
+      "hover": 0.7
     },
     {
       "id": "dreugh",
