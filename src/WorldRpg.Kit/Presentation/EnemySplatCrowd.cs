@@ -150,6 +150,8 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
         {
             entry.Ragdoll?.Dispose();
             entry.Ragdoll = null;
+            entry.Rest?.Dispose();
+            entry.Rest = null;
             entry.Instance = Engine.ReplaceInstance(entry.Instance, new(figure.Appearance, id));
             entry.Figure = figure;
             entry.PlayedClip = null;
@@ -176,6 +178,7 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
         {
             // One leaving the scene mid-fall is laid as it was last drawn.
             if (shown[id].Ragdoll is not null) LayDown(shown[id]);
+            shown[id].Rest?.Dispose();
             Release(shown[id].Instance, ref failures);
             shown.Remove(id);
         }
@@ -231,13 +234,19 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
     public void LetGo()
     {
         foreach (EnemyInstance entry in shown.Values.Where(entry => entry.Ragdoll is not null)) LayDown(entry);
+        foreach (EnemyInstance entry in shown.Values)
+        {
+            entry.Rest?.Dispose();
+            entry.Rest = null;
+        }
         world?.Dispose();
         world = null;
     }
 
     /// <summary>
     /// The dead: one laid before is drawn as it lay; one with a ragdoll and none yet, posed by the Engine since it died, falls
-    /// as one from where it stood; then the world steps, and each fallen body at rest, or fallen as long as it may, is laid.
+    /// as one from where it stood; while any falls, each body lying stands in the world as it lies, for it to land on; then
+    /// the world steps, and each fallen body at rest, or fallen as long as it may, is laid.
     /// </summary>
     private void Fall(float elapsed)
     {
@@ -271,6 +280,8 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
             }
         }
         if (world is null || falls is null || !shown.Values.Any(entry => entry.Ragdoll is not null)) return;
+        foreach (EnemyInstance entry in shown.Values)
+            if (entry.Lying && entry.Rest is null && !entry.RestRefused && entry.Figure.Ragdoll is { } rest) Stand(entry, rest, world);
         fallSeconds += elapsed;
         if (elapsed > 0 && falls.Collision() is { } site)
         {
@@ -299,6 +310,26 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
         entry.Ragdoll?.Dispose();
         entry.Ragdoll = null;
         if (laid.TryGetValue(entry.Actor, out SplatLay? kept)) Draw(entry, kept);
+    }
+
+    /// <summary>
+    /// Stands a lying body in the fall world as its rig, every bone following the pose it is held in, so a body falling
+    /// after it lands on it rather than through it. It stands only while something falls, and goes with the world.
+    /// </summary>
+    private void Stand(EnemyInstance entry, SplatRagdollRig rig, DynamicsWorld fall)
+    {
+        if (falls is null || !Engine.ReadJointPose(entry.Instance).Reported) return;
+        try
+        {
+            entry.Rest = falls.Dynamics().CreateRagdoll(new(fall, entry.Instance, rig.Bones.Select(bone => bone.FollowingPose()).ToArray(),
+                rig.Links.ToArray(), DeadGroup, DeadGroup, falls.Tuning.Friction, 0, falls.Tuning.LinearDamping, falls.Tuning.AngularDamping, 0));
+        }
+        catch (EngineCallException refused)
+        {
+            // Nothing is lost but a landing on it: what falls on it falls through, said once.
+            entry.RestRefused = true;
+            falls.Refused?.Invoke($"{entry.Figure.Name} lying cannot be landed on: {refused.Message}");
+        }
     }
 
     /// <summary>Holds every joint the lay names where it lay, in the body's model space.</summary>
@@ -421,6 +452,7 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
         foreach (EnemyInstance entry in shown.Values)
         {
             entry.Ragdoll?.Dispose();
+            entry.Rest?.Dispose();
             Release(entry.Instance, ref failures);
         }
         shown.Clear();
@@ -455,6 +487,10 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
         /// <summary>Whether the actor it draws is dead.</summary>
         internal bool Dead { get; set; }
         internal DynamicsRagdoll? Ragdoll { get; set; }
+        /// <summary>Its rig standing in the fall world as it lies, while anything falls.</summary>
+        internal DynamicsRagdoll? Rest { get; set; }
+        /// <summary>Whether the Engine refused to stand it, so it is not asked again.</summary>
+        internal bool RestRefused { get; set; }
         /// <summary>When its fall began, on the crowd's fall clock.</summary>
         internal float Fell { get; set; }
         /// <summary>Whether it is drawn as it lies, held by pose overrides.</summary>

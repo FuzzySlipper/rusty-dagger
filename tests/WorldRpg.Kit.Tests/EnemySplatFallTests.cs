@@ -107,6 +107,55 @@ public sealed class EnemySplatFallTests
     }
 
     [Fact]
+    public void A_body_lying_stands_in_the_fall_world_as_it_lies_while_another_falls_onto_it()
+    {
+        Fakes fakes = new();
+        using EnemySplatCrowd crowd = new(() => fakes.Animation.Service, fakes.Falls());
+        // The first dies, falls and comes to rest.
+        Draw(crowd, (10, 1, true));
+        Draw(crowd, (10, 1, true));
+        fakes.Dynamics.Resting = true;
+        Draw(crowd, (10, 1, true));
+        Assert.NotNull(crowd.Lay(1));
+        Assert.Single(fakes.Dynamics.Ragdolls);
+        // Nothing falls, so it does not stand.
+        Draw(crowd, (10, 1, true));
+        Assert.Single(fakes.Dynamics.Ragdolls);
+
+        // A second dies beside it: it falls, and the first stands as it lies, every bone following its held pose, in the
+        // same world and collision group, before the world steps.
+        fakes.Dynamics.Resting = false;
+        Draw(crowd, (10, 1, true), (11, 2, false));
+        int steps = fakes.Dynamics.Steps;
+        Draw(crowd, (10, 1, true), (11, 2, true));
+        Assert.Equal(3, fakes.Dynamics.Ragdolls.Count);
+        DynamicsRagdollRequest falling = fakes.Dynamics.Ragdolls[1], standing = fakes.Dynamics.Ragdolls[2];
+        Assert.All(falling.Bones.ToArray(), bone => Assert.False(bone.Animated));
+        Assert.All(standing.Bones.ToArray(), bone => Assert.True(bone.Animated));
+        Assert.Equal(falling.World, standing.World);
+        Assert.Equal(falling.CollisionGroups, standing.CollisionGroups);
+        Assert.Equal(steps, fakes.Dynamics.StepsAtLastRagdoll);
+        Assert.True(fakes.Dynamics.Steps > steps);
+        // It stands once, and goes with the world.
+        Draw(crowd, (10, 1, true), (11, 2, true));
+        Assert.Equal(3, fakes.Dynamics.Ragdolls.Count);
+        crowd.LetGo();
+        Assert.Equal(3, fakes.Dynamics.LetGo);
+    }
+
+    [Fact]
+    public void A_body_laid_from_a_save_stands_for_a_body_falling_onto_it()
+    {
+        Fakes fakes = new();
+        using EnemySplatCrowd crowd = new(() => fakes.Animation.Service, fakes.Falls());
+        crowd.Lie(1, new([.. Joints.Select(joint => new SplatLaidJoint(joint.Id, Vector3.Zero, Quaternion.Identity))]));
+        Draw(crowd, (10, 1, true), (11, 2, false));
+        Draw(crowd, (10, 1, true), (11, 2, true));
+        Assert.Equal(2, fakes.Dynamics.Ragdolls.Count);
+        Assert.Single(fakes.Dynamics.Ragdolls, request => request.Bones.ToArray().All(bone => bone.Animated));
+    }
+
+    [Fact]
     public void Letting_go_lays_a_falling_body_where_it_was_drawn()
     {
         Fakes fakes = new();
@@ -123,6 +172,18 @@ public sealed class EnemySplatFallTests
         Assert.NotNull(crowd.Lay(1));
         Assert.Equal(1, fakes.Dynamics.LetGo);
         Assert.Equal(0, fakes.Dynamics.Worlds); // The world is let go with it.
+    }
+
+    private readonly EnemySplatFigure drawn = Figure();
+
+    /// <summary>One update of the crowd drawing each (figure id, actor, dead).</summary>
+    private void Draw(EnemySplatCrowd crowd, params (ulong Id, long Actor, bool Dead)[] enemies)
+    {
+        foreach ((ulong id, long actor, bool dead) in enemies)
+            crowd.Show(id, actor, drawn, Doing(dead ? ActorActivityKind.Dead : ActorActivityKind.Idle), dead);
+        crowd.Publishing();
+        crowd.Advance(.1F);
+        crowd.Settle();
     }
 
     private static EnemySplatFigure Figure()
@@ -186,6 +247,7 @@ public sealed class EnemySplatFallTests
         internal int Bound { get; private set; }
         internal int Steps { get; private set; }
         internal int LetGo { get; private set; }
+        internal int StepsAtLastRagdoll { get; private set; }
         internal bool Resting { get; set; }
 
         internal static DynamicsFake Create()
@@ -207,6 +269,7 @@ public sealed class EnemySplatFallTests
                     return null;
                 case nameof(IDynamicsService.CreateRagdoll):
                     Ragdolls.Add((DynamicsRagdollRequest)args![0]!);
+                    StepsAtLastRagdoll = Steps;
                     return new DynamicsRagdoll(new DynamicsRagdollHandle((ulong)Ragdolls.Count), () => LetGo++);
                 case nameof(IDynamicsService.Step):
                     Steps += (int)((DynamicsStepRequest)args![0]!).Steps;

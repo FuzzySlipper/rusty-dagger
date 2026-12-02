@@ -225,6 +225,45 @@ public sealed class LootSessionTests
         Assert.Null(loot.PrepareLoot(new PlayerControlState(new WorldPoint(0, 0, 0), 0, 0), ForwardLook()));
     }
 
+    [Fact]
+    public void A_corpse_is_sighted_and_reached_where_its_body_lies_not_where_its_actor_died()
+    {
+        string root = TestData.RepositoryRoot;
+        DaggerfallDefinitions definitions = TestPayload.Definitions;
+        DaggerfallSiteProfile inputs = ReadInputs(root);
+        List<string> releases = [];
+        ContentFake content = new(releases);
+        PopulateContent(content, inputs);
+        SpatialFake spatial = SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases);
+        PerceptionFake perception = PerceptionFake.Create();
+        Dictionary<InventoryItemId, ItemDefinition> items = definitions.Items.Values.Concat(definitions.TemplateItems.Values).ToDictionary(
+            item => new InventoryItemId(item.Id.Value),
+            item => new ItemDefinition(ItemDefinitionId.Parse(item.Id.Value), item.IsFungible ? ItemKind.Fungible : ItemKind.Unique, item.MaximumQuantity));
+        using ActorsState actors = ActorsWithNpc(HoldActor(1), DefeatedMechanics(), new WorldPoint(0f, 0f, 1f));
+        InventoryStore world = new();
+        EntityId playerOwner = actors.Player.Actor.Entity;
+        MechanicsInventoryContainerCoordinator containers = new(world, actors.Entities, items);
+        containers.RegisterOwner(playerOwner);
+        using SpatialMovementSystem movement = new(spatial.Service, content, null, DaggerfallTuning.Defaults.Spatial);
+        // The body fell 6 m from where its actor died (from a flyer's height, or down a stair), far past reach of there.
+        WorldPoint lies = new(0f, .3f, 7f);
+        DaggerfallCorpseLootModule loot = new(
+            perception.Service, movement, containers, new DaggerfallItemInstances(), playerOwner, actors,
+            new Dictionary<long, DaggerfallActorDefinition> { [HoldActor(1)] = definitions.RequireActor(new DaggerfallActorId("thief")) },
+            definitions, null, RandomMinimum.Create(), new DaggerfallUniqueItemAllocator(1_000), new ProgressionState(), DaggerfallTuning.Defaults.LootInteraction,
+            CharacterForLoot(definitions), lies: actor => actor.DurableId == HoldActor(1) ? lies : actor.Position);
+        loot.Create(new ActorDiedFact(HoldActor(1), 77, DaggerfallDamageCause.PhysicalAttack, 3, 3d, 2, 3));
+        Assert.True(loot.Corpses[HoldActor(1)].IsRegistered);
+
+        PlayerControlState beside = new(new WorldPoint(0, 0, 6), 0, 0);
+        perception.Receipt = Receipt(new PerceptionPair(1, (ulong)HoldActor(1), 1d, .8d, PerceptionPairKind.Visible, 1d));
+        Assert.IsType<PendingCorpseLoot>(loot.PrepareLoot(beside, ForwardLook()));
+        Assert.Equal(lies.ToVector(), Assert.Single(loot.LastEvidence!.Request.Targets.ToArray()).Center);
+        // Open beside the body, a take reaches it there, and not from where its actor died.
+        Assert.IsType<PendingCorpseLoot>(loot.PrepareOpenLoot(beside, HoldActor(1)));
+        Assert.Null(loot.PrepareOpenLoot(new PlayerControlState(new WorldPoint(0, 0, 1), 0, 0), HoldActor(1)));
+    }
+
     [Theory]
     [InlineData("encounter-monk", true)]
     [InlineData("encounter-city-watch-the-haltmeister", false)]

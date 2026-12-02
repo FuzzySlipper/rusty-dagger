@@ -39,9 +39,12 @@ internal sealed class DaggerfallCorpseLootModule
     private readonly DaggerfallLootInteractionTuning _tuning;
     /// <summary>Where the player looks from, standing at the given feet.</summary>
     private readonly Func<WorldPoint, Vector3> _playerEye;
+    /// <summary>Where a corpse is sighted and reached: as activation sights it, where its body lies once it has fallen.</summary>
+    private readonly Func<ActorState, WorldPoint> _lies;
 
     /// <summary>
-    /// How far above where a corpse lies the player sights it: a ray to its floor contact itself can strike the floor.
+    /// How far above where a corpse lies the player sights it, with no body to sight it by: a ray to its floor contact
+    /// itself can strike the floor.
     /// </summary>
     private const float CorpseSightLift = .25F;
     private readonly DaggerfallCharacterState _character;
@@ -67,9 +70,11 @@ internal sealed class DaggerfallCorpseLootModule
         DaggerfallLootInteractionTuning tuning,
         DaggerfallCharacterState character,
         DurableIdentityAllocator? identities = null,
-        Func<WorldPoint, Vector3>? playerEye = null)
+        Func<WorldPoint, Vector3>? playerEye = null,
+        Func<ActorState, WorldPoint>? lies = null)
     {
         _playerEye = playerEye ?? (feet => feet.ToVector());
+        _lies = lies ?? (actor => WorldPoint.From(actor.Position.ToVector() + (Vector3.UnitY * CorpseSightLift)));
         _perception = perception ?? throw new ArgumentNullException(nameof(perception));
         _spatial = spatial ?? throw new ArgumentNullException(nameof(spatial));
         _containers = containers ?? throw new ArgumentNullException(nameof(containers));
@@ -255,7 +260,7 @@ internal sealed class DaggerfallCorpseLootModule
         PerceptionQueryRequest request = new(
             _spatial.Session,
             new PerceptionObserver[] { new((ulong)DaggerfallActorIdentity.PlayerEntityId, _playerEye(position), look.Forward, _tuning.MaximumDistance, _tuning.MinimumFacingCosine, 1d) },
-            eligible.Select(value => new PerceptionTarget((ulong)value.Actor.DurableId, value.Actor.Position.ToVector() + Vector3.UnitY * CorpseSightLift)).ToArray(),
+            eligible.Select(value => new PerceptionTarget((ulong)value.Actor.DurableId, _lies(value.Actor).ToVector())).ToArray(),
             ReadOnlyMemory<SpatialEntityCollider>.Empty,
             DaggerfallPerceptionPaging.FirstPairCursor,
             DaggerfallPerceptionPaging.CompleteQueryPageSize);
@@ -295,13 +300,15 @@ internal sealed class DaggerfallCorpseLootModule
 
     /// <summary>
     /// The loot of a corpse already open, for a take: the corpse must still be there and the player still within
-    /// reach of it, with no fresh look, so a slight turn or a rise of the floor between them does not close it.
+    /// reach of it, with no fresh look, so a slight turn or a rise of the floor between them does not close it. Reach is
+    /// measured as activation measures it, from the player's eye to where the body lies, which a fall may have carried
+    /// far from where its actor died.
     /// </summary>
     internal PendingCorpseLoot? PrepareOpenLoot(PlayerControlState player, long actorId)
     {
         ArgumentNullException.ThrowIfNull(player);
         return player.Position is WorldPoint position && _actors.TryGet(actorId, out ActorState corpse)
-            && Vector3.Distance(position.ToVector(), corpse.Position.ToVector()) <= _tuning.MaximumDistance
+            && Vector3.Distance(_playerEye(position), _lies(corpse).ToVector()) <= _tuning.MaximumDistance
                 ? PrepareResolvedLoot(actorId) : null;
     }
 
