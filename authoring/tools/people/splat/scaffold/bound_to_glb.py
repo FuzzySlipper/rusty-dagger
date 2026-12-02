@@ -25,6 +25,10 @@ mixamorig:Hips and SkirtK_L under it (or SkirtK alone for a one-tier rig), at th
 frame. A Mixamo clip has no channel for them, so in the Engine they ride with the hips as the bind pose until something drives
 them. --skirt SKIRT.json (skirt_bones.py's) puts what a driver needs in the GLB's extras under "skirt": the cloth sheet's rest
 grid and constraints (two tiers) or the column ring (one tier), the leg joints it collides with, in this GLB's metres.
+
+Breast bones (chest_bones.py rig: LeftBreast, RightBreast under Spine2; creature-029/010, Patch 2026-12-02) come after the 22 (and any
+skirt bones) the same way, under mixamorig:Spine2: with no clip channel they ride the chest rigidly, as in the Workbench, and are
+there for a jiggle driver later.
 """
 import argparse, json, os, sys
 from pathlib import Path
@@ -84,12 +88,14 @@ def bound_skin(v, rig, reference):
     mix, index, translation, rotation, world, hips_ref = V.mixamo_frames(pos, reference)
     by_bone = {names.index(b): index[m] for m, bs in MAP.items() for b in bs if b in names}
     skirt = [b for b in names if b.startswith('Skirt')]   # skirt bones: their own joints after the 22, parented as in the rig
-    if skirt:
+    extra = skirt + [b for b in names if b in ('LeftBreast', 'RightBreast')]   # chest_bones.py's, under Spine2
+    to_mix = {bs[0]: m for m, bs in MAP.items()}          # scaffold parent name -> its Mixamo joint
+    if extra:
         world = [np.asarray(w, float) for w in world]; translation = list(translation); rotation = list(rotation)
         par_of = {doc['nodes'][c]['name']: doc['nodes'][p]['name'] for p in joints for c in doc['nodes'][p].get('children', [])}
         mix = list(mix); parents_extra = {}
-        for b in skirt:
-            pn = par_of.get(b, 'Hips'); pi = index['Hips'] if pn == 'Hips' else index[pn]
+        for b in extra:
+            pn = par_of.get(b, 'Hips'); pi = index[to_mix[pn]] if pn in to_mix else index[pn]
             w = np.eye(4); w[:3, 3] = P[b]; local = np.linalg.inv(world[pi]) @ w
             index[b] = len(mix); mix.append(b); parents_extra[b] = pi; world.append(w)
             translation.append(local[:3, 3]); rotation.append(Rot.from_matrix(local[:3, :3]).as_quat())
@@ -98,15 +104,15 @@ def bound_skin(v, rig, reference):
     if unmapped:
         raise SystemExit('weighted scaffold bones with no Mixamo joint: ' + ', '.join(names[b] for b in sorted(unmapped)))
     return {
-        'order': mix, 'index': index, 'names': [V.PREFIX + n for n in mix[:len(V.MIXAMO)]] + skirt,
-        'parents': [index[p] if p else -1 for _, p, *_ in V.MIXAMO] + [parents_extra[b] for b in skirt] if skirt else
+        'order': mix, 'index': index, 'names': [V.PREFIX + n for n in mix[:len(V.MIXAMO)]] + extra,
+        'parents': [index[p] if p else -1 for _, p, *_ in V.MIXAMO] + [parents_extra[b] for b in extra] if extra else
                    [index[p] if p else -1 for _, p, *_ in V.MIXAMO],
         'translation': translation, 'rotation': rotation, 'world': np.array(world),
         'character_rotation': np.array([0.0, 0.0, 0.0, 1.0]), 'bind_turn': Rot.identity(),
         'source_forward': [0.0, 0.0, 1.0], 'source_left': [1.0, 0.0, 0.0],         # the scaffold already faces +Z
         'feet': tuple(V.PREFIX + n for n in ('LeftFoot', 'RightFoot', 'LeftToeBase', 'RightToeBase')), 'rig': 'mixamo',
         'bone_to_joint': by_bone, 'hips_height_ratio': float(pos['Hips'][1] / hips_ref),
-        'scaffold_joints': names, 'skirt_joints': skirt, 'static': static,
+        'scaffold_joints': names, 'skirt_joints': skirt, 'extra_joints': extra, 'static': static,
     }
 
 
@@ -141,7 +147,8 @@ def main():
     skin = bound_skin(v, rig, a.mixamo_reference)
     attrs = V.splat_attributes(v, skin)
     extras = {'source': vs.name, 'rig': 'mixamo', 'from_rig': f'bound scaffold ({len(skin["scaffold_joints"])} joints, fingers merged into the hands'
-              + (f', {len(skin["skirt_joints"])} skirt bones after the 22)' if skin['skirt_joints'] else ')'),
+              + (f', {len(skin["skirt_joints"])} skirt bones after the 22' if skin['skirt_joints'] else '')
+              + (f', {len(skin["extra_joints"]) - len(skin["skirt_joints"])} breast bones under Spine2 after them' if len(skin['extra_joints']) > len(skin['skirt_joints']) else '') + ')',
               'splats': int(v['n']), 'spec': 'asset-pipeline #10813 / rusty-engine #10805'}
     if skin['static']:
         extras['from_rig'] = (f'static NPC short chain ({len(skin["scaffold_joints"])} joints: Hips..Head and the hands); the arm and leg joints '
@@ -155,12 +162,12 @@ def main():
                                 'hips': V.PREFIX + 'Hips', 'units': 'metres, the scaffold frame = this GLB bind space',
                                 'driver': 'authoring/tools/people/splat/scaffold/skirt_bones.py drive (drive_cloth for two tiers): capsules 0.082/0.064 m + 0.018 gap, 8 substeps, homing 18/s, damping 0.92'})
     data = V.build_glb(skin, attrs, extras)
-    report = V.check(data, v, skin, 22 + len(skin['skirt_joints']))
+    report = V.check(data, v, skin, 22 + len(skin['extra_joints']))
     tmp = a.out + '.part'
     with open(tmp, 'wb') as f:
         f.write(data)
     os.replace(tmp, a.out)
-    report.update({'out': a.out, 'bytes': len(data), 'rig': 'mixamo', 'joint_names': skin['names'], 'skirt_joints': len(skin['skirt_joints']), 'static': skin['static'],
+    report.update({'out': a.out, 'bytes': len(data), 'rig': 'mixamo', 'joint_names': skin['names'], 'skirt_joints': len(skin['skirt_joints']), 'extra_joints': skin['extra_joints'], 'static': skin['static'],
                    'hips_height_over_reference': skin['hips_height_ratio']})
     print(json.dumps(report, indent=1))
 

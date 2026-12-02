@@ -184,6 +184,53 @@ fix to a new folder, keep the original in `bound/pre-rigid` or `bound/pre-blade`
 - **A staff on a Meshy rig** (458, 468): Meshy gave the lower staff to the nearest leg, so it broke at the knee. The walker rig
   now runs `tools/splat-rig/prop_weights.py` when npc.json has `rigid_prop` (robust shaft axis, 6 cm radius), before the bake.
 
+### Binding on a fitted rig: measure, then fix
+
+`fit_rig.py` rigs (the creatures, and anything else without a Meshy rig) had five faults, which show as splats sliding, tearing or
+streaking in the walk. They were found on 029 and 010 and fixed there and on the seven walkers refitted on 2026-12-02 (history under
+Creatures, batch 4). Check every new walker before Patch's look, bare skin above all. The tools are in asset-pipeline `tools/splat-rig/`.
+
+1. **Measure.** Run `bind_check.py` on the 16k graft body with `09-game/bound/clips/walking.json`, the rig, and the run's
+   `bound/score/transform.json`:
+   - `bind_check.py drift BODY RIG TRANSFORM CLIP OUT.png` measures how far each upper-chest Gaussian moves against Spine2 over the
+     walk. Hundreds over 2 cm mean the chest is led by a bone it doesn't follow, and the per-bone list names it (a clavicle, Neck,
+     Head or an arm). 036 went from 1,367 to 48.
+   - `--ref Hips --box x0,x1,y0,y1` round the buttocks does the same for the hips.
+   - `stretch` finds seams: a line over 2x is a buttock led by its thigh, or a cuff on the wrong bone.
+   - Also look at the Workbench bone overlay: Patch spotted 029's low neck there.
+2. **Fix the rig** once per character. Each tool keeps every other joint's world position and rewrites the inverse bind matrices,
+   so existing bindings keep their meaning. Keep the old rig beside the new one.
+   - *Neck, head and shoulders* sat at the template's heights (029's Head was 10 cm under her chin). `fit_rig.py` now fits them to
+     the front profile. On an older rig, run `upper_refit.py rig SCAFFOLD OUT --set Neck=x,y,z --set Head=...`, taking the
+     positions from the joints of a fresh `fit_rig.py` run's rig. That covers the Neck, the Head, both shoulders and both arms; its
+     report says how far the other joints moved.
+   - *Wrists and elbows:* a wide-A spread hand put the wrist in the palm. Run `wrist_move.py rig SCAFFOLD OUT --body B --transform T`
+     (`--at L,R`, or `--keep-wrist --elbow 0.53` to move only the elbow).
+   - *Breast bones,* for bare or close-fitted chests: `chest_bones.py rig SCAFFOLD OUT --body B --transform T --under Y --top Y --wall Z`.
+     Read the three values off a depth-per-height table of the torso. The bones are LeftBreast and RightBreast under Spine2; clips
+     leave them at rest, so they ride the chest.
+   - Install the result as `02-guide/scaffold/scaffold.glb`, and in the skirt rig's folder when there is one.
+3. **Rebind** each base body (`bound-cleaned`, `sizes/16k-face-share-cleaned`, `sizes/16k-graft`), keeping the original as
+   `NAME.pre-*`. Each tool takes `BODY OUT --rig RIG --transform T`. Run them in order:
+   1. `upper_refit.py bind`: face, neck, hair and shoulder caps. Use `--hair-lum 0` when there is no long dark hair.
+   2. `chest_bones.py bind --clavicle-keep 0.5`: clavicle and arm weight off the chest, a rigid ribcage, and the breasts on their
+      bones. Use `--no-breasts` on a rig without breast bones. The Mixamo walk holds the left clavicle turned 13-28 degrees.
+   3. `wrist_move.py bind --keep-rigid 0.98`: weapons and shields keep their one bone.
+   4. `hip_blend.py`: Hips blended into each thigh down its length. Rigid glute bones would tear at the fold.
+   5. For bare legs, `leg_gap.py --max-hips 0.1`: drops see-through Gaussians standing between legs that touch at rest. For
+      front panels, run `panel_weights.py` before it.
+4. **Walk:** `static-npc walk ID --gpu HALO` (clips and tidy). Then run the fixes that change only looks on the tidy bodies:
+   - `joint_needles.py` cuts needles along a straight arm that stick out of the bent elbow. For the elbows:
+     `--joints LeftForeArm,RightForeArm --radius 0.09 --along 0.4 --max 0.01`.
+   - `leg_trench.py` recolours the dark crease where the legs touch to the leg's skin.
+
+   If only tidy bodies changed, run `publish` alone.
+5. **Check, publish, ship:**
+   - Render check: `CHAR=ID GPU=HALO HALO=HALO CLIPS_TAG=-check scaffold/bound_run.sh WORK RID-A clips SIZE`, then
+     `scaffold/clip_compare.py`.
+   - Measure again, then `static-npc publish`.
+   - After Patch's look, `static-npc ship`. `bound_to_glb.py` writes breast bones as joints after the 22, under mixamorig:Spine2.
+
 ### Creatures
 
 `static-npc init creature-NNN --creature quadruped|spider|ghost|flyer|biped` (2026-11-26). A creature runs as `cNNN`
@@ -296,7 +343,8 @@ in-place wing beat (flyers), travelling waves (`chain_wave.py`: slaughterfish, l
     and a box; pauldrons on the shoulder bones slide on the chest because the walk turns the clavicles with the arm swing:
     `--bones LeftShoulder,RightShoulder --move-to Spine2 --fraction 0.75`.
   - **A rig centred on a bounding box that a shield or staff widened leans** (015, 021): `fit_rig.py` now centres on the head band.
-  - **Torsos that shift with the arms or spine, and breast bones** (029, 010, Patch 2026-12-02): asset-pipeline
+  - **Torsos that shift with the arms or spine, and breast bones** (029, 010, Patch 2026-12-02; the procedure is under "Binding on
+    a fitted rig" above): asset-pipeline
     `tools/splat-rig/chest_bones.py rig` adds LeftBreast/RightBreast under Spine2 to the character's rig (installed as
     `02-guide/scaffold/scaffold.glb`, fit_rig's kept as `scaffold-fit.glb`; the joints are appended, so old bindings keep their
     meaning, and the clips leave them at rest on the chest); `bind` takes clavicle and arm weight off the chest, makes the ribcage
@@ -320,7 +368,8 @@ in-place wing beat (flyers), travelling waves (`chain_wave.py`: slaughterfish, l
     015, 021, 030, 035, 036, 037 and npc-467 too. Those seven were refitted the same day (Patch: "Refit all seven"): the new
     fit's neck, head and shoulder joints on each rig, `upper_refit.py bind --hair-lum 0`, `wrist_move.py bind` (`--keep-rigid`, so
     weapons and shields keep their one bone) where an arm moved, `chest_bones.py bind --no-breasts`; Workbench `ID-bound-*-20261202-r01`,
-    not re-shipped until Patch has looked.
+    shipped with 029 and 010 on Patch's "Ship all nine". `scaffold/bound_to_glb.py` writes breast bones as joints after the 22
+    (and any skirt bones) under mixamorig:Spine2: no clip channel, so they ride the chest, ready for a jiggle driver.
   - **Check without a GPU:** skin the centres with `clips-tidy/data/poses-bound400k-walking.npz` (`bound400k.npz`, the full bake
     in the render frame, same order as `bound-cleaned*-tidy`) or `poses-body-walking.npz` (`body.npz`, the graft size) and draw
     them as discs; old against new binding shows a torn cuff or a left-behind splinter clearly.
@@ -399,6 +448,8 @@ is on disk, after manual work or for an older character.
 ## Checks worth keeping
 
 - **The rig:** `head_zone_on_head` should be near 1.0. Lower means the face tears in the look clip (017).
+- **A walker's binding:** run asset-pipeline `tools/splat-rig/bind_check.py drift` and `stretch` over the walk (see "Binding on a
+  fitted rig"). A slide you can see in the Workbench shows there as a number and the bone leading it.
 - **Before publishing:** run `face_seethrough.py --box whole --yaw N --png`. It finds see-through patches on the face and
   the robe.
 - **`ready.json`:** `dagger-char page` rebuilds it with each character's `eyes` (blink mask) and `static` flags. Check the
