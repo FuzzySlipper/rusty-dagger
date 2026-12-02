@@ -24,7 +24,7 @@ import sprite_front as sf
 VIEWS = ("front", "right", "left", "back")
 
 
-def build_turnaround_prompt(extra: str, pronoun: str, right_weapon: str, weapon_hold: str = "horizontal") -> str:
+def build_turnaround_prompt(extra: str, pronoun: str, right_weapon: str, weapon_hold: str = "horizontal", pose: str = "rest") -> str:
     pos = "his" if pronoun == "He" else ("her" if pronoun == "She" else "its")
     obj = "him" if pronoun == "He" else ("her" if pronoun == "She" else "it")
     subj = "man" if pronoun == "He" else ("woman" if pronoun == "She" else "character")
@@ -139,6 +139,28 @@ def build_turnaround_prompt(extra: str, pronoun: str, right_weapon: str, weapon_
             f"Both hanging hands match the exact reverse of <Picture 1>'s relaxed pose — viewed strictly from behind showing the "
             "smooth backs of both hands and knuckles facing outward/backward with five clean naturally proportioned fingers "
             "curling gently forward away from the camera and thumbs tucked forward toward the front out of view.\n\n"
+        )
+
+    if pose == "wide-a" and not right_weapon.strip():   # Patch 2026-12-01 (creature-029): arms close to the body tear in the bake; keep the front's wide A in every view
+        col1 = (
+            f"1. COLUMN 1 — STRAIGHT FRONT VIEW (facing directly toward the viewer): Exact match to <Picture 1>'s standing pose, "
+            f"costume, face, and proportions, with both arms held out away from {pos} body in the same wide symmetrical A of <Picture 1>, "
+            f"each arm about 35 degrees out from {pos} sides, elbows straight, hands open, a clear gap of slate between each arm and {pos} body.\n\n"
+        )
+        col2 = (
+            f"2. COLUMN 2 — EXACT RIGHT-SIDE PROFILE (90-degree turn facing page RIGHT, showing {pos} right side closest to the "
+            f"camera): {pronoun}'s arms stay in the same wide A, held out sideways away from {pos} body, so in this profile {pos} near right arm "
+            f"angles down past {pos} hip with the open hand clear of {pos} thigh, showing the exact right-side silhouette of {pos} head, torso and costume.{extra_clause}\n\n"
+        )
+        col3 = (
+            f"3. COLUMN 3 — EXACT LEFT-SIDE PROFILE (90-degree turn facing page LEFT, showing {pos} left side closest to the camera): "
+            f"{pronoun}'s arms stay in the same wide A, held out sideways away from {pos} body, so in this profile {pos} near left arm angles down "
+            f"past {pos} hip with the open hand clear of {pos} thigh, showing the exact left-side silhouette of {pos} head, torso and costume.{extra_clause}\n\n"
+        )
+        col4 = (
+            f"4. COLUMN 4 — STRAIGHT BACK VIEW (180-degree turn facing directly away from the viewer):{extra_clause} Both arms held out "
+            f"away from {pos} body in the same wide symmetrical A as Column 1, seen from behind, the backs of both open hands toward the viewer, "
+            f"a clear gap of slate between each arm and {pos} body.\n\n"
         )
 
     tail = (
@@ -264,6 +286,7 @@ def main():
     ap.add_argument("--pronoun", choices=["He", "She", "It"], default="He")
     ap.add_argument("--right-weapon", default="", help="Optional weapon held in right hand (omit for empty-handed rest pose)")
     ap.add_argument("--weapon-hold", choices=["horizontal", "vertical"], default="horizontal", help="With --right-weapon: horizontal (90-deg forward hold for swords/maces/daggers; default) or vertical (straight upright mid-shaft hold for staves/polearms)")
+    ap.add_argument("--pose", choices=["rest", "wide-a"], default="rest", help="empty-handed: rest (arms hanging at the sides) or wide-a (the front's wide A kept in every view; creature-029, 2026-12-01)")
     ap.add_argument("--seeds", default="910001,910002,910003,910004")
     ap.add_argument("--width", type=int, default=4096, help="4-view sheet width (default 4096 = 4 x 1024)")
     ap.add_argument("--height", type=int, default=1536, help="4-view sheet height (default 1536)")
@@ -276,7 +299,7 @@ def main():
 
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
-    prompt = build_turnaround_prompt(args.extra, args.pronoun, args.right_weapon, args.weapon_hold)
+    prompt = build_turnaround_prompt(args.extra, args.pronoun, args.right_weapon, args.weapon_hold, args.pose)
     (out / "turnaround.prompt.txt").write_text(prompt + "\n")
 
     up_front = bp.comfy_upload(args.comfy, args.front.resolve(), f"turn4-{out.name}-front.png")
