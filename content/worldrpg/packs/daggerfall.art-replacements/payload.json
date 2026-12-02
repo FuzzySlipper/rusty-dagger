@@ -158877,6 +158877,477 @@
       "#200d7a",
       "#000000"
      ]
+    },
+    "creature-202": {
+     "name": "Horse (Bay)",
+     "role": "animal",
+     "bindings": [],
+     "bodies": {
+      "gaussians": {
+       "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/creature-202.glb",
+       "byteLength": 1674228,
+       "sha256": "1b1350e58ea5ee4f8f79b79c611d16ac4bcd8b5fede44995a18d716a311fd108"
+      }
+     },
+     "scenery": [
+      {
+       "archive": 201,
+       "record": 0
+      }
+     ],
+     "fits": {},
+     "clips": {
+      "walk": {
+       "path": "splat-enemies/creature-202/walk.glb",
+       "byteLength": 79144,
+       "sha256": "bc955356b6df0f14ff7b843391580dbd2cdc6633dba51edabc93a2acceb375fc"
+      },
+      "idle": {
+       "path": "splat-enemies/creature-202/idle.glb",
+       "byteLength": 46020,
+       "sha256": "f82d47863406c2315ad98f299aa7767ee452fb22d7b1936a529efe475131fd31"
+      }
+     },
+     "palette": [
+      "#742601",
+      "#a78da0",
+      "#6d3626",
+      "#866f77",
+      "#fbdfae",
+      "#420401",
+      "#1b1ebf",
+      "#09c205",
+      "#2cbaed",
+      "#07125a",
+      "#e4d6dd",
+      "#2e0301",
+      "#cb6205",
+      "#d48b5c",
+      "#5e4e5b",
+      "#28171e",
+      "#403138",
+      "#fcfbf6",
+      "#9a3e02",
+      "#d3b4ae",
+      "#b76c3e",
+      "#630401",
+      "#f2b379",
+      "#1f0101",
+      "#050519",
+      "#4e2211",
+      "#fab507",
+      "#130101",
+      "#112c04",
+      "#94502f",
+      "#0a0102",
+      "#000000"
+     ]
+    },
+    "creature-203": {
+     "name": "Horse (Black)",
+     "role": "animal",
+     "bindings": [],
+     "bodies": {
+      "gaussians": {
+       "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/creature-203.glb",
+       "byteLength": 1674228,
+       "sha256": "7315b9a7b74ea5778312dec6199ecb9f906c5ac294e4d1184577cf878011442e"
+      }
+     },
+     "scenery": [
+      {
+       "archive": 201,
+       "record": 1
+      }
+     ],
+     "fits": {},
+     "clips": {
+      "walk": {
+       "path": "splat-enemies/creature-203/walk.glb",
+       "byteLength": 79144,
+       "sha256": "bc955356b6df0f14ff7b843391580dbd2cdc6633dba51edabc93a2acceb375fc"
+      },
+      "idle": {
+       "path": "splat-enemies/creature-203/idle.glb",
+       "byteLength": 46020,
+       "sha256": "e4ac4ca410c5ae71496e98cd2e3e6f6c35992fdf45fe7411a44e21d15124a535"
+      }
+     },
+     "palette": [
+      "#c409c2",
+      "#89040f",
+      "#3b2833",
+      "#560604",
+      "#23068a",
+      "#350902",
+      "#cec00e",
+      "#978793",
+      "#220203",
+      "#05de10",
+      "#04045a",
+      "#816406",
+      "#4f4048",
+      "#e2d8e7",
+      "#fbf9fc",
+      "#ada2b1",
+      "#03032f",
+      "#090feb",
+      "#241520",
+      "#170202",
+      "#106706",
+      "#060319",
+      "#da0508",
+      "#0e0001",
+      "#7c6f7c",
+      "#071f04",
+      "#01000f",
+      "#645662",
+      "#070000",
+      "#cabdca",
+      "#000007",
+      "#000000"
+     ]
+    },
+    "creature-204": {
+     "name": "Camel",
+     "role": "animal",
+     "bindings": [],
+     "bodies": {
+      "gaussians": {
+       "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/creature-204.glb",
+       "byteLength": 1674248,
+       "sha256": "534df49cf390e5293175ef9f0c4ffbb8c0ed1f264c1a644865b44d49e55a131c"
+      }
+     },
+     "scenery": [
+      {
+       "archive": 201,
+       "record": 2
+      }
+     ],
+     "fits": {},
+     "clips": {
+      "walk": {
+       "path": "splat-enemies/creature-204/walk.glb",
+       "byteLength": 79160,
+       "sha256": "c4fac4515239454e66ae20bf048b729aec561fb7d33765ff8e3e7fef11336988"
+      },
+      "idle": {
+       "path": "splat-enemies/creature-204/idle.glb",
+       "byteLength": 46040,
+       "sha256": "08f12594be877b8fa05853c855dabd553f0a21bbe93325bf3791ee493a878c7c"
+      }
+     },
+     "palette": [
+      "#795a3d",
+      "#160201",
+      "#ad8458",
+      "#ddc7bc",
+      "#d2b390",
+      "#5a3002",
+      "#1e0c77",
+      "#ad917b",
+      "#38211c",
+      "#fcf7f4",
+      "#2bd70e",
+      "#4c3425",
+      "#f3e200",
+      "#2b1603",
+      "#cc8d0b",
+      "#cb1edd",
+      "#73450d",
+      "#124909",
+      "#4c0201",
+      "#0e052e",
+      "#955d05",
+      "#2c0101",
+      "#614732",
+      "#89715e",
+      "#ebca9e",
+      "#214bd2",
+      "#aa0505",
+      "#432101",
+      "#000000",
+      "#cca271",
+      "#966b40",
+      "#f9e8c4"
+     ]
+    },
+    "creature-205": {
+     "name": "Cow",
+     "role": "animal",
+     "bindings": [],
+     "bodies": {
+      "gaussians": {
+       "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/creature-205.glb",
+       "byteLength": 1674236,
+       "sha256": "50693eabf93eaf5918c67096408e5600fbe22c5e77e4d05a556040055514a197"
+      }
+     },
+     "scenery": [
+      {
+       "archive": 201,
+       "record": 3
+      },
+      {
+       "archive": 201,
+       "record": 4
+      }
+     ],
+     "fits": {},
+     "clips": {
+      "walk": {
+       "path": "splat-enemies/creature-205/walk.glb",
+       "byteLength": 64328,
+       "sha256": "fe9189dc1df8c125ce922389477fbe0cd512454d0b99eed7bbc59d4bce0ffcde"
+      },
+      "idle": {
+       "path": "splat-enemies/creature-205/idle.glb",
+       "byteLength": 46028,
+       "sha256": "a4890ed3dbeb51136bc2bf4232d1e77f37fae187c3a6c03084aed5a291179b8d"
+      }
+     },
+     "palette": [
+      "#f7c69b",
+      "#a4867e",
+      "#1004d1",
+      "#934603",
+      "#f9e6c7",
+      "#f6c102",
+      "#d7bfb8",
+      "#200301",
+      "#b57248",
+      "#a15a32",
+      "#d1a58b",
+      "#1fa707",
+      "#6c2a02",
+      "#48a5da",
+      "#7d422c",
+      "#f0a56f",
+      "#0d1471",
+      "#0a3a08",
+      "#7d5f55",
+      "#c88b64",
+      "#d06c05",
+      "#422219",
+      "#6a0401",
+      "#100101",
+      "#4a0a01",
+      "#0f0b26",
+      "#cc0604",
+      "#320401",
+      "#5e3227",
+      "#000000",
+      "#fbf9f6",
+      "#d209d1"
+     ]
+    },
+    "creature-206": {
+     "name": "Pig",
+     "role": "animal",
+     "bindings": [],
+     "bodies": {
+      "gaussians": {
+       "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/creature-206.glb",
+       "byteLength": 1674216,
+       "sha256": "023c0247292aaf214dfdb5815669fdf56e07c251028d42f8a6d8df4845553143"
+      }
+     },
+     "scenery": [
+      {
+       "archive": 201,
+       "record": 5
+      },
+      {
+       "archive": 201,
+       "record": 6
+      }
+     ],
+     "fits": {},
+     "clips": {
+      "walk": {
+       "path": "splat-enemies/creature-206/walk.glb",
+       "byteLength": 68624,
+       "sha256": "c05debe601d0a6273dfe03c7d9f88147b17bc2842ffb54e0a24bdb740380730c"
+      },
+      "idle": {
+       "path": "splat-enemies/creature-206/idle.glb",
+       "byteLength": 46008,
+       "sha256": "03682de772cd34eaede47b98d2b57af7fc21257890ec31fd765ab8fe73c48caf"
+      }
+     },
+     "palette": [
+      "#874409",
+      "#f2d1bb",
+      "#5e2905",
+      "#1b3561",
+      "#eaa877",
+      "#432823",
+      "#8e563c",
+      "#e9dbd6",
+      "#d5470c",
+      "#fdecc4",
+      "#330701",
+      "#051127",
+      "#eea209",
+      "#fefefc",
+      "#7a0802",
+      "#4a0a01",
+      "#aaccdb",
+      "#1b0201",
+      "#d5af97",
+      "#685f61",
+      "#6d3e2d",
+      "#cc885c",
+      "#b1846d",
+      "#f2bd97",
+      "#010000",
+      "#fdf6de",
+      "#dec3af",
+      "#169eda",
+      "#9a929d",
+      "#cb9b7e",
+      "#fcdb9f",
+      "#a46f51"
+     ]
+    },
+    "creature-207": {
+     "name": "Cat",
+     "role": "animal",
+     "bindings": [],
+     "bodies": {
+      "gaussians": {
+       "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/creature-207.glb",
+       "byteLength": 1674256,
+       "sha256": "b480a04d9e24b3284d3615eea0607a3719903abaec65ef5a112478ded06df3c1"
+      }
+     },
+     "scenery": [
+      {
+       "archive": 201,
+       "record": 7
+      },
+      {
+       "archive": 201,
+       "record": 8
+      }
+     ],
+     "fits": {},
+     "clips": {
+      "walk": {
+       "path": "splat-enemies/creature-207/walk.glb",
+       "byteLength": 85164,
+       "sha256": "cf4a1c226175e8a1fd9a1f7741ecd7fc37bd055104c7e10d760d4556ba395e35"
+      },
+      "idle": {
+       "path": "splat-enemies/creature-207/idle.glb",
+       "byteLength": 46040,
+       "sha256": "8acdaaa5ed3e95a868b60849c3279886a768881a6ba0a9f47332a86612ea50fc"
+      }
+     },
+     "palette": [
+      "#d211dd",
+      "#efa667",
+      "#8f4806",
+      "#d3b2b1",
+      "#680301",
+      "#f2d0d3",
+      "#0eaa00",
+      "#240201",
+      "#fef8cd",
+      "#320fb6",
+      "#80615e",
+      "#f8c806",
+      "#180101",
+      "#a48282",
+      "#fefcf9",
+      "#fde1a7",
+      "#955933",
+      "#430200",
+      "#482829",
+      "#10064b",
+      "#682e04",
+      "#0d0101",
+      "#ca8a5b",
+      "#cea088",
+      "#b07248",
+      "#c70808",
+      "#f7c18d",
+      "#491d02",
+      "#000000",
+      "#6f4131",
+      "#310602",
+      "#d07107"
+     ]
+    },
+    "creature-208": {
+     "name": "Dog",
+     "role": "animal",
+     "bindings": [],
+     "bodies": {
+      "gaussians": {
+       "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/creature-208.glb",
+       "byteLength": 1674236,
+       "sha256": "cccaf825ffceb78da7bb4c0aeeb0c19770223725ee3445e373a26c7367e49c46"
+      }
+     },
+     "scenery": [
+      {
+       "archive": 201,
+       "record": 9
+      },
+      {
+       "archive": 201,
+       "record": 10
+      }
+     ],
+     "fits": {},
+     "clips": {
+      "walk": {
+       "path": "splat-enemies/creature-208/walk.glb",
+       "byteLength": 83468,
+       "sha256": "d20b32b9a0b3e1083cb7b3d827235062f4291bc97433f93792f5c4fbc7ac5fd4"
+      },
+      "idle": {
+       "path": "splat-enemies/creature-208/idle.glb",
+       "byteLength": 46028,
+       "sha256": "fc0f2e73274f7c38f1816e10bd7a8ae9384d7d5df24a5d20d43992053614787b"
+      }
+     },
+     "palette": [
+      "#fbdc01",
+      "#260200",
+      "#ba0401",
+      "#662b03",
+      "#f9c189",
+      "#543122",
+      "#36201a",
+      "#d2c9d2",
+      "#5e0200",
+      "#0e1640",
+      "#fefdf8",
+      "#f8d5ae",
+      "#8f4403",
+      "#140201",
+      "#c89878",
+      "#d8b29a",
+      "#fdf0cd",
+      "#a6806b",
+      "#733f24",
+      "#000000",
+      "#2870cd",
+      "#654c42",
+      "#a36844",
+      "#e9a069",
+      "#3d0100",
+      "#cf7107",
+      "#351302",
+      "#8b5233",
+      "#a59ca1",
+      "#83685e",
+      "#4c1c02",
+      "#c27f54"
+     ]
     }
    }
   }

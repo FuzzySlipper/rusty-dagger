@@ -83,8 +83,13 @@ internal sealed partial class DaggerfallSiteAppearance
             }
             worldMeshes.Add((archive, record), (model.Model, model.Width, mesh.Size, mesh.Glow, hangs));
         }
+        splatAnimals = art.SplatEnemies;
         foreach (ActorVisual visual in actors.Values) AttachCorpseMesh(visual);
-        foreach (DecorationVisual decoration in decorations) AttachDecorationMesh(decoration);
+        foreach (DecorationVisual decoration in decorations)
+        {
+            decoration.Animal = splatAnimals?.ForScenery(decoration.Definition.Source);
+            AttachDecorationMesh(decoration);
+        }
         UseSurfaceArt(art);
     }
 

@@ -49,9 +49,11 @@ public sealed class DaggerfallEnemySplatSwitchTests
             Assert.All(requiredClips, clip => Assert.True(enemy.Fits.ContainsKey(clip), $"{id} missing fit for {clip}"));
         }
 
-        // A creature (creature-NNN) is the classic monster of mobile NNN, of either gender. A humanoid one, on the Mixamo bones,
-        // has its gaussians and core bodies and every combat clip fitted; one on its own rig its gaussians and its own walk.
-        string[] creatures = [.. enemies.Characters.Keys.Where(id => id.StartsWith("creature-", StringComparison.Ordinal))];
+        // A creature (creature-NNN) is the classic monster of mobile NNN, of either gender, the domestic animals apart. A humanoid
+        // one, on the Mixamo bones, has its gaussians and core bodies and every combat clip fitted; one on its own rig its gaussians
+        // and its own walk.
+        string[] creatures = [.. enemies.Characters.Where(pair => pair.Key.StartsWith("creature-", StringComparison.Ordinal) && pair.Value.Scenery is null)
+            .Select(pair => pair.Key)];
         Assert.NotEmpty(creatures);
         foreach (string id in creatures)
         {
@@ -121,6 +123,33 @@ public sealed class DaggerfallEnemySplatSwitchTests
 
         // Defeated, it has no death clip of its own, so it draws its classic corpse.
         Assert.Null(sw.Show(500, 50, 0, null, null, Doing(ActorActivityKind.Dead, 1), true, null, null));
+    }
+
+    [Fact]
+    public void Each_domestic_animal_stands_in_for_its_classic_scenery_flats_resting_in_its_own_idle()
+    {
+        DaggerfallSplatEnemies enemies = Art().SplatEnemies!;
+        // TEXTURE.201's records 0 to 10 are the horses, camel, cow, pig, cat and dog; record 11, the bird, has none.
+        (string Id, int[] Records)[] animals = [("creature-202", [0]), ("creature-203", [1]), ("creature-204", [2]), ("creature-205", [3, 4]),
+            ("creature-206", [5, 6]), ("creature-207", [7, 8]), ("creature-208", [9, 10])];
+        foreach ((string id, int[] records) in animals)
+        {
+            Assert.All(records, record => Assert.Equal(id, enemies.ForScenery((201, record))));
+            DaggerfallSplatEnemy animal = enemies.Characters[id];
+            Assert.Empty(animal.Bindings);
+            Assert.Equal(["idle", "walk"], animal.Clips!.Keys.Order(StringComparer.Ordinal));
+        }
+        Assert.Null(enemies.ForScenery((201, 11)));
+
+        // Drawn by its look, a cow rests in her own idle, on her own joints, unfitted.
+        AnimationRecorder animation = AnimationRecorder.Create();
+        animation.Clips = [new("idle", "idle", 8F, true, 1), new("walk", "walk", 2F, true, 1)];
+        using DaggerfallEnemySplatSwitch sw = Switch(enemies, animation);
+        Assert.NotNull(sw.Show(700, 0, null, null, "creature-205", Doing(ActorActivityKind.Idle, 0), false, null, null));
+        sw.Publishing();
+        sw.Settle();
+        Assert.Empty(animation.Fits);
+        Assert.Equal(("idle", AnimationLoopMode.Repeat), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
     }
 
     [Fact]

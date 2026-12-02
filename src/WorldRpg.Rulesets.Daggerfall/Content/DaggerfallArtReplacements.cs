@@ -154,17 +154,19 @@ internal sealed record DaggerfallSplatEnemyBinding(int MobileId, string? Gender)
 /// One shipped splat enemy character with its optional geometry variants (gaussians, core, cards, cards-core, hybrid) and
 /// either the shared combat clips fitted to its Mixamo bones (<paramref name="Fits"/>) or, for a creature on its own rig,
 /// its own clip packs by the name the crowd plays (<paramref name="Clips"/>), which are made on its joints and play unfitted;
-/// its body draws at <paramref name="Scale"/> times its own metres, the size chosen for it in the world.
+/// its body draws at <paramref name="Scale"/> times its own metres, the size chosen for it in the world. A domestic animal binds
+/// no mobile: it stands in place of the classic scenery flats it states (<paramref name="Scenery"/>, by archive and record).
 /// </summary>
 internal sealed record DaggerfallSplatEnemy(string Name, string Role, IReadOnlyList<DaggerfallSplatEnemyBinding> Bindings,
     IReadOnlyDictionary<string, DaggerfallArtFile> Bodies, IReadOnlyDictionary<string, DaggerfallSplatClipFit> Fits,
-    IReadOnlyList<Color> Palette, SplatSkirt? Skirt = null, IReadOnlyDictionary<string, DaggerfallArtFile>? Clips = null, float Scale = 1F)
+    IReadOnlyList<Color> Palette, SplatSkirt? Skirt = null, IReadOnlyDictionary<string, DaggerfallArtFile>? Clips = null, float Scale = 1F,
+    IReadOnlyList<(int Archive, int Record)>? Scenery = null)
 {
     /// <summary>Whether it has a clip named <paramref name="clip"/> to play.</summary>
     internal bool Plays(string clip) => Clips?.ContainsKey(clip) ?? Fits.ContainsKey(clip);
 }
 
-/// <summary>The shipped splat enemies, their combat clip packs in animations.rpak, and lookup by mobile id and gender.</summary>
+/// <summary>The shipped splat enemies, their combat clip packs in animations.rpak, and lookup by mobile id and gender, or by the scenery flat an animal stands in for.</summary>
 internal sealed record DaggerfallSplatEnemies(IReadOnlyDictionary<string, DaggerfallArtFile> Clips, string Joint, string Producer, string License,
     IReadOnlyDictionary<string, DaggerfallSplatEnemy> Characters)
 {
@@ -177,6 +179,13 @@ internal sealed record DaggerfallSplatEnemies(IReadOnlyDictionary<string, Dagger
         .SelectMany(pair => pair.Value.Bindings.Where(binding => string.IsNullOrWhiteSpace(binding.Gender))
             .Select(binding => (binding.MobileId, pair.Key)))
         .ToDictionary(pair => pair.MobileId, pair => pair.Key);
+
+    private readonly Dictionary<(int Archive, int Record), string> byScenery = Characters
+        .SelectMany(pair => (pair.Value.Scenery ?? []).Select(flat => (flat, pair.Key)))
+        .ToDictionary(pair => pair.flat, pair => pair.Key);
+
+    /// <summary>The character standing in place of the classic scenery flat <paramref name="flat"/>, or null where none does.</summary>
+    internal string? ForScenery((int Archive, int Record) flat) => byScenery.GetValueOrDefault(flat);
 
     internal string? Resolve(int mobileId, string? gender)
     {
@@ -1136,9 +1145,12 @@ internal sealed class DaggerfallArtReplacements
                         fit.Value.TryGetProperty("speed", out JsonElement speed) ? speed.GetSingle() : null), StringComparer.Ordinal);
                 Color[] palette = [.. character.Value.GetProperty("palette").EnumerateArray().Select(colour => Color.FromSrgbHex(
                     int.Parse(colour.GetString()!.TrimStart('#'), System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture), 1F))];
+                (int, int)[]? scenery = character.Value.TryGetProperty("scenery", out JsonElement flats)
+                    ? [.. flats.EnumerateArray().Select(flat => (flat.GetProperty("archive").GetInt32(), flat.GetProperty("record").GetInt32()))]
+                    : null;
                 return new DaggerfallSplatEnemy(character.Value.GetProperty("name").GetString()!,
                     character.Value.GetProperty("role").GetString()!, bindings, bodies, fits, palette, ReadEnemySkirt(character.Name, character.Value), own,
-                    Scale(character.Name, character.Value));
+                    Scale(character.Name, character.Value), scenery);
             }, StringComparer.Ordinal);
             return new(clips, splats.GetProperty("joint").GetString()!, splats.GetProperty("producer").GetString()!,
                 splats.GetProperty("license").GetString()!, characters);

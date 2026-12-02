@@ -1,5 +1,6 @@
 using System.Numerics;
 using Rusty.Engine;
+using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Presentation;
 using WorldRpg.Kit.World;
 using WorldRpg.Rulesets.Daggerfall.Content;
@@ -19,6 +20,9 @@ internal sealed partial class DaggerfallSiteAppearance
     private readonly List<(Appearance Mesh, IReadOnlyList<uint> Slots)> glowingMeshes = [];
     private float lampLevel;
     private Func<(int Archive, int Record), bool> grownInField = _ => false;
+    /// <summary>The splat characters the refreshed set has, among them the domestic animals that stand in for scenery flats.</summary>
+    private DaggerfallSplatEnemies? splatAnimals;
+    private static readonly ActorActivity Resting = new(ActorActivityKind.Idle, 0, 0, 0, 0, 0);
 
     private sealed record DecorationVisual(DaggerfallSiteDecoration Definition, ulong Ordinal)
     {
@@ -41,6 +45,8 @@ internal sealed partial class DaggerfallSiteAppearance
         /// <summary>The refreshed sprites drawn in place of its classic ones while refreshed art is drawn, where the refreshed set has them.</summary>
         internal DecorationSprite? RefreshedSummer { get; set; }
         internal DecorationSprite? RefreshedWinter { get; set; }
+        /// <summary>The splat animal standing in its place while refreshed art is drawn, when its flat is a domestic animal's.</summary>
+        internal string? Animal { get; set; }
     }
 
     private sealed class DecorationSprite(Appearance visual)
@@ -54,6 +60,7 @@ internal sealed partial class DaggerfallSiteAppearance
         foreach (var decoration in inputs.Decorations)
         {
             DecorationVisual visual = new(decoration, NextLocationVisualOrdinal());
+            visual.Animal = splatAnimals?.ForScenery(decoration.Source);
             AttachDecorationMesh(visual);
             AttachDecorationSprites(visual);
             decorations.Add(visual);
@@ -233,13 +240,21 @@ internal sealed partial class DaggerfallSiteAppearance
         foreach (var decoration in decorations)
         {
             if (grownInField(winterMaterials ? decoration.Definition.WinterSource : decoration.Definition.Source)) continue;
+            ulong id = DaggerfallPresentationObjectIds.LocationVisual(slot, decoration.Ordinal);
+            // A domestic animal stands where its flat stands, resting in its idle, unless the splat characters are off.
+            if (refreshed && decoration.Animal is { } animal
+                && enemySplats()?.Show(id, 0, null, null, animal, Resting, false, null, null) is { } drawn)
+            {
+                facts.Add(new(id, false, 0, AnimalPose(decoration, drawn.Scale), drawn.Appearance, worldAppearance.Visible, worldAppearance.Layer));
+                continue;
+            }
             if (refreshed && decoration.Mesh is { } mesh)
             {
-                facts.Add(new(DaggerfallPresentationObjectIds.LocationVisual(slot, decoration.Ordinal), false, 0, MeshPose(decoration), mesh,
+                facts.Add(new(id, false, 0, MeshPose(decoration), mesh,
                     worldAppearance.Visible, worldAppearance.Layer, decoration.Swinging ? ShadowCasting.None : ShadowCasting.Cast));
                 continue;
             }
-            facts.Add(new(DaggerfallPresentationObjectIds.LocationVisual(slot, decoration.Ordinal), false, 0,
+            facts.Add(new(id, false, 0,
                 Compose(worldAppearance.Transform, new Transform(decoration.Definition.Position.ToVector(), Quaternion.Identity, Vector3.One)),
                 DrawnDecoration(decoration).Visual, worldAppearance.Visible, worldAppearance.Layer));
         }
@@ -257,6 +272,14 @@ internal sealed partial class DaggerfallSiteAppearance
             : Quaternion.CreateFromAxisAngle(Vector3.UnitY, StableHash.Fnv1a64(decoration.Definition.Id) % 360 * MathF.PI / 180);
         return Compose(worldAppearance.Transform, new Transform(Foot(decoration.Definition), turn, new Vector3(decoration.MeshScale)));
     }
+
+    /// <summary>
+    /// Where a domestic animal stands: on the floor its flat stands on, at <paramref name="scale"/>, facing its own way about
+    /// the vertical from its placement's id, so a pen of them do not all face alike.
+    /// </summary>
+    private Transform AnimalPose(DecorationVisual decoration, float scale) =>
+        Compose(worldAppearance.Transform, new Transform(Foot(decoration.Definition),
+            PartsRigFigure.Facing(StableHash.Fnv1a64(decoration.Definition.Id) % 360 * MathF.PI / 180), new Vector3(scale)));
 
     /// <summary>The active site's hanging meshes, drawn in place of their sprites while refreshed art is drawn: what <see cref="DaggerfallHanging"/> swings.</summary>
     internal IEnumerable<DaggerfallHangingPiece> HangingPieces() => decorations

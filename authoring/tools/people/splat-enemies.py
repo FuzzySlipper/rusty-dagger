@@ -18,7 +18,8 @@ rig (ready.json creature_rig) plays its own clip packs instead (its `clips`, unf
 under the name the game plays it by (OWN_CLIPS). A hybrid body (`bodies.hybrid`) is splat-hybrids.py's and is kept.
 
 A creature (creature-NNN, NNN below 128) is the classic monster of mobile NNN and takes its name and role from CREATURES. A
-static NPC (ready.json static: its own idle on a short chain of the Mixamo bones) binds no mobile: it draws only where content
+domestic animal (authoring/cms DOMESTIC_ANIMALS: the horses, camel, cow, pig, cat and dog) binds no mobile: it stands in place of
+the TEXTURE.201 scenery flats it consolidates (its `scenery`, by archive and record), resting in its idle. A static NPC (ready.json static: its own idle on a short chain of the Mixamo bones) binds no mobile: it draws only where content
 names it as an actor's look (a cast individual's), plays its own clips like an own-rig creature, and takes ready.json's name.
 Any other character must already be in the section, and keeps its name, role and bindings.
 
@@ -34,10 +35,13 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / 'authoring/cms'))
+from catalog import DOMESTIC_ANIMALS  # noqa: E402
 PACK = ROOT / 'content/worldrpg/packs/daggerfall.art-replacements'
 MEDIA = PACK / 'media/splat-enemies'
 CHARACTERS = ROOT / 'local/art/generated/people/dagger-characters'
@@ -60,6 +64,8 @@ COMBAT = {
     'hurt': ('library/hit-reaction-back.glb', True),
     'death': ('library/death-backwards.glb', True),
 }
+# The classic scenery archive the domestic animals' flats are in.
+ANIMAL_ARCHIVE = 201
 # The clips that travel, whose fit states the speed they move at.
 MOVES = ('walk', 'gentle', 'run', 'run-sword')
 # The shared clips the section borrows from splat-people.py's packs.
@@ -163,9 +169,12 @@ def main():
         cid = records[pipeline][0]
         existing = section['characters'].get(cid)
         number = int(cid.removeprefix('creature-')) if cid.startswith('creature-') else None
+        animal = next((a for a in DOMESTIC_ANIMALS if a['id'] == cid), None)
         if number in CREATURES:
             name, role, scale = CREATURES[number]
             bindings = [{'mobileId': number}]
+        elif animal:
+            name, role, bindings, scale = animal['name'], 'animal', [], existing.get('scale', 1.0) if existing else 1.0
         elif existing:
             name, role, bindings, scale = existing['name'], existing['role'], existing['bindings'], existing.get('scale', 1.0)
         elif ready[pipeline].get('static'):
@@ -190,6 +199,8 @@ def main():
         if existing and 'hybrid' in existing['bodies']:
             bodies['hybrid'] = existing['bodies']['hybrid']
         character = {'name': name, 'role': role, 'bindings': bindings, 'bodies': bodies} | ({'scale': scale} if scale != 1.0 else {})
+        if animal:
+            character['scenery'] = [{'archive': ANIMAL_ARCHIVE, 'record': record} for record in animal['classicRecords']]
         if own_rig:
             unknown = sorted(set(ready[pipeline]['clips']) - set(OWN_CLIPS) - set(UNPLAYED))
             if unknown:
