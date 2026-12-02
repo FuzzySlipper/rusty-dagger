@@ -9,6 +9,7 @@ wings and legs, so on the floor they stand on their rest legs with their wings f
 
     {"fold": [["shoulder_L", "z", -60], ["forewing_L", "y", 70], ...],   # turns about a world axis at a bone, degrees
      "breathe": [["chest", "x", 2]],                                    # optional waves on the folded pose
+     "plant": [{"chain": ["thigh_L", "shin_L", "foot_L"], "like": ["thigh_R", "shin_R", "foot_R"], "lower": 0.05}],  # optional
      "perch_seconds": 4, "breaths": 2,                                  # the rest's length, and its breaths in it
      "take_off_seconds": 0.8, "landing_seconds": 1.0}
 
@@ -18,8 +19,11 @@ inverse binds as creature_to_glb.py writes them):
 - ID-perching.glb (`perching`): the folded pose on the rest, breathing, looping.
 - ID-take-off.glb (`take-off`): from the folded pose into the beat, eased in over take_off_seconds as the beat runs.
 - ID-landing.glb (`landing`): from the beat into the folded pose, eased out over landing_seconds.
+and lists them in OUT_DIR's ID.glb.json clips, where ready.json takes a final's clips from. Run it again after
+creature_to_glb.py rewrites a creature's GLB, since that writes the report anew and the packs follow its walk.
 A world turn at a bone is put in its own frame through its parent's rest (creature_idle.py's way), so a bent chain turns the
-same world way.
+same world way. A leg drawn raised in flight (the harpy's tucked left leg, the imp's bent right one) is planted to stand as
+its other leg does, so both feet are on the floor (Patch, 2026-12-02); see plant().
 """
 import argparse
 import json
@@ -78,6 +82,62 @@ def ease(x):
     return x * x * (3 - 2 * x)
 
 
+def plant(entries, nodes, parent, node, world):
+    """
+    Each planted leg's local rotations on the floor: its chain (hip, knee, ankle, then any foot bones) stands as the leg it
+    is `like` does, mirrored across the body between their hips. A two-bone reach puts its ankle at the other ankle's
+    mirror, the knee bending toward the other knee's mirror, keeping its own bone lengths (the farthest it reaches when
+    the mirror is beyond them), and each bone after the ankle points as the other's mirror does. A bone's direction is
+    towards its child joint, or its own +Y (the glTF armature's bone axis) for the last.
+    """
+    def matrix(n):
+        m = np.eye(4)
+        m[:3, :3] = Rot.from_quat(nodes[n].get('rotation', [0, 0, 0, 1])).as_matrix()
+        m[:3, 3] = nodes[n].get('translation', [0, 0, 0])
+        return matrix(parent[n]) @ m if n in parent else m
+
+    def head(n):
+        return matrix(n)[:3, 3]
+
+    def directions(chain):
+        out = [head(chain[i + 1]) - head(chain[i]) for i in range(len(chain) - 1)]
+        return out + [world(chain[-1]).apply([0, 1, 0])]
+
+    def align(a, b):
+        a, b = a / np.linalg.norm(a), b / np.linalg.norm(b)
+        axis = np.cross(a, b); s = np.linalg.norm(axis); c = float(np.clip(np.dot(a, b), -1, 1))
+        return Rot.identity() if s < 1e-9 else Rot.from_rotvec(axis / s * math.atan2(s, c))
+
+    out = {}
+    for entry in entries:
+        chain = [node(b) for b in entry['chain']]
+        like = [node(b) for b in entry['like']]
+        if len(chain) != len(like) or len(chain) < 3:
+            raise SystemExit(f'plant {entry["chain"]}: a chain of hip, knee, ankle and any foot bones, as long as the leg it is like')
+        x0 = (head(chain[0])[0] + head(like[0])[0]) / 2
+        mirror = lambda p: np.array([2 * x0 - p[0], p[1], p[2]])          # noqa: E731
+        flip = lambda d: np.array([-d[0], d[1], d[2]])                       # noqa: E731
+        hip, a, b = head(chain[0]), np.linalg.norm(head(chain[1]) - head(chain[0])), np.linalg.norm(head(chain[2]) - head(chain[1]))
+        # `lower` sets the ankle that much below the mirror, for a drawn leg whose foot hangs shorter than the other's.
+        ankle, pole = mirror(head(like[2])) - [0, entry.get('lower', 0.0), 0], mirror(head(like[1]))
+        reach = ankle - hip; d = min(np.linalg.norm(reach), (a + b) * 0.999)
+        u = reach / np.linalg.norm(reach)
+        v = (pole - hip) - np.dot(pole - hip, u) * u; v /= np.linalg.norm(v)
+        cos_hip = np.clip((a * a + d * d - b * b) / (2 * a * d), -1, 1)
+        knee = hip + a * (cos_hip * u + math.sqrt(1 - cos_hip * cos_hip) * v)
+        ankle = hip + d * u
+        wanted = [knee - hip, ankle - knee] + [flip(dd) for dd in directions(like)[2:]]
+        rest = directions(chain)
+        carried = Rot.identity()                      # the turn the chain above has given this bone
+        up_new = world(parent[chain[0]])
+        for n, r, w in zip(chain, rest, wanted):
+            new_world = align(carried.apply(r), w) * carried * world(n)
+            out[n] = (up_new.inv() * new_world).as_quat()
+            carried = new_world * world(n).inv()
+            up_new = new_world
+    return out
+
+
 def packs(walking, spec):
     doc, blob = read_glb(walking)
     if len(doc.get('skins', [])) != 1 or 'meshes' in doc or len(doc.get('animations', [])) != 1:
@@ -110,9 +170,12 @@ def packs(walking, spec):
     for bone, axis, degrees in mirrored(spec['fold']):
         folds.setdefault(node(bone), []).append(Rot.from_rotvec(AXES[axis] * math.radians(degrees)))
     breaths = mirrored(spec.get('breathe', []))
+    planted = plant(spec.get('plant', []), nodes, parent, node, world)
 
     def perch(n, t):
         """Node n's rotation in the folded pose at times t (breathing), as quaternions."""
+        if n in planted:
+            return np.repeat([planted[n]], len(t), 0)
         turn = Rot.identity()
         for r in folds.get(n, []):
             turn = r * turn
@@ -126,7 +189,7 @@ def packs(walking, spec):
             q.append(local_turn(n, extra * turn).as_quat())
         return np.array(q)
 
-    moved = sorted({n for n, _ in beat} | set(folds) | {node(b) for b, *_ in breaths})
+    moved = sorted({n for n, _ in beat} | set(folds) | {node(b) for b, *_ in breaths} | set(planted))
     rest_t = {n: np.array(nodes[n].get('translation', [0, 0, 0]), float) for n in moved}
 
     def clip(name, seconds, weight, beat_time):
@@ -206,10 +269,18 @@ def main():
     a = ap.parse_args()
     spec = json.loads(a.spec.read_text())
     a.out.mkdir(parents=True, exist_ok=True)
-    for name, data in packs(a.walking, spec).items():
+    made = packs(a.walking, spec)
+    for name, data in made.items():
         path = a.out / f'{a.id}-{name}.glb'
         path.write_bytes(data)
         print(f'{path}: {name}, {len(data)} bytes')
+    # The final's clips are the ones its GLB report lists (character/page.py builds ready.json's `clips` from it).
+    report = a.out / f'{a.id}.glb.json'
+    if report.exists():
+        rep = json.loads(report.read_text())
+        rep.setdefault('clips', {}).update({name: {'clip': name, 'file': f'{a.id}-{name}.glb', 'bytes': len(data), 'by': 'creature_perch.py'}
+                                            for name, data in made.items()})
+        report.write_text(json.dumps(rep, indent=1) + '\n')
 
 
 if __name__ == '__main__':
