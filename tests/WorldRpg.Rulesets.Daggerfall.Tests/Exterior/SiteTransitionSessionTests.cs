@@ -335,7 +335,9 @@ public sealed class SiteTransitionSessionTests
         Assert.Equal(exterior.ProfileKey, restored.Sites.ActiveProfile);
         Assert.Equal(exterior.Site, restored.Site.Active);
         Assert.True(restored.State.Actors.TryGet(spawnedActor, out ActorState? returnedActor));
-        Assert.Equal(new WorldPoint(9f, 0f, 9f), returnedActor.Position);
+        // A walker brought back is settled on the open ground it was left on (#11212); this world fakes no floor there.
+        Assert.True(restored.Exterior.TryExteriorTerrainHeight(new WorldPoint(9f, 0f, 9f), out float ground));
+        Assert.Equal(new WorldPoint(9f, ground, 9f), returnedActor.Position);
         Assert.Equal(new DaggerfallActorId("rat"), restored.DynamicActors[spawnedActor]);
         Assert.Equal(2, resumedSpatial.ReplaceCalls);
         Assert.Equal("You pass through the entrance.", restored.ActivationPanel.View.Message);
