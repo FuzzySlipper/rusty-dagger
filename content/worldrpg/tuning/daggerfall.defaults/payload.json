@@ -350,6 +350,11 @@
     "castSeconds": 1.0,
     "flinchSeconds": 0.5
   },
+  "flight": {
+    "perchSeconds": 8,
+    "takeOffSeconds": 0.8,
+    "landSeconds": 1.0
+  },
   "attacks": {
     "powerThresholdSeconds": 0.2,
     "powerDamageMultiplier": 2,

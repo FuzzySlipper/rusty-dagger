@@ -173781,6 +173781,21 @@
        "path": "splat-enemies/creature-001/walk.glb",
        "byteLength": 55828,
        "sha256": "26e8b84b90fb52727e26b7034c916ff65134d8fe3c20ab790227ea77b53da0ad"
+      },
+      "perch": {
+       "path": "splat-enemies/creature-001/perch.glb",
+       "byteLength": 58380,
+       "sha256": "6b22147df2df418cdd932702290edde97330e9930fd63581371f3957c816ab13"
+      },
+      "take-off": {
+       "path": "splat-enemies/creature-001/take-off.glb",
+       "byteLength": 40472,
+       "sha256": "1571b188d3571ecd5b30bf0832b77b2561be8f4701d6823491a770f0bbaff257"
+      },
+      "land": {
+       "path": "splat-enemies/creature-001/land.glb",
+       "byteLength": 44396,
+       "sha256": "9d994955a3dbb42be6d5194b5a1dcd1fc69b7704ace444951f14104c59bbb0d0"
       }
      },
      "palette": [
@@ -174393,6 +174408,21 @@
        "path": "splat-enemies/creature-003/walk.glb",
        "byteLength": 22600,
        "sha256": "ecd25e6ff2795ab861e9a2f37cff9d873664f1babbbf91f070c1931a94005a53"
+      },
+      "perch": {
+       "path": "splat-enemies/creature-003/perch.glb",
+       "byteLength": 29288,
+       "sha256": "ceef68b3fb2bb310da075ea485e61dbada17cb278b1865c1ac5f507b4b66a4df"
+      },
+      "take-off": {
+       "path": "splat-enemies/creature-003/take-off.glb",
+       "byteLength": 20028,
+       "sha256": "acbb4878496fb43b5571e7dcdb5b0fc780355d5aab66cfee35bfeb83a9ebb9c7"
+      },
+      "land": {
+       "path": "splat-enemies/creature-003/land.glb",
+       "byteLength": 21992,
+       "sha256": "294368f70c598622ffe6d6d481e22f5dbd3a2a496a485ee9f679a4cd7c946d81"
       }
      },
      "palette": [
@@ -177974,6 +178004,21 @@
        "path": "splat-enemies/creature-013/walk.glb",
        "byteLength": 30892,
        "sha256": "24d9fdbcfa652c55257cff3172d7dbd1a88b39f89ab77d16e2792f534644f84e"
+      },
+      "perch": {
+       "path": "splat-enemies/creature-013/perch.glb",
+       "byteLength": 37416,
+       "sha256": "9ca16044cb23d9c33cb1c32987c31108258eef033ef95f74a6ef942656e13c1e"
+      },
+      "take-off": {
+       "path": "splat-enemies/creature-013/take-off.glb",
+       "byteLength": 25544,
+       "sha256": "195f922ec5dc8ce1293d1408613d2895687dba819080f60233e487fcefebd123"
+      },
+      "land": {
+       "path": "splat-enemies/creature-013/land.glb",
+       "byteLength": 28072,
+       "sha256": "9dfd11b95f83911c7ab51aa331337f618d51739f3e4d7cbf85eba261d3a645ad"
       }
      },
      "palette": [

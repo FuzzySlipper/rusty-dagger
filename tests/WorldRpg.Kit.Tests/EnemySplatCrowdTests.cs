@@ -35,6 +35,29 @@ public sealed class EnemySplatCrowdTests
         Assert.Equal(["walk Repeat", "walk Once", "walk Repeat"], engine.Plays);
     }
 
+    /// <summary>A perching flyer (#11353) rests on the floor in its perch and lands and takes off once in its own clips; a figure without them plays its idle and its move.</summary>
+    [Fact]
+    public void A_flyer_perches_lands_and_takes_off_in_its_own_clips_or_its_idle_and_move()
+    {
+        Recorder engine = Recorder.Create();
+        using EnemySplatCrowd crowd = new(() => engine.Service);
+        EnemySplatFigure bare = new("creature-034", new Appearance(new AppearanceHandle(1), static () => { }),
+            "idle", "walk", "walk", "walk", "walk", "walk", "walk", "walk", .25F, 1F);
+        EnemySplatFigure perching = bare with { Name = "creature-003", PerchClip = "perch", TakeOffClip = "take-off", LandClip = "land" };
+        foreach (EnemySplatFigure figure in new[] { perching, bare })
+        {
+            engine.Plays.Clear();
+            ulong id = figure == perching ? 9UL : 10UL;
+            foreach ((ActorActivityKind kind, uint sequence) in new[] { (ActorActivityKind.Land, 1U), (ActorActivityKind.Perch, 0U), (ActorActivityKind.TakeOff, 2U) })
+            {
+                crowd.Show(id, (long)id, figure, new ActorActivity(kind, sequence, 1, 0, 0, 0), defeated: false);
+                crowd.Publishing();
+                crowd.Settle();
+            }
+            Assert.Equal(figure == perching ? ["land Once", "perch Repeat", "take-off Once"] : ["walk Once", "idle Repeat", "walk Once"], engine.Plays);
+        }
+    }
+
     public class Recorder : DispatchProxy
     {
         internal List<string> Plays { get; } = [];

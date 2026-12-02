@@ -334,6 +334,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
             Finish(appearance, enemy, activeVariant, tint);
             // A clip it lacks plays the fallback; its rest is its idle, or its walk when it has no idle (a creature's own clips).
             string Clip(string name, string fallback) => openedBody.Clips.TryGetValue(name, out string? found) ? found : fallback;
+            string? Own(string name) => openedBody.Clips.TryGetValue(name, out string? found) ? found : null;
             string rest = openedBody.Clips.TryGetValue("idle", out string? idle) ? idle : openedBody.Clips["walk"];
             bool isCaster = enemy.Role is "caster" or "staff";
             string idleClip = Clip(isCaster ? "mage-idle" : "combat-idle", rest);
@@ -352,7 +353,13 @@ internal sealed class DaggerfallEnemySplatSwitch(
                 idleClip, moveClip, attackClip, altAttackClip, castClip, bowClip, hurtClip, deathClip,
                 tuning.CrossfadeSeconds, moveRate, openedBody.Skirt, enemy.Scale, openedBody.HitBody, openedBody.RestSize, openedBody.Joints,
                 falls is not null && openedBody.HitBody is { } boxes && openedBody.RestPose.Length == openedBody.Rig.Length
-                    ? SplatRagdollRig.From(openedBody.Rig.Span, boxes, openedBody.RestPose.Span, enemy.Scale, falls.Tuning) : null);
+                    ? SplatRagdollRig.From(openedBody.Rig.Span, boxes, openedBody.RestPose.Span, enemy.Scale, falls.Tuning) : null)
+            {
+                // A perching flyer's own floor rest, take-off and landing, where it has them.
+                PerchClip = Own("perch"),
+                TakeOffClip = Own("take-off"),
+                LandClip = Own("land"),
+            };
             characters.Add(cacheKey, (appearance, figure, tint));
             return figure;
         }

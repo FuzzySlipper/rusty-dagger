@@ -85,6 +85,7 @@
       "lootTableKey": "D",
       "movement": "flying",
       "hover": 0.5,
+      "perches": true,
       "seesThroughInvisibility": true,
       "languageSkill": "impish",
       "fixedRace": "imp",
@@ -190,6 +191,7 @@
       ],
       "movement": "flying",
       "hover": 0.6,
+      "perches": true,
       "fixedRace": "giant-bat"
     },
     {
@@ -648,6 +650,7 @@
       "lootTableKey": "D",
       "movement": "flying",
       "hover": 0.4,
+      "perches": true,
       "languageSkill": "harpy",
       "allowedGenders": [
         "female"

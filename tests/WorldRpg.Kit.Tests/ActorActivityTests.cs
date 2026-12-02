@@ -21,6 +21,24 @@ public sealed class ActorActivityTests
         Assert.Equal(ActorActivityKind.Move, activity.At(2, 13).Kind);
     }
 
+    /// <summary>A flyer lands into its perch and takes off back to moving (#11353): the perch is a rest, landing and take-off one-shots.</summary>
+    [Fact]
+    public void A_flyer_perches_as_a_rest_and_lands_and_takes_off_as_one_shots()
+    {
+        ActorActivityComponent activity = new();
+        activity.Rest(ActorActivityKind.Perch, 1, 10);
+        activity.Start(ActorActivityKind.Land, 1, 10, 4);
+        Assert.Equal(ActorActivityKind.Land, activity.At(1, 13).Kind);
+        Assert.Equal(ActorActivityKind.Perch, activity.At(1, 14).Kind);
+
+        activity.Rest(ActorActivityKind.Move, 1, 20);
+        activity.Start(ActorActivityKind.TakeOff, 1, 20, 3);
+        Assert.Equal(ActorActivityKind.TakeOff, activity.At(1, 22).Kind);
+        Assert.Equal(ActorActivityKind.Move, activity.At(1, 23).Kind);
+        Assert.Throws<ArgumentOutOfRangeException>(() => activity.Rest(ActorActivityKind.Land, 1, 30));
+        Assert.Throws<ArgumentOutOfRangeException>(() => activity.Start(ActorActivityKind.Perch, 1, 30, 2));
+    }
+
     [Fact]
     public void Each_start_is_a_new_sequence_but_the_same_one_shot_on_one_step_only_lengthens()
     {

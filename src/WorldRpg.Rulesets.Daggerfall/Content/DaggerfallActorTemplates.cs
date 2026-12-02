@@ -160,6 +160,7 @@ internal sealed record DaggerfallActorCapabilities(
     bool CityWatchArrest = false,
     ActorMovementMedium Movement = ActorMovementMedium.Ground,
     float Hover = 0F,
+    bool Perches = false,
     bool CanOpenDoors = false,
     bool SeesThroughInvisibility = false,
     bool CastsMagic = false,
@@ -1156,6 +1157,10 @@ internal static partial class DaggerfallBaseContent
             diagnostics.Add($"Actor template '{id}' has hover {hover}, outside 0 to {MaximumHover} m.");
         else if (hover > 0d && movement != ActorMovementMedium.Flying)
             diagnostics.Add($"Actor template '{id}' authors hover, which only a flying actor holds.");
+        // Whether a hovering flyer lands to rest when it has seen no target a while, and takes off again to pursue (#11353).
+        bool perches = OptionalBool(el, "perches");
+        if (perches && hover <= 0d)
+            diagnostics.Add($"Actor template '{id}' perches, which only a flyer that hovers does.");
 
         DaggerfallEnemyGroup enemyGroup = ParseEnum(OptionalText(el, "enemyGroup", diagnostics) ?? "none", id, "enemyGroup", diagnostics, static s => s switch
         {
@@ -1285,6 +1290,7 @@ internal static partial class DaggerfallBaseContent
             CityWatchArrest: OptionalBool(el, "cityWatchArrest"),
             Movement: movement,
             Hover: (float)hover,
+            Perches: perches,
             CanOpenDoors: OptionalBool(el, "canOpenDoors"),
             SeesThroughInvisibility: OptionalBool(el, "seesThroughInvisibility"),
             CastsMagic: OptionalBool(el, "castsMagic"),

@@ -93,7 +93,15 @@ public sealed record EnemySplatFigure(
     IReadOnlyList<SplatHitBox>? HitBody = null,
     SplatBodySize? RestSize = null,
     IReadOnlyList<string>? JointNames = null,
-    SplatRagdollRig? Ragdoll = null);
+    SplatRagdollRig? Ragdoll = null)
+{
+    /// <summary>A flyer's rest on the floor; its idle when it has none.</summary>
+    public string? PerchClip { get; init; }
+    /// <summary>A flyer rising off the floor, played once; its move when it has none.</summary>
+    public string? TakeOffClip { get; init; }
+    /// <summary>A flyer sinking to the floor, played once; its move when it has none.</summary>
+    public string? LandClip { get; init; }
+}
 
 /// <summary>
 /// Manages per-instance animation playback and cloth skirt/cloak physics for live and defeated splat enemies, and poses
@@ -328,6 +336,9 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
             ActorActivityKind.Shoot => (figure.BowClip, false, 1.5F, sequence),
             ActorActivityKind.Cast => (figure.CastClip, false, 1.6F, sequence),
             ActorActivityKind.Flinch => (figure.HurtClip, false, 1.7F, sequence),
+            ActorActivityKind.Perch => (figure.PerchClip ?? figure.IdleClip, true, 1F, 0),
+            ActorActivityKind.TakeOff => (figure.TakeOffClip ?? figure.MoveClip, false, 1F, sequence),
+            ActorActivityKind.Land => (figure.LandClip ?? figure.MoveClip, false, 1F, sequence),
             _ => (figure.IdleClip, true, 1F, 0),
         };
     }

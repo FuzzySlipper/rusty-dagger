@@ -72,8 +72,10 @@ ANIMAL_ARCHIVE = 201
 MOVES = ('walk', 'gentle', 'run', 'run-sword')
 # The shared clips the section borrows from splat-people.py's packs.
 BORROWED = ('walk', 'gentle', 'idle')
-# An own-rig creature's clips in ready.json, by the name the game plays each by.
-OWN_CLIPS = {'walking': 'walk', 'idle': 'idle', 'attack': 'attack-melee', 'hurt': 'hurt', 'death': 'death'}
+# An own-rig creature's clips in ready.json, by the name the game plays each by; a perching flyer (rusty-dagger #11353) also
+# rests on the floor, takes off and lands in its own.
+OWN_CLIPS = {'walking': 'walk', 'idle': 'idle', 'attack': 'attack-melee', 'hurt': 'hurt', 'death': 'death',
+             'perching': 'perch', 'take-off': 'take-off', 'landing': 'land'}
 # Own clips the game has no activity to play by yet: a static NPC's look round, left out until it has one.
 UNPLAYED = ('look',)
 CLIP_FOLDER = 'splat-enemies'

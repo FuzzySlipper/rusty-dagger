@@ -58,6 +58,8 @@ internal sealed class DaggerfallEnemyBehaviorModule
     private readonly Func<long, long, double, (double Reach, bool Ranged)?>? _attackAtDistance;
     private readonly DaggerfallPursuitManeuverTuning _maneuvers;
     private readonly Func<long> _gameMinute;
+    /// <summary>Which perching flyers are down on the floor; they land and take off by each one's decision.</summary>
+    private readonly DaggerfallFlyerPerches? _perches;
 
     internal DaggerfallEnemyBehaviorModule(
         IPerceptionService perception,
@@ -74,8 +76,10 @@ internal sealed class DaggerfallEnemyBehaviorModule
         Func<long, PursuitPolicy>? movementPolicy = null,
         Func<long, bool>? canOpenDoors = null,
         Func<ActorState, bool>? openBlockedDoor = null, Func<long, bool>? questRestrained = null, Func<long, long, double, (double Reach, bool Ranged)?>? attackAtDistance = null,
-        ActorReactions? reactions = null, Func<long>? gameMinute = null, IActorSight? sight = null)
+        ActorReactions? reactions = null, Func<long>? gameMinute = null, IActorSight? sight = null,
+        DaggerfallFlyerPerches? perches = null)
     {
+        _perches = perches;
         _gameMinute = gameMinute ?? (() => 0L);
         _reactions = reactions;
         _motorContext = motorContext;
@@ -154,7 +158,8 @@ internal sealed class DaggerfallEnemyBehaviorModule
         DaggerfallDefinitions definitions,
         DaggerfallPursuitManeuverTuning maneuvers,
         bool waterWalking = false,
-        bool levitating = false)
+        bool levitating = false,
+        bool perched = false)
     {
         if (!actors.TryGetValue(actorId, out DaggerfallActorDefinition? actor))
             return new PursuitPolicy();
@@ -187,6 +192,7 @@ internal sealed class DaggerfallEnemyBehaviorModule
         return new PursuitPolicy(mode, CanRetreat: true, CanStrafe: true, maneuvers.RetreatDistance, maneuvers.StrafeDistance, EmitTargetLost: true)
         {
             HoverHeight = hover,
+            Perched = perched && hover > 0F,
         };
 
     }
@@ -362,6 +368,7 @@ internal sealed class DaggerfallEnemyBehaviorModule
         _lastSources.Clear();
         _lastTargetDistances.Clear();
         _followBlockedTicks.Clear();
+        _perches?.Clear();
         LastPerception = new Dictionary<long, DaggerfallEnemyPerceptionDecision>();
     }
 
@@ -389,6 +396,8 @@ internal sealed class DaggerfallEnemyBehaviorModule
             _gates = Trace.Open(actor.DurableId);
             _tracedMotor = null;
             EnemyBehaviorState decided = UpdateEnemy(actor, playerPosition, generation, simulationStep, deltaSeconds, facts, evidence, perceptions);
+            _perches?.Settle(actor, decided, perceptions.TryGetValue(actor.DurableId, out DaggerfallEnemyPerceptionDecision? seen) && seen.InSight,
+                deltaSeconds, generation, simulationStep);
             Trace.Close(_gates, decided, generation, simulationStep);
             _gates = null;
         }

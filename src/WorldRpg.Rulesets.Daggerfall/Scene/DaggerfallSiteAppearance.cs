@@ -1624,8 +1624,11 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
         NormalizedAttackSequence? Swing() => activity.Variant >= 0 && activity.Variant < sprite.AttackSequences.Count ? sprite.AttackSequences[activity.Variant] : null;
         switch (activity.Kind)
         {
-            case ActorActivityKind.Idle: Rest(PreferredRestState(sprite)); break;
-            case ActorActivityKind.Move: Rest(sprite.States.ContainsKey("move") ? "move" : PreferredRestState(sprite)); break;
+            // A classic flyer has no frames for the floor: perched it rests as it idles, rising or sinking it flies.
+            case ActorActivityKind.Idle or ActorActivityKind.Perch: Rest(PreferredRestState(sprite)); break;
+            case ActorActivityKind.Move or ActorActivityKind.TakeOff or ActorActivityKind.Land:
+                Rest(sprite.States.ContainsKey("move") ? "move" : PreferredRestState(sprite));
+                break;
             case ActorActivityKind.Strike: StartState("primaryAttack", visual, Swing()); break;
             case ActorActivityKind.Shoot when sprite.RangedAttackSequence is { } shot && sprite.States.ContainsKey(shot.State):
                 StartState(shot.State, visual, shot);

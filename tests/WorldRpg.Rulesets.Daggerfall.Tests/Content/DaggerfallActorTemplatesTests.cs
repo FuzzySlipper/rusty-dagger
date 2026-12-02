@@ -71,7 +71,13 @@ public sealed class DaggerfallActorTemplatesTests
         Assert.Equal(.7F, templates["dragonling-40"].Capabilities.Hover);
         Assert.Equal(0F, templates["gargoyle"].Capabilities.Hover);
         Assert.Equal(0F, templates["ghost"].Capabilities.Hover);
+        // The bat, harpy and imp perch (#11353); the dragonlings stay up.
+        Assert.Equal([true, true, true, false, false], new[] { "giant-bat", "harpy", "imp", "dragonling", "dragonling-40" }.Select(id => templates[id].Capabilities.Perches));
 
+        JsonObject grounded = TestPayload.Sections("actorTemplateCreatures");
+        grounded["actorTemplateCreatures"]!["templates"]!.AsArray().First(t => t!["id"]!.GetValue<string>() == "gargoyle")!["perches"] = true;
+        Assert.Contains(Assert.Throws<DaggerfallContentException>(() => DaggerfallBaseContent.Read(TestPayload.Splice(grounded))).Diagnostics,
+            d => d.Contains("only a flyer that hovers", StringComparison.Ordinal));
         foreach ((string id, double hover, string refusal) in new[] { ("rat", .5d, "only a flying actor"), ("giant-bat", 5d, "outside 0 to") })
         {
             JsonObject sections = TestPayload.Sections("actorTemplateCreatures");

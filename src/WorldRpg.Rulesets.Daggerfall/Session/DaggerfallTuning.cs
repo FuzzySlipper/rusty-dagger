@@ -1,3 +1,4 @@
+using WorldRpg.Rulesets.Daggerfall.Modules.Behavior;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.World;
 using System.Numerics;
@@ -64,6 +65,7 @@ internal sealed record DaggerfallTuning(
     internal DaggerfallWaterTuning Water { get; init; } = DaggerfallWaterTuning.Default;
     internal DaggerfallContactTuning Contact { get; init; } = DaggerfallContactTuning.Default;
     internal DaggerfallActivityTuning Activity { get; init; } = DaggerfallActivityTuning.Default;
+    internal DaggerfallFlightTuning Flight { get; init; } = DaggerfallFlightTuning.Default;
     internal DaggerfallAttackTuning Attacks { get; init; } = DaggerfallAttackTuning.Default;
     internal DaggerfallHazardTuning Hazards { get; init; } = DaggerfallHazardTuning.Default;
     internal DaggerfallRestTuning Rest { get; init; } = DaggerfallRestTuning.Default;
@@ -183,6 +185,7 @@ internal sealed record DaggerfallTuning(
             Water = DaggerfallWaterTuning.Read(root.GetProperty("water")),
             Contact = DaggerfallContactTuning.Read(root.GetProperty("contact")),
             Activity = DaggerfallActivityTuning.Read(root.GetProperty("activity")),
+            Flight = DaggerfallFlightTuning.Read(root.GetProperty("flight")),
             Attacks = DaggerfallAttackTuning.Read(root.GetProperty("attacks")),
             Hazards = DaggerfallHazardTuning.Read(root.GetProperty("hazards")),
             Rest = DaggerfallRestTuning.Read(root.GetProperty("rest")),

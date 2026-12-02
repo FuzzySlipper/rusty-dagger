@@ -55,6 +55,8 @@ public readonly record struct PursuitPolicy(
     /// over its own floor while it waits or strikes. Zero flies at its target's own height.
     /// </summary>
     public float HoverHeight { get; init; }
+    /// <summary>Whether a hovering flyer has landed: while it waits it holds its own floor instead of its hover height.</summary>
+    public bool Perched { get; init; }
 
     public PursuitPolicy Validate()
     {
@@ -375,12 +377,12 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
                 }
             }
             else if (desired is PursuitState.Attack or PursuitState.Idle && hovers && FloorUnder(actor.Position) is float floor
-                && MathF.Abs(floor + policy.HoverHeight - actor.Position.Y) > HoverSlack)
+                && MathF.Abs(floor + Held(policy, desired) - actor.Position.Y) > HoverSlack)
             {
                 // A hovering flyer waits and strikes at its height over its own floor: one placed on the floor, or that
-                // came within reach low, climbs or sinks to it in place.
+                // came within reach low, climbs or sinks to it in place; a perched one waiting sinks to the floor itself.
                 navigation = _navigation.Evaluate(actor, new ActorNavigationRequest(
-                    actor.Position with { Y = floor + policy.HoverHeight },
+                    actor.Position with { Y = floor + Held(policy, desired) },
                     checked(tuning.ChaseSpeedUnitsPerSecond * deltaSeconds * policy.SpeedMultiplier),
                     tuning.NavigationMaximumVisited,
                     policy.NavigationMode,
@@ -399,6 +401,10 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
             _attacks.InterruptPendingAttack(actor.DurableId, generation);
         return new PursuitEvidence(previous, desired, visibility, navigation) { AttackEligible = attackEligible };
     }
+
+    /// <summary>The height over its own floor a hovering flyer holds while it waits or strikes: none while it waits perched.</summary>
+    private static float Held(PursuitPolicy policy, PursuitState desired) =>
+        policy.Perched && desired == PursuitState.Idle ? 0f : policy.HoverHeight;
 
     /// <summary>How far a waiting or striking flyer may sit off its hover height before it climbs or sinks back to it.</summary>
     private const float HoverSlack = .1f;

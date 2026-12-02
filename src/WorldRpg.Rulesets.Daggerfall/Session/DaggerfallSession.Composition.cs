@@ -541,6 +541,8 @@ internal sealed partial class DaggerfallSession
                 StrikeAim.PassesThrough, _activities) { PlayerCurse = () => racialOverrides.Current };
             _equipmentMoves.Changed += _combat.EquipmentChanged;
             GameplayServices<IProductFact> kit = new(actors, _combat.Targeting, _combat.Attacks, _combat.Execution, _combat.Rules, inventory, equipmentCoordinator);
+            DaggerfallFlyerPerches perches = new(id => authored.TryGetValue(id, out DaggerfallActorDefinition? flyer) && flyer.Capabilities.Perches,
+                tuning.Flight);
             _enemyBehavior = new DaggerfallEnemyBehaviorModule(
                 engine.Perception,
                 _spatial,
@@ -559,10 +561,11 @@ internal sealed partial class DaggerfallSession
                     definitions,
                     tuning.EnemyBehavior.Maneuvers,
                     effects.GrantsWaterWalking(id),
-                    effects.GrantsLevitation(id)),
+                    effects.GrantsLevitation(id),
+                    perches.Perched(id)),
                 canOpenDoors: id => DaggerfallEnemyBehaviorModule.CanOpenDoors(id, authored, definitions),
                 openBlockedDoor: actor => _doors.TryOpenForEnemy(actor.Position), questRestrained: id => QuestFoes.Restrained(id), attackAtDistance: _combat.EnemyAttackAtDistance,
-                gameMinute: () => _time.Calendar.MinuteNumber, sight: sight);
+                gameMinute: () => _time.Calendar.MinuteNumber, sight: sight, perches: perches);
             HashSet<ulong> authoredEntityIds = DaggerfallActorFactory.AdmittedAuthoredEntityIds(inputs, playerDefinition.Loadout);
             if (restore is null)
             {
