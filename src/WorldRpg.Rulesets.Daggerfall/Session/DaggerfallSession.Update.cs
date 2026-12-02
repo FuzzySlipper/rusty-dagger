@@ -1,3 +1,4 @@
+using WorldRpg.Kit.Loot;
 using System.Numerics;
 using Rusty.Engine;
 using Rusty.Engine.Mechanics;
@@ -1595,7 +1596,34 @@ internal sealed partial class DaggerfallSession
                 Presentation.SetOutcome(counterplay.OutcomeMessage);                              // Society, UiProjection
         }
         _corpseLoot.Create(died);                                                                 // Items
+        RestBodiesPastLimit();                                                                    // Items: the area's bodies past its limit rest
         _rewards.React(died, _facts);                                                             // Character
+    }
+
+    /// <summary>
+    /// Corpse handling (#11351): the area's dead bodies drawn as their characters beyond the tuning's limit rest, the
+    /// oldest first, as body containers holding their items where they lay; an empty one no quest binds and the roster
+    /// can retire is removed. A body that rests keeps its actor, container, durable number and quest meaning.
+    /// </summary>
+    private void RestBodiesPastLimit()
+    {
+        DaggerfallBody[] characters = [.. State.Actors.All
+            .Where(actor => actor.IsDefeated && !actor.Actor.Has<DaggerfallRestedBody>() && _enemySplats?.DrawsAsCharacter(actor.DurableId) == true
+                && actor.Actor.TryGet<CorpseLootComponent>(out _))
+            .Select(actor =>
+            {
+                CorpseLootComponent corpse = actor.Actor.Get<CorpseLootComponent>();
+                bool retirable = _roster.Dynamic.ContainsKey(actor.DurableId)
+                    || actor.Actor.TryGet<ActorOriginComponent>(out ActorOriginComponent? origin) && origin is not null && !origin.Origin.IsFixedPlacement
+                        && origin.Origin.Kind is ActorOriginKind.SeededSlot or ActorOriginKind.CastIndividual;
+                return DaggerfallCorpseRest.Body(actor.DurableId, corpse.OriginatingSequence, corpse.HasRegisteredInventory,
+                    () => State.Containers.Read(corpse.Owner), State.Quests.BindsActor(actor.DurableId) || !retirable);
+            })];
+        foreach ((long actorId, DaggerfallBodyRest rest) in DaggerfallCorpseRest.PastLimit(characters, _tuning.Corpses.CharacterLimit))
+        {
+            if (rest == DaggerfallBodyRest.Removed) _roster.Retire(actorId);
+            else State.Actors.Get(actorId).Actor.Add(new DaggerfallRestedBody());
+        }
     }
 
     /// <summary>

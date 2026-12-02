@@ -27,7 +27,8 @@ internal sealed class DaggerfallEnemySplatSwitch(
     DaggerfallSplatPeopleTuning tuning,
     Func<bool> refreshed,
     Action<string> warn,
-    SplatFalls? falls = null)
+    SplatFalls? falls = null,
+    Func<long, bool>? rested = null)
     : IEnemySplatCrowd, IPosedActorBodies, IDisposable, IDeveloperEnemySplatCommands
 {
     private static readonly Transform Unplaced = new(Vector3.Zero, Quaternion.Identity, Vector3.One);
@@ -60,6 +61,13 @@ internal sealed class DaggerfallEnemySplatSwitch(
         if (resolvedId is null || !splats.Characters.TryGetValue(resolvedId, out DaggerfallSplatEnemy? enemy)) return null;
         string activeVariant = enemy.Bodies.ContainsKey(variant) ? variant : "gaussians";
         if (!enemy.Bodies.ContainsKey(activeVariant) || broken.Contains((resolvedId, activeVariant))) return null;
+        // A body that rests draws its classic corpse, the shared corpse or bone pile (#11351).
+        if (defeated && rested?.Invoke(actor) == true)
+        {
+            crowd?.Forget(actor);
+            lays.Remove(actor);
+            return null;
+        }
         // One with no death clip of its own lies as its classic corpse, unless it falls as a ragdoll.
         if (defeated && !enemy.Plays("death") && (falls is null || enemy.HitBody is not { Count: > 0 })) return null;
         string key = tint is { } c ? (liveryKey ?? DaggerfallHeraldry.Hex(c)) : string.Empty;
@@ -108,6 +116,9 @@ internal sealed class DaggerfallEnemySplatSwitch(
         lays.Clear();
         return crowd;
     }
+
+    /// <summary>Whether the actor was drawn as its splat character in the last snapshot.</summary>
+    internal bool DrawsAsCharacter(long actor) => crowd?.Drawn(actor) == true;
 
     /// <summary>The room the enemy's body takes standing at rest, as drawn, while it is drawn as a splat with a hit body.</summary>
     internal SplatBodySize? Size(long actor) => crowd?.Size(actor);

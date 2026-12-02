@@ -64,6 +64,9 @@ internal sealed partial class DaggerfallQuestInstances
         && instance.Resources.Any(resource => resource.SelectedFoe is not null && resource.FoeRelations?.Actors.Any(actor => actor.Infighting == true) == true));
     internal bool IsQuestFoe(long actorId) => _instances.Values.Any(instance => instance.Lifecycle == DaggerfallQuestLifecycle.Active
         && instance.Resources.Any(resource => resource.SelectedFoe is not null && resource.Binding.ActorIds.Contains(actorId)));
+    /// <summary>Whether an active quest's resource binds the actor, foe or not: its body keeps that meaning, so it is never removed.</summary>
+    internal bool BindsActor(long actorId) => _instances.Values.Any(instance => instance.Lifecycle == DaggerfallQuestLifecycle.Active
+        && instance.Resources.Any(resource => resource.Binding.ActorIds.Contains(actorId)));
     internal bool IsFoeRestrained(long actorId) => FoeResourceRelations(actorId) is { Restrained: true } relation && !relation.ReleasedRestraint.Contains(actorId);
     internal bool AllowsFoeInfighting(long actorId) => FoeRelationsFor(actorId)?.Infighting ?? !IsQuestFoe(actorId);
     internal string? FoeTeamOverride(long actorId) => FoeRelationsFor(actorId)?.Team is { } team ? DaggerfallFoeTeams.Name(team) : null;

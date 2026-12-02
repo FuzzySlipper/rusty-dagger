@@ -144,7 +144,8 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
                 corpse.IsInteractable,
                 stacks,
                 uniques,
-                CorpseLay(corpse.ActorId));
+                Rested(corpse.ActorId) ? null : CorpseLay(corpse.ActorId),
+                Rested(corpse.ActorId));
         }).ToArray();
         DaggerfallActorInventorySave[] actorInventories = capturedActorInventories.Values
             .Where(inv => !prunedDeterministicIds.Contains(inv.EntityId))
@@ -1054,8 +1055,14 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
     private void LayCorpses(IEnumerable<DaggerfallCorpseSave> corpses)
     {
         foreach (DaggerfallCorpseSave corpse in corpses)
-            if (corpse.Lay is { } lay) LayCorpse(corpse.ActorId, lay);
+        {
+            if (corpse.Rested && State.Actors.TryGet(corpse.ActorId, out ActorState? body) && !body.Actor.Has<DaggerfallRestedBody>())
+                body.Actor.Add(new DaggerfallRestedBody());
+            else if (corpse.Lay is { } lay) LayCorpse(corpse.ActorId, lay);
+        }
     }
+
+    private bool Rested(long actorId) => State.Actors.TryGet(actorId, out ActorState? body) && body.Actor.Has<DaggerfallRestedBody>();
 
     private DaggerfallCorpseSave[] CaptureCorpses(IEnumerable<long> actorIds)
     {
@@ -1065,8 +1072,9 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
             (DaggerfallStackSave[] stacks, DaggerfallUniqueSave[] uniques) = corpse.IsRegistered
                 ? CaptureContents(State.Containers.Read(corpse.Owner), DaggerfallItemOwner.Corpse(corpse.ActorId))
                 : ([], []);
+            // A body leaving with its area rests as a body container: coming back shows the container, not the character (#11351).
             return new DaggerfallCorpseSave(corpse.ActorId, corpse.ContainerIdentity.Value, corpse.OriginatingSequence,
-                corpse.IsRegistered, corpse.IsInteractable, stacks, uniques, CorpseLay(corpse.ActorId));
+                corpse.IsRegistered, corpse.IsInteractable, stacks, uniques, Rested: true);
         }).ToArray();
     }
 

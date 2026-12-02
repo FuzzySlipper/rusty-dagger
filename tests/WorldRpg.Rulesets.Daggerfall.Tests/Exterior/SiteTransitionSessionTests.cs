@@ -187,7 +187,8 @@ public sealed class SiteTransitionSessionTests
         {
             DaggerfallSavePayload saved = DaggerfallSavePayload.Read(current.CaptureSave());
             Assert.Equal(JsonSerializer.Serialize(inventoryBefore), JsonSerializer.Serialize(Assert.Single(saved.ActorInventories, inventory => inventory.EntityId == equippedActor)));
-            Assert.Equal(JsonSerializer.Serialize(corpseBefore), JsonSerializer.Serialize(Assert.Single(saved.Corpses, value => value.ActorId == defeatedActor)));
+            // The body comes back resting as a body container, holding the same items (#11351).
+            Assert.Equal(JsonSerializer.Serialize(corpseBefore with { Rested = true }), JsonSerializer.Serialize(Assert.Single(saved.Corpses, value => value.ActorId == defeatedActor)));
             Assert.Equal(inventoryOwnerCount, current.State.InventoryStore.InventoryOwners.Count);
             Assert.Equal(equipmentOwnerCount, current.State.InventoryStore.EquipmentOwners.Count);
             Assert.Equal(itemCount, current.State.InventoryStore.ItemEntities.Count);

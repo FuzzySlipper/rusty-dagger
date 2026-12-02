@@ -40,6 +40,29 @@ public sealed class CorpseLaySessionTests
     }
 
     [Fact]
+    public void A_resting_body_rests_again_after_a_reload_holding_the_same_items()
+    {
+        using ConditionSessionFixture fixture = new();
+        DaggerfallSession session = fixture.Session;
+        long actorId = session.SpawnActor("encounter-warrior", new ActorPose(new WorldPoint(10, 0, 10), 0f), level: 4);
+        session.State.Actors.Get(actorId).Stats.GetTrack(TrackId.Parse("health")).SetCurrent(1, clamp: true);
+        session.State.Actors.Player.Stats.GetStat(StatId.Parse("strength")).BaseValue = 60;
+        session.Strike(new ExplicitMeleeRequest(1, actorId, 1, 1, .125));
+        DaggerfallSavePayload saved = DaggerfallSavePayload.Read(session.CaptureSave());
+        DaggerfallCorpseSave corpse = Assert.Single(saved.Corpses, value => value.ActorId == actorId);
+        DaggerfallSavePayload rested = TestSessions.RoundTrip(saved with
+        {
+            Corpses = [.. saved.Corpses.Select(value => value.ActorId == actorId ? value with { Rested = true } : value)],
+        });
+        using DaggerfallSession restored = fixture.Restore(DaggerfallSavePayload.Encode(rested));
+        Assert.True(restored.State.Actors.Get(actorId).Actor.Has<DaggerfallRestedBody>());
+        DaggerfallCorpseSave again = Assert.Single(DaggerfallSavePayload.Read(restored.CaptureSave()).Corpses, value => value.ActorId == actorId);
+        Assert.True(again.Rested);
+        Assert.Equal(corpse.UniqueItems.Select(item => item.EntityId).Order(), again.UniqueItems.Select(item => item.EntityId).Order());
+        Assert.Equal(corpse.ContainerId, again.ContainerId);
+    }
+
+    [Fact]
     public void A_lay_whose_places_do_not_match_its_joints_is_refused()
     {
         Assert.Throws<ArgumentException>(() => new DaggerfallCorpseLaySave(["hips"], [0F, 1F, 2F]).Validate());

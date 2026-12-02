@@ -345,6 +345,9 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
         return posed[actor] = pose.Reported ? Pose(boxes, pose.Joints.Span) : null;
     }
 
+    /// <summary>Whether the enemy was drawn as a splat figure in the last snapshot.</summary>
+    public bool Drawn(long actor) => !disposed && drawnAs.ContainsKey(actor);
+
     /// <summary>The room the enemy's body takes at rest, as drawn at its scale, or null when it isn't drawn as a splat or has no hit body.</summary>
     public SplatBodySize? Size(long actor) =>
         !disposed && drawnAs.TryGetValue(actor, out ulong id) && shown.TryGetValue(id, out EnemyInstance? entry)

@@ -1168,6 +1168,9 @@
     "diffuseWrap": 0.6,
     "hybrid": { "bodies": true, "pixelGrid": 2, "lightFloor": 0.05, "surfaceBias": 0.03, "closeNear": 1.2, "closeFar": 3.0, "closeBias": 0.08, "material": true }
   },
+  "corpses": {
+    "characterLimit": 8
+  },
   "deathFalls": {
     "stepsPerSecond": 60,
     "longestFallSeconds": 6,

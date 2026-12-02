@@ -72,9 +72,12 @@ internal sealed record DaggerfallItemMetadataSave(
 
 internal sealed record DaggerfallEquipmentSave(string SlotId, ulong ItemEntityId);
 
-/// <summary>A corpse: its container and contents, and, for a body drawn as a splat character that came to rest, how it lay.</summary>
+/// <summary>
+/// A corpse: its container and contents; for a body drawn as a splat character that came to rest, how it lay; and
+/// whether the body rests as a body container, no longer drawn as its character (#11351).
+/// </summary>
 internal sealed record DaggerfallCorpseSave(long ActorId, ulong ContainerId, ulong OriginatingSequence, bool IsRegistered, bool IsInteractable, DaggerfallStackSave[] Stacks, DaggerfallUniqueSave[] UniqueItems,
-    DaggerfallCorpseLaySave? Lay = null)
+    DaggerfallCorpseLaySave? Lay = null, bool Rested = false)
 {
     internal void Validate()
     {
