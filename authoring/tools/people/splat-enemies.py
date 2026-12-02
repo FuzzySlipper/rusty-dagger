@@ -83,7 +83,7 @@ CREATURES = {
     # humanoid, on the Mixamo bones (1.8 m bakes)
     2: ('Spriggan', 'melee', 1.5), 7: ('Orc', 'melee', 1.45), 12: ('Orc Sergeant', 'melee', 1.35),
     15: ('Skeletal Warrior', 'melee', 1.5), 16: ('Giant', 'melee', 1.75), 17: ('Zombie', 'melee', 1.0), 19: ('Mummy', 'melee', 1.5),
-    21: ('Orc Shaman', 'staff', 1.05), 24: ('Orc Warlord', 'melee', 1.12), 25: ('Frost Daedra', 'melee', 1.25),
+    21: ('Orc Shaman', 'staff', 1.5), 24: ('Orc Warlord', 'melee', 1.6), 25: ('Frost Daedra', 'melee', 1.25),
     26: ('Fire Daedra', 'melee', 1.25), 27: ('Daedroth', 'melee', 1.35), 28: ('Vampire', 'melee', 1.5),
     30: ('Vampire Ancient', 'melee', 1.5), 31: ('Daedra Lord', 'melee', 1.4), 32: ('Lich', 'staff', 1.5),
     33: ('Ancient Lich', 'staff', 1.5), 35: ('Fire Atronach', 'melee', 1.15), 36: ('Iron Atronach', 'melee', 1.35),

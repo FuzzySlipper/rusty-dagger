@@ -153338,7 +153338,7 @@
        "sha256": "96834cce368b5c7e46c487a50a5907e7cc7078ea69e7dc33e21df1d89877acd4"
       }
      },
-     "scale": 1.05,
+     "scale": 1.5,
      "fits": {
       "walk": {
        "k": 0.8746,
@@ -153455,7 +153455,7 @@
        "sha256": "8a78c1d4ab0ebdcc865c9213520a993c0c52512b333bcdaba14e2d67a99a5b9f"
       }
      },
-     "scale": 1.12,
+     "scale": 1.6,
      "fits": {
       "walk": {
        "k": 0.85,
