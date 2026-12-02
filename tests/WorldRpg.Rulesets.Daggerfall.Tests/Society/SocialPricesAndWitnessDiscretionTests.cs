@@ -400,6 +400,13 @@ public sealed class SocialPricesAndWitnessDiscretionTests
             Point = doorPos,
             Distance = 1f,
         };
+        // The household asleep inside may wake and report the intruder at once (#11139), which decides its own witnesses,
+        // so the break-in's decisions are read as it is recorded.
+        IReadOnlyList<DaggerfallWitnessDecision> breakInDecisions = [];
+        session.State.Crime.IncidentRecorded += recorded =>
+        {
+            if (recorded.Crime == DaggerfallCrimeKind.BreakingAndEntering) breakInDecisions = session.Crimes.LastWitnessDecisions;
+        };
         session.Update(new ProductUpdate(OuterUpdate(1), [Ui("{\"action\":\"activation-mode\",\"mode\":\"steal\"}")]));
         session.Update(new ProductUpdate(OuterUpdate(2), [Input(InputEventKind.DirectDigital, x: 1, phase: InputPhase.DirectUi, intent: "interact")]));
 
@@ -410,7 +417,7 @@ public sealed class SocialPricesAndWitnessDiscretionTests
         Assert.False(session.Crimes.IsCityWatch(watchId));
 
         // Preserved witness classification still recognized the city watchman as CityWatchDuty (100% reported)!
-        DaggerfallWitnessDecision watchDecision = Assert.Single(session.Crimes.LastWitnessDecisions);
+        DaggerfallWitnessDecision watchDecision = Assert.Single(breakInDecisions);
         Assert.Equal(watchId, watchDecision.WitnessActorId);
         Assert.True(watchDecision.Reported);
         Assert.Equal(DaggerfallWitnessReportReason.CityWatchDuty, watchDecision.Reason);

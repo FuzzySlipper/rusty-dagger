@@ -300,9 +300,13 @@ public sealed class DaggerfallNpcSchedulePolicyTests
         Assert.True(middayActive.Count >= 18);
 
         // 2. Settled midday thunderstorm: guard remains outdoors; street-walkers shelter indoors.
+        //    Walkers this near the player retire through a doorway first (#11139); the immediate pass settles them indoors.
         weather = DaggerfallWeatherKind.Thunder;
         weatherElapsed = 20;
         population.Reconcile();
+        Assert.All(middayActive.Where(key => key != "population/daggerfall/dynamic/000"), key =>
+            Assert.True(population.IsRetiring(stage.Npcs.All.Single(n => n.StableKey == key).DurableId)));
+        population.ReconcileImmediate();
         HashSet<string> stormActive = stage.Npcs.All
             .Where(n => DaggerfallCivilians.IsSourcePopulation(n) && n.Presence == DaggerfallNpcPresence.Active)
             .Select(n => n.StableKey)
@@ -312,7 +316,7 @@ public sealed class DaggerfallNpcSchedulePolicyTests
         // 3. Clear late night (23:30): guard stays out AND any seeded underworld-night slot appears while ordinary walkers sleep.
         weather = DaggerfallWeatherKind.Sunny;
         minuteOfDay = 23 * 60 + 30;
-        population.Reconcile();
+        population.ReconcileImmediate();
         HashSet<string> nightActive = stage.Npcs.All
             .Where(n => DaggerfallCivilians.IsSourcePopulation(n) && n.Presence == DaggerfallNpcPresence.Active)
             .Select(n => n.StableKey)

@@ -118,6 +118,8 @@ public sealed class PropertyCrimeSessionTests
             Assert.NotEmpty(profile.PropertyContainers);
             _composition = new(TestPayload.Definitions, profile, DaggerfallTuning.Defaults) { Profiles = new([profile]), Blocks = DaggerfallBlocksContent.Read(TestContentFiles.ReadCopy(Path.Combine(TestData.RepositoryRoot, "content/worldrpg/payloads/daggerfall.blocks.json"))) };
             Session = DaggerfallSession.StartNew(Engine(), _composition);
+            // By day: at midnight the household asleep here would wake and catch the player inside (#11139).
+            Session.AdvanceElapsedTime(12 * 60 * 60);
         }
         private IEngineContext Engine()
         {

@@ -61,7 +61,7 @@ public sealed class StaticNpcAdmissionTests
         };
 
         using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, composition);
-        DaggerfallNpc npc = Assert.Single(session.State.Npcs.All, value => value.Kind == DaggerfallNpcKind.Static);
+        DaggerfallNpc npc = Assert.Single(session.State.Npcs.All, IsStaticProvider);
         Assert.Equal(DaggerfallActorKinds.StaticNpc, session.DefinitionsByActor[npc.DurableId].Kind);
         Assert.True(session.State.Actors.TryGet(npc.DurableId, out _));
         Assert.Equal(providerSite.ProfileKey, npc.Profile);
@@ -70,7 +70,7 @@ public sealed class StaticNpcAdmissionTests
         Assert.Contains("buy-spells", npc.Services);
         Assert.Equal(DaggerfallServiceDenial.None,
             session.State.Services.ProviderAvailable(new(npc.DurableId, npc.Site, "buy-spells")));
-        DaggerfallActivationTarget dialogueTarget = Assert.Single(session.Dialogue.NpcTargets());
+        DaggerfallActivationTarget dialogueTarget = Assert.Single(session.Dialogue.NpcTargets(), target => target.Identity.Value == (ulong)npc.DurableId);
         Assert.Equal(npc.DurableId, checked((long)dialogueTarget.Identity.Value));
         Assert.Equal(npc.DisplayName, dialogueTarget.Label);
         Assert.True(session.Dialogue.ActivateNpc(new(DaggerfallActivationMode.Talk, dialogueTarget)).Applied);
@@ -102,7 +102,7 @@ public sealed class StaticNpcAdmissionTests
             session.State.Services.ProviderAvailable(new(returned.DurableId, returned.Site, "buy-spells")));
 
         using DaggerfallSession restored = DaggerfallSession.Restore(engine.Context, composition, session.CaptureSave());
-        DaggerfallNpc restoredNpc = Assert.Single(restored.State.Npcs.All, value => value.Kind == DaggerfallNpcKind.Static);
+        DaggerfallNpc restoredNpc = Assert.Single(restored.State.Npcs.All, IsStaticProvider);
         Assert.Equal(npc.DurableId, restoredNpc.DurableId);
         Assert.Equal(npc.DisplayName, restoredNpc.DisplayName);
         Assert.True(restored.State.Actors.TryGet(restoredNpc.DurableId, out _));
@@ -319,6 +319,10 @@ public sealed class StaticNpcAdmissionTests
         Assert.Contains("make-magic-items", Assert.Single(placements, value => value.Appearance.FactionId == 802).Services);
         Assert.DoesNotContain("banking", placements.Single(value => value.Appearance.FactionId == 801).Services);
     }
+
+    /// <summary>The hall's static provider, not the party-hire recruit who stands beside it (#11101).</summary>
+    internal static bool IsStaticProvider(DaggerfallNpc npc) =>
+        npc.Kind == DaggerfallNpcKind.Static && !npc.StableKey.StartsWith("party-hire/", StringComparison.Ordinal);
 
     internal static DaggerfallSiteProfile StaticProviderSite(DaggerfallSiteProfile source, int placementCount = 1, int factionId = 60)
     {

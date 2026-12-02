@@ -51,8 +51,8 @@ public sealed class ExteriorBuildingDoorSessionTests
         fixture.Interact(Residence);
         Assert.True(session.ActivationPanel.View.Applied, session.ActivationPanel.View.Message);
         Assert.Equal(fixture.InteriorOf(Residence), session.Sites.ActiveProfile);
-        var incident = Assert.Single(session.State.Crime.Incidents);
-        Assert.Equal(DaggerfallCrimeKind.BreakingAndEntering, incident.Crime);
+        // The household asleep inside may also wake and catch the intruder (#11139), a trespass of its own.
+        var incident = Assert.Single(session.State.Crime.Incidents, i => i.Crime == DaggerfallCrimeKind.BreakingAndEntering);
         Assert.Equal(mode == "bash", incident.Reported); // Minimum random notices bashing, never lockpicking.
         Assert.True(session.Site.IsBuildingDiscovered(fixture.Exterior.Site!.Value, Residence));
         var map = session.LocalMap.Read();
@@ -67,7 +67,7 @@ public sealed class ExteriorBuildingDoorSessionTests
         using DaggerfallSession restored = fixture.Restore(session.CaptureSave());
         Assert.Equal(map.Areas, restored.LocalMap.Read()!.Areas);
         Assert.True(restored.Site.IsBuildingDiscovered(fixture.Exterior.Site!.Value, Residence));
-        Assert.Single(restored.State.Crime.Incidents);
+        Assert.Equal(incident, Assert.Single(restored.State.Crime.Incidents, i => i.Crime == DaggerfallCrimeKind.BreakingAndEntering) with { Witnesses = incident.Witnesses });
         Assert.True(restored.TryTransitionTo(fixture.Exterior.ProfileKey));
         Assert.Equal(0, restored.Sites.Projection.Doors.Read(fixture.DoorOf(Residence)).LockValue);
         Assert.Equal(484, restored.Sites.Projection.Doors.All.Count());
@@ -86,7 +86,7 @@ public sealed class ExteriorBuildingDoorSessionTests
         Assert.Equal(DaggerfallActivationMode.Grab, session.Activation.Mode);
         fixture.Swing(Residence);
         Assert.Equal(fixture.InteriorOf(Residence), session.Sites.ActiveProfile);
-        Assert.Equal(DaggerfallCrimeKind.BreakingAndEntering, Assert.Single(session.State.Crime.Incidents).Crime);
+        Assert.Single(session.State.Crime.Incidents, i => i.Crime == DaggerfallCrimeKind.BreakingAndEntering); // Beside any trespass the woken household reports (#11139).
     }
 
     /// <summary>

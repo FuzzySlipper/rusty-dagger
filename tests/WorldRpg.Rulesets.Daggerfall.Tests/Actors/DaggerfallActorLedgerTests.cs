@@ -408,7 +408,7 @@ public sealed class DaggerfallActorLedgerTests
         DaggerfallSessionComposition composition = new(definitions, homeTown, DaggerfallTuning.Defaults) { Profiles = profiles };
 
         using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, composition);
-        DaggerfallNpc npc = Assert.Single(session.State.Npcs.All, value => value.Kind == DaggerfallNpcKind.Static);
+        DaggerfallNpc npc = Assert.Single(session.State.Npcs.All, StaticNpcAdmissionTests.IsStaticProvider);
         long staticId = npc.DurableId;
         Assert.True(DaggerfallPeopleSlots.IsDeterministicId(staticId));
 
