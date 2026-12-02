@@ -103,6 +103,10 @@ elif [[ $have != "$wanted" || $whole != whole ]]; then
   read -r _ have whole _ < <(status)
   [[ $have == "$wanted" && $whole == whole ]] ||
     { echo "lane: the data pulled from $DAGGER_DATA_STORE is at ${have:-no revision} ($whole), not $wanted" >&2; exit 3; }
+elif [[ $stored == held ]]; then
+  # The shipped containers (animations.rpak and the rest) change in the store's ship/ without moving the importer
+  # revision, so a worker that already holds the revision still takes them, or tests them stale.
+  scripts/data-sync.sh pull
 fi
 step "inputs, data and art ready for importer revision $wanted"
 
