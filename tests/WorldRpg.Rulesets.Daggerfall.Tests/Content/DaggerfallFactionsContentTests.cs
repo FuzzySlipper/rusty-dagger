@@ -15,7 +15,7 @@ public sealed class DaggerfallFactionsContentTests
     {
         DaggerfallDefinitions definitions = Definitions();
 
-        Assert.Equal(366, definitions.Factions.Factions.Count);
+        Assert.Equal(368, definitions.Factions.Factions.Count); // #11090 added seat heads 1000 and 1001.
         Assert.Equal(62, definitions.Factions.Regions.Count);
 
         // A representative record loads with its filed relations and bindings.

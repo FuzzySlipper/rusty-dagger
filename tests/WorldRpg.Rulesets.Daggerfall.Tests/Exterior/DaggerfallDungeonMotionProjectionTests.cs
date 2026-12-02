@@ -113,7 +113,11 @@ public sealed class DaggerfallDungeonMotionProjectionTests
             Duration: 20,
             Magnitude: 40,
             NextObjectOffset: -1,
-            NextActionId: null);
+            NextActionId: null)
+        {
+            // The import publishes each action's motion (#11038): one metre along -X over a second.
+            Motion = new(DaggerfallDungeonMotionKind.Translation, new Vector3(-1f, 0f, 0f), Vector3.Zero, 0f, 1d),
+        };
         DaggerfallDungeonActionModelDefinition model = new(
             action.Id,
             DoorId: null,
@@ -179,7 +183,11 @@ public sealed class DaggerfallDungeonMotionProjectionTests
             Duration: 20,
             Magnitude: 32,
             NextObjectOffset: -1,
-            NextActionId: null);
+            NextActionId: null)
+        {
+            // The import publishes each action's motion (#11038): a turn about X over a second.
+            Motion = new(DaggerfallDungeonMotionKind.Rotation, Vector3.Zero, Vector3.UnitX, 32f / 5.68888888888889f * (MathF.PI / 180f), 1d),
+        };
         DaggerfallDungeonActionModelDefinition model = new(
             action.Id,
             DoorId: null,

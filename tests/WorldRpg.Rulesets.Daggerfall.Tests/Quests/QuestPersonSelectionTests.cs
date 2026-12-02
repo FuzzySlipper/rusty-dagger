@@ -24,6 +24,15 @@ public sealed class QuestPersonSelectionTests
         Assert.NotEmpty(declarations);
         foreach (var declaration in declarations)
         {
+            // A political play's official (#11121) and a province's exiled ruler (#11132) bind only from the live board and
+            // office ledger: without them the Person names the owner it needs. PoliticalQuestTests and the corpus tests bind them.
+            if (declaration.Person!.Office is { } office && (office.Equals("Political", StringComparison.OrdinalIgnoreCase)
+                || office.Equals("ExiledProvince", StringComparison.OrdinalIgnoreCase)))
+            {
+                Assert.Matches("political play's living office holder|exiled provincial ruler",
+                    Assert.Throws<NotSupportedException>(() => allocator.Allocate(Instance(declaration.SourceFile), declaration)).Message);
+                continue;
+            }
             var selected = allocator.Allocate(Instance(declaration.SourceFile), declaration);
             var person = Assert.IsType<DaggerfallQuestPersonSelection>(selected.SelectedPerson);
             Assert.Contains(person.FactionId, definitions.Factions.Factions.Keys);

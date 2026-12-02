@@ -16,7 +16,7 @@ public sealed class QuestCorpusIntegrationTests
     public void Cross_quest_references_resolve_except_explicit_missing_donor_backbone_sources()
     {
         var required = RequiredSources().ToHashSet(StringComparer.OrdinalIgnoreCase);
-        Assert.Equal(243, required.Count); // 248 named records, five explicitly missing sources.
+        Assert.Equal(245, required.Count); // 250 named records (#11132 added R0C10Y29 and R0C10Y30), five explicitly missing sources.
         List<string> missing = [];
         foreach (var file in required)
             foreach (var operation in DaggerfallQuestTaskCompiler.Compile(TestPayload.Definitions.QuestSources.Resolve(file))
@@ -35,6 +35,7 @@ public sealed class QuestCorpusIntegrationTests
         using var game = fixture.Start(fixture.KnightlyProfile);
         long questor = game.State.Npcs.All.First(value => value.Appearance.FactionId == 368).DurableId;
         game.State.RacialOverrides.Select(DaggerfallRacialKind.Vampire, "corpus-clan", 0, vampireClan: 153);
+        ExileTheProvincialRuler(game);
         List<string> failures = [];
         var empty = game.State.Quests.Capture();
         foreach (string file in RequiredSources())
@@ -67,6 +68,18 @@ public sealed class QuestCorpusIntegrationTests
         Assert.True(failures.Count == 0, string.Join('\n', failures));
     }
 
+    /// <summary>
+    /// The Charter of Restoration (R0C10Y30, #11132) binds the region's exiled ruler and is offered only while one
+    /// lives in exile, so the corpus starts it after Daggerfall's seat is deposed and its vacancy passes.
+    /// </summary>
+    private static void ExileTheProvincialRuler(DaggerfallSession game)
+    {
+        DaggerfallOfficeOverrideSave deposed = game.OfficeLedger.DeposeBoardSeat("daggerfall", DaggerfallOfficeChangeCause.Quest,
+            checked((int)game.Calendar.DayNumber), causeDetail: "corpus", currentMinute: game.Calendar.MinuteNumber);
+        game.AdvanceElapsedTime(checked((deposed.VacancyUntilMinute!.Value - game.Calendar.MinuteNumber + 1) * 60L));
+        Assert.NotNull(game.OfficeLedger.TryGetExile(DaggerfallPeopleSlots.CastIndividualIdentity("king-gothryd")));
+    }
+
     /// <summary>The Impostor's meeting place allocated in the first town whose apothecary has quest markers.</summary>
     private static DaggerfallQuestResourceState LocalApothecary(Rusty.Engine.IRandomService random)
     {
@@ -95,6 +108,7 @@ public sealed class QuestCorpusIntegrationTests
         using var game = fixture.Start(fixture.KnightlyProfile);
         long questor = game.State.Npcs.All.First(value => value.Appearance.FactionId == 368).DurableId;
         game.State.RacialOverrides.Select(DaggerfallRacialKind.Vampire, "corpus-clan", 0, vampireClan: 153);
+        ExileTheProvincialRuler(game);
         var empty = game.State.Quests.Capture();
         SortedDictionary<string, string> unresolved = new(StringComparer.Ordinal);
         foreach (string file in RequiredSources())

@@ -16,7 +16,7 @@ public sealed class QuestResourceSelectionTests
         var definitions = TestPayload.Definitions;
         var allocator = Allocator(definitions, maximum);
         var resources = definitions.QuestSources.Resources.Where(value => value.Kind is "item" or "foe").ToArray();
-        Assert.Equal(995, resources.Length);
+        Assert.Equal(1005, resources.Length); // MKTCLOSE (#10858), R0C10Y29/R0C10Y30 (#11132) and the POL quests (#11121) added ten.
         foreach (var source in resources)
         {
             var selected = allocator.Allocate("corpus/" + source.SourceFile, 0, source);

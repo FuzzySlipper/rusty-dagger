@@ -10,7 +10,7 @@ public sealed class DaggerfallQuestCatalogTests
     {
         var sources = DaggerfallQuestWorldTablesTests.Content().QuestSources;
         var catalog = sources.Catalog;
-        Assert.Equal(187, catalog.Rows.Count(row => row.Active));
+        Assert.Equal(189, catalog.Rows.Count(row => row.Active)); // #11132 added R0C10Y29 and R0C10Y30.
         Assert.Equal(23, catalog.Rows.Count(row => !row.Active));
         Assert.Equal(new[] { "M0B40Y04", "N0C00Y01", "A0C00Y04", "R0C40Y23", "80C00Y00" },
             catalog.Rows.Where(row => !sources.Quests.ContainsKey(row.Name + ".txt")).Select(row => row.Name));
