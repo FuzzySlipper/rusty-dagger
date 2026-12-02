@@ -134,14 +134,14 @@ public sealed class DaggerfallMobileCatalogTests
     [Fact]
     public void RefusesAPayloadWithNoActorTemplatesOrNoSpecs()
     {
-        JsonObject emptyTemplates = TestPayload.Sections("actorTemplateBases", "actorTemplateCreatures", "actorTemplateClasses", "actorTemplateRoles");
-        foreach (string name in new[] { "actorTemplateBases", "actorTemplateCreatures", "actorTemplateClasses", "actorTemplateRoles" })
+        JsonObject emptyTemplates = TestPayload.Sections(DaggerfallBaseContent.TemplateSectionNames);
+        foreach (string name in DaggerfallBaseContent.TemplateSectionNames)
             emptyTemplates[name] = new JsonObject { ["templates"] = new JsonArray() };
         DaggerfallContentException missingTemplates = Assert.Throws<DaggerfallContentException>(() => DaggerfallBaseContent.Read(TestPayload.Splice(emptyTemplates)));
         Assert.Contains(missingTemplates.Diagnostics, message => message.Contains("no actor templates", StringComparison.Ordinal));
 
-        JsonObject emptySpecs = TestPayload.Sections("actorSpecsCreatures", "actorSpecsEnemies", "actorSpecsTownsfolk", "actorSpecsCast");
-        foreach (string name in new[] { "actorSpecsCreatures", "actorSpecsEnemies", "actorSpecsTownsfolk", "actorSpecsCast" })
+        JsonObject emptySpecs = TestPayload.Sections(DaggerfallBaseContent.SpecSectionNames);
+        foreach (string name in DaggerfallBaseContent.SpecSectionNames)
             emptySpecs[name] = new JsonObject { ["specs"] = new JsonArray() };
         DaggerfallContentException missingSpecs = Assert.Throws<DaggerfallContentException>(() => DaggerfallBaseContent.Read(TestPayload.Splice(emptySpecs)));
         Assert.Contains(missingSpecs.Diagnostics, message => message.Contains("no actor spawner specs", StringComparison.Ordinal));

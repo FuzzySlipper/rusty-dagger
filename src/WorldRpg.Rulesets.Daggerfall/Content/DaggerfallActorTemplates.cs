@@ -621,10 +621,10 @@ internal static partial class DaggerfallBaseContent
     /// <summary>The highest a flyer may hover: a dungeon passage leaves little more room over its body.</summary>
     private const double MaximumHover = 2d;
 
-    private static readonly string[] TemplateSectionNames =
+    internal static readonly string[] TemplateSectionNames =
         ["actorTemplateBases", "actorTemplateCreatures", "actorTemplateClasses", "actorTemplateRoles"];
 
-    private static readonly string[] SpecSectionNames =
+    internal static readonly string[] SpecSectionNames =
         ["actorSpecsCreatures", "actorSpecsEnemies", "actorSpecsTownsfolk", "actorSpecsPartyHire", "actorSpecsCast"];
 
     private static readonly HashSet<string> ValidPartyHireVenues =
