@@ -135,6 +135,11 @@ public sealed class SessionCollisionResidencyTests
         float yaw = session.State.PlayerControl.YawRadians;
         double health = session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health")).Current;
         int originCommitsBeforeCrossing = engine.OriginCommits.Count;
+        // A walking monster settles onto the ground under it as it steps (#10125), so the rat's height is the ground's.
+        Assert.True(session.State.Actors.TryGet(rat, out ActorState? settled));
+        Vector3 ratBefore = settled!.Position.ToVector();
+        // It was spawned before the idle update's origin commit, so its pose carries the window's compensation.
+        Assert.Equal((9f + window.WorldOrigin.Compensation.X, 9f + window.WorldOrigin.Compensation.Z), (ratBefore.X, ratBefore.Z));
         session.State.PlayerControl.MoveTo(crossed.ToVector());
         session.Update(new ProductUpdate(OuterUpdate(2), []));
 
@@ -166,10 +171,9 @@ public sealed class SessionCollisionResidencyTests
         Assert.Equal(yaw, session.State.PlayerControl.YawRadians);
         Assert.Equal(health, session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health")).Current);
         Assert.True(session.State.Actors.TryGet(rat, out ActorState? ratState));
-        // The rat was spawned before the idle update's vertical origin commit. Its absolute local pose
-        // therefore carries the pre-crossing window compensation as well as the crossing receipt.
-        Assert.Equal(new Vector3(9f, 0f, 9f) + origin.Compensation + rebase.LocalDelta, ratState.Position.ToVector());
-        Assert.Equal(new Vector3(9f, 0f, 9f) + origin.Compensation - crossed.ToVector(),
+        // The rat keeps where it stood before the crossing, which carries it by the receipt as it carries the player.
+        Assert.Equal(ratBefore + rebase.LocalDelta, ratState.Position.ToVector());
+        Assert.Equal(ratBefore - crossed.ToVector(),
             ratState.Position.ToVector() - session.State.PlayerControl.Position.Value.ToVector());
         Assert.Equal(exterior.Site, session.Site.Active);
 

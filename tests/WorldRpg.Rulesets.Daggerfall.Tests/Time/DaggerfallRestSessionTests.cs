@@ -372,7 +372,9 @@ public sealed class DaggerfallRestSessionTests
     public void Ordinary_dungeon_walk_does_not_admit_the_rest_only_dungeon_spawn()
     {
         using var f = new SanguineRoseSessionTests.Fixture();
-        f.Update(fixedDelta: 5);
+        // Five seconds of walking, a second a step: a step navigates for at most a second, and since #11353 an idle
+        // hovering flyer here navigates to hold its height on every step.
+        for (int second = 0; second < 5; second++) f.Update(fixedDelta: 1);
         Assert.Empty(DaggerfallSavePayload.Read(f.Session.CaptureSave()).Encounters.Pending);
     }
 

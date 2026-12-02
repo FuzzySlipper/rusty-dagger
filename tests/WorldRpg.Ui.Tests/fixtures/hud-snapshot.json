@@ -1176,6 +1176,9 @@
     "teleportPlace": null,
     "message": "Leave the building or dungeon before travelling.",
     "found": [],
+    "convoySides": [],
+    "convoyRide": null,
+    "canLeaveConvoy": false,
     "bands": []
   },
   "worldMap": {
