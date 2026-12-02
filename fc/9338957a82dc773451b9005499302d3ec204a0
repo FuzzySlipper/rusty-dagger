@@ -1,0 +1,43 @@
+scripts/route.py main: FAILED (product): scripts/verify.sh failed
+rusty-dagger verify at fc9338957a82dc773451b9005499302d3ec204a0 FAILED in 30.5 min
+verify on den-nimo, 30.5 min, FAIL: /home/agent/dev/rusty-dagger/local/build/route/main-fc9338957a82-20261202T080001/verify.log
+    lane: run 635ac99a569345e2c9fbaa87ff96240f of verify on den-nimo at fc9338957a82dc773451b9005499302d3ec204a0 (0 s)
+    lane: tooling took 10 s, peak memory 38 MiB
+    skipped authoring/tools/paper-doll tests: local/art/reference/items is absent; run `dotnet run --project src/Daggerfall.Source.Tool -- export-items`
+    Passed!  - Failed:     0, Passed:    12, Skipped:     0, Total:    12, Duration: 335 ms - WorldRpg.Architecture.Tests.dll (net10.0)
+    Passed!  - Failed:     0, Passed:   540, Skipped:     0, Total:   540, Duration: 12 m 1 s - Daggerfall.Import.Tests.dll (net10.0)
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallQuestCatalogTests.Classic_catalog_keeps_every_row_and_names_quests_the_pack_lacks [1 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.QuestCorpusIntegrationTests.Cross_quest_references_resolve_except_explicit_missing_donor_backbone_sources [1 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.QuestCorpusIntegrationTests.Retained_corpus_resources_allocate_through_canonical_owners [12 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallQuestContentTests.A_scenario_pack_adds_quests_and_corpora_beside_the_classic_one_and_may_not_restate_its_catalog [124 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallFactionsContentTests.Resolves_filed_relations_names_and_politic_regions [< 1 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.QuestCorpusIntegrationTests.Every_shipped_quest_message_macro_resolves_to_text [51 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.PropertyCrimeSessionTests.Owned_furniture_contents_are_taken_without_crime_or_stolen_metadata [2 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.PropertyCrimeSessionTests.Source_furniture_take_marks_real_items_and_one_incident_then_survives_restore(caught: False) [2 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.PropertyCrimeSessionTests.Source_furniture_take_marks_real_items_and_one_incident_then_survives_restore(caught: True) [4 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallNpcSchedulePolicyTests.Exterior_source_population_keeps_guards_and_underworld_pulse_at_night_and_shelters_walkers_in_storms [25 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallDungeonMotionProjectionTests.Rotating_action_model_publishes_angular_velocity_for_engine_support_carry [< 1 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallDungeonMotionProjectionTests.Action_model_motion_updates_its_real_entity_and_engine_triangle_residency [10 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.QuestResourceSelectionTests.Every_retained_item_and_foe_selects_actual_published_meaning_before_spawn(maximum: True) [1 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.QuestResourceSelectionTests.Every_retained_item_and_foe_selects_actual_published_meaning_before_spawn(maximum: False) [< 1 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.PublishedContentDeliveryTests.The_townspeoples_and_enemies_clips_ship_in_the_animations_container_as_the_art_pack_names_them [7 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.QuestGuardSpawnTests.Delayed_report_rescans_watchmen_and_wilderness_reports_unavailable [3 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.QuestGuardSpawnTests.Mobile_watchman_promotion_upgrades_original_in_place_without_creating_a_charge(immediate: False) [3 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.QuestGuardSpawnTests.Mobile_watchman_promotion_upgrades_original_in_place_without_creating_a_charge(immediate: True) [3 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.QuestGuardSpawnTests.Normal_request_requires_a_witness_and_retains_real_time_delay_across_save [3 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.QuestGuardSpawnTests.Immediate_request_retries_spatial_admission_and_restores_partial_group_once [3 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.SocialPricesAndWitnessDiscretionTests.Exterior_to_interior_forced_entry_preserves_city_watch_witness_classification_after_exterior_unload [3 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallRestSessionTests.Ordinary_dungeon_walk_does_not_admit_the_rest_only_dungeon_spawn [4 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallActorLedgerTests.Non_default_deterministic_NPC_inventory_round_trips_across_save_reload_and_site_transitions [2 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.QuestPersonSelectionTests.Every_retained_Person_selects_published_faction_race_gender_and_independent_display(maximum: False) [18 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.QuestPersonSelectionTests.Every_retained_Person_selects_published_faction_race_gender_and_independent_display(maximum: True) [11 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.ExteriorBuildingDoorSessionTests.Striking_a_locked_residence_with_a_weapon_bashes_it_in_any_mode [4 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.ExteriorBuildingDoorSessionTests.Forcing_a_locked_residence_enters_its_source_interior_and_restores_the_same_door(mode: "steal") [7 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.ExteriorBuildingDoorSessionTests.Forcing_a_locked_residence_enters_its_source_interior_and_restores_the_same_door(mode: "bash") [3 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.HudSnapshotContractTests.Published_hud_snapshot_matches_the_fixture_the_ui_suite_renders [3 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.StaticNpcAdmissionTests.Static_provider_is_a_real_actor_with_a_site_bound_service_and_save_identity [3 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.EnemyTacticEquivalenceTests.The_legacy_tactic_decides_every_step_as_the_baseline_did [2 m 51 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.SessionCollisionResidencyTests.An_exterior_session_admits_its_cell_window_moves_it_on_a_cell_crossing_and_clears_it_before_an_interior [4 s]
+    Failed!  - Failed:    32, Passed:  5089, Skipped:     8, Total:  5129, Duration: 16 m 5 s - WorldRpg.Rulesets.Daggerfall.Tests.dll (net10.0)
+    lane: verify took 1773 s, peak memory 22560 MiB
+    lane: verify failed (exit 1)
