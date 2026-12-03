@@ -92,6 +92,8 @@ CREATURES = {
     30: ('Vampire Ancient', 'melee', 1.5), 31: ('Daedra Lord', 'melee', 1.4), 32: ('Lich', 'staff', 1.5),
     33: ('Ancient Lich', 'staff', 1.5), 35: ('Fire Atronach', 'melee', 1.15), 36: ('Iron Atronach', 'melee', 1.35),
     37: ('Flesh Atronach', 'melee', 1.3), 38: ('Ice Atronach', 'melee', 1.3),
+    # shipped 2026-12-02, first sizes for Patch to review: the nymph a villager's, the seducer the other daedra's
+    10: ('Nymph', 'melee', 1.0), 29: ('Daedra Seducer', 'melee', 1.25),
     # on their own rigs
     0: ('Rat', 'melee', 2.0), 1: ('Imp', 'melee', 2.0), 3: ('Giant Bat', 'melee', 2.3), 4: ('Grizzly Bear', 'melee', 2.0),
     5: ('Sabertooth Tiger', 'melee', 2.0), 6: ('Spider', 'melee', 1.4), 8: ('Centaur', 'melee', 0.85),
@@ -224,6 +226,7 @@ def main():
         for variant, suffix in (('gaussians', '.glb'), ('core', '.core.glb'), ('cards', '-cards.glb'), ('cards-core', '-cards.core.glb')):
             found = source.with_name(f'{pipeline}{suffix}')
             if not found.exists():
+                (MEDIA / f'{cid}{suffix}').unlink(missing_ok=True)   # a body its final no longer has (a refit without cards)
                 continue
             target = MEDIA / f'{cid}{suffix}'
             shutil.copyfile(found, target)

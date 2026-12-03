@@ -21,7 +21,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
     private static ActorActivity Doing(ActorActivityKind kind, uint sequence) => new(kind, sequence, 1, 0, ActorActivity.IsOneShot(kind) ? 60UL : 0UL, 0);
 
     [Fact]
-    public void Every_human_enemy_mobile_id_maps_to_a_shipped_splat_with_all_five_variants_and_combat_clips()
+    public void Every_human_enemy_mobile_id_maps_to_a_shipped_splat_with_its_drawn_bodies_and_combat_clips()
     {
         DaggerfallSplatEnemies enemies = Art().SplatEnemies!;
         // The human fighters are the people (npc-NNN) who fight with the shared clips; a static NPC plays its own.
@@ -40,9 +40,10 @@ public sealed class DaggerfallEnemySplatSwitchTests
             Assert.True(enemies.Characters.ContainsKey(female), $"Mobile {mobileId} Female -> {female}");
         }
 
-        // Every shipped character carries all five geometry variants (the hybrid: its splats over a skinned base mesh) and
-        // the core combat clip fits.
-        string[] requiredVariants = ["gaussians", "core", "cards", "cards-core", "hybrid"];
+        // Every shipped character carries the bodies the game draws (the hybrid: its splats over a skinned base mesh; gaussians
+        // and core, the variants a developer compares it with) and the core combat clip fits. The billboard cards are a
+        // comparison variant a refit need not rebuild (npc-467, 2026-12-02).
+        string[] requiredVariants = ["gaussians", "core", "hybrid"];
         string[] requiredClips = ["combat-idle", "mage-idle", "run", "run-sword", "attack-sword", "attack-sword-2", "attack-melee", "attack-melee-2", "attack-cast", "attack-bow", "hurt", "death"];
         foreach ((string id, DaggerfallSplatEnemy enemy) in humans)
         {
@@ -76,11 +77,19 @@ public sealed class DaggerfallEnemySplatSwitchTests
     }
 
     [Fact]
-    public void A_creature_without_a_hybrid_body_draws_its_gaussians_at_its_chosen_scale_and_fights_with_the_shared_clips()
+    public void A_creature_draws_its_hybrid_body_or_without_one_its_gaussians_at_its_chosen_scale_and_fights_with_the_shared_clips()
     {
-        DaggerfallSplatEnemies enemies = Art().SplatEnemies!;
-        // The Giant (mobile 16) has no hybrid body yet; the tuning's hybrid variant falls back to its gaussians.
-        Assert.False(enemies.Characters["creature-016"].Bodies.ContainsKey("hybrid"));
+        DaggerfallSplatEnemies shipped = Art().SplatEnemies!;
+        // The Giant (mobile 16) ships a hybrid body (#11347); without one, the tuning's hybrid variant falls back to its gaussians.
+        DaggerfallSplatEnemy withHybrid = shipped.Characters["creature-016"];
+        Assert.True(withHybrid.Bodies.ContainsKey("hybrid"));
+        DaggerfallSplatEnemies enemies = shipped with
+        {
+            Characters = new Dictionary<string, DaggerfallSplatEnemy>(shipped.Characters, StringComparer.Ordinal)
+            {
+                ["creature-016"] = withHybrid with { Bodies = withHybrid.Bodies.Where(body => body.Key != "hybrid").ToDictionary(StringComparer.Ordinal) },
+            },
+        };
         AnimationRecorder animation = AnimationRecorder.Create();
         animation.Clips = Clips(enemies);
         using DaggerfallEnemySplatSwitch sw = Switch(enemies, animation);
@@ -105,6 +114,13 @@ public sealed class DaggerfallEnemySplatSwitchTests
         sw.Publishing();
         sw.Settle();
         Assert.StartsWith("attack-sword", animation.Playbacks[^1].Clip, StringComparison.Ordinal);
+
+        // As shipped, it draws its hybrid body.
+        AnimationRecorder hybridAnimation = AnimationRecorder.Create();
+        hybridAnimation.Clips = Clips(shipped);
+        using DaggerfallEnemySplatSwitch hybridSwitch = Switch(shipped, hybridAnimation);
+        Assert.NotNull(hybridSwitch.Show(402, 42, 16, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
+        Assert.Equal(withHybrid.Bodies["hybrid"].Path, hybridAnimation.OpenedPaths[0]);
     }
 
     [Fact]
