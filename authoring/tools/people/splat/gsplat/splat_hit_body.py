@@ -10,10 +10,12 @@ The room the boxes take in the bind pose, at the size a character is drawn, meas
 authors ("body": half width, half depth, height, in metres); the template is that body's one home, not the art.
 
     splat_hit_body.py GLB            print the boxes as JSON
-    splat_hit_body.py --payload      state every splat enemy's hitBody in the art pack's payload, from its gaussians body
+    splat_hit_body.py --payload      state every splat enemy's and townsperson's hitBody in the art pack's payload, from its
+                                     gaussians body (a hybrid body is its splats on the same rig, so it is hit by the same boxes)
     splat_hit_body.py --bodies       print each bound mobile's body as drawn, to author or check its template's body
 
-splat-enemies.py states a character's hitBody as it writes it; --payload refits them all after this fit changes.
+splat-enemies.py and splat-people.py state a character's hitBody as they write it; --payload refits them all after this
+fit changes.
 """
 import json
 import struct
@@ -185,11 +187,13 @@ def state_payload():
     pack = Path(__file__).resolve().parents[5] / 'content/worldrpg/packs/daggerfall.art-replacements'
     payload_path = pack / 'payload.json'
     payload = json.loads(payload_path.read_text())
-    characters = payload['artReplacements']['splatEnemies']['characters']
-    for cid, character in characters.items():
-        body = pack.parent.parent.parent / character['bodies']['gaussians']['path']
-        character['hitBody'] = fit(body)
+    art = payload['artReplacements']
+    for cid, character in art['splatEnemies']['characters'].items():
+        character['hitBody'] = fit(pack.parent.parent.parent / character['bodies']['gaussians']['path'])
         print(f'{cid}: {len(character["hitBody"])} boxes')
+    for cid, character in art['splatPeople']['characters'].items():
+        character['hitBody'] = fit(pack.parent.parent.parent / character['body']['path'])
+        print(f'townsperson {cid}: {len(character["hitBody"])} boxes')
     payload_path.write_text(json.dumps(payload, indent=1, ensure_ascii=False) + '\n')
 
 

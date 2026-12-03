@@ -315,7 +315,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
                     : null;
                 ReadOnlyMemory<AnimationJointInfo> rig = engine.ReadJoints(body).ToArray();
                 ReadOnlyMemory<JointPose> rest = engine.SampleModelJointPose(new(body, "", 0, "", 0, 0, false, Unplaced)).ToArray();
-                SplatHitBox[]? hitBody = HitBody(id, enemy, rig.Span);
+                SplatHitBox[]? hitBody = DaggerfallSplatHitBox.OnJoints($"Splat enemy {id}", enemy.HitBody, rig.Span, warn);
                 openedBody = (body, skirtRig, boundClips, hitBody, [.. rig.ToArray().Select(joint => joint.Id)], rig, rest, Held(id, enemy, rig.Span, rest.Span));
                 bodies.Add(bodyKey, openedBody);
             }
@@ -396,34 +396,6 @@ internal sealed class DaggerfallEnemySplatSwitch(
             held[index] = new SplatHeldJoint((uint)joint, Quaternion.Normalize(local), arm[index].Weight);
         }
         return held;
-    }
-
-    /// <summary>
-    /// Its hit boxes on this body's joints; none, said once, when the art states none or names a joint the body lacks, so
-    /// it is hit as its actor's box.
-    /// </summary>
-    private SplatHitBox[]? HitBody(string id, DaggerfallSplatEnemy enemy, ReadOnlySpan<AnimationJointInfo> joints)
-    {
-        if (enemy.HitBody is not { Count: > 0 } boxes)
-        {
-            warn($"Splat enemy {id} states no hit body, so it is hit as its actor's box.");
-            return null;
-        }
-        SplatHitBox[] placed = new SplatHitBox[boxes.Count];
-        for (int index = 0; index < boxes.Count; index++)
-        {
-            DaggerfallSplatHitBox box = boxes[index];
-            int joint = -1;
-            for (int at = 0; at < joints.Length && joint < 0; at++)
-                if (string.Equals(joints[at].Id, box.Joint, StringComparison.Ordinal)) joint = at;
-            if (joint < 0)
-            {
-                warn($"Splat enemy {id}'s hit box {index} sits on joint {box.Joint}, which its body lacks, so it is hit as its actor's box.");
-                return null;
-            }
-            placed[index] = new SplatHitBox((uint)joint, box.Joint, box.Centre, box.Rotation, box.HalfExtents);
-        }
-        return placed;
     }
 
     /// <summary>

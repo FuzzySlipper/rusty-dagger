@@ -1,6 +1,7 @@
 using System.Numerics;
 using System.Reflection;
 using Rusty.Engine;
+using WorldRpg.Kit.Combat;
 using WorldRpg.Kit.Presentation;
 using Xunit;
 
@@ -331,6 +332,54 @@ public sealed class SplatCrowdTests
         Assert.Throws<ArgumentOutOfRangeException>(() => blinks.Clock(1).Step(-1F));
     }
 
+    [Fact]
+    public void A_walker_drawn_as_a_figure_with_a_hit_body_is_hit_by_its_boxes_where_its_skeleton_was_last_drawn()
+    {
+        AnimationRecorder engine = AnimationRecorder.Create();
+        using SplatCrowd crowd = new(() => engine.Service, _ => 0, 0F);
+        SplatHitBox[] boxes =
+        [
+            new(0, "mixamorig:Hips", new Vector3(0F, .1F, 0F), Quaternion.Identity, new Vector3(.18F, .12F, .1F)),
+            new(1, "mixamorig:Head", new Vector3(0F, .1F, 0F), Quaternion.Identity, new Vector3(.09F, .12F, .1F)),
+        ];
+        crowd.Use(Figure("385", 1) with { HitBody = boxes });
+        crowd.Show(7, 70, 1.7F, walking: false);
+        Publish(crowd);
+        Assert.Null(crowd.Posed(70)); // Not yet drawn by the Engine.
+        Assert.Null(crowd.Posed(80)); // Never shown.
+
+        // Drawn with its hips 1 m up and its head 1.6 m up, 3 m along x: each box rides its own joint.
+        engine.Drawn = [Joint(new Vector3(3F, 1F, 0F)), Joint(new Vector3(3F, 1.6F, 0F))];
+        crowd.Show(7, 70, 1.7F, walking: false);
+        Publish(crowd);
+        PosedActorBody? body = crowd.Posed(70);
+        Assert.NotNull(body);
+        Assert.Equal(["mixamorig:Hips", "mixamorig:Head"], body.Parts.Select(part => part.Bone));
+        Assert.Equal(new Vector3(3F, 1.1F, 0F), body.Parts[0].Pose.Translation);
+        Assert.Equal(new Vector3(3F, 1.7F, 0F), body.Parts[1].Pose.Translation);
+        Assert.Equal(1.82F, body.Maximum.Y, 4);
+        // Read once an update: the same body until the next settle.
+        Assert.Same(body, crowd.Posed(70));
+
+        // A figure without a hit body leaves the walker its actor's box, as does a snapshot that leaves the walker out.
+        crowd.Use(Figure("386", 2));
+        crowd.Show(7, 70, 1.7F, walking: false);
+        Publish(crowd);
+        Assert.Null(crowd.Posed(70));
+        crowd.Use(Figure("385", 1) with { HitBody = boxes });
+        crowd.Show(7, 70, 1.7F, walking: false);
+        Publish(crowd);
+        Assert.NotNull(crowd.Posed(70));
+        Publish(crowd);
+        Assert.Null(crowd.Posed(70));
+
+        static JointPose Joint(Vector3 at)
+        {
+            Transform world = new(at, Quaternion.Identity, Vector3.One);
+            return new(world, world);
+        }
+    }
+
     private sealed class FloatTolerance(float tolerance) : IEqualityComparer<float>
     {
         public bool Equals(float x, float y) => MathF.Abs(x - y) <= tolerance;
@@ -357,6 +406,8 @@ public sealed class SplatCrowdTests
         internal IAnimationService Service { get; private set; } = null!;
         /// <summary>The joints every instance is sampled in.</summary>
         internal JointPose[] Pose { get; set; } = [];
+        /// <summary>The joints every instance was last drawn in, or null before the Engine has drawn one.</summary>
+        internal JointPose[]? Drawn { get; set; }
         private ulong instances;
 
         internal static AnimationRecorder Create()
@@ -385,6 +436,8 @@ public sealed class SplatCrowdTests
                     AnimationPoseSampleRequest sample = (AnimationPoseSampleRequest)args![0]!;
                     Calls.Add($"sample {sample.Instance.Handle.Value}{(sample.UseCurrentPlayback ? " now" : "")}{(sample.ApplyPoseControls ? "" : " without controls")}");
                     return new ReadOnlyMemory<JointPose>(Pose);
+                case nameof(IAnimationService.ReadJointPose):
+                    return new AnimationJointPoseResult(Drawn ?? [], ReadOnlyMemory<IkChainReach>.Empty, default, 0, Drawn is not null);
                 case nameof(IAnimationService.SetSplatGroupTint):
                     SplatGroupTintRequest tint = (SplatGroupTintRequest)args![0]!;
                     Calls.Add($"tint {tint.Instance.Handle.Value} group {tint.Group} to {tint.Target.R:0.##},{tint.Target.G:0.##},{tint.Target.B:0.##} by {tint.Weight:0.###}");

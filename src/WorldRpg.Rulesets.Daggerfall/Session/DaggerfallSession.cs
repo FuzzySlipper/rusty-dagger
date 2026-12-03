@@ -42,8 +42,8 @@ internal sealed partial class DaggerfallSession : ISaveableGameSession, IModeAwa
     IDaggerfallConvoyFight,
     IDaggerfallMusicPlace, IPresentationYieldingSession, IPosedActorBodies
 {
-    /// <summary>An actor's body as its splat character was last drawn, which contact and sight meet in place of its box.</summary>
-    PosedActorBody? IPosedActorBodies.Posed(long actor) => _enemySplats?.Posed(actor);                         // Developer
+    /// <summary>An actor's body as its splat character (an enemy's or a townsperson's) was last drawn, which contact and sight meet in place of its box.</summary>
+    PosedActorBody? IPosedActorBodies.Posed(long actor) => _enemySplats?.Posed(actor) ?? _people?.Posed(actor);  // Developer
 
     private readonly DaggerfallGameRandom _random;
     private readonly ulong _worldSocialSeed;

@@ -4,6 +4,7 @@ using Rusty.Engine.Debugging;
 using WorldRpg.Kit;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Ai;
+using WorldRpg.Kit.Combat;
 using WorldRpg.Kit.Presentation;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Presentation;
@@ -31,6 +32,8 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// walker draws its sprite and the gsplat switches are refused.
 /// A walker drawn as a character whose eyes are marked blinks on its own clock from its name seed, by the tuning, until
 /// people.splat-blinks off; the characters without eyes are said once, when the crowd is made.
+/// A walker drawn as a character is hit by the boxes on its joints where its skeleton was drawn (<see cref="Posed"/>),
+/// plain or hybrid body alike; a character stating none is said once, and its walkers keep their actor's box.
 /// </summary>
 /// <param name="rig">The art set's people rig, or null when it carries none.</param>
 /// <param name="splats">The art set's gsplat townspeople, or null when it carries none.</param>
@@ -64,7 +67,7 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
     private static readonly float[] SpawnRows = [4F, 5.5F, 7F, 8.5F];
 
     /// <summary>The characters' opened bodies, by character and whether it is the hybrid body.</summary>
-    private readonly Dictionary<(string Id, bool Hybrid), (RenderResource Body, SplatWalk[] Walks, string[] Idles, SplatSkirtRig? Skirt)> bodies = [];
+    private readonly Dictionary<(string Id, bool Hybrid), (RenderResource Body, SplatWalk[] Walks, string[] Idles, SplatSkirtRig? Skirt, SplatHitBox[]? HitBody)> bodies = [];
     private readonly Dictionary<(string Id, bool Hybrid, string LiveryKey), (Appearance Appearance, SplatFigure Figure, Color? Tint)> characters = [];
     /// <summary>How the gsplat people's plain bodies are finished: the tuning's look until a developer sets another for the run.</summary>
     private DaggerfallSplatLook look = tuning.Look;
@@ -111,6 +114,9 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
         Pace(actor, character is not null && splatCrowd!.Gait(id) is { } gait ? gait.Pace : 1F);
         return character ?? (Crowd == splatCrowd ? null : Crowd?.Show(id, actor, heightMetres, walking));
     }
+
+    /// <summary>A walker's body as its gsplat character was last drawn, or null while it draws otherwise or isn't yet posed.</summary>
+    internal PosedActorBody? Posed(long actor) => splatCrowd?.Posed(actor);
 
     public void Publishing()
     {
@@ -497,10 +503,12 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
                 AnimationClipInfo[] bound = engine.ReadClips(body).ToArray();
                 SplatWalk[] walking = [.. walks.Select(clip => Walk(person, clip) with { Clip = ClipId(bound, clip) })];
                 string[] idles = [.. art.Idles.Select(clip => ClipId(bound, clip))];
+                AnimationJointInfo[] joints = engine.ReadJoints(body).ToArray();
                 SplatSkirtRig? skirtRig = person.Skirt is { } worn
-                    ? SplatSkirtRig.Resolve(worn, engine.ReadJoints(body).Span, engine.SampleModelJointPose(new(body, "", 0, "", 0, 0, false, Unplaced)).Span)
+                    ? SplatSkirtRig.Resolve(worn, joints, engine.SampleModelJointPose(new(body, "", 0, "", 0, 0, false, Unplaced)).Span)
                     : null;
-                openedBody = (body, walking, idles, skirtRig);
+                // Either body is the same splats on the same rig, so both are hit by the boxes fitted to them.
+                openedBody = (body, walking, idles, skirtRig, DaggerfallSplatHitBox.OnJoints($"Splat person {id}", person.HitBody, joints, warn));
                 bodies.Add((id, drawsHybrid), openedBody);
             }
             catch
@@ -522,7 +530,7 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
             string figureLabel = string.IsNullOrEmpty(liveryKey)
                 ? $"{id} ({person.Name}{body})"
                 : $"{id} ({person.Name}{body}) [{liveryKey}]";
-            SplatFigure figure = new(figureLabel, appearance, openedBody.Walks, openedBody.Idles, tuning.CrossfadeSeconds, openedBody.Skirt, person.Eyes);
+            SplatFigure figure = new(figureLabel, appearance, openedBody.Walks, openedBody.Idles, tuning.CrossfadeSeconds, openedBody.Skirt, person.Eyes, openedBody.HitBody);
             characters.Add(cacheKey, (appearance, figure, tint));
             return figure;
         }

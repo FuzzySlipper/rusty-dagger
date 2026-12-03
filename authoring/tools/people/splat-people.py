@@ -37,13 +37,15 @@ pixel finish can snap its blocks to. A character with a long skirt on joints of 
 from asset-pipeline's skirt_bones.py rig) states its skirt: two tiers as the cloth sheet's columns, rows, rest grid and
 bone columns, one tier as the ring's joints, directions, pivots and reach by height. A character whose eyes asset-pipeline
 marked (its GLB's asset.extras.eyes: the _GROUP its eye Gaussians are in and its lids' sRGB colour) states its eyes,
-which blink in the game; one without is named as it runs, and its walkers don't blink. Rerun it when asset-pipeline
+which blink in the game; one without is named as it runs, and its walkers don't blink. Each states the boxes it is hit by
+(splat/gsplat/splat_hit_body.py), which its hybrid body, on the same rig, shares. Rerun it when asset-pipeline
 marks another character ready, refits one or marks its eyes.
 
     authoring/tools/people/splat-people.py [--characters DIR] [--clips DIR]
 """
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
 import shutil
@@ -56,6 +58,9 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[3]
 PACK = ROOT / 'content/worldrpg/packs/daggerfall.art-replacements'
 MEDIA = PACK / 'media/splat-people'
+_hit = importlib.util.spec_from_file_location('splat_hit_body', Path(__file__).parent / 'splat/gsplat/splat_hit_body.py')
+hit_body = importlib.util.module_from_spec(_hit)
+_hit.loader.exec_module(hit_body)
 # What animations.rpak packs, and these clips' folder in it.
 ANIMATIONS = ROOT / 'local/build/animations'
 CLIP_FOLDER = 'splat-people'
@@ -320,6 +325,7 @@ def main():
             'fits': {name: {'k': fit[name]['k'], 'A': fit[name]['A']} | ({'speed': round(fit[name]['fitted']['speed_m_s'], 4)} if name in walks else {})
                      for name in walks + IDLES},
             'palette': palette(MEDIA / f'{cid}.glb'),
+            'hitBody': hit_body.fit(MEDIA / f'{cid}.glb'),
         }
         if skirts[cid]:
             characters[cid]['skirt'] = skirts[cid]

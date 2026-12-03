@@ -1,6 +1,8 @@
+using System.Numerics;
 using System.Text.Json;
 using Rusty.Engine;
 using WorldRpg.Kit.Actors;
+using WorldRpg.Kit.Combat;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Kit.Presentation;
 using WorldRpg.Rulesets.Daggerfall.Content;
@@ -206,6 +208,57 @@ public sealed class DaggerfallPeopleSwitchTests
     }
 
     [Fact]
+    public void A_walker_drawn_as_its_character_is_hit_by_its_boxes_on_its_joints_hybrid_or_plain_and_a_sprite_by_its_box()
+    {
+        AnimationRecorder animation = AnimationRecorder.Create();
+        DaggerfallSplatPeople splats = Art().SplatPeople!;
+        // Every shipped character states the boxes it is hit by (a long skirt's on its skirt joints, which the cloth moves).
+        Assert.All(splats.Characters, pair => Assert.NotEmpty(pair.Value.HitBody ?? []));
+        animation.Joints = HitJoints(splats);
+        DaggerfallSplatPerson townsman = splats.Characters["385"];
+        Assert.NotNull(townsman.Hybrid);
+        animation.Clips = Clips(splats);
+        using ActorsState actors = new();
+        List<string> warnings = [];
+        using DaggerfallPeopleSwitch people = new(null, splats, Shipped(), () => PartsRigsRecorder.Create().Service, () => animation.Service,
+            () => new ContentFake([]), WalkerSpeed, DaggerfallSplatPeopleTuning.Default, actors, Stage(actors), [385], _ => "npc-385", _ => 0, () => true, warnings.Add);
+
+        // Drawn as his hybrid body, he is hit by nothing until the Engine has drawn him.
+        Assert.NotNull(people.Show(100, 10, 1.7F, walking: true));
+        people.Publishing();
+        people.Settle();
+        Assert.Equal([townsman.Hybrid!.Path], animation.OpenedPaths);
+        Assert.Null(people.Posed(10));
+
+        // Drawn with every joint 2 m up, each box rides its own joint.
+        Transform up = new(new Vector3(0F, 2F, 0F), Quaternion.Identity, Vector3.One);
+        animation.Live = [.. animation.Joints.Select(_ => new JointPose(up, up))];
+        people.Show(100, 10, 1.7F, walking: true);
+        people.Publishing();
+        people.Settle();
+        PosedActorBody? hybrid = people.Posed(10);
+        Assert.NotNull(hybrid);
+        Assert.Equal(townsman.HitBody!.Select(box => box.Joint), hybrid.Parts.Select(part => part.Bone));
+        Assert.Equal(townsman.HitBody![0].Centre + new Vector3(0F, 2F, 0F), hybrid.Parts[0].Pose.Translation);
+
+        // His plain body, on the same rig, is hit by the same boxes.
+        Assert.True(people.SplatHybrid("off").Succeeded);
+        people.Show(100, 10, 1.7F, walking: true);
+        people.Publishing();
+        people.Settle();
+        Assert.Equal([townsman.Hybrid.Path, townsman.Body.Path], animation.OpenedPaths);
+        Assert.Equal(hybrid.Parts.Select(part => part.Pose), people.Posed(10)?.Parts.Select(part => part.Pose));
+        Assert.Empty(warnings);
+
+        // Drawn as his sprite, he is hit by his actor's box.
+        Assert.True(people.Splat("off").Succeeded);
+        Assert.Null(people.Show(100, 10, 1.7F, walking: true));
+        people.Publishing();
+        people.Settle();
+        Assert.Null(people.Posed(10));
+    }
+
+    [Fact]
     public void A_character_whose_clips_did_not_bind_is_refused_and_released()
     {
         AnimationRecorder animation = AnimationRecorder.Create();
@@ -290,6 +343,7 @@ public sealed class DaggerfallPeopleSwitchTests
         AnimationRecorder animation = AnimationRecorder.Create();
         animation.Clips = Clips(Art().SplatPeople!);
         DaggerfallSplatPeople splats = Art().SplatPeople!;
+        animation.Joints = HitJoints(splats);
         List<string> warnings = [];
         bool refreshed = true;
         // Walkers 10 and 14 wear townsperson art 385, 11 wears 386, 12 wears art without a character, 13 none at all.
@@ -667,6 +721,7 @@ public sealed class DaggerfallPeopleSwitchTests
             characters["385"]!["eyes"] = new System.Text.Json.Nodes.JsonObject { ["group"] = 1, ["lid"] = "#C08070" };
         }).SplatPeople!;
         AnimationRecorder animation = AnimationRecorder.Create();
+        animation.Joints = HitJoints(splats);
         animation.Clips = Clips(splats);
         List<string> warnings = [];
         // Walkers 10 and 14 wear 385's art, 11 wears 386's (drawn by 386-C, which has no eyes).
@@ -791,6 +846,11 @@ public sealed class DaggerfallPeopleSwitchTests
     /// The art set's people rig and gsplat townspeople alone: the rest of the refreshed set has no bearing on the switch.
     /// <paramref name="characters"/> may change the gsplat characters as read, by id, first.
     /// </summary>
+    /// <summary>A body carrying every joint the characters' hit boxes sit on, so each box finds its joint.</summary>
+    private static AnimationJointInfo[] HitJoints(DaggerfallSplatPeople splats) =>
+        [.. splats.Characters.Values.SelectMany(person => person.HitBody ?? []).Select(box => box.Joint).Distinct()
+            .Select((joint, at) => new AnimationJointInfo(joint, at == 0 ? uint.MaxValue : 0))];
+
     internal static DaggerfallArtReplacements Art(Action<System.Text.Json.Nodes.JsonObject>? characters = null)
     {
         System.Text.Json.Nodes.JsonNode section = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllBytes(Path.Combine(TestData.RepositoryRoot,

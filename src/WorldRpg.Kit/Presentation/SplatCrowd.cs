@@ -1,4 +1,5 @@
 using Rusty.Engine;
+using WorldRpg.Kit.Combat;
 using WorldRpg.Kit.World;
 
 namespace WorldRpg.Kit.Presentation;
@@ -7,10 +8,11 @@ namespace WorldRpg.Kit.Presentation;
 /// A Gaussian-splat character walkers are drawn as: its animated appearance (in metres, standing on y = 0 and facing +z),
 /// which every walker draws as an instance of; the walks and idles a walker may play as it, each walker playing one of
 /// each (<see cref="Gait"/>); the crossfade between the two; its long skirt on joints of its own, which the legs push
-/// open, or null; and its eyes, which blink, or null.
+/// open, or null; its eyes, which blink, or null; and the boxes on its joints a walker drawn as it is hit by, or null
+/// to be hit as its actor's box.
 /// </summary>
 public sealed record SplatFigure(string Name, Appearance Appearance, IReadOnlyList<SplatWalk> Walks, IReadOnlyList<string> Idles, float CrossfadeSeconds,
-    SplatSkirtRig? Skirt = null, SplatEyes? Eyes = null)
+    SplatSkirtRig? Skirt = null, SplatEyes? Eyes = null, IReadOnlyList<SplatHitBox>? HitBody = null)
 {
     /// <summary>
     /// The gait a walker of stable <paramref name="seed"/> has as this figure: one of its walks and one of its idles, a
@@ -62,12 +64,16 @@ public readonly record struct SplatGait(SplatWalk Walk, string Idle, float Rate,
 /// walker's clips put its legs as that settle is drawn, and places the skirt joints over the clips. While the crowd
 /// blinks (<see cref="Blink"/>), a figure with eyes has each walker blink on its own clock, keyed by its seed: each settle
 /// moves the clock on by the same time and tints the eyes toward the lids by how shut they are, telling the Engine only
-/// when that changes.
+/// when that changes. A walker drawn as a figure with a hit body is hit by its boxes where the Engine last drew its
+/// skeleton (<see cref="Posed"/>).
 /// </summary>
-public sealed class SplatCrowd(Func<IAnimationService> engine, Func<long, int> seeds, float jitter) : IWalkerCrowd, IDisposable
+public sealed class SplatCrowd(Func<IAnimationService> engine, Func<long, int> seeds, float jitter) : IWalkerCrowd, IPosedActorBodies, IDisposable
 {
     private readonly Dictionary<ulong, Walker> shown = [];
     private readonly HashSet<ulong> seen = [];
+    // The walker object each actor showed as in the last snapshot, and its body as posed there, read once an update.
+    private readonly Dictionary<long, ulong> drawnAs = [];
+    private readonly Dictionary<long, PosedActorBody?> posed = [];
     private readonly Dictionary<long, SplatFigure> assigned = [];
     private static readonly Transform Unplaced = new(System.Numerics.Vector3.Zero, System.Numerics.Quaternion.Identity, System.Numerics.Vector3.One);
     private float seconds;
@@ -151,6 +157,7 @@ public sealed class SplatCrowd(Func<IAnimationService> engine, Func<long, int> s
             walker.Blink = null;
             walker.Closure = 0;
         }
+        drawnAs[actor] = id;
         walker.Wanted = walking ? walker.Gait.Walk.Clip : walker.Gait.Idle;
         return figure.Appearance;
     }
@@ -164,13 +171,16 @@ public sealed class SplatCrowd(Func<IAnimationService> engine, Func<long, int> s
             Release(shown[id].Instance, ref failures);
             shown.Remove(id);
         }
+        foreach (long actor in drawnAs.Where(pair => !seen.Contains(pair.Value)).Select(pair => pair.Key).ToArray()) drawnAs.Remove(actor);
         seen.Clear();
+        posed.Clear();
         if (failures is { Count: > 0 }) throw new AggregateException(failures);
     }
 
     public void Settle()
     {
         if (disposed) return;
+        posed.Clear();
         foreach (Walker walker in shown.Values)
         {
             if (walker.Played == walker.Wanted) continue;
@@ -230,6 +240,20 @@ public sealed class SplatCrowd(Func<IAnimationService> engine, Func<long, int> s
             Engine.SetPose(new(driven[index].Walker.Instance, ReadOnlyMemory<TwoBoneIk>.Empty, placed[index]));
     }
 
+    /// <summary>
+    /// The walker's hit body where the Engine last drew its skeleton: each box on its joint, scaled as the joint draws
+    /// (<see cref="EnemySplatCrowd.Pose"/>). Null for a walker not drawn as a figure, one whose figure has no hit body, or
+    /// one not yet posed.
+    /// </summary>
+    public PosedActorBody? Posed(long actor)
+    {
+        if (disposed || !drawnAs.TryGetValue(actor, out ulong id) || !shown.TryGetValue(id, out Walker? walker)
+            || walker.Figure.HitBody is not { Count: > 0 } boxes) return null;
+        if (posed.TryGetValue(actor, out PosedActorBody? known)) return known;
+        AnimationJointPoseResult pose = Engine.ReadJointPose(walker.Instance);
+        return posed[actor] = pose.Reported ? EnemySplatCrowd.Pose(boxes, pose.Joints.Span) : null;
+    }
+
     public void Dispose()
     {
         if (disposed) return;
@@ -237,6 +261,8 @@ public sealed class SplatCrowd(Func<IAnimationService> engine, Func<long, int> s
         List<Exception>? failures = null;
         foreach (Walker walker in shown.Values) Release(walker.Instance, ref failures);
         shown.Clear();
+        drawnAs.Clear();
+        posed.Clear();
         if (failures is { Count: > 0 }) throw new AggregateException(failures);
     }
 
