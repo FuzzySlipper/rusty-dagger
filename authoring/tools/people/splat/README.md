@@ -26,18 +26,29 @@ $P splat status $CH                     # instant native Go check of disk output
 $P splat run $CH mannequin              # import scaffold.glb into editable Studio orbit/guide/mannequin.json + framing gate
 $P splat run $CH guide                  # render shaded.mp4 & depth.mp4 directly from mannequin.json (--legacy-blender for old path)
 $P splat run $CH clip                   # H3 REF2VA orbit clip (same for init, keys, clay, mesh, rig, bake, bound, walk, publish, ship)
+$P splat run $CH bake -- --gpu den-nimo # splat steps never on the GPU lab (static-npc refuses bake/r1/bound/walk/preview/csize there)
+
+# Non-humanoid creatures (npc.json "creature"): after bake and r1, their own route; humanoid steps are refused on them
+$P splat run $CH creature-rig -- hand_rig.py MESH JOINTS OUT          # or flyer_rig.py
+$P splat run $CH creature-motion -- spider_gait.py RIG OUT            # or retarget_rest.py, chain_wave.py, flyer_rig.py
+$P splat run $CH creature-bind -- upright_fit.py RIG FIT_DATA SPLAT OUT --yaw 0
+$P splat run $CH creature-playable -- SPLAT BINDING RIG TRANSFORM OUT --height M --publish creature-NNN ...
 
 # Optional refinements (only when needed):
 $P splat run $CH r1|graft|hands|csize
+$P splat run $CH hybrid [-- --metal steel]   # after ship, again after every re-ship (status says stale)
 
 # Quantitative diagnostic checks (separate from pipeline):
 $P splat check $CH status|mannequin-gate|bind-drift|bind-stretch|seethrough
 
 # Special-handling / repair scripts (explicitly separated from normal runs):
-$P splat fix $CH rigid-weapon|blade-patch|upper-refit|chest-bones|wrist-move|hip-blend|panel-weights|adopt-weights|leg-gap|leg-trench|joint-needles|hand-islands|eye-mask|layer-clip -- <args...>
+$P splat fix $CH rigid-weapon|blade-patch|upper-refit|chest-bones|wrist-move|hip-blend|panel-weights|adopt-weights|leg-gap|leg-trench|joint-needles|hand-islands|eye-mask|layer-clip|garment-recolour -- <args...>
 ```
 
-- **Studio Mannequins (`mannequin` + `guide`):** Humanoid walkers and static NPCs now default to Puppet Studio's structured `orbit/guide/mannequin.json` (editable in the CMS **Puppet Studio → Lineage → 3. Mannequin** 3D editor with joint dragging, mirror posing, live H3 linear depth preview, safe-frame box, and `img2threejs`-style blockout primitives for antlers/wings/staves/capes). `puppet splat run $CH guide` renders calibrated `shaded.mp4` and `depth.mp4` directly into `02-guide/wip/orbit-guide/<size>/` without needing Blender on `den-m5` (non-humanoid mesh creatures or `--legacy-blender` still use `guided_clip.sh`).
+`status` takes the next step after the last one done, so a character made before a step existed is not sent back to it, and a
+shipped character has none; a character guided by the Blender guide needs no mannequin.
+
+- **Studio Mannequins (`mannequin` + `guide`):** Humanoid walkers and static NPCs now default to Puppet Studio's structured `orbit/guide/mannequin.json` (editable in the CMS **Puppet Studio → Lineage → 3. Mannequin** 3D editor with joint dragging, mirror posing, live H3 linear depth preview, safe-frame box, and `img2threejs`-style blockout primitives for antlers/wings/staves/capes). `puppet splat run $CH guide` renders calibrated `shaded.mp4` and `depth.mp4` directly into `02-guide/wip/orbit-guide/<size>/` without needing Blender on `den-m5` (non-humanoid mesh creatures or `--legacy-blender` still use `guided_clip.sh`). Patch (2026-12-02): this is to become the standard, more controllable and less opaque than Blender, a stick figure if need be; the first new character through it is the test. Check there: that the keyframes (`01-concept/wip/keys-SIZE`, made by `keys` at 1675 px and by the Blender guide step at the guide's framing) sit where Studio's framing puts the figure; the camera (Studio: orthographic, `--pitch`; Blender: eye level, 27-degree lens), which the bake's camera solve and the H3 clip follow; and the lighting (Blender's fixed key and fills ended the orbit's travelling light).
 - **Existing scripts stay runnable:** `static-npc`, `dagger-char`, `bake.sh`, and `bound_run.sh` remain intact as the underlying workers.
 
 ```

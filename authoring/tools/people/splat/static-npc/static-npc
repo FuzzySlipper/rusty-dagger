@@ -73,7 +73,9 @@ Steps, in order (each checks that the one before it has run):
   sync      write the CMS stage states (#pipelines) from what is on disk; every other step keeps them current as it runs
 
 Hosts: npc.json "gpu_host" (or --gpu) puts every GPU step - clay, clip, bake's lab stages and VACE rings, r1, bound, walk - on a
-Strix Halo (den-m5 or den-nimo) instead of the GPU lab (Patch 2026-11-24: lengthy work on a Halo when he needs the 5090). The CPU
+Strix Halo (den-m5 or den-nimo) instead of the GPU lab (Patch 2026-11-24: lengthy work on a Halo when he needs the 5090). Since
+2026-11-28 the lab is ComfyUI-only for splat work: bake, r1, bound, walk, preview and csize refuse gpu-lab (a Halo, runpod-* or
+colab-*); clay and clip may run there, and bake's VACE rings still go to the 5090 from any host. The CPU
 stages run on npc.json "cpu_host" (default den-m5) either way.
 
 Gate for Patch: the bake in the Workbench after publish (no clip gate since 2026-11-22: clips haven't been rejected in a long time). Long steps
@@ -772,6 +774,7 @@ TRACK = {'init': (('00-brief', '01-concept'), 'approved', 'keys'), 'keys': (('01
          'walk': (('08-final',), 'on-hold', 'publish'), 'preview': (('08-final',), 'on-hold', 'publish'),
          'publish': (('09-game',), 'needs-Patch', "Patch's look in the Workbench, then ship"), 'ship': (('09-game',), 'approved', None)}
 GPU_STEPS = {'clay', 'clip', 'bake', 'r1', 'bound', 'walk', 'preview'}
+SPLAT_STEPS = {'bake', 'r1', 'bound', 'walk', 'preview', 'csize'}   # gsplat and the bake's GPU stages: never the GPU lab (2026-11-28)
 
 
 def track(n, step, phase, err=''):
@@ -861,6 +864,10 @@ def main():
     ap.add_argument('--force', action='store_true', help='use a prompt that is still 021\'s template')
     a = ap.parse_args()
     n = Npc(a.id); n.gpu_arg = a.gpu
+    if a.step in SPLAT_STEPS and n.gpu == 'gpu-lab':
+        raise SystemExit(f'static-npc {a.step}: the GPU lab is ComfyUI-only for splat work (Patch 2026-11-28, after a round 0 there crashed '
+                         'the lab twice): give --gpu den-nimo|den-m5 (or npc.json "gpu_host"), or a runpod-*/colab-* alias; '
+                         'never colab for nude or bawdy figures. clay and clip may stay on the lab.')
     if a.step == 'init':
         STEPS[a.step](n, a); track(n, 'init', 'done'); return
     track(n, a.step, 'start')
