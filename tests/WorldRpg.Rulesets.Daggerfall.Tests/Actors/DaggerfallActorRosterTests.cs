@@ -81,6 +81,34 @@ public sealed class DaggerfallActorRosterTests
     }
 
     [Fact]
+    public void Actors_retired_while_their_floor_was_pending_are_passed_over_once_it_is_live()
+    {
+        // A travel retires the actors placed while the old site's floor was pending, then lands and grounds those
+        // waiting: a retired one has no entity left to read its identity from (#11372, "Unknown entity 828").
+        using ActorsState actors = new();
+        List<string> releases = [];
+        SpatialFake fake = SpatialFake.Create(new ContentSha256(1, 2, 3, 4), releases);
+        using SpatialMovementSystem spatial = new(fake.Service, new ContentFake(releases), null, DaggerfallTuning.Defaults.Spatial);
+        DaggerfallTuning tuning = DaggerfallTuning.Defaults;
+        DaggerfallActorGrounding grounding = new(fake.Service, spatial, tuning.EnemyBehavior.SpawnGroundProbeLift, tuning.EnemyBehavior.SpawnGroundProbeDistance);
+        ActorState Create(long id) => actors.CreateActor(id, new EntityTypeId("rat"), TestSessions.HealthyMechanics(),
+            new ActorPose(new WorldPoint(0f, 0f, 0f), 0f), "health");
+        int grounded = 0;
+        grounding.FloorPending = () => true;
+        grounding.Ground(Create(400));
+        grounding.Ground(Create(401));
+        grounding.Ground(Create(402));
+        actors.Entities.Destroy(ActorsState.Identity(400));
+        actors.Entities.Destroy(ActorsState.Identity(401));
+        Create(401);
+        grounding.FloorPending = () => { grounded++; return false; };
+
+        grounding.GroundAwaiting(actors);
+        // Only 402 is still the actor that waited: 400 is gone, and 401 is another entity under its identity.
+        Assert.Equal(1, grounded);
+    }
+
+    [Fact]
     public void An_actor_placed_under_open_ground_before_it_streamed_in_settles_on_it_once_it_is_live()
     {
         // A met band's people are placed beside the player's landing, a height guessed before the ground streamed in:

@@ -2701,7 +2701,7 @@ internal sealed class DaggerfallActorRoster
 /// </summary>
 internal sealed class DaggerfallActorGrounding(ISpatialService spatialService, SpatialMovementSystem spatial, float probeLift, double probeDistance)
 {
-    private readonly List<ActorState> _awaitingFloor = [];
+    private readonly List<(long Id, ActorState Actor)> _awaitingFloor = [];
 
     /// <summary>
     /// Whether the floor under newly placed actors may still be on its way: a staged site change has collision held or
@@ -2716,7 +2716,7 @@ internal sealed class DaggerfallActorGrounding(ISpatialService spatialService, S
     {
         if (FloorPending())
         {
-            _awaitingFloor.Add(actor);
+            _awaitingFloor.Add((actor.DurableId, actor));
             return;
         }
         // RDB marker heights are probe origins, not floor contacts. Unlike DFU's centered
@@ -2726,14 +2726,15 @@ internal sealed class DaggerfallActorGrounding(ISpatialService spatialService, S
 
     /// <summary>
     /// Settles the actors placed while their floor was pending, those of them still live: still in the store under their
-    /// identity, and as the same entity, not one retired and spawned again under it meanwhile.
+    /// identity, and as the same entity, not one retired and spawned again under it meanwhile. The identity is the one
+    /// taken when it began waiting: a retired actor's entity is gone, and nothing can be read from it (#11372).
     /// </summary>
     internal void GroundAwaiting(ActorsState actors)
     {
-        ActorState[] awaiting = [.. _awaitingFloor];
+        (long Id, ActorState Actor)[] awaiting = [.. _awaitingFloor];
         _awaitingFloor.Clear();
-        foreach (ActorState actor in awaiting)
-            if (actors.TryGet(actor.DurableId, out ActorState live) && live.Actor.Entity == actor.Actor.Entity) Ground(actor);
+        foreach ((long id, ActorState actor) in awaiting)
+            if (actors.TryGet(id, out ActorState live) && live.Actor.Entity == actor.Actor.Entity) Ground(actor);
     }
 
     /// <summary>
