@@ -117,6 +117,13 @@ Encode Stage 1's output with `qwen_image_vae.safetensors` and denoise with `krea
 - **Warm pulp oil/gouache finish:** Prompt Stage 1 for *soft dry-brush oil and opaque matte gouache with zero pen-and-ink outlines or crosshatching*, then run Stage 2 at **`denoise = 0.45–0.48`**.
 - **Crisp ink-wash / tabletop matte gouache finish:** Prompt Stage 1 for *delicate dark-umber pen-and-ink seams and fine fold crosshatching with muted gouache washes*, then run Stage 2 at **`denoise = 0.38`**.
 
+### Ready-to-run Dual Custom-RD ComfyUI UI workflows (`RD-Qwen 0.55 → RD-Krea 0.60`, zero third-party LoRAs)
+
+Bundled in `sprite-anchored-wip/ui-workflows/` and mirrored to the `gpu-lab` ComfyUI sidebar:
+- [`rusty-concept-rd-2stage-txt2img.json`](sprite-anchored-wip/ui-workflows/rusty-concept-rd-2stage-txt2img.json) — pure `txt2img` (no reference image)
+- [`rusty-concept-rd-2stage-sprite.json`](sprite-anchored-wip/ui-workflows/rusty-concept-rd-2stage-sprite.json) — sprite-anchored `img2img` (1:1 style match to `txt2img`)
+- [`rusty-concept-rd-2stage-poselock-txt2img.json`](sprite-anchored-wip/ui-workflows/rusty-concept-rd-2stage-poselock-txt2img.json) — pure `txt2img` with Qwen 2.1 Fun ControlNet Union DWPose + `#30343b` slate border lock
+
 ## Why each part is there
 
 - **Brief, not sprite.** On 2026-11-08 the 24 townspeople were described from their classic frames for the parts-rig
