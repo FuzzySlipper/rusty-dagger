@@ -99,7 +99,7 @@ For newer `txt2img` or Stage 2 style passes, a custom house-style LoRA trained o
 
 ## Pose-Locking with Qwen-Image 2.1 → Styling in Krea 2 (Pure `txt2img` Friendly)
 
-When a project needs exact, repeatable character poses from `txt2img` (for rigging, turnarounds, or matched lineups) before applying a custom Krea 2 style LoRA, run **Qwen-Image 2.1 + Fun ControlNet Union** as Stage 1 and style the output in Krea 2 as Stage 2. This works cleanly out of the box with stock Qwen-Image 2.1 (no Qwen style LoRA required; if a custom Qwen 2.1 LoRA is added later, attach it to the Qwen UNET via `LoraLoaderModelOnly` at `0.50–0.65` on `int8_convrot` without changing the pose-lock wiring).
+When a project needs exact, repeatable character poses from `txt2img` (for rigging, turnarounds, or matched lineups) before applying a custom Krea 2 style LoRA, run **Qwen-Image 2.1 + Fun ControlNet Union** as Stage 1 and style the output in Krea 2 as Stage 2. This works cleanly out of the box with stock Qwen-Image 2.1, or with our custom-trained Qwen 2.1 style LoRA **`rusty-dagger-style-v1-qwen21.safetensors`** (installed in `/mnt/den-nas-dev/comfy/models/loras/` and synced to `gpu-lab`, `den-nimo`, `den-m5`): attach it to the Qwen UNET via `LoraLoaderModelOnly` at **`0.50–0.65` (default `0.55`)** with trigger `rd_gouache`—do not run at `>= 0.80` on `qwen_image_2.1_int8_convrot`, where high LoRA strength overflows INT8 quantization.
 
 ### Stage 1 — Qwen-Image 2.1 Pose Lock (`832×1216`, 25 steps, `cfg 1.0`)
 
