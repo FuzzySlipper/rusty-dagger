@@ -62,16 +62,25 @@ public sealed class EnemySplatCrowdTests
     /// <summary>
     /// A figure with a staff painted in hand (#11370: the orc shaman's swung back over his shoulder in the shared run) holds
     /// that arm from when it is first drawn, through its rest and its move, eases it out over a strike's short fade so the
-    /// strike swings it, back in over its crossfade, and lets it go when it dies.
+    /// strike swings it, back in over its crossfade, and lets it go when it dies; a robed one (the liches, npc-458) eases the
+    /// same way with its arm sent beside its cloth each step.
     /// </summary>
-    [Fact]
-    public void A_held_arm_holds_through_rest_and_move_and_eases_out_for_a_strike_and_death()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_held_arm_holds_through_rest_and_move_and_eases_out_for_a_strike_and_death(bool robed)
     {
         Recorder engine = Recorder.Create();
         using EnemySplatCrowd crowd = new(() => engine.Service);
         Quaternion grip = Quaternion.CreateFromAxisAngle(Vector3.UnitX, .5F);
+        SplatSkirtRig? skirt = null;
+        if (robed)
+        {
+            skirt = SplatCrowdTests.Skirt(out JointPose[] rest);
+            engine.Pose = rest;
+        }
         EnemySplatFigure figure = new("creature-021", new Appearance(new AppearanceHandle(1), static () => { }),
-            "mage-idle", "run", "attack-melee", "attack-melee-2", "attack-cast", "attack-bow", "hurt", "death", .25F, 1F)
+            "mage-idle", "run", "attack-melee", "attack-melee-2", "attack-cast", "attack-bow", "hurt", "death", .25F, 1F, Skirt: skirt)
         { Held = [new(3, grip, .6F), new(4, grip, 1F)] };
         JointOverride[]? Show(ActorActivityKind kind, uint sequence, float seconds, bool defeated = false)
         {
@@ -80,14 +89,15 @@ public sealed class EnemySplatCrowdTests
             crowd.Show(9, 9, figure, new ActorActivity(kind, sequence, 1, 0, 0, 0), defeated);
             crowd.Publishing();
             crowd.Settle();
-            return engine.Poses.Count == before ? null : engine.Poses[^1];
+            return engine.Poses.Count == before ? null : [.. engine.Poses[^1].Where(joint => joint.Space != PoseSpace.Model)];
         }
 
         JointOverride[] first = Show(ActorActivityKind.Idle, 0, 0)!;
         Assert.Equal([3U, 4U], first.Select(joint => joint.Joint));
         Assert.Equal([.6F, 1F], first.Select(joint => joint.Weight));
         Assert.All(first, joint => Assert.Equal(grip, joint.Rotation));
-        Assert.Null(Show(ActorActivityKind.Move, 0, .1F));
+        if (robed) Assert.Equal([.6F, 1F], Show(ActorActivityKind.Move, 0, .1F)!.Select(joint => joint.Weight));
+        else Assert.Null(Show(ActorActivityKind.Move, 0, .1F));
         Assert.Equal(.5F, Show(ActorActivityKind.Strike, 1, .06F)![1].Weight, 3);
         Assert.Empty(Show(ActorActivityKind.Strike, 1, .1F)!);
         Assert.Equal(.5F, Show(ActorActivityKind.Idle, 0, .125F)![1].Weight, 3);
@@ -100,6 +110,7 @@ public sealed class EnemySplatCrowdTests
         internal List<string> Plays { get; } = [];
         internal List<JointOverride[]> Poses { get; } = [];
         internal IAnimationService Service { get; private set; } = null!;
+        internal JointPose[] Pose { get; set; } = [];
 
         internal static Recorder Create()
         {
@@ -122,6 +133,8 @@ public sealed class EnemySplatCrowdTests
                 case nameof(IAnimationService.SetPose):
                     Poses.Add(((AnimationPoseRequest)args![0]!).Overrides.ToArray());
                     return null;
+                case nameof(IAnimationService.SampleJointPose):
+                    return new ReadOnlyMemory<JointPose>(Pose);
                 default:
                     throw new NotSupportedException(method?.Name);
             }

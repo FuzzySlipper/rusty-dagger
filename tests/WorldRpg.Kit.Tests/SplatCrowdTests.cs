@@ -223,7 +223,7 @@ public sealed class SplatCrowdTests
     }
 
     /// <summary>A three-column ring skirt under the hips, on a rig of its legs and the skirt.</summary>
-    private static SplatSkirtRig Skirt(out JointPose[] rest)
+    internal static SplatSkirtRig Skirt(out JointPose[] rest)
     {
         SplatSkirtLegs legs = new("LeftUpLeg", "LeftLeg", "LeftFoot", "RightUpLeg", "RightLeg", "RightFoot");
         (string Name, Vector3 At)[] named = [("Hips", new(0, 1, 0)), ("LeftUpLeg", new(.09F, .95F, 0)), ("LeftLeg", new(.09F, .5F, 0)), ("LeftFoot", new(.09F, .08F, 0)),

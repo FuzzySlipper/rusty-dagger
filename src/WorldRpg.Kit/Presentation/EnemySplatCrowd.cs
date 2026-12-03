@@ -438,7 +438,7 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
     /// <summary>
     /// Eases each figure's held arm in while it rests or moves and out while it plays anything else, over its crossfade (a
     /// figure first drawn holds it at once, and the dead let it go at once), and poses a figure without cloth by it; a figure
-    /// with cloth takes it with its cloth's overrides.
+    /// with cloth takes it with its cloth's overrides each step, so it eases the same way.
     /// </summary>
     private void Hold(float elapsed)
     {
@@ -449,9 +449,9 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
             float fade = holds ? entry.Figure.CrossfadeSeconds : MathF.Min(entry.Figure.CrossfadeSeconds, .12F);
             entry.Hold = entry.Dead || entry.HoldSent < 0 || fade <= 0 ? (holds ? 1F : 0F)
                 : Math.Clamp(entry.Hold + (holds ? elapsed : -elapsed) / fade, 0F, 1F);
-            if (entry.Figure.Skirt is not null || entry.Hold == entry.HoldSent) continue;
-            Engine.SetPose(new(entry.Instance, ReadOnlyMemory<TwoBoneIk>.Empty, Held(entry)));
+            if (entry.Hold == entry.HoldSent) continue;
             entry.HoldSent = entry.Hold;
+            if (entry.Figure.Skirt is null) Engine.SetPose(new(entry.Instance, ReadOnlyMemory<TwoBoneIk>.Empty, Held(entry)));
         }
     }
 
