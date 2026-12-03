@@ -92,6 +92,7 @@ internal sealed partial class DaggerfallSession : ISaveableGameSession, IModeAwa
     private readonly DaggerfallEnemyMagicModule _enemyMagic;
     /// <summary>The one-shots actors play at their authored length, and the clock an enemy strike's impact keeps.</summary>
     private readonly DaggerfallActorActivities _activities;
+    private readonly DaggerfallStationedNotice _notice;
     private readonly DaggerfallCorpseLootModule _corpseLoot;
     private readonly DaggerfallGroundContainers _groundContainers;
     /// <summary>The loose piles' bodies near the player, and the one the player carries.</summary>

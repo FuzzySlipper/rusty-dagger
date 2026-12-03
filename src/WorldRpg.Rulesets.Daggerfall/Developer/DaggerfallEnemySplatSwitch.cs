@@ -356,6 +356,8 @@ internal sealed class DaggerfallEnemySplatSwitch(
             {
                 // A perching flyer's own floor rest, take-off and landing, where it has them.
                 PerchClip = Own("perch"),
+                // A stationed person's look round at one come near, where it has one.
+                LookClip = Own("look"),
                 TakeOffClip = Own("take-off"),
                 LandClip = Own("land"),
                 Held = openedBody.Held,

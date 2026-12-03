@@ -185,24 +185,29 @@ public sealed class DaggerfallEnemySplatSwitchTests
     }
 
     [Fact]
-    public void A_static_npc_draws_only_by_its_look_and_rests_in_its_own_idle()
+    public void A_static_npc_draws_only_by_its_look_rests_in_its_own_idle_and_looks_round_when_noticing()
     {
         DaggerfallSplatEnemies enemies = Art().SplatEnemies!;
         // The Underking (cast look npc-024) binds no mobile: only the actor whose look names him draws him.
         DaggerfallSplatEnemy underking = enemies.Characters["npc-024"];
         Assert.Empty(underking.Bindings);
-        Assert.Equal(["idle"], underking.Clips!.Keys);
+        Assert.Equal(["idle", "look"], underking.Clips!.Keys.Order(StringComparer.Ordinal));
         AnimationRecorder animation = AnimationRecorder.Create();
-        animation.Clips = [new("idle", "idle", 4F, true, 1)];
+        animation.Clips = [new("idle", "idle", 8F, true, 1), new("look", "look", 10F, false, 2)];
         using DaggerfallEnemySplatSwitch sw = Switch(enemies, animation);
 
         Assert.NotNull(sw.Show(600, 60, null, "Male", "npc-024", Doing(ActorActivityKind.Move, 0), false, null, null));
         sw.Publishing();
         sw.Settle();
-        Assert.Equal(underking.Clips["idle"].Path, Assert.Single(animation.OpenedPackPaths));
+        Assert.Equal(underking.Clips.Values.Select(clip => clip.Path).Order(StringComparer.Ordinal), animation.OpenedPackPaths.Order(StringComparer.Ordinal));
         Assert.Empty(animation.Fits);
         // He has no walk, so even moving he plays his idle.
         Assert.Equal(("idle", AnimationLoopMode.Repeat), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
+        // Noticing the player come near, he looks round once (#11345).
+        Assert.NotNull(sw.Show(600, 60, null, "Male", "npc-024", Doing(ActorActivityKind.Notice, 1), false, null, null));
+        sw.Publishing();
+        sw.Settle();
+        Assert.Equal(("look", AnimationLoopMode.Once), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
     }
 
     [Fact]

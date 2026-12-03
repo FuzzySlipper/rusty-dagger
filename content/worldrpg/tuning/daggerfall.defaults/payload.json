@@ -355,6 +355,11 @@
     "takeOffSeconds": 0.8,
     "landSeconds": 1.0
   },
+  "notice": {
+    "metres": 4,
+    "rearmMetres": 8,
+    "seconds": 10
+  },
   "attacks": {
     "powerThresholdSeconds": 0.2,
     "powerDamageMultiplier": 2,

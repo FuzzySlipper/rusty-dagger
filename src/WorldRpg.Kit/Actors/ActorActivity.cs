@@ -3,9 +3,9 @@ namespace WorldRpg.Kit.Actors;
 /// <summary>What an actor is doing: a rest it holds (idle, moving, dead) or a one-shot it plays for a while.</summary>
 /// <summary>
 /// What an actor is doing. <see cref="Perch"/> is a flyer resting on the floor; <see cref="TakeOff"/> and <see cref="Land"/> are the
-/// one-shots it rises from and sinks to it with.
+/// one-shots it rises from and sinks to it with. <see cref="Notice"/> is a stationed person looking round at one who has come near.
 /// </summary>
-public enum ActorActivityKind { Idle, Move, Strike, Shoot, Cast, Flinch, Dead, Perch, TakeOff, Land }
+public enum ActorActivityKind { Idle, Move, Strike, Shoot, Cast, Flinch, Dead, Perch, TakeOff, Land, Notice }
 
 /// <summary>
 /// One activity: its kind; its sequence, new each time an activity starts, so a depiction replays a one-shot begun again;
@@ -20,7 +20,7 @@ public readonly record struct ActorActivity(ActorActivityKind Kind, uint Sequenc
     /// <summary>Whether an activity of <paramref name="kind"/> lasts its steps rather than holding.</summary>
     public static bool IsOneShot(ActorActivityKind kind) =>
         kind is ActorActivityKind.Strike or ActorActivityKind.Shoot or ActorActivityKind.Cast or ActorActivityKind.Flinch
-            or ActorActivityKind.TakeOff or ActorActivityKind.Land;
+            or ActorActivityKind.TakeOff or ActorActivityKind.Land or ActorActivityKind.Notice;
 }
 
 /// <summary>

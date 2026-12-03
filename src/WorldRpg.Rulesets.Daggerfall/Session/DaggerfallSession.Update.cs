@@ -438,6 +438,14 @@ internal sealed partial class DaggerfallSession
         _itemCastTriggers.AdvanceRounds(minutes, synthetic: !ordinaryPlay && !resting, resting: resting, roundBefore: roundBefore);   // Magic
     }
 
+    /// <summary>The stationed people in the scene: the site's fixed people, its cast individuals among them, present in the world.</summary>
+    private IEnumerable<ActorState> StationedActors()
+    {
+        foreach (DaggerfallNpc npc in State.Npcs.All)
+            if (npc.Kind == DaggerfallNpcKind.Static && npc.Presence == DaggerfallNpcPresence.Active && State.Actors.TryGet(npc.DurableId, out ActorState actor))
+                yield return actor;
+    }
+
     /// <summary>
     /// One simulation step: input, world time, and reactions. Publication is the caller's:
     /// the admitted update publishes once after all its steps, and direct callers publish
@@ -533,6 +541,7 @@ internal sealed partial class DaggerfallSession
             _sites.Projection.Inputs.ProfileKind == DaggerfallWorldProfileKind.Exterior, update.DeltaSeconds,
             _sites.Projection.Inputs.Geometry.NavigationGridId);                                   // Exterior: the wild grid walkers path on
         _enemyBehavior.Update(State.PlayerControl, generation, simulationStep, update.DeltaSeconds, _facts);   // Actors
+        _notice.Step(State.PlayerControl.Position?.ToVector(), StationedActors(), update.DeltaSeconds, generation, simulationStep);   // Actors: a stationed person looks round at the player come near
         // Enemy attack-start facts must reach presentation before the post-enemy actions below.
         // Strikes whose damage frame comes due on this step, immediate (no damage-frame) ones among
         // them, are resolved here so a lethal result also stops the remainder of this step; while a

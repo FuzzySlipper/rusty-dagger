@@ -59,6 +59,29 @@ public sealed class EnemySplatCrowdTests
         }
     }
 
+    /// <summary>A stationed figure noticing one come near (#11345) looks round once in its own clip, then rests; a figure without one keeps its idle.</summary>
+    [Fact]
+    public void A_stationed_figure_looks_round_once_in_its_own_clip_or_keeps_its_idle()
+    {
+        Recorder engine = Recorder.Create();
+        using EnemySplatCrowd crowd = new(() => engine.Service);
+        EnemySplatFigure bare = new("npc-001", new Appearance(new AppearanceHandle(1), static () => { }),
+            "idle", "idle", "idle", "idle", "idle", "idle", "idle", "idle", .25F, 1F);
+        EnemySplatFigure looking = bare with { Name = "npc-024", LookClip = "look" };
+        foreach (EnemySplatFigure figure in new[] { looking, bare })
+        {
+            engine.Plays.Clear();
+            ulong id = figure == looking ? 9UL : 10UL;
+            foreach ((ActorActivityKind kind, uint sequence) in new[] { (ActorActivityKind.Idle, 0U), (ActorActivityKind.Notice, 1U), (ActorActivityKind.Idle, 0U) })
+            {
+                crowd.Show(id, (long)id, figure, new ActorActivity(kind, sequence, 1, 0, 0, 0), defeated: false);
+                crowd.Publishing();
+                crowd.Settle();
+            }
+            Assert.Equal(figure == looking ? ["idle Repeat", "look Once", "idle Repeat"] : ["idle Repeat"], engine.Plays);
+        }
+    }
+
     /// <summary>
     /// A figure with a staff painted in hand (#11370: the orc shaman's swung back over his shoulder in the shared run) holds
     /// that arm from when it is first drawn, through its rest and its move, eases it out over a strike's short fade so the

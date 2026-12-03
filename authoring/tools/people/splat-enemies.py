@@ -76,9 +76,7 @@ BORROWED = ('walk', 'gentle', 'idle')
 # An own-rig creature's clips in ready.json, by the name the game plays each by; a perching flyer (rusty-dagger #11353) also
 # rests on the floor, takes off and lands in its own.
 OWN_CLIPS = {'walking': 'walk', 'idle': 'idle', 'attack': 'attack-melee', 'hurt': 'hurt', 'death': 'death',
-             'perching': 'perch', 'take-off': 'take-off', 'landing': 'land'}
-# Own clips the game has no activity to play by yet: a static NPC's look round, left out until it has one.
-UNPLAYED = ('look',)
+             'perching': 'perch', 'take-off': 'take-off', 'landing': 'land', 'look': 'look'}
 CLIP_FOLDER = 'splat-enemies'
 # Each creature by its mobile: the classic monster's name, the fighting role its clips are chosen by (DaggerfallEnemySplatSwitch:
 # staff and caster strike with the staff clips, the others with the sword's), and the scale its body draws at in the world.
@@ -244,7 +242,7 @@ def main():
         if brief.exists() and (arm := json.loads(brief.read_text()).get('rigid_prop')):
             character['heldArm'] = arm
         if own_rig:
-            unknown = sorted(set(ready[pipeline]['clips']) - set(OWN_CLIPS) - set(UNPLAYED))
+            unknown = sorted(set(ready[pipeline]['clips']) - set(OWN_CLIPS))
             if unknown:
                 raise SystemExit(f'{cid} has clips the game plays under no name: {", ".join(unknown)} (OWN_CLIPS)')
             character['fits'] = {}

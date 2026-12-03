@@ -91,6 +91,8 @@ public sealed record EnemySplatFigure(
     public string? TakeOffClip { get; init; }
     /// <summary>A flyer sinking to the floor, played once; its move when it has none.</summary>
     public string? LandClip { get; init; }
+    /// <summary>A stationed figure looking round at one who has come near, played once; its idle when it has none.</summary>
+    public string? LookClip { get; init; }
     /// <summary>The arm it holds as painted over its idle and move clips, eased out while it strikes, flinches or dies; none: the clips move every arm.</summary>
     public IReadOnlyList<SplatHeldJoint>? Held { get; init; }
     /// <summary>
@@ -402,6 +404,7 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
             ActorActivityKind.Perch => (figure.PerchClip ?? figure.IdleClip, true, 1F, 0),
             ActorActivityKind.TakeOff => (figure.TakeOffClip ?? figure.MoveClip, false, 1F, sequence),
             ActorActivityKind.Land => (figure.LandClip ?? figure.MoveClip, false, 1F, sequence),
+            ActorActivityKind.Notice => figure.LookClip is { } look ? (look, false, 1F, sequence) : (figure.IdleClip, true, 1F, 0),
             _ => (figure.IdleClip, true, 1F, 0),
         };
     }

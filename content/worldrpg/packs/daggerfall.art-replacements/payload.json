@@ -201295,6 +201295,11 @@
        "path": "splat-enemies/npc-017/idle.glb",
        "byteLength": 100652,
        "sha256": "1f5bac11ac3b5066330efd0c5b76489819656700e78f28925a97f426e4e07ded"
+      },
+      "look": {
+       "path": "splat-enemies/npc-017/look.glb",
+       "byteLength": 122740,
+       "sha256": "4ef4cef089400a1b97d1331b0200c72f0d0325744091050b964869d8957b2f85"
       }
      },
      "palette": [
@@ -201489,6 +201494,11 @@
        "path": "splat-enemies/npc-023/idle.glb",
        "byteLength": 100660,
        "sha256": "78cbf14a890783a51a0b99834a1b815726d3b013790069d9d3dc0989e0ba0fce"
+      },
+      "look": {
+       "path": "splat-enemies/npc-023/look.glb",
+       "byteLength": 122748,
+       "sha256": "c40d0f8fa8c83cf530e366cfe20e9b95b4f8c01074ee4dc1dcb2b49a98bc4ef7"
       }
      },
      "palette": [
@@ -201716,6 +201726,11 @@
        "path": "splat-enemies/npc-024/idle.glb",
        "byteLength": 100652,
        "sha256": "8c771a89848edc938e6e4f60603056393b18456d1232bf0e4e2628c00659570d"
+      },
+      "look": {
+       "path": "splat-enemies/npc-024/look.glb",
+       "byteLength": 122740,
+       "sha256": "600f15398282e86956c5d6b4ad81e780df90c816f768124b131db26ee7da9cf4"
       }
      },
      "palette": [
