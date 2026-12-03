@@ -297,6 +297,8 @@ public sealed class PromotedClassicCastIntegrationTests
         DaggerfallArtReplacements art = BuildArtPack(HashHex, includeGeneric182: true, includeCastSplats: true);
         AnimationRecorder animation = AnimationRecorder.Create();
         animation.Clips = DaggerfallPeopleSwitchTests.Clips(art.SplatPeople!);
+        // The fake's bodies carry the joints each character's hit boxes sit on, as a fitted body does (#11355).
+        animation.Joints = DaggerfallPeopleSwitchTests.HitJoints(art.SplatPeople!);
 
         DaggerfallSessionComposition composition = new(definitions, testProfile, DaggerfallTuning.Defaults)
         {

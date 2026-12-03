@@ -842,15 +842,15 @@ public sealed class DaggerfallPeopleSwitchTests
     /// <summary>Every clip the art set's packs carry, as the Engine reads them back from a body that bound them all, each named its own id.</summary>
     internal static AnimationClipInfo[] Clips(DaggerfallSplatPeople splats) => [.. splats.Clips.Keys.Select((clip, at) => new AnimationClipInfo(clip, clip, 3F, true, (uint)at + 1))];
 
+    /// <summary>A body carrying every joint the characters' hit boxes sit on, so each box finds its joint.</summary>
+    internal static AnimationJointInfo[] HitJoints(DaggerfallSplatPeople splats) =>
+        [.. splats.Characters.Values.SelectMany(person => person.HitBody ?? []).Select(box => box.Joint).Distinct()
+            .Select((joint, at) => new AnimationJointInfo(joint, at == 0 ? uint.MaxValue : 0))];
+
     /// <summary>
     /// The art set's people rig and gsplat townspeople alone: the rest of the refreshed set has no bearing on the switch.
     /// <paramref name="characters"/> may change the gsplat characters as read, by id, first.
     /// </summary>
-    /// <summary>A body carrying every joint the characters' hit boxes sit on, so each box finds its joint.</summary>
-    private static AnimationJointInfo[] HitJoints(DaggerfallSplatPeople splats) =>
-        [.. splats.Characters.Values.SelectMany(person => person.HitBody ?? []).Select(box => box.Joint).Distinct()
-            .Select((joint, at) => new AnimationJointInfo(joint, at == 0 ? uint.MaxValue : 0))];
-
     internal static DaggerfallArtReplacements Art(Action<System.Text.Json.Nodes.JsonObject>? characters = null)
     {
         System.Text.Json.Nodes.JsonNode section = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllBytes(Path.Combine(TestData.RepositoryRoot,
