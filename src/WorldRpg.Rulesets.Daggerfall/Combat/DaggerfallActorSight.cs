@@ -33,9 +33,10 @@ internal sealed class DaggerfallActorSight(IReadOnlyDictionary<long, DaggerfallA
     /// <summary>
     /// Between an actor and the one it watches, both ends rise by the same height, the lower of the watcher's eye and
     /// the middle of the body it watches: the line clears the floor between them, while the facing along it stays the
-    /// poses'. An actor whose template authors a body sees from as far ahead as its body spans and is seen at its flank,
-    /// so the distance along the line, which reach and the senses are tuned to, runs between the bodies: a big creature
-    /// closes to strike from the edge of its body, not its middle, however it is drawn (#11354).
+    /// poses'. An actor whose template authors a body sees from its body's front and is seen at its flank, so the distance
+    /// along the line, which reach and the senses are tuned to, runs between the bodies: a big creature closes to strike
+    /// from the front of its body, not its middle, however it is drawn (#11354), and a winged one no further off than its
+    /// length, so whom it strikes can strike back (#11375).
     /// </summary>
     public (Vector3 From, Vector3 To) Line(long observer, WorldPoint from, long target, WorldPoint to)
     {
@@ -43,7 +44,7 @@ internal sealed class DaggerfallActorSight(IReadOnlyDictionary<long, DaggerfallA
         Vector3 start = from.ToVector(), end = to.ToVector();
         Vector2 across = new(end.X - start.X, end.Z - start.Z);
         float apart = across.Length();
-        float front = bodies?.Invoke(observer)?.Span ?? 0F, flank = bodies?.Invoke(target)?.HalfWidth ?? 0F;
+        float front = bodies?.Invoke(observer)?.Front ?? 0F, flank = bodies?.Invoke(target)?.HalfWidth ?? 0F;
         if (observer != target && apart > Untouched && front + flank > 0F)
         {
             // The bodies' fronts never cross: they keep at least a hand apart along the line.

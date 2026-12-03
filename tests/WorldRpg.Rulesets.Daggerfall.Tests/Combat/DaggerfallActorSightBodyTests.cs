@@ -29,11 +29,19 @@ public sealed class DaggerfallActorSightBodyTests
         Assert.Equal(from.Y, to.Y);
     }
 
-    [Fact]
-    public void A_giant_standing_arms_out_spans_its_arms_ahead()
+    [Theory]
+    [InlineData("harpy")]
+    [InlineData("imp")]
+    [InlineData("giant-bat")]
+    public void A_winged_flyer_watches_from_the_front_of_its_length_not_its_wingtips(string template)
     {
-        Assert.Equal(1.5F, new DaggerfallActorBody(1.5F, .7F, 3.1F).Span);
-        Assert.Equal(2.4F, BearBody.Span);
+        // Wings spread across it come no nearer whom it faces, so it closes to strike within the reach of their blows (#11375).
+        DaggerfallActorBody body = Assert.NotNull(TestPayload.Definitions.ActorCatalog.Templates[template].Capabilities.Body);
+        Assert.True(body.HalfWidth > body.HalfDepth);
+        DaggerfallActorSight sight = Sight(actor => actor == Bear ? body : null);
+        (Vector3 from, _) = sight.Line(Bear, new WorldPoint(0, 0, 0), Player, new WorldPoint(5, 0, 0));
+        Assert.Equal(body.HalfDepth, from.X, 4);
+        Assert.Equal(2.4F, BearBody.Front);
     }
 
     [Fact]
@@ -57,9 +65,9 @@ public sealed class DaggerfallActorSightBodyTests
         DaggerfallSession session = fixture.Session;
         long bear = session.SpawnActor("grizzly-bear", new ActorPose(new WorldPoint(10, 0, 10), 0f));
         DaggerfallActorBody body = Assert.NotNull(TestPayload.Definitions.ActorCatalog.Templates["grizzly-bear"].Capabilities.Body);
-        Assert.Equal(body.Span, Assert.NotNull(session.StrikeAim.StrikePose(bear)).Front);
+        Assert.Equal(body.Front, Assert.NotNull(session.StrikeAim.StrikePose(bear)).Front);
         long rogue = session.SpawnActor("encounter-warrior", new ActorPose(new WorldPoint(14, 0, 10), 0f), level: 4);
-        Assert.Equal(TestPayload.Definitions.ActorCatalog.Templates["warrior"].Capabilities.Body!.Value.Span,
+        Assert.Equal(TestPayload.Definitions.ActorCatalog.Templates["warrior"].Capabilities.Body!.Value.Front,
             Assert.NotNull(session.StrikeAim.StrikePose(rogue)).Front);
     }
 

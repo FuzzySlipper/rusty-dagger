@@ -96,7 +96,7 @@ public sealed class DaggerfallActorTemplatesTests
     {
         IReadOnlyDictionary<string, DaggerfallActorTemplateDefinition> templates = TestPayload.Definitions.ActorCatalog.Templates;
         DaggerfallActorBody bear = Assert.NotNull(templates["grizzly-bear"].Capabilities.Body);
-        Assert.True(bear.Span > 2F && bear.Height > 2F, $"A grizzly's body is {bear}.");
+        Assert.True(bear.Front > 2F && bear.Height > 2F, $"A grizzly's body is {bear}.");
         Assert.True(Assert.NotNull(templates["rat"].Capabilities.Body).Height < 1F);
         Assert.NotNull(templates["warrior"].Capabilities.Body);
         Assert.Null(templates["nymph"].Capabilities.Body);

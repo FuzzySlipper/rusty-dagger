@@ -11,8 +11,11 @@ internal readonly record struct DaggerfallActorBody(float HalfWidth, float HalfD
     internal const float MaximumSpan = 5F;
     internal const float MaximumHeight = 10F;
 
-    /// <summary>How far its body reaches from its middle at most, across or along it.</summary>
-    internal float Span => MathF.Max(HalfWidth, HalfDepth);
+    /// <summary>
+    /// How far its body reaches ahead of its middle, along its facing: its length, not the wings or arms spread across it,
+    /// which come no nearer whom it faces (#11375).
+    /// </summary>
+    internal float Front => HalfDepth;
 
     internal bool IsValid => HalfWidth is > 0F and <= MaximumSpan && HalfDepth is > 0F and <= MaximumSpan
         && Height is > 0F and <= MaximumHeight;

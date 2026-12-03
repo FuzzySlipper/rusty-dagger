@@ -28,8 +28,8 @@ internal sealed class DaggerfallStrikeAim(ActorsState actors, Func<WorldPoint?> 
     /// <summary>
     /// Where an actor strikes or looses from and which way it faces: the player from the camera eye along
     /// the current look, a site actor from near the top of its body along its heading. One whose template authors a body
-    /// fronts it by as far as its body spans: its blow carries its reach on from that front and its shots leave from it,
-    /// while what stands within its span is still in its blow's way (#11354).
+    /// fronts it by its body's front: its blow carries its reach on from there and its shots leave from it, while what
+    /// stands within its body is still in its blow's way (#11354).
     /// </summary>
     internal DaggerfallStrikePose? StrikePose(long actor)
     {
@@ -40,7 +40,7 @@ internal sealed class DaggerfallStrikeAim(ActorsState actors, Func<WorldPoint?> 
         if (!actors.TryGet(actor, out ActorState site) || site.IsDefeated) return null;
         Vector3 forward = ActorHeading.Forward(site.HeadingYawRadians);
         return new(site.Position.ToVector() + Vector3.UnitY * (DaggerfallContactBody.Envelope.Height * DaggerfallContactBody.EyeFraction),
-            forward, bodies?.Invoke(actor)?.Span ?? 0F);
+            forward, bodies?.Invoke(actor)?.Front ?? 0F);
     }
 
     /// <summary>
