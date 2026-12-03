@@ -49,6 +49,11 @@
       "creature-009"
     ]
   },
+  "creature-010": {
+    "pipelines": [
+      "creature-010"
+    ]
+  },
   "creature-011": {
     "pipelines": [
       "creature-011"
@@ -137,6 +142,11 @@
   "creature-028": {
     "pipelines": [
       "creature-028"
+    ]
+  },
+  "creature-029": {
+    "pipelines": [
+      "creature-029"
     ]
   },
   "creature-030": {
