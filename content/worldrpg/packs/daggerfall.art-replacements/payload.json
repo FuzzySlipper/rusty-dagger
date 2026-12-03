@@ -178035,17 +178035,17 @@
       "perch": {
        "path": "splat-enemies/creature-013/perch.glb",
        "byteLength": 37420,
-       "sha256": "afe600940c32d3aecf905758ffbabc466f6ec9442440a3eb5c4bb370a00490d5"
+       "sha256": "60c1e6ab88423b048a03a49d6373b9f4a8262f754355f187b7e2f7cb854aa59c"
       },
       "take-off": {
        "path": "splat-enemies/creature-013/take-off.glb",
        "byteLength": 25552,
-       "sha256": "c7a26dc24eea0148d1e0ebdf6f8a6760116cc1e1bc4854aedc07bf5bdb17a085"
+       "sha256": "5be0a4dd63f7b4abdfdcdd676003da5189b4919759eb81e1b6845bc42668b432"
       },
       "land": {
        "path": "splat-enemies/creature-013/land.glb",
        "byteLength": 28084,
-       "sha256": "c504ef9f9b82df530677bff07a8ec8978cf7d59534fcabb67408e93dc1beba22"
+       "sha256": "554b8dec80d9cac11a3f18ac982e5521fb626078667d4d19a0b7215c4199339a"
       }
      },
      "palette": [

@@ -9,7 +9,7 @@ wings and legs, so on the floor they stand on their rest legs with their wings f
 
     {"fold": [["shoulder_L", "z", -60], ["forewing_L", "y", 70], ...],   # turns about a world axis at a bone, degrees
      "breathe": [["chest", "x", 2]],                                    # optional waves on the folded pose
-     "plant": [{"chain": ["thigh_L", "shin_L", "foot_L"], "like": ["thigh_R", "shin_R", "foot_R"], "lower": 0.05}],  # optional
+     "plant": [{"chain": ["thigh_L", "shin_L", "foot_L"], "like": ["thigh_R", "shin_R", "foot_R"], "lower": 0.05, "pole": "own"}],  # optional
      "perch_seconds": 4, "breaths": 2,                                  # the rest's length, and its breaths in it
      "take_off_seconds": 0.8, "landing_seconds": 1.0}
 
@@ -119,7 +119,10 @@ def plant(entries, nodes, parent, node, world):
         flip = lambda d: np.array([-d[0], d[1], d[2]])                       # noqa: E731
         hip, a, b = head(chain[0]), np.linalg.norm(head(chain[1]) - head(chain[0])), np.linalg.norm(head(chain[2]) - head(chain[1]))
         # `lower` sets the ankle that much below the mirror, for a drawn leg whose foot hangs shorter than the other's.
-        ankle, pole = mirror(head(like[2])) - [0, entry.get('lower', 0.0), 0], mirror(head(like[1]))
+        # The knee bends toward the other knee's mirror, or with `"pole": "own"` toward this leg's own drawn knee: a leg that
+        # hangs near straight gives no plane to bend in, and the harpy's then bent backwards (Patch, 2026-12-02).
+        ankle = mirror(head(like[2])) - [0, entry.get('lower', 0.0), 0]
+        pole = head(chain[1]) if entry.get('pole') == 'own' else mirror(head(like[1]))
         reach = ankle - hip; d = min(np.linalg.norm(reach), (a + b) * 0.999)
         u = reach / np.linalg.norm(reach)
         v = (pole - hip) - np.dot(pole - hip, u) * u; v /= np.linalg.norm(v)
