@@ -251,6 +251,31 @@ public sealed class DaggerfallEnemySplatSwitchTests
     }
 
     [Fact]
+    public void Switching_variant_keeps_the_gaussians_drawn_by_an_enemy_without_that_body()
+    {
+        DaggerfallSplatEnemies enemies = Art().SplatEnemies!;
+        Assert.False(enemies.Characters["creature-000"].Bodies.ContainsKey("hybrid"));
+        AnimationRecorder animation = AnimationRecorder.Create();
+        animation.Clips = Clips(enemies);
+        using DaggerfallEnemySplatSwitch sw = Switch(enemies, animation);
+        Assert.True(sw.EnemiesSplatVariant("gaussians").Succeeded);
+        Appearance? rat = sw.Show(300, 30, 0, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null)?.Appearance;
+        Assert.NotNull(sw.Show(301, 31, 135, "Male", null, Doing(ActorActivityKind.Idle, 0), false, null, null));
+        sw.Publishing();
+        sw.Settle();
+
+        // Back on hybrid, the warrior's gaussians go once a snapshot drew his hybrid body; the rat, with no hybrid body,
+        // still draws its gaussians, so they stay open.
+        Assert.True(sw.EnemiesSplatVariant("hybrid").Succeeded);
+        Assert.Same(rat, sw.Show(300, 30, 0, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null)?.Appearance);
+        Assert.NotNull(sw.Show(301, 31, 135, "Male", null, Doing(ActorActivityKind.Idle, 0), false, null, null));
+        sw.Publishing();
+        sw.Settle();
+        Assert.Equal(1, animation.ReleasedAppearances);
+        Assert.Same(rat, sw.Show(300, 30, 0, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null)?.Appearance);
+    }
+
+    [Fact]
     public void Combat_states_and_clip_overrides_drive_expected_playback_and_one_shot_restarts()
     {
         DaggerfallSplatEnemies enemies = Art().SplatEnemies!;

@@ -59,7 +59,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
         // A look draws as its own character or not at all; only an actor without one takes the character its mobile binds.
         string? resolvedId = forcedCharacter ?? lookId ?? splats.Resolve(mobileId!.Value, gender);
         if (resolvedId is null || !splats.Characters.TryGetValue(resolvedId, out DaggerfallSplatEnemy? enemy)) return null;
-        string activeVariant = enemy.Bodies.ContainsKey(variant) ? variant : "gaussians";
+        string activeVariant = Drawn(enemy);
         if (!enemy.Bodies.ContainsKey(activeVariant) || broken.Contains((resolvedId, activeVariant))) return null;
         // A body that rests draws its classic corpse, the shared corpse or bone pile (#11351).
         if (defeated && rested?.Invoke(actor) == true)
@@ -247,7 +247,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
     {
         letGo = false;
         List<Exception>? failures = null;
-        foreach (var (key, opened) in characters.Where(p => !enabled || p.Key.Variant != variant).ToArray())
+        foreach (var (key, opened) in characters.Where(p => !enabled || p.Key.Variant != Drawn(splats!.Characters[p.Key.Id])).ToArray())
         {
             characters.Remove(key);
             try { opened.Appearance.Dispose(); }
@@ -271,6 +271,9 @@ internal sealed class DaggerfallEnemySplatSwitch(
         }
         if (failures is { Count: > 0 }) throw new AggregateException(failures);
     }
+
+    /// <summary>The body the enemy draws in the chosen variant: its gaussians where it has no body of that variant.</summary>
+    private string Drawn(DaggerfallSplatEnemy enemy) => enemy.Bodies.ContainsKey(variant) ? variant : "gaussians";
 
     private DebugCommandResult? Unplayable() =>
         splats is null ? DaggerfallDeveloperReplies.Refused("The art set carries no splat enemies.")
