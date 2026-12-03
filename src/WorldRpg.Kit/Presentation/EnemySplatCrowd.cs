@@ -254,6 +254,7 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
                 entry.Ragdoll = falls.Dynamics().CreateRagdoll(new(world, entry.Instance, rig.Bones.ToArray(), rig.Links.ToArray(), DeadGroup, DeadGroup,
                     falls.Tuning.Friction, 0, falls.Tuning.LinearDamping, falls.Tuning.AngularDamping, 1));
                 entry.Fell = fallSeconds;
+                PushBack(entry.Ragdoll, entry.Instance, rig);
             }
             catch (EngineCallException refused)
             {
@@ -275,6 +276,34 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
         foreach (EnemyInstance entry in shown.Values)
             if (entry.Ragdoll is { } ragdoll && (falls.Dynamics().ReadRagdoll(ragdoll).Resting || fallSeconds - entry.Fell >= falls.LongestFallSeconds))
                 LayDown(entry);
+    }
+
+    /// <summary>
+    /// Pushes a body just fallen limp back from where it faced, at its upper body: the highest of its bones another hangs
+    /// from, as it stood, so it topples and lies down rather than folding onto its knees. The push carries the whole body's
+    /// weight at the tuning's speed.
+    /// </summary>
+    private void PushBack(DynamicsRagdoll ragdoll, AnimationInstance instance, SplatRagdollRig rig)
+    {
+        if (falls is null || falls.Tuning.Push <= 0) return;
+        AnimationJointPoseResult pose = Engine.ReadJointPose(instance);
+        if (!pose.Reported || pose.Joints.Length == 0) return;
+        ReadOnlySpan<JointPose> joints = pose.Joints.Span;
+        // The figure faces +Z in its own model; its root's world and model turns give where that points in the world.
+        Quaternion turn = joints[0].World.Rotation * Quaternion.Inverse(joints[0].Model.Rotation);
+        Vector3 facing = Vector3.Transform(Vector3.UnitZ, turn);
+        Vector3 back = -new Vector3(facing.X, 0, facing.Z);
+        if (back.LengthSquared() < 1e-6F) return;
+        int upper = -1;
+        for (int bone = 0; bone < rig.Bones.Count; bone++)
+        {
+            if (rig.Bones[bone].EndJoint == DynamicsRagdollBone.NoEndJoint || rig.Bones[bone].Joint >= joints.Length) continue;
+            if (upper < 0 || joints[(int)rig.Bones[bone].Joint].World.Translation.Y > joints[(int)rig.Bones[upper].Joint].World.Translation.Y) upper = bone;
+        }
+        if (upper < 0) return;
+        float kilograms = rig.Bones.Sum(bone => bone.Mass);
+        falls.Dynamics().ApplyRagdollImpulse(new(ragdoll, (uint)upper, joints[(int)rig.Bones[upper].Joint].World.Translation,
+            Vector3.Normalize(back) * (kilograms * falls.Tuning.Push)));
     }
 
     /// <summary>Lays a falling body as it was last drawn and lets its ragdoll go.</summary>

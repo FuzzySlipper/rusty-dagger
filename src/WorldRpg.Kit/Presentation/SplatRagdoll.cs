@@ -7,8 +7,12 @@ namespace WorldRpg.Kit.Presentation;
 /// <param name="Swing">How far a limb swings off its rest line about its parent, in radians.</param>
 /// <param name="Twist">How far a limb twists about its rest line each way, in radians.</param>
 /// <param name="Density">What a body weighs a cubic metre of it, in kilograms, within <paramref name="MinimumKilograms"/> and <paramref name="MaximumKilograms"/> a bone.</param>
+/// <param name="Push">
+/// How fast, in metres a second, a dying body's upper half is pushed back as it begins to fall: one struck dead standing
+/// still otherwise folds straight down onto its knees and rests there, its torso held up over its legs.
+/// </param>
 public sealed record SplatRagdollTuning(float Swing, float Twist, float JointDamping, float LinearDamping, float AngularDamping,
-    float Friction, float Density, float MinimumKilograms, float MaximumKilograms)
+    float Friction, float Density, float MinimumKilograms, float MaximumKilograms, float Push)
 {
     public SplatRagdollTuning Validate()
     {
@@ -18,14 +22,16 @@ public sealed record SplatRagdollTuning(float Swing, float Twist, float JointDam
             if (!float.IsFinite(value) || value < 0) throw new ArgumentException("A ragdoll's damping and friction are 0 or more.");
         if (!float.IsFinite(Density) || Density <= 0 || !(MinimumKilograms > 0) || !(MaximumKilograms >= MinimumKilograms) || !float.IsFinite(MaximumKilograms))
             throw new ArgumentException("A ragdoll's bodies weigh above 0, within a least and a most weight.");
+        if (!(Push is >= 0 and <= 10)) throw new ArgumentException("A dying body is pushed back at 0 to 10 metres a second.");
         return this;
     }
 }
 
 /// <summary>
 /// The ragdoll a splat figure falls as: one capsule a bone that carries part of its body (a joint its hit boxes sit on),
-/// from that joint to the next such joint along the box's length, as thick as the box, each limited about the nearest
-/// such joint above it. A body with no such bone has no ragdoll.
+/// from that joint to the next such joint along the box's length, as thick as the box is at its thinnest, so a flat body
+/// lies flat rather than on a rounder capsule than it is, each limited about the nearest such joint above it. A body with
+/// no such bone has no ragdoll.
 /// </summary>
 public sealed record SplatRagdollRig(IReadOnlyList<DynamicsRagdollBone> Bones, IReadOnlyList<DynamicsRagdollLink> Links)
 {
@@ -57,7 +63,7 @@ public sealed record SplatRagdollRig(IReadOnlyList<DynamicsRagdollBone> Bones, I
             float size = scale * MathF.Abs(at.Scale.X);
             float[] halves = [box.HalfExtents.X, box.HalfExtents.Y, box.HalfExtents.Z];
             Array.Sort(halves);
-            float radius = (halves[0] + halves[1]) * .5F * size;
+            float radius = halves[0] * size;
             // The box's length runs along its turned longest axis, from its middle, in the model.
             Vector3 middle = Vector3.Transform(box.Centre * at.Scale, at.Rotation) + at.Translation;
             uint? end = End(joints, joint, carried, rest, middle);

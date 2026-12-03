@@ -39,6 +39,7 @@ internal class DynamicsRecorder : DispatchProxy
         nameof(IDynamicsService.CreateCapsuleBody) => Capsule((DynamicsCreateCapsuleBodyRequest)args![0]!),
         nameof(IDynamicsService.MoveBodyKinematic) => Count(() => KinematicMoves.Add((DynamicsBodyKinematicRequest)args![0]!)),
         nameof(IDynamicsService.CreateRagdoll) => Ragdoll((DynamicsRagdollRequest)args![0]!),
+        nameof(IDynamicsService.ApplyRagdollImpulse) => null,
         nameof(IDynamicsService.SetRagdollBlend) => Count(() => Blends.Add(((DynamicsRagdollBlendRequest)args![0]!).Blend)),
         nameof(IDynamicsService.Step) => Step((DynamicsStepRequest)args![0]!),
         nameof(IDynamicsService.CreateCuboidBody) => Cuboid((DynamicsCreateCuboidBodyRequest)args![0]!),

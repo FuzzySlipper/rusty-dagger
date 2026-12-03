@@ -9,7 +9,7 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// </summary>
 internal sealed record DaggerfallDeathFallTuning(SplatRagdollTuning Ragdoll, int StepsPerSecond, float LongestFallSeconds)
 {
-    internal static DaggerfallDeathFallTuning Default { get; } = new(new(.9f, .35f, .1f, .1f, .8f, .8f, 985f, 1f, 30f), 60, 6f);
+    internal static DaggerfallDeathFallTuning Default { get; } = new(new(.9f, .35f, .1f, .1f, .8f, .8f, 985f, 1f, 30f, 1.2f), 60, 6f);
 
     internal DaggerfallDeathFallTuning Validate()
     {
@@ -22,6 +22,7 @@ internal sealed record DaggerfallDeathFallTuning(SplatRagdollTuning Ragdoll, int
     internal static DaggerfallDeathFallTuning Read(JsonElement e) => new DaggerfallDeathFallTuning(
         new SplatRagdollTuning(e.GetProperty("swing").GetSingle(), e.GetProperty("twist").GetSingle(), e.GetProperty("jointDamping").GetSingle(),
             e.GetProperty("linearDamping").GetSingle(), e.GetProperty("angularDamping").GetSingle(), e.GetProperty("friction").GetSingle(),
-            e.GetProperty("density").GetSingle(), e.GetProperty("minimumKilograms").GetSingle(), e.GetProperty("maximumKilograms").GetSingle()),
+            e.GetProperty("density").GetSingle(), e.GetProperty("minimumKilograms").GetSingle(), e.GetProperty("maximumKilograms").GetSingle(),
+            e.GetProperty("push").GetSingle()),
         e.GetProperty("stepsPerSecond").GetInt32(), e.GetProperty("longestFallSeconds").GetSingle()).Validate();
 }

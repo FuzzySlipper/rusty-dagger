@@ -5,6 +5,7 @@ using Rusty.Engine.Debugging;
 using Rusty.Engine.Mechanics;
 using WorldRpg.Kit;
 using WorldRpg.Kit.Actors;
+using WorldRpg.Kit.Combat;
 using WorldRpg.Kit.Ai;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Kit.Inventory;
@@ -33,7 +34,8 @@ internal sealed class DaggerfallActorInspection(ActorsState actors, PlayerContro
     DaggerfallSocialConsequences? socialConsequences = null, DaggerfallIntroductions? introductions = null,
     DaggerfallActorLedger? actorLedger = null, Func<DaggerfallSiteRecord?>? activeSite = null,
     DaggerfallGuardPosts? guardPosts = null, Func<DaggerfallSiteProfile>? activeSiteProfile = null,
-    Func<DaggerfallSiteId, IReadOnlyList<DaggerfallPopulationPlacement>>? exteriorPlacements = null)
+    Func<DaggerfallSiteId, IReadOnlyList<DaggerfallPopulationPlacement>>? exteriorPlacements = null,
+    IPosedActorBodies? posed = null)
     : IDeveloperActorCommands
 {
     /// <summary>How far <c>target</c> and <c>nearest</c> look for an actor.</summary>
@@ -174,6 +176,26 @@ internal sealed class DaggerfallActorInspection(ActorsState actors, PlayerContro
         Vector(w, "position", actor.Position.ToVector());
         w.WriteNumber("headingDegrees", actor.HeadingYawRadians * 180 / Math.PI);
         if (player.Position is { } standing) w.WriteNumber("distanceToPlayer", Vector3.Distance(actor.Position.ToVector(), standing.ToVector()));
+        // A body drawn on a skeleton: the world box its posed parts fill, its bulkiest part's place, and each part's joint and box.
+        if (posed?.Posed(actor.DurableId) is { } body)
+        {
+            w.WriteStartObject("posedBody");
+            Vector(w, "minimum", body.Minimum);
+            Vector(w, "maximum", body.Maximum);
+            Vector(w, "core", body.Core);
+            w.WriteStartArray("parts");
+            for (int part = 0; part < body.Parts.Count; part++)
+            {
+                w.WriteStartObject();
+                w.WriteString("bone", body.Parts[part].Bone);
+                Vector(w, "joint", body.Parts[part].Pose.Translation);
+                Vector(w, "minimum", body.PartBounds[part].Minimum);
+                Vector(w, "maximum", body.PartBounds[part].Maximum);
+                w.WriteEndObject();
+            }
+            w.WriteEndArray();
+            w.WriteEndObject();
+        }
 
         w.WriteStartObject("stats");
         foreach (StatCapture stat in StatsComponentCapture.Capture(actor.Stats).Stats.OrderBy(stat => stat.Id, StringComparer.Ordinal))

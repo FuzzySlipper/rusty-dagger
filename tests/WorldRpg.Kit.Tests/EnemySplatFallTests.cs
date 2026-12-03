@@ -10,7 +10,7 @@ namespace WorldRpg.Kit.Tests;
 /// <summary>A splat enemy's death: its ragdoll's rig from its skeleton and hit boxes, its fall, how it is laid, and laid again from a save.</summary>
 public sealed class EnemySplatFallTests
 {
-    private static readonly SplatRagdollTuning Tuning = new(.9F, .35F, .1F, .1F, .8F, .8F, 985F, 1F, 30F);
+    private static readonly SplatRagdollTuning Tuning = new(.9F, .35F, .1F, .1F, .8F, .8F, 985F, 1F, 30F, 1.2F);
 
     // A little body: hips at 1 m, a spine above, a head atop it, and a leg below; the spine joint carries no box.
     private static readonly AnimationJointInfo[] Joints =
@@ -36,8 +36,8 @@ public sealed class EnemySplatFallTests
         Assert.Equal(2u, rig.Bones[0].EndJoint);
         Assert.Equal(DynamicsRagdollBone.NoEndJoint, rig.Bones[1].EndJoint);
         Assert.Equal(DynamicsRagdollBone.NoEndJoint, rig.Bones[2].EndJoint);
-        // As thick as the box's two lesser half extents, drawn at twice its size.
-        Assert.Equal((.1F + .15F) / 2F * 2F, rig.Bones[0].Radius, 4);
+        // As thick as the box is at its thinnest, drawn at twice its size.
+        Assert.Equal(.1F * 2F, rig.Bones[0].Radius, 4);
         Assert.All(rig.Bones, bone => Assert.InRange(bone.Mass, Tuning.MinimumKilograms, Tuning.MaximumKilograms));
         Assert.Equal([(0u, 1u), (0u, 2u)], rig.Links.Select(link => (link.Parent, link.Child)));
         Assert.Null(SplatRagdollRig.From(Joints, [], Rest, 1F, Tuning));
@@ -61,6 +61,12 @@ public sealed class EnemySplatFallTests
         crowd.Settle();
         DynamicsRagdollRequest fell = Assert.Single(fakes.Dynamics.Ragdolls);
         Assert.Equal(figure.Ragdoll!.Bones.Count, fell.Bones.Length);
+        // It is pushed back from where it faced (+Z in its model), at the highest bone another hangs from (the hips here),
+        // with its whole weight at the tuning's speed, so it topples rather than folds onto its knees.
+        DynamicsRagdollImpulseRequest push = Assert.Single(fakes.Dynamics.Pushes);
+        Assert.Equal(0u, push.Bone);
+        float kilograms = figure.Ragdoll.Bones.Sum(bone => bone.Mass);
+        Assert.True(Vector3.Distance(new Vector3(0, 0, -kilograms * Tuning.Push), push.Impulse) < 1e-4F, $"Pushed {push.Impulse}.");
         Assert.True(fakes.Dynamics.Bound >= 1);
         Assert.Null(crowd.Lay(1));
 
@@ -248,6 +254,7 @@ public sealed class EnemySplatFallTests
         internal int Steps { get; private set; }
         internal int LetGo { get; private set; }
         internal int StepsAtLastRagdoll { get; private set; }
+        internal List<DynamicsRagdollImpulseRequest> Pushes { get; } = [];
         internal bool Resting { get; set; }
 
         internal static DynamicsFake Create()
@@ -271,6 +278,9 @@ public sealed class EnemySplatFallTests
                     Ragdolls.Add((DynamicsRagdollRequest)args![0]!);
                     StepsAtLastRagdoll = Steps;
                     return new DynamicsRagdoll(new DynamicsRagdollHandle((ulong)Ragdolls.Count), () => LetGo++);
+                case nameof(IDynamicsService.ApplyRagdollImpulse):
+                    Pushes.Add((DynamicsRagdollImpulseRequest)args![0]!);
+                    return null;
                 case nameof(IDynamicsService.Step):
                     Steps += (int)((DynamicsStepRequest)args![0]!).Steps;
                     return default(DynamicsStepReceipt);
