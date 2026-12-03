@@ -1,0 +1,12 @@
+scripts/route.py main: FAILED (product): scripts/verify.sh failed
+rusty-dagger verify at 73d4c68d9d54fe908ddb7e98ae319608544471ef FAILED in 35.9 min
+verify on den-k8, 35.9 min, FAIL: /home/agent/dev/rusty-dagger/local/build/route/main-73d4c68d9d54-20261202T230003/verify.log
+    lane: run 3f62a0da52f6ff3dc70894d140baeeae of verify on den-k8 at 73d4c68d9d54fe908ddb7e98ae319608544471ef (0 s)
+    lane: tooling took 11 s, peak memory 38 MiB
+    skipped authoring/tools/paper-doll tests: local/art/reference/items is absent; run `dotnet run --project src/Daggerfall.Source.Tool -- export-items`
+    Passed!  - Failed:     0, Passed:    12, Skipped:     0, Total:    12, Duration: 401 ms - WorldRpg.Architecture.Tests.dll (net10.0)
+    Passed!  - Failed:     0, Passed:   540, Skipped:     0, Total:   540, Duration: 13 m 43 s - Daggerfall.Import.Tests.dll (net10.0)
+    Passed!  - Failed:     0, Passed:  5079, Skipped:     8, Total:  5087, Duration: 19 m 17 s - WorldRpg.Rulesets.Daggerfall.Tests.dll (net10.0)
+    lane: verify took 2091 s, peak memory 20465 MiB
+    lane: verify failed (exit 4)
+    lane: verify stopped: test host 2040120 held 21 GiB, past the 20 GiB ceiling; running: WorldRpg.Rulesets.Daggerfall.Tests.DungeonSpellFlightSessionTests.Dungeon_action_area_around_caster_keeps_donor_target_mode_and_terminates_as_miss WorldRpg.Rulesets.Daggerfall.Tests.PropertySessionTests.Purchased_house_gates_real_entrance_rest_storage_and_sale_retains_contents WorldRpg.Rulesets.Daggerfall.Tests.PublishedContentDeliveryTests.Refreshed_art_states_the_bytes_it_ships_and_stands_in_only_for_published_classic_media WorldRpg.Rulesets.Daggerfall.Tests.SourceBackedServiceSessionTests.Source_general_store_repairs_a_damaged_item_through_ui_custody_due_reload_and_collection; stacks den-k8:/home/agent/.local/state/den-build/rusty-dagger/outputs/3f62a0da52f6ff3dc70894d140baeeae/verify.ceiling.stacks
