@@ -190826,6 +190826,21 @@
        "path": "splat-enemies/creature-000/walk.glb",
        "byteLength": 107360,
        "sha256": "a423ef547cef32dad1e365b742eb721c6a164b094abb3d0f287d7ad87f419401"
+      },
+      "idle": {
+       "path": "splat-enemies/creature-000/idle.glb",
+       "byteLength": 36084,
+       "sha256": "833aba527cc06f87f5f5d22cbe303dbbf8ed4833946ec7e4dac75b45ce02e832"
+      },
+      "attack-melee": {
+       "path": "splat-enemies/creature-000/attack-melee.glb",
+       "byteLength": 15432,
+       "sha256": "b452622f5e4466a27aed8114179043f34064b371778c16aececc03e9716d5c89"
+      },
+      "hurt": {
+       "path": "splat-enemies/creature-000/hurt.glb",
+       "byteLength": 12488,
+       "sha256": "8e559d91d04f3440f07b550cced0b354a70b584598162abbc6b0824ef17c0e37"
       }
      },
      "palette": [
@@ -191438,6 +191453,16 @@
        "path": "splat-enemies/creature-001/walk.glb",
        "byteLength": 55828,
        "sha256": "26e8b84b90fb52727e26b7034c916ff65134d8fe3c20ab790227ea77b53da0ad"
+      },
+      "attack-melee": {
+       "path": "splat-enemies/creature-001/attack-melee.glb",
+       "byteLength": 52308,
+       "sha256": "dfbbcb953d782779da9df29ed24e1e337140e58355d66d46fc75fe57f613c8fa"
+      },
+      "hurt": {
+       "path": "splat-enemies/creature-001/hurt.glb",
+       "byteLength": 42836,
+       "sha256": "a4284515114c6e7fc3073bd2fe6a1a00396a06888f2bb004ce989cfa8db13f31"
       },
       "perch": {
        "path": "splat-enemies/creature-001/perch.glb",
@@ -192066,6 +192091,16 @@
        "byteLength": 22600,
        "sha256": "ecd25e6ff2795ab861e9a2f37cff9d873664f1babbbf91f070c1931a94005a53"
       },
+      "attack-melee": {
+       "path": "splat-enemies/creature-003/attack-melee.glb",
+       "byteLength": 26044,
+       "sha256": "69c4ceec1b6da60f5d08acf22ee75fc1cb918d6a919fc923fb473e9e5996c43a"
+      },
+      "hurt": {
+       "path": "splat-enemies/creature-003/hurt.glb",
+       "byteLength": 21268,
+       "sha256": "b606e73542c5b88f300e81fff43a6ee128eb70ef63071cb4bad79b05c5842397"
+      },
       "perch": {
        "path": "splat-enemies/creature-003/perch.glb",
        "byteLength": 29288,
@@ -192388,6 +192423,21 @@
        "path": "splat-enemies/creature-004/walk.glb",
        "byteLength": 68304,
        "sha256": "577902253140cf15a510510de2f912e8ed49b206ca7fccf505aa392b6b368f79"
+      },
+      "idle": {
+       "path": "splat-enemies/creature-004/idle.glb",
+       "byteLength": 36064,
+       "sha256": "e84423acb685028aee48c1d57c9efef09484f7ab770a8df27067a0af2f7fdb10"
+      },
+      "attack-melee": {
+       "path": "splat-enemies/creature-004/attack-melee.glb",
+       "byteLength": 17024,
+       "sha256": "618520b130b253cad9c7a983a2d67fe809857682b9873baba98bd7163e419870"
+      },
+      "hurt": {
+       "path": "splat-enemies/creature-004/hurt.glb",
+       "byteLength": 12464,
+       "sha256": "b4f3d30da805b294b575cc757980588813a1de790346a19f2d8eaa6a0578e415"
       }
      },
      "palette": [
@@ -192924,6 +192974,21 @@
        "path": "splat-enemies/creature-005/walk.glb",
        "byteLength": 107104,
        "sha256": "87ebb3bf9c42f7c9355ae5dc5390dfc5d7329fe816df3bc13a6208fe4821671c"
+      },
+      "idle": {
+       "path": "splat-enemies/creature-005/idle.glb",
+       "byteLength": 35828,
+       "sha256": "e3f68460023a0cb0b7855a954c2d0f7aef91f974d47527f1dc124eee968c5f8e"
+      },
+      "attack-melee": {
+       "path": "splat-enemies/creature-005/attack-melee.glb",
+       "byteLength": 15176,
+       "sha256": "eca9356494dafc07a3fe4539b8aa134a4ea782b0f0874c98006a85f746b035a2"
+      },
+      "hurt": {
+       "path": "splat-enemies/creature-005/hurt.glb",
+       "byteLength": 12228,
+       "sha256": "97f6e6c15ba268d2e32d63bab3a7c59d9eec8712851cf9c11fbaee347ff85238"
       }
      },
      "palette": [
@@ -193441,6 +193506,21 @@
        "path": "splat-enemies/creature-006/walk.glb",
        "byteLength": 91264,
        "sha256": "0f553a9667c240e9e9ed8b7ae22137c4c073dfed6f79a3cb19322731b6e4b483"
+      },
+      "idle": {
+       "path": "splat-enemies/creature-006/idle.glb",
+       "byteLength": 306568,
+       "sha256": "533e9d66db9bf706ce8c8451b9a709e8f282170fcfeba165e2fc0be635a8fa9a"
+      },
+      "attack-melee": {
+       "path": "splat-enemies/creature-006/attack-melee.glb",
+       "byteLength": 114852,
+       "sha256": "9c90b848ee94a1e87b114a831f3c361a52c88852572a717c07ef475cbf82837c"
+      },
+      "hurt": {
+       "path": "splat-enemies/creature-006/hurt.glb",
+       "byteLength": 93956,
+       "sha256": "0b2b65b871101f666fad90f2348a816b0480c73f9cfca71da97f2157079a8ffc"
       }
      },
      "palette": [
@@ -194205,6 +194285,21 @@
        "path": "splat-enemies/creature-008/walk.glb",
        "byteLength": 79744,
        "sha256": "829c1f291d35929daf07aa2e04c4fc967c0432d4ed8172f04c875f7b19398097"
+      },
+      "idle": {
+       "path": "splat-enemies/creature-008/idle.glb",
+       "byteLength": 36092,
+       "sha256": "8886d60bea5d270814acf988e93c6f736db6fb5d7e46e17b944110fbba616f99"
+      },
+      "attack-melee": {
+       "path": "splat-enemies/creature-008/attack-melee.glb",
+       "byteLength": 14640,
+       "sha256": "7a498c7f043e20f95541e0e49eb1d32caf7b60ba0f6f1c95362b851a2ce8d9b9"
+      },
+      "hurt": {
+       "path": "splat-enemies/creature-008/hurt.glb",
+       "byteLength": 11916,
+       "sha256": "4b0ad33728859e274ad60fe920da655a9bfa5d0daa46aea70bd26dc21a44ccd0"
       }
      },
      "palette": [
@@ -194874,6 +194969,21 @@
        "path": "splat-enemies/creature-009/walk.glb",
        "byteLength": 174212,
        "sha256": "2976cb26f873527e9aa974acca26d1354c6602063d11759afb4fe7cf7ca2ac50"
+      },
+      "idle": {
+       "path": "splat-enemies/creature-009/idle.glb",
+       "byteLength": 157544,
+       "sha256": "2f1cb808c8f1d31d59beed92a897919606f3f70c2827aba902acb41a7f8c818c"
+      },
+      "attack-melee": {
+       "path": "splat-enemies/creature-009/attack-melee.glb",
+       "byteLength": 78196,
+       "sha256": "7dd8ba4fe3f35012fb3821fabc9f5c3027d447e46797c26aea3a0cfbac14fb92"
+      },
+      "hurt": {
+       "path": "splat-enemies/creature-009/hurt.glb",
+       "byteLength": 25120,
+       "sha256": "93cdcf61c8a3e34376b2d16efde79c16d067d2930b946f7005af260b338a075a"
       }
      },
      "palette": [
@@ -195448,6 +195558,16 @@
        "path": "splat-enemies/creature-011/walk.glb",
        "byteLength": 17576,
        "sha256": "de1595965f0002c52b8c2ac6f4e15750d61501f58441ee28b11b5e7de5a9ad30"
+      },
+      "attack-melee": {
+       "path": "splat-enemies/creature-011/attack-melee.glb",
+       "byteLength": 14220,
+       "sha256": "52e502db6cdf1acdbf31c6a6503194bdc41cfdf9098bbbecaefa80fed170965f"
+      },
+      "hurt": {
+       "path": "splat-enemies/creature-011/hurt.glb",
+       "byteLength": 12612,
+       "sha256": "18aeeb91157458f6eaf6b3ef0146fc6fe206bb87b76a3a49ad1528240ed5e6c9"
       }
      },
      "palette": [
@@ -195661,6 +195781,16 @@
        "path": "splat-enemies/creature-013/walk.glb",
        "byteLength": 31032,
        "sha256": "87eb7e63866e43d819161aadfb2204dbcd52b8d942edb7ab52a72bddd147364d"
+      },
+      "attack-melee": {
+       "path": "splat-enemies/creature-013/attack-melee.glb",
+       "byteLength": 33216,
+       "sha256": "c8b283df828d038371c573600a996ca5570a20628df2e8aa99ccbdcecd2b2209"
+      },
+      "hurt": {
+       "path": "splat-enemies/creature-013/hurt.glb",
+       "byteLength": 27104,
+       "sha256": "8341a670c4f1035e63283a699baeae841948635bb5906f891d4b437a5d2e196f"
       },
       "perch": {
        "path": "splat-enemies/creature-013/perch.glb",
@@ -196079,6 +196209,21 @@
        "path": "splat-enemies/creature-014/walk.glb",
        "byteLength": 128436,
        "sha256": "a4dd92e74f3df5323e5c06d087699a8a71bca48f2184271a8e49644de3792f57"
+      },
+      "idle": {
+       "path": "splat-enemies/creature-014/idle.glb",
+       "byteLength": 59824,
+       "sha256": "d1a529118ffe4c55781e6f29756f05a3a32d19334fd54e5e313076af4f4afcf2"
+      },
+      "attack-melee": {
+       "path": "splat-enemies/creature-014/attack-melee.glb",
+       "byteLength": 28000,
+       "sha256": "1383a5983fa1a2d8829c2d857f97fd09f4a9e2bcfc72bd5502a40b8404d9e66f"
+      },
+      "hurt": {
+       "path": "splat-enemies/creature-014/hurt.glb",
+       "byteLength": 13076,
+       "sha256": "fb9aa5056bca59c1f41c7c2f6106759f7cbac30a1cb0c2c3391ebc864d328666"
       }
      },
      "palette": [
@@ -196577,6 +196722,21 @@
        "path": "splat-enemies/creature-018/walk.glb",
        "byteLength": 174288,
        "sha256": "d6640721ba0ade2ac3b17c934ab08f6315f56982facae962347869801c551ee2"
+      },
+      "idle": {
+       "path": "splat-enemies/creature-018/idle.glb",
+       "byteLength": 157620,
+       "sha256": "583de38b64bb8202744afb9713b419f5376bfcdad942cf8f267be6f19e453bfa"
+      },
+      "attack-melee": {
+       "path": "splat-enemies/creature-018/attack-melee.glb",
+       "byteLength": 78276,
+       "sha256": "a5282ee00f01da59a1218088393dfd5fd519811f6c2fe51b5329f00776062982"
+      },
+      "hurt": {
+       "path": "splat-enemies/creature-018/hurt.glb",
+       "byteLength": 25200,
+       "sha256": "96a4ba2e5078ddcda2a70b7351c4e100e20cceba31087cba32c7047e69975d92"
       }
      },
      "palette": [
@@ -197037,6 +197197,21 @@
        "path": "splat-enemies/creature-020/walk.glb",
        "byteLength": 84508,
        "sha256": "bb3929abc7277eaf9254a266fd3e5f3879d6efc415072263c059b6ac94a6fe8d"
+      },
+      "idle": {
+       "path": "splat-enemies/creature-020/idle.glb",
+       "byteLength": 256688,
+       "sha256": "69cce33d0c50b636abe8eead668422d75fb3497f7bb7bffe2dcd0ebe1c1099d3"
+      },
+      "attack-melee": {
+       "path": "splat-enemies/creature-020/attack-melee.glb",
+       "byteLength": 95836,
+       "sha256": "174c1cb9c172051166e5331898cb420b93c8f061e282554525c8929ef5d4d9cc"
+      },
+      "hurt": {
+       "path": "splat-enemies/creature-020/hurt.glb",
+       "byteLength": 78300,
+       "sha256": "6a40a4bb21ff7c5ab9c268e1131512c9023d0abbab7c177e2583fb2cd1e448f3"
       }
      },
      "palette": [
@@ -197972,6 +198147,21 @@
        "path": "splat-enemies/creature-022/walk.glb",
        "byteLength": 134992,
        "sha256": "a3efcfb5b82ed5868ca80fa6f9c559b39a10d9bce5b57c4bf9a9df7ad82fd673"
+      },
+      "idle": {
+       "path": "splat-enemies/creature-022/idle.glb",
+       "byteLength": 61448,
+       "sha256": "73f7b6291d198e646f3b1b8aec169e10cd29577a08994065f5e9da6e462a41b4"
+      },
+      "attack-melee": {
+       "path": "splat-enemies/creature-022/attack-melee.glb",
+       "byteLength": 29608,
+       "sha256": "f61f2adf85a278f46b405517f33d037c86535e03baed1c28318e72ea52016de8"
+      },
+      "hurt": {
+       "path": "splat-enemies/creature-022/hurt.glb",
+       "byteLength": 14684,
+       "sha256": "a65ee15c0e9a82592b0461834da799bfc9db2d2f32fbabea13567fe4d762849e"
       }
      },
      "palette": [
@@ -198546,6 +198736,21 @@
        "path": "splat-enemies/creature-023/walk.glb",
        "byteLength": 91360,
        "sha256": "b3d4902e09c6f416c8164bc7cc97a26cccf385692051b8d660a29a94316e9b8e"
+      },
+      "idle": {
+       "path": "splat-enemies/creature-023/idle.glb",
+       "byteLength": 43152,
+       "sha256": "e1c5645983a3bbf4400571370dca0c7a8e63d7d95ab99bc6222f5d61fed8ee35"
+      },
+      "attack-melee": {
+       "path": "splat-enemies/creature-023/attack-melee.glb",
+       "byteLength": 18856,
+       "sha256": "74c0a59fce32a96aab60aa27faece5210708b60115f57f95d118b8da422c475f"
+      },
+      "hurt": {
+       "path": "splat-enemies/creature-023/hurt.glb",
+       "byteLength": 11024,
+       "sha256": "b015be00941e4ad5fc7b214fe66475fa90b0bcf2e97381fd1789e4dfd260b079"
       }
      },
      "palette": [
@@ -198987,6 +199192,16 @@
        "path": "splat-enemies/creature-034/walk.glb",
        "byteLength": 24156,
        "sha256": "b632b607d60610cff8fd6f9ffd95164ccd61b9efc15d317fac8fa5ccab9d5aff"
+      },
+      "attack-melee": {
+       "path": "splat-enemies/creature-034/attack-melee.glb",
+       "byteLength": 26032,
+       "sha256": "0ac58f1e10eb05f17cdfff530be8d4e96c35babcd29862a22d8455c11c1a30d5"
+      },
+      "hurt": {
+       "path": "splat-enemies/creature-034/hurt.glb",
+       "byteLength": 21260,
+       "sha256": "e6256f8525178b4fc210e6ed4770fb93deacd875c1ea2496da25af7539254658"
       }
      },
      "palette": [
@@ -199333,6 +199548,16 @@
        "path": "splat-enemies/creature-040/walk.glb",
        "byteLength": 24176,
        "sha256": "4ebb4ed876b6231bfe6282217c2d6f12dffd33b4e3d8f2eb21eed34c45fd8466"
+      },
+      "attack-melee": {
+       "path": "splat-enemies/creature-040/attack-melee.glb",
+       "byteLength": 25844,
+       "sha256": "1e5be68bca4926731f70e5cfa68fce1579ceeddca4321c31200d7153a37a5725"
+      },
+      "hurt": {
+       "path": "splat-enemies/creature-040/hurt.glb",
+       "byteLength": 21068,
+       "sha256": "fa7e4760d3c713ecbd2a67420ea6f752f8f003cfe3b2b9743483b63aeacebeef"
       }
      },
      "palette": [
@@ -199679,6 +199904,16 @@
        "path": "splat-enemies/creature-041/walk.glb",
        "byteLength": 107540,
        "sha256": "4062cf084eb547d53ac6214c7dc9f416e540c384e83634e4999797d008ff6233"
+      },
+      "attack-melee": {
+       "path": "splat-enemies/creature-041/attack-melee.glb",
+       "byteLength": 81240,
+       "sha256": "df58351f93be96ead163e1adc5c4212d1c4602f30b9ef513de3bd4bcac37305f"
+      },
+      "hurt": {
+       "path": "splat-enemies/creature-041/hurt.glb",
+       "byteLength": 66392,
+       "sha256": "ad093d8eff8e9bb422ffb5147f255f7734cd2a0d1379c040f5ad73316b5cafd6"
       }
      },
      "palette": [
@@ -200595,6 +200830,16 @@
        "path": "splat-enemies/creature-042/walk.glb",
        "byteLength": 40988,
        "sha256": "8e1a81988bdada0d8551ebd53d00fb2b8a9ee0a4e176841597b4c90a51cfc5f2"
+      },
+      "attack-melee": {
+       "path": "splat-enemies/creature-042/attack-melee.glb",
+       "byteLength": 37200,
+       "sha256": "e45a685da41234f55be524cc7f1786fc7122b4c282868a387cb82539d6474f77"
+      },
+      "hurt": {
+       "path": "splat-enemies/creature-042/hurt.glb",
+       "byteLength": 30412,
+       "sha256": "97b1abe56a8796e7e32962757fed2e6c16bac085f8d589cfb504b1ecbe6055ee"
       }
      },
      "palette": [
@@ -201727,7 +201972,7 @@
       "idle": {
        "path": "splat-enemies/creature-202/idle.glb",
        "byteLength": 36108,
-       "sha256": "f0e9d1d2c8408adefd12f13416fd1c11c79297a2182432a0c0c6b089366cd9ab"
+       "sha256": "165e1648d764d07cad78ac90629640aed9336e48fd35135a0040fa526b1a2936"
       }
      },
      "palette": [
@@ -202345,7 +202590,7 @@
       "idle": {
        "path": "splat-enemies/creature-203/idle.glb",
        "byteLength": 36108,
-       "sha256": "d1df73c5207133d395c979a27f657d953b7c5bbe223faae721f2458e2116b519"
+       "sha256": "c8f8214c3f569b7db35fff9d8517bbcdb1a6bfbd2dde297195e8f36e5e48f23d"
       }
      },
      "palette": [
@@ -202962,8 +203207,8 @@
       },
       "idle": {
        "path": "splat-enemies/creature-204/idle.glb",
-       "byteLength": 36124,
-       "sha256": "cfd2185a493d97a6cf4a78c4dda2c0e4cb213f474dd65f01a678538c0b551051"
+       "byteLength": 36128,
+       "sha256": "1e39d754a906d19f795cb83d3c7e87a8ef34ec4417ba7c2d8579927cbc9f98de"
       }
      },
      "palette": [
@@ -203527,8 +203772,8 @@
       },
       "idle": {
        "path": "splat-enemies/creature-205/idle.glb",
-       "byteLength": 36116,
-       "sha256": "081ca1a684202518cd2e4c2aee52e7b23677859c86f2e298cce2ac3284f500aa"
+       "byteLength": 36120,
+       "sha256": "1e62b518fea42fdfecf2f73d8b1410307c17168c6f2de11f8658a1160aff5595"
       }
      },
      "palette": [
@@ -204093,7 +204338,7 @@
       "idle": {
        "path": "splat-enemies/creature-206/idle.glb",
        "byteLength": 36096,
-       "sha256": "de04c2dd8f179dfb5b4cc7c8c54ed3cc08b6d3694e6aec0a14341781aa203873"
+       "sha256": "3f02a20b1413424a0e05142bf3bc072ed9a939909ab6ca9b91b84c7e1c0de1e7"
       }
      },
      "palette": [
@@ -204695,8 +204940,8 @@
       },
       "idle": {
        "path": "splat-enemies/creature-207/idle.glb",
-       "byteLength": 36128,
-       "sha256": "f7d6e3cdf101040dd1a24ea6c01eae6aced46fb16309eddbbaa6cde8573b373c"
+       "byteLength": 36132,
+       "sha256": "16cf96ea079bc062f03716685b29ddeaeee10b5f56f781009e5d8811453de683"
       }
      },
      "palette": [
@@ -205298,8 +205543,8 @@
       },
       "idle": {
        "path": "splat-enemies/creature-208/idle.glb",
-       "byteLength": 36116,
-       "sha256": "ca121093e5594a2e34b936df9c896874b383ca456309df947e0e5c636812ddef"
+       "byteLength": 36120,
+       "sha256": "f286bd88d5e8a15c2a1ff35bc149ad6788d229520bb3c227e30b306ecbcaea0a"
       }
      },
      "palette": [

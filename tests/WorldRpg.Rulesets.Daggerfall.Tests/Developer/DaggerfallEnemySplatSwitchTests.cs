@@ -127,22 +127,31 @@ public sealed class DaggerfallEnemySplatSwitchTests
     public void A_creature_on_its_own_rig_plays_its_own_clips_unfitted_and_lies_as_its_classic_corpse_without_a_death_clip()
     {
         DaggerfallSplatEnemies enemies = Art().SplatEnemies!;
-        // The Rat (mobile 0) is on its own skeleton with only its walk: no Mixamo pack binds to it and nothing is fitted.
+        // The Rat (mobile 0) is on its own skeleton with its own walk, idle, bite and flinch (#11342): no Mixamo pack binds to it
+        // and nothing is fitted.
         DaggerfallSplatEnemy rat = enemies.Characters["creature-000"];
         Assert.Equal("creature-000", enemies.Resolve(0, null));
-        Assert.Equal(["walk"], rat.Clips!.Keys);
+        Assert.Equal(["attack-melee", "hurt", "idle", "walk"], rat.Clips!.Keys.Order(StringComparer.Ordinal));
         AnimationRecorder animation = AnimationRecorder.Create();
-        animation.Clips = [new("walk", "walk", 2F, true, 1)];
+        animation.Clips = [.. rat.Clips.Keys.Select((clip, at) => new AnimationClipInfo(clip, clip, 2F, true, (uint)at + 1))];
         using DaggerfallEnemySplatSwitch sw = Switch(enemies, animation);
 
         Assert.NotNull(sw.Show(500, 50, 0, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
         sw.Publishing();
         sw.Settle();
-        Assert.Equal(rat.Clips["walk"].Path, Assert.Single(animation.OpenedPackPaths));
-        Assert.Single(animation.JointNameBindings);
+        Assert.Equal(rat.Clips.Values.Select(clip => clip.Path).Order(StringComparer.Ordinal), animation.OpenedPackPaths.Order(StringComparer.Ordinal));
+        Assert.Equal(rat.Clips.Count, animation.JointNameBindings.Count);
         Assert.Empty(animation.Fits);
-        // It rests and moves in its walk, the only clip it has.
-        Assert.Equal(("walk", AnimationLoopMode.Repeat), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
+        // It rests in its idle, moves in its walk, strikes in its bite and flinches in its own clips.
+        Assert.Equal(("idle", AnimationLoopMode.Repeat), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
+        foreach ((ActorActivityKind kind, string clip) in new[] { (ActorActivityKind.Move, "walk"), (ActorActivityKind.Strike, "attack-melee"),
+                     (ActorActivityKind.Flinch, "hurt") })
+        {
+            Assert.NotNull(sw.Show(500, 50, 0, null, null, Doing(kind, 1), false, null, null));
+            sw.Publishing();
+            sw.Settle();
+            Assert.Equal(clip, animation.Playbacks[^1].Clip);
+        }
 
         // Defeated, it has no death clip of its own, so it draws its classic corpse.
         Assert.Null(sw.Show(500, 50, 0, null, null, Doing(ActorActivityKind.Dead, 1), true, null, null));

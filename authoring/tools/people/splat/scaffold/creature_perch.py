@@ -21,7 +21,7 @@ inverse binds as creature_to_glb.py writes them):
 - ID-landing.glb (`landing`): from the beat into the folded pose, eased out over landing_seconds.
 and lists them in OUT_DIR's ID.glb.json clips, where ready.json takes a final's clips from. Run it again after
 creature_to_glb.py rewrites a creature's GLB, since that writes the report anew and the packs follow its walk.
-A world turn at a bone is put in its own frame through its parent's rest (creature_idle.py's way), so a bent chain turns the
+A world turn at a bone is put in its own frame through its parent's rest (creature_actions.py's way), so a bent chain turns the
 same world way. A leg drawn raised in flight (the harpy's tucked left leg, the imp's bent right one) is planted to stand as
 its other leg does, so both feet are on the floor (Patch, 2026-12-02); see plant().
 """
@@ -29,17 +29,27 @@ import argparse
 import json
 import math
 import struct
-import sys
 from pathlib import Path
 
 import numpy as np
 from scipy.spatial.transform import Rotation as Rot, Slerp
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from creature_idle import accessor, read_glb   # noqa: E402
-
 FPS = 24
 AXES = {'x': np.array([1.0, 0, 0]), 'y': np.array([0, 1.0, 0]), 'z': np.array([0, 0, 1.0])}
+
+
+def read_glb(path):
+    raw = Path(path).read_bytes()
+    jl, = struct.unpack_from('<I', raw, 12)
+    doc = json.loads(raw[20:20 + jl])
+    return doc, raw[20 + jl + 8:]
+
+
+def accessor(doc, blob, i):
+    a = doc['accessors'][i]; v = doc['bufferViews'][a['bufferView']]
+    width = {'SCALAR': 1, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}[a['type']]
+    start = v.get('byteOffset', 0) + a.get('byteOffset', 0)
+    return np.frombuffer(blob[start:start + a['count'] * width * 4], dtype=np.float32).reshape(a['count'], width)
 
 
 def mirror(name):
@@ -225,7 +235,7 @@ def packs(walking, spec):
     }
 
 
-def write(doc, blob, name, t, tracks, walking):
+def write(doc, blob, name, t, tracks, walking, by='creature_perch.py'):
     out_blob = bytearray()
     views, accessors = [], []
 
@@ -253,7 +263,7 @@ def write(doc, blob, name, t, tracks, walking):
         samplers.append({'input': times, 'output': put(values, 'VEC4' if path == 'rotation' else 'VEC3', minmax=path == 'translation'),
                          'interpolation': 'LINEAR'})
         channels.append({'sampler': len(samplers) - 1, 'target': {'node': n, 'path': path}})
-    out = {'asset': {'version': '2.0', 'generator': 'rusty-dagger creature_perch.py', 'extras': {'clip': name, 'from': Path(walking).name}},
+    out = {'asset': {'version': '2.0', 'generator': f'rusty-dagger {by}', 'extras': {'clip': name, 'from': Path(walking).name}},
            'scene': doc.get('scene', 0), 'scenes': doc['scenes'], 'nodes': doc['nodes'], 'skins': [skin],
            'animations': [{'name': name, 'samplers': samplers, 'channels': channels}],
            'accessors': accessors, 'bufferViews': views, 'buffers': [{'byteLength': 0}]}

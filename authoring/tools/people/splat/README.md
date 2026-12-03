@@ -298,7 +298,12 @@ in-place wing beat (flyers), travelling waves (`chain_wave.py`: slaughterfish, l
   The others file their Workbench playable as `09-game/bound/final` (`--from PLAYABLE_DIR` when `work/cNNN/A` has several) and
   get an Engine GLB on their own skeleton (`scaffold/creature_to_glb.py`, 2026-12-01): `ID.glb`, every rig joint under its own
   name (8 to 65), the full ~400k bake (19-20 MB), plus `ID-walking.glb`, a clip pack on the same joints, as a static NPC's clips
-  are; play it with `AssociateAnimationClipPackByJointNames` (Mixamo clips do not fit these rigs). `ready.json` marks them
+  are; play it with `AssociateAnimationClipPackByJointNames` (Mixamo clips do not fit these rigs). Their idle, attack and hurt are
+  more packs on the same joints, `scaffold/creature_actions.py WALKING.glb SPEC.json FINAL_DIR ID`, from a per-creature spec in
+  `work/actions/actions.json` (its `about` says what each clip does): a base pose (rest, the walk looping, or one walk frame),
+  then optional Mixamo motion retargeted as world turns (`from`; bipeds take `fighting-stance-idle` and
+  `sword-and-shield-slash` from the PINOC library on disk), waves, eased keys and moves, all turns about world axes. Rerun
+  `character/dagger-char page` after, so `ready.json` lists them. Flyers and swimmers keep the walk as their idle. `ready.json` marks them
   `creature_rig: true` with `clips`. `ship --glb-only` rewrites the GLB of a creature already filed. All 26 pass the glTF
   validator and rusty-engine's importer (`rusty-asset-import plan`) with 0 diagnostics.
 - **Into the game:** `authoring/tools/people/splat-enemies.py creature-NNN ...` puts a shipped creature in the art pack's
