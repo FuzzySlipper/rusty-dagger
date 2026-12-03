@@ -74,6 +74,49 @@ on the authoring host.
 
 What comes next (back painting, pair check, scaffold, orbit) is the character route on the wiki: `rusty-dagger/splat-characters`.
 
+## Custom-Trained Krea 2 Style LoRA (`rusty-dagger-style-v1-krea2`)
+
+For newer `txt2img` or Stage 2 style passes, a custom house-style LoRA trained on our curated Rusty Dagger character set (`961` images, rank 32, `krea2_raw_bf16`) is available on the shared NAS (`/mnt/den-nas-dev/comfy/models/loras/`) and synced to `gpu-lab`, `den-nimo`, and `den-m5`:
+
+- **LoRA file:** `rusty-dagger-style-v1-krea2.safetensors`
+- **Base inference graph:** `krea2_turbo_fp8_scaled.safetensors`, `qwen3vl_4b_fp8_scaled.safetensors` (`type: krea2`), `qwen_image_vae.safetensors`, `832×1216` (or `1024×1024`), `8` steps, `cfg 1.0`, `euler / simple` (same base nodes as [`front-template.graph.json`](front-template.graph.json)).
+- **Trigger token:** `rd_gouache` (put at the start of the prompt).
+- **Strength sweet spot on Krea 2 Turbo:** **`0.55–0.65` (default `0.60`)**. Do not run at `0.80–1.00` on `krea2_turbo_fp8_scaled`—high strengths overdrive Turbo contrast and crush `#30343b` dark slate backgrounds toward black/teal.
+- **Pose freedom:** At `0.55–0.60`, the LoRA does not force an A-pose when prompted for static, three-quarter, or dynamic stances.
+
+### Recommended `txt2img` recipes
+
+1. **Warm paperback pulp cover (`txt2img`, 1-pass — cleanest default):**
+   - **LoRAs:** `rusty-dagger-style-v1-krea2.safetensors` @ `0.60` + `Retro_Dark_Fantasy_Illustration_krea2_3352765_epoch_8.safetensors` @ `0.35–0.45` (drop `RetroInk` to `0.25` or omit it for softer oil brushwork).
+   - **Prefix:** `rd_gouache, dark_fantasy_illustration. `
+   - **Style cue:**
+     > Painted in the lush, warm tradition of classic 1980s and 1990s paperback pulp fantasy novel cover art: rich dry-brush oil and opaque matte gouache brushwork, painterly tonal modeling with warm luminous skin and weathered fabric and metal textures, subtle soft dark-umber painted edges rather than hard comic-book ink outlines, vivid grounded local pigments, soft even overhead daylight, well-lit expressive face. Plain flat dark slate-grey background, RGB 48,52,59, no floor, no scenery, no cast shadow, no border.
+   - **Avoid in 1-pass `txt2img`:** Do not prompt `"pen-and-ink contour lines"` + `"crosshatching"` alongside `RetroInk >= 0.45` at `denoise = 1.0`—Turbo snaps into thick pure-black comic outlines and flat cartoon faces.
+
+2. **Non-toony ink-wash matte gouache (`txt2img`, 2-pass Krea 2 only — matches existing CMS art with no model swap):**
+   - **Pass 1 (`denoise = 1.0`, no `RetroInk`):** `rusty-dagger-style-v1-krea2.safetensors` @ `0.30–0.55` with a realistic dark-umber ink-and-wash character prompt. Leaving `RetroInk` out of Pass 1 locks realistic adult facial structure, anatomy, and `#30343b` slate.
+   - **Pass 2 (`denoise = 0.38`):** Refine Pass 1 with `rusty-dagger-style-v1-krea2.safetensors` @ `0.60` (pure weathered matte gouache) or `0.60` + `RetroInk` @ `0.35` (crisp fine-umber fold seams and graphic gouache planes without tooniness).
+
+## Pose-Locking with Qwen-Image 2.1 → Styling in Krea 2 (Pure `txt2img` Friendly)
+
+When a project needs exact, repeatable character poses from `txt2img` (for rigging, turnarounds, or matched lineups) before applying a custom Krea 2 style LoRA, run **Qwen-Image 2.1 + Fun ControlNet Union** as Stage 1 and style the output in Krea 2 as Stage 2. This works cleanly out of the box with stock Qwen-Image 2.1 (no Qwen style LoRA required; if a custom Qwen 2.1 LoRA is added later, attach it to the Qwen UNET via `LoraLoaderModelOnly` at `0.50–0.65` on `int8_convrot` without changing the pose-lock wiring).
+
+### Stage 1 — Qwen-Image 2.1 Pose Lock (`832×1216`, 25 steps, `cfg 1.0`)
+
+- **Base models:** `qwen_image_2.1_int8_convrot.safetensors`, `qwen3vl_8b_int8_convrot.safetensors` (`type: qwen_image`), `qwen_image_2.1_vae_bf16.safetensors`, wrapped with `QwenImage21Cache`.
+- **Pure `txt2img` (no sprite or portrait input):** Simply leave `images.image_1` unconnected on `TextEncodeQwenImage21` (`min: 0` reference images).
+- **ControlNet pose-lock wiring** (implemented in [`sprite-anchored-wip/sprite_front.py`](sprite-anchored-wip/sprite_front.py) and [`sprite-anchored-wip/ui-workflows/rusty-concept-apose-poselock-2stage.json`](sprite-anchored-wip/ui-workflows/rusty-concept-apose-poselock-2stage.json)):
+  - Load `qwen_image_2.1_fun_controlnet_union_int8_convrot.safetensors` via `ModelPatchLoader` and attach it through `ZImageFunControlnet` (`model` ← `QwenImage21Cache`, `vae` ← `qwen_image_2.1_vae_bf16`).
+  - **Pose control (`image`):** Use [`sprite-anchored-wip/pose-lock/dwpose-832x1216.png`](sprite-anchored-wip/pose-lock/dwpose-832x1216.png) (`strength = 1.00`, `start_percent = 0.0`, `end_percent = 0.60` for painterly freedom or `0.95` for strict silhouette lock). The DWPose stick figure enforces our canonical 22° arm spread, forward elbow bend, palm-inward curled hands, and parallel hip-width feet with **zero body-proportion bias** across male, female, stocky, robed, or armored builds. Optional depth presets [`xbot-depth-832x1216.png`](sprite-anchored-wip/pose-lock/xbot-depth-832x1216.png) and [`ybot-depth-832x1216.png`](sprite-anchored-wip/pose-lock/ybot-depth-832x1216.png) are bundled when stricter `0°` foot-angle depth lock is needed.
+  - **Background border lock (optional, recommended for clean cutouts):** Pass `inpaint_image` = [`slate-bg-832x1216.png`](sprite-anchored-wip/pose-lock/slate-bg-832x1216.png) and `mask` = `ImageToMask` (`channel: "red"`) of [`xbot-regen-mask-832x1216.png`](sprite-anchored-wip/pose-lock/xbot-regen-mask-832x1216.png) (or `ybot-regen-mask-832x1216.png`) to keep the outer canvas flat `#30343b` slate.
+
+### Stage 2 — Style Pass in Krea 2 Turbo (`img2img`, 8 steps, `cfg 1.0`, `euler / simple`)
+
+Encode Stage 1's output with `qwen_image_vae.safetensors` and denoise with `krea2_turbo_fp8_scaled.safetensors` + your style LoRA stack (e.g. `rusty-dagger-style-v1-krea2.safetensors` @ `0.60`, solo or with `RetroInk` @ `0.35`). **Match Stage 1's style wording to the Stage 2 target** because low-denoise Stage 2 preserves Stage 1's underlying linework:
+
+- **Warm pulp oil/gouache finish:** Prompt Stage 1 for *soft dry-brush oil and opaque matte gouache with zero pen-and-ink outlines or crosshatching*, then run Stage 2 at **`denoise = 0.45–0.48`**.
+- **Crisp ink-wash / tabletop matte gouache finish:** Prompt Stage 1 for *delicate dark-umber pen-and-ink seams and fine fold crosshatching with muted gouache washes*, then run Stage 2 at **`denoise = 0.38`**.
+
 ## Why each part is there
 
 - **Brief, not sprite.** On 2026-11-08 the 24 townspeople were described from their classic frames for the parts-rig

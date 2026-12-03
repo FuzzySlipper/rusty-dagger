@@ -57,7 +57,7 @@ python3 authoring/tools/people/concept/sprite-anchored-wip/sprite_front.py npc-1
   --pose-lock --pronoun She --seeds 7101,7102,7103,7104,7105,7106 --brief "..."
 ```
 
-The same graph is also available as a 1-click stock-ComfyUI browser workflow in [`ui-workflows/rusty-concept-apose-poselock-2stage.json`](ui-workflows/rusty-concept-apose-poselock-2stage.json) (and saved in the `gpu-lab` ComfyUI sidebar).
+The same graph is also available as a 1-click stock-ComfyUI browser workflow in [`ui-workflows/rusty-concept-apose-poselock-2stage.json`](ui-workflows/rusty-concept-apose-poselock-2stage.json) (and saved in the `gpu-lab` ComfyUI sidebar). For pure `txt2img` usage of this pose-lock stage (omitting `images.image_1` on `TextEncodeQwenImage21`) paired with the newer custom-trained Krea 2 LoRA (`rusty-dagger-style-v1-krea2.safetensors`), see [`../README.md`](../README.md#custom-trained-krea-2-style-lora-rusty-dagger-style-v1-krea2).
 
 ## Full 4-View Turnaround (`../turnaround_4view_ph3.py` — Recommended Animated Pipeline)
 
