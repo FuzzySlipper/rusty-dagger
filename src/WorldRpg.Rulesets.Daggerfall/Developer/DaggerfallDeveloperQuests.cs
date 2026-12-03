@@ -7,9 +7,9 @@ namespace WorldRpg.Rulesets.Daggerfall;
 
 /// <summary>
 /// The developer's quest start: the named compiled quest offered as the nearest questgiver's work and accepted, through
-/// the same offer and answer as their dialogue (rusty-dagger #11345).
+/// the same offer and answer as their dialogue, answering the places it chose so they can be travelled to (rusty-dagger #11345).
 /// </summary>
-internal sealed class DaggerfallDeveloperQuests(DaggerfallQuestWork work, DaggerfallNpcRegistry npcs, ActorsState actors, PlayerControlState player)
+internal sealed class DaggerfallDeveloperQuests(DaggerfallQuestWork work, DaggerfallQuestInstances quests, DaggerfallNpcRegistry npcs, ActorsState actors, PlayerControlState player)
     : IDeveloperQuestCommands
 {
     public DebugCommandResult Start(string name)
@@ -30,6 +30,17 @@ internal sealed class DaggerfallDeveloperQuests(DaggerfallQuestWork work, Dagger
             w.WriteNumber("giver", giver.DurableId);
             w.WriteString("offer", text);
             w.WriteString("answer", answer);
+            w.WriteStartArray("places");
+            if (quests.TryGet(identity, out DaggerfallQuestInstanceSave? started))
+                foreach (DaggerfallQuestResourceState place in started!.Resources.Where(r => r.Binding.Kind == DaggerfallQuestResourceBindingKind.Place))
+                {
+                    w.WriteStartObject();
+                    w.WriteString("symbol", place.Symbol);
+                    w.WriteString("site", string.Join(",", place.Binding.Places.Select(site => $"{site.Region}/{site.Index}")));
+                    if (place.Binding.Building is { } building) w.WriteString("building", $"{building.BlockX}/{building.BlockY}/{building.Index}");
+                    w.WriteEndObject();
+                }
+            w.WriteEndArray();
             w.WriteEndObject();
         });
     }

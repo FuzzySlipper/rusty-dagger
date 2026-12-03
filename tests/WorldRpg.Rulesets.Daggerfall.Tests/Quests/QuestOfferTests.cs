@@ -137,6 +137,9 @@ public sealed class QuestOfferTests
         var quest = Assert.Single(session.State.Quests.All);
         Assert.Equal(("N0B21Y14.txt", questor.DurableId), (quest.SourceFile, quest.QuestorId));
         Assert.Equal("the-oracle", quest.Resources.Single(r => r.Symbol == "oracle").SelectedPerson!.CastId);
+        // Its reply names the places it chose, the Oracle's remote temple among them, to travel to.
+        var temple = quest.Resources.Single(r => r.Symbol == "oracletemple").Binding;
+        Assert.Contains($"\"symbol\":\"oracletemple\",\"site\":\"{temple.Places[0].Region}/{temple.Places[0].Index}\"", started.Message);
 
         // The questor now has work under way, so no one here offers more; a waiting offer is answered first.
         Assert.False(commands.Start("N0B21Y14").Succeeded);
