@@ -282,10 +282,12 @@ internal sealed class DaggerfallActorPlacement(ActorsState actors, PlayerControl
         // take that box's underside for floor and stand the new actor inside it.
         SpatialHit floor = spatial.CastRay(above, -Vector3.UnitY, SummonFloorDistance, ReadOnlyMemory<SpatialEntityCollider>.Empty, stepEnvironment);
         if (!floor.Present || floor.StartSolid || floor.Normal.Y <= 0f) return null;
-        // The donor's separation sphere, lowered and shrunk with a smaller body's capsule (the shared one keeps it whole).
+        // The donor's separation sphere, lowered and shrunk with a smaller body's capsule (the shared one keeps it whole). It
+        // shrinks at least as much as it is lowered, so it stays clear of the floor under a body as short as the rat's (#11374).
         CharacterShapeConfig shared = spatial.CurrentController.Shape;
-        SpatialHit clearance = spatial.OverlapCapsule(floor.Point + Vector3.UnitY * (SummonSeparation * MathF.Min(1F, shape.StandingHeight / shared.StandingHeight)),
-            0d, SummonClearanceRadius * MathF.Min(1F, shape.Radius / shared.Radius), colliders, stepEnvironment);
+        float lowered = MathF.Min(1F, shape.StandingHeight / shared.StandingHeight);
+        SpatialHit clearance = spatial.OverlapCapsule(floor.Point + Vector3.UnitY * (SummonSeparation * lowered),
+            0d, SummonClearanceRadius * MathF.Min(lowered, shape.Radius / shared.Radius), colliders, stepEnvironment);
         if (clearance.Present) return null;
         // Actor poses are feet. Admit the entire capsule the actor walks in at its projected center,
         // not only the donor's small separation sphere, before handing this pose to the roster.

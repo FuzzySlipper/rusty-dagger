@@ -41,6 +41,8 @@ public sealed class DaggerfallActorPlacementTests
         internal KeyedRandomFake Random { get; } = KeyedRandomFake.Create(3);
         internal SpatialFake Spatial { get; }
         internal DaggerfallActorPlacement Placement { get; }
+        /// <summary>The capsule the shared controller walks in, which a body's own capsule is sized against.</summary>
+        internal CharacterShapeConfig Shared => _spatial.CurrentController.Shape;
         /// <summary>The team each actor fights for now; the ally's is the player's.</summary>
         internal Dictionary<long, string> Teams { get; } = new() { [Ally] = "player-ally" };
         /// <summary>The actors a quest holds back.</summary>
@@ -171,6 +173,28 @@ public sealed class DaggerfallActorPlacementTests
         Assert.Equal(WorldPoint.From(floor), pose.Position);
         Assert.False(stage.Placement.TrySpawnPose("giant", "test.scope", "giant", new WorldPoint(0f, 0f, 0f), 2f, 6f, out _));
         Assert.False(stage.Placement.TrySpawnPose("none", "test.scope", null, new WorldPoint(0f, 0f, 0f), 2f, 6f, out _));
+    }
+
+    [Fact]
+    public void Every_actor_whose_template_gives_it_a_body_is_placed_on_flat_open_ground()
+    {
+        DaggerfallActorDefinition[] bodied = [.. TestPayload.Definitions.Actors.Values.Where(actor => actor.Capabilities.Body is not null)];
+        Assert.Contains(bodied, actor => actor.Id.Value == "rat");
+        Stage? stage = null;
+        using (stage = new(bodies: id => DaggerfallActorCapsule.For(TestPayload.Definitions.Actors[new DaggerfallActorId(id)].Capabilities.Body, stage!.Shared)))
+        {
+            // Level solid ground everywhere and nothing else: only a query reaching below the floor touches anything.
+            stage.Spatial.FloorHit = request => request.Direction.Y < -.5f
+                ? new SpatialHit { Present = true, Kind = SpatialHitKind.Entity, Point = request.Origin with { Y = 0f }, Normal = Vector3.UnitY, Distance = request.Origin.Y }
+                : default;
+            stage.Spatial.OverlapHit = request => request.Center.Y - request.HalfHeight - request.Radius < 0d
+                ? new SpatialHit { Present = true, Kind = SpatialHitKind.StaticMesh } : default;
+            WorldPoint above = new(0f, DaggerfallActorPlacement.SummonSeparation, 0f);
+
+            string[] unplaced = [.. bodied.Where(actor => !stage.Placement.TrySpawnPose(actor.Id.Value, "test.scope", actor.Id.Value, above, 3f, 6f, out _, SpawnDirection.Any))
+                .Select(actor => $"{actor.Id.Value} {actor.Capabilities.Body}")];
+            Assert.Empty(unplaced);
+        }
     }
 
     [Fact]
