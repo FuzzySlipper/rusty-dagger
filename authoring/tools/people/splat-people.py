@@ -7,7 +7,8 @@ PACKS; the fighters are splat-enemies.py's) and writes:
 
   content/worldrpg/packs/daggerfall.art-replacements/media/splat-people/ID.glb
       each character's skinned-splat GLB, as asset-pipeline wrote it; art never lives in Git, so these ship through the
-      data store (scripts/data-sync.sh ship art)
+      data store (scripts/data-sync.sh ship art). A rerun replaces only these: a character keeps the hybrid body
+      splat-hybrids.py gave it (media/splat-people/hybrid/), and entries it does not write (the 381 bench) stay
   local/data/animations.rpak, at splat-people/NAME.glb
       each clip of PACKS as a clip pack: the PINOC Mixamo export's skeleton, skin and one clip named NAME, without the
       X Bot mesh it is exported with. The exports name their clips alike (Armature.001|Scene), and one character carries
@@ -198,9 +199,12 @@ def pack_animations(payload):
     if CONTAINER.parent.is_symlink() or not os.access(CONTAINER.parent, os.W_OK):
         raise SystemExit(f'{CONTAINER.parent} is linked or read-only: give this checkout a local/data of its own to pack animations.rpak')
     art = payload['artReplacements']
-    stated = {clip['path']: clip['sha256'] for section in ('splatPeople', 'splatEnemies')
-              for clip in [*art[section]['clips'].values(),
-                           *(c for character in art[section]['characters'].values() for c in character.get('clips', {}).values())]}
+    stated = {}
+    for section in ('splatPeople', 'splatEnemies'):
+        for clip in [*art[section]['clips'].values(),
+                     *(c for character in art[section]['characters'].values() for c in character.get('clips', {}).values())]:
+            if stated.setdefault(clip['path'], clip['sha256']) != clip['sha256']:
+                raise SystemExit(f'the art pack states {clip["path"]} twice, as {stated[clip["path"]][:12]} and {clip["sha256"][:12]}')
     held = {}
     if CONTAINER.exists():
         data = CONTAINER.read_bytes()
@@ -288,15 +292,23 @@ def main():
             raise SystemExit(f'{ready["id"]} was not fitted to {", ".join(PACKS[name] for name in packs)}')
     if CONTAINER.parent.is_symlink() or not os.access(CONTAINER.parent, os.W_OK):
         raise SystemExit(f'{CONTAINER.parent} is linked or read-only: give this checkout a local/data of its own to pack animations.rpak')
-    for folder in (MEDIA, ANIMATIONS / CLIP_FOLDER):
-        if folder.exists():
-            shutil.rmtree(folder)
-        folder.mkdir(parents=True)
+    # Only the bodies this writes are replaced: hybrid/ is splat-hybrids.py's and bench/ the 381 bench's, which stay.
+    MEDIA.mkdir(parents=True, exist_ok=True)
+    for body in MEDIA.glob('*.glb'):
+        body.unlink()
+    if (ANIMATIONS / CLIP_FOLDER).exists():
+        shutil.rmtree(ANIMATIONS / CLIP_FOLDER)
+    (ANIMATIONS / CLIP_FOLDER).mkdir(parents=True)
     clips = {}
     for name, file in PACKS.items():
         clip_pack(args.clips / file, name, ANIMATIONS / CLIP_FOLDER / f'{name}.glb', extra)
         clips[name] = entry(ANIMATIONS / CLIP_FOLDER / f'{name}.glb', ANIMATIONS)
-    characters = {}
+    payload_path = PACK / 'payload.json'
+    payload = json.loads(payload_path.read_text())
+    # An entry this does not write (the 381 bench) stays as it is, and a character keeps the hybrid body splat-hybrids.py gave it.
+    before = payload['artReplacements'].get('splatPeople', {}).get('characters', {})
+    written = {ready['id'] for ready in ready_list}
+    characters = {cid: character for cid, character in before.items() if cid not in written}
     for ready in ready_list:
         cid, fit = ready['id'], fits[ready['id']]
         shutil.copyfile(bodies[cid], MEDIA / f'{cid}.glb')
@@ -313,15 +325,20 @@ def main():
             characters[cid]['skirt'] = skirts[cid]
         if marked := eyes(MEDIA / f'{cid}.glb'):
             characters[cid]['eyes'] = marked
-    payload_path = PACK / 'payload.json'
-    payload = json.loads(payload_path.read_text())
+        if 'hybrid' in before.get(cid, {}):
+            characters[cid]['hybrid'] = before[cid]['hybrid']
     payload['artReplacements']['splatPeople'] = {
         'clips': clips, 'walks': list(WALKS), 'skirtWalks': list(SKIRT_WALKS), 'idles': list(IDLES), 'joint': TOP_JOINT,
         'producer': 'PINOC (Viggle): library and generated motions, Mixamo rig', 'license': 'PINOC clip',
-        'characters': characters}
+        'characters': {cid: characters[cid] for cid in [*(c for c in before if c in characters), *(c for c in characters if c not in before)]}}
+    # The splat enemies play this section's walks and idle too (splat-enemies.py BORROWED): they name these packs anew.
+    enemies = payload['artReplacements'].get('splatEnemies', {}).get('clips', {})
+    for name, clip in enemies.items():
+        if clip['path'].startswith(f'{CLIP_FOLDER}/'):
+            enemies[name] = clips[clip['path'].removeprefix(f'{CLIP_FOLDER}/').removesuffix('.glb')]
     pack_animations(payload)
     payload_path.write_text(json.dumps(payload, indent=1, ensure_ascii=False) + '\n')
-    if blind := sorted(cid for cid, character in characters.items() if 'eyes' not in character):
+    if blind := sorted(cid for cid in written if 'eyes' not in characters[cid]):
         print(f'{len(blind)} characters have no eyes marked and will not blink: {", ".join(blind)}')
     print(f'wrote {len(characters)} characters ({sum(1 for c in characters.values() if "skirt" in c)} skirted, '
           f'{sum(1 for c in characters.values() if "eyes" in c)} with eyes), packed the {", ".join(PACKS)} packs '
