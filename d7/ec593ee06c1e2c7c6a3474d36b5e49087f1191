@@ -1,0 +1,13 @@
+scripts/route.py main: FAILED (product): scripts/verify.sh failed
+rusty-dagger verify at d7ec593ee06c1e2c7c6a3474d36b5e49087f1191 FAILED in 31.3 min
+verify on den-nimo, 31.3 min, FAIL: /home/agent/dev/rusty-dagger/local/build/route/main-d7ec593ee06c-20261203T033006/verify.log
+    lane: run 4e9826ef16bf8cc11d45a67daa72aecd of verify on den-nimo at d7ec593ee06c1e2c7c6a3474d36b5e49087f1191 (0 s)
+    lane: tooling took 11 s, peak memory 38 MiB
+    skipped authoring/tools/paper-doll tests: local/art/reference/items is absent; run `dotnet run --project src/Daggerfall.Source.Tool -- export-items`
+    Passed!  - Failed:     0, Passed:    12, Skipped:     0, Total:    12, Duration: 324 ms - WorldRpg.Architecture.Tests.dll (net10.0)
+    Passed!  - Failed:     0, Passed:   540, Skipped:     0, Total:   540, Duration: 12 m 1 s - Daggerfall.Import.Tests.dll (net10.0)
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.PublishedContentDeliveryTests.Refreshed_art_states_the_bytes_it_ships_and_stands_in_only_for_published_classic_media [33 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.PromotedClassicCastIntegrationTests.Shared_fallback_cast_individuals_and_generic_occupant_select_distinct_refreshed_and_splat_visuals [2 s]
+    Failed!  - Failed:     2, Passed:  5124, Skipped:     8, Total:  5134, Duration: 16 m 28 s - WorldRpg.Rulesets.Daggerfall.Tests.dll (net10.0)
+    lane: verify took 1798 s, peak memory 24318 MiB
+    lane: verify failed (exit 1)
