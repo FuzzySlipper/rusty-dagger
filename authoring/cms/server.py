@@ -42,6 +42,8 @@ import people_curation as people_curation_module
 import people_pack as people_pack_module
 from people_pack import PeoplePackStore
 from pipelines import STAGES, stage_row
+import puppet_studio as puppet_studio_module
+from puppet_studio import PuppetStudioHost
 from review_media import revision, stage_assets, stage_info
 import reviews as reviews_module
 from reviews import ReviewStore, Reviews
@@ -97,6 +99,7 @@ class Workspace:
         self.world_appearance = WorldAppearanceStore(library, self.cache)
         self.world_atlas = WorldAtlasStore(library, self.cache, self.locations, self.people_pack)
         self.world_variants = WorldVariantsStore(library, self.cache, self.packs)
+        self.puppet_studio = PuppetStudioHost(library.repo, library.character_root, library.pipeline)
 
     def catalog(self):
         return self.catalog_store.catalog()
@@ -360,6 +363,7 @@ def create_router(workspace: Workspace) -> Router:
     world_appearance_module.register_routes(router, workspace)
     world_atlas_module.register_routes(router, workspace)
     variants_module.register_routes(router, workspace)
+    puppet_studio_module.register_routes(router, workspace.puppet_studio)
     return router
 
 
@@ -417,6 +421,13 @@ class Handler(SimpleHTTPRequestHandler):
 
     def _handle(self, method: str, allow_static: bool = False):
         try:
+            url_path = urlsplit(self.path).path
+            if url_path == "/puppet-studio" or url_path.startswith("/puppet-studio/"):
+                body = None if method in ("GET", "HEAD", "OPTIONS") else self._read_body()
+                response = self.workspace.puppet_studio.proxy(method, self.path, dict(self.headers.items()), body)
+                payload, content_type = response.encode()
+                self.send_data(payload, content_type, response.status, response.headers)
+                return
             body = None if method == "GET" else self._read_body()
             response = self.router.dispatch(method, self.path, body)
             if response is None and allow_static:

@@ -21,6 +21,7 @@ import { BlockSlotsPage } from './pages/BlockSlotsPage';
 import { WorldBlockDetailPage, WorldBlocksListPage } from './pages/WorldBlocksPage';
 import { LocationDetailPage, LocationsListPage } from './pages/LocationsPage';
 import { WorldAtlasPage } from './pages/WorldAtlasPage';
+import { PuppetStudioPage } from './pages/PuppetStudioPage';
 import { ServicePage } from './pages/ServicePage';
 
 interface WorkspaceGitStatus {
@@ -72,6 +73,8 @@ function renderRoute(route: Route) {
       return <LocationDetailPage region={route.region} index={route.index} mode={route.mode} />;
     case 'world-map':
       return <WorldAtlasPage initialRegion={route.region} />;
+    case 'puppet-studio':
+      return <PuppetStudioPage id={route.id} stage={route.stage} />;
     case 'service':
       return <ServicePage />;
   }
@@ -216,6 +219,13 @@ export function App() {
           <div class="nav-group-label">Pipelines</div>
           <a href="#pipelines" data-page="pipelines" aria-current={currentSection === 'pipelines' ? 'page' : undefined}>
             Character stages
+          </a>
+          <a
+            href="#puppet-studio"
+            data-page="puppet-studio"
+            aria-current={currentSection === 'puppet-studio' ? 'page' : undefined}
+          >
+            Puppet Studio
           </a>
           <div class="nav-group-label">System</div>
           <a href="#service" data-page="service" aria-current={currentSection === 'service' ? 'page' : undefined}>

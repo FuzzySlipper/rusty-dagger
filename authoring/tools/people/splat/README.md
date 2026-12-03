@@ -11,10 +11,39 @@ Only the settled route lives here. New or experimental splat work is tried in as
 moves here once it is accepted and runs as a named script, with this page updated in the same change. Attempt scripts never
 go in this folder.
 
+## Unified Puppet Studio Go CLI & CMS Integration
+
+The splat pipeline is integrated into **Puppet Studio** (`../puppet-studio`) and embedded directly inside the Rusty Dagger Authoring CMS (**Pipelines → Puppet Studio**, `#puppet-studio`), targeting `local/art/generated/people/dagger-characters/` directly.
+
+To keep **normal green-path pipeline steps** clearly separated from **optional refinements**, **diagnostic checks**, and **special-handling repair scripts**, invoke work through the Go `puppet splat` CLI (`../puppet-studio/bin/puppet-studio splat ...`):
+
+```sh
+P=../puppet-studio/bin/puppet-studio
+CH=local/art/generated/people/dagger-characters/npc-467
+
+$P splat steps                          # clear 4-tier listing: normal | optional | check | fix
+$P splat status $CH                     # instant native Go check of disk outputs, mannequin gate, and next step
+$P splat run $CH mannequin              # import scaffold.glb into editable Studio orbit/guide/mannequin.json + framing gate
+$P splat run $CH guide                  # render shaded.mp4 & depth.mp4 directly from mannequin.json (--legacy-blender for old path)
+$P splat run $CH clip                   # H3 REF2VA orbit clip (same for init, keys, clay, mesh, rig, bake, bound, walk, publish, ship)
+
+# Optional refinements (only when needed):
+$P splat run $CH r1|graft|hands|csize
+
+# Quantitative diagnostic checks (separate from pipeline):
+$P splat check $CH status|mannequin-gate|bind-drift|bind-stretch|seethrough
+
+# Special-handling / repair scripts (explicitly separated from normal runs):
+$P splat fix $CH rigid-weapon|blade-patch|upper-refit|chest-bones|wrist-move|hip-blend|panel-weights|adopt-weights|leg-gap|leg-trench|joint-needles|hand-islands|eye-mask|layer-clip -- <args...>
+```
+
+- **Studio Mannequins (`mannequin` + `guide`):** Humanoid walkers and static NPCs now default to Puppet Studio's structured `orbit/guide/mannequin.json` (editable in the CMS **Puppet Studio → Lineage → 3. Mannequin** 3D editor with joint dragging, mirror posing, live H3 linear depth preview, safe-frame box, and `img2threejs`-style blockout primitives for antlers/wings/staves/capes). `puppet splat run $CH guide` renders calibrated `shaded.mp4` and `depth.mp4` directly into `02-guide/wip/orbit-guide/<size>/` without needing Blender on `den-m5` (non-humanoid mesh creatures or `--legacy-blender` still use `guided_clip.sh`).
+- **Existing scripts stay runnable:** `static-npc`, `dagger-char`, `bake.sh`, and `bound_run.sh` remain intact as the underlying workers.
+
 ```
 CMS concept (front, back optional)  ──keys, clay, Meshy mesh──▶  02-guide/scaffold/scaffold.glb (rigged clay)
             │                                                          │
-            └──stick-figure guide + H3 REF2VA orbit clip──▶  frames ──▶ bake (cut-outs, cameras, round 0, repaint rings, r1 data)
+            └──Studio mannequin.json + guide + H3 REF2VA clip──▶ frames ──▶ bake (cut-outs, cameras, r0, rings, r1 data)
                                                                        │
                        bound bake held to the scaffold, distilled to the runtime size ──▶ 09-game/bound/final/ID.glb
                                                                        │
