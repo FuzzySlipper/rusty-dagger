@@ -48,6 +48,17 @@ $P splat fix $CH rigid-weapon|blade-patch|upper-refit|chest-bones|wrist-move|hip
 `status` takes the next step after the last one done, so a character made before a step existed is not sent back to it, and a
 shipped character has none; a character guided by the Blender guide needs no mannequin.
 
+The CMS page (**Pipelines → Puppet Studio → Splats Pipeline**) is the same route, through the same planning:
+- every character in dagger-characters with its route (static, walker or creature), its steps done on disk and its next step;
+- Run… on each step, with a dry run that shows the exact command, a GPU picker for static-npc's GPU steps (npc.json `gpu_host` by
+  default, warned when that is the GPU lab), and a ship guard that wants `--said` with Patch's words;
+- the checks and fixes that apply to that route, each with when to use it;
+- the shipped final or the Workbench playable in the splat viewer;
+- its run logs (`runs/splat-*.log`, tailed live). Stop ends the local command; a job already sent to a remote GPU host may go on.
+
+It no longer runs the old fast route (`puppet-studio splat adopt/prep/bake/export`: r0 bake and distil, "very blurry",
+2026-11-22). Folders made by it show read-only, and its bake refuses the GPU lab.
+
 - **Studio Mannequins (`mannequin` + `guide`):** Humanoid walkers and static NPCs now default to Puppet Studio's structured `orbit/guide/mannequin.json` (editable in the CMS **Puppet Studio → Lineage → 3. Mannequin** 3D editor with joint dragging, mirror posing, live H3 linear depth preview, safe-frame box, and `img2threejs`-style blockout primitives for antlers/wings/staves/capes). `puppet splat run $CH guide` renders calibrated `shaded.mp4` and `depth.mp4` directly into `02-guide/wip/orbit-guide/<size>/` without needing Blender on `den-m5` (non-humanoid mesh creatures or `--legacy-blender` still use `guided_clip.sh`). Patch (2026-12-02): this is to become the standard, more controllable and less opaque than Blender, a stick figure if need be; the first new character through it is the test. Check there: that the keyframes (`01-concept/wip/keys-SIZE`, made by `keys` at 1675 px and by the Blender guide step at the guide's framing) sit where Studio's framing puts the figure; the camera (Studio: orthographic, `--pitch`; Blender: eye level, 27-degree lens), which the bake's camera solve and the H3 clip follow; and the lighting (Blender's fixed key and fills ended the orbit's travelling light).
 - **Existing scripts stay runnable:** `static-npc`, `dagger-char`, `bake.sh`, and `bound_run.sh` remain intact as the underlying workers.
 
