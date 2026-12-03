@@ -39,6 +39,13 @@ public readonly record struct EnemySplatDrawn(Appearance Appearance, float Scale
 public readonly record struct SplatHitBox(uint Joint, string Bone, Vector3 Centre, Quaternion Rotation, Vector3 HalfExtents);
 
 /// <summary>
+/// One joint of an arm a figure holds as painted while it rests and moves (a staff painted in hand stays upright instead of
+/// swinging with the clip): the local rotation it holds (its <paramref name="Joint"/>, a ReadJoints index), mixed in by
+/// <paramref name="Weight"/>, 0 to 1.
+/// </summary>
+public readonly record struct SplatHeldJoint(uint Joint, Quaternion Rotation, float Weight);
+
+/// <summary>
 /// How a body lay when it came to rest: each of its joints' placement in its own model space, by joint name, so it is
 /// drawn there again without falling again.
 /// </summary>
@@ -84,6 +91,8 @@ public sealed record EnemySplatFigure(
     public string? TakeOffClip { get; init; }
     /// <summary>A flyer sinking to the floor, played once; its move when it has none.</summary>
     public string? LandClip { get; init; }
+    /// <summary>The arm it holds as painted over its idle and move clips, eased out while it strikes, flinches or dies; none: the clips move every arm.</summary>
+    public IReadOnlyList<SplatHeldJoint>? Held { get; init; }
 }
 
 /// <summary>
@@ -141,6 +150,7 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
             entry.PlayedSequence = 0;
             entry.Skirt = null;
             entry.Lying = false;
+            entry.HoldSent = -1F;
         }
         drawnAs[actor] = id;
         entry.Actor = actor;
@@ -193,6 +203,7 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
         }
         float elapsed = seconds;
         seconds = 0;
+        Hold(elapsed);
         DriveSkirts(elapsed);
         Fall(elapsed);
     }
@@ -424,6 +435,30 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
         return new PosedActorBody(parts, minimum, maximum);
     }
 
+    /// <summary>
+    /// Eases each figure's held arm in while it rests or moves and out while it plays anything else, over its crossfade (a
+    /// figure first drawn holds it at once, and the dead let it go at once), and poses a figure without cloth by it; a figure
+    /// with cloth takes it with its cloth's overrides.
+    /// </summary>
+    private void Hold(float elapsed)
+    {
+        foreach (EnemyInstance entry in shown.Values)
+        {
+            if (entry.Figure.Held is not { Count: > 0 }) continue;
+            bool holds = !entry.Dead && (entry.PlayedClip == entry.Figure.IdleClip || entry.PlayedClip == entry.Figure.MoveClip);
+            float fade = holds ? entry.Figure.CrossfadeSeconds : MathF.Min(entry.Figure.CrossfadeSeconds, .12F);
+            entry.Hold = entry.Dead || entry.HoldSent < 0 || fade <= 0 ? (holds ? 1F : 0F)
+                : Math.Clamp(entry.Hold + (holds ? elapsed : -elapsed) / fade, 0F, 1F);
+            if (entry.Figure.Skirt is not null || entry.Hold == entry.HoldSent) continue;
+            Engine.SetPose(new(entry.Instance, ReadOnlyMemory<TwoBoneIk>.Empty, Held(entry)));
+            entry.HoldSent = entry.Hold;
+        }
+    }
+
+    /// <summary>The figure's held arm as overrides, mixed in as far as it is eased in.</summary>
+    private static JointOverride[] Held(EnemyInstance entry) => entry.Hold <= 0 || entry.Figure.Held is not { } held ? []
+        : [.. held.Select(joint => JointOverride.LocalRotation(joint.Joint, joint.Rotation, joint.Weight * entry.Hold))];
+
     private void DriveSkirts(float elapsed)
     {
         List<(EnemyInstance Entry, JointPose[] Pose)> driven = [];
@@ -448,7 +483,7 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
         if (driven.Count > 1) Parallel.For(0, driven.Count, index => placed[index] = driven[index].Entry.Skirt!.Step(elapsed, driven[index].Pose));
         else if (driven.Count == 1) placed[0] = driven[0].Entry.Skirt!.Step(elapsed, driven[0].Pose);
         for (int index = 0; index < driven.Count; index++)
-            Engine.SetPose(new(driven[index].Entry.Instance, ReadOnlyMemory<TwoBoneIk>.Empty, placed[index]));
+            Engine.SetPose(new(driven[index].Entry.Instance, ReadOnlyMemory<TwoBoneIk>.Empty, (JointOverride[])[.. placed[index], .. Held(driven[index].Entry)]));
     }
 
     public void Dispose()
@@ -490,6 +525,9 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
         internal bool PlayedLoop { get; set; }
         internal uint PlayedSequence { get; set; }
         internal SplatSkirtSheet? Skirt { get; set; }
+        /// <summary>How far its held arm is eased in, 0 to 1, and how far it was when last posed by it (below 0: never).</summary>
+        internal float Hold { get; set; }
+        internal float HoldSent { get; set; } = -1F;
         internal long Actor { get; set; }
         /// <summary>Whether the actor it draws is dead.</summary>
         internal bool Dead { get; set; }

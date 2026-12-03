@@ -36,7 +36,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
     private const string Hybrid = "hybrid";
 
     private readonly Dictionary<(string Id, string Variant), (RenderResource Body, SplatSkirtRig? Skirt, Dictionary<string, string> Clips, SplatHitBox[]? HitBody,
-        string[] Joints, ReadOnlyMemory<AnimationJointInfo> Rig, ReadOnlyMemory<JointPose> RestPose)> bodies = [];
+        string[] Joints, ReadOnlyMemory<AnimationJointInfo> Rig, ReadOnlyMemory<JointPose> RestPose, SplatHeldJoint[]? Held)> bodies = [];
     // The dead's lays a save gave before the crowd that draws them was made.
     private readonly Dictionary<long, SplatLay> lays = [];
     private readonly Dictionary<(string Id, string Variant, string LiveryKey), (Appearance Appearance, EnemySplatFigure Figure, Color? Tint)> characters = [];
@@ -316,7 +316,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
                 ReadOnlyMemory<AnimationJointInfo> rig = engine.ReadJoints(body).ToArray();
                 ReadOnlyMemory<JointPose> rest = engine.SampleModelJointPose(new(body, "", 0, "", 0, 0, false, Unplaced)).ToArray();
                 SplatHitBox[]? hitBody = HitBody(id, enemy, rig.Span);
-                openedBody = (body, skirtRig, boundClips, hitBody, [.. rig.ToArray().Select(joint => joint.Id)], rig, rest);
+                openedBody = (body, skirtRig, boundClips, hitBody, [.. rig.ToArray().Select(joint => joint.Id)], rig, rest, Held(id, enemy, rig.Span, rest.Span));
                 bodies.Add(bodyKey, openedBody);
             }
             catch
@@ -358,6 +358,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
                 PerchClip = Own("perch"),
                 TakeOffClip = Own("take-off"),
                 LandClip = Own("land"),
+                Held = openedBody.Held,
             };
             characters.Add(cacheKey, (appearance, figure, tint));
             return figure;
@@ -367,6 +368,33 @@ internal sealed class DaggerfallEnemySplatSwitch(
             appearance?.Dispose();
             throw;
         }
+    }
+
+    /// <summary>
+    /// The arm it holds as painted, at the rest pose's local turns (the bind pose the staff was painted and bound in), as
+    /// layer_clip.py held it for the bake's previews: the shoulder part way, so it still rides the clip's shrug, the arm,
+    /// forearm and hand wholly. None when it holds no arm; none, said once, when its body lacks one of those joints.
+    /// </summary>
+    private SplatHeldJoint[]? Held(string id, DaggerfallSplatEnemy enemy, ReadOnlySpan<AnimationJointInfo> joints, ReadOnlySpan<JointPose> rest)
+    {
+        if (enemy.HeldArm is not { } side) return null;
+        (string Bone, float Weight)[] arm = [($"{side}Shoulder", .6F), ($"{side}Arm", 1F), ($"{side}ForeArm", 1F), ($"{side}Hand", 1F)];
+        SplatHeldJoint[] held = new SplatHeldJoint[arm.Length];
+        for (int index = 0; index < arm.Length; index++)
+        {
+            string name = $"mixamorig:{arm[index].Bone}";
+            int joint = -1;
+            for (int at = 0; at < joints.Length && joint < 0; at++)
+                if (string.Equals(joints[at].Id, name, StringComparison.Ordinal)) joint = at;
+            if (joint < 0 || joint >= rest.Length || joints[joint].Parent >= rest.Length)
+            {
+                warn($"Splat enemy {id} holds its {side.ToLowerInvariant()} arm, but its body has no posed {name}, so the clips move it.");
+                return null;
+            }
+            Quaternion local = Quaternion.Inverse(rest[(int)joints[joint].Parent].Model.Rotation) * rest[joint].Model.Rotation;
+            held[index] = new SplatHeldJoint((uint)joint, Quaternion.Normalize(local), arm[index].Weight);
+        }
+        return held;
     }
 
     /// <summary>

@@ -27,6 +27,10 @@ internal class AnimationRecorder : DispatchProxy
     internal AnimationJointInfo[] Joints { get; set; } = [];
     /// <summary>Where each of <see cref="Joints"/> stands in its model at rest, which a model sample places in the scene; none puts every joint at its origin.</summary>
     internal System.Numerics.Vector3[] Rest { get; set; } = [];
+    /// <summary>How each of <see cref="Joints"/> is turned in its model at rest; none leaves every joint unturned.</summary>
+    internal System.Numerics.Quaternion[] RestTurns { get; set; } = [];
+    /// <summary>Each instance's pose controls as set, its joint overrides copied.</summary>
+    internal List<AnimationPoseRequest> Poses { get; } = [];
     internal int ReleasedInstances { get; private set; }
     /// <summary>The pose every instance reports it was drawn in; none reports it unposed.</summary>
     internal JointPose[]? Live { get; set; }
@@ -59,17 +63,20 @@ internal class AnimationRecorder : DispatchProxy
         nameof(IAnimationService.UpdateAnimatedMeshMaterialFactors) => Factors((AnimatedMeshMaterialFactorsRequest)args![0]!),
         nameof(IAnimationService.ReadJointPose) => Live is { } live
             ? new AnimationJointPoseResult(live, ReadOnlyMemory<IkChainReach>.Empty, default, 0, true) : default(AnimationJointPoseResult),
-        nameof(IAnimationService.SetPose) or nameof(IAnimationService.SetLayers) => null,
+        nameof(IAnimationService.SetPose) => Record(Poses, Copied((AnimationPoseRequest)args![0]!)),
+        nameof(IAnimationService.SetLayers) => null,
         _ => throw new NotSupportedException(method?.Name),
     };
     /// <summary>Its joints at rest, placed at <paramref name="placement"/>, as a model sample places them.</summary>
     internal ReadOnlyMemory<JointPose> ModelPose(Transform placement) => Joints.Select((_, joint) =>
     {
         System.Numerics.Vector3 local = joint < Rest.Length ? Rest[joint] : default;
-        Transform model = new(local, System.Numerics.Quaternion.Identity, System.Numerics.Vector3.One);
+        Transform model = new(local, joint < RestTurns.Length ? RestTurns[joint] : System.Numerics.Quaternion.Identity, System.Numerics.Vector3.One);
         System.Numerics.Vector3 world = placement.Translation + System.Numerics.Vector3.Transform(local * placement.Scale, placement.Rotation);
         return new JointPose(model, new Transform(world, placement.Rotation, placement.Scale));
     }).ToArray();
+
+    private static AnimationPoseRequest Copied(AnimationPoseRequest pose) => pose with { Overrides = pose.Overrides.ToArray() };
 
     private static object? Record<T>(List<T> list, T request)
     {

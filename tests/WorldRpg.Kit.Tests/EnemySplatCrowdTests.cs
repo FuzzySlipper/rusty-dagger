@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Reflection;
 using Rusty.Engine;
 using WorldRpg.Kit.Actors;
@@ -58,9 +59,46 @@ public sealed class EnemySplatCrowdTests
         }
     }
 
+    /// <summary>
+    /// A figure with a staff painted in hand (#11370: the orc shaman's swung back over his shoulder in the shared run) holds
+    /// that arm from when it is first drawn, through its rest and its move, eases it out over a strike's short fade so the
+    /// strike swings it, back in over its crossfade, and lets it go when it dies.
+    /// </summary>
+    [Fact]
+    public void A_held_arm_holds_through_rest_and_move_and_eases_out_for_a_strike_and_death()
+    {
+        Recorder engine = Recorder.Create();
+        using EnemySplatCrowd crowd = new(() => engine.Service);
+        Quaternion grip = Quaternion.CreateFromAxisAngle(Vector3.UnitX, .5F);
+        EnemySplatFigure figure = new("creature-021", new Appearance(new AppearanceHandle(1), static () => { }),
+            "mage-idle", "run", "attack-melee", "attack-melee-2", "attack-cast", "attack-bow", "hurt", "death", .25F, 1F)
+        { Held = [new(3, grip, .6F), new(4, grip, 1F)] };
+        JointOverride[]? Show(ActorActivityKind kind, uint sequence, float seconds, bool defeated = false)
+        {
+            int before = engine.Poses.Count;
+            crowd.Advance(seconds);
+            crowd.Show(9, 9, figure, new ActorActivity(kind, sequence, 1, 0, 0, 0), defeated);
+            crowd.Publishing();
+            crowd.Settle();
+            return engine.Poses.Count == before ? null : engine.Poses[^1];
+        }
+
+        JointOverride[] first = Show(ActorActivityKind.Idle, 0, 0)!;
+        Assert.Equal([3U, 4U], first.Select(joint => joint.Joint));
+        Assert.Equal([.6F, 1F], first.Select(joint => joint.Weight));
+        Assert.All(first, joint => Assert.Equal(grip, joint.Rotation));
+        Assert.Null(Show(ActorActivityKind.Move, 0, .1F));
+        Assert.Equal(.5F, Show(ActorActivityKind.Strike, 1, .06F)![1].Weight, 3);
+        Assert.Empty(Show(ActorActivityKind.Strike, 1, .1F)!);
+        Assert.Equal(.5F, Show(ActorActivityKind.Idle, 0, .125F)![1].Weight, 3);
+        Assert.Equal(1F, Show(ActorActivityKind.Idle, 0, .2F)![1].Weight, 3);
+        Assert.Empty(Show(ActorActivityKind.Dead, 0, .01F, defeated: true)!);
+    }
+
     public class Recorder : DispatchProxy
     {
         internal List<string> Plays { get; } = [];
+        internal List<JointOverride[]> Poses { get; } = [];
         internal IAnimationService Service { get; private set; } = null!;
 
         internal static Recorder Create()
@@ -80,6 +118,9 @@ public sealed class EnemySplatCrowdTests
                 case nameof(IAnimationService.SetPlayback):
                     AnimationPlaybackRequest play = (AnimationPlaybackRequest)args![0]!;
                     Plays.Add($"{play.Clip} {play.LoopMode}");
+                    return null;
+                case nameof(IAnimationService.SetPose):
+                    Poses.Add(((AnimationPoseRequest)args![0]!).Overrides.ToArray());
                     return null;
                 default:
                     throw new NotSupportedException(method?.Name);

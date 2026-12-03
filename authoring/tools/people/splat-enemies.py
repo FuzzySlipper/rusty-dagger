@@ -8,7 +8,8 @@ Takes characters from ready.json (local/art/generated/people/dagger-characters: 
 
 and its entry in payload.json's artReplacements.splatEnemies.characters, under the People or Creatures record its pipeline
 serves (authoring/cms/links.json: the look content names, npc-017 for pipeline 017): name, role, the classic mobiles it draws for, its
-bodies, the scale it draws at, its clips, its palette, its long skirt, and the boxes it is hit by (splat/gsplat/splat_hit_body.py).
+bodies, the scale it draws at, its clips, its palette, its long skirt, the arm it holds a painted staff in (npc.json rigid_prop:
+held as painted while it rests and moves), and the boxes it is hit by (splat/gsplat/splat_hit_body.py).
 
 A character on the 22 Mixamo body bones plays the section's shared clips, each fitted to its legs (k and A: Hips at
 (k x, A + k y, k z), with the speed a fitted move travels): walk, idle and gentle by the final's own fit (ID-clip-fit.json),
@@ -92,8 +93,8 @@ CREATURES = {
     30: ('Vampire Ancient', 'melee', 1.5), 31: ('Daedra Lord', 'melee', 1.4), 32: ('Lich', 'staff', 1.5),
     33: ('Ancient Lich', 'staff', 1.5), 35: ('Fire Atronach', 'melee', 1.15), 36: ('Iron Atronach', 'melee', 1.35),
     37: ('Flesh Atronach', 'melee', 1.3), 38: ('Ice Atronach', 'melee', 1.3),
-    # shipped 2026-12-02, first sizes for Patch to review: the nymph a villager's, the seducer the other daedra's
-    10: ('Nymph', 'melee', 1.0), 29: ('Daedra Seducer', 'melee', 1.25),
+    # shipped 2026-12-02: the seducer the other daedra's size; the nymph at a villager's read "a bit short" (Patch, #11370)
+    10: ('Nymph', 'melee', 1.2), 29: ('Daedra Seducer', 'melee', 1.25),
     # on their own rigs
     0: ('Rat', 'melee', 2.0), 1: ('Imp', 'melee', 2.0), 3: ('Giant Bat', 'melee', 2.3), 4: ('Grizzly Bear', 'melee', 2.0),
     5: ('Sabertooth Tiger', 'melee', 2.0), 6: ('Spider', 'melee', 1.4), 8: ('Centaur', 'melee', 0.85),
@@ -239,6 +240,9 @@ def main():
         character = {'name': name, 'role': role, 'bindings': bindings, 'bodies': bodies} | ({'scale': scale} if scale != 1.0 else {})
         if animal:
             character['scenery'] = [{'archive': ANIMAL_ARCHIVE, 'record': record} for record in animal['classicRecords']]
+        brief = args.characters / pipeline / '00-brief/npc.json'
+        if brief.exists() and (arm := json.loads(brief.read_text()).get('rigid_prop')):
+            character['heldArm'] = arm
         if own_rig:
             unknown = sorted(set(ready[pipeline]['clips']) - set(OWN_CLIPS) - set(UNPLAYED))
             if unknown:

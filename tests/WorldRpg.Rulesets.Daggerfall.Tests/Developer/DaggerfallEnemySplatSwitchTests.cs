@@ -250,6 +250,36 @@ public sealed class DaggerfallEnemySplatSwitchTests
         Assert.Equal(3, animation.ReleasedAppearances);
     }
 
+    /// <summary>
+    /// The orc shaman, his staff painted in his right hand (#11370: it swung back over his shoulder in the shared run), holds
+    /// that arm as painted while he rests: each joint from the shoulder to the hand at its rest turn within its parent, the
+    /// shoulder part way. The Giant, with no staff painted in hand, is posed by its clips alone.
+    /// </summary>
+    [Fact]
+    public void An_enemy_with_a_staff_painted_in_hand_holds_that_arm_at_its_rest_turns()
+    {
+        DaggerfallSplatEnemies enemies = Art().SplatEnemies!;
+        Assert.Equal("Right", enemies.Characters["creature-021"].HeldArm);
+        Assert.Null(enemies.Characters["creature-016"].HeldArm);
+        AnimationRecorder animation = AnimationRecorder.Create();
+        animation.Clips = Clips(enemies);
+        string[] names = ["Hips", "Spine2", "RightShoulder", "RightArm", "RightForeArm", "RightHand"];
+        animation.Joints = [.. names.Select((name, at) => new AnimationJointInfo($"mixamorig:{name}", at == 0 ? uint.MaxValue : (uint)at - 1))];
+        animation.RestTurns = [.. names.Select((_, at) => Quaternion.CreateFromAxisAngle(Vector3.UnitZ, .1F * at))];
+        using DaggerfallEnemySplatSwitch sw = Switch(enemies, animation);
+
+        Assert.NotNull(sw.Show(500, 50, 21, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
+        Assert.NotNull(sw.Show(501, 51, 16, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
+        sw.Publishing();
+        sw.Settle();
+
+        JointOverride[] held = Assert.Single(animation.Poses).Overrides.ToArray();
+        Assert.Equal([2U, 3U, 4U, 5U], held.Select(joint => joint.Joint));
+        Assert.Equal([.6F, 1F, 1F, 1F], held.Select(joint => joint.Weight));
+        Quaternion within = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, .1F);
+        Assert.All(held, joint => Assert.True(Quaternion.Dot(within, joint.Rotation) > .99999F, $"joint {joint.Joint} turned {joint.Rotation}"));
+    }
+
     [Fact]
     public void Switching_variant_keeps_the_gaussians_drawn_by_an_enemy_without_that_body()
     {

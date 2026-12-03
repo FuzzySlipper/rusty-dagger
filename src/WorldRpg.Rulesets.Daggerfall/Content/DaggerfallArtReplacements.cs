@@ -162,12 +162,13 @@ internal sealed record DaggerfallSplatHitBox(string Joint, Vector3 Centre, Quate
 /// its own clip packs by the name the crowd plays (<paramref name="Clips"/>), which are made on its joints and play unfitted;
 /// its body draws at <paramref name="Scale"/> times its own metres, the size chosen for it in the world. A domestic animal binds
 /// no mobile: it stands in place of the classic scenery flats it states (<paramref name="Scenery"/>, by archive and record).
-/// Each is hit by the boxes on its joints (<paramref name="HitBody"/>), where it is drawn.
+/// Each is hit by the boxes on its joints (<paramref name="HitBody"/>), where it is drawn. One with a staff painted in hand
+/// holds that arm (<paramref name="HeldArm"/>, Left or Right) as painted while it rests and moves.
 /// </summary>
 internal sealed record DaggerfallSplatEnemy(string Name, string Role, IReadOnlyList<DaggerfallSplatEnemyBinding> Bindings,
     IReadOnlyDictionary<string, DaggerfallArtFile> Bodies, IReadOnlyDictionary<string, DaggerfallSplatClipFit> Fits,
     IReadOnlyList<Color> Palette, SplatSkirt? Skirt = null, IReadOnlyDictionary<string, DaggerfallArtFile>? Clips = null, float Scale = 1F,
-    IReadOnlyList<(int Archive, int Record)>? Scenery = null, IReadOnlyList<DaggerfallSplatHitBox>? HitBody = null)
+    IReadOnlyList<(int Archive, int Record)>? Scenery = null, IReadOnlyList<DaggerfallSplatHitBox>? HitBody = null, string? HeldArm = null)
 {
     /// <summary>Whether it has a clip named <paramref name="clip"/> to play.</summary>
     internal bool Plays(string clip) => Clips?.ContainsKey(clip) ?? Fits.ContainsKey(clip);
@@ -1157,7 +1158,8 @@ internal sealed class DaggerfallArtReplacements
                     : null;
                 return new DaggerfallSplatEnemy(character.Value.GetProperty("name").GetString()!,
                     character.Value.GetProperty("role").GetString()!, bindings, bodies, fits, palette, ReadEnemySkirt(character.Name, character.Value), own,
-                    Scale(character.Name, character.Value), scenery, HitBody(character.Name, character.Value));
+                    Scale(character.Name, character.Value), scenery, HitBody(character.Name, character.Value),
+                    character.Value.TryGetProperty("heldArm", out JsonElement arm) ? arm.GetString() : null);
             }, StringComparer.Ordinal);
             return new(clips, splats.GetProperty("joint").GetString()!, splats.GetProperty("producer").GetString()!,
                 splats.GetProperty("license").GetString()!, characters);
