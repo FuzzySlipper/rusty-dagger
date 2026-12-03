@@ -17,7 +17,7 @@ public sealed class DaggerfallPeopleContentTests
         DaggerfallDefinitions definitions = TestPayload.Definitions;
         DaggerfallPeopleSet people = definitions.People;
 
-        Assert.Equal(43, people.Individuals.Count);
+        Assert.Equal(44, people.Individuals.Count);
         Assert.Contains("king-gothryd", people.Individuals.Keys);
         // The political board's seat heads that no classic block places live at homes pinned to one site each: the
         // site places the home block, and a slot home is one of that block's people slots.

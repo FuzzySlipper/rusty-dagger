@@ -78,6 +78,30 @@ public sealed class QuestIndividualAndOfficeBindingTests
     }
 
     [Fact]
+    public void The_Oracle_is_an_unplaced_cast_individual_her_quest_binds_by_name_in_her_own_look()
+    {
+        // N0B21Y14 names The_Oracle and places her at a remote temple: she lives nowhere else, so her cast individual has no
+        // home, and the quest binds her by name to that individual and its look (npc-017, her static splat) (#11345).
+        using var fixture = SourceBackedGuildBankSessionFixture.Create();
+        fixture.Random = SummonRandom.Create();
+        using var game = fixture.Start(fixture.KnightlyProfile);
+        DaggerfallDefinitions definitions = TestPayload.Definitions;
+        DaggerfallCastIndividualDefinition oracle = definitions.People.Individuals["the-oracle"];
+        Assert.Equal(("The Oracle", 301, "npc-017"), (oracle.Name, oracle.FactionId, oracle.Look));
+        Assert.Null(oracle.HomeBlock);
+        long questor = game.State.Npcs.All.First(value => value.Appearance.FactionId == 368).DurableId;
+
+        DaggerfallQuestInstanceSave started = game.State.Quests.Start(new(
+            "oracle:1", "N0B21Y14.txt", "N0B21Y14", DaggerfallQuestLifecycle.Active, null, [], []) { QuestorId = questor, FactionId = 368 });
+
+        DaggerfallQuestResourceState resource = started.Resources.Single(r => r.Symbol == "oracle");
+        Assert.Equal("the-oracle", resource.SelectedPerson!.CastId);
+        Assert.Equal("The Oracle", resource.SelectedPerson.DisplayName);
+        Assert.Equal([DaggerfallPeopleSlots.CastIndividualIdentity(oracle.Id)], resource.Binding.ActorIds);
+        Assert.DoesNotContain(started.Placements, p => p.ResourceSymbol == "oracle" && p.AutomaticHome);
+    }
+
+    [Fact]
     public void Visiting_palace_materializes_canonical_cast_individual_and_quest_click_matches_without_duplicate_actor()
     {
         JsonArray root = TestPayload.QuestRecords();

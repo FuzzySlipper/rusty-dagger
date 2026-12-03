@@ -1216,6 +1216,32 @@
       "schedule": "always-stationed"
     },
     {
+      "id": "the-oracle",
+      "family": "cast",
+      "template": "static-npc",
+      "published": false,
+      "displayName": "The Oracle",
+      "genders": [
+        {
+          "gender": "female",
+          "weight": 1
+        }
+      ],
+      "race": null,
+      "factionId": 301,
+      "naming": "designated",
+      "harm": "protected",
+      "interaction": "full-dialogue",
+      "visual": {
+        "archive": 183,
+        "record": 15
+      },
+      "look": "npc-017",
+      "home": null,
+      "familyId": null,
+      "schedule": "always-stationed"
+    },
+    {
       "id": "the-squid",
       "family": "cast",
       "template": "static-npc",
