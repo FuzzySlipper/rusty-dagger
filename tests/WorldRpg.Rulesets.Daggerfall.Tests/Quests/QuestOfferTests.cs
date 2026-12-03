@@ -1,4 +1,6 @@
 using Rusty.Engine;
+using Rusty.Engine.Debugging;
+using WorldRpg.Kit;
 using WorldRpg.Rulesets.Daggerfall.Modules.Interaction;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Presentation;
@@ -107,6 +109,38 @@ public sealed class QuestOfferTests
         Assert.Contains("no longer available", f.Session.State.Quests.AnswerOffer(id, true, false));
         Assert.Null(f.Session.State.Quests.PendingOffer);
         Assert.Empty(f.Session.State.Quests.All);
+    }
+
+    /// <summary>
+    /// The developer's quest.start (#11345) offers the named compiled quest as the nearest questgiver's work and accepts it,
+    /// through the dialogue's offer and answer: the Mages Guild's questor gives the Oracle's quest, which binds her; an
+    /// unknown name, or an offer already waiting, starts nothing.
+    /// </summary>
+    [Fact]
+    public void Quest_start_offers_the_named_quest_as_the_nearest_questgivers_work_and_accepts_it()
+    {
+        using var f = SourceBackedGuildBankSessionFixture.Create();
+        f.Random = SummonRandom.Create();
+        using var session = f.Start(f.MagesProfile);
+        var questor = Assert.Single(session.State.Npcs.All, npc => npc.Kind == DaggerfallNpcKind.Static
+            && npc.Presence == DaggerfallNpcPresence.Active && npc.Services.Contains("quests"));
+        var commands = session.Commands<IDeveloperQuestCommands>();
+
+        DebugCommandResult unknown = commands.Start("N0NOSUCH");
+        Assert.False(unknown.Succeeded);
+        Assert.Contains("N0NOSUCH", unknown.Message);
+        Assert.Empty(session.State.Quests.All);
+
+        DebugCommandResult started = commands.Start("N0B21Y14");
+        Assert.True(started.Succeeded, started.Message);
+        Assert.Null(session.State.Quests.PendingOffer);
+        var quest = Assert.Single(session.State.Quests.All);
+        Assert.Equal(("N0B21Y14.txt", questor.DurableId), (quest.SourceFile, quest.QuestorId));
+        Assert.Equal("the-oracle", quest.Resources.Single(r => r.Symbol == "oracle").SelectedPerson!.CastId);
+
+        // The questor now has work under way, so no one here offers more; a waiting offer is answered first.
+        Assert.False(commands.Start("N0B21Y14").Succeeded);
+        Assert.Single(session.State.Quests.All);
     }
 
     [Fact]

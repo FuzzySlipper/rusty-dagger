@@ -42,6 +42,17 @@ internal sealed partial class DaggerfallQuestInstances
     internal DaggerfallQuestOfferSave PreparePoliticalOffer(long provider, DaggerfallNpcSite site, int faction, DaggerfallPoliticalPlay play) =>
         PendingOrFree(provider) ?? PrepareOffer(provider, site, faction, DaggerfallPoliticalQuests.SourceFile(play.Kind), play);
 
+    /// <summary>
+    /// Prepares the compiled quest of <paramref name="sourceFile"/> as this provider's offer in place of their own choice (the
+    /// developer's quest.start), when nothing is offered already and its program can run, as an ordinary offer's must.
+    /// </summary>
+    internal DaggerfallQuestOfferSave PrepareNamedOffer(long provider, DaggerfallNpcSite site, int faction, string sourceFile)
+    {
+        if (PendingOffer is not null) throw new NotSupportedException("Answer the current provider offer first.");
+        _admission?.RequireRunnable(sourceFile);
+        return PendingOrFree(provider) ?? PrepareOffer(provider, site, faction, sourceFile, null);
+    }
+
     private DaggerfallQuestOfferSave? PendingOrFree(long provider)
     {
         if (PendingOffer is { } existing)

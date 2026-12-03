@@ -1904,6 +1904,7 @@ internal sealed partial class DaggerfallSession
                     activeCityGates: () => _sites.Projection.Inputs.CityGates,
                     handleHostilitySignal: HandleHostilitySignalCommand),
                 new DaggerfallBoardInspection(() => PoliticalBoard, () => _time.Calendar, () => Expedition),
+                new DaggerfallDeveloperQuests(QuestWork, State.Npcs, State.Actors, State.PlayerControl),
             ];                                                                                     // Developer
             _roster.BindScheduleStaticSuppression(SuppressedStaticSlotsFor);
             if (restore is not null)

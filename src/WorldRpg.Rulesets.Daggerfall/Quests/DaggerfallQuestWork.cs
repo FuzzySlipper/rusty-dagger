@@ -91,6 +91,9 @@ internal sealed class DaggerfallQuestWork(
     private static DaggerfallCharacterGender Gender(DaggerfallNpc npc) =>
         npc.Appearance.Gender == "Female" ? DaggerfallCharacterGender.Female : DaggerfallCharacterGender.Male;
 
+    /// <summary>Whether this person gives work now, whatever it would be.</summary>
+    internal bool OffersWork(long npcId) => Provider(npcId) is not null;
+
     /// <summary>Whether this person has ordinary work to offer the dialogue now.</summary>
     internal bool HasWork(long npcId)
     {
@@ -121,6 +124,25 @@ internal sealed class DaggerfallQuestWork(
         }
         catch (Exception error) when (error is ArgumentException or NotSupportedException)
         { return "Quest offer unavailable: " + error.Message; }
+    }
+
+    /// <summary>
+    /// Prepares the compiled quest <paramref name="name"/> as this person's work offer, in place of the one they would choose
+    /// (the developer's quest.start): only one who offers work now gives it, with their site and faction. Answers the
+    /// offer's identity, or why there is none.
+    /// </summary>
+    internal (string? Identity, string Text) OfferNamed(long provider, string name)
+    {
+        if (!definitions.QuestSources.Quests.ContainsKey(name + ".txt")) return (null, $"No compiled quest is named {name}.");
+        if (Provider(provider) is not { } context) return (null, "That provider has no work available.");
+        try
+        {
+            quests.PrepareNamedOffer(provider, context.Provider.Site, context.Faction, name + ".txt");
+            var offer = quests.ReadOffer()!;
+            return (offer.Identity, offer.Text);
+        }
+        catch (Exception error) when (error is ArgumentException or NotSupportedException)
+        { return (null, "Quest offer unavailable: " + error.Message); }
     }
 
     /// <summary>Accepts or declines the pending offer, still available only while its giver offers the same work; answers its line.</summary>
