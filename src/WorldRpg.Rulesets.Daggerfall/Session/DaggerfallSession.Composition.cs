@@ -520,7 +520,9 @@ internal sealed partial class DaggerfallSession
                 (attacker, target) => definitions.CreatureFactions.AreAllies(EffectiveActorTeam(attacker), EffectiveActorTeam(target)),
                 actor => authored.GetValueOrDefault(actor)?.Capabilities.Body);                    // Combat: a body strikes from its front
             StrikeFeel = new DaggerfallStrikeFeel(_tuning.Attacks.Strike, _camera, () => _engine.GameplayTime.Read().Rate);
-            _notice = new DaggerfallStationedNotice(_tuning.Notice);
+            _notice = new DaggerfallStationedNotice(_tuning.Notice, (from, direction, most) =>
+                _spatial.CastRay(from, direction, most, _exterior.CharacterEnvironment(assembled.PlayerControl.Motion)) is { Present: true } wall
+                    ? wall.StartSolid ? 0F : (float)wall.Distance : most);                    // Actors: which way open floor runs, through Scene's collision
             _activities = new DaggerfallActorActivities(_tuning.Activity, actors, _random,
                 id => _sites?.Appearances.Select(appearance => appearance.ClassicSprite(id)).FirstOrDefault(sprite => sprite is not null));
             _combat = new DaggerfallCombatRules(_random, actors, equipmentCoordinator, actorInventories.InventoryFor, itemInstances, definitions, authored, targeting, use => skillUses.Record(use),

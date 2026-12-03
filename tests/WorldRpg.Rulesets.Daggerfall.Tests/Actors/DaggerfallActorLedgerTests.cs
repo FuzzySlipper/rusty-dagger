@@ -224,6 +224,11 @@ public sealed class DaggerfallActorLedgerTests
         Assert.DoesNotContain(untouched.ActorLedger, entry => entry.Location?.Kind != ActorLocationKind.OnOverlandBand);
         Assert.Empty(untouched.ActorInventories);
 
+        // A stationed person's facing is the notice's, rebuilt from the player and the walls (#11376): turned, it saves nothing.
+        Assert.Equal(DaggerfallNpcKind.Static, session.State.Npcs.Require(castId).Kind);
+        castLive.ApplyPose(new ActorPose(castLive.Position, 1.2f));
+        Assert.DoesNotContain(DaggerfallSavePayload.Read(session.CaptureSave()).ActorLedger, entry => entry.DurableId == castId);
+
         // R11015-7: Move the CastIndividual, SAVE, RELOAD, then reset back to authored baseline pose/heading,
         // SAVE again, and RELOAD — must self-prune to 0 ledger entries without resurrecting the old moved pose.
         WorldPoint baselineLocal = castLive.Position;
