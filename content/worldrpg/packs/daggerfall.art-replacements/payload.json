@@ -154171,8 +154171,8 @@
       },
       "hybrid": {
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-467.hybrid.glb",
-       "byteLength": 13409912,
-       "sha256": "9ae4d80f4fb0da9c09a4925b99c3b413df4a86342a08f45c1ce60775a0e0ae10"
+       "byteLength": 20374868,
+       "sha256": "b6c511f3ea2ebc7c9f42795be66d6b83e52ce5620b09136142aa9c2c615f14b5"
       }
      },
      "fits": {
@@ -160092,6 +160092,11 @@
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/creature-015.core.glb",
        "byteLength": 1590332,
        "sha256": "57696b6be3912fdbf872e4ca19d70aa6238a35d1c634aab3c0ebf43b4e62f713"
+      },
+      "hybrid": {
+       "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/creature-015.hybrid.glb",
+       "byteLength": 23432748,
+       "sha256": "220ee27ce3d072ef83d5f18f4b441d55a2dd2ad61cce3857711e0094f912a2cb"
       }
      },
      "scale": 1.5,
@@ -162178,6 +162183,11 @@
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/creature-021.core.glb",
        "byteLength": 1923804,
        "sha256": "f2c4bb8f542cdfe84bc348c60722cb90e572a22dea8c3edb2415273de21dc780"
+      },
+      "hybrid": {
+       "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/creature-021.hybrid.glb",
+       "byteLength": 23115436,
+       "sha256": "0b500f575d43a36faa5195eb5d8a78bf84e56e81fbe605fe68432d13da80d551"
       }
      },
      "scale": 1.5,
@@ -166569,6 +166579,11 @@
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/creature-030.core.glb",
        "byteLength": 2001452,
        "sha256": "a91180f313e24fec143aa5e9992515849695e5a4ba2cfad2d55168a3fe4a3b04"
+      },
+      "hybrid": {
+       "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/creature-030.hybrid.glb",
+       "byteLength": 22300764,
+       "sha256": "642d31539008bcb50abedde6936b76247e6b49f8f8ccd55b197ab2a7499d8058"
       }
      },
      "scale": 1.5,
@@ -171039,6 +171054,11 @@
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/creature-035.core.glb",
        "byteLength": 1877720,
        "sha256": "69c12676150d29e624350901ea6b436b3e9051fe34e1c2bbe8d16c56f2bf5820"
+      },
+      "hybrid": {
+       "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/creature-035.hybrid.glb",
+       "byteLength": 22347328,
+       "sha256": "7b348215d1ea881bf107b2780aa43c4d0fcf611bb1ea688c2cc4b94d2908c8ba"
       }
      },
      "scale": 1.15,
@@ -171595,6 +171615,11 @@
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/creature-036.core.glb",
        "byteLength": 1879460,
        "sha256": "cae98f63c8d7a4f5de8d5318c9218ff75874d9e3a230540ec80c47e5f0380bf1"
+      },
+      "hybrid": {
+       "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/creature-036.hybrid.glb",
+       "byteLength": 23537076,
+       "sha256": "1b0ff887aea5db3d9dc15db65f6f419543915de5f56308647657ede4a77f9d34"
       }
      },
      "scale": 1.35,
@@ -172132,6 +172157,11 @@
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/creature-037.core.glb",
        "byteLength": 1813604,
        "sha256": "1008daca945225068ccb34ef721d494fe40e386c391fea3f4ee397aacd0f5abd"
+      },
+      "hybrid": {
+       "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/creature-037.hybrid.glb",
+       "byteLength": 24724472,
+       "sha256": "1a2e3c4a15c7d6e87fa1a54f51b5e722d946b5f2f3283fe78a6afea1525233d0"
       }
      },
      "scale": 1.3,
@@ -188259,6 +188289,11 @@
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/creature-010.core.glb",
        "byteLength": 1547536,
        "sha256": "e6aa164dfc79280edd5209eaea6cfd980f0fbe641ae6eb682dbd0dae9f18f48f"
+      },
+      "hybrid": {
+       "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/creature-010.hybrid.glb",
+       "byteLength": 24897380,
+       "sha256": "3be3af60f7f5393d532f0d66820e22b3221a2634d115ac194058f2de50ccd752"
       }
      },
      "fits": {
@@ -188833,6 +188868,11 @@
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/creature-029.core.glb",
        "byteLength": 1592748,
        "sha256": "5f254505c9de0e091e761a9f468b5e3a37ad425968c734d5019317d36ec6fdf6"
+      },
+      "hybrid": {
+       "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/creature-029.hybrid.glb",
+       "byteLength": 23577724,
+       "sha256": "458313d7ba6948394a549a6188140ed3391981cc3eeb08f424dbd921bdaf40ed"
       }
      },
      "scale": 1.25,
