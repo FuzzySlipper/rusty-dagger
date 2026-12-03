@@ -174,7 +174,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
         if (!splats!.Clips.ContainsKey(clip))
             return DaggerfallDeveloperReplies.Refused($"Unknown enemy clip '{clip}'; available: {string.Join(", ", splats.Clips.Keys.Order(StringComparer.Ordinal))}, or auto.");
         crowd.OverrideClip = clip;
-        return DebugCommandResult.Success($"Splat enemies forced to clip '{clip}' (run enemies.splat-clip auto to resume live combat states).");
+        return DebugCommandResult.Success($"Splat enemies forced to clip '{clip}'; those without it keep their idle (run enemies.splat-clip auto to resume live combat states).");
     }
 
     public DebugCommandResult EnemiesSplatLook(int grid, double coverage, string palette, double poseRate)
@@ -359,6 +359,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
                 TakeOffClip = Own("take-off"),
                 LandClip = Own("land"),
                 Held = openedBody.Held,
+                Clips = openedBody.Clips,
             };
             characters.Add(cacheKey, (appearance, figure, tint));
             return figure;

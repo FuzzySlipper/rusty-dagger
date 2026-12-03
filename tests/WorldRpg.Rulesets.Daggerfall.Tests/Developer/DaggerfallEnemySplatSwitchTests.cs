@@ -305,6 +305,39 @@ public sealed class DaggerfallEnemySplatSwitchTests
         Assert.Same(rat, sw.Show(300, 30, 0, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null)?.Appearance);
     }
 
+    /// <summary>
+    /// A fitted body binds its clips under ids, not names: enemies.splat-clip plays the id it binds the named clip under,
+    /// keeps the idle of one without that clip, and refuses a name no clip has, so the Engine never hears an unbound clip
+    /// (#11356: the raw name faulted the runtime).
+    /// </summary>
+    [Fact]
+    public void A_clip_forced_by_name_plays_the_id_a_fitted_body_binds_it_under()
+    {
+        DaggerfallSplatEnemies enemies = Art().SplatEnemies!;
+        AnimationRecorder animation = AnimationRecorder.Create();
+        animation.Clips = [.. Clips(enemies).Where(clip => clip.Name != "attack-cast").Select(clip => clip with { Id = $"fit/{clip.Name}" })];
+        using DaggerfallEnemySplatSwitch sw = Switch(enemies, animation);
+
+        Assert.False(sw.EnemiesSplatClip("backflip").Succeeded);
+        Assert.True(sw.EnemiesSplatClip("attack-bow").Succeeded);
+        Step(ActorActivityKind.Idle);
+        Assert.Equal(("fit/attack-bow", AnimationLoopMode.Once), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
+        Assert.True(sw.EnemiesSplatClip("run-sword").Succeeded);
+        Step(ActorActivityKind.Idle);
+        Assert.Equal(("fit/run-sword", AnimationLoopMode.Repeat), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
+        Assert.True(sw.EnemiesSplatClip("attack-cast").Succeeded);
+        Step(ActorActivityKind.Idle);
+        Assert.Equal(("fit/combat-idle", AnimationLoopMode.Repeat), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
+        Assert.All(animation.Playbacks, play => Assert.StartsWith("fit/", play.Clip));
+
+        void Step(ActorActivityKind kind)
+        {
+            Assert.NotNull(sw.Show(200, 10, 135, "Male", null, Doing(kind, 0), false, null, null));
+            sw.Publishing();
+            sw.Settle();
+        }
+    }
+
     [Fact]
     public void Combat_states_and_clip_overrides_drive_expected_playback_and_one_shot_restarts()
     {

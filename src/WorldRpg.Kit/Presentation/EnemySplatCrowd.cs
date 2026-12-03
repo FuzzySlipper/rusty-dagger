@@ -93,6 +93,11 @@ public sealed record EnemySplatFigure(
     public string? LandClip { get; init; }
     /// <summary>The arm it holds as painted over its idle and move clips, eased out while it strikes, flinches or dies; none: the clips move every arm.</summary>
     public IReadOnlyList<SplatHeldJoint>? Held { get; init; }
+    /// <summary>
+    /// The clip ids its body binds, by clip name, for a clip forced by name (<see cref="EnemySplatCrowd.OverrideClip"/>): a
+    /// fitted body binds its clips under ids, not names. None: it plays its live states only.
+    /// </summary>
+    public IReadOnlyDictionary<string, string>? Clips { get; init; }
 }
 
 /// <summary>
@@ -117,7 +122,10 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
     private float seconds;
     private bool disposed;
 
-    /// <summary>Optional forced clip name (for developer animation review); null plays live enemy states.</summary>
+    /// <summary>
+    /// Optional forced clip name (for developer animation review), played by the id each figure binds it under; a figure
+    /// without it keeps its idle. Null plays live enemy states.
+    /// </summary>
     public string? OverrideClip { get; set; }
 
     /// <summary>How many enemies the last settled snapshot drew as splats.</summary>
@@ -378,8 +386,9 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
     {
         if (!string.IsNullOrEmpty(OverrideClip))
         {
+            if (figure.Clips is null || !figure.Clips.TryGetValue(OverrideClip, out string? forced)) return (figure.IdleClip, true, 1F, 1);
             bool loopOverride = OverrideClip is "idle" or "combat-idle" or "mage-idle" or "walk" or "gentle" or "run" or "run-sword";
-            return (OverrideClip, loopOverride, OverrideClip == figure.MoveClip ? figure.MoveRate : 1F, 1);
+            return (forced, loopOverride, forced == figure.MoveClip ? figure.MoveRate : 1F, 1);
         }
         if (defeated || activity.Kind == ActorActivityKind.Dead) return (figure.DeathClip, false, 1.1F, 1);
         uint sequence = activity.Sequence;
