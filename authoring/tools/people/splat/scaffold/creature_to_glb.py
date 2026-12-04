@@ -31,14 +31,24 @@ and arms rode its torso, the wraith's blade its head, the sabertooth's jaw its s
 
 Places are the .vsplat's (the rig's bind space, before the body is moved level). A rule takes the Gaussians inside any of its
 boxes whose strongest joint is one of `from` (any joint when it is absent), all the way within the box and easing to none
-over `feather` metres inside its faces; each keeps the rest of its weights in proportion. The clips name the new joints like
-any other (creature_actions.py); a clip that does not leaves them at their rest under their parent.
+over `feather` metres inside its faces; each keeps the rest of its weights in proportion. A rule with `copy` (as
+{"x": X}) moves copies instead, wholly onto `to` and placed at the coordinates it names, and leaves the Gaussians it took
+alone; with `thinner` (as {"y": SIGMA}) only those whose spread along each axis it names is under SIGMA metres, and with
+`lighter` only those whose red, green and blue sum above it. The centaur's spear takes a copy of the shaft the generation
+painted on its flank and tail, set out on the shaft's line, and not the coat strokes or black hair that cross it (#11383).
+The clips name the new joints like any other (creature_actions.py); a clip that does not leaves them at their rest under
+their parent.
 
 --shade (the creature's work/actions/shade.json, which `static-npc ship` passes too) darkens Gaussians a clip turns to the
 camera that the generation left sparse and speckled, as the bear's belly when it rears (#11383): each rule takes Gaussians by
 boxes, `from` and `feather` as a weights rule does and moves their colour `by` of the way to `toward`, less by the feather:
 
     {"about": "...", "shade": [{"boxes": [[[X0, Y0, Z0], [X1, Y1, Z1]], ...], "feather": 0.1, "toward": [R, G, B], "by": 0.8}, ...]}
+
+`toward` "around" instead takes each Gaussian's colour from its `near` (8) nearest Gaussians the rule leaves alone whose
+strongest joint is one of `donors` (`from` when absent), weighted by inverse square distance so the fill keeps the
+gradient across it: for paint the generation laid on a surface where a part lay against it, as the spear shaft drawn along
+the centaur's flank and tail, which stayed on the body once the spear thrust (#11383).
 
 Refuses a rig whose joints or the nodes above them carry a scale away from 1 (the clip's translations would be in other units)
 or a transform above the top joint, and a skin with more than one top joint or over 256 joints.
@@ -51,6 +61,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation as Rot
 
 HERE = Path(__file__).resolve().parent
@@ -137,6 +148,25 @@ def edit_joints(v, skin, spec):
         k = skin['names'].index(rule['to'])
         share = box_share(v['position'], bones, W, skin, rule)
         hit = share > 0
+        if 'copy' in rule:
+            if 'thinner' in rule:
+                turn = Rot.from_quat(v['quat_xyzw']).as_matrix()
+                spread = np.einsum('nij,nj,nij->ni', turn, np.exp(2 * np.asarray(v['log_scale'])), turn) ** .5
+                for axis, most in rule['thinner'].items():
+                    hit &= spread[:, 'xyz'.index(axis)] < most
+            if 'lighter' in rule:
+                hit &= np.asarray(v['color'], np.int64)[:, :3].sum(1) > rule['lighter']
+            rows, n = np.flatnonzero(hit), len(bones)
+            for key, column in v.items():
+                if key not in ('joints', 'bones', 'weights') and isinstance(column, np.ndarray) and len(column) == n:
+                    v[key] = np.concatenate([column, column[rows]])
+            for axis, at in rule['copy'].items():
+                v['position'][n:, 'xyz'.index(axis)] = at
+            bones = np.concatenate([bones, np.full((len(rows), bones.shape[1]), k)])
+            W = np.concatenate([W, np.tile([255.0] + [0.0] * (W.shape[1] - 1), (len(rows), 1))])
+            v['n'] = n + len(rows)
+            moved[rule['to']] = moved.get(rule['to'], 0) + len(rows)
+            continue
         W[hit] *= (1 - share[hit])[:, None]
         have = bones[hit] == k
         slot = np.where(have.any(1), have.argmax(1), W[hit].argmin(1))
@@ -171,12 +201,21 @@ def box_share(position, bones, W, skin, rule):
 
 
 def shade(v, skin, spec):
-    """Darkens the Gaussians spec's rules take (see --shade); returns how many each rule touched."""
+    """Recolours the Gaussians spec's rules take (see --shade); returns how many each rule touched."""
     colour = np.asarray(v['color'], np.float64)
     touched = []
+    position = np.asarray(v['position'])
     for rule in spec['shade']:
-        share = box_share(v['position'], v['bones'], v['weights'], skin, rule)
-        colour += (share * float(rule['by']))[:, None] * (np.asarray(rule['toward'], np.float64) - colour)
+        share = box_share(position, v['bones'], v['weights'], skin, rule)
+        if rule['toward'] == 'around':
+            strongest = v['bones'][np.arange(len(position)), v['weights'].argmax(1)]
+            donors = (share == 0) & np.isin(strongest, [skin['names'].index(n) for n in rule.get('donors', rule['from'])])
+            dist, near = cKDTree(position[donors]).query(position, range(1, int(rule.get('near', 8)) + 1))
+            weight = 1 / np.maximum(dist, 1e-3) ** 2
+            toward = (colour[donors][near] * weight[..., None]).sum(1) / weight.sum(1)[:, None]
+        else:
+            toward = np.asarray(rule['toward'], np.float64)
+        colour += (share * float(rule['by']))[:, None] * (toward - colour)
         touched.append(int((share > 0).sum()))
     v['color'] = np.rint(colour).astype(np.asarray(v['color']).dtype)
     return touched
@@ -304,7 +343,7 @@ def main():
     ap.add_argument('final', type=Path); ap.add_argument('out', type=Path); ap.add_argument('id')
     ap.add_argument('--surface', help="splat_surface_normals.py's npz for this .vsplat: adds _NORMAL and _ALBEDO")
     ap.add_argument('--joints', type=Path, help='joints to add and weights to move (see above): the creature\'s work/actions/joints.json')
-    ap.add_argument('--shade', type=Path, help='Gaussians to darken (see above): the creature\'s work/actions/shade.json')
+    ap.add_argument('--shade', type=Path, help='Gaussians to recolour (see above): the creature\'s work/actions/shade.json')
     a = ap.parse_args()
     man = json.loads((a.final / 'character.json').read_text())
     vs = a.final / man['body']; rig = a.final / man['rig']

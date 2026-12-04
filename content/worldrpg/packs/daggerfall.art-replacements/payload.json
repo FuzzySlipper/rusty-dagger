@@ -194274,8 +194274,8 @@
      "bodies": {
       "gaussians": {
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/creature-008.glb",
-       "byteLength": 1674844,
-       "sha256": "b24ce2e37d1e7a166bb181cbb5ff3aa3d1d66a10c67e89bedd62b4a179a52a3f"
+       "byteLength": 1706256,
+       "sha256": "53b359b6ca483741198f4be9a1bcb67d2bcd5ca5dbd07c67fd585f887da8a3f1"
       }
      },
      "scale": 0.85,
@@ -194283,58 +194283,58 @@
      "clips": {
       "walk": {
        "path": "splat-enemies/creature-008/walk.glb",
-       "byteLength": 80512,
-       "sha256": "888c53f7b6f959578ecc8b3a84a2707f2656b60bf7f47b71882c2b603b26fbb3"
+       "byteLength": 80516,
+       "sha256": "963e38a2f4d4e611e2e743e85f85e507972c02b7af653528db5de6d55a791b73"
       },
       "idle": {
        "path": "splat-enemies/creature-008/idle.glb",
        "byteLength": 36728,
-       "sha256": "41a2e5a5ff8c03236538abc9c2a34be5b7ec58f37308daa56d2953acb8d4b903"
+       "sha256": "29b74eb3a337e64a458d2517a3e6e275fe08a995b0d3e180af3ecc198260694d"
       },
       "attack-melee": {
        "path": "splat-enemies/creature-008/attack-melee.glb",
        "byteLength": 17420,
-       "sha256": "43a1c561d1ae5c2ec52000accb71305644e31ae5c188c972175500ddd03ad611"
+       "sha256": "7432d8c01d77ab49696f05d5def6773e3c14bdd739e8c67d4d626489a272e090"
       },
       "hurt": {
        "path": "splat-enemies/creature-008/hurt.glb",
        "byteLength": 12584,
-       "sha256": "3f2267c01eb33270a6e15a9c5797ff8735df069d55e856fa76706d2081acf0de"
+       "sha256": "4829980ce0ab1374297c52ef27a9a3180b38be8b85e3c7370799c379dc638fe8"
       }
      },
      "palette": [
-      "#10b1d0",
-      "#4d3c3f",
-      "#0d0101",
-      "#331304",
-      "#b005d1",
-      "#d5986f",
-      "#150100",
-      "#5f2f14",
-      "#c67803",
-      "#2f0100",
-      "#706468",
-      "#79442d",
-      "#0807cc",
-      "#fcf8ef",
-      "#f8deb8",
-      "#450201",
-      "#eed004",
-      "#190863",
-      "#b57957",
-      "#9c8b8e",
-      "#200200",
-      "#df0602",
-      "#640801",
-      "#eebb8d",
-      "#c6b5bb",
-      "#491f09",
-      "#13ae01",
-      "#232121",
-      "#975b3c",
+      "#625557",
+      "#11afcb",
+      "#0f0101",
+      "#0908d0",
+      "#f6d9b4",
+      "#bfafb4",
+      "#340501",
+      "#b66b03",
+      "#631100",
+      "#3f2f33",
+      "#ac7150",
+      "#572b14",
+      "#045804",
+      "#17141a",
+      "#b205d2",
+      "#8d7e83",
+      "#cd906a",
+      "#411b08",
+      "#260401",
+      "#eab486",
+      "#940301",
+      "#fbf7ed",
+      "#29d300",
+      "#703e28",
+      "#1a0100",
+      "#19086a",
+      "#7a3c02",
+      "#490201",
+      "#e00603",
       "#000000",
-      "#844202",
-      "#930101"
+      "#8f5437",
+      "#efc403"
      ],
      "hitBody": [
       {
@@ -194948,20 +194948,20 @@
       {
        "joint": "spear",
        "centre": [
-        0.0766,
-        0.0543,
-        0.8048
+        0.0687,
+        -0.027,
+        0.1266
        ],
        "rotation": [
-        0.7086,
-        0.0065,
-        0.7011,
-        0.0788
+        -0.2627,
+        -0.6802,
+        -0.1828,
+        0.6595
        ],
        "half": [
-        0.8924,
-        0.0712,
-        0.0576
+        1.5161,
+        0.061,
+        0.0549
        ]
       }
      ]
