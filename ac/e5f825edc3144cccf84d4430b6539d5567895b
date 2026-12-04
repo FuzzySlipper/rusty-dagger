@@ -1,0 +1,21 @@
+scripts/route.py main: FAILED (product): scripts/verify.sh failed
+rusty-dagger verify at ace5f825edc3144cccf84d4430b6539d5567895b FAILED in 32.0 min
+verify on den-nimo, 32.0 min, FAIL: /home/agent/dev/rusty-dagger/local/build/route/main-ace5f825edc3-20261204T030005/verify.log
+    lane: run e90f380852ef8cbb269f27c3caa67634 of verify on den-nimo at ace5f825edc3144cccf84d4430b6539d5567895b (0 s)
+    lane: tooling took 10 s, peak memory 38 MiB
+    skipped authoring/tools/paper-doll tests: local/art/reference/items is absent; run `dotnet run --project src/Daggerfall.Source.Tool -- export-items`
+    Passed!  - Failed:     0, Passed:    12, Skipped:     0, Total:    12, Duration: 312 ms - WorldRpg.Architecture.Tests.dll (net10.0)
+    Passed!  - Failed:     0, Passed:   542, Skipped:     0, Total:   542, Duration: 12 m 14 s - Daggerfall.Import.Tests.dll (net10.0)
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.GuardContinuitySessionTests.Seeded_exterior_guard_spoke_witnesses_crime_and_promotes_in_place_on_same_entity [6 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.GuardContinuitySessionTests.Mid_pursuit_save_reload_leave_and_return_keeps_sparse_ledger_diff_and_single_watchman [3 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.GuardContinuitySessionTests.Unwitnessed_crime_out_of_gate_guard_sight_spawns_fresh_minted_reinforcements_without_conscripting_met_guard [3 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.QuestIndividualAndOfficeBindingTests.Office_addressed_quest_binds_through_office_holder_tracks_death_succession_and_respects_political_override_in_binding_and_macros [8 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DungeonRetainersTests.Dungeon_entry_holds_road_guards_and_driver_outside_stages_delving_retainers_and_restages_all_on_exit [6 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.EnemyTacticEquivalenceTests.The_legacy_tactic_decides_every_step_as_the_baseline_did [2 m 19 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallQuestActorItemTablesTests.Admitted_pack_preserves_quest_actor_item_rows_and_aliases [< 1 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.PartyHireContractsTests.Friendly_fire_is_never_a_crime_warns_within_tolerance_then_flips_hostile_and_splits_combat_death_from_betrayal [7 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.PublishedContentDeliveryTests.Refreshed_art_states_the_bytes_it_ships_and_stands_in_only_for_published_classic_media [19 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallCatalogContentTests.LoadsTheCompleteDonorCatalogWithTheExplicitHorseGap [1 ms]
+    Failed!  - Failed:    10, Passed:  5127, Skipped:     8, Total:  5145, Duration: 16 m 31 s - WorldRpg.Rulesets.Daggerfall.Tests.dll (net10.0)
+    lane: verify took 1805 s, peak memory 24439 MiB
+    lane: verify failed (exit 1)
