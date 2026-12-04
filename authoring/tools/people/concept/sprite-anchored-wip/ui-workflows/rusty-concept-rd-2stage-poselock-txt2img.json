@@ -7,7 +7,7 @@
     {
       "id": 23,
       "type": "Note",
-      "title": "Dual Custom-RD 2-Stage + Qwen 2.1 Pose-Lock (Pure Txt2Img A-Pose)",
+      "title": "Dual Custom-RD 2-Stage + Qwen 2.1 Pose-Lock (Pure Txt2Img A-Pose \u2014 Soft Warm Pulp, d=0.45)",
       "pos": [
         40,
         -180
@@ -25,7 +25,7 @@
         "text": ""
       },
       "widgets_values": [
-        "POSE-LOCKED PURE TXT2IMG DUAL CUSTOM-RD 2-STAGE WORKFLOW (ZERO THIRD-PARTY LORAS)\n- Stage 1: Qwen-Image 2.1 + rusty-dagger-style-v1-qwen21 @ 0.55 + Fun ControlNet Union DWPose (rusty-poselock-dwpose.png, end=0.60) + #30343b slate border lock.\n- Pure txt2img by default (no sprite/portrait needed); to anchor a face/sprite, drop a LoadImage node into Node 6's image_1 slot.\n- Stage 2: Krea 2 Turbo + rusty-dagger-style-v1-krea2 @ 0.60 at d=0.38. Keep RD-Qwen in 0.50-0.65 and RD-Krea in 0.55-0.65.\n- Edit 'Subject and pose:' in BOTH Node 6 and Node 18 (keep 'rd_gouache' at the start of both)."
+        "POSE-LOCKED PURE TXT2IMG DUAL CUSTOM-RD 2-STAGE WORKFLOW \u2014 SOFT WARM PULP DEFAULTS (ZERO THIRD-PARTY LORAS)\n- Stage 1: Qwen-Image 2.1 + rusty-dagger-style-v1-qwen21 @ 0.55 + Fun ControlNet Union DWPose (rusty-poselock-dwpose.png, end=0.60) + #30343b slate border lock.\n- Pure txt2img by default (no sprite/portrait needed); to anchor a face/sprite, drop a LoadImage node into Node 6's image_1 slot.\n- Stage 2: Krea 2 Turbo + rusty-dagger-style-v1-krea2 @ 0.60, denoise 0.45 (keep RD-Qwen 0.50-0.65 and RD-Krea 0.55-0.65).\n- Edit 'Subject and pose:' in BOTH Node 6 and Node 18 (keep 'rd_gouache' at the start of both)."
       ],
       "color": "#223",
       "bgcolor": "#335"
@@ -349,8 +349,8 @@
         "Node name for S&R": "TextEncodeQwenImage21"
       },
       "widgets_values": [
-        "rd_gouache.\n\nTask: Illustrate a full-length high-resolution classic dark-fantasy RPG character turnaround sheet from scratch, following the exact pose skeleton (22-degree hanging arms, relaxed palm-inward curled hands, straight parallel legs).\n\nSubject and pose: A weathered Breton female ranger in her early thirties with warm fair skin, dark chestnut hair tied back in a practical braid, and alert hazel eyes; wearing a worn moss-green wool tunic under a buckled brown leather brigandine vest, dark charcoal trousers, leather bracers, a plain utility belt, and sturdy mud-scuffed brown leather boots, no weapon, empty hands. Standing straight and symmetric facing directly forward, head level and looking straight ahead, shoulders level. Both arms hang down and slightly away from her sides at about 22 degrees with a clear gap of background between each hand and her hips, elbows softly bent slightly forward, wrists straight, palms facing inward toward her thighs, thumbs pointing forward, fingers together and gently curled in a relaxed hanging hand (nothing held, empty hands, not spread open). Legs straight, feet flat and parallel pointing straight ahead about hip-width apart with a clear gap between the legs from mid-thigh down.\n\nStyle: ART DIRECTION \u2014 VAGRANT STORY & OLD TABLETOP DARK FANTASY PEN-AND-INK CROSSHATCHING WITH MUTED WASH\n\nDraw the character as an accomplished, realistic pen-and-ink dark-fantasy character sheet in the tradition of Akihiko Yoshida (Vagrant Story) and classic 1990s tabletop RPG manuals, finished with weathered opaque muted gouache washes. Lifelike adult proportions and realistic painted facial anatomy, crisp fine dark-umber seams, delicate directional crosshatching inside folds and shadows, clean local pigments without glossy 3D shading.\n\nPresentation: Full-length isolated standing figure on a perfectly flat solid dark slate grey background, RGB 48,52,59. Soft overhead light equal on both sides. No floor, no cast shadow, no border.",
-        "anime, cartoon, thick black comic outlines, cel shading, pixelated, 3D CGI render, glossy airbrush, floor, scenery, border, frame",
+        "rd_gouache.\n\nTask: Paint a full-length high-resolution classic fantasy RPG character turnaround sheet from scratch, following the exact pose skeleton (22-degree hanging arms, relaxed palm-inward curled hands, straight parallel legs).\n\nSubject and pose: A weathered Breton female ranger in her early thirties with warm fair skin, dark chestnut hair tied back in a practical braid, and alert hazel eyes; wearing a worn moss-green wool tunic under a buckled brown leather brigandine vest, dark charcoal trousers, leather bracers, a plain utility belt, and sturdy mud-scuffed brown leather boots, no weapon, empty hands. Standing straight and symmetric facing directly forward, head level and looking straight ahead, shoulders level. Both arms hang down and slightly away from her sides at about 22 degrees with a clear gap of background between each hand and her hips, elbows softly bent slightly forward, wrists straight, palms facing inward toward her thighs, thumbs pointing forward, fingers together and gently curled in a relaxed hanging hand (nothing held, empty hands, not spread open). Legs straight, feet flat and parallel pointing straight ahead about hip-width apart with a clear gap between the legs from mid-thigh down.\n\nStyle: ART DIRECTION \u2014 CLASSIC 1980s/1990s PAPERBACK PULP FANTASY NOVEL COVER PAINTING (SOFT OIL & GOUACHE, NO INK OUTLINES)\n\nPaint purely with lush dry-brush oil and opaque matte gouache brushwork\u2014soft painterly tonal edges, rich warm luminous skin modeling, natural weathered fabric and metal textures, and vivid grounded local pigments. Use NO pen-and-ink outlines, NO black or dark-umber contour linework, and NO crosshatching; let light, shadow and warm painterly value planes define every form naturally. Soft even overhead daylight with a well-lit expressive face.\n\nPresentation: Full-length isolated standing figure on a perfectly flat solid dark slate grey background, RGB 48,52,59. Soft overhead light equal on both sides. No floor, no cast shadow, no border.",
+        "pen and ink, ink outlines, black outlines, dark contour lines, crosshatching, comic book lineart, anime, pixelated, low resolution, 3D CGI render, glossy airbrush, floor, scenery, background props, border, frame",
         1024
       ]
     },
@@ -583,7 +583,7 @@
     {
       "id": 10,
       "type": "SaveImage",
-      "title": "10. [Stage 1] Save Qwen InkWash",
+      "title": "10. [Stage 1] Save Qwen Soft Pulp",
       "pos": [
         970,
         440
@@ -886,7 +886,7 @@
         "Node name for S&R": "CLIPTextEncode"
       },
       "widgets_values": [
-        "rd_gouache.\n\nWeathered 1990s PC fantasy role-playing game character sheet painting: preserve the delicate fine dark-umber ink seams and fold crosshatching of the input image beneath realistic opaque matte gouache colour planes (4 to 6 painted value groups per material), lifelike mature painted facial features, muted grounded pigments, soft even overhead light equal on both sides, no heavy black comic outlines. Plain flat dark slate-grey background, RGB 48,52,59, no floor, no scenery, no cast shadow, no border.\n\nSubject and pose: A weathered Breton female ranger in her early thirties with warm fair skin, dark chestnut hair tied back in a practical braid, and alert hazel eyes; wearing a worn moss-green wool tunic under a buckled brown leather brigandine vest, dark charcoal trousers, leather bracers, a plain utility belt, and sturdy mud-scuffed brown leather boots, no weapon, empty hands. Standing straight and symmetric facing directly forward, head level and looking straight ahead, shoulders level. Both arms hang down and slightly away from her sides at about 22 degrees with a clear gap of background between each hand and her hips, elbows softly bent slightly forward, wrists straight, palms facing inward toward her thighs, thumbs pointing forward, fingers together and gently curled in a relaxed hanging hand (nothing held, empty hands, not spread open). Legs straight, feet flat and parallel pointing straight ahead about hip-width apart with a clear gap between the legs from mid-thigh down."
+        "rd_gouache.\n\nFull-length fantasy RPG character turnaround sheet of A weathered Breton female ranger in her early thirties with warm fair skin, dark chestnut hair tied back in a practical braid, and alert hazel eyes; wearing a worn moss-green wool tunic under a buckled brown leather brigandine vest, dark charcoal trousers, leather bracers, a plain utility belt, and sturdy mud-scuffed brown leather boots, no weapon, empty hands. Standing straight and symmetric facing directly forward, head level and looking straight ahead, shoulders level. Both arms hang down and slightly away from her sides at about 22 degrees with a clear gap of background between each hand and her hips, elbows softly bent slightly forward, wrists straight, palms facing inward toward her thighs, thumbs pointing forward, fingers together and gently curled in a relaxed hanging hand (nothing held, empty hands, not spread open). Legs straight, feet flat and parallel pointing straight ahead about hip-width apart with a clear gap between the legs from mid-thigh down. Faithfully preserve the costume, colours, facial likeness and pose of the input image. Painted in the lush, warm tradition of classic 1980s and 1990s paperback pulp fantasy novel cover art: rich dry-brush oil and opaque matte gouache brushwork, painterly tonal modeling with warm luminous skin and weathered fabric and metal textures, subtle soft dark-umber painted edges rather than hard comic-book ink outlines, vivid grounded local pigments true to each material, soft even overhead daylight, well-lit expressive face. Plain flat dark slate-grey background, RGB 48,52,59, no floor, no scenery, no cast shadow, no border."
       ]
     },
     {
@@ -974,7 +974,7 @@
     {
       "id": 20,
       "type": "KSampler",
-      "title": "20. [Stage 2] Krea RD KSampler (d=0.38, 8 steps)",
+      "title": "20. [Stage 2] Krea RD KSampler (d=0.45, 8 steps)",
       "pos": [
         2290,
         40
@@ -1086,7 +1086,7 @@
         1.0,
         "euler",
         "simple",
-        0.38
+        0.45
       ]
     },
     {
@@ -1823,7 +1823,7 @@
   "groups": [
     {
       "id": 1,
-      "title": "STAGE 1 \u2014 Qwen-Image 2.1 + RD-Qwen LoRA (0.55) + DWPose Lock (Txt2Img)",
+      "title": "STAGE 1 \u2014 Qwen-Image 2.1 + RD-Qwen (0.55) + DWPose Soft Warm Pulp",
       "bounding": [
         10,
         -10,
@@ -1836,7 +1836,7 @@
     },
     {
       "id": 2,
-      "title": "STAGE 2 \u2014 Krea2-Turbo + RD-Krea LoRA (0.60, Pure Custom RD)",
+      "title": "STAGE 2 \u2014 Krea2-Turbo + RD-Krea (0.60) Soft Warm Pulp Finish (d=0.45)",
       "bounding": [
         1370,
         -10,

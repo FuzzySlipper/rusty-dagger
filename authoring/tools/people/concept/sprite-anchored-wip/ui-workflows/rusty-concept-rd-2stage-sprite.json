@@ -7,7 +7,7 @@
     {
       "id": 23,
       "type": "Note",
-      "title": "Dual Custom-RD 2-Stage (Sprite-Anchored Img2Img \u2014 Ink-Wash Matte Gouache)",
+      "title": "Dual Custom-RD 2-Stage (Sprite-Anchored Img2Img \u2014 Soft Warm Pulp Default, d=0.45)",
       "pos": [
         40,
         -180
@@ -25,7 +25,7 @@
         "text": ""
       },
       "widgets_values": [
-        "SPRITE-ANCHORED DUAL CUSTOM-RD 2-STAGE WORKFLOW (ZERO THIRD-PARTY LORAS)\n- Node 1: Load an upscaled classic sprite on an 832x1216 RGB(48,52,59) slate canvas (or 1024x1024 for wide sprites).\n- Stage 1: Qwen-Image 2.1 Edit + rusty-dagger-style-v1-qwen21.safetensors @ 0.55 (keep 0.50-0.65; do NOT run >= 0.80 on int8_convrot).\n- Stage 2: Krea 2 Turbo + rusty-dagger-style-v1-krea2.safetensors @ 0.60 at d=0.38 (keep 0.55-0.65).\n- Edit 'Subject:' in BOTH Node 6 and Node 18; matches rusty-concept-rd-2stage-txt2img.json 1:1 in rendering style."
+        "SPRITE-ANCHORED DUAL CUSTOM-RD 2-STAGE WORKFLOW \u2014 SOFT WARM PULP DEFAULTS (ZERO THIRD-PARTY LORAS)\n- Node 1: Load an upscaled classic sprite on an 832x1216 RGB(48,52,59) slate canvas (or 1024x1024 for wide/seated sprites).\n- Stage 1: Qwen-Image 2.1 Edit + rusty-dagger-style-v1-qwen21.safetensors @ 0.55 (25 steps, cfg 1.0, euler/simple; keep LoRA 0.50-0.65, never >= 0.80).\n- Stage 2: Krea 2 Turbo + rusty-dagger-style-v1-krea2.safetensors @ 0.60, denoise 0.45 (8 steps, cfg 1.0, euler/simple; keep LoRA 0.55-0.65).\n- Edit 'Subject:' in BOTH Node 6 and Node 18; matches rusty-concept-rd-2stage-txt2img.json 1:1 in Soft Warm Pulp finish."
       ],
       "color": "#223",
       "bgcolor": "#335"
@@ -407,8 +407,8 @@
         "Node name for S&R": "TextEncodeQwenImage21"
       },
       "widgets_values": [
-        "rd_gouache.\n\nTask: Redraw a very small classic fantasy RPG sprite as newly illustrated high resolution art. Reconstruct plausible missing detail; do not enlarge or trace the pixel blocks.\n\nInput image: costume, proportions, props and colour-blocking reference. Faithfully preserve the classic sprite's costume, face, hair, colours, held objects and natural static character poise, while opening the shoulders slightly toward the viewer so BOTH arms and BOTH hands are clearly visible in a natural relaxed standing pose (do not hide an arm behind the torso, and do not force a stiff turnaround A-pose).\n\nSubject: Baroness Dh'emka of Lainlyn, a regal poised human medieval baroness in her thirties with warm olive-bronze skin, normal rounded human ears, dark chestnut-brown hair swept up into a braided chignon bound with gold ribbon and a delicate golden beaded circlet across her brow, piercing light blue-green eyes and serene noble expression; wearing a flowing floor-length warm saffron-yellow golden-ochre silk gown with draped golden-embroidered trim along the V-neckline, flowing golden-yellow sleeves and gold-embroidered hem; standing in a graceful three-quarter static standing pose with her shoulders turned slightly open toward the viewer so BOTH flowing sleeves and BOTH hands are clearly visible\u2014her right hand resting lightly against her gown and her left hand emerging gracefully beside her left hip.\n\nStyle: ART DIRECTION \u2014 VAGRANT STORY & OLD TABLETOP DARK FANTASY PEN-AND-INK CROSSHATCHING WITH MUTED WASH\n\nDraw the subject as an accomplished, realistic pen-and-ink dark-fantasy illustration in the tradition of Akihiko Yoshida (Vagrant Story) and classic 1990s tabletop RPG manuals, finished with weathered opaque muted gouache washes. Build a confident underlying fine dark-umber ink drawing with crisp seams, delicate directional crosshatching inside folds and shadows, and opaque local colour washes preserving the sprite's exact colour relationships without glossy 3D shading.\n\nPresentation: Isolated full-length subject matching the classic sprite's framing on a perfectly flat solid dark slate grey background, RGB 48,52,59. No floor, no scenery, no cast shadow, no border.",
-        "anime, cartoon, thick black comic outlines, cel shading, pixelated, 3D CGI render, glossy airbrush, floor, scenery, border, frame",
+        "rd_gouache.\n\nTask: Repaint a very small classic fantasy RPG sprite as newly painted high resolution oil and gouache fantasy art. Reconstruct plausible missing anatomy, facial detail and fabric folds; do not enlarge or trace the pixel blocks.\n\nInput image: costume, proportions, props and colour-blocking reference. Faithfully preserve the classic sprite's costume, face, hair, colours, held objects and natural static character poise, while opening the shoulders slightly toward the viewer so BOTH arms and BOTH hands are clearly visible in a natural relaxed standing pose (do not hide an arm behind the torso, and do not force a stiff turnaround A-pose).\n\nSubject: Baroness Dh'emka of Lainlyn, a regal poised human medieval baroness in her thirties with warm olive-bronze skin, normal rounded human ears, dark chestnut-brown hair swept up into a braided chignon bound with gold ribbon and a delicate golden beaded circlet across her brow, piercing light blue-green eyes and serene noble expression; wearing a flowing floor-length warm saffron-yellow golden-ochre silk gown with draped golden-embroidered trim along the V-neckline, flowing golden-yellow sleeves and gold-embroidered hem; standing in a graceful three-quarter static standing pose with her shoulders turned slightly open toward the viewer so BOTH flowing sleeves and BOTH hands are clearly visible\u2014her right hand resting lightly against her gown and her left hand emerging gracefully beside her left hip.\n\nStyle: ART DIRECTION \u2014 CLASSIC 1980s/1990s PAPERBACK PULP FANTASY NOVEL COVER PAINTING (SOFT OIL & GOUACHE, NO INK OUTLINES)\n\nPaint purely with lush dry-brush oil and opaque matte gouache brushwork\u2014soft painterly tonal edges, rich warm luminous skin modeling, natural weathered fabric and metal textures, and vivid grounded local pigments. Use NO pen-and-ink outlines, NO black or dark-umber contour linework, and NO crosshatching; let light, shadow and warm painterly value planes define every form naturally. Soft even overhead daylight with a well-lit expressive face.\n\nPresentation: Isolated full-length subject matching the classic sprite's framing on a perfectly flat solid dark slate grey background, RGB 48,52,59. No floor, no scenery, no cast shadow, no border.",
+        "pen and ink, ink outlines, black outlines, dark contour lines, crosshatching, comic book lineart, anime, pixelated, low resolution, 3D CGI render, glossy airbrush, floor, scenery, background props, border, frame",
         1024
       ]
     },
@@ -641,7 +641,7 @@
     {
       "id": 10,
       "type": "SaveImage",
-      "title": "10. [Stage 1] Save Qwen InkWash",
+      "title": "10. [Stage 1] Save Qwen Soft Pulp",
       "pos": [
         970,
         440
@@ -944,7 +944,7 @@
         "Node name for S&R": "CLIPTextEncode"
       },
       "widgets_values": [
-        "rd_gouache.\n\nWeathered 1990s PC fantasy role-playing game character painting: preserve the delicate fine dark-umber ink seams and fold crosshatching of the input image beneath realistic opaque matte gouache colour planes (4 to 6 painted value groups per material), lifelike mature painted facial features, muted grounded pigments, no heavy black comic outlines. Plain flat dark slate-grey background, RGB 48,52,59, no floor, no scenery, no border.\n\nSubject: Baroness Dh'emka of Lainlyn, a regal poised human medieval baroness in her thirties with warm olive-bronze skin, normal rounded human ears, dark chestnut-brown hair swept up into a braided chignon bound with gold ribbon and a delicate golden beaded circlet across her brow, piercing light blue-green eyes and serene noble expression; wearing a flowing floor-length warm saffron-yellow golden-ochre silk gown with draped golden-embroidered trim along the V-neckline, flowing golden-yellow sleeves and gold-embroidered hem; standing in a graceful three-quarter static standing pose with her shoulders turned slightly open toward the viewer so BOTH flowing sleeves and BOTH hands are clearly visible\u2014her right hand resting lightly against her gown and her left hand emerging gracefully beside her left hip. Faithfully preserve the costume, colours, facial likeness and poised standing pose of the input image."
+        "rd_gouache.\n\nFull-length fantasy RPG character illustration of Baroness Dh'emka of Lainlyn, a regal poised human medieval baroness in her thirties with warm olive-bronze skin, normal rounded human ears, dark chestnut-brown hair swept up into a braided chignon bound with gold ribbon and a delicate golden beaded circlet across her brow, piercing light blue-green eyes and serene noble expression; wearing a flowing floor-length warm saffron-yellow golden-ochre silk gown with draped golden-embroidered trim along the V-neckline, flowing golden-yellow sleeves and gold-embroidered hem; standing in a graceful three-quarter static standing pose with her shoulders turned slightly open toward the viewer so BOTH flowing sleeves and BOTH hands are clearly visible\u2014her right hand resting lightly against her gown and her left hand emerging gracefully beside her left hip. Faithfully preserve the pose, costume, colours, facial likeness, props and silhouette of the input image. Painted in the lush, warm tradition of classic 1980s and 1990s paperback pulp fantasy novel cover art: rich dry-brush oil and opaque matte gouache brushwork, painterly tonal modeling with warm luminous skin and weathered fabric and metal textures, subtle soft dark-umber painted edges rather than hard comic-book ink outlines, vivid grounded local pigments true to each material, soft even overhead daylight, well-lit expressive face. Plain flat dark slate-grey background, RGB 48,52,59, no floor, no scenery, no cast shadow, no border."
       ]
     },
     {
@@ -1032,7 +1032,7 @@
     {
       "id": 20,
       "type": "KSampler",
-      "title": "20. [Stage 2] Krea RD KSampler (d=0.38, 8 steps)",
+      "title": "20. [Stage 2] Krea RD KSampler (d=0.45, 8 steps)",
       "pos": [
         2290,
         40
@@ -1144,7 +1144,7 @@
         1.0,
         "euler",
         "simple",
-        0.38
+        0.45
       ]
     },
     {
@@ -1490,7 +1490,7 @@
   "groups": [
     {
       "id": 1,
-      "title": "STAGE 1 \u2014 Qwen-Image 2.1 Edit + RD-Qwen LoRA (0.55) Sprite-Anchored",
+      "title": "STAGE 1 \u2014 Qwen-Image 2.1 Edit + RD-Qwen (0.55) Soft Warm Pulp Sprite",
       "bounding": [
         10,
         -10,
@@ -1503,7 +1503,7 @@
     },
     {
       "id": 2,
-      "title": "STAGE 2 \u2014 Krea2-Turbo + RD-Krea LoRA (0.60, Pure Custom RD)",
+      "title": "STAGE 2 \u2014 Krea2-Turbo + RD-Krea (0.60) Soft Warm Pulp Finish (d=0.45)",
       "bounding": [
         1370,
         -10,
