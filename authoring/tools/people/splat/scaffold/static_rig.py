@@ -96,7 +96,7 @@ def turn_stick(fit, deg):
     return fit
 
 
-def stick(J, height, mesh, P=None, prop=None, elbows=None):
+def stick(J, height, mesh, P=None, prop=None, elbows=None, feet=None):
     """stick_fit.py's joints for a figure with no limbs, from the short chain (1.72 m, front +z)."""
     s = 1.72 / height
     p = lambda v: [round(float(x), 3) for x in v]
@@ -127,7 +127,58 @@ def stick(J, height, mesh, P=None, prop=None, elbows=None):
                 ft = P[q].mean(0) * s
                 out[side + 'ank'] = p([ft[0], 0.08, ft[2]])
                 out[side + 'kne'] = p([(0.09 * sx + ft[0]) / 2, hy * 0.53, ft[2] / 2])
-    return {'joints': out, 'source': f'static_rig.py --stick from {mesh}: the short chain\'s Neck, Spine2, Hips and hands, the limbs laid out as for 021'}
+    src = f'static_rig.py --stick from {mesh}: the short chain\'s Neck, Spine2, Hips and hands, the limbs laid out as for 021'
+    if feet is not None and P is None:
+        out, note = clay_stance(out, feet, s, hy)
+        src += note
+    return {'joints': out, 'source': src}
+
+
+def clay_stance(out, P, s, hy):
+    """Stand the stick as the clay stands (npc-018, 2026-12-04). Puppet Studio's mannequin draws the whole orbit-guide body from the
+    stick, where the old Blender guide drew the clay itself; a square stick under a clay turned 30 degrees with a wide, staggered
+    stance gave a clip whose legs the scaffold could not meet (outline IoU 0.70, the bound bake's feet and hands smeared). So the
+    shoulders and hips turn by the clay's own turn (the long axis of its hip and chest bands, seen from above; Meshy builds the
+    body as the painting stands, 018 and 023 both about 28 degrees), and when the clay has two separate feet on the floor (none of
+    its floor band within 3 cm of the middle; a robe's hem is one piece) the ankles go over them, 4 cm behind each foot's middle."""
+    def axis(lo, hi):
+        q = P[(P[:, 1] > lo) & (P[:, 1] < hi)][:, [0, 2]]
+        if len(q) < 50:
+            return None
+        q = q - q.mean(0); w, v = np.linalg.eigh(q.T @ q)
+        if w[-1] < 1.5 * w[0]:
+            return None          # round in plan: no clear side-to-side axis
+        a = np.degrees(np.arctan2(v[1, -1], v[0, -1]))
+        return (a + 90) % 180 - 90
+    H = P[:, 1].max()
+    turns = [t for t in (axis(0.45 * H, 0.52 * H), axis(0.66 * H, 0.73 * H)) if t is not None]
+    note = ''
+    if turns and abs(np.mean(turns)) >= 5 and abs(np.mean(turns)) <= 50:
+        th = float(np.mean(turns)); t = np.radians(-th); c, s_ = np.cos(t), np.sin(t)
+        rot = lambda v: [round(c * v[0] + s_ * v[2], 3), v[1], round(-s_ * v[0] + c * v[2], 3)]
+        for side, sx in (('r', -1), ('l', 1)):
+            for j in ('sho', 'hip', 'kne', 'ank'):
+                out[side + j] = rot(out[side + j])
+            sh, w = np.asarray(out[side + 'sho']), np.asarray(out[side + 'wri'])
+            if w[1] < sh[1] - 0.35 * 1.0:     # a hanging arm: the elbow halfway down it, a little out along the shoulder line
+                side_dir = np.array([c, 0.0, -s_]) * sx
+                out[side + 'elb'] = [round(float(x), 3) for x in (sh + w) / 2 + 0.02 * side_dir]
+            else:
+                out[side + 'elb'] = rot(out[side + 'elb'])
+        note += f'; turned {th:.0f} degrees as the clay stands'
+    fwd = np.array([np.sin(np.radians(-(np.mean(turns) if turns else 0.0))), 0.0, np.cos(np.radians(-(np.mean(turns) if turns else 0.0)))])
+    g = P[P[:, 1] < 0.08 * H / 1.78]
+    if len(g) > 100 and (np.abs(g[:, 0]) < 0.03).mean() < 0.01:
+        for side, sx in (('r', -1), ('l', 1)):
+            q = g[sx * g[:, 0] > 0.02]
+            if len(q) < 20:
+                continue
+            ft = q.mean(0) * s - 0.04 * fwd
+            out[side + 'ank'] = [round(float(ft[0]), 3), 0.08, round(float(ft[2]), 3)]
+            hip = np.asarray(out[side + 'hip'])
+            out[side + 'kne'] = [round(float((hip[0] + ft[0]) / 2), 3), round(hy * 0.53, 3), round(float((hip[2] + ft[2]) / 2), 3)]
+        note += '; ankles over the clay\'s feet'
+    return out, note
 
 
 def main():
@@ -136,6 +187,7 @@ def main():
     ap.add_argument('--height', type=float, default=1.78); ap.add_argument('--tris', type=int, default=50000)
     ap.add_argument('--report')
     ap.add_argument('--stick', help='write the stick-figure joints for guided_clip.sh FIT= here')
+    ap.add_argument('--square-stick', action='store_true', help='the stick square to +z with 021\'s straight legs, as before 2026-12-04 (no clay stance)')
     ap.add_argument('--view-yaw', default='0', help='degrees the paintings are turned from the front, or auto (with --front, --back)')
     ap.add_argument('--front'); ap.add_argument('--back')
     ap.add_argument('--hands', default='front', help="front (held before the body: 021, 017), sides (hanging at the thighs: 023) or "
@@ -304,7 +356,8 @@ def main():
     if a.stick:
         Path(a.stick).write_text(json.dumps(turn_stick(stick(J, a.height, a.mesh, P if a.body_axis else None,
                                                              J[a.prop_hand] if a.prop_hand else None,
-                                                             {h: [float(t) for t in v.split(',')] for h, v in zip(('LeftHand', 'RightHand'), a.elbows.split(';'))} if a.elbows else None),
+                                                             {h: [float(t) for t in v.split(',')] for h, v in zip(('LeftHand', 'RightHand'), a.elbows.split(';'))} if a.elbows else None,
+                                                             None if a.square_stick else P),
                                                        rep['view_yaw']), indent=1) + '\n')
     print(json.dumps(rep))
 
