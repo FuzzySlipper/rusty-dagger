@@ -53,6 +53,9 @@ PY
   echo "guide $SZ: $(ffprobe -v error -count_frames -select_streams v -show_entries stream=nb_read_frames,width -of csv=p=0 $G/$SZ/stick-L11/shaded.mp4) $(ffprobe -v error -count_frames -select_streams v -show_entries stream=nb_read_frames,width -of csv=p=0 $G/$SZ/stick/depth.mp4)" ;;
 clip)
   [ -f $G/prompt.txt ] || { echo "guided_clip.sh: no $G/prompt.txt" >&2; exit 2; }
+  # ref2va_orbit.py adds its frames under ComfyUI's next numbers, so a second clip left the first one's frames beside it and the
+  # bake would take both (npc-018, 2026-12-04: 146 frames, two stances): an earlier clip's frames move aside first
+  FD=$R/$ID/A/guided/$N/frames; if [ -n "$(ls $FD 2>/dev/null)" ]; then PREV=$FD-prev-$(date +%Y%m%d-%H%M%S); mv $FD $PREV && echo "earlier clip frames moved to $PREV"; fi
   if [ -n "${HALO:-}" ]; then   # HALO=den-m5|den-nimo: the same job on a Strix Halo's ComfyUI (slower; int8 text encoder, as NVFP4 needs Blackwell; no lab lock)
     ip=$(case $HALO in den-m5) echo 192.168.1.24 ;; den-nimo) echo 192.168.1.23 ;; *) exit 2 ;; esac); res=$( [ $HALO = den-m5 ] && echo m5-comfy || echo nimo-comfy )
     K=$C/wip/keys-$SZ; SEED=${SEED:-$((610000000 + 10#$(echo ${ID%%-*} | tr -dc 0-9) * 1000))}; mkdir -p $R/$ID/A/guided
