@@ -21,6 +21,16 @@ the hips moving with it, scaled by hip height. `damp` keeps that share of the tu
 `speed` plays it faster, and keys, waves and moves add on top. The library clips are PINOC's free Mixamo exports, the shared
 enemies' sources (splat-enemies.py COMBAT).
 
+A spec's `chains` swing what hangs from a held thing in every clip it makes (the gargoyle's flail, #11378):
+
+     "chains": [{"links": [BONE, ...], "weight": METRES, "damping": PER_SECOND}]
+
+The first link's joint follows the clip's pose; each link is a rod to the next link's joint, and the last a rod of WEIGHT
+metres along its own bone to the middle of what it carries. They hang under gravity and swing as the pose moves the first
+joint (a damped chain of rods, stepped ten times a frame), each link turned the least way from where its bone points in
+the pose to where its rod hangs, then by any turns the clip's waves or keys give it. A loop runs four times and keeps the last, its seam closed by spreading what remains; a
+one-shot starts hanging still and eases back to hanging still over its last quarter, as its keys return to the base.
+
 A clip takes the spec's base unless it names its own. A wave runs CYCLES whole cycles over the clip (so a loop has no seam);
 keys ease from one to the next and start and end at 0, so a one-shot leaves and returns to its base, the idle's. A world turn
 at a bone is put in its own frame through its parent's base pose (parent^-1 * turn * parent * base), so a bent chain turns
@@ -100,6 +110,19 @@ def world_motion(path, span, speed):
             turns[name.removeprefix('mixamorig:')] = Rot.from_matrix(m / np.linalg.norm(m, axis=1, keepdims=True))
     hips = next(n for n, node in enumerate(nodes) if node.get('name') == 'mixamorig:Hips')
     return t, turns, matrices(hips)[:, :3, 3]
+
+
+def least_turns(a, b):
+    """Per frame, the least rotation turning unit vectors a onto unit vectors b."""
+    a, b = np.broadcast_to(a, np.shape(b)), np.asarray(b)
+    axis = np.cross(a, b)
+    sin = np.linalg.norm(axis, axis=-1, keepdims=True)
+    angle = np.arctan2(sin[:, 0], np.einsum('ij,ij->i', a, b))
+    # Opposite vectors turn half a turn about any axis square to them.
+    flat = sin[:, 0] < 1e-9
+    side = np.where(np.abs(a[:, :1]) < 0.9, [[1.0, 0, 0]], [[0, 0, 1.0]])
+    axis[flat] = np.cross(a, side)[flat]
+    return Rot.from_rotvec(axis / np.linalg.norm(axis, axis=-1, keepdims=True) * angle[:, None])
 
 
 def mean_turn(r):
@@ -226,6 +249,92 @@ def packs(walking, spec):
             if n in moves or (at is not None and (n, 'translation') in beat):
                 shift = sum(moves.get(n, [np.zeros((frames, 3))]))
                 tracks[(n, 'translation')] = posed(n, 'translation') + (up.inv().apply(shift) if n in parent else shift)
+
+        def swing(chain, loop):
+            """The link rotations of a chain hanging from its first joint as the clip's pose moves it."""
+            links = [node(bone) for bone in chain['links']]
+            if any(parent.get(b) != a for a, b in zip(links, links[1:])):
+                raise SystemExit(f'{chain["links"]}: each link must hang from the one before it')
+
+            def rotation(n):
+                return Rot.from_quat(tracks[(n, 'rotation')]) if (n, 'rotation') in tracks else local(n)
+
+            def translation(n):
+                return tracks[(n, 'translation')] if (n, 'translation') in tracks else posed(n, 'translation')
+
+            poses = {}
+
+            def pose(n):
+                """Node n's world rotation, position and uniform scale over the clip, in the clip's final pose."""
+                if n not in poses:
+                    own = float(nodes[n].get('scale', [1, 1, 1])[0])
+                    if n in parent:
+                        up, at, scale = pose(parent[n])
+                        poses[n] = (up * rotation(n), at + up.apply(translation(n) * scale), scale * own)
+                    else:
+                        poses[n] = (rotation(n), translation(n), own)
+                return poses[n]
+
+            up, anchor, scale = pose(parent[links[0]])
+            anchor = anchor + up.apply(translation(links[0]) * scale)
+            # Each link's rod in its own frame, and its length in the world: to the next joint, or the weight along the last.
+            rests = [Rot.from_quat(nodes[n].get('rotation', [0, 0, 0, 1])) for n in links]
+            rods, lengths = [], []
+            for i, n in enumerate(links):
+                if i + 1 < len(links):
+                    offset = np.array(nodes[links[i + 1]].get('translation', [0, 0, 0]), float)
+                    rods.append(offset / np.linalg.norm(offset)); lengths.append(np.linalg.norm(offset) * scale)
+                else:
+                    rods.append(rests[i].inv().apply(rods[-1])); lengths.append(float(chain['weight']))
+            steps, dt = 10, 1.0 / (FPS * 10)
+            keep = math.exp(-float(chain.get('damping', 2.0)) * dt)
+            gravity = np.array([0, -9.81, 0]) * dt * dt
+
+            def hang(top, points, prior, count):
+                for _ in range(count):
+                    points, prior = points + (points - prior) * keep + gravity, points
+                    for _ in range(4):
+                        above = top
+                        for k in range(len(points)):
+                            towards = points[k] - above
+                            points[k] = above + towards / max(np.linalg.norm(towards), 1e-9) * lengths[k]
+                            above = points[k]
+                return points, prior
+
+            # Start hanging still, straight down from the first frame's pose (however the rig draws it: drawn upright it would
+            # balance there).
+            points = anchor[0] - np.outer(np.cumsum(lengths), [0, 1.0, 0])
+            prior = points.copy()
+            hung = np.zeros((frames, len(links), 3))
+            for _ in range(4 if loop else 1):
+                for f in range(frames):
+                    for k in range(steps):
+                        top = anchor[f - 1] + (anchor[f] - anchor[f - 1]) * (k + 1) / steps if f else anchor[0]
+                        points, prior = hang(top, points, prior, 1)
+                    hung[f] = points
+            rope = np.diff(np.concatenate([anchor[:, None], hung], 1), axis=1)
+            rope /= np.linalg.norm(rope, axis=-1, keepdims=True)
+            u = (np.arange(frames) / max(frames - 1, 1))[:, None, None]
+            if loop:
+                rope = rope + u * (rope[0] - rope[-1])
+            else:
+                rope = rope + ease((u - 0.75) / 0.25) * (np.array([0, -1.0, 0]) - rope)
+            rope /= np.linalg.norm(rope, axis=-1, keepdims=True)
+            out, above = {}, up
+            for k, n in enumerate(links):
+                held = above * rests[k]
+                world = least_turns(held.apply(rods[k]), rope[:, k]) * held
+                for more in turns.get(n, []):   # the spec's own turns at a link sway it about where it hangs
+                    world = more * world
+                q = (above.inv() * world).as_quat()
+                if loop:
+                    q[-1] = q[0]
+                out[(n, 'rotation')] = q
+                above = world
+            return out
+
+        for chain in spec.get('chains', []):
+            tracks.update(swing(chain, part.get('loop', False)))
         return write(doc, blob, name, t, tracks, walking, 'creature_actions.py'), seconds
 
     return {name: clip(name, spec[name]) for name in CLIPS if name in spec}
