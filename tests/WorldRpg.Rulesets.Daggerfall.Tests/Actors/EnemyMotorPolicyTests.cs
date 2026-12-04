@@ -80,7 +80,7 @@ public sealed class EnemyMotorPolicyTests
         PursuitPolicy Policy(long id, bool levitating = false) =>
             DaggerfallEnemyBehaviorModule.PolicyFor(id, actors, definitions, DaggerfallPursuitManeuverTuning.Default, levitating: levitating);
 
-        Assert.Equal((ActorNavigationMode.Flying, .6F), (Policy(1).NavigationMode, Policy(1).HoverHeight));
+        Assert.Equal((ActorNavigationMode.Flying, 1.2F), (Policy(1).NavigationMode, Policy(1).HoverHeight));
         Assert.Equal((ActorNavigationMode.Ground, 0F), (Policy(2).NavigationMode, Policy(2).HoverHeight));
         Assert.Equal((ActorNavigationMode.Flying, 0F), (Policy(2, levitating: true).NavigationMode, Policy(2, levitating: true).HoverHeight));
         // Perched (#11353), a hovering flyer holds its floor; a walker never perches.

@@ -54,7 +54,9 @@ MIXAMO = Path('/data/assets/splat-characters/pinoc-clips/mixamo')
 # Each combat clip pack by its name in the section: the source it was cut from, and whether its k is the leg ratio (a clip
 # that stands) rather than the least planted-toe drift (one that steps).
 COMBAT = {
-    'combat-idle': ('combat-1h/sword-and-shield-idle.glb', True),
+    # The sword-and-shield idle's closing guard, bounced (loop_clip.py --window 168:226 --bounce): the whole idle swings its
+    # arms and stops to look at its weapon, which reads oddly mid-fight (Patch on the orc, rusty-dagger #11379).
+    'combat-idle': ('combat-1h/sword-and-shield-guard.glb', True),
     'mage-idle': ('library/fighting-stance-idle.glb', True),
     'run': ('library/running.glb', False),
     'run-sword': ('combat-1h/sword-and-shield-run.glb', False),

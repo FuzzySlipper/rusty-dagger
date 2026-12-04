@@ -10,7 +10,9 @@ the keys from the first to the last, and closes the loop exactly: each rotation 
 spread over the loop (the key at u of the way through is turned by u of it), and the top joint's translation is detrended
 along every axis but the one it travels (the one that moves furthest from first to last key, when it moves 0.5 m or more;
 an idle is detrended along all three), so the loop's last key is its first. Times start at 0, so the clip's length is one
-cycle. --window picks the keyframes by hand. Every other channel is cut to the same keys. Run clean_clip_noise.py on the
+cycle. --window picks the keyframes by hand. Every other channel is cut to the same keys. --bounce plays the window forward
+and back instead, eased to rest at each end (the key at u of the way through is the window's (1 - cos 2 pi u) / 2), so it
+needs no seam closed: for a stretch of a longer clip that holds one stance, such as a guard (rusty-dagger #11379). Run clean_clip_noise.py on the
 result as on any Mixamo clip, then fit it per character (splat_glb_clip_fit.py) as its own entry.
 
 Prints the window, its seam before closing, and what was detrended, as JSON.
@@ -53,6 +55,7 @@ def main():
     ap.add_argument('--window', help='FIRST:LAST keyframe indices, in place of the search')
     ap.add_argument('--joints', default='mixamorig:', help='prefix of the body joints the seam is measured on')
     ap.add_argument('--top', default='mixamorig:Hips')
+    ap.add_argument('--bounce', action='store_true', help='play the --window forward and back, eased at each end')
     a = ap.parse_args()
     gltf, binary = read_glb(a.clip)
     if len(gltf.get('animations', [])) != 1:
@@ -102,8 +105,14 @@ def main():
         _, first, last = min(pairs)
     if not 0 <= first < last < frames:
         raise SystemExit(f'{a.clip}: window {first}:{last} is not within 0:{frames - 1}')
-    seam = float(apart[first, last])
+    if a.bounce and not a.window:
+        raise SystemExit('--bounce plays a --window')
+    seam = 0.0 if a.bounce else float(apart[first, last])
     u = (np.arange(first, last + 1) - first) / (last - first)
+    # Bouncing, each key is the window's at this fractional key, forward and back over twice its keys.
+    at = first + (last - first) * (1 - np.cos(2 * np.pi * np.arange(2 * (last - first) + 1) / (2 * (last - first)))) / 2
+    step = (times[last] - times[first]) / (last - first)
+    length = step * (len(at) - 1) if a.bounce else times[last] - times[first]
 
     data = bytearray(binary)
     gltf['accessors'] = list(gltf['accessors'])
@@ -119,15 +128,21 @@ def main():
         gltf['accessors'].append(accessor)
         return len(gltf['accessors']) - 1
 
-    cut_times = add((times[first:last + 1] - times[first]).reshape(-1, 1)[:, 0], 'SCALAR')
-    still_times = add(np.array([0.0, times[last] - times[first]]), 'SCALAR')
+    cut_times = add(step * np.arange(len(at)) if a.bounce else times[first:last + 1] - times[first], 'SCALAR')
+    still_times = add(np.array([0.0, length]), 'SCALAR')
     detrended = {}
     for channel, sampler, name, path, keys in channels:
         if keys is None:
             sampler['input'] = still_times
             continue
         cut = keys[first:last + 1].copy()
-        if path == 'rotation':
+        if a.bounce:
+            below = np.minimum(np.floor(at).astype(int), last - 1)
+            if path == 'rotation':
+                cut = np.array([Slerp([0, 1], Rot.from_quat(keys[k:k + 2]))(t - k).as_quat() for k, t in zip(below, at)])
+            else:
+                cut = keys[below] + (at - below)[:, None] * (keys[below + 1] - keys[below])
+        elif path == 'rotation':
             turns = Rot.from_quat(cut[0]) * Rot.from_quat(cut[-1]).inv()   # what turns the last key onto the first
             spread = Slerp([0, 1], Rot.from_quat([[0, 0, 0, 1], turns.as_quat()]))(u)
             cut = (spread * Rot.from_quat(cut)).as_quat()
@@ -143,7 +158,7 @@ def main():
         sampler['output'] = add(cut, {3: 'VEC3', 4: 'VEC4'}[cut.shape[1]])
     gltf['buffers'] = [{'byteLength': len(data)}]
     write_glb(a.out, gltf, data)
-    print(json.dumps({'clip': a.clip.name, 'window': [first, last], 'seconds': round(float(times[last] - times[first]), 4),
+    print(json.dumps({'clip': a.clip.name, 'window': [first, last], 'seconds': round(float(length), 4), 'bounce': a.bounce,
                       'seam_deg': round(seam, 2), 'top_detrended': detrended}))
 
 

@@ -359,7 +359,7 @@
     "metres": 4,
     "rearmMetres": 8,
     "seconds": 10,
-    "turnDegreesPerSecond": 180
+    "turnDegreesPerSecond": 540
   },
   "attacks": {
     "powerThresholdSeconds": 0.2,

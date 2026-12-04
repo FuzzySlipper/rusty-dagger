@@ -66,7 +66,7 @@ public sealed class DaggerfallActorTemplatesTests
     public void Flying_templates_state_their_hover_and_only_flyers_may()
     {
         IReadOnlyDictionary<string, DaggerfallActorTemplateDefinition> templates = TestPayload.Definitions.ActorCatalog.Templates;
-        Assert.Equal(.6F, templates["giant-bat"].Capabilities.Hover);
+        Assert.Equal(1.2F, templates["giant-bat"].Capabilities.Hover);
         Assert.Equal(.5F, templates["dragonling"].Capabilities.Hover);
         Assert.Equal(.7F, templates["dragonling-40"].Capabilities.Hover);
         Assert.Equal(0F, templates["gargoyle"].Capabilities.Hover);

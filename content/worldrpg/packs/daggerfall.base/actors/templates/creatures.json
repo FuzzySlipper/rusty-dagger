@@ -205,7 +205,7 @@
         }
       ],
       "movement": "flying",
-      "hover": 0.6,
+      "hover": 1.2,
       "perches": true,
       "fixedRace": "giant-bat",
       "body": {
