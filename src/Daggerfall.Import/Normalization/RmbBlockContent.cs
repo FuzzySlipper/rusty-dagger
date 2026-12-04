@@ -227,14 +227,16 @@ internal sealed class RmbBlockContent
                 clear.Add((sourceX, AutomapSide - 1 - sourceY));
         }
         Ground = [.. summary.GroundTiles.Select(GroundTile)];
-        // A location flattens its terrain to its ground's height over the box about the ground its blocks paint, widened by
-        // its clearance; past that the generated terrain keeps its own height. Every location places its blocks so that
-        // a generated tile within a town's clearance of its block's own painted ground is flattened, and one past it is
-        // not (DaggerfallLocationExteriorTests holds every location to it), so the plane leaves the latter to the terrain.
+        // A location flattens its terrain's vertices to its ground's height over the box about the ground its blocks
+        // paint, widened by its clearance; past that the generated terrain keeps its own height. A tile is flat only when
+        // both its edges are, so the box's far row and column of tiles slope down to the terrain. Every location places
+        // its blocks so that a generated tile within a town's clearance of its block's own painted ground, short of that
+        // far edge, is flat, and one past it is not (DaggerfallLocationExteriorTests holds every location to it), so the
+        // plane leaves the latter to the terrain. The far edge is the terrain's +X and the source's -Y, its rows reversed.
         RmbGroundTile[] paint = [.. summary.GroundTiles.Where(tile => !tile.Generated)];
         int reach = DaggerfallLocationExteriorBuilder.TownClearance;
         (int minX, int maxX, int minY, int maxY) = paint.Length == 0 ? (0, -1, 0, -1)
-            : (paint.Min(tile => tile.X) - reach, paint.Max(tile => tile.X) + reach, paint.Min(tile => tile.Y) - reach, paint.Max(tile => tile.Y) + reach);
+            : (paint.Min(tile => tile.X) - reach, paint.Max(tile => tile.X) + reach - 1, paint.Min(tile => tile.Y) - reach + 1, paint.Max(tile => tile.Y) + reach);
         Plane = [.. Ground.Where(tile => !tile.Source.Generated
             || (tile.Source.X >= minX && tile.Source.X <= maxX && tile.Source.Y >= minY && tile.Source.Y <= maxY))];
         HashSet<(int X, int Y)> planed = [.. Plane.Select(tile => ((int)tile.Source.X, (int)tile.Source.Y))];

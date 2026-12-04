@@ -94,8 +94,9 @@ public sealed class DaggerfallLocationExteriorTests
 
     /// <summary>
     /// The ground plane is collision only, so it must lie where the terrain is drawn at its height: on the ground a
-    /// location flattens. A generated tile left out of it must lie past the flattening, where the terrain keeps its own
-    /// height and its own collider holds walkers (#11384: Daggerfall's outskirts stood people on a plane above it).
+    /// location flattens, at both of its edges: its near and its far row and column. A generated tile left out of it
+    /// must lie past the flattening, where the terrain keeps its own height and its own collider holds walkers (#11384:
+    /// Daggerfall's outskirts stood people on a plane above it, and its east gate's last plane tile above a sloped one).
     /// </summary>
     [CorpusFact]
     public void Every_location_flattens_the_ground_plane_of_each_block_it_places_and_nothing_the_plane_leaves_out()
@@ -119,7 +120,11 @@ public sealed class DaggerfallLocationExteriorTests
                 {
                     // The terrain frame as DaggerfallLocationExteriorBuilder places a block's tiles.
                     int x = exterior.TileOriginX + (block.X * 16) + tile.Source.X, y = exterior.TileOriginY + (block.Y * 16) + (15 - tile.Source.Y);
-                    bool flattened = x >= flat.MinX && x <= flat.MaxX && y >= flat.MinY && y <= flat.MaxY;
+                    // The rectangle flattens terrain vertices and a tile spans vertices x..x+1 and y..y+1, so a tile is
+                    // drawn at the plane's height only when both edges are: the rectangle's far row and column slope.
+                    bool flattened = Flat(x) && Flat(x + 1) && FlatY(y) && FlatY(y + 1);
+                    bool Flat(int vertex) => vertex >= flat.MinX && vertex <= flat.MaxX;
+                    bool FlatY(int vertex) => vertex >= flat.MinY && vertex <= flat.MaxY;
                     if (!plane.Contains(tile)) left++;
                     if (plane.Contains(tile) != flattened)
                         wrong.Add($"{location.Region}:{location.Index} '{location.Name}' {block.SourceName} tile ({tile.Source.X}, {tile.Source.Y}): plane {plane.Contains(tile)}, flattened {flattened}");

@@ -138,8 +138,8 @@ public sealed class WorldBlockTests
     /// Travel lands a traveller on a city's start marker. The automap paints the marker's pixel as it paints every
     /// flat, and the outdoor navigation mask dropped the ground under it: arriving at Charing's east gate stood the
     /// player on no navigation. Each of Charing's gate markers stands on a walkable ground cell of its block, unless
-    /// it stands past the city's flattening, which the ground plane leaves to the terrain and its wild grid (#11384):
-    /// the east gate's, outside the wall.
+    /// it stands past the city's flattening or on its sloped far edge, which the ground plane leaves to the terrain and
+    /// its wild grid (#11384): the east and south gates', outside the wall.
     /// </summary>
     [CorpusFact("MAPS.BSA", "BLOCKS.BSA", "ARCH3D.BSA", "FACTION.TXT")]
     public void Charing_s_navigation_holds_ground_under_every_gate_start_marker()
@@ -173,7 +173,7 @@ public sealed class WorldBlockTests
         }
 
         Assert.Equal(4, markers);
-        Assert.Equal(["WALLAA09.RMB"], terrain);
+        Assert.Equal(["WALLAA09.RMB", "WALLAA08.RMB"], terrain);
     }
 
     /// <summary>
