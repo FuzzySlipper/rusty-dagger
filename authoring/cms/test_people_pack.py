@@ -12,6 +12,7 @@ from unittest import TestCase
 from urllib.error import HTTPError
 from urllib.request import Request as UrlRequest, urlopen
 
+from base_pack import read_section as read_base_section
 from concepts import ConceptStore
 from library import REPO, Library
 from packs import ValidationError
@@ -392,8 +393,9 @@ class PeoplePackTests(TestCase):
         store = PeoplePackStore(real_lib, self.workspace.cache, self.workspace.packs)
         report = store.validate_all()
         self.assertTrue(report["valid"], f"Unexpected pack validation issues: {report['issues']}")
-        self.assertEqual(report["counts"]["cast"], 43)
-        self.assertEqual(report["counts"]["spawners"], 31)
+        # Every committed cast and townsfolk spec loads, however many the base pack holds.
+        self.assertEqual(report["counts"]["cast"], len(read_base_section(real_lib.base_payload, "actorSpecsCast")["specs"]))
+        self.assertEqual(report["counts"]["spawners"], len(read_base_section(real_lib.base_payload, "actorSpecsTownsfolk")["specs"]))
         self.assertGreaterEqual(report["counts"]["archetypes"], 6)
         self.assertGreaterEqual(report["counts"]["barks"], 1)
         self.assertGreater(report["counts"]["slots"], 14000)

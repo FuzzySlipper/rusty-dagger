@@ -9,6 +9,7 @@ from unittest import TestCase
 from urllib.error import HTTPError
 from urllib.request import Request as UrlRequest, urlopen
 
+from base_pack import read_section as read_base_section
 from concepts import ConceptStore
 from library import REPO, Library
 from reviews import ReviewStore
@@ -420,8 +421,9 @@ class ActorsCatalogTests(TestCase):
         real_ov = real_ws.actors_catalog.overview(real_ws.catalog(), real_ws.concept_store)
         self.assertTrue(real_ov["available"])
         self.assertGreaterEqual(real_ov["counts"]["templates"], 70)
-        self.assertEqual(real_ov["counts"]["byFamily"]["cast"], 43)
-        self.assertEqual(real_ov["counts"]["byFamily"]["town"], 31)
+        # Every committed cast and townsfolk spec loads, however many the base pack holds.
+        self.assertEqual(real_ov["counts"]["byFamily"]["cast"], len(read_base_section(real_lib.base_payload, "actorSpecsCast")["specs"]))
+        self.assertEqual(real_ov["counts"]["byFamily"]["town"], len(read_base_section(real_lib.base_payload, "actorSpecsTownsfolk")["specs"]))
         real_gothryd = real_ws.actors_catalog.get_spec("king-gothryd", real_ws.catalog(), real_ws.concept_store)
         self.assertEqual([s["seatId"] for s in real_gothryd["reverseRefs"]["boardSeats"]], ["daggerfall"])
         self.assertEqual(real_gothryd["familyId"], "fam:dynasty:daggerfall")
