@@ -17,7 +17,9 @@ the combat clips fitted here by splat_glb_clip_fit.py from the sources in COMBAT
 must be one the clip packs name, or the Engine will not bind them: the script stops on one that is not. A creature on its own
 rig (ready.json creature_rig) plays its own clip packs instead (its `clips`, unfitted: made on its joints in its metres), each
 under the name the game plays it by (OWN_CLIPS), its top joint moved with the body where creature_to_glb.py moved the body to
-stand centred over its origin. A hybrid body (`bodies.hybrid`) is splat-hybrids.py's and is kept.
+stand centred over its origin. A hybrid body (`bodies.hybrid`) is splat-hybrids.py's and is kept. Every body gets the hand joints
+recorded for the character moved to the wrist, and one whose hand joint is far past its wrist stops the run
+(splat/scaffold/hand_wrist.py: Meshy rigs a hand held on a weapon at the weapon's head, rusty-dagger #11382).
 
 A creature (creature-NNN, NNN below 128) is the classic monster of mobile NNN and takes its name and role from CREATURES. A
 domestic animal (authoring/cms DOMESTIC_ANIMALS: the horses, camel, cow, pig, cat and dog) binds no mobile: it stands in place of
@@ -233,6 +235,7 @@ def main():
                 continue
             target = MEDIA / f'{cid}{suffix}'
             shutil.copyfile(found, target)
+            people.hand_wrist.apply(target, cid)
             check = subprocess.run([str(rusty), 'asset', 'check', str(target)], capture_output=True, text=True)
             if check.returncode:
                 raise SystemExit(f'{cid}: the Engine refuses {target.name}\n{check.stdout[-1500:]}{check.stderr[-500:]}')

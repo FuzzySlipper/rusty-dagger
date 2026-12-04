@@ -165481,28 +165481,28 @@
      "bodies": {
       "gaussians": {
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-399.glb",
-       "byteLength": 1788636,
-       "sha256": "35b4235aa2c3a320d8127e4dd32f51a7acc57b49b58c862ccfb5b8d5b230205a"
+       "byteLength": 1788640,
+       "sha256": "3ff4cc8a4bd2520dc6a8b891a587c3d9b73e4be53a3b65b1c6e557654c4a3653"
       },
       "core": {
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-399.core.glb",
-       "byteLength": 1880716,
-       "sha256": "54fe9afe1d9216820b52475f3b635a45da048337d06d27f357b8b689c036f111"
+       "byteLength": 1880720,
+       "sha256": "ecd87775bf426b02b01276ef08190d1737eb8d1dd7def90eb70f08e3adef0e26"
       },
       "cards": {
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-399-cards.glb",
-       "byteLength": 4694656,
-       "sha256": "71128f8dd474650f2e873bd662d7d197601c3cc436f301060f5d7068b6561de2"
+       "byteLength": 4694660,
+       "sha256": "deab59a0ba61c710d76f37633a254f6b4ab3ed27bd86f6f37097d861128c0dde"
       },
       "cards-core": {
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-399-cards.core.glb",
        "byteLength": 4786648,
-       "sha256": "44e3b4760e5534ae6e90c3b35c910fe17c82ca4de5a3108ffaee2f131a41cacc"
+       "sha256": "7780362a30b444fdbee6e95fc6cde63f73ce027973467f1536a5e9466bbcf3e0"
       },
       "hybrid": {
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-399.hybrid.glb",
        "byteLength": 14164428,
-       "sha256": "894b3266b27c3522bb7f9965fe6a3b0c5c2eaf9dfc86b86a5158a13f6f9e2db8"
+       "sha256": "44157bbe62931fb703bb0602adcef8112afee693c15792769385f66816940b3e"
       }
      },
      "fits": {
@@ -165851,39 +165851,39 @@
       {
        "joint": "mixamorig:RightForeArm",
        "centre": [
-        -0.0732,
-        0.0712,
-        0.0464
+        -0.0063,
+        0.1148,
+        -0.0093
        ],
        "rotation": [
-        0.0082,
-        0.3155,
-        -0.3335,
-        0.8884
+        -0.6863,
+        -0.7026,
+        0.0984,
+        0.1605
        ],
        "half": [
-        0.1101,
-        0.0528,
-        0.0497
+        0.1146,
+        0.0524,
+        0.05
        ]
       },
       {
        "joint": "mixamorig:RightHand",
        "centre": [
-        -0.0357,
-        -0.0168,
-        0.0741
+        0.3309,
+        0.191,
+        -0.2553
        ],
        "rotation": [
-        0.5707,
-        -0.0046,
-        0.816,
-        0.0919
+        0.4858,
+        0.0553,
+        0.7003,
+        0.5201
        ],
        "half": [
         0.1627,
-        0.1245,
-        0.0151
+        0.1234,
+        0.015
        ]
       },
       {
@@ -167815,28 +167815,28 @@
      "bodies": {
       "gaussians": {
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-459.glb",
-       "byteLength": 1606940,
-       "sha256": "8ed193d8560ee8179544efeec084ed807debf4a7b2dc4cd48bba41b7fc95351d"
+       "byteLength": 1606948,
+       "sha256": "ffd4518e497c9d2bf86f17ac78fa5c943e0d6b11864b2344bd775b29b629fe29"
       },
       "core": {
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-459.core.glb",
-       "byteLength": 1699696,
-       "sha256": "962eeb338ca80d7f870a361e0a00b2bd4f1f225131df24936e3f92186ee5aa86"
+       "byteLength": 1699704,
+       "sha256": "fc249c7da3de05dc35a5b21c24bfc08637ff10ac1459d057fc7d3154b86c8ecc"
       },
       "cards": {
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-459-cards.glb",
-       "byteLength": 4794844,
-       "sha256": "0b678670799176f1638ea95329a4cbbc4a10f0bebca5f830d4162ff1a567a005"
+       "byteLength": 4794852,
+       "sha256": "7879c509d76fb983399810e5a1db9ca2720e04a7e8484dd0fd2b56614d351b7c"
       },
       "cards-core": {
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-459-cards.core.glb",
-       "byteLength": 4887512,
-       "sha256": "aa7731c91b014bd3637ab825ecbbe55befb007c462866e51ce9a586ef50aa0ce"
+       "byteLength": 4887516,
+       "sha256": "cd52fe5c0ddaa0ea1b3d232c81f4adc81832f32a8d2c372790987dd959b3d7f0"
       },
       "hybrid": {
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-459.hybrid.glb",
-       "byteLength": 13659364,
-       "sha256": "370defa5dde7f5f6aad60e0094f0ac96472b8e2f5f5a413a588cf317d1e9b300"
+       "byteLength": 13659368,
+       "sha256": "ef38844f6cd013faa13054cf1b8ea2b356eb96fe9623fcde1a4e41aaad6f5de8"
       }
      },
      "fits": {
@@ -168166,58 +168166,39 @@
       {
        "joint": "mixamorig:RightForeArm",
        "centre": [
-        -0.0552,
-        0.0689,
-        0.0618
+        -0.0054,
+        0.1084,
+        -0.0011
        ],
        "rotation": [
-        -0.5505,
-        -0.7568,
-        -0.2871,
-        0.2042
+        -0.303,
+        -0.3063,
+        0.6258,
+        0.6502
        ],
        "half": [
-        0.1102,
-        0.0532,
-        0.043
-       ]
-      },
-      {
-       "joint": "mixamorig:RightForeArm",
-       "centre": [
-        0.0785,
-        0.5425,
-        0.0328
-       ],
-       "rotation": [
-        -0.4784,
-        0.2809,
-        -0.7751,
-        0.3023
-       ],
-       "half": [
-        0.0973,
-        0.0625,
-        0.015
+        0.1109,
+        0.0457,
+        0.0411
        ]
       },
       {
        "joint": "mixamorig:RightHand",
        "centre": [
-        -0.073,
-        -0.2048,
-        0.182
+        0.2257,
+        0.1505,
+        -0.1211
        ],
        "rotation": [
-        0.3815,
-        0.4529,
-        0.3642,
-        0.7188
+        -0.8885,
+        0.0407,
+        0.3996,
+        0.222
        ],
        "half": [
-        0.3533,
-        0.1419,
-        0.0438
+        0.2814,
+        0.139,
+        0.0486
        ]
       },
       {
@@ -168310,28 +168291,28 @@
      "bodies": {
       "gaussians": {
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-460.glb",
-       "byteLength": 1448548,
-       "sha256": "e33b8fc1c73ae9c29e6c6f2fb54e57ff7d840e9414b5ef47d91b3efb4686a828"
+       "byteLength": 1448556,
+       "sha256": "194737aff9793525003d5c521f7999af8d66b82890cb113ab8471ec9b48c3ac4"
       },
       "core": {
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-460.core.glb",
-       "byteLength": 1540832,
-       "sha256": "d2acde3c8b1acc62c1e654536ebecb5be380c75c8795340faca067a6609f8ac4"
+       "byteLength": 1540844,
+       "sha256": "fe1526c9af03d067daa9e4b516a3a14cbdf908ba83a24f617d4cc9e0a9480030"
       },
       "cards": {
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-460-cards.glb",
-       "byteLength": 4766720,
-       "sha256": "3a85e93e8a164e362f1de1c83372224e87872c513a92c20b3363447ced18ac76"
+       "byteLength": 4766728,
+       "sha256": "cc2ca4b7e402c6ed5fe4cc98e6334631e762d42a93b9bfed42e118830cfb98b5"
       },
       "cards-core": {
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-460-cards.core.glb",
-       "byteLength": 4858916,
-       "sha256": "3367acaa30580f621d868aa2036b317f9954e637caa52b3ecea51d2025b22598"
+       "byteLength": 4858928,
+       "sha256": "3b5b6609fdbd149475e6784faf097391ef18702b83855d8b555d2aabc882314c"
       },
       "hybrid": {
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-460.hybrid.glb",
-       "byteLength": 14005724,
-       "sha256": "b536333ca0a9673d9eaa65d1dfb106d891b7af8d6bf70e127199fe00fed7e42c"
+       "byteLength": 14005736,
+       "sha256": "1f99175f80965d498bc6722e91c2af89610f1d93686f41ee61f983d4c5761bb0"
       }
      },
      "fits": {
@@ -168680,38 +168661,38 @@
       {
        "joint": "mixamorig:RightForeArm",
        "centre": [
-        -0.0854,
-        0.0825,
-        0.0568
+        -0.0027,
+        0.1169,
+        -0.0066
        ],
        "rotation": [
-        0.8316,
-        -0.2634,
-        -0.385,
-        0.3012
+        -0.4172,
+        0.4498,
+        -0.5842,
+        0.5314
        ],
        "half": [
-        0.1318,
-        0.0581,
-        0.0575
+        0.1167,
+        0.0589,
+        0.0603
        ]
       },
       {
        "joint": "mixamorig:RightHand",
        "centre": [
-        -0.1067,
-        -0.1362,
-        0.1562
+        0.183,
+        0.1266,
+        -0.0781
        ],
        "rotation": [
-        -0.7465,
-        -0.3718,
-        0.4537,
-        0.3141
+        -0.886,
+        0.0443,
+        0.3928,
+        0.2423
        ],
        "half": [
-        0.2613,
-        0.1328,
+        0.2901,
+        0.128,
         0.0377
        ]
       },
@@ -173755,27 +173736,27 @@
       "gaussians": {
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-469.glb",
        "byteLength": 1643172,
-       "sha256": "3f4f99e3d8abc0e7548abb2d568855f1e4d6f25f8d9459b472641c047d4a1cc4"
+       "sha256": "061fffd3830a2cc4fe2faf4c10ac2faee8f7694690104c63c2d5e88ab3881d78"
       },
       "core": {
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-469.core.glb",
        "byteLength": 1735772,
-       "sha256": "72371dc5f71f15cde0b7d8076cb01ad11f4689387c3717aab73b9113766e5760"
+       "sha256": "08f56eefaadee989fdc9cf0d6e61ab6fd6970cbf5d343d44cbbebdff3fa9b3bd"
       },
       "cards": {
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-469-cards.glb",
-       "byteLength": 4734588,
-       "sha256": "d135bdd173d45f974f05c2a1e5e3b9f80348fd1a62be3acb64724da938f7ed42"
+       "byteLength": 4734592,
+       "sha256": "64b10a78ef471eb843c4c6e65660334fa70aa6c0cd441a52060c7c8b5151d919"
       },
       "cards-core": {
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-469-cards.core.glb",
-       "byteLength": 4827100,
-       "sha256": "f63513e2741c91e3058a4c48d74524b61420124cd3a1d1d921d236d247d07db0"
+       "byteLength": 4827104,
+       "sha256": "29be9cded57e2225bfbd461e4b3ba2e82001da46cf26658367c043be8e105f8a"
       },
       "hybrid": {
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-469.hybrid.glb",
-       "byteLength": 14707792,
-       "sha256": "7b9cfb602d3af1a58189885c3acf42cbc7e0aca04440886113b42691a56332d0"
+       "byteLength": 14707796,
+       "sha256": "522f7b4768686556277fdb8b50599162c942f1722b372c9f9ac4da8e3ad30a33"
       }
      },
      "fits": {
@@ -174143,38 +174124,38 @@
       {
        "joint": "mixamorig:RightForeArm",
        "centre": [
-        -0.073,
-        0.0654,
-        0.0415
+        -0.0092,
+        0.1121,
+        -0.002
        ],
        "rotation": [
-        -0.2974,
-        -0.7961,
-        0.2878,
-        0.4414
+        -0.2278,
+        0.3332,
+        -0.6903,
+        0.6004
        ],
        "half": [
-        0.1019,
-        0.0462,
-        0.0484
+        0.1087,
+        0.0464,
+        0.0473
        ]
       },
       {
        "joint": "mixamorig:RightHand",
        "centre": [
-        -0.0292,
-        0.0313,
-        0.0767
+        0.2823,
+        0.1431,
+        -0.1541
        ],
        "rotation": [
-        0.2871,
-        -0.7994,
-        -0.2737,
-        0.4513
+        0.2023,
+        0.3926,
+        -0.1124,
+        0.8901
        ],
        "half": [
-        0.1401,
-        0.101,
+        0.1402,
+        0.1008,
         0.0161
        ]
       },
