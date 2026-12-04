@@ -192395,6 +192395,11 @@
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/creature-004.glb",
        "byteLength": 1674200,
        "sha256": "747f7bbc7ec0ad4681accab6bb15fc7ba418eed6979ac37d72d6d28fc94cd137"
+      },
+      "hybrid": {
+       "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/creature-004.hybrid.glb",
+       "byteLength": 16126552,
+       "sha256": "b17c8aaf9b90bbc0dfe4b99053b4a06907e433260a3b985ede93b8acf00f5708"
       }
      },
      "scale": 2.0,
