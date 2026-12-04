@@ -11,8 +11,10 @@ internal sealed class DaggerfallLocationExteriorBuilder
 {
     private const int RmbTilesPerTerrain = 128;
     private const int RmbTilesPerBlock = 16;
-    private const int GroundTextureCount = 56;
     private const int TownCityLocationType = 0;
+
+    /// <summary>The tiles a town or city flattens about its painted ground; any other location flattens two.</summary>
+    internal const int TownClearance = 3;
 
     private readonly BsaArchive blocks;
     private readonly BsaArchive? models;
@@ -120,7 +122,7 @@ internal sealed class DaggerfallLocationExteriorBuilder
                 // Donor TerrainHelper leaves blend-space records (>55) at zero. The reserved
                 // sentinel represents generated terrain and must not be normalized to a
                 // visible ground archive, which would erase the donor's marching-squares result.
-                if (tile.TextureRecord >= GroundTextureCount) continue;
+                if (tile.Generated) continue;
 
                 int x = checked(tileOriginX + (block.X * RmbTilesPerBlock) + tile.X);
                 int y = checked(tileOriginY + (block.Y * RmbTilesPerBlock) + (15 - tile.Y));
@@ -135,10 +137,10 @@ internal sealed class DaggerfallLocationExteriorBuilder
 
         if (minX == int.MaxValue)
         {
-            throw new InvalidOperationException($"Exterior location {location.Region}:{location.Index} has no FLD ground tile with texture record below {GroundTextureCount}; its flattening footprint cannot be derived.");
+            throw new InvalidOperationException($"Exterior location {location.Region}:{location.Index} has no FLD ground tile with texture record below {RmbGroundTile.FirstGeneratedRecord}; its flattening footprint cannot be derived.");
         }
 
-        int clearance = location.LocationType == TownCityLocationType ? 3 : 2;
+        int clearance = location.LocationType == TownCityLocationType ? TownClearance : 2;
         DaggerfallLocationExterior result = new(
             layout.LocationId,
             mapPixelX,

@@ -32,7 +32,14 @@ public sealed record RmbObjectCounts(int Objects, int Flats, int Sections, int P
 }
 
 /// <summary>One source ground tile in an RMB block's fixed header.</summary>
-public sealed record RmbGroundTile(byte X, byte Y, byte TextureRecord, bool Rotated, bool Flipped);
+public sealed record RmbGroundTile(byte X, byte Y, byte TextureRecord, bool Rotated, bool Flipped)
+{
+    /// <summary>The first blend-space record, which the donor's TerrainHelper leaves to the generated terrain.</summary>
+    public const int FirstGeneratedRecord = 56;
+
+    /// <summary>Whether the generated terrain lies here rather than ground the block paints.</summary>
+    public bool Generated => TextureRecord >= FirstGeneratedRecord;
+}
 
 /// <summary>One plant the ground scenery grid in an RMB block's fixed header places.</summary>
 /// <param name="X">Its source grid column.</param>

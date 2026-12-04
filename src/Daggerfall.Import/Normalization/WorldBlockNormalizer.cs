@@ -176,7 +176,7 @@ public sealed class WorldBlockNormalizer
             }
         }
 
-        foreach (RmbBlockGroundTile tile in content.Ground)
+        foreach (RmbBlockGroundTile tile in content.Plane)
             geometry.AddStatic([.. tile.Corners.Select(MeshGeometry.ToRightHanded)]);
 
         HashSet<(int X, int Z)> clear = [.. content.ClearOutdoorCells];

@@ -137,7 +137,9 @@ public sealed class WorldBlockTests
     /// <summary>
     /// Travel lands a traveller on a city's start marker. The automap paints the marker's pixel as it paints every
     /// flat, and the outdoor navigation mask dropped the ground under it: arriving at Charing's east gate stood the
-    /// player on no navigation. Each of Charing's gate markers now stands on a walkable ground cell of its block.
+    /// player on no navigation. Each of Charing's gate markers stands on a walkable ground cell of its block, unless
+    /// it stands past the city's flattening, which the ground plane leaves to the terrain and its wild grid (#11384):
+    /// the east gate's, outside the wall.
     /// </summary>
     [CorpusFact("MAPS.BSA", "BLOCKS.BSA", "ARCH3D.BSA", "FACTION.TXT")]
     public void Charing_s_navigation_holds_ground_under_every_gate_start_marker()
@@ -147,6 +149,7 @@ public sealed class WorldBlockTests
         WorldBlockNormalizer normalizer = new(sources);
         Dictionary<string, WorldBlockNormalization> blocks = new(StringComparer.Ordinal);
         int markers = 0;
+        List<string> terrain = [];
         foreach (MapsExteriorBlock placed in Exterior(sources, 17, "Charing").Blocks)
         {
             if (!blocks.TryGetValue(placed.SourceName, out WorldBlockNormalization? block))
@@ -154,14 +157,23 @@ public sealed class WorldBlockTests
             if (block.Block.StartMarkers.Count == 0) continue;
             HashSet<(int Column, int Row)> walkable = [.. EngineBinaryContent.ReadSpatial(block.Spatial!.Bytes.Span).Cells
                 .Where(cell => cell.Walkable && cell.SupportHeight == 0).Select(cell => (cell.Column, cell.Row))];
+            RmbBlockContent content = normalizer.ReadRmb(placed.SourceName);
             foreach (NormalizedMarker marker in block.Block.StartMarkers)
             {
-                Assert.Contains(((int)MathF.Floor(marker.Position.X / cellSize), (int)MathF.Floor(marker.Position.Z / cellSize)), walkable);
                 markers++;
+                // The 6.4 m ground tile under it, its rows reversed as the plane's are.
+                (int x, int y) = ((int)MathF.Floor(marker.Position.X / 6.4F), 15 - (int)MathF.Floor(-marker.Position.Z / 6.4F));
+                if (!content.Plane.Any(tile => tile.Source.X == x && tile.Source.Y == y))
+                {
+                    terrain.Add(placed.SourceName);
+                    continue;
+                }
+                Assert.Contains(((int)MathF.Floor(marker.Position.X / cellSize), (int)MathF.Floor(marker.Position.Z / cellSize)), walkable);
             }
         }
 
         Assert.Equal(4, markers);
+        Assert.Equal(["WALLAA09.RMB"], terrain);
     }
 
     /// <summary>

@@ -161,6 +161,9 @@ internal sealed class RmbBlockContent
 
     private const float AutomapCellMetres = 64F * Arena2SourceTransform.SourceUnitMetres;
 
+    /// <summary>The automap cells along one ground tile's side.</summary>
+    private const int AutomapCellsPerTile = GroundTileSide / 64;
+
     /// <summary>The automap byte a flat at this block-frame point paints, at its nearest grid corner; null off the grid.</summary>
     private static int? AutomapIndex(Arena2ImportPoint point)
     {
@@ -223,8 +226,20 @@ internal sealed class RmbBlockContent
             if (painted == 0 || (painted == AutomapFlat && markers.Contains(index)))
                 clear.Add((sourceX, AutomapSide - 1 - sourceY));
         }
-        ClearOutdoorCells = clear;
         Ground = [.. summary.GroundTiles.Select(GroundTile)];
+        // A location flattens its terrain to its ground's height over the box about the ground its blocks paint, widened by
+        // its clearance; past that the generated terrain keeps its own height. Every location places its blocks so that
+        // a generated tile within a town's clearance of its block's own painted ground is flattened, and one past it is
+        // not (DaggerfallLocationExteriorTests holds every location to it), so the plane leaves the latter to the terrain.
+        RmbGroundTile[] paint = [.. summary.GroundTiles.Where(tile => !tile.Generated)];
+        int reach = DaggerfallLocationExteriorBuilder.TownClearance;
+        (int minX, int maxX, int minY, int maxY) = paint.Length == 0 ? (0, -1, 0, -1)
+            : (paint.Min(tile => tile.X) - reach, paint.Max(tile => tile.X) + reach, paint.Min(tile => tile.Y) - reach, paint.Max(tile => tile.Y) + reach);
+        Plane = [.. Ground.Where(tile => !tile.Source.Generated
+            || (tile.Source.X >= minX && tile.Source.X <= maxX && tile.Source.Y >= minY && tile.Source.Y <= maxY))];
+        HashSet<(int X, int Y)> planed = [.. Plane.Select(tile => ((int)tile.Source.X, (int)tile.Source.Y))];
+        // Four automap cells to a tile's side, counted from the block's near edge as the plane's reversed tile rows are.
+        ClearOutdoorCells = [.. clear.Where(cell => planed.Contains((cell.X / AutomapCellsPerTile, 15 - (cell.Z / AutomapCellsPerTile))))];
         // RMBLayout stands a plant on its cell's corner nearest the block's far edge, with the source rows reversed.
         GroundScenery = [.. summary.GroundScenery.Select(plant => new RmbBlockScenery(plant,
             Arena2SourceTransform.ToRmbImportPoint(plant.X * GroundTileSide, GroundSceneryY, (16 - plant.Y) * GroundTileSide)))];
@@ -251,13 +266,19 @@ internal sealed class RmbBlockContent
     /// <summary>Every FLD ground tile, in source order.</summary>
     public IReadOnlyList<RmbBlockGroundTile> Ground { get; }
 
+    /// <summary>
+    /// The tiles of the block's ground plane, collision and navigation only, in source order: those the block paints and
+    /// the generated ones its locations flatten. The generated terrain's own collider holds the rest.
+    /// </summary>
+    public IReadOnlyList<RmbBlockGroundTile> Plane { get; }
+
     /// <summary>The plants the block's ground scenery grid places, in source order.</summary>
     public IReadOnlyList<RmbBlockScenery> GroundScenery { get; }
 
     /// <summary>
     /// The block's clear automap cells: (x, z) on the 64-by-64 grid with z counted from the block's near
-    /// edge as the normalized frame's Z flip places it. CityNavigation's mask, never a hole in the ground,
-    /// except that the flat pixel an editor marker paints stays clear.
+    /// edge as the normalized frame's Z flip places it. CityNavigation's mask over the <see cref="Plane"/>, never a
+    /// hole in the ground, except that the flat pixel an editor marker paints stays clear.
     /// </summary>
     public IReadOnlyList<(int X, int Z)> ClearOutdoorCells { get; }
 
