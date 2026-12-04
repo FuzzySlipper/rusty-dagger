@@ -20,6 +20,10 @@ the subject, such as a grey buckle on the grey background. --background-from-alp
 measures each repaint's background colour and its variation where the splat is
 absent, instead of at the image corners. Use it for close-up rings, whose
 corners often hold the subject, and for repaints with a mottled backdrop.
+--keep-solid PX keeps a ring frame opaque wherever the previous round renders
+solid, PX pixels in from its edge: the colour key opens a garment whose pale
+highlights sit near the grey backdrop (npc-018's plum shirt, 2026-12-04: 5-7%
+of the inside half-keyed), and round 1 would learn those patches as holes.
 """
 import argparse, json, os, shutil, sys
 import numpy as np
@@ -37,6 +41,7 @@ def main():
     ap.add_argument('--exact-every', type=int, default=0)
     ap.add_argument('--fill-holes', type=int, default=0)
     ap.add_argument('--background-from-alpha', action='store_true')
+    ap.add_argument('--keep-solid', type=int, default=0, metavar='PX')
     a = ap.parse_args()
     os.makedirs(a.out + '/images', exist_ok=True)
     meta = json.load(open(a.anchors + '/views.json'))
@@ -73,6 +78,12 @@ def main():
                 edge = np.unique(np.concatenate([labels[0], labels[-1], labels[:, 0], labels[:, -1]]))
                 small = [i for i in range(1, count + 1) if sizes[i] <= a.fill_holes and i not in edge]
                 alpha = np.where(np.isin(labels, small), 1.0, alpha).astype(np.float32)
+            if a.keep_solid:
+                solid = Image.open(f'{ring}/alpha/{j:03d}.png').convert('L').point(lambda x: 255 if x > 230 else 0)
+                solid = np.asarray(solid.filter(ImageFilter.MinFilter(2 * a.keep_solid + 1)), np.float32) / 255
+                if solid.shape != alpha.shape:
+                    solid = np.asarray(Image.fromarray((solid * 255).astype(np.uint8)).resize(alpha.shape[::-1], Image.NEAREST), np.float32) / 255
+                alpha = np.maximum(alpha, solid)
             alpha = alpha * bound
             Image.fromarray(np.concatenate([rgb, (alpha[..., None] * 255).astype(np.uint8)], -1), 'RGBA').save(f'{a.out}/images/{k:03d}.png')
             if os.path.exists(f'{vace}/ignore/{f}'):   # repaint_match.py's ignore mask: carried at the view's size, nearest-neighbour

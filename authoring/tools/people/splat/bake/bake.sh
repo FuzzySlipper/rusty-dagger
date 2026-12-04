@@ -34,7 +34,7 @@
 #          match   [Halo]  repaint_match.py per ring: VACE frames colour-matched to their round-0 renders, hue-blob ignore masks,
 #                          views dropped only over a quarter ignored -> vace-matched/RING (stops, exit 3, if a ring drops over a third)
 #          r1data  [Halo]  loop_dataset.py: anchors + repainted rings (vace-matched/, with their ignore masks; MATCH=0: raw vace/),
-#                          --exact-every 9 --fill-holes 300 --dilate 6 --background-from-alpha
+#                          --exact-every 9 --fill-holes 300 --keep-solid ${KEEP_SOLID:-12} --dilate 6 --background-from-alpha
 #          r1      [lab]   round 1: 15000 steps, cap 400k, no ring, pose lr 2e-5, --anchor-weight 4, opacity-reg 0; cloud report; review
 #          soles   [Halo]  cap_splat.py --shade-below Y --shade 0.45 --max-scale 0.005 -> final; Y = 0.1% lowest point + 0.022
 #          final   [lab]   agreed cloud (splat_to_cloud --min-views 3 --agree 0.004), review-final (round 0 against final), close-ups
@@ -286,7 +286,7 @@ match)
 r1data)
   V=vace-matched; [ "${MATCH:-1}" = 0 ] && V=vace
   RA=""; for ring in $RINGS; do RA="$RA --ring rings-$SIZE/$ring:$V/$ring"; done
-  halo "round-1 training set" "rm -rf r1-data; OPENBLAS_NUM_THREADS=8 python3 \$ASSET_CPU_REPO/gsplat/loop_dataset.py r1-data --anchors data --poses r0/poses.npz --init r0/splat.npz $RA --exact-every 9 --fill-holes 300 --dilate 6 --background-from-alpha 2>&1 | tail -n 2 | cut -c1-300" ;;
+  halo "round-1 training set" "rm -rf r1-data; OPENBLAS_NUM_THREADS=8 python3 \$ASSET_CPU_REPO/gsplat/loop_dataset.py r1-data --anchors data --poses r0/poses.npz --init r0/splat.npz $RA --exact-every 9 --fill-holes 300 --keep-solid ${KEEP_SOLID:-12} --dilate 6 --background-from-alpha 2>&1 | tail -n 2 | cut -c1-300" ;;
 r1)
   lab lab-gsplat "round 1 at ${SIZE}px, anchor weight 4" "r1-data" "r1 review-r1 r1.log" \
     "cp ../tools/*.py . 2>/dev/null; $PY -u train_loop_splat.py r1-data r1 --steps 15000 --cap 400000 --ring 0 --pose-lr 2e-5 --anchor-weight 4 --opacity-reg 0 > r1.log 2>&1; grep -E 'SCORE|rror|Traceback' r1.log; $PY splat_to_cloud.py r1/splat.npz r1/cloud.ply --report-only | cut -c1-300; $PY loop_review.py review-r1 'Round 0=r0' 'Round 1=r1' --detail Face:0,0.39,0.06:0:5:6 --detail Face-above:0,0.39,0.04:0:40:8 --detail Crown:0,0.42,0:150:55:9 --detail Legs-side:0,-0.32,0:90:5:16 --detail Legs-back:0,-0.32,0:180:5:16 --detail Shoes-below:0,-0.47,0:0:-40:14 --detail Hem-below:0,-0.2,0:20:-50:18 --detail Shoulders-above:0,0.25,0:30:65:16 | grep -c wrote" ;;
