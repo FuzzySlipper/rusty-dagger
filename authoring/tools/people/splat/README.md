@@ -55,6 +55,28 @@ The CMS page (**Pipelines → Puppet Studio → Splats Pipeline**) is the same r
 - the checks and fixes that apply to that route, each with when to use it;
 - the shipped final or the Workbench playable in the splat viewer;
 - its run logs (`runs/splat-*.log`, tailed live). Stop ends the local command; a job already sent to a remote GPU host may go on.
+- **+ New character**: a CMS id (npc-NNN or creature-NNN), its route and name, and `static-npc init` runs (dry run first if
+  wanted); the character shows as pending until init has written its brief;
+- a **Brief** tab: the `00-brief` files (npc.json, prompts, rings.json) to read and edit in place, each marked while it still
+  matches the template it was copied from (the Steps tab warns of those too: an orbit or clay prompt left as 021's makes 021).
+
+A concept approved by mistake, or a back made before the front was restyled, comes off with the CMS Concepts page's **Clear
+approval** on that view (`concept_cli.py unapprove SUBJECT --view back`); re-approving the old candidate puts it back.
+
+**The first character through the page: npc-018 (2026-12-04), front-only, every step run from the page.** What it showed:
+- *Framing*: Studio's guide framed him where the keys put him (rows 122-1801 against the keys' 1675 px figure on a 1799 floor).
+  Use `mannequin --pitch 0` for a static NPC: the orbit prompt asks for eye level, and the default 25-degree pitch looks down.
+- *Lighting*: Studio's even lighting kept the light fixed in the room; the travelling light did not come back. H3 still adds a
+  soft floor shadow, which the bake's mattes drop.
+- *The stance* (fixed): Studio draws the whole guide body from the stick figure, where the Blender guide drew the clay itself,
+  and static_rig.py's stick was square to the camera with straight legs. Meshy builds the clay as the painting stands (018 and
+  023 both turned about 28 degrees; 018 with his left foot well forward), so the clip stood square, the scaffold did not meet it
+  (outline IoU 0.70 against the villagers' 0.87-0.93) and the bound bake smeared his feet and hands. static_rig.py now stands
+  the stick as the clay stands (turned by the clay's hip and chest bands, ankles over two separate feet; a floor-length hem keeps
+  the old legs; `--square-stick` for the old layout). Re-run `rig`, `mannequin` and `guide` for a character rigged before.
+- *A second clip* used to leave the first one's frames beside it (ComfyUI numbers on): guided_clip.sh now moves them aside.
+- *Ring keying* (fixed): a pale garment near the rings' grey backdrop keyed out in patches (018's dusty plum shirt, 5-7% of each
+  close-up half see-through); loop_dataset.py `--keep-solid 12`, on in bake.sh, keeps a ring frame solid where round 0 is.
 
 It no longer runs the old fast route (`puppet-studio splat adopt/prep/bake/export`: r0 bake and distil, "very blurry",
 2026-11-22). Folders made by it show read-only, and its bake refuses the GPU lab.
