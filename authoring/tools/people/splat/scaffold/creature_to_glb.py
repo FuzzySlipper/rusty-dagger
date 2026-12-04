@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write a non-humanoid creature as the Engine's skinned splat GLB on its own skeleton, and its clips as clip packs.
 
-    creature_to_glb.py FINAL_DIR OUT_DIR ID [--surface SURFACE.npz]
+    creature_to_glb.py FINAL_DIR OUT_DIR ID [--surface SURFACE.npz] [--joints JOINTS.json]
 
 FINAL_DIR is a creature's 09-game/bound/final/ as `static-npc ship` files it: the Workbench playable that asset-pipeline's
 creature_playable.py writes (character.json naming the body .vsplat and scaffold.glb, the creature's rig in metres with its mesh
@@ -20,6 +20,19 @@ Writes into OUT_DIR:
   the rig's animation as authored (the rig's own metres: no k or A fit); scale channels are dropped. The Engine binds it with
   AssociateAnimationClipPackByJointNames.
 - ID.glb.json: the checks.
+
+--joints (the creature's work/actions/joints.json, which `static-npc ship` passes when it is there) adds joints the rig lacks and
+moves Gaussians' weights onto them or onto other joints, for a part the rig glued to the wrong bone (#11377: the centaur's spear
+and arms rode its torso, the wraith's blade its head, the sabertooth's jaw its skull):
+
+    {"about": "...",
+     "joints": [{"name": "spear", "parent": "neck2", "at": [X, Y, Z]}, ...],      # after the rig's, its rest turned as its parent's
+     "weights": [{"to": "spear", "boxes": [[[X0, Y0, Z0], [X1, Y1, Z1]], ...], "from": ["neck2"], "feather": 0.04}, ...]}
+
+Places are the .vsplat's (the rig's bind space, before the body is moved level). A rule takes the Gaussians inside any of its
+boxes whose strongest joint is one of `from` (any joint when it is absent), all the way within the box and easing to none
+over `feather` metres inside its faces; each keeps the rest of its weights in proportion. The clips name the new joints like
+any other (creature_actions.py); a clip that does not leaves them at their rest under their parent.
 
 Refuses a rig whose joints or the nodes above them carry a scale away from 1 (the clip's translations would be in other units)
 or a transform above the top joint, and a skin with more than one top joint or over 256 joints.
@@ -95,6 +108,55 @@ def creature_skin(v, rig):
     return {'names': names, 'parents': parents, 'translation': T, 'rotation': Q, 'world': world,
             'character_rotation': np.array([0.0, 0.0, 0.0, 1.0]), 'bind_turn': Rot.identity(), 'feet': (), 'rig': 'creature',
             'bone_to_joint': {b: b for b in range(len(names))}, 'nodes': jn, 'doc': doc, 'acc': acc}
+
+
+def edit_joints(v, skin, spec):
+    """Adds spec's joints to the skin and moves weights onto them (see --joints); returns how many Gaussians each rule moved."""
+    for j in spec.get('joints', []):
+        if j['name'] in skin['names']:
+            raise SystemExit(f"--joints: the rig already has {j['name']}")
+        p = skin['names'].index(j['parent'])
+        world_p = skin['world'][p]
+        local = np.linalg.inv(world_p) @ np.append(np.asarray(j['at'], float), 1.0)
+        k = len(skin['names'])
+        skin['names'].append(j['name']); skin['parents'].append(p); skin['nodes'].append(None)
+        skin['translation'].append(local[:3]); skin['rotation'].append(np.array([0.0, 0.0, 0.0, 1.0]))
+        m = world_p.copy(); m[:3, 3] = j['at']
+        skin['world'] = np.concatenate([skin['world'], m[None]])
+        skin['bone_to_joint'][k] = k
+        v['joints'] = np.vstack([v['joints'], np.asarray(j['at'], float)])
+    position = np.asarray(v['position'])
+    bones, W = v['bones'].copy(), v['weights'].astype(np.float64)
+    moved = {}
+    for rule in spec.get('weights', []):
+        k = skin['names'].index(rule['to'])
+        share = np.zeros(len(position))
+        for lo, hi in rule['boxes']:
+            lo, hi = np.asarray(lo, float), np.asarray(hi, float)
+            inside = np.minimum(position - lo, hi - position).min(1)
+            feather = float(rule.get('feather', 0))
+            share = np.maximum(share, np.clip(inside / feather, 0, 1) if feather > 0 else (inside >= 0).astype(float))
+        if 'from' in rule:
+            strongest = bones[np.arange(len(bones)), W.argmax(1)]
+            share *= np.isin(strongest, [skin['names'].index(n) for n in rule['from']])
+        hit = share > 0
+        W[hit] *= (1 - share[hit])[:, None]
+        have = bones[hit] == k
+        slot = np.where(have.any(1), have.argmax(1), W[hit].argmin(1))
+        rows = np.flatnonzero(hit)
+        # a slot taken for the new joint passes its weight to the strongest other slot first
+        give = np.where(have.any(1), 0.0, W[rows, slot])
+        W[rows, slot] -= give
+        strongest = W[rows].argmax(1)
+        W[rows, strongest] += give
+        bones[rows, slot] = k
+        W[rows, slot] += share[hit] * 255
+        moved[rule['to']] = moved.get(rule['to'], 0) + int(hit.sum())
+    W = np.rint(W).astype(np.int64)
+    top = W.argmax(1)
+    W[np.arange(len(W)), top] += 255 - W.sum(1)
+    v['bones'], v['weights'] = bones, W
+    return moved
 
 
 def recentre(v, skin):
@@ -218,6 +280,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('final', type=Path); ap.add_argument('out', type=Path); ap.add_argument('id')
     ap.add_argument('--surface', help="splat_surface_normals.py's npz for this .vsplat: adds _NORMAL and _ALBEDO")
+    ap.add_argument('--joints', type=Path, help='joints to add and weights to move (see above): the creature\'s work/actions/joints.json')
     a = ap.parse_args()
     man = json.loads((a.final / 'character.json').read_text())
     vs = a.final / man['body']; rig = a.final / man['rig']
@@ -225,6 +288,7 @@ def main():
     if a.surface:
         V.read_surface(a.surface, v)
     skin = creature_skin(v, rig)
+    moved = edit_joints(v, skin, json.loads(a.joints.read_text())) if a.joints else {}
     shift = recentre(v, skin)
     clips = {name: c.get('animation', name) for name, c in man.get('clips', {}).items()}
     extras = {'source': vs.name, 'rig': 'creature', 'from_rig': f'the creature\'s own rig ({len(skin["names"])} joints: {", ".join(skin["names"][:6])}...)',
@@ -236,6 +300,9 @@ def main():
     write(a.out / f'{a.id}.glb', data)
     report.update({'out': str(a.out / f'{a.id}.glb'), 'bytes': len(data), 'rig': 'creature', 'joint_names': skin['names'], 'clips': {},
                    'recentred_m': [round(float(x), 4) for x in shift]})
+    if a.joints:
+        report['joints_edited'] = {'from': str(a.joints), 'added': [j['name'] for j in json.loads(a.joints.read_text()).get('joints', [])],
+                                   'moved_gaussians': moved}
     raw = rig.read_bytes()
     for name, anim in clips.items():
         pdata, prep = clip_pack(skin, anim, raw, shift)

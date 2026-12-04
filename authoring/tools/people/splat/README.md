@@ -303,7 +303,11 @@ in-place wing beat (flyers), travelling waves (`chain_wave.py`: slaughterfish, l
   `work/actions/actions.json` (its `about` says what each clip does): a base pose (rest, the walk looping, or one walk frame),
   then optional Mixamo motion retargeted as world turns (`from`; bipeds take `fighting-stance-idle` and
   `sword-and-shield-slash` from the PINOC library on disk), waves, eased keys and moves, all turns about world axes. Rerun
-  `character/dagger-char page` after, so `ready.json` lists them. Flyers and swimmers keep the walk as their idle. `ready.json` marks them
+  `character/dagger-char page` after, so `ready.json` lists them. A part the rig glued to the wrong bone (the centaur's spear and
+  arm on its torso, the wraith's blade on its head, the sabertooth's jaw on its skull; #11377) gets joints of its own and its
+  Gaussians' weights moved onto them from `work/actions/joints.json`, which `ship --glb-only` passes to `creature_to_glb.py
+  --joints`; run creature_actions.py after it. A walk too slow for how fast the creature goes gets a `move` (the walk sped
+  up and its swings lengthened), which splat-enemies.py plays as the walk. Flyers and swimmers keep the walk as their idle. `ready.json` marks them
   `creature_rig: true` with `clips`. `ship --glb-only` rewrites the GLB of a creature already filed. All 26 pass the glTF
   validator and rusty-engine's importer (`rusty-asset-import plan`) with 0 diagnostics.
 - **Into the game:** `authoring/tools/people/splat-enemies.py creature-NNN ...` puts a shipped creature in the art pack's

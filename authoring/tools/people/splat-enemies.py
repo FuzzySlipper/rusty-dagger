@@ -77,8 +77,9 @@ MOVES = ('walk', 'gentle', 'run', 'run-sword')
 # The shared clips the section borrows from splat-people.py's packs.
 BORROWED = ('walk', 'gentle', 'idle')
 # An own-rig creature's clips in ready.json, by the name the game plays each by; a perching flyer (rusty-dagger #11353) also
-# rests on the floor, takes off and lands in its own.
-OWN_CLIPS = {'walking': 'walk', 'idle': 'idle', 'attack': 'attack-melee', 'hurt': 'hurt', 'death': 'death',
+# rests on the floor, takes off and lands in its own. A creature with a `move` (creature_actions.py: its walk sped up and
+# lengthened, #11377) walks by that instead of its walking.
+OWN_CLIPS = {'walking': 'walk', 'move': 'walk', 'idle': 'idle', 'attack': 'attack-melee', 'hurt': 'hurt', 'death': 'death',
              'perching': 'perch', 'take-off': 'take-off', 'landing': 'land', 'look': 'look'}
 CLIP_FOLDER = 'splat-enemies'
 # Each creature by its mobile: the classic monster's name, the fighting role its clips are chosen by (DaggerfallEnemySplatSwitch:
@@ -251,7 +252,7 @@ def main():
             character['fits'] = {}
             character['clips'] = {}
             for made, played in OWN_CLIPS.items():
-                if made in ready[pipeline]['clips']:
+                if made in ready[pipeline]['clips'] and not (made == 'walking' and 'move' in ready[pipeline]['clips']):
                     out = folder / cid / f'{played}.glb'
                     own_clip(args.characters / ready[pipeline]['clips'][made], played, out, MEDIA / f'{cid}.glb')
                     character['clips'][played] = people.entry(out, people.ANIMATIONS)

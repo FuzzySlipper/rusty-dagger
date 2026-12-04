@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Make an own-rig creature's idle, attack and hurt clip packs from its walking clip pack (rusty-dagger #11342, #11344).
+"""Make an own-rig creature's idle, attack, hurt and move clip packs from its walking clip pack (rusty-dagger #11342, #11344).
 
     creature_actions.py WALKING.glb SPEC.json OUT_DIR ID
 
@@ -9,10 +9,12 @@ A creature on its own rig (creature_to_glb.py) ships one clip, `walking`. The ga
 facing +Z; positive x tips the front down) and moves of bones along them, over a base pose:
 
     {"base": "rest" | {"walk": SECONDS} | "walk",   # rest; one frame of the walk; or the walk running on underneath
-     "idle": {"seconds": 6, "loop": true, "waves": [[BONE, AXIS, DEGREES, CYCLES, PHASE], ...]},
+     "idle": {"seconds": 6, "loop": true, "waves": [[BONE, AXIS, DEGREES, CYCLES, PHASE], ...],
+              "bobs": [[BONE, AXIS, METRES, CYCLES, PHASE], ...]},
      "attack": {"seconds": 1.4, "base": ..., "keys": [[BONE, AXIS, [[FRACTION, DEGREES], ...]], ...],
                 "moves": [[BONE, AXIS, [[FRACTION, METRES], ...]], ...]},
-     "hurt": {"from": "MIXAMO.glb", "span": [A, B], "speed": 1, "damp": {"Leg": 0.3}, "keys": ...}}
+     "hurt": {"from": "MIXAMO.glb", "span": [A, B], "speed": 1, "damp": {"Leg": 0.3}, "keys": ...},
+     "move": {"base": "walk", "speed": 2.5, "stride": 1.4, "loop": true}}
 
 A clip with `from` is a Mixamo clip retargeted onto the base (retarget_rest.py's way, for the biped-ish rigs that share its
 bone names): each named bone turns, in the world, by the clip's turn away from its own mean pose (a loop) or its first frame (a one-shot, so it
@@ -31,7 +33,10 @@ joint (a damped chain of rods, stepped ten times a frame), each link turned the 
 the pose to where its rod hangs, then by any turns the clip's waves or keys give it. A loop runs four times and keeps the last, its seam closed by spreading what remains; a
 one-shot starts hanging still and eases back to hanging still over its last quarter, as its keys return to the base.
 
-A clip takes the spec's base unless it names its own. A wave runs CYCLES whole cycles over the clip (so a loop has no seam);
+`move` is the walk the game plays in its place (splat-enemies.py), for a walk too slow and short for how fast the creature
+goes (#11377: the spider's scripted gait crept at 0.4 m/s as drawn, where the bear's walk carries it 1.5): over a base of the
+walk, `speed` plays it that many times as fast (the clip one walk long at that speed, unless it names its seconds) and
+`stride` swings each joint that much farther from its mean turn over the walk. A clip takes the spec's base unless it names its own. A wave runs CYCLES whole cycles over the clip (so a loop has no seam), and a bob is a wave of a bone's move (a floater's hover);
 keys ease from one to the next and start and end at 0, so a one-shot leaves and returns to its base, the idle's. A world turn
 at a bone is put in its own frame through its parent's base pose (parent^-1 * turn * parent * base), so a bent chain turns
 the same world way and turns down a chain add up. The quadruped rig's rest is the clay it was baked standing in; a biped's is
@@ -56,7 +61,7 @@ from creature_perch import accessor, ease, read_glb, sampler_values, write   # n
 
 FPS = 24
 AXES = {'x': np.array([1.0, 0, 0]), 'y': np.array([0, 1.0, 0]), 'z': np.array([0, 0, 1.0])}
-CLIPS = ('idle', 'attack', 'hurt')
+CLIPS = ('idle', 'attack', 'hurt', 'move')
 
 
 def keyed(points, f):
@@ -142,6 +147,7 @@ def packs(walking, spec):
     by_name = {node.get('name'): n for n, node in enumerate(nodes)}
     walk = doc['animations'][0]
     beat = {(c['target']['node'], c['target']['path']): walk['samplers'][c['sampler']] for c in walk['channels']}
+    walk_seconds = max(float(accessor(doc, blob, s['input']).max()) for s in walk['samplers'])
 
     def node(bone):
         found = by_name.get(bone, by_name.get(f'mixamorig:{bone}'))
@@ -151,9 +157,13 @@ def packs(walking, spec):
 
     def clip(name, part):
         base = part.get('base', spec.get('base', 'rest'))
+        speed = float(part.get('speed', 1.0)) if base == 'walk' else 1.0
         if 'from' in part:
             t, source, hips = world_motion(part['from'], part.get('span'), part.get('speed', 1.0))
             seconds = float(t[-1])
+        elif base == 'walk' and 'seconds' not in part:
+            seconds = walk_seconds / speed
+            t = np.arange(int(round(seconds * FPS)) + 1) * (seconds / int(round(seconds * FPS)))
         else:
             seconds = float(part['seconds'])
             t = np.arange(int(round(seconds * FPS)) + 1) / FPS
@@ -162,7 +172,7 @@ def packs(walking, spec):
         if base == 'rest':
             at = None
         elif base == 'walk':
-            at = t
+            at = t * speed
         elif isinstance(base, dict) and 'walk' in base:
             at = np.full(frames, float(base['walk']))
         else:
@@ -171,7 +181,12 @@ def packs(walking, spec):
         def posed(n, path):
             """Node n's base rotations or translations over the clip."""
             if at is not None and (n, path) in beat:
-                return sampler_values(doc, blob, beat[(n, path)], at)
+                values = sampler_values(doc, blob, beat[(n, path)], at)
+                if path == 'rotation' and part.get('stride', 1.0) != 1.0:
+                    whole = Rot.from_quat(sampler_values(doc, blob, beat[(n, path)], np.linspace(0, walk_seconds, 97)[:-1]))
+                    mean = mean_turn(whole)
+                    values = (mean * Rot.from_rotvec((mean.inv() * Rot.from_quat(values)).as_rotvec() * part['stride'])).as_quat()
+                return values
             rest = nodes[n].get(path, [0, 0, 0, 1] if path == 'rotation' else [0, 0, 0])
             return np.repeat([np.array(rest, float)], frames, 0)
 
@@ -182,6 +197,8 @@ def packs(walking, spec):
         for bone, axis, points in part.get('keys', []):
             angle = np.radians(keyed(points, f))
             turns.setdefault(node(bone), []).append(Rot.from_rotvec(np.outer(angle, AXES[axis])))
+        for bone, axis, metres, cycles, phase in part.get('bobs', []):
+            moves.setdefault(node(bone), []).append(np.outer(metres * np.sin(2 * math.pi * (cycles * f + phase)), AXES[axis]))
         for bone, axis, points in part.get('moves', []):
             moves.setdefault(node(bone), []).append(np.outer(keyed(points, f), AXES[axis]))
 

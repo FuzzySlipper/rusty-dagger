@@ -192431,8 +192431,8 @@
       },
       "attack-melee": {
        "path": "splat-enemies/creature-004/attack-melee.glb",
-       "byteLength": 17024,
-       "sha256": "618520b130b253cad9c7a983a2d67fe809857682b9873baba98bd7163e419870"
+       "byteLength": 17692,
+       "sha256": "d7575d217645abb53cf1318d302ea98a3b13c5ceebd79401608fa40aa4d4f9a7"
       },
       "hurt": {
        "path": "splat-enemies/creature-004/hurt.glb",
@@ -192963,8 +192963,8 @@
      "bodies": {
       "gaussians": {
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/creature-005.glb",
-       "byteLength": 1673948,
-       "sha256": "01d5e5200b2a84378cd1adf37b8f56cba0f28708def436fc03de6907c450b1b3"
+       "byteLength": 1674176,
+       "sha256": "0fb942a69f4e7fb07f5e39493bdc8ebb8b926932d9fd48b12cd05e82f565d71b"
       }
      },
      "scale": 2.0,
@@ -192972,23 +192972,23 @@
      "clips": {
       "walk": {
        "path": "splat-enemies/creature-005/walk.glb",
-       "byteLength": 107104,
-       "sha256": "87ebb3bf9c42f7c9355ae5dc5390dfc5d7329fe816df3bc13a6208fe4821671c"
+       "byteLength": 107468,
+       "sha256": "25f06a41ff6fd3174f41af9da651149fa04526c10a4569cb5293b2a13b5aa007"
       },
       "idle": {
        "path": "splat-enemies/creature-005/idle.glb",
-       "byteLength": 35828,
-       "sha256": "e3f68460023a0cb0b7855a954c2d0f7aef91f974d47527f1dc124eee968c5f8e"
+       "byteLength": 36056,
+       "sha256": "8d00acd10c6417060f67ad5956905cca1a7b7bb42263b631e5956316ed040a98"
       },
       "attack-melee": {
        "path": "splat-enemies/creature-005/attack-melee.glb",
-       "byteLength": 15176,
-       "sha256": "eca9356494dafc07a3fe4539b8aa134a4ea782b0f0874c98006a85f746b035a2"
+       "byteLength": 16244,
+       "sha256": "de9d280ba1c23c08ef956e490025ba7be1452bff2ad62616917989c7e3b67f77"
       },
       "hurt": {
        "path": "splat-enemies/creature-005/hurt.glb",
-       "byteLength": 12228,
-       "sha256": "97f6e6c15ba268d2e32d63bab3a7c59d9eec8712851cf9c11fbaee347ff85238"
+       "byteLength": 12492,
+       "sha256": "02b7f74ce98e2ea9b9c54e924de8bb5756feaf2ed87a27717449f45f1adbfb30"
       }
      },
      "palette": [
@@ -193124,39 +193124,39 @@
       {
        "joint": "neck2",
        "centre": [
-        0.0134,
-        0.1032,
-        -0.0609
+        0.0133,
+        0.1012,
+        -0.066
        ],
        "rotation": [
-        0.7627,
-        -0.0251,
-        0.0045,
-        0.6463
+        0.7707,
+        -0.029,
+        0.0081,
+        0.6365
        ],
        "half": [
-        0.1968,
-        0.1783,
-        0.0951
+        0.198,
+        0.1757,
+        0.0936
        ]
       },
       {
        "joint": "head",
        "centre": [
-        0.0004,
-        0.1733,
-        0.046
+        -0.0057,
+        0.1746,
+        0.0251
        ],
        "rotation": [
-        0.6762,
-        0.0809,
-        0.7264,
-        0.0927
+        0.2515,
+        0.2667,
+        -0.6327,
+        0.6821
        ],
        "half": [
-        0.2217,
-        0.1753,
-        0.1578
+        0.2163,
+        0.1648,
+        0.1326
        ]
       },
       {
@@ -193481,6 +193481,25 @@
         0.0682,
         0.0284
        ]
+      },
+      {
+       "joint": "jaw",
+       "centre": [
+        0.0018,
+        0.086,
+        0.1089
+       ],
+       "rotation": [
+        -0.0079,
+        -0.56,
+        0.8282,
+        0.021
+       ],
+       "half": [
+        0.1367,
+        0.1011,
+        0.0699
+       ]
       }
      ]
     },
@@ -193504,8 +193523,8 @@
      "clips": {
       "walk": {
        "path": "splat-enemies/creature-006/walk.glb",
-       "byteLength": 91264,
-       "sha256": "0f553a9667c240e9e9ed8b7ae22137c4c073dfed6f79a3cb19322731b6e4b483"
+       "byteLength": 100964,
+       "sha256": "6e83e2bbb02164f38f4dd5164da18afe59b4f576b751dbce1c65fb8e53a466b6"
       },
       "idle": {
        "path": "splat-enemies/creature-006/idle.glb",
@@ -194274,8 +194293,8 @@
      "bodies": {
       "gaussians": {
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/creature-008.glb",
-       "byteLength": 1674212,
-       "sha256": "17deba8b45ec2b13d1ec62fc9235d5a09c0558aa53ab173a1b025336c9860f27"
+       "byteLength": 1674844,
+       "sha256": "0bd14b940b5703563adacddb6160bbe46f1faacf213cbde0388e774f5970596d"
       }
      },
      "scale": 0.85,
@@ -194283,23 +194302,23 @@
      "clips": {
       "walk": {
        "path": "splat-enemies/creature-008/walk.glb",
-       "byteLength": 79744,
-       "sha256": "829c1f291d35929daf07aa2e04c4fc967c0432d4ed8172f04c875f7b19398097"
+       "byteLength": 80512,
+       "sha256": "888c53f7b6f959578ecc8b3a84a2707f2656b60bf7f47b71882c2b603b26fbb3"
       },
       "idle": {
        "path": "splat-enemies/creature-008/idle.glb",
-       "byteLength": 36092,
-       "sha256": "8886d60bea5d270814acf988e93c6f736db6fb5d7e46e17b944110fbba616f99"
+       "byteLength": 36728,
+       "sha256": "41a2e5a5ff8c03236538abc9c2a34be5b7ec58f37308daa56d2953acb8d4b903"
       },
       "attack-melee": {
        "path": "splat-enemies/creature-008/attack-melee.glb",
-       "byteLength": 14640,
-       "sha256": "7a498c7f043e20f95541e0e49eb1d32caf7b60ba0f6f1c95362b851a2ce8d9b9"
+       "byteLength": 17420,
+       "sha256": "43a1c561d1ae5c2ec52000accb71305644e31ae5c188c972175500ddd03ad611"
       },
       "hurt": {
        "path": "splat-enemies/creature-008/hurt.glb",
-       "byteLength": 11916,
-       "sha256": "4b0ad33728859e274ad60fe920da655a9bfa5d0daa46aea70bd26dc21a44ccd0"
+       "byteLength": 12584,
+       "sha256": "3f2267c01eb33270a6e15a9c5797ff8735df069d55e856fa76706d2081acf0de"
       }
      },
      "palette": [
@@ -194435,58 +194454,20 @@
       {
        "joint": "neck2",
        "centre": [
-        -0.5749,
-        -0.541,
-        0.6546
+        0.183,
+        0.0204,
+        -0.1074
        ],
        "rotation": [
-        -0.0305,
-        0.7136,
-        -0.0197,
-        0.6997
+        0.0562,
+        0.6373,
+        0.7368,
+        0.2187
        ],
        "half": [
-        0.7532,
-        0.1517,
-        0.0604
-       ]
-      },
-      {
-       "joint": "neck2",
-       "centre": [
-        0.5062,
-        -0.278,
-        0.0144
-       ],
-       "rotation": [
-        -0.4484,
-        0.2423,
-        -0.4657,
-        0.7234
-       ],
-       "half": [
-        0.5157,
-        0.1759,
-        0.1053
-       ]
-      },
-      {
-       "joint": "neck2",
-       "centre": [
-        -0.1522,
-        0.0922,
-        -0.1176
-       ],
-       "rotation": [
-        0.0393,
-        -0.7515,
-        -0.5897,
-        0.293
-       ],
-       "half": [
-        0.4391,
-        0.2884,
-        0.2123
+        0.5182,
+        0.3051,
+        0.2283
        ]
       },
       {
@@ -194943,6 +194924,63 @@
         0.1387,
         0.083,
         0.0772
+       ]
+      },
+      {
+       "joint": "man_arm_R",
+       "centre": [
+        -0.1242,
+        -0.1491,
+        0.0164
+       ],
+       "rotation": [
+        -0.4898,
+        0.6655,
+        -0.4255,
+        0.369
+       ],
+       "half": [
+        0.2281,
+        0.0822,
+        0.0644
+       ]
+      },
+      {
+       "joint": "man_forearm_R",
+       "centre": [
+        -0.0136,
+        -0.1503,
+        -0.0098
+       ],
+       "rotation": [
+        -0.7186,
+        -0.3803,
+        0.3982,
+        0.4248
+       ],
+       "half": [
+        0.1431,
+        0.068,
+        0.0597
+       ]
+      },
+      {
+       "joint": "spear",
+       "centre": [
+        0.0769,
+        0.056,
+        0.8155
+       ],
+       "rotation": [
+        0.7093,
+        0.0161,
+        0.7014,
+        0.0686
+       ],
+       "half": [
+        0.8819,
+        0.0715,
+        0.0566
        ]
       }
      ]
@@ -196725,8 +196763,8 @@
       },
       "idle": {
        "path": "splat-enemies/creature-018/idle.glb",
-       "byteLength": 157620,
-       "sha256": "583de38b64bb8202744afb9713b419f5376bfcdad942cf8f267be6f19e453bfa"
+       "byteLength": 62640,
+       "sha256": "da786cd3a82eb19bc21ff64800732dd7fb92b1576659cac2aecc0b6fe2bc11b6"
       },
       "attack-melee": {
        "path": "splat-enemies/creature-018/attack-melee.glb",
@@ -198150,18 +198188,18 @@
       },
       "idle": {
        "path": "splat-enemies/creature-022/idle.glb",
-       "byteLength": 61448,
-       "sha256": "73f7b6291d198e646f3b1b8aec169e10cd29577a08994065f5e9da6e462a41b4"
+       "byteLength": 59420,
+       "sha256": "c865752b3ac8a463a653fefcf46e1101746823c0b50ce55d8ed6d8ab7fb44442"
       },
       "attack-melee": {
        "path": "splat-enemies/creature-022/attack-melee.glb",
-       "byteLength": 29608,
-       "sha256": "f61f2adf85a278f46b405517f33d037c86535e03baed1c28318e72ea52016de8"
+       "byteLength": 31384,
+       "sha256": "fd4921b98e2d7917da2b35818eb80433341c4701a628064d65fbe03f0da420f6"
       },
       "hurt": {
        "path": "splat-enemies/creature-022/hurt.glb",
-       "byteLength": 14684,
-       "sha256": "a65ee15c0e9a82592b0461834da799bfc9db2d2f32fbabea13567fe4d762849e"
+       "byteLength": 15912,
+       "sha256": "fc576e1278288244da595e6b37e0d14311d68378645847925cb7e4f690bf7eec"
       }
      },
      "palette": [
@@ -198725,8 +198763,8 @@
      "bodies": {
       "gaussians": {
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/creature-023.glb",
-       "byteLength": 1670800,
-       "sha256": "b5361d1d582771ba345b6feea3d4db4af36fc70016f4b1135fc0ef8bc5c87a8f"
+       "byteLength": 1670820,
+       "sha256": "f930719f0ba10ad672f7f6c11c899bc0754b134c7fe83a7eb6b241a577481d7b"
       }
      },
      "scale": 1.5,
@@ -198734,23 +198772,23 @@
      "clips": {
       "walk": {
        "path": "splat-enemies/creature-023/walk.glb",
-       "byteLength": 91360,
-       "sha256": "b3d4902e09c6f416c8164bc7cc97a26cccf385692051b8d660a29a94316e9b8e"
+       "byteLength": 91516,
+       "sha256": "e46e4a23be59f783cf5fa88fe7d527ff659658320c725dcae2c652b20fbc4173"
       },
       "idle": {
        "path": "splat-enemies/creature-023/idle.glb",
-       "byteLength": 43152,
-       "sha256": "e1c5645983a3bbf4400571370dca0c7a8e63d7d95ab99bc6222f5d61fed8ee35"
+       "byteLength": 51832,
+       "sha256": "526474c8fb9aa11b608de573f4cc7d6cdb354efe89517d461647832bfbef496b"
       },
       "attack-melee": {
        "path": "splat-enemies/creature-023/attack-melee.glb",
-       "byteLength": 18856,
-       "sha256": "74c0a59fce32a96aab60aa27faece5210708b60115f57f95d118b8da422c475f"
+       "byteLength": 18872,
+       "sha256": "ac3a11b1ef0d1f18b0a0c8841cac34152d2e329d0b66875052a684e32bfb0d28"
       },
       "hurt": {
        "path": "splat-enemies/creature-023/hurt.glb",
-       "byteLength": 11024,
-       "sha256": "b015be00941e4ad5fc7b214fe66475fa90b0bcf2e97381fd1789e4dfd260b079"
+       "byteLength": 11084,
+       "sha256": "8a9a78cda085d2f88c51d2c72425445d3aa6562f725e36251d77bc0d630c5595"
       }
      },
      "palette": [
@@ -198981,39 +199019,20 @@
       {
        "joint": "mixamorig:Head",
        "centre": [
-        0.0034,
-        0.0864,
-        -0.0419
+        0.0009,
+        0.0852,
+        -0.037
        ],
        "rotation": [
-        0.5152,
-        -0.6218,
-        0.4454,
-        0.3867
+        0.5497,
+        -0.5995,
+        0.4287,
+        0.3933
        ],
        "half": [
-        0.1309,
-        0.1056,
-        0.0462
-       ]
-      },
-      {
-       "joint": "mixamorig:Head",
-       "centre": [
-        -0.2971,
-        0.351,
-        0.0607
-       ],
-       "rotation": [
-        0.3023,
-        -0.868,
-        -0.0222,
-        0.3932
-       ],
-       "half": [
-        0.1703,
-        0.0414,
-        0.015
+        0.1305,
+        0.1038,
+        0.0451
        ]
       },
       {
@@ -199057,58 +199076,39 @@
       {
        "joint": "mixamorig:RightForeArm",
        "centre": [
-        -0.1048,
-        0.2895,
-        -0.2138
+        0.0932,
+        0.1642,
+        0.0337
        ],
        "rotation": [
-        0.352,
-        0.3205,
-        -0.8433,
-        0.2495
+        0.2457,
+        0.7057,
+        0.4495,
+        0.4894
        ],
        "half": [
-        0.2107,
-        0.084,
-        0.0231
-       ]
-      },
-      {
-       "joint": "mixamorig:RightForeArm",
-       "centre": [
-        0.1039,
-        0.1537,
-        0.0706
-       ],
-       "rotation": [
-        0.302,
-        0.6648,
-        0.511,
-        0.4535
-       ],
-       "half": [
-        0.2002,
-        0.0493,
-        0.0361
+        0.2214,
+        0.0925,
+        0.0353
        ]
       },
       {
        "joint": "mixamorig:RightHand",
        "centre": [
-        0.0254,
-        0.0681,
-        0.0018
+        -0.274,
+        -0.031,
+        -0.1318
        ],
        "rotation": [
-        -0.5905,
-        -0.2171,
-        -0.0114,
-        0.7772
+        -0.2246,
+        0.8514,
+        0.4628,
+        0.1023
        ],
        "half": [
-        0.1213,
-        0.0541,
-        0.0479
+        0.43,
+        0.062,
+        0.043
        ]
       },
       {
