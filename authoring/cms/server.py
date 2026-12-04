@@ -146,6 +146,8 @@ class Workspace:
             return self.concept_store.submit(id, body, aliases=aliases)
         if not isinstance(body, dict):
             raise ValueError("Choose one candidate to approve.")
+        if action == "unapprove":
+            return self.concept_store.unapprove(id, aliases, body.get("view")) | subject
         return self.concept_store.approve(id, aliases, body.get("candidate"), body.get("view", "front")) | subject
 
     def reviews(self):

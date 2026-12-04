@@ -34,6 +34,18 @@ class ConceptTests(TestCase):
         self.assertEqual(len(reopened["candidates"]), 2)
         self.assertEqual(len(list(self.store.images.iterdir())), 2)
 
+    def test_unapprove_clears_one_view_and_keeps_the_candidate(self):
+        front = self.submit("Front A")
+        back = self.submit("Back A", seed=5)
+        self.store.approve("npc-381", (), front["id"], "front")
+        self.store.approve("npc-381", (), back["id"], "back")
+        stage = self.store.unapprove("npc-381", (), "back")
+        self.assertIsNone(stage["approvals"]["back"])
+        self.assertEqual(stage["approvals"]["front"]["id"], front["id"])
+        self.assertEqual(len(stage["candidates"]), 2)
+        with self.assertRaises(ValueError):
+            self.store.unapprove("npc-381", (), "top")
+
     def test_legacy_approvals_migrate_to_front_with_original_date_and_details(self):
         front = self.submit("Front A")
         date = "2026-11-21T10:20:00+00:00"

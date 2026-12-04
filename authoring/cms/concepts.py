@@ -195,6 +195,16 @@ class ConceptStore:
                 """, (subject, view, candidate, now()))
         return self.stage(subject, aliases)
 
+    def unapprove(self, subject, aliases, view):
+        """Clear a view's approval (the candidate image stays): an approval that no longer fits, e.g. a back painted in an
+        older style than the current front (Patch 2026-12-04, npc-018)."""
+        if view not in VIEWS:
+            raise ValueError(f"Choose {', '.join(VIEWS)} to clear.")
+        with self.connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            db.executemany("DELETE FROM approvals WHERE subject = ? AND view = ?", ((s, view) for s in (subject, *aliases)))
+        return self.stage(subject, aliases)
+
     @staticmethod
     def candidate(row):
         return {"id": row["id"], "subject": row["subject"], "batch": row["batch"], "name": row["name"],
@@ -220,3 +230,8 @@ def register_routes(router, workspace):
     router.get("/api/concepts/{key}", get_stage)
     router.post("/api/concepts/{key}/candidates", submit_candidate)
     router.post("/api/concepts/{key}/approve", approve_candidate)
+
+    def unapprove_view(req):
+        return workspace.concept_action(req.params["key"], "unapprove", req.json())
+
+    router.post("/api/concepts/{key}/unapprove", unapprove_view)

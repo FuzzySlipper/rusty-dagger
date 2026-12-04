@@ -137,6 +137,25 @@ export function ConceptsPage({ id }: { id: string }) {
     }
   }
 
+  async function unapprove(view: ConceptView) {
+    if (!stage) return;
+    if (!window.confirm(`Clear the approved ${view}? The image stays among the candidates.`)) return;
+    setApproving(true);
+    try {
+      const next = await apiRequest<ConceptStageDetail>(`/api/concepts/${encodeKey(stage.id)}/unapprove`, {
+        method: 'POST',
+        body: { view },
+      });
+      setStage(next);
+      setStatus(`The ${view} approval is cleared.`);
+      void refreshCatalog();
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : String(err));
+    } finally {
+      setApproving(false);
+    }
+  }
+
   const classicNode = stage.classic ? (
     <div class="concept-selection">
       <a class="preview pixel classic-photo" href={stage.classic} target="_blank" rel="noopener">
@@ -191,6 +210,9 @@ export function ConceptsPage({ id }: { id: string }) {
                     <p class="muted">
                       {item.batch} · {label} reference
                     </p>
+                    <button type="button" disabled={approving} onClick={() => void unapprove(view)}>
+                      Clear approval
+                    </button>
                   </div>
                 </div>
               ) : (

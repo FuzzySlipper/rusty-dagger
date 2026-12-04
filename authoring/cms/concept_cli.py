@@ -174,6 +174,10 @@ def main():
     approve_cmd.add_argument("candidate", help="candidate ID, unique name, or 'batch/name'")
     approve_cmd.add_argument("--view", choices=VIEWS, default="front")
 
+    unapprove = commands.add_parser("unapprove", help="clear a view's approval (the candidate stays), e.g. a back that no longer matches the front")
+    unapprove.add_argument("subject")
+    unapprove.add_argument("--view", choices=VIEWS, required=True)
+
     listing = commands.add_parser("list", help="show candidates and front/left/right/back approvals")
     listing.add_argument("subject")
 
@@ -196,6 +200,8 @@ def main():
             )
         elif args.command == "approve":
             result = approve_candidate(origin, path, args.candidate, args.view)
+        elif args.command == "unapprove":
+            result = request(origin, path + "/unapprove", {"view": args.view})
         else:
             result = request(origin, path)
 
