@@ -19,7 +19,7 @@ class BasePackTests(unittest.TestCase):
         factions = read_section(BASE_PAYLOAD, "factions", {}, cache)
         self.assertGreater(len(factions.get("factions", [])), 300)
         creature_specs = read_section(BASE_PAYLOAD, "actorSpecsCreatures", {}, cache)
-        self.assertEqual(len(creature_specs.get("specs", [])), 43)
+        self.assertEqual(len(creature_specs.get("specs", [])), 44)
         enemy_specs = read_section(BASE_PAYLOAD, "actorSpecsEnemies", {}, cache)
         self.assertEqual(len(enemy_specs.get("specs", [])), 20)
         building_names = read_section(BASE_PAYLOAD, "buildingNames", {}, cache)

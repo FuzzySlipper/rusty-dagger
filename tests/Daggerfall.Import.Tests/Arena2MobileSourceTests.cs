@@ -23,6 +23,17 @@ public sealed class Arena2MobileSourceTests
     }
 
     [Fact]
+    public void KingLysandusSpectreTakesTheFirstFreeMonsterIdOverTheSpectralArchiveNoClassicMobileNames()
+    {
+        Assert.True(MobileSourceMetadata.TryGet(new(43), out Arena2MobileSource? lysandus));
+        Assert.True(MobileSourceMetadata.TryGet(new(18), out Arena2MobileSource? ghost));
+        Assert.Equal("Lysandus", lysandus.SourceName);
+        Assert.Equal((ushort)473, lysandus.TextureArchive.Value);
+        Assert.Equal(ghost.Corpse, lysandus.Corpse);
+        Assert.Equal(ghost.AttackSequence.PrimaryFrames.ToArray(), lysandus.AttackSequence.PrimaryFrames.ToArray());
+    }
+
+    [Fact]
     public void MobileAnimationMetadataPreservesPreferredRestAndFlyingCadence()
     {
         Assert.True(MobileSourceMetadata.TryGet(new(0), out Arena2MobileSource? rat));
@@ -112,7 +123,7 @@ public sealed class Arena2MobileSourceTests
     public void SpectralMobilesSwapOnlyTheSideRecordMirroringOfMoveAndAttack()
     {
         bool[] spectralMirroring = [false, false, true, false, false, true, false, true];
-        foreach (byte id in new byte[] { 18, 23 })
+        foreach (byte id in new byte[] { 18, 23, 43 })
         {
             Assert.True(MobileSourceMetadata.TryGet(new(id), out Arena2MobileSource? spectral));
             Arena2MobileFrameRecord[] move = MobileSourceMetadata.GetFrameRecords(spectral, Arena2MobileFrameGroup.Move).ToArray();

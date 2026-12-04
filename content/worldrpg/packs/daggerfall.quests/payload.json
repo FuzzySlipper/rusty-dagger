@@ -1447,6 +1447,7 @@
         {"id": 40, "name": "Dragonling", "active": true},
         {"id": 41, "name": "Dreugh", "active": true},
         {"id": 42, "name": "Lamia", "active": true},
+        {"id": 43, "name": "Lysandus", "active": true},
         {"id": 128, "name": "Mage", "active": true},
         {"id": 129, "name": "Spellsword", "active": true},
         {"id": 130, "name": "Battle_mage", "active": true},

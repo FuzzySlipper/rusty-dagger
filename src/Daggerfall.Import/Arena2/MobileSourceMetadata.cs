@@ -86,7 +86,7 @@ public static class MobileSourceMetadata
     public static ImmutableArray<Arena2MobileFrameRecord> GetFrameRecords(Arena2MobileSource source, Arena2MobileFrameGroup group)
     {
         ArgumentNullException.ThrowIfNull(source);
-        bool spectral = source.Id.Value is 18 or 23;
+        bool spectral = Arena2SpectralTextures.IsSpectralArchive(source.TextureArchive.Value);
         return group switch
         {
             Arena2MobileFrameGroup.Move when spectral => SpectralMoveRecords,
@@ -198,6 +198,9 @@ public static class MobileSourceMetadata
             CreateMobile(40, "Dragonling", 295, new(new(96), 0), Attack([0, 1, DamageBeatMarker, 2, 3]), animation: new(Arena2MobileFrameGroup.Move, MoveFramesPerSecond: 10F), links: new(null, "EnemyFaeryDragonMove", "EnemyFaeryDragonBark", "EnemyFaeryDragonAttack", ParrySounds: false, BloodIndex: 0, MapChance: 0)),
             CreateMobile(41, "Dreugh", 296, new(new(305), 0), Attack([0, 1, 2, 3, DamageBeatMarker, 4, 5, DamageBeatMarker, 6, 7], Alternate(33, [0, 1, 2, 3, DamageBeatMarker, 4]), Alternate(33, [0, 5, DamageBeatMarker, 6, 7])), animation: new(Arena2MobileFrameGroup.Move), links: new("R", "EnemyDreughMove", "EnemyDreughBark", "EnemyDreughAttack", ParrySounds: false, BloodIndex: 0, MapChance: 0)),
             CreateMobile(42, "Lamia", 297, new(new(305), 2), Attack([0, DamageBeatMarker, 1, 2, 3, 4, DamageBeatMarker, 5, 0], Alternate(33, [0, 3, DamageBeatMarker, 5, 4, 3, 3, DamageBeatMarker, 5, 4, 3, DamageBeatMarker, 5, 0]), Alternate(33, [0, 3, DamageBeatMarker, 5, 0])), animation: new(Arena2MobileFrameGroup.Move), links: new("R", "EnemyLamiaMove", "EnemyLamiaBark", "EnemyLamiaAttack", ParrySounds: false, BloodIndex: 0, MapChance: 0)),
+            // King Lysandus's spectre: TEXTURE.473 is a spectral set laid out as the Ghost's, which no classic mobile names
+            // (the donor lists it only among the spectral archives). It takes the first free monster ID and the Ghost's facts.
+            CreateMobile(43, "Lysandus", 473, new(new(306), 0), Attack([0, 1, DamageBeatMarker, 2, 3]), animation: new(Arena2MobileFrameGroup.Move), links: new("I", "EnemyGhostMove", "EnemyGhostBark", "EnemyGhostAttack", ParrySounds: false, BloodIndex: 2, MapChance: 0)),
         ];
 
         HashSet<Arena2MobileId> ids = [];

@@ -2620,6 +2620,65 @@
         "donorWeight": 200,
         "donorLootTableKey": "R"
       }
+    },
+    {
+      "id": "lysandus",
+      "family": "creature",
+      "template": "ghost",
+      "published": true,
+      "displayName": "King Lysandus",
+      "genders": [
+        {
+          "gender": "neutral",
+          "weight": 1
+        }
+      ],
+      "race": "ghost",
+      "naming": "label",
+      "harm": "protected",
+      "interaction": "none",
+      "team": "undead",
+      "look": "npc-075",
+      "appearances": {
+        "maleTexture": 473,
+        "femaleTexture": 473,
+        "corpse": {
+          "archive": 306,
+          "record": 0
+        },
+        "hasIdle": false,
+        "noShadow": true,
+        "glowColor": null
+      },
+      "sounds": {
+        "move": "EnemyGhostMove",
+        "bark": "EnemyGhostBark",
+        "attack": "EnemyGhostAttack",
+        "parrySounds": false
+      },
+      "classicBinding": {
+        "mobileId": 43,
+        "donorName": "King Lysandus",
+        "identity": "lysandus",
+        "affinity": "Darkness",
+        "behaviour": "Spectral",
+        "soulPoints": 30000,
+        "mapChance": 0,
+        "donorTeam": "",
+        "donorMinMetalToHit": "Silver",
+        "donorArmorValue": 0,
+        "donorDamage": {
+          "minimum": 10,
+          "maximum": 35
+        },
+        "donorHealth": {
+          "minimum": 17,
+          "maximum": 66
+        },
+        "donorLevel": 11,
+        "donorWeight": 0,
+        "donorLootTableKey": "I"
+      }
     }
   ]
 }

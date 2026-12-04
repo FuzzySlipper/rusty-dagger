@@ -276,6 +276,28 @@ manifest_path.write_text(json.dumps(manifest, indent=2) + "\\n")
         self.assertEqual(by_id["npc-501"]["curation"]["spawnerIds"], ["hire-knight-retainer"])
         self.assertFalse(by_id["npc-501"]["curation"]["hasApprovedConcept"])
 
+    def test_a_creature_uses_the_record_its_look_names(self):
+        manifest = json.loads((self.library.npcs / "manifest.json").read_text(encoding="utf-8"))
+        manifest["entries"].append({"id": "npc-075", "name": "Lysandus", "kind": "Named NPC", "image": "a.png", "aliases": ["npc-faction-1001"]})
+        manifest["aliases"]["npc-faction-1001"] = "npc-075"
+        self._write(self.library.npcs / "manifest.json", manifest)
+        self._write(self.library.base_payload, {
+            "ruleset": "daggerfall",
+            "sections": {"factions": "world/factions.json", "buildingNames": "world/building-names.json",
+                         "actorSpecsCreatures": "actors/specs/creatures.json"},
+        })
+        base_dir = self.library.base_payload.parent
+        self._write(base_dir / "world/factions.json", {"factions": []})
+        self._write(base_dir / "world/building-names.json", {"regionNames": ["Daggerfall"]})
+        self._write(base_dir / "actors/specs/creatures.json", {
+            "specs": [{"id": "lysandus", "family": "creature", "template": "ghost", "look": "npc-075"}],
+        })
+
+        status, overview = self._request("GET", "/api/catalog")
+        self.assertEqual(status, 200)
+        by_id = {row["id"]: row for row in overview["people"]}
+        self.assertEqual(by_id["npc-075"]["curation"]["spawnerIds"], ["lysandus"])
+
     def test_enriches_enemy_spawners_wandering_townsfolk_faction_cast_and_canonical_concept_preview(self):
         # Extend manifest with an enemy class, a wandering street townsfolk, and a faction-linked named cast record.
         manifest = json.loads((self.library.npcs / "manifest.json").read_text(encoding="utf-8"))

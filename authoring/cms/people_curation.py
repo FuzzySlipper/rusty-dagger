@@ -167,28 +167,29 @@ def _build_extra_usage_maps(catalog, people_pack_index: dict | None) -> dict:
                         "factionId": fid,
                     })
 
-    # A party hire uses the records its spec's look names, and is the intended look of the authored hire characters
-    # whose `hire-SPEC-GENDER` keys name it.
-    hire_by_look: dict[str, list[str]] = {}
+    # A spec uses the records its look names (a party hire's, or a creature's such as King Lysandus's spectre), and a
+    # party hire is the intended look of the authored hire characters whose `hire-SPEC-GENDER` keys name it.
+    spec_by_look: dict[str, list[str]] = {}
     hire_specs: set[str] = set()
-    hires_doc = _read_base_section_safe(catalog, "actorSpecsPartyHire")
-    if isinstance(hires_doc, dict):
-        for spec in hires_doc.get("specs") or ():
+    for section in ("actorSpecsPartyHire", "actorSpecsCreatures", "actorSpecsEnemies"):
+        doc = _read_base_section_safe(catalog, section)
+        for spec in (doc.get("specs") or ()) if isinstance(doc, dict) else ():
             sid = spec.get("id") if isinstance(spec, dict) else None
             if not isinstance(sid, str) or not sid:
                 continue
-            hire_specs.add(sid)
+            if section == "actorSpecsPartyHire":
+                hire_specs.add(sid)
             look = spec.get("look")
             for value in [look] if isinstance(look, str) else look.values() if isinstance(look, dict) else ():
-                if isinstance(value, str) and sid not in hire_by_look.setdefault(value, []):
-                    hire_by_look[value].append(sid)
+                if isinstance(value, str) and sid not in spec_by_look.setdefault(value, []):
+                    spec_by_look[value].append(sid)
 
     return {
         "enemy_by_mobile": enemy_by_mobile,
         "enemy_by_tex": enemy_by_tex,
         "walker_by_archive": walker_by_archive,
         "cast_by_faction": cast_by_faction,
-        "hire_by_look": hire_by_look,
+        "spec_by_look": spec_by_look,
         "hire_specs": hire_specs,
     }
 
@@ -367,10 +368,11 @@ def _collect_extra_usage(
             if sid not in seen_spawners:
                 seen_spawners.add(sid)
                 spawner_ids.append(sid)
-    hires = [*extra["hire_by_look"].get(npc_id, ()),
-             *(alias.rpartition("-")[0] for alias in raw_aliases if alias.startswith("hire-"))]
-    for sid in hires:
-        if sid in extra["hire_specs"] and sid not in seen_spawners:
+    users = [*extra["spec_by_look"].get(npc_id, ()),
+             *(spec for alias in raw_aliases if alias.startswith("hire-")
+               for spec in [alias.rpartition("-")[0]] if spec in extra["hire_specs"])]
+    for sid in users:
+        if sid not in seen_spawners:
             seen_spawners.add(sid)
             spawner_ids.append(sid)
     return cast_items, spawner_ids

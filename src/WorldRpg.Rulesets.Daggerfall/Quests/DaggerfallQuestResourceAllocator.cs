@@ -40,7 +40,10 @@ internal sealed class DaggerfallQuestResourceAllocator(
             return new(declaration.CanonicalId, DaggerfallQuestResourceBinding.Pending())
             {
                 SelectedFoe = new(definition.Id.Value, Math.Clamp(declaration.Foe?.Count ?? 1, 1, 8), female),
-                Text = new(Name: definitions.Text.RequireInternalEntry("enemyNames", mobileId < 128 ? mobileId : 43 + mobileId - 128), Details: display),
+                // The classic enemy names cover the classic monsters and classes; a later mobile (King Lysandus's spectre) is named by its record.
+                Text = new(Name: mobileId is <= 42 or >= 128
+                    ? definitions.Text.RequireInternalEntry("enemyNames", mobileId < 128 ? mobileId : 43 + mobileId - 128)
+                    : mobile.DonorName, Details: display),
             };
         }
         if (declaration.Kind != "item") throw new ArgumentException("Resource allocation requires an Item or Foe declaration.");

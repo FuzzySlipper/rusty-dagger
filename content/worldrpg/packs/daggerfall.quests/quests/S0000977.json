@@ -88,6 +88,13 @@
       ]
     },
     {
+      "kind": "foe",
+      "firstLine": 59,
+      "lines": [
+        "Foe _lysandus_ is Lysandus"
+      ]
+    },
+    {
       "kind": "headless",
       "firstLine": 61,
       "lines": [
@@ -124,6 +131,8 @@
       "lines": [
         "_S.03_ task:",
         "when not _S.01_ and _S.02_ ",
+        "restrain foe _lysandus_ ",
+        "create foe _lysandus_ every 15 minutes 1 times with 100% success ",
         "create foe _wraith_ every 21 minutes indefinitely with 50% success ",
         "create foe _F.00_ every 31 minutes indefinitely with 50% success ",
         "play sound vengence 5 0"
@@ -131,21 +140,21 @@
     },
     {
       "kind": "variable",
-      "firstLine": 76,
+      "firstLine": 78,
       "lines": [
         "variable _delay_"
       ]
     },
     {
       "kind": "variable",
-      "firstLine": 77,
+      "firstLine": 79,
       "lines": [
         "variable _S.05_"
       ]
     },
     {
       "kind": "task",
-      "firstLine": 78,
+      "firstLine": 80,
       "lines": [
         "_S.06_ task:",
         "when _S.01_ or not _S.02_ ",

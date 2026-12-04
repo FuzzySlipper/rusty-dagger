@@ -1,5 +1,6 @@
 using System.Numerics;
 using Rusty.Engine;
+using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Combat;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Modules.Behavior;
@@ -53,6 +54,24 @@ public sealed class QuestFoeRelationTests
         Assert.Equal(original, restored.QuestFoes.Team(id));
         Assert.Equal(original, restored.DefinitionsByActor[id].Team);
         Assert.True(restored.State.Actors.Get(id).Actor.Get<DaggerfallEnemyPerceptionMemory>().ForcedHostile);
+    }
+
+    [Fact]
+    public void King_Lysandus_haunts_Daggerfall_at_night_as_a_restrained_spectre_no_one_can_strike()
+    {
+        string[] actions = [.. TestPayload.Definitions.QuestSources.Resolve("S0000977.txt").Blocks.SelectMany(block => block.Lines)
+            .Where(line => line.Contains("foe _lysandus_", StringComparison.Ordinal)).Select(line => line.Trim().Replace("_lysandus_", "_enemy_", StringComparison.Ordinal))];
+        Assert.Equal(["restrain foe _enemy_", "create foe _enemy_ every 15 minutes 1 times with 100% success"], actions);
+        var definitions = QuestWorldAdmissionTests.Definitions(actions: actions, foe: "Lysandus");
+        using var f = new SanguineRoseSessionTests.Fixture(definitions: definitions);
+        Start(f, definitions); Advance(f.Session);
+        f.Session.AdvanceElapsedTime(15 * 60);
+        long id = Foe(f.Session);
+        var actor = f.Session.State.Actors.Get(id).Actor;
+        Assert.Equal(43, f.Session.DefinitionsByActor[id].MobileId);
+        Assert.Equal("King Lysandus", f.Session.State.Quests.Capture().Instances.Single().Resources.Single(r => r.SelectedFoe is not null).Text!.Name);
+        Assert.True(f.Session.State.Quests.IsFoeRestrained(id));
+        Assert.Equal(ActorHarmPolicyKind.Protected, actor.Get<ActorHarmPolicy>().Policy);
     }
 
     [Fact]

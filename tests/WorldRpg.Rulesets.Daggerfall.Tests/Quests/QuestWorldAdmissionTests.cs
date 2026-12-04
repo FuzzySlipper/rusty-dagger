@@ -567,7 +567,7 @@ public sealed class QuestWorldAdmissionTests
     }
 
     internal static DaggerfallDefinitions Definitions(bool stackable = false, bool gold = false, bool secondPlace = false, bool endSource = false, bool secondItem = false,
-        string[]? actions = null, bool person = false, bool atHome = false, bool rearmPlacement = false, string[][]? taskBlocks = null, string[]? messages = null, int? foeCount = null, int firstMessageId = 100, string? itemUsedMessage = null, bool personQuestor = false, bool potion = false, string? personInfo = null, string? personRumor = null, string? itemInfo = null, bool noAmbientRumors = false)
+        string[]? actions = null, bool person = false, bool atHome = false, bool rearmPlacement = false, string[][]? taskBlocks = null, string[]? messages = null, int? foeCount = null, int firstMessageId = 100, string? itemUsedMessage = null, bool personQuestor = false, bool potion = false, string? personInfo = null, string? personRumor = null, string? itemInfo = null, bool noAmbientRumors = false, string foe = "Giant_rat")
     {
         string item = gold ? "Item _gift_ gold" : stackable ? "Item _gift_ item class 15 subclass 13" : "Item _gift_ item class 4 subclass 3";
         if (potion)
@@ -577,7 +577,7 @@ public sealed class QuestWorldAdmissionTests
         }
         if (itemInfo is not null) item += $" anyInfo {itemInfo}";
         if (itemUsedMessage is not null) item += $" used {itemUsedMessage}";
-        List<string> declarations = [foeCount is { } count ? $"Foe _enemy_ is {count} Giant_rat" : "Foe _enemy_ is Giant_rat", item, "Place _location_ remote dungeon8"];
+        List<string> declarations = [foeCount is { } count ? $"Foe _enemy_ is {count} {foe}" : $"Foe _enemy_ is {foe}", item, "Place _location_ remote dungeon8"];
         if (person)
         {
             string npc = (personQuestor ? "Person _person_ group Questor" : "Person _person_ named Queen_Akorithi") + (atHome ? " atHome" : "") + " female";

@@ -16,7 +16,7 @@ public sealed class QuestResourceSelectionTests
         var definitions = TestPayload.Definitions;
         var allocator = Allocator(definitions, maximum);
         var resources = definitions.QuestSources.Resources.Where(value => value.Kind is "item" or "foe").ToArray();
-        Assert.Equal(1005, resources.Length); // MKTCLOSE (#10858), R0C10Y29/R0C10Y30 (#11132) and the POL quests (#11121) added ten.
+        Assert.Equal(1006, resources.Length); // MKTCLOSE (#10858), R0C10Y29/R0C10Y30 (#11132), the POL quests (#11121) and S0000977's Lysandus (#11395) added eleven.
         foreach (var source in resources)
         {
             var selected = allocator.Allocate("corpus/" + source.SourceFile, 0, source);
@@ -46,7 +46,8 @@ public sealed class QuestResourceSelectionTests
                 var mobile = definitions.QuestSources.Tables.ActorItemTables.Foes.Resolve(source.TargetSourceSpelling!).Id;
                 Assert.Equal(mobile, definitions.RequireActor(new(foe.Definition)).MobileId);
                 Assert.InRange(foe.Count, 1, 8);
-                Assert.Equal(definitions.Text.RequireInternalEntry("enemyNames", mobile < 128 ? mobile : 43 + mobile - 128), selected.Text!.Name);
+                Assert.Equal(mobile == 43 ? "King Lysandus" : definitions.Text.RequireInternalEntry("enemyNames", mobile < 128 ? mobile : 43 + mobile - 128),
+                    selected.Text!.Name);
             }
         }
     }
