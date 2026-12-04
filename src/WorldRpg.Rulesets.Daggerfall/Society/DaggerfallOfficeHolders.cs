@@ -251,7 +251,7 @@ internal sealed class DaggerfallOfficeHolders(
 
     /// <summary>
     /// Resolves the current holder of <paramref name="officeFactionId"/> (province, court, guild, temple, or order).
-    /// Checks any active override first, then walks the faction's published individual children in succession order,
+    /// Checks any active override first, then walks its <see cref="SuccessionLine"/>,
     /// skipping dead cast holders and recording the predecessor for news/quest macros.
     /// </summary>
     internal DaggerfallOfficeHolder? ResolveOffice(int officeFactionId, int? preferredRegion = null)
@@ -263,6 +263,7 @@ internal sealed class DaggerfallOfficeHolders(
         string? defaultTitle = DefaultTitle(officeFaction);
         string? deadPredecessor = null;
         string? deadPredecessorFate = null;
+        int? fallenHolderFactionId = null;
 
         if (_overrideLookup?.Invoke(officeFactionId) is { } over)
         {
@@ -281,6 +282,7 @@ internal sealed class DaggerfallOfficeHolders(
 
             // An overridden holder who has died cannot remain the current holder; record them as
             // predecessor and fall through to resolve a living successor (or represent a vacant office).
+            fallenHolderFactionId = resolvedOverride.HolderFactionId;
             if (!string.IsNullOrWhiteSpace(resolvedOverride.DisplayName))
             {
                 deadPredecessor = resolvedOverride.DisplayName;
@@ -298,29 +300,11 @@ internal sealed class DaggerfallOfficeHolders(
                 ? DaggerfallOfficeHolder.Vacant(officeFactionId, defaultTitle, deadPredecessor, deadPredecessorFate)
                 : null;
 
-        List<DaggerfallFactionDefinition> individualChildren = [];
-        if (officeFaction.Type == IndividualFactionType)
-            individualChildren.Add(officeFaction);
-        foreach (int childId in officeFaction.Children)
-        {
-            if (definitions.Factions.Factions.TryGetValue(childId, out DaggerfallFactionDefinition? child)
-                && child.Type == IndividualFactionType)
-            {
-                individualChildren.Add(child);
-            }
-        }
-        // Some major organizations (e.g. Dark Brotherhood -> The Night Mother) name their individual head as Parent.
-        if (individualChildren.Count == 0
-            && officeFaction.Parent > 0
-            && definitions.Factions.Factions.TryGetValue(officeFaction.Parent, out DaggerfallFactionDefinition? parentFaction)
-            && parentFaction.Type == IndividualFactionType)
-        {
-            individualChildren.Add(parentFaction);
-        }
+        IReadOnlyList<DaggerfallFactionDefinition> line = SuccessionLine(officeFaction, fallenHolderFactionId);
 
         int? regionHint = preferredRegion ?? (officeFaction.Region >= 0 ? officeFaction.Region : null);
 
-        foreach (DaggerfallFactionDefinition candidate in individualChildren)
+        foreach (DaggerfallFactionDefinition candidate in line)
         {
             DaggerfallOfficeHolder holder = BuildFromIndividualFaction(officeFactionId, candidate, defaultTitle, regionHint, deadPredecessor, deadPredecessorFate);
             if (holder.HasLivingHolder)
@@ -356,11 +340,36 @@ internal sealed class DaggerfallOfficeHolders(
             }
         }
 
-        if (individualChildren.Count == 0 && deadPredecessor is null)
+        if (line.Count == 0 && deadPredecessor is null)
             return null;
 
         return DaggerfallOfficeHolder.Vacant(officeFactionId, defaultTitle, deadPredecessor, deadPredecessorFate);
     }
+
+    /// <summary>
+    /// The Individuals an office passes to, in order; the first living one holds it. A fallen Individual holder's own
+    /// people come first, as Whitka follows the Squid (#11395); then the office itself when it is an Individual and its
+    /// Individual children, or with none its Individual parent (the Dark Brotherhood names the Night Mother so).
+    /// </summary>
+    internal IReadOnlyList<DaggerfallFactionDefinition> SuccessionLine(DaggerfallFactionDefinition office, int? fallenHolderFactionId = null)
+    {
+        List<DaggerfallFactionDefinition> line = [];
+        if (fallenHolderFactionId is int fallen && Individual(fallen) is { } holder)
+            line.AddRange(IndividualChildren(holder));
+        List<DaggerfallFactionDefinition> own = office.Type == IndividualFactionType ? [office] : [];
+        own.AddRange(IndividualChildren(office));
+        if (own.Count == 0 && Individual(office.Parent) is { } head)
+            own.Add(head);
+        line.AddRange(own.Except(line));
+        return line;
+    }
+
+    private DaggerfallFactionDefinition? Individual(int factionId) =>
+        definitions.Factions.Factions.TryGetValue(factionId, out DaggerfallFactionDefinition? faction) && faction.Type == IndividualFactionType
+            ? faction : null;
+
+    private IEnumerable<DaggerfallFactionDefinition> IndividualChildren(DaggerfallFactionDefinition faction) =>
+        faction.Children.Select(Individual).OfType<DaggerfallFactionDefinition>();
 
     /// <summary>Default ruler title key for a province faction (matching classic <c>MacroHelper.GetRulerTitle</c>).</summary>
     internal static string? DefaultTitle(DaggerfallFactionDefinition? officeFaction) =>

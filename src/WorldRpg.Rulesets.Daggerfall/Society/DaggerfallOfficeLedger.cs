@@ -2564,17 +2564,15 @@ internal sealed class DaggerfallOfficeLedger(
             }
         }
 
-        // Priority 2: Other eligible living published cast children in the office faction's succession list.
+        // Priority 2: Other eligible living published cast in the office's line of succession, the fallen holder's own
+        // people first.
         if (faction is not null)
         {
-            List<int> factionCandidates = [];
-            if (faction.Type == 4) factionCandidates.Add(faction.Id);
-            factionCandidates.AddRange(faction.Children);
-            if (factionCandidates.Count == 0 && faction.Parent > 0) factionCandidates.Add(faction.Parent);
-
-            foreach (int candidateFactionId in factionCandidates)
+            int? fallenHolderFactionId = definitions.TryGetCastOrNoble(vacancy.PreviousHolderCastId, out DaggerfallCastIndividualDefinition? fallen)
+                ? fallen?.FactionId : null;
+            foreach (DaggerfallFactionDefinition candidate in officeHolders.SuccessionLine(faction, fallenHolderFactionId))
             {
-                if (definitions.People.TryGetIndividualByFaction(candidateFactionId, out DaggerfallCastIndividualDefinition? cast)
+                if (definitions.People.TryGetIndividualByFaction(candidate.Id, out DaggerfallCastIndividualDefinition? cast)
                     && cast is not null && IsEligibleCast(cast, out long castId))
                 {
                     DaggerfallCastHomeLocation? castHome = ResolveCastHome(cast.Id, officeRegion);

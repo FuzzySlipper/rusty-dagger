@@ -636,6 +636,35 @@
       "schedule": "court-noble"
     },
     {
+      "id": "lord-kilbar",
+      "family": "cast",
+      "template": "static-npc",
+      "published": false,
+      "displayName": "Lord Kilbar",
+      "genders": [
+        {
+          "gender": "male",
+          "weight": 1
+        }
+      ],
+      "race": "nord",
+      "factionId": 360,
+      "naming": "designated",
+      "harm": "protected",
+      "interaction": "full-dialogue",
+      "visual": {
+        "archive": 182,
+        "record": 19
+      },
+      "look": "npc-029",
+      "home": {
+        "block": "S0000081.RDB",
+        "slotId": "d:p10"
+      },
+      "familyId": null,
+      "schedule": "court-noble"
+    },
+    {
       "id": "lord-plessington",
       "family": "cast",
       "template": "static-npc",
@@ -1309,6 +1338,39 @@
       },
       "familyId": null,
       "schedule": "always-stationed"
+    },
+    {
+      "id": "whitka",
+      "family": "cast",
+      "template": "static-npc",
+      "published": false,
+      "displayName": "Whitka",
+      "genders": [
+        {
+          "gender": "female",
+          "weight": 1
+        }
+      ],
+      "race": "nord",
+      "factionId": 389,
+      "naming": "designated",
+      "harm": "protected",
+      "interaction": "full-dialogue",
+      "visual": {
+        "archive": 184,
+        "record": 28
+      },
+      "look": "npc-054",
+      "home": {
+        "block": "THIEAL00.RMB",
+        "site": {
+          "region": 23,
+          "index": 601
+        },
+        "slotId": "b:16:p04"
+      },
+      "familyId": null,
+      "schedule": "guild-member"
     }
   ]
 }

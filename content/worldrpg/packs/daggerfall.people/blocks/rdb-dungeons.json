@@ -918,20 +918,19 @@
       },
       {
         "slotId": "d:p10",
-        "spawner": "town-dungeon-inhabitant",
         "position": [
           30.875,
           26.6,
           -29.975
         ],
         "interaction": "full-dialogue",
-        "factionId": 499,
-        "deriveRegionalFaction": true,
+        "factionId": 360,
         "visual": {
-          "archive": 184,
-          "record": 4,
+          "archive": 182,
+          "record": 19,
           "gender": "Male"
-        }
+        },
+        "spawner": "lord-kilbar"
       },
       {
         "slotId": "d:p11",

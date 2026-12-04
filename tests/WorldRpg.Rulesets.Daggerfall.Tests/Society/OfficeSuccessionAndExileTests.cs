@@ -119,6 +119,47 @@ public sealed class OfficeSuccessionAndExileTests
     }
 
     [Fact]
+    public void The_Squids_people_follow_him_so_Whitka_takes_the_Thieves_Guild_when_he_falls()
+    {
+        using var fixture = SourceBackedGuildBankSessionFixture.Create();
+        using DaggerfallSession session = fixture.Start(fixture.ExteriorProfile);
+
+        long squidId = DaggerfallPeopleSlots.CastIndividualIdentity("the-squid");
+        session.State.ActorLedger.Upsert(new ActorLedgerEntry(
+            squidId,
+            ActorOrigin.Cast("the-squid"),
+            Location: ActorLocationOverride.Dead(fixture.ExteriorProfile.ProfileKey)));
+        DaggerfallOfficeOverrideSave vacancy = Assert.Single(session.OfficeLedger.ReactToDeath(
+            squidId,
+            checked((int)session.Calendar.DayNumber),
+            session.Site.ActiveSite!,
+            session.Calendar.MinuteNumber));
+        Assert.True(vacancy.Vacant);
+        session.AdvanceElapsedTime(checked((vacancy.VacancyUntilMinute!.Value - session.Calendar.MinuteNumber + 1) * 60L));
+
+        // Whitka stands first among the Squid's people, ahead of The Crow and Thaik in the guild's own line.
+        DaggerfallSeatLeaderPersona successor = session.OfficeLedger.ResolveBoardSeatPersona("thieves-guild");
+        Assert.False(successor.IsVacant);
+        Assert.Equal("whitka", successor.HolderCastId);
+        Assert.Equal("Whitka", successor.DisplayName);
+        Assert.Equal("The Squid", successor.PreviousHolderName);
+    }
+
+    [Fact]
+    public void A_fallen_Individual_holders_own_people_come_first_in_the_line()
+    {
+        DaggerfallDefinitions definitions = TestPayload.Definitions;
+        DaggerfallOfficeHolders holders = new(definitions);
+        string[] Names(int office, int? fallen = null) =>
+            [.. holders.SuccessionLine(definitions.Factions.Factions[office], fallen).Select(faction => faction.Name)];
+
+        // Lord Kilbar, a Wayrest noble, stands after Lord Woodborne.
+        Assert.Equal(["Lord Castellian", "Lord Darkworth", "Lord Woodborne", "Lord Kilbar"], Names(207)[^4..]);
+        Assert.Equal(["The Crow", "Thaik", "The Squid"], Names(42));
+        Assert.Equal(["Whitka", "Lord Bertram Spode", "Thyr Topfield", "The Crow", "Thaik", "The Squid"], Names(42, fallen: 399));
+    }
+
+    [Fact]
     public void Physical_local_successor_seating_relocates_deputy_updates_role_and_guarantees_zero_duplicate_bodies_across_save_load()
     {
         using var fixture = SourceBackedGuildBankSessionFixture.Create();
