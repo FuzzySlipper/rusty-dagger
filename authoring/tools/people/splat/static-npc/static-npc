@@ -617,10 +617,10 @@ def cms_link(n):
 def creature_glb(n, fin):
     """The Engine's skinned splat GLB on the creature's own skeleton and its clip packs (scaffold/creature_to_glb.py), then the glTF
     validator when it is in the npx cache (as bound.py runs it), its counts into ID.glb.json. The joints its rig lacks and the
-    weights moved onto them (work/actions/joints.json, #11377) go in with it; then run creature_actions.py again, which reads the
-    packs this rewrites."""
-    joints = n.work / 'actions' / 'joints.json'
-    sh(['python3', 'authoring/tools/people/splat/scaffold/creature_to_glb.py', fin, fin, n.id] + (['--joints', joints] if joints.exists() else []),
+    weights moved onto them (work/actions/joints.json, #11377) and the Gaussians it darkens (work/actions/shade.json, #11383) go in
+    with it; then run creature_actions.py again, which reads the packs this rewrites."""
+    edits = [[f'--{name}', n.work / 'actions' / f'{name}.json'] for name in ('joints', 'shade')]
+    sh(['python3', 'authoring/tools/people/splat/scaffold/creature_to_glb.py', fin, fin, n.id] + [x for f in edits if f[1].exists() for x in f],
        log=fin / 'glb.log')
     val = subprocess.run('ls -d "$HOME"/.npm/_npx/*/node_modules/gltf-validator 2>/dev/null | head -1', shell=True, capture_output=True, text=True).stdout.strip()
     rep = json.loads((fin / f'{n.id}.glb.json').read_text())

@@ -192393,8 +192393,8 @@
      "bodies": {
       "gaussians": {
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/creature-004.glb",
-       "byteLength": 1674180,
-       "sha256": "52e1b3a09c7877ac6c32ee6df6c1b6201732954e8f0407046bce4067f0990528"
+       "byteLength": 1674200,
+       "sha256": "747f7bbc7ec0ad4681accab6bb15fc7ba418eed6979ac37d72d6d28fc94cd137"
       }
      },
      "scale": 2.0,
@@ -192402,58 +192402,58 @@
      "clips": {
       "walk": {
        "path": "splat-enemies/creature-004/walk.glb",
-       "byteLength": 68304,
-       "sha256": "577902253140cf15a510510de2f912e8ed49b206ca7fccf505aa392b6b368f79"
+       "byteLength": 68456,
+       "sha256": "f264efd7c43e7ab77292866dd7372ae9a564991658a14f9a087385a295684bc3"
       },
       "idle": {
        "path": "splat-enemies/creature-004/idle.glb",
-       "byteLength": 36064,
-       "sha256": "e84423acb685028aee48c1d57c9efef09484f7ab770a8df27067a0af2f7fdb10"
+       "byteLength": 36080,
+       "sha256": "e2eaac22b2fcd061757787dd7730b39e17fbb88671aa8cab527a4b30caad6b9f"
       },
       "attack-melee": {
        "path": "splat-enemies/creature-004/attack-melee.glb",
-       "byteLength": 17692,
-       "sha256": "d7575d217645abb53cf1318d302ea98a3b13c5ceebd79401608fa40aa4d4f9a7"
+       "byteLength": 17744,
+       "sha256": "3b7436763ced1ec73420459617744d0ff8714e150dfc476a5ab450d13acbb96d"
       },
       "hurt": {
        "path": "splat-enemies/creature-004/hurt.glb",
-       "byteLength": 12464,
-       "sha256": "b4f3d30da805b294b575cc757980588813a1de790346a19f2d8eaa6a0578e415"
+       "byteLength": 12516,
+       "sha256": "a42ba6991033f75e8f20e1b786867ae062a517565656b474fd76713fae26e25a"
       }
      },
      "palette": [
-      "#c38355",
-      "#cba3a0",
-      "#763605",
-      "#1210d0",
-      "#eac4ca",
-      "#6c0101",
-      "#fefbf8",
-      "#694034",
-      "#d99d72",
-      "#2c0300",
-      "#f9d3a9",
-      "#fdefce",
-      "#db0306",
-      "#d705c7",
-      "#4f2c24",
-      "#03ca04",
-      "#ab8179",
-      "#1c0201",
-      "#866058",
-      "#061a58",
-      "#f2c304",
-      "#0e0101",
-      "#0d100f",
-      "#885034",
-      "#02d7e4",
-      "#410700",
-      "#ab5705",
+      "#bf7f52",
+      "#c6a29c",
+      "#572202",
+      "#2c0301",
+      "#fce1b6",
+      "#ba0409",
+      "#fefbf9",
+      "#6b4338",
+      "#d5986c",
+      "#0f5a83",
+      "#f4c69d",
+      "#fdf2d6",
+      "#763606",
+      "#c005b3",
+      "#543128",
+      "#0a0302",
+      "#a78079",
+      "#20140e",
+      "#866258",
+      "#170e09",
+      "#eebc06",
       "#000000",
-      "#341b16",
-      "#aa6c45",
-      "#ebb88e",
-      "#562102"
+      "#1a0100",
+      "#885134",
+      "#e5c4c6",
+      "#3f0a01",
+      "#a85705",
+      "#0e0a09",
+      "#3a201b",
+      "#a76943",
+      "#e6b185",
+      "#5e0201"
      ],
      "hitBody": [
       {
@@ -194275,7 +194275,7 @@
       "gaussians": {
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/creature-008.glb",
        "byteLength": 1674844,
-       "sha256": "0bd14b940b5703563adacddb6160bbe46f1faacf213cbde0388e774f5970596d"
+       "sha256": "b24ce2e37d1e7a166bb181cbb5ff3aa3d1d66a10c67e89bedd62b4a179a52a3f"
       }
      },
      "scale": 0.85,
@@ -194834,20 +194834,20 @@
       {
        "joint": "thigh_R",
        "centre": [
-        -0.0313,
-        0.0279,
-        0.1138
+        -0.0299,
+        0.0278,
+        0.1136
        ],
        "rotation": [
-        -0.6558,
-        0.0515,
-        0.7529,
-        0.0204
+        -0.6563,
+        0.0502,
+        0.7526,
+        0.0192
        ],
        "half": [
-        0.3201,
+        0.3203,
         0.246,
-        0.1312
+        0.1302
        ]
       },
       {
@@ -194948,20 +194948,20 @@
       {
        "joint": "spear",
        "centre": [
-        0.0769,
-        0.056,
-        0.8155
+        0.0766,
+        0.0543,
+        0.8048
        ],
        "rotation": [
-        0.7093,
-        0.0161,
-        0.7014,
-        0.0686
+        0.7086,
+        0.0065,
+        0.7011,
+        0.0788
        ],
        "half": [
-        0.8819,
-        0.0715,
-        0.0566
+        0.8924,
+        0.0712,
+        0.0576
        ]
       }
      ]
@@ -198174,8 +198174,8 @@
       },
       "attack-melee": {
        "path": "splat-enemies/creature-022/attack-melee.glb",
-       "byteLength": 31384,
-       "sha256": "fd4921b98e2d7917da2b35818eb80433341c4701a628064d65fbe03f0da420f6"
+       "byteLength": 20036,
+       "sha256": "6eea7ad8717f20038ad79f17cfc152239618b49fce0d09f41ff6231e753eeaeb"
       },
       "hurt": {
        "path": "splat-enemies/creature-022/hurt.glb",

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write a non-humanoid creature as the Engine's skinned splat GLB on its own skeleton, and its clips as clip packs.
 
-    creature_to_glb.py FINAL_DIR OUT_DIR ID [--surface SURFACE.npz] [--joints JOINTS.json]
+    creature_to_glb.py FINAL_DIR OUT_DIR ID [--surface SURFACE.npz] [--joints JOINTS.json] [--shade SHADE.json]
 
 FINAL_DIR is a creature's 09-game/bound/final/ as `static-npc ship` files it: the Workbench playable that asset-pipeline's
 creature_playable.py writes (character.json naming the body .vsplat and scaffold.glb, the creature's rig in metres with its mesh
@@ -33,6 +33,12 @@ Places are the .vsplat's (the rig's bind space, before the body is moved level).
 boxes whose strongest joint is one of `from` (any joint when it is absent), all the way within the box and easing to none
 over `feather` metres inside its faces; each keeps the rest of its weights in proportion. The clips name the new joints like
 any other (creature_actions.py); a clip that does not leaves them at their rest under their parent.
+
+--shade (the creature's work/actions/shade.json, which `static-npc ship` passes too) darkens Gaussians a clip turns to the
+camera that the generation left sparse and speckled, as the bear's belly when it rears (#11383): each rule takes Gaussians by
+boxes, `from` and `feather` as a weights rule does and moves their colour `by` of the way to `toward`, less by the feather:
+
+    {"about": "...", "shade": [{"boxes": [[[X0, Y0, Z0], [X1, Y1, Z1]], ...], "feather": 0.1, "toward": [R, G, B], "by": 0.8}, ...]}
 
 Refuses a rig whose joints or the nodes above them carry a scale away from 1 (the clip's translations would be in other units)
 or a transform above the top joint, and a skin with more than one top joint or over 256 joints.
@@ -125,20 +131,11 @@ def edit_joints(v, skin, spec):
         skin['world'] = np.concatenate([skin['world'], m[None]])
         skin['bone_to_joint'][k] = k
         v['joints'] = np.vstack([v['joints'], np.asarray(j['at'], float)])
-    position = np.asarray(v['position'])
     bones, W = v['bones'].copy(), v['weights'].astype(np.float64)
     moved = {}
     for rule in spec.get('weights', []):
         k = skin['names'].index(rule['to'])
-        share = np.zeros(len(position))
-        for lo, hi in rule['boxes']:
-            lo, hi = np.asarray(lo, float), np.asarray(hi, float)
-            inside = np.minimum(position - lo, hi - position).min(1)
-            feather = float(rule.get('feather', 0))
-            share = np.maximum(share, np.clip(inside / feather, 0, 1) if feather > 0 else (inside >= 0).astype(float))
-        if 'from' in rule:
-            strongest = bones[np.arange(len(bones)), W.argmax(1)]
-            share *= np.isin(strongest, [skin['names'].index(n) for n in rule['from']])
+        share = box_share(v['position'], bones, W, skin, rule)
         hit = share > 0
         W[hit] *= (1 - share[hit])[:, None]
         have = bones[hit] == k
@@ -157,6 +154,32 @@ def edit_joints(v, skin, spec):
     W[np.arange(len(W)), top] += 255 - W.sum(1)
     v['bones'], v['weights'] = bones, W
     return moved
+
+
+def box_share(position, bones, W, skin, rule):
+    """How far each Gaussian is inside rule's boxes (1 deeper than its feather, 0 outside), none whose strongest joint is not in its `from`."""
+    position = np.asarray(position)
+    share = np.zeros(len(position))
+    feather = float(rule.get('feather', 0))
+    for lo, hi in rule['boxes']:
+        inside = np.minimum(position - np.asarray(lo, float), np.asarray(hi, float) - position).min(1)
+        share = np.maximum(share, np.clip(inside / feather, 0, 1) if feather > 0 else (inside >= 0).astype(float))
+    if 'from' in rule:
+        strongest = bones[np.arange(len(bones)), W.argmax(1)]
+        share *= np.isin(strongest, [skin['names'].index(n) for n in rule['from']])
+    return share
+
+
+def shade(v, skin, spec):
+    """Darkens the Gaussians spec's rules take (see --shade); returns how many each rule touched."""
+    colour = np.asarray(v['color'], np.float64)
+    touched = []
+    for rule in spec['shade']:
+        share = box_share(v['position'], v['bones'], v['weights'], skin, rule)
+        colour += (share * float(rule['by']))[:, None] * (np.asarray(rule['toward'], np.float64) - colour)
+        touched.append(int((share > 0).sum()))
+    v['color'] = np.rint(colour).astype(np.asarray(v['color']).dtype)
+    return touched
 
 
 def recentre(v, skin):
@@ -281,6 +304,7 @@ def main():
     ap.add_argument('final', type=Path); ap.add_argument('out', type=Path); ap.add_argument('id')
     ap.add_argument('--surface', help="splat_surface_normals.py's npz for this .vsplat: adds _NORMAL and _ALBEDO")
     ap.add_argument('--joints', type=Path, help='joints to add and weights to move (see above): the creature\'s work/actions/joints.json')
+    ap.add_argument('--shade', type=Path, help='Gaussians to darken (see above): the creature\'s work/actions/shade.json')
     a = ap.parse_args()
     man = json.loads((a.final / 'character.json').read_text())
     vs = a.final / man['body']; rig = a.final / man['rig']
@@ -289,6 +313,7 @@ def main():
         V.read_surface(a.surface, v)
     skin = creature_skin(v, rig)
     moved = edit_joints(v, skin, json.loads(a.joints.read_text())) if a.joints else {}
+    shaded = shade(v, skin, json.loads(a.shade.read_text())) if a.shade else []
     shift = recentre(v, skin)
     clips = {name: c.get('animation', name) for name, c in man.get('clips', {}).items()}
     extras = {'source': vs.name, 'rig': 'creature', 'from_rig': f'the creature\'s own rig ({len(skin["names"])} joints: {", ".join(skin["names"][:6])}...)',
@@ -303,6 +328,8 @@ def main():
     if a.joints:
         report['joints_edited'] = {'from': str(a.joints), 'added': [j['name'] for j in json.loads(a.joints.read_text()).get('joints', [])],
                                    'moved_gaussians': moved}
+    if a.shade:
+        report['shaded'] = {'from': str(a.shade), 'gaussians': shaded}
     raw = rig.read_bytes()
     for name, anim in clips.items():
         pdata, prep = clip_pack(skin, anim, raw, shift)
