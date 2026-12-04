@@ -59,51 +59,83 @@ public sealed class QuestFoeRelationTests
     [Fact]
     public void King_Lysandus_haunts_Daggerfall_each_night_as_a_restrained_spectre_no_one_can_strike_and_fades_at_dawn()
     {
-        // The Curse of Daggerfall itself, its place bound where the player stands; a new game begins at midnight.
-        var definitions = TestPayload.Definitions;
-        using var f = new SanguineRoseSessionTests.Fixture(definitions: definitions);
-        var site = definitions.Locations.Records.Single(value => value.Id == f.Inputs.Site);
-        f.Session.State.Quests.Start(new("curse", "S0000977.txt", "S0000977", DaggerfallQuestLifecycle.Active, null,
-            [new("daggerfall", DaggerfallQuestResourceBinding.Place(new(site.Region, site.Index)) with { PlaceSelection = new(f.Inputs.ProfileKind, site.MapId) })], []));
+        // A new game begins at midnight.
+        using var f = new SanguineRoseSessionTests.Fixture(definitions: TestPayload.Definitions);
         Assert.True(f.Session.Calendar.Hour < 5);
+        StartCurse(f);
 
-        long first = Haunting(f);
+        long first = Haunting(f.Session);
         var resource = Lysandus(f.Session);
         Assert.Equal(43, f.Session.DefinitionsByActor[first].MobileId);
         Assert.Equal("King Lysandus", resource.Text!.Name);
         Assert.Equal(ActorHarmPolicyKind.Protected, f.Session.State.Actors.Get(first).Actor.Get<ActorHarmPolicy>().Policy);
 
         // Dawn: he fades, leaving no body, and the quest keeps him free to return.
-        AdvanceTo(f, 5, 30);
+        AdvanceTo(f.Session, 5, 30);
         Assert.False(f.Session.State.Actors.TryGet(first, out _));
         Assert.Equal(DaggerfallQuestResourceBindingKind.Pending, Lysandus(f.Session).Binding.Kind);
         Assert.False(Lysandus(f.Session).IsHidden);
-        AdvanceTo(f, 18, 30);
+        AdvanceTo(f.Session, 18, 30);
         Assert.Equal(DaggerfallQuestResourceBindingKind.Pending, Lysandus(f.Session).Binding.Kind);
 
         // The next night he walks again, alone, and is restrained as before; a save keeps him so.
-        AdvanceTo(f, 19, 30);
-        long second = Haunting(f);
+        AdvanceTo(f.Session, 19, 30);
+        long second = Haunting(f.Session);
         Assert.NotEqual(first, second);
         using var restored = f.Restore();
         Assert.Equal([second], Lysandus(restored).Binding.ActorIds);
         Assert.True(restored.State.Quests.IsFoeRestrained(second));
+
+        // Every dawn after that dismisses him as the first did, and every night raises him again.
+        AdvanceTo(restored, 5, 30);
+        Assert.False(restored.State.Actors.TryGet(second, out _));
+        Assert.Equal(DaggerfallQuestResourceBindingKind.Pending, Lysandus(restored).Binding.Kind);
+        AdvanceTo(restored, 19, 30);
+        long third = Haunting(restored);
+        AdvanceTo(restored, 5, 30);
+        Assert.False(restored.State.Actors.TryGet(third, out _));
+        Assert.Equal(DaggerfallQuestResourceBindingKind.Pending, Lysandus(restored).Binding.Kind);
+    }
+
+    [Fact]
+    public void King_Lysandus_still_fades_at_dawn_when_the_curse_begins_by_day()
+    {
+        // The dawn task first runs with no spectre to dismiss; the night that follows readies it again.
+        using var f = new SanguineRoseSessionTests.Fixture(definitions: TestPayload.Definitions);
+        AdvanceTo(f.Session, 12, 0);
+        StartCurse(f);
+        AdvanceTo(f.Session, 13, 0);
+        Assert.Equal(DaggerfallQuestResourceBindingKind.Pending, Lysandus(f.Session).Binding.Kind);
+
+        AdvanceTo(f.Session, 19, 30);
+        long first = Haunting(f.Session);
+        AdvanceTo(f.Session, 5, 30);
+        Assert.False(f.Session.State.Actors.TryGet(first, out _));
+        Assert.Equal(DaggerfallQuestResourceBindingKind.Pending, Lysandus(f.Session).Binding.Kind);
+    }
+
+    /// <summary>Starts the Curse of Daggerfall itself, its place bound where the player stands.</summary>
+    private static void StartCurse(SanguineRoseSessionTests.Fixture f)
+    {
+        var site = TestPayload.Definitions.Locations.Records.Single(value => value.Id == f.Inputs.Site);
+        f.Session.State.Quests.Start(new("curse", "S0000977.txt", "S0000977", DaggerfallQuestLifecycle.Active, null,
+            [new("daggerfall", DaggerfallQuestResourceBinding.Place(new(site.Region, site.Index)) with { PlaceSelection = new(f.Inputs.ProfileKind, site.MapId) })], []));
     }
 
     /// <summary>Runs the haunting's spawn window and returns the one spectre it raised, restrained.</summary>
-    private static long Haunting(SanguineRoseSessionTests.Fixture f)
+    private static long Haunting(DaggerfallSession s)
     {
-        for (int minute = 0; minute < 20; minute++) f.Session.AdvanceElapsedTime(60);
-        long id = Assert.Single(Lysandus(f.Session).Binding.ActorIds);
-        Assert.True(f.Session.State.Actors.TryGet(id, out _));
-        Assert.True(f.Session.State.Quests.IsFoeRestrained(id));
+        for (int minute = 0; minute < 20; minute++) s.AdvanceElapsedTime(60);
+        long id = Assert.Single(Lysandus(s).Binding.ActorIds);
+        Assert.True(s.State.Actors.TryGet(id, out _));
+        Assert.True(s.State.Quests.IsFoeRestrained(id));
         return id;
     }
 
-    private static void AdvanceTo(SanguineRoseSessionTests.Fixture f, int hour, int minute)
+    private static void AdvanceTo(DaggerfallSession s, int hour, int minute)
     {
-        while (f.Session.Calendar.Hour != hour || f.Session.Calendar.Minute < minute)
-            f.Session.AdvanceElapsedTime(60);
+        while (s.Calendar.Hour != hour || s.Calendar.Minute < minute)
+            s.AdvanceElapsedTime(60);
     }
 
     private static DaggerfallQuestResourceState Lysandus(DaggerfallSession s) =>

@@ -131,6 +131,7 @@
       "lines": [
         "_S.03_ task:",
         "when not _S.01_ and _S.02_ ",
+        "clear _S.06_ ",
         "restrain foe _lysandus_ ",
         "create foe _lysandus_ every 15 minutes 1 times with 100% success ",
         "create foe _wraith_ every 21 minutes indefinitely with 50% success ",
