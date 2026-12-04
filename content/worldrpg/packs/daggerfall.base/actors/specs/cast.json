@@ -659,6 +659,10 @@
       "look": "npc-029",
       "home": {
         "block": "S0000081.RDB",
+        "site": {
+          "region": 23,
+          "index": 601
+        },
         "slotId": "d:p10"
       },
       "familyId": null,

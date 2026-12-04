@@ -112,6 +112,18 @@ public sealed class AssembledSiteProfileTests
     }
 
     /// <summary>
+    /// Lord Kilbar keeps court in Castle Wayrest: his home slot there, whose classic occupant belongs to another court
+    /// faction, takes him with his own faction and look, as the roster seats a cast individual by faction (#11395).
+    /// </summary>
+    [Fact]
+    public void Lord_Kilbar_takes_his_home_slot_in_Castle_Wayrest()
+    {
+        DaggerfallStaticNpcPlacement kilbar = Assert.Single(
+            Fixture.Value.Assembly.Assemble(DaggerfallWorldProfileIds.Dungeon(new(23, 601))).StaticNpcs, placement => placement.CastId == "lord-kilbar");
+        Assert.Equal((360, 182, 19), (kilbar.Appearance.FactionId, kilbar.Appearance.BillboardArchive, kilbar.Appearance.BillboardRecord));
+    }
+
+    /// <summary>
     /// A door swings about its own up axis from its closed turn, whatever that turn is: a Charing building door, and a
     /// dungeon action door a main-quest block places turned over, whose up axis is not the world's.
     /// </summary>
