@@ -365,3 +365,63 @@ manifest_path.write_text(json.dumps(manifest, indent=2) + "\\n")
             self.assertTrue(any(expected_token in w for w in refs["warnings"]), refs["warnings"])
         _, refs76 = self._request("GET", "/api/people/npc-076/references")
         self.assertEqual(refs76["conceptPreview"], cand["url"])
+
+    def test_factions_json_quest_bindings_office_lines_and_faction_sprites_count_as_usage(self):
+        manifest = json.loads((self.library.npcs / "manifest.json").read_text(encoding="utf-8"))
+        manifest["entries"].extend([
+            {"id": "npc-001", "name": "Clavicus Vile", "kind": "Named NPC", "image": "a.png", "aliases": ["npc-faction-001"]},
+            {"id": "npc-060", "name": "Lord Castellian", "kind": "Named NPC", "image": "a.png", "aliases": ["npc-faction-395"]},
+            {"id": "npc-039", "name": "The Crow", "kind": "Named NPC", "image": "a.png", "aliases": ["npc-faction-373"]},
+            {"id": "npc-029", "name": "Lord Kilbar", "kind": "Named NPC", "image": "a.png", "aliases": ["npc-faction-360"]},
+            {"id": "npc-205", "name": "white-haired queen", "kind": "Billboard", "image": "b.png", "aliases": ["183-8"]},
+        ])
+        manifest["aliases"].update({"npc-faction-001": "npc-001", "npc-faction-395": "npc-060", "npc-faction-373": "npc-039",
+                                    "npc-faction-360": "npc-029", "183-8": "npc-205"})
+        self._write(self.library.npcs / "manifest.json", manifest)
+        self._write(self.library.base_payload, {
+            "ruleset": "daggerfall",
+            "sections": {"factions": "world/factions.json", "boardSeats": "world/board-seats.json",
+                         "buildingNames": "world/building-names.json"},
+        })
+        base_dir = self.library.base_payload.parent
+        self._write(base_dir / "world/building-names.json", {"regionNames": ["Daggerfall"]})
+        self._write(base_dir / "world/board-seats.json", {"seats": [{"id": "thieves-guild", "officeFactionId": 42}]})
+        self._write(base_dir / "world/factions.json", {"factions": [
+            {"id": 1, "name": "Clavicus Vile", "type": 0, "typeName": "Daedra", "parent": 17, "children": []},
+            {"id": 207, "name": "Wayrest", "type": 7, "typeName": "Province", "parent": 0, "children": [390, 395],
+             "spriteVisuals": [{"archive": 183, "record": 10}, {"archive": 183, "record": 8}]},
+            {"id": 390, "name": "King Eadwyre", "type": 4, "typeName": "Individual", "parent": 207, "children": []},
+            {"id": 395, "name": "Lord Castellian", "type": 4, "typeName": "Individual", "parent": 207, "children": []},
+            {"id": 42, "name": "The Thieves Guild", "type": 2, "typeName": "Group", "parent": 0, "children": [373]},
+            {"id": 373, "name": "The Crow", "type": 4, "typeName": "Individual", "parent": 42, "children": []},
+            {"id": 360, "name": "Lord Kilbar", "type": 4, "typeName": "Individual", "parent": 0, "children": []},
+        ]})
+        quests = self.library.packs_root / "daggerfall.quests"
+        self._write(quests / "payload.json", {"questTables": {"actorItemTables": {"factions": [
+            {"name": "Clavicus_Vile", "p3": 1}, {"name": "Lord_Kilbar", "p3": 360}]}}})
+        self._write(quests / "quests/V0C00Y00.json", {"name": "V0C00Y00", "blocks": [
+            {"kind": "person", "lines": ["Person _questgiver_ face 112 named Clavicus_Vile anyInfo 1011"]},
+            {"kind": "text", "lines": ["Lord_Kilbar is only mentioned here, not bound"]},
+        ]})
+
+        status, overview = self._request("GET", "/api/catalog")
+        self.assertEqual(status, 200)
+        uses = {row["id"]: [(u["kind"], u["factionId"], u["detail"]) for u in row["curation"]["factionUses"]]
+                for row in overview["people"]}
+        self.assertEqual(uses["npc-001"], [("quest", 1, "named in V0C00Y00")])
+        self.assertEqual(uses["npc-060"], [("office", 395, "no. 2 in line for Wayrest (207)")])
+        self.assertEqual(uses["npc-039"], [("office", 373, "no. 1 in line for The Thieves Guild (42)")])
+        self.assertEqual(uses["npc-205"], [("sprite", 207, "female sprite (Province)")])
+        # An Individual no quest binds and no office line reaches, and a record no faction draws, stay unused.
+        self.assertEqual(uses["npc-029"], [])
+        self.assertEqual(uses["npc-099"], [])
+        counts = {row["id"]: row["curation"]["factionCount"] for row in overview["people"]}
+        self.assertEqual((counts["npc-001"], counts["npc-029"]), (1, 0))
+
+        status, subject = self._request("GET", "/api/characters/npc-060")
+        self.assertEqual(status, 200)
+        self.assertEqual([u["kind"] for u in subject["factionUsage"]], ["office"])
+        status, refs = self._request("GET", "/api/people/npc-205/references")
+        self.assertEqual(status, 200)
+        self.assertTrue(refs["requiresConfirmation"])
+        self.assertTrue(any("factions.json" in w and "Wayrest (207)" in w for w in refs["warnings"]), refs["warnings"])

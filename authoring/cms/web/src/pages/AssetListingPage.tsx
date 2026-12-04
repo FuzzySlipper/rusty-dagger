@@ -5,6 +5,7 @@ import {
   type AssetCategory,
   type CatalogAssetRow,
   type CharacterSummary,
+  type PeopleCurationSummary,
   type PipelineSummary,
 } from '../types';
 import { subjectUrl } from '../router';
@@ -25,6 +26,11 @@ type SearchableRow = {
 
 type UsageFilter = '' | 'cast' | 'spawner' | 'used' | 'unused';
 type ArtNeedFilter = '' | 'needs-concept' | 'has-concept' | 'needs-final' | 'has-final';
+
+/** A person the game uses: cast, spawners, block slots, or factions.json (quest bindings, office lines, faction sprites). */
+function isUsed(curation: PeopleCurationSummary): boolean {
+  return curation.castCount > 0 || curation.spawnerCount > 0 || curation.slotCount > 0 || curation.factionCount > 0;
+}
 
 export function matchRecords<T extends SearchableRow>(rows: T[], query: string): T[] {
   const trimmed = query.trim();
@@ -75,9 +81,8 @@ function PeopleCuratableTile({
               {curation.spawnerCount > 0 ? (
                 <Chip state="empty" label={`Spawners (${curation.spawnerCount})`} />
               ) : null}
-              {curation.castCount === 0 && curation.spawnerCount === 0 && curation.slotCount === 0 ? (
-                <Chip state="needs-check" label="Unused" />
-              ) : null}
+              {curation.factionCount > 0 ? <Chip state="empty" label={`Factions (${curation.factionCount})`} /> : null}
+              {!isUsed(curation) ? <Chip state="needs-check" label="Unused" /> : null}
               {curation.hasApprovedConcept ? <Chip state="approved" label="Concept" /> : null}
               {curation.hasFinalAsset ? <Chip state="approved" label="Final" /> : null}
             </div>
@@ -159,9 +164,7 @@ export function AssetListingPage({ category }: { category: AssetCategory | 'pipe
       total: people.length,
       cast: people.filter(r => (r.curation?.castCount ?? 0) > 0).length,
       spawner: people.filter(r => (r.curation?.spawnerCount ?? 0) > 0).length,
-      unused: people.filter(
-        r => (r.curation?.castCount ?? 0) === 0 && (r.curation?.spawnerCount ?? 0) === 0 && (r.curation?.slotCount ?? 0) === 0,
-      ).length,
+      unused: people.filter(r => r.curation && !isUsed(r.curation)).length,
       needsConcept: people.filter(r => !r.curation?.hasApprovedConcept).length,
       hasConcept: people.filter(r => r.curation?.hasApprovedConcept).length,
     };
@@ -185,7 +188,7 @@ export function AssetListingPage({ category }: { category: AssetCategory | 'pipe
       if (isPeople && isCharacterRow(row as CatalogAssetRow)) {
         const curation = (row as CharacterSummary).curation;
         if (curation) {
-          const used = curation.castCount > 0 || curation.spawnerCount > 0 || curation.slotCount > 0;
+          const used = isUsed(curation);
           if (usageFilter === 'cast' && curation.castCount === 0) return false;
           if (usageFilter === 'spawner' && curation.spawnerCount === 0) return false;
           if (usageFilter === 'used' && !used) return false;

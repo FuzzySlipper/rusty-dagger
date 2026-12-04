@@ -68,12 +68,22 @@ export interface BriefInfo {
   [key: string]: unknown;
 }
 
+/** One way the game reads factions.json for a People record: a quest binding, an office line, or a faction sprite. */
+export interface PeopleFactionUse {
+  kind: 'quest' | 'office' | 'sprite';
+  factionId: number;
+  factionName: string;
+  detail: string;
+}
+
 export interface PeopleCurationSummary {
   castCount: number;
   castIds: string[];
   spawnerCount: number;
   spawnerIds: string[];
   slotCount: number;
+  factionCount: number;
+  factionUses: PeopleFactionUse[];
   hasApprovedConcept: boolean;
   hasFinalAsset: boolean;
 }
@@ -325,6 +335,7 @@ export interface CharacterDetail extends CharacterSummary {
     conflict: boolean;
   };
   peoplePack?: CharacterPeoplePackUsage;
+  factionUsage?: PeopleFactionUse[];
   actorRecords?: CharacterActorRecords;
 }
 
@@ -844,6 +855,7 @@ export interface PeopleReferencesResponse {
   warnings: string[];
   mergedMembers: string[];
   peoplePack: CharacterPeoplePackUsage;
+  factionUsage: PeopleFactionUse[];
   pipelines: string[];
   conceptCount: number;
   hasApprovedConcept: boolean;

@@ -466,8 +466,26 @@ export function CharacterPage({ id }: { id: string }) {
             </div>
           ) : null}
 
-          {!subject.peoplePack.cast.length && !subject.peoplePack.spawners.length && subject.peoplePack.slotCount === 0 ? (
-            <Empty>Not currently referenced by any cast individual, spawner pool, or block slot in daggerfall.people.</Empty>
+          {subject.factionUsage?.length ? (
+            <div class="usage-subsection">
+              <h3>Read through factions.json ({subject.factionUsage.length})</h3>
+              <div class="usage-pills">
+                {subject.factionUsage.map(use => (
+                  <span key={`${use.kind}-${use.factionId}-${use.detail}`} class="art-data-chip">
+                    <span>{`${use.factionName}: ${use.detail}`}</span>
+                    <code>{`${use.kind} · ${use.factionId}`}</code>
+                  </span>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {!subject.peoplePack.cast.length && !subject.peoplePack.spawners.length && subject.peoplePack.slotCount === 0
+          && !subject.factionUsage?.length ? (
+            <Empty>
+              Not currently referenced by any cast individual, spawner pool, or block slot in daggerfall.people, nor by a
+              quest, office line, or faction sprite in factions.json.
+            </Empty>
           ) : null}
         </section>
       ) : null}

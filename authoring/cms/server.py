@@ -124,6 +124,7 @@ class Workspace:
                                       "conflict": stage["conflict"]}
         if subject and subject.get("category") == "people":
             subject["peoplePack"] = self.people_pack.usage_for_npc(subject["id"], catalog, self.concept_store)
+            subject["factionUsage"] = people_curation_module.faction_usage_for(subject["id"], catalog, subject.get("aliases") or ())
         if subject and subject.get("category") in ("people", "creatures"):
             subject["actorRecords"] = self.actors_catalog.usage_for_art(subject["id"], catalog)
         return subject

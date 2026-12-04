@@ -3,6 +3,7 @@
 import re
 
 from base_pack import read_section as read_base_section
+from cache import dir_stamp, file_stamp
 from library import read_json
 from people_pack import cast_ids_wearing
 from router import ConflictError, NotFoundError
@@ -11,6 +12,11 @@ _PAIR_RE = re.compile(r"^(\d+)-(\d+)$")
 _MOBILE_RE = re.compile(r"^mobile-(\d+)(?:-(?:male|female))?$")
 _FACTION_RE = re.compile(r"^npc-faction-(\d+)$")
 _ARCHIVE_RE = re.compile(r"^(?:mobile-|npc-)?(\d+)$")
+_NAMED_PERSON_RE = re.compile(r"^\s*Person\s+\S+.*\bnamed\s+(\S+)")
+
+# The faction types the ruleset's office succession reads (DaggerfallOfficeHolders).
+_INDIVIDUAL_FACTION_TYPE = 4
+_PROVINCE_FACTION_TYPE = 7
 
 
 def _parse_visual_aliases(npc_id: str, aliases: dict[str, str]) -> list[tuple[int, int]]:
@@ -187,6 +193,102 @@ def _build_extra_usage_maps(catalog, people_pack_index: dict | None) -> dict:
     }
 
 
+def _quest_bindings(catalog) -> dict[int, list[str]]:
+    """Faction id -> the quests whose `Person ... named NAME` lines resolve to it through the quest pack's faction symbols."""
+    root = catalog.library.packs_root / "daggerfall.quests"
+
+    def load():
+        tables = read_json(root / "payload.json", {}).get("questTables") or {}
+        symbols = {
+            row["name"]: row["p3"]
+            for row in (tables.get("actorItemTables") or {}).get("factions") or ()
+            if isinstance(row, dict) and isinstance(row.get("name"), str) and isinstance(row.get("p3"), int)
+        }
+        bound: dict[int, list[str]] = {}
+        for path in sorted((root / "quests").glob("*.json")):
+            for block in read_json(path, {}).get("blocks") or ():
+                if not isinstance(block, dict) or block.get("kind") != "person":
+                    continue
+                for line in block.get("lines") or ():
+                    match = _NAMED_PERSON_RE.match(line) if isinstance(line, str) else None
+                    faction_id = symbols.get(match.group(1)) if match else None
+                    if faction_id is not None and path.stem not in bound.setdefault(faction_id, []):
+                        bound[faction_id].append(path.stem)
+        return bound
+
+    if catalog.cache is None:
+        return load()
+    stamp = (file_stamp(root / "payload.json"), dir_stamp(root / "quests", "*.json"))
+    return catalog.cache.get(("people-quest-bindings", root), stamp, load)
+
+
+def _build_faction_usage_maps(catalog) -> dict:
+    """Index how the game reads factions.json for people: a quest binding a faction by name, an Individual in an office's
+    line of succession (provinces and board seats, as DaggerfallOfficeHolders.ResolveOffice walks them), and a faction's
+    spriteVisuals, which draw its quest people and its office holders who have no cast entry."""
+    doc = _read_base_section_safe(catalog, "factions")
+    factions = {
+        row["id"]: row for row in (doc.get("factions") or () if isinstance(doc, dict) else ())
+        if isinstance(row, dict) and isinstance(row.get("id"), int)
+    }
+    by_faction: dict[int, list[dict]] = {}
+
+    def use(kind: str, faction: dict, detail: str) -> dict:
+        return {"kind": kind, "factionId": faction["id"], "factionName": faction.get("name") or str(faction["id"]), "detail": detail}
+
+    for faction_id, quests in _quest_bindings(catalog).items():
+        if faction_id in factions:
+            by_faction.setdefault(faction_id, []).append(use("quest", factions[faction_id], "named in " + ", ".join(quests)))
+
+    seats_doc = _read_base_section_safe(catalog, "boardSeats")
+    seat_offices = [
+        seat["officeFactionId"] for seat in (seats_doc.get("seats") or () if isinstance(seats_doc, dict) else ())
+        if isinstance(seat, dict) and isinstance(seat.get("officeFactionId"), int)
+    ]
+    provinces = [fid for fid, row in factions.items() if row.get("type") == _PROVINCE_FACTION_TYPE]
+    for office_id in dict.fromkeys([*provinces, *seat_offices]):
+        office = factions.get(office_id)
+        if office is None:
+            continue
+        line = [office_id] if office.get("type") == _INDIVIDUAL_FACTION_TYPE else []
+        line += [child for child in office.get("children") or ()
+                 if factions.get(child, {}).get("type") == _INDIVIDUAL_FACTION_TYPE]
+        if not line and factions.get(office.get("parent"), {}).get("type") == _INDIVIDUAL_FACTION_TYPE:
+            line = [office["parent"]]
+        for rank, faction_id in enumerate(line, 1):
+            by_faction.setdefault(faction_id, []).append(
+                use("office", factions[faction_id], f"no. {rank} in line for {office.get('name')} ({office_id})"))
+
+    by_sprite: dict[tuple[int, int], list[dict]] = {}
+    for faction in factions.values():
+        slots: dict[tuple[int, int], list[str]] = {}
+        for index, visual in enumerate(faction.get("spriteVisuals") or ()):
+            if isinstance(visual, dict) and isinstance(visual.get("archive"), int) and isinstance(visual.get("record"), int):
+                slot = ("male", "female")[index] if index < 2 else f"#{index}"
+                slots.setdefault((visual["archive"], visual["record"]), []).append(slot)
+        for pair, names in slots.items():
+            kind_name = faction.get("typeName") or "faction"
+            detail = (f"sprite ({kind_name})" if faction.get("type") == _INDIVIDUAL_FACTION_TYPE
+                      else f"{' and '.join(names)} sprite ({kind_name})")
+            by_sprite.setdefault(pair, []).append(use("sprite", faction, detail))
+    return {"by_faction": by_faction, "by_sprite": by_sprite}
+
+
+def _collect_faction_usage(npc_id: str, raw_aliases: list[str] | tuple[str, ...], faction_maps: dict) -> list[dict]:
+    pairs, _, _, factions = _extract_npc_keys(npc_id, raw_aliases)
+    uses = [*(item for fid in factions for item in faction_maps["by_faction"].get(fid, ())),
+            *(item for pair in pairs for item in faction_maps["by_sprite"].get(pair, ()))]
+    return [dict(item) for item in {(u["kind"], u["factionId"], u["detail"]): u for u in uses}.values()]
+
+
+def faction_usage_for(npc_id: str, catalog, aliases: list[str] | tuple[str, ...] = ()) -> list[dict]:
+    """How the game reads factions.json for one People record, for its character page."""
+    all_aliases = list(dict.fromkeys([
+        *aliases, *(old for old, target in catalog.aliases.items() if target == npc_id and old != npc_id),
+    ]))
+    return _collect_faction_usage(npc_id, all_aliases, _build_faction_usage_maps(catalog))
+
+
 def _resolve_canonical_concept(
     npc_id: str,
     npc_aliases: tuple[str, ...],
@@ -279,6 +381,7 @@ def enrich_people_rows(rows: list[dict], catalog, concept_store, people_pack) ->
     pack_available = people_pack.available()
     index = people_pack._index() if pack_available else None
     extra = _build_extra_usage_maps(catalog, index)
+    faction_maps = _build_faction_usage_maps(catalog)
 
     # Pre-group aliases by canonical npc_id once.
     aliases_by_npc: dict[str, list[str]] = {}
@@ -294,6 +397,7 @@ def enrich_people_rows(rows: list[dict], catalog, concept_store, people_pack) ->
         combined_aliases = list(dict.fromkeys([*(row.get("aliases") or ()), *aliases_by_npc.get(npc_id, ())]))
         pairs, _, _, _ = _extract_npc_keys(npc_id, combined_aliases)
         extra_cast, extra_spawners = _collect_extra_usage(npc_id, combined_aliases, extra)
+        faction_uses = _collect_faction_usage(npc_id, combined_aliases, faction_maps)
 
         cast_ids: list[str] = []
         spawner_ids: list[str] = []
@@ -338,6 +442,8 @@ def enrich_people_rows(rows: list[dict], catalog, concept_store, people_pack) ->
                 "spawnerCount": len(spawner_ids),
                 "spawnerIds": spawner_ids,
                 "slotCount": slot_count,
+                "factionCount": len(faction_uses),
+                "factionUses": faction_uses,
                 "hasApprovedConcept": has_approved_concept,
                 "hasFinalAsset": has_final,
             },
@@ -455,6 +561,7 @@ def references_for(npc_id: str, workspace) -> dict:
         if sid not in existing_spawner_ids:
             existing_spawner_ids.add(sid)
             usage["spawners"].append({"spawnerId": sid, "scope": "actor-spec", "weight": 1})
+    faction_uses = _collect_faction_usage(canonical, all_aliases, _build_faction_usage_maps(catalog))
 
     pipelines = list(detail.get("pipelineIds", []))
     stage = workspace.concept_stage(canonical) if workspace.concept_store else None
@@ -489,6 +596,9 @@ def references_for(npc_id: str, workspace) -> dict:
         warnings.append(f"Used in {len(spawner_names)} typed spawner pool(s): {', '.join(spawner_names)}.")
     if usage["slotCount"] > 0:
         warnings.append(f"Sprite alias appears in {usage['slotCount']} block placement slot(s) in daggerfall.people.")
+    if faction_uses:
+        uses = "; ".join(f"{u['factionName']} ({u['factionId']}): {u['detail']}" for u in faction_uses)
+        warnings.append(f"Read by the game through {len(faction_uses)} factions.json use(s): {uses}.")
     if pipelines:
         warnings.append(f"Linked to {len(pipelines)} character pipeline(s): {', '.join(pipelines)}.")
     if has_approved_concept:
@@ -510,6 +620,7 @@ def references_for(npc_id: str, workspace) -> dict:
         "warnings": warnings,
         "mergedMembers": merged_members,
         "peoplePack": usage,
+        "factionUsage": faction_uses,
         "pipelines": pipelines,
         "conceptCount": concept_count,
         "hasApprovedConcept": has_approved_concept,
