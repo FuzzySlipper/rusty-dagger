@@ -57,22 +57,57 @@ public sealed class QuestFoeRelationTests
     }
 
     [Fact]
-    public void King_Lysandus_haunts_Daggerfall_at_night_as_a_restrained_spectre_no_one_can_strike()
+    public void King_Lysandus_haunts_Daggerfall_each_night_as_a_restrained_spectre_no_one_can_strike_and_fades_at_dawn()
     {
-        string[] actions = [.. TestPayload.Definitions.QuestSources.Resolve("S0000977.txt").Blocks.SelectMany(block => block.Lines)
-            .Where(line => line.Contains("foe _lysandus_", StringComparison.Ordinal)).Select(line => line.Trim().Replace("_lysandus_", "_enemy_", StringComparison.Ordinal))];
-        Assert.Equal(["restrain foe _enemy_", "create foe _enemy_ every 15 minutes 1 times with 100% success"], actions);
-        var definitions = QuestWorldAdmissionTests.Definitions(actions: actions, foe: "Lysandus");
+        // The Curse of Daggerfall itself, its place bound where the player stands; a new game begins at midnight.
+        var definitions = TestPayload.Definitions;
         using var f = new SanguineRoseSessionTests.Fixture(definitions: definitions);
-        Start(f, definitions); Advance(f.Session);
-        f.Session.AdvanceElapsedTime(15 * 60);
-        long id = Foe(f.Session);
-        var actor = f.Session.State.Actors.Get(id).Actor;
-        Assert.Equal(43, f.Session.DefinitionsByActor[id].MobileId);
-        Assert.Equal("King Lysandus", f.Session.State.Quests.Capture().Instances.Single().Resources.Single(r => r.SelectedFoe is not null).Text!.Name);
-        Assert.True(f.Session.State.Quests.IsFoeRestrained(id));
-        Assert.Equal(ActorHarmPolicyKind.Protected, actor.Get<ActorHarmPolicy>().Policy);
+        var site = definitions.Locations.Records.Single(value => value.Id == f.Inputs.Site);
+        f.Session.State.Quests.Start(new("curse", "S0000977.txt", "S0000977", DaggerfallQuestLifecycle.Active, null,
+            [new("daggerfall", DaggerfallQuestResourceBinding.Place(new(site.Region, site.Index)) with { PlaceSelection = new(f.Inputs.ProfileKind, site.MapId) })], []));
+        Assert.True(f.Session.Calendar.Hour < 5);
+
+        long first = Haunting(f);
+        var resource = Lysandus(f.Session);
+        Assert.Equal(43, f.Session.DefinitionsByActor[first].MobileId);
+        Assert.Equal("King Lysandus", resource.Text!.Name);
+        Assert.Equal(ActorHarmPolicyKind.Protected, f.Session.State.Actors.Get(first).Actor.Get<ActorHarmPolicy>().Policy);
+
+        // Dawn: he fades, leaving no body, and the quest keeps him free to return.
+        AdvanceTo(f, 5, 30);
+        Assert.False(f.Session.State.Actors.TryGet(first, out _));
+        Assert.Equal(DaggerfallQuestResourceBindingKind.Pending, Lysandus(f.Session).Binding.Kind);
+        Assert.False(Lysandus(f.Session).IsHidden);
+        AdvanceTo(f, 18, 30);
+        Assert.Equal(DaggerfallQuestResourceBindingKind.Pending, Lysandus(f.Session).Binding.Kind);
+
+        // The next night he walks again, alone, and is restrained as before; a save keeps him so.
+        AdvanceTo(f, 19, 30);
+        long second = Haunting(f);
+        Assert.NotEqual(first, second);
+        using var restored = f.Restore();
+        Assert.Equal([second], Lysandus(restored).Binding.ActorIds);
+        Assert.True(restored.State.Quests.IsFoeRestrained(second));
     }
+
+    /// <summary>Runs the haunting's spawn window and returns the one spectre it raised, restrained.</summary>
+    private static long Haunting(SanguineRoseSessionTests.Fixture f)
+    {
+        for (int minute = 0; minute < 20; minute++) f.Session.AdvanceElapsedTime(60);
+        long id = Assert.Single(Lysandus(f.Session).Binding.ActorIds);
+        Assert.True(f.Session.State.Actors.TryGet(id, out _));
+        Assert.True(f.Session.State.Quests.IsFoeRestrained(id));
+        return id;
+    }
+
+    private static void AdvanceTo(SanguineRoseSessionTests.Fixture f, int hour, int minute)
+    {
+        while (f.Session.Calendar.Hour != hour || f.Session.Calendar.Minute < minute)
+            f.Session.AdvanceElapsedTime(60);
+    }
+
+    private static DaggerfallQuestResourceState Lysandus(DaggerfallSession s) =>
+        s.State.Quests.Capture().Instances.Single(value => value.SourceFile == "S0000977.txt").Resources.Single(r => r.Symbol == "lysandus");
 
     [Fact]
     public void Player_ally_uses_existing_pursuit_only_when_quest_allows_ai_fighting()

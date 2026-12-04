@@ -158,7 +158,8 @@
       "lines": [
         "_S.06_ task:",
         "when _S.01_ or not _S.02_ ",
-        "clear _S.03_ "
+        "clear _S.03_ ",
+        "dismiss foe _lysandus_ "
       ]
     }
   ]

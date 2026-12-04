@@ -5,7 +5,7 @@ namespace WorldRpg.Rulesets.Daggerfall;
 
 /// <summary>The source-defined forms whose trigger state belongs to a quest instance.</summary>
 internal enum DaggerfallQuestTaskKind { Headless, Standard, Variable, PersistUntil, Global }
-internal enum DaggerfallQuestTaskOperationKind { ChangeRepute, LegalRepute, ReputeExceeds, WhenRepute, SetCrime, DeposeOffice, DeclareRegency, RestoreOffice, AddDialog, DialogLink, When, DroppedAt, RevealPlace, TeleportPlace, WorldUpdate, ClickedItem, TotingItem, ItemUsed, GiveItem, PayMoney, GivePc, FoeTeam, FoeInfighting, FoeRestraint, Enemies, CreateFoe, SpawnCityGuards, CreateNpc, HideNpc, RestoreNpc, DestroyNpc, WhenNpcAvailable, ClickedNpc, ClickedFoe, PcAt, PcAtAny, WhenPcEnters, WhenPcExits, DailyFrom, LevelCompleted, WhenAttributeLevel, WhenSkillLevel, Start, Clear, Unset, StartClock, StopClock, Journal, RemoveJournal, JournalNote, Say, Rumor, Prompt, PickOneOf, RunQuest, StartQuest, CureLycanthropy, CureVampirism, MakePcDiseased, CurePcDisease, CastSpellDo, CastEffectDo, CastSpellOnFoe, Climate, Season, Weather, PlaySound, PlaySong, PlayVideo, TrainPc, GetItem, HaveItem, TakeItem, MakePermanent, ReservePlace, PlaceFoe, PlaceItem, PlaceNpc, AddQuestor, DropQuestor, AddFace, DropFace, MuteNpc, InjuredFoe, KilledFoe, KillFoe, RemoveFoe, End, Unsupported }
+internal enum DaggerfallQuestTaskOperationKind { ChangeRepute, LegalRepute, ReputeExceeds, WhenRepute, SetCrime, DeposeOffice, DeclareRegency, RestoreOffice, AddDialog, DialogLink, When, DroppedAt, RevealPlace, TeleportPlace, WorldUpdate, ClickedItem, TotingItem, ItemUsed, GiveItem, PayMoney, GivePc, FoeTeam, FoeInfighting, FoeRestraint, Enemies, CreateFoe, SpawnCityGuards, CreateNpc, HideNpc, RestoreNpc, DestroyNpc, WhenNpcAvailable, ClickedNpc, ClickedFoe, PcAt, PcAtAny, WhenPcEnters, WhenPcExits, DailyFrom, LevelCompleted, WhenAttributeLevel, WhenSkillLevel, Start, Clear, Unset, StartClock, StopClock, Journal, RemoveJournal, JournalNote, Say, Rumor, Prompt, PickOneOf, RunQuest, StartQuest, CureLycanthropy, CureVampirism, MakePcDiseased, CurePcDisease, CastSpellDo, CastEffectDo, CastSpellOnFoe, Climate, Season, Weather, PlaySound, PlaySong, PlayVideo, TrainPc, GetItem, HaveItem, TakeItem, MakePermanent, ReservePlace, PlaceFoe, PlaceItem, PlaceNpc, AddQuestor, DropQuestor, AddFace, DropFace, MuteNpc, InjuredFoe, KilledFoe, KillFoe, RemoveFoe, DismissFoe, End, Unsupported }
 internal enum DaggerfallQuestTaskConditionOperator { When, WhenNot, And, AndNot, Or, OrNot }
 
 /// <summary>One durable trigger state. Operation completion aligns with the compiled source operation order.</summary>
@@ -92,7 +92,9 @@ internal static partial class DaggerfallQuestTaskCompiler
     private static readonly Regex Start = Header("^(?:start\\s+task|setvar)\\s+(?<symbol>[a-zA-Z0-9_.]+)$");
     private static readonly Regex InjuredFoe = Header(@"^injured\s+(?<symbol>[a-zA-Z0-9_.-]+)(?:\s+saying\s+(?<message>\d+))?$");
     private static readonly Regex KilledFoe = Header(@"^killed\s+(?:(?<count>\d+)\s+)?(?<symbol>[a-zA-Z0-9_.-]+)(?:\s+saying\s+(?<message>\d+))?$");
-    private static readonly Regex CommandFoe = Header(@"^(?<verb>kill|remove)\s+foe\s+(?<symbol>[a-zA-Z0-9_.-]+)$");
+    // `dismiss foe` is WorldRpg's: it retires the foe's live actors as `remove foe` does, but leaves the foe free to be
+    // created again, as an apparition that fades at dawn and returns the next night.
+    private static readonly Regex CommandFoe = Header(@"^(?<verb>kill|remove|dismiss)\s+foe\s+(?<symbol>[a-zA-Z0-9_.-]+)$");
     private static readonly Regex Questor = Header("^(?<verb>add|drop)\\s+(?<symbol>[a-zA-Z0-9_.-]+)\\s+as\\s+questor$");
     private static readonly Regex Face = Header("^(?<verb>add|drop)\\s+(?<foe>foe\\s+)?(?<symbol>[a-zA-Z0-9_.-]+)\\s+face(?:\\s+saying\\s+(?<message>[0-9]+))?$");
     private static readonly Regex Mute = Header("^mute\\s+npc\\s+(?<symbol>[a-zA-Z0-9_.-]+)$");
@@ -276,7 +278,12 @@ internal static partial class DaggerfallQuestTaskCompiler
             if (pattern.Match(line) is { Success: true } item)
                 return new(kind, sourceLine, line, [Canonical(item.Groups["symbol"].Value)], [], item.Groups["message"].Success ? Message(item.Groups["message"].Value) : null);
         if (CommandFoe.Match(line) is { Success: true } commandFoe)
-            return new(commandFoe.Groups["verb"].Value.Equals("kill", StringComparison.OrdinalIgnoreCase) ? DaggerfallQuestTaskOperationKind.KillFoe : DaggerfallQuestTaskOperationKind.RemoveFoe,
+            return new(commandFoe.Groups["verb"].Value.ToLowerInvariant() switch
+                {
+                    "kill" => DaggerfallQuestTaskOperationKind.KillFoe,
+                    "remove" => DaggerfallQuestTaskOperationKind.RemoveFoe,
+                    _ => DaggerfallQuestTaskOperationKind.DismissFoe,
+                },
                 sourceLine, line, [Canonical(commandFoe.Groups["symbol"].Value)], [], null);
         if (InjuredFoe.Match(line) is { Success: true } injuredFoe)
             return new(DaggerfallQuestTaskOperationKind.InjuredFoe, sourceLine, line, [Canonical(injuredFoe.Groups["symbol"].Value)], [], injuredFoe.Groups["message"].Success ? Message(injuredFoe.Groups["message"].Value) : null);
@@ -646,6 +653,7 @@ internal static class DaggerfallQuestTaskRunner
                         break;
                     case DaggerfallQuestTaskOperationKind.KillFoe:
                     case DaggerfallQuestTaskOperationKind.RemoveFoe:
+                    case DaggerfallQuestTaskOperationKind.DismissFoe:
                         lifecycle.FoeCommand(instance, operation);
                         MarkCompleted(state, operationIndex);
                         break;

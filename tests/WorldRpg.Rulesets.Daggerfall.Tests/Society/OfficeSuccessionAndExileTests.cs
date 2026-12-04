@@ -157,6 +157,8 @@ public sealed class OfficeSuccessionAndExileTests
         Assert.Equal(["Lord Castellian", "Lord Darkworth", "Lord Woodborne", "Lord Kilbar"], Names(207)[^4..]);
         Assert.Equal(["The Crow", "Thaik", "The Squid"], Names(42));
         Assert.Equal(["Whitka", "Lord Bertram Spode", "Thyr Topfield", "The Crow", "Thaik", "The Squid"], Names(42, fallen: 399));
+        // A holder from outside the office's own line, such as a regent set over it, passes it to none of theirs.
+        Assert.Equal(Names(42), Names(42, fallen: 380));
     }
 
     [Fact]

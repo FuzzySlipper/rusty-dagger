@@ -21,6 +21,7 @@ public sealed class QuestFoeLifecycleTests
     [InlineData("killed 2 _quest-foe_", DaggerfallQuestTaskOperationKind.KilledFoe, 2)]
     [InlineData("killed 2 _quest-foe_ saying 100", DaggerfallQuestTaskOperationKind.KilledFoe, 2)]
     [InlineData("remove foe _quest-foe_", DaggerfallQuestTaskOperationKind.RemoveFoe, null)]
+    [InlineData("dismiss foe _quest-foe_", DaggerfallQuestTaskOperationKind.DismissFoe, null)]
     internal void Retained_source_variants_preserve_named_meaning(string action, DaggerfallQuestTaskOperationKind kind, int? minimum)
     {
         var source = new DaggerfallQuestSourceDefinition("foe", "", "foe.txt", DaggerfallQuestDisposition.Compiled, [], [new("headless", 1, [action], null)], []);

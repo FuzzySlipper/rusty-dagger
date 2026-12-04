@@ -18,7 +18,7 @@ public sealed class DaggerfallQuestActorItemTablesTests
         Assert.False(commoner.Active);
         Assert.Equal("?", commoner.P2Text);
         Assert.Null(commoner.P2);
-        Assert.Equal(62, tables.Foes.Rows.Count);
+        Assert.Equal(63, tables.Foes.Rows.Count);
         Assert.Equal(131, tables.Foes.Resolve("Sorceror").Id);
         Assert.Equal(131, tables.Foes.Resolve("Sorcerer").Id);
         Assert.Equal(145, tables.Foes.Resolve("Knight").Id);

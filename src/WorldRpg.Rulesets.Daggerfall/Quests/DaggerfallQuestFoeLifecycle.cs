@@ -40,9 +40,40 @@ internal sealed partial class DaggerfallQuestInstances
     {
         var resource = FoeResource(instance, operation);
         if (_applyFoeCommand is null) throw new InvalidOperationException("The session has no canonical quest foe command owner.");
+        if (operation.Kind == DaggerfallQuestTaskOperationKind.DismissFoe)
+        {
+            Dismiss(instance, resource);
+            return;
+        }
         bool remove = operation.Kind == DaggerfallQuestTaskOperationKind.RemoveFoe;
         SetResource(instance.InstanceId, remove ? resource with { IsHidden = true } : resource with { FoeDeathRequested = true });
         if (remove) instance.Placements = instance.Placements.Where(value => value.ResourceSymbol != resource.Symbol).ToArray();
+    }
+
+    /// <summary>
+    /// Retires a foe's undefeated actors, live or kept in an unloaded site, and lets the foe go: the actors leave its
+    /// binding and every record of them, so a later <c>create foe</c> raises it afresh. A defeated actor stays bound, as
+    /// its corpse does, and one not yet placed stays bound too.
+    /// </summary>
+    private void Dismiss(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestResourceState resource)
+    {
+        HashSet<long> gone = [.. resource.RemovedFoeIds];
+        foreach (long id in resource.Binding.ActorIds.Where(id => !gone.Contains(id) && !resource.DefeatedFoeIds.Contains(id)))
+            if (_applyFoeCommand!(id, true)) gone.Add(id);
+        resource = instance.Resources.Single(value => value.Symbol == resource.Symbol);
+        long[] kept = [.. resource.Binding.ActorIds.Where(id => !gone.Contains(id))];
+        SetResource(instance.InstanceId, resource with
+        {
+            Binding = kept.Length == 0 ? DaggerfallQuestResourceBinding.Pending() : DaggerfallQuestResourceBinding.Actors(kept),
+            RemovedFoeIds = [.. resource.RemovedFoeIds.Where(kept.Contains)],
+            FoeInjured = resource.FoeInjured && kept.Length > 0,
+            FoeRelations = resource.FoeRelations is { } relations ? relations with
+            {
+                Actors = [.. relations.Actors.Where(value => kept.Contains(value.ActorId))],
+                ReleasedRestraint = [.. relations.ReleasedRestraint.Where(kept.Contains)],
+            } : null,
+            FoeSpells = [.. resource.FoeSpells.Select(spell => spell with { DeliveredActors = [.. spell.DeliveredActors.Where(kept.Contains)] })],
+        });
     }
 
     /// <summary>Pending command intent applies after actual actor admission, including current-schema restore.</summary>

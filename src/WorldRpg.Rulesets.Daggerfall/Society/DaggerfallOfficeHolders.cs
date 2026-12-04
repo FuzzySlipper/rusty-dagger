@@ -347,19 +347,20 @@ internal sealed class DaggerfallOfficeHolders(
     }
 
     /// <summary>
-    /// The Individuals an office passes to, in order; the first living one holds it. A fallen Individual holder's own
-    /// people come first, as Whitka follows the Squid (#11395); then the office itself when it is an Individual and its
-    /// Individual children, or with none its Individual parent (the Dark Brotherhood names the Night Mother so).
+    /// The Individuals an office passes to, in order; the first living one holds it: the office itself when it is an
+    /// Individual and its Individual children, or with none its Individual parent (the Dark Brotherhood names the Night
+    /// Mother so). A fallen holder from that line puts their own people first, as Whitka follows the Squid (#11395); a
+    /// holder from outside it, such as a regent set over the office, passes it on to none of theirs.
     /// </summary>
     internal IReadOnlyList<DaggerfallFactionDefinition> SuccessionLine(DaggerfallFactionDefinition office, int? fallenHolderFactionId = null)
     {
-        List<DaggerfallFactionDefinition> line = [];
-        if (fallenHolderFactionId is int fallen && Individual(fallen) is { } holder)
-            line.AddRange(IndividualChildren(holder));
         List<DaggerfallFactionDefinition> own = office.Type == IndividualFactionType ? [office] : [];
         own.AddRange(IndividualChildren(office));
         if (own.Count == 0 && Individual(office.Parent) is { } head)
             own.Add(head);
+        if (own.FirstOrDefault(member => member.Id == fallenHolderFactionId) is not { } holder)
+            return own;
+        List<DaggerfallFactionDefinition> line = [.. IndividualChildren(holder)];
         line.AddRange(own.Except(line));
         return line;
     }
