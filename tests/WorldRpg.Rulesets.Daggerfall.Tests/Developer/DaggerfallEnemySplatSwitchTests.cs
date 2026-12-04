@@ -297,8 +297,16 @@ public sealed class DaggerfallEnemySplatSwitchTests
     [Fact]
     public void Switching_variant_keeps_the_gaussians_drawn_by_an_enemy_without_that_body()
     {
-        DaggerfallSplatEnemies enemies = Art().SplatEnemies!;
-        Assert.False(enemies.Characters["creature-000"].Bodies.ContainsKey("hybrid"));
+        // Every shipped enemy has a hybrid body (#11392), so the rat's is taken away here.
+        DaggerfallSplatEnemies shipped = Art().SplatEnemies!;
+        DaggerfallSplatEnemy withHybrid = shipped.Characters["creature-000"];
+        DaggerfallSplatEnemies enemies = shipped with
+        {
+            Characters = new Dictionary<string, DaggerfallSplatEnemy>(shipped.Characters, StringComparer.Ordinal)
+            {
+                ["creature-000"] = withHybrid with { Bodies = withHybrid.Bodies.Where(body => body.Key != "hybrid").ToDictionary(StringComparer.Ordinal) },
+            },
+        };
         AnimationRecorder animation = AnimationRecorder.Create();
         animation.Clips = Clips(enemies);
         using DaggerfallEnemySplatSwitch sw = Switch(enemies, animation);
