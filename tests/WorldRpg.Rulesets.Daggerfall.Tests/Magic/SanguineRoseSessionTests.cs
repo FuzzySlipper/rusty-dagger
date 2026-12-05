@@ -260,7 +260,8 @@ public sealed class SanguineRoseSessionTests
         internal string Message => Engine.PublishedNested("inventory", "message")!;
         internal Fixture(bool appearance = true, string magicItemKey = "magic-item.0004", DaggerfallDefinitions? definitions = null,
             Func<DaggerfallSiteProfile, DaggerfallSiteProfile>? prepareInputs = null,
-            Func<DaggerfallSessionComposition, DaggerfallSessionComposition>? prepareComposition = null, IRandomService? random = null)
+            Func<DaggerfallSessionComposition, DaggerfallSessionComposition>? prepareComposition = null, IRandomService? random = null,
+            Action<EngineContextFake>? prepareEngine = null)
         {
             _random = random;
             var inputs = ReadInputs(TestData.RepositoryRoot);
@@ -276,6 +277,7 @@ public sealed class SanguineRoseSessionTests
             Composition = new(definitions ?? TestPayload.Definitions, Inputs, DaggerfallTuning.Defaults, identity);
             if (prepareComposition is not null) Composition = prepareComposition(Composition);
             (Engine, Spatial, Perception, Appearance) = CreateEngine();
+            prepareEngine?.Invoke(Engine);
             Session = DaggerfallSession.StartNew(Engine.Context, Composition);
             Session.State.PlayerControl.MoveTo(new Vector3(0, 2, 0));
             foreach (var actor in Session.State.Actors.All) actor.ApplyPose(new(new WorldPoint(0, 0, -100), 0));

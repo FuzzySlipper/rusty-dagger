@@ -537,10 +537,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
         ];
         AnimationRecorder animation = AnimationRecorder.Create();
         animation.Clips = Clips(enemies);
-        // The joints a skirted body hangs its skirt from and moves it by, under its hips.
-        string[] skirted = [.. enemies.Characters.Values.Select(enemy => enemy.Skirt).OfType<SplatSkirt>().SelectMany(skirt => (IEnumerable<string>)
-            [skirt.Hips, .. skirt.Legs.Names, .. skirt switch { SplatClothSkirt cloth => [.. cloth.Upper, .. cloth.Lower], SplatRingSkirt ring => ring.Joints, _ => [] }]).Distinct()];
-        animation.Joints = [.. skirted.Select((joint, at) => new AnimationJointInfo(joint, at == 0 ? uint.MaxValue : 0))];
+        animation.Joints = Skirted(enemies);
         List<string> warnings = [];
         using DaggerfallEnemySplatSwitch sw = new(enemies, Shipped(enemies), () => animation.Service, () => new ContentFake([]),
             DaggerfallSplatPeopleTuning.Default, () => true, warnings.Add);
@@ -596,11 +593,17 @@ public sealed class DaggerfallEnemySplatSwitchTests
         Assert.Contains("creature-000 (gaussians) would not open, so enemies using it draw their classic sprites", warnings[^1], StringComparison.Ordinal);
     }
 
+    /// <summary>The joints a skirted body hangs its skirt from and moves it by, under its hips, for a model every character opens on.</summary>
+    internal static AnimationJointInfo[] Skirted(DaggerfallSplatEnemies enemies) =>
+        [.. enemies.Characters.Values.Select(enemy => enemy.Skirt).OfType<SplatSkirt>().SelectMany(skirt => (IEnumerable<string>)
+                [skirt.Hips, .. skirt.Legs.Names, .. skirt switch { SplatClothSkirt cloth => [.. cloth.Upper, .. cloth.Lower], SplatRingSkirt ring => ring.Joints, _ => [] }])
+            .Distinct().Select((joint, at) => new AnimationJointInfo(joint, at == 0 ? uint.MaxValue : 0))];
+
     private static DaggerfallEnemySplatSwitch Switch(DaggerfallSplatEnemies enemies, AnimationRecorder animation) =>
         new(enemies, Shipped(enemies), () => animation.Service, () => new ContentFake([]),
             DaggerfallSplatPeopleTuning.Default, () => true, _ => { });
 
-    private static DaggerfallAnimations Shipped(DaggerfallSplatEnemies enemies)
+    internal static DaggerfallAnimations Shipped(DaggerfallSplatEnemies enemies)
     {
         BundleContentFake service = new();
         service.Container(DaggerfallAnimations.ContainerName);
@@ -610,10 +613,10 @@ public sealed class DaggerfallEnemySplatSwitchTests
         return new(new ProductContent(Array.Empty<ProductContentFile>(), service).OpenContainer(DaggerfallAnimations.ContainerName));
     }
 
-    private static AnimationClipInfo[] Clips(DaggerfallSplatEnemies enemies) =>
+    internal static AnimationClipInfo[] Clips(DaggerfallSplatEnemies enemies) =>
         [.. enemies.Clips.Keys.Select((clip, at) => new AnimationClipInfo(clip, clip, 2F, true, (uint)at + 1))];
 
-    private static DaggerfallArtReplacements Art()
+    internal static DaggerfallArtReplacements Art()
     {
         JsonNode section = JsonNode.Parse(File.ReadAllBytes(Path.Combine(TestData.RepositoryRoot,
             "content/worldrpg/packs/daggerfall.art-replacements/payload.json")))!["artReplacements"]!;
