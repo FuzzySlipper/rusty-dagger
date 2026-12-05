@@ -80,11 +80,20 @@ approval** on that view (`concept_cli.py unapprove SUBJECT --view back`); re-app
 - *Result*: with the stance fixed, the outline IoU went from 0.70 to 0.86 and the bound bake's feet and hands came out solid;
   published to the Workbench as npc-018-bound-sizes-playable-20261204-r01 for Patch's look. Time on the Halos: the full bake about
   2 h 20 min (round 0 about 1 h 40 min of it on den-nimo), the clip 8 min on the GPU lab.
-- *Smeared face* (open): Patch found the face blurry; at the review's face close-up 018 is the only one of the 20 villagers with
+- *Smeared face* (2026-12-04): Patch found the face blurry; at the review's face close-up 018 is the only one of the 20 villagers with
   doubled eyes and mouth, already in round 0, while every clip frame is sharp. The Studio mannequin's head is a plain egg, so H3
   has no cue for which way the face points and turns it with the camera (exact profile at both sides, though at the front he
   looks off to one side); the views disagree in 3D and the bake averages them. The Blender guide rendered the clay's sculpted
   face, which held it. Fix: give the mannequin head a nose and brow facing the painting's way, then guide, clip and bake again.
+- *Smeared face, fixed by a square pose* (2026-12-05): a nose and brow alone did not hold the face (rusty-human MPFB guide: the
+  face still ran 30-40 degrees ahead of the camera on the far side). What fixed it was the painting's pose: 018 was turned about
+  28 degrees with one foot forward. A Qwen-Image 2.1 edit repainted him square, arms hanging at his sides (turnaround front-view
+  wording, 4/4 seeds kept the likeness), and npc.json pins `"view_yaw": 0`. The guide is Patch's rusty-human MPFB body posed to
+  match (portrait stance arms -36, legs -2, frame height 1.66, elbows straightened to 8 degrees), rendered into the 1920 slot.
+  The face then follows the guide all the way round; back and side reference views were not needed. Bound bake: outline IoU
+  0.857, one face where the turned bake had two (eyes still soft); published as npc-018-bound-sizes-playable-20261205-r01. Test
+  record and scripts: npc-018 `01-concept/wip/square/NOTES.md`; the turned run is in `archive/turned-20261204/`. For a turned
+  painting that smears, square the front before trying guide changes, and check guide changes as 640 px clips first.
 
 It no longer runs the old fast route (`puppet-studio splat adopt/prep/bake/export`: r0 bake and distil, "very blurry",
 2026-11-22). Folders made by it show read-only, and its bake refuses the GPU lab.
