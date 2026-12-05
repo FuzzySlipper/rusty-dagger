@@ -10,8 +10,8 @@ namespace WorldRpg.Rulesets.Daggerfall.Modules.Combat;
 /// <summary>
 /// The player's active block. Holding the <c>block</c> intent raises the player's guard while a
 /// weapon is drawn and the player is free to act; the guard costs stamina each second it is up, and an
-/// emptied stamina pool drops it. A swing in progress keeps the guard down, so attacking ends a block and a
-/// guard cannot be raised mid-swing. Enemies do not block: their deflection stays passive (Dodging and
+/// emptied stamina pool drops it. A swing keeps the guard down until its blow has resolved, so attacking ends a
+/// block; a guard held through the blow rises as the recovery begins and cuts it. Enemies do not block: their deflection stays passive (Dodging and
 /// Agility), since actor sprites have no guard pose to show. The guard is transient and never saved.
 /// </summary>
 internal sealed class DaggerfallContactGuard(DaggerfallContactInputs session, DaggerfallContactTuning tuning)
@@ -19,6 +19,8 @@ internal sealed class DaggerfallContactGuard(DaggerfallContactInputs session, Da
     /// <summary>The product input intent the player holds to block.</summary>
     internal static ReadOnlySpan<byte> Intent => "block"u8;
     private bool _held;
+    // A press since the last step, which raises the guard for that step even when its release came in the same input.
+    private bool _pressed;
     // Whether the last step could have raised a guard: a held block that cannot rise (a sheathed weapon, an
     // empty pool) does not keep action-driven time running. A guard that has not stepped yet is assumed able.
     private bool _couldRaise = true;
@@ -33,15 +35,19 @@ internal sealed class DaggerfallContactGuard(DaggerfallContactInputs session, Da
     /// Whether the guard needs admitted steps now, so action-driven time runs for it: to raise a held guard,
     /// to spend stamina while it is up, and to lower one that was released.
     /// </summary>
-    public bool WantsTime => Raised || _held && _couldRaise;
+    public bool WantsTime => Raised || (_held || _pressed) && _couldRaise;
 
     /// <summary>Reads one update's input for the block intent and its buttons on the pad.</summary>
     public void Observe(ReadOnlySpan<ProductInputEvent> inputs, IReadOnlyList<ControllerActionBinding> pad)
     {
         foreach (ProductInputEvent input in inputs)
         {
-            if (input.Kind == InputEventKind.Clear) _held = false;
-            else if (DaggerfallInput.HeldChange(input, Intent, DaggerfallInput.Block, pad) is bool held) _held = held;
+            if (input.Kind == InputEventKind.Clear) _held = _pressed = false;
+            else if (DaggerfallInput.HeldChange(input, Intent, DaggerfallInput.Block, pad) is bool held)
+            {
+                _held = held;
+                _pressed |= held;
+            }
         }
     }
 
@@ -53,20 +59,22 @@ internal sealed class DaggerfallContactGuard(DaggerfallContactInputs session, Da
     {
         Track? stamina = session.StatsOf(DaggerfallActorIdentity.PlayerEntityId)?.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Stamina.Value));
         _couldRaise = canGuard && stamina is { Current: > 0d };
-        bool raise = _held && _couldRaise && !swinging;
+        bool wanted = _held || _pressed;
+        bool raise = wanted && _couldRaise && !swinging;
         if (raise && Raised && stamina is { } pool)
         {
             _ = pool.Spend(Math.Min(pool.Current, tuning.GuardStaminaPerSecond * seconds));
             raise = pool.Current > 0d;
         }
         Set(raise, generation, simulationStep, facts);
-        Refusal = !_held || raise ? null : !canGuard ? "cannot guard now" : swinging ? "a swing in progress" : "out of stamina";
+        _pressed = false;
+        Refusal = !wanted || raise ? null : !canGuard ? "cannot guard now" : swinging ? "a swing in progress" : "out of stamina";
     }
 
     /// <summary>Drops held input on a focus, mode or site change, which a missed release must not keep raised.</summary>
     public void Neutralize(ulong generation, ulong simulationStep, FactBuffer<IProductFact> facts)
     {
-        _held = false;
+        _held = _pressed = false;
         Set(false, generation, simulationStep, facts);
         Refusal = null;
     }

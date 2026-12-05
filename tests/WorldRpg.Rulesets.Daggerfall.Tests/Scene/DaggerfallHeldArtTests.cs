@@ -677,6 +677,61 @@ public sealed class DaggerfallHeldArtTests
     }
 
     [Fact]
+    public void A_guard_turned_back_partway_picks_up_the_other_clip_as_far_raised_as_it_is_drawn()
+    {
+        List<string> releases = [];
+        (DaggerfallSiteAppearance presentation, _, _) = Viewing(releases);
+        using (presentation)
+        {
+            ArmClipFrame Drawn()
+            {
+                presentation.Publish(EmptyActors());
+                ArmClipReading reading = presentation.DrawnHeld!.Clip;
+                return new(reading.Playing!.Value.Clip, reading.Playing.Value.Time);
+            }
+            presentation.UpdateRightHandEquipment(RightHand("iron-dagger"), weaponDrawn: true);
+            DaggerfallHeldGuard guard = Read(Document()).Document.Families[presentation.DrawnHeld!.Drawing.Family].Guard!;
+
+            // A third of the way up, a release lowers from two thirds of the way through the lowering.
+            presentation.React(new PlayerGuardChangedFact(true, 1, 1));
+            presentation.DrawnHeld!.Step(guard.Raise.Seconds / 3);
+            presentation.React(new PlayerGuardChangedFact(false, 1, 2));
+            ArmClipFrame lowering = Drawn();
+            Assert.Equal(guard.Lower.Clip, lowering.Clip);
+            Assert.Equal(2F / 3, lowering.Time, 3);
+
+            // Lowered on to a sixth up and raised again, it rises from a sixth up.
+            presentation.DrawnHeld!.Step(guard.Lower.Seconds / 6);
+            presentation.React(new PlayerGuardChangedFact(true, 1, 3));
+            ArmClipFrame raising = Drawn();
+            Assert.Equal(guard.Raise.Clip, raising.Clip);
+            Assert.Equal(1F / 6, raising.Time, 3);
+        }
+    }
+
+    [Fact]
+    public void A_weapon_drawn_anew_under_a_raised_guard_raises_its_own()
+    {
+        List<string> releases = [];
+        (DaggerfallSiteAppearance presentation, _, _) = Viewing(releases);
+        using (presentation)
+        {
+            presentation.UpdateRightHandEquipment(RightHand("iron-dagger"), weaponDrawn: true);
+            presentation.React(new PlayerGuardChangedFact(true, 1, 1));
+            DaggerfallHeldViewmodel first = presentation.DrawnHeld!;
+
+            // The weapon put away and drawn again draws its arms anew.
+            presentation.UpdateRightHandEquipment(RightHand("iron-dagger"), weaponDrawn: false);
+            presentation.UpdateRightHandEquipment(RightHand("iron-dagger"), weaponDrawn: true);
+            presentation.Publish(EmptyActors());
+
+            Assert.NotSame(first, presentation.DrawnHeld);
+            Assert.True(presentation.DrawnHeld!.Moving);
+            Assert.EndsWith("Start", presentation.DrawnHeld.Clip.Playing!.Value.Clip);
+        }
+    }
+
+    [Fact]
     public void A_shield_with_no_entry_leaves_the_weapon_as_it_was()
     {
         DaggerfallHeldArt art = Read(Document());

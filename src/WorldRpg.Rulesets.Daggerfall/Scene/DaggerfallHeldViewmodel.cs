@@ -243,11 +243,15 @@ internal sealed class DaggerfallHeldViewmodel : IDisposable
         Play(action, new PhaseTiming((float)timing.Windup, MathF.Max((float)timing.Commit, MinimumPhase), MathF.Max((float)timing.Recovery, MinimumPhase)),
             (float)(timing.Windup / family.Hit(action)), 1);
 
-    /// <summary>Raises the guard or lowers it, for a drawing that has one.</summary>
+    /// <summary>
+    /// Raises the guard or lowers it, for a drawing that has one. Turned back partway, the other clip picks up as far
+    /// raised as the arms are drawn, so a short press shows a short raise and its lowering, not a full guard.
+    /// </summary>
     internal void Guard(bool raised)
     {
         if (guard is null || raised == (guarding is not null && !lowering)) return;
-        guarding = 0;
+        float up = guarding is not { } at ? 0 : lowering ? 1 - Math.Clamp(at / guard.Lower.Seconds, 0, 1) : Math.Clamp(at / guard.Raise.Seconds, 0, 1);
+        guarding = raised ? up * guard.Raise.Seconds : (1 - up) * guard.Lower.Seconds;
         lowering = !raised;
     }
 

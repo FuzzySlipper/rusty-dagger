@@ -111,6 +111,18 @@ public sealed class NewGameBowSessionTests
     }
 
     /// <summary>A new archer's game with the starting bow drawn at a target a given distance ahead.</summary>
+    [Fact]
+    public void A_bow_raises_no_guard_and_a_held_block_says_why()
+    {
+        using Fixture f = new(5);
+
+        f.Advance(Input(InputEventKind.MappedDigital, InputEdge.Pressed, x: 1, phase: InputPhase.Pressed, intent: "block"));
+        f.Advance();
+
+        Assert.False(f.Game.PlayerGuardRaised);
+        Assert.Equal(new DaggerfallInputRefusal("Block", false, "a bow has no guard"), f.Game.InputRefusals.Latest);
+    }
+
     internal sealed class Fixture : IDisposable
     {
         internal static readonly long Target = HoldActor(40);
@@ -170,7 +182,7 @@ public sealed class NewGameBowSessionTests
         internal InventoryStack Arrows() => Assert.Single(Game.State.Inventory.Read().Stacks,
             item => item.Definition.Value == "template-131");
 
-        internal void Advance() => Game.Update(new ProductUpdate(OuterUpdate(++step), []));
+        internal void Advance(params ProductInputEvent[] input) => Game.Update(new ProductUpdate(OuterUpdate(++step), input));
         internal void Attack() => Game.Update(new ProductUpdate(OuterUpdate(++step), AttackTap));
 
         /// <summary>Advances until the tapped bow is drawn and its shot admitted.</summary>

@@ -75,14 +75,17 @@ internal sealed class DaggerfallPlayerAttack(DaggerfallAttackTuning tuning, Dagg
     }
 
     /// <summary>
-    /// Advances the player's guard by <paramref name="seconds"/>. An attack keeps the guard down from its
-    /// press until the clock has finished its motion.
+    /// Advances the player's guard by <paramref name="seconds"/>. An attack keeps the guard down from its press until
+    /// its blow has resolved; a guard held then rises at once and cuts the swing's recovery, as the next fast attack
+    /// would. A cast, a shot and a press still waiting keep it down until the clock has finished their motion. A bow
+    /// has no guard.
     /// </summary>
     internal void StepGuard(double seconds, ulong generation, ulong simulationStep)
     {
-        string? cannot = CannotFight(needsWeapon: true) ?? (combat.PlayerWinded ? "winded" : null);
-        guard.Step(seconds, canGuard: cannot is null, swinging: actors.Player.Actor.Get<AttackState>().Pending is not null || Clock.Busy,
-            generation, simulationStep, facts);
+        string? cannot = CannotFight(needsWeapon: true) ?? (combat.PlayerWinded ? "winded" : combat.PlayerHoldsBow() ? "a bow has no guard" : null);
+        bool swinging = actors.Player.Actor.Get<AttackState>().Pending is not null || Clock.Busy && !Clock.OnlyRecovering;
+        guard.Step(seconds, canGuard: cannot is null, swinging, generation, simulationStep, facts);
+        if (guard.Raised) Clock.CutRecovery();
         if (guard.Refusal is { } refusal) refusals.Refused("Block", cannot ?? refusal);
     }
 

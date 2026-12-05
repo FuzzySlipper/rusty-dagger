@@ -62,7 +62,7 @@ public sealed class ContactGuardSessionTests
     }
 
     [Fact]
-    public void A_swing_keeps_the_guard_down_past_its_blow_until_its_motion_ends()
+    public void A_swing_keeps_a_held_guard_down_through_its_blow_and_the_guard_cuts_its_recovery()
     {
         using Fixture f = new();
         f.Step();
@@ -75,17 +75,95 @@ public sealed class ContactGuardSessionTests
         f.Step();
         Assert.NotNull(f.Session.State.Actors.Player.Actor.Get<AttackState>().Pending);
         Assert.False(f.Session.PlayerGuardRaised);
+        double motion = f.Session.PlayerAttack.Clock.Read().Duration!.Value;
 
-        // A swing that meets no one resolves as its hit window closes, but its recovery still plays.
-        DaggerfallAttackTiming fast = DaggerfallTuning.Defaults.Attacks.For("long-blade").Fast;
-        for (int step = 0; step < Steps(fast.Windup + fast.Commit) + 2; step++) f.Step();
+        // Down for the blow, then up as the recovery begins, which it ends rather than waiting it out.
+        int steps = 1;
+        for (; steps < 120 && f.Session.PlayerAttack.Clock.Current is not null; steps++)
+        {
+            Assert.False(f.Session.PlayerGuardRaised);
+            f.Step();
+        }
+        Assert.True(f.Session.PlayerGuardRaised);
         Assert.Null(f.Session.State.Actors.Player.Actor.Get<AttackState>().Pending);
+        Assert.True(steps / 60d < motion - .05, $"the guard rose {steps} steps in, as late as the {motion:0.00} s motion's end");
+    }
+
+    [Fact]
+    public void A_guard_pressed_in_a_swings_recovery_rises_on_that_step_and_ends_the_swing()
+    {
+        using Fixture f = new();
+        f.Step();
+        f.Session.State.WeaponDrawn = true;
+        f.Observe(AttackTap);
+        for (int step = 0; step < 120 && f.Session.PlayerAttack.Clock.Read().Phase != "recovery"; step++) f.Step();
+        Assert.Equal("recovery", f.Session.PlayerAttack.Clock.Read().Phase);
+
+        f.Step(HoldBlock);
+
+        Assert.True(f.Session.PlayerGuardRaised);
+        Assert.Null(f.Session.PlayerAttack.Clock.Current);
+    }
+
+    [Fact]
+    public void A_guard_pressed_while_a_swing_winds_up_rises_once_its_blow_resolves()
+    {
+        using Fixture f = new();
+        f.Step();
+        f.Session.State.WeaponDrawn = true;
+        f.Observe(AttackTap);
+        f.Step(HoldBlock);
+        Assert.Equal("wind-up", f.Session.PlayerAttack.Clock.Read().Phase);
         Assert.False(f.Session.PlayerGuardRaised);
 
-        for (int step = 0; step < Steps(fast.Recovery) && !f.Session.PlayerGuardRaised; step++) f.Step();
-        Assert.True(f.Session.PlayerGuardRaised);
+        for (int step = 0; step < 120 && !f.Session.PlayerGuardRaised; step++) f.Step();
 
-        static int Steps(double seconds) => (int)Math.Ceiling(seconds * 60d);
+        Assert.True(f.Session.PlayerGuardRaised);
+        Assert.Null(f.Session.State.Actors.Player.Actor.Get<AttackState>().Pending);
+    }
+
+    public static TheoryData<string> Devices => ["mapping", "pad"];
+
+    // The guard's down and up edges as each device delivers them: the mouse button and a key both arrive through the
+    // block mapping's press and release, and the pad's guard button as its own edges.
+    private static (ProductInputEvent Down, ProductInputEvent Up) Edges(string device) => device == "pad"
+        ? (PadButton(ControllerButton.Button4, InputEdge.Pressed), PadButton(ControllerButton.Button4, InputEdge.Released))
+        : (HoldBlock, ReleaseBlock);
+
+    [Theory]
+    [MemberData(nameof(Devices))]
+    public void A_held_guard_rises_on_its_press_and_holds_until_its_release(string device)
+    {
+        using Fixture f = new();
+        f.Step();
+        f.Session.State.WeaponDrawn = true;
+        var (down, up) = Edges(device);
+
+        f.Step(down);
+        Assert.True(f.Session.PlayerGuardRaised);
+        for (int step = 0; step < 180; step++)
+        {
+            f.Step();
+            Assert.True(f.Session.PlayerGuardRaised, $"the guard fell {step + 1} steps into the hold");
+        }
+
+        f.Step(up);
+        Assert.False(f.Session.PlayerGuardRaised);
+    }
+
+    [Theory]
+    [MemberData(nameof(Devices))]
+    public void A_tap_inside_one_update_still_raises_the_guard_for_its_step(string device)
+    {
+        using Fixture f = new();
+        f.Step();
+        f.Session.State.WeaponDrawn = true;
+        var (down, up) = Edges(device);
+
+        f.Step(down, up);
+        Assert.True(f.Session.PlayerGuardRaised);
+        f.Step();
+        Assert.False(f.Session.PlayerGuardRaised);
     }
 
     [Fact]
@@ -145,7 +223,7 @@ public sealed class ContactGuardSessionTests
         internal void Observe(params ProductInputEvent[] input) => Session.Update(new ProductUpdate(
             new ProductUpdateFacts(ProductLifecycleState.Running, 1, 1, 1, _step, 60, 0, 0, 1d / 60d,
                 true, Engine.GameplayTime.Read().Rate, 0, .02), input));
-        internal void Step() => Session.Update(new ProductUpdate(OuterUpdate(_step++), []));
+        internal void Step(params ProductInputEvent[] input) => Session.Update(new ProductUpdate(OuterUpdate(_step++), input));
         public void Dispose() => Session.Dispose();
     }
 }

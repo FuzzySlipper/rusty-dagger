@@ -56,7 +56,8 @@ internal readonly record struct DaggerfallAttackClockReading(string? Attack, str
 /// The player's attack as the rules time it. With a bow a press draws, and the arrow leaves once it is drawn and let go.
 /// Otherwise a press released before the power threshold is a fast attack and one
 /// held past it charges a power attack, which holds until release. A press during a recovery chains the next fast
-/// attack at once, and one made earlier in a swing waits for the recovery; a swing that runs out resets the chain.
+/// attack at once, and one made earlier in a swing waits for the recovery; a swing that runs out, or a guard raised in
+/// its recovery, resets the chain.
 /// The hit window opens as the windup ends and the attack sweeps through it, with or without anything drawing it, and
 /// the blow resolves when it meets something or the window closes. A cast is a commitment: it can start from a swing's
 /// recovery, as the next fast attack can, its spell releases as its windup ends, and no attack starts until it has
@@ -96,6 +97,22 @@ internal sealed class DaggerfallPlayerAttackClock(DaggerfallAttackTuning tuning,
 
     /// <summary>Whether a new attack could start this step.</summary>
     internal bool Free => _playing is null or { InRecovery: true, Attack: not (DaggerfallAttackIds.Shot or DaggerfallAttackIds.Cast) };
+
+    /// <summary>
+    /// Whether all the clock is doing is a melee swing's recovery with no press waiting: a raised guard may cut it, as the
+    /// next fast attack can.
+    /// </summary>
+    internal bool OnlyRecovering => _playing is { InRecovery: true, Attack: not (DaggerfallAttackIds.Shot or DaggerfallAttackIds.Cast) }
+        && _press is null && !_kick && !_cast;
+
+    /// <summary>A raised guard cuts the recovery playing: the motion ends and the chain resets, as a swing run out does.</summary>
+    internal void CutRecovery()
+    {
+        if (!OnlyRecovering) return;
+        _playing = null;
+        _chain = 0;
+        attacks.Rest();
+    }
 
     /// <summary>Reads one update's input for whether the attack button, or a pad button for it, is down.</summary>
     internal void Observe(ReadOnlySpan<ProductInputEvent> inputs, IReadOnlyList<ControllerActionBinding> pad)
