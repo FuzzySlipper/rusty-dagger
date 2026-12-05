@@ -24,29 +24,9 @@ public sealed class CombatStartBundleTests
         string root = TestData.RepositoryRoot;
         DaggerfallSiteProfile dungeon = ReadInputs(root);
         List<string> releases = [];
-        ContentFake content = new(releases);
-        PopulateContent(content, dungeon);
-        SpatialFake spatial = SpatialFake.Create(dungeon.Geometry.Spatial[0].Sha256, releases);
-        spatial.KeepPosition = true;
-        // Floor a metre below wherever a straight-down look asks, and nothing else in the way.
-        spatial.FloorHit = request => request.Direction.Y < -.99f
-            ? default(SpatialHit) with { Present = true, Converged = true, Point = request.Origin - Vector3.UnitY, Normal = Vector3.UnitY }
-            : default;
-        // A body overlaps another actor's clearance box, so each foe is placed clear of the one before it.
-        spatial.OverlapHit = request => new SpatialHit
-        {
-            Present = request.Entities.ToArray().Any(collider => request.Center.X >= collider.Min.X && request.Center.X <= collider.Max.X
-                && request.Center.Z >= collider.Min.Z && request.Center.Z <= collider.Max.Z),
-        };
-        EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases), PerceptionFake.Create().Service);
-        ProductInputConfiguration input = new(default, default, ReadOnlyMemory<ProductInputDescriptor>.Empty, ReadOnlyMemory<ProductInputMapping>.Empty);
         TestDaggerfallRuleset ruleset = new(videosEnabled: true);
-        using WorldRpgProduct product = new(new ProductCreateContext(engine.Context, FullContent(root), input), ruleset, new GameBundleId(Bundle));
-        product.Start();
-        Assert.Equal(Bundle, engine.PublishedNested("bundles", "current"));
-
-        product.Update(new ProductUpdate(OuterUpdate(1), [Ui("""{"action":"begin"}""")]));
-        FinishLoading(product, 1);
+        (WorldRpgProduct started, EngineContextFake engine) = BeginCombatStart(root, dungeon, releases, ruleset);
+        using WorldRpgProduct product = started;
 
         Assert.Equal(ProductMode.Playing, product.Mode);
         DaggerfallSession game = RunningSession(product);
@@ -94,6 +74,77 @@ public sealed class CombatStartBundleTests
             Assert.Equal(game.State.Actors.Get(id).Position, restored.State.Actors.Get(id).Position);
             Assert.True(restored.State.Actors.Get(id).Actor.Get<DaggerfallEnemyPerceptionMemory>().ForcedHostile);
         }
+    }
+
+    /// <summary>
+    /// The game menu holds the fight (#11408): with the foes upon the player, the menu opened through the Host holds the
+    /// product in a modal for as long as it stays open, so the calendar, the player's health and the foes all stand still,
+    /// and closing it lets the fight go on.
+    /// </summary>
+    [Fact]
+    public void The_game_menu_holds_the_fight_for_as_long_as_it_stays_open()
+    {
+        string root = TestData.RepositoryRoot;
+        List<string> releases = [];
+        (WorldRpgProduct started, _) = BeginCombatStart(root, ReadInputs(root), releases, new TestDaggerfallRuleset(videosEnabled: true));
+        using WorldRpgProduct product = started;
+        DaggerfallSession game = RunningSession(product);
+        // The start's foes arrive on the first steps.
+        for (ulong step = 2; step < 5; step++) product.Update(new ProductUpdate(OuterUpdate(step), []));
+        long[] foes = [.. game.DynamicActors.OrderBy(actor => actor.Key).TakeLast(2).Select(actor => actor.Key)];
+
+        product.Update(new ProductUpdate(OuterUpdate(5), [Ui("""{"action":"menu","open":true}""")]));
+        Assert.Equal(ProductMode.Modal, product.Mode);
+        DaggerfallCalendarSave calendar = DaggerfallSavePayload.Read(game.CaptureSave()).Calendar;
+        long health = PlayerHealth(game);
+        var foesAt = foes.Select(foe => game.State.Actors.Get(foe).Position).ToArray();
+
+        // Ten minutes of real time with the menu open: the window may be in the background all that while.
+        for (ulong step = 6; step < 6 + 600 * 60; step += 60)
+            product.Update(new ProductUpdate(OuterUpdate(step) with { AdmittedStepCount = 60 }, []));
+
+        Assert.Equal(ProductMode.Modal, product.Mode);
+        Assert.Same(game, RunningSession(product));
+        Assert.Equal(calendar, DaggerfallSavePayload.Read(game.CaptureSave()).Calendar);
+        Assert.Equal(health, PlayerHealth(game));
+        Assert.Equal(foesAt, foes.Select(foe => game.State.Actors.Get(foe).Position));
+
+        product.Update(new ProductUpdate(OuterUpdate(40_000), [Ui("""{"action":"menu","open":false}""")]));
+        Assert.Equal(ProductMode.Playing, product.Mode);
+        product.Update(new ProductUpdate(OuterUpdate(40_001) with { AdmittedStepCount = 60 }, []));
+        Assert.NotEqual(calendar, DaggerfallSavePayload.Read(game.CaptureSave()).Calendar);
+    }
+
+    /// <summary>
+    /// The Host product over the committed bundles, launched on the combat start and begun: the fight is under way once
+    /// the loading screen clears.
+    /// </summary>
+    private static (WorldRpgProduct Product, EngineContextFake Engine) BeginCombatStart(string root, DaggerfallSiteProfile dungeon, List<string> releases,
+        TestDaggerfallRuleset ruleset)
+    {
+        ContentFake content = new(releases);
+        PopulateContent(content, dungeon);
+        SpatialFake spatial = SpatialFake.Create(dungeon.Geometry.Spatial[0].Sha256, releases);
+        spatial.KeepPosition = true;
+        // Floor a metre below wherever a straight-down look asks, and nothing else in the way.
+        spatial.FloorHit = request => request.Direction.Y < -.99f
+            ? default(SpatialHit) with { Present = true, Converged = true, Point = request.Origin - Vector3.UnitY, Normal = Vector3.UnitY }
+            : default;
+        // A body overlaps another actor's clearance box, so each foe is placed clear of the one before it.
+        spatial.OverlapHit = request => new SpatialHit
+        {
+            Present = request.Entities.ToArray().Any(collider => request.Center.X >= collider.Min.X && request.Center.X <= collider.Max.X
+                && request.Center.Z >= collider.Min.Z && request.Center.Z <= collider.Max.Z),
+        };
+        EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases), PerceptionFake.Create().Service);
+        ProductInputConfiguration input = new(default, default, ReadOnlyMemory<ProductInputDescriptor>.Empty, ReadOnlyMemory<ProductInputMapping>.Empty);
+        WorldRpgProduct product = new(new ProductCreateContext(engine.Context, FullContent(root), input), ruleset, new GameBundleId(Bundle));
+        product.Start();
+        Assert.Equal(Bundle, engine.PublishedNested("bundles", "current"));
+
+        product.Update(new ProductUpdate(OuterUpdate(1), [Ui("""{"action":"begin"}""")]));
+        FinishLoading(product, 1);
+        return (product, engine);
     }
 
     /// <summary>The item definition the player holds in the main hand.</summary>
