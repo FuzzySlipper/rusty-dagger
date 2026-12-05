@@ -55,6 +55,25 @@ public sealed class DaggerfallLocksTests
     }
 
     [Fact]
+    public void A_pick_at_a_door_whose_hash_passes_the_signed_range_names_the_owner_the_entry_would()
+    {
+        // A shop door's resource hash is a full 64 bits; the law once cast it checked and faulted the update.
+        using SocietyStage stage = new(roll: 100);
+        DaggerfallLocks locks = new(stage.Actors, stage.SkillUses, Unarmed(stage), stage.Sites, stage.Definitions, stage.Random.Service);
+        DaggerfallSiteBuildingId building = stage.Site.Exterior!.Buildings.Keys.First();
+        DaggerfallRdbDoorDefinition definition = Door(lockValue: 4) with { LockSurface = DaggerfallLockInteractionSurface.Exterior, ExteriorBuilding = building };
+        using EntityDirectory store = new();
+        using DaggerfallDoorRuntime doors = new(store, RandomMinimum.Create(), [definition], "exterior");
+        DaggerfallLockAttempt attempt = locks.Force(doors, definition.Id, DaggerfallDoorForce.Pick, DaggerfallWorldProfileIds.Exterior(stage.Site.Id));
+        DurableIdentityReference shopDoor = new(DurableIdentityKind.Resource, 16320941671946174373UL);
+
+        stage.Crimes.ObserveLock(attempt.Decision, attempt.Operation, shopDoor, stage.Site.Id.Region);
+        DaggerfallCrimeAttemptSave failed = Assert.Single(stage.Crime.Attempts);
+        Assert.Equal(DaggerfallBuildingEntrance.CrimeOwner(shopDoor), failed.AffectedActorOrOwnerId);
+        Assert.True(failed.AffectedActorOrOwnerId > 0);
+    }
+
+    [Fact]
     public void A_bash_takes_the_players_strength_and_says_what_the_door_did()
     {
         using SocietyStage stage = new();

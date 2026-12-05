@@ -161,7 +161,7 @@ internal sealed class DaggerfallCrimes(
         if (decision.Surface != DaggerfallLockInteractionSurface.Exterior || !decision.ConsumedAttempt) return;
         string operation = $"lock:{crime.OperationCount + 1}";
         long minute = calendar().MinuteNumber;
-        long owner = checked((long)door.Value);
+        long owner = DaggerfallBuildingEntrance.CrimeOwner(door);
         bool accepted = decision.Applied && result == DaggerfallDoorOperationResult.Started;
         if (accepted && decision.Kind == DaggerfallLockInteractionKind.Lockpick)
             crime.RecordGuildRequirementProgress(operation, DaggerfallCrimeGuildCredit.Thieving, minute);

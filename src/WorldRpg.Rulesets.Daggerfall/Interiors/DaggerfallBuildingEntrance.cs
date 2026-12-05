@@ -1,3 +1,4 @@
+using WorldRpg.Kit.World;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Modules.Interaction;
 using WorldRpg.Rulesets.Daggerfall.Presentation;
@@ -50,6 +51,12 @@ internal sealed class DaggerfallBuildingEntrance(
     Func<DaggerfallSiteId, DaggerfallSiteBuildingSource, string?>? shopClosedNotice = null)
 {
     /// <summary>
+    /// The owner a crime at this door names. A building's door identity is a 64-bit resource hash and a crime names its
+    /// owner by a positive id, so the hash keeps its low 63 bits (and is never zero).
+    /// </summary>
+    internal static long CrimeOwner(DurableIdentityReference door) => Math.Max(1L, (long)(door.Value & long.MaxValue));
+
+    /// <summary>
     /// What entering through an exterior door comes to: null for a door that enters no building; otherwise a refusal,
     /// the greeting first (unless <paramref name="skipGreeting"/>), or the interior with the crime entering it would be.
     /// </summary>
@@ -64,9 +71,7 @@ internal sealed class DaggerfallBuildingEntrance(
         var interior = inside.InteriorBuilding
             ?? throw new InvalidOperationException($"Interior '{destination.LogicalId}' names no placed building.");
         int region = active.Site.Region;
-        // The building's door identity is a 64-bit resource hash; a crime names its owner by a positive id, so the
-        // hash keeps its low 63 bits (and is never zero).
-        long owner = Math.Max(1L, (long)(doors.IdentityOf(door).Value & long.MaxValue));
+        long owner = CrimeOwner(doors.IdentityOf(door));
         bool forced = force is not null;
         bool owned = ownsInterior(interior);
         // Walking in while the building's own entry rule holds it shut is trespass; an entrance the rule
