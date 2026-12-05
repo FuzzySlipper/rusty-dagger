@@ -80,6 +80,11 @@ approval** on that view (`concept_cli.py unapprove SUBJECT --view back`); re-app
 - *Result*: with the stance fixed, the outline IoU went from 0.70 to 0.86 and the bound bake's feet and hands came out solid;
   published to the Workbench as npc-018-bound-sizes-playable-20261204-r01 for Patch's look. Time on the Halos: the full bake about
   2 h 20 min (round 0 about 1 h 40 min of it on den-nimo), the clip 8 min on the GPU lab.
+- *Smeared face* (open): Patch found the face blurry; at the review's face close-up 018 is the only one of the 20 villagers with
+  doubled eyes and mouth, already in round 0, while every clip frame is sharp. The Studio mannequin's head is a plain egg, so H3
+  has no cue for which way the face points and turns it with the camera (exact profile at both sides, though at the front he
+  looks off to one side); the views disagree in 3D and the bake averages them. The Blender guide rendered the clay's sculpted
+  face, which held it. Fix: give the mannequin head a nose and brow facing the painting's way, then guide, clip and bake again.
 
 It no longer runs the old fast route (`puppet-studio splat adopt/prep/bake/export`: r0 bake and distil, "very blurry",
 2026-11-22). Folders made by it show read-only, and its bake refuses the GPU lab.
