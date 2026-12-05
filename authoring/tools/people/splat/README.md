@@ -77,6 +77,9 @@ approval** on that view (`concept_cli.py unapprove SUBJECT --view back`); re-app
 - *A second clip* used to leave the first one's frames beside it (ComfyUI numbers on): guided_clip.sh now moves them aside.
 - *Ring keying* (fixed): a pale garment near the rings' grey backdrop keyed out in patches (018's dusty plum shirt, 5-7% of each
   close-up half see-through); loop_dataset.py `--keep-solid 12`, on in bake.sh, keeps a ring frame solid where round 0 is.
+- *Result*: with the stance fixed, the outline IoU went from 0.70 to 0.86 and the bound bake's feet and hands came out solid;
+  published to the Workbench as npc-018-bound-sizes-playable-20261204-r01 for Patch's look. Time on the Halos: the full bake about
+  2 h 20 min (round 0 about 1 h 40 min of it on den-nimo), the clip 8 min on the GPU lab.
 
 It no longer runs the old fast route (`puppet-studio splat adopt/prep/bake/export`: r0 bake and distil, "very blurry",
 2026-11-22). Folders made by it show read-only, and its bake refuses the GPU lab.
