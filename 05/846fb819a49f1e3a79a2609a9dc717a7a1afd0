@@ -1,0 +1,20 @@
+scripts/route.py main: FAILED (product): scripts/verify.sh failed
+rusty-dagger verify at 05846fb819a49f1e3a79a2609a9dc717a7a1afd0 FAILED in 30.6 min
+verify on den-nimo, 30.6 min, FAIL: /home/agent/dev/rusty-dagger/local/build/route/main-05846fb819a4-20261204T193002/verify.log
+    lane: run 51fae6e01abe9c30968b624a4b2180e1 of verify on den-nimo at 05846fb819a49f1e3a79a2609a9dc717a7a1afd0 (0 s)
+    lane: tooling took 11 s, peak memory 38 MiB
+    skipped authoring/tools/paper-doll tests: local/art/reference/items is absent; run `dotnet run --project src/Daggerfall.Source.Tool -- export-items`
+    Passed!  - Failed:     0, Passed:    12, Skipped:     0, Total:    12, Duration: 311 ms - WorldRpg.Architecture.Tests.dll (net10.0)
+    Passed!  - Failed:     0, Passed:   542, Skipped:     0, Total:   542, Duration: 12 m 2 s - Daggerfall.Import.Tests.dll (net10.0)
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.GuardContinuitySessionTests.Seeded_exterior_guard_spoke_witnesses_crime_and_promotes_in_place_on_same_entity [9 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.GuardContinuitySessionTests.Mid_pursuit_save_reload_leave_and_return_keeps_sparse_ledger_diff_and_single_watchman [4 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.GuardContinuitySessionTests.Unwitnessed_crime_out_of_gate_guard_sight_spawns_fresh_minted_reinforcements_without_conscripting_met_guard [3 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallScheduleCatchUpTests.Rest_and_wait_inside_tavern_reconciles_scheduled_visitors_without_orphans_duplicates_or_untouched_save_bytes [2 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.PublishedContentDeliveryTests.Refreshed_art_states_the_bytes_it_ships_and_stands_in_only_for_published_classic_media [31 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallScheduleShelterTests.Cross_boundary_storm_sheltering_preserves_identity_social_state_zero_duplicates_and_zero_save_bytes_for_untouched_visitors [2 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallScheduleShelterTests.First_encounter_indoors_preserves_home_social_binding_survives_save_load_and_retires_on_subsequent_outdoor_shelter_flip [2 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.EnemyTacticEquivalenceTests.The_legacy_tactic_decides_every_step_as_the_baseline_did [2 m 24 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallCatalogContentTests.LoadsTheCompleteDonorCatalogWithTheExplicitHorseGap [6 ms]
+    Failed!  - Failed:     9, Passed:  5131, Skipped:     8, Total:  5148, Duration: 15 m 59 s - WorldRpg.Rulesets.Daggerfall.Tests.dll (net10.0)
+    lane: verify took 1770 s, peak memory 24827 MiB
+    lane: verify failed (exit 1)
