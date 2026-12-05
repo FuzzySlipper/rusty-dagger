@@ -330,7 +330,8 @@
       "staminaPerSecond": 5,
       "deflectionBonus": 25,
       "shieldDeflectionBonus": 15,
-      "maximumChance": 85
+      "maximumChance": 85,
+      "minimumSeconds": 0.3
     },
     "touch": {
       "reach": 2.0,

@@ -9,7 +9,8 @@ namespace WorldRpg.Rulesets.Daggerfall.Modules.Combat;
 
 /// <summary>
 /// The player's active block. Holding the <c>block</c> intent raises the player's guard while a
-/// weapon is drawn and the player is free to act; the guard costs stamina each second it is up, and an
+/// weapon is drawn and the player is free to act, and a press, however short, keeps it up for the tuning's minimum
+/// (the arms' raise), so a tap shows a whole quick block; the guard costs stamina each second it is up, and an
 /// emptied stamina pool drops it. A swing keeps the guard down until its blow has resolved, so attacking ends a
 /// block; a guard held through the blow rises as the recovery begins and cuts it. Enemies do not block: their deflection stays passive (Dodging and
 /// Agility), since actor sprites have no guard pose to show. The guard is transient and never saved.
@@ -19,8 +20,10 @@ internal sealed class DaggerfallContactGuard(DaggerfallContactInputs session, Da
     /// <summary>The product input intent the player holds to block.</summary>
     internal static ReadOnlySpan<byte> Intent => "block"u8;
     private bool _held;
-    // A press since the last step, which raises the guard for that step even when its release came in the same input.
+    // A press since the last step, which raises the guard even when its release came in the same input.
     private bool _pressed;
+    // How long the guard has been up, which a press keeps it for at least the tuning's minimum.
+    private double _up;
     // Whether the last step could have raised a guard: a held block that cannot rise (a sheathed weapon, an
     // empty pool) does not keep action-driven time running. A guard that has not stepped yet is assumed able.
     private bool _couldRaise = true;
@@ -59,22 +62,24 @@ internal sealed class DaggerfallContactGuard(DaggerfallContactInputs session, Da
     {
         Track? stamina = session.StatsOf(DaggerfallActorIdentity.PlayerEntityId)?.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Stamina.Value));
         _couldRaise = canGuard && stamina is { Current: > 0d };
-        bool wanted = _held || _pressed;
-        bool raise = wanted && _couldRaise && !swinging;
+        bool pressed = _held || _pressed;
+        bool raise = (pressed || Raised && _up < tuning.GuardMinimumSeconds) && _couldRaise && !swinging;
         if (raise && Raised && stamina is { } pool)
         {
             _ = pool.Spend(Math.Min(pool.Current, tuning.GuardStaminaPerSecond * seconds));
             raise = pool.Current > 0d;
         }
+        _up = raise ? (Raised ? _up : 0d) + seconds : 0d;
         Set(raise, generation, simulationStep, facts);
         _pressed = false;
-        Refusal = !wanted || raise ? null : !canGuard ? "cannot guard now" : swinging ? "a swing in progress" : "out of stamina";
+        Refusal = !pressed || raise ? null : !canGuard ? "cannot guard now" : swinging ? "a swing in progress" : "out of stamina";
     }
 
     /// <summary>Drops held input on a focus, mode or site change, which a missed release must not keep raised.</summary>
     public void Neutralize(ulong generation, ulong simulationStep, FactBuffer<IProductFact> facts)
     {
         _held = _pressed = false;
+        _up = 0d;
         Set(false, generation, simulationStep, facts);
         Refusal = null;
     }

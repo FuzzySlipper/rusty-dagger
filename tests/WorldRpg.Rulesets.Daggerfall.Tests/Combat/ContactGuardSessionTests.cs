@@ -55,7 +55,12 @@ public sealed class ContactGuardSessionTests
         f.Observe(ReleaseBlock);
         Assert.True(f.Session.PlayerGuardRaised);
         Assert.False(f.Session.PlayerTimeHeld);
-        f.Step();
+        // Released before its minimum, the guard stays up for the rest of it, and time runs to lower it.
+        for (int step = 0; step < 60 && f.Session.PlayerGuardRaised; step++)
+        {
+            Assert.False(f.Session.PlayerTimeHeld);
+            f.Step();
+        }
         Assert.False(f.Session.PlayerGuardRaised);
         f.Observe();
         Assert.True(f.Session.PlayerTimeHeld);
@@ -153,17 +158,42 @@ public sealed class ContactGuardSessionTests
 
     [Theory]
     [MemberData(nameof(Devices))]
-    public void A_tap_inside_one_update_still_raises_the_guard_for_its_step(string device)
+    public void A_tap_raises_the_guard_for_its_minimum_even_inside_one_update(string device)
     {
         using Fixture f = new();
         f.Step();
         f.Session.State.WeaponDrawn = true;
         var (down, up) = Edges(device);
+        int minimum = (int)Math.Round(DaggerfallTuning.Defaults.Contact.GuardMinimumSeconds * 60d);
 
         f.Step(down, up);
-        Assert.True(f.Session.PlayerGuardRaised);
-        f.Step();
+        for (int step = 1; step < minimum; step++)
+        {
+            Assert.True(f.Session.PlayerGuardRaised, $"the tapped guard fell {step} steps in");
+            f.Step();
+        }
+        for (int step = 0; step < 2; step++) f.Step();
         Assert.False(f.Session.PlayerGuardRaised);
+    }
+
+    [Theory]
+    [MemberData(nameof(Devices))]
+    public void Taps_in_quick_succession_each_raise_the_guard(string device)
+    {
+        using Fixture f = new();
+        f.Step();
+        f.Session.State.WeaponDrawn = true;
+        var (down, up) = Edges(device);
+        int minimum = (int)Math.Round(DaggerfallTuning.Defaults.Contact.GuardMinimumSeconds * 60d);
+
+        for (int tap = 0; tap < 3; tap++)
+        {
+            f.Step(down);
+            Assert.True(f.Session.PlayerGuardRaised, $"tap {tap + 1} raised nothing");
+            f.Step(up);
+            for (int step = 0; step < minimum + 2; step++) f.Step();
+            Assert.False(f.Session.PlayerGuardRaised);
+        }
     }
 
     [Fact]
