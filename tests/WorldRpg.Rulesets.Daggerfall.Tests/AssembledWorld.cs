@@ -271,8 +271,19 @@ internal sealed class AssembledWorldRun : IDisposable
     /// <summary>One update that admits no simulation step, as held time gives: the session publishes and plays nothing.</summary>
     internal void Hold() => Session.Update(new ProductUpdate(OuterUpdate(_step) with { AdmittedStepCount = 0 }, []));
 
-    /// <summary>Changes the activation mode as the mode buttons do.</summary>
-    internal void SetMode(string mode) => Submit(new { action = "activation-mode", mode });
+    /// <summary>
+    /// Crouches or stands the player for the next use: over a real Engine a tap of the crouch key toggles the body, over
+    /// the scripted spatial service the stance is handed to it.
+    /// </summary>
+    internal void Crouch(bool crouched = true)
+    {
+        if (Spatial is not null) { Session.Crouch(crouched); return; }
+        if ((Session.State.PlayerControl.Motion.Stance == CharacterStance.Crouched) == crouched) return;
+        Session.Update(new ProductUpdate(OuterUpdate(++_step), [Input(InputEventKind.Key, InputEdge.Pressed, keyboard: KeyboardControl.ControlLeft),
+            Input(InputEventKind.Key, InputEdge.Released, keyboard: KeyboardControl.ControlLeft)]));
+        Step();
+        Assert.Equal(crouched ? CharacterStance.Crouched : CharacterStance.Standing, Session.State.PlayerControl.Motion.Stance);
+    }
 
     internal void ContinueGreeting()
     {
@@ -422,11 +433,23 @@ internal sealed class AssembledWorldRun : IDisposable
         WorldPoint stood = Session.Sites.ActiveProfile.Kind == DaggerfallWorldProfileKind.Exterior
             ? Session.Exterior.ExteriorSitePosition(Session.State.PlayerControl.Position!.Value)
             : Session.State.PlayerControl.Position!.Value;
-        _perception.Responder = request => Receipt([.. request.Targets.Span.ToArray().Select(candidate => new PerceptionPair(1, candidate.Entity, 1d, 1d,
-            candidate.Entity == entity.Value ? PerceptionPairKind.Visible : PerceptionPairKind.Occluded, 1d))]);
+        See(entity);
         Submit(new { action = "loot" });
         return stood;
     }
+
+    /// <summary>What the prompt says aiming at a live position shows only <paramref name="entity"/>; nothing is used.</summary>
+    internal DaggerfallActivationAim? Prompt(Vector3 target, EntityId entity)
+    {
+        AimActivationAt(Session, WorldPoint.From(target));
+        See(entity);
+        Hold();
+        return Session.Activation.Aimed;
+    }
+
+    private void See(EntityId entity) =>
+        _perception.Responder = request => Receipt([.. request.Targets.Span.ToArray().Select(candidate => new PerceptionPair(1, candidate.Entity, 1d, 1d,
+            candidate.Entity == entity.Value ? PerceptionPairKind.Visible : PerceptionPairKind.Occluded, 1d))]);
 
     private void Submit(object action) => Session.Update(new ProductUpdate(OuterUpdate(++_step), [Ui(JsonSerializer.Serialize(action))]));
 

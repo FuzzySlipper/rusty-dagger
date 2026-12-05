@@ -42,7 +42,7 @@ public sealed class QuestNpcOverlayTests
         var original = f.Session.State.Npcs.Require(id);
         var dialogue = f.Session.Dialogue;
         var target = Assert.Single(dialogue.NpcTargets(), value => value.Identity == ActorsState.Identity(id));
-        Assert.True(dialogue.ActivateNpc(new(DaggerfallActivationMode.Talk, target)).Applied);
+        Assert.True(dialogue.ActivateNpc(new(false, target)).Applied);
         Start(f, "first", id); Start(f, "second", id);
         f.Update();
         // Ordinary dialogue pauses quest time; release the modal before the quest tasks run.

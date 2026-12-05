@@ -6,7 +6,7 @@ import { spellIcon } from './spell-icon.js';
 
 /**
  * The heads-up display over the world: the title line, the compass with detected contacts, vitals,
- * breath, recent messages, what the player holds ready (spell, weapon, activation mode), the
+ * breath, recent messages, what the player holds ready (spell, weapon), the
  * interaction prompt, effects, status rows and the cinematic's skip. It takes no focus in play.
  * While a cinematic plays the shell draws the video above this page, so any key or button press
  * skips it, as in the classic game.
@@ -79,7 +79,6 @@ export function mountHud(shell: HTMLElement, send: Send): Hud {
   };
   const readySpell = shell.querySelector<HTMLElement>('.dagger-ready-spell')!;
   const weapon = shell.querySelector<HTMLElement>('.dagger-weapon')!;
-  const activationIndicator = shell.querySelector<HTMLElement>('.dagger-activation-indicator')!;
   const detectors = shell.querySelector<HTMLElement>('.dagger-detectors')!;
   const status = shell.querySelector<HTMLElement>('.dagger-status')!;
   const effects = shell.querySelector<HTMLElement>('.dagger-effects')!;
@@ -181,8 +180,6 @@ export function mountHud(shell: HTMLElement, send: Send): Hud {
       weapon.classList.toggle('is-sheathed', value.weapon?.drawn === false);
       weapon.querySelector('.dagger-weapon-state')!.textContent = value.weapon?.state ?? '';
       weapon.querySelector('.dagger-weapon-name')!.textContent = value.weapon?.name ?? '';
-      activationIndicator.textContent = value.activation ? value.activation.label ?? value.activation.mode : '';
-      activationIndicator.hidden = !inWorld || !value.activation;
 
       readout.hidden = !value.readout;
       readout.querySelector('.dagger-readout-state')!.textContent = value.readout?.state ?? '';
@@ -200,6 +197,7 @@ export function mountHud(shell: HTMLElement, send: Send): Hud {
         key.hidden = control === null;
         prompt.dataset.device = controller ? 'controller' : 'keyboard';
         prompt.querySelector('span')!.textContent = `${aimed.action} ${aimed.target}`;
+        prompt.querySelector('small')!.textContent = aimed.detail ?? '';
       }
 
       // The compass: winds and ticks slide with the yaw; each detected contact is a mark at its bearing.

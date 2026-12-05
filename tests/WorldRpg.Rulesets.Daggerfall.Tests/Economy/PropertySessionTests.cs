@@ -506,7 +506,7 @@ public sealed class PropertySessionTests
                 WorldPoint.From(Session.Exterior.LocalToProfile(position.ToVector())));
             Session.Civilians.Materialize(BankerId, new ActorPose(position, 0));
             var target = Session.Dialogue.NpcTargets().Single(value => value.Identity.Value == (ulong)BankerId);
-            Assert.True(Session.Dialogue.ActivateNpc(new(DaggerfallActivationMode.Talk, target)).Applied);
+            Assert.True(Session.Dialogue.ActivateNpc(new(false, target)).Applied);
             return Session.ActivationPanel.View.Dialogue!.Revision;
         }
         internal void AddGold(ulong amount)

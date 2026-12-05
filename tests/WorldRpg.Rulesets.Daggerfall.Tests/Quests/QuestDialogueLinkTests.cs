@@ -161,7 +161,7 @@ public sealed class QuestDialogueLinkTests
     private static void Open(DaggerfallSession session, long npc)
     {
         var target = session.Dialogue.NpcTargets().Single(value => value.Identity == ActorsState.Identity(npc));
-        Assert.True(session.Dialogue.ActivateNpc(new(DaggerfallActivationMode.Talk, target)).Applied);
+        Assert.True(session.Dialogue.ActivateNpc(new(false, target)).Applied);
     }
     private static void Start(SanguineRoseSessionTests.Fixture f, string id, long npc)
     {

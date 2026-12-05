@@ -35,16 +35,20 @@ public sealed class AdditionalControlSessionTests
         Assert.Contains(new DaggerfallControlSettings().PhysicalMappings(), mapping => Encoding.UTF8.GetString(mapping.Intent.Span) == "travel-map");
     }
 
-    [Theory]
-    [InlineData("steal")]
-    [InlineData("grab")]
-    [InlineData("info")]
-    [InlineData("talk")]
-    public void Activation_shortcuts_change_the_current_mode(string mode)
+    /// <summary>
+    /// The interaction modes are gone, and their four controls with them: keys 1 to 4 are free, and preferences stored
+    /// with an activation control no longer parse, so the Host discards them once with a warning.
+    /// </summary>
+    [Fact]
+    public void No_activation_mode_controls_remain_and_preferences_that_bind_one_do_not_parse()
     {
-        using var f = new SanguineRoseSessionTests.Fixture();
-        Press(f.Session, "activation." + mode);
-        Assert.Equal(mode, f.Session.ActivationPanel.View.Mode);
+        Assert.DoesNotContain(DaggerfallControlSettings.Catalog, action => action.Id.StartsWith("activation.", StringComparison.Ordinal));
+        Assert.DoesNotContain(DaggerfallControlSettings.Catalog, action => action.DefaultKeys.Any(key => key is "Digit1" or "Digit2" or "Digit3" or "Digit4"));
+        System.Text.Json.Nodes.JsonObject stored = System.Text.Json.Nodes.JsonNode.Parse(new DaggerfallControlSettings().Serialize())!.AsObject();
+        System.Text.Json.Nodes.JsonObject bindings = stored.Single(field => string.Equals(field.Key, "bindings", StringComparison.OrdinalIgnoreCase)).Value!.AsObject();
+        bindings["activation.grab"] = new System.Text.Json.Nodes.JsonArray("Digit2");
+        ArgumentOutOfRangeException refused = Assert.Throws<ArgumentOutOfRangeException>(() => DaggerfallControlSettings.Parse(stored.ToJsonString()));
+        Assert.Equal("activation.grab", refused.ActualValue);
     }
 
     [Fact]

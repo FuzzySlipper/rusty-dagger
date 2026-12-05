@@ -103,7 +103,7 @@ public sealed class ActivationOcclusionSessionTests
             session.State.Actors.Player.Actor.Entity, session.State.PlayerControl, look);
         Assert.NotNull(clearTarget);
         Assert.Equal(checked((ulong)npcId), clearTarget!.Value.QueryIdentity);
-        Assert.Equal("Talk to", session.Activation.Module.PromptAction(clearTarget.Value));
+        Assert.Equal("Talk to", session.Activation.Module.PromptAction(clearTarget.Value, session.State.PlayerControl)?.Action);
 
         // Place a hostile centaur 0.7m directly ahead of the player, between the player and Theodore.
         long centaurId = session.SpawnActor("centaur", new ActorPose(WorldPoint.From(playerPos + forward * 0.7f), 0f), level: 5);

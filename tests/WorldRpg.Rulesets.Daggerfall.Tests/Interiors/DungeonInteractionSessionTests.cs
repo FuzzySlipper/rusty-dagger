@@ -120,7 +120,6 @@ public sealed class DungeonInteractionSessionTests
     [InlineData("character")]
     [InlineData("attack")]
     [InlineData("loot")]
-    [InlineData("activation-mode")]
     [InlineData("save-slots")]
     [InlineData("save-game")]
     [InlineData("load-game")]
@@ -400,7 +399,7 @@ public sealed class DungeonInteractionSessionTests
             PayloadData = Encoding.UTF8.GetBytes(json),
         };
 
-        session.Update(new ProductUpdate(OuterUpdate(1), [Ui("{\"action\":\"activation-mode\",\"mode\":\"lockpick\"}")]));
+        session.Crouch();
         session.Update(new ProductUpdate(OuterUpdate(2), [Input(InputEventKind.DirectDigital,
             x: 1f, phase: InputPhase.DirectUi, intent: "interact")]));
 
@@ -478,7 +477,7 @@ public sealed class DungeonInteractionSessionTests
             Distance = 1f,
         };
 
-        session.Update(new ProductUpdate(OuterUpdate(1), [Ui("{\"action\":\"activation-mode\",\"mode\":\"lockpick\"}")]));
+        session.Crouch();
         session.Update(new ProductUpdate(OuterUpdate(2), [Input(InputEventKind.DirectDigital,
             x: 1f, phase: InputPhase.DirectUi, intent: "interact")]));
 
@@ -596,7 +595,6 @@ public sealed class DungeonInteractionSessionTests
             .Any(target => target.Entity == checked((ulong)spawned)));
         Assert.IsType<LootPresentation>(session.OpenLoot);
         Assert.True(session.ActivationPanel.View.Applied);
-        Assert.Equal("grab", session.ActivationPanel.View.Mode);
     }
 
     [Fact]

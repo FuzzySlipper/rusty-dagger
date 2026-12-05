@@ -16,7 +16,7 @@ namespace WorldRpg.Rulesets.Daggerfall.Tests;
 /// <summary>
 /// Charing's published building doors follow the donor's building-entry rule (PlayerActivate.BuildingIsUnlocked):
 /// a residence opens from six to six and is locked otherwise, a store keeps its hours, a guild hall its hours unless
-/// the player's rank grants access at any hour, and Information mode names the building and its hours.
+/// the player's rank grants access at any hour, and the use prompt names the building, its hours and its lock.
 /// </summary>
 public sealed class ExteriorBuildingDoorSessionTests
 {
@@ -37,9 +37,9 @@ public sealed class ExteriorBuildingDoorSessionTests
              Assembled(DaggerfallWorldProfileIds.Interior(Charing, new(3, 4, 0)))]);
     });
 
-    /// <summary>At midnight the residence is locked: picking or bashing it is breaking in, and enters it.</summary>
+    /// <summary>At midnight the residence is locked: picking it crouched or bashing it with a swing is breaking in, and enters it.</summary>
     [Theory]
-    [InlineData("steal")]
+    [InlineData("pick")]
     [InlineData("bash")]
     public void Forcing_a_locked_residence_enters_its_source_interior_and_restores_the_same_door(string mode)
     {
@@ -47,8 +47,8 @@ public sealed class ExteriorBuildingDoorSessionTests
         DaggerfallSession session = fixture.Session;
         session.State.Actors.Player.Stats.GetStat(StatId.Parse(DaggerfallSkills.Lockpicking)).BaseValue = 100;
         session.State.Actors.Player.Stats.GetStat(StatId.Parse(DaggerfallMechanicsIds.Strength.Value)).BaseValue = 100;
-        fixture.SetMode(mode);
-        fixture.Interact(Residence);
+        if (mode == "pick") { session.Crouch(); fixture.Interact(Residence); }
+        else fixture.Swing(Residence);
         Assert.True(session.ActivationPanel.View.Applied, session.ActivationPanel.View.Message);
         Assert.Equal(fixture.InteriorOf(Residence), session.Sites.ActiveProfile);
         // The household asleep inside may also wake and catch the intruder (#11139), a trespass of its own.
@@ -74,16 +74,15 @@ public sealed class ExteriorBuildingDoorSessionTests
     }
 
     /// <summary>
-    /// As the donor's WeaponManager.WeaponEnvDamage, striking a locked door with a weapon bashes it with no mode chosen:
-    /// the default activation mode stays Grab, and the swing breaks into the residence as the Bash mode does.
+    /// As the donor's WeaponManager.WeaponEnvDamage, striking a locked door with a weapon bashes it, standing as
+    /// crouched: the swing breaks into the residence.
     /// </summary>
     [Fact]
-    public void Striking_a_locked_residence_with_a_weapon_bashes_it_in_any_mode()
+    public void Striking_a_locked_residence_with_a_weapon_bashes_it_standing()
     {
         using Fixture fixture = new();
         DaggerfallSession session = fixture.Session;
         session.State.Actors.Player.Stats.GetStat(StatId.Parse(DaggerfallMechanicsIds.Strength.Value)).BaseValue = 100;
-        Assert.Equal(DaggerfallActivationMode.Grab, session.Activation.Mode);
         fixture.Swing(Residence);
         Assert.Equal(fixture.InteriorOf(Residence), session.Sites.ActiveProfile);
         Assert.Single(session.State.Crime.Incidents, i => i.Crime == DaggerfallCrimeKind.BreakingAndEntering); // Beside any trespass the woken household reports (#11139).
@@ -91,7 +90,8 @@ public sealed class ExteriorBuildingDoorSessionTests
 
     /// <summary>
     /// A House2 residence is locked at night with the "Locked." of lockedExteriorDoor and its quality-over-two lock,
-    /// and walked into without a crime from six in the morning. Information mode names it "Residence".
+    /// and walked into without a crime from six in the morning. The prompt names it "Residence", says how hard its lock
+    /// looks and that a crouched use picks it; a plain use only reports the lock and spends no pick.
     /// </summary>
     [Fact]
     public void A_residence_is_locked_at_night_and_entered_freely_by_day()
@@ -103,14 +103,22 @@ public sealed class ExteriorBuildingDoorSessionTests
         Assert.StartsWith("Locked. ", session.ActivationPanel.View.Message);
         Assert.Equal(fixture.Exterior.ProfileKey, session.Sites.ActiveProfile);
         Assert.Equal(DaggerfallBuildingEntryPolicy.LockValue(8), session.Sites.Projection.Doors.Read(fixture.DoorOf(Residence)).LockValue);
+        Assert.Null(session.Site.FailedBuildingPick(session.Site.Active!.Value, Residence));
+        Assert.Empty(session.State.Crime.Incidents);
 
-        fixture.SetMode("info");
-        fixture.Interact(Residence);
-        Assert.StartsWith("Residence ", session.ActivationPanel.View.Message);
+        DaggerfallActivationAim locked = Assert.IsType<DaggerfallActivationAim>(fixture.Prompt(Residence));
+        Assert.Equal("Residence", locked.Target.Label);
+        Assert.Equal("Locked:", locked.Prompt.Action);
+        Assert.EndsWith(" Crouch to pick the lock.", locked.Prompt.Detail);
         Assert.Equal("Residence", fixture.InspectLabel(Residence));
+        session.Crouch();
+        DaggerfallActivationAim pick = Assert.IsType<DaggerfallActivationAim>(fixture.Prompt(Residence));
+        Assert.Equal("Pick the lock of", pick.Prompt.Action);
+        Assert.Equal(locked.Prompt.Detail, pick.Prompt.Detail + " Crouch to pick the lock.");
+        session.Crouch(false);
 
         fixture.AdvanceToHour(6);
-        fixture.SetMode("grab");
+        Assert.Equal("Enter", fixture.Prompt(Residence)!.Prompt.Action);
         fixture.Interact(Residence);
         Assert.True(session.ActivationPanel.View.Applied, session.ActivationPanel.View.Message);
         Assert.Equal(fixture.Exterior.ProfileKey, session.Sites.ActiveProfile);
@@ -128,11 +136,11 @@ public sealed class ExteriorBuildingDoorSessionTests
     }
 
     /// <summary>
-    /// A store is closed outside its hours: Information mode names it and gives the hours as storeClosed does, and it
-    /// is entered without a crime once it opens. A stale open door left from an earlier visit does not admit the player.
+    /// A store is closed outside its hours: the prompt names it and gives the hours as storeClosed does, and it is
+    /// entered without a crime once it opens. A stale open door left from an earlier visit does not admit the player.
     /// </summary>
     [Fact]
-    public void A_store_keeps_its_hours_and_names_itself_in_information_mode()
+    public void A_store_keeps_its_hours_and_the_prompt_names_it()
     {
         using Fixture fixture = new();
         DaggerfallSession session = fixture.Session;
@@ -140,23 +148,22 @@ public sealed class ExteriorBuildingDoorSessionTests
         Assert.False(string.IsNullOrWhiteSpace(name));
         Assert.Equal(name, fixture.InspectLabel(GeneralStore));
 
-        fixture.SetMode("info");
-        fixture.Interact(GeneralStore);
-        Assert.StartsWith($"{name}. Store is closed. Open from 6:00 to 23:00. ", session.ActivationPanel.View.Message);
+        DaggerfallActivationAim closed = Assert.IsType<DaggerfallActivationAim>(fixture.Prompt(GeneralStore));
+        Assert.Equal(name, closed.Target.Label);
+        Assert.StartsWith("Store is closed. Open from 6:00 to 23:00. ", closed.Prompt.Detail);
 
         // An earlier visit leaves the door open in its saved state; the entry rule still holds it shut.
         session.Sites.Projection.Doors.Unlock(fixture.DoorOf(GeneralStore), DaggerfallDoorOperationSource.Player);
         session.Sites.Projection.Doors.Open(fixture.DoorOf(GeneralStore), DaggerfallDoorOperationSource.Player);
-        fixture.SetMode("grab");
         fixture.Interact(GeneralStore);
         Assert.False(session.ActivationPanel.View.Applied);
         Assert.StartsWith("Locked. ", session.ActivationPanel.View.Message);
         Assert.Equal(DaggerfallBuildingEntryPolicy.LockValue(14), session.Sites.Projection.Doors.Read(fixture.DoorOf(GeneralStore)).LockValue);
 
         fixture.AdvanceToHour(9);
-        fixture.SetMode("info");
+        DaggerfallActivationAim open = Assert.IsType<DaggerfallActivationAim>(fixture.Prompt(GeneralStore));
+        Assert.Equal(("Enter", name, (string?)null), (open.Prompt.Action, open.Target.Label, open.Prompt.Detail));
         fixture.Interact(GeneralStore);
-        Assert.Equal(name, session.ActivationPanel.View.Message);
         Assert.Equal(267, session.DungeonText.Projection!.TextId);
         Assert.False(string.IsNullOrWhiteSpace(session.DungeonText.Projection.Text));
         Assert.Equal(fixture.Exterior.ProfileKey, session.Sites.ActiveProfile);
@@ -174,12 +181,9 @@ public sealed class ExteriorBuildingDoorSessionTests
     {
         using Fixture fixture = new();
         DaggerfallSession session = fixture.Session;
-        fixture.SetMode("info");
-        fixture.Interact(MagesGuild);
-        Assert.Contains(". Guild is closed. Open from 11:00 to 23:00.", session.ActivationPanel.View.Message);
+        Assert.StartsWith("Guild is closed. Open from 11:00 to 23:00.", fixture.Prompt(MagesGuild)!.Prompt.Detail);
 
         session.State.Social.JoinGuild(40, 0);
-        fixture.SetMode("grab");
         fixture.Interact(MagesGuild);
         Assert.False(session.ActivationPanel.View.Applied);
         Assert.StartsWith("Locked. ", session.ActivationPanel.View.Message);
@@ -189,6 +193,25 @@ public sealed class ExteriorBuildingDoorSessionTests
         Assert.True(session.ActivationPanel.View.Applied, session.ActivationPanel.View.Message);
         Assert.Equal(fixture.InteriorOf(MagesGuild), session.Sites.ActiveProfile);
         Assert.Empty(session.State.Crime.Incidents);
+    }
+
+    /// <summary>
+    /// A building counts as discovered once the prompt names it, before its door is used, as Information did; a door
+    /// the prompt cannot name discovers nothing until used.
+    /// </summary>
+    [Fact]
+    public void The_prompt_naming_a_building_discovers_it()
+    {
+        using Fixture fixture = new();
+        DaggerfallSession session = fixture.Session;
+        DaggerfallSiteId site = session.Site.Active!.Value;
+        Assert.False(session.Site.IsBuildingDiscovered(site, GeneralStore));
+        Assert.False(session.Site.IsBuildingDiscovered(site, MagesGuild));
+        Assert.NotNull(fixture.Prompt(GeneralStore));
+        Assert.True(session.Site.IsBuildingDiscovered(site, GeneralStore));
+        Assert.False(session.Site.IsBuildingDiscovered(site, MagesGuild));
+        using DaggerfallSession restored = fixture.Restore(session.CaptureSave());
+        Assert.True(restored.Site.IsBuildingDiscovered(site, GeneralStore));
     }
 
     [Fact]
@@ -243,14 +266,14 @@ public sealed class ExteriorBuildingDoorSessionTests
         using Fixture f = new(random: System.Reflection.DispatchProxy.Create<IRandomService, FailedPickRandom>());
         var session = f.Session; var site = session.Site.Active!.Value;
         session.State.Actors.Player.Stats.GetStat(StatId.Parse(DaggerfallSkills.Lockpicking)).BaseValue = 20;
-        f.SetMode("steal"); f.Interact(Residence);
+        session.Crouch(); f.Interact(Residence);
         Assert.False(session.ActivationPanel.View.Applied);
         Assert.Equal(20, session.Site.FailedBuildingPick(site, Residence));
-        f.AdvanceToHour(6); f.SetMode("grab"); f.Interact(Residence); f.ContinueGreeting();
+        f.AdvanceToHour(6); session.Crouch(false); f.Interact(Residence); f.ContinueGreeting();
         Assert.Equal(f.InteriorOf(Residence), session.Sites.ActiveProfile);
         Assert.True(session.TryTransitionTo(f.Exterior.ProfileKey));
         f.AdvanceToHour(0);
-        f.SetMode("steal"); f.Interact(Residence);
+        session.Crouch(); f.Interact(Residence);
         Assert.Contains("already tried", session.ActivationPanel.View.Message, StringComparison.OrdinalIgnoreCase);
         Assert.Equal(20, session.Site.FailedBuildingPick(site, Residence));
         using var restored = f.Restore(session.CaptureSave());
@@ -307,7 +330,7 @@ public sealed class ExteriorBuildingDoorSessionTests
             _composition = new(definitions ?? TestPayload.Definitions, Exterior, DaggerfallTuning.Defaults)
             {
                 Profiles = new DaggerfallSiteProfiles([Exterior, .. Profiles.Value.Interiors]),
-                // The block catalog admits the classic building names Information mode and door labels show.
+                // The block catalog admits the classic building names the use prompt and door labels show.
                 Blocks = Blocks.Value,
             };
             Session = DaggerfallSession.StartNew(Engine().Context, _composition);
@@ -335,7 +358,13 @@ public sealed class ExteriorBuildingDoorSessionTests
 
         internal DaggerfallSession Restore(RulesetSavePayload save) => DaggerfallSession.Restore(Engine().Context, _composition, save);
 
-        internal void SetMode(string mode) => Session.Update(new ProductUpdate(OuterUpdate(++_step), [Ui("{\"action\":\"activation-mode\",\"mode\":\"" + mode + "\"}")]));
+        /// <summary>What the prompt says facing the building's door; nothing is used.</summary>
+        internal DaggerfallActivationAim? Prompt(DaggerfallSiteBuildingId building)
+        {
+            _ = Face(building);
+            Session.Update(new ProductUpdate(OuterUpdate(_step) with { AdmittedStepCount = 0 }, []));
+            return Session.Activation.Aimed;
+        }
 
         /// <summary>Advances the session's calendar to the next whole <paramref name="hour"/>.</summary>
         internal void AdvanceToHour(int hour)
@@ -385,7 +414,7 @@ public sealed class ExteriorBuildingDoorSessionTests
             return door;
         }
 
-        /// <summary>Swings the drawn weapon at the building's door, in whatever activation mode is current.</summary>
+        /// <summary>Swings the drawn weapon at the building's door.</summary>
         internal void Swing(DaggerfallSiteBuildingId building)
         {
             _ = Face(building);

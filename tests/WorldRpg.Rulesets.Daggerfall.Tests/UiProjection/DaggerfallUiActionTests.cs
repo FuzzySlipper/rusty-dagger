@@ -74,18 +74,10 @@ public sealed class DaggerfallUiActionTests
     public void Art_requests_name_the_revision_the_dom_is_missing(string json, bool accepted)
         => Assert.Equal(accepted, DaggerfallUiAction.Parse(Encoding.UTF8.GetBytes(json)) is not null);
 
-    [Theory]
-    [InlineData("{\"action\":\"activation-mode\",\"mode\":\"grab\"}", "grab")]
-    [InlineData("{\"action\":\"activation-mode\",\"mode\":\"info\"}", "info")]
-    [InlineData("{\"action\":\"activation-mode\",\"mode\":\"talk\"}", "talk")]
-    [InlineData("{\"action\":\"activation-mode\",\"mode\":\"steal\"}", "steal")]
-    [InlineData("{\"action\":\"activation-mode\",\"mode\":\"lockpick\"}", "lockpick")]
-    [InlineData("{\"action\":\"activation-mode\",\"mode\":\"bash\"}", "bash")]
-    [InlineData("{\"action\":\"activation-mode\",\"mode\":\"attack\"}", null)]
-    [InlineData("{\"action\":\"activation-mode\"}", null)]
-    [InlineData("{\"action\":\"activation-mode\",\"mode\":\"grab\",\"item\":\"x\"}", null)]
-    public void Activation_mode_actions_are_exact_and_typed(string json, string? expected)
-        => Assert.Equal(expected, DaggerfallUiAction.Parse(Encoding.UTF8.GetBytes(json))?.Mode);
+    /// <summary>There are no interaction modes: use and crouched use decide, so the old mode action is no action.</summary>
+    [Fact]
+    public void The_old_activation_mode_action_is_not_an_action()
+        => Assert.Null(DaggerfallUiAction.Parse(Encoding.UTF8.GetBytes("{\"action\":\"activation-mode\",\"mode\":\"steal\"}")));
 
     [Theory]
     [InlineData("{\"action\":\"character-quick-start\",\"name\":\"\",\"race\":\"breton\",\"gender\":\"male\",\"faceIndex\":0,\"reflexes\":2,\"career\":\"class00\"}", true)]
@@ -319,7 +311,6 @@ public sealed class DaggerfallUiActionTests
         [DaggerfallUiActionKind.CharacterCommit] = Draft,
         [DaggerfallUiActionKind.CharacterQuickStart] = Draft,
         [DaggerfallUiActionKind.CharacterLevelAllocate] = "\"attribute\":\"strength\"",
-        [DaggerfallUiActionKind.ActivationMode] = "\"mode\":\"grab\"",
         [DaggerfallUiActionKind.SpellReady] = "\"key\":\"spell:1\"",
         [DaggerfallUiActionKind.DaedraSummon] = "\"revision\":\"1\",\"key\":\"daedra:1\",\"amount\":200,\"confirm\":true",
         [DaggerfallUiActionKind.DaedraAnswer] = "\"revision\":\"1\",\"confirm\":true",

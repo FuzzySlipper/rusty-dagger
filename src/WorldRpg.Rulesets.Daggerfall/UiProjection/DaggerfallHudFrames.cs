@@ -7,6 +7,7 @@ using WorldRpg.Kit.Inventory;
 using WorldRpg.Kit.Presentation;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Crime;
+using WorldRpg.Rulesets.Daggerfall.Modules.Interaction;
 using WorldRpg.Rulesets.Daggerfall.Modules.Transport;
 using WorldRpg.Rulesets.Daggerfall.Presentation;
 using WorldRpg.Rulesets.Daggerfall.Property;
@@ -51,7 +52,7 @@ internal sealed class DaggerfallHudFrames(DaggerfallHudProjection hud, ActorsSta
     DaggerfallCinematicPresentation? cinematics, DaggerfallLocalMap map, DaggerfallLaw law, DaggerfallCreateItem createItem,
     DaggerfallTeleport teleport, DaggerfallDispel dispel, DaggerfallIdentify identify, DaggerfallSpellbookPanel spellbook,
     DaggerfallDetectors detectors, DaggerfallPlayerTime playerTime, LoadingScreen? loading, DaggerfallTutorial tutorial,
-    DaggerfallRadialCommands radial, DaggerfallActivation aim, PlayerInputSystem playerInput, Func<DaggerfallArtReplacements?> drawnArt,
+    DaggerfallRadialCommands radial, DaggerfallActivation aim, Func<DaggerfallArtReplacements?> drawnArt,
     Func<bool> weaponDrawn, Func<bool> holdsWorldOpen, float deadzone, DaggerfallInputReadout readout,
     Func<IReadOnlyList<DaggerfallPartyPortrait>>? partyPortraits = null,
     DaggerfallNoticeBoardPanel? noticeBoardPanel = null,
@@ -106,7 +107,7 @@ internal sealed class DaggerfallHudFrames(DaggerfallHudProjection hud, ActorsSta
             Loading = loading,
             Screens = DaggerfallUiArt.Screens.ToDictionary(screen => screen, screen => drawnArt()?.Drawn(screen) ?? screen, StringComparer.Ordinal),
             TutorialOffer = tutorial.Offer,
-            Radial = radial.Read(activation.View.Mode),
+            Radial = radial.Read(),
             TutorialRunning = tutorial.Running,
             Tutorial = tutorial.View,
             Readout = readout.Read(),
@@ -142,18 +143,15 @@ internal sealed class DaggerfallHudFrames(DaggerfallHudProjection hud, ActorsSta
     }
 
     /// <summary>
-    /// What ordinary use would do to the target the player aims at, named for the HUD's prompt; null
-    /// outside play or when nothing usable is aimed at.
+    /// What use would do to the target the player aims at, named for the HUD's prompt with what more there is to say
+    /// of it; null outside play or when nothing usable is aimed at. The session reads the aim at each publication.
     /// </summary>
     private DaggerfallInteractionPromptView? Prompt(in DaggerfallHudSession session)
     {
-        if (session.Mode != ProductMode.Playing || holdsWorldOpen() || aim.Module is not { } module) return null;
-        if (module.FocusedTarget(actors.Player.Actor.Entity, player, playerInput.ResolveCurrentLook(player))
-            is not { } target) return null;
-        // The owner of what is aimed at words what use would do from its own state; where use would do
-        // nothing (a door in Talk mode, a person in Bash), there is no prompt to promise it.
-        if (module.PromptAction(target) is not { } action) return null;
-        return new(action, string.IsNullOrWhiteSpace(target.Label) ? DaggerfallHudText.TargetName(target.Kind) : target.Label);
+        if (session.Mode != ProductMode.Playing || holdsWorldOpen() || aim.Aimed is not { } aimed) return null;
+        DaggerfallActivationTarget target = aimed.Target;
+        return new(aimed.Prompt.Action, string.IsNullOrWhiteSpace(target.Label) ? DaggerfallHudText.TargetName(target.Kind) : target.Label,
+            aimed.Prompt.Detail);
     }
 
     /// <summary>An escort's portrait in the art set drawn: merges ledger <c>WithParty</c> portraits (drivers/companions) alongside quest escorts.</summary>

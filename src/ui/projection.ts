@@ -42,8 +42,6 @@ export interface RadialCommand {
   readonly id: string;
   readonly label: string;
   readonly available: boolean;
-  /** The activation mode in use. */
-  readonly current: boolean;
   readonly reason: string | null;
 }
 
@@ -114,12 +112,12 @@ export interface DaggerHud {
   readonly timeControl?: { readonly enabled: boolean; readonly held: boolean };
   /** The host's loading screen while slow work runs (`loading.ts`), or null. */
   readonly loading?: unknown;
-  readonly activation?: { readonly mode: string; readonly label?: string; readonly modes?: readonly { readonly id: string; readonly label: string }[];
+  readonly activation?: {
     readonly message: string; readonly applied: boolean; readonly dialogue?: DialogueProjection | null };
   /** The weapon the player holds, drawn or sheathed. */
   readonly weapon?: { readonly drawn: boolean; readonly name: string; readonly state: string } | null;
-  /** What use would do to the target the player aims at; null when nothing usable is aimed at. */
-  readonly prompt?: { readonly action: string; readonly target: string } | null;
+  /** What use would do to the target the player aims at, crouched or not, and what more there is to say of it; null when nothing usable is aimed at. */
+  readonly prompt?: { readonly action: string; readonly target: string; readonly detail?: string | null } | null;
   /** The device the player last pressed on, whose bindings the HUD names. */
   readonly inputDevice?: 'keyboard' | 'controller';
   /** The developer's input readout while it is on: the player's state now and the latest input refused or dropped. */

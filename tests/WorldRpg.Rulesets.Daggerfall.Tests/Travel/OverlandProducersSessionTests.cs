@@ -494,7 +494,7 @@ public sealed class OverlandProducersSessionTests
     {
         DaggerfallActivationTarget target = Assert.Single(session.Dialogue.NpcTargets(),
             t => t.Identity.Value == checked((ulong)npcId));
-        Assert.True(session.Dialogue.ActivateNpc(new(DaggerfallActivationMode.Talk, target)).Applied);
+        Assert.True(session.Dialogue.ActivateNpc(new(false, target)).Applied);
         return session.ActivationPanel.View.Dialogue;
     }
 

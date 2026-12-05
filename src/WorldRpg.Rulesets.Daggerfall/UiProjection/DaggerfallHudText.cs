@@ -8,15 +8,18 @@ internal sealed record DaggerfallWeaponView(bool Drawn, string Name);
 
 /// <summary>
 /// One command of the radial: what it is (<paramref name="Id"/>), its words, whether it can be used now and, when it cannot,
-/// why; <paramref name="Current"/> marks the activation mode in use.
+/// why.
 /// </summary>
-internal sealed record DaggerfallRadialCommand(string Id, string Label, bool Available, bool Current = false, string? Reason = null);
-
-/// <summary>What ordinary use would do to the target the player aims at, in the active activation mode.</summary>
-internal sealed record DaggerfallInteractionPromptView(string Action, string Target);
+internal sealed record DaggerfallRadialCommand(string Id, string Label, bool Available, string? Reason = null);
 
 /// <summary>
-/// The words the HUD shows: activation modes, interaction verbs, the weapon state, detector kinds and
+/// What use would do to the target the player aims at, standing or crouched, and what more there is to say of it
+/// (a lock's difficulty, a shop's hours).
+/// </summary>
+internal sealed record DaggerfallInteractionPromptView(string Action, string Target, string? Detail = null);
+
+/// <summary>
+/// The words the HUD shows: interaction verbs, the weapon state, detector kinds and
 /// distances. The DOM draws them and decides none of them.
 /// </summary>
 internal static class DaggerfallHudText
@@ -24,20 +27,10 @@ internal static class DaggerfallHudText
     /// <summary>The game's name as the title screen sets it.</summary>
     internal const string GameName = "Daggerfall";
 
-    /// <summary>The activation modes in the order the menu offers them, with their player names.</summary>
-    internal static readonly IReadOnlyList<(string Id, string Label)> ActivationModes =
-        [("grab", "Grab"), ("info", "Information"), ("talk", "Talk"), ("steal", "Steal / Lockpick"), ("bash", "Bash")];
-
-    /// <summary>The activation modes the radial offers, in its ring order; bash stays on its own control.</summary>
-    internal static readonly IReadOnlyList<string> RadialModes = ["grab", "info", "talk", "steal"];
-
-    /// <summary>The menu panels the radial opens, in its ring order after the modes, by the menu action that opens each.</summary>
+    /// <summary>The menu panels the radial opens, in its ring order after the weapon, by the menu action that opens each.</summary>
     internal static readonly IReadOnlyList<(string Id, string Label)> RadialPanels =
         [("spells", "Spells"), (DaggerfallPanel.Inventory, "Inventory"), ("character", "Character"), ("journal", "Journal"),
          ("map", "Map"), ("transport", "Travel"), ("rest", "Rest"), ("menu", "Game menu")];
-
-    internal static string ModeLabel(string mode) =>
-        ActivationModes.FirstOrDefault(row => row.Id == mode).Label ?? mode;
 
     /// <summary>The prompt's name for a target that carries no label of its own.</summary>
     internal static string TargetName(DaggerfallActivationTargetKind kind) => kind switch

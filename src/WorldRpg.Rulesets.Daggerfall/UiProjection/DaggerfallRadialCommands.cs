@@ -10,7 +10,7 @@ namespace WorldRpg.Rulesets.Daggerfall;
 internal sealed class DaggerfallRadialCommands(DaggerfallTransportPolicy transport, DaggerfallRacialOverrides racialOverrides,
     Func<bool> weaponDrawn)
 {
-    internal IReadOnlyList<DaggerfallRadialCommand> Read(string? activationMode)
+    internal IReadOnlyList<DaggerfallRadialCommand> Read()
     {
         bool hands = transport.WeaponHandsFree;
         bool beast = racialOverrides.Current?.SuppressInventory == true;
@@ -18,8 +18,6 @@ internal sealed class DaggerfallRadialCommands(DaggerfallTransportPolicy transpo
         [
             new("weapon", weaponDrawn() ? "Sheathe weapon" : "Ready weapon", hands,
                 Reason: hands ? null : "The reins take your hands while you ride."),
-            .. DaggerfallHudText.RadialModes.Select(mode => new DaggerfallRadialCommand($"mode-{mode}", DaggerfallHudText.ModeLabel(mode), true,
-                Current: activationMode == mode)),
             .. DaggerfallHudText.RadialPanels.Select(panel => panel.Id == DaggerfallPanel.Inventory && beast
                 ? new DaggerfallRadialCommand(panel.Id, panel.Label, false, Reason: DaggerfallRacialOverrideView.InventoryRefusal)
                 : new DaggerfallRadialCommand(panel.Id, panel.Label, true)),

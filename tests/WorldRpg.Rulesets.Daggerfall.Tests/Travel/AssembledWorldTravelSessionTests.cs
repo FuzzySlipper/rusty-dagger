@@ -207,7 +207,7 @@ public sealed class AssembledWorldTravelSessionTests
 
     /// <summary>
     /// Daggerfall's assembled buildings follow the donor's entry rule (PlayerActivate.BuildingIsUnlocked): before dawn a
-    /// shop is shut ("Locked.", and Information mode gives its name and storeClosed hours) and opens with its hours, a
+    /// shop is shut ("Locked.", and the use prompt gives its name and storeClosed hours) and opens with its hours, a
     /// tavern is open at any hour, and a residence is locked and is entered only by picking its lock, which is breaking in.
     /// </summary>
     [Fact]
@@ -235,13 +235,14 @@ public sealed class AssembledWorldTravelSessionTests
         Assert.False(run.Session.ActivationPanel.View.Applied);
         Assert.StartsWith("Locked.", run.Session.ActivationPanel.View.Message);
         Assert.Equal(exterior, run.Session.Sites.ActiveProfile);
-        run.SetMode("info");
-        run.Use(live.Pose.Translation, live.Entity);
+        // The prompt names the shop and says when it opens, as Information did.
+        DaggerfallActivationAim aimed = Assert.IsType<DaggerfallActivationAim>(run.Prompt(live.Pose.Translation, live.Entity));
         string name = run.Session.Site.RequireBuilding(city.Id, shop.ExteriorBuilding!.Value).Name;
         Assert.False(string.IsNullOrWhiteSpace(name));
-        Assert.StartsWith($"{name}. Store is closed. Open from ", run.Session.ActivationPanel.View.Message);
+        Assert.Equal(name, aimed.Target.Label);
+        Assert.Equal("Locked:", aimed.Prompt.Action);
+        Assert.StartsWith("Store is closed. Open from ", aimed.Prompt.Detail);
         run.AdvanceToHour(10);
-        run.SetMode("grab");
         live = run.Session.Sites.Projection.Doors.Read(shop.Id);
         run.Use(live.Pose.Translation, live.Entity);
         Assert.True(run.Session.ActivationPanel.View.Applied, run.Session.ActivationPanel.View.Message);
@@ -263,7 +264,7 @@ public sealed class AssembledWorldTravelSessionTests
         Assert.StartsWith("Locked.", burgling.Session.ActivationPanel.View.Message);
         // The lock is the house's: a pick that fails is refused again at the same skill (this run's draws are the maximum).
         burgling.Session.State.Actors.Player.Stats.GetStat(StatId.Parse(DaggerfallSkills.Lockpicking)).BaseValue = 100;
-        burgling.SetMode("steal");
+        burgling.Crouch();
         burgling.Use(live.Pose.Translation, live.Entity);
         Assert.False(burgling.Session.ActivationPanel.View.Applied);
         Assert.Equal("The lock resists your pick.", burgling.Session.ActivationPanel.View.Message);
@@ -272,7 +273,7 @@ public sealed class AssembledWorldTravelSessionTests
         Assert.Equal(exterior, burgling.Session.Sites.ActiveProfile);
         // From six to six the house stands open to callers.
         burgling.AdvanceToHour(12);
-        burgling.SetMode("grab");
+        burgling.Crouch(false);
         burgling.Use(live.Pose.Translation, live.Entity);
         Assert.True(burgling.Session.ActivationPanel.View.Applied, burgling.Session.ActivationPanel.View.Message);
         burgling.ContinueGreeting();

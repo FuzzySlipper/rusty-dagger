@@ -113,7 +113,7 @@ public sealed class DeveloperInspectionTests
         DaggerfallNpc trainer = session.State.Npcs.All.Single(npc => npc.Presence == DaggerfallNpcPresence.Active
             && npc.Services.Contains("training") && session.State.Actors.TryGet(npc.DurableId, out _));
         DaggerfallActivationTarget target = Assert.Single(session.Dialogue.NpcTargets(), value => value.Identity.Value == checked((ulong)trainer.DurableId));
-        Assert.True(session.Dialogue.ActivateNpc(new(DaggerfallActivationMode.Talk, target)).Applied);
+        Assert.True(session.Dialogue.ActivateNpc(new(false, target)).Applied);
         Assert.Equal(["player", "dialogue", "door"], session.Commands<DaggerfallDebugOverlays>().InspectionTargets().Select(value => value.Name));
     }
 

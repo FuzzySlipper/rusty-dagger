@@ -268,7 +268,7 @@ public sealed class SocialCleanupsTests
         long shadyId = SpawnNpc(session, "underworld/contact", "Night Contact", 0, DaggerfallRegion, ["talk"], role: "underworld", interaction: ActorInteractionPolicyKind.AmbientBark);
         DaggerfallActivationTarget target = Assert.Single(session.Dialogue.NpcTargets(), t => checked((long)t.Identity.Value) == shadyId);
 
-        DaggerfallActivationOutcome normalBark = session.Dialogue.ActivateNpc(new DaggerfallActivationSelection(DaggerfallActivationMode.Talk, target));
+        DaggerfallActivationOutcome normalBark = session.Dialogue.ActivateNpc(new DaggerfallActivationSelection(false, target));
         Assert.True(normalBark.Applied);
         Assert.Contains("Night Contact:", normalBark.Message, StringComparison.Ordinal);
 
@@ -278,7 +278,7 @@ public sealed class SocialCleanupsTests
             DaggerfallRegion,
             Severity: 2,
             StartedDay: checked((int)session.Calendar.DayNumber)));
-        DaggerfallActivationOutcome crackdownBark = session.Dialogue.ActivateNpc(new DaggerfallActivationSelection(DaggerfallActivationMode.Talk, target));
+        DaggerfallActivationOutcome crackdownBark = session.Dialogue.ActivateNpc(new DaggerfallActivationSelection(false, target));
         Assert.True(crackdownBark.Applied);
         Assert.Contains("Watch is thick", crackdownBark.Message, StringComparison.OrdinalIgnoreCase);
 
@@ -366,7 +366,7 @@ public sealed class SocialCleanupsTests
             session.Dialogue.NpcTargets(),
             t => checked((long)t.Identity.Value) == npcId);
         DaggerfallActivationOutcome opened = session.Dialogue.ActivateNpc(
-            new DaggerfallActivationSelection(DaggerfallActivationMode.Talk, target));
+            new DaggerfallActivationSelection(false, target));
         Assert.True(opened.Applied, opened.Message);
     }
 }

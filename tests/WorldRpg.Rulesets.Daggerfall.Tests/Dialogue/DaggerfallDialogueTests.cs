@@ -17,7 +17,7 @@ public sealed class DaggerfallDialogueTests
         using ConditionSessionFixture fixture = new();
         DaggerfallSession session = fixture.Session;
         TalkTarget talk = new(session, fixture.Definitions);
-        DaggerfallActivationOutcome opened = talk.Service.ActivateNpc(new(DaggerfallActivationMode.Talk, talk.Target));
+        DaggerfallActivationOutcome opened = talk.Service.ActivateNpc(new(false, talk.Target));
 
         Assert.True(opened.Applied);
         DaggerfallDialogueView opening = Assert.IsType<DaggerfallDialogueView>(talk.View);
@@ -51,7 +51,7 @@ public sealed class DaggerfallDialogueTests
     {
         using ConditionSessionFixture fixture = new();
         TalkTarget talk = new(fixture.Session, fixture.Definitions);
-        Assert.True(talk.Service.ActivateNpc(new(DaggerfallActivationMode.Talk, talk.Target)).Applied);
+        Assert.True(talk.Service.ActivateNpc(new(false, talk.Target)).Applied);
         string revision = Assert.IsType<DaggerfallDialogueView>(talk.View).Revision;
         var delta = new System.Numerics.Vector3(-1000, 0, -1000);
         talk.Actor.ApplyPose(new ActorPose(DaggerfallSceneOrigin.Shift(talk.Actor.Position, delta), talk.Actor.HeadingYawRadians));
@@ -68,7 +68,7 @@ public sealed class DaggerfallDialogueTests
     {
         using ConditionSessionFixture fixture = new();
         TalkTarget talk = new(fixture.Session, fixture.Definitions);
-        Assert.True(talk.Service.ActivateNpc(new(DaggerfallActivationMode.Talk, talk.Target)).Applied);
+        Assert.True(talk.Service.ActivateNpc(new(false, talk.Target)).Applied);
         string revision = Assert.IsType<DaggerfallDialogueView>(talk.View).Revision;
 
         if (change == "moved")
@@ -86,7 +86,7 @@ public sealed class DaggerfallDialogueTests
     {
         using ConditionSessionFixture fixture = new();
         TalkTarget talk = new(fixture.Session, fixture.Definitions);
-        Assert.True(talk.Service.ActivateNpc(new(DaggerfallActivationMode.Talk, talk.Target)).Applied);
+        Assert.True(talk.Service.ActivateNpc(new(false, talk.Target)).Applied);
         string revision = Assert.IsType<DaggerfallDialogueView>(talk.View).Revision;
 
         Assert.True(talk.Service.End(revision).Applied);
@@ -105,7 +105,7 @@ public sealed class DaggerfallDialogueTests
 
         fixture.Session.State.Variables.Write(
             new DaggerfallVariableAddress(DaggerfallVariableScope.Region, region, 11), true);
-        Assert.True(talk.Service.ActivateNpc(new(DaggerfallActivationMode.Talk, talk.Target)).Applied);
+        Assert.True(talk.Service.ActivateNpc(new(false, talk.Target)).Applied);
         string revision = Assert.IsType<DaggerfallDialogueView>(talk.View).Revision;
 
         Assert.True(talk.Service.Ask(revision, "news", null, null).Applied);
@@ -137,7 +137,7 @@ public sealed class DaggerfallDialogueTests
         bool disclosed = false;
         TalkTarget talk = new(fixture.Session, fixture.Definitions, random: random.Service,
             destination: destination, disclose: _ => { disclosed = true; return true; });
-        Assert.True(talk.Service.ActivateNpc(new(DaggerfallActivationMode.Talk, talk.Target)).Applied);
+        Assert.True(talk.Service.ActivateNpc(new(false, talk.Target)).Applied);
         string revision = Assert.IsType<DaggerfallDialogueView>(talk.View).Revision;
 
         Assert.True(talk.Service.Ask(revision, destination.Id, null, null).Applied);
@@ -170,7 +170,7 @@ public sealed class DaggerfallDialogueTests
         };
         KeyedRandomFake random = KeyedRandomFake.Create(20);
         TalkTarget talk = new(fixture.Session, fixture.Definitions, random: random.Service, destination: destination);
-        Assert.True(talk.Service.ActivateNpc(new(DaggerfallActivationMode.Talk, talk.Target)).Applied);
+        Assert.True(talk.Service.ActivateNpc(new(false, talk.Target)).Applied);
         string revision = Assert.IsType<DaggerfallDialogueView>(talk.View).Revision;
 
         Assert.True(talk.Service.Ask(revision, target, null, null).Applied);
@@ -204,7 +204,7 @@ public sealed class DaggerfallDialogueTests
         long targetId = Register("target");
         DaggerfallActivationTarget speaker = session.Dialogue.NpcTargets()
             .Single(value => value.Identity.Value == (ulong)speakerId);
-        Assert.True(session.Dialogue.ActivateNpc(new(DaggerfallActivationMode.Talk, speaker)).Applied);
+        Assert.True(session.Dialogue.ActivateNpc(new(false, speaker)).Applied);
         DaggerfallDialogueView opening = session.ActivationPanel.View.Dialogue
             ?? throw new InvalidOperationException("The resolver test needs an open dialogue.");
         string topic = $"direction:npc:{targetId}";
@@ -239,7 +239,7 @@ public sealed class DaggerfallDialogueTests
                 fixture.Session.Site.Discover(destination.Id);
                 return true;
             });
-        Assert.True(talk.Service.ActivateNpc(new(DaggerfallActivationMode.Talk, talk.Target)).Applied);
+        Assert.True(talk.Service.ActivateNpc(new(false, talk.Target)).Applied);
         string revision = Assert.IsType<DaggerfallDialogueView>(talk.View).Revision;
 
         Assert.True(talk.Service.Ask(revision, target, null, null).Applied);
@@ -255,17 +255,15 @@ public sealed class DaggerfallDialogueTests
         Assert.Equal(1, disclosures);
     }
 
-    /// <summary>As the donor's PlayerActivate, the default Grab activation speaks with a person; no mode switch is needed.</summary>
+    /// <summary>Use speaks with a person, standing or crouched; there is no mode to switch.</summary>
     [Fact]
-    public void Grab_activation_speaks_with_a_person_as_talk_does()
+    public void Use_speaks_with_a_person_standing_or_crouched()
     {
         using ConditionSessionFixture fixture = new();
         TalkTarget talk = new(fixture.Session, fixture.Definitions);
 
-        DaggerfallActivationOutcome refused = talk.Service.ActivateNpc(new(DaggerfallActivationMode.Bash, talk.Target));
-        DaggerfallActivationOutcome spoken = talk.Service.ActivateNpc(new(DaggerfallActivationMode.Grab, talk.Target));
+        DaggerfallActivationOutcome spoken = talk.Service.ActivateNpc(new(true, talk.Target));
 
-        Assert.False(refused.Applied);
         Assert.True(spoken.Applied, spoken.Message);
         Assert.StartsWith("You speak with", spoken.Message, StringComparison.Ordinal);
     }
@@ -279,7 +277,7 @@ public sealed class DaggerfallDialogueTests
         fixture.Session.State.Npcs.Bind(talk.Npc.DurableId, stale);
 
         Assert.Empty(talk.Service.NpcTargets());
-        DaggerfallActivationOutcome refused = talk.Service.ActivateNpc(new(DaggerfallActivationMode.Talk, talk.Target));
+        DaggerfallActivationOutcome refused = talk.Service.ActivateNpc(new(false, talk.Target));
         Assert.False(refused.Applied);
         Assert.Contains("no longer available", refused.Message, StringComparison.OrdinalIgnoreCase);
     }
@@ -294,7 +292,7 @@ public sealed class DaggerfallDialogueTests
         Assert.True(fixture.Session.State.Actors.Entities.Destroy(ActorsState.Identity(talk.Npc.DurableId)));
 
         Assert.Empty(talk.Service.NpcTargets());
-        Assert.False(talk.Service.ActivateNpc(new(DaggerfallActivationMode.Talk, talk.Target)).Applied);
+        Assert.False(talk.Service.ActivateNpc(new(false, talk.Target)).Applied);
     }
 
     [Fact]
@@ -305,7 +303,7 @@ public sealed class DaggerfallDialogueTests
             questTopics: [new("quest-info:q:person", "Ask about Person", "q", "person", 100, false),
                 new("quest-rumor:q:person", "Ask for rumors about Person", "q", "person", 101, true)],
             guildService: (_, _, _) => new(true, DaggerfallGuildProviderDenial.None, "The spymaster listens."));
-        Assert.True(talk.Service.ActivateNpc(new(DaggerfallActivationMode.Talk, talk.Target)).Applied);
+        Assert.True(talk.Service.ActivateNpc(new(false, talk.Target)).Applied);
         string revision = talk.View!.Revision;
 
         Assert.True(talk.Service.Ask(revision, "quest-rumor:q:person", null, null).Applied);

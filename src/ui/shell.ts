@@ -25,7 +25,7 @@ const SHELL_MARKUP = `
     <p class="dagger-view" aria-live="off"></p>
     <div class="dagger-speech-bubbles" aria-live="polite"></div>
     <div class="dagger-reticle" aria-hidden="true"></div>
-    <p class="dagger-prompt" aria-live="polite" hidden><kbd></kbd><span></span></p>
+    <p class="dagger-prompt" aria-live="polite" hidden><kbd></kbd><span></span><small class="dagger-prompt-detail"></small></p>
     <section class="dagger-vitals" aria-label="Vitals"></section>
     <ol class="dagger-outcome" role="status" aria-label="Recent messages"><li>Awaiting projection…</li></ol>
     <div class="dagger-breath" hidden><span class="dagger-breath-label">Breath</span><span class="dagger-bar"><span></span></span><strong></strong></div>
@@ -70,7 +70,6 @@ const SHELL_MARKUP = `
         <section class="dagger-loadout" aria-label="Ready">
           <p class="dagger-ready-spell" hidden><span class="dagger-ready-spell-icon"></span><span class="dagger-ready-spell-name"></span></p>
           <p class="dagger-weapon" hidden><span class="dagger-weapon-state"></span><strong class="dagger-weapon-name"></strong></p>
-          <span class="dagger-activation-indicator" aria-live="polite"></span>
         </section>
       </div>
     </dialog>
@@ -87,8 +86,7 @@ const SHELL_MARKUP = `
           <button data-action="transport" data-icon="travel">Travel &amp; transport</button>
           <button data-action="rest" data-icon="rest">Rest &amp; loiter</button>
           <button data-action="journal" data-icon="journal">Journal &amp; notes</button>
-          <button data-action="loot" data-icon="grab">Activate aimed target · F</button>
-          <label class="dagger-menu-field">Activation mode <select class="dagger-activation-mode"></select></label>
+          <button data-action="loot" data-icon="grab">Use aimed target · F</button>
         </section>
         <section class="dagger-menu-group" aria-label="Saved games">
           <button data-action="save-game" data-icon="save">Save game</button>

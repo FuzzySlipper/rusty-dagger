@@ -209,7 +209,7 @@ public sealed class ProvincialNobilityTests
         DaggerfallActivationTarget rulerTarget = Assert.Single(
             session.Dialogue.NpcTargets(),
             candidate => candidate.Identity.Value == checked((ulong)rulerId));
-        DaggerfallActivationOutcome opened = session.Dialogue.ActivateNpc(new DaggerfallActivationSelection(DaggerfallActivationMode.Talk, rulerTarget));
+        DaggerfallActivationOutcome opened = session.Dialogue.ActivateNpc(new DaggerfallActivationSelection(false, rulerTarget));
         Assert.True(opened.Applied, opened.Message);
         DaggerfallDialogueView view = Assert.IsType<DaggerfallDialogueView>(session.ActivationPanel.View.Dialogue);
         Assert.Contains(initialRuler.DisplayName, view.Greeting, StringComparison.Ordinal);

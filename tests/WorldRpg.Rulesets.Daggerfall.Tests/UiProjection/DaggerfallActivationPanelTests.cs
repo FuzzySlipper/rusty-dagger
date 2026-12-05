@@ -13,17 +13,16 @@ namespace WorldRpg.Rulesets.Daggerfall.Tests;
 public sealed class DaggerfallActivationPanelTests
 {
     [Fact]
-    public void Without_a_site_module_or_a_conversation_the_actions_are_not_taken()
+    public void Without_a_conversation_the_actions_are_not_taken()
     {
         using DialogueStage stage = new();
         PresentationState presentation = new("Ready", 5d);
         DaggerfallActivationPresentation view = new();
-        DaggerfallActivationPanel panel = Panel(stage, view, () => null, presentation);
+        DaggerfallActivationPanel panel = Panel(stage, view, () => null);
 
-        Assert.False(panel.ChangeMode(new DaggerfallPlayerUiAction("activation-mode", Mode: "talk")));
         Assert.False(panel.ApplyDialogue(new DaggerfallPlayerUiAction("dialogue-close", "1")));
         Assert.Equal("Ready", presentation.LastOutcome);
-        Assert.Equal(new DaggerfallActivationView("grab", "Interaction mode: grab.", false), panel.View);
+        Assert.Equal(new DaggerfallActivationView("", false), panel.View);
     }
 
     [Fact]
@@ -32,8 +31,8 @@ public sealed class DaggerfallActivationPanelTests
         using DialogueStage stage = new();
         long baker = stage.Talker();
         DaggerfallDialogueService conversation = stage.Conversation();
-        Assert.True(conversation.ActivateNpc(new(DaggerfallActivationMode.Talk, DialogueStage.Target(conversation, baker))).Applied);
-        DaggerfallActivationPanel panel = Panel(stage, new DaggerfallActivationPresentation(), () => conversation, new PresentationState("Ready", 5d));
+        Assert.True(conversation.ActivateNpc(new(false, DialogueStage.Target(conversation, baker))).Applied);
+        DaggerfallActivationPanel panel = Panel(stage, new DaggerfallActivationPresentation(), () => conversation);
 
         Assert.True(panel.ApplyDialogue(new DaggerfallPlayerUiAction("dialogue-close", stage.View!.Revision)));
         Assert.Null(stage.View);
@@ -41,10 +40,9 @@ public sealed class DaggerfallActivationPanelTests
     }
 
     private static DaggerfallActivationPanel Panel(DialogueStage stage, DaggerfallActivationPresentation view,
-        Func<DaggerfallDialogueService?> dialogue, PresentationState presentation)
+        Func<DaggerfallDialogueService?> dialogue)
     {
         DaggerfallServiceCounter counter = new(dialogue, () => null, stage.Society.Sites, () => stage.Society.Active, view);
-        return new(view, new DaggerfallActivation(null!, stage.Society.Actors, stage.Society.Player, () => null!, 1d, 1d), dialogue,
-            null!, stage.Society.Effects, null!, null!, () => null, null!, null!, counter, presentation);
+        return new(view, dialogue, null!, stage.Society.Effects, null!, null!, () => null, null!, null!, counter);
     }
 }

@@ -15,7 +15,7 @@ public sealed record DaggerfallControlAction(string Id, IReadOnlyList<string> De
 
 /// <summary>
 /// Semantic controls: the rebindable action catalog with conflict, reserved-key and reset policy.
-/// Movement, activation, inventory, spell, rest, map and transport actions rebind through this
+/// Movement, use, inventory, spell, rest, map and transport actions rebind through this
 /// owner; player preference lives here while authored ruleset tuning stays in DaggerfallTuning.
 /// A rebinding that collides with another gameplay action is refused naming the holder, unless
 /// the caller swaps them explicitly. Escape is reserved for the menu and never rebinds. Text
@@ -51,10 +51,6 @@ public sealed class DaggerfallControlSettings
         new("rest", ["KeyR"], "rest"),
         new("map", ["KeyM"], "maps"),
         new("transport", ["KeyT"], "transport"),
-        new("activation.steal", ["Digit1"], "activation"),
-        new("activation.grab", ["Digit2"], "activation"),
-        new("activation.info", ["Digit3"], "activation"),
-        new("activation.talk", ["Digit4"], "activation"),
         new("quick-save", ["Digit9"], "saves"),
         new("quick-load", ["Digit0"], "saves"),
         new("logbook", ["KeyL"], "interface"),
@@ -69,11 +65,10 @@ public sealed class DaggerfallControlSettings
     public static readonly IReadOnlyDictionary<string, string> Labels = new Dictionary<string, string>(StringComparer.Ordinal)
     {
         ["move.forward"] = "Move forward", ["move.backward"] = "Move backward", ["move.left"] = "Strafe left", ["move.right"] = "Strafe right",
-        ["run"] = "Run", ["crouch"] = "Crouch", ["jump"] = "Jump", ["attack"] = "Attack", ["block"] = "Guard", ["kick"] = "Kick", ["interact"] = "Activate",
+        ["run"] = "Run", ["crouch"] = "Crouch", ["jump"] = "Jump", ["attack"] = "Attack", ["block"] = "Guard", ["kick"] = "Kick", ["interact"] = "Use (crouched: pick a lock or a pocket)",
         ["carry"] = "Carry an item (hold; attack throws it)",
         ["toggle-weapon"] = "Ready or sheathe weapon", ["inventory"] = "Inventory", ["character"] = "Character sheet", ["menu"] = "Game menu", ["radial"] = "Command radial",
         ["spell"] = "Spellbook", ["rest"] = "Rest", ["map"] = "Map", ["transport"] = "Travel and transport",
-        ["activation.steal"] = "Steal mode", ["activation.grab"] = "Grab mode", ["activation.info"] = "Information mode", ["activation.talk"] = "Talk mode",
         ["quick-save"] = "Quick save", ["quick-load"] = "Quick load", ["logbook"] = "Logbook", ["notebook"] = "Notebook",
         ["travel-map"] = "Travel map", ["use-magic-item"] = "Use magic item", ["recast"] = "Cast ready or last spell", ["abort-spell"] = "Abort spell",
     };
@@ -81,7 +76,7 @@ public sealed class DaggerfallControlSettings
     /// <summary>The categories in the order the controls screen groups them, with their headings.</summary>
     public static readonly IReadOnlyList<(string Id, string Label)> Categories =
     [
-        ("movement", "Movement"), ("combat", "Combat and activation"), ("activation", "Activation modes"), ("magic", "Magic"),
+        ("movement", "Movement"), ("combat", "Combat and use"), ("magic", "Magic"),
         ("interface", "Interface"), ("maps", "Maps"), ("transport", "Travel"), ("rest", "Rest"), ("saves", "Saved games"),
     ];
 

@@ -574,6 +574,6 @@ public sealed class OfficeDialogueAndVouchingTests
         DaggerfallActivationTarget target = Assert.Single(
             session.Dialogue.NpcTargets(),
             t => checked((long)t.Identity.Value) == npcId);
-        return session.Dialogue.ActivateNpc(new DaggerfallActivationSelection(DaggerfallActivationMode.Talk, target));
+        return session.Dialogue.ActivateNpc(new DaggerfallActivationSelection(false, target));
     }
 }

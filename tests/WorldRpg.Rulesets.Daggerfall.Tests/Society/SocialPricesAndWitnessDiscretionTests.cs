@@ -388,7 +388,7 @@ public sealed class SocialPricesAndWitnessDiscretionTests
         Assert.True(session.Crimes.IsCityWatch(watchId));
         Assert.False(session.State.Npcs.TryGet(watchId, out _));
 
-        // Position player at the locked residence door, switch to Steal mode (lockpick -> no bash alarm), and enter!
+        // Position player at the locked residence door, crouch (a pick, so no bash alarm), and enter!
         session.State.PlayerControl.MoveTo(doorPos + Vector3.UnitZ);
         session.State.PlayerControl.YawRadians = 0;
         session.State.PlayerControl.PitchRadians = 0;
@@ -407,7 +407,7 @@ public sealed class SocialPricesAndWitnessDiscretionTests
         {
             if (recorded.Crime == DaggerfallCrimeKind.BreakingAndEntering) breakInDecisions = session.Crimes.LastWitnessDecisions;
         };
-        session.Update(new ProductUpdate(OuterUpdate(1), [Ui("{\"action\":\"activation-mode\",\"mode\":\"steal\"}")]));
+        session.Crouch();
         session.Update(new ProductUpdate(OuterUpdate(2), [Input(InputEventKind.DirectDigital, x: 1, phase: InputPhase.DirectUi, intent: "interact")]));
 
         Assert.True(session.ActivationPanel.View.Applied, session.ActivationPanel.View.Message);

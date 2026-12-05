@@ -26,7 +26,7 @@ internal enum DaggerfallUiActionKind
     CharacterClassQuestions, CharacterClassAnswer, CharacterClassBack,
     CharacterBegin, CharacterUpdate, CharacterBackgroundReroll, CharacterCommit, CharacterCancel, CharacterQuickStart,
     CharacterLevelAllocate, CharacterLevelCommit,
-    ActivationMode, Attack, Loot, WeaponToggle, Menu, TutorialStart, TutorialContinue, TutorialEnd, InputClaimed,
+    Attack, Loot, WeaponToggle, Menu, TutorialStart, TutorialContinue, TutorialEnd, InputClaimed,
     DialogueTone, DialogueTopic, DialogueClose, TavernBuy, TrainingCommit, MerchantBuy, MerchantSell, MerchantRepair, MerchantCollectRepair, MerchantIdentify, MerchantShoplift, MerchantQuote,
     RetainerGive, RetainerTake, RetainerEquip, RetainerUnequip,
     LegalChoice, CreateItemSelect, CreateItemCancel, DispelSelect, DispelCancel, TeleportSelect, IdentifySelect, IdentifyCancel,
@@ -182,7 +182,6 @@ internal static class DaggerfallUiAction
         new(DaggerfallUiActionKind.CharacterCancel, "character-cancel", DaggerfallUiPhases.Live),
         new(DaggerfallUiActionKind.CharacterLevelAllocate, "character-level-allocate", DaggerfallUiPhases.Interaction),
         new(DaggerfallUiActionKind.CharacterLevelCommit, "character-level-commit", DaggerfallUiPhases.Interaction),
-        new(DaggerfallUiActionKind.ActivationMode, "activation-mode", DaggerfallUiPhases.Interaction),
         new(DaggerfallUiActionKind.SpellReady,"spell-ready",DaggerfallUiPhases.Live),
         new(DaggerfallUiActionKind.SpellUnready,"spell-unready",DaggerfallUiPhases.Live),
         new(DaggerfallUiActionKind.SpellCast,"spell-cast",DaggerfallUiPhases.Interaction),
@@ -749,10 +748,6 @@ internal static class DaggerfallUiAction
                 case DaggerfallUiActionKind.CharacterClassAnswer:
                     return fields.SetEquals(["action", "question", "answer"]) && classQuestion is >= 1 and <= 40 && classAnswer is >= 0 and <= 2
                         ? new(action, Question: classQuestion, Answer: classAnswer) : null;
-                case DaggerfallUiActionKind.ActivationMode:
-                    return fields.SetEquals(["action", "mode"])
-                        && mode is "grab" or "info" or "talk" or "steal" or "lockpick" or "bash"
-                        ? new(action, Mode: mode) : null;
                 case DaggerfallUiActionKind.TransportSelect:
                     return fields.SetEquals(["action", "mode"])
                         && mode is "foot" or "horse" or "cart"

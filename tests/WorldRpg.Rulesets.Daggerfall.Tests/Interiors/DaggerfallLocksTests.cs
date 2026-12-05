@@ -33,7 +33,7 @@ public sealed class DaggerfallLocksTests
         List<DaggerfallLockIncident> incidents = [];
         locks.Incident += incidents.Add;
 
-        DaggerfallLockAttempt attempt = locks.Force(doors, definition.Id, DaggerfallActivationMode.Steal, active);
+        DaggerfallLockAttempt attempt = locks.Force(doors, definition.Id, DaggerfallDoorForce.Pick, active);
         Assert.Equal(DaggerfallLockInteractionStatus.Failed, attempt.Decision.Status);
         Assert.Equal(new DaggerfallActivationOutcome(false, "The lock resists your pick."), attempt.Outcome);
         Assert.Equal(4, doors.Read(definition.Id).LockValue);
@@ -51,7 +51,7 @@ public sealed class DaggerfallLocksTests
 
         // The same skill against the same building's lock is no new attempt.
         Assert.Equal(DaggerfallLockInteractionStatus.DuplicateAttempt,
-            locks.Force(doors, definition.Id, DaggerfallActivationMode.Steal, active).Decision.Status);
+            locks.Force(doors, definition.Id, DaggerfallDoorForce.Pick, active).Decision.Status);
     }
 
     [Fact]
@@ -63,12 +63,12 @@ public sealed class DaggerfallLocksTests
         using EntityDirectory store = new();
         using DaggerfallDoorRuntime doors = new(store, RandomMinimum.Create(), [definition], "dungeon");
 
-        DaggerfallLockAttempt attempt = locks.Force(doors, definition.Id, DaggerfallActivationMode.Bash,
+        DaggerfallLockAttempt attempt = locks.Force(doors, definition.Id, DaggerfallDoorForce.Bash,
             DaggerfallWorldProfileIds.Exterior(stage.Site.Id));
         Assert.Equal(DaggerfallLockInteractionKind.Bash, attempt.Decision.Kind);
         Assert.Equal(attempt.Operation == DaggerfallDoorOperationResult.Started, attempt.Outcome.Applied);
         Assert.Equal(attempt.Outcome.Applied ? "The door begins to open." : "The door resists your blow.", attempt.Outcome.Message);
-        Assert.Throws<ArgumentOutOfRangeException>(() => locks.Force(doors, definition.Id, DaggerfallActivationMode.Talk,
+        Assert.Throws<ArgumentOutOfRangeException>(() => locks.Force(doors, definition.Id, (DaggerfallDoorForce)99,
             DaggerfallWorldProfileIds.Exterior(stage.Site.Id)));
     }
 

@@ -97,7 +97,7 @@ public sealed class QuestNpcAdmissionTests
             () => restored.Site.ActiveSite, () => restored.State.Character.Identity, _ => { }, _ => { });
         var target = Assert.Single(dialogue.NpcTargets());
         Assert.Equal(restoredEntity, target.Entity);
-        Assert.True(dialogue.ActivateNpc(new(Modules.Interaction.DaggerfallActivationMode.Talk, target)).Applied);
+        Assert.True(dialogue.ActivateNpc(new(false, target)).Applied);
         // Actual site unloading and encoded inactive restore preserve identity and receipts;
         // re-entry rebuilds the existing Appearance projection without repeating placement.
         var profiles = new DaggerfallSiteProfiles([fixture.Inputs, fixture.Castle]);

@@ -319,7 +319,7 @@ public sealed class BloodFeudSettlementTests
         DaggerfallActivationTarget target = Assert.Single(
             session.Dialogue.NpcTargets(),
             candidate => checked((long)candidate.Identity.Value) == npcId);
-        return session.Dialogue.ActivateNpc(new DaggerfallActivationSelection(DaggerfallActivationMode.Talk, target));
+        return session.Dialogue.ActivateNpc(new DaggerfallActivationSelection(false, target));
     }
 
     private static long AddNpc(

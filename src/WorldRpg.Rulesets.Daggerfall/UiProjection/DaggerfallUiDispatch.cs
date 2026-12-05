@@ -81,12 +81,12 @@ internal sealed class DaggerfallUiDispatch(DaggerfallCharacterState character, b
     }
 
     /// <summary>
-    /// Whether this admitted slice consumes attack/use as a contextual interaction or mode change. The
+    /// Whether this admitted slice consumes attack/use as a contextual interaction. The
     /// slice that opens an interaction admits no attack: a key pressed in the same admitted update as
     /// the interaction key is a coincidence of timing rather than an instruction.
     /// </summary>
     internal static bool OpensInteraction(DaggerfallUiInput input) => input.ContainsAny(
-        DaggerfallUiActionKind.Loot, DaggerfallUiActionKind.ActivationMode, DaggerfallUiActionKind.DialogueTopic,
+        DaggerfallUiActionKind.Loot, DaggerfallUiActionKind.DialogueTopic,
         DaggerfallUiActionKind.TavernBuy, DaggerfallUiActionKind.TrainingCommit, DaggerfallUiActionKind.Rest, DaggerfallUiActionKind.LodgingBook, DaggerfallUiActionKind.ExpeditionOpen);
 
     /// <summary>
@@ -211,7 +211,6 @@ internal sealed class DaggerfallUiDispatch(DaggerfallCharacterState character, b
             case DaggerfallUiActionKind.CharacterQuickStart: characterActions.ChangeCharacter(action); break;
             case DaggerfallUiActionKind.CharacterLevelAllocate:
             case DaggerfallUiActionKind.CharacterLevelCommit: characterActions.ChangeLevelUp(action); break;
-            case DaggerfallUiActionKind.ActivationMode: activation.ChangeMode(action); break;
             case DaggerfallUiActionKind.SpellReady:
             case DaggerfallUiActionKind.SpellUnready:
                 if (!opensInteraction) spellbook.ChangeSpell(action); break;
@@ -371,14 +370,9 @@ internal sealed class DaggerfallUiDispatch(DaggerfallCharacterState character, b
         playerInput.ClearPendingActions();
     }
 
-    /// <summary>What a shortcut key asks for: a panel, a save, an activation mode or a spell.</summary>
+    /// <summary>What a shortcut key asks for: a panel, a save or a spell.</summary>
     internal void ApplyShortcut(string id)
     {
-        if (id.StartsWith("activation.", StringComparison.Ordinal))
-        {
-            activation.ChangeMode(new(DaggerfallUiAction.RuleFor(DaggerfallUiActionKind.ActivationMode).Wire, Mode: id["activation.".Length..]));
-            return;
-        }
         switch (id)
         {
             case "quick-save": session.RequestSaveSlot(new(SaveSlotOperation.QuickSave)); break;

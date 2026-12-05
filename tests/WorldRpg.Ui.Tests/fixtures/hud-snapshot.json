@@ -195,91 +195,54 @@
       "id": "weapon",
       "label": "Sheathe weapon",
       "available": true,
-      "current": false,
-      "reason": null
-    },
-    {
-      "id": "mode-grab",
-      "label": "Grab",
-      "available": true,
-      "current": true,
-      "reason": null
-    },
-    {
-      "id": "mode-info",
-      "label": "Information",
-      "available": true,
-      "current": false,
-      "reason": null
-    },
-    {
-      "id": "mode-talk",
-      "label": "Talk",
-      "available": true,
-      "current": false,
-      "reason": null
-    },
-    {
-      "id": "mode-steal",
-      "label": "Steal / Lockpick",
-      "available": true,
-      "current": false,
       "reason": null
     },
     {
       "id": "spells",
       "label": "Spells",
       "available": true,
-      "current": false,
       "reason": null
     },
     {
       "id": "inventory",
       "label": "Inventory",
       "available": true,
-      "current": false,
       "reason": null
     },
     {
       "id": "character",
       "label": "Character",
       "available": true,
-      "current": false,
       "reason": null
     },
     {
       "id": "journal",
       "label": "Journal",
       "available": true,
-      "current": false,
       "reason": null
     },
     {
       "id": "map",
       "label": "Map",
       "available": true,
-      "current": false,
       "reason": null
     },
     {
       "id": "transport",
       "label": "Travel",
       "available": true,
-      "current": false,
       "reason": null
     },
     {
       "id": "rest",
       "label": "Rest",
       "available": true,
-      "current": false,
       "reason": null
     },
     {
       "id": "menu",
       "label": "Game menu",
       "available": true,
-      "current": false,
       "reason": null
     }
   ],
@@ -388,11 +351,7 @@
       },
       {
         "id": "combat",
-        "label": "Combat and activation"
-      },
-      {
-        "id": "activation",
-        "label": "Activation modes"
+        "label": "Combat and use"
       },
       {
         "id": "magic",
@@ -549,7 +508,7 @@
       {
         "id": "interact",
         "category": "combat",
-        "label": "Activate",
+        "label": "Use (crouched: pick a lock or a pocket)",
         "keys": [
           "KeyF"
         ],
@@ -691,54 +650,6 @@
         "buttonFixedReason": null
       },
       {
-        "id": "activation.steal",
-        "category": "activation",
-        "label": "Steal mode",
-        "keys": [
-          "Digit1"
-        ],
-        "fixed": false,
-        "fixedReason": null,
-        "buttons": [],
-        "buttonFixedReason": null
-      },
-      {
-        "id": "activation.grab",
-        "category": "activation",
-        "label": "Grab mode",
-        "keys": [
-          "Digit2"
-        ],
-        "fixed": false,
-        "fixedReason": null,
-        "buttons": [],
-        "buttonFixedReason": null
-      },
-      {
-        "id": "activation.info",
-        "category": "activation",
-        "label": "Information mode",
-        "keys": [
-          "Digit3"
-        ],
-        "fixed": false,
-        "fixedReason": null,
-        "buttons": [],
-        "buttonFixedReason": null
-      },
-      {
-        "id": "activation.talk",
-        "category": "activation",
-        "label": "Talk mode",
-        "keys": [
-          "Digit4"
-        ],
-        "fixed": false,
-        "fixedReason": null,
-        "buttons": [],
-        "buttonFixedReason": null
-      },
-      {
         "id": "quick-save",
         "category": "saves",
         "label": "Quick save",
@@ -837,31 +748,7 @@
     ]
   },
   "activation": {
-    "mode": "grab",
-    "label": "Grab",
-    "modes": [
-      {
-        "id": "grab",
-        "label": "Grab"
-      },
-      {
-        "id": "info",
-        "label": "Information"
-      },
-      {
-        "id": "talk",
-        "label": "Talk"
-      },
-      {
-        "id": "steal",
-        "label": "Steal / Lockpick"
-      },
-      {
-        "id": "bash",
-        "label": "Bash"
-      }
-    ],
-    "message": "Interaction mode: grab.",
+    "message": "",
     "applied": false,
     "dialogue": {
       "revision": "1",

@@ -122,7 +122,7 @@ public sealed class PromotedClassicCastIntegrationTests
         DaggerfallActivationTarget target = Assert.Single(
             session.Dialogue.NpcTargets(),
             candidate => candidate.Identity.Value == checked((ulong)greatKnightId));
-        DaggerfallActivationOutcome opened = session.Dialogue.ActivateNpc(new DaggerfallActivationSelection(DaggerfallActivationMode.Talk, target));
+        DaggerfallActivationOutcome opened = session.Dialogue.ActivateNpc(new DaggerfallActivationSelection(false, target));
         Assert.True(opened.Applied, opened.Message);
         DaggerfallDialogueView view = Assert.IsType<DaggerfallDialogueView>(session.ActivationPanel.View.Dialogue);
         Assert.Contains("Blades", view.Greeting, StringComparison.OrdinalIgnoreCase);
@@ -179,7 +179,7 @@ public sealed class PromotedClassicCastIntegrationTests
         DaggerfallActivationTarget shrikeTarget = Assert.Single(
             session.Dialogue.NpcTargets(),
             candidate => candidate.Identity.Value == checked((ulong)shrikeId));
-        DaggerfallActivationOutcome neutralTalk = session.Dialogue.ActivateNpc(new DaggerfallActivationSelection(DaggerfallActivationMode.Talk, shrikeTarget));
+        DaggerfallActivationOutcome neutralTalk = session.Dialogue.ActivateNpc(new DaggerfallActivationSelection(false, shrikeTarget));
         Assert.True(neutralTalk.Applied, neutralTalk.Message);
         DaggerfallDialogueView neutralView = Assert.IsType<DaggerfallDialogueView>(session.ActivationPanel.View.Dialogue);
         Assert.Contains("Baron Shrike", neutralView.Greeting, StringComparison.OrdinalIgnoreCase);
@@ -187,7 +187,7 @@ public sealed class PromotedClassicCastIntegrationTests
 
         // Gaining standing with his sworn enemy Lord Harth (#355) triggers Baron Shrike's rivalry warning!
         session.State.Social.ChangeFactionReputation(355, 10, DaggerfallFactionReputationChange.Direct);
-        DaggerfallActivationOutcome rivalTalk = session.Dialogue.ActivateNpc(new DaggerfallActivationSelection(DaggerfallActivationMode.Talk, shrikeTarget));
+        DaggerfallActivationOutcome rivalTalk = session.Dialogue.ActivateNpc(new DaggerfallActivationSelection(false, shrikeTarget));
         Assert.True(rivalTalk.Applied, rivalTalk.Message);
         DaggerfallDialogueView rivalView = Assert.IsType<DaggerfallDialogueView>(session.ActivationPanel.View.Dialogue);
         Assert.Contains("Lord Harth", rivalView.Greeting, StringComparison.OrdinalIgnoreCase);

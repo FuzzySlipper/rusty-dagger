@@ -174,7 +174,7 @@ public sealed class DeveloperWorldCommandsTests
 
         // From there the trainer's person screen offers training.
         DaggerfallActivationTarget target = Assert.Single(session.Dialogue.NpcTargets(), value => value.Identity.Value == checked((ulong)trainer.DurableId));
-        Assert.True(session.Dialogue.ActivateNpc(new(DaggerfallActivationMode.Talk, target)).Applied);
+        Assert.True(session.Dialogue.ActivateNpc(new(false, target)).Applied);
         Assert.Contains(session.ActivationPanel.View.Dialogue!.Services, service => service.Id == DaggerfallPersonServices.Training);
 
         // While the conversation holds the world, movement is refused and nothing moves; the conversation stays open.

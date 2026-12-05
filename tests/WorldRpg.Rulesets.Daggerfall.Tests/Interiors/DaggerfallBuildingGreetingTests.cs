@@ -28,11 +28,11 @@ public sealed class DaggerfallBuildingGreetingTests
 
         // A forced or closed shop still greets; the finest shop greets with its own resource.
         DaggerfallDungeonTextProjection fine = Assert.IsType<DaggerfallDungeonTextProjection>(
-            greeting.Present(Door, DaggerfallActivationMode.Bash, Building(GeneralStore, quality: 20), closed: true, owned: false, "town", () => DaggerfallTextContext.Empty));
+            greeting.Present(Door, DaggerfallDoorForce.Bash, Building(GeneralStore, quality: 20), closed: true, owned: false, "town", () => DaggerfallTextContext.Empty));
         Assert.Equal(266, fine.TextId);
         Assert.Equal(2UL, fine.Revision);
 
-        Assert.Equal((Door, (DaggerfallActivationMode?)DaggerfallActivationMode.Bash), greeting.TakeHeldEntry());
+        Assert.Equal((Door, (DaggerfallDoorForce?)DaggerfallDoorForce.Bash), greeting.TakeHeldEntry());
         Assert.Null(greeting.TakeHeldEntry());
     }
 
@@ -45,7 +45,7 @@ public sealed class DaggerfallBuildingGreetingTests
 
         Assert.Null(greeting.Present(Door, null, hall, closed: true, owned: false, "town", () => DaggerfallTextContext.Empty));
         Assert.Null(greeting.Present(Door, null, hall, closed: false, owned: true, "town", () => DaggerfallTextContext.Empty));
-        Assert.Null(greeting.Present(Door, DaggerfallActivationMode.Bash, hall, closed: false, owned: false, "town", () => DaggerfallTextContext.Empty));
+        Assert.Null(greeting.Present(Door, DaggerfallDoorForce.Bash, hall, closed: false, owned: false, "town", () => DaggerfallTextContext.Empty));
         Assert.Null(greeting.Present(Door, null, Building(GuildHall, quality: 10, faction: 42), closed: false, owned: false, "town", () => DaggerfallTextContext.Empty));
         Assert.Null(greeting.TakeHeldEntry());
 

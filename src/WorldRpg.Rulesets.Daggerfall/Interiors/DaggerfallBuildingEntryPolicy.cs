@@ -24,7 +24,7 @@ internal readonly record struct DaggerfallBuildingClosedNotice(bool GuildHall, i
 
 /// <summary>
 /// Whether a building's entrance admits the player now, the lock strength a locked entrance offers to
-/// lockpicking, bashing and Open, and the closed notice Information mode shows for it.
+/// lockpicking, bashing and Open, and the closed notice the use prompt shows for it.
 /// </summary>
 internal readonly record struct DaggerfallBuildingEntry(bool Unlocked, int LockValue, DaggerfallBuildingClosedNotice? Closed);
 

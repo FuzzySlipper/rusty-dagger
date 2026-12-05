@@ -8,9 +8,6 @@ using WorldRpg.Kit.World;
 
 namespace WorldRpg.Rulesets.Daggerfall.Modules.Interaction;
 
-/// <summary>The retained Daggerfall activation intent. A mode changes intent; it never starts an attack or use action.</summary>
-internal enum DaggerfallActivationMode { Grab, Info, Talk, Steal, Bash }
-
 /// <summary>The named Daggerfall owner selected by an activation query.</summary>
 /// <remarks>
 /// These are deliberately concrete rather than a string command registry. Door/container/NPC/item
@@ -42,42 +39,38 @@ internal readonly record struct DaggerfallActivationTarget(
 /// </summary>
 internal readonly record struct DaggerfallActivationReach(WorldPoint From, double Distance);
 
-/// <summary>The verbs the HUD's prompt promises: what ordinary use does to a target, worded by activation.</summary>
+/// <summary>
+/// What use would do to a target, as the HUD's prompt words it: the verb, and a line that says more about the target
+/// (a lock's difficulty, a shop's hours) where its owner has one.
+/// </summary>
+internal sealed record DaggerfallUsePrompt(string Action, string? Detail = null);
+
+/// <summary>The verbs the HUD's prompt promises: what use does to a target, worded by activation.</summary>
 internal static class DaggerfallActivationPrompt
 {
     /// <summary>
-    /// What ordinary use does to a target of this kind in this mode, as the prompt's verb, where the kind
-    /// alone decides it; null where use would be refused, so no prompt promises it. A door's verb depends
-    /// on its state, so its owner words it (<see cref="IDaggerfallDoorActivationOwner.PromptAction"/>) and this is
-    /// only its fallback.
+    /// What use does to a target of this kind, as the prompt's verb, where the kind alone decides it. A crouched use
+    /// does the ordinary thing to everything but a person and a lock, whose owners word it
+    /// (<see cref="IDaggerfallDoorActivationOwner.PromptAction"/>, <see cref="IDaggerfallNpcActivationOwner.PromptAction"/>);
+    /// this is their fallback.
     /// </summary>
-    internal static string? Action(DaggerfallActivationMode mode, DaggerfallActivationTargetKind kind) => (mode, kind) switch
+    internal static string Action(DaggerfallActivationTargetKind kind) => kind switch
     {
-        // Information names a static person and opens a conversation with a passer-by; either way it is about them.
-        (DaggerfallActivationMode.Info, DaggerfallActivationTargetKind.Npc) => "Ask about",
-        (DaggerfallActivationMode.Info, _) => "Examine",
-        // A person is not approached by force, a door does not answer talk, and a notice board is only read or examined.
-        (DaggerfallActivationMode.Bash, DaggerfallActivationTargetKind.Npc) => null,
-        (DaggerfallActivationMode.Bash, DaggerfallActivationTargetKind.NoticeBoard) => null,
-        (DaggerfallActivationMode.Steal, DaggerfallActivationTargetKind.NoticeBoard) => null,
-        (DaggerfallActivationMode.Talk, DaggerfallActivationTargetKind.Door) => null,
-        (DaggerfallActivationMode.Talk, DaggerfallActivationTargetKind.NoticeBoard) => null,
-        (DaggerfallActivationMode.Steal, DaggerfallActivationTargetKind.Door) => "Pick the lock of",
-        (DaggerfallActivationMode.Steal, DaggerfallActivationTargetKind.Npc) => "Pickpocket",
-        (DaggerfallActivationMode.Steal, _) => "Steal from",
-        (DaggerfallActivationMode.Bash, _) => "Bash",
-        (_, DaggerfallActivationTargetKind.Npc) => "Talk to",
-        (_, DaggerfallActivationTargetKind.Door) => "Open",
-        (_, DaggerfallActivationTargetKind.Portal) => "Go through",
-        (_, DaggerfallActivationTargetKind.Corpse) => "Search",
-        (_, DaggerfallActivationTargetKind.Item) => "Take",
-        (_, DaggerfallActivationTargetKind.NoticeBoard) => "Read",
+        DaggerfallActivationTargetKind.Npc => "Talk to",
+        DaggerfallActivationTargetKind.Door => "Open",
+        DaggerfallActivationTargetKind.Portal => "Go through",
+        DaggerfallActivationTargetKind.Corpse => "Search",
+        DaggerfallActivationTargetKind.Item => "Take",
+        DaggerfallActivationTargetKind.NoticeBoard => "Read",
         _ => "Open",
     };
 }
 
-/// <summary>Stable mode and target selected from one Engine perception query.</summary>
-internal sealed record DaggerfallActivationSelection(DaggerfallActivationMode Mode, DaggerfallActivationTarget Target);
+/// <summary>
+/// The target one Engine perception query selected, and whether the player used it crouched: a crouched use picks a
+/// locked lock or a person's pocket, where plain use only reports the lock or talks.
+/// </summary>
+internal sealed record DaggerfallActivationSelection(bool Covert, DaggerfallActivationTarget Target);
 
 /// <summary>Completed or explicitly refused work from the one owner for a selected target kind.</summary>
 internal sealed record DaggerfallActivationOutcome(bool Applied, string Message);
@@ -93,7 +86,7 @@ internal interface IDaggerfallDoorActivationOwner
     /// What activating this door would do now, from its own state (open or shut, locked, a building's
     /// entrance), for the HUD's prompt; null when use would do nothing. It changes nothing.
     /// </summary>
-    string? PromptAction(DaggerfallActivationSelection selection) => DaggerfallActivationPrompt.Action(selection.Mode, DaggerfallActivationTargetKind.Door);
+    DaggerfallUsePrompt? PromptAction(DaggerfallActivationSelection selection) => new(DaggerfallActivationPrompt.Action(DaggerfallActivationTargetKind.Door));
 }
 
 internal interface IDaggerfallPortalActivationOwner
@@ -111,8 +104,11 @@ internal interface IDaggerfallContainerActivationOwner
 internal interface IDaggerfallNpcActivationOwner
 {
     IEnumerable<DaggerfallActivationTarget> NpcTargets();
-    IEnumerable<DaggerfallActivationTarget> NpcTargets(DaggerfallActivationMode mode) => NpcTargets();
+    /// <summary>The people use can reach; a crouched use also reaches those it could rob.</summary>
+    IEnumerable<DaggerfallActivationTarget> NpcTargets(bool covert) => NpcTargets();
     DaggerfallActivationOutcome ActivateNpc(DaggerfallActivationSelection selection);
+    /// <summary>What activating this person would do (talk, surrender, pickpocket), for the HUD's prompt. It changes nothing.</summary>
+    DaggerfallUsePrompt? PromptAction(DaggerfallActivationSelection selection) => new(DaggerfallActivationPrompt.Action(DaggerfallActivationTargetKind.Npc));
 }
 
 internal interface IDaggerfallItemActivationOwner
@@ -152,22 +148,23 @@ internal sealed class DaggerfallActivationContributions(
     private readonly IDaggerfallNoticeBoardActivationOwner? _noticeBoard = noticeBoard;
 
     /// <summary>Every owner's targets; with <paramref name="reach"/>, an owner may leave out targets it could not select.</summary>
-    internal IEnumerable<DaggerfallActivationTarget> Targets(DaggerfallActivationMode mode = DaggerfallActivationMode.Grab, DaggerfallActivationReach? reach = null)
+    internal IEnumerable<DaggerfallActivationTarget> Targets(bool covert = false, DaggerfallActivationReach? reach = null)
     {
         foreach (DaggerfallActivationTarget target in _corpse.CorpseTargets()) yield return RequireKind(target, DaggerfallActivationTargetKind.Corpse);
         if (_door is not null) foreach (DaggerfallActivationTarget target in _door.DoorTargets(reach)) yield return RequireKind(target, DaggerfallActivationTargetKind.Door);
         if (_portal is not null) foreach (DaggerfallActivationTarget target in _portal.PortalTargets()) yield return RequireKind(target, DaggerfallActivationTargetKind.Portal);
         if (_container is not null) foreach (DaggerfallActivationTarget target in _container.ContainerTargets()) yield return RequireKind(target, DaggerfallActivationTargetKind.Container);
-        if (_npc is not null) foreach (DaggerfallActivationTarget target in _npc.NpcTargets(mode)) yield return RequireKind(target, DaggerfallActivationTargetKind.Npc);
+        if (_npc is not null) foreach (DaggerfallActivationTarget target in _npc.NpcTargets(covert)) yield return RequireKind(target, DaggerfallActivationTargetKind.Npc);
         if (_item is not null) foreach (DaggerfallActivationTarget target in _item.ItemTargets()) yield return RequireKind(target, DaggerfallActivationTargetKind.Item);
         if (_noticeBoard is not null) foreach (DaggerfallActivationTarget target in _noticeBoard.NoticeBoardTargets()) yield return RequireKind(target, DaggerfallActivationTargetKind.NoticeBoard);
     }
 
     /// <summary>What activating the selected target would do, worded by its owner; null when use would do nothing.</summary>
-    internal string? PromptAction(DaggerfallActivationSelection selection) => selection.Target.Kind switch
+    internal DaggerfallUsePrompt? PromptAction(DaggerfallActivationSelection selection) => selection.Target.Kind switch
     {
         DaggerfallActivationTargetKind.Door => _door?.PromptAction(selection),
-        _ => DaggerfallActivationPrompt.Action(selection.Mode, selection.Target.Kind),
+        DaggerfallActivationTargetKind.Npc => _npc?.PromptAction(selection),
+        _ => new(DaggerfallActivationPrompt.Action(selection.Target.Kind)),
     };
 
     internal DaggerfallActivationOutcome Activate(DaggerfallActivationSelection selection) => selection.Target.Kind switch
@@ -197,10 +194,13 @@ internal sealed class DaggerfallActivationModule(InteractionTargetingService tar
     private readonly DaggerfallLootInteractionTuning _reach = (reach ?? throw new ArgumentNullException(nameof(reach))).Validate();
     private readonly DaggerfallActivationContributions _contributions = contributions ?? throw new ArgumentNullException(nameof(contributions));
 
-    internal DaggerfallActivationMode Mode { get; private set; } = DaggerfallActivationMode.Grab;
     internal InteractionTargetingEvidence? LastEvidence => _targeting.LastEvidence;
 
-    internal IEnumerable<DaggerfallActivationTarget> InspectTargets() => _contributions.Targets(Mode);
+    /// <summary>Whether the player uses things covertly now: crouched, use picks locks and pockets.</summary>
+    internal static bool Covert(PlayerControlState control) => control.Motion.Stance == CharacterStance.Crouched;
+
+    /// <summary>The targets plain use reaches, for inspection.</summary>
+    internal IEnumerable<DaggerfallActivationTarget> InspectTargets() => _contributions.Targets();
 
     internal WorldInteractionReadout? Inspect(EntityId player, PlayerControlState control, LookReceipt look) =>
         control.Position is WorldPoint ? CreateInspection(player, control, look).Inspect() : null;
@@ -212,30 +212,23 @@ internal sealed class DaggerfallActivationModule(InteractionTargetingService tar
     internal DaggerfallActivationTarget? FocusedTarget(EntityId player, PlayerControlState control, LookReceipt look)
     {
         if (control.Position is not WorldPoint position) return null;
-        DaggerfallActivationTarget[] targets = [.. _contributions.Targets(Mode, new(position, _reach.MaximumDistance))];
+        DaggerfallActivationTarget[] targets = [.. _contributions.Targets(Covert(control), new(position, _reach.MaximumDistance))];
         if (CreateInspection(player, control, look, targets).Preview(0).Selected is not { } selected) return null;
         foreach (DaggerfallActivationTarget target in targets)
             if (target.QueryIdentity == selected.Id) return target;
         return null;
     }
 
-    /// <summary>What use would do to the target, worded by the owner of its kind in the current mode.</summary>
-    internal string? PromptAction(DaggerfallActivationTarget target) => _contributions.PromptAction(new(Mode, target));
+    /// <summary>What use would do to the target, worded by the owner of its kind, crouched or not.</summary>
+    internal DaggerfallUsePrompt? PromptAction(DaggerfallActivationTarget target, PlayerControlState control) =>
+        _contributions.PromptAction(new(Covert(control), target));
 
     internal WorldInteraction CreateInspection(EntityId player, PlayerControlState control, LookReceipt look) =>
-        CreateInspection(player, control, look, _contributions.Targets(Mode));
+        CreateInspection(player, control, look, _contributions.Targets(Covert(control)));
 
     private WorldInteraction CreateInspection(EntityId player, PlayerControlState control, LookReceipt look, IEnumerable<DaggerfallActivationTarget> targets) =>
         _targeting.CreateInspection(player, control.Position ?? throw new InvalidOperationException("Interaction inspection requires a player position."), look.Forward,
             _reach.MaximumDistance, _reach.MinimumFacingCosine, targets.Select(target => target.ToKitCandidate()));
-
-    internal bool ChangeMode(DaggerfallActivationMode mode)
-    {
-        if (!Enum.IsDefined(mode)) throw new ArgumentOutOfRangeException(nameof(mode));
-        if (Mode == mode) return false;
-        Mode = mode;
-        return true;
-    }
 
     internal DaggerfallActivationOutcome Activate(
         EntityId player,
@@ -243,7 +236,8 @@ internal sealed class DaggerfallActivationModule(InteractionTargetingService tar
         LookReceipt look)
     {
         ArgumentNullException.ThrowIfNull(control);
-        DaggerfallActivationTarget[] declared = _contributions.Targets(Mode).ToArray();
+        bool covert = Covert(control);
+        DaggerfallActivationTarget[] declared = _contributions.Targets(covert).ToArray();
         Dictionary<DurableIdentityReference, DaggerfallActivationTarget> byIdentity = declared
             .GroupBy(target => target.Identity)
             .ToDictionary(group => group.Key, group => group.Single());
@@ -259,7 +253,7 @@ internal sealed class DaggerfallActivationModule(InteractionTargetingService tar
             {
                 if (!byIdentity.TryGetValue(candidate.Identity, out DaggerfallActivationTarget target))
                     return new(false, "The selected target is no longer available.");
-                outcome = _contributions.Activate(new DaggerfallActivationSelection(Mode, target));
+                outcome = _contributions.Activate(new DaggerfallActivationSelection(covert, target));
                 return new(outcome.Applied, outcome.Message);
             });
         return outcome ?? new(false, use.Reason == InteractionReason.NoCandidate

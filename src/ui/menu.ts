@@ -92,8 +92,6 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
   // Unresolved text symbols are developer diagnostics: they are listed in the composition
   // diagnostics panel, never in the conversation, quest message or summoning text the player reads.
   const textDiagnostics = shell.querySelector<HTMLElement>('.dagger-text-diagnostics')!;
-  const activationMode = shell.querySelector<HTMLSelectElement>('.dagger-activation-mode')!;
-  activationMode.addEventListener('change', () => send({ action: 'activation-mode', mode: activationMode.value }));
 
   const inventoryRoot = shell.querySelector<HTMLElement>('.dagger-inventory-root')!;
   const inventoryView = mountInventory(inventoryRoot, send, host.register);
@@ -563,14 +561,6 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
       helpView.update(isHelpPages(value.help) ? value.help : [], value.controls ?? null, value.inputDevice ?? 'keyboard',
         isTutorial(value.tutorial) ? value.tutorial : null);
       if (value.controls) settingsView.update(value.controls, host.uiScale());
-      // The modes and their names are the ruleset's, so the menu's choice and the HUD's indicator agree.
-      const modes = value.activation?.modes ?? [];
-      if (modes.length > 0) redraw(activationMode, JSON.stringify(modes), () => activationMode.replaceChildren(...modes.map(mode => {
-        const option = document.createElement('option'); option.value = mode.id; option.textContent = mode.label; return option;
-      })));
-      if (value.activation) activationMode.value = value.activation.mode;
-      // The selector lives in the menu, which the product reports as modal, so it serves both.
-      activationMode.disabled = value.mode !== 'playing' && value.mode !== 'modal';
       if (isSaveSlots(value.saveSlots)) { saveSlots = value.saveSlots; redrawSaveSlots(); }
       redraw(composition, JSON.stringify(value.composition), () => composition.replaceChildren(...diagnosticRows(value.composition)));
       if (menu.open) scrollbar.update();

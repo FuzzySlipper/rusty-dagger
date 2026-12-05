@@ -53,7 +53,7 @@ internal sealed class DaggerfallBuildingEntrance(
     /// What entering through an exterior door comes to: null for a door that enters no building; otherwise a refusal,
     /// the greeting first (unless <paramref name="skipGreeting"/>), or the interior with the crime entering it would be.
     /// </summary>
-    internal DaggerfallBuildingEntryPlan? Plan(DaggerfallDoorRuntime doors, DaggerfallRdbDoorId door, DaggerfallActivationMode? forceMode,
+    internal DaggerfallBuildingEntryPlan? Plan(DaggerfallDoorRuntime doors, DaggerfallRdbDoorId door, DaggerfallDoorForce? force,
         bool skipGreeting, DaggerfallWorldProfileKey active, DaggerfallSiteProfiles profiles)
     {
         if (doors.ExteriorBuildingOf(door) is not { } building) return null;
@@ -67,25 +67,25 @@ internal sealed class DaggerfallBuildingEntrance(
         // The building's door identity is a 64-bit resource hash; a crime names its owner by a positive id, so the
         // hash keeps its low 63 bits (and is never zero).
         long owner = Math.Max(1L, (long)(doors.IdentityOf(door).Value & long.MaxValue));
-        bool forced = forceMode is not null;
+        bool forced = force is not null;
         bool owned = ownsInterior(interior);
         // Walking in while the building's own entry rule holds it shut is trespass; an entrance the rule
         // opens (its hours, a guild's standing, a quest) is not.
         bool closed = !(Door(doors, door, active.Site)?.Entry.Unlocked
             ?? DaggerfallBuildingEntryPolicy.IsOpenHour(interior.BuildingType, time.Calendar.Hour));
-        if (!skipGreeting && Greeting(doors, door, forceMode, closed, owned, active) is { } greeting)
+        if (!skipGreeting && Greeting(doors, door, force, closed, owned, active) is { } greeting)
             return new(new DaggerfallActivationOutcome(true, "Read the greeting before entering."), greeting);
         bool trespass = !owned && closed && interior.BuildingType is >= 0 and <= 23;
         return new(null, Destination: destination, Inside: inside, Crime: !owned && (forced || trespass) ? (owner, region) : null);
     }
 
     /// <summary>The entry a read greeting held, now released to go ahead; null when none was held.</summary>
-    internal (DaggerfallRdbDoorId Door, DaggerfallActivationMode? ForceMode)? TakeHeldEntry() => greeting.TakeHeldEntry();
+    internal (DaggerfallRdbDoorId Door, DaggerfallDoorForce? Force)? TakeHeldEntry() => greeting.TakeHeldEntry();
 
     private DaggerfallDungeonTextProjection? Greeting(DaggerfallDoorRuntime doors, DaggerfallRdbDoorId door,
-        DaggerfallActivationMode? forceMode, bool closed, bool owned, DaggerfallWorldProfileKey active) =>
+        DaggerfallDoorForce? force, bool closed, bool owned, DaggerfallWorldProfileKey active) =>
         TryBuilding(doors, door, active.Site, out var building)
-            ? greeting.Present(door, forceMode, building, closed, owned, active.LogicalId, textContext)
+            ? greeting.Present(door, force, building, closed, owned, active.LogicalId, textContext)
             : null;
 
     /// <summary>The placed building an exterior door enters, when the active site's record carries it.</summary>

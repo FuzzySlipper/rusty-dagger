@@ -6,39 +6,17 @@ using WorldRpg.Rulesets.Daggerfall.Presentation;
 namespace WorldRpg.Rulesets.Daggerfall;
 
 /// <summary>
-/// Activation and the conversation as the player sees them: the mode action, the conversation's actions, and the view
+/// Activation and the conversation as the player sees them: the conversation's actions, and the view
 /// the HUD draws, which is the activation view with the conversation's page and the services this person offers.
 /// </summary>
-/// <param name="view">The activation view's state: mode, outcome and the conversation's page.</param>
+/// <param name="view">The activation view's state: the outcome and the conversation's page.</param>
 /// <param name="dialogue">The conversation the player is in, which activation rebuilds with each site.</param>
 /// <param name="building">The interior building the player stands in.</param>
-internal sealed class DaggerfallActivationPanel(DaggerfallActivationPresentation view, DaggerfallActivation activation,
+internal sealed class DaggerfallActivationPanel(DaggerfallActivationPresentation view,
     Func<DaggerfallDialogueService?> dialogue, DaggerfallBanking banking, DaggerfallEffectLifecycle effects,
     DaggerfallSkillTrainingService training, DaggerfallTavernService tavern, Func<DaggerfallInteriorBuilding?> building,
-    DaggerfallEconomyPanels economy, DaggerfallSpellbookPanel spellbook, DaggerfallServiceCounter counter,
-    PresentationState presentation)
+    DaggerfallEconomyPanels economy, DaggerfallSpellbookPanel spellbook, DaggerfallServiceCounter counter)
 {
-    /// <summary>Consumes one parsed mode action; it does not turn into a world activation.</summary>
-    internal bool ChangeMode(DaggerfallPlayerUiAction action)
-    {
-        if (action.Kind != DaggerfallUiActionKind.ActivationMode || action.Mode is null || activation.Module is null) return false;
-        DaggerfallActivationMode mode = action.Mode switch
-        {
-            "grab" => DaggerfallActivationMode.Grab,
-            "info" => DaggerfallActivationMode.Info,
-            "talk" => DaggerfallActivationMode.Talk,
-            "steal" => DaggerfallActivationMode.Steal,
-            "lockpick" => DaggerfallActivationMode.Steal,
-            "bash" => DaggerfallActivationMode.Bash,
-            _ => throw new InvalidOperationException($"Parsed activation mode '{action.Mode}' is not declared."),
-        };
-        if (mode != DaggerfallActivationMode.Talk) dialogue()?.Close();                          // Dialogue
-        activation.ChangeMode(mode);                                                              // Interiors
-        view.SetMode(mode);
-        presentation.SetOutcome(view.View.Message);
-        return true;
-    }
-
     /// <summary>The conversation's actions: each reads its revision and asks Dialogue's owner.</summary>
     internal bool ApplyDialogue(DaggerfallPlayerUiAction action)
     {

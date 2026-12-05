@@ -74,7 +74,7 @@ public sealed class HouseholdMourningAndShopContinuityTests
         DaggerfallActivationTarget talkTarget = Assert.Single(
             session.Dialogue.NpcTargets(),
             candidate => checked((long)candidate.Identity.Value) == grievingKinId);
-        DaggerfallActivationOutcome opened = session.Dialogue.ActivateNpc(new(DaggerfallActivationMode.Talk, talkTarget));
+        DaggerfallActivationOutcome opened = session.Dialogue.ActivateNpc(new(false, talkTarget));
         Assert.True(opened.Applied, opened.Message);
         DaggerfallDialogueView view = Assert.IsType<DaggerfallDialogueView>(session.ActivationPanel.View.Dialogue);
         Assert.Contains("mourning", view.Greeting, StringComparison.OrdinalIgnoreCase);
@@ -83,7 +83,7 @@ public sealed class HouseholdMourningAndShopContinuityTests
         DaggerfallActivationTarget barkTarget = Assert.Single(
             session.Dialogue.NpcTargets(),
             candidate => checked((long)candidate.Identity.Value) == barkingKinId);
-        DaggerfallActivationOutcome barked = session.Dialogue.ActivateNpc(new(DaggerfallActivationMode.Talk, barkTarget));
+        DaggerfallActivationOutcome barked = session.Dialogue.ActivateNpc(new(false, barkTarget));
         Assert.True(barked.Applied, barked.Message);
         Assert.Contains("mourning", barked.Message, StringComparison.OrdinalIgnoreCase);
 
@@ -191,7 +191,7 @@ public sealed class HouseholdMourningAndShopContinuityTests
         DaggerfallActivationTarget heirTarget = Assert.Single(
             restored.Dialogue.NpcTargets(),
             candidate => checked((long)candidate.Identity.Value) == survivingKinId);
-        DaggerfallActivationOutcome opened = restored.Dialogue.ActivateNpc(new(DaggerfallActivationMode.Talk, heirTarget));
+        DaggerfallActivationOutcome opened = restored.Dialogue.ActivateNpc(new(false, heirTarget));
         Assert.True(opened.Applied, opened.Message);
         DaggerfallDialogueView heirView = Assert.IsType<DaggerfallDialogueView>(restored.ActivationPanel.View.Dialogue);
         Assert.Contains("taken over the counter", heirView.Greeting, StringComparison.OrdinalIgnoreCase);
@@ -262,7 +262,7 @@ public sealed class HouseholdMourningAndShopContinuityTests
         DaggerfallActivationTarget repTarget = Assert.Single(
             session.Dialogue.NpcTargets(),
             candidate => checked((long)candidate.Identity.Value) == replacementId);
-        DaggerfallActivationOutcome opened = session.Dialogue.ActivateNpc(new(DaggerfallActivationMode.Talk, repTarget));
+        DaggerfallActivationOutcome opened = session.Dialogue.ActivateNpc(new(false, repTarget));
         Assert.True(opened.Applied, opened.Message);
         DaggerfallDialogueView repView = Assert.IsType<DaggerfallDialogueView>(session.ActivationPanel.View.Dialogue);
         Assert.Contains("town appointed me", repView.Greeting, StringComparison.OrdinalIgnoreCase);
@@ -306,7 +306,7 @@ public sealed class HouseholdMourningAndShopContinuityTests
         DaggerfallActivationTarget coverTarget = Assert.Single(
             session.Dialogue.NpcTargets(),
             candidate => checked((long)candidate.Identity.Value) == coverId);
-        DaggerfallActivationOutcome opened = session.Dialogue.ActivateNpc(new(DaggerfallActivationMode.Talk, coverTarget));
+        DaggerfallActivationOutcome opened = session.Dialogue.ActivateNpc(new(false, coverTarget));
         Assert.True(opened.Applied, opened.Message);
         DaggerfallDialogueView coverView = Assert.IsType<DaggerfallDialogueView>(session.ActivationPanel.View.Dialogue);
         Assert.Contains("minding the counter", coverView.Greeting, StringComparison.OrdinalIgnoreCase);

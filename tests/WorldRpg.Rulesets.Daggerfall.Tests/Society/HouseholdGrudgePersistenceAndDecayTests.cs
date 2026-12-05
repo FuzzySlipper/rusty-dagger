@@ -222,7 +222,7 @@ public sealed class HouseholdGrudgePersistenceAndDecayTests
             session.Dialogue.NpcTargets(),
             candidate => checked((long)candidate.Identity.Value) == watchmanId);
         DaggerfallActivationOutcome opened = session.Dialogue.ActivateNpc(
-            new DaggerfallActivationSelection(DaggerfallActivationMode.Talk, guardTarget));
+            new DaggerfallActivationSelection(false, guardTarget));
         Assert.True(opened.Applied, opened.Message);
         DaggerfallDialogueView view1 = Assert.IsType<DaggerfallDialogueView>(session.ActivationPanel.View.Dialogue);
         Assert.Contains(view1.Topics, t => t.Id == $"denounce-holder:{ordinaryMemberId}");

@@ -47,7 +47,7 @@ internal sealed record DaggerfallRdbDoorDefinition(
     /// The source interaction surface admitted with this door.  Interior and dungeon action doors
     /// retain the interior formulas; RMB building doors are admitted as exterior doors by the
     /// normalized profile reader.  Keeping this beside the canonical definition prevents each
-    /// caller from guessing the surface from activation mode or source name.
+    /// caller from guessing the surface from the use target or source name.
     /// </summary>
     internal DaggerfallLockInteractionSurface LockSurface { get; init; } = DaggerfallLockInteractionSurface.Interior;
     /// <summary>

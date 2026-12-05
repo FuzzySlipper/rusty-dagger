@@ -415,7 +415,7 @@ public sealed class IntroductionsAndVouchingTests
             session.Dialogue.NpcTargets(),
             t => checked((long)t.Identity.Value) == npcId);
         DaggerfallActivationOutcome opened = session.Dialogue.ActivateNpc(
-            new DaggerfallActivationSelection(DaggerfallActivationMode.Talk, target));
+            new DaggerfallActivationSelection(false, target));
         Assert.True(opened.Applied, opened.Message);
     }
 

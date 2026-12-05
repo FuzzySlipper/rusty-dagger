@@ -189,13 +189,13 @@ public sealed class SceneClutterAndCrowdTests
             Precedence: 1,
             Label: "clutter-person");
         DaggerfallActivationOutcome noneOutcome = session.Dialogue.ActivateNpc(
-            new DaggerfallActivationSelection(DaggerfallActivationMode.Talk, syntheticNoneTarget));
+            new DaggerfallActivationSelection(false, syntheticNoneTarget));
         Assert.False(noneOutcome.Applied);
         Assert.Null(session.Dialogue.CurrentNpc());
 
         // AmbientBark emits an authored pack bark line (matching region/climate/role) and marks Met without opening the dialogue modal.
         DaggerfallActivationOutcome barkOutcome = session.Dialogue.ActivateNpc(
-            new DaggerfallActivationSelection(DaggerfallActivationMode.Talk, barkTarget));
+            new DaggerfallActivationSelection(false, barkTarget));
         Assert.True(barkOutcome.Applied);
         Assert.Contains("\"", barkOutcome.Message, StringComparison.Ordinal);
         DaggerfallPeopleBarks barks = TestPayload.Definitions.People.Barks;
@@ -209,7 +209,7 @@ public sealed class SceneClutterAndCrowdTests
 
         // FullDialogue opens the conversation modal.
         DaggerfallActivationOutcome talkOutcome = session.Dialogue.ActivateNpc(
-            new DaggerfallActivationSelection(DaggerfallActivationMode.Talk, talkTarget));
+            new DaggerfallActivationSelection(false, talkTarget));
         Assert.True(talkOutcome.Applied);
         Assert.NotNull(session.Dialogue.CurrentNpc());
         Assert.Equal(talkId, session.Dialogue.CurrentNpc()!.DurableId);
@@ -388,7 +388,7 @@ public sealed class SceneClutterAndCrowdTests
 
             // Open dialogue with a real Charing townsperson and ask the real "referral" topic.
             DaggerfallActivationOutcome opened = first.Dialogue.ActivateNpc(
-                new DaggerfallActivationSelection(DaggerfallActivationMode.Talk, charingSpeaker));
+                new DaggerfallActivationSelection(false, charingSpeaker));
             Assert.True(opened.Applied);
             DaggerfallDialogueView openingView = Assert.IsType<DaggerfallDialogueView>(first.ActivationPanel.View.Dialogue);
             Assert.Contains(openingView.Topics, topic => topic.Id == "referral");
@@ -461,7 +461,7 @@ public sealed class SceneClutterAndCrowdTests
                 reloaded.Dialogue.NpcTargets(),
                 t => (long)t.Identity.Value == expectedMaraId);
             DaggerfallActivationOutcome barkOutcome = reloaded.Dialogue.ActivateNpc(
-                new DaggerfallActivationSelection(DaggerfallActivationMode.Talk, maraTarget));
+                new DaggerfallActivationSelection(false, maraTarget));
             Assert.True(barkOutcome.Applied);
             Assert.Contains(referredContactName, barkOutcome.Message, StringComparison.Ordinal);
             Assert.Contains(expectedSummary, barkOutcome.Message, StringComparison.Ordinal);

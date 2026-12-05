@@ -12,7 +12,7 @@ namespace WorldRpg.Rulesets.Daggerfall;
 
 /// <summary>The current corpse owner composed into the activation seam.</summary>
 /// <param name="corpses">The bodies that hold loot, by actor id.</param>
-/// <param name="containerName">What a body's loot window names it.</param>
+/// <param name="containerName">What a body's loot window names it, which the prompt names as its remains.</param>
 /// <param name="sightPoint">Where a body is sighted and reached.</param>
 /// <param name="open">Opens a body's loot window and says what it holds (UiProjection's).</param>
 internal sealed class DaggerfallCorpseActivationOwner(
@@ -33,18 +33,14 @@ internal sealed class DaggerfallCorpseActivationOwner(
             actor.Actor.Entity,
             checked((ulong)actorId),
             sightPoint(actor),
-            Precedence: 4);
+            Precedence: 4,
+            Label: $"the remains of {containerName(actorId)}");
         }
     }
 
     public DaggerfallActivationOutcome ActivateCorpse(DaggerfallActivationSelection selection)
     {
         long actorId = checked((long)selection.Target.Identity.Value);
-        if (selection.Mode == DaggerfallActivationMode.Info)
-            return new(true, $"You see the remains of {containerName(actorId)}.");
-        if (selection.Mode == DaggerfallActivationMode.Bash)
-            return new(false, "Bash requires a door.");
-
         return open(actorId);
     }
 }
@@ -80,10 +76,6 @@ internal sealed class DaggerfallPortalActivationOwner : IDaggerfallPortalActivat
     {
         if (!_byIdentity.TryGetValue(selection.Target.Identity.Value, out DaggerfallSitePortal? portal))
             return new(false, "That entrance is no longer available.");
-        if (selection.Mode == DaggerfallActivationMode.Info) return new(true, "You see an entrance.");
-        if (selection.Mode is DaggerfallActivationMode.Bash or DaggerfallActivationMode.Steal)
-            return new(false, "That entrance cannot be forced.");
-        if (selection.Mode == DaggerfallActivationMode.Talk) return new(false, "The entrance does not answer.");
         try
         {
             return _transition(_resolveDestination(portal.DestinationLogicalProfile), portal)
@@ -115,12 +107,6 @@ internal sealed class DaggerfallGroundActivationOwner(Func<IEnumerable<Daggerfal
     public DaggerfallActivationOutcome ActivateContainer(DaggerfallActivationSelection selection)
     {
         long id = checked((long)selection.Target.Identity.Value);
-        if (selection.Mode == DaggerfallActivationMode.Info)
-            return new(true, targets().Single(value => value.Id == id).PropertyPlacement is null ? "You see dropped items." : "You see furniture you can search.");
-        if (selection.Mode == DaggerfallActivationMode.Bash)
-            return new(false, "Bash requires a door.");
-        if (selection.Mode == DaggerfallActivationMode.Talk)
-            return new(false, "There is no one to talk to here.");
         return open(id);
     }
 }
@@ -157,14 +143,6 @@ internal sealed class DaggerfallNoticeBoardActivationOwner(
             .FirstOrDefault(value => value.Identity == selection.Target.Identity);
         if (match.Board is null)
             return new(false, "That notice board is no longer available here.");
-        if (selection.Mode == DaggerfallActivationMode.Info)
-            return new(true, $"You see the {match.Board.Label}, posted with public notices and leads.");
-        if (selection.Mode == DaggerfallActivationMode.Bash)
-            return new(false, "The notice board is not a door.");
-        if (selection.Mode == DaggerfallActivationMode.Steal)
-            return new(false, "Nothing on the notice board needs stealing — read it to take a posted lead.");
-        if (selection.Mode == DaggerfallActivationMode.Talk)
-            return new(false, "The notice board does not answer.");
         return _open(match.Board.Label);
     }
 }

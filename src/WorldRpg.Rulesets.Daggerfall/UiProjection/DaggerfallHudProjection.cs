@@ -213,7 +213,7 @@ internal sealed class DaggerfallHudProjection(IUiService ui, IReadOnlyList<Dagge
                 ("interaction", builder.String(mode == ProductMode.Modal ? "modal" : mode == ProductMode.Playing ? "aiming" : "held")),
                 ("heading", builder.String(DaggerfallCompass.Word(controls.YawRadians))))),
             ("radial", builder.Array(frame.Radial.Select(command => builder.Object(("id", builder.String(command.Id)),
-                ("label", builder.String(command.Label)), ("available", builder.Boolean(command.Available)), ("current", builder.Boolean(command.Current)),
+                ("label", builder.String(command.Label)), ("available", builder.Boolean(command.Available)),
                 ("reason", command.Reason is { } reason ? builder.String(reason) : builder.Null()))).ToArray())),
             ("weapon", frame.Weapon is not { } weapon ? builder.Null() : builder.Object(
                 ("drawn", builder.Boolean(weapon.Drawn)), ("name", builder.String(weapon.Name)),
@@ -223,7 +223,8 @@ internal sealed class DaggerfallHudProjection(IUiService ui, IReadOnlyList<Dagge
                 ("state", builder.String(readout.State)),
                 ("refusal", readout.Refusal is { } refusal ? builder.String(refusal) : builder.Null()))),
             ("prompt", frame.Prompt is not { } prompt ? builder.Null() : builder.Object(
-                ("action", builder.String(prompt.Action)), ("target", builder.String(prompt.Target)))),
+                ("action", builder.String(prompt.Action)), ("target", builder.String(prompt.Target)),
+                ("detail", prompt.Detail is { } detail ? builder.String(detail) : builder.Null()))),
             // Status rows come from the owners that publish them rather than from this projection
             // guessing what an effect, an escort or a quest wants to say.
             ("slots", builder.Array(slots.Read().Select(slot => builder.Object(
@@ -273,10 +274,6 @@ internal sealed class DaggerfallHudProjection(IUiService ui, IReadOnlyList<Dagge
         if (controlSettings is not null)
             fields = [.. fields, ("controls", Controls(builder, controlSettings, controlDiagnostic, RefreshedArt, controlSettings.ControllerButtons(PadActions)))];
         if (activation is not null) fields = [.. fields, ("activation", builder.Object(
-            ("mode", builder.String(activation.Mode)),
-            ("label", builder.String(DaggerfallHudText.ModeLabel(activation.Mode))),
-            ("modes", builder.Array(DaggerfallHudText.ActivationModes.Select(row => builder.Object(
-                ("id", builder.String(row.Id)), ("label", builder.String(row.Label)))).ToArray())),
             ("message", builder.String(activation.Message)),
             ("applied", builder.Boolean(activation.Applied)),
             ("dialogue", activation.Dialogue is null ? builder.Null() : Dialogue(builder, activation.Dialogue))))];

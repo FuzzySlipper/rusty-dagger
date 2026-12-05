@@ -271,7 +271,7 @@ public sealed class SourceBackedGuildBankSessionTests
         DaggerfallActivationTarget target = Assert.Single(session.Dialogue.NpcTargets(),
             value => value.Identity.Value == checked((ulong)npc.DurableId));
         DaggerfallActivationOutcome outcome = session.Dialogue.ActivateNpc(
-            new(DaggerfallActivationMode.Talk, target));
+            new(false, target));
         Assert.True(outcome.Applied, outcome.Message);
     }
 

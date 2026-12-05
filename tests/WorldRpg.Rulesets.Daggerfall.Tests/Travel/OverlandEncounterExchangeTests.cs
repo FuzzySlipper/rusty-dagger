@@ -477,7 +477,7 @@ public sealed class OverlandEncounterExchangeTests
     {
         DaggerfallActivationTarget target = Assert.Single(session.Dialogue.NpcTargets(),
             t => t.Identity.Value == checked((ulong)npcId));
-        DaggerfallActivationOutcome opened = session.Dialogue.ActivateNpc(new(DaggerfallActivationMode.Talk, target));
+        DaggerfallActivationOutcome opened = session.Dialogue.ActivateNpc(new(false, target));
         Assert.True(opened.Applied, $"Failed to open dialogue with NPC {npcId}: {opened.Message}");
         return session.ActivationPanel.View.Dialogue;
     }

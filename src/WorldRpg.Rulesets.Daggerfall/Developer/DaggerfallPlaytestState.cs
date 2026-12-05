@@ -179,7 +179,8 @@ internal sealed class DaggerfallPlaytestState(DaggerfallPlayerControls controls,
         else w.WriteNull("lastCombatEvent");
         if (LastUseStep is { } useStep) w.WriteString("lastUseStep", useStep.ToString()); else w.WriteNull("lastUseStep");
         w.WriteString("attackTiming", "Bounded observation window from current equipment, live speed, longest eligible strike and cooldown; inspect again for recovery.");
-        w.WriteString("activationMode", activation.Mode.ToString());
+        if (activation.Aimed is { } aimed) w.WriteString("usePrompt", $"{aimed.Prompt.Action} {aimed.Target.Label ?? aimed.Target.Kind.ToString()}");
+        else w.WriteNull("usePrompt");
         w.WriteString("interactionMessage", activationPanel.View.Message);
         w.WriteString("lastInteractionRefusal", LastUseRefusal);
         if (loot.Read() is { } open)

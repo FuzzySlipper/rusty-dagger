@@ -424,7 +424,7 @@ public sealed class RoadGuardCombatTests
         // Open dialogue with the Road Guard and unequip every equipped item through the retainer equipment UI owner.
         DaggerfallActivationTarget guardTarget = session.Dialogue.NpcTargets()
             .First(t => checked((long)t.Identity.Value) == guardNpc.DurableId);
-        Assert.True(session.Dialogue.ActivateNpc(new(DaggerfallActivationMode.Talk, guardTarget)).Applied);
+        Assert.True(session.Dialogue.ActivateNpc(new(false, guardTarget)).Applied);
         while (session.RetainerExchange.Read() is { } retainerView)
         {
             DaggerfallRetainerItemView? equipped = retainerView.RetainerItems.FirstOrDefault(i => i.CanUnequip);

@@ -244,7 +244,7 @@ public sealed class GuildDialogueSessionTests
     private static void Open(DaggerfallSession session, DaggerfallNpc npc)
     {
         var target = session.Dialogue.NpcTargets().Single(value => value.Identity.Value == (ulong)npc.DurableId);
-        var result = session.Dialogue.ActivateNpc(new(DaggerfallActivationMode.Talk, target));
+        var result = session.Dialogue.ActivateNpc(new(false, target));
         Assert.True(result.Applied, result.Message);
     }
     private void Ask(DaggerfallSession session, string topic, string? key = null) => Submit(session,

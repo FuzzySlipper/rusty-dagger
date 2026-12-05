@@ -622,6 +622,8 @@ internal sealed partial class DaggerfallSession
         DaggerfallConcealmentEffects.Publish(State.Effects, DaggerfallActorIdentity.PlayerEntityId, Slots);   // Magic
         DaggerfallDoorMagicEffects.Publish(State.Effects, DaggerfallActorIdentity.PlayerEntityId, Slots);     // Magic
         _appearance.RetireUnavailableMagic(State.Actors, State.ItemInstances.ContainsUnique);    // Scene
+        Activation.Aim(_mode == ProductMode.Playing && !_interactions.HoldsWorldOpen
+            ? _input.ResolveCurrentLook(State.PlayerControl) : null);                              // Interiors: the prompt's target, its building discovered
         HudFrames.Publish(new DaggerfallHudSession(_mode, _newGameInitialized, LatestPanelRequest, _saveSlots, _saveSlotDiagnostic, _bundleChoice.Offered,
             _quit.View(_mode, _playSeconds)));   // UiProjection
         _appearance.UpdateRightHandEquipment(State.Equipment.Read(), State.WeaponDrawn);         // Scene
@@ -791,10 +793,10 @@ internal sealed partial class DaggerfallSession
     /// building is entered (on the loading screen when slow work is staged) and only an accepted entry reports the
     /// break-in or trespass. Null for a door that enters no building.
     /// </summary>
-    private DaggerfallActivationOutcome? EnterExteriorBuilding(DaggerfallRdbDoorId door, DaggerfallActivationMode? forceMode, bool skipGreeting)
+    private DaggerfallActivationOutcome? EnterExteriorBuilding(DaggerfallRdbDoorId door, DaggerfallDoorForce? force, bool skipGreeting)
     {
         DaggerfallSiteProfiles profiles = _sites.Profiles ?? throw new InvalidOperationException("Site profiles have not been admitted.");
-        if (Entrance.Plan(_doors, door, forceMode, skipGreeting, _activeProfileKey, profiles) is not { } plan) return null;   // Interiors
+        if (Entrance.Plan(_doors, door, force, skipGreeting, _activeProfileKey, profiles) is not { } plan) return null;   // Interiors
         if (plan.Greeting is { } greeting) DungeonText.Greet(greeting);                          // Text
         if (plan.Outcome is { } said) return said;
         var witnesses = plan.Crime is not null ? Crimes.QueryWitnesses() : DaggerfallCrimeWitnessEvidence.NotQueried;   // Society
@@ -810,13 +812,13 @@ internal sealed partial class DaggerfallSession
             StageWorldChange($"Entering {place}", [new($"Entering {place}", () =>
             {
                 if (!_sites.TryEnterBuilding(plan.Destination, landing)) Presentation.SetOutcome("The building entrance cannot be used.");   // Interiors, its line UiProjection
-                else if (plan.Crime is { } crime) Crimes.ReportEntry(crime.Owner, crime.Region, forceMode, witnesses, victim, capturedWitnesses);   // Society
+                else if (plan.Crime is { } crime) Crimes.ReportEntry(crime.Owner, crime.Region, force, witnesses, victim, capturedWitnesses);   // Society
             })], error => error.Message);
             return new(true, "You pass through the building entrance.");
         }
         if (!_sites.TryEnterBuilding(plan.Destination, landing))                                  // Interiors
             return new(false, "The building entrance cannot be used.");
-        if (plan.Crime is { } entered) Crimes.ReportEntry(entered.Owner, entered.Region, forceMode, witnesses, victim, capturedWitnesses);   // Society
+        if (plan.Crime is { } entered) Crimes.ReportEntry(entered.Owner, entered.Region, force, witnesses, victim, capturedWitnesses);   // Society
         return new(true, "You pass through the building entrance.");
     }
 
@@ -825,7 +827,7 @@ internal sealed partial class DaggerfallSession
     {
         var held = Entrance.TakeHeldEntry();                                                      // Interiors
         DungeonText.CloseGreeting();                                                              // Text
-        if (held is { } entry && EnterExteriorBuilding(entry.Door, entry.ForceMode, skipGreeting: true) is { } result)
+        if (held is { } entry && EnterExteriorBuilding(entry.Door, entry.Force, skipGreeting: true) is { } result)
             Presentation.SetOutcome(result.Message);                                              // UiProjection
     }
 
@@ -854,9 +856,9 @@ internal sealed partial class DaggerfallSession
     }
 
     /// <summary>A pick or a bash on a door's lock: the lock, what it means to the law, then the incident's notice.</summary>
-    private DaggerfallActivationOutcome ForceLock(DaggerfallRdbDoorId door, DaggerfallActivationMode mode)
+    private DaggerfallActivationOutcome ForceLock(DaggerfallRdbDoorId door, DaggerfallDoorForce force)
     {
-        DaggerfallLockAttempt attempt = Locks.Force(_doors, door, mode, _activeProfileKey);      // Interiors
+        DaggerfallLockAttempt attempt = Locks.Force(_doors, door, force, _activeProfileKey);      // Interiors
         Crimes.ObserveLock(attempt.Decision, attempt.Operation, _doors.IdentityOf(door), _activeProfileKey.Site.Region,
             ExteriorDoorVictimContext(door));   // Society
         Locks.Publish(attempt);                                                                   // Interiors

@@ -761,8 +761,11 @@ dialog.dagger-quests:not([open]) { display: none; }
   background: linear-gradient(#eadc9e, #eadc9e) center / 2px 100% no-repeat, linear-gradient(#eadc9e, #eadc9e) center / 100% 2px no-repeat;
   -webkit-mask: radial-gradient(circle, transparent 0 .2rem, #000 .21rem); mask: radial-gradient(circle, transparent 0 .2rem, #000 .21rem);
   filter: drop-shadow(0 0 1px #000); opacity: .85; }
-.dagger-prompt { position: absolute; left: 50%; top: calc(50% + 2.25rem); transform: translateX(-50%); margin: 0; display: flex; gap: .5rem; align-items: center;
+.dagger-prompt { position: absolute; left: 50%; top: calc(50% + 2.25rem); transform: translateX(-50%); margin: 0; display: flex; flex-wrap: wrap;
+  justify-content: center; gap: .125rem .5rem; align-items: center; max-width: 32rem;
   padding: .25rem .625rem; white-space: nowrap; font-size: .9rem; color: #f6ddb0; background: rgb(8 8 6 / .72); border: 1px solid rgb(212 181 107 / .55); }
+.dagger-prompt-detail { flex-basis: 100%; white-space: normal; text-align: center; font-size: .78rem; color: #cbbd95; }
+.dagger-prompt-detail:empty { display: none; }
 .dagger-prompt kbd { padding: 0 .375rem; border: 1px solid var(--brass); background: var(--plate); color: var(--brass-bright); font: 700 .8rem var(--font-label); }
 
 .dagger-compass { position: absolute; left: 50%; top: 1rem; transform: translateX(-50%); width: 26rem; height: 2.25rem; overflow: hidden;
@@ -835,15 +838,12 @@ dialog.dagger-quests:not([open]) { display: none; }
 .dagger-breath.low .dagger-bar { --bar: #ff8d77; }
 
 .dagger-loadout { position: absolute; right: 1.5rem; bottom: 1.25rem; display: grid; gap: .375rem; justify-items: end; text-align: right; }
-.dagger-loadout p, .dagger-activation-indicator { margin: 0; display: flex; gap: .5rem; align-items: center; }
+.dagger-loadout p { margin: 0; display: flex; gap: .5rem; align-items: center; }
 .dagger-ready-spell .dagger-spell-glyph { width: 1.75rem; height: 1.75rem; border: 1px solid var(--brass); image-rendering: pixelated; }
 .dagger-ready-spell-name { font-size: .85rem; }
-.dagger-weapon-state, .dagger-activation-indicator::before { color: var(--ink-dim); font: .7rem var(--font-label); text-transform: uppercase; letter-spacing: .06em; }
+.dagger-weapon-state { color: var(--ink-dim); font: .7rem var(--font-label); text-transform: uppercase; letter-spacing: .06em; }
 .dagger-weapon-name { font-size: .9rem; }
 .dagger-weapon.is-sheathed .dagger-weapon-name { color: var(--ink-dim); font-weight: 400; }
-.dagger-activation-indicator { color: #f6ddb0; font: 700 .9rem var(--font-label); }
-.dagger-activation-indicator::before { content: "Activate"; }
-.dagger-activation-indicator:empty { display: none; }
 
 .dagger-effects { position: absolute; right: 1.5rem; top: 4.5rem; max-width: 20rem; margin: 0; padding: .5rem .75rem; background: rgb(10 10 8 / .72); border-left: 2px solid var(--brass); font-size: .8rem; }
 .dagger-effects h2 { margin: 0 0 .25rem; font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-dim); }
@@ -854,7 +854,7 @@ dialog.dagger-quests:not([open]) { display: none; }
 /* A soft dark backing keeps the corner readouts legible over bright walls and sky. */
 .dagger-title, .dagger-vitals, .dagger-loadout { padding: .375rem .625rem; margin: -.375rem -.625rem;
   background: radial-gradient(ellipse at center, rgb(6 6 4 / .62), rgb(6 6 4 / .38) 70%, transparent); border-radius: .5rem; }
-.dagger-weapon-state, .dagger-activation-indicator::before, .dagger-vital-label, .dagger-title span { color: #cbbd95; }
+.dagger-weapon-state, .dagger-vital-label, .dagger-title span { color: #cbbd95; }
 /* The detectors are drawn as compass marks; this list is what a screen reader reads. */
 .dagger-detectors { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -1002,7 +1002,6 @@ dialog.dagger-quests:not([open]) { display: none; }
 .dagger-radial-command { position: absolute; left: 50%; top: 50%; width: var(--command); height: var(--command); margin: calc(var(--command) / -2);
   transform: translate(calc(var(--x) * var(--ring)), calc(var(--y) * var(--ring))); padding: 0; font-size: 0; }
 .dagger-hud .dagger-radial-command[data-icon]::before { width: 60%; height: 60%; margin: 0; }
-.dagger-radial-command.is-current { box-shadow: 0 0 0 .1875rem var(--brass-bright), 0 0 1rem rgb(244 217 131 / .5); }
 .dagger-radial-command:is(:focus, :hover) { transform: translate(calc(var(--x) * var(--ring)), calc(var(--y) * var(--ring))) scale(1.18); }
 .dagger-radial-centre { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1; width: 19rem; height: 19rem; border-radius: 50%; display: grid; gap: .5rem; justify-items: center; align-content: center;
   padding: 2rem; text-align: center; pointer-events: none; background: rgb(10 11 9 / .88); border: .125rem solid rgb(212 181 107 / .7); box-shadow: inset 0 0 1.5rem #000; }

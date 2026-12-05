@@ -15,7 +15,7 @@ public sealed class DaggerfallDialogueServiceTests
         long baker = stage.Talker();
         DaggerfallDialogueService conversation = stage.Conversation();
 
-        DaggerfallActivationOutcome opened = conversation.ActivateNpc(new(DaggerfallActivationMode.Talk, DialogueStage.Target(conversation, baker)));
+        DaggerfallActivationOutcome opened = conversation.ActivateNpc(new(false, DialogueStage.Target(conversation, baker)));
         Assert.True(opened.Applied, opened.Message);
         DaggerfallDialogueView opening = Assert.IsType<DaggerfallDialogueView>(stage.View);
         Assert.NotEmpty(opening.Greeting);
@@ -45,7 +45,7 @@ public sealed class DaggerfallDialogueServiceTests
         using DialogueStage stage = new();
         long baker = stage.Talker();
         DaggerfallDialogueService conversation = stage.Conversation();
-        Assert.True(conversation.ActivateNpc(new(DaggerfallActivationMode.Talk, DialogueStage.Target(conversation, baker))).Applied);
+        Assert.True(conversation.ActivateNpc(new(false, DialogueStage.Target(conversation, baker))).Applied);
         string revision = stage.View!.Revision;
 
         Assert.False(conversation.End("0").Applied);
@@ -63,7 +63,7 @@ public sealed class DaggerfallDialogueServiceTests
         using DialogueStage stage = new();
         long baker = stage.Talker();
         DaggerfallDialogueService conversation = stage.Conversation();
-        Assert.True(conversation.ActivateNpc(new(DaggerfallActivationMode.Talk, DialogueStage.Target(conversation, baker))).Applied);
+        Assert.True(conversation.ActivateNpc(new(false, DialogueStage.Target(conversation, baker))).Applied);
         string revision = stage.View!.Revision;
 
         ActorState actor = stage.Society.Actors.Get(baker);
@@ -82,7 +82,7 @@ public sealed class DaggerfallDialogueServiceTests
         DaggerfallDialogueService conversation = stage.Conversation(
             questTopics: id => id == baker ? [new("quest-info:q:person", "Ask about Person")] : [],
             resolveQuestTopic: (_, topic) => ($"answer to {topic}", []));
-        Assert.True(conversation.ActivateNpc(new(DaggerfallActivationMode.Talk, DialogueStage.Target(conversation, baker))).Applied);
+        Assert.True(conversation.ActivateNpc(new(false, DialogueStage.Target(conversation, baker))).Applied);
         string revision = stage.View!.Revision;
 
         DaggerfallDialogueTopicOption quest = Assert.Single(stage.View.Topics, topic => topic.Id == "quest-info:q:person");
@@ -104,7 +104,7 @@ public sealed class DaggerfallDialogueServiceTests
         DaggerfallDialogueService conversation = stage.Conversation(
             resolveDirection: id => id == target ? new DaggerfallDialogueDestination(target, "Far place", "on the map", known) { QuestLocality = true } : null,
             disclose: id => { disclosed.Add(id); known = true; return true; });
-        Assert.True(conversation.ActivateNpc(new(DaggerfallActivationMode.Talk, DialogueStage.Target(conversation, baker))).Applied);
+        Assert.True(conversation.ActivateNpc(new(false, DialogueStage.Target(conversation, baker))).Applied);
         string revision = stage.View!.Revision;
         Assert.False(conversation.Ask(revision, "direction:site:9:9", null, null).Applied);
         Assert.Equal("That place is no longer in the directory.", stage.Outcomes[^1]);

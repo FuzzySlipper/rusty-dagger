@@ -525,7 +525,7 @@ public sealed class VisibleScheduleTransitionsAndNightRoutinesTests
         // Talk directly to the sleeping resident -> wakes household, turns lights on, reports Trespassing, and greets alarmed.
         DaggerfallActivationTarget target = Assert.Single(session.Dialogue.NpcTargets(),
             candidate => checked((long)candidate.Identity.Value) == sleeper.DurableId);
-        DaggerfallActivationOutcome outcome = session.Dialogue.ActivateNpc(new DaggerfallActivationSelection(DaggerfallActivationMode.Talk, target));
+        DaggerfallActivationOutcome outcome = session.Dialogue.ActivateNpc(new DaggerfallActivationSelection(false, target));
         Assert.True(outcome.Applied);
         Assert.True(session.HomeNightRoutine.IntruderDetected);
         Assert.False(session.HomeNightRoutine.LightsOut);

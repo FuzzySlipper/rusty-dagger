@@ -22,7 +22,7 @@ public sealed class DaggerfallServiceCounterTests
 
         long summoner = stage.Society.Civilian("baker", "talk", "daedra-summoning");
         conversation = stage.Conversation();
-        Assert.True(conversation.ActivateNpc(new(DaggerfallActivationMode.Talk, DialogueStage.Target(conversation, summoner))).Applied);
+        Assert.True(conversation.ActivateNpc(new(false, DialogueStage.Target(conversation, summoner))).Applied);
         activation.SetDialogue(stage.View);
 
         DaggerfallServiceProvider provider = Assert.IsType<DaggerfallServiceProvider>(counter.Summoner(stage.View!.Revision));

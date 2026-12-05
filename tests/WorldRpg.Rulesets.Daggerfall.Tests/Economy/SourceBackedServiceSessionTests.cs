@@ -85,7 +85,7 @@ public sealed class SourceBackedServiceSessionTests
         DaggerfallActivationTarget target = Assert.Single(session.Dialogue.NpcTargets(),
             value => value.Identity.Value == checked((ulong)npc.DurableId));
         DaggerfallActivationOutcome opened = session.Dialogue.ActivateNpc(
-            new(DaggerfallActivationMode.Talk, target));
+            new(false, target));
         Assert.True(opened.Applied, opened.Message);
 
         DaggerfallDialogueView dialogue = Assert.IsType<DaggerfallDialogueView>(session.ActivationPanel.View.Dialogue);
@@ -479,7 +479,7 @@ public sealed class SourceBackedServiceSessionTests
         DaggerfallActivationTarget target = Assert.Single(session.Dialogue.NpcTargets(),
             value => value.Identity.Value == checked((ulong)npc.DurableId));
         DaggerfallActivationOutcome outcome = session.Dialogue.ActivateNpc(
-            new(DaggerfallActivationMode.Talk, target));
+            new(false, target));
         Assert.True(outcome.Applied, outcome.Message);
     }
 

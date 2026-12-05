@@ -449,6 +449,6 @@ public sealed class OfficeDepositionExileAndRestorationTests
         DaggerfallActivationTarget target = Assert.Single(
             session.Dialogue.NpcTargets(),
             candidate => candidate.Identity.Value == checked((ulong)durableId));
-        return session.Dialogue.ActivateNpc(new DaggerfallActivationSelection(DaggerfallActivationMode.Talk, target));
+        return session.Dialogue.ActivateNpc(new DaggerfallActivationSelection(false, target));
     }
 }

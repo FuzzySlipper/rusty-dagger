@@ -10,29 +10,21 @@ namespace WorldRpg.Rulesets.Daggerfall.Tests;
 
 public sealed class QuestActorClickTests
 {
+    /// <summary>Use on a quest's person clicks them for the quest, standing or crouched, before any talk or pickpocket.</summary>
     [Theory]
-    [InlineData("grab", true)]
-    [InlineData("talk", true)]
-    [InlineData("steal", true)]
-    [InlineData("bash", false)]
-    [InlineData("info", false)]
-    public void Admitted_muted_npc_click_runs_first_source_task_consumes_flag_and_retains_latch_after_save(string mode, bool activatesQuest)
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Admitted_muted_npc_click_runs_first_source_task_consumes_flag_and_retains_latch_after_save(bool crouched)
     {
         var definitions = QuestNpcOverlayTests.Definitions(["mute npc _contact_"], taskBlocks:
             [["_first_ task:", "clicked npc _contact_ say 100"], ["_second_ task:", "clicked npc _contact_ say 100"]]);
         using var f = new SanguineRoseSessionTests.Fixture(definitions: definitions);
         long id = QuestNpcOverlayTests.Giver(f, definitions); QuestNpcOverlayTests.Start(f, "click", id); f.Update();
         Assert.DoesNotContain(f.Session.Dialogue.NpcTargets(), v => v.Identity.Value == (ulong)id);
-        f.Submit(new { action = "activation-mode", mode });
+        f.Session.Crouch(crouched);
         AimActivationAt(f.Session, id);
         f.Session.Update(new ProductUpdate(OuterUpdate(50), [Input(InputEventKind.DirectDigital, x: 1, phase: InputPhase.DirectUi, intent: "interact")]));
-        Assert.Equal(mode, f.Session.ActivationPanel.View.Mode);
-        if (!activatesQuest)
-        {
-            Assert.False(Task(f.Session, "first").IsSet);
-            Assert.Empty(f.Session.State.Quests.Messages.Deliveries);
-            return;
-        }
+        Assert.Empty(f.Session.State.Crime.Attempts);
         Assert.True(f.Session.ActivationPanel.View.Applied, f.Session.ActivationPanel.View.Message);
         Assert.True(Task(f.Session, "first").IsSet); Assert.False(Task(f.Session, "second").IsSet);
         Assert.False(f.Session.State.Quests.Capture().Instances.Single().Resources.Single().HasPlayerClicked);

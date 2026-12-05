@@ -17,31 +17,28 @@ public sealed class DaggerfallActivationTests
     private static readonly LookReceipt Look = new(default, default, Quaternion.Identity, -Vector3.UnitZ, Vector3.UnitX, Vector3.UnitY);
 
     [Fact]
-    public void Before_a_module_is_composed_nothing_is_used_and_the_mode_is_grab()
+    public void Before_a_module_is_composed_nothing_is_used_or_aimed_at()
     {
         using DaggerfallDungeonActionsTests.Stage stage = new([]);
         DaggerfallActivation activation = Activation(stage);
 
         Assert.Null(activation.Module);
-        Assert.Equal(DaggerfallActivationMode.Grab, activation.Mode);
         Assert.Null(activation.Activate(Look, out string? refusal));
         Assert.Null(refusal);
         Assert.Null(activation.BashWithSwing(Look, creatureSelected: false));
-        Assert.Throws<InvalidOperationException>(() => activation.ChangeMode(DaggerfallActivationMode.Steal));
+        activation.Aim(Look);
+        Assert.Null(activation.Aimed);
     }
 
     [Fact]
-    public void Each_sites_module_starts_in_grab_and_a_use_with_nothing_in_reach_says_so()
+    public void A_use_with_nothing_in_reach_says_so_and_promises_nothing()
     {
         using DaggerfallDungeonActionsTests.Stage stage = new([]);
         DaggerfallActivation activation = Activation(stage);
         activation.Use(Module(stage), Door(stage));
 
-        Assert.True(activation.ChangeMode(DaggerfallActivationMode.Steal));
-        Assert.False(activation.ChangeMode(DaggerfallActivationMode.Steal));
-        Assert.Equal(DaggerfallActivationMode.Steal, activation.Mode);
-        activation.Use(Module(stage), Door(stage));
-        Assert.Equal(DaggerfallActivationMode.Grab, activation.Mode);
+        activation.Aim(Look);
+        Assert.Null(activation.Aimed);
 
         DaggerfallActivationOutcome outcome = Assert.IsType<DaggerfallActivationOutcome>(activation.Activate(Look, out string? refusal));
         Assert.Equal(new DaggerfallActivationOutcome(false, "No eligible target within reach."), outcome);

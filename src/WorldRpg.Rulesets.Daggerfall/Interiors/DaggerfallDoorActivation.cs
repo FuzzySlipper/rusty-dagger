@@ -18,9 +18,9 @@ internal sealed class DaggerfallDoorActivationOwner : IDaggerfallDoorActivationO
     internal DaggerfallDoorActivationOwner(
         DaggerfallDoorRuntime doors,
         Action<DaggerfallRdbDoorId> triggerDungeonActions,
-        Func<DaggerfallRdbDoorId, DaggerfallActivationMode, DaggerfallActivationOutcome> activateForce,
+        Func<DaggerfallRdbDoorId, DaggerfallDoorForce, DaggerfallActivationOutcome> activateForce,
         Func<DaggerfallRdbDoorId, DaggerfallActivationOutcome?> activateMagic,
-        Func<DaggerfallRdbDoorId, DaggerfallActivationMode?, DaggerfallActivationOutcome?> enterExteriorBuilding,
+        Func<DaggerfallRdbDoorId, DaggerfallDoorForce?, DaggerfallActivationOutcome?> enterExteriorBuilding,
         Func<DaggerfallRdbDoorId, DaggerfallBuildingDoor?> buildingDoor,
         Func<DaggerfallRdbDoorId, string?> buildingName,
         Func<DaggerfallDoorView, string> lockDifficulty,
@@ -48,9 +48,9 @@ internal sealed class DaggerfallDoorActivationOwner : IDaggerfallDoorActivationO
     }
 
     private readonly Action<DaggerfallRdbDoorId> _triggerDungeonActions;
-    private readonly Func<DaggerfallRdbDoorId, DaggerfallActivationMode, DaggerfallActivationOutcome> _activateForce;
+    private readonly Func<DaggerfallRdbDoorId, DaggerfallDoorForce, DaggerfallActivationOutcome> _activateForce;
     private readonly Func<DaggerfallRdbDoorId, DaggerfallActivationOutcome?> _activateMagic;
-    private readonly Func<DaggerfallRdbDoorId, DaggerfallActivationMode?, DaggerfallActivationOutcome?> _enterExteriorBuilding;
+    private readonly Func<DaggerfallRdbDoorId, DaggerfallDoorForce?, DaggerfallActivationOutcome?> _enterExteriorBuilding;
 
     public IEnumerable<DaggerfallActivationTarget> DoorTargets(DaggerfallActivationReach? reach = null)
     {
@@ -68,39 +68,49 @@ internal sealed class DaggerfallDoorActivationOwner : IDaggerfallDoorActivationO
     }
 
     /// <summary>
-    /// What ActivateDoor would do now, read without doing it: examine in Information mode, nothing in
-    /// Talk, pick a locked lock in Steal (an unlocked building is entered, an unlocked dungeon door is
-    /// left as it is), bash in Bash, and otherwise enter a building's entrance or open a shut dungeon
-    /// door and close an open one.
+    /// What ActivateDoor would do now, read without doing it: a crouched use picks a locked lock, a plain use only
+    /// reports it, and otherwise use enters a building's entrance or opens a shut door and closes an open one. The
+    /// detail says what Information used to: a shut shop's hours and how hard the lock looks.
     /// </summary>
-    public string? PromptAction(DaggerfallActivationSelection selection)
+    public DaggerfallUsePrompt? PromptAction(DaggerfallActivationSelection selection)
     {
-        DaggerfallRdbDoorId id = _identities.Single(pair => pair.Value == selection.Target.Identity).Key;
+        DaggerfallRdbDoorId id = IdOf(selection.Target);
         DaggerfallDoorView door = _doors.Read(id);
         bool building = _doors.ExteriorBuildingOf(id) is not null;
         bool open = door.Motion is DaggerfallDoorMotion.Open or DaggerfallDoorMotion.Opening;
         // A building's entrance takes its lock from the building's entry rule when used (a shop
         // locked after hours), so the prompt reads that rule rather than the lock the door last had.
-        bool locked = _buildingDoor(id)?.Entry.Unlocked is bool unlocked ? !unlocked : door.IsLocked;
-        return selection.Mode switch
-        {
-            DaggerfallActivationMode.Info => "Examine",
-            DaggerfallActivationMode.Talk => null,
-            DaggerfallActivationMode.Steal when locked => "Pick the lock of",
-            // An unlocked building's entrance lets a thief straight in; an unlocked dungeon door has
-            // no lock to pick and Steal neither opens nor closes it, so nothing is promised.
-            DaggerfallActivationMode.Steal => building ? "Enter" : null,
-            DaggerfallActivationMode.Bash => "Bash",
-            // Ordinary use reports a lock rather than passing it, so a locked door promises nothing.
-            _ when locked => null,
-            _ when building => "Enter",
-            _ => open ? "Close" : "Open",
-        };
+        DaggerfallBuildingDoor? entrance = _buildingDoor(id);
+        if (entrance is not null) door = door with { LockValue = entrance.Entry.LockValue, IsLocked = !entrance.Entry.Unlocked };
+        string? closed = entrance?.ClosedNotice;
+        if (!door.IsLocked)
+            return new(building ? "Enter" : open ? "Close" : "Open", closed);
+        string detail = closed is null ? _lockDifficulty(door) : $"{closed} {_lockDifficulty(door)}";
+        return selection.Covert ? new("Pick the lock of", detail) : new("Locked:", $"{detail} Crouch to pick the lock.");
     }
 
+    /// <summary>The prompt has named this door's building, which discovers it as using its door would.</summary>
+    internal void DiscoverNamed(DaggerfallActivationTarget target)
+    {
+        DaggerfallRdbDoorId id = IdOf(target);
+        if (target.Label is not null && _buildingDoor(id) is not null) _discoverBuilding(id);
+    }
+
+    /// <summary>Uses a door: a crouched use picks it when it is locked; otherwise it opens, closes, enters or reports the lock.</summary>
     public DaggerfallActivationOutcome ActivateDoor(DaggerfallActivationSelection selection)
     {
-        DaggerfallRdbDoorId id = _identities.Single(pair => pair.Value == selection.Target.Identity).Key;
+        DaggerfallRdbDoorId id = IdOf(selection.Target);
+        return Activate(id, selection.Covert ? DaggerfallDoorForce.Pick : null);
+    }
+
+    /// <summary>A swing bashes the door, with the same lock, crime and entry rules a forced lock has.</summary>
+    internal DaggerfallActivationOutcome BashDoor(DaggerfallActivationTarget target) => Activate(IdOf(target), DaggerfallDoorForce.Bash);
+
+    private DaggerfallRdbDoorId IdOf(DaggerfallActivationTarget target) => _identities.Single(pair => pair.Value == target.Identity).Key;
+
+    // Pick is asked for by every crouched use, and taken only on a locked door; a bash is always one.
+    private DaggerfallActivationOutcome Activate(DaggerfallRdbDoorId id, DaggerfallDoorForce? force)
+    {
         // A building's entrance is as its building's entry rule says at this moment (PlayerActivate
         // judges BuildingIsUnlocked on every click), not as an earlier visit left it.
         DaggerfallBuildingDoor? building = _buildingDoor(id);
@@ -110,30 +120,20 @@ internal sealed class DaggerfallDoorActivationOwner : IDaggerfallDoorActivationO
             _doors.ApplyBuildingEntry(id, building.Entry.LockValue, !building.Entry.Unlocked);
         }
         DaggerfallDoorView door = _doors.Read(id);
-        if (selection.Mode == DaggerfallActivationMode.Info)
-        {
-            string description = building is { Name.Length: > 0 } named ? DescribeBuilding(named) : Describe(door);
-            if (door.IsLocked) description += " " + _lockDifficulty(door);
-            if (building?.Entry.Unlocked == true) _ = _enterExteriorBuilding(id, null);
-            return new(true, description);
-        }
-        if (selection.Mode == DaggerfallActivationMode.Talk)
-            return new(false, "The door does not answer.");
         if (_activateMagic(id) is { } magic)
         {
             if (magic.Applied) _triggerDungeonActions(id);
-            if (CanEnter(id) && _enterExteriorBuilding(id, door.IsLocked ? DaggerfallActivationMode.Steal : null) is { } entered) return entered;
+            if (CanEnter(id) && _enterExteriorBuilding(id, door.IsLocked ? DaggerfallDoorForce.Pick : null) is { } entered) return entered;
             return magic;
         }
-        if (selection.Mode is DaggerfallActivationMode.Steal or DaggerfallActivationMode.Bash)
+        if (force == DaggerfallDoorForce.Bash || force == DaggerfallDoorForce.Pick && door.IsLocked)
         {
-            DaggerfallActivationOutcome forced = _activateForce(id, selection.Mode);
+            DaggerfallActivationOutcome forced = _activateForce(id, force.Value);
             if (forced.Applied) _triggerDungeonActions(id);
-            if ((forced.Applied || selection.Mode == DaggerfallActivationMode.Steal && !door.IsLocked)
-                && _doors.ExteriorBuildingOf(id) is not null)
+            if (forced.Applied && _doors.ExteriorBuildingOf(id) is not null)
             {
                 if (!CanEnter(id)) _ = _doors.Open(id, DaggerfallDoorOperationSource.Player);
-                if (CanEnter(id) && _enterExteriorBuilding(id, forced.Applied ? selection.Mode : null) is { } entered) return entered;
+                if (CanEnter(id) && _enterExteriorBuilding(id, force) is { } entered) return entered;
             }
             return forced;
         }
@@ -166,17 +166,6 @@ internal sealed class DaggerfallDoorActivationOwner : IDaggerfallDoorActivationO
         if (_doors.ExteriorBuildingOf(id) is null) return null;
         return _buildingName(id);
     }
-
-    // ActivateBuilding's Information mode: the building's name, and its hours when a store or guild is shut.
-    private static string DescribeBuilding(DaggerfallBuildingDoor building) =>
-        building.ClosedNotice is { } closed ? $"{building.Name}. {closed}" : building.Name;
-
-    private static string Describe(DaggerfallDoorView door) => door.Kind == DaggerfallDoorKind.Special
-        ? "You see a sealed mechanism."
-        : door.IsMagicallyHeld ? "You see a door held by magic."
-        : door.IsLocked ? "You see a locked door."
-        : door.Motion is DaggerfallDoorMotion.Open or DaggerfallDoorMotion.Opening ? "You see an open door."
-        : "You see a closed door.";
 
     private static string Message(DaggerfallDoorOperationResult result, DaggerfallDoorMotion before) => result switch
     {

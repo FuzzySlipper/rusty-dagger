@@ -9,18 +9,15 @@ namespace WorldRpg.Rulesets.Daggerfall.Tests;
 public sealed class DaggerfallHudPresentationTests
 {
     [Theory]
-    [InlineData("Grab", "Door", "Open")]
-    [InlineData("Grab", "Corpse", "Search")]
-    [InlineData("Grab", "Item", "Take")]
-    [InlineData("Grab", "Portal", "Go through")]
-    [InlineData("Talk", "Npc", "Talk to")]
-    [InlineData("Info", "Container", "Examine")]
-    [InlineData("Steal", "Door", "Pick the lock of")]
-    [InlineData("Steal", "Npc", "Pickpocket")]
-    [InlineData("Steal", "Container", "Steal from")]
-    [InlineData("Bash", "Door", "Bash")]
-    public void The_prompt_names_what_use_does_in_each_mode(string mode, string kind, string action) =>
-        Assert.Equal(action, DaggerfallActivationPrompt.Action(Enum.Parse<DaggerfallActivationMode>(mode), Enum.Parse<DaggerfallActivationTargetKind>(kind)));
+    [InlineData("Door", "Open")]
+    [InlineData("Corpse", "Search")]
+    [InlineData("Item", "Take")]
+    [InlineData("Portal", "Go through")]
+    [InlineData("Npc", "Talk to")]
+    [InlineData("Container", "Open")]
+    [InlineData("NoticeBoard", "Read")]
+    public void The_prompt_names_what_use_does_to_each_kind(string kind, string action) =>
+        Assert.Equal(action, DaggerfallActivationPrompt.Action(Enum.Parse<DaggerfallActivationTargetKind>(kind)));
 
     [Theory]
     [InlineData(24, false, true)]
@@ -30,18 +27,15 @@ public sealed class DaggerfallHudPresentationTests
         Assert.Equal(low, new ItemConditionPresentation(percentage, 100, percentage, broken).Low);
 
     [Fact]
-    public void Mode_names_cover_every_activation_mode_and_distances_read_in_whole_metres()
+    public void Distances_read_in_whole_metres()
     {
-        Assert.Equal(Enum.GetValues<DaggerfallActivationMode>().Select(mode => mode.ToString().ToLowerInvariant()),
-            DaggerfallHudText.ActivationModes.Select(row => row.Id));
-        Assert.Equal("Steal / Lockpick", DaggerfallHudText.ModeLabel("steal"));
         Assert.Equal("5 m", DaggerfallHudText.Distance(4.6));
         Assert.Equal("0 m", DaggerfallHudText.Distance(0.2));
         Assert.Equal("Detect enemy", DaggerfallHudText.DetectorLabel("enemy"));
     }
 
     [Fact]
-    public void The_hud_publishes_heading_weapon_state_mode_names_and_the_device_last_pressed()
+    public void The_hud_publishes_heading_weapon_state_and_the_device_last_pressed()
     {
         using var f = new SanguineRoseSessionTests.Fixture();
         var session = f.Session;
@@ -56,8 +50,8 @@ public sealed class DaggerfallHudPresentationTests
         Assert.Equal("Drawn", weapon["state"]);
         Assert.False(string.IsNullOrWhiteSpace(Assert.IsType<string>(weapon["name"])));
         var activation = Assert.IsType<Dictionary<string, object?>>(hud["activation"]);
-        Assert.Equal(DaggerfallHudText.ModeLabel(session.ActivationPanel.View.Mode), activation["label"]);
-        Assert.Equal(DaggerfallHudText.ActivationModes.Count, Assert.IsType<object[]>(activation["modes"]).Length);
+        Assert.False(activation.ContainsKey("mode"));
+        Assert.False(activation.ContainsKey("modes"));
         Assert.Equal("keyboard", hud["inputDevice"]);
 
         // Sheathing shows on the HUD; a pad press makes it name the pad's bindings, a key press the keyboard's.

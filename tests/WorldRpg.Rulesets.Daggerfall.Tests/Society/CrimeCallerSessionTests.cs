@@ -36,6 +36,22 @@ public sealed class CrimeCallerSessionTests
         Assert.Empty(restored.State.Crime.Incidents);
     }
 
+    /// <summary>Standing, use on someone who could be robbed takes nothing and spends no attempt: only a crouched use pickpockets.</summary>
+    [Fact]
+    public void Plain_use_on_a_civilian_is_no_pickpocket_attempt()
+    {
+        using Fixture f = new(); var s = f.Session; f.Civilian(s);
+        ulong gold = s.State.Currency.Read().Gold;
+        AimActivationAt(s, f.TargetId);
+        s.Update(new ProductUpdate(OuterUpdate(2), [Input(InputEventKind.DirectDigital, x: 1, phase: InputPhase.DirectUi, intent: "interact")]));
+        Assert.Empty(s.State.Crime.Attempts);
+        Assert.Empty(s.State.Crime.Incidents);
+        Assert.Equal(gold, s.State.Currency.Read().Gold);
+        Assert.Equal(0, s.State.Progression.SkillUses.GetValueOrDefault("pickpocket"));
+        f.Steal(s, 3);
+        Assert.Single(s.State.Crime.Attempts);
+    }
+
     [Fact]
     public void Failed_civilian_pickpocket_reports_even_without_visible_witness_and_repeated_activation_is_refused()
     {
@@ -77,16 +93,16 @@ public sealed class CrimeCallerSessionTests
     }
 
     [Fact]
-    public void Rejected_reach_has_no_attempt_or_skill_use_and_talk_does_not_target_enemies()
+    public void Rejected_reach_has_no_attempt_or_skill_use_and_plain_use_does_not_target_enemies()
     {
         using Fixture f = new(); var s = f.Session;
         s.State.PlayerControl.MoveTo(s.State.Actors.Get(HoldActor(1)).Position.ToVector() + 20 * Vector3.UnitZ);
-        s.Update(new ProductUpdate(OuterUpdate(1), [Ui("{\"action\":\"activation-mode\",\"mode\":\"steal\"}")]));
+        s.Crouch();
         s.Update(new ProductUpdate(OuterUpdate(2), [Input(InputEventKind.DirectDigital, x: 1, phase: InputPhase.DirectUi, intent: "interact")]));
         Assert.False(s.ActivationPanel.View.Applied);
         Assert.Empty(s.State.Crime.Attempts);
         Assert.Equal(0, s.State.Progression.SkillUses.GetValueOrDefault("pickpocket"));
-        s.Update(new ProductUpdate(OuterUpdate(3), [Ui("{\"action\":\"activation-mode\",\"mode\":\"talk\"}")]));
+        s.Crouch(false);
         AimActivationAt(s, HoldActor(1));
         s.Update(new ProductUpdate(OuterUpdate(4), [Input(InputEventKind.DirectDigital, x: 1, phase: InputPhase.DirectUi, intent: "interact")]));
         Assert.False(s.ActivationPanel.View.Applied); Assert.Empty(s.State.Crime.Attempts);
@@ -145,7 +161,7 @@ public sealed class CrimeCallerSessionTests
     public void Ordinary_pickpocket_reach_uses_the_authored_classic_128_unit_range()
     {
         using Fixture f = new(); var s = f.Session; f.Civilian(s);
-        s.Update(new ProductUpdate(OuterUpdate(1), [Ui("{\"action\":\"activation-mode\",\"mode\":\"steal\"}")]));
+        s.Crouch();
         s.State.PlayerControl.MoveTo(s.State.Actors.Get(f.TargetId).Position.ToVector() + 3.1f * Vector3.UnitZ);
         s.State.PlayerControl.YawRadians = 0; s.State.PlayerControl.PitchRadians = 0;
         s.Update(new ProductUpdate(OuterUpdate(2), [Input(InputEventKind.DirectDigital, x: 1, phase: InputPhase.DirectUi, intent: "interact")]));
@@ -195,10 +211,10 @@ public sealed class CrimeCallerSessionTests
                 ? Receipt(new PerceptionPair(1, checked((ulong)TargetId), 1, 1, PerceptionPairKind.Visible, 1)) : Receipt();
             return EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases), perception.Service, random: random);
         }
+        /// <summary>A crouched use on the target: a pickpocket attempt.</summary>
         internal void Steal(DaggerfallSession s, ulong step)
         {
-            if (s.Activation.Mode != DaggerfallActivationMode.Steal)
-                s.Update(new ProductUpdate(OuterUpdate(step - 1), [Ui("{\"action\":\"activation-mode\",\"mode\":\"steal\"}")]));
+            s.Crouch();
             AimActivationAt(s, TargetId);
             s.Update(new ProductUpdate(OuterUpdate(step), [Input(InputEventKind.DirectDigital, x: 1, phase: InputPhase.DirectUi, intent: "interact")]));
         }

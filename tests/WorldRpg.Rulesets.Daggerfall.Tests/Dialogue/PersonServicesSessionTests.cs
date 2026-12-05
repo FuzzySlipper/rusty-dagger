@@ -76,7 +76,7 @@ public sealed class PersonServicesSessionTests
     {
         DaggerfallActivationTarget target = Assert.Single(session.Dialogue.NpcTargets(),
             value => value.Identity.Value == checked((ulong)npc.DurableId));
-        DaggerfallActivationOutcome outcome = session.Dialogue.ActivateNpc(new(DaggerfallActivationMode.Talk, target));
+        DaggerfallActivationOutcome outcome = session.Dialogue.ActivateNpc(new(false, target));
         Assert.True(outcome.Applied, outcome.Message);
         return Assert.IsType<DaggerfallDialogueView>(session.ActivationPanel.View.Dialogue);
     }

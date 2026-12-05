@@ -186,7 +186,7 @@ test('the conversation tone offers the tones the ruleset publishes and sends the
     const dialogue = { ...TALK, revision: 'dialogue-9', targetLabel: 'A merchant', greeting: 'Well met.', tone: 'normal',
       tones: [{ id: 'polite', label: 'Polite' }, { id: 'normal', label: 'Normal' }, { id: 'blunt', label: 'Blunt' }],
       question: null, reply: null, topics: [], diagnostics: [] };
-    f.publish({ mode: 'modal', activation: { mode: 'talk', message: '', applied: true, dialogue } });
+    f.publish({ mode: 'modal', activation: { message: '', applied: true, dialogue } });
     const tone = f.root.querySelector('.dagger-dialogue-tone');
     assert.deepEqual([...tone.options].map(option => [option.value, option.textContent]), [['polite', 'Polite'], ['normal', 'Normal'], ['blunt', 'Blunt']]);
     assert.equal(tone.value, 'normal');
@@ -202,12 +202,12 @@ test('death closes retained dialogue and exposes a real fade consumer', () => {
       ...TALK, revision: 'dialogue-4', targetLabel: 'A guard', greeting: 'Halt.', tone: 'normal',
       question: 'Who goes there?', reply: null, topics: [{ id: 'name', label: 'Ask name' }], diagnostics: [],
     };
-    f.publish({ mode: 'playing', activation: { mode: 'talk', message: '', applied: true, dialogue } });
+    f.publish({ mode: 'playing', activation: { message: '', applied: true, dialogue } });
     const dialogueWindow = f.root.querySelector('.dagger-dialogue');
     assert.equal(dialogueWindow.open, true);
     const actionsBeforeDeath = f.actions.length;
 
-    f.publish({ mode: 'dead', activation: { mode: 'talk', message: '', applied: true, dialogue }, death: {
+    f.publish({ mode: 'dead', activation: { message: '', applied: true, dialogue }, death: {
       active: true, screen: 'screen.death', revision: '5', message: 'You have died.', controlsSuppressed: true,
       cameraEffect: 'fall', fadeEffect: 'to-black', audioCue: 'player-death', selected: null,
       choices: [{ action: 'death-new-game', id: 'new-game', label: 'New game', available: true }],
@@ -1084,7 +1084,7 @@ test('a conversation opening under pointer lock does not open the menu when the 
       this.open = true;
       if (locked) { locked = null; document.dispatchEvent(new window.Event('pointerlockchange')); }
     };
-    f.publish({ activation: { mode: 'talk', message: '', applied: true, dialogue: { ...TALK, revision: 'talk-1', targetLabel: 'A townsperson',
+    f.publish({ activation: { message: '', applied: true, dialogue: { ...TALK, revision: 'talk-1', targetLabel: 'A townsperson',
       greeting: 'Hello.', tone: 'normal', question: null, reply: null, topics: [{ id: 'news', label: 'Any news?' }], diagnostics: [] } } });
     assert.equal(f.root.querySelector('.dagger-dialogue').open, true);
     assert.equal(f.root.querySelector('.dagger-menu').open, false, 'The lock went to the conversation, not to a request for the menu.');
@@ -1654,14 +1654,14 @@ test('Escape backs out of the innermost surface and opens the menu only from pla
     const dialogue = { ...TALK, revision: 'talk-3', targetLabel: 'A guard', greeting: 'Halt.', tone: 'normal', question: null, reply: null, topics: [], diagnostics: [] };
 
     // A conversation ends; the game menu does not open over it.
-    f.publish({ activation: { mode: 'talk', message: '', applied: true, dialogue } });
+    f.publish({ activation: { message: '', applied: true, dialogue } });
     escape();
     assert.equal(menu.open, false);
     assert.deepEqual(f.actions.at(-1), { action: 'dialogue-close', revision: 'talk-3' });
 
     // A summoning offer keeps its provider's conversation open beneath it; Escape acts on neither.
     const summoning = { revision: 'talk-3', provider: 'Witch', quote: null, offerRevision: '7', prince: 'Azura', message: 'Bring the Ring.', diagnostics: [] };
-    f.publish({ spells: { available: [], ready: null, result: '', summoning }, activation: { mode: 'talk', message: '', applied: true, dialogue } });
+    f.publish({ spells: { available: [], ready: null, result: '', summoning }, activation: { message: '', applied: true, dialogue } });
     const offer = f.root.querySelector('.dagger-daedric-offer');
     assert.equal(offer.open, true);
     const beforeOffer = f.actions.length;
@@ -1765,7 +1765,7 @@ test('a controller reaches the dialogue: directions move focus, accept presses, 
   try {
     const dialogue = { ...TALK, revision: 'talk-5', targetLabel: 'A smith', greeting: 'Well met.', tone: 'normal', question: null, reply: null,
       topics: [{ id: 'news', label: 'News' }, { id: 'work', label: 'Work' }], diagnostics: [] };
-    f.publish({ activation: { mode: 'talk', message: '', applied: true, dialogue } });
+    f.publish({ activation: { message: '', applied: true, dialogue } });
     const window_ = f.root.querySelector('.dagger-dialogue');
     assert.ok(window_.contains(document.activeElement), 'Focus moves into the conversation when it opens.');
     const topics = [...f.root.querySelectorAll('.dagger-dialogue-topics button')];
@@ -1864,7 +1864,7 @@ test('a quest offered in conversation opens above it and is answered at once; th
   try {
     const dialogue = { ...TALK, revision: 'talk-9', targetLabel: 'Agryn Buckingston', greeting: 'Hello.', tone: 'normal', question: null,
       reply: 'There is work.', topics: [{ id: 'work', label: 'Work' }], diagnostics: [] };
-    const activation = { mode: 'talk', message: '', applied: true, dialogue };
+    const activation = { message: '', applied: true, dialogue };
     const journal = { active: [], finished: [] };
     const talk = f.root.querySelector('.dagger-dialogue');
     const over = f.root.querySelector('dialog.dagger-quests');
@@ -1924,10 +1924,10 @@ test('a snapshot that arrives every update keeps the focused control, and a chan
     // The menu is modal; close it before talking, as play would.
     document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true, cancelable: true }));
     const dialogue = topics => ({ ...TALK, revision: 'talk-1', targetLabel: 'A smith', greeting: 'Hello.', tone: 'normal', question: null, reply: null, topics, diagnostics: [] });
-    f.publish({ activation: { mode: 'talk', message: '', applied: true, dialogue: dialogue([{ id: 'news', label: 'News' }, { id: 'work', label: 'Work' }]) } });
+    f.publish({ activation: { message: '', applied: true, dialogue: dialogue([{ id: 'news', label: 'News' }, { id: 'work', label: 'Work' }]) } });
     const work = f.root.querySelector('.dagger-dialogue-topics [data-topic="work"]');
     work.focus();
-    f.publish({ activation: { mode: 'talk', message: '', applied: true, dialogue: dialogue([{ id: 'news', label: 'News' }, { id: 'work', label: 'Work' }]) } });
+    f.publish({ activation: { message: '', applied: true, dialogue: dialogue([{ id: 'news', label: 'News' }, { id: 'work', label: 'Work' }]) } });
     assert.equal(document.activeElement, work);
   } finally { f.dispose(); }
 });
@@ -3459,30 +3459,6 @@ test('Settings offers outward interior relief toggle and sliders in Interiors', 
   await Promise.resolve(); await Promise.resolve();
 });
 
-test('activation selection follows product mode and emits only semantic mode changes', () => {
-  const f = fixture();
-  try {
-    const modes = [{ id: 'grab', label: 'Grab' }, { id: 'info', label: 'Information' }, { id: 'talk', label: 'Talk' },
-      { id: 'steal', label: 'Steal / Lockpick' }, { id: 'bash', label: 'Bash' }];
-    f.publish({ activation: { mode: 'info', label: 'Information', modes, message: 'Information', applied: false } });
-    const select = f.root.querySelector('.dagger-activation-mode');
-    // The menu's choices are the ruleset's modes and names.
-    assert.deepEqual([...select.options].map(option => option.textContent), modes.map(mode => mode.label));
-    assert.equal(select.value, 'info');
-    select.value = 'bash';
-    select.dispatchEvent(new window.Event('change', { bubbles: true }));
-    assert.deepEqual(f.actions.at(-1), { action: 'activation-mode', mode: 'bash' });
-    f.publish({ activation: { mode: 'grab', label: 'Grab', modes, message: '', applied: false } });
-    assert.equal(select.value, 'grab');
-    // The menu that holds the selector is a modal mode, where the choice still applies.
-    f.publish({ mode: 'modal' });
-    assert.equal(select.disabled, false);
-    f.publish({ mode: 'title' });
-    assert.equal(select.disabled, true);
-  } finally { f.dispose(); }
-});
-
-
 test('multi-choice prompt uses supplied stable identities and refreshes occurrence', () => {
   const f = fixture();
   try {
@@ -3673,17 +3649,15 @@ test('a panel hotkey closes its own panel back to play as it comes up, and switc
 
 /** The radial's commands as the ruleset publishes them, with any command's fields replaced. */
 function radialCommands(changes = {}) {
-  const commands = [['weapon', 'Ready weapon'], ['mode-grab', 'Grab'], ['mode-info', 'Information'], ['mode-talk', 'Talk'],
-    ['mode-steal', 'Steal / Lockpick'], ['spells', 'Spells'], ['inventory', 'Inventory'], ['character', 'Character'], ['journal', 'Journal'],
+  const commands = [['weapon', 'Ready weapon'], ['spells', 'Spells'], ['inventory', 'Inventory'], ['character', 'Character'], ['journal', 'Journal'],
     ['map', 'Map'], ['transport', 'Travel'], ['rest', 'Rest'], ['menu', 'Game menu']];
-  return commands.map(([id, label]) => ({ id, label, available: true, current: id === 'mode-talk', reason: null, ...changes[id] }));
+  return commands.map(([id, label]) => ({ id, label, available: true, reason: null, ...changes[id] }));
 }
 
 test('the command radial opens on its request, sends each command\'s own action, and closes by its key, the pad\'s Y or Escape', () => {
   const f = fixture();
   try {
-    const activation = { mode: 'talk', label: 'Talk', message: '', applied: true, dialogue: null,
-      modes: [{ id: 'grab', label: 'Grab' }, { id: 'info', label: 'Information' }, { id: 'talk', label: 'Talk' }, { id: 'steal', label: 'Steal / Lockpick' }] };
+    const activation = { message: '', applied: true, dialogue: null };
     const controls = { diagnostic: '', bindings: [{ id: 'radial', category: 'interface', label: 'Command radial', keys: ['KeyX'], fixed: false, buttons: [3] }] };
     const base = { mode: 'playing', activation, controls, weapon: { drawn: false, name: 'Steel Dagger', state: 'Sheathed' }, radial: radialCommands() };
     let revision = 0;
@@ -3694,16 +3668,12 @@ test('the command radial opens on its request, sends each command\'s own action,
     assert.equal(radial.open, true);
     assert.deepEqual(f.actions.at(-1), { action: 'menu', open: true }, 'The radial holds the world as the menu does.');
     assert.deepEqual([...radial.querySelectorAll('[data-command]')].map(button => button.dataset.command),
-      ['weapon', 'mode-grab', 'mode-info', 'mode-talk', 'mode-steal', 'spells', 'inventory', 'character', 'journal', 'map', 'transport', 'rest', 'menu']);
+      ['weapon', 'spells', 'inventory', 'character', 'journal', 'map', 'transport', 'rest', 'menu']);
     assert.equal(command('weapon').getAttribute('aria-label'), 'Ready weapon');
-    assert.equal(command('mode-steal').getAttribute('aria-label'), 'Steal / Lockpick', 'The ruleset names the modes.');
-    assert.equal(command('mode-talk').classList.contains('is-current'), true);
+    assert.equal(command('spells').getAttribute('aria-label'), 'Spells', 'The ruleset names the commands.');
     command('weapon').click();
     assert.equal(radial.open, false);
     assert.deepEqual(f.actions.slice(-2), [{ action: 'menu', open: false }, { action: 'weapon-toggle' }]);
-    open();
-    command('mode-grab').click();
-    assert.deepEqual(f.actions.at(-1), { action: 'activation-mode', mode: 'grab' });
     open();
     command('inventory').click();
     assert.equal(f.root.querySelector('.dagger-menu').open, true, 'A panel command opens the menu on its panel.');
@@ -3786,8 +3756,8 @@ test('a click anywhere on a command\'s stretch of the ring accepts it once', () 
     assert.equal(radial.open, true);
     assert.equal(f.actions.length, after);
     // A click on the command itself runs it once, not again for the ring around it.
-    radial.querySelector('[data-command="mode-grab"]').click();
-    assert.deepEqual(f.actions.slice(after), [{ action: 'menu', open: false }, { action: 'activation-mode', mode: 'grab' }]);
+    radial.querySelector('[data-command="weapon"]').click();
+    assert.deepEqual(f.actions.slice(after), [{ action: 'menu', open: false }, { action: 'weapon-toggle' }]);
   } finally { f.dispose(); }
 });
 
@@ -4874,10 +4844,10 @@ test('live banking dialogue emits bank-open with its actual revision', () => {
   try {
     const dialogue = { ...TALK, revision: 'bank-7', targetLabel: 'Bank teller', greeting: 'Welcome', tone: 'normal',
       topics: [], diagnostics: [], bankAvailable: true };
-    f.publish({ activation: { mode: 'talk', dialogue } });
+    f.publish({ activation: { dialogue } });
     f.root.querySelector('[data-bank-open]').click();
     assert.deepEqual(f.actions.at(-1), { action: 'bank-open', revision: 'bank-7' });
-    f.publish({ activation: { mode: 'talk', dialogue: { ...dialogue, bankAvailable: false } } });
+    f.publish({ activation: { dialogue: { ...dialogue, bankAvailable: false } } });
     assert.equal(f.root.querySelector('[data-bank-open]'), null);
   } finally { f.dispose(); }
 });
@@ -4885,7 +4855,7 @@ test('live banking dialogue emits bank-open with its actual revision', () => {
 test('arrows step over the topics of a closed directory list to the next list', () => {
   const f = fixture();
   try {
-    f.publish({ activation: { mode: 'talk', dialogue: { ...TALK, revision: 'd-1', targetLabel: 'Hrolf', greeting: 'Well met.', tone: 'normal', question: null, reply: null,
+    f.publish({ activation: { dialogue: { ...TALK, revision: 'd-1', targetLabel: 'Hrolf', greeting: 'Well met.', tone: 'normal', question: null, reply: null,
       diagnostics: [], topicGroups: [{ id: 'places', label: 'Where is…' }], topics: [
         { id: 'direction:building:1', label: 'Where is The Gem?', group: 'places', category: 'Gem stores' },
         { id: 'direction:building:2', label: 'Where is The Store?', group: 'places', category: 'General stores' }] } } });
@@ -4899,7 +4869,7 @@ test('arrows step over the topics of a closed directory list to the next list', 
 test('a conversation opens on its first topic, and keys hide the hover highlight until the pointer moves', () => {
   const f = fixture();
   try {
-    f.publish({ activation: { mode: 'talk', dialogue: { ...TALK, revision: 'd-1', targetLabel: 'Hrolf', greeting: 'Well met.', tone: 'normal', question: null, reply: null,
+    f.publish({ activation: { dialogue: { ...TALK, revision: 'd-1', targetLabel: 'Hrolf', greeting: 'Well met.', tone: 'normal', question: null, reply: null,
       diagnostics: [], topics: [{ id: 'news', label: 'Any news?', group: 'talk' }], topicGroups: [{ id: 'talk', label: 'Ask about' }] } } });
     assert.equal(document.activeElement.dataset.topic, 'news', 'The tone choice would take the arrows.');
     const hud = f.root.querySelector('.dagger-hud') ?? f.root;
@@ -4925,7 +4895,7 @@ test('the conversation groups its topics under the published headings, keeps a s
         { id: 'donate', label: 'Donate gold', group: 'services' }] });
     const summoning = { revision: 'summon-1', provider: 'Hrolf', offerRevision: null, prince: null, message: null, diagnostics: [],
       quote: { key: 'azura', name: 'Azura', quest: 'Q0C00Y00', gold: 2000, eligible: true, reason: null } };
-    const publish = (value) => f.publish({ activation: { mode: 'talk', dialogue: value }, spells: { available: [], ready: null, result: '', summoning } });
+    const publish = (value) => f.publish({ activation: { dialogue: value }, spells: { available: [], ready: null, result: '', summoning } });
     publish(dialogue('d-1', null, null));
     f.openService('talk');
     const sections = [...f.root.querySelectorAll('.dagger-dialogue-topic-group')];
@@ -4963,7 +4933,7 @@ test('the conversation groups its topics under the published headings, keeps a s
     f.answer(true);
     assert.deepEqual(f.actions.at(-1), { action: 'daedra-summon', revision: 'summon-1', key: 'azura', amount: 2000, confirm: true });
     // A new conversation starts with an empty log.
-    f.publish({ activation: { mode: 'talk', dialogue: null } });
+    f.publish({ activation: { dialogue: null } });
     publish({ ...dialogue('d-9', null, null), targetLabel: 'Someone else' });
     assert.equal(f.root.querySelectorAll('.dagger-dialogue-log li').length, 0);
   } finally { f.dispose(); }
@@ -4981,7 +4951,7 @@ test('a person screen: the chooser lists the published services, each page draws
     const dialogue = { ...offering(['trade', 'Buy and sell'], ['training', 'Training']), revision: 'person-1', targetLabel: 'Hrolf',
       greeting: 'Well met.', tone: 'normal', question: null, reply: null, diagnostics: [],
       topics: [{ id: 'news', label: 'Any news?' }], merchant, training };
-    f.publish({ activation: { mode: 'talk', message: '', applied: true, dialogue } });
+    f.publish({ activation: { message: '', applied: true, dialogue } });
     const window_ = f.root.querySelector('.dagger-dialogue');
     const shown = () => [...f.root.querySelectorAll('.dagger-dialogue-page')].filter(page => !page.hidden).map(page => page.dataset.page);
     const page = id => f.root.querySelector(`.dagger-dialogue-page[data-page="${id}"]`);
@@ -5041,9 +5011,9 @@ test('a person screen: the chooser lists the published services, each page draws
     assert.deepEqual(f.actions.at(-1), { action: 'dialogue-close', revision: 'person-1' });
 
     // A person who offers only talk opens straight on it, with no chooser to step back to: Back ends the conversation.
-    f.publish({ activation: { mode: 'talk', dialogue: null } });
+    f.publish({ activation: { dialogue: null } });
     assert.equal(window_.open, false);
-    f.publish({ activation: { mode: 'talk', message: '', applied: true, dialogue: { ...TALK, revision: 'person-2', targetLabel: 'A townsperson',
+    f.publish({ activation: { message: '', applied: true, dialogue: { ...TALK, revision: 'person-2', targetLabel: 'A townsperson',
       greeting: 'Hello.', tone: 'normal', question: null, reply: null, diagnostics: [], topics: [{ id: 'news', label: 'Any news?' }] } } });
     assert.deepEqual(shown(), ['talk']);
     assert.equal(f.root.querySelector('.dagger-dialogue-tabs').hidden, true);
@@ -5068,7 +5038,7 @@ test('refreshed icons are drawn smoothed and spell icons draw their own refreshe
     f.publish({ uiArtRevision: 'r1', uiArt: { revision: 'r1', images: [
       { id: 'refreshed.inventory.icon.arrow', image: webp, smooth: true }, { id: 'inventory.icon.gold-piece', image: png },
       { id: 'spell.icons', image: png }, { id: 'refreshed.spell.icon.0', image: webp, smooth: true }] },
-      activation: { mode: 'talk', dialogue: { ...offering(['trade', 'Buy']), revision: 'merchant-1', targetLabel: 'Guild officer', greeting: 'Welcome.',
+      activation: { dialogue: { ...offering(['trade', 'Buy']), revision: 'merchant-1', targetLabel: 'Guild officer', greeting: 'Welcome.',
         tone: 'normal', question: null, reply: null, topics: [], diagnostics: [], merchant } } });
     f.openService('trade');
     const icon = key => f.root.querySelector(`[data-transfer-side="source"] [data-transfer-item="${key}"] .dagger-transfer-icon img`);
@@ -5130,7 +5100,7 @@ test('enchanted items shimmer in the pack and the shop, stealable stock glints, 
         { id: 'effect.glint.magic', image: png }, { id: 'effect.glint.coins', image: png },
         { id: 'refreshed.effect.glint.magic', image: webp, smooth: true }, { id: 'refreshed.effect.glint.coins', image: webp, smooth: true }] },
       inventory: { gridCapacity: 80, revision: '1', message: '', equipmentChange: null, slots: [], items: [item('unique:1', true), item('unique:2', false)], glints },
-      activation: { mode: 'talk', dialogue: { ...offering(['trade', 'Buy']), revision: 'merchant-1', targetLabel: 'Smith', greeting: 'Welcome.',
+      activation: { dialogue: { ...offering(['trade', 'Buy']), revision: 'merchant-1', targetLabel: 'Smith', greeting: 'Welcome.',
         tone: 'normal', question: null, reply: null, topics: [], diagnostics: [], merchant } } });
     publish(classic);
     const cell = key => f.root.querySelector(`.dagger-inventory-grid [data-inventory-item="${key}"]`);
@@ -5166,7 +5136,7 @@ test('a quest item the shop may not take shows why on its row and offers no Sell
     const sold = { ...kept, key: 'unique:22', label: 'Dagger', canSell: true, refusal: null };
     const merchant = { revision: 'merchant-1', provider: 'Shopkeeper', quality: 10, gold: '100', buyAvailable: false,
       sellAvailable: true, repairAvailable: false, identifyAvailable: false, result: '', largeTradeGold: 500, stock: [], playerItems: [kept, sold], repairs: [] };
-    f.publish({ activation: { mode: 'talk', dialogue: { ...offering(['trade', 'Sell']), revision: 'merchant-1', targetLabel: 'Shopkeeper', greeting: 'Welcome.',
+    f.publish({ activation: { dialogue: { ...offering(['trade', 'Sell']), revision: 'merchant-1', targetLabel: 'Shopkeeper', greeting: 'Welcome.',
       tone: 'normal', question: null, reply: null, topics: [], diagnostics: [], merchant } } });
     f.openService('trade');
 
@@ -5192,7 +5162,7 @@ test('the shop is the transfer layout: line totals, confirms for large trades an
     const baseMerchant = { revision: 'merchant-1', provider: 'Guild officer', quality: 10, gold: '100', buyAvailable: true,
       sellAvailable: false, repairAvailable: false, identifyAvailable: false, result: '', largeTradeGold: 500, stock: [stack], playerItems: [], repairs: [] };
     const png = 'data:image/png;base64,AA==';
-    f.publish({ uiArtRevision: 'r1', uiArt: { revision: 'r1', images: [{ id: 'item.arrows', image: png }] }, activation: { mode: 'talk', dialogue: dialogue(baseMerchant) } });
+    f.publish({ uiArtRevision: 'r1', uiArt: { revision: 'r1', images: [{ id: 'item.arrows', image: png }] }, activation: { dialogue: dialogue(baseMerchant) } });
     f.openService('trade');
 
     const shop = f.root.querySelector('.dagger-dialogue-merchant');
@@ -5205,7 +5175,7 @@ test('the shop is the transfer layout: line totals, confirms for large trades an
     // More than one asks the ruleset for the whole line's price: the trade formula rounds the line once, so the
     // unit price times the amount is not what it costs. The total waits for that quote.
     const choose = amount => { quantity.value = String(amount); quantity.dispatchEvent(new window.Event('change', { bubbles: true })); };
-    const quoted = (amount, total) => f.publish({ activation: { mode: 'talk', dialogue: dialogue({ ...baseMerchant,
+    const quoted = (amount, total) => f.publish({ activation: { dialogue: dialogue({ ...baseMerchant,
       quote: { item: 'stack:shop.arrows', side: 'buy', amount, total, confirm: total >= 500 } }) } });
     choose(3);
     assert.deepEqual(f.actions.at(-1), { action: 'merchant-quote', revision: 'merchant-1', item: 'stack:shop.arrows', key: 'buy', amount: 3 });
@@ -5246,7 +5216,7 @@ test('the shop is the transfer layout: line totals, confirms for large trades an
 
     const serviceOnly = { ...baseMerchant, buyAvailable: false, repairAvailable: true, stock: [], playerItems: [{ ...player, canRepair: true, canIdentify: false, repairCost: '45', identifyCost: null }],
       repairs: [{ requestId: 'repair-1', durableItemId: '9', definition: 'iron-dagger', dueMinute: 900, ready: true, label: 'Iron Dagger', status: 'Ready' }] };
-    f.publish({ activation: { mode: 'talk', dialogue: dialogue(serviceOnly) } });
+    f.publish({ activation: { dialogue: dialogue(serviceOnly) } });
     const repairRow = shop.querySelector('[data-transfer-side="pack"] [data-transfer-item="unique:17"]');
     assert.match(repairRow.textContent, /condition 3\/10/);
     assert.equal(repairRow.querySelector('.dagger-stepper'), null, 'A single item has no quantity.');
@@ -5259,7 +5229,7 @@ test('the shop is the transfer layout: line totals, confirms for large trades an
     assert.deepEqual(f.actions.at(-1), { action: 'merchant-collect-repair', revision: 'merchant-1', key: 'repair-1' });
 
     const identifyOnly = { ...serviceOnly, repairAvailable: false, identifyAvailable: true, repairs: [], playerItems: [{ ...player, canRepair: false, canIdentify: true, identifyCost: '0' }] };
-    f.publish({ activation: { mode: 'talk', dialogue: dialogue(identifyOnly) } });
+    f.publish({ activation: { dialogue: dialogue(identifyOnly) } });
     const identify = shop.querySelector('[data-transfer-command="merchant-identify"]');
     assert.equal(identify.textContent, 'Identify · 0 gold');
     identify.click();
@@ -5317,7 +5287,7 @@ test('merchant and magic service price tooltips display authoritative breakdown 
       revision: 'dlg-tip-1', targetLabel: 'Master Smith', greeting: 'Welcome.', tone: 'normal', question: null, reply: null, topics: [], diagnostics: [], merchant: m,
     });
 
-    f.publish({ activation: { mode: 'talk', dialogue: dialogue(merchant) }, spells });
+    f.publish({ activation: { dialogue: dialogue(merchant) }, spells });
     f.openService('trade');
 
     const shop = f.root.querySelector('.dagger-dialogue-merchant');
@@ -5756,7 +5726,7 @@ test('guild topics keep their semantic action and confirmation key', () => {
   const f = fixture();
   try {
     for (const [id, key, label] of [['join', null, 'Join guild'], ['join', 'yes', 'Yes, join'], ['join', 'no', 'No'], ['teleport', null, 'Guild teleportation'], ['spymaster', null, 'Consult spymaster']]) {
-      f.publish({ activation: { mode: 'talk', modes: [], target: null, message: '', dialogue: {
+      f.publish({ activation: { message: '', dialogue: {
         ...TALK, revision: 'guild-1', targetLabel: 'Guild provider', greeting: 'Welcome', tone: 'normal', question: '', reply: '', diagnostics: [],
         topics: [{ id, key, label }], questContacts: [] } } });
       f.root.querySelector('.dagger-dialogue-topics button').click();
@@ -5819,11 +5789,11 @@ test('arrival projection immediately replaces the departure place and calendar',
   } finally { f.dispose(); }
 });
 
-test('HUD projects the timed message stack, breath and activation mode without local timers', () => {
+test('HUD projects the timed message stack and breath without local timers', () => {
   const f = fixture();
   try {
     f.publish({ messages: ['Door unlocked.', 'Your skill improved.'], lastOutcome: 'Your skill improved.',
-      breath: { current: 8, maximum: 32, low: true }, activation: { mode: 'steal', label: 'Steal / Lockpick', message: '', applied: true } });
+      breath: { current: 8, maximum: 32, low: true } });
     assert.deepEqual([...f.root.querySelectorAll('.dagger-outcome li')].map(line => line.textContent), ['Door unlocked.', 'Your skill improved.']);
     const breath = f.root.querySelector('.dagger-breath');
     assert.equal(breath.hidden, false);
@@ -5831,13 +5801,9 @@ test('HUD projects the timed message stack, breath and activation mode without l
     assert.equal(breath.querySelector('.dagger-bar').getAttribute('aria-valuenow'), '8');
     assert.equal(breath.querySelector('strong').textContent, '8 / 32');
     assert.equal(breath.classList.contains('low'), true);
-    // The indicator shows the ruleset's name for the mode.
-    assert.equal(f.root.querySelector('.dagger-activation-indicator').textContent, 'Steal / Lockpick');
-    f.publish({ messages: ['Your skill improved.'], lastOutcome: 'Your skill improved.', breath: null,
-      activation: { mode: 'talk', label: 'Talk', message: '', applied: true } });
+    f.publish({ messages: ['Your skill improved.'], lastOutcome: 'Your skill improved.', breath: null });
     assert.deepEqual([...f.root.querySelectorAll('.dagger-outcome li')].map(line => line.textContent), ['Your skill improved.']);
     assert.equal(breath.hidden, true);
-    assert.equal(f.root.querySelector('.dagger-activation-indicator').textContent, 'Talk');
     f.publish({ messages: [] });
     assert.equal(f.root.querySelectorAll('.dagger-outcome li').length, 0);
   } finally { f.dispose(); }
@@ -6116,7 +6082,7 @@ test('training asks through the drawn confirm with the ruleset price and hours; 
         cooldownReadySecond: 0, skills: [{ id: 'medical', label: 'Medical', permanentValue: 10, maximumValue: 50, trainable: true },
           { id: 'archery', label: 'Archery', permanentValue: 50, maximumValue: 50, trainable: false }] },
       tavern: { hungry: true, menu: [{ id: 'wine', label: 'Wine', price: 3 }] } };
-    const publish = () => f.publish({ mode: 'playing', activation: { mode: 'talk', message: '', applied: true, dialogue } });
+    const publish = () => f.publish({ mode: 'playing', activation: { message: '', applied: true, dialogue } });
     publish();
     f.openService('training');
     assert.equal(f.root.querySelector('[data-training-skill="archery"]').disabled, true, 'The ruleset says this skill is mastered here.');
@@ -6271,10 +6237,11 @@ test('action-driven time toggle reflects the product preference and held status'
 test('a select opens the game\'s own list under it, never the window\'s popup, and a click, a key or the pad chooses', () => {
   const f = fixture();
   try {
-    const modes = [{ id: 'grab', label: 'Grab' }, { id: 'info', label: 'Information' }, { id: 'talk', label: 'Talk' }];
-    f.publish({ activation: { mode: 'info', label: 'Information', modes, message: '', applied: false } });
-    f.pressEscape();
-    const select = f.root.querySelector('.dagger-activation-mode');
+    const dialogue = { ...TALK, revision: 'dialogue-7', targetLabel: 'A merchant', greeting: 'Well met.', tone: 'normal',
+      tones: [{ id: 'polite', label: 'Polite' }, { id: 'normal', label: 'Normal' }, { id: 'blunt', label: 'Blunt' }],
+      question: null, reply: null, topics: [], diagnostics: [] };
+    f.publish({ mode: 'modal', activation: { message: '', applied: true, dialogue } });
+    const select = f.root.querySelector('.dagger-dialogue-tone');
     const list = f.root.querySelector('dialog.dagger-select-list');
     const rows = () => [...list.querySelectorAll('[role="option"]')];
     const press = (target, type = 'pointerdown') => {
@@ -6286,27 +6253,27 @@ test('a select opens the game\'s own list under it, never the window\'s popup, a
     assert.equal(press(select), true, 'The press never reaches the window\'s own popup.');
     assert.equal(press(select, 'mousedown'), true);
     assert.equal(list.open, true);
-    assert.deepEqual(rows().map(row => row.textContent), ['Grab', 'Information', 'Talk']);
+    assert.deepEqual(rows().map(row => row.textContent), ['Polite', 'Normal', 'Blunt']);
     assert.equal(rows()[1].getAttribute('aria-selected'), 'true');
     assert.equal(document.activeElement, rows()[1], 'The current choice takes focus.');
     // A click on the select itself, the press that would run the window's popup, is cancelled.
     assert.equal(press(select, 'click'), true);
     rows()[2].click();
     assert.equal(list.open, false);
-    assert.equal(select.value, 'talk');
-    assert.deepEqual(f.actions.at(-1), { action: 'activation-mode', mode: 'talk' });
+    assert.equal(select.value, 'blunt');
+    assert.deepEqual(f.actions.at(-1), { action: 'dialogue-tone', revision: 'dialogue-7', tone: 'blunt' });
     assert.equal(document.activeElement, select, 'Focus goes back to the select.');
-    // Enter opens it; Escape closes it with the choice unchanged, and the menu stays open beneath.
+    // Enter opens it; Escape closes it with the choice unchanged, and the conversation stays open beneath.
     const count = f.actions.length;
     select.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', key: 'Enter', bubbles: true, cancelable: true }));
     assert.equal(list.open, true);
     f.pressEscape();
     assert.equal(list.open, false);
-    assert.equal(f.root.querySelector('.dagger-menu').open, true);
+    assert.equal(f.root.querySelector('.dagger-dialogue').open, true);
     assert.equal(f.actions.length, count);
     // A press outside closes it unchanged.
     press(select);
-    press(f.root.querySelector('#dagger-menu-title'));
+    press(f.root.querySelector('#dagger-dialogue-title'));
     assert.equal(list.open, false);
     assert.equal(f.actions.length, count);
     // The pad's accept opens it, its directions move through the options and accept chooses.
@@ -6318,7 +6285,7 @@ test('a select opens the game\'s own list under it, never the window\'s popup, a
     assert.equal(document.activeElement, rows()[1]);
     f.pad('button-0');
     assert.equal(list.open, false);
-    assert.deepEqual(f.actions.at(-1), { action: 'activation-mode', mode: 'info' });
+    assert.deepEqual(f.actions.at(-1), { action: 'dialogue-tone', revision: 'dialogue-7', tone: 'normal' });
     // Choosing the option already chosen closes the list and sends nothing.
     const after = f.actions.length;
     select.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', key: ' ', bubbles: true, cancelable: true }));

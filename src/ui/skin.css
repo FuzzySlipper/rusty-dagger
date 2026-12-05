@@ -227,10 +227,7 @@
 [data-icon="save"] { --icon: var(--skin-icon-menu-save); }
 [data-icon="load"] { --icon: var(--skin-icon-menu-load); }
 [data-icon="settings"] { --icon: var(--skin-icon-menu-settings); }
-[data-icon="steal"] { --icon: var(--skin-icon-activation-steal); }
 [data-icon="grab"] { --icon: var(--skin-icon-activation-grab); }
-[data-icon="info"] { --icon: var(--skin-icon-activation-info); }
-[data-icon="talk"] { --icon: var(--skin-icon-activation-talk); }
 [data-icon="category-all"] { --icon: var(--skin-icon-category-all); }
 [data-icon="category-weapons-armor"] { --icon: var(--skin-icon-category-weapons-armor); }
 [data-icon="category-magic-items"] { --icon: var(--skin-icon-category-magic-items); }

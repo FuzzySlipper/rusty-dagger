@@ -133,19 +133,19 @@ internal sealed class DaggerfallCrimes(
     /// when any witnessing observer chooses to report it under witness discretion.
     /// </summary>
     /// <param name="witnesses">Who saw it, queried before the player went in.</param>
-    internal void ReportEntry(long owner, int region, DaggerfallActivationMode? forceMode, DaggerfallCrimeWitnessEvidence witnesses,
+    internal void ReportEntry(long owner, int region, DaggerfallDoorForce? force, DaggerfallCrimeWitnessEvidence witnesses,
         DaggerfallCrimeVictimContext? victim = null, IReadOnlyDictionary<long, DaggerfallWitnessObservation>? capturedObservations = null)
     {
         string operation = $"entry:{crime.Attempts.Count + 1}";
         long minute = calendar().MinuteNumber;
-        DaggerfallCrimeKind kind = forceMode is not null ? DaggerfallCrimeKind.BreakingAndEntering : DaggerfallCrimeKind.Trespassing;
+        DaggerfallCrimeKind kind = force is not null ? DaggerfallCrimeKind.BreakingAndEntering : DaggerfallCrimeKind.Trespassing;
         crime.RecordAttempt(new(operation, DaggerfallCrimeAction.Entry, DaggerfallActorIdentity.PlayerEntityId,
             owner, region, minute, DaggerfallCrimeAttemptOutcome.EntryAccepted, witnesses));
         DaggerfallWitnessDiscretionResult discretion = EvaluateWitnesses(operation, kind, victim, witnesses, capturedObservations);
         Report(new(operation, kind,
             DaggerfallCrimeStage.Completed, DaggerfallActorIdentity.PlayerEntityId, owner, region, minute,
             DaggerfallCrimeTargetKind.Other, discretion.ReportingEvidence, DaggerfallCrimeGuildCredit.None,
-            Reported: forceMode == DaggerfallActivationMode.Bash && Roll(operation, "noticed", 0, 99) < 10));
+            Reported: force == DaggerfallDoorForce.Bash && Roll(operation, "noticed", 0, 99) < 10));
     }
 
     /// <summary>

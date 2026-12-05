@@ -1774,8 +1774,8 @@ internal sealed partial class DaggerfallSession
                 ReconcileSummoningFoes, Presentation);
             Spellbook = new DaggerfallSpellbookPanel(State.Character, State.Actors, Casting, SpellRelease, definitions, SpellSales, SpellMaker,
                 counter, makers, SummoningPanel, () => DrawnArt, Presentation);
-            ActivationPanel = new DaggerfallActivationPanel(_activationPresentation, Activation, () => _dialogue, Banking, State.Effects,
-                State.SkillTraining, State.Tavern, CurrentInteriorBuilding, EconomyPanels, Spellbook, counter, Presentation);
+            ActivationPanel = new DaggerfallActivationPanel(_activationPresentation, () => _dialogue, Banking, State.Effects,
+                State.SkillTraining, State.Tavern, CurrentInteriorBuilding, EconomyPanels, Spellbook, counter);
             DaggerfallTextActions textActions = new(DungeonText, _notebook, DungeonActions.ContinueAcceptedAnswer, Presentation, ContinueBuildingEntry);
             _dispatch = new DaggerfallUiDispatch(State.Character, definitions.NewGame.QuickEntry, State.RacialOverrides, Law, _playerTime,
                 CreateItemChoice, IdentifyChoice, TeleportChoice, DispelChoice, _openingCinematics, Cinematics, _tutorial, PlayerAttack, State.Quests,
@@ -1807,7 +1807,7 @@ internal sealed partial class DaggerfallSession
                 _characterUi, definitions, CurrentTextContext, _controls, ActivationPanel, State.Swimming, State.Effects, State.Quests, _questTexts, _time,
                 _notebook, State.Transport, State.Inventory, TransportAccess, State.Property, State.Wagon, DungeonText, _deathScreen, RestPanel,
                 RoomRental, travelPanel, _site, EffectItemName, Cinematics, LocalMap, Law, CreateItemChoice, TeleportChoice, DispelChoice,
-                IdentifyChoice, Spellbook, Detectors, _playerTime, _loading, _tutorial, Radial, Activation, _input, () => DrawnArt,
+                IdentifyChoice, Spellbook, Detectors, _playerTime, _loading, _tutorial, Radial, Activation, () => DrawnArt,
                 () => State.WeaponDrawn, () => _interactions.HoldsWorldOpen,
                 Math.Min(_tuning.ControllerInput.MovementDeadzone, _tuning.ControllerInput.LookDeadzone), InputReadout,
                 () => OverlandParties.PartyPortraits(),
@@ -2038,7 +2038,8 @@ internal sealed partial class DaggerfallSession
             shopContinuity: ShopContinuity);
         _dialogue.SynchronizeWorldState();
         return new DaggerfallPersonActivationOwner(_dialogue, State.Actors, Crimes.IsPickpocketTarget, Crimes.Pickpocket, Law.IsGuard, SurrenderToGuard, id => State.Npcs.IsGameplayActive(id) && State.Quests.IsClickableActor(id),
-            id => State.RacialOverrides.Current?.SuppressTalk != true && State.Quests.ActorClicked(id), _sight.PersonHeight);
+            id => State.RacialOverrides.Current?.SuppressTalk != true && State.Quests.ActorClicked(id), _sight.PersonHeight,
+            id => DaggerfallActorDisplayName.For(id, State.Npcs, DefinitionsByActor, _definitions.Mobiles, _definitions.ActorCatalog));
     }
 
     private (string Text, IReadOnlyList<string> Diagnostics)? ResolveQuestTopic(long npcId, string topicId)
@@ -2233,7 +2234,7 @@ internal sealed partial class DaggerfallSession
                     id => DaggerfallActorDisplayName.For(id, State.Npcs, DefinitionsByActor, _definitions.Mobiles, _definitions.ActorCatalog),
                     State.Actors, _sight.Corpse, actor => _lootActions.OpenCorpse(actor)),
                 door = new DaggerfallDoorActivationOwner(_doors, DungeonActions.TriggerDoor, ForceLock, id => _doorSpells.Activate(_doors, id),
-                    (door, forceMode) => EnterExteriorBuilding(door, forceMode, skipGreeting: false),
+                    (door, force) => EnterExteriorBuilding(door, force, skipGreeting: false),
                     door => Entrance.Door(_doors, door, _activeProfileKey.Site), door => Entrance.Name(_doors, door, _activeProfileKey.Site),
                     Locks.DescribeDifficulty, door => Entrance.Discover(_doors, door, _activeProfileKey.Site)),
                 new DaggerfallPortalActivationOwner(_sites.Projection.Portals,

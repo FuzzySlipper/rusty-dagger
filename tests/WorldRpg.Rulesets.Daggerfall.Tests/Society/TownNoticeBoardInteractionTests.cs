@@ -70,16 +70,12 @@ public sealed class TownNoticeBoardInteractionTests
                 $"Triangle {i / 3} has inverted winding against its outward normal.");
         }
 
-        // 4. Activation module exposes the physical board with Read/Examine prompt verbs and refuses Bash/Steal/Talk.
+        // 4. Activation module exposes the physical board, which use reads.
         DaggerfallActivationTarget target = Assert.Single(
             session.Activation.Module!.InspectTargets(),
             t => t.Kind == DaggerfallActivationTargetKind.NoticeBoard);
         Assert.Equal(board.Label, target.Label);
-        Assert.Equal("Read", DaggerfallActivationPrompt.Action(DaggerfallActivationMode.Grab, target.Kind));
-        Assert.Equal("Examine", DaggerfallActivationPrompt.Action(DaggerfallActivationMode.Info, target.Kind));
-        Assert.Null(DaggerfallActivationPrompt.Action(DaggerfallActivationMode.Bash, target.Kind));
-        Assert.Null(DaggerfallActivationPrompt.Action(DaggerfallActivationMode.Steal, target.Kind));
-        Assert.Null(DaggerfallActivationPrompt.Action(DaggerfallActivationMode.Talk, target.Kind));
+        Assert.Equal("Read", DaggerfallActivationPrompt.Action(target.Kind));
 
         // 5. Tavern interior (BuildingType == 15) also assembles a deterministic Tavern Notice Board with no lamp-post substitution!
         DaggerfallSiteRecord charing = session.Site.ActiveSite!;
@@ -135,22 +131,18 @@ public sealed class TownNoticeBoardInteractionTests
             deliveryRewardGold: 175,
             stageOverlandBand: false);
 
-        // 1. Info mode examines the board without opening the modal.
         DaggerfallActivationTarget boardTarget = Assert.Single(
             session.Activation.Module!.InspectTargets(),
             t => t.Kind == DaggerfallActivationTargetKind.NoticeBoard);
         DaggerfallNoticeBoardActivationOwner directOwner = new(
             session.Sites.Projection.NoticeBoards,
             label => session.NoticeBoardPanel.Open(label));
-        DaggerfallActivationOutcome examined = directOwner.ActivateNoticeBoard(
-            new DaggerfallActivationSelection(DaggerfallActivationMode.Info, boardTarget));
-        Assert.True(examined.Applied, examined.Message);
         Assert.False(session.NoticeBoardPanel.IsOpen);
         Assert.Null(session.NoticeBoardPanel.Read());
 
-        // 2. Grab mode activates the physical board -> opens NoticeBoardPanel and projects live entries + leads!
+        // Use reads the physical board -> opens NoticeBoardPanel and projects live entries + leads!
         DaggerfallActivationOutcome opened = directOwner.ActivateNoticeBoard(
-            new DaggerfallActivationSelection(DaggerfallActivationMode.Grab, boardTarget));
+            new DaggerfallActivationSelection(false, boardTarget));
         Assert.True(opened.Applied, opened.Message);
         Assert.True(session.NoticeBoardPanel.IsOpen);
 

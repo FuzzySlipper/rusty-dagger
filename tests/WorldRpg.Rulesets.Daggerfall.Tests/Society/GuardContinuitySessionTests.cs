@@ -319,7 +319,7 @@ public sealed class GuardContinuitySessionTests
             session ??= Session;
             DaggerfallActivationTarget target = Assert.Single(session.Dialogue.NpcTargets(),
                 value => value.Identity.Value == checked((ulong)npcId));
-            Assert.True(session.Dialogue.ActivateNpc(new(DaggerfallActivationMode.Talk, target)).Applied);
+            Assert.True(session.Dialogue.ActivateNpc(new(false, target)).Applied);
             session.Dialogue.Close();
         }
 

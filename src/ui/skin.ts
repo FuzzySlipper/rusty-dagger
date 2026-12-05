@@ -116,12 +116,12 @@ function kitIds(): string[] {
   return [...SKIN_IMAGES, ...ICONS];
 }
 
-/** The icons `skin.css` places by semantic hook (menu actions, item categories, activation modes, equipment slots). */
+/** The icons `skin.css` places by semantic hook (menu actions, item categories, use, equipment slots). */
 export const ICONS = Object.freeze([
   ...['inventory', 'character', 'spells', 'magic-items', 'journal', 'notebook', 'map', 'rest', 'travel', 'save', 'load', 'settings']
     .map(name => `ui.icon.menu.${name}.v2`),
   ...['weapons-armor', 'magic-items', 'clothing-misc', 'ingredients', 'gold', 'all'].map(name => `ui.icon.category.${name}.v2`),
-  ...['steal', 'grab', 'info', 'talk'].map(name => `ui.icon.activation.${name}.v2`),
+  'ui.icon.activation.grab.v2',
   ...['head', 'arm', 'cloak', 'chest-clothes', 'chest-armor', 'gloves', 'weapon', 'shield', 'legs-armor', 'legs-clothes', 'feet',
     'bracer', 'amulet', 'bracelet', 'ring', 'mark', 'crystal'].map(name => `ui.icon.equip.${name}.v2`),
 ]);

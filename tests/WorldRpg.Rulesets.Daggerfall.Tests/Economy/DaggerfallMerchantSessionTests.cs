@@ -343,14 +343,14 @@ public sealed class DaggerfallMerchantSessionTests
             WorldRpg.Kit.Controls.WorldPoint.From(session.Exterior.LocalToProfile(position.ToVector())));
         session.Civilians.Materialize(id, new ActorPose(position, 0));
         DaggerfallActivationTarget target = session.Dialogue.NpcTargets().Single(value => value.Identity.Value == (ulong)id);
-        Assert.True(session.Dialogue.ActivateNpc(new(DaggerfallActivationMode.Talk, target)).Applied);
+        Assert.True(session.Dialogue.ActivateNpc(new(false, target)).Applied);
         return new(id, npcSite, service);
     }
 
     private static void OpenExistingProvider(DaggerfallSession session, DaggerfallServiceProvider provider)
     {
         DaggerfallActivationTarget target = session.Dialogue.NpcTargets().Single(value => value.Identity.Value == (ulong)provider.NpcId);
-        Assert.True(session.Dialogue.ActivateNpc(new(DaggerfallActivationMode.Talk, target)).Applied);
+        Assert.True(session.Dialogue.ActivateNpc(new(false, target)).Applied);
     }
 
     private static void AddGold(DaggerfallSession session, ulong amount)

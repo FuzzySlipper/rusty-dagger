@@ -49,7 +49,7 @@ public sealed class HudSnapshotContractTests
         session.Civilians.Materialize(guardId, session.State.Actors.Get(HoldActor(1)).Pose);
         session.State.Npcs.Bind(guardId, session.Sites.ActiveProfile);
         DaggerfallActivationTarget target = Assert.Single(session.Dialogue.NpcTargets());
-        Assert.True(session.Dialogue.ActivateNpc(new(DaggerfallActivationMode.Talk, target)).Applied);
+        Assert.True(session.Dialogue.ActivateNpc(new(false, target)).Applied);
         session.Update(new ProductUpdate(OuterUpdate(1), []));
         // The travel map is open (in the dungeon, to be looked at), and the world map over it, so the shared file carries
         // the party, the travel map's names and view, and the world map's base, regions, discovered places and world names.

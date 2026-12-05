@@ -24,12 +24,12 @@ export interface Radial {
 function isRadialCommands(value: unknown): value is readonly RadialCommand[] {
   return Array.isArray(value) && value.every(command => typeof command === 'object' && command !== null
     && typeof command.id === 'string' && typeof command.label === 'string' && typeof command.available === 'boolean'
-    && typeof command.current === 'boolean' && (command.reason === null || typeof command.reason === 'string'));
+    && (command.reason === null || typeof command.reason === 'string'));
 }
 
 /** Each command's icon: how the radial draws a command, not what it is. */
 const ICONS: Readonly<Record<string, string>> = {
-  weapon: 'category-weapons-armor', 'mode-grab': 'grab', 'mode-info': 'info', 'mode-talk': 'talk', 'mode-steal': 'steal',
+  weapon: 'category-weapons-armor',
   spells: 'spells', inventory: 'inventory', character: 'character', journal: 'journal', map: 'map', transport: 'travel', rest: 'rest',
   menu: 'settings',
 };
@@ -78,7 +78,6 @@ export function mountRadial(shell: HTMLElement, host: RadialHost): Radial {
   const run = (command: RadialCommand | undefined): void => {
     if (command === undefined || !command.available) return;
     if (command.id === 'weapon') { close(); send({ action: 'weapon-toggle' }); }
-    else if (command.id.startsWith('mode-')) { close(); send({ action: 'activation-mode', mode: command.id.slice('mode-'.length) }); }
     // A panel command hands over to the menu, which keeps the cursor.
     else { close(false); runMenuAction(command.id); }
   };
@@ -140,7 +139,6 @@ export function mountRadial(shell: HTMLElement, host: RadialHost): Radial {
       const command = commands[index]!;
       button.setAttribute('aria-label', command.label);
       button.setAttribute('aria-disabled', String(!command.available));
-      button.classList.toggle('is-current', command.current);
       button.classList.toggle('is-unavailable', !command.available);
     });
     name(document.activeElement);

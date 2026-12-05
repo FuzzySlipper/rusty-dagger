@@ -54,7 +54,7 @@ public sealed class DaggerfallNamesTests
 
         DaggerfallActivationTarget target = Assert.Single(session.Dialogue.NpcTargets(), value => value.Identity.Value == (ulong)gothryd.DurableId);
         Assert.Equal("King Gothryd", target.Label);
-        Assert.True(session.Dialogue.ActivateNpc(new(DaggerfallActivationMode.Talk, target)).Applied);
+        Assert.True(session.Dialogue.ActivateNpc(new(false, target)).Applied);
         Assert.Equal("King Gothryd", Assert.IsType<DaggerfallDialogueView>(session.ActivationPanel.View.Dialogue).TargetLabel);
 
         using DaggerfallSession restored = DaggerfallSession.Restore(engine.Context, composition, session.CaptureSave());

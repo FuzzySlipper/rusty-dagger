@@ -9,9 +9,9 @@ namespace WorldRpg.Rulesets.Daggerfall;
 
 /// <summary>
 /// The activation in force: the active site's <see cref="DaggerfallActivationModule"/> and its door owner, which
-/// composition hands over with each site (so a new site starts in Grab, as before), the mode, a use of what the player
-/// aims at with the dungeon's door warning first and the door's or the ray's Direct actions after, and a swing that
-/// bashes a shut door. It returns what happened; reporting it is the session's.
+/// composition hands over with each site, what use would act on now (the prompt's target, whose building the prompt
+/// discovers), a use of what the player aims at with the dungeon's door warning first and the door's or the ray's
+/// Direct actions after, and a swing that bashes a shut door. It returns what happened; reporting it is the session's.
 /// </summary>
 /// <param name="dungeonActions">The dungeon's actions: the door ray, the warning shown first, the Direct actions.</param>
 /// <param name="doors">The active site's doors.</param>
@@ -30,8 +30,10 @@ internal sealed class DaggerfallActivation(
     /// <summary>The active site's module, null until composition hands one over.</summary>
     internal DaggerfallActivationModule? Module { get; private set; }
 
-    internal DaggerfallActivationMode Mode => Module?.Mode ?? DaggerfallActivationMode.Grab;
     internal InteractionTargetingEvidence? LastEvidence => Module?.LastEvidence;
+
+    /// <summary>What use would act on as the player aimed at the last publication, and what it would do; null with nothing to promise.</summary>
+    internal DaggerfallActivationAim? Aimed { get; private set; }
 
     /// <summary>Takes the module and door owner composed for the site now active.</summary>
     internal void Use(DaggerfallActivationModule module, DaggerfallDoorActivationOwner door)
@@ -40,9 +42,19 @@ internal sealed class DaggerfallActivation(
         _door = door ?? throw new ArgumentNullException(nameof(door));
     }
 
-    /// <summary>Changes the mode use acts in; false when it was already that mode.</summary>
-    internal bool ChangeMode(DaggerfallActivationMode mode) =>
-        (Module ?? throw new InvalidOperationException("No activation is composed.")).ChangeMode(mode);
+    /// <summary>
+    /// Reads what use would act on along <paramref name="look"/> and what it would do, for the prompt; null when the
+    /// player cannot use anything now. A building whose name the prompt shows is discovered, as using its door would.
+    /// </summary>
+    internal void Aim(LookReceipt? look)
+    {
+        Aimed = null;
+        if (look is not { } along || Module is not { } module || _door is null) return;
+        if (module.FocusedTarget(actors.Player.Actor.Entity, player, along) is not { } target) return;
+        if (module.PromptAction(target, player) is not { } prompt) return;
+        Aimed = new(target, prompt);
+        if (target.Kind == DaggerfallActivationTargetKind.Door) _door.DiscoverNamed(target);
+    }
 
     /// <summary>
     /// Uses what the player aims at: null with no module composed. A dungeon door's first-contact warning, shown, stops
@@ -95,7 +107,7 @@ internal sealed class DaggerfallActivation(
     /// <summary>
     /// As the donor's WeaponManager.WeaponEnvDamage, a swing that reaches no creature but strikes a closed door
     /// bashes it (DaggerfallActionDoor.AttemptBash, PlayerActivate.AttemptExteriorDoorBash), through the same door
-    /// owner, crime and wording the Bash activation uses; no mode has to be chosen first. Null when it bashes nothing.
+    /// owner, crime and wording a picked lock uses. Null when it bashes nothing.
     /// </summary>
     /// <param name="creatureSelected">Whether the swing's targeting selected a creature.</param>
     internal DaggerfallActivationOutcome? BashWithSwing(LookReceipt look, bool creatureSelected)
@@ -107,8 +119,11 @@ internal sealed class DaggerfallActivation(
         foreach (DaggerfallActivationTarget target in _door.DoorTargets())
         {
             if (target.Entity != door.Entity) continue;
-            return _door.ActivateDoor(new(DaggerfallActivationMode.Bash, target));
+            return _door.BashDoor(target);
         }
         return null;
     }
 }
+
+/// <summary>What use would act on and what it would do, as the prompt names it.</summary>
+internal sealed record DaggerfallActivationAim(DaggerfallActivationTarget Target, DaggerfallUsePrompt Prompt);

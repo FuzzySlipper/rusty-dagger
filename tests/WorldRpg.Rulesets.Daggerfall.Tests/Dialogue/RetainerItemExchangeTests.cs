@@ -214,7 +214,7 @@ public sealed class RetainerItemExchangeTests
     {
         DaggerfallActivationTarget target = Assert.Single(session.Dialogue.NpcTargets(),
             t => t.Identity.Value == checked((ulong)actorId));
-        DaggerfallActivationOutcome outcome = session.Dialogue.ActivateNpc(new(DaggerfallActivationMode.Talk, target));
+        DaggerfallActivationOutcome outcome = session.Dialogue.ActivateNpc(new(false, target));
         Assert.True(outcome.Applied, outcome.Message);
     }
 

@@ -11,6 +11,12 @@ using KitUniqueInventoryItem = WorldRpg.Kit.Inventory.UniqueInventoryItem;
 namespace WorldRpg.Rulesets.Daggerfall;
 
 /// <summary>
+/// How a door is forced: a crouched use picks its lock, a swing bashes it. A forced entry is a break-in, where walking
+/// through an unlocked door uninvited is trespass.
+/// </summary>
+internal enum DaggerfallDoorForce { Pick, Bash }
+
+/// <summary>
 /// One transient consequence notification from a player lock interaction.
 /// Consumers such as crime and perception may subscribe without creating a
 /// second persisted lock record or owning door state.
@@ -61,13 +67,13 @@ internal sealed class DaggerfallLocks(
     /// </summary>
     internal event Action<DaggerfallLockIncident>? Incident;
 
-    /// <summary>Picks (<see cref="DaggerfallActivationMode.Steal"/>) or bashes one door of the active site's projection.</summary>
-    internal DaggerfallLockAttempt Force(DaggerfallDoorRuntime doors, DaggerfallRdbDoorId id, DaggerfallActivationMode mode,
-        DaggerfallWorldProfileKey profile) => mode switch
+    /// <summary>Picks (a crouched use) or bashes (a swing) one door of the active site's projection.</summary>
+    internal DaggerfallLockAttempt Force(DaggerfallDoorRuntime doors, DaggerfallRdbDoorId id, DaggerfallDoorForce force,
+        DaggerfallWorldProfileKey profile) => force switch
     {
-        DaggerfallActivationMode.Steal => Pick(doors, id, profile),
-        DaggerfallActivationMode.Bash => Bash(doors, id),
-        _ => throw new ArgumentOutOfRangeException(nameof(mode)),
+        DaggerfallDoorForce.Pick => Pick(doors, id, profile),
+        DaggerfallDoorForce.Bash => Bash(doors, id),
+        _ => throw new ArgumentOutOfRangeException(nameof(force)),
     };
 
     /// <summary>Tells <see cref="Incident"/>'s subscribers what an attempt did.</summary>

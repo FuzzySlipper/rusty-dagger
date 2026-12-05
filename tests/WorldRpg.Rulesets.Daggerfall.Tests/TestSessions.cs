@@ -731,6 +731,13 @@ internal static class TestSessions
     internal static SpatialFake Spatial(this DaggerfallSession session) =>
         (SpatialFake)(object)((IEngineContext)typeof(DaggerfallSession).GetField("_engine", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(session)!).Spatial;
 
+    /// <summary>
+    /// Crouches (or stands) the player as the crouch toggle leaves them, so the next use is a crouched one; the scripted
+    /// spatial service keeps the stance it is handed.
+    /// </summary>
+    internal static void Crouch(this DaggerfallSession session, bool crouched = true) =>
+        session.State.PlayerControl.Motion = session.State.PlayerControl.Motion with { Stance = crouched ? CharacterStance.Crouched : CharacterStance.Standing };
+
     /// <summary>The swing and touch volumes of a session meet the given actors' bodies.</summary>
     internal static void Touches(this DaggerfallSession session, params long[] actors)
     {

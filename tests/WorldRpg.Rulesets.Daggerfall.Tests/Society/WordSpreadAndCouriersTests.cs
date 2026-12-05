@@ -761,7 +761,7 @@ public sealed class WordSpreadAndCouriersTests
         DaggerfallActivationTarget target = Assert.Single(
             session.Dialogue.NpcTargets(),
             t => checked((long)t.Identity.Value) == durableId);
-        return session.Dialogue.ActivateNpc(new DaggerfallActivationSelection(DaggerfallActivationMode.Talk, target));
+        return session.Dialogue.ActivateNpc(new DaggerfallActivationSelection(false, target));
     }
 
     private sealed class TwoTownFixture : IDisposable

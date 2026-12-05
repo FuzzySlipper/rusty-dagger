@@ -73,7 +73,7 @@ public sealed class StaticNpcAdmissionTests
         DaggerfallActivationTarget dialogueTarget = Assert.Single(session.Dialogue.NpcTargets(), target => target.Identity.Value == (ulong)npc.DurableId);
         Assert.Equal(npc.DurableId, checked((long)dialogueTarget.Identity.Value));
         Assert.Equal(npc.DisplayName, dialogueTarget.Label);
-        Assert.True(session.Dialogue.ActivateNpc(new(DaggerfallActivationMode.Talk, dialogueTarget)).Applied);
+        Assert.True(session.Dialogue.ActivateNpc(new(false, dialogueTarget)).Applied);
 
         // Static providers are social actors, not combat/magic targets. An area spell centered on
         // the provider must complete without asking MagicProfile to project the static definition.

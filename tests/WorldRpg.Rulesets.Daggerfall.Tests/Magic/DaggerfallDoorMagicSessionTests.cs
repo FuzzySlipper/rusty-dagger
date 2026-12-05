@@ -37,7 +37,7 @@ public sealed class DaggerfallDoorMagicSessionTests
         using Fixture f = new(); var s = f.Session;
         s.Sites.Projection.Doors.Open(f.Door.Id, DaggerfallDoorOperationSource.Player); s.Sites.Projection.Doors.Advance(2);
         f.Cast(s, lockDoor: true); s.State.Progression.AdvanceTo(0, 7);
-        f.Mode(s, "lockpick"); f.Interact(s, f.Door.Id);
+        s.Crouch(); f.Interact(s, f.Door.Id);
         var door = s.Sites.Projection.Doors.Read(f.Door.Id); Assert.Equal(7, door.LockValue); Assert.Equal(DaggerfallDoorMotion.Closing, door.Motion);
         Assert.Null(s.Sites.Projection.Doors.FailedLockpickingSkill(f.Door.Id)); Assert.Contains("locked by", s.ActivationPanel.View.Message);
         s.Sites.Projection.Doors.Advance(2); Assert.True(s.Sites.Projection.Doors.Read(f.Door.Id).CollisionEnabled);
@@ -142,14 +142,14 @@ public sealed class DaggerfallDoorMagicSessionTests
     }
 
     [Fact]
-    public void No_target_and_information_leave_ready_effect_while_real_door_state_survives_site_return()
+    public void No_target_and_the_prompt_leave_ready_effect_while_real_door_state_survives_site_return()
     {
         using Fixture f = new(); var s = f.Session;
         f.Cast(s, lockDoor: true);
         f.Spatial.FloorHit = _ => default;
         s.Update(new ProductUpdate(OuterUpdate(++f.Step), [Input(InputEventKind.DirectDigital, x: 1, phase: InputPhase.DirectUi, intent: "interact")]));
-        Assert.Single(s.State.Effects.Active); f.Mode(s, "info"); f.Interact(s, f.Door.Id); Assert.Single(s.State.Effects.Active);
-        f.Mode(s, "grab"); f.Interact(s, f.Door.Id); Assert.Empty(s.State.Effects.Active);
+        Assert.Single(s.State.Effects.Active); f.Aim(s, f.Door.Id); Assert.Single(s.State.Effects.Active);
+        f.Interact(s, f.Door.Id); Assert.Empty(s.State.Effects.Active);
         Assert.Equal(1, s.Sites.Projection.Doors.Read(f.Door.Id).LockValue);
         Assert.True(s.TryTransitionTo(f.Destination.ProfileKey));
         using var restored = f.Restore(s.CaptureSave()); Assert.True(restored.TryTransitionTo(f.Composition.StartSite.ProfileKey));
@@ -166,44 +166,36 @@ public sealed class DaggerfallDoorMagicSessionTests
     }
 
     [Fact]
-    public void The_hud_prompt_reads_what_using_the_door_would_do_from_its_state_and_the_mode()
+    public void The_hud_prompt_reads_what_using_the_door_would_do_from_its_state_and_the_stance()
     {
         using Fixture f = new(); var s = f.Session;
-        string? Prompt()
+        (string Action, string? Detail)? Prompt()
         {
             f.Aim(s, f.Door.Id);
             var hud = Assert.IsType<Dictionary<string, object?>>(f.Published.Published());
-            return hud["prompt"] is Dictionary<string, object?> prompt ? Assert.IsType<string>(prompt["action"]) : null;
+            return hud["prompt"] is Dictionary<string, object?> prompt ? (Assert.IsType<string>(prompt["action"]), prompt["detail"] as string) : null;
         }
-        Assert.Equal("Open", Prompt());
+        Assert.Equal(("Open", (string?)null), Prompt());
         // An open door would be closed by use, so the prompt says so.
         s.Sites.Projection.Doors.Open(f.Door.Id, DaggerfallDoorOperationSource.Player); s.Sites.Projection.Doors.Advance(2);
-        Assert.Equal("Close", Prompt());
-        // A door does not answer talk, so Talk mode promises nothing.
-        f.Mode(s, "talk");
-        Assert.Null(Prompt());
-        f.Mode(s, "info");
-        Assert.Equal("Examine", Prompt());
-        f.Mode(s, "bash");
-        Assert.Equal("Bash", Prompt());
-        // Steal on an unlocked dungeon door neither opens nor closes it, open or shut, so nothing is
-        // promised; using it leaves the door as it was.
-        f.Mode(s, "steal");
-        Assert.Null(Prompt());
-        var before = s.Sites.Projection.Doors.Read(f.Door.Id).Motion;
+        Assert.Equal(("Close", (string?)null), Prompt());
+        // Crouched, use on a door with no lock to pick does the ordinary thing.
+        s.Crouch();
+        Assert.Equal(("Close", (string?)null), Prompt());
         f.Interact(s, f.Door.Id);
-        Assert.Equal(before, s.Sites.Projection.Doors.Read(f.Door.Id).Motion);
-        s.Sites.Projection.Doors.Close(f.Door.Id, DaggerfallDoorOperationSource.Player); s.Sites.Projection.Doors.Advance(2);
-        Assert.Null(Prompt());
-        f.Interact(s, f.Door.Id);
-        Assert.Equal(DaggerfallDoorMotion.Closed, s.Sites.Projection.Doors.Read(f.Door.Id).Motion);
-        // A locked door is a lock to pick for a thief, and ordinary use only reports it, so it promises nothing.
+        Assert.Equal(DaggerfallDoorMotion.Closing, s.Sites.Projection.Doors.Read(f.Door.Id).Motion);
+        s.Sites.Projection.Doors.Advance(2);
+        // A locked door is a lock to pick crouched, with how hard it looks; standing, use only reports it.
         s.Sites.Projection.Doors.Lock(f.Door.Id, DaggerfallDoorOperationSource.Spell, 15);
-        Assert.Equal("Pick the lock of", Prompt());
-        f.Mode(s, "grab");
-        Assert.Null(Prompt());
+        (string Action, string? Detail) pick = Assert.NotNull(Prompt());
+        Assert.Equal("Pick the lock of", pick.Action);
+        Assert.False(string.IsNullOrWhiteSpace(pick.Detail));
+        s.Crouch(false);
+        Assert.Equal(("Locked:", pick.Detail + " Crouch to pick the lock."), Prompt());
         f.Interact(s, f.Door.Id);
         Assert.Equal(DaggerfallDoorMotion.Closed, s.Sites.Projection.Doors.Read(f.Door.Id).Motion);
+        Assert.Null(s.Sites.Projection.Doors.FailedLockpickingSkill(f.Door.Id));
+        Assert.Equal(0, s.State.Progression.SkillUses.GetValueOrDefault(DaggerfallSkills.Lockpicking));
     }
 
     private sealed class Fixture : IDisposable
@@ -243,8 +235,6 @@ public sealed class DaggerfallDoorMagicSessionTests
             Assert.Equal(DaggerfallCastOutcome.Ready, s.Casting.Ready(1, key, item, source).Outcome);
             return Assert.Single(s.SpellRelease.ReleaseReadySpell(1, Vector3.UnitZ).Bundle!.Results).Outcome;
         }
-        internal void Mode(DaggerfallSession s, string mode) => s.Update(new ProductUpdate(OuterUpdate(++Step), [Input(InputEventKind.DirectDigital) with
-            { ValueKind = InputValueKind.ProductPayload, PayloadContract = "dagger.ui.action.v1"u8.ToArray(), PayloadData = Encoding.UTF8.GetBytes("{\"action\":\"activation-mode\",\"mode\":\"" + mode + "\"}") }]));
         /// <summary>Faces the door from in front of it and lets one update publish, without using it.</summary>
         internal void Aim(DaggerfallSession s, DaggerfallRdbDoorId id)
         {
