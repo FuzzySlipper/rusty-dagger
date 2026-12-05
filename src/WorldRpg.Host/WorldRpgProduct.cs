@@ -49,7 +49,8 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
     private IReadOnlyList<GameBundleSummary>? _bundleOptions;
     private ProductStateStore<string>? _bundleChoice;
     private string? _bundleNotice;
-    // What the player pressed to start under a game chosen at the entry screen, done once that game runs.
+    // What the player pressed to start under a game chosen at the entry screen, done once that game runs; also the
+    // Begin a defeat's New game presses again in the fresh entry-screen session that replaced the defeated one.
     private GameBundleStart? _bundleStart;
     private readonly List<ProductModeChange> _modeHistory = [];
     private WorldRpgSaveSlots? _saveSlots;
@@ -446,7 +447,10 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
         });
     }
 
-    /// <summary>The start the player pressed under a chosen game, once that game runs: taken once, after its loading.</summary>
+    /// <summary>
+    /// The start the player pressed under a chosen game, or a defeat's New game, once the fresh session runs: taken once,
+    /// after its loading.
+    /// </summary>
     private GameBundleStart? TakeBundleStart()
     {
         GameBundleStart? start = _bundleStart;
@@ -954,10 +958,14 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
         switch (request.Outcome)
         {
             // Both build a whole session and retire the defeated one, so the choice is acknowledged on the loading
-            // screen in this update and carried out on the updates after.
+            // screen in this update and carried out on the updates after. A fresh session that opens at the entry
+            // screen is begun at once, as its Begin would be: the game the player is in starts again (a quick-entry
+            // game straight into play, any other at character creation) rather than leaving them at the title.
             case PlayerDefeatOutcome.NewGame:
                 StageReplacement("Starting a new game", RestartPhases(() =>
-                    (_session as IPlayerDefeatOutcomeSession)?.ReportPlayerDefeatOutcome("New game started.")));
+                {
+                    if (_mode == ProductMode.Title) _bundleStart = GameBundleStart.Begin;
+                }));
                 return;
             case PlayerDefeatOutcome.Load:
                 if (string.IsNullOrWhiteSpace(request.SaveKey))

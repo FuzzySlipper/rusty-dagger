@@ -30,7 +30,8 @@ public sealed class WorldRpgPlayerDefeatOutcomeTests
         Assert.Equal(ProductMode.Playing, product.Mode);
         Assert.Equal(2, ruleset.Created);
         Assert.True(defeated.Disposed);
-        Assert.Equal("New game started.", ruleset.Current!.Outcome);
+        // The new game is its own acknowledgement: nothing is left on the fresh session's line.
+        Assert.Null(ruleset.Current!.Outcome);
         Assert.Equal(ProductMode.Playing, ruleset.Current.AppliedMode);
     }
 
