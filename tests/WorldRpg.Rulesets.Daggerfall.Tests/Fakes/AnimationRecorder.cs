@@ -11,6 +11,8 @@ internal class AnimationRecorder : DispatchProxy
 {
     internal IAnimationService Service { get; private set; } = null!;
     internal List<string?> OpenedPaths { get; } = [];
+    /// <summary>Content paths that will not open, as a body this machine has not pulled yet: opening one throws.</summary>
+    internal HashSet<string> Unopenable { get; } = [];
     internal List<string?> OpenedPackPaths { get; } = [];
     /// <summary>Each clip pack bound by joint names, as (mesh, pack) handle values.</summary>
     internal List<(ulong Mesh, ulong Pack, string Producer, string License)> JointNameBindings { get; } = [];
@@ -110,7 +112,9 @@ internal class AnimationRecorder : DispatchProxy
     }
     private RenderResource Open(AnimationContentRequest request)
     {
-        OpenedPaths.Add(TestContentReferences.PathOf(request.Content));
+        string? path = TestContentReferences.PathOf(request.Content);
+        if (path is not null && Unopenable.Contains(path)) throw new InvalidOperationException($"Content '{path}' is not installed.");
+        OpenedPaths.Add(path);
         return new(new RenderResourceHandle(9000 + (ulong)OpenedPaths.Count), () => { });
     }
     private Appearance NewAppearance()

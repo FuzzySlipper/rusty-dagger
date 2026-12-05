@@ -516,6 +516,86 @@ public sealed class DaggerfallEnemySplatSwitchTests
         Assert.Null(sw.Posed(30));
     }
 
+    [Fact]
+    public void Every_foe_each_spawn_path_names_draws_as_its_splat_character_in_its_hybrid_body()
+    {
+        DaggerfallDefinitions definitions = TestPayload.Definitions;
+        DaggerfallSplatEnemies enemies = Art().SplatEnemies!;
+        DaggerfallActorId ForMobile(int mobile) => DaggerfallEncounterActors.ActorFor(definitions.Mobiles.Mobiles[mobile]);
+        JsonNode combatStart = JsonNode.Parse(File.ReadAllBytes(TestData.PackPayload("daggerfall.combat-start")))!;
+        // The combat test names its foes; dungeon placements, the wilderness, town and dungeon encounter tables and quest foes
+        // name a classic mobile, which spawns as the actor its spawner gives. Every one is made by CreateNonPlayerActor and drawn
+        // as DefinitionVisual says.
+        (string Path, DaggerfallActorId[] Foes)[] paths =
+        [
+            ("the combat test", [.. combatStart["foes"]!["actors"]!.AsArray().Select(actor => new DaggerfallActorId(actor!.GetValue<string>()))]),
+            // A mobile with no actor (the classic horse) is refused where a site places it or a quest allocates it.
+            ("dungeon placements", [.. definitions.Mobiles.Mobiles.Keys.Select(ForMobile).Where(definitions.Actors.ContainsKey)]),
+            ("encounter tables", [.. definitions.Encounters.Tables.SelectMany(table => table).Distinct().Select(ForMobile)]),
+            ("quest foes", [.. definitions.QuestSources.Tables.ActorItemTables.Foes.Rows.Where(row => row.Active).Select(row => row.Id).Distinct()
+                .Select(ForMobile).Where(definitions.Actors.ContainsKey)]),
+        ];
+        AnimationRecorder animation = AnimationRecorder.Create();
+        animation.Clips = Clips(enemies);
+        // The joints a skirted body hangs its skirt from and moves it by, under its hips.
+        string[] skirted = [.. enemies.Characters.Values.Select(enemy => enemy.Skirt).OfType<SplatSkirt>().SelectMany(skirt => (IEnumerable<string>)
+            [skirt.Hips, .. skirt.Legs.Names, .. skirt switch { SplatClothSkirt cloth => [.. cloth.Upper, .. cloth.Lower], SplatRingSkirt ring => ring.Joints, _ => [] }]).Distinct()];
+        animation.Joints = [.. skirted.Select((joint, at) => new AnimationJointInfo(joint, at == 0 ? uint.MaxValue : 0))];
+        List<string> warnings = [];
+        using DaggerfallEnemySplatSwitch sw = new(enemies, Shipped(enemies), () => animation.Service, () => new ContentFake([]),
+            DaggerfallSplatPeopleTuning.Default, () => true, warnings.Add);
+        HashSet<string> undepicted = [];
+        ulong drawn = 1000;
+        foreach ((string path, DaggerfallActorId[] foes) in paths)
+        {
+            Assert.NotEmpty(foes);
+            foreach (DaggerfallActorId foe in foes.Distinct())
+                foreach (string gender in (string[])["male", "female"])
+                {
+                    Assert.True(definitions.Actors.TryGetValue(foe, out DaggerfallActorDefinition? definition), $"{path}: {foe.Value} has no actor");
+                    ActorVisualSpec visual = DaggerfallActorFactory.DefinitionVisual(definition, gender);
+                    // A look the art set gives no splat body draws its classic sprite.
+                    if (visual.LookId is { } look && !enemies.Characters.ContainsKey(look))
+                    {
+                        undepicted.Add(foe.Value);
+                        continue;
+                    }
+                    Assert.True(sw.Show(++drawn, (long)drawn, visual.MobileId, visual.Gender, visual.LookId, Doing(ActorActivityKind.Idle, 0), false, null, null) is not null,
+                        $"{path}: {foe.Value} ({gender}, mobile {visual.MobileId}) draws its classic sprite: {string.Join("; ", warnings)}");
+                    string character = visual.LookId ?? enemies.Resolve(visual.MobileId!.Value, visual.Gender)!;
+                    Assert.Contains(enemies.Characters[character].Bodies["hybrid"].Path, animation.OpenedPaths);
+                }
+        }
+        // King Lysandus's spectre wears npc-075, which has no splat body yet.
+        Assert.Equal(["lysandus"], undepicted);
+    }
+
+    [Fact]
+    public void A_body_that_will_not_open_draws_its_gaussians_and_without_them_the_classic_sprite()
+    {
+        DaggerfallSplatEnemies enemies = Art().SplatEnemies!;
+        DaggerfallSplatEnemy bear = enemies.Characters["creature-004"];
+        AnimationRecorder animation = AnimationRecorder.Create();
+        animation.Clips = Clips(enemies);
+        animation.Unopenable.Add(bear.Bodies["hybrid"].Path);
+        List<string> warnings = [];
+        using DaggerfallEnemySplatSwitch sw = new(enemies, Shipped(enemies), () => animation.Service, () => new ContentFake([]),
+            DaggerfallSplatPeopleTuning.Default, () => true, warnings.Add);
+
+        // The art this machine has lacks the bear's hybrid body, so it draws its gaussians, said once.
+        Assert.NotNull(sw.Show(800, 80, 4, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
+        Assert.NotNull(sw.Show(801, 81, 4, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
+        Assert.Equal([bear.Bodies["gaussians"].Path], animation.OpenedPaths);
+        Assert.Contains("creature-004 (hybrid) would not open, so enemies using it draw its gaussians",
+            Assert.Single(warnings, warning => warning.Contains("would not open", StringComparison.Ordinal)), StringComparison.Ordinal);
+
+        // Without its gaussians too, the rat draws its classic sprite.
+        DaggerfallSplatEnemy rat = enemies.Characters["creature-000"];
+        animation.Unopenable.UnionWith([rat.Bodies["hybrid"].Path, rat.Bodies["gaussians"].Path]);
+        Assert.Null(sw.Show(802, 82, 0, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
+        Assert.Contains("creature-000 (gaussians) would not open, so enemies using it draw their classic sprites", warnings[^1], StringComparison.Ordinal);
+    }
+
     private static DaggerfallEnemySplatSwitch Switch(DaggerfallSplatEnemies enemies, AnimationRecorder animation) =>
         new(enemies, Shipped(enemies), () => animation.Service, () => new ContentFake([]),
             DaggerfallSplatPeopleTuning.Default, () => true, _ => { });

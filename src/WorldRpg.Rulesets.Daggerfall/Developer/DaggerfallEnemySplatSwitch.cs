@@ -14,7 +14,7 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// classic directional sprites, supporting live variant switching (<c>gaussians</c>, <c>core</c>, <c>cards</c>,
 /// <c>cards-core</c>, <c>hybrid</c>: the splats over a skinned base mesh), classic sprite fallback (<c>enemies.splat off</c>),
 /// and developer clip inspection. They draw their hybrid bodies where they have one while the tuning's
-/// <c>splatPeople.hybrid</c> says so, and their gaussians otherwise, in the tuning's look for each. Each drawn one is hit
+/// <c>splatPeople.hybrid</c> says so, and their gaussians otherwise or where that body will not open, in the tuning's look for each. Each drawn one is hit
 /// by the boxes on its joints where its skeleton was drawn (<see cref="Posed"/>); a sprite keeps its actor's box. With
 /// <paramref name="falls"/>, one with a hit body falls as a ragdoll built on its own skeleton when it dies, and lies as it
 /// came to rest, which its corpse saves (<see cref="LaySave"/>, <see cref="Lie"/>); one without plays its death clip.
@@ -59,8 +59,6 @@ internal sealed class DaggerfallEnemySplatSwitch(
         // A look draws as its own character or not at all; only an actor without one takes the character its mobile binds.
         string? resolvedId = forcedCharacter ?? lookId ?? splats.Resolve(mobileId!.Value, gender);
         if (resolvedId is null || !splats.Characters.TryGetValue(resolvedId, out DaggerfallSplatEnemy? enemy)) return null;
-        string activeVariant = Drawn(enemy);
-        if (!enemy.Bodies.ContainsKey(activeVariant) || broken.Contains((resolvedId, activeVariant))) return null;
         // A body that rests draws its classic corpse, the shared corpse or bone pile (#11351).
         if (defeated && rested?.Invoke(actor) == true)
         {
@@ -71,17 +69,21 @@ internal sealed class DaggerfallEnemySplatSwitch(
         // One with no death clip of its own lies as its classic corpse, unless it falls as a ragdoll.
         if (defeated && !enemy.Plays("death") && (falls is null || enemy.HitBody is not { Count: > 0 })) return null;
         string key = tint is { } c ? (liveryKey ?? DaggerfallHeraldry.Hex(c)) : string.Empty;
-        try
+        // A body that will not open (art this machine has not pulled yet) gives way to its gaussians, and they to the classic sprite.
+        foreach (string body in new[] { Drawn(enemy), "gaussians" }.Distinct().Where(body => enemy.Bodies.ContainsKey(body) && !broken.Contains((resolvedId, body))))
         {
-            EnemySplatFigure figure = Open(splats, resolvedId, activeVariant, enemy, key, tint);
-            return Crowd().Show(id, actor, figure, activity, defeated);
+            try
+            {
+                EnemySplatFigure figure = Open(splats, resolvedId, body, enemy, key, tint);
+                return Crowd().Show(id, actor, figure, activity, defeated);
+            }
+            catch (Exception exception)
+            {
+                broken.Add((resolvedId, body));
+                warn($"Splat enemy {resolvedId} ({body}) would not open, so enemies using it draw {(body == "gaussians" ? "their classic sprites" : "its gaussians")}: {exception.Message}");
+            }
         }
-        catch (Exception exception)
-        {
-            broken.Add((resolvedId, activeVariant));
-            warn($"Splat enemy {resolvedId} ({activeVariant}) would not open, so enemies using it draw their classic sprites: {exception.Message}");
-            return null;
-        }
+        return null;
     }
 
     public void Publishing() => crowd?.Publishing();
