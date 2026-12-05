@@ -135,6 +135,38 @@ public sealed class ContactGuardSessionTests
         ? (PadButton(ControllerButton.Button4, InputEdge.Pressed), PadButton(ControllerButton.Button4, InputEdge.Released))
         : (HoldBlock, ReleaseBlock);
 
+    public static TheoryData<string, bool> DevicesAndReleases => new() { { "mapping", true }, { "mapping", false }, { "pad", true }, { "pad", false } };
+
+    [Theory]
+    [MemberData(nameof(DevicesAndReleases))]
+    public void A_tap_in_a_swings_wind_up_raises_the_guard_once_its_blow_resolves_and_cuts_its_recovery(string device, bool releasedInOneUpdate)
+    {
+        using Fixture f = new();
+        f.Step();
+        f.Session.State.WeaponDrawn = true;
+        var (down, up) = Edges(device);
+        int minimum = (int)Math.Round(DaggerfallTuning.Defaults.Contact.GuardMinimumSeconds * 60d);
+        f.Observe(AttackTap);
+
+        if (releasedInOneUpdate) f.Step(down, up);
+        else
+        {
+            f.Step(down);
+            f.Step(up);
+        }
+        Assert.Equal("wind-up", f.Session.PlayerAttack.Clock.Read().Phase);
+        Assert.False(f.Session.PlayerGuardRaised);
+        int lifts = f.Appearance.ViewportRequests.Count;
+
+        for (int step = 0; step < 120 && !f.Session.PlayerGuardRaised; step++) f.Step();
+
+        Assert.True(f.Session.PlayerGuardRaised, "the tap in the wind-up never raised the guard");
+        Assert.Null(f.Session.PlayerAttack.Clock.Current);
+        Assert.True(f.Appearance.ViewportRequests.Count > lifts, "the weapon never lifted into its guard");
+        for (int step = 0; step < minimum + 2; step++) f.Step();
+        Assert.False(f.Session.PlayerGuardRaised);
+    }
+
     [Theory]
     [MemberData(nameof(Devices))]
     public void A_held_guard_rises_on_its_press_and_holds_until_its_release(string device)

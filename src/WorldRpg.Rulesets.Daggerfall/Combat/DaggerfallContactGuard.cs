@@ -12,7 +12,7 @@ namespace WorldRpg.Rulesets.Daggerfall.Modules.Combat;
 /// weapon is drawn and the player is free to act, and a press, however short, keeps it up for the tuning's minimum
 /// (the arms' raise), so a tap shows a whole quick block; the guard costs stamina each second it is up, and an
 /// emptied stamina pool drops it. A swing keeps the guard down until its blow has resolved, so attacking ends a
-/// block; a guard held through the blow rises as the recovery begins and cuts it. Enemies do not block: their deflection stays passive (Dodging and
+/// block; a guard held or pressed before the blow rises as the recovery begins and cuts it. Enemies do not block: their deflection stays passive (Dodging and
 /// Agility), since actor sprites have no guard pose to show. The guard is transient and never saved.
 /// </summary>
 internal sealed class DaggerfallContactGuard(DaggerfallContactInputs session, DaggerfallContactTuning tuning)
@@ -20,7 +20,8 @@ internal sealed class DaggerfallContactGuard(DaggerfallContactInputs session, Da
     /// <summary>The product input intent the player holds to block.</summary>
     internal static ReadOnlySpan<byte> Intent => "block"u8;
     private bool _held;
-    // A press since the last step, which raises the guard even when its release came in the same input.
+    // A press not yet answered, which raises the guard even when its release came in the same input, and waits
+    // through a swing until the guard can rise.
     private bool _pressed;
     // How long the guard has been up, which a press keeps it for at least the tuning's minimum.
     private double _up;
@@ -71,7 +72,8 @@ internal sealed class DaggerfallContactGuard(DaggerfallContactInputs session, Da
         }
         _up = raise ? (Raised ? _up : 0d) + seconds : 0d;
         Set(raise, generation, simulationStep, facts);
-        _pressed = false;
+        // A press that only a swing kept down waits for the swing's blow, so a tap in a wind-up still blocks.
+        if (!(swinging && _couldRaise)) _pressed = false;
         Refusal = !pressed || raise ? null : !canGuard ? "cannot guard now" : swinging ? "a swing in progress" : "out of stamina";
     }
 
