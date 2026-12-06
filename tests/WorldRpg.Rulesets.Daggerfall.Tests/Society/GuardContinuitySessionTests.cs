@@ -286,9 +286,10 @@ public sealed class GuardContinuitySessionTests
             {
                 IsGuard = true,
             };
-            // Keep 4 ordinary non-guard civilian walkers alongside our seeded gate guard.
+            // Keep the 4 ordinary walkers nearest the player alongside our seeded gate guard, so the town admits them.
             DaggerfallPopulationPlacement[] civilianWalkers = [.. baseTown.Population
                 .Where(p => !p.IsGuard)
+                .OrderBy(p => p.Position.HorizontalDistanceTo(playerStart))
                 .Take(4)];
             Town = TownWithPopulation(baseTown, [gateGuardPlacement, .. civilianWalkers]);
             DaggerfallSiteProfile emptyBase = ReadInputs(TestData.RepositoryRoot);
