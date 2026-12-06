@@ -198,6 +198,33 @@ public sealed class MeleeCircleTests
     }
 
     [Fact]
+    public void A_holder_that_gave_up_its_slot_takes_it_back_when_the_only_waiter_can_reach_no_slot()
+    {
+        // A wall south of the target: the waiter standing there reaches no slot, and none round the wall.
+        MeleeCircle circle = new(Tuning with { Slots = 1 }, (_, place, _) => place.Z > -.5f);
+        MeleeBody holder = At(100, 90f, 2f), waiter = At(200, 270f, 3f);
+        Assert.Equal(MeleeTurnKind.Slot, Claim(circle, holder, 1).Kind);
+        ulong step = 2;
+        // Its patience runs out with a waiter there, so it gives its slot up.
+        for (; step < 2 + 60 * 4 + 5; step++)
+        {
+            Claim(circle, holder, step);
+            Claim(circle, waiter, step);
+        }
+        // The waiter can take no slot, so the one that gave its slot up takes it back and, now striking, keeps it.
+        for (ulong settle = step + 3; step < settle; step++)
+        {
+            Claim(circle, holder, step, inReach: true);
+            Claim(circle, waiter, step);
+        }
+        for (ulong end = step + 120; step < end; step++)
+        {
+            Assert.Equal(MeleeTurnKind.Slot, Claim(circle, holder, step, inReach: true).Kind);
+            Assert.Equal(MeleeTurnKind.Wait, Claim(circle, waiter, step).Kind);
+        }
+    }
+
+    [Fact]
     public void A_standing_waiter_keeps_its_place_until_the_fight_moves_off_by_more_than_its_pace()
     {
         MeleeCircle circle = new(Tuning, (_, _, _) => true);

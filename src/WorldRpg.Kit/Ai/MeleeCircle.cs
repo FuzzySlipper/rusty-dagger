@@ -56,7 +56,7 @@ public readonly record struct MeleeTurn(MeleeTurnKind Kind, Vector3 Point, bool 
 /// <item>A holder gives its slot up when it changes target, stops claiming (it died, fled, or was removed), is knocked
 /// or left further off than the waiting ring and <see cref="MeleeCircleTuning.Approach"/>, or goes
 /// <see cref="MeleeCircleTuning.PatienceSeconds"/> without reaching its target while another waits; then it takes no
-/// slot again while another waits.</item>
+/// slot again while another waits that can reach one.</item>
 /// <item>A freed slot goes to the waiter nearest the target.</item>
 /// </list>
 /// A claim is made every update by every melee attacker near its target; one that stops claiming is let go a few steps later.
@@ -138,7 +138,7 @@ public sealed class MeleeCircle
             Leave(ring, attacker.Id);
             return new(MeleeTurnKind.OnItsWay, attacker.Feet);
         }
-        // One that lost its slot for want of patience takes none again while another claiming now waits for one.
+        // One that lost its slot for want of patience takes none again while another claiming now waits for one it can reach.
         bool yielded = waited && was.Yielded;
         if (holds)
         {
@@ -156,7 +156,7 @@ public sealed class MeleeCircle
                 }
             }
         }
-        yielded &= ring.Waiters.Any(pair => pair.Key != attacker.Id && pair.Value.Step + 1 >= step && !pair.Value.Yielded);
+        yielded &= ring.Waiters.Any(pair => pair.Key != attacker.Id && pair.Value.Step + 1 >= step && !pair.Value.Yielded && !pair.Value.Shut);
         bool shut = false;
         if (!holds && !yielded && ring.Holders.Count < _tuning.Slots && Nearest(ring, attacker.Id, distance, step))
         {
