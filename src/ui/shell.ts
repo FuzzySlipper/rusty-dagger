@@ -32,9 +32,9 @@ const SHELL_MARKUP = `
     <section class="dagger-quests" aria-live="polite"></section>
     <section class="dagger-detectors" aria-label="Detected nearby"></section><section class="dagger-status"></section><section class="dagger-effects" aria-label="Active effects" hidden><h2>Active effects</h2><ul></ul></section><button class="dagger-cinematic-skip" type="button" hidden>Skip</button>
     <p class="dagger-readout" aria-live="off" hidden><span class="dagger-readout-state"></span><span class="dagger-readout-refusal"></span></p>
+    <div class="dagger-death-fade" aria-hidden="true" hidden></div>
     <div class="dagger-death" role="alertdialog" aria-labelledby="dagger-death-title" hidden>
       <img class="dagger-death-screen" alt="You have died.">
-      <div class="dagger-death-fade" aria-hidden="true"></div>
       <section class="dagger-death-panel dagger-frame">
         <h1 class="dagger-death-message" id="dagger-death-title"></h1>
         <section class="dagger-death-load" aria-label="Load saved game"><h2>Load saved game</h2><ol class="dagger-death-load-slots"></ol></section>

@@ -11,7 +11,7 @@ public sealed class DaggerfallDeathScreenTests
     private readonly PresentationState _presentation = new("Ready", 5d);
     private readonly List<string> _reported = [];
 
-    private DaggerfallDeathScreen Screen() => new(_presentation, _reported.Add);
+    private DaggerfallDeathScreen Screen() => new(_presentation, _reported.Add, new DaggerfallDeathScreenTuning(0d));
 
     [Fact]
     public void A_choice_becomes_one_request_the_Host_takes_once()

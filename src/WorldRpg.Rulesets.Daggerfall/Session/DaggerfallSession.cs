@@ -1331,6 +1331,9 @@ internal sealed partial class DaggerfallSession : ISaveableGameSession, IModeAwa
     /// <summary>The Dead screen: its choices and the Host's defeat requests.</summary>
     private readonly DaggerfallDeathScreen _deathScreen;
 
+    /// <summary>The Dead screen as it is shown: its fade, effects and choices.</summary>
+    internal DaggerfallDeathView DeathView => _deathScreen.View;
+
     /// <summary>Lets the Host take one admitted replacement or named-slot request.</summary>
     public PlayerDefeatOutcomeRequest? TakePlayerDefeatOutcomeRequest() => _deathScreen.TakeOutcomeRequest();
 

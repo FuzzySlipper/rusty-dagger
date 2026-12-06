@@ -9,9 +9,10 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// reports back. What entering death does across domains is the session's list.
 /// </summary>
 /// <param name="reportOutcome">The Host's outcome report, which reopens the choices, says the line and publishes.</param>
-internal sealed class DaggerfallDeathScreen(PresentationState presentation, Action<string> reportOutcome)
+/// <param name="tuning">How long the view fades to black before the choices show.</param>
+internal sealed class DaggerfallDeathScreen(PresentationState presentation, Action<string> reportOutcome, DaggerfallDeathScreenTuning tuning)
 {
-    private readonly DaggerfallDeathPresentation _presentation = new();
+    private readonly DaggerfallDeathPresentation _presentation = new(tuning.FadeSeconds);
     private PlayerDefeatOutcomeRequest? _request;
 
     internal DaggerfallDeathView View => _presentation.View;
@@ -61,6 +62,12 @@ internal sealed class DaggerfallDeathScreen(PresentationState presentation, Acti
 
     /// <summary>Opens the screen on entry to death; true only on the entry that opened it.</summary>
     internal bool Enter() => _presentation.Enter();
+
+    /// <summary>Advances the fade to black by an update's admitted seconds; true while it moved.</summary>
+    internal bool Advance(double seconds) => _presentation.Advance(seconds);
+
+    /// <summary>How far the camera has fallen from the eyes to the floor (0 to 1).</summary>
+    internal float CameraDrop => _presentation.CameraDrop;
 
     /// <summary>Clears the screen on a return to play or the title.</summary>
     internal void Clear() => _presentation.Clear();

@@ -146,7 +146,7 @@ test('death projection renders semantic choices, selected save slots, and suppre
   try {
     const death = (selected = null) => ({
       active: true, screen: 'screen.death', revision: '4', message: 'You have died.', controlsSuppressed: true,
-      cameraEffect: 'fall', fadeEffect: 'to-black', audioCue: 'player-death', selected,
+      cameraEffect: 'fall', fadeEffect: 'to-black', audioCue: 'player-death', fade: 1, selected,
       choices: [
         { action: 'death-new-game', id: 'new-game', label: 'New game', available: selected === null },
         { action: 'death-load-game', id: 'load-game', label: 'Load game', available: selected === null },
@@ -180,6 +180,44 @@ test('death projection renders semantic choices, selected save slots, and suppre
   } finally { f.dispose(); }
 });
 
+test('death fades the world to black at the projection\'s pace, then shows its screen; Escape opens no menu meanwhile and New game leaves it', () => {
+  const f = fixture();
+  try {
+    const death = fade => ({
+      active: true, screen: 'screen.death', revision: '1', message: 'You have died.', controlsSuppressed: true,
+      cameraEffect: 'fall', fadeEffect: 'to-black', audioCue: 'player-death', fade, selected: null,
+      choices: [{ action: 'death-new-game', id: 'new-game', label: 'New game', available: fade >= 1 }],
+    });
+    const layer = f.root.querySelector('.dagger-death-fade');
+    const root = f.root.querySelector('.dagger-death');
+    const menu = f.root.querySelector('.dagger-menu');
+    f.publish({ mode: 'playing' });
+    f.publish({ mode: 'dead', death: death(0) });
+    assert.equal(layer.hidden, false, 'The fade starts over the world as death begins.');
+    assert.equal(Number(layer.style.opacity), 0);
+    assert.equal(root.hidden, true, 'The death screen waits for the fade.');
+    f.pressEscape();
+    assert.equal(menu.open, false, 'Escape opens no game menu over a death.');
+    f.publish({ mode: 'dead', death: death(.5) });
+    assert.equal(Number(layer.style.opacity), .5);
+    assert.equal(root.hidden, true);
+    f.publish({ mode: 'dead', death: death(1) });
+    assert.equal(layer.hidden, true);
+    assert.equal(root.hidden, false, 'Once black, the death screen shows.');
+    assert.equal(document.activeElement, f.root.querySelector('.dagger-death-new'));
+    f.pressEscape();
+    assert.equal(menu.open, false);
+    f.root.querySelector('.dagger-death-new').click();
+    assert.deepEqual(f.actions.at(-1), { action: 'death-new-game' });
+    // The new game's session publishes play with no death: neither the fade nor the screen stays, and Escape opens the menu again.
+    f.publish({ mode: 'playing', death: { ...death(0), active: false, controlsSuppressed: false, cameraEffect: 'none', fadeEffect: 'none', audioCue: 'none', choices: [] } });
+    assert.equal(layer.hidden, true);
+    assert.equal(root.hidden, true);
+    f.pressEscape();
+    assert.equal(menu.open, true);
+  } finally { f.dispose(); }
+});
+
 test('the conversation tone offers the tones the ruleset publishes and sends the one chosen', () => {
   const f = fixture();
   try {
@@ -209,7 +247,7 @@ test('death closes retained dialogue and exposes a real fade consumer', () => {
 
     f.publish({ mode: 'dead', activation: { message: '', applied: true, dialogue }, death: {
       active: true, screen: 'screen.death', revision: '5', message: 'You have died.', controlsSuppressed: true,
-      cameraEffect: 'fall', fadeEffect: 'to-black', audioCue: 'player-death', selected: null,
+      cameraEffect: 'fall', fadeEffect: 'to-black', audioCue: 'player-death', fade: 1, selected: null,
       choices: [{ action: 'death-new-game', id: 'new-game', label: 'New game', available: true }],
     } });
 
@@ -1796,7 +1834,7 @@ test('a controller chooses a saved game and loads it from the death screen', () 
   try {
     const choices = ['death-new-game', 'death-load-game', 'death-quit'].map((action, index) => ({ action, id: String(index), label: action, available: true }));
     f.publish({ mode: 'dead', death: { active: true, screen: 'screen.death', revision: '1', message: 'Dead.', controlsSuppressed: true,
-      cameraEffect: 'none', fadeEffect: 'none', audioCue: 'none', selected: null, choices },
+      cameraEffect: 'none', fadeEffect: 'none', audioCue: 'none', fade: 1, selected: null, choices },
       saveSlots: { entries: [{ key: 'slot-1', label: 'Before', savedAtUtc: '2026-09-23T00:00:00Z', ruleset: 'test' }], diagnostic: null } });
     const root = f.root.querySelector('.dagger-death');
     assert.ok(root.contains(document.activeElement), 'Focus moves into the death screen when it appears.');

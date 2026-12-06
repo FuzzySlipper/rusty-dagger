@@ -973,6 +973,7 @@
     "cameraEffect": "none",
     "fadeEffect": "none",
     "audioCue": "none",
+    "fade": 0,
     "choices": [
       {
         "action": "death-new-game",

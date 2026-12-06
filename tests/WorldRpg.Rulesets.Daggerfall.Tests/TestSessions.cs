@@ -836,6 +836,13 @@ internal static class TestSessions
 
     internal static void FinishLoading(WorldRpgProduct product, ulong step) => FinishLoading(product, OuterUpdate(step));
 
+    /// <summary>Runs a death's fade to black (the tuning's 2 seconds, at 60 steps a second), after which its choices open.</summary>
+    internal static void FinishDeathFade(WorldRpgProduct product, ulong step)
+    {
+        for (int update = 0; update < 121; update++) product.Update(new ProductUpdate(OuterUpdate(step), []));
+        Assert.Equal(1d, RunningSession(product).DeathView.Fade);
+    }
+
     /// <summary>The Daggerfall session the Host runs now: the title's, a new game's or a loaded one's.</summary>
     internal static DaggerfallSession RunningSession(WorldRpgProduct product) => Assert.IsType<DaggerfallSession>(product.Session);
 

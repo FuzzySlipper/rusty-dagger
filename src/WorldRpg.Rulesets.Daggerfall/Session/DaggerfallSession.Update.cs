@@ -132,6 +132,8 @@ internal sealed partial class DaggerfallSession
                 LooseItems.Release();                                                             // Items: a held world lets go of what is carried
                 // The expedition map runs its own time over the held world, on this update's real seconds.
                 if (!elapsedSubmitted && Expedition.Running) AdvanceExpedition(facts.HostElapsedSeconds);   // Session: the map's list
+                // A death fades to black on the update's admitted steps, so held time films it frame by frame.
+                if (_mode == ProductMode.Dead) AdvanceDeath(deltaSeconds * facts.AdmittedStepCount);    // Session: the death's fade, below
                 // Its rain and snow fall on the same real seconds, for the list below to draw.
                 _overland.Fall(pixel => LocalWeather.State.Conditions(Expedition.Policy.Climate(pixel)),
                     _tuning.Weather.Daylight(_time.Calendar, DaggerfallWeatherKind.Sunny), facts.HostElapsedSeconds);   // Travel
@@ -680,9 +682,8 @@ internal sealed partial class DaggerfallSession
 
     /// <summary>
     /// What a change of mode does to the Dead screen. Entering death closes the conversation, so the next snapshot carries
-    /// the canonical null dialogue beside the death projection, and the first entry lowers the existing Engine camera to the
-    /// floor (a one-shot presentation pose that keeps the authoritative player pose; a replacement session restores its
-    /// ordinary camera) and plays the player's death. Play or the title clears the screen.
+    /// the canonical null dialogue beside the death projection, and the first entry plays the player's death; the fade to
+    /// black and the camera's fall follow in <see cref="AdvanceDeath"/>. Play or the title clears the screen.
     /// </summary>
     private void ApplyDeathMode(ProductMode mode)
     {
@@ -691,14 +692,21 @@ internal sealed partial class DaggerfallSession
             _dialogue?.Close();                                                                   // Dialogue
             NoticeBoardPanel.Close();                                                             // UiProjection
             if (_deathScreen.Enter())                                                             // UiProjection
-            {
-                if (State.PlayerControl.Position is not null)
-                    _camera.Update(State.PlayerControl, -_tuning.Camera.EyeHeight);               // Character
                 _appearance.PlayPlayerDeath(_latestUpdateGeneration ?? 1UL, _latestSimulationStep ?? 1UL);   // Scene
-            }
         }
         else if (mode is ProductMode.Playing or ProductMode.Title)
             _deathScreen.Clear();                                                                 // UiProjection
+    }
+
+    /// <summary>
+    /// The death's fade, on a dead update's admitted seconds: the view fades to black while the existing Engine camera falls
+    /// from the eyes to the floor (a presentation pose that keeps the authoritative player pose; a replacement session
+    /// restores its ordinary camera), and the death screen's choices open once it is black.
+    /// </summary>
+    private void AdvanceDeath(double seconds)
+    {
+        if (_deathScreen.Advance(seconds) && State.PlayerControl.Position is not null)          // UiProjection
+            _camera.Update(State.PlayerControl, -_tuning.Camera.EyeHeight * _deathScreen.CameraDrop);   // Character
     }
 
     /// <summary>

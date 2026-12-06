@@ -165,7 +165,7 @@ internal sealed partial class DaggerfallSession
             MechanicsInventoryContainerCoordinator containers = assembled.Containers;
             Presentation = new PresentationState("Ready", DaggerfallOutcomePresentation.MessageLifetimeSeconds,
                 DaggerfallOutcomePresentation.MaximumMessages, DaggerfallOutcomePresentation.SubsequentMessageLifetimeSeconds);
-            _deathScreen = new DaggerfallDeathScreen(Presentation, ReportPlayerDefeatOutcome);
+            _deathScreen = new DaggerfallDeathScreen(Presentation, ReportPlayerDefeatOutcome, tuning.DeathScreen);
             _bundleChoice = new DaggerfallBundleChoice(Presentation);
             _quit = new DaggerfallQuit(Presentation);                                                // UiProjection
             _modeLine = new DaggerfallModeLine(Presentation);

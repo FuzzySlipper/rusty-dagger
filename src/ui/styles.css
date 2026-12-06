@@ -49,8 +49,9 @@ body, dialog { font-family: var(--font-body); }
 .dagger-death { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; background: #05060a; pointer-events: auto; isolation: isolate; overflow: hidden; }
 .dagger-death[hidden] { display: none; }
 .dagger-death-screen { max-width: 100%; max-height: 100%; image-rendering: pixelated; }
-.dagger-death-fade { position: absolute; inset: 0; z-index: 1; background: #000; opacity: 0; pointer-events: none; transition: opacity 900ms linear; }
-.dagger-death[data-fade-effect="to-black"] .dagger-death-fade { opacity: 1; }
+/* Death first fades the world to black at the projection's pace, then the screen above shows on the black. */
+.dagger-death-fade { position: absolute; inset: 0; z-index: 40; background: #000; pointer-events: none; }
+.dagger-death-fade[hidden] { display: none; }
 .dagger-death-panel { position: absolute; z-index: 2; bottom: 10%; width: var(--panel-narrow); padding: 1.2rem; display: grid; gap: .8rem; }
 .dagger-death-panel h1 { margin: 0; font-size: 1.5rem; }
 .dagger-death-message { min-height: 1.3em; color: #f6ddb0; }

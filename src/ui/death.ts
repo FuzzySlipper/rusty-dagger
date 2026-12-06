@@ -8,7 +8,8 @@ import { slotRow } from './slots.js';
 /**
  * The death screen the dead mode owns. It replaces the HUD rather than joining it; its choices,
  * camera, fade and sound cues arrive in the same projection as the image, and the ruleset decides
- * which choices death offers.
+ * which choices death offers. First the world fades to black as far as the projection says, the
+ * fall still showing through, and the screen shows once it is black.
  */
 export interface Death {
   readonly root: HTMLElement;
@@ -18,6 +19,7 @@ export interface Death {
 
 export function mountDeath(shell: HTMLElement, send: Send): Death {
   const root = shell.querySelector<HTMLElement>('.dagger-death')!;
+  const fadeLayer = shell.querySelector<HTMLElement>('.dagger-death-fade')!;
   const screen = shell.querySelector<HTMLImageElement>('.dagger-death-screen')!;
   fitPixelArt(screen, root);
   const message = shell.querySelector<HTMLElement>('.dagger-death-message')!;
@@ -42,9 +44,14 @@ export function mountDeath(shell: HTMLElement, send: Send): Death {
   let slots: SaveSlotProjection = { entries: [], diagnostic: null };
 
   const draw = (): void => {
-    root.hidden = !dead;
-    if (!dead) return;
     const death = current;
+    // A dead snapshot without a death projection has nothing to fade by, so its screen shows at once.
+    const fade = death?.fade ?? 1;
+    const fading = dead && fade < 1;
+    fadeLayer.hidden = !fading;
+    fadeLayer.style.opacity = String(death?.fadeEffect === 'none' ? 0 : fade);
+    root.hidden = !dead || fading;
+    if (root.hidden) return;
     message.textContent = death?.message ?? 'You have died.';
     root.dataset.cameraEffect = death?.cameraEffect ?? 'fall';
     root.dataset.fadeEffect = death?.fadeEffect ?? 'to-black';

@@ -5,11 +5,14 @@ namespace WorldRpg.Rulesets.Daggerfall.Presentation;
 ///
 /// The product mode owns input admission and session replacement. This class owns the ruleset
 /// meaning that the mode publishes: a one-shot death transition, the supported death effects, and
-/// the three semantic outcomes the Host can carry out. It deliberately does not call Host,
+/// the three semantic outcomes the Host can carry out. The transition is a fade to black over the
+/// tuning's seconds of admitted steps, the camera falling to the floor in its first half; the
+/// choices open only once the view is black, so the death screen never cuts in over the fall. It deliberately does not call Host,
 /// persistence, or browser code; those owners remain responsible for lifecycle, save storage, and
 /// DOM presentation respectively.
 /// </summary>
-internal sealed class DaggerfallDeathPresentation
+/// <param name="fadeSeconds">How long the view takes to fade to black (<see cref="DaggerfallDeathScreenTuning"/>).</param>
+internal sealed class DaggerfallDeathPresentation(double fadeSeconds)
 {
     internal const string ScreenId = "screen.death";
     internal const string NewGameAction = "death-new-game";
@@ -17,9 +20,18 @@ internal sealed class DaggerfallDeathPresentation
     internal const string QuitAction = "death-quit";
 
     private bool _active;
+    private double _fadedSeconds;
     private bool _loadAvailable;
     private ulong _revision;
     private DaggerfallDeathChoiceId? _selected;
+
+    /// <summary>How far the view has faded to black, from 0 on death to 1 once the death screen shows.</summary>
+    internal double Fade => !_active ? 0d : fadeSeconds <= 0d ? 1d : Math.Min(1d, _fadedSeconds / fadeSeconds);
+
+    /// <summary>How far the camera has fallen from the eyes to the floor: it drops through the fade's first half, gathering speed.</summary>
+    internal float CameraDrop => (float)Math.Pow(Math.Min(1d, Fade * 2d), 2d);
+
+    private bool Faded => Fade >= 1d;
 
     /// <summary>Current death-screen projection state.</summary>
     internal DaggerfallDeathView View => new(
@@ -31,6 +43,7 @@ internal sealed class DaggerfallDeathPresentation
         CameraEffect: _active ? DaggerfallDeathCameraEffect.Fall : DaggerfallDeathCameraEffect.None,
         FadeEffect: _active ? DaggerfallDeathFadeEffect.ToBlack : DaggerfallDeathFadeEffect.None,
         AudioCue: _active ? DaggerfallDeathAudioCue.PlayerDeath : DaggerfallDeathAudioCue.None,
+        Fade: Fade,
         Choices: Choices(),
         Selected: _selected);
 
@@ -43,8 +56,18 @@ internal sealed class DaggerfallDeathPresentation
     {
         if (_active) return false;
         _active = true;
+        _fadedSeconds = 0d;
         _selected = null;
         _revision = checked(_revision + 1);
+        return true;
+    }
+
+    /// <summary>Advances the fade by an update's admitted seconds; true while it moved.</summary>
+    internal bool Advance(double seconds)
+    {
+        if (!_active || Faded || !(seconds > 0d)) return false;
+        _fadedSeconds += seconds;
+        if (Faded) _revision = checked(_revision + 1);
         return true;
     }
 
@@ -53,6 +76,7 @@ internal sealed class DaggerfallDeathPresentation
     {
         if (!_active && _selected is null) return;
         _active = false;
+        _fadedSeconds = 0d;
         _selected = null;
         _revision = checked(_revision + 1);
     }
@@ -92,7 +116,7 @@ internal sealed class DaggerfallDeathPresentation
             QuitAction => DaggerfallDeathChoiceId.QuitToTitle,
             _ => null,
         };
-        if (!_active || selected is null || _selected is not null || (selected == DaggerfallDeathChoiceId.LoadGame && !_loadAvailable))
+        if (!_active || !Faded || selected is null || _selected is not null || (selected == DaggerfallDeathChoiceId.LoadGame && !_loadAvailable))
         {
             choice = default;
             return false;
@@ -106,9 +130,9 @@ internal sealed class DaggerfallDeathPresentation
 
     private IReadOnlyList<DaggerfallDeathChoice> Choices() =>
     [
-        new(NewGameAction, DaggerfallDeathChoiceId.NewGame, "New game", _active && _selected is null),
-        new(LoadGameAction, DaggerfallDeathChoiceId.LoadGame, "Load game", _active && _loadAvailable && _selected is null),
-        new(QuitAction, DaggerfallDeathChoiceId.QuitToTitle, "Quit to title", _active && _selected is null),
+        new(NewGameAction, DaggerfallDeathChoiceId.NewGame, "New game", _active && Faded && _selected is null),
+        new(LoadGameAction, DaggerfallDeathChoiceId.LoadGame, "Load game", _active && Faded && _loadAvailable && _selected is null),
+        new(QuitAction, DaggerfallDeathChoiceId.QuitToTitle, "Quit to title", _active && Faded && _selected is null),
     ];
 }
 
@@ -133,6 +157,7 @@ internal sealed record DaggerfallDeathView(
     DaggerfallDeathCameraEffect CameraEffect,
     DaggerfallDeathFadeEffect FadeEffect,
     DaggerfallDeathAudioCue AudioCue,
+    double Fade,
     IReadOnlyList<DaggerfallDeathChoice> Choices,
     DaggerfallDeathChoiceId? Selected);
 

@@ -1183,6 +1183,9 @@
   "corpses": {
     "characterLimit": 20
   },
+  "deathScreen": {
+    "fadeSeconds": 2
+  },
   "deathFalls": {
     "stepsPerSecond": 60,
     "longestFallSeconds": 6,

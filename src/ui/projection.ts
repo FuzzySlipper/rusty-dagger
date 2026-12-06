@@ -251,6 +251,8 @@ export interface DeathProjection {
   readonly cameraEffect: string;
   readonly fadeEffect: string;
   readonly audioCue: string;
+  /** How far the view has faded to black, 0 to 1; the death screen shows at 1. */
+  readonly fade: number;
   readonly choices: readonly { readonly action: string; readonly id: string; readonly label: string; readonly available: boolean }[];
   readonly selected: string | null;
 }
@@ -554,6 +556,7 @@ export function isDeathProjection(value: unknown): value is DeathProjection {
     && typeof candidate.message === 'string'
     && typeof candidate.controlsSuppressed === 'boolean'
     && typeof candidate.cameraEffect === 'string'
+    && typeof candidate.fade === 'number'
     && typeof candidate.fadeEffect === 'string'
     && typeof candidate.audioCue === 'string'
     && (candidate.selected === null || typeof candidate.selected === 'string')

@@ -128,6 +128,7 @@ public sealed class BundleChoiceSessionTests
             else
             {
                 product.MarkDead();
+                FinishDeathFade(product, 2);
                 // The death screen's quit goes up on the loading screen at once and reaches the title on the updates after.
                 product.Update(new ProductUpdate(OuterUpdate(2), [Ui("""{"action":"death-quit"}""")]));
                 FinishLoading(product, 2);

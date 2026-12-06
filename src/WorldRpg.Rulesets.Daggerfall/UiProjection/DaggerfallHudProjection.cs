@@ -930,6 +930,7 @@ internal sealed class DaggerfallHudProjection(IUiService ui, IReadOnlyList<Dagge
         ("cameraEffect", builder.String(death.CameraEffect == DaggerfallDeathCameraEffect.Fall ? "fall" : "none")),
         ("fadeEffect", builder.String(death.FadeEffect == DaggerfallDeathFadeEffect.ToBlack ? "to-black" : "none")),
         ("audioCue", builder.String(death.AudioCue == DaggerfallDeathAudioCue.PlayerDeath ? "player-death" : "none")),
+        ("fade", builder.Number(death.Fade)),
         ("choices", builder.Array(death.Choices.Select(choice => builder.Object(
             ("action", builder.String(choice.Action)),
             ("id", builder.String(choice.Id switch

@@ -54,6 +54,7 @@ internal sealed record DaggerfallTuning(
     internal DaggerfallSplatPeopleTuning SplatPeople { get; init; } = DaggerfallSplatPeopleTuning.Default;
     internal DaggerfallHangingTuning Hanging { get; init; } = DaggerfallHangingTuning.Default;
     internal DaggerfallDeathFallTuning DeathFalls { get; init; } = DaggerfallDeathFallTuning.Default;
+    internal DaggerfallDeathScreenTuning DeathScreen { get; init; } = DaggerfallDeathScreenTuning.Default;
     internal DaggerfallCorpseTuning Corpses { get; init; } = DaggerfallCorpseTuning.Default;
     internal DaggerfallLooseItemTuning LooseItems { get; init; } = DaggerfallLooseItemTuning.Default;
     internal DaggerfallWildNavigationTuning WildNavigation { get; init; } = DaggerfallWildNavigationTuning.Default;
@@ -177,6 +178,7 @@ internal sealed record DaggerfallTuning(
             SplatPeople = DaggerfallSplatPeopleTuning.Read(root.GetProperty("splatPeople")),
             Hanging = DaggerfallHangingTuning.Read(root.GetProperty("hanging")),
             DeathFalls = DaggerfallDeathFallTuning.Read(root.GetProperty("deathFalls")),
+            DeathScreen = DaggerfallDeathScreenTuning.Read(root.GetProperty("deathScreen")),
             Corpses = DaggerfallCorpseTuning.Read(root.GetProperty("corpses")),
             LooseItems = DaggerfallLooseItemTuning.Read(root.GetProperty("looseItems")),
             WildNavigation = DaggerfallWildNavigationTuning.Read(root.GetProperty("wildNavigation")),

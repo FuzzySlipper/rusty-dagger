@@ -24,6 +24,11 @@ public sealed class DefeatNewGameTests
         Assert.Equal(DaggerfallWorldProfileIds.Dungeon(PrivateersHold), fallen.Sites.ActiveProfile);
 
         run.Product.MarkDead();
+        // New game waits for the fade to black: chosen over the fall, it is not taken.
+        run.Product.Update(new ProductUpdate(OuterUpdate(2), [Ui("""{"action":"death-new-game"}""")]));
+        Assert.Null(run.Product.Loading);
+        Assert.InRange(fallen.DeathView.Fade, 0d, .05d);
+        FinishDeathFade(run.Product, 2);
         run.Product.Update(new ProductUpdate(OuterUpdate(2), [Ui("""{"action":"death-new-game"}""")]));
         Assert.Equal("Starting a new game", run.Product.Loading?.Title);
         FinishLoading(run.Product, 2);
@@ -48,6 +53,7 @@ public sealed class DefeatNewGameTests
         Assert.Equal(ProductMode.Playing, run.Product.Mode);
 
         run.Product.MarkDead();
+        FinishDeathFade(run.Product, 3);
         run.Product.Update(new ProductUpdate(OuterUpdate(3), [Ui("""{"action":"death-new-game"}""")]));
         FinishLoading(run.Product, 3);
 
