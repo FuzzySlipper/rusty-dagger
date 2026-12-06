@@ -66,6 +66,8 @@ internal readonly record struct DaggerfallDoorView(
 {
     internal bool IsLocked { get; init; } = LockValue > 0;
     internal bool IsMagicallyHeld => IsLocked && LockValue >= 20;
+    /// <summary>The door's collider as it stands now, in the site's frame: what blocks movement, sight and sound while it is shut.</summary>
+    internal (Vector3 Min, Vector3 Max) Bounds { get; init; }
 }
 
 /// <summary>
@@ -143,6 +145,21 @@ internal sealed class DaggerfallDoorRuntime : IDisposable
     /// can keep what it read until then.
     /// </summary>
     internal int Revision { get; private set; }
+
+    /// <summary>
+    /// Every door standing shut as a collider that blocks sight, for a perception query: the Engine's scene has no door in
+    /// it, so a creature would see through one. Read again only once a door has moved.
+    /// </summary>
+    internal ReadOnlyMemory<SpatialEntityCollider> ShutOccluders()
+    {
+        if (_occluders is { } kept && kept.Revision == Revision) return kept.Colliders;
+        SpatialEntityCollider[] colliders = [.. All.Where(door => door.Motion == DaggerfallDoorMotion.Closed)
+            .Select(door => new SpatialEntityCollider(door.Entity.Value, door.Bounds.Min, door.Bounds.Max, 0, 0, true, false, false))];
+        _occluders = (Revision, colliders);
+        return colliders;
+    }
+
+    private (int Revision, SpatialEntityCollider[] Colliders)? _occluders;
 
     /// <summary>The doors standing within <paramref name="distance"/> of a point across the ground, in the order of <see cref="All"/>.</summary>
     internal IEnumerable<DaggerfallDoorView> Near(WorldPoint point, double distance) => _suspended
@@ -663,7 +680,8 @@ internal sealed class DaggerfallDoorRuntime : IDisposable
     {
         Transform pose = _store.Get(door.Entity, EngineComponentTypes.Transform);
         SpatialCollider collider = _store.Get(door.Entity, EngineComponentTypes.SpatialCollider);
-        return new(door.Definition.Id, door.Entity, pose, door.Motion, door.Progress, door.LockValue, collider.Enabled, door.Definition.Kind) { IsLocked = door.IsLocked };
+        return new(door.Definition.Id, door.Entity, pose, door.Motion, door.Progress, door.LockValue, collider.Enabled, door.Definition.Kind)
+            { IsLocked = door.IsLocked, Bounds = (pose.Translation + collider.Min, pose.Translation + collider.Max) };
     }
 
     private int DrawBashRoll(Door door)

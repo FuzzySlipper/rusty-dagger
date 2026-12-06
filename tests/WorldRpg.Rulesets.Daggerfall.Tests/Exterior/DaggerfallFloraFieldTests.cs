@@ -263,7 +263,7 @@ public sealed class DaggerfallFloraFieldTests
     private const ulong Composition = 1;
 
     /// <summary>The wild grid 16 m about the player in 1 m cells.</summary>
-    private static readonly DaggerfallWildNavigationTuning WildTuning = new(16F, 1F, 4F, 60d, 8F);
+    private static readonly DaggerfallDerivedNavigationTuning WildTuning = new(16F, 1F, 4F, 60d, 8F);
 
     private static ActorState Walker(ActorsState actors, long id, Vector3 at) =>
         actors.CreateActor(id, new EntityTypeId("test"), new StatsComponent(), new ActorPose(WorldPoint.From(at), 0), "health");

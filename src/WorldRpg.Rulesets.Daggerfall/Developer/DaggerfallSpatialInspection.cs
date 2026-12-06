@@ -23,7 +23,8 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <param name="step">The latest admitted simulation step, or null before one.</param>
 internal sealed class DaggerfallSpatialInspection(IEngineContext engine, SpatialMovementSystem spatial, DaggerfallSiteCrossing sites,
     PlayerControlState player, PlayerInputSystem input, ActorsState actors, DaggerfallActivation activation, DaggerfallPlayerControls controls,
-    Func<ulong?> generation, Func<ulong?> step, DaggerfallDebugOverlays overlays, DaggerfallWildNavigation wild) : IPlaytestNavigationCommands
+    Func<ulong?> generation, Func<ulong?> step, DaggerfallDebugOverlays overlays, DaggerfallWildNavigation wild,
+    DaggerfallIndoorNavigation indoor) : IPlaytestNavigationCommands
 {
     /// <summary>How far below its start a floor is searched for.</summary>
     private const float FloorSearchMetres = 16F;
@@ -98,7 +99,7 @@ internal sealed class DaggerfallSpatialInspection(IEngineContext engine, Spatial
             DaggerfallPlaytestJsonContext.Default.PlaytestFloor));
     }
 
-    private IReadOnlyList<ulong> Grids() => wild.Grids(sites.Projection.Inputs.Geometry.NavigationGridId);
+    private IReadOnlyList<ulong> Grids() => indoor.Grids(wild.Grids(sites.Projection.Inputs.Geometry.NavigationGridId));
 
     public DebugCommandResult SetWild(string state)
     {
@@ -136,20 +137,36 @@ internal sealed class DaggerfallSpatialInspection(IEngineContext engine, Spatial
         w.WriteBoolean("pending", wild.Pending);
         w.WriteNumber("derivations", wild.Derivations);
         w.WriteNumber("radius", wild.Tuning.Radius);
-        if (wild.Installed is { } installed)
-        {
-            w.WriteStartObject("installed");
-            w.WriteNumber("walkableCells", installed.WalkableCellCount);
-            w.WriteNumber("derivedColumns", installed.DerivedColumnCount);
-            w.WriteNumber("edgeTests", installed.EdgeTestCount);
-            w.WriteNumber("derivationMilliseconds", installed.DerivationMicroseconds / 1000d);
-            w.WriteNumber("components", installed.ComponentCount);
-            w.WriteEndObject();
-        }
-        else w.WriteNull("installed");
+        Installed(w, wild.Installed);
+        w.WriteEndObject();
+        w.WriteStartObject("indoor");
+        w.WriteNumber("id", DaggerfallIndoorNavigation.GridId);
+        if (indoor.Centre is { } indoorCentre) DaggerfallDeveloperReplies.Vector(w, "centre", indoorCentre); else w.WriteNull("centre");
+        w.WriteBoolean("pending", indoor.Pending);
+        w.WriteNumber("derivations", indoor.Derivations);
+        w.WriteNumber("radius", indoor.Tuning.Radius);
+        w.WriteNumber("refusedCells", indoor.RefusedCells);
+        Installed(w, indoor.Installed);
         w.WriteEndObject();
         w.WriteEndObject();
     });
+
+    /// <summary>The derivation a derived grid holds now, with its cost, or null.</summary>
+    private static void Installed(Utf8JsonWriter w, CollisionNavigationReplaceReceipt? receipt)
+    {
+        if (receipt is not { } installed)
+        {
+            w.WriteNull("installed");
+            return;
+        }
+        w.WriteStartObject("installed");
+        w.WriteNumber("walkableCells", installed.WalkableCellCount);
+        w.WriteNumber("derivedColumns", installed.DerivedColumnCount);
+        w.WriteNumber("edgeTests", installed.EdgeTestCount);
+        w.WriteNumber("derivationMilliseconds", installed.DerivationMicroseconds / 1000d);
+        w.WriteNumber("components", installed.ComponentCount);
+        w.WriteEndObject();
+    }
 
     public DebugCommandResult ReadRoute(double x, double y, double z)
     {

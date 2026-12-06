@@ -77,7 +77,7 @@ internal sealed class DaggerfallEnemyBehaviorModule
         Func<long, bool>? canOpenDoors = null,
         Func<ActorState, bool>? openBlockedDoor = null, Func<long, bool>? questRestrained = null, Func<long, long, double, (double Reach, bool Ranged)?>? attackAtDistance = null,
         ActorReactions? reactions = null, Func<long>? gameMinute = null, IActorSight? sight = null,
-        DaggerfallFlyerPerches? perches = null)
+        DaggerfallFlyerPerches? perches = null, Func<ReadOnlyMemory<SpatialEntityCollider>>? occluders = null)
     {
         _perches = perches;
         _gameMinute = gameMinute ?? (() => 0L);
@@ -103,7 +103,7 @@ internal sealed class DaggerfallEnemyBehaviorModule
         double minimumFacingCosine = DaggerfallPerceptionQueryDefaults.MinimumFacingCosine;
         _pursuitTuning = new PursuitTuning(detectionDistance, minimumFacingCosine, admitted.ChaseSpeedUnitsPerSecond, admitted.NavigationMaximumVisited).Validate();
         _perceptionOptions = new PursuitPerceptionOptions(DaggerfallPerceptionPaging.FirstPairCursor, DaggerfallPerceptionPaging.CompleteQueryPageSize).Validate();
-        _pursuit = new PursuitCoordinator<IProductFact>(new DaggerfallEnemyPerceptionService(perception, Filter), spatial, navigation, combat, sight);
+        _pursuit = new PursuitCoordinator<IProductFact>(new DaggerfallEnemyPerceptionService(perception, Filter), spatial, navigation, combat, sight, occluders);
         _wander = new ActorWanderCoordinator(navigation);
         _navigation = navigation;
     }

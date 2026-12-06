@@ -447,6 +447,9 @@ internal sealed class AssembledWorldRun : IDisposable
         return Session.Activation.Aimed;
     }
 
+    /// <summary>Sight from here on is the real Engine's: its perception over the scene, which a run otherwise scripts.</summary>
+    internal void SeeThrough(IPerceptionService real) => _perception.Responder = real.QueryVisibility;
+
     private void See(EntityId entity) =>
         _perception.Responder = request => Receipt([.. request.Targets.Span.ToArray().Select(candidate => new PerceptionPair(1, candidate.Entity, 1d, 1d,
             candidate.Entity == entity.Value ? PerceptionPairKind.Visible : PerceptionPairKind.Occluded, 1d))]);

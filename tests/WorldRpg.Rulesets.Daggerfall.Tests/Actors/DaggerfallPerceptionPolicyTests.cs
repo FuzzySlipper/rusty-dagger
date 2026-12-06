@@ -212,6 +212,37 @@ public sealed class DaggerfallPerceptionPolicyTests
         Assert.Single(nextEvenMinute.SkillUses);
     }
 
+    /// <summary>
+    /// Out of the enemy's sight, behind a wall or its back, the donor's stealth roll needs sound to carry to the player:
+    /// none through a shut door. In plain sight it is rolled without asking.
+    /// </summary>
+    [Fact]
+    public void Stealth_is_rolled_out_of_sight_only_where_sound_carries()
+    {
+        DaggerfallEnemyPerceptionSource source = new();
+        int asked = 0;
+        DaggerfallEnemyPerceptionContext silent = Context() with { StealthSkill = 0, SoundCarries = () => { asked++; return false; } };
+        foreach (PerceptionPairKind unseen in new[] { PerceptionPairKind.Occluded, PerceptionPairKind.FacingRejected })
+        {
+            DaggerfallEnemyPerceptionDecision behindDoor = DaggerfallPerceptionPolicy.Evaluate(
+                new DaggerfallEnemyPerceptionMemory(), Pair(unseen, distance: 10d), source, silent, _ => 0);
+            Assert.False(behindDoor.StealthCheckAttempted, $"{unseen}");
+            Assert.False(behindDoor.Detected, $"{unseen}");
+        }
+        Assert.Equal(2, asked);
+
+        DaggerfallEnemyPerceptionDecision around = DaggerfallPerceptionPolicy.Evaluate(new DaggerfallEnemyPerceptionMemory(),
+            Pair(PerceptionPairKind.Occluded, distance: 10d), source, silent with { SoundCarries = () => true }, _ => 0);
+        Assert.True(around.StealthCheckAttempted);
+        Assert.True(around.Detected);
+
+        // Beyond the sight radius the enemy sees the player but not far enough to know them: stealth is rolled, sound unasked.
+        DaggerfallEnemyPerceptionDecision seen = DaggerfallPerceptionPolicy.Evaluate(new DaggerfallEnemyPerceptionMemory(),
+            Pair(PerceptionPairKind.Visible, distance: 25d), source with { SightRadius = 20d }, silent, _ => 0);
+        Assert.True(seen.StealthCheckAttempted);
+        Assert.Equal(2, asked);
+    }
+
     [Fact]
     public void Slow_player_still_rolls_stealth_on_even_minutes_after_contact()
     {

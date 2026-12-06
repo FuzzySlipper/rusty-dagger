@@ -17,7 +17,7 @@ namespace WorldRpg.Rulesets.Daggerfall.Tests;
 /// </summary>
 public sealed class DaggerfallWildNavigationTests
 {
-    private static readonly DaggerfallWildNavigationTuning Tuning = new(8F, 1F, 4F, 60d, 8F);
+    private static readonly DaggerfallDerivedNavigationTuning Tuning = new(8F, 1F, 4F, 60d, 8F);
 
     /// <summary>The location's own grid, which only the test that stands the player on it publishes.</summary>
     private const ulong Composition = 1;

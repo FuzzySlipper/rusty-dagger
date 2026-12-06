@@ -225,16 +225,22 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
     private readonly ActorNavigationCoordinator _navigation;
     private readonly IAttackCapabilities<TFact> _attacks;
     private readonly IActorSight _sight;
+    private readonly Func<ReadOnlyMemory<SpatialEntityCollider>> _occluders;
 
     /// <param name="sight">Where the pursuer looks from and the target is looked at; the poses themselves by default.</param>
+    /// <param name="occluders">
+    /// What blocks sight beside the scene's own collision, such as a shut door the scene does not hold; nothing by default.
+    /// </param>
     public PursuitCoordinator(
         IPerceptionService perception,
         SpatialMovementSystem spatial,
         ActorNavigationCoordinator navigation,
         IAttackCapabilities<TFact> attacks,
-        IActorSight? sight = null)
+        IActorSight? sight = null,
+        Func<ReadOnlyMemory<SpatialEntityCollider>>? occluders = null)
     {
         _sight = sight ?? PoseSight.Instance;
+        _occluders = occluders ?? (() => ReadOnlyMemory<SpatialEntityCollider>.Empty);
         _perception = perception ?? throw new ArgumentNullException(nameof(perception));
         _spatial = spatial ?? throw new ArgumentNullException(nameof(spatial));
         _navigation = navigation ?? throw new ArgumentNullException(nameof(navigation));
@@ -471,7 +477,7 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
             _spatial.Session,
             new PerceptionObserver[] { new(checked((ulong)actor.DurableId), eye, forward, tuning.DetectionDistance, tuning.MinimumFacingCosine, 1d) },
             new PerceptionTarget[] { new(checked((ulong)target.DurableId), seen) },
-            ReadOnlyMemory<SpatialEntityCollider>.Empty,
+            _occluders(),
             options.Cursor,
             options.PageSize));
     }

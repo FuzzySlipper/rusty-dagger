@@ -129,6 +129,13 @@ internal class SpatialFake : DispatchProxy
         CollisionNavigationRequests.Add(request);
         return default;
     }
+    /// <summary>Each grid's traversal overlay as last replaced: the cells the indoor grid refuses for shut doors. A clear empties it.</summary>
+    internal Dictionary<ulong, NavigationTraversalCell[]> NavigationTraversal { get; } = [];
+    private NavigationTraversalReplaceReceipt ReplaceTraversal(ulong grid, NavigationTraversalCell[] cells)
+    {
+        NavigationTraversal[grid] = cells;
+        return default;
+    }
     private object? ClearNavigation(NavigationClearRequest request)
     {
         ClearedNavigation.Add(request.GridId);
@@ -169,11 +176,15 @@ internal class SpatialFake : DispatchProxy
         // actor's pose intact instead of reporting a bogus waypoint.
         nameof(ISpatialService.EvaluateNavigationStep) => Navigate((NavigationStepRequest)arguments![0]!),
         nameof(ISpatialService.ReadNavigationGrids) => new ReadOnlyMemory<NavigationGridInfo>(NavigationGrids),
-        // The wild grid outdoors: its derivations are recorded and stand installed at once; nothing routes on them here.
+        // The wild grid outdoors and the indoor grid: their derivations are recorded and stand installed at once; nothing
+        // routes on them here.
         nameof(ISpatialService.DefaultCollisionNavigationConfig) => default(CollisionNavigationConfig) with { GridId = 1, CellSize = 1, ChunkSize = 16, MaximumCells = 65_536 },
         nameof(ISpatialService.ReplaceCollisionNavigation) => DeriveCollisionNavigation((CollisionNavigationReplaceRequest)arguments![0]!),
         nameof(ISpatialService.ReadCollisionNavigation) => new CollisionNavigationReadout(false, false, default),
         nameof(ISpatialService.ClearNavigation) => ClearNavigation((NavigationClearRequest)arguments![0]!),
+        nameof(ISpatialService.ReplaceNavigationTraversal) => ReplaceTraversal(((NavigationTraversalReplaceRequest)arguments![0]!).GridId,
+            ((NavigationTraversalReplaceRequest)arguments![0]!).Cells.ToArray()),
+        nameof(ISpatialService.ClearNavigationTraversal) => ReplaceTraversal(((NavigationTraversalClearRequest)arguments![0]!).GridId, []),
         nameof(ISpatialService.CaptureCharacterContinuation) => Capture((CharacterContinuationCaptureRequest)arguments![0]!),
         _ => throw new NotSupportedException(method?.Name),
     };

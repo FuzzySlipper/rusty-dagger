@@ -4,6 +4,7 @@ using Rusty.Engine.Mechanics;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Rulesets.Daggerfall.Content;
+using WorldRpg.Rulesets.Daggerfall.Modules;
 using WorldRpg.Rulesets.Daggerfall.Modules.Behavior;
 using WorldRpg.Rulesets.Daggerfall.Modules.Encounters;
 using WorldRpg.Rulesets.Daggerfall.Policies;
@@ -27,7 +28,8 @@ internal sealed class DaggerfallEnemySenses(ActorsState actors, PlayerControlSta
     IReadOnlyDictionary<long, DaggerfallActorDefinition> definitions, Func<long, string?> foeTeam, Func<long, bool> isPacified,
     Func<IReadOnlyDictionary<long, DaggerfallEnemyPerceptionDecision>> lastPerception, DaggerfallEffectLifecycle effects,
     DaggerfallLocomotionPolicy locomotion, Func<bool> weaponDrawn, Func<bool> playerHoldsBow, Func<long> minute,
-    IRandomService random, Func<DaggerfallWorldProfileKey> activeProfile, DaggerfallEncounterRuntime encounters)
+    IRandomService random, Func<DaggerfallWorldProfileKey> activeProfile, DaggerfallEncounterRuntime encounters,
+    Func<Vector3, Vector3, double, bool>? soundReaches = null)
 {
     /// <summary>Whether an actor fights the player now: combatant harm policy, hostile faction team (with quest overrides), and not pacified.</summary>
     internal bool IsHostile(long actorId, DaggerfallActorDefinition definition)
@@ -106,6 +108,10 @@ internal sealed class DaggerfallEnemySenses(ActorsState actors, PlayerControlSta
         };
 
         DaggerfallWorldProfileKind kind = activeProfile().Kind;
+        Vector3 enemyAt = actors.Get(actorId).Position.ToVector();
+        Func<bool>? soundCarries = soundReaches is not null && player.Position is { } listener
+            ? () => soundReaches(enemyAt, listener.ToVector(), DaggerfallPerceptionQueryDefaults.StealthMaximumDistance)
+            : null;
         return new DaggerfallEnemyPerceptionContext(
             GameMinute: now,
             StealthSkill: stealth,
@@ -127,7 +133,8 @@ internal sealed class DaggerfallEnemySenses(ActorsState actors, PlayerControlSta
             IsWithinClassicSpawnRange: player.Position is { } playerPosition && DaggerfallClassicSpawnRange.Update(
                 actors.Get(actorId).Actor.Get<DaggerfallEnemyPerceptionMemory>(),
                 actors.Get(actorId).Position, playerPosition,
-                kind is not DaggerfallWorldProfileKind.Exterior)).Validate();
+                kind is not DaggerfallWorldProfileKind.Exterior),
+            SoundCarries: soundCarries).Validate();
     }
 
     /// <summary>

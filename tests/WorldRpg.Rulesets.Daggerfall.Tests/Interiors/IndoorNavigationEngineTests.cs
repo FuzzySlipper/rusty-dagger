@@ -1,0 +1,165 @@
+using System.Numerics;
+using Rusty.Engine;
+using Rusty.Engine.Testing;
+using WorldRpg.Kit.Controls;
+using WorldRpg.Kit.World;
+using WorldRpg.Rulesets.Daggerfall.Content;
+using WorldRpg.Rulesets.Daggerfall.Modules.Behavior;
+using WorldRpg.Rulesets.Daggerfall.World;
+using Xunit;
+using Xunit.Abstractions;
+using static WorldRpg.Rulesets.Daggerfall.Tests.TestSessions;
+
+namespace WorldRpg.Rulesets.Daggerfall.Tests;
+
+/// <summary>
+/// The indoor grid over the real Engine in Privateer's Hold, by the archer's room and the rats' room east of it, which a
+/// door parts (#11460). The hold's composed grid links floors under its thin walls, so the rats walked through them; the
+/// indoor grid is derived from collision, refuses a shut door's cells, and carries no sound through one, so a rat beyond
+/// it neither senses the player nor walks through.
+/// </summary>
+[Collection(RealEnginePerformance.Name)]
+public sealed class IndoorNavigationEngineTests(ITestOutputHelper output)
+{
+    private static readonly SharedFixture<AssembledWorld> Shared = new(() => new AssembledWorld());
+
+    // West of the door into the rats' room, its doorway, and the floor east of it; the archer's floor; the rats' homes.
+    private static readonly Vector3 West = new(24.3F, 12.85F, -9.6F), East = new(26.8F, 12.85F, -9.6F), Archer = new(19.2F, 12.8F, -5.7F);
+    private const long RatByTheDoor = 98387746906487, RatInTheCorner = 99487258534698;
+    private static readonly Vector3[] RatFloors = [new(32.675F, 12.8F, -3.775F), new(35.875F, 12.8F, -10.175F)];
+    private const string DoorKey = ":109";
+
+    [Fact]
+    public void A_shut_door_refuses_its_doorway_to_walkers_and_sound_until_it_opens()
+    {
+        Run((host, run, spatial) =>
+        {
+            DaggerfallSession session = run.Session;
+            NavigationStepResult shut = host.Call(_ => Step(spatial, session, West, East));
+            Assert.Equal(NavigationPathOutcome.NoPath, shut.Outcome);
+            Assert.True(shut.NearestPresent && Vector3.Distance(shut.Nearest, DoorFloor(session)) < 1.75F,
+                $"A route the shut door stops should end by it, for a walker that opens doors; it ended at {shut.Nearest}.");
+            Assert.False(host.Call(_ => session.IndoorNavigation.SoundReaches(West, East, 25.6)));
+            foreach (Vector3 rat in RatFloors) Assert.False(host.Call(_ => session.IndoorNavigation.SoundReaches(rat, West, 25.6)));
+
+            Open(host, run);
+            NavigationStepResult open = host.Call(_ => Step(spatial, session, West, East));
+            Assert.Equal(NavigationPathOutcome.Reached, open.Outcome);
+            Assert.True(open.Path.Length <= 5, $"Through the open door is a few cells, not {open.Path.Length}.");
+            Assert.True(host.Call(_ => session.IndoorNavigation.SoundReaches(West, East, 25.6)));
+        });
+    }
+
+    [Fact]
+    public void The_rats_walk_to_the_archers_room_through_its_door_and_never_through_a_wall()
+    {
+        Run((host, run, spatial) =>
+        {
+            Open(host, run);
+            host.Call(_ =>
+            {
+                foreach (Vector3 rat in RatFloors)
+                {
+                    Vector3 at = rat;
+                    bool arrived = false;
+                    for (int step = 0; step < 600 && !arrived; step++)
+                    {
+                        NavigationStepResult next = spatial.EvaluateNavigationStep(new NavigationStepRequest(run.Session.Spatial.Session, at, Archer, .4F,
+                            65_536, DaggerfallIndoorNavigation.GridId));
+                        Assert.Equal(NavigationPathOutcome.Reached, next.Outcome);
+                        Assert.False(CrossesWall(run.Session.Spatial, at, next.NextWaypoint), $"The rat from {rat} stepped through a wall from {at} to {next.NextWaypoint}.");
+                        arrived = Vector3.Distance(next.NextWaypoint, at) < 1e-3F;
+                        at = next.NextWaypoint;
+                    }
+                    Assert.True(arrived && Vector2.Distance(new(at.X, at.Z), new(Archer.X, Archer.Z)) < .5F, $"The rat from {rat} stopped at {at}.");
+                }
+            });
+        });
+    }
+
+    [Fact]
+    public void A_rat_beyond_a_shut_door_neither_senses_the_player_nor_walks_through()
+    {
+        Run((host, run, _) =>
+        {
+            DaggerfallSession session = run.Session;
+            for (int step = 0; step < 900; step++)
+            {
+                host.Call(_ => run.Step());
+                foreach (long rat in new[] { RatByTheDoor, RatInTheCorner })
+                {
+                    if (session.EnemyBehavior.LastPerception.TryGetValue(rat, out DaggerfallEnemyPerceptionDecision? decision))
+                        Assert.False(decision.Detected, $"Rat {rat} sensed the player through the shut door at step {step}: {decision}.");
+                    Assert.True(session.State.Actors.Get(rat).Position.X > 25.65F, $"Rat {rat} came through the shut door to {session.State.Actors.Get(rat).Position}.");
+                }
+            }
+            output.WriteLine($"Rats after 900 steps: {session.State.Actors.Get(RatByTheDoor).Position}, {session.State.Actors.Get(RatInTheCorner).Position}.");
+        });
+    }
+
+    /// <summary>
+    /// The hold over the real Engine, its sight the Engine's own, the player west of the rats' door, and the indoor grid
+    /// derived about the player.
+    /// </summary>
+    private void Run(Action<EngineTestHost, AssembledWorldRun, ISpatialService> act)
+    {
+        AssembledWorld world = Shared.Value;
+        DaggerfallWorldProfileKey hold = DaggerfallWorldProfileIds.Dungeon(PrivateersHold);
+        Dictionary<string, ReadOnlyMemory<byte>> files = AssembledWorldRun.EngineContent(world, PrivateersHold);
+        using EngineTestHost host = EngineTestHost.Create(new EngineTestHostOptions { Content = files });
+        ISpatialService spatial = null!;
+        AssembledWorldRun run = host.Call(engine =>
+        {
+            spatial = engine.Spatial;
+            AssembledWorldRun started = world.StartInHold(engine, files);
+            started.SeeThrough(engine.Perception);
+            return started;
+        });
+        try
+        {
+            Assert.True(host.Call(_ => run.Session.Sites.TryRelocatePlayer(hold,
+                new DaggerfallSiteAnchor("west of the rats' door", new WorldPoint(23.5F, 12.8F, -9.6F), MathF.PI / 2F, 0F))));
+            for (int step = 0; step < 600 && (run.Session.IndoorNavigation.Installed is null || run.Session.IndoorNavigation.RefusedCells == 0); step++)
+                host.Call(_ => run.Step());
+            Assert.NotNull(run.Session.IndoorNavigation.Installed);
+            Assert.Equal(DaggerfallDoorMotion.Closed, Door(run.Session).Motion);
+            output.WriteLine($"Indoor grid: {run.Session.IndoorNavigation.Installed}; {run.Session.IndoorNavigation.RefusedCells} cells shut.");
+            act(host, run, spatial);
+        }
+        finally
+        {
+            host.Call(_ => run.Dispose());
+        }
+    }
+
+    private static DaggerfallDoorView Door(DaggerfallSession session) =>
+        session.Sites.Projection.Doors.All.Single(view => view.Id.ToString().EndsWith(DoorKey, StringComparison.Ordinal));
+
+    private static Vector3 DoorFloor(DaggerfallSession session)
+    {
+        (Vector3 min, Vector3 max) = Door(session).Bounds;
+        return ((min + max) * .5F) with { Y = min.Y };
+    }
+
+    private static void Open(EngineTestHost host, AssembledWorldRun run)
+    {
+        host.Call(_ => run.Session.Sites.Projection.Doors.Open(Door(run.Session).Id, DaggerfallDoorOperationSource.Player));
+        for (int step = 0; step < 240 && Door(run.Session).Motion != DaggerfallDoorMotion.Open; step++) host.Call(_ => run.Step());
+        host.Call(_ => run.Step());
+        Assert.Equal(DaggerfallDoorMotion.Open, Door(run.Session).Motion);
+    }
+
+    private static NavigationStepResult Step(ISpatialService spatial, DaggerfallSession session, Vector3 start, Vector3 goal) =>
+        spatial.EvaluateNavigationStep(new NavigationStepRequest(session.Spatial.Session, start, goal, 2F, 65_536, DaggerfallIndoorNavigation.GridId));
+
+    /// <summary>Whether static collision stands between two floors at a rat's back or a standing body's chest.</summary>
+    private static bool CrossesWall(SpatialMovementSystem spatial, Vector3 first, Vector3 second)
+    {
+        foreach (float height in new[] { .3F, 1.2F })
+        {
+            Vector3 start = first with { Y = MathF.Max(first.Y, second.Y) + height }, way = (second with { Y = start.Y }) - start;
+            if (way.Length() > 1e-4F && spatial.CastRay(start, Vector3.Normalize(way), way.Length()).Present) return true;
+        }
+        return false;
+    }
+}

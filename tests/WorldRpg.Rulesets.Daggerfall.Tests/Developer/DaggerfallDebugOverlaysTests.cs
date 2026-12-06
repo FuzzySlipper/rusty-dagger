@@ -20,7 +20,7 @@ public sealed class DaggerfallDebugOverlaysTests
     public void Sets_turn_on_and_off_by_name_and_turning_one_off_removes_it()
     {
         DaggerfallDebugOverlays overlays = Overlays(new PlayerControlState(null, 0f, 0f));
-        Assert.Equal(["interaction", "people", "doors", "actors", "markers", "player", "swing", "bodies"], overlays.Sets);
+        Assert.Equal(["interaction", "people", "doors", "actors", "markers", "player", "swing", "bodies", "navigation"], overlays.Sets);
         Assert.False(overlays.Set("probe", on: true));
         Assert.False(overlays.Set("no-such-set", on: true));
 

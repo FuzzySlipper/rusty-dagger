@@ -419,7 +419,7 @@ internal sealed partial class DaggerfallSession
             _senses = new DaggerfallEnemySenses(actors, assembled.PlayerControl, definitions, authored, EffectiveTeamOverride,
                 id => _enemyBehavior!.IsPacified(id), () => _enemyBehavior!.LastPerception, effects, _locomotion,
                 () => State!.WeaponDrawn, () => _combat!.PlayerHoldsBow(), () => _time.Calendar.MinuteNumber, _random,
-                () => _activeProfileKey, _encounters);
+                () => _activeProfileKey, _encounters, (from, to, metres) => IndoorNavigation.SoundReaches(from, to, metres));
             WorldEncounters = new DaggerfallWorldEncounters(_encounters, _placement, definitions, assembled.PlayerControl,
                 () => actors.Player.Progression.Level, () => State!.Swimming.IsSwimming, () => State!.Transport.OnShip, () => _activeProfileKey,
                 () => _site.TryFind(_activeProfileKey.Site, out DaggerfallSiteRecord site) ? site : null,
@@ -499,9 +499,10 @@ internal sealed partial class DaggerfallSession
             _condition.Stamina.Refresh(actors.Player.Stats);
             _touch = new DaggerfallContactTouch(new(_contact, _spatial, () => _sites?.Exterior.CharacterEnvironment(assembled.PlayerControl.Motion)), _tuning.Contact);
             WildNavigation = new DaggerfallWildNavigation(engine.Spatial, _spatial, tuning.WildNavigation);
+            IndoorNavigation = new DaggerfallIndoorNavigation(engine.Spatial, _spatial, tuning.IndoorNavigation, () => _sites.Projection.Doors);
             ActorNavigationCoordinator navigation = new(engine.Spatial, _spatial.Session, actors.Store, _spatial.CurrentController,
                 actor => _exterior.CharacterEnvironment(actor.Actor.Store.Get(actor.Actor.Entity, EngineComponentTypes.CharacterMotion)),
-                () => WildNavigation.Grids(_sites.Projection.Inputs.Geometry.NavigationGridId), WildNavigation.WalkerOffEveryGrid,
+                () => IndoorNavigation.Grids(WildNavigation.Grids(_sites.Projection.Inputs.Geometry.NavigationGridId)), WildNavigation.WalkerOffEveryGrid,
                 actor => BodyCapsule(authored.GetValueOrDefault(actor.DurableId)));                    // Actors: a small body walks in its own capsule
             Navigation = navigation;
             _reactions = new ActorReactions(navigation);
@@ -569,7 +570,7 @@ internal sealed partial class DaggerfallSession
                     perches.Perched(id)),
                 canOpenDoors: id => DaggerfallEnemyBehaviorModule.CanOpenDoors(id, authored, definitions),
                 openBlockedDoor: actor => _doors.TryOpenForEnemy(actor.Position), questRestrained: id => QuestFoes.Restrained(id), attackAtDistance: _combat.EnemyAttackAtDistance,
-                gameMinute: () => _time.Calendar.MinuteNumber, sight: sight, perches: perches);
+                gameMinute: () => _time.Calendar.MinuteNumber, sight: sight, perches: perches, occluders: () => _doors.ShutOccluders());
             HashSet<ulong> authoredEntityIds = DaggerfallActorFactory.AdmittedAuthoredEntityIds(inputs, playerDefinition.Loadout);
             if (restore is null)
             {
@@ -1823,7 +1824,7 @@ internal sealed partial class DaggerfallSession
                 _roster, _senses, _enemyBehavior, _combat, PlayerAttack, _spatial, _sites, Activation, Entrance, () => _dialogue,
                 tuning.LootInteraction.MaximumDistance, this);                                    // Developer
             DaggerfallSpatialInspection spatialInspection = new(engine, _spatial, _sites, State.PlayerControl, _input, State.Actors, Activation,
-                _controls, () => _latestUpdateGeneration, () => _latestSimulationStep, _overlays, WildNavigation);    // Developer
+                _controls, () => _latestUpdateGeneration, () => _latestSimulationStep, _overlays, WildNavigation, IndoorNavigation);    // Developer
             _playtest = new DaggerfallPlaytestState(_controls, () => _mode, State.Actors, State.Effects, _combat, () => State.WeaponDrawn, PlayerAttack,
                 State.Kit.AttackExecution, State.Kit.Targeting, () => _latestUpdateGeneration, () => _latestSimulationStep, State.Encumbrance,
                 State.PlayerControl, _input, _camera, Presentation, Activation, ActivationPanel, _lootUi, _roster, _senses, _enemyBehavior, _reactions,

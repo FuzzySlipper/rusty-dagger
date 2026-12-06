@@ -1217,6 +1217,13 @@
     "refreshSeconds": 10,
     "verticalReach": 32
   },
+  "indoorNavigation": {
+    "radius": 100,
+    "cellSize": 0.8,
+    "moveDistance": 40,
+    "refreshSeconds": 10,
+    "verticalReach": 32
+  },
   "looseItems": {
     "activationRadius": 16,
     "stepsPerSecond": 60,

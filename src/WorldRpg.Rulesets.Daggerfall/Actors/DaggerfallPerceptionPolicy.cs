@@ -9,6 +9,10 @@ namespace WorldRpg.Rulesets.Daggerfall.Modules.Behavior;
 /// is deliberately absent: the caller supplies the typed perception pair that
 /// the Engine admitted for this update.
 /// </summary>
+/// <param name="SoundCarries">
+/// Whether sound carries from the enemy to the player around walls, never through a shut door: asked only when the
+/// enemy cannot see the player and a stealth check would otherwise be made. Null carries, as the donor's check does.
+/// </param>
 internal readonly record struct DaggerfallEnemyPerceptionContext(
     long GameMinute,
     int StealthSkill,
@@ -27,7 +31,8 @@ internal readonly record struct DaggerfallEnemyPerceptionContext(
     int ComprehendLanguagesBonus = 0,
     double Noise = 1d,
     Func<int, int>? RollPercent = null,
-    bool IsWithinClassicSpawnRange = true)
+    bool IsWithinClassicSpawnRange = true,
+    Func<bool>? SoundCarries = null)
 {
     internal static DaggerfallEnemyPerceptionContext Default(long gameMinute) => new(
         gameMinute,
@@ -251,7 +256,10 @@ internal static class DaggerfallPerceptionPolicy
             && context.IsWithinClassicSpawnRange
             && hasPair
             && observed.Distance <= DaggerfallPerceptionQueryDefaults.StealthMaximumDistance
-            && !(context.TargetInsideDungeonCastle && !context.EnemyHostile))
+            && !(context.TargetInsideDungeonCastle && !context.EnemyHostile)
+            // The donor rolls stealth through any wall and behind the enemy's back; out of its sight, a shut door, or a
+            // wall no sound goes round in reach, stops it.
+            && (observed.Kind == PerceptionPairKind.Visible || context.SoundCarries?.Invoke() != false))
         {
             stealthDetected = StealthCheck(memory, context, observed.Distance, uses, rollPercent, out stealthAttempted);
         }

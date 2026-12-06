@@ -542,6 +542,8 @@ internal sealed partial class DaggerfallSession
         WildNavigation.Update(State.PlayerControl.Position,
             _sites.Projection.Inputs.ProfileKind == DaggerfallWorldProfileKind.Exterior, update.DeltaSeconds,
             _sites.Projection.Inputs.Geometry.NavigationGridId);                                   // Exterior: the wild grid walkers path on
+        IndoorNavigation.Update(State.PlayerControl.Position,
+            _sites.Projection.Inputs.ProfileKind != DaggerfallWorldProfileKind.Exterior, update.DeltaSeconds);   // Interiors: the indoor grid, shut doors refused
         _enemyBehavior.Update(State.PlayerControl, generation, simulationStep, update.DeltaSeconds, _facts);   // Actors
         _notice.Step(State.PlayerControl.Position?.ToVector(), StationedActors(), update.DeltaSeconds, generation, simulationStep);   // Actors: a stationed person looks round at the player come near
         // Enemy attack-start facts must reach presentation before the post-enemy actions below.

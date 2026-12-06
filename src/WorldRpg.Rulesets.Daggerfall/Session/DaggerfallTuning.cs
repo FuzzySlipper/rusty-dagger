@@ -57,7 +57,8 @@ internal sealed record DaggerfallTuning(
     internal DaggerfallDeathScreenTuning DeathScreen { get; init; } = DaggerfallDeathScreenTuning.Default;
     internal DaggerfallCorpseTuning Corpses { get; init; } = DaggerfallCorpseTuning.Default;
     internal DaggerfallLooseItemTuning LooseItems { get; init; } = DaggerfallLooseItemTuning.Default;
-    internal DaggerfallWildNavigationTuning WildNavigation { get; init; } = DaggerfallWildNavigationTuning.Default;
+    internal DaggerfallDerivedNavigationTuning WildNavigation { get; init; } = DaggerfallDerivedNavigationTuning.Default;
+    internal DaggerfallDerivedNavigationTuning IndoorNavigation { get; init; } = DaggerfallDerivedNavigationTuning.Default;
     /// <summary>What a site's projection and the exterior world read of these.</summary>
     internal DaggerfallSiteTuning Site => new(PresentationAudio, Sprites, SiteLighting, WorldOrigin, Ground);
     internal DaggerfallFloraTuning Flora { get; init; } = DaggerfallFloraTuning.Default;
@@ -181,7 +182,8 @@ internal sealed record DaggerfallTuning(
             DeathScreen = DaggerfallDeathScreenTuning.Read(root.GetProperty("deathScreen")),
             Corpses = DaggerfallCorpseTuning.Read(root.GetProperty("corpses")),
             LooseItems = DaggerfallLooseItemTuning.Read(root.GetProperty("looseItems")),
-            WildNavigation = DaggerfallWildNavigationTuning.Read(root.GetProperty("wildNavigation")),
+            WildNavigation = DaggerfallDerivedNavigationTuning.Read(root.GetProperty("wildNavigation")),
+            IndoorNavigation = DaggerfallDerivedNavigationTuning.Read(root.GetProperty("indoorNavigation")),
             Flora = DaggerfallFloraTuning.Read(root.GetProperty("flora")),
             GroundCover = DaggerfallGroundCoverTuning.Read(root.GetProperty("groundCover")),
             SurfaceRelief = DaggerfallSurfaceReliefTuning.Read(root.GetProperty("surfaceRelief")),

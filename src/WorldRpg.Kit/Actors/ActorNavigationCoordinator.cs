@@ -101,10 +101,11 @@ public sealed class ActorNavigationCoordinator
     }
 
     /// <summary>
-    /// Evaluates one Engine-owned navigation step. Only an explicit Reached
-    /// outcome changes product pose; every other Engine fact leaves it intact,
-    /// but for a body the Engine cannot free, which is stood clear if it can
-    /// be (<see cref="CharacterPenetration"/>). A walker's step tries each grid in
+    /// Evaluates one Engine-owned navigation step. A Reached outcome moves the
+    /// walker along its path, and NoPath toward the reachable cell nearest its
+    /// goal; every other Engine fact leaves its pose intact, but for a body the
+    /// Engine cannot free, which is stood clear if it can be
+    /// (<see cref="CharacterPenetration"/>). A walker's step tries each grid in
     /// turn, going on to the next when one cannot take its start or reach its goal,
     /// as a route from the wilds into a town's own grid does; one no grid can start
     /// from (off every grid, above its floor, or with no navigation published at
@@ -162,9 +163,22 @@ public sealed class ActorNavigationCoordinator
         {
             actor.ApplyPose(WithHeadingForAcceptedWaypoint(before, receipt.NextWaypoint));
         }
+        // Nothing joins the walker to its goal (a door shut between them): it goes as near as the grid takes it, to wait
+        // there or open the door, and the receipt still says there is no path.
+        else if (receipt.Outcome == NavigationPathOutcome.NoPath && receipt.NearestPresent && (carried ?? firstGrid) is ulong nearGrid
+            && Vector3.DistanceSquared(receipt.Nearest, before.Position.ToVector()) > NearestSlack * NearestSlack)
+        {
+            NavigationStepResult nearer = _spatial.EvaluateNavigationStep(new NavigationStepRequest(_session, before.Position.ToVector(),
+                receipt.Nearest, request.MaximumStepUnits, request.MaximumVisited, nearGrid));
+            if (nearer.Outcome == NavigationPathOutcome.Reached)
+                actor.ApplyPose(WithHeadingForAcceptedWaypoint(before, nearer.NextWaypoint));
+        }
 
         return receipt;
     }
+
+    /// <summary>How close to the nearest point it can reach a walker with no path to its goal counts as there, in metres.</summary>
+    private const float NearestSlack = .05f;
 
     /// <summary>How far apart the points tried for a handoff are, along the way and across it, in metres.</summary>
     private const float HandoffSpacing = 2f;

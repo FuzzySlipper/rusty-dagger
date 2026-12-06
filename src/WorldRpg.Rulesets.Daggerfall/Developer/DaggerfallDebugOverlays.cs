@@ -21,7 +21,8 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <summary>
 /// Dagger's debug overlay sets (world.overlays, world.overlay-on/off, inspect.targets): what the interaction query sees,
 /// the people and their services, doors and portals, creatures and their senses, the site's markers, and the player's
-/// body, and what strikes meet of each actor (<c>bodies</c>: a splat character's posed hit boxes, any other's box). Each set is built from the owners' live facts at presentation (<see cref="Publish"/>, the last line of the
+/// body, what strikes meet of each actor (<c>bodies</c>: a splat character's posed hit boxes, any other's box), and the
+/// grid walkers path on (<c>navigation</c>, <see cref="DaggerfallNavigationOverlay"/>). Each set is built from the owners' live facts at presentation (<see cref="Publish"/>, the last line of the
 /// session's presentation), only while it is on, and drawn by the Engine's inspection overlays; nothing here changes
 /// play. The transient <see cref="ProbeOverlaySet"/> draws the last spatial probe or clearance query run from the console.
 /// </summary>
@@ -43,12 +44,15 @@ internal sealed class DaggerfallDebugOverlays(IEngineContext engine, PlayerContr
     internal const string ProbeOverlaySet = "probe";
     internal const string SwingOverlaySet = "swing";
     internal const string BodiesOverlaySet = "bodies";
+    internal const string NavigationOverlaySet = "navigation";
     /// <summary>How far from the player the place-wide sets draw: a town has thousands of doors and markers.</summary>
     private const float OverlayRadius = 60F;
 
     private static readonly IReadOnlyList<string> DaggerOverlaySets =
-        [InteractionOverlaySet, PeopleOverlaySet, DoorsOverlaySet, ActorsOverlaySet, MarkersOverlaySet, PlayerOverlaySet, SwingOverlaySet, BodiesOverlaySet];
+        [InteractionOverlaySet, PeopleOverlaySet, DoorsOverlaySet, ActorsOverlaySet, MarkersOverlaySet, PlayerOverlaySet, SwingOverlaySet, BodiesOverlaySet,
+            NavigationOverlaySet];
     private readonly HashSet<string> _on = new(StringComparer.Ordinal);
+    private readonly DaggerfallNavigationOverlay _navigation = new(engine.Spatial, spatial, sites, actors, enemyBehavior);
 
     public IReadOnlyList<string> Sets => DaggerOverlaySets;
 
@@ -93,9 +97,17 @@ internal sealed class DaggerfallDebugOverlays(IEngineContext engine, PlayerContr
                 case PlayerOverlaySet: PlayerOverlay(items, position); break;
                 case SwingOverlaySet: SwingOverlay(items); break;
                 case BodiesOverlaySet: BodiesOverlay(items, position); break;
+                case NavigationOverlaySet: _navigation.Draw(items, PlayerFeet(position)); break;
             }
             engine.Graphics.PublishOverlaySet(new(name, items.ToArray()));
         }
+    }
+
+    /// <summary>The player's feet, under the centre their position names.</summary>
+    private Vector3 PlayerFeet(WorldPoint position)
+    {
+        var shape = spatial.CurrentController.Shape;
+        return position.ToVector() - Vector3.UnitY * ((player.Motion.Stance == CharacterStance.Crouched ? shape.CrouchedHeight : shape.StandingHeight) * .5F);
     }
 
     /// <summary>The collision movement meets now: the admitted scene plus the live doors and supports.</summary>
@@ -343,7 +355,7 @@ internal sealed class DaggerfallDebugOverlays(IEngineContext engine, PlayerContr
 }
 
 /// <summary>The debug overlays' colours: green for what works, red for what refuses, grey for what is not in play.</summary>
-file static class Ink
+internal static class Ink
 {
     internal static readonly Color Ready = new(.2F, 1F, .3F, 1F), Refused = new(1F, .3F, .25F, 1F), Unfocused = new(.65F, .65F, .65F, 1F),
         Query = new(.2F, .9F, 1F, 1F), People = new(1F, .85F, .3F, 1F), Hostile = new(1F, .35F, .2F, 1F), Senses = new(1F, .6F, .2F, .35F),
