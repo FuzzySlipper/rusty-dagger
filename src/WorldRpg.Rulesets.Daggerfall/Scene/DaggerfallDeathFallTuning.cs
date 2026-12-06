@@ -9,7 +9,7 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// </summary>
 internal sealed record DaggerfallDeathFallTuning(SplatRagdollTuning Ragdoll, int StepsPerSecond, float LongestFallSeconds)
 {
-    internal static DaggerfallDeathFallTuning Default { get; } = new(new(.9f, .35f, .1f, .1f, .8f, .8f, 985f, 1f, 30f, 1.2f), 60, 6f);
+    internal static DaggerfallDeathFallTuning Default { get; } = new(new(.9f, .35f, .1f, .1f, .8f, .8f, 1200f, 4f, 45f, 1.5f), 60, 6f);
 
     internal DaggerfallDeathFallTuning Validate()
     {

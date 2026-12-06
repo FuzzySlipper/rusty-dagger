@@ -8,8 +8,9 @@ namespace WorldRpg.Kit.Presentation;
 /// <param name="Twist">How far a limb twists about its rest line each way, in radians.</param>
 /// <param name="Density">What a body weighs a cubic metre of it, in kilograms, within <paramref name="MinimumKilograms"/> and <paramref name="MaximumKilograms"/> a bone.</param>
 /// <param name="Push">
-/// How fast, in metres a second, a dying body's upper half is pushed back as it begins to fall: one struck dead standing
-/// still otherwise folds straight down onto its knees and rests there, its torso held up over its legs.
+/// How fast, in metres a second, a dying body's upper bone is pushed back as it begins to fall (<see cref="DeathImpulse"/>):
+/// one struck dead standing still otherwise folds straight down onto its knees and rests there, its torso held up over its
+/// legs. Only that bone is pushed, so the rest follows it through their joints rather than being yanked after it.
 /// </param>
 public sealed record SplatRagdollTuning(float Swing, float Twist, float JointDamping, float LinearDamping, float AngularDamping,
     float Friction, float Density, float MinimumKilograms, float MaximumKilograms, float Push)
@@ -25,6 +26,12 @@ public sealed record SplatRagdollTuning(float Swing, float Twist, float JointDam
         if (!(Push is >= 0 and <= 10)) throw new ArgumentException("A dying body is pushed back at 0 to 10 metres a second.");
         return this;
     }
+
+    /// <summary>
+    /// The impulse that pushes a dying body's upper bone, of <paramref name="kilograms"/>, along <paramref name="back"/>:
+    /// that bone's own weight at <see cref="Push"/>, so it starts back at that speed however heavy the rest of the body is.
+    /// </summary>
+    public Vector3 DeathImpulse(float kilograms, Vector3 back) => Vector3.Normalize(back) * (kilograms * Push);
 }
 
 /// <summary>

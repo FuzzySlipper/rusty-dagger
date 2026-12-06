@@ -44,6 +44,19 @@ public sealed class EnemySplatFallTests
     }
 
     [Fact]
+    public void The_killing_push_is_the_struck_bones_own_weight_at_the_push_speed_along_the_way_back()
+    {
+        // Direction only from the way back, however long it is given.
+        Vector3 back = new(0, 0, -3);
+        Assert.True(Vector3.Distance(new Vector3(0, 0, -12F * Tuning.Push), Tuning.DeathImpulse(12F, back)) < 1e-4F);
+        // Twice the bone's weight, twice the impulse: the bone starts back at the same speed.
+        Assert.Equal(2F * Tuning.DeathImpulse(12F, back).Length(), Tuning.DeathImpulse(24F, back).Length(), 3);
+        // Half the push, half the impulse; none, none.
+        Assert.Equal(Tuning.DeathImpulse(12F, back).Length() / 2F, (Tuning with { Push = Tuning.Push / 2F }).DeathImpulse(12F, back).Length(), 3);
+        Assert.Equal(Vector3.Zero, (Tuning with { Push = 0 }).DeathImpulse(12F, back));
+    }
+
+    [Fact]
     public void A_dead_enemy_falls_as_its_ragdoll_and_once_at_rest_is_laid_as_it_lies_and_its_ragdoll_let_go()
     {
         Fakes fakes = new();
@@ -62,10 +75,10 @@ public sealed class EnemySplatFallTests
         DynamicsRagdollRequest fell = Assert.Single(fakes.Dynamics.Ragdolls);
         Assert.Equal(figure.Ragdoll!.Bones.Count, fell.Bones.Length);
         // It is pushed back from where it faced (+Z in its model), at the highest bone another hangs from (the hips here),
-        // with its whole weight at the tuning's speed, so it topples rather than folds onto its knees.
+        // with that bone's own weight at the tuning's speed, so it topples rather than folds onto its knees.
         DynamicsRagdollImpulseRequest push = Assert.Single(fakes.Dynamics.Pushes);
         Assert.Equal(0u, push.Bone);
-        float kilograms = figure.Ragdoll.Bones.Sum(bone => bone.Mass);
+        float kilograms = figure.Ragdoll.Bones[0].Mass;
         Assert.True(Vector3.Distance(new Vector3(0, 0, -kilograms * Tuning.Push), push.Impulse) < 1e-4F, $"Pushed {push.Impulse}.");
         Assert.True(fakes.Dynamics.Bound >= 1);
         Assert.Null(crowd.Lay(1));

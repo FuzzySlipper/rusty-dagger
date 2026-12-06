@@ -301,8 +301,8 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
 
     /// <summary>
     /// Pushes a body just fallen limp back from where it faced, at its upper body: the highest of its bones another hangs
-    /// from, as it stood, so it topples and lies down rather than folding onto its knees. The push carries the whole body's
-    /// weight at the tuning's speed.
+    /// from, as it stood, so it topples and lies down rather than folding onto its knees. The push carries that bone's own
+    /// weight at the tuning's speed (<see cref="SplatRagdollTuning.DeathImpulse"/>).
     /// </summary>
     private void PushBack(DynamicsRagdoll ragdoll, AnimationInstance instance, SplatRagdollRig rig)
     {
@@ -322,9 +322,8 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
             if (upper < 0 || joints[(int)rig.Bones[bone].Joint].World.Translation.Y > joints[(int)rig.Bones[upper].Joint].World.Translation.Y) upper = bone;
         }
         if (upper < 0) return;
-        float kilograms = rig.Bones.Sum(bone => bone.Mass);
         falls.Dynamics().ApplyRagdollImpulse(new(ragdoll, (uint)upper, joints[(int)rig.Bones[upper].Joint].World.Translation,
-            Vector3.Normalize(back) * (kilograms * falls.Tuning.Push)));
+            falls.Tuning.DeathImpulse(rig.Bones[upper].Mass, back)));
     }
 
     /// <summary>Lays a falling body as it was last drawn and lets its ragdoll go.</summary>
