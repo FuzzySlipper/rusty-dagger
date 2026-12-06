@@ -38,7 +38,7 @@ internal sealed class DaggerfallIndoorNavigation(ISpatialService spatial, Spatia
     private const float DoorFootLift = .05F;
 
     /// <summary>The most cells a sound route may visit: every cell within a stealth check's reach of the listener.</summary>
-    private const uint SoundVisited = 8192;
+    internal const uint SoundVisited = 8192;
 
     private Vector3? _centre;
     private double _sinceSeconds;
