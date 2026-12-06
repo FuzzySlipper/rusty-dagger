@@ -75,6 +75,8 @@ public sealed class ActorNavigationCoordinator
     // Where each actor crosses from the grid that holds it to one that holds its goal (none when no crossing was found),
     // with the goal and start it was last checked for and the grids it was found on (Handoff).
     private readonly Dictionary<EntityId, KeptHandoff> _handoffs = [];
+    private readonly Func<IEnumerable<ActorState>>? _crowd;
+    private readonly Func<ActorState, float?>? _bodyRadius;
 
     private readonly record struct KeptHandoff(Vector3 Goal, Vector3 Start, Vector3? Point, ulong Grid, ulong Other, ulong Grids);
 
@@ -85,11 +87,16 @@ public sealed class ActorNavigationCoordinator
     /// </param>
     /// <param name="offEveryGrid">Told where a walker stands when no grid takes its start and it walks straight instead.</param>
     /// <param name="shapes">The capsule an actor walks in where it has one of its own (its body's size); none walks in the controller's.</param>
+    /// <param name="crowd">The actors whose bodies a walker on a grid keeps clear of (<see cref="Separated"/>); none by default.</param>
+    /// <param name="bodyRadius">How far an actor's body reaches about its feet across the floor, which the crowd keeps clear; none, its capsule's radius.</param>
     public ActorNavigationCoordinator(ISpatialService spatial, SpatialSession session,
         EntityStore? actors = null, CharacterControllerConfig? characterControllerConfig = null,
         Func<ActorState, CharacterStepEnvironment>? environmentProvider = null, Func<IReadOnlyList<ulong>>? grids = null,
-        Action<Vector3>? offEveryGrid = null, Func<ActorState, CharacterShapeConfig?>? shapes = null)
+        Action<Vector3>? offEveryGrid = null, Func<ActorState, CharacterShapeConfig?>? shapes = null,
+        Func<IEnumerable<ActorState>>? crowd = null, Func<ActorState, float?>? bodyRadius = null)
     {
+        _crowd = crowd;
+        _bodyRadius = bodyRadius;
         _shapes = shapes;
         _grids = grids ?? (static () => [0UL]);
         _offEveryGrid = offEveryGrid;
@@ -110,7 +117,8 @@ public sealed class ActorNavigationCoordinator
     /// as a route from the wilds into a town's own grid does; one no grid can start
     /// from (off every grid, above its floor, or with no navigation published at
     /// all) walks straight for the target under the Engine character controller
-    /// instead, which owns its collision, gravity and steps.
+    /// instead, which owns its collision, gravity and steps. A walker on a grid keeps its body clear of the crowd's
+    /// (<see cref="Separated"/>).
     /// </summary>
     public NavigationStepResult Evaluate(ActorState actor, ActorNavigationRequest request)
     {
@@ -124,6 +132,7 @@ public sealed class ActorNavigationCoordinator
         NavigationStepResult? first = null;
         ulong? carried = null, firstGrid = null;
         NavigationStepResult receipt = default;
+        Vector3 goal = request.Target.ToVector();
         foreach (ulong grid in _grids())
         {
             receipt = _spatial.EvaluateNavigationStep(new NavigationStepRequest(
@@ -153,7 +162,7 @@ public sealed class ActorNavigationCoordinator
         {
             receipt = _spatial.EvaluateNavigationStep(new NavigationStepRequest(_session, before.Position.ToVector(), handoff,
                 request.MaximumStepUnits, request.MaximumVisited, startGrid));
-            carried = startGrid;
+            (carried, goal) = (startGrid, handoff);
         }
         // A goal no grid holds is answered by the first grid that took the start.
         else if (carried is null && first is { } held) receipt = held;
@@ -161,7 +170,7 @@ public sealed class ActorNavigationCoordinator
 
         if (receipt.Outcome == NavigationPathOutcome.Reached)
         {
-            actor.ApplyPose(WithHeadingForAcceptedWaypoint(before, receipt.NextWaypoint));
+            actor.ApplyPose(Separated(actor, before, receipt.NextWaypoint, goal, carried ?? firstGrid, request));
         }
         // Nothing joins the walker to its goal (a door shut between them): it goes as near as the grid takes it, to wait
         // there or open the door, and the receipt still says there is no path.
@@ -171,10 +180,200 @@ public sealed class ActorNavigationCoordinator
             NavigationStepResult nearer = _spatial.EvaluateNavigationStep(new NavigationStepRequest(_session, before.Position.ToVector(),
                 receipt.Nearest, request.MaximumStepUnits, request.MaximumVisited, nearGrid));
             if (nearer.Outcome == NavigationPathOutcome.Reached)
-                actor.ApplyPose(WithHeadingForAcceptedWaypoint(before, nearer.NextWaypoint));
+                actor.ApplyPose(Separated(actor, before, nearer.NextWaypoint, receipt.Nearest, nearGrid, request));
         }
 
         return receipt;
+    }
+
+    /// <summary>How much room a walker leaves between its body and another's, in metres.</summary>
+    private const float SeparationGap = .1f;
+
+    /// <summary>How near another's room a walker counts itself in a crowd, so it doesn't step back onto its route's cell line, in metres.</summary>
+    private const float SeparationNear = .25f;
+
+    /// <summary>How fast a walker already inside another's room eases out of it, beyond its own step, in metres a second.</summary>
+    private const float SeparationEase = 1f;
+
+    /// <summary>
+    /// The pose a walker on a grid takes for its next waypoint, keeping its body clear of the crowd's. With no body in
+    /// the room about the waypoint (both radii and <see cref="SeparationGap"/>, where their heights meet), nor within
+    /// <see cref="SeparationNear"/> of the room about the walker, it takes the waypoint. Each body's room reaches its
+    /// authored radius, or its capsule's. In a crowd it heads straight for its goal where no wall stands between (else
+    /// for the waypoint), not along the line of cell centres every walker on its route shares, and gives way to each
+    /// body nearer that goal than itself: its step is pushed out of their rooms, and never goes deeper into another's
+    /// than it stands, so it slides around one in its way, passes one that stands still, and a pack closes in
+    /// around its goal. A step that brings it no nearer where it heads by <see cref="StraightProgress"/> of its
+    /// length is not taken: it goes around those holding it (<see cref="Flanks"/>), keeping to one side while they hold
+    /// it, so a pack surrounds its goal rather than stand in rows, and with no way around it waits, so walkers queue
+    /// behind one ahead and through a doorway, and the one in front never waits on those behind, so
+    /// two never hold each other up. A push eases a walker out of an overlap by at most its step and
+    /// <see cref="SeparationEase"/>. A step is taken only where the grid holds its point and no wall stands in the
+    /// way, so it never puts a walker through a wall or off its floor. The walker faces where it heads, not the push,
+    /// so it doesn't turn about as bodies jostle.
+    /// </summary>
+    private ActorPose Separated(ActorState actor, ActorPose before, Vector3 waypoint, Vector3 goal, ulong? grid, ActorNavigationRequest request)
+    {
+        ActorPose facing = WithHeadingForAcceptedWaypoint(before, waypoint);
+        if (_crowd is null || grid is not ulong onGrid) return facing;
+        CharacterShapeConfig shape = ShapeOf(actor);
+        Body own = BodyOf(actor);
+        Body[] crowd = [.. _crowd().Where(other => other.Actor.Entity != actor.Actor.Entity && !other.IsDefeated).Select(BodyOf)];
+        Vector3 from = before.Position.ToVector();
+        if (Push(own, crowd, waypoint).LengthSquared() < .000001f && Push(own, crowd, from, SeparationNear).LengthSquared() < .000001f)
+        {
+            _sides.Remove(actor.Actor.Entity);
+            return facing;
+        }
+        Vector3 ahead = Walled(shape, from, goal) ? waypoint : goal;
+        float stride = Planar(waypoint - from), mine = Planar(goal - from);
+        Body[] nearer = [.. crowd.Where(other => Planar(goal - other.Feet) is var theirs && (theirs < mine || theirs == mine && other.Id < own.Id))];
+        Body[] others = [.. crowd.Except(nearer)];
+        Vector3 way = (ahead - from) with { Y = 0f };
+        if (way.LengthSquared() < .000001f) return facing;
+        ActorPose heading = WithHeadingForAcceptedWaypoint(before, ahead);
+        bool easing = Push(own, nearer, from).Length() > SeparationSlack;
+        float span = Planar(ahead - from), most = request.MaximumStepUnits + SeparationEase * request.StepSeconds;
+        Vector3 forward = Vector3.Normalize(way), right = new(forward.Z, 0f, -forward.X);
+        // Straight on first, slid around what is in its way. Held there, it goes around to the side it went before, or
+        // that the slide leant to, then the other (a turn of positive angle about the up axis leans to the right).
+        (Vector3 straight, float nearing) = Stepped(own, nearer, others, from, forward, stride, ahead, span, most);
+        if ((easing || nearing >= stride * StraightProgress) && Free(shape, onGrid, from, straight, waypoint.Y, stride))
+            return Taken(actor, from, straight, waypoint.Y, Vector3.Dot(straight - from, right) / stride, heading);
+        bool keeps = _sides.TryGetValue(actor.Actor.Entity, out Flank kept);
+        float lean = keeps ? kept.Side
+            : MathF.Abs(Vector3.Dot(straight - from, right)) > stride * SeparationProgress ? MathF.Sign(Vector3.Dot(straight - from, right))
+            : actor.DurableId % 2 == 0 ? 1f : -1f;
+        float[] sides = !keeps ? [lean, -lean] : kept.Held >= FlankPatience ? [-lean] : [lean];
+        foreach (float side in sides)
+            foreach (float angle in Flanks)
+            {
+                Vector3 heads = Vector3.Transform(forward, Quaternion.CreateFromAxisAngle(Vector3.UnitY, angle * side));
+                (Vector3 around, float gained) = Stepped(own, nearer, others, from, heads, stride, ahead, span, most);
+                if (gained >= -stride * FlankGiveBack && Free(shape, onGrid, from, around, waypoint.Y, stride))
+                    return Taken(actor, from, around, waypoint.Y, side, heading);
+            }
+        // Held on every side it tried: it waits, keeping its side until it has waited long enough to try the other.
+        _sides[actor.Actor.Entity] = keeps && kept.Held < FlankPatience ? kept with { Held = kept.Held + request.StepSeconds } : new(lean, 0f);
+        return new ActorPose(before.Position, heading.HeadingYawRadians);
+    }
+
+    /// <summary>
+    /// A crowded walker's step along a heading, pushed out of the rooms of the bodies it gives way to and held from
+    /// going any deeper into the others' than it stands, and how much nearer where it heads it brings it.
+    /// </summary>
+    private static (Vector3 Step, float Nearing) Stepped(Body own, Body[] nearer, Body[] others, Vector3 from, Vector3 heads, float stride,
+        Vector3 ahead, float span, float most)
+    {
+        Vector3 step = from + heads * stride;
+        for (int pass = 0; pass < SeparationPasses; pass++) step += Push(own, nearer, step);
+        foreach (Body other in others)
+        {
+            Vector3 apart = (step - other.Feet) with { Y = 0f };
+            float keep = MathF.Min(Room(own, other), Planar(from - other.Feet)), distance = apart.Length();
+            if (Meets(own, other, step) && distance < keep && distance > .0001f) step += apart / distance * (keep - distance);
+        }
+        step = from + Capped((step - from) with { Y = 0f }, most);
+        return (step, span - Planar(ahead - step));
+    }
+
+    /// <summary>Whether a crowded walker's step goes somewhere: far enough to count, onto the grid, through no wall.</summary>
+    private bool Free(CharacterShapeConfig own, ulong grid, Vector3 from, Vector3 step, float floor, float stride) =>
+        Planar(step - from) >= stride * SeparationProgress && Holds(grid, step with { Y = floor }) && !Walled(own, from, step with { Y = floor });
+
+    /// <summary>The walker takes its step, keeping the side it went to while it is held (<see cref="Flanks"/>).</summary>
+    private ActorPose Taken(ActorState actor, Vector3 from, Vector3 step, float floor, float side, ActorPose heading)
+    {
+        if (MathF.Abs(side) > SeparationProgress) _sides[actor.Actor.Entity] = new(MathF.Sign(side), 0f);
+        else _sides.Remove(actor.Actor.Entity);
+        return new ActorPose(WorldPoint.From(step with { Y = floor }), heading.HeadingYawRadians);
+    }
+
+    /// <summary>How far aside of where it heads a walker held by the bodies in its way tries to go around them, in radians.</summary>
+    private static readonly float[] Flanks = [MathF.PI / 4f, MathF.PI / 2f];
+
+    /// <summary>The most share of its step a walker going around bodies may take it back from where it heads.</summary>
+    private const float FlankGiveBack = .5f;
+
+    // The side each walker last went around the bodies in its way to, while they still hold it, and how long it has
+    // waited there held on that side.
+    private readonly Dictionary<EntityId, Flank> _sides = [];
+
+    private readonly record struct Flank(float Side, float Held);
+
+    /// <summary>How long a walker held on the side it goes around bodies to waits before it tries the other, in seconds.</summary>
+    private const float FlankPatience = 1f;
+
+    /// <summary>The least share of its step a crowded walker's step must bring it nearer where it heads to go straight on.</summary>
+    private const float StraightProgress = .5f;
+
+    /// <summary>The least share of its step a crowded walker's step must go to be taken.</summary>
+    private const float SeparationProgress = .1f;
+
+    /// <summary>How far into another's room a walker may stand before it eases out of it rather than wait, in metres.</summary>
+    private const float SeparationSlack = .01f;
+
+    /// <summary>How many times a crowded walker's step is pushed out of the rooms it gives way to, each push from where the last left it.</summary>
+    private const int SeparationPasses = 3;
+
+    /// <summary>Whether the scene's collision stands between two of a walker's floors, at its knee or its chest.</summary>
+    private bool Walled(CharacterShapeConfig own, Vector3 first, Vector3 second)
+    {
+        foreach (float height in new[] { own.Radius, own.StandingHeight - own.Radius })
+        {
+            Vector3 start = first with { Y = MathF.Max(first.Y, second.Y) + height }, way = (second with { Y = start.Y }) - start;
+            float length = way.Length();
+            if (length > .0001f && _spatial.CastRay(new SpatialRaycastRequest(_session, start, way / length, length,
+                    new SpatialQueryFilter(uint.MaxValue, uint.MaxValue), default, default, default)).Present)
+                return true;
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// How far a body standing at a point must move to be out of the room of each in the crowd there, its room widened
+    /// by <paramref name="beyond"/>.
+    /// </summary>
+    private static Vector3 Push(Body own, Body[] crowd, Vector3 point, float beyond = 0f)
+    {
+        Vector3 push = Vector3.Zero;
+        foreach (Body other in crowd)
+        {
+            if (!Meets(own, other, point)) continue;
+            Vector3 apart = (point - other.Feet) with { Y = 0f };
+            float room = Room(own, other) + beyond, distance = apart.Length();
+            if (distance >= room) continue;
+            push += (distance > .0001f ? apart / distance : Apart(other)) * (room - distance);
+        }
+        return push;
+    }
+
+    /// <summary>A crowd member's body on the floor: where its feet stand, how far it reaches about them and how tall it stands.</summary>
+    private readonly record struct Body(long Id, Vector3 Feet, float Radius, float Height);
+
+    private Body BodyOf(ActorState actor)
+    {
+        CharacterShapeConfig shape = ShapeOf(actor);
+        return new(actor.DurableId, actor.Position.ToVector(), _bodyRadius?.Invoke(actor) ?? shape.Radius, shape.StandingHeight);
+    }
+
+    /// <summary>The room two bodies keep between their feet: both radii and <see cref="SeparationGap"/>.</summary>
+    private static float Room(Body own, Body other) => own.Radius + other.Radius + SeparationGap;
+
+    /// <summary>Whether a body standing at a point meets another's height, so they can stand in each other's way.</summary>
+    private static bool Meets(Body own, Body other, Vector3 point) => point.Y < other.Feet.Y + other.Height && other.Feet.Y < point.Y + own.Height;
+
+    private static Vector3 Capped(Vector3 push, float most) => push.Length() is var length && length > most ? push * (most / length) : push;
+
+    private static float Planar(Vector3 way) => new Vector2(way.X, way.Z).Length();
+
+    private CharacterShapeConfig ShapeOf(ActorState actor) => _shapes?.Invoke(actor) ?? _characterControllerConfig.Shape;
+
+    /// <summary>Which way a walker standing on the very point of another moves off it: the same way each time.</summary>
+    private static Vector3 Apart(Body other)
+    {
+        float angle = unchecked((ulong)other.Id * 2654435761UL) % 6283UL / 1000f;
+        return new(MathF.Cos(angle), 0f, MathF.Sin(angle));
     }
 
     /// <summary>How close to the nearest point it can reach a walker with no path to its goal counts as there, in metres.</summary>

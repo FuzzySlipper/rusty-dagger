@@ -505,7 +505,10 @@ internal sealed partial class DaggerfallSession
             ActorNavigationCoordinator navigation = new(engine.Spatial, _spatial.Session, actors.Store, _spatial.CurrentController,
                 actor => _exterior.CharacterEnvironment(actor.Actor.Store.Get(actor.Actor.Entity, EngineComponentTypes.CharacterMotion)),
                 () => IndoorNavigation.Grids(WildNavigation.Grids(_sites.Projection.Inputs.Geometry.NavigationGridId)), WildNavigation.WalkerOffEveryGrid,
-                actor => BodyCapsule(authored.GetValueOrDefault(actor.DurableId)));                    // Actors: a small body walks in its own capsule
+                actor => BodyCapsule(authored.GetValueOrDefault(actor.DurableId)),                     // Actors: a small body walks in its own capsule
+                () => actors.All,                                                                      // Actors: walkers keep their bodies apart
+                actor => authored.GetValueOrDefault(actor.DurableId)?.Capabilities.Body is { } body    // Actors: as wide as each authored body
+                    ? MathF.Min(body.HalfWidth, body.HalfDepth) : null);
             Navigation = navigation;
             _reactions = new ActorReactions(navigation);
             Traps = new DaggerfallTraps(_tuning.Hazards, actors, _reactions, () => assembled.PlayerControl.Position,
