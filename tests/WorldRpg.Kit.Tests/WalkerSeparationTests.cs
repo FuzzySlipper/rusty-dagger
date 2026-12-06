@@ -24,7 +24,7 @@ public sealed class WalkerSeparationTests
     [Fact]
     public void A_pack_chasing_one_point_closes_in_around_it_each_body_clear_of_the_others_without_jostling()
     {
-        Run(doorway: false, (navigation, walkers, room) =>
+        Run(doorway: false, (navigation, walkers, room, _) =>
         {
             Vector3 goal = new(0, 0, -6);
             Vector3[] last = walkers.Select(walker => walker.Position.ToVector()).ToArray();
@@ -59,7 +59,7 @@ public sealed class WalkerSeparationTests
     [Fact]
     public void A_pack_queues_through_a_doorway_one_body_wide_and_every_walker_comes_through()
     {
-        Run(doorway: true, (navigation, walkers, room) =>
+        Run(doorway: true, (navigation, walkers, room, _) =>
         {
             Vector3 goal = new(0, 0, -8);
             int[] through = Enumerable.Repeat(-1, walkers.Length).ToArray();
@@ -83,6 +83,49 @@ public sealed class WalkerSeparationTests
         });
     }
 
+    [Fact]
+    public void A_pack_held_at_a_shut_door_never_stands_in_its_refused_cells_and_comes_through_once_it_opens()
+    {
+        Run(doorway: false, (navigation, walkers, room, floor) =>
+        {
+            // A shut door the width of the floor: the grid refuses its cells, though no collision stands there.
+            Vector3 goal = new(0, 0, -8);
+            HashSet<PlanarNavCell> shut = [];
+            for (float x = -11.9f; x <= 11.9f; x += .25f)
+                for (float z = -.4f; z <= .4f; z += .2f)
+                    if (floor.Stand(new(x, 0, z)) is { Outcome: NavigationPathOutcome.Reached } here && !here.Path.IsEmpty) shut.Add(here.Path.Span[0]);
+            floor.Spatial.ReplaceNavigationTraversal(new NavigationTraversalReplaceRequest(floor.Session,
+                shut.Select(cell => new NavigationTraversalCell(cell, Allowed: false, TraversalCost: 1)).ToArray(), Grid));
+            float closest = float.MaxValue;
+            for (int step = 0; step < 600; step++)
+            {
+                foreach (ActorState walker in walkers)
+                {
+                    navigation.Evaluate(walker, new ActorNavigationRequest(WorldPoint.From(goal), .05f, 4096, StepSeconds: 1f / 60f));
+                    Assert.True(floor.Stand(walker.Position.ToVector()).Outcome == NavigationPathOutcome.Reached,
+                        $"Walker {walker.DurableId} stands at {walker.Position}, in a cell the shut door refuses, at step {step}.");
+                }
+                if (step > 60) closest = MathF.Min(closest, Closest(walkers, room));
+            }
+            Assert.All(walkers, walker => Assert.True(walker.Position.Z > 0f, $"Walker {walker.DurableId} came through the shut door to {walker.Position}."));
+            Assert.True(closest >= -.05f, $"Two bodies came {-closest:0.###} m into each other's room at the shut door.");
+
+            floor.Spatial.ClearNavigationTraversal(new NavigationTraversalClearRequest(floor.Session, Grid));
+            for (int step = 0; step < 900 && walkers.Any(walker => walker.Position.Z > -1f); step++)
+                foreach (ActorState walker in walkers)
+                    if (Planar(walker.Position.ToVector() - goal) > Reach)
+                        navigation.Evaluate(walker, new ActorNavigationRequest(WorldPoint.From(goal), .05f, 4096, StepSeconds: 1f / 60f));
+            Assert.All(walkers, walker => Assert.True(walker.Position.Z < -1f, $"Walker {walker.DurableId} stayed at {walker.Position} once the door opened."));
+        });
+    }
+
+    /// <summary>The floor's Engine: where the grid lets a walker stand, and its traversal overlay.</summary>
+    private sealed record Floor(ISpatialService Spatial, SpatialSession Session)
+    {
+        internal NavigationStepResult Stand(Vector3 point) =>
+            Spatial.EvaluateNavigationStep(new NavigationStepRequest(Session, point, point, 1f, 1, Grid));
+    }
+
     private const float DoorHalfWidth = .7f, BodyRadius = .4f;
 
     /// <summary>How far the nearest two walkers stand outside each other's room: negative when they stand inside it.</summary>
@@ -103,7 +146,7 @@ public sealed class WalkerSeparationTests
     /// reaches <see cref="BodyRadius"/> about its feet, wider than the capsule it walks in, as an authored body is; each
     /// walker's room is both bodies' radii, and the step leaves a tenth of a metre on top of that.
     /// </summary>
-    private static void Run(bool doorway, Action<ActorNavigationCoordinator, ActorState[], float> test)
+    private static void Run(bool doorway, Action<ActorNavigationCoordinator, ActorState[], float, Floor> test)
     {
         using EngineTestHost host = EngineTestHost.Create(new EngineTestHostOptions());
         host.Call(engine =>
@@ -129,7 +172,7 @@ public sealed class WalkerSeparationTests
                 new ActorPose(new WorldPoint(-.3f + index % 3 * .3f, 0, 6 + index / 3 * .3f), 0), "health")).ToArray();
             ActorNavigationCoordinator navigation = new(engine.Spatial, system.Session, actors.Store, system.CurrentController,
                 _ => CharacterStepEnvironment.Empty, () => [Grid], crowd: () => actors.All, bodyRadius: _ => BodyRadius);
-            test(navigation, walkers, BodyRadius * 2f);
+            test(navigation, walkers, BodyRadius * 2f, new Floor(engine.Spatial, system.Session));
         });
     }
 

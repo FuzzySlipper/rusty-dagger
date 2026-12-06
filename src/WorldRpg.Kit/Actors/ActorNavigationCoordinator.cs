@@ -209,7 +209,8 @@ public sealed class ActorNavigationCoordinator
     /// behind one ahead and through a doorway, and the one in front never waits on those behind, so
     /// two never hold each other up. A push eases a walker out of an overlap by at most its step and
     /// <see cref="SeparationEase"/>. A step is taken only where the grid holds its point and no wall stands in the
-    /// way, so it never puts a walker through a wall or off its floor. The walker faces where it heads, not the push,
+    /// way, and only onto a cell the grid admits, so it never puts a walker through a wall, off its floor or into a
+    /// refused cell. The walker faces where it heads, not the push,
     /// so it doesn't turn about as bodies jostle.
     /// </summary>
     private ActorPose Separated(ActorState actor, ActorPose before, Vector3 waypoint, Vector3 goal, ulong? grid, ActorNavigationRequest request)
@@ -279,7 +280,7 @@ public sealed class ActorNavigationCoordinator
 
     /// <summary>Whether a crowded walker's step goes somewhere: far enough to count, onto the grid, through no wall.</summary>
     private bool Free(CharacterShapeConfig own, ulong grid, Vector3 from, Vector3 step, float floor, float stride) =>
-        Planar(step - from) >= stride * SeparationProgress && Holds(grid, step with { Y = floor }) && !Walled(own, from, step with { Y = floor });
+        Planar(step - from) >= stride * SeparationProgress && Admits(grid, step with { Y = floor }) && !Walled(own, from, step with { Y = floor });
 
     /// <summary>The walker takes its step, keeping the side it went to while it is held (<see cref="Flanks"/>).</summary>
     private ActorPose Taken(ActorState actor, Vector3 from, Vector3 step, float floor, float side, ActorPose heading)
@@ -466,6 +467,13 @@ public sealed class ActorNavigationCoordinator
 
     private bool Holds(ulong grid, Vector3 point) => _spatial.EvaluateNavigationStep(new NavigationStepRequest(_session, point, point, 1f, 1,
         grid)).Outcome is not (NavigationPathOutcome.StartNotWalkable or NavigationPathOutcome.GoalNotWalkable or NavigationPathOutcome.ProjectionUnavailable);
+
+    /// <summary>
+    /// Whether the grid lets a walker stand at a point: a cell it holds and its traversal overlay allows, so no crowd
+    /// pushes a walker into a cell refused to it (a shut door's), where it would be stranded.
+    /// </summary>
+    private bool Admits(ulong grid, Vector3 point) => _spatial.EvaluateNavigationStep(new NavigationStepRequest(_session, point, point, 1f, 1,
+        grid)).Outcome == NavigationPathOutcome.Reached;
 
     private bool Routes(ulong grid, Vector3 from, Vector3 to, uint visited) => _spatial.EvaluateNavigationStep(new NavigationStepRequest(_session, from, to, 1f,
         visited, grid)).Outcome == NavigationPathOutcome.Reached;
