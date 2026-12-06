@@ -44,7 +44,8 @@
         "halfWidth": 0.58,
         "halfDepth": 1.52,
         "height": 0.86
-      }
+      },
+      "strikeRhythm": "beast"
     },
     {
       "id": "imp",
@@ -212,7 +213,8 @@
         "halfWidth": 1.4,
         "halfDepth": 0.59,
         "height": 1.58
-      }
+      },
+      "strikeRhythm": "beast"
     },
     {
       "id": "grizzly-bear",
@@ -267,7 +269,8 @@
         "halfWidth": 1.26,
         "halfDepth": 2.55,
         "height": 2.84
-      }
+      },
+      "strikeRhythm": "large"
     },
     {
       "id": "sabertooth-tiger",
@@ -320,7 +323,8 @@
         "halfWidth": 0.84,
         "halfDepth": 2.65,
         "height": 2.1
-      }
+      },
+      "strikeRhythm": "beast"
     },
     {
       "id": "spider",
@@ -365,7 +369,8 @@
         "halfWidth": 1.24,
         "halfDepth": 1.15,
         "height": 1.05
-      }
+      },
+      "strikeRhythm": "beast"
     },
     {
       "id": "orc",
@@ -467,7 +472,8 @@
         "halfWidth": 0.76,
         "halfDepth": 1.7,
         "height": 2.35
-      }
+      },
+      "strikeRhythm": "large"
     },
     {
       "id": "werewolf",
@@ -620,7 +626,8 @@
         "halfWidth": 0.77,
         "halfDepth": 1.96,
         "height": 0.97
-      }
+      },
+      "strikeRhythm": "beast"
     },
     {
       "id": "orc-sergeant",
@@ -877,7 +884,8 @@
         "halfWidth": 1.58,
         "halfDepth": 1.34,
         "height": 3.2
-      }
+      },
+      "strikeRhythm": "large"
     },
     {
       "id": "zombie",
@@ -1070,7 +1078,8 @@
         "halfWidth": 1.31,
         "halfDepth": 1.55,
         "height": 2.03
-      }
+      },
+      "strikeRhythm": "beast"
     },
     {
       "id": "orc-shaman",
@@ -1173,7 +1182,8 @@
         "halfWidth": 1.34,
         "halfDepth": 1.01,
         "height": 2.31
-      }
+      },
+      "strikeRhythm": "large"
     },
     {
       "id": "wraith",
@@ -1443,7 +1453,8 @@
         "halfWidth": 1.08,
         "halfDepth": 1.25,
         "height": 2.49
-      }
+      },
+      "strikeRhythm": "large"
     },
     {
       "id": "vampire",
@@ -1661,7 +1672,8 @@
         "halfWidth": 0.66,
         "halfDepth": 0.42,
         "height": 2.5
-      }
+      },
+      "strikeRhythm": "large"
     },
     {
       "id": "lich",
@@ -1807,7 +1819,8 @@
         "halfWidth": 1.21,
         "halfDepth": 1.51,
         "height": 2.76
-      }
+      },
+      "strikeRhythm": "large"
     },
     {
       "id": "fire-atronach",
@@ -1907,7 +1920,8 @@
         "halfWidth": 0.88,
         "halfDepth": 0.39,
         "height": 2.36
-      }
+      },
+      "strikeRhythm": "large"
     },
     {
       "id": "flesh-atronach",
@@ -1958,7 +1972,8 @@
         "halfWidth": 0.72,
         "halfDepth": 0.28,
         "height": 2.28
-      }
+      },
+      "strikeRhythm": "large"
     },
     {
       "id": "ice-atronach",
@@ -2064,7 +2079,8 @@
         "halfWidth": 2.26,
         "halfDepth": 2.1,
         "height": 1.58
-      }
+      },
+      "strikeRhythm": "beast"
     },
     {
       "id": "dreugh",
@@ -2123,7 +2139,8 @@
         "halfWidth": 2.19,
         "halfDepth": 1.19,
         "height": 4.9
-      }
+      },
+      "strikeRhythm": "large"
     },
     {
       "id": "lamia",

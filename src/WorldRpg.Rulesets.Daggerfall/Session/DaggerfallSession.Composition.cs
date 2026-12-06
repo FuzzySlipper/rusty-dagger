@@ -529,7 +529,8 @@ internal sealed partial class DaggerfallSession
                 _spatial.CastRay(from, direction, most, _exterior.CharacterEnvironment(assembled.PlayerControl.Motion)) is { Present: true } wall
                     ? wall.StartSolid ? 0F : (float)wall.Distance : most);                    // Actors: which way open floor runs, through Scene's collision
             _activities = new DaggerfallActorActivities(_tuning.Activity, actors, _random,
-                id => _sites?.Appearances.Select(appearance => appearance.ClassicSprite(id)).FirstOrDefault(sprite => sprite is not null));
+                id => _sites?.Appearances.Select(appearance => appearance.ClassicSprite(id)).FirstOrDefault(sprite => sprite is not null),
+                id => authored.GetValueOrDefault(id)?.Capabilities.StrikeRhythm ?? DaggerfallStrikeRhythm.Person);   // Combat: each body plan strikes in its rhythm
             _combat = new DaggerfallCombatRules(_random, actors, equipmentCoordinator, actorInventories.InventoryFor, itemInstances, definitions, authored, targeting, use => skillUses.Record(use),
                 actorInventories.EquipmentFor, _itemCondition, combatRules,
                 () => assembled.PlayerControl.Position, () => character, (target, coating) => _poisoning!.DeliverWeaponPoison(target, coating), () => _heldEnchantments.AttackChanceModifier, _artifacts.TransformWithWabbajack, effects.MagicDefenseFor,
@@ -746,8 +747,7 @@ internal sealed partial class DaggerfallSession
                 State.Actors, State.Character, State.SkillUses, State.Effects, State.Transport, _random, _tuning.Locomotion, _tuning.Time.GameSecondsPerRealSecond,
                 Presentation);
             // An enemy hit on the player is in flight while its strike has yet to reach its damage frame or Combat holds its impact.
-            _actTiming = new DaggerfallPlayerActTiming(() => _combat.HoldsImpactAt(DaggerfallActorIdentity.PlayerEntityId)
-                || _activities.HoldsStrikeAt(DaggerfallActorIdentity.PlayerEntityId), InputRefusals);
+            _actTiming = new DaggerfallPlayerActTiming(() => _activities.HoldsStrikeAt(DaggerfallActorIdentity.PlayerEntityId), InputRefusals);
             _creation = new DaggerfallCharacterCreation(State.Character, definitions, _random);
             _atlasTiles = composition.Data is { } atlasData && DaggerfallAtlas.Read(atlasData) is { } atlas ? new(atlas, atlasData, engine.Ui) : null;
             MapPosition = new DaggerfallMapPosition(travelPolicy, State.Transport, _site, _random,

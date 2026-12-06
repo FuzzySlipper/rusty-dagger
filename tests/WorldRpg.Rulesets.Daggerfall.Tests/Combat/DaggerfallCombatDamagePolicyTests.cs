@@ -862,7 +862,7 @@ public sealed class DaggerfallCombatDamagePolicyTests
                 contact: Contact = CombatCollaborators.Contact(_actors, _spatial, () => _playerPosition),
                 strikes: new DaggerfallStrikes(DaggerfallStrikeTuning.Default, _actors,
                     Reactions = new ActorReactions(new ActorNavigationCoordinator(spatialFake.Service, _spatial.Session)),
-                    new DaggerfallActorActivities(DaggerfallActivityTuning.Default, _actors, _random, _ => null),
+                    new DaggerfallActorActivities(DaggerfallActivityTuning.Default, _actors, _random, _ => null, _ => DaggerfallStrikeRhythm.Person),
                     () => _playerPosition, _ => null, _ => ActorNavigationMode.Ground),
                 strikePose: actor => CombatCollaborators.StrikePose(_actors, actor, _playerPosition) is { } pose && actor == 2
                     ? pose with { Front = EnemyFront } : CombatCollaborators.StrikePose(_actors, actor, _playerPosition),
@@ -1068,7 +1068,6 @@ public sealed class DaggerfallCombatDamagePolicyTests
             };
             for (int index = 0; index < steps; index++)
             {
-                _combat.LandDueImpacts(generation, checked(step + (ulong)index), facts);
                 _combat.AdvanceRangedFlight(generation, checked(step + (ulong)index), .125d, positions, facts);
             }
             return Delivered(facts);

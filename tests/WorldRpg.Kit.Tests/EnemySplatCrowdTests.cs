@@ -131,6 +131,9 @@ public sealed class EnemySplatCrowdTests
     public class Recorder : DispatchProxy
     {
         internal List<string> Plays { get; } = [];
+        internal List<AnimationPlaybackRequest> Requests { get; } = [];
+        /// <summary>The clip, speed and starting point of the last playback asked for.</summary>
+        internal (string Clip, float Speed, float From) Last => (Requests[^1].Clip, Requests[^1].Speed, Requests[^1].NormalizedTime);
         internal List<JointOverride[]> Poses { get; } = [];
         internal IAnimationService Service { get; private set; } = null!;
         internal JointPose[] Pose { get; set; } = [];
@@ -152,6 +155,7 @@ public sealed class EnemySplatCrowdTests
                 case nameof(IAnimationService.SetPlayback):
                     AnimationPlaybackRequest play = (AnimationPlaybackRequest)args![0]!;
                     Plays.Add($"{play.Clip} {play.LoopMode}");
+                    Requests.Add(play);
                     return null;
                 case nameof(IAnimationService.SetPose):
                     Poses.Add(((AnimationPoseRequest)args![0]!).Overrides.ToArray());

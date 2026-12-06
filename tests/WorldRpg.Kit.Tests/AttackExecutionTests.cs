@@ -70,9 +70,6 @@ public sealed class AttackExecutionTests
         DeferredAttackImpact released = Assert.Single(deferred);
         Assert.Equal(request, released.Request);
         Assert.Empty(rules.Applied);
-
-        execution.ApplyDeferredImpact(released, facts);
-        Assert.Equal([request], rules.Applied);
     }
 
     [Fact]

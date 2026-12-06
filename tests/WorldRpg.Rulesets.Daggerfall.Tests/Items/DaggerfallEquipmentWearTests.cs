@@ -500,9 +500,6 @@ public sealed partial class DaggerfallEquipmentWearTests
             Assert.True(_combat.Execution.Start(request, facts));
             if (retireBeforeImpact) _actors.Entities.Destroy(ActorsState.Identity(Enemy));
             _combat.Execution.ApplyImpacts([new AttackImpactNotice(Enemy, DaggerfallActorIdentity.PlayerEntityId, 5, step, Expired: false)], 5, facts);
-            // The blow lands once the enemy's published wind-up has passed.
-            for (ulong windUp = 0; windUp <= 4; windUp++)
-                _combat.LandDueImpacts(5, step + windUp, facts);
             return Delivered(facts);
         }
 

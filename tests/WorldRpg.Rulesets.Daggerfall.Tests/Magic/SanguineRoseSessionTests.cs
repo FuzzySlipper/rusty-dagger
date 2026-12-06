@@ -146,7 +146,8 @@ public sealed class SanguineRoseSessionTests
         double enemyHealth = Health(f.Session.State.Actors.Get(f.Enemy).Actor);
         f.Update();
         Assert.Equal(EnemyBehaviorState.Attack, f.Session.EnemyBehavior.LastEvidence[ally].State);
-        for (ulong step = 0; step < WindUpEnd(0); step++) f.Update(); // The blow lands when its wind-up ends.
+        // The blow lands as the Daedroth's large rhythm releases.
+        for (ulong step = 0; step < WindUpEnd(0, f.Session.DefinitionsByActor[ally].Capabilities.StrikeRhythm); step++) f.Update();
         double after = Health(f.Session.State.Actors.Get(f.Enemy).Actor);
         f.Update();
         Assert.Equal(after, Health(f.Session.State.Actors.Get(f.Enemy).Actor));

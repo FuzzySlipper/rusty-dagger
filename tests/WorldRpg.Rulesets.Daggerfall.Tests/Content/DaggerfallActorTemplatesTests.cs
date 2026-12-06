@@ -11,6 +11,19 @@ namespace WorldRpg.Rulesets.Daggerfall.Tests;
 /// </summary>
 public sealed class DaggerfallActorTemplatesTests
 {
+    /// <summary>Den #11473: a template states the rhythm its body plan strikes in; people and the rest strike as people.</summary>
+    [Fact]
+    public void Templates_state_the_rhythm_their_body_plan_strikes_in()
+    {
+        IReadOnlyDictionary<string, DaggerfallActorTemplateDefinition> templates = TestPayload.Definitions.ActorCatalog.Templates;
+        Assert.Equal(DaggerfallStrikeRhythm.Beast, templates["rat"].Capabilities.StrikeRhythm);
+        Assert.Equal(DaggerfallStrikeRhythm.Large, templates["giant"].Capabilities.StrikeRhythm);
+        Assert.Equal(DaggerfallStrikeRhythm.Large, templates["grizzly-bear"].Capabilities.StrikeRhythm);
+        Assert.Equal(DaggerfallStrikeRhythm.Person, templates["orc"].Capabilities.StrikeRhythm);
+        Assert.Equal(DaggerfallStrikeRhythm.Person, templates["orc-shaman"].Capabilities.StrikeRhythm);
+        Assert.Equal(DaggerfallStrikeRhythm.Person, templates["city-watch"].Capabilities.StrikeRhythm);
+    }
+
     [Fact]
     public void Resolves_inheritance_chains_capabilities_and_career_defaults_cleanly()
     {

@@ -941,7 +941,7 @@ public sealed class PlayerAttackSessionTests
     }
 
     [Fact]
-    public void An_impact_whose_target_was_defeated_after_the_decision_produces_no_hit_or_miss_fact()
+    public void An_impact_whose_target_was_defeated_after_the_decision_strikes_no_one()
     {
         string root = TestData.RepositoryRoot;
         DaggerfallSiteProfile inputs = ReadInputs(root);
@@ -974,9 +974,9 @@ public sealed class PlayerAttackSessionTests
         List<IProductFact> impacts = [];
         facts.Deliver(impacts.Add);
 
-        // A defeated target is dropped, not struck for zero: the clamp would otherwise
-        // still publish a hit fact for an impact that changed nothing.
-        Assert.DoesNotContain(impacts, fact => fact is AttackHitFact or AttackWhiffedFact);
+        // A defeated target is not struck for zero: the swing still resolves where it connects, as an enemy's does, and
+        // meeting no living body it whiffs rather than publishing a hit that changed nothing.
+        Assert.DoesNotContain(impacts, fact => fact is AttackHitFact);
         Assert.Equal(0d, session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health")).Current);
 
         // The swing is consumed by the dropped impact rather than left blocking its

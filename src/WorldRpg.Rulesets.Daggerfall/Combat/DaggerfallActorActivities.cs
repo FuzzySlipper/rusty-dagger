@@ -7,19 +7,20 @@ using WorldRpg.Rulesets.Daggerfall.Modules.Combat;
 namespace WorldRpg.Rulesets.Daggerfall;
 
 /// <summary>
-/// The one-shots an actor plays at their authored length, written onto its <see cref="ActorActivityComponent"/> by the
-/// owners that decide them: combat's strikes and shots and the flinch a hit costs, magic's casts. An actor's classic
-/// sprite authors the timing it has (its attack sequences, the damage frame in them, its hurt frames), and
-/// <see cref="DaggerfallActivityTuning"/> times the rest; what the actor is drawn as never changes it.
+/// The one-shots an actor plays, written onto its <see cref="ActorActivityComponent"/> by the owners that decide them:
+/// combat's strikes and shots and the flinch a hit costs, magic's casts. A melee strike keeps its body plan's rhythm from
+/// <see cref="DaggerfallActivityTuning"/>; an actor's classic sprite picks which of its attack sequences plays and times
+/// its shots and flinches where it authors them, and the tuning times the rest. What the actor is drawn as never changes it.
 /// <para>
-/// An enemy's strike keeps one clock, this one: its impact comes due at the authored damage frame, at once for a swing
-/// with none, and every depiction plays the strike it was given. Combat's wind-up still holds a blow that comes due
-/// sooner. Each admitted step sets the clock before anything is decided on it.
+/// An enemy's strike keeps one clock, this one: a melee strike winds up, holds and releases, and its impact comes due as
+/// the release ends; a shot's comes due at its authored damage frame, at once with none. The strike's activity carries
+/// its beats, which every depiction plays to. Each admitted step sets the clock before anything is decided on it.
 /// </para>
 /// </summary>
 /// <param name="classicSprite">The classic sprite an actor is admitted with, whose sequences time its one-shots; null when it has none.</param>
+/// <param name="rhythm">The rhythm an actor's body plan strikes in.</param>
 internal sealed class DaggerfallActorActivities(DaggerfallActivityTuning tuning, ActorsState actors, IRandomService random,
-    Func<long, NormalizedActorSprite?> classicSprite)
+    Func<long, NormalizedActorSprite?> classicSprite, Func<long, DaggerfallStrikeRhythm> rhythm)
 {
     private readonly List<(AttackImpactNotice Notice, ulong DueStep)> _strikes = [];
     private (ulong Generation, ulong Step, double Seconds) _clock = (0UL, 0UL, 1d / 60d);
@@ -32,19 +33,22 @@ internal sealed class DaggerfallActorActivities(DaggerfallActivityTuning tuning,
     }
 
     /// <summary>
-    /// An enemy's admitted strike (or <paramref name="ranged"/> shot): its activity plays the authored sequence it drew, for
-    /// that sequence's length, and its impact comes due at the sequence's damage frame.
+    /// An enemy's admitted strike (or <paramref name="ranged"/> shot), on the sequence of its classic sprite it drew. A melee
+    /// strike keeps its body plan's rhythm, its impact due as its release ends, and answers the beats it keeps; a shot lasts
+    /// its sequence, its impact due at the sequence's damage frame, and answers none.
     /// </summary>
-    internal void Strike(AttackRequest request, bool ranged)
+    internal StrikeBeats? Strike(AttackRequest request, bool ranged)
     {
-        DaggerfallAuthoredStrike strike = classicSprite(request.AttackerId) is { } sprite
-            && DaggerfallAuthoredStrike.Classic(sprite, ranged, sequences => Roll(request, sequences)) is { } classic
-            ? classic
-            : new(0, 0d, ranged ? tuning.ShootSeconds : tuning.StrikeSeconds);
+        DaggerfallAuthoredStrike? classic = classicSprite(request.AttackerId) is { } sprite
+            ? DaggerfallAuthoredStrike.Classic(sprite, ranged, sequences => Roll(request, sequences)) : null;
+        StrikeBeats? beats = ranged ? null : tuning.Strikes.For(rhythm(request.AttackerId));
+        (double impact, double seconds) = beats is { } timed ? (timed.ImpactSeconds, timed.Seconds)
+            : classic is { } shot ? (shot.ImpactSeconds, shot.Seconds) : (0d, tuning.ShootSeconds);
         Start(request.AttackerId, ranged ? ActorActivityKind.Shoot : ActorActivityKind.Strike, request.Generation, request.SimulationStep,
-            Steps(strike.Seconds, request.FixedDeltaSeconds), strike.Variant);
-        ulong due = checked(request.SimulationStep + Steps(strike.ImpactSeconds, request.FixedDeltaSeconds, atLeastOne: false));
+            Steps(seconds, request.FixedDeltaSeconds), classic?.Variant ?? 0, beats);
+        ulong due = checked(request.SimulationStep + Steps(impact, request.FixedDeltaSeconds, atLeastOne: false));
         _strikes.Add((new AttackImpactNotice(request.AttackerId, request.TargetId ?? 0, request.Generation, request.SimulationStep, Expired: false), due));
+        return beats;
     }
 
     /// <summary>The strikes whose impact has come due by this step, and those of a generation that has passed, for execution to land or drop.</summary>
@@ -83,10 +87,10 @@ internal sealed class DaggerfallActorActivities(DaggerfallActivityTuning tuning,
             ? hurt.SelectOrientation(0).Count / (double)hurt.EffectiveFramesPerSecond
             : tuning.FlinchSeconds;
 
-    private void Start(long actorId, ActorActivityKind kind, ulong generation, ulong step, ulong steps, int variant = 0)
+    private void Start(long actorId, ActorActivityKind kind, ulong generation, ulong step, ulong steps, int variant = 0, StrikeBeats? beats = null)
     {
         if (actorId != DaggerfallActorIdentity.PlayerEntityId && actors.TryGet(actorId, out ActorState actor))
-            actor.Activity.Start(kind, generation, step, steps, variant);
+            actor.Activity.Start(kind, generation, step, steps, variant, beats);
     }
 
     private static ulong Steps(double seconds, double stepSeconds, bool atLeastOne = true)

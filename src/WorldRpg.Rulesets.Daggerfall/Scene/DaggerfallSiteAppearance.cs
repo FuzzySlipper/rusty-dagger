@@ -1630,7 +1630,7 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
             case ActorActivityKind.Move or ActorActivityKind.TakeOff or ActorActivityKind.Land:
                 Rest(sprite.States.ContainsKey("move") ? "move" : PreferredRestState(sprite));
                 break;
-            case ActorActivityKind.Strike: StartState("primaryAttack", visual, Swing()); break;
+            case ActorActivityKind.Strike: StartState("primaryAttack", visual, Swing(), activity.Beats); break;
             case ActorActivityKind.Shoot when sprite.RangedAttackSequence is { } shot && sprite.States.ContainsKey(shot.State):
                 StartState(shot.State, visual, shot);
                 break;
@@ -1645,7 +1645,8 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
         }
     }
 
-    private void StartState(string stateName, ActorVisual visual, NormalizedAttackSequence? attack = null)
+    /// <summary>Plays a sprite state from its start; a strike's frames play to its beats, the rest at the state's rate.</summary>
+    private void StartState(string stateName, ActorVisual visual, NormalizedAttackSequence? attack = null, StrikeBeats? beats = null)
     {
         if (visual.Defeated || visual.Live is null || !visual.Sprite.States.TryGetValue(stateName, out NormalizedSpriteState? state)) return;
         IReadOnlyList<int> source = attack?.SourceFrames ?? Enumerable.Range(0, state.SelectOrientation(0).Count).ToArray();
@@ -1661,7 +1662,13 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
             sourceFrameIndices.Add(value);
         }
         SpritePlaybackPlan playbackPlan = SpriteAtlasAdapter.ToPlaybackPlan(playbackSteps, state.EffectiveFramesPerSecond);
-        SpritePlayback staged = appearance.CreateSpritePlayback(new SpritePlaybackCreateRequest(visual.Live, visual.Atlas!, playbackPlan.Frames, playbackPlan.Markers, state.Loops ? SpritePlaybackLoopMode.Loop : SpritePlaybackLoopMode.OneShot, 1d));
+        SpritePlaybackFrame[] frames = playbackPlan.Frames;
+        if (beats is { } strike)
+        {
+            double[] durations = DaggerfallStrikeFrames.Durations(source, strike);
+            frames = [.. playbackSteps.Where(step => step.FrameId is not null).Select((step, index) => new SpritePlaybackFrame(step.FrameId!.Value, durations[index]))];
+        }
+        SpritePlayback staged = appearance.CreateSpritePlayback(new SpritePlaybackCreateRequest(visual.Live, visual.Atlas!, frames, playbackPlan.Markers, state.Loops ? SpritePlaybackLoopMode.Loop : SpritePlaybackLoopMode.OneShot, 1d));
         try { appearance.ControlSpritePlayback(new SpritePlaybackControlRequest(staged, SpritePlaybackControl.Start)); }
         catch { staged.Dispose(); throw; }
         SpritePlayback? previous = visual.Playback;

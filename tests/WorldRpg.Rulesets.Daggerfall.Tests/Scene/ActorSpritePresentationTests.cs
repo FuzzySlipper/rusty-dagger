@@ -620,6 +620,43 @@ public sealed class ActorSpritePresentationTests
         Assert.Equal([new SpritePlaybackMarker(6, 5)], request.Markers.Span.ToArray());
     }
 
+    /// <summary>
+    /// Den #11473: a strike's classic frames play to its beats: the frames before the damage marker wind up, the coil holds
+    /// the tell, the blow shows for the release so it lands as the blow does, and the rest recover.
+    /// </summary>
+    [Fact]
+    public void A_strike_plays_its_classic_frames_to_its_beats()
+    {
+        List<string> releases = [];
+        AppearanceFake appearance = new(releases);
+        using DaggerfallSiteAppearance presentation = new(MediaContent(releases), appearance, MediaInputs(primaryFrames: [0, 0, 0, -1, 1, 1], includeAlternate: false));
+        using ActorsState actors = ActorsWithNpc(11, HealthyMechanics(), new WorldPoint(0f, 0f, 0f));
+        StrikeBeats beats = new(.6d, .2d, .1d, .4d);
+
+        actors.Get(11).Activity.Start(ActorActivityKind.Strike, 1, 1, steps: 78, beats: beats);
+        Draw(presentation, actors, 1);
+
+        SpritePlaybackCreateRequest request = appearance.PlaybackRequests.Last();
+        double[] shown = [.. request.Frames.Span.ToArray().Select(frame => frame.DurationSeconds)];
+        Assert.Equal([.3d, .5d, .1d, .2d, .2d], shown.Select(seconds => Math.Round(seconds, 6)));
+        Assert.Equal(beats.ImpactSeconds, shown.Take(3).Sum(), 9);
+        Assert.Equal([new SpritePlaybackMarker(4, 3)], request.Markers.Span.ToArray());
+    }
+
+    /// <summary>
+    /// A sequence without a marker strikes on its last frame; one marked after its first frame shows that frame until the
+    /// blow; a beat timed at nothing passes its frame at once.
+    /// </summary>
+    [Theory]
+    [InlineData(new[] { 0, 1 }, .6d, new[] { .8d, .5d })]
+    [InlineData(new[] { 0, -1, 1 }, .6d, new[] { .9d, .4d })]
+    [InlineData(new[] { 0, 1, 2 }, 0d, new[] { .001d, .2d, .5d })]
+    public void Strike_frames_without_a_marker_or_wind_up_still_land_on_the_impact(int[] frames, double windUp, double[] expected)
+    {
+        double[] shown = DaggerfallStrikeFrames.Durations(frames, new StrikeBeats(windUp, .2d, .1d, .4d));
+        Assert.Equal(expected, shown.Select(seconds => Math.Round(seconds, 6)));
+    }
+
     [Fact]
     public void A_mobile_without_a_ranged_declaration_shoots_with_its_melee_pool()
     {

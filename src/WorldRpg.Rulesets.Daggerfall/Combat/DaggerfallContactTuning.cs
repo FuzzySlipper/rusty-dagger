@@ -19,7 +19,7 @@ internal sealed record DaggerfallContactTuning(
     IReadOnlyDictionary<HarmChannelId, double> AbsorptionMultipliers,
     double GuardStaminaPerSecond, double GuardDeflectionBonus, double GuardShieldDeflectionBonus, double GuardMaximumChance, double GuardMinimumSeconds,
     double TouchReach, double TouchWidth, double TouchHeight, double TouchDrop,
-    double EngageReachFraction, double EnemyWindUpSeconds, double ArcherLeadFraction)
+    double EngageReachFraction, double ArcherLeadFraction)
 {
     internal static DaggerfallContactTuning Default { get; } = new(1.2d, 1.2d, .5d, 2.25d, 25d, 51.2d, .6d, 1d, 2d, .1d, 5d, .3d, .2d, .1d, 60d,
         new Dictionary<HarmChannelId, DaggerfallChannelDeflection>
@@ -31,7 +31,7 @@ internal sealed record DaggerfallContactTuning(
         },
         .4d, .4d, .2d, 10d, .5d,
         new Dictionary<HarmChannelId, double> { [new("edged")] = 1d, [new("piercing")] = .8d, [new("blunt")] = .6d, [new("physical")] = .8d },
-        5d, 25d, 15d, 85d, .3d, 2d, .8d, 1d, .3d, .75d, .4d, 1d);
+        5d, 25d, 15d, 85d, .3d, 2d, .8d, 1d, .3d, .75d, 1d);
 
     internal DaggerfallChannelDeflection? DeflectionFor(HarmChannelId channel) => Deflection.GetValueOrDefault(channel);
     internal double AbsorptionMultiplier(HarmChannelId channel) => AbsorptionMultipliers.GetValueOrDefault(channel);
@@ -69,7 +69,7 @@ internal sealed record DaggerfallContactTuning(
             Percent(guard, "maximumChance"), NonNegative(guard, "minimumSeconds"),
             Positive(touch, "reach"), Positive(touch, "width"), Positive(touch, "height"), NonNegative(touch, "drop"),
             Fraction(engagement, "meleeReachFraction") is > 0d and var engage ? engage : throw new InvalidOperationException("Contact tuning 'meleeReachFraction' must be positive."),
-            NonNegative(engagement, "enemyWindUpSeconds"), Fraction(engagement, "archerLeadFraction"));
+            Fraction(engagement, "archerLeadFraction"));
     }
 
     private static double Value(JsonElement parent, string name) => parent.GetProperty(name).GetDouble() is double value && double.IsFinite(value)

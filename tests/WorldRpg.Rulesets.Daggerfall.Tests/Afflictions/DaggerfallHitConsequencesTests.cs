@@ -368,11 +368,8 @@ public sealed class DaggerfallHitConsequencesTests
 
     private static long Spawn(DaggerfallSession s, int mobile) => s.SpawnActor(TestPayload.Definitions.Mobiles.Mobiles[mobile].Actor!, new(new(10, 0, 10), 0));
     private static FactBuffer<IProductFact> Facts(DaggerfallSession s) => (FactBuffer<IProductFact>)typeof(DaggerfallSession).GetField("_facts", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(s)!;
-    private static void Impact(DaggerfallSession s, long enemy, ulong step = 13)
-    {
+    private static void Impact(DaggerfallSession s, long enemy, ulong step = 13) =>
         s.State.Kit.AttackExecution.ApplyImpacts([new(enemy, 1, 7, step, false)], 7, Facts(s));
-        CombatCollaborators.LandWindUps(s, 7, step);
-    }
     private sealed class RefusePhysical(string reason) : ICombatContribution
     {
         public void Negate(NegationEvent value) { if (reason == "material-refusal") value.Negation = HarmNegation.Immune; }

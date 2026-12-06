@@ -137,6 +137,12 @@ internal sealed record DaggerfallActorDefinition(DaggerfallActorId Id, string Ki
 }
 
 /// <summary>
+/// The rhythm an actor's melee strikes keep, by its body plan: a person's, a beast's quicker tell, or a large body's slow
+/// heave. Each is timed in the activity tuning's strikes.
+/// </summary>
+internal enum DaggerfallStrikeRhythm { Person, Beast, Large }
+
+/// <summary>
 /// Classic enemy grouping by career identity, as the donor's pacify/charm eligibility reads it.
 /// This is the donor <c>DFCareer.EnemyGroups</c> shape in product vocabulary; the pack's finer
 /// <c>Team</c> affinity is separate and stays where it is.

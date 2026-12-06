@@ -146,7 +146,7 @@ internal sealed partial class DaggerfallCombatRules : IAttackRules<IProductFact>
         _weaponMaterialModifiers = DaggerfallFormulaPolicy.ClassicWeaponMaterialModifiers;
         _actions = definitions.Actions;
         _delivery = new DaggerfallContactDelivery(this, contactTuning ?? throw new ArgumentNullException(nameof(contactTuning)));
-        Execution = new(actors, this, DeferRangedImpact, impactsOutliveTheirTarget: true, _delivery.Interrupt);
+        Execution = new(actors, this, DeferRangedImpact, impactsOutliveTheirTarget: true);
         Attacks = new(PlayerId, Targeting, Execution, ReachOf, facts => facts.Append(new AttackRejectedFact(AttackRejection.MissingPlayerPosition)),
             untargetedSwingsWaitForImpact: true);
     }
@@ -206,19 +206,20 @@ internal sealed partial class DaggerfallCombatRules : IAttackRules<IProductFact>
         var strikeSource = DaggerfallItemCastTriggers.CaptureStrike(_catalog.Magic, _itemInstances, _actors.Entities, rangedWeapon ?? EquippedWeapon(request.AttackerId));
         DaggerfallAdmittedAttack admitted = new(request, attacker, attack, rangedAttack, enemyAttack ? 1d : PlayerDamageScale, !enemyAttack && (_playerFinisher || _playerAttack == DaggerfallAttackIds.PowerOut), selectedAction, feedback,
             wabbajackSource, molagBalSource, poisonSource, strikeSource, rangedWeapon) { PlayerAttack = enemyAttack ? null : _playerAttack, HarmsCivilians = !enemyAttack && _playerHarmsCivilians };
-        if (!_delivery.TryPrepare(admitted, facts, out DaggerfallPreparedAttack delivered)) return false;
-        prepared = delivered;
+        // Nothing is decided before contact: admission's costs are spent, and the blow is resolved where it connects.
+        prepared = admitted.Prepared(new AttackOutcome(Hit: true, Allowed: true, Damage: 0));
         return true;
     }
     public void Started(AttackRequest request, PreparedAttack attack, FactBuffer<IProductFact> facts)
     {
-        // A player swing announces itself at admission, where its guard and stamina cost live; an
-        // enemy swing announces the decision its authored damage frame will carry out, and strikes on the activity clock
-        // that brings that frame due.
+        // A player swing announces itself at admission, where its guard and stamina cost live; an enemy swing announces the
+        // decision its blow will carry out, and strikes on the activity clock that brings its impact due. A melee strike
+        // also publishes its tell: how long it winds up, holds and releases before its blow lands.
         if (request.AttackerId == PlayerId) return;
         bool ranged = ((DaggerfallPreparedAttack)attack).IsRanged;
         facts.Append(new EnemyAttackStartedFact(request.AttackerId, request.TargetId!.Value, attack.Outcome.Hit, request.Generation, request.SimulationStep) { Feedback = PreparedFeedback(attack), Ranged = ranged });
-        _activities?.Strike(request, ranged);
+        if (_activities?.Strike(request, ranged) is { } beats)
+            facts.Append(new EnemyAttackTelegraphFact(request.AttackerId, request.TargetId.Value, beats.ImpactSeconds, request.Generation, request.SimulationStep));
     }
     public void Apply(AttackRequest request, PreparedAttack attack, FactBuffer<IProductFact> facts)
     {
@@ -242,7 +243,7 @@ internal sealed partial class DaggerfallCombatRules : IAttackRules<IProductFact>
     {
         if (impact.Request.Delayed && impact.Attack is DaggerfallPreparedAttack { IsRanged: true } && _physicalAttacksBlocked(impact.Request.AttackerId))
         { facts.Append(new AttackRejectedFact(AttackRejection.Incapacitated, impact.Request.AttackerId)); return true; }
-        return _delivery.DeferImpact(impact, facts);
+        return _delivery.DeferImpact(impact);
     }
 
     /// <summary>The item template of the weapon the player holds, or null for bare hands.</summary>
@@ -276,13 +277,6 @@ internal sealed partial class DaggerfallCombatRules : IAttackRules<IProductFact>
     /// <summary>What a player blow's damage is scaled by: a power release, a winded blow and an Adrenaline Rush.</summary>
     private double PlayerDamageScale => (_playerAttack == DaggerfallAttackIds.PowerOut ? _attackTuning.PowerDamageMultiplier : 1d)
         * (PlayerWinded ? _attackTuning.Combatant.WindedDamageScale : 1d) * PlayerRushDamageScale;
-
-    /// <summary>Whether a blow past its hit frame is still winding up to land on <paramref name="target"/>.</summary>
-    internal bool HoldsImpactAt(long target) => _delivery.HoldsImpactAt(target);
-
-    /// <summary>Lands delivery's held blows due by this step.</summary>
-    internal void LandDueImpacts(ulong generation, ulong simulationStep, FactBuffer<IProductFact> facts) =>
-        _delivery.LandDueImpacts(generation, simulationStep, facts);
 
     /// <summary>Advances delivery's flights by the update's elapsed seconds.</summary>
     internal void AdvanceRangedFlight(ulong generation, ulong simulationStep, double elapsedSeconds,
@@ -826,7 +820,6 @@ internal sealed partial class DaggerfallCombatRules : IAttackRules<IProductFact>
     // The shared physical harm operations delivery resolves and applies harm through.
     CombatResolution IDaggerfallPhysicalHarmOperations.Rules => Rules;
     DaggerfallContactMitigation IDaggerfallPhysicalHarmOperations.Mitigation => _mitigation;
-    AttackExecution<IProductFact> IDaggerfallPhysicalHarmOperations.Execution => Execution;
     DaggerfallDefinitions IDaggerfallPhysicalHarmOperations.Catalog => _catalog;
     bool IDaggerfallPhysicalHarmOperations.TryResolve(long id, out Combatant combatant) => TryResolve(id, out combatant);
     bool IDaggerfallPhysicalHarmOperations.IsDefeated(long id) => _actors.Get(id).IsDefeated;

@@ -29,7 +29,7 @@ public sealed class ContactEngagementSessionTests
     }
 
     [Fact]
-    public void A_melee_enemy_within_its_engage_distance_swings_and_publishes_its_wind_up()
+    public void A_melee_enemy_within_its_engage_distance_swings_and_publishes_its_tell()
     {
         double distance = Reach() * ContactTuning.EngageReachFraction * .9d;
         List<string> releases = [];
@@ -41,7 +41,7 @@ public sealed class ContactEngagementSessionTests
         Assert.Equal(EnemyBehaviorState.Attack, session.EnemyBehavior.LastEvidence[HoldActor(1)].State);
         Assert.NotNull(session.State.Actors.Get(HoldActor(1)).Attack.Pending);
         using JsonDocument observation = JsonDocument.Parse(session.Commands<PlaytestDebugModule>().Observe().Message);
-        Assert.Equal(FormattableString.Invariant($"EnemyAttackTelegraph:{ContactTuning.EnemyWindUpSeconds:0.###}"),
+        Assert.Equal(FormattableString.Invariant($"EnemyAttackTelegraph:{DaggerfallTuning.Defaults.Activity.Strikes.Person.ImpactSeconds:0.###}"),
             observation.RootElement.GetProperty("lastCombatEvent").GetProperty("kind").GetString());
     }
 

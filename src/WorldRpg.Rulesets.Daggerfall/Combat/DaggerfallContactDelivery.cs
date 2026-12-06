@@ -21,7 +21,6 @@ namespace WorldRpg.Rulesets.Daggerfall.Modules.Combat;
 /// <item>An arrow flies segment by segment each admitted step from the shooter's eye, and harms the first
 /// actor body it meets; world geometry stops it. An enemy archer leads a moving target and holds a shot
 /// another body or the world would stop.</item>
-/// <item>An enemy swing's damage lands no sooner than its published wind-up.</item>
 /// </list>
 /// Dodging is deflection and records a use on each blow that connects with the player; Critical Strike, with a held enchantment's attack-chance shift, is a
 /// chance of bonus damage on a power attack or a chain finisher; a target that hasn't noticed the player takes a
@@ -36,33 +35,9 @@ internal sealed class DaggerfallContactDelivery(IDaggerfallPhysicalHarmOperation
     internal const int CriticalSalt = 70;
     private readonly List<DeferredAttackImpact> _released = [];
     private readonly List<Shot> _shots = [];
-    // Enemy blows whose hit frame came before their wind-up ended, each with the step it may land on.
-    private readonly List<(DeferredAttackImpact Impact, ulong DueStep)> _windingUp = [];
 
     /// <summary>Whether a player's projectile is released or in flight.</summary>
     public bool HasPlayerFlight => _released.Any(shot => shot.Request.AttackerId == PlayerId) || _shots.Any(shot => shot.Release.Request.AttackerId == PlayerId);
-
-    /// <summary>
-    /// Nothing is decided before contact: admission's costs are spent, and the blow is resolved where it
-    /// connects. An enemy's melee swing publishes the wind-up its damage cannot land before.
-    /// </summary>
-    public bool TryPrepare(DaggerfallAdmittedAttack admitted, FactBuffer<IProductFact> facts, out PreparedPhysicalAttack prepared)
-    {
-        prepared = admitted.Prepared(new AttackOutcome(Hit: true, Allowed: true, Damage: 0));
-        AttackRequest request = admitted.Request;
-        if (request.AttackerId == PlayerId || request.TargetId is not long target) return true;
-        if (admitted.Ranged) return true;
-        if (request.Delayed && tuning.EnemyWindUpSeconds > 0d)
-            facts.Append(new EnemyAttackTelegraphFact(request.AttackerId, target, tuning.EnemyWindUpSeconds, request.Generation, request.SimulationStep));
-        return true;
-    }
-
-    /// <summary>
-    /// A swing still winding up belongs to the attack that was interrupted: it is dropped and never lands. A
-    /// released arrow is already flying and keeps its flight.
-    /// </summary>
-    public void Interrupt(long attacker, ulong generation) =>
-        _windingUp.RemoveAll(held => held.Impact.Request.AttackerId == attacker && held.Impact.Request.Generation == generation);
 
     /// <summary>An enemy archer holds a shot that another body or the world would stop before its target.</summary>
     public bool HoldsFire(long archer, long target) => !LineOfFireClear(archer, target);
@@ -105,30 +80,11 @@ internal sealed class DaggerfallContactDelivery(IDaggerfallPhysicalHarmOperation
     }
 
     /// <summary>Takes a released projectile into flight; false when the impact is not a flight.</summary>
-    public bool DeferImpact(DeferredAttackImpact impact, FactBuffer<IProductFact> facts)
+    public bool DeferImpact(DeferredAttackImpact impact)
     {
-        if (!impact.Request.Delayed) return false;
-        if (impact.Attack is PreparedPhysicalAttack { IsRanged: true }) { _released.Add(impact); return true; }
-        // An enemy blow lands no sooner than its published wind-up, however early its strike's frame comes.
-        if (impact.Request.AttackerId == PlayerId || tuning.EnemyWindUpSeconds <= 0d) return false;
-        ulong windUp = (ulong)Math.Ceiling(tuning.EnemyWindUpSeconds / impact.Request.FixedDeltaSeconds - 1e-9);
-        _windingUp.Add((impact, checked(impact.Request.SimulationStep + windUp)));
+        if (!impact.Request.Delayed || impact.Attack is not PreparedPhysicalAttack { IsRanged: true }) return false;
+        _released.Add(impact);
         return true;
-    }
-
-    /// <summary>Whether a blow past its hit frame is still held, winding up to land on <paramref name="target"/>.</summary>
-    public bool HoldsImpactAt(long target) => _windingUp.Any(held => held.Impact.Request.TargetId == target);
-
-    /// <summary>Lands every held blow due by this step.</summary>
-    public void LandDueImpacts(ulong generation, ulong simulationStep, FactBuffer<IProductFact> facts)
-    {
-        foreach ((DeferredAttackImpact impact, ulong due) in _windingUp.ToArray())
-        {
-            if (impact.Request.Generation == generation && due > simulationStep) continue;
-            _windingUp.Remove((impact, due));
-            if (impact.Request.Generation == generation && ops.IsLiveCombatant(impact.Request.AttackerId))
-                ops.Execution.ApplyDeferredImpact(impact, facts);
-        }
     }
 
     /// <summary>Launches this update's releases from the shooter's current eye, then flies every arrow on by the elapsed time.</summary>
@@ -163,7 +119,6 @@ internal sealed class DaggerfallContactDelivery(IDaggerfallPhysicalHarmOperation
     /// <summary>A site transition retires every flight.</summary>
     public void ClearFlight()
     {
-        _windingUp.Clear();
         _released.Clear();
         _shots.Clear();
     }

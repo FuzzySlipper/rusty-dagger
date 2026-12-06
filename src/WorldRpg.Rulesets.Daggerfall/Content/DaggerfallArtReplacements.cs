@@ -200,7 +200,8 @@ internal sealed record DaggerfallSplatHitBox(string Joint, Vector3 Centre, Quate
 internal sealed record DaggerfallSplatEnemy(string Name, string Role, IReadOnlyList<DaggerfallSplatEnemyBinding> Bindings,
     IReadOnlyDictionary<string, DaggerfallArtFile> Bodies, IReadOnlyDictionary<string, DaggerfallSplatClipFit> Fits,
     IReadOnlyList<Color> Palette, SplatSkirt? Skirt = null, IReadOnlyDictionary<string, DaggerfallArtFile>? Clips = null, float Scale = 1F,
-    IReadOnlyList<(int Archive, int Record)>? Scenery = null, IReadOnlyList<DaggerfallSplatHitBox>? HitBody = null, string? HeldArm = null)
+    IReadOnlyList<(int Archive, int Record)>? Scenery = null, IReadOnlyList<DaggerfallSplatHitBox>? HitBody = null, string? HeldArm = null,
+    IReadOnlyDictionary<string, DaggerfallStrikeMarks>? Strikes = null)
 {
     /// <summary>Whether it has a clip named <paramref name="clip"/> to play.</summary>
     internal bool Plays(string clip) => Clips?.ContainsKey(clip) ?? Fits.ContainsKey(clip);
@@ -208,8 +209,11 @@ internal sealed record DaggerfallSplatEnemy(string Name, string Role, IReadOnlyL
 
 /// <summary>The shipped splat enemies, their combat clip packs in animations.rpak, and lookup by mobile id and gender, or by the scenery flat an animal stands in for.</summary>
 internal sealed record DaggerfallSplatEnemies(IReadOnlyDictionary<string, DaggerfallArtFile> Clips, string Joint, string Producer, string License,
-    IReadOnlyDictionary<string, DaggerfallSplatEnemy> Characters)
+    IReadOnlyDictionary<string, DaggerfallSplatEnemy> Characters, IReadOnlyDictionary<string, DaggerfallStrikeMarks>? Strikes = null)
 {
+    /// <summary>The clips an enemy strikes in melee by, each of which states its <see cref="DaggerfallStrikeMarks"/>.</summary>
+    internal static readonly string[] StrikeClips = ["attack-sword", "attack-sword-2", "attack-melee", "attack-melee-2"];
+
     private readonly Dictionary<(int MobileId, string Gender), string> byMobileGender = Characters
         .SelectMany(pair => pair.Value.Bindings.Where(binding => !string.IsNullOrWhiteSpace(binding.Gender))
             .Select(binding => ((binding.MobileId, binding.Gender!.ToLowerInvariant()), pair.Key)))
@@ -240,6 +244,12 @@ internal sealed record DaggerfallSplatEnemies(IReadOnlyDictionary<string, Dagger
 
 /// <summary>A published file of the refreshed set: its path and digest.</summary>
 internal sealed record DaggerfallArtFile(string Path, ContentSha256 Sha256);
+
+/// <summary>
+/// Where in a strike clip, as fractions of it, the swing coils and makes contact (authoring/tools/people/splat/gsplat/strike_marks.py
+/// measures them from its motion): the marks it is played to a strike's beats by.
+/// </summary>
+internal readonly record struct DaggerfallStrikeMarks(float Coil, float Contact);
 
 /// <summary>
 /// The sea's art (#10906, #10910): the shader the sea and the rivers draw with, its ripple map (tilt in xy, squared tilt in
@@ -1186,6 +1196,7 @@ internal sealed class DaggerfallArtReplacements
         {
             Dictionary<string, DaggerfallArtFile> clips = splats.GetProperty("clips").EnumerateObject()
                 .ToDictionary(clip => clip.Name, clip => File(clip.Value, $"The splat enemies' clip {clip.Name}"), StringComparer.Ordinal);
+            Dictionary<string, DaggerfallStrikeMarks> strikes = Strikes("the splat enemies'", splats.GetProperty("clips"));
             Dictionary<string, DaggerfallSplatEnemy> characters = splats.GetProperty("characters").EnumerateObject().ToDictionary(character => character.Name, character =>
             {
                 DaggerfallSplatEnemyBinding[] bindings = [.. character.Value.GetProperty("bindings").EnumerateArray().Select(binding =>
@@ -1208,10 +1219,23 @@ internal sealed class DaggerfallArtReplacements
                 return new DaggerfallSplatEnemy(character.Value.GetProperty("name").GetString()!,
                     character.Value.GetProperty("role").GetString()!, bindings, bodies, fits, palette, ReadEnemySkirt(character.Name, character.Value), own,
                     Scale(character.Name, character.Value), scenery, HitBody($"splat enemy {character.Name}", character.Value),
-                    character.Value.TryGetProperty("heldArm", out JsonElement arm) ? arm.GetString() : null);
+                    character.Value.TryGetProperty("heldArm", out JsonElement arm) ? arm.GetString() : null,
+                    own is null ? null : Strikes($"splat enemy {character.Name}'s", ownClips));
             }, StringComparer.Ordinal);
             return new(clips, splats.GetProperty("joint").GetString()!, splats.GetProperty("producer").GetString()!,
-                splats.GetProperty("license").GetString()!, characters);
+                splats.GetProperty("license").GetString()!, characters, strikes);
+
+            // A strike clip without its marks would play out of time with the blow it shows.
+            Dictionary<string, DaggerfallStrikeMarks> Strikes(string owner, JsonElement stated) => stated.EnumerateObject()
+                .Where(clip => DaggerfallSplatEnemies.StrikeClips.Contains(clip.Name, StringComparer.Ordinal))
+                .ToDictionary(clip => clip.Name, clip =>
+                {
+                    if (!clip.Value.TryGetProperty("strike", out JsonElement strike))
+                        throw new InvalidOperationException($"Content pack '{packId}' states {owner} strike clip {clip.Name} without where it coils and makes contact (strike).");
+                    DaggerfallStrikeMarks marks = new(strike.GetProperty("coil").GetSingle(), strike.GetProperty("contact").GetSingle());
+                    return marks.Coil >= 0F && marks.Coil < marks.Contact && marks.Contact <= 1F ? marks
+                        : throw new InvalidOperationException($"Content pack '{packId}' states {owner} strike clip {clip.Name} coiling at {marks.Coil} and making contact at {marks.Contact}, not coiling before contact within the clip.");
+                }, StringComparer.Ordinal);
 
 
             float Scale(string id, JsonElement character)

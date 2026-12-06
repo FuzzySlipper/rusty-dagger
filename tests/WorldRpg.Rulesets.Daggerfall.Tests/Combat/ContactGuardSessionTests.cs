@@ -1,5 +1,6 @@
 using Rusty.Engine;
 using Rusty.Engine.Mechanics;
+using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Combat;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Modules.Combat;
@@ -246,6 +247,42 @@ public sealed class ContactGuardSessionTests
         session.Update(new ProductUpdate(OuterUpdate(3), []));
         Assert.NotNull(session.State.Actors.Player.Actor.Get<AttackState>().Pending);
         Assert.False(session.PlayerGuardRaised);
+    }
+
+    /// <summary>
+    /// Den #11473: an enemy's swing winds up and holds its tell before it releases, long enough for a player who sees it
+    /// coming to raise a guard halfway through the wind-up: the guard is up when the blow resolves, on the step its
+    /// release ends and not before.
+    /// </summary>
+    [Fact]
+    public void A_guard_raised_halfway_through_an_enemys_wind_up_is_up_when_its_blow_lands()
+    {
+        List<string> releases = [];
+        (DaggerfallSession session, AppearanceFake _, _) = VisibleEnemySession(releases);
+        using DaggerfallSession disposable = session;
+        session.State.WeaponDrawn = true;
+        session.Touches(DaggerfallActorIdentity.PlayerEntityId);
+        Track health = session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health"));
+        double before = health.Current;
+        DaggerfallStrikeRhythm rhythm = session.DefinitionsByActor[HoldActor(1)].Capabilities.StrikeRhythm;
+        StrikeBeats beats = DaggerfallTuning.Defaults.Activity.Strikes.For(rhythm);
+        ulong raised = 1 + (ulong)Math.Ceiling(beats.WindUpSeconds / 2d * 60d);
+        ProductInputEvent block = Input(InputEventKind.DirectDigital, x: 1f, phase: InputPhase.DirectUi, intent: "block");
+
+        session.Update(new ProductUpdate(OuterUpdate(1), []));
+        Assert.Equal(beats, session.State.Actors.Get(HoldActor(1)).Activity.At(1, 1).Beats);
+        Assert.NotNull(session.State.Actors.Get(HoldActor(1)).Attack.Pending);
+        for (ulong step = 2; step < WindUpEnd(1, rhythm); step++)
+        {
+            session.Update(new ProductUpdate(OuterUpdate(step), step >= raised ? [block] : []));
+            Assert.Equal(step >= raised, session.PlayerGuardRaised);
+            Assert.NotNull(session.State.Actors.Get(HoldActor(1)).Attack.Pending);
+        }
+        Assert.Equal(before, health.Current);
+
+        session.Update(new ProductUpdate(OuterUpdate(WindUpEnd(1, rhythm)), [block]));
+        Assert.True(session.PlayerGuardRaised);
+        Assert.Null(session.State.Actors.Get(HoldActor(1)).Attack.Pending);
     }
 
     [Fact]

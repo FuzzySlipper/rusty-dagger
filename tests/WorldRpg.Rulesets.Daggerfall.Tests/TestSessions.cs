@@ -788,10 +788,14 @@ internal static class TestSessions
         finally { (spatial.OverlapContactsResult, spatial.FloorHit) = (answer, rays); }
     }
 
-    /// <summary>The last admitted step of the published wind-up of a swing decided at <paramref name="decided"/>, at the sixty steps a second of <see cref="OuterUpdate"/>.</summary>
-    internal static ulong WindUpEnd(ulong decided) => decided + (ulong)Math.Ceiling(DaggerfallTuning.Defaults.Contact.EnemyWindUpSeconds * 60d - 1e-9);
+    /// <summary>
+    /// The admitted step a swing decided at <paramref name="decided"/> lands on, as its rhythm's release ends (a person's
+    /// unless it says otherwise), at the sixty steps a second of <see cref="OuterUpdate"/>.
+    /// </summary>
+    internal static ulong WindUpEnd(ulong decided, DaggerfallStrikeRhythm rhythm = DaggerfallStrikeRhythm.Person) =>
+        decided + (ulong)Math.Ceiling(DaggerfallTuning.Defaults.Activity.Strikes.For(rhythm).ImpactSeconds * 60d - 1e-9);
 
-    /// <summary>Runs ordinary updates from <paramref name="from"/> through the end of a swing's wind-up, where its blow lands.</summary>
+    /// <summary>Runs ordinary updates from <paramref name="from"/> through a swing's release, where its blow lands.</summary>
     internal static void RunWindUp(DaggerfallSession session, ulong from, ulong decided)
     {
         for (ulong step = from; step <= WindUpEnd(decided); step++) session.Update(new ProductUpdate(OuterUpdate(step), []));

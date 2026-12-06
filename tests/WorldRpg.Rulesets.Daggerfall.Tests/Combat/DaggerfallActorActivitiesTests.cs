@@ -10,7 +10,8 @@ namespace WorldRpg.Rulesets.Daggerfall.Tests.Combat;
 
 /// <summary>
 /// Den #11228: an actor's one-shots last their authored length whatever draws it, and an enemy strike's impact keeps
-/// the same clock: the classic sprite's damage frame where it authors one, at once where it doesn't.
+/// the same clock. Den #11473: a melee strike winds up, holds and releases in its body plan's rhythm, and lands as the
+/// release ends, whatever its classic frames; a shot comes due at its damage frame.
 /// </summary>
 public sealed class DaggerfallActorActivitiesTests
 {
@@ -23,48 +24,68 @@ public sealed class DaggerfallActorActivitiesTests
     private static NormalizedActorSprite Sprite(int primaryChance = 50, IReadOnlyList<int>? primaryFrames = null, bool includeAlternate = true, IReadOnlyList<int>? rangedFrames = null) =>
         MediaInputs(primaryChance, primaryFrames, includeAlternate, rangedFrames: rangedFrames).ActorSprites[Enemy];
 
-    [Fact]
-    public void A_strike_without_a_classic_swing_lands_at_once_and_lasts_the_tuned_strike()
+    private static DaggerfallActorActivities Activities(ActorsState actors, Func<long, NormalizedActorSprite?> sprite,
+        DaggerfallStrikeRhythm rhythm = DaggerfallStrikeRhythm.Person, IRandomService? random = null) =>
+        new(Tuning, actors, random ?? KeyedRandomFake.Create(1).Service, sprite, _ => rhythm);
+
+    private static ulong Steps(double seconds) => (ulong)Math.Ceiling(seconds / Step - 1e-9);
+
+    [Theory]
+    [InlineData("Person")]
+    [InlineData("Beast")]
+    [InlineData("Large")]
+    public void A_strike_keeps_its_rhythms_beats_and_lands_as_its_release_ends(string body)
     {
+        DaggerfallStrikeRhythm rhythm = Enum.Parse<DaggerfallStrikeRhythm>(body);
         using ActorsState actors = ActorsWithNpc(Enemy, HealthyMechanics(), default);
-        DaggerfallActorActivities activities = new(Tuning, actors, KeyedRandomFake.Create(1).Service, _ => null);
+        DaggerfallActorActivities activities = Activities(actors, _ => null, rhythm);
+        StrikeBeats tuned = Tuning.Strikes.For(rhythm);
         activities.Step(1, 10, Step);
 
-        activities.Strike(Swing(10), ranged: false);
+        Assert.Equal(tuned, activities.Strike(Swing(10), ranged: false));
 
         ActorActivity strike = actors.Get(Enemy).Activity.At(1, 10);
-        Assert.Equal((ActorActivityKind.Strike, (ulong)Math.Ceiling(Tuning.StrikeSeconds / Step - 1e-9)), (strike.Kind, strike.Steps));
+        Assert.Equal((ActorActivityKind.Strike, Steps(tuned.Seconds), tuned), (strike.Kind, strike.Steps, strike.Beats));
+        ulong due = 10 + Steps(tuned.ImpactSeconds);
+        activities.Step(1, due - 1, Step);
+        Assert.Empty(activities.TakeDueImpacts());
+        Assert.True(activities.HoldsStrikeAt(DaggerfallActorIdentity.PlayerEntityId));
+        activities.Step(1, due, Step);
         AttackImpactNotice impact = Assert.Single(activities.TakeDueImpacts());
         Assert.Equal((Enemy, DaggerfallActorIdentity.PlayerEntityId, 10UL, false), (impact.AttackerId, impact.TargetId, impact.SimulationStep, impact.Expired));
-        Assert.Empty(activities.TakeDueImpacts());
+        Assert.False(activities.HoldsStrikeAt(DaggerfallActorIdentity.PlayerEntityId));
     }
 
     [Fact]
-    public void A_classic_swing_comes_due_at_its_damage_frame_and_lasts_its_frames_whatever_draws_it()
+    public void The_rhythms_wind_up_long_hold_a_tell_and_release_fast_the_larger_the_slower()
+    {
+        foreach (StrikeBeats beats in new[] { Tuning.Strikes.Person, Tuning.Strikes.Beast, Tuning.Strikes.Large })
+            Assert.True(beats.WindUpSeconds > beats.HoldSeconds && beats.HoldSeconds > beats.ReleaseSeconds && beats.ReleaseSeconds > 0d);
+        Assert.True(Tuning.Strikes.Beast.ImpactSeconds < Tuning.Strikes.Person.ImpactSeconds);
+        Assert.True(Tuning.Strikes.Person.ImpactSeconds < Tuning.Strikes.Large.ImpactSeconds);
+    }
+
+    [Fact]
+    public void A_classic_swing_keeps_the_rhythm_not_its_damage_frame()
     {
         using ActorsState actors = ActorsWithNpc(Enemy, HealthyMechanics(), default);
-        // Two frames at 10 a second, the damage frame after the first: due a tenth of a second in, over at a fifth.
-        DaggerfallActorActivities activities = new(Tuning, actors, KeyedRandomFake.Create(1).Service,
-            id => id == Enemy ? Sprite(primaryFrames: [0, -1, 1], includeAlternate: false) : null);
+        // Two frames at 10 a second, the damage frame after the first: the frames once timed the blow a tenth of a second in.
+        DaggerfallActorActivities activities = Activities(actors, id => id == Enemy ? Sprite(primaryFrames: [0, -1, 1], includeAlternate: false) : null);
         activities.Step(1, 10, Step);
         activities.Strike(Swing(10), ranged: false);
 
-        Assert.Equal(12UL, actors.Get(Enemy).Activity.At(1, 10).Steps);
-        Assert.True(activities.HoldsStrikeAt(DaggerfallActorIdentity.PlayerEntityId));
-        activities.Step(1, 15, Step);
-        Assert.Empty(activities.TakeDueImpacts());
+        Assert.Equal(Steps(Tuning.Strikes.Person.Seconds), actors.Get(Enemy).Activity.At(1, 10).Steps);
         activities.Step(1, 16, Step);
+        Assert.Empty(activities.TakeDueImpacts());
+        activities.Step(1, 10 + Steps(Tuning.Strikes.Person.ImpactSeconds), Step);
         Assert.Single(activities.TakeDueImpacts());
-        Assert.False(activities.HoldsStrikeAt(DaggerfallActorIdentity.PlayerEntityId));
-        Assert.Equal(ActorActivityKind.Idle, actors.Get(Enemy).Activity.At(1, 22).Kind);
     }
 
     [Fact]
     public void A_strike_left_over_from_a_passed_generation_is_handed_back_for_execution_to_drop()
     {
         using ActorsState actors = ActorsWithNpc(Enemy, HealthyMechanics(), default);
-        DaggerfallActorActivities activities = new(Tuning, actors, KeyedRandomFake.Create(1).Service,
-            _ => Sprite(primaryFrames: [0, 0, 0, -1, 1], includeAlternate: false));
+        DaggerfallActorActivities activities = Activities(actors, _ => Sprite(primaryFrames: [0, 0, 0, -1, 1], includeAlternate: false));
         activities.Step(1, 10, Step);
         activities.Strike(Swing(10), ranged: false);
 
@@ -78,14 +99,14 @@ public sealed class DaggerfallActorActivitiesTests
     {
         using ActorsState actors = ActorsWithNpc(Enemy, HealthyMechanics(), default);
         KeyedRandomFake random = KeyedRandomFake.Create(40);
-        DaggerfallActorActivities favoured = new(Tuning, actors, random.Service, _ => Sprite(primaryChance: 60));
+        DaggerfallActorActivities favoured = Activities(actors, _ => Sprite(primaryChance: 60), random: random.Service);
         favoured.Step(7, 9, Step);
         favoured.Strike(new AttackRequest(Enemy, 12, 7, 9, Step, true), ranged: false);
         Assert.Equal(1, actors.Get(Enemy).Activity.At(7, 9).Variant);
         KeyedRngRequest draw = Assert.Single(random.Requests);
         Assert.Equal(CombatRandomKey.StrikeVariantScope, draw.Scope);
 
-        DaggerfallActorActivities unfavoured = new(Tuning, actors, KeyedRandomFake.Create(40).Service, _ => Sprite(primaryChance: 20));
+        DaggerfallActorActivities unfavoured = Activities(actors, _ => Sprite(primaryChance: 20), random: KeyedRandomFake.Create(40).Service);
         unfavoured.Step(7, 10, Step);
         unfavoured.Strike(new AttackRequest(Enemy, 12, 7, 10, Step, true), ranged: false);
         Assert.Equal(0, actors.Get(Enemy).Activity.At(7, 10).Variant);
@@ -97,9 +118,9 @@ public sealed class DaggerfallActorActivitiesTests
         using ActorsState actors = ActorsWithNpc(Enemy, HealthyMechanics(), default);
         KeyedRandomFake random = KeyedRandomFake.Create(40);
         // Nine frames at 10 a second, released after the fifth.
-        DaggerfallActorActivities activities = new(Tuning, actors, random.Service, _ => Sprite(rangedFrames: [3, 2, 0, 0, 0, -1, 1, 1, 2, 3]));
+        DaggerfallActorActivities activities = Activities(actors, _ => Sprite(rangedFrames: [3, 2, 0, 0, 0, -1, 1, 1, 2, 3]), random: random.Service);
         activities.Step(1, 10, Step);
-        activities.Strike(Swing(10), ranged: true);
+        Assert.Null(activities.Strike(Swing(10), ranged: true));
 
         ActorActivity shot = actors.Get(Enemy).Activity.At(1, 10);
         Assert.Equal((ActorActivityKind.Shoot, 54UL), (shot.Kind, shot.Steps));
@@ -114,7 +135,7 @@ public sealed class DaggerfallActorActivitiesTests
     public void A_flinch_lasts_its_hurt_frames_or_the_hold_of_the_blow_and_a_cast_its_tuned_length()
     {
         using ActorsState actors = ActorsWithNpc(Enemy, HealthyMechanics(), default);
-        DaggerfallActorActivities activities = new(Tuning, actors, KeyedRandomFake.Create(1).Service, _ => Sprite());
+        DaggerfallActorActivities activities = Activities(actors, _ => Sprite());
         activities.Step(1, 10, Step);
 
         // One hurt frame at 10 a second.
@@ -132,7 +153,7 @@ public sealed class DaggerfallActorActivitiesTests
     public void Without_hurt_frames_a_flinch_lasts_the_tuned_flinch()
     {
         using ActorsState actors = ActorsWithNpc(Enemy, HealthyMechanics(), default);
-        DaggerfallActorActivities activities = new(Tuning, actors, KeyedRandomFake.Create(1).Service, _ => null);
+        DaggerfallActorActivities activities = Activities(actors, _ => null);
         activities.Step(1, 10, Step);
 
         activities.Flinch(Enemy);

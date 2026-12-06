@@ -166,26 +166,7 @@ public sealed class DaggerfallContactRulesTests
     }
 
     [Fact]
-    public void An_enemy_swing_publishes_its_wind_up_and_its_damage_waits_for_it_however_early_the_frame_comes()
-    {
-        using Fixture fixture = new(random: KeyedRandom.Create(8).Service);
-        fixture.EquipNpcWeapon(2, "iron-longsword", 9001);
-        fixture.Spatial.OverlapContactsResult = _ => Touching(fixture.Actors.Player.Actor.Entity.Value);
-        AttackRequest swing = new(2, Player, 5, 9, .125d, Delayed: true);
-
-        EnemyAttackTelegraphFact telegraph = Assert.Single(fixture.StartSwing(swing, out _).OfType<EnemyAttackTelegraphFact>());
-        Assert.Equal((2L, Player, Tuning.EnemyWindUpSeconds, 9UL), (telegraph.AttackerId, telegraph.TargetId, telegraph.WindUpSeconds, telegraph.OriginatingSimulationStep));
-
-        // .4s at .125s steps is four steps: the frame at step 9 waits until step 13.
-        Assert.Empty(fixture.DeliverImpact(swing).OfType<AttackHitFact>());
-        Assert.Empty(fixture.AdvanceFlight(5, 9, steps: 4).OfType<AttackHitFact>());
-        Assert.Empty(fixture.Spatial.OverlapContactsRequests);
-        Assert.Single(fixture.AdvanceFlight(5, 13, steps: 1).OfType<AttackHitFact>());
-        Assert.Empty(fixture.AdvanceFlight(5, 14, steps: 2).OfType<AttackHitFact>());
-    }
-
-    [Fact]
-    public void An_interrupted_attack_drops_its_winding_up_blow_so_it_never_lands()
+    public void An_attack_interrupted_before_its_impact_never_lands()
     {
         using Fixture fixture = new(random: KeyedRandom.Create(8).Service);
         fixture.EquipNpcWeapon(2, "iron-longsword", 9001);
@@ -193,11 +174,10 @@ public sealed class DaggerfallContactRulesTests
         AttackRequest swing = new(2, Player, 5, 9, .125d, Delayed: true);
         fixture.StartSwing(swing, out _);
 
-        // The early frame hands the blow to its wind-up; the enemy then leaves its attack before it ends.
-        Assert.Empty(fixture.DeliverImpact(swing).OfType<AttackHitFact>());
+        // The enemy leaves its attack while it still winds up: the impact that comes due finds nothing to land.
         fixture.Interrupt(2, 5);
 
-        Assert.Empty(fixture.AdvanceFlight(5, 9, steps: 8).OfType<AttackHitFact>());
+        Assert.Empty(fixture.DeliverImpact(swing).OfType<AttackHitFact>());
         Assert.Empty(fixture.Spatial.OverlapContactsRequests);
     }
 
@@ -235,7 +215,7 @@ public sealed class DaggerfallContactRulesTests
         fixture.PlayerVelocity = new Vector3(0f, 0f, sideways);
         AttackRequest shot = new(2, Player, 5, 9, .125d, Delayed: true);
         PreparedPhysicalAttack arrow = new(1d, new AttackOutcome(true, true, 0), DaggerfallStrikeFeedback.Unarmed, IsRanged: true);
-        Assert.True(fixture.Delivery.DeferImpact(new DeferredAttackImpact(shot, arrow), new FactBuffer<IProductFact>()));
+        Assert.True(fixture.Delivery.DeferImpact(new DeferredAttackImpact(shot, arrow)));
         fixture.AdvanceFlight(5, 9, steps: 1);
 
         // The arrow's first segment is cast along its launch direction.

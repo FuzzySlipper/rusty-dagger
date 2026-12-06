@@ -55,7 +55,6 @@ internal interface IDaggerfallPhysicalHarmOperations
 {
     CombatResolution Rules { get; }
     DaggerfallContactMitigation Mitigation { get; }
-    AttackExecution<IProductFact> Execution { get; }
     DaggerfallDefinitions Catalog { get; }
     bool TryResolve(long id, out Combatant combatant);
     bool IsDefeated(long id);

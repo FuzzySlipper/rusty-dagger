@@ -36,7 +36,8 @@ internal sealed class DaggerfallEnemySplatSwitch(
     private const string Hybrid = "hybrid";
 
     private readonly Dictionary<(string Id, string Variant), (RenderResource Body, SplatSkirtRig? Skirt, Dictionary<string, string> Clips, SplatHitBox[]? HitBody,
-        string[] Joints, ReadOnlyMemory<AnimationJointInfo> Rig, ReadOnlyMemory<JointPose> RestPose, SplatHeldJoint[]? Held)> bodies = [];
+        string[] Joints, ReadOnlyMemory<AnimationJointInfo> Rig, ReadOnlyMemory<JointPose> RestPose, SplatHeldJoint[]? Held,
+        Dictionary<string, StrikeClip> Strikes)> bodies = [];
     // The dead's lays a save gave before the crowd that draws them was made.
     private readonly Dictionary<long, SplatLay> lays = [];
     private readonly Dictionary<(string Id, string Variant, string LiveryKey), (Appearance Appearance, EnemySplatFigure Figure, Color? Tint)> characters = [];
@@ -313,14 +314,19 @@ internal sealed class DaggerfallEnemySplatSwitch(
                         engine.FitAnimationClipTranslation(new(body, pack, clipName, art.Joint, FitScale(clipName, fit), new(0F, fit.Lift, 0F)));
                     }
                 }
-                Dictionary<string, string> boundClips = engine.ReadClips(body).ToArray().ToDictionary(c => c.Name, c => c.Id, StringComparer.Ordinal);
+                AnimationClipInfo[] bound = engine.ReadClips(body).ToArray();
+                Dictionary<string, string> boundClips = bound.ToDictionary(c => c.Name, c => c.Id, StringComparer.Ordinal);
+                // Each strike clip's shape, by the id it plays under: its length as bound, and where its marks put its coil and contact.
+                IReadOnlyDictionary<string, DaggerfallStrikeMarks> marks = enemy.Clips is null ? art.Strikes ?? new Dictionary<string, DaggerfallStrikeMarks>() : enemy.Strikes ?? new Dictionary<string, DaggerfallStrikeMarks>();
+                Dictionary<string, StrikeClip> strikes = bound.Where(c => marks.ContainsKey(c.Name))
+                    .ToDictionary(c => c.Id, c => new StrikeClip((float)c.DurationSeconds, marks[c.Name].Coil, marks[c.Name].Contact), StringComparer.Ordinal);
                 SplatSkirtRig? skirtRig = enemy.Skirt is { } worn
                     ? SplatSkirtRig.Resolve(worn, engine.ReadJoints(body).Span, engine.SampleModelJointPose(new(body, "", 0, "", 0, 0, false, Unplaced)).Span)
                     : null;
                 ReadOnlyMemory<AnimationJointInfo> rig = engine.ReadJoints(body).ToArray();
                 ReadOnlyMemory<JointPose> rest = engine.SampleModelJointPose(new(body, "", 0, "", 0, 0, false, Unplaced)).ToArray();
                 SplatHitBox[]? hitBody = DaggerfallSplatHitBox.OnJoints($"Splat enemy {id}", enemy.HitBody, rig.Span, warn);
-                openedBody = (body, skirtRig, boundClips, hitBody, [.. rig.ToArray().Select(joint => joint.Id)], rig, rest, Held(id, enemy, rig.Span, rest.Span));
+                openedBody = (body, skirtRig, boundClips, hitBody, [.. rig.ToArray().Select(joint => joint.Id)], rig, rest, Held(id, enemy, rig.Span, rest.Span), strikes);
                 bodies.Add(bodyKey, openedBody);
             }
             catch
@@ -366,6 +372,8 @@ internal sealed class DaggerfallEnemySplatSwitch(
                 LandClip = Own("land"),
                 Held = openedBody.Held,
                 Clips = openedBody.Clips,
+                AttackStrike = openedBody.Strikes.TryGetValue(attackClip, out StrikeClip strike) ? strike : null,
+                AlternateAttackStrike = openedBody.Strikes.TryGetValue(altAttackClip, out StrikeClip alternate) ? alternate : null,
             };
             characters.Add(cacheKey, (appearance, figure, tint));
             return figure;

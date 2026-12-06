@@ -9,7 +9,8 @@ Takes characters from ready.json (local/art/generated/people/dagger-characters: 
 and its entry in payload.json's artReplacements.splatEnemies.characters, under the People or Creatures record its pipeline
 serves (authoring/cms/links.json: the look content names, npc-017 for pipeline 017): name, role, the classic mobiles it draws for, its
 bodies, the scale it draws at, its clips, its palette, its long skirt, the arm it holds a painted staff in (npc.json rigid_prop:
-held as painted while it rests and moves), and the boxes it is hit by (splat/gsplat/splat_hit_body.py).
+held as painted while it rests and moves), and the boxes it is hit by (splat/gsplat/splat_hit_body.py). Each strike clip
+states where it coils and makes contact (splat/gsplat/strike_marks.py), the marks the game plays it to a rhythm's beats by.
 
 A character on the 22 Mixamo body bones plays the section's shared clips, each fitted to its legs (k and A: Hips at
 (k x, A + k y, k z), with the speed a fitted move travels): walk, idle and gentle by the final's own fit (ID-clip-fit.json),
@@ -122,6 +123,14 @@ hybrids = sibling('splat-hybrids')
 _hit = importlib.util.spec_from_file_location('splat_hit_body', Path(__file__).parent / 'splat/gsplat/splat_hit_body.py')
 hit_body = importlib.util.module_from_spec(_hit)
 _hit.loader.exec_module(hit_body)
+_strikes = importlib.util.spec_from_file_location('strike_marks', Path(__file__).parent / 'splat/gsplat/strike_marks.py')
+strikes = importlib.util.module_from_spec(_strikes)
+_strikes.loader.exec_module(strikes)
+
+
+def clip_entry(name, path):
+    """A clip pack's entry, with where a strike clip coils and makes contact (splat/gsplat/strike_marks.py)."""
+    return people.entry(path, people.ANIMATIONS) | ({'strike': strikes.marks(path.read_bytes())} if name in strikes.STRIKES else {})
 
 
 def own_clip(source, name, out, body):
@@ -196,7 +205,7 @@ def main():
     folder.mkdir(parents=True)
     for name, (source, _) in COMBAT.items():
         people.clip_pack(MIXAMO / source, name, folder / f'{name}.glb', extra)
-        section['clips'][name] = people.entry(folder / f'{name}.glb', people.ANIMATIONS)
+        section['clips'][name] = clip_entry(name, folder / f'{name}.glb')
     for name in BORROWED:
         section['clips'][name] = payload['artReplacements']['splatPeople']['clips'][name]
     records = {}
@@ -258,7 +267,7 @@ def main():
                 if made in ready[pipeline]['clips'] and not (made == 'walking' and 'move' in ready[pipeline]['clips']):
                     out = folder / cid / f'{played}.glb'
                     own_clip(args.characters / ready[pipeline]['clips'][made], played, out, MEDIA / f'{cid}.glb')
-                    character['clips'][played] = people.entry(out, people.ANIMATIONS)
+                    character['clips'][played] = clip_entry(played, out)
             if not {'walk', 'idle'} & set(character['clips']):
                 raise SystemExit(f'{cid} has neither a walk nor an idle to rest by')
             skirt = None

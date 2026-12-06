@@ -99,6 +99,10 @@ public sealed record EnemySplatFigure(
     public string? LandClip { get; init; }
     /// <summary>A stationed figure looking round at one who has come near, played once; its idle when it has none.</summary>
     public string? LookClip { get; init; }
+    /// <summary>Where its attack clip coils and makes contact, which its strikes play to their beats by; none: it plays at its own pace.</summary>
+    public StrikeClip? AttackStrike { get; init; }
+    /// <summary>Its alternate attack clip's shape, as <see cref="AttackStrike"/>.</summary>
+    public StrikeClip? AlternateAttackStrike { get; init; }
     /// <summary>The arm it holds as painted over its idle and move clips, eased out while it strikes, flinches or dies; none: the clips move every arm.</summary>
     public IReadOnlyList<SplatHeldJoint>? Held { get; init; }
     /// <summary>
@@ -178,6 +182,7 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
         entry.WantedLoop = loop;
         entry.WantedSpeed = speed;
         entry.WantedSequence = seq;
+        entry.WantedStrike = Strike(figure, wantedClip, activity, defeated);
         return new(figure.Appearance, figure.Scale);
     }
 
@@ -207,27 +212,57 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
     {
         if (disposed) return;
         posed.Clear();
+        float elapsed = seconds;
+        seconds = 0;
         foreach (EnemyInstance entry in shown.Values)
         {
             // A creature whose strike or flinch falls back to its rest clip plays that clip once, then must loop it again.
             bool changed = entry.PlayedClip != entry.WantedClip || entry.PlayedLoop != entry.WantedLoop
                 || (!entry.WantedLoop && entry.PlayedSequence != entry.WantedSequence);
-            if (!changed) continue;
+            if (!changed)
+            {
+                Beat(entry, elapsed);
+                continue;
+            }
             bool fades = entry.PlayedClip is not null;
             float fade = fades ? (entry.WantedLoop ? entry.Figure.CrossfadeSeconds : MathF.Min(entry.Figure.CrossfadeSeconds, .12F)) : 0F;
             float phase = entry.WantedLoop && !fades ? (float)((entry.Instance.Handle.Value * 2654435761UL % 10000UL) / 10000.0) : 0F;
             Engine.SetPlayback(new(entry.Instance, AnimationPlaybackKind.Play, entry.WantedClip,
                 entry.WantedLoop ? AnimationLoopMode.Repeat : AnimationLoopMode.Once,
-                entry.WantedSpeed, 1F, !fades || !entry.WantedLoop, fade, fades, phase));
+                entry.WantedStrike is { } strike ? strike.Speed(0) : entry.WantedSpeed, 1F, !fades || !entry.WantedLoop, fade, fades, phase));
             entry.PlayedClip = entry.WantedClip;
             entry.PlayedLoop = entry.WantedLoop;
             entry.PlayedSequence = entry.WantedSequence;
+            entry.Strike = entry.WantedStrike;
+            entry.StrikeSeconds = 0d;
+            entry.StrikeBeat = 0;
         }
-        float elapsed = seconds;
-        seconds = 0;
         Hold(elapsed);
         DriveSkirts(elapsed);
         Fall(elapsed);
+    }
+
+    /// <summary>
+    /// Plays a strike on to its next beat once its time has come: the clip goes on from where that beat begins in it, at
+    /// that beat's speed, so its contact comes as the blow lands however the drawn time falls.
+    /// </summary>
+    private void Beat(EnemyInstance entry, float elapsed)
+    {
+        if (entry.Strike is not { } strike) return;
+        entry.StrikeSeconds += elapsed;
+        int beat = strike.BeatAt(entry.StrikeSeconds);
+        if (beat == entry.StrikeBeat || beat == 4) return;
+        entry.StrikeBeat = beat;
+        Engine.SetPlayback(new(entry.Instance, AnimationPlaybackKind.Play, entry.PlayedClip!, AnimationLoopMode.Once,
+            strike.Speed(beat), 1F, true, 0F, false, strike.ClipAt(entry.StrikeSeconds)));
+    }
+
+    /// <summary>A strike's playback when its figure plays one of its shaped attack clips to beats the activity carries; none otherwise.</summary>
+    private static StrikePlayback? Strike(EnemySplatFigure figure, string clip, ActorActivity activity, bool defeated)
+    {
+        if (defeated || activity.Kind != ActorActivityKind.Strike || activity.Beats is not { } beats) return null;
+        StrikeClip? shape = clip == figure.AttackClip ? figure.AttackStrike : clip == figure.AlternateAttackClip ? figure.AlternateAttackStrike : null;
+        return shape is { } made ? new StrikePlayback(beats, made) : null;
     }
 
     /// <summary>How the enemy's body lies now that it has come to rest, or null while it lives, falls or has never been laid.</summary>
@@ -583,6 +618,11 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
         internal bool WantedLoop { get; set; }
         internal float WantedSpeed { get; set; } = 1F;
         internal uint WantedSequence { get; set; }
+        internal StrikePlayback? WantedStrike { get; set; }
+        /// <summary>The strike its clip plays to, how long it has played, and the beat it plays now; none when it plays no strike.</summary>
+        internal StrikePlayback? Strike { get; set; }
+        internal double StrikeSeconds { get; set; }
+        internal int StrikeBeat { get; set; }
         internal string? PlayedClip { get; set; }
         internal bool PlayedLoop { get; set; }
         internal uint PlayedSequence { get; set; }

@@ -75,15 +75,6 @@ internal static class CombatCollaborators
     internal static ActorContact Contact(ActorsState actors, SpatialMovementSystem spatial, Func<WorldPoint?> playerPosition) =>
         new(actors, spatial, () => new PlayerControlState(playerPosition() ?? new WorldPoint(0f, 0f, 0f), 0f, 0f), DaggerfallContactBody.Envelope, _ => true);
 
-    /// <summary>Lands the enemy blows a session's delivery holds for their wind-up, as the admitted steps after the frame would.</summary>
-    internal static void LandWindUps(DaggerfallSession session, ulong generation, ulong frameStep)
-    {
-        DaggerfallCombatRules combat = (DaggerfallCombatRules)typeof(DaggerfallSession).GetField("_combat", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(session)!;
-        FactBuffer<IProductFact> facts = (FactBuffer<IProductFact>)typeof(DaggerfallSession).GetField("_facts", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(session)!;
-        // Past any tuned wind-up at the eighth-second steps these facts admit their attacks with.
-        combat.LandDueImpacts(generation, checked(frameStep + 16), facts);
-    }
-
     /// <summary>
     /// Rules over a running session's own actors, inventories, item instances and item-condition service,
     /// for a fact that drives one combat path directly with the session's default draws, its own

@@ -157,6 +157,38 @@ public sealed class DaggerfallEnemySplatSwitchTests
         Assert.Null(sw.Show(500, 50, 0, null, null, Doing(ActorActivityKind.Dead, 1), true, null, null));
     }
 
+    /// <summary>
+    /// Den #11473: every strike clip states where it coils and makes contact, and a strike carrying its beats plays its clip
+    /// to them from those marks and the clip's bound length: the shared sword swing as the own-rig rat's bite.
+    /// </summary>
+    [Fact]
+    public void A_strike_plays_its_clip_to_its_beats_from_the_clips_stated_marks()
+    {
+        DaggerfallSplatEnemies enemies = Art().SplatEnemies!;
+        foreach (string clip in DaggerfallSplatEnemies.StrikeClips)
+        {
+            DaggerfallStrikeMarks marks = enemies.Strikes![clip];
+            Assert.True(marks.Coil >= 0F && marks.Coil < marks.Contact && marks.Contact <= 1F, clip);
+        }
+        DaggerfallSplatEnemy rat = enemies.Characters["creature-000"];
+        DaggerfallStrikeMarks bite = rat.Strikes!["attack-melee"];
+        StrikeBeats beats = DaggerfallTuning.Defaults.Activity.Strikes.Beast;
+        AnimationRecorder animation = AnimationRecorder.Create();
+        animation.Clips = [.. rat.Clips!.Keys.Select((clip, at) => new AnimationClipInfo(clip, clip, 2F, true, (uint)at + 1))];
+        using DaggerfallEnemySplatSwitch sw = Switch(enemies, animation);
+
+        Assert.NotNull(sw.Show(500, 50, 0, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
+        sw.Publishing();
+        sw.Settle();
+        Assert.NotNull(sw.Show(500, 50, 0, null, null, Doing(ActorActivityKind.Strike, 2) with { Beats = beats }, false, null, null));
+        sw.Publishing();
+        sw.Settle();
+
+        StrikePlayback played = new(beats, new StrikeClip(2F, bite.Coil, bite.Contact));
+        Assert.Equal(("attack-melee", played.Speed(0)), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].Speed));
+        Assert.Equal(bite.Coil * 2F / (float)beats.WindUpSeconds, played.Speed(0), 4);
+    }
+
     [Fact]
     public void Each_domestic_animal_stands_in_for_its_classic_scenery_flats_resting_in_its_own_idle()
     {

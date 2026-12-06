@@ -1851,16 +1851,10 @@ internal sealed partial class DaggerfallSession
     }
 
     /// <summary>
-    /// The impacts' list: Combat's held enemy impacts that have reached their frame land and their facts are delivered,
-    /// then the player's swings and the enemy strikes whose damage frame came due apply at the update's generation.
+    /// The impacts' list: the player's swings and the enemy strikes whose impact came due apply at the update's generation.
     /// </summary>
     private void ApplyAttackImpacts()
     {
-        if (_latestUpdateGeneration is ulong held && _latestSimulationStep is ulong step)
-        {
-            _combat.LandDueImpacts(held, step, _facts);                                           // Combat
-            DeliverFacts();                                                                       // Session
-        }
         AttackImpactNotice[] impacts = [.. PlayerAttack.TakeImpacts(), .. _activities.TakeDueImpacts()];   // Combat
         if (impacts.Length == 0) return;
         if (_latestUpdateGeneration is not ulong generation) return;

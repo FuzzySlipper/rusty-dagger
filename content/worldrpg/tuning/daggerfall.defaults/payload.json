@@ -341,12 +341,30 @@
     },
     "engagement": {
       "meleeReachFraction": 0.75,
-      "enemyWindUpSeconds": 0.4,
       "archerLeadFraction": 1.0
     }
   },
   "activity": {
-    "strikeSeconds": 0.8,
+    "strikes": {
+      "person": {
+        "windUpSeconds": 0.55,
+        "holdSeconds": 0.25,
+        "releaseSeconds": 0.12,
+        "recoverSeconds": 0.4
+      },
+      "beast": {
+        "windUpSeconds": 0.35,
+        "holdSeconds": 0.2,
+        "releaseSeconds": 0.08,
+        "recoverSeconds": 0.3
+      },
+      "large": {
+        "windUpSeconds": 0.8,
+        "holdSeconds": 0.3,
+        "releaseSeconds": 0.15,
+        "recoverSeconds": 0.6
+      }
+    },
     "shootSeconds": 1.0,
     "castSeconds": 1.0,
     "flinchSeconds": 0.5
