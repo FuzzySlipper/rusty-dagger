@@ -26,11 +26,8 @@ public sealed record MeleeCircleTuning(int Slots, float Gap, float WaitMargin, f
     }
 }
 
-/// <summary>
-/// A body in a melee: who it is, where its feet stand, how far it reaches about them across the floor, and the radius
-/// of the collision capsule it strikes and is struck in, zero for a point.
-/// </summary>
-public readonly record struct MeleeBody(long Id, Vector3 Feet, float Radius, float Capsule = 0f);
+/// <summary>A body in a melee: who it is, where its feet stand and how far it reaches about them across the floor.</summary>
+public readonly record struct MeleeBody(long Id, Vector3 Feet, float Radius);
 
 public enum MeleeTurnKind
 {
@@ -53,7 +50,7 @@ public readonly record struct MeleeTurn(MeleeTurnKind Kind, Vector3 Point, bool 
 /// one to close in and strike. The rest stand on a waiting ring outside the circle, keep pace with the fight and face
 /// it, and never press through.
 /// <list type="bullet">
-/// <item>Slots stand on a ring where a holder's collision capsule is within its reach of its target's, and a slot covers
+/// <item>Slots stand on a ring where a holder's strike, measured as its attack measures it, is within its reach, and a slot covers
 /// the arc its holder's body spans there. Slots never overlap, and there are no more than
 /// <see cref="MeleeCircleTuning.Slots"/> of them. One the ground does not allow (a wall, a ledge, a corridor's sides)
 /// is never handed out, so a corridor fight lines up.</item>
@@ -115,18 +112,21 @@ public sealed class MeleeCircle
 
     /// <summary>
     /// The attacker's turn this update against its target. <paramref name="inReach"/> says whether its strike reaches the
-    /// target now, which keeps a holder's patience.
+    /// target now, which keeps a holder's patience. <paramref name="measuredShort"/> is how much nearer the strike's
+    /// distance is measured than the two bodies' feet stand apart (a sight line from one body's front to the other's side),
+    /// so the slot stands where that distance is within <paramref name="reach"/>.
     /// </summary>
-    public MeleeTurn Claim(MeleeBody attacker, MeleeBody target, double reach, bool inReach, ulong step, float seconds)
+    public MeleeTurn Claim(MeleeBody attacker, MeleeBody target, double reach, bool inReach, ulong step, float seconds, float measuredShort = 0f)
     {
         if (!double.IsFinite(reach) || reach <= 0d) throw new ArgumentOutOfRangeException(nameof(reach));
+        if (!float.IsFinite(measuredShort)) throw new ArgumentOutOfRangeException(nameof(measuredShort));
         if (_targets.TryGetValue(attacker.Id, out long before) && before != target.Id) Release(attacker.Id);
         _targets[attacker.Id] = target.Id;
         if (!_rings.TryGetValue(target.Id, out Ring? ring)) _rings[target.Id] = ring = new();
         Prune(ring, step);
 
-        // Where the two collision capsules stand just within reach, and never closer than the bodies keep apart.
-        float radius = MathF.Max((float)reach * StandIn + target.Capsule + attacker.Capsule, target.Radius + attacker.Radius + _tuning.Gap);
+        // Where the strike, as it is measured, is just within reach, and never closer than the bodies keep apart.
+        float radius = MathF.Max((float)reach * StandIn + measuredShort, target.Radius + attacker.Radius + _tuning.Gap);
         float waiting = radius + 2f * attacker.Radius + _tuning.Gap + _tuning.WaitMargin;
         Vector3 offset = (attacker.Feet - target.Feet) with { Y = 0f };
         float distance = offset.Length();

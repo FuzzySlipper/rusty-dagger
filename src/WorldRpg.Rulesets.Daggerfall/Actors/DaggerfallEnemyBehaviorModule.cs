@@ -80,7 +80,7 @@ internal sealed class DaggerfallEnemyBehaviorModule
         Func<ActorState, bool>? openBlockedDoor = null, Func<long, bool>? questRestrained = null, Func<long, long, double, (double Reach, bool Ranged)?>? attackAtDistance = null,
         ActorReactions? reactions = null, Func<long>? gameMinute = null, IActorSight? sight = null,
         DaggerfallFlyerPerches? perches = null, Func<ReadOnlyMemory<SpatialEntityCollider>>? occluders = null,
-        Func<long, float>? bodyRadius = null, Func<long, float>? bodyCapsule = null)
+        Func<long, float>? bodyRadius = null)
     {
         _perches = perches;
         _gameMinute = gameMinute ?? (() => 0L);
@@ -110,7 +110,7 @@ internal sealed class DaggerfallEnemyBehaviorModule
         MeleeCircle = new MeleeCircle(admitted.MeleeCircle, (target, place, radius) =>
             navigation.Reaches(target.Feet, place, radius, _actors.Entities.Resolve(ActorsState.Identity(target.Id))));
         _pursuit = new PursuitCoordinator<IProductFact>(new DaggerfallEnemyPerceptionService(perception, Filter), spatial, navigation, combat, sight, occluders,
-            MeleeCircle, bodyRadius, bodyCapsule);
+            MeleeCircle, bodyRadius);
         _wander = new ActorWanderCoordinator(navigation);
         _navigation = navigation;
     }

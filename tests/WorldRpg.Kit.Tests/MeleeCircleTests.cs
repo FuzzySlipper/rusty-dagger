@@ -225,20 +225,20 @@ public sealed class MeleeCircleTests
     }
 
     [Fact]
-    public void Slots_stand_where_the_collision_capsules_meet_at_reach_so_four_wide_bodies_fit_round_one_target()
+    public void Slots_stand_where_the_strike_as_measured_is_within_reach_so_four_wide_bodies_fit_round_one_target()
     {
-        // Bodies as wide as an orc's sprite, from four sides of one target, each striking 2 m from its quarter-metre capsule.
-        MeleeTurn[] Claims(float capsule)
+        // Bodies as wide as an orc's sprite, from four sides of one target, each striking 2 m.
+        MeleeTurn[] Claims(float measuredShort)
         {
             MeleeCircle circle = new(Tuning, (_, _, _) => true);
-            MeleeBody target = Target with { Capsule = capsule };
             return [.. Enumerable.Range(0, 4).Select(index =>
-                circle.Claim(At(100 + index, index * 90f, 4f) with { Radius = 1.3f, Capsule = capsule }, target, 2d, false, 1, 1f / 60f))];
+                circle.Claim(At(100 + index, index * 90f, 4f) with { Radius = 1.3f }, Target, 2d, false, 1, 1f / 60f, measuredShort))];
         }
-        // Points: a ring at 1.8 m leaves room for three such bodies from these sides.
+        // Measured between the feet: a ring at 1.8 m leaves room for three such bodies from these sides.
         Assert.Equal(3, Claims(0f).Count(turn => turn.Kind == MeleeTurnKind.Slot));
-        // Capsules: the ring stands where the capsules are 1.8 m apart, 2.3 m between the feet, and all four fit.
-        MeleeTurn[] turns = Claims(.25f);
+        // Measured half a metre short of the feet (from one body's front to the other's side): the ring stands where that
+        // measure is 1.8 m, 2.3 m between the feet, and all four fit.
+        MeleeTurn[] turns = Claims(.5f);
         Assert.All(turns, turn => Assert.Equal(MeleeTurnKind.Slot, turn.Kind));
         Assert.All(turns, turn => Assert.Equal(2.3f, Planar(turn.Point), .01f));
     }
