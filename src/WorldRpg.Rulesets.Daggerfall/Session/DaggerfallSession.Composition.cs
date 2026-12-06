@@ -1932,8 +1932,10 @@ internal sealed partial class DaggerfallSession
             _sites.Load(saved?.ExteriorResidency, saved?.ExteriorLocationResidency);
             // Treasure and dungeon enemies are placed on the floor under their markers, so the site's
             // collision must be admitted first: before it, a ground probe meets nothing and they float.
-            // The start site's actors were built before it; those not restored to a saved pose settle on it now (#11459).
-            HashSet<long> restoredPoses = [.. actorSaves?.Actors.Select(save => save.EntityId) ?? []];
+            // The start site's actors were built before it; those not restored to a saved pose settle on it now (#11459). A
+            // saved actor, authored or spawned, alive or defeated, keeps the pose it was saved in.
+            HashSet<long> restoredPoses = [.. actorSaves?.Actors.Select(save => save.EntityId) ?? [],
+                .. actorSaves?.DynamicActors.Select(save => save.EntityId) ?? []];
             _roster.SettlePlaced(assembled.Definitions.Keys.Where(id => !restoredPoses.Contains(id)));
             ReconcilePropertyContainers();
             // A new game arrives at its start site's start like any other arrival; a restore resumes its saved pose.
