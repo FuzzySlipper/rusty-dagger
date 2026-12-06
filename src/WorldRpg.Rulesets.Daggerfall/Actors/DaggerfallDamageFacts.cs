@@ -1,4 +1,7 @@
+using System.Numerics;
 using Rusty.Engine.Mechanics;
+using WorldRpg.Kit.Actors;
+using WorldRpg.Kit.Controls;
 using WorldRpg.Kit.Combat;
 using WorldRpg.Kit.Facts;
 using WorldRpg.Kit.World;
@@ -30,6 +33,16 @@ internal static class DaggerfallDamageFacts
             facts.Append(new ActorDiedFact(target, source, cause,
                 result.CalculatedDamage, result.ActualHealthLost, generation, step));
     }
+
+    /// <summary>
+    /// Where the actor that dealt <paramref name="died"/>'s killing blow stood, the player or another actor: the way the
+    /// blow came. Null for a death nothing else dealt (a quest's or a developer's kill, a fall, its own effect) or a killer
+    /// no longer here.
+    /// </summary>
+    internal static Vector3? KillerStood(ActorDiedFact died, ActorsState actors, PlayerControlState player) =>
+        died.KillerId == died.ActorId ? null
+        : died.KillerId == DaggerfallActorIdentity.PlayerEntityId ? player.Position?.ToVector()
+        : actors.TryGet(died.KillerId, out ActorState killer) ? killer.Position.ToVector() : null;
 
     private static readonly TrackId Fatigue = TrackId.Parse(DaggerfallMechanicsIds.Fatigue.Value);
 

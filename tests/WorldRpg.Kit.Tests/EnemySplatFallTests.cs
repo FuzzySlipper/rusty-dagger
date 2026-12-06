@@ -167,6 +167,34 @@ public sealed class EnemySplatFallTests
         Assert.Equal(0u, Assert.Single(still.Dynamics.Pushes).Bone);
     }
 
+    [Theory]
+    [InlineData(0F, -5F, 0F, 1F)]   // From behind (it faces +Z): knocked forward, the way the blow travelled.
+    [InlineData(5F, 0F, -1F, 0F)]   // From its left side: knocked to the right.
+    [InlineData(-5F, 3F, 1F, -1F)]  // From ahead and to its right, at a slant: knocked along the blow's level way.
+    public void The_killing_blow_knocks_the_body_away_from_where_its_killer_stood_whichever_way_it_faced(float x, float z, float awayX, float awayZ)
+    {
+        Fakes fakes = new();
+        using EnemySplatCrowd crowd = new(() => fakes.Animation.Service, fakes.Falls());
+        EnemySplatFigure figure = Figure();
+        crowd.Show(10, 1, figure, Doing(ActorActivityKind.Dead), defeated: true);
+        // Struck from a point at another height: only the level way counts.
+        Vector3 from = Rest[0].World.Translation + new Vector3(x, .7F, z);
+        crowd.Struck(1, from);
+        crowd.Publishing();
+        crowd.Advance(.1F);
+        crowd.Settle();
+
+        // Away from the killer, level: the opposite of where it stood from the body.
+        Vector3 away = Vector3.Normalize(new Vector3(-x, 0, -z));
+        Assert.True(Vector3.Dot(away, new Vector3(awayX, 0, awayZ)) > 0);
+        Assert.Equal(figure.Ragdoll!.Bones.Count + 1, fakes.Dynamics.Pushes.Count);
+        Assert.All(fakes.Dynamics.Pushes, push =>
+        {
+            Assert.True(Vector3.Dot(Vector3.Normalize(push.Impulse), away) > .9999F, $"Pushed {push.Impulse}, not away along {away}.");
+            Assert.True(MathF.Abs(push.Impulse.Y) < 1e-5F);
+        });
+    }
+
     [Fact]
     public void A_body_laid_before_is_drawn_as_it_lay_without_falling_again()
     {

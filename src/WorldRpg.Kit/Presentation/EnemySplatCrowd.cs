@@ -27,6 +27,12 @@ public interface IEnemySplatCrowd
 
     /// <summary>Counts drawn time toward the next settle's cloth skirt/cloak simulation.</summary>
     void Advance(float seconds);
+
+    /// <summary>
+    /// Enemy <paramref name="actor"/> was killed by a blow from <paramref name="from"/> (where its killer stood, in the
+    /// world), so its body is knocked away from there as it falls. A death with no such blow falls back from where it faced.
+    /// </summary>
+    void Struck(long actor, Vector3 from);
 }
 
 /// <summary>An enemy's splat figure as drawn: its appearance, and the uniform scale its body draws at in the world.</summary>
@@ -118,6 +124,8 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
     private readonly Dictionary<long, PosedActorBody?> posed = [];
     // How each dead enemy lies, kept past its instance so a save keeps it; and the lays a save gave that are not yet drawn.
     private readonly Dictionary<long, SplatLay> laid = [];
+    /// <summary>Where each enemy's killing blow came from, until its body falls.</summary>
+    private readonly Dictionary<long, Vector3> blows = [];
     private DynamicsWorld? world;
     private float fallSeconds;
     private static readonly Transform Unplaced = new(System.Numerics.Vector3.Zero, System.Numerics.Quaternion.Identity, System.Numerics.Vector3.One);
@@ -186,10 +194,14 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
             shown.Remove(id);
         }
         foreach (long actor in drawnAs.Where(pair => !seen.Contains(pair.Value)).Select(pair => pair.Key).ToArray()) drawnAs.Remove(actor);
+        foreach (long actor in blows.Keys.Where(actor => !drawnAs.ContainsKey(actor)).ToArray()) blows.Remove(actor);
         seen.Clear();
         posed.Clear();
         if (failures is { Count: > 0 }) throw new AggregateException(failures);
     }
+
+    /// <summary>Where the blow that killed <paramref name="actor"/> came from, for its fall (<see cref="IEnemySplatCrowd.Struck"/>).</summary>
+    public void Struck(long actor, Vector3 from) => blows[actor] = from;
 
     public void Settle()
     {
@@ -277,7 +289,7 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
                 entry.Fell = fallSeconds;
                 entry.Damped = falls.Tuning.JointDampingSeconds > 0 && rig.Drives.Any(drive => drive.Damping > 0);
                 if (entry.Damped) falls.Dynamics().SetRagdollDrive(new(entry.Ragdoll, rig.Drives.ToArray(), DynamicsRagdollRoot.Simulated));
-                PushBack(entry.Ragdoll, entry.Instance, rig);
+                PushBack(entry.Ragdoll, entry.Instance, rig, blows.Remove(entry.Actor, out Vector3 from) ? from : null);
             }
             catch (EngineCallException refused)
             {
@@ -310,21 +322,19 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
     }
 
     /// <summary>
-    /// Knocks a body just fallen limp back from where it faced: every bone takes its share of the blow at its middle
+    /// Knocks a body just fallen limp away from the blow that killed it, from <paramref name="struckFrom"/> (where its killer
+    /// stood), or back from where it faced when nothing struck it: every bone takes its share of the blow at its middle
     /// (<see cref="SplatRagdollTuning.KnockImpulse"/>), the whole body's weight through its centre of mass, and its upper
     /// body, the highest of its bones another hangs from as it stood, is pushed on besides
     /// (<see cref="SplatRagdollTuning.DeathImpulse"/>), so it topples over its feet and lies down rather than folding onto its knees.
     /// </summary>
-    private void PushBack(DynamicsRagdoll ragdoll, AnimationInstance instance, SplatRagdollRig rig)
+    private void PushBack(DynamicsRagdoll ragdoll, AnimationInstance instance, SplatRagdollRig rig, Vector3? struckFrom)
     {
         if (falls is null || (falls.Tuning.Push <= 0 && falls.Tuning.Knock <= 0)) return;
         AnimationJointPoseResult pose = Engine.ReadJointPose(instance);
         if (!pose.Reported || pose.Joints.Length == 0) return;
         ReadOnlySpan<JointPose> joints = pose.Joints.Span;
-        // The figure faces +Z in its own model; its root's world and model turns give where that points in the world.
-        Quaternion turn = joints[0].World.Rotation * Quaternion.Inverse(joints[0].Model.Rotation);
-        Vector3 facing = Vector3.Transform(Vector3.UnitZ, turn);
-        Vector3 back = -new Vector3(facing.X, 0, facing.Z);
+        Vector3 back = Away(joints[0], struckFrom);
         if (back.LengthSquared() < 1e-6F) return;
         int upper = -1;
         for (int bone = 0; bone < rig.Bones.Count; bone++)
@@ -339,6 +349,23 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
         if (upper < 0 || falls.Tuning.Push <= 0) return;
         falls.Dynamics().ApplyRagdollImpulse(new(ragdoll, (uint)upper, joints[(int)rig.Bones[upper].Joint].World.Translation,
             falls.Tuning.DeathImpulse(rig.Bones[upper].Mass, back)));
+    }
+
+    /// <summary>
+    /// The level way a body falls from its root: away from where the blow came from, or with none, or one struck from
+    /// right above or below it, back from where it faced (the figure faces +Z in its own model, and its root's world and
+    /// model turns give where that points in the world).
+    /// </summary>
+    private static Vector3 Away(JointPose root, Vector3? struckFrom)
+    {
+        if (struckFrom is Vector3 from)
+        {
+            Vector3 away = root.World.Translation - from;
+            away.Y = 0;
+            if (away.LengthSquared() >= 1e-6F) return away;
+        }
+        Vector3 facing = Vector3.Transform(Vector3.UnitZ, root.World.Rotation * Quaternion.Inverse(root.Model.Rotation));
+        return -new Vector3(facing.X, 0, facing.Z);
     }
 
     /// <summary>Where a bone's body is middled as the figure stands: halfway to its end joint, or half its length up its +Y.</summary>

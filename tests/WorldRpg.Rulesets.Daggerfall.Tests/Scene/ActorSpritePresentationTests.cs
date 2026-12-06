@@ -372,6 +372,7 @@ public sealed class ActorSpritePresentationTests
         public void Publishing() { }
         public void Settle() { }
         public void Advance(float seconds) { }
+        public void Struck(long actor, Vector3 from) { }
     }
 
     [Fact]

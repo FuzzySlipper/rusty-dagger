@@ -92,6 +92,7 @@ public sealed class DomesticAnimalPresentationTests
             return Drawn;
         }
         public void Publishing() { }
+        public void Struck(long actor, System.Numerics.Vector3 from) { }
         public void Settle() { }
         public void Advance(float seconds) { }
     }

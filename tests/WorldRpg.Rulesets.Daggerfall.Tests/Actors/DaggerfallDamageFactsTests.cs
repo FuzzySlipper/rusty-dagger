@@ -16,6 +16,22 @@ public sealed class DaggerfallDamageFactsTests
     private static readonly TrackId Fatigue = TrackId.Parse(DaggerfallMechanicsIds.Fatigue.Value);
     private static readonly TrackId Magicka = TrackId.Parse(DaggerfallMechanicsIds.Magicka.Value);
 
+    /// <summary>Den #11469: a splat body falls away from where its killer stood, so the fall follows the killing blow.</summary>
+    [Fact]
+    public void A_killing_blow_comes_from_where_its_killer_stood_the_player_or_another_actor_and_from_nowhere_for_its_own_death()
+    {
+        using ActorsState actors = TestSessions.ActorsAt(new WorldPoint(4f, 0f, 2f));
+        PlayerControlState player = new(new WorldPoint(-3f, 0f, 5f), 0f, 0f);
+        ActorDiedFact By(long killer) => new(41, killer, DaggerfallDamageCause.PhysicalAttack, 9, 9, 1, 1);
+
+        Assert.Equal(new System.Numerics.Vector3(-3f, 0f, 5f), DaggerfallDamageFacts.KillerStood(By(DaggerfallActorIdentity.PlayerEntityId), actors, player));
+        Assert.Equal(new System.Numerics.Vector3(4f, 0f, 2f), DaggerfallDamageFacts.KillerStood(By(12), actors, player));
+        // A quest's or a developer's kill is the body's own; a killer gone from the site leaves no way either.
+        Assert.Null(DaggerfallDamageFacts.KillerStood(By(41), actors, player));
+        Assert.Null(DaggerfallDamageFacts.KillerStood(By(999), actors, player));
+        Assert.Null(DaggerfallDamageFacts.KillerStood(By(DaggerfallActorIdentity.PlayerEntityId), actors, new PlayerControlState(null, 0f, 0f)));
+    }
+
     [Fact]
     public void A_track_loss_is_fatigues_own_fact_for_fatigue_and_spell_points_for_any_other_track()
     {

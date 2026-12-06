@@ -17,12 +17,12 @@ namespace WorldRpg.Kit.Presentation;
 /// </param>
 /// <param name="Density">What a body weighs a cubic metre of it, in kilograms, within <paramref name="MinimumKilograms"/> and <paramref name="MaximumKilograms"/> a bone.</param>
 /// <param name="Push">
-/// How fast, in metres a second, a dying body's upper bone is pushed back as it begins to fall (<see cref="DeathImpulse"/>):
+/// How fast, in metres a second, a dying body's upper bone is pushed away from the killing blow as it begins to fall (<see cref="DeathImpulse"/>):
 /// one struck dead standing still otherwise folds straight down onto its knees and rests there, its torso held up over its
 /// legs. Only that bone is pushed, so the rest follows it through their joints rather than being yanked after it.
 /// </param>
 /// <param name="Knock">
-/// How fast, in metres a second, the killing blow sends the whole dying body back (<see cref="KnockImpulse"/>): every bone
+/// How fast, in metres a second, the killing blow sends the whole dying body away from it (<see cref="KnockImpulse"/>): every bone
 /// takes its own weight at that speed, which is the body's weight through its centre of mass, so it is knocked off its feet
 /// in the blow's direction rather than folding where it stood, however big it is.
 /// </param>

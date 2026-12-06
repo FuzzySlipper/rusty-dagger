@@ -1588,6 +1588,8 @@ internal sealed partial class DaggerfallSession
     /// </summary>
     private void ReactToDeath(ActorDiedFact died)
     {
+        if (DaggerfallDamageFacts.KillerStood(died, State.Actors, State.PlayerControl) is { } from)
+            _enemySplats?.Struck(died.ActorId, from);                                             // Developer: a splat body falls away from the blow
         ItemSouls.CaptureHeldSoul(died);                                                          // Magic
         if (died.ActorId == DaggerfallActorIdentity.PlayerEntityId) { IdentifyChoice.Clear(); CreateItemChoice.Clear(); } // Magic
         DaggerfallMolagBalEffects.EndOnDeath(State.Effects, died.ActorId);                        // Magic

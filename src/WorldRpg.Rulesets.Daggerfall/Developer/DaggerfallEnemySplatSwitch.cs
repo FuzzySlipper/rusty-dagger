@@ -124,6 +124,8 @@ internal sealed class DaggerfallEnemySplatSwitch(
 
     public void Advance(float seconds) => crowd?.Advance(seconds);
 
+    public void Struck(long actor, Vector3 from) => crowd?.Struck(actor, from);
+
     public void Settle()
     {
         crowd?.Settle();
