@@ -35,7 +35,7 @@ internal sealed class DaggerfallActorInspection(ActorsState actors, PlayerContro
     DaggerfallActorLedger? actorLedger = null, Func<DaggerfallSiteRecord?>? activeSite = null,
     DaggerfallGuardPosts? guardPosts = null, Func<DaggerfallSiteProfile>? activeSiteProfile = null,
     Func<DaggerfallSiteId, IReadOnlyList<DaggerfallPopulationPlacement>>? exteriorPlacements = null,
-    IPosedActorBodies? posed = null)
+    IPosedActorBodies? posed = null, Action<Rusty.Engine.Entities.Actor>? kill = null)
     : IDeveloperActorCommands
 {
     /// <summary>How far <c>target</c> and <c>nearest</c> look for an actor.</summary>
@@ -69,6 +69,15 @@ internal sealed class DaggerfallActorInspection(ActorsState actors, PlayerContro
     }
 
     public DebugCommandResult Passive(string actor, string state) => Toggle(actor, state, "passive", behavior.Overrides.SetPassive);
+
+    public DebugCommandResult Kill(string actor)
+    {
+        if (kill is null) return Refused("Nothing here kills an actor.");
+        if (Resolve(actor) is not { } found) return Refused(Unresolved(actor));
+        if (found.IsDefeated) return Refused($"{Name(found)} is already dead.");
+        kill(found.Actor);
+        return DebugCommandResult.Success($"{Name(found)} is killed.");
+    }
 
     public DebugCommandResult Hostile(string actor, string state) => Toggle(actor, state, "hostile", behavior.Overrides.SetHostile);
 

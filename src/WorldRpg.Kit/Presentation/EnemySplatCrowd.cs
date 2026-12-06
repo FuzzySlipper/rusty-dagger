@@ -275,6 +275,8 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
                 entry.Ragdoll = falls.Dynamics().CreateRagdoll(new(world, entry.Instance, rig.Bones.ToArray(), rig.Links.ToArray(), DeadGroup, DeadGroup,
                     falls.Tuning.Friction, 0, falls.Tuning.LinearDamping, falls.Tuning.AngularDamping, 1));
                 entry.Fell = fallSeconds;
+                entry.Damped = falls.Tuning.JointDampingSeconds > 0 && rig.Drives.Any(drive => drive.Damping > 0);
+                if (entry.Damped) falls.Dynamics().SetRagdollDrive(new(entry.Ragdoll, rig.Drives.ToArray(), DynamicsRagdollRoot.Simulated));
                 PushBack(entry.Ragdoll, entry.Instance, rig);
             }
             catch (EngineCallException refused)
@@ -295,18 +297,27 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
             falls.Dynamics().Step(new(world, elapsed / steps, steps, ReadOnlyMemory<DynamicsAction>.Empty));
         }
         foreach (EnemyInstance entry in shown.Values)
-            if (entry.Ragdoll is { } ragdoll && (falls.Dynamics().ReadRagdoll(ragdoll).Resting || fallSeconds - entry.Fell >= falls.LongestFallSeconds))
-                LayDown(entry);
+        {
+            if (entry.Ragdoll is not { } ragdoll) continue;
+            // A driven body never sleeps, so the damping lets go once the fall is over and the body comes to rest limp.
+            if (entry.Damped && fallSeconds - entry.Fell >= falls.Tuning.JointDampingSeconds)
+            {
+                falls.Dynamics().SetRagdollDrive(new(ragdoll, ReadOnlyMemory<DynamicsRagdollLinkDrive>.Empty, DynamicsRagdollRoot.Simulated));
+                entry.Damped = false;
+            }
+            if (falls.Dynamics().ReadRagdoll(ragdoll).Resting || fallSeconds - entry.Fell >= falls.LongestFallSeconds) LayDown(entry);
+        }
     }
 
     /// <summary>
-    /// Pushes a body just fallen limp back from where it faced, at its upper body: the highest of its bones another hangs
-    /// from, as it stood, so it topples and lies down rather than folding onto its knees. The push carries that bone's own
-    /// weight at the tuning's speed (<see cref="SplatRagdollTuning.DeathImpulse"/>).
+    /// Knocks a body just fallen limp back from where it faced: every bone takes its share of the blow at its middle
+    /// (<see cref="SplatRagdollTuning.KnockImpulse"/>), the whole body's weight through its centre of mass, and its upper
+    /// body, the highest of its bones another hangs from as it stood, is pushed on besides
+    /// (<see cref="SplatRagdollTuning.DeathImpulse"/>), so it topples over its feet and lies down rather than folding onto its knees.
     /// </summary>
     private void PushBack(DynamicsRagdoll ragdoll, AnimationInstance instance, SplatRagdollRig rig)
     {
-        if (falls is null || falls.Tuning.Push <= 0) return;
+        if (falls is null || (falls.Tuning.Push <= 0 && falls.Tuning.Knock <= 0)) return;
         AnimationJointPoseResult pose = Engine.ReadJointPose(instance);
         if (!pose.Reported || pose.Joints.Length == 0) return;
         ReadOnlySpan<JointPose> joints = pose.Joints.Span;
@@ -318,12 +329,25 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
         int upper = -1;
         for (int bone = 0; bone < rig.Bones.Count; bone++)
         {
-            if (rig.Bones[bone].EndJoint == DynamicsRagdollBone.NoEndJoint || rig.Bones[bone].Joint >= joints.Length) continue;
-            if (upper < 0 || joints[(int)rig.Bones[bone].Joint].World.Translation.Y > joints[(int)rig.Bones[upper].Joint].World.Translation.Y) upper = bone;
+            DynamicsRagdollBone body = rig.Bones[bone];
+            if (body.Joint >= joints.Length || (body.EndJoint != DynamicsRagdollBone.NoEndJoint && body.EndJoint >= joints.Length)) continue;
+            if (falls.Tuning.Knock > 0)
+                falls.Dynamics().ApplyRagdollImpulse(new(ragdoll, (uint)bone, Middle(body, joints), falls.Tuning.KnockImpulse(body.Mass, back)));
+            if (body.EndJoint == DynamicsRagdollBone.NoEndJoint) continue;
+            if (upper < 0 || joints[(int)body.Joint].World.Translation.Y > joints[(int)rig.Bones[upper].Joint].World.Translation.Y) upper = bone;
         }
-        if (upper < 0) return;
+        if (upper < 0 || falls.Tuning.Push <= 0) return;
         falls.Dynamics().ApplyRagdollImpulse(new(ragdoll, (uint)upper, joints[(int)rig.Bones[upper].Joint].World.Translation,
             falls.Tuning.DeathImpulse(rig.Bones[upper].Mass, back)));
+    }
+
+    /// <summary>Where a bone's body is middled as the figure stands: halfway to its end joint, or half its length up its +Y.</summary>
+    private static Vector3 Middle(DynamicsRagdollBone bone, ReadOnlySpan<JointPose> joints)
+    {
+        Transform from = joints[(int)bone.Joint].World;
+        return bone.EndJoint == DynamicsRagdollBone.NoEndJoint
+            ? from.Translation + Vector3.Transform(new Vector3(0, bone.Length / 2F, 0), from.Rotation)
+            : (from.Translation + joints[(int)bone.EndJoint].World.Translation) / 2F;
     }
 
     /// <summary>Lays a falling body as it was last drawn and lets its ragdoll go.</summary>
@@ -549,6 +573,8 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
         internal bool RestRefused { get; set; }
         /// <summary>When its fall began, on the crowd's fall clock.</summary>
         internal float Fell { get; set; }
+        /// <summary>Whether its falling ragdoll's links are still damped by their drives.</summary>
+        internal bool Damped { get; set; }
         /// <summary>Whether it is drawn as it lies, held by pose overrides.</summary>
         internal bool Lying { get; set; }
     }

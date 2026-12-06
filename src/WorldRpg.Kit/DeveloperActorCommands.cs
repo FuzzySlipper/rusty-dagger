@@ -30,6 +30,9 @@ public interface IDeveloperActorCommands : IDebugCommandModule
     [DebugCommand("actor.target", Description = "Developer: make ACTOR pursue TARGET (player, an actor id, target or nearest) in place of its own choice; off ends it. For this run only.")]
     DebugCommandResult Target(string actor, string target);
 
+    [DebugCommand("actor.kill", Description = "Developer: kill ACTOR (an actor id, target or nearest) as a quest's kill does, through the ordinary defeat: it dies, falls, and leaves its corpse and loot, its death's consequences following as from any other death.")]
+    DebugCommandResult Kill(string actor);
+
     [DebugCommand("actor.hostile", Description = "Developer: on makes ACTOR fight the player whatever its disposition (pacified, ally or quest-restrained), without changing what is saved; off ends it. For this run only.")]
     DebugCommandResult Hostile(string actor, string state);
 }

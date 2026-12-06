@@ -1874,7 +1874,8 @@ internal sealed partial class DaggerfallSession
                 Casting, _combat, State.Effects, id => State.Actors.TryGet(id, out _) ? actorInventories.EquipmentFor(id).Read() : null, EffectiveActorTeam,
                 () => _latestSimulationStep, _activities, definitions, State.Npcs, questNames, () => _worldSocialSeed,
                 State.Social, SocialConsequences, Introductions, State.ActorLedger, () => _site.ActiveSite,
-                GuardPosts, () => _sites.Projection.Inputs, ExteriorPlacementsFor, this);                                 // Developer
+                GuardPosts, () => _sites.Projection.Inputs, ExteriorPlacementsFor, this,
+                actor => AppendDamage(_vitality.ResolveQuestDeath(actor), DaggerfallDamageCause.Quest, 0));                // Developer
             // One object per module type: the Engine's catalogue binds an instance to the first type it matches.
             DebugCommands =
             [

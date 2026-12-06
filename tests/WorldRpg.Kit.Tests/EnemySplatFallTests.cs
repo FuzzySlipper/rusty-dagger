@@ -10,7 +10,7 @@ namespace WorldRpg.Kit.Tests;
 /// <summary>A splat enemy's death: its ragdoll's rig from its skeleton and hit boxes, its fall, how it is laid, and laid again from a save.</summary>
 public sealed class EnemySplatFallTests
 {
-    private static readonly SplatRagdollTuning Tuning = new(.9F, .35F, .1F, .1F, .8F, .8F, 985F, 1F, 30F, 1.2F);
+    private static readonly SplatRagdollTuning Tuning = new(.9F, .35F, 6F, 1.5F, .1F, .8F, .8F, 985F, 1F, 30F, 1.2F, 1.8F);
 
     // A little body: hips at 1 m, a spine above, a head atop it, and a leg below; the spine joint carries no box.
     private static readonly AnimationJointInfo[] Joints =
@@ -40,6 +40,12 @@ public sealed class EnemySplatFallTests
         Assert.Equal(.1F * 2F, rig.Bones[0].Radius, 4);
         Assert.All(rig.Bones, bone => Assert.InRange(bone.Mass, Tuning.MinimumKilograms, Tuning.MaximumKilograms));
         Assert.Equal([(0u, 1u), (0u, 2u)], rig.Links.Select(link => (link.Parent, link.Child)));
+        // Each link is damped by its drive alone, with no spring, harder for the longer, heavier leg than the head.
+        Assert.All(rig.Links, link => Assert.Equal(0F, link.Limits.Damping));
+        Assert.Equal(rig.Links.Count, rig.Drives.Count);
+        Assert.All(rig.Drives, drive => Assert.True(drive is { Stiffness: 0, Damping: > 0 } && drive.MaxTorque > drive.Damping));
+        Assert.True(rig.Drives[0].Damping > rig.Drives[1].Damping);
+        Assert.Equal(2F * rig.Drives[0].Damping, SplatRagdollRig.From(Joints, Boxes, Rest, 2F, Tuning with { JointDamping = 2F * Tuning.JointDamping })!.Drives[0].Damping, 3);
         Assert.Null(SplatRagdollRig.From(Joints, [], Rest, 1F, Tuning));
     }
 
@@ -74,9 +80,12 @@ public sealed class EnemySplatFallTests
         crowd.Settle();
         DynamicsRagdollRequest fell = Assert.Single(fakes.Dynamics.Ragdolls);
         Assert.Equal(figure.Ragdoll!.Bones.Count, fell.Bones.Length);
-        // It is pushed back from where it faced (+Z in its model), at the highest bone another hangs from (the hips here),
-        // with that bone's own weight at the tuning's speed, so it topples rather than folds onto its knees.
-        DynamicsRagdollImpulseRequest push = Assert.Single(fakes.Dynamics.Pushes);
+        // It is limp but for its drives' damping, and pushed back from where it faced (+Z in its model): after the whole
+        // body's knock, at the highest bone another hangs from (the hips here), with that bone's own weight at the push speed.
+        DynamicsRagdollDriveRequest driven = Assert.Single(fakes.Dynamics.Drives);
+        Assert.Equal(figure.Ragdoll.Drives, driven.Drives.ToArray());
+        Assert.Equal(fell.Bones.Length + 1, fakes.Dynamics.Pushes.Count);
+        DynamicsRagdollImpulseRequest push = fakes.Dynamics.Pushes[^1];
         Assert.Equal(0u, push.Bone);
         float kilograms = figure.Ragdoll.Bones[0].Mass;
         Assert.True(Vector3.Distance(new Vector3(0, 0, -kilograms * Tuning.Push), push.Impulse) < 1e-4F, $"Pushed {push.Impulse}.");
@@ -103,6 +112,59 @@ public sealed class EnemySplatFallTests
         AnimationPoseRequest held = fakes.Animation.Poses[^1];
         Assert.Equal(Joints.Length, held.Overrides.Length);
         Assert.All(held.Overrides.ToArray(), joint => Assert.Equal(PoseSpace.Model, joint.Space));
+    }
+
+    [Fact]
+    public void The_killing_blow_knocks_the_whole_body_back_through_its_centre_of_mass_at_the_knock_speed()
+    {
+        Fakes fakes = new();
+        using EnemySplatCrowd crowd = new(() => fakes.Animation.Service, fakes.Falls());
+        EnemySplatFigure figure = Figure();
+        crowd.Show(10, 1, figure, Doing(ActorActivityKind.Idle), defeated: false);
+        crowd.Publishing();
+        crowd.Settle();
+        crowd.Show(10, 1, figure, Doing(ActorActivityKind.Dead), defeated: true);
+        crowd.Publishing();
+        crowd.Advance(.1F);
+        crowd.Settle();
+
+        IReadOnlyList<DynamicsRagdollBone> bones = figure.Ragdoll!.Bones;
+        DynamicsRagdollImpulseRequest[] knocks = [.. fakes.Dynamics.Pushes.Take(bones.Count)];
+        // One share a bone, its own weight at the knock speed, back from where it faced: each bone starts back as fast.
+        Assert.Equal(Enumerable.Range(0, bones.Count).Select(bone => (uint)bone), knocks.Select(knock => knock.Bone));
+        foreach (DynamicsRagdollImpulseRequest knock in knocks)
+            Assert.True(Vector3.Distance(new Vector3(0, 0, -bones[(int)knock.Bone].Mass * Tuning.Knock), knock.Impulse) < 1e-4F, $"Knocked {knock.Impulse}.");
+        // Together, the whole body's weight at that speed, about the body's centre of mass: no bone is turned about another.
+        float kilograms = bones.Sum(bone => bone.Mass);
+        Vector3 total = knocks.Aggregate(Vector3.Zero, (sum, knock) => sum + knock.Impulse);
+        Assert.True(Vector3.Distance(new Vector3(0, 0, -kilograms * Tuning.Knock), total) < 1e-3F, $"Knocked {total} in all.");
+        Vector3 centre = knocks.Aggregate(Vector3.Zero, (sum, knock) => sum + knock.Point * bones[(int)knock.Bone].Mass) / kilograms;
+        Vector3 torque = knocks.Aggregate(Vector3.Zero, (sum, knock) => sum + Vector3.Cross(knock.Point - centre, knock.Impulse));
+        Assert.True(torque.Length() < 1e-3F, $"Turned by {torque}.");
+        // Each at its bone's middle: the hips halfway to the head, the leg and head half their length up.
+        Assert.True(Vector3.Distance(new Vector3(0, 1.3F, 0), knocks[0].Point) < 1e-4F, $"Hips knocked at {knocks[0].Point}.");
+        Assert.True(Vector3.Distance(Rest[3].World.Translation + new Vector3(0, bones[1].Length / 2F, 0), knocks[1].Point) < 1e-4F);
+
+        // Its links are damped through the start of the fall, then let go once, so it can come to rest limp.
+        Assert.Single(fakes.Dynamics.Drives);
+        for (int step = 0; step < 2; step++)
+        {
+            crowd.Show(10, 1, figure, Doing(ActorActivityKind.Dead), defeated: true);
+            crowd.Publishing();
+            crowd.Advance(Tuning.JointDampingSeconds);
+            crowd.Settle();
+        }
+        Assert.Equal(2, fakes.Dynamics.Drives.Count);
+        Assert.True(fakes.Dynamics.Drives[1].Drives.IsEmpty);
+
+        // No knock, only the upper body's push; neither, nothing.
+        Fakes still = new();
+        using EnemySplatCrowd quiet = new(() => still.Animation.Service, still.Falls(Tuning with { Knock = 0 }));
+        quiet.Show(10, 1, figure, Doing(ActorActivityKind.Dead), defeated: true);
+        quiet.Publishing();
+        quiet.Advance(.1F);
+        quiet.Settle();
+        Assert.Equal(0u, Assert.Single(still.Dynamics.Pushes).Bone);
     }
 
     [Fact]
@@ -224,7 +286,8 @@ public sealed class EnemySplatFallTests
     {
         internal AnimationFake Animation { get; } = AnimationFake.Create();
         internal DynamicsFake Dynamics { get; } = DynamicsFake.Create();
-        internal SplatFalls Falls() => new(() => Dynamics.Service, () => new SpatialSession(new SpatialSessionHandle(3), static () => { }), Tuning, 60, 6F);
+        internal SplatFalls Falls(SplatRagdollTuning? tuning = null) =>
+            new(() => Dynamics.Service, () => new SpatialSession(new SpatialSessionHandle(3), static () => { }), tuning ?? Tuning, 60, 6F);
     }
 
     private class AnimationFake : DispatchProxy
@@ -268,6 +331,7 @@ public sealed class EnemySplatFallTests
         internal int LetGo { get; private set; }
         internal int StepsAtLastRagdoll { get; private set; }
         internal List<DynamicsRagdollImpulseRequest> Pushes { get; } = [];
+        internal List<DynamicsRagdollDriveRequest> Drives { get; } = [];
         internal bool Resting { get; set; }
 
         internal static DynamicsFake Create()
@@ -293,6 +357,9 @@ public sealed class EnemySplatFallTests
                     return new DynamicsRagdoll(new DynamicsRagdollHandle((ulong)Ragdolls.Count), () => LetGo++);
                 case nameof(IDynamicsService.ApplyRagdollImpulse):
                     Pushes.Add((DynamicsRagdollImpulseRequest)args![0]!);
+                    return null;
+                case nameof(IDynamicsService.SetRagdollDrive):
+                    Drives.Add((DynamicsRagdollDriveRequest)args![0]!);
                     return null;
                 case nameof(IDynamicsService.Step):
                     Steps += (int)((DynamicsStepRequest)args![0]!).Steps;

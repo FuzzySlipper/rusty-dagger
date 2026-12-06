@@ -1199,14 +1199,16 @@
     "longestFallSeconds": 6,
     "swing": 0.9,
     "twist": 0.35,
-    "jointDamping": 0.1,
+    "jointDamping": 2,
+    "jointDampingSeconds": 1,
     "linearDamping": 0.1,
     "angularDamping": 0.8,
     "friction": 0.8,
     "density": 1200,
     "minimumKilograms": 4,
     "maximumKilograms": 45,
-    "push": 1.5
+    "push": 1.5,
+    "knock": 2
   },
   "hanging": {
     "activationRadius": 4,

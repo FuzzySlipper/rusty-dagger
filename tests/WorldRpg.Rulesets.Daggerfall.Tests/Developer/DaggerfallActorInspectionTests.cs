@@ -176,6 +176,18 @@ public sealed class DaggerfallActorInspectionTests : IDisposable
     }
 
     [Fact]
+    public void Kill_defeats_the_actor_through_the_ordinary_death_once()
+    {
+        Step();
+        Run(_commands.Kill(_enemy.ToString()));
+        Step();
+        Assert.True(_session.State.Actors.Get(_enemy).IsDefeated);
+        Assert.Equal(EnemyBehaviorState.Dead, _session.EnemyBehavior.LastEvidence[_enemy].State);
+        Assert.False(_commands.Kill(_enemy.ToString()).Succeeded);
+        Assert.False(_commands.Kill("nobody").Succeeded);
+    }
+
+    [Fact]
     public void Passive_takes_the_target_away_and_clears()
     {
         Step();
