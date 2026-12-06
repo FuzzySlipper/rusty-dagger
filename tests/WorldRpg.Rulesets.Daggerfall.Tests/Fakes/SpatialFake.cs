@@ -8,8 +8,11 @@ namespace WorldRpg.Rulesets.Daggerfall.Tests;
 internal class SpatialFake : DispatchProxy
 {
     internal List<NavigationStepRequest> NavigationRequests { get; } = [];
-    /// <summary>What a navigation step answers; an honest no-path receipt by default.</summary>
-    internal Func<NavigationStepRequest, NavigationStepResult> NavigationResult { get; set; } = NoNavigationPath;
+    /// <summary>
+    /// What a navigation step answers; by default ground a body may stand on everywhere but no route across it: a step
+    /// from a place to itself is reached and any other answers an honest no-path receipt.
+    /// </summary>
+    internal Func<NavigationStepRequest, NavigationStepResult> NavigationResult { get; set; } = NoRoute;
     private NavigationStepResult Navigate(NavigationStepRequest request) { NavigationRequests.Add(request); return NavigationResult(request); }
     /// <summary>The navigation grids the session reports holding; none by default.</summary>
     internal NavigationGridInfo[] NavigationGrids { get; set; } = [];
@@ -28,7 +31,13 @@ internal class SpatialFake : DispatchProxy
     internal List<SpatialContactQueryRequest> OverlapContactsRequests { get; } = [];
     private SpatialContactResult OverlapContacts(SpatialContactQueryRequest request) { OverlapContactsRequests.Add(request); return OverlapContactsResult(request); }
     internal List<SpatialRaycastRequest> FloorProbes { get; } = [];
-    private SpatialHit ProbeFloor(SpatialRaycastRequest request) { FloorProbes.Add(request); return FloorHit(request); }
+    private SpatialHit ProbeFloor(SpatialRaycastRequest request)
+    {
+        FloorProbes.Add(request);
+        SpatialHit hit = FloorHit(request);
+        // A body the ray is told to ignore is passed through, as the Engine does.
+        return hit.Present && request.IgnoredEntities.Span.Contains(hit.Entity) ? default : hit;
+    }
     private ContentSha256 hash = Hash;
     private List<string> releases = null!;
     internal ISpatialService Service { get; private set; } = null!;
@@ -189,8 +198,9 @@ internal class SpatialFake : DispatchProxy
         _ => throw new NotSupportedException(method?.Name),
     };
 
-    private static NavigationStepResult NoNavigationPath(NavigationStepRequest request) => new(
-        ReadOnlyMemory<PlanarNavCell>.Empty, ReadOnlyMemory<NavigationPathEdge>.Empty, NavigationPathOutcome.NoPath, request.Target, default, default, 0f, 0, 0, 0, 0, 0, false, default, default);
+    private static NavigationStepResult NoRoute(NavigationStepRequest request) => new(
+        ReadOnlyMemory<PlanarNavCell>.Empty, ReadOnlyMemory<NavigationPathEdge>.Empty,
+        request.From == request.Target ? NavigationPathOutcome.Reached : NavigationPathOutcome.NoPath, request.Target, default, default, 0f, 0, 0, 0, 0, 0, false, default, default);
 
     private object? RegisterTrigger(SpatialTriggerRegisterRequest request)
     {

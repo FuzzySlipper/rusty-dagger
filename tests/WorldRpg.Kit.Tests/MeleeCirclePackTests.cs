@@ -160,7 +160,8 @@ public sealed class MeleeCirclePackTests
                 new ActorPose(new WorldPoint(6f + index / 2 * 1f, 0, corridor ? (index % 2 - .5f) * .5f : (index % 2 - .5f) * 2.5f), 0), "health"))];
             ActorNavigationCoordinator navigation = new(engine.Spatial, system.Session, actors.Store, system.CurrentController,
                 _ => CharacterStepEnvironment.Empty, () => [Grid], crowd: () => actors.All, bodyRadius: _ => Body);
-            MeleeCircle circle = new(Tuning, navigation.Reaches);
+            MeleeCircle circle = new(Tuning, (target, place, radius) =>
+                navigation.Reaches(target.Feet, place, radius, actors.Entities.Resolve(ActorsState.Identity(target.Id))));
             PursuitCoordinator<TestFact> pursuit = new(engine.Perception, system, navigation, new Reaching(Reach),
                 circle: circle, bodyRadius: id => id == 1 ? TargetBody : Body);
             test(new Pack(pursuit, circle, walkers) { Target = Vector3.Zero });

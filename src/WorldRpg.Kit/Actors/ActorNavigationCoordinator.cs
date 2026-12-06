@@ -318,14 +318,14 @@ public sealed class ActorNavigationCoordinator
     private const int SeparationPasses = 3;
 
     /// <summary>Whether the scene's collision stands between two of a walker's floors, at its knee or its chest.</summary>
-    private bool Walled(CharacterShapeConfig own, Vector3 first, Vector3 second)
+    private bool Walled(CharacterShapeConfig own, Vector3 first, Vector3 second, ReadOnlyMemory<ulong> ignored = default)
     {
         foreach (float height in new[] { own.Radius, own.StandingHeight - own.Radius })
         {
             Vector3 start = first with { Y = MathF.Max(first.Y, second.Y) + height }, way = (second with { Y = start.Y }) - start;
             float length = way.Length();
             if (length > .0001f && _spatial.CastRay(new SpatialRaycastRequest(_session, start, way / length, length,
-                    new SpatialQueryFilter(uint.MaxValue, uint.MaxValue), default, default, default)).Present)
+                    new SpatialQueryFilter(uint.MaxValue, uint.MaxValue), default, ignored, default)).Present)
                 return true;
         }
         return false;
@@ -471,10 +471,12 @@ public sealed class ActorNavigationCoordinator
     /// <summary>
     /// Whether a body of a radius may stand at <paramref name="place"/> and strike one standing at <paramref name="from"/>
     /// (a melee circle's slot, #11470): ground the grid holding <paramref name="from"/> admits, with no wall between
-    /// them, and room for the body either side of the line between them. Off every grid, only the walls count.
+    /// them, and room for the body either side of the line between them. Off every grid, only the walls count. The body
+    /// <paramref name="standing"/> at <paramref name="from"/> walls nothing.
     /// </summary>
-    public bool Reaches(Vector3 from, Vector3 place, float radius)
+    public bool Reaches(Vector3 from, Vector3 place, float radius, EntityId standing)
     {
+        ReadOnlyMemory<ulong> ignored = new[] { standing.Value };
         CharacterShapeConfig shape = _characterControllerConfig.Shape;
         foreach (ulong grid in _grids())
         {
@@ -482,11 +484,11 @@ public sealed class ActorNavigationCoordinator
             if (!Admits(grid, place with { Y = from.Y })) return false;
             break;
         }
-        if (Walled(shape, from, place)) return false;
+        if (Walled(shape, from, place, ignored)) return false;
         Vector3 way = (place - from) with { Y = 0f };
         if (way.LengthSquared() < .000001f) return true;
         Vector3 across = Vector3.Normalize(new Vector3(-way.Z, 0f, way.X)) * radius;
-        return !Walled(shape, place, place + across) && !Walled(shape, place, place - across);
+        return !Walled(shape, place, place + across, ignored) && !Walled(shape, place, place - across, ignored);
     }
 
     /// <summary>

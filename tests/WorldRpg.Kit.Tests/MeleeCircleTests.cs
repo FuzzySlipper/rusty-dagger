@@ -63,21 +63,25 @@ public sealed class MeleeCircleTests
     public void No_slot_is_handed_out_on_ground_the_grid_does_not_reach_so_a_corridor_fight_lines_up()
     {
         // A corridor along x: only slots within a few degrees of its line can be stood on.
-        MeleeCircle circle = new(Tuning, (from, place, _) => MathF.Abs(place.Z - from.Z) < .3f);
+        MeleeCircle circle = new(Tuning, (target, place, _) => MathF.Abs(place.Z - target.Feet.Z) < .3f);
         MeleeTurn[] turns = [.. Enumerable.Range(0, 5).Select(index => Claim(circle, At(100 + index, index % 2 == 0 ? 3f * index : 180f - 3f * index, 4f), 1))];
         Assert.Equal(2, turns.Count(turn => turn.Kind == MeleeTurnKind.Slot));
         Assert.All(turns.Where(turn => turn.Kind == MeleeTurnKind.Slot), slot => Assert.True(MathF.Abs(slot.Point.Z) < .3f, $"A slot at {slot.Point} is off the corridor."));
     }
 
     [Fact]
-    public void One_attacker_alone_takes_a_slot_where_it_stands_even_where_the_ground_allows_none_but_a_second_waits()
+    public void One_attacker_alone_takes_a_slot_where_it_stands_but_none_where_the_ground_allows_none()
     {
-        MeleeCircle circle = new(Tuning, (_, _, _) => false);
-        MeleeTurn first = Claim(circle, At(100, 30f, 4f), 1);
+        MeleeCircle open = new(Tuning, (_, _, _) => true);
+        MeleeTurn first = Claim(open, At(100, 30f, 4f), 1);
         Assert.Equal(MeleeTurnKind.Slot, first.Kind);
         Assert.Equal(30f * MathF.PI / 180f, MathF.Atan2(first.Point.Z, first.Point.X), .001f);
-        Assert.Equal(MeleeTurnKind.Slot, Claim(circle, At(100, 30f, 2f), 2).Kind);
-        Assert.Equal(MeleeTurnKind.Wait, Claim(circle, At(101, 200f, 4f), 2).Kind);
+
+        // A target on a ledge or behind a rail: nowhere round it the ground allows, so even a lone foe waits.
+        MeleeCircle shut = new(Tuning, (_, _, _) => false);
+        Assert.Equal(MeleeTurnKind.Wait, Claim(shut, At(100, 30f, 4f), 1).Kind);
+        Assert.Equal(MeleeTurnKind.Wait, Claim(shut, At(100, 30f, 2f), 2).Kind);
+        Assert.Empty(shut.HoldersOf(Target.Id));
     }
 
     [Fact]
@@ -169,6 +173,28 @@ public sealed class MeleeCircleTests
         }
         Assert.False(circle.Holds(100, Target.Id));
         Assert.True(circle.Holds(200, Target.Id));
+    }
+
+    [Fact]
+    public void A_stuck_holder_nearer_the_target_than_the_waiter_does_not_take_its_slot_back_once_its_patience_runs_out()
+    {
+        MeleeCircle circle = new(Tuning with { Slots = 1 }, (_, _, _) => true);
+        MeleeBody stuck = At(100, 0f, 2f), waiter = At(200, 180f, 3f);
+        Assert.Equal(MeleeTurnKind.Slot, Claim(circle, stuck, 1).Kind);
+        ulong step = 2;
+        // Either order each update: the stuck holder never reaches its target; the waiter waits.
+        for (; step < 2 + 60 * 4 + 5; step++)
+        {
+            if (step % 2 == 0) { Claim(circle, stuck, step); Claim(circle, waiter, step); }
+            else { Claim(circle, waiter, step); Claim(circle, stuck, step); }
+        }
+        Assert.True(circle.Holds(200, Target.Id));
+        // And it keeps it: the one that gave up waits while the other holds.
+        for (ulong end = step + 120; step < end; step++)
+        {
+            Assert.Equal(MeleeTurnKind.Wait, Claim(circle, stuck, step).Kind);
+            Assert.Equal(MeleeTurnKind.Slot, Claim(circle, waiter, step, inReach: true).Kind);
+        }
     }
 
     [Fact]

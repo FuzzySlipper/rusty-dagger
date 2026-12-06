@@ -107,7 +107,8 @@ internal sealed class DaggerfallEnemyBehaviorModule
         _pursuitTuning = new PursuitTuning(detectionDistance, minimumFacingCosine, admitted.ChaseSpeedUnitsPerSecond, admitted.NavigationMaximumVisited).Validate();
         _perceptionOptions = new PursuitPerceptionOptions(DaggerfallPerceptionPaging.FirstPairCursor, DaggerfallPerceptionPaging.CompleteQueryPageSize).Validate();
         // Melee attackers take turns in their target's circle; a slot stands where the grid lets a body strike from.
-        MeleeCircle = new MeleeCircle(admitted.MeleeCircle, navigation.Reaches);
+        MeleeCircle = new MeleeCircle(admitted.MeleeCircle, (target, place, radius) =>
+            navigation.Reaches(target.Feet, place, radius, _actors.Entities.Resolve(ActorsState.Identity(target.Id))));
         _pursuit = new PursuitCoordinator<IProductFact>(new DaggerfallEnemyPerceptionService(perception, Filter), spatial, navigation, combat, sight, occluders,
             MeleeCircle, bodyRadius);
         _wander = new ActorWanderCoordinator(navigation);
