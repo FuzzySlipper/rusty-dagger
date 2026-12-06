@@ -15,8 +15,8 @@ namespace WorldRpg.Rulesets.Daggerfall.Tests;
 
 /// <summary>
 /// A pack of orcs set on the player in Privateer's Hold, over the real Engine, take turns in the player's melee circle
-/// (#11470): no more close in to strike than fit round the player at their reach, and the rest stand outside the circle,
-/// facing the fight, until one of those gives up its slot.
+/// (#11470): no more close in to strike than fit round the player where their collision capsules are within reach, and
+/// the rest stand outside the circle, facing the fight, until one of those gives up its slot.
 /// </summary>
 [Collection(RealEnginePerformance.Name)]
 public sealed class MeleeCircleSessionEngineTests(ITestOutputHelper output)
@@ -83,10 +83,18 @@ public sealed class MeleeCircleSessionEngineTests(ITestOutputHelper output)
                     output.WriteLine($"orc {id}: {session.EnemyBehavior.LastEvidence[id].State}, {off.Length():F2} m off, "
                         + (holders.Contains(id) ? "holds a slot" : waiting.Contains(id) ? "waiting" : "neither"));
                 }
-                // An orc is almost a metre either side of its feet: only three fit round the player at its reach.
-                Assert.True(most <= 3, $"{most} held slots where three orcs fit.");
-                Assert.Equal(3, holders.Count);
-                Assert.Equal(4, waiting.Count);
+                // An orc is almost a metre either side of its feet, and strikes from its capsule 2 m off the player's: four
+                // fit round the player there, and their bodies keep apart.
+                Assert.True(most <= 4, $"{most} held slots where four orcs fit.");
+                Assert.Equal(4, holders.Count);
+                Assert.Equal(3, waiting.Count);
+                Vector3[] striking = [.. holders.Select(id => session.State.Actors.Get(id).Position.ToVector())];
+                for (int first = 0; first < striking.Length; first++)
+                    for (int second = first + 1; second < striking.Length; second++)
+                    {
+                        Vector3 apart = striking[first] - striking[second];
+                        Assert.True(new Vector2(apart.X, apart.Z).Length() > 1.9F, "Two orcs holding slots stand in each other's bodies.");
+                    }
                 foreach (long id in waiting)
                 {
                     ActorState orc = session.State.Actors.Get(id);

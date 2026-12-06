@@ -26,8 +26,11 @@ public sealed record MeleeCircleTuning(int Slots, float Gap, float WaitMargin, f
     }
 }
 
-/// <summary>A body in a melee: who it is, where its feet stand and how far it reaches about them across the floor.</summary>
-public readonly record struct MeleeBody(long Id, Vector3 Feet, float Radius);
+/// <summary>
+/// A body in a melee: who it is, where its feet stand, how far it reaches about them across the floor, and the radius
+/// of the collision capsule it strikes and is struck in, zero for a point.
+/// </summary>
+public readonly record struct MeleeBody(long Id, Vector3 Feet, float Radius, float Capsule = 0f);
 
 public enum MeleeTurnKind
 {
@@ -50,7 +53,8 @@ public readonly record struct MeleeTurn(MeleeTurnKind Kind, Vector3 Point, bool 
 /// one to close in and strike. The rest stand on a waiting ring outside the circle, keep pace with the fight and face
 /// it, and never press through.
 /// <list type="bullet">
-/// <item>A slot covers the arc its holder's body spans at its reach. Slots never overlap, and there are no more than
+/// <item>Slots stand on a ring where a holder's collision capsule is within its reach of its target's, and a slot covers
+/// the arc its holder's body spans there. Slots never overlap, and there are no more than
 /// <see cref="MeleeCircleTuning.Slots"/> of them. One the ground does not allow (a wall, a ledge, a corridor's sides)
 /// is never handed out, so a corridor fight lines up.</item>
 /// <item>A holder gives its slot up when it changes target, stops claiming (it died, fled, or was removed), is knocked
@@ -121,7 +125,8 @@ public sealed class MeleeCircle
         if (!_rings.TryGetValue(target.Id, out Ring? ring)) _rings[target.Id] = ring = new();
         Prune(ring, step);
 
-        float radius = MathF.Max((float)reach * StandIn, target.Radius + attacker.Radius + _tuning.Gap);
+        // Where the two collision capsules stand just within reach, and never closer than the bodies keep apart.
+        float radius = MathF.Max((float)reach * StandIn + target.Capsule + attacker.Capsule, target.Radius + attacker.Radius + _tuning.Gap);
         float waiting = radius + 2f * attacker.Radius + _tuning.Gap + _tuning.WaitMargin;
         Vector3 offset = (attacker.Feet - target.Feet) with { Y = 0f };
         float distance = offset.Length();

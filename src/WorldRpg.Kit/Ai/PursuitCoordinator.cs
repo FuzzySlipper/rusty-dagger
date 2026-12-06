@@ -236,7 +236,7 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
     private readonly IActorSight _sight;
     private readonly Func<ReadOnlyMemory<SpatialEntityCollider>> _occluders;
     private readonly MeleeCircle? _circle;
-    private readonly Func<long, float> _bodyRadius;
+    private readonly Func<long, float> _bodyRadius, _bodyCapsule;
 
     /// <param name="sight">Where the pursuer looks from and the target is looked at; the poses themselves by default.</param>
     /// <param name="occluders">
@@ -244,6 +244,10 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
     /// </param>
     /// <param name="circle">The melee circle a <see cref="PursuitPolicy.MeleeSlot"/> attacker takes its turn in; none, no turns.</param>
     /// <param name="bodyRadius">How far a body reaches about its feet, by durable id, for the circle; none, the character capsule's.</param>
+    /// <param name="bodyCapsule">
+    /// The radius of the collision capsule a body strikes from and is struck in, by durable id, for the circle, where the
+    /// sight measures reach between bodies; none, a point, as the poses' own sight measures it.
+    /// </param>
     public PursuitCoordinator(
         IPerceptionService perception,
         SpatialMovementSystem spatial,
@@ -252,10 +256,12 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
         IActorSight? sight = null,
         Func<ReadOnlyMemory<SpatialEntityCollider>>? occluders = null,
         MeleeCircle? circle = null,
-        Func<long, float>? bodyRadius = null)
+        Func<long, float>? bodyRadius = null,
+        Func<long, float>? bodyCapsule = null)
     {
         _circle = circle;
         _bodyRadius = bodyRadius ?? (_ => spatial.CurrentController.Shape.Radius);
+        _bodyCapsule = bodyCapsule ?? (_ => 0f);
         _sight = sight ?? PoseSight.Instance;
         _occluders = occluders ?? (() => ReadOnlyMemory<SpatialEntityCollider>.Empty);
         _perception = perception ?? throw new ArgumentNullException(nameof(perception));
@@ -352,8 +358,8 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
             if (_circle is not null && policy.MeleeSlot && observed && reach is double meleeReach
                 && desired is PursuitState.Chase or PursuitState.Attack or PursuitState.Strafe or PursuitState.Retreat)
             {
-                turn = _circle.Claim(new(actor.DurableId, actor.Position.ToVector(), _bodyRadius(actor.DurableId)),
-                    new(target.DurableId, target.Position.ToVector(), _bodyRadius(target.DurableId)), meleeReach,
+                turn = _circle.Claim(new(actor.DurableId, actor.Position.ToVector(), _bodyRadius(actor.DurableId), _bodyCapsule(actor.DurableId)),
+                    new(target.DurableId, target.Position.ToVector(), _bodyRadius(target.DurableId), _bodyCapsule(target.DurableId)), meleeReach,
                     visible && pair.Distance <= meleeReach, simulationStep, deltaSeconds);
                 // A holder closes in on its own slot, around the others, rather than straight for the target behind them.
                 if (turn is { Kind: MeleeTurnKind.Slot } slot) slotPlace = WorldPoint.From(slot.Point);

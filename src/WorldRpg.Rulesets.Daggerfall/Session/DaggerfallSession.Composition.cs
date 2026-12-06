@@ -575,7 +575,8 @@ internal sealed partial class DaggerfallSession
                 canOpenDoors: id => DaggerfallEnemyBehaviorModule.CanOpenDoors(id, authored, definitions),
                 openBlockedDoor: actor => _doors.TryOpenForEnemy(actor.Position), questRestrained: id => QuestFoes.Restrained(id), attackAtDistance: _combat.EnemyAttackAtDistance,
                 gameMinute: () => _time.Calendar.MinuteNumber, sight: sight, perches: perches, occluders: () => _doors.ShutOccluders(),
-                bodyRadius: id => BodyRadius(authored.GetValueOrDefault(id)));                     // Actors: each melee body's room in the circle
+                bodyRadius: id => BodyRadius(authored.GetValueOrDefault(id)),                      // Actors: each melee body's room in the circle
+                bodyCapsule: id => (BodyCapsule(authored.GetValueOrDefault(id)) ?? _spatial.CurrentController.Shape).Radius); // Actors: the capsule it strikes from
             HashSet<ulong> authoredEntityIds = DaggerfallActorFactory.AdmittedAuthoredEntityIds(inputs, playerDefinition.Loadout);
             if (restore is null)
             {

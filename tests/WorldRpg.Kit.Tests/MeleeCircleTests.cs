@@ -225,6 +225,25 @@ public sealed class MeleeCircleTests
     }
 
     [Fact]
+    public void Slots_stand_where_the_collision_capsules_meet_at_reach_so_four_wide_bodies_fit_round_one_target()
+    {
+        // Bodies as wide as an orc's sprite, from four sides of one target, each striking 2 m from its quarter-metre capsule.
+        MeleeTurn[] Claims(float capsule)
+        {
+            MeleeCircle circle = new(Tuning, (_, _, _) => true);
+            MeleeBody target = Target with { Capsule = capsule };
+            return [.. Enumerable.Range(0, 4).Select(index =>
+                circle.Claim(At(100 + index, index * 90f, 4f) with { Radius = 1.3f, Capsule = capsule }, target, 2d, false, 1, 1f / 60f))];
+        }
+        // Points: a ring at 1.8 m leaves room for three such bodies from these sides.
+        Assert.Equal(3, Claims(0f).Count(turn => turn.Kind == MeleeTurnKind.Slot));
+        // Capsules: the ring stands where the capsules are 1.8 m apart, 2.3 m between the feet, and all four fit.
+        MeleeTurn[] turns = Claims(.25f);
+        Assert.All(turns, turn => Assert.Equal(MeleeTurnKind.Slot, turn.Kind));
+        Assert.All(turns, turn => Assert.Equal(2.3f, Planar(turn.Point), .01f));
+    }
+
+    [Fact]
     public void A_standing_waiter_keeps_its_place_until_the_fight_moves_off_by_more_than_its_pace()
     {
         MeleeCircle circle = new(Tuning, (_, _, _) => true);
