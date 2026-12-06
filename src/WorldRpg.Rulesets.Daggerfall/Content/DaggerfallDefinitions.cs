@@ -496,6 +496,31 @@ internal sealed class DaggerfallDefinitions(DaggerfallCatalogSet catalogs, Dagge
     /// <summary>All classic cast individuals followed by all canon-seeded provincial nobles.</summary>
     internal IEnumerable<DaggerfallCastIndividualDefinition> AllCastAndNobles() =>
         People.Individuals.Values.Concat(ProvincialNobility.AllMembers);
+    /// <summary>
+    /// How far above its floor an actor stands where it is placed or spawned: a walker on it, a flyer or spectre at its
+    /// hover over it; null for one its floor does not place, a swimmer or a flyer with no hover. A template names its
+    /// movement, else its mobile does; an actor with neither is a person, who walks.
+    /// </summary>
+    internal float? StandsAboveFloor(DaggerfallActorDefinition actor)
+    {
+        ActorMovementMedium? movement = actor.TemplateId is not null ? actor.Capabilities.Movement
+            : actor.MobileId is not int mobile ? ActorMovementMedium.Ground
+            : Mobiles.Mobiles.TryGetValue(mobile, out DaggerfallMobileDefinition? definition) ? definition.Behaviour switch
+            {
+                "Flying" => ActorMovementMedium.Flying,
+                "Spectral" => ActorMovementMedium.Spectral,
+                "Aquatic" => ActorMovementMedium.Aquatic,
+                _ => ActorMovementMedium.Ground,
+            }
+            : null;
+        return movement switch
+        {
+            ActorMovementMedium.Ground => 0F,
+            ActorMovementMedium.Flying or ActorMovementMedium.Spectral when actor.Capabilities.Hover > 0F => actor.Capabilities.Hover,
+            _ => null,
+        };
+    }
+
     /// <summary>Whether an actor walks on the floor, as its mobile does; one with no mobile does not.</summary>
     internal bool Walks(DaggerfallActorDefinition actor) =>
         actor.MobileId is int mobile && Mobiles.Mobiles.TryGetValue(mobile, out DaggerfallMobileDefinition? definition) && definition.Walks;

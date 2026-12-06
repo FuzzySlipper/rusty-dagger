@@ -150,6 +150,44 @@ public sealed class DaggerfallActorRosterTests
         });
     }
 
+    [Fact]
+    public void A_walker_placed_above_its_floor_stands_on_it_a_flyer_hovers_over_it_and_one_with_none_is_reported()
+    {
+        // A dungeon's markers stand a metre above its floor; an actor left there floats until it first moves (#11459).
+        const float Floor = 12.8F;
+        using EngineTestHost host = EngineTestHost.Create(new EngineTestHostOptions());
+        host.Call(engine =>
+        {
+            DaggerfallTuning tuning = DaggerfallTuning.Defaults;
+            using SpatialMovementSystem spatial = new(engine.Spatial, engine.Content, null, tuning.Spatial);
+            using ActorsState actors = new();
+            ActorState Create(long id, float x, float y) => actors.CreateActor(id, new EntityTypeId("rat"), TestSessions.HealthyMechanics(),
+                new ActorPose(new WorldPoint(x, y, 0F), 0F), "health");
+            List<string> reported = [];
+            DaggerfallActorGrounding grounding = new(engine.Spatial, spatial, tuning.EnemyBehavior.SpawnGroundProbeLift,
+                tuning.EnemyBehavior.SpawnGroundProbeDistance, reported.Add);
+            _ = engine.Spatial.ApplyCollisionResidency(new CollisionResidencyRequest(spatial.Session,
+                new[] { new StaticMeshAsset(1, 0, 4, 0, 2) },
+                new Vector3[] { new(-20, Floor, -20), new(-20, Floor, 20), new(20, Floor, -20), new(20, Floor, 20) },
+                new Triangle[] { new(0, 1, 2), new(1, 3, 2) },
+                new[] { new StaticMeshInstance(2, 1, new Transform(Vector3.Zero, Quaternion.Identity, Vector3.One)) },
+                ReadOnlyMemory<ulong>.Empty, ReadOnlyMemory<ulong>.Empty));
+
+            ActorState walker = Create(500, 0F, Floor + 1F);
+            grounding.Ground(walker);
+            Assert.Equal(Floor, walker.Position.Y, 3);
+
+            ActorState flyer = Create(501, 2F, Floor + 2.5F);
+            grounding.Ground(flyer, above: 1.2F);
+            Assert.Equal(Floor + 1.2F, flyer.Position.Y, 3);
+
+            ActorState lost = Create(502, 100F, Floor + 1F);
+            grounding.Ground(lost);
+            Assert.Equal(Floor + 1F, lost.Position.Y, 3);
+            Assert.Contains("502", Assert.Single(reported), StringComparison.Ordinal);
+        });
+    }
+
     private static DaggerfallDynamicActorSave Saved(long id) =>
         new(id, "rat", 0f, 0f, 0f, 0f, DaggerfallStatsSaveBoundary.Capture(TestSessions.HealthyMechanics(), new EntityId((ulong)id)))
         { Level = 1, SpawnDistance = 0, Passive = false };

@@ -134,8 +134,8 @@ internal sealed partial class DaggerfallSession
             // Owners are built in dependency order, each from the owners it reads; the named state is
             // constructed once every service it names exists, so nothing reads a service before it is built.
             bool materializeActiveSite = saved?.ExteriorLocationResidency?.Loaded != false;
-            DaggerfallActorAssembly assembled = DaggerfallActorFactory.Create(_random, definitions, inputs,
-                saved is null ? null : saved.ToActorSaves(inputs.ProfileKey),
+            DaggerfallActorSaves? actorSaves = saved?.ToActorSaves(inputs.ProfileKey);
+            DaggerfallActorAssembly assembled = DaggerfallActorFactory.Create(_random, definitions, inputs, actorSaves,
                 materializeActiveSite, composition.StartPose);
             ActorsState actors = _lookedActors = assembled.Actors;
             partiallyConstructed.Add(actors);
@@ -205,7 +205,9 @@ internal sealed partial class DaggerfallSession
             _soundCover = new DaggerfallSoundCover(_spatial, _tuning.Camera.EyeHeight);
             _dungeonVisibility = new DaggerfallDungeonVisibility(_spatial, tuning.Spatial.CollisionVoxelSize);
             _grounding = new DaggerfallActorGrounding(engine.Spatial, _spatial,
-                tuning.EnemyBehavior.SpawnGroundProbeLift, tuning.EnemyBehavior.SpawnGroundProbeDistance);
+                tuning.EnemyBehavior.SpawnGroundProbeLift, tuning.EnemyBehavior.SpawnGroundProbeDistance,
+                message => engine.Diagnostics.Publish(new DiagnosticsPublishRequest(DiagnosticsSeverity.Warning, DiagnosticsDisposition.Accepted,
+                    "daggerfall.actors", "placement.no-floor", message, string.Empty)));
             partiallyConstructed.Add(_spatial);
             _contact = new ActorContact(actors, _spatial, () => assembled.PlayerControl, DaggerfallContactBody.Envelope, id => SpellTargets.IsEligible(id), this);
             Dictionary<DaggerfallWorldProfileKey, DaggerfallDungeonActionGraph> dungeonActions = [];
@@ -1927,6 +1929,9 @@ internal sealed partial class DaggerfallSession
             _sites.Load(saved?.ExteriorResidency, saved?.ExteriorLocationResidency);
             // Treasure and dungeon enemies are placed on the floor under their markers, so the site's
             // collision must be admitted first: before it, a ground probe meets nothing and they float.
+            // The start site's actors were built before it; those not restored to a saved pose settle on it now (#11459).
+            HashSet<long> restoredPoses = [.. actorSaves?.Actors.Select(save => save.EntityId) ?? []];
+            _roster.SettlePlaced(assembled.Definitions.Keys.Where(id => !restoredPoses.Contains(id)));
             ReconcilePropertyContainers();
             // A new game arrives at its start site's start like any other arrival; a restore resumes its saved pose.
             if (restore is null) _exterior.StandArrivingPlayer();

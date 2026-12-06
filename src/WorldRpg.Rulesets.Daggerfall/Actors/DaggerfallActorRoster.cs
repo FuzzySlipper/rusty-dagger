@@ -395,7 +395,7 @@ internal sealed class DaggerfallActorRoster
             _definitionsByActor.Add(durableId, spawnedDefinition);
             _dynamicActors.Add(durableId, spawnedDefinition.Id);
             registered = true;
-            if (_definitions.Walks(definition)) _grounding.Ground(actor);
+            Settle(actor, definition);
             return durableId;
         }
         catch
@@ -1739,14 +1739,33 @@ internal sealed class DaggerfallActorRoster
 
     /// <summary>
     /// Settles <paramref name="actor"/>, brought into the scene off the travel map beside the player, onto the floor where
-    /// it was placed (#11212): a walker, or a person, who has no mobile and walks. Flyers, spectres and swimmers keep their
-    /// height. While the scene's floor is still on its way, it settles once the floor is live.
+    /// it was placed (#11212), as any placement is (<see cref="Settle"/>); one of no known definition walks. While the
+    /// scene's floor is still on its way, it settles once the floor is live.
     /// </summary>
     internal void SettleArrived(ActorState actor)
     {
-        if (!_definitionsByActor.TryGetValue(actor.DurableId, out DaggerfallActorDefinition? definition)
-            || definition.MobileId is null || _definitions.Walks(definition))
-            _grounding.Ground(actor);
+        if (_definitionsByActor.TryGetValue(actor.DurableId, out DaggerfallActorDefinition? definition)) Settle(actor, definition);
+        else _grounding.Ground(actor);
+    }
+
+    /// <summary>
+    /// Settles the start site's placed actors, built before its collision was, onto it (#11459), each as any placement is
+    /// (<see cref="Settle"/>). One restored from a save is not among them: it keeps the pose it was saved at.
+    /// </summary>
+    internal void SettlePlaced(IEnumerable<long> placed)
+    {
+        foreach (long id in placed)
+            if (_actors.TryGet(id, out ActorState? actor) && _definitionsByActor.TryGetValue(id, out DaggerfallActorDefinition? definition))
+                Settle(actor, definition);
+    }
+
+    /// <summary>
+    /// Places a new actor over its floor as its movement has it stand (<see cref="DaggerfallDefinitions.StandsAboveFloor"/>):
+    /// a walker on it, a hovering flyer at its hover; a swimmer and a flyer with no hover keep the height they were put at.
+    /// </summary>
+    private void Settle(ActorState actor, DaggerfallActorDefinition definition)
+    {
+        if (_definitions.StandsAboveFloor(definition) is float above) _grounding.Ground(actor, above);
     }
 
     /// <summary>
@@ -1915,7 +1934,7 @@ internal sealed class DaggerfallActorRoster
         actor.Actor.Add(new ActorOriginComponent(entry.Origin, profilePose, headingRadians));
         _definitionsByActor[durableId] = spawnedDefinition;
         _dynamicActors[durableId] = spawnedDefinition.Id;
-        if (_definitions.Walks(baseDefinition)) _grounding.Ground(actor);
+        Settle(actor, baseDefinition);
         return actor;
     }
 
@@ -2422,7 +2441,7 @@ internal sealed class DaggerfallActorRoster
             ActorState actor = DaggerfallActorFactory.CreateAuthoredActor(_random, _mechanics, _definitions, _actors, _inventoryStore,
                 _actorInventories.ItemDefinitions, _itemInstances, placement, prior, destination.ProfileKey);
             if (prior is not null) actor.ApplyPose(new ActorPose(new WorldPoint(prior.X, prior.Y, prior.Z), prior.HeadingRadians));
-            else if (_definitions.Walks(definition)) _grounding.Ground(actor);
+            else Settle(actor, definition);
             _definitionsByActor.Add(actor.DurableId, definition);
             if (restoreAuthoredAppearance && definition.MobileId is int authoredMobile)
             {
@@ -2694,14 +2713,18 @@ internal sealed class DaggerfallActorRoster
 }
 
 /// <summary>
-/// Settles a placed or spawned actor onto the floor below its authored marker through the Engine's
-/// own spatial ray query. Every actor whose mobile walks is settled (<see cref="DaggerfallDefinitions.Walks"/>);
-/// flyers, spectres and swimmers keep the height they were placed at. A point placed under the open ground of an
-/// exterior (a height guessed before the ground streamed in) is looked down from that ground, so the ray finds it.
+/// Settles a placed or spawned actor onto the floor below its marker through the Engine's own spatial ray query, raised
+/// by how far above it the actor stands (<see cref="DaggerfallDefinitions.StandsAboveFloor"/>: a walker on it, a
+/// hovering flyer at its hover); a marker stands about a metre over a dungeon's floor, and an idle actor is never stepped,
+/// so one left there floats (#11459). A placement with no floor within reach below stays where it was put and is
+/// reported. A point placed under the open ground of an exterior (a height guessed before the ground streamed in) is
+/// looked down from that ground, so the ray finds it.
 /// </summary>
-internal sealed class DaggerfallActorGrounding(ISpatialService spatialService, SpatialMovementSystem spatial, float probeLift, double probeDistance)
+/// <param name="unplaced">Told of each placement no floor was found under, in words.</param>
+internal sealed class DaggerfallActorGrounding(ISpatialService spatialService, SpatialMovementSystem spatial, float probeLift, double probeDistance,
+    Action<string>? unplaced = null)
 {
-    private readonly List<(long Id, ActorState Actor)> _awaitingFloor = [];
+    private readonly List<(long Id, ActorState Actor, float Above)> _awaitingFloor = [];
 
     /// <summary>
     /// Whether the floor under newly placed actors may still be on its way: a staged site change has collision held or
@@ -2712,16 +2735,20 @@ internal sealed class DaggerfallActorGrounding(ISpatialService spatialService, S
     /// <summary>The height of the active exterior's open ground under a point, or null where there is none (#11212).</summary>
     internal Func<WorldPoint, float?> TerrainHeight { get; set; } = static _ => null;
 
-    internal void Ground(ActorState actor)
+    /// <summary>Places <paramref name="actor"/> <paramref name="above"/> metres over the floor under it, once that floor is live.</summary>
+    internal void Ground(ActorState actor, float above = 0F)
     {
         if (FloorPending())
         {
-            _awaitingFloor.Add((actor.DurableId, actor));
+            _awaitingFloor.Add((actor.DurableId, actor, above));
             return;
         }
         // RDB marker heights are probe origins, not floor contacts. Unlike DFU's centered
         // capsule, our navigation pose is the sprite's base.
-        actor.ApplyPose(new ActorPose(GroundPosition(actor.Position), actor.HeadingYawRadians));
+        if (FloorUnder(actor.Position, probeDistance) is { } floor)
+            actor.ApplyPose(new ActorPose(floor with { Y = floor.Y + above }, actor.HeadingYawRadians));
+        else
+            unplaced?.Invoke($"Actor {actor.DurableId} placed at {actor.Position} has no floor within {probeDistance} m below it and stays there.");
     }
 
     /// <summary>
@@ -2731,10 +2758,10 @@ internal sealed class DaggerfallActorGrounding(ISpatialService spatialService, S
     /// </summary>
     internal void GroundAwaiting(ActorsState actors)
     {
-        (long Id, ActorState Actor)[] awaiting = [.. _awaitingFloor];
+        (long Id, ActorState Actor, float Above)[] awaiting = [.. _awaitingFloor];
         _awaitingFloor.Clear();
-        foreach ((long id, ActorState actor) in awaiting)
-            if (actors.TryGet(id, out ActorState live) && live.Actor.Entity == actor.Actor.Entity) Ground(actor);
+        foreach ((long id, ActorState actor, float above) in awaiting)
+            if (actors.TryGet(id, out ActorState live) && live.Actor.Entity == actor.Actor.Entity) Ground(actor, above);
     }
 
     /// <summary>
@@ -2746,15 +2773,22 @@ internal sealed class DaggerfallActorGrounding(ISpatialService spatialService, S
     /// <summary>The floor under a thing that falls to rest: a dropped pile, a treasure marker, or a corpse.</summary>
     internal WorldPoint RestingPosition(WorldPoint position) => GroundPosition(position, FallDistance);
 
-    internal WorldPoint GroundPosition(WorldPoint position, double? maximumDistance = null)
+    internal WorldPoint GroundPosition(WorldPoint position, double? maximumDistance = null) =>
+        FloorUnder(position, maximumDistance ?? probeDistance) ?? Above(position);
+
+    /// <summary>The floor within <paramref name="distance"/> below a point, looked for from the open ground over it if any; null with none.</summary>
+    private WorldPoint? FloorUnder(WorldPoint position, double distance)
     {
-        WorldPoint above = TerrainHeight(position) is float ground && ground > position.Y ? position with { Y = ground } : position;
         SpatialHit floor = spatialService.CastRay(new SpatialRaycastRequest(
             spatial.Session,
-            above.ToVector() + Vector3.UnitY * probeLift,
+            Above(position).ToVector() + Vector3.UnitY * probeLift,
             -Vector3.UnitY,
-            maximumDistance ?? probeDistance,
+            distance,
             new SpatialQueryFilter(uint.MaxValue, uint.MaxValue), default, default, default));
-        return floor.Present && !floor.StartSolid && floor.Normal.Y > 0f ? WorldPoint.From(floor.Point) : above;
+        return floor.Present && !floor.StartSolid && floor.Normal.Y > 0f ? WorldPoint.From(floor.Point) : null;
     }
+
+    /// <summary>A point, or the open ground over it where an exterior's ground stands above it.</summary>
+    private WorldPoint Above(WorldPoint position) =>
+        TerrainHeight(position) is float ground && ground > position.Y ? position with { Y = ground } : position;
 }
