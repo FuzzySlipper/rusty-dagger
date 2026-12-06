@@ -54,7 +54,8 @@ internal sealed class DaggerfallNavigationOverlay(ISpatialService engine, Spatia
 
     /// <summary>
     /// The cells about the player from one spatial map read, a map cell to a grid column, and each link to the east or
-    /// south neighbour whose floor is within a step that static collision crosses at body height.
+    /// south neighbour whose floor is within a step that static collision crosses at body height and the grid joins
+    /// directly all the same.
     /// </summary>
     private void ReadCells(Vector3 feet, NavigationGridInfo grid)
     {
@@ -76,7 +77,7 @@ internal sealed class DaggerfallNavigationOverlay(ISpatialService engine, Spatia
             foreach ((int nextColumn, int nextRow) in new[] { (column + 1, row), (column, row + 1) })
             {
                 if (nextColumn >= across || nextRow >= across || Floor(nextColumn, nextRow) is not { } next || MathF.Abs(next.Y - at.Y) > step) continue;
-                if (!CrossesCollision(at, next)) continue;
+                if (!CrossesCollision(at, next) || !Linked(grid.GridId, at, next)) continue;
                 crossing++;
                 Vector3 lift = Vector3.UnitY * PathLift;
                 _cells.Add(OverlayItem.Segment(OverlayPlace.World, at + lift, next + lift, Ink.Refused, onTop: true));
@@ -94,6 +95,19 @@ internal sealed class DaggerfallNavigationOverlay(ISpatialService engine, Spatia
             return new((float)(origin.X + (column + .5) * size), (float)y, (float)(origin.Z + (row + .5) * size));
         }
     }
+
+    /// <summary>
+    /// Whether the grid joins two neighbouring floors directly, not around what stands between them: its route from one
+    /// to the other is reached in at most two cells.
+    /// </summary>
+    private bool Linked(ulong grid, Vector3 first, Vector3 second)
+    {
+        NavigationStepResult route = engine.EvaluateNavigationStep(new NavigationStepRequest(spatial.Session, first, second, 1F, LinkVisited, grid));
+        return route.Outcome == NavigationPathOutcome.Reached && route.Path.Length <= 2;
+    }
+
+    /// <summary>How many cells the check that the grid joins two neighbours directly may visit.</summary>
+    private const uint LinkVisited = 8;
 
     /// <summary>Whether the scene's static collision stands between two neighbouring floors at any of the body heights.</summary>
     private bool CrossesCollision(Vector3 first, Vector3 second)
