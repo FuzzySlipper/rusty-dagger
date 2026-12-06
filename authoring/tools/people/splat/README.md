@@ -94,6 +94,13 @@ approval** on that view (`concept_cli.py unapprove SUBJECT --view back`); re-app
   0.857, one face where the turned bake had two (eyes still soft); published as npc-018-bound-sizes-playable-20261205-r01. Test
   record and scripts: npc-018 `01-concept/wip/square/NOTES.md`; the turned run is in `archive/turned-20261204/`. For a turned
   painting that smears, square the front before trying guide changes, and check guide changes as 640 px clips first.
+- *npc-019 (Nulfaga, 2026-12-06), the first static NPC on the Studio rusty-human guide through `static-npc guide`*: front
+  squared by the same Qwen edit, a painted back, magenta backdrop, npc.json `rusty_human` with `guide_surface: mannequin`
+  and the arms posed by hand (`fit: false`), plus a face ring (`extra_ring face:-5,20:8:0.39`) and face share 0.35.
+  Outline IoU 0.912 mesh / 0.929 splat; the face is sharp and single (eyes, wrinkles, mouth legible), the best static NPC face
+  so far. Flaws: a dark tuft at the crown parting, dark spikes under the hem (seen only from below). Shipped on Patch's
+  "Ship her" (32k-face-share-cleaned). Test record: npc-019 `01-concept/wip/square/NOTES.md`, `bound-face-019-vs-018.png`.
+  For the next static NPC: square front, mannequin-surface rusty-human guide with arms down, face ring on.
 
 It no longer runs the old fast route (`puppet-studio splat adopt/prep/bake/export`: r0 bake and distil, "very blurry",
 2026-11-22). Folders made by it show read-only, and its bake refuses the GPU lab.
