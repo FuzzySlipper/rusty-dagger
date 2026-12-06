@@ -469,6 +469,27 @@ public sealed class ActorNavigationCoordinator
         grid)).Outcome is not (NavigationPathOutcome.StartNotWalkable or NavigationPathOutcome.GoalNotWalkable or NavigationPathOutcome.ProjectionUnavailable);
 
     /// <summary>
+    /// Whether a body of a radius may stand at <paramref name="place"/> and strike one standing at <paramref name="from"/>
+    /// (a melee circle's slot, #11470): ground the grid holding <paramref name="from"/> admits, with no wall between
+    /// them, and room for the body either side of the line between them. Off every grid, only the walls count.
+    /// </summary>
+    public bool Reaches(Vector3 from, Vector3 place, float radius)
+    {
+        CharacterShapeConfig shape = _characterControllerConfig.Shape;
+        foreach (ulong grid in _grids())
+        {
+            if (!Holds(grid, from)) continue;
+            if (!Admits(grid, place with { Y = from.Y })) return false;
+            break;
+        }
+        if (Walled(shape, from, place)) return false;
+        Vector3 way = (place - from) with { Y = 0f };
+        if (way.LengthSquared() < .000001f) return true;
+        Vector3 across = Vector3.Normalize(new Vector3(-way.Z, 0f, way.X)) * radius;
+        return !Walled(shape, place, place + across) && !Walled(shape, place, place - across);
+    }
+
+    /// <summary>
     /// Whether the grid lets a walker stand at a point: a cell it holds and its traversal overlay allows, so no crowd
     /// pushes a walker into a cell refused to it (a shut door's), where it would be stranded.
     /// </summary>

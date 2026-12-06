@@ -1,4 +1,5 @@
 using System.Text.Json;
+using WorldRpg.Kit.Ai;
 
 namespace WorldRpg.Rulesets.Daggerfall;
 
@@ -21,11 +22,16 @@ internal sealed record DaggerfallEnemyBehaviorTuning(
     internal DaggerfallPursuitManeuverTuning Maneuvers { get; init; } = DaggerfallPursuitManeuverTuning.Default;
     /// <summary>The scored tactics' rule numbers.</summary>
     internal DaggerfallEnemyTacticTuning Tactics { get; init; } = DaggerfallEnemyTacticTuning.Default;
+    /// <summary>The melee circle each melee target keeps: how many slots, the room about them and the waiting ring (#11470).</summary>
+    internal MeleeCircleTuning MeleeCircle { get; init; } = DefaultMeleeCircle;
+
+    internal static MeleeCircleTuning DefaultMeleeCircle { get; } = new(4, .1f, .5f, 2f, .75f, 4f);
 
     internal DaggerfallEnemyBehaviorTuning Validate()
     {
         Maneuvers.Validate();
         Tactics.Validate();
+        MeleeCircle.Validate();
         if (!double.IsFinite(DetectionDistance) || DetectionDistance <= 0d) throw new ArgumentOutOfRangeException(nameof(DetectionDistance));
         if (!float.IsFinite(ChaseSpeedUnitsPerSecond) || ChaseSpeedUnitsPerSecond <= 0f) throw new ArgumentOutOfRangeException(nameof(ChaseSpeedUnitsPerSecond));
         if (!float.IsFinite(SpawnGroundProbeLift) || SpawnGroundProbeLift < 0f) throw new ArgumentOutOfRangeException(nameof(SpawnGroundProbeLift));
@@ -60,8 +66,17 @@ internal sealed record DaggerfallEnemyBehaviorTuning(
                 maneuvers.GetProperty("searchDistance").GetSingle(),
                 maneuvers.GetProperty("searchStep").GetSingle()),
             Tactics = DaggerfallEnemyTacticTuning.Read(section.GetProperty("tactics")),
+            MeleeCircle = ReadMeleeCircle(section.GetProperty("meleeCircle")),
         }.Validate();
     }
+
+    private static MeleeCircleTuning ReadMeleeCircle(JsonElement circle) => new(
+        circle.GetProperty("slots").GetInt32(),
+        circle.GetProperty("gap").GetSingle(),
+        circle.GetProperty("waitMargin").GetSingle(),
+        circle.GetProperty("approach").GetSingle(),
+        circle.GetProperty("keepPace").GetSingle(),
+        circle.GetProperty("patienceSeconds").GetSingle());
 }
 
 /// <summary>EnemyMotor's default enhanced combat decisions and bounded last-position search.</summary>

@@ -30,6 +30,8 @@ internal sealed class DaggerfallEnemyBehaviorModule
     private readonly ActorsState _actors;
     private readonly ActorNavigationCoordinator _navigation;
     private readonly PursuitCoordinator<IProductFact> _pursuit;
+    /// <summary>The melee circle every melee target keeps, which melee enemies take turns in (#11470).</summary>
+    internal MeleeCircle MeleeCircle { get; }
     private readonly Func<long, long, DaggerfallEnemyPerceptionContext?> _contextProvider;
     private readonly Action<DaggerfallSkillUse> _recordSkillUse;
     /// <summary>
@@ -77,7 +79,8 @@ internal sealed class DaggerfallEnemyBehaviorModule
         Func<long, bool>? canOpenDoors = null,
         Func<ActorState, bool>? openBlockedDoor = null, Func<long, bool>? questRestrained = null, Func<long, long, double, (double Reach, bool Ranged)?>? attackAtDistance = null,
         ActorReactions? reactions = null, Func<long>? gameMinute = null, IActorSight? sight = null,
-        DaggerfallFlyerPerches? perches = null, Func<ReadOnlyMemory<SpatialEntityCollider>>? occluders = null)
+        DaggerfallFlyerPerches? perches = null, Func<ReadOnlyMemory<SpatialEntityCollider>>? occluders = null,
+        Func<long, float>? bodyRadius = null)
     {
         _perches = perches;
         _gameMinute = gameMinute ?? (() => 0L);
@@ -103,7 +106,10 @@ internal sealed class DaggerfallEnemyBehaviorModule
         double minimumFacingCosine = DaggerfallPerceptionQueryDefaults.MinimumFacingCosine;
         _pursuitTuning = new PursuitTuning(detectionDistance, minimumFacingCosine, admitted.ChaseSpeedUnitsPerSecond, admitted.NavigationMaximumVisited).Validate();
         _perceptionOptions = new PursuitPerceptionOptions(DaggerfallPerceptionPaging.FirstPairCursor, DaggerfallPerceptionPaging.CompleteQueryPageSize).Validate();
-        _pursuit = new PursuitCoordinator<IProductFact>(new DaggerfallEnemyPerceptionService(perception, Filter), spatial, navigation, combat, sight, occluders);
+        // Melee attackers take turns in their target's circle; a slot stands where the grid lets a body strike from.
+        MeleeCircle = new MeleeCircle(admitted.MeleeCircle, navigation.Reaches);
+        _pursuit = new PursuitCoordinator<IProductFact>(new DaggerfallEnemyPerceptionService(perception, Filter), spatial, navigation, combat, sight, occluders,
+            MeleeCircle, bodyRadius);
         _wander = new ActorWanderCoordinator(navigation);
         _navigation = navigation;
     }
@@ -193,6 +199,8 @@ internal sealed class DaggerfallEnemyBehaviorModule
         {
             HoverHeight = hover,
             Perched = perched && hover > 0F,
+            // A walker that fights hand to hand takes its turn in its target's melee circle; a caster keeps its distance.
+            MeleeSlot = mode == ActorNavigationMode.Ground && !definitions.EnemySpells.IsCaster(actor),
         };
 
     }
@@ -634,7 +642,8 @@ internal sealed class DaggerfallEnemyBehaviorModule
         if (!choice.Strike)
             _gates?.Add(new("attack", "physical", DaggerfallGateOutcome.Refused, "not-chosen"));
         else if (!pursuit.AttackEligible)
-            _gates?.Add(new("attack", "physical", DaggerfallGateOutcome.Refused, IneligibleReason(), MotorValues()));
+            _gates?.Add(new("attack", "physical", DaggerfallGateOutcome.Refused,
+                pursuit.MeleeTurn is { Kind: MeleeTurnKind.Wait } ? "waiting-for-a-slot" : IneligibleReason(), MotorValues()));
         else if (actionAlreadyAdmitted)
             _gates?.Add(new("attack", "physical", DaggerfallGateOutcome.Refused, "action-taken-this-update"));
         else if (grounded)
@@ -714,8 +723,9 @@ internal sealed class DaggerfallEnemyBehaviorModule
     private PursuitPolicy SelectMotorPolicy(ActorState actor, IDaggerfallEnemyTactic tactic, PursuitTarget target, PursuitObservation observation,
         ulong generation, ulong step, float deltaSeconds)
     {
+        (double Reach, bool Ranged)? attack = _attackAtDistance?.Invoke(actor.DurableId, target.DurableId, observation.Distance);
         PursuitPolicy chosen = tactic.Move(new(actor, target, observation, SensesOf(actor.DurableId, target.DurableId),
-            _attackAtDistance?.Invoke(actor.DurableId, target.DurableId, observation.Distance), _motorContext(actor.DurableId, target.DurableId),
+            attack, _motorContext(actor.DurableId, target.DurableId),
             _movementPolicy(actor.DurableId), MaySearch: !IsPacified(actor.DurableId), Lane(actor, target), generation, step, deltaSeconds)
         {
             Health = HealthOf(actor.Stats),
@@ -726,6 +736,8 @@ internal sealed class DaggerfallEnemyBehaviorModule
                 .Select(other => _actors.Get(other.ActorId).Position)],
             GameMinute = _gameMinute(),
         }, _gates);
+        // Only a melee swing waits its turn in the circle: an archer drawing its bow at this distance shoots past it.
+        chosen = chosen with { MeleeSlot = _movementPolicy(actor.DurableId).MeleeSlot && attack is not { Ranged: true } };
         if (Overrides.ForcedState(actor.DurableId) is { } forced)
         {
             chosen = Force(chosen, forced, Senses(actor).Motor.StrafeDirection);
@@ -875,6 +887,7 @@ internal sealed class DaggerfallEnemyBehaviorModule
         PursuitState.Unloaded => EnemyBehaviorState.Unloaded,
         PursuitState.Dead => EnemyBehaviorState.Dead,
         PursuitState.Flee => EnemyBehaviorState.Flee,
+        PursuitState.Wait => EnemyBehaviorState.Wait,
         _ => throw new InvalidOperationException($"Unknown Daggerfall enemy behavior state '{value}'."),
     };
 }

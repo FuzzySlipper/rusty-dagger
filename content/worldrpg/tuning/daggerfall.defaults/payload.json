@@ -697,6 +697,14 @@
     "navigationMaximumVisited": 1024,
     "spawnGroundProbeLift": 0.2,
     "spawnGroundProbeDistance": 3.0,
+    "meleeCircle": {
+      "slots": 4,
+      "gap": 0.1,
+      "waitMargin": 0.5,
+      "approach": 2.0,
+      "keepPace": 0.75,
+      "patienceSeconds": 4.0
+    },
     "maneuvers": {
       "retreatDistance": 2.5,
       "strafeDistance": 1.5,

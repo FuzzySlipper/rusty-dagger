@@ -507,8 +507,7 @@ internal sealed partial class DaggerfallSession
                 () => IndoorNavigation.Grids(WildNavigation.Grids(_sites.Projection.Inputs.Geometry.NavigationGridId)), WildNavigation.WalkerOffEveryGrid,
                 actor => BodyCapsule(authored.GetValueOrDefault(actor.DurableId)),                     // Actors: a small body walks in its own capsule
                 () => actors.All,                                                                      // Actors: walkers keep their bodies apart
-                actor => authored.GetValueOrDefault(actor.DurableId)?.Capabilities.Body is { } body    // Actors: as wide as each authored body
-                    ? MathF.Min(body.HalfWidth, body.HalfDepth) : null);
+                actor => BodyRadius(authored.GetValueOrDefault(actor.DurableId)));                     // Actors: as wide as each authored body
             Navigation = navigation;
             _reactions = new ActorReactions(navigation);
             Traps = new DaggerfallTraps(_tuning.Hazards, actors, _reactions, () => assembled.PlayerControl.Position,
@@ -575,7 +574,8 @@ internal sealed partial class DaggerfallSession
                     perches.Perched(id)),
                 canOpenDoors: id => DaggerfallEnemyBehaviorModule.CanOpenDoors(id, authored, definitions),
                 openBlockedDoor: actor => _doors.TryOpenForEnemy(actor.Position), questRestrained: id => QuestFoes.Restrained(id), attackAtDistance: _combat.EnemyAttackAtDistance,
-                gameMinute: () => _time.Calendar.MinuteNumber, sight: sight, perches: perches, occluders: () => _doors.ShutOccluders());
+                gameMinute: () => _time.Calendar.MinuteNumber, sight: sight, perches: perches, occluders: () => _doors.ShutOccluders(),
+                bodyRadius: id => BodyRadius(authored.GetValueOrDefault(id)));                     // Actors: each melee body's room in the circle
             HashSet<ulong> authoredEntityIds = DaggerfallActorFactory.AdmittedAuthoredEntityIds(inputs, playerDefinition.Loadout);
             if (restore is null)
             {
@@ -2273,6 +2273,10 @@ internal sealed partial class DaggerfallSession
         .Where(actor => actor.MobileId == mobileId)
         .OrderBy(actor => actor.Id.Value, StringComparer.Ordinal)
         .FirstOrDefault()?.Id.Value;
+
+    /// <summary>How far an actor's body reaches about its feet across the floor: its authored body's, else the shared capsule's.</summary>
+    private float BodyRadius(DaggerfallActorDefinition? actor) => actor?.Capabilities.Body is { } body
+        ? MathF.Min(body.HalfWidth, body.HalfDepth) : _spatial.CurrentController.Shape.Radius;
 
     private CharacterShapeConfig? BodyCapsule(DaggerfallActorDefinition? actor) =>
         DaggerfallActorCapsule.For(actor?.Capabilities.Body, _spatial.CurrentController.Shape);

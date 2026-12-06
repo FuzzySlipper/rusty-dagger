@@ -21,6 +21,8 @@ public enum PursuitState
     Dead,
     /// <summary>Running to a ruleset-chosen destination away from the target, whether or not it is in sight.</summary>
     Flee,
+    /// <summary>Standing on its target's waiting ring, facing the fight, until the melee circle gives it a slot (#11470).</summary>
+    Wait,
 }
 
 /// <summary>Ruleset policy for an actor's movement medium and close-range maneuvers.</summary>
@@ -57,6 +59,11 @@ public readonly record struct PursuitPolicy(
     public float HoverHeight { get; init; }
     /// <summary>Whether a hovering flyer has landed: while it waits it holds its own floor instead of its hover height.</summary>
     public bool Perched { get; init; }
+    /// <summary>
+    /// Whether this is a melee attacker that takes a slot in its target's <see cref="MeleeCircle"/> to close in and
+    /// strike (#11470); ranged attackers and casters don't.
+    /// </summary>
+    public bool MeleeSlot { get; init; }
 
     public PursuitPolicy Validate()
     {
@@ -208,6 +215,8 @@ public sealed record PursuitEvidence(
     NavigationStepResult? Navigation)
 {
     public bool AttackEligible { get; init; }
+    /// <summary>Its turn in its target's melee circle, when it took part in one this update.</summary>
+    public MeleeTurn? MeleeTurn { get; init; }
 }
 
 /// <summary>The current observation given to the explicitly composed maneuver policy.</summary>
@@ -226,19 +235,27 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
     private readonly IAttackCapabilities<TFact> _attacks;
     private readonly IActorSight _sight;
     private readonly Func<ReadOnlyMemory<SpatialEntityCollider>> _occluders;
+    private readonly MeleeCircle? _circle;
+    private readonly Func<long, float> _bodyRadius;
 
     /// <param name="sight">Where the pursuer looks from and the target is looked at; the poses themselves by default.</param>
     /// <param name="occluders">
     /// What blocks sight beside the scene's own collision, such as a shut door the scene does not hold; nothing by default.
     /// </param>
+    /// <param name="circle">The melee circle a <see cref="PursuitPolicy.MeleeSlot"/> attacker takes its turn in; none, no turns.</param>
+    /// <param name="bodyRadius">How far a body reaches about its feet, by durable id, for the circle; none, the character capsule's.</param>
     public PursuitCoordinator(
         IPerceptionService perception,
         SpatialMovementSystem spatial,
         ActorNavigationCoordinator navigation,
         IAttackCapabilities<TFact> attacks,
         IActorSight? sight = null,
-        Func<ReadOnlyMemory<SpatialEntityCollider>>? occluders = null)
+        Func<ReadOnlyMemory<SpatialEntityCollider>>? occluders = null,
+        MeleeCircle? circle = null,
+        Func<long, float>? bodyRadius = null)
     {
+        _circle = circle;
+        _bodyRadius = bodyRadius ?? (_ => spatial.CurrentController.Shape.Radius);
         _sight = sight ?? PoseSight.Instance;
         _occluders = occluders ?? (() => ReadOnlyMemory<SpatialEntityCollider>.Empty);
         _perception = perception ?? throw new ArgumentNullException(nameof(perception));
@@ -291,6 +308,7 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
         NavigationStepResult? navigation = null;
         PursuitState desired;
         bool attackEligible = false;
+        MeleeTurn? turn = null;
         if (actor.IsDefeated)
         {
             desired = PursuitState.Dead;
@@ -328,11 +346,33 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
                 : policy.Maneuver == PursuitState.Retreat && policy.CanRetreat ? PursuitState.Retreat
                 : policy.Maneuver == PursuitState.Strafe && policy.CanStrafe ? PursuitState.Strafe
                 : attackEligible ? PursuitState.Attack : policy.Maneuver == PursuitState.Idle ? PursuitState.Idle : PursuitState.Chase;
+            // A melee attacker near its target takes its turn in the target's circle: without a slot it neither closes in
+            // nor strikes, but keeps to its place on the waiting ring, standing there facing the fight once it arrives.
+            WorldPoint? waitPlace = null, slotPlace = null;
+            if (_circle is not null && policy.MeleeSlot && observed && reach is double meleeReach
+                && desired is PursuitState.Chase or PursuitState.Attack or PursuitState.Strafe or PursuitState.Retreat)
+            {
+                turn = _circle.Claim(new(actor.DurableId, actor.Position.ToVector(), _bodyRadius(actor.DurableId)),
+                    new(target.DurableId, target.Position.ToVector(), _bodyRadius(target.DurableId)), meleeReach,
+                    visible && pair.Distance <= meleeReach, simulationStep, deltaSeconds);
+                // A holder closes in on its own slot, around the others, rather than straight for the target behind them.
+                if (turn is { Kind: MeleeTurnKind.Slot } slot) slotPlace = WorldPoint.From(slot.Point);
+                else if (turn is { Kind: MeleeTurnKind.Wait } wait)
+                {
+                    attackEligible = false;
+                    if (wait.Standing) desired = PursuitState.Wait;
+                    else
+                    {
+                        desired = PursuitState.Chase;
+                        waitPlace = WorldPoint.From(wait.Point);
+                    }
+                }
+            }
             // A hovering flyer's goal rides its hover height above the floor under where it heads.
             bool hovers = policy.NavigationMode == ActorNavigationMode.Flying && policy.HoverHeight > 0f;
             if (desired is PursuitState.Chase or PursuitState.Search or PursuitState.Retreat or PursuitState.Strafe or PursuitState.Flee)
             {
-                WorldPoint destination = fleeing ? policy.Destination!.Value : search ?? target.Position;
+                WorldPoint destination = fleeing ? policy.Destination!.Value : waitPlace ?? slotPlace ?? search ?? target.Position;
                 if (hovers && FloorUnder(destination) is float floor) destination = destination with { Y = floor + policy.HoverHeight };
                 // Backing off or circling keeps the actor's own height, a hovering flyer's the height it holds.
                 float keptHeight = hovers ? destination.Y : actor.Position.Y;
@@ -362,12 +402,21 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
                         navigationTarget = new(next.X, keptHeight, next.Z);
                     }
                 }
+                Vector3 before = actor.Position.ToVector();
+                float stride = checked(tuning.ChaseSpeedUnitsPerSecond * deltaSeconds * policy.SpeedMultiplier);
                 navigation = _navigation.Evaluate(actor, new ActorNavigationRequest(
                     navigationTarget,
-                    checked(tuning.ChaseSpeedUnitsPerSecond * deltaSeconds * policy.SpeedMultiplier),
+                    stride,
                     tuning.NavigationMaximumVisited,
                     policy.NavigationMode,
                     deltaSeconds));
+                // A waiter that comes no nearer its place, queued behind others, waits where it stood, facing the fight,
+                // rather than be slid about by the bodies in its way.
+                if (waitPlace is { } place && Planar(before - place.ToVector()) - Planar(actor.Position.ToVector() - place.ToVector()) < stride * QueuedShare)
+                {
+                    desired = PursuitState.Wait;
+                    actor.ApplyPose(new(WorldPoint.From(before), ActorHeading.Yaw(target.Position.ToVector() - before)));
+                }
                 if (navigation.Value.Outcome == NavigationPathOutcome.Reached)
                 {
                     memory.RecordNavigationSuccess();
@@ -386,7 +435,12 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
             {
                 navigation = HoldHeight(actor, tuning, policy, desired, deltaSeconds);
             }
+            else if (desired == PursuitState.Wait)
+            {
+                actor.ApplyPose(new(actor.Position, ActorHeading.Yaw(target.Position.ToVector() - actor.Position.ToVector())));
+            }
         }
+        if (turn is null) _circle?.Release(actor.DurableId);
 
         PursuitState previous = memory.TransitionTo(desired);
         if (desired is PursuitState.Dead or PursuitState.Unloaded) memory.ForgetTarget();
@@ -397,7 +451,7 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
         }
         else
             _attacks.InterruptPendingAttack(actor.DurableId, generation);
-        return new PursuitEvidence(previous, desired, visibility, navigation) { AttackEligible = attackEligible };
+        return new PursuitEvidence(previous, desired, visibility, navigation) { AttackEligible = attackEligible, MeleeTurn = turn };
     }
 
     /// <summary>
@@ -440,6 +494,11 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
     /// <summary>The height over its own floor a hovering flyer holds while it waits or strikes: none while it waits perched.</summary>
     private static float Held(PursuitPolicy policy, PursuitState desired) =>
         policy.Perched && desired == PursuitState.Idle ? 0f : policy.HoverHeight;
+
+    private static float Planar(Vector3 way) => new Vector2(way.X, way.Z).Length();
+
+    /// <summary>The least share of its step a waiter must come nearer its place to count as on its way rather than queued.</summary>
+    private const float QueuedShare = .25f;
 
     /// <summary>How far above its floor a perched flyer settles onto it rather than flying down.</summary>
     private const float PerchSettle = .25f;
