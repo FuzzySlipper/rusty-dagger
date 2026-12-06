@@ -15,9 +15,10 @@ export type LootAction =
 
 /**
  * A corpse, chest or pile beside the player's pack on the two-pane transfer layout. Take moves a
- * row (a chosen part of a stack), Take All moves everything; each claims the revision shown.
+ * row (a chosen part of a stack), Take all moves everything; each claims the revision shown. Take all
+ * is the panel's own button, set with Exit and Back at the window's foot.
  */
-export function mountLoot(root: HTMLElement, claim: (action: LootAction) => void): {
+export function mountLoot(root: HTMLElement, takeAll: HTMLButtonElement, claim: (action: LootAction) => void): {
   update(value: LootProjection | null, inventory?: InventoryProjection | null): void; refresh(): void; dispose(): void;
 } {
   const shell = document.createElement('section');
@@ -34,15 +35,17 @@ export function mountLoot(root: HTMLElement, claim: (action: LootAction) => void
       if (side === 'source' && current !== null)
         claim({ action: 'loot-take', container: current.container, revision: current.revision, item: key, amount });
     },
-    takeAll() {
-      if (current !== null) claim({ action: 'loot-take-all', container: current.container, revision: current.revision });
-    },
   });
+  const onTakeAll = (): void => {
+    if (current !== null && !takeAll.disabled) claim({ action: 'loot-take-all', container: current.container, revision: current.revision });
+  };
+  takeAll.addEventListener('click', onTakeAll);
   shell.append(status);
   let pack: InventoryProjection | null = null;
 
   const render = (): void => {
     // The frame and its buttons are the skin's (skin.css), so a hidden panel has nothing to paint.
+    takeAll.disabled = current === null || current.items.length === 0;
     if (current === null) { transfer.update(null); return; }
     heading.textContent = current.title;
     status.textContent = current.message;
@@ -50,7 +53,6 @@ export function mountLoot(root: HTMLElement, claim: (action: LootAction) => void
       source: { title: 'Contents', empty: 'Nothing left to take.', rows: current.items.map(item => inventoryTransferRow(item, 'Take')) },
       pack: { title: 'Your pack', empty: 'Your pack is empty.',
         rows: (pack?.items ?? []).filter(item => item.equippedSlots.length === 0).map(item => inventoryTransferRow(item, null)) },
-      takeAll: 'Take all',
       encumbrance: pack?.encumbrance ?? null,
     });
   };
@@ -61,6 +63,6 @@ export function mountLoot(root: HTMLElement, claim: (action: LootAction) => void
       render();
     },
     refresh() { transfer.refresh(); },
-    dispose(): void { transfer.dispose(); shell.remove(); },
+    dispose(): void { takeAll.removeEventListener('click', onTakeAll); transfer.dispose(); shell.remove(); },
   };
 }

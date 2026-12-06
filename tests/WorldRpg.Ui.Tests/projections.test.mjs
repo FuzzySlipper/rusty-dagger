@@ -2843,10 +2843,15 @@ test('loot sits beside the pack: Take moves a chosen part of a stack or a whole 
     assert.deepEqual(f.actions.at(-1), { action: 'loot-take', container: '2000:1', revision: '3', item: 'stack:5', amount: 4 });
     source.querySelector('[data-transfer-key="unique:9"]').click();
     assert.deepEqual(f.actions.at(-1), { action: 'loot-take', container: '2000:1', revision: '3', item: 'unique:9', amount: 1 });
-    panel.querySelector('.dagger-transfer-take-all').click();
+    // Take all sits at the window's foot with Exit and Back, first in their focus order, not over the panes.
+    const takeAll = f.root.querySelector('.dagger-loot-take-all');
+    assert.equal(panel.contains(takeAll), false);
+    assert.deepEqual([...f.root.querySelectorAll('.dagger-menu-panel > button:not([hidden])')].map(button => button.textContent),
+      ['Take all', 'Exit loot', 'Back to menu']);
+    takeAll.click();
     assert.deepEqual(f.actions.at(-1), { action: 'loot-take-all', container: '2000:1', revision: '3' });
     f.publish({ mode: 'modal', loot: { container: '2000:1', revision: '4', title: 'Rat — loot', message: 'Took all 2 items.', items: [] } });
-    assert.equal(panel.querySelector('.dagger-transfer-take-all').disabled, true);
+    assert.equal(takeAll.disabled, true);
     assert.match(source.textContent, /Nothing left to take/);
   } finally { f.dispose(); }
 });

@@ -449,7 +449,6 @@ function mountShop(root: HTMLElement, send: Send, ask: (question: ConfirmQuestio
             ...(item.canRepair === true ? [{ id: 'merchant-repair', label: item.repairCost == null ? 'Repair' : `Repair · ${item.repairCost} gold`, tooltip: breakdownText(item.repairPriceBreakdown) }] : []),
             ...(item.canIdentify === true ? [{ id: 'merchant-identify', label: item.identifyCost == null ? 'Identify' : `Identify · ${item.identifyCost} gold`, tooltip: breakdownText(item.identifyPriceBreakdown) }] : []),
           ], true)) : [] },
-        takeAll: null,
       });
       transfer.refreshTotals();
       const pending = waiting;
@@ -562,7 +561,6 @@ function mountRetainer(root: HTMLElement, send: Send): { update(value: RetainerP
             { id: 'retainer-give', label: 'Give', disabled: item.transferRefusal != null, takesAmount: true },
           ])),
         },
-        takeAll: null,
         encumbrance,
       });
     },

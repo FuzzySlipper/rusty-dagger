@@ -339,7 +339,6 @@ export function mountInventory(
       source: { title: 'Stored here', empty: 'Nothing is stored here.', rows: storage.items.map(item => inventoryTransferRow(item, 'Take')) },
       pack: { title: 'Your pack', empty: 'Your pack is empty.',
         rows: current.items.map(item => inventoryTransferRow(item, 'Store', refusals.get(item.key) ?? null)) },
-      takeAll: null,
       encumbrance: current.encumbrance ?? null,
     });
   };
@@ -368,7 +367,6 @@ export function mountInventory(
       pack: { title: 'Your pack', empty: 'Your pack is empty.',
         rows: current.items.filter(item => item.equippedSlots.length === 0)
           .map(item => inventoryTransferRow(item, 'Store', refused.has(item.definition) ? 'That cannot be stored in the wagon.' : null)) },
-      takeAll: null,
       encumbrance: current.encumbrance ?? null,
     });
   };

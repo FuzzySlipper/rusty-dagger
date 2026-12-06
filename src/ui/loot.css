@@ -11,8 +11,6 @@
 .dagger-transfer-header { align-items: center; display: flex; gap: 1rem; justify-content: flex-end; min-height: 2.25rem; }
 .dagger-transfer-load { color: #dfc987; font: .75rem var(--font-label); }
 .dagger-transfer-load.is-over { color: #ff9a7a; }
-.dagger-transfer-take-all { font: .85rem var(--font-body); padding: .4rem 1rem; }
-.dagger-transfer-take-all[hidden] { display: none; }
 .dagger-transfer-panes { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .dagger-transfer-pane { display: grid; gap: .375rem; grid-template-rows: auto minmax(0, 1fr); padding: .625rem; }
 .dagger-transfer-pane h3 { color: #e4c676; font: 700 .75rem var(--font-label); letter-spacing: .09em; margin: 0; text-transform: uppercase; }

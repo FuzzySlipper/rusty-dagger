@@ -156,7 +156,8 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
   const helpView = mountHelp(helpRoot, () => { send({ action: 'tutorial-start' }); closeMenu(); });
   const spellsRoot = shell.querySelector<HTMLElement>('.dagger-spells-root')!;
   const lootRoot = shell.querySelector<HTMLElement>('.dagger-loot-root')!;
-  const lootView = mountLoot(lootRoot, send);
+  const lootTakeAll = shell.querySelector<HTMLButtonElement>('.dagger-loot-take-all')!;
+  const lootView = mountLoot(lootRoot, lootTakeAll, send);
   let currentLoot: LootProjection | null = null;
   let lastLootContainer: string | null = null;
   // Loot opened from play (aiming at a container) closes back to play, not to the game menu.
@@ -293,6 +294,7 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
     if (action === 'settings') settingsView.open();
     else settingsView.close();
     scrollbar.update();
+    lootTakeAll.hidden = action !== 'loot';
     shell.querySelector<HTMLButtonElement>('[data-action="loot-exit"]')!.hidden = action !== 'loot';
     for (const name of ['inventory', 'character', 'spells', 'map', 'transport', 'rest', 'journal', 'loot'] as const)
       menu.classList.toggle(`has-${name}`, action === name);
@@ -301,7 +303,7 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
     if (restorePanelFocus(action)) return;
     // An item screen opens on its content: the first thing to take, or the first item in the pack.
     const content: HTMLElement | null = action === 'loot'
-      ? lootRoot.querySelector<HTMLButtonElement>('[data-transfer-move]:not(:disabled)') ?? lootRoot.querySelector<HTMLButtonElement>('.dagger-transfer-take-all:not(:disabled)')
+      ? lootRoot.querySelector<HTMLButtonElement>('[data-transfer-move]:not(:disabled)') ?? (lootTakeAll.disabled ? null : lootTakeAll)
       : action === 'inventory' ? inventoryRoot.querySelector<HTMLButtonElement>('.dagger-inventory-grid [data-inventory-item], .dagger-inventory-grid button')
       // Travel opens on the map: the chosen place on it, else the map itself.
       : action === 'transport' ? transportRoot.querySelector<HTMLElement>('.dagger-atlas-place[aria-pressed="true"], .dagger-atlas')

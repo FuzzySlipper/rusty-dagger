@@ -59,8 +59,6 @@ export interface TransferSide {
 export interface TransferView {
   readonly source: TransferSide;
   readonly pack: TransferSide;
-  /** The label of a command that moves every source row at once, or null when there is none. */
-  readonly takeAll: string | null;
   readonly encumbrance?: Encumbrance | null;
 }
 
@@ -80,7 +78,6 @@ export function inventoryTransferRow(item: InventoryItem, command: string | null
 
 export function mountTransfer(root: HTMLElement, handlers: {
   command(side: TransferSideName, key: string, command: string, amount: number): void;
-  takeAll?(): void;
   /** The player chose a new amount on a row. */
   amount?(side: TransferSideName, key: string, amount: number): void;
 }): { update(view: TransferView | null): void; refresh(): void; refreshTotals(): void; dispose(): void } {
@@ -90,11 +87,7 @@ export function mountTransfer(root: HTMLElement, handlers: {
   header.className = 'dagger-transfer-header';
   const load = document.createElement('span');
   load.className = 'dagger-transfer-load';
-  const takeAll = document.createElement('button');
-  takeAll.type = 'button';
-  takeAll.className = 'dagger-transfer-take-all';
-  takeAll.dataset.transferAction = 'take-all';
-  header.append(load, takeAll);
+  header.append(load);
   const panes = document.createElement('div');
   panes.className = 'dagger-transfer-panes';
   const source = pane('source');
@@ -216,9 +209,6 @@ export function mountTransfer(root: HTMLElement, handlers: {
     if (view === null) return;
     draw(source, 'source', view.source);
     draw(pack, 'pack', view.pack);
-    takeAll.hidden = view.takeAll === null;
-    takeAll.textContent = view.takeAll ?? '';
-    takeAll.disabled = !view.source.rows.some(row => row.commands.some(command => !command.disabled));
     const weight = view.encumbrance ?? null;
     load.hidden = weight === null;
     if (weight !== null) {
@@ -232,7 +222,6 @@ export function mountTransfer(root: HTMLElement, handlers: {
   const onClick = (event: MouseEvent): void => {
     const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('button') : null;
     if (button === null || button.disabled) return;
-    if (button === takeAll) { handlers.takeAll?.(); return; }
     const side = button.dataset.transferMove as TransferSideName | undefined;
     const key = button.dataset.transferKey;
     const command = button.dataset.transferCommand;

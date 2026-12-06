@@ -145,6 +145,7 @@ const SHELL_MARKUP = `
           <button data-action="delete-slot">Delete selected</button>
         </div>
       </section>
+      <button class="dagger-loot-take-all" type="button" hidden>Take all</button>
       <button data-action="loot-exit" hidden>Exit loot</button>
       <button data-action="back">Back to menu</button>
       </div>
