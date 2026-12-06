@@ -68,6 +68,8 @@ internal readonly record struct DaggerfallDoorView(
     internal bool IsMagicallyHeld => IsLocked && LockValue >= 20;
     /// <summary>The door's collider as it stands now, in the site's frame: what blocks movement, sight and sound while it is shut.</summary>
     internal (Vector3 Min, Vector3 Max) Bounds { get; init; }
+    /// <summary>The door's collider shut, in the site's frame, however far it stands open: the doorway it parts.</summary>
+    internal (Vector3 Min, Vector3 Max) ClosedBounds { get; init; }
 }
 
 /// <summary>
@@ -681,7 +683,18 @@ internal sealed class DaggerfallDoorRuntime : IDisposable
         Transform pose = _store.Get(door.Entity, EngineComponentTypes.Transform);
         SpatialCollider collider = _store.Get(door.Entity, EngineComponentTypes.SpatialCollider);
         return new(door.Definition.Id, door.Entity, pose, door.Motion, door.Progress, door.LockValue, collider.Enabled, door.Definition.Kind)
-            { IsLocked = door.IsLocked, Bounds = (pose.Translation + collider.Min, pose.Translation + collider.Max) };
+        {
+            IsLocked = door.IsLocked,
+            Bounds = (pose.Translation + collider.Min, pose.Translation + collider.Max),
+            ClosedBounds = Collider(DaggerfallDoorPose.Swung(door.Definition, 0F), door),
+        };
+    }
+
+    /// <summary>The door's collider at a pose, in the site's frame.</summary>
+    private static (Vector3 Min, Vector3 Max) Collider(Transform pose, Door door)
+    {
+        (Vector3 min, Vector3 max) = DaggerfallDoorPose.TranslationOffsetBounds(pose.Rotation, door.Definition.BoundsMin, door.Definition.BoundsMax);
+        return (pose.Translation + min, pose.Translation + max);
     }
 
     private int DrawBashRoll(Door door)

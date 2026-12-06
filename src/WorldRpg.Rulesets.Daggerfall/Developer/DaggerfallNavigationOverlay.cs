@@ -129,7 +129,7 @@ internal sealed class DaggerfallNavigationOverlay(ISpatialService engine, Spatia
     {
         foreach (DaggerfallDoorView door in doors.All)
         {
-            (Vector3 min, Vector3 max) = door.Bounds;
+            (Vector3 min, Vector3 max) = door.ClosedBounds;
             Vector3 centre = (min + max) * .5F, extent = max - min;
             if (Vector2.Distance(new(centre.X, centre.Z), new(feet.X, feet.Z)) > Radius) continue;
             bool shut = door.Motion == DaggerfallDoorMotion.Closed;

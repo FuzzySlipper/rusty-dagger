@@ -184,7 +184,8 @@ internal sealed class DaggerfallIndoorNavigation(ISpatialService spatial, Spatia
 
     /// <summary>
     /// Each door's cells on the grid just installed, which refuses none yet: the cells points across its middle stand
-    /// in, from jamb to jamb at its foot. A door the box does not reach has none.
+    /// in, from jamb to jamb at its foot, as it stands shut, so a grid installed while a door stands open still finds
+    /// the doorway rather than the swung leaf. A door the box does not reach has none.
     /// </summary>
     private void FindDoors()
     {
@@ -193,7 +194,7 @@ internal sealed class DaggerfallIndoorNavigation(ISpatialService spatial, Spatia
         spatial.ClearNavigationTraversal(new NavigationTraversalClearRequest(movement.Session, GridId));
         foreach (DaggerfallDoorView door in doors().All)
         {
-            (Vector3 low, Vector3 high) = door.Bounds;
+            (Vector3 low, Vector3 high) = door.ClosedBounds;
             Vector3 extent = high - low;
             // A shut door is a slab: its thin side faces the rooms it parts, its width runs along the wall.
             bool thinAlongX = extent.X <= extent.Z;

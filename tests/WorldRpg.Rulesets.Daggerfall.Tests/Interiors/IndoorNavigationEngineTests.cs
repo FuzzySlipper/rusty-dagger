@@ -51,6 +51,30 @@ public sealed class IndoorNavigationEngineTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void A_grid_installed_with_the_door_open_refuses_the_doorway_once_it_shuts()
+    {
+        Run((host, run, spatial) =>
+        {
+            DaggerfallSession session = run.Session;
+            Open(host, run);
+            // The grid is dropped, as it is when the player steps outdoors, and derived again with the door standing
+            // open, so its doors are found while this one's leaf stands swung.
+            host.Call(_ => session.IndoorNavigation.Update(null, indoors: false, 0));
+            for (int step = 0; step < 600 && (session.IndoorNavigation.Installed is null || session.IndoorNavigation.Pending); step++)
+                host.Call(_ => run.Step());
+            Assert.True(session.IndoorNavigation.Installed is not null && !session.IndoorNavigation.Pending, "The indoor grid was not derived again.");
+            Assert.Equal(DaggerfallDoorMotion.Open, Door(session).Motion);
+            int othersShut = session.IndoorNavigation.RefusedCells;
+            Assert.Equal(NavigationPathOutcome.Reached, host.Call(_ => Step(spatial, session, West, East)).Outcome);
+
+            Close(host, run);
+            Assert.True(session.IndoorNavigation.RefusedCells > othersShut, "Shutting the door refused none of its cells.");
+            Assert.Equal(NavigationPathOutcome.NoPath, host.Call(_ => Step(spatial, session, West, East)).Outcome);
+            Assert.False(host.Call(_ => session.IndoorNavigation.SoundReaches(West, East, 25.6)));
+        });
+    }
+
+    [Fact]
     public void The_rats_walk_to_the_archers_room_through_its_door_and_never_through_a_wall()
     {
         Run((host, run, spatial) =>
@@ -147,6 +171,14 @@ public sealed class IndoorNavigationEngineTests(ITestOutputHelper output)
         for (int step = 0; step < 240 && Door(run.Session).Motion != DaggerfallDoorMotion.Open; step++) host.Call(_ => run.Step());
         host.Call(_ => run.Step());
         Assert.Equal(DaggerfallDoorMotion.Open, Door(run.Session).Motion);
+    }
+
+    private static void Close(EngineTestHost host, AssembledWorldRun run)
+    {
+        host.Call(_ => run.Session.Sites.Projection.Doors.Close(Door(run.Session).Id, DaggerfallDoorOperationSource.Player));
+        for (int step = 0; step < 240 && Door(run.Session).Motion != DaggerfallDoorMotion.Closed; step++) host.Call(_ => run.Step());
+        host.Call(_ => run.Step());
+        Assert.Equal(DaggerfallDoorMotion.Closed, Door(run.Session).Motion);
     }
 
     private static NavigationStepResult Step(ISpatialService spatial, DaggerfallSession session, Vector3 start, Vector3 goal) =>
