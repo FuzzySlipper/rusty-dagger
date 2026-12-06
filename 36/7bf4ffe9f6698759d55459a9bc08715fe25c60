@@ -1,0 +1,7 @@
+scripts/route.py main: FAILED (tooling): the lane or the router stopped before scripts/verify.sh finished: Connection to 192.168.1.23 closed by remote host.
+rusty-dagger verify at 367bf4ffe9f6698759d55459a9bc08715fe25c60 FAILED in 14.3 min
+verify on den-nimo, 14.3 min, FAIL: /home/agent/dev/rusty-dagger/local/build/route/main-367bf4ffe9f6-20261205T200001/verify.log
+    lane: run 400498827992cc27ac8bd65957431f05 of verify on den-nimo at 367bf4ffe9f6698759d55459a9bc08715fe25c60 (0 s)
+    lane: tooling took 11 s, peak memory 38 MiB
+    skipped authoring/tools/paper-doll tests: local/art/reference/items is absent; run `dotnet run --project src/Daggerfall.Source.Tool -- export-items`
+    Passed!  - Failed:     0, Passed:    12, Skipped:     0, Total:    12, Duration: 311 ms - WorldRpg.Architecture.Tests.dll (net10.0)
