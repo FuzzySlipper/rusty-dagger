@@ -506,6 +506,8 @@ Settings live in `00-brief/npc.json`:
 | `fit_height` | A creature's largest extent in px of the 1920 keys and guide (default 1675). 1400 for wings raised towards the camera in the side views (harpy, dragonling 034): at 1675 the perspective guide cut their tips. |
 | `skirt_rig_opts` | Options for `skirt_bones.py rig`: `"--cloak"` for a long cape behind the legs (with `skirt_bones: 6`), `"--slit"` for a skirt that parts at the front. |
 | `gpu_host` | Where the bake's GPU stages run: `gpu-lab`, or a Colab ssh alias (`colab-bake`); the Colab lane sets and resets it. |
+| `rusty_human` | Static NPCs: the guide is Patch's rusty-human MPFB body, drawn by Puppet Studio (`mannequin render-guide`), in place of the Blender stick. `{"preset", "params", "pose", "guide_surface", "fit"}`: written to `orbit/rusty_human.json`; `source.png` links the 1920 front key and Studio fits the body to it (`"fit": false` keeps the pose as given); framing is set to the keys' (fit_height, floor 1799), eye level, keys remade on the backdrop. `guide_surface` defaults to `mannequin`: the dressed body leaked its sleeves, dress and wig into npc-019's clip. Studio's fit leaves the elbows bent and the arms out, and H3 copies the hands held out: set the pose by hand (019: `arms -32, forearms 0, armPitch 0, elbowFlex -32`) and check the guide's frames 0, 12 and 18. |
+| `extra_ring` | `NAME:LOW,HIGH:FOV:TARGET_Y`, bake.sh's fourth close-up repaint ring (rings.json `NAME`, `negative-NAME`); npc-019 tries a level face ring, `face:-5,20:8:0.39`. |
 
 `ship` runs `dagger-char bound ID --step choose --size NAME --patch-said "..."`, which writes `ID.glb` (with the eye mask
 when `character/eye_picks.json` has the character's eye centres) and the static NPC's own clips, `ID-idle.glb` and

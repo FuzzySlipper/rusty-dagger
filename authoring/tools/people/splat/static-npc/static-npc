@@ -43,6 +43,8 @@ Steps, in order (each checks that the one before it has run):
             npc.json "hands": front (held before the body, the default), sides (hanging at the thighs: 023) or 'X,Y,Z;X,Y,Z'.
             Look at the guide's first frames before the clip: the stick's arms are what H3 poses the arms by
   guide     the lit stick-figure and depth orbit guide (Blender on den-m5); a walker's stick comes from its rig (stick_fit.py)
+            npc.json "rusty_human" (static): Puppet Studio draws the guide from Patch's rusty-human MPFB body instead, fitted to the
+            1920 front key, framed like the keys, at eye level (guide_rusty_human; npc-019, 2026-12-05)
   clip      H3 REF2VA orbit clip on the GPU lab (00-brief/orbit.txt), --size 1920 by default
   bake      cut-outs, cameras, first fit, the repaint rings (00-brief/rings.json) and round-1 data; stops before the free
             round-1 fit (npc.json bake_to "r1data"; batch 2 showed the bound bake does not need it). About 50 min.
@@ -414,6 +416,45 @@ def rig_walker(n, a):
     print(f'  look at {chk.relative_to(REPO)} (rest and walk views): the hands at the cuffs, the hood with the head, nothing fused')
 
 
+PUPPET_STUDIO = Path(os.environ.get('PUPPET_STUDIO') or Path.home() / 'dev/puppet-studio')
+
+
+def guide_rusty_human(n, sz):
+    """npc.json "rusty_human": {"preset": ..., "params": {...}, "pose": {...}, "guide_surface": ...}: the guide is Patch's rusty-human
+    MPFB body drawn by Puppet Studio (mannequin render-guide, puppet-studio 1a20a62/2a02abf), not the Blender stick. Writes
+    orbit/rusty_human.json from npc.json, links source.png to the 1920 front key (the body is fitted to it: --fit-source), sets the
+    Studio framing to our keys' (fit_height of the frame, floor at 1799: npc-018 needed frame.height 1.66 by hand without it), eye
+    level (--pitch 0), and renders into 02-guide/wip/orbit-guide/SIZE/ (--dagger-guide). npc-019, 2026-12-05."""
+    rh = dict(n.cfg['rusty_human']); rh['enabled'] = True
+    fit = rh.pop('fit', True)   # "fit": false keeps the pose and params as given (a fitted config copied back and adjusted by hand)
+    # the plain mannequin surface, not the dressed body: on npc-019 the dressed body's short sleeves, flared dress and straight wig went
+    # into the clip in place of her painted robe; the mannequin let H3 paint the robe from the keys (640 tests rh-b/d against rh-c/e)
+    rh.setdefault('guide_surface', 'mannequin')
+    # the keys on the backdrop colour, as guided_clip.sh's guide stage makes them for the Blender guide (npc-019's first 640 clip came
+    # out on grey without this)
+    views = [f'{v}={n.cut / f"{v}-cut.png"}' for v in ('front', 'back', 'side', 'right', 'left') if (n.cut / f'{v}-cut.png').exists()]
+    sh(['python3', 'authoring/tools/people/splat/mesh-splat/flood_cut.py', 'keyframes', str(n.ch / f'01-concept/wip/keys-{sz}'), *views]
+       + (['--bg', n.cfg['backdrop']] if n.cfg.get('backdrop') else [])
+       + ['--size', str(sz), '--height', str(round(1898 / 2176 * sz)), '--floor', str(round(2039 / 2176 * sz)), '--equal-height'])
+    orbit = n.ch / 'orbit'; (orbit / 'guide').mkdir(parents=True, exist_ok=True)
+    (orbit / 'rusty_human.json').write_text(json.dumps(rh, indent=1) + '\n')
+    key = n.keys / 'front.png'; n.need(key, step='keys')
+    src = n.ch / 'source.png'
+    if src.is_symlink() or src.exists():
+        src.unlink()
+    src.symlink_to(os.path.relpath(key, n.ch))
+    m = orbit / 'guide/mannequin.json'
+    doc = json.loads(m.read_text()) if m.is_file() else {}
+    fr = doc.setdefault('framing', {})
+    fr.update({'fill_frac': round(n.fit_height / 1920, 4), 'size': sz, 'frames': 73, 'pitch_deg': 0.0})
+    m.write_text(json.dumps(doc, indent=1) + '\n')
+    cmd = [sys.executable, '-m', 'puppet_studio.mannequin', 'render-guide', str(n.ch), '--dagger-guide', '--size', str(sz), '--pitch', '0'] \
+        + (['--fit-source'] if fit else [])
+    if n.cfg.get('backdrop'):
+        cmd += ['--backdrop', n.cfg['backdrop']]
+    sh(cmd, env={'PYTHONPATH': str(PUPPET_STUDIO / 'studio')})
+
+
 def step_guide(n, a):
     if n.creature:   # the clay mesh itself is the guide figure, framed by its largest extent; no rig needed yet
         n.need(n.mesh / 'model.glb', step='mesh'); n.need(n.cut / 'front-cut.png', step='keys'); n.guide.mkdir(parents=True, exist_ok=True)
@@ -421,6 +462,10 @@ def step_guide(n, a):
         sh(['bash', 'authoring/tools/people/splat/scaffold/guided_clip.sh', n.work, n.rid, 'guide', str(n.cfg['size'])],
            env={**n.env, **n.key_env, 'FIT': str(n.mesh / 'model.glb'), 'CREATURE': '1', 'GUIDE_ZOOM': f'{n.fit_height / 1675:.4f}'}); return
     n.need(n.scaffold / 'scaffold.glb', step='rig'); n.need(n.cut / 'front-cut.png', step='keys')
+    if n.cfg.get('rusty_human') and not n.walker:
+        n.guide.mkdir(parents=True, exist_ok=True)
+        shutil.copy(n.prompt('orbit.txt', a.force), n.guide / 'prompt.txt')
+        return guide_rusty_human(n, int(a.size or n.cfg['size']))
     if not n.walker:
         n.need(n.guide / 'fit-static.json', step='rig')
     shutil.copy(n.prompt('orbit.txt', a.force), n.guide / 'prompt.txt')
@@ -452,7 +497,10 @@ def step_bake(n, a):
     cfg = n.cfg; d = n.clip_dir(); n.need(d / 'frames', step='clip')
     rings = json.loads(n.prompt('rings.json', a.force or bool(cfg.get('no_rings'))).read_text())   # no_rings: the rings are never used (creature-004)
     (n.k / 'cut').mkdir(parents=True, exist_ok=True); shutil.copy(n.cut / 'front-cut.png', n.k / 'cut/front-cut.png')
-    (n.k / 'bake.env').write_text(f"CLIP={d.relative_to(n.work)}\nSIZE={cfg['size']}\n")
+    # npc.json "extra_ring": "NAME:LOW,HIGH:FOV:TARGET_Y", bake.sh's fourth close-up ring (rings.json NAME and negative-NAME; npc-023's
+    # hands by hand, npc-019's level face ring from here)
+    xr = f"EXTRA_RING={cfg['extra_ring']}\n" if cfg.get('extra_ring') else ''
+    (n.k / 'bake.env').write_text(f"CLIP={d.relative_to(n.work)}\nSIZE={cfg['size']}\n{xr}")
     (n.k / 'prompts.json').write_text(json.dumps(rings, indent=1) + '\n')
     env = {'BIREFNET_EDGE': '1', 'BIREFNET_REQUIRED': '1', 'BIREFNET_COMFY': n.comfy, **n.gpu_env}   # no silent colour-key fallback (creature-018)
     if n.key_env:
