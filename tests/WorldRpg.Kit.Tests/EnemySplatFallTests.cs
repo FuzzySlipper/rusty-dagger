@@ -10,7 +10,7 @@ namespace WorldRpg.Kit.Tests;
 /// <summary>A splat enemy's death: its ragdoll's rig from its skeleton and hit boxes, its fall, how it is laid, and laid again from a save.</summary>
 public sealed class EnemySplatFallTests
 {
-    private static readonly SplatRagdollTuning Tuning = new(.9F, .35F, 6F, 1.5F, .1F, .8F, .8F, 985F, 1F, 30F, 1.2F, 1.8F);
+    private static readonly SplatRagdollTuning Tuning = new(.9F, .35F, 6F, 1.5F, .1F, .8F, .8F, 985F, 1F, 30F, 1.2F, 1.8F, 1.1F, 3F);
 
     // A little body: hips at 1 m, a spine above, a head atop it, and a leg below; the spine joint carries no box.
     private static readonly AnimationJointInfo[] Joints =
@@ -130,16 +130,28 @@ public sealed class EnemySplatFallTests
 
         IReadOnlyList<DynamicsRagdollBone> bones = figure.Ragdoll!.Bones;
         DynamicsRagdollImpulseRequest[] knocks = [.. fakes.Dynamics.Pushes.Take(bones.Count)];
-        // One share a bone, its own weight at the knock speed, back from where it faced: each bone starts back as fast.
+        // One share a bone, each at its middle, its own weight at the velocity it has as the whole body flies back from where it
+        // faced and up while turning over about its centre of mass: the top of the body back, the bottom forward.
+        float kilograms = bones.Sum(bone => bone.Mass);
+        Vector3 centre = knocks.Aggregate(Vector3.Zero, (sum, knock) => sum + knock.Point * bones[(int)knock.Bone].Mass) / kilograms;
+        Vector3 thrown = new(0, Tuning.Lift, -Tuning.Knock);
+        Vector3 over = new Vector3(-1, 0, 0) * Tuning.Tip; // Up across back (-Z): the head goes back, the feet forward.
         Assert.Equal(Enumerable.Range(0, bones.Count).Select(bone => (uint)bone), knocks.Select(knock => knock.Bone));
         foreach (DynamicsRagdollImpulseRequest knock in knocks)
-            Assert.True(Vector3.Distance(new Vector3(0, 0, -bones[(int)knock.Bone].Mass * Tuning.Knock), knock.Impulse) < 1e-4F, $"Knocked {knock.Impulse}.");
-        // Together, the whole body's weight at that speed, about the body's centre of mass: no bone is turned about another.
-        float kilograms = bones.Sum(bone => bone.Mass);
+        {
+            Vector3 expected = (thrown + Vector3.Cross(over, knock.Point - centre)) * bones[(int)knock.Bone].Mass;
+            Assert.True(Vector3.Distance(expected, knock.Impulse) < 1e-3F, $"Knocked {knock.Impulse}, not {expected}.");
+        }
+        // The highest middle, above the centre, goes back faster than the body; the lowest, below it, slower.
+        DynamicsRagdollImpulseRequest top = knocks.MaxBy(knock => knock.Point.Y), bottom = knocks.MinBy(knock => knock.Point.Y);
+        Assert.True(top.Impulse.Z / bones[(int)top.Bone].Mass < -Tuning.Knock);
+        Assert.True(bottom.Impulse.Z / bones[(int)bottom.Bone].Mass > -Tuning.Knock);
+        // Together, the whole body's weight at the throw's velocity: the turn moves its centre of mass nowhere.
         Vector3 total = knocks.Aggregate(Vector3.Zero, (sum, knock) => sum + knock.Impulse);
-        Assert.True(Vector3.Distance(new Vector3(0, 0, -kilograms * Tuning.Knock), total) < 1e-3F, $"Knocked {total} in all.");
-        Vector3 centre = knocks.Aggregate(Vector3.Zero, (sum, knock) => sum + knock.Point * bones[(int)knock.Bone].Mass) / kilograms;
-        Vector3 torque = knocks.Aggregate(Vector3.Zero, (sum, knock) => sum + Vector3.Cross(knock.Point - centre, knock.Impulse));
+        Assert.True(Vector3.Distance(thrown * kilograms, total) < 1e-3F, $"Knocked {total} in all.");
+        // Without the turn, nothing turns about the centre of mass.
+        Vector3 torque = knocks.Aggregate(Vector3.Zero, (sum, knock) =>
+            sum + Vector3.Cross(knock.Point - centre, thrown * bones[(int)knock.Bone].Mass));
         Assert.True(torque.Length() < 1e-3F, $"Turned by {torque}.");
         // Each at its bone's middle: the hips halfway to the head, the leg and head half their length up.
         Assert.True(Vector3.Distance(new Vector3(0, 1.3F, 0), knocks[0].Point) < 1e-4F, $"Hips knocked at {knocks[0].Point}.");
@@ -157,9 +169,9 @@ public sealed class EnemySplatFallTests
         Assert.Equal(2, fakes.Dynamics.Drives.Count);
         Assert.True(fakes.Dynamics.Drives[1].Drives.IsEmpty);
 
-        // No knock, only the upper body's push; neither, nothing.
+        // No knock, lift or turn, only the upper body's push.
         Fakes still = new();
-        using EnemySplatCrowd quiet = new(() => still.Animation.Service, still.Falls(Tuning with { Knock = 0 }));
+        using EnemySplatCrowd quiet = new(() => still.Animation.Service, still.Falls(Tuning with { Knock = 0, Lift = 0, Tip = 0 }));
         quiet.Show(10, 1, figure, Doing(ActorActivityKind.Dead), defeated: true);
         quiet.Publishing();
         quiet.Advance(.1F);
@@ -174,7 +186,8 @@ public sealed class EnemySplatFallTests
     public void The_killing_blow_knocks_the_body_away_from_where_its_killer_stood_whichever_way_it_faced(float x, float z, float awayX, float awayZ)
     {
         Fakes fakes = new();
-        using EnemySplatCrowd crowd = new(() => fakes.Animation.Service, fakes.Falls());
+        // No turn over, so every bone flies the same way.
+        using EnemySplatCrowd crowd = new(() => fakes.Animation.Service, fakes.Falls(Tuning with { Tip = 0 }));
         EnemySplatFigure figure = Figure();
         crowd.Show(10, 1, figure, Doing(ActorActivityKind.Dead), defeated: true);
         // Struck from a point at another height: only the level way counts.
@@ -184,15 +197,19 @@ public sealed class EnemySplatFallTests
         crowd.Advance(.1F);
         crowd.Settle();
 
-        // Away from the killer, level: the opposite of where it stood from the body.
+        // Away from the killer along the level: the opposite of where it stood from the body. The whole body's knock lifts
+        // it besides; the upper body's push is level.
         Vector3 away = Vector3.Normalize(new Vector3(-x, 0, -z));
         Assert.True(Vector3.Dot(away, new Vector3(awayX, 0, awayZ)) > 0);
-        Assert.Equal(figure.Ragdoll!.Bones.Count + 1, fakes.Dynamics.Pushes.Count);
-        Assert.All(fakes.Dynamics.Pushes, push =>
+        IReadOnlyList<DynamicsRagdollBone> bones = figure.Ragdoll!.Bones;
+        Assert.Equal(bones.Count + 1, fakes.Dynamics.Pushes.Count);
+        foreach ((DynamicsRagdollImpulseRequest push, int at) in fakes.Dynamics.Pushes.Select((push, at) => (push, at)))
         {
-            Assert.True(Vector3.Dot(Vector3.Normalize(push.Impulse), away) > .9999F, $"Pushed {push.Impulse}, not away along {away}.");
-            Assert.True(MathF.Abs(push.Impulse.Y) < 1e-5F);
-        });
+            Vector3 level = push.Impulse with { Y = 0 };
+            Assert.True(Vector3.Dot(Vector3.Normalize(level), away) > .9999F, $"Pushed {push.Impulse}, not away along {away}.");
+            float lift = at < bones.Count ? bones[(int)push.Bone].Mass * Tuning.Lift : 0;
+            Assert.True(MathF.Abs(push.Impulse.Y - lift) < 1e-4F, $"Lifted {push.Impulse.Y}, not {lift}.");
+        }
     }
 
     [Fact]

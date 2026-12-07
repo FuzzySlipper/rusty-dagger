@@ -425,25 +425,39 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
     /// <summary>
     /// Knocks a body just fallen limp away from the blow that killed it, from <paramref name="struckFrom"/> (where its killer
     /// stood), or back from where it faced when nothing struck it: every bone takes its share of the blow at its middle
-    /// (<see cref="SplatRagdollTuning.KnockImpulse"/>), the whole body's weight through its centre of mass, and its upper
+    /// (<see cref="SplatRagdollTuning.KnockImpulse"/>), throwing the whole body off and turning it over about its centre of mass, and its upper
     /// body, the highest of its bones another hangs from as it stood, is pushed on besides
     /// (<see cref="SplatRagdollTuning.DeathImpulse"/>), so it topples over its feet and lies down rather than folding onto its knees.
     /// </summary>
     private void PushBack(DynamicsRagdoll ragdoll, AnimationInstance instance, SplatRagdollRig rig, Vector3? struckFrom)
     {
-        if (falls is null || (falls.Tuning.Push <= 0 && falls.Tuning.Knock <= 0)) return;
+        if (falls is null || (falls.Tuning.Push <= 0 && falls.Tuning.Knock <= 0 && falls.Tuning.Lift <= 0 && falls.Tuning.Tip <= 0)) return;
         AnimationJointPoseResult pose = Engine.ReadJointPose(instance);
         if (!pose.Reported || pose.Joints.Length == 0) return;
         ReadOnlySpan<JointPose> joints = pose.Joints.Span;
         Vector3 back = Away(joints[0], struckFrom);
         if (back.LengthSquared() < 1e-6F) return;
-        int upper = -1;
+        // The body's centre of mass as it stands, its bones each weighed at its middle.
+        List<int> posed = [];
+        float kilograms = 0;
+        Vector3 centre = Vector3.Zero;
         for (int bone = 0; bone < rig.Bones.Count; bone++)
         {
             DynamicsRagdollBone body = rig.Bones[bone];
             if (body.Joint >= joints.Length || (body.EndJoint != DynamicsRagdollBone.NoEndJoint && body.EndJoint >= joints.Length)) continue;
-            if (falls.Tuning.Knock > 0)
-                falls.Dynamics().ApplyRagdollImpulse(new(ragdoll, (uint)bone, Middle(body, joints), falls.Tuning.KnockImpulse(body.Mass, back)));
+            posed.Add(bone);
+            kilograms += body.Mass;
+            centre += Middle(body, joints) * body.Mass;
+        }
+        if (kilograms <= 0) return;
+        centre /= kilograms;
+        int upper = -1;
+        foreach (int bone in posed)
+        {
+            DynamicsRagdollBone body = rig.Bones[bone];
+            Vector3 middle = Middle(body, joints);
+            if (falls.Tuning.Knock > 0 || falls.Tuning.Lift > 0 || falls.Tuning.Tip > 0)
+                falls.Dynamics().ApplyRagdollImpulse(new(ragdoll, (uint)bone, middle, falls.Tuning.KnockImpulse(body.Mass, back, middle - centre)));
             if (body.EndJoint == DynamicsRagdollBone.NoEndJoint) continue;
             if (upper < 0 || joints[(int)body.Joint].World.Translation.Y > joints[(int)rig.Bones[upper].Joint].World.Translation.Y) upper = bone;
         }

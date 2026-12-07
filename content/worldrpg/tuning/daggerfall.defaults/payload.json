@@ -1235,7 +1235,9 @@
     "minimumKilograms": 4,
     "maximumKilograms": 45,
     "push": 1.5,
-    "knock": 2
+    "knock": 4,
+    "lift": 1.5,
+    "tip": 3
   },
   "hanging": {
     "activationRadius": 4,

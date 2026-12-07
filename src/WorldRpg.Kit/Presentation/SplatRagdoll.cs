@@ -26,8 +26,18 @@ namespace WorldRpg.Kit.Presentation;
 /// takes its own weight at that speed, which is the body's weight through its centre of mass, so it is knocked off its feet
 /// in the blow's direction rather than folding where it stood, however big it is.
 /// </param>
+/// <param name="Lift">
+/// How fast, in metres a second, the killing blow sends the whole dying body up as it knocks it away (<see cref="KnockImpulse"/>):
+/// a body knocked level with its feet on the ground has them gripped and stops within a hand's breadth, so the blow lifts it
+/// clear for its flight and it lands some way off.
+/// </param>
+/// <param name="Tip">
+/// How fast, in radians a second, the killing blow turns the whole dying body over away from it about its centre of mass
+/// (<see cref="KnockImpulse"/>): its head goes back and its feet forward as one, so a hunched body topples rather than
+/// folding onto its knees, at the same rate whatever its size.
+/// </param>
 public sealed record SplatRagdollTuning(float Swing, float Twist, float JointDamping, float JointDampingSeconds, float LinearDamping, float AngularDamping,
-    float Friction, float Density, float MinimumKilograms, float MaximumKilograms, float Push, float Knock)
+    float Friction, float Density, float MinimumKilograms, float MaximumKilograms, float Push, float Knock, float Lift, float Tip)
 {
     public SplatRagdollTuning Validate()
     {
@@ -38,8 +48,9 @@ public sealed record SplatRagdollTuning(float Swing, float Twist, float JointDam
             if (!float.IsFinite(value) || value < 0) throw new ArgumentException("A ragdoll's damping and friction are 0 or more.");
         if (!float.IsFinite(Density) || Density <= 0 || !(MinimumKilograms > 0) || !(MaximumKilograms >= MinimumKilograms) || !float.IsFinite(MaximumKilograms))
             throw new ArgumentException("A ragdoll's bodies weigh above 0, within a least and a most weight.");
-        if (!(Push is >= 0 and <= 10) || !(Knock is >= 0 and <= 10))
-            throw new ArgumentException("A dying body and its upper bone are pushed back at 0 to 10 metres a second.");
+        if (!(Push is >= 0 and <= 10) || !(Knock is >= 0 and <= 10) || !(Lift is >= 0 and <= 10))
+            throw new ArgumentException("A dying body and its upper bone are pushed back, and the body lifted, at 0 to 10 metres a second.");
+        if (!(Tip is >= 0 and <= 20)) throw new ArgumentException("A dying body is turned over at 0 to 20 radians a second.");
         return this;
     }
 
@@ -50,11 +61,17 @@ public sealed record SplatRagdollTuning(float Swing, float Twist, float JointDam
     public Vector3 DeathImpulse(float kilograms, Vector3 back) => Vector3.Normalize(back) * (kilograms * Push);
 
     /// <summary>
-    /// The share of the killing blow a bone of <paramref name="kilograms"/> takes at its middle, along <paramref name="back"/>:
-    /// its own weight at <see cref="Knock"/>. Every bone's share together is the whole body's weight at that speed through
-    /// its centre of mass, which sets it moving back as one without turning any bone about its joint.
+    /// The share of the killing blow a bone of <paramref name="kilograms"/> takes at its middle, <paramref name="offset"/> from
+    /// the body's centre of mass, along level <paramref name="back"/>: its own weight at the velocity it has as the whole
+    /// body flies off at <see cref="Knock"/> that way and <see cref="Lift"/> up while turning over at <see cref="Tip"/>.
+    /// Every bone's share together sends the body off as one, turning about its centre of mass, with no bone turned about its joint.
     /// </summary>
-    public Vector3 KnockImpulse(float kilograms, Vector3 back) => Vector3.Normalize(back) * (kilograms * Knock);
+    public Vector3 KnockImpulse(float kilograms, Vector3 back, Vector3 offset)
+    {
+        Vector3 away = Vector3.Normalize(back);
+        Vector3 over = Vector3.Cross(Vector3.UnitY, away) * Tip;
+        return (away * Knock + Vector3.UnitY * Lift + Vector3.Cross(over, offset)) * kilograms;
+    }
 }
 
 /// <summary>
