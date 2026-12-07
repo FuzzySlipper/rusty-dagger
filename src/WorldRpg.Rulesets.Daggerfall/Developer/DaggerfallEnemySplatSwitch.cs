@@ -17,7 +17,9 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <c>splatPeople.hybrid</c> says so, and their gaussians otherwise or where that body will not open, in the tuning's look for each. Each drawn one is hit
 /// by the boxes on its joints where its skeleton was drawn (<see cref="Posed"/>); a sprite keeps its actor's box. With
 /// <paramref name="falls"/>, one with a hit body falls as a ragdoll built on its own skeleton when it dies, and lies as it
-/// came to rest, which its corpse saves (<see cref="LaySave"/>, <see cref="Lie"/>); one without plays its death clip.
+/// came to rest, which its corpse saves (<see cref="LaySave"/>, <see cref="Lie"/>); one without plays its death clip. A hurt
+/// one reacts from the side the blow came from, as <paramref name="hitReactions"/> says (its side's hurt clip, a spring over
+/// its clip, or both), which <c>enemies.splat-hit</c> changes for the run.
 /// </summary>
 internal sealed class DaggerfallEnemySplatSwitch(
     DaggerfallSplatEnemies? splats,
@@ -28,7 +30,8 @@ internal sealed class DaggerfallEnemySplatSwitch(
     Func<bool> refreshed,
     Action<string> warn,
     SplatFalls? falls = null,
-    Func<long, bool>? rested = null)
+    Func<long, bool>? rested = null,
+    SplatHitTuning? hitReactions = null)
     : IEnemySplatCrowd, IPosedActorBodies, IDisposable, IDeveloperEnemySplatCommands
 {
     private static readonly Transform Unplaced = new(Vector3.Zero, Quaternion.Identity, Vector3.One);
@@ -52,6 +55,9 @@ internal sealed class DaggerfallEnemySplatSwitch(
     private string variant = tuning.Hybrid!.Bodies ? Hybrid : "gaussians";
     private bool yielded;
     private bool letGo;
+    private SplatHitTuning hits = hitReactions ?? DaggerfallHitReactionTuning.Default;
+    // The bone each enemy's last blow met, until it hurts it or the update is drawn.
+    private readonly Dictionary<long, string> met = [];
 
     public EnemySplatDrawn? Show(ulong id, long actor, int? mobileId, string? gender, string? lookId, ActorActivity activity, bool defeated, Color? tint, string? liveryKey)
     {
@@ -114,7 +120,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
     private EnemySplatCrowd Crowd()
     {
         if (crowd is not null) return crowd;
-        crowd = new(animation, falls);
+        crowd = new(animation, falls) { Hits = hits };
         foreach ((long actor, SplatLay lay) in lays) crowd.Lie(actor, lay);
         lays.Clear();
         return crowd;
@@ -127,8 +133,18 @@ internal sealed class DaggerfallEnemySplatSwitch(
 
     public void Struck(long actor, Vector3 from) => crowd?.Struck(actor, from);
 
+    /// <summary>A blow met enemy <paramref name="actor"/> at <paramref name="bone"/>: its hurt, if it hurts it, reacts there.</summary>
+    internal void Met(long actor, string bone) => met[actor] = bone;
+
+    public void Hurt(long actor, Vector3 from, string? bone)
+    {
+        if (met.Remove(actor, out string? at)) bone ??= at;
+        crowd?.Hurt(actor, from, bone);
+    }
+
     public void Settle()
     {
+        met.Clear();
         crowd?.Settle();
         if (letGo) LetGo();
     }
@@ -180,6 +196,20 @@ internal sealed class DaggerfallEnemySplatSwitch(
             return DaggerfallDeveloperReplies.Refused($"Unknown enemy clip '{clip}'; available: {string.Join(", ", splats.Clips.Keys.Order(StringComparer.Ordinal))}, or auto.");
         crowd.OverrideClip = clip;
         return DebugCommandResult.Success($"Splat enemies forced to clip '{clip}'; those without it keep their idle (run enemies.splat-clip auto to resume live combat states).");
+    }
+
+    public DebugCommandResult EnemiesSplatHit(string mode)
+    {
+        if (DaggerfallHitReactionTuning.Mode(mode) is not { } chosen)
+            return DaggerfallDeveloperReplies.Refused("enemies.splat-hit takes clips, spring or both.");
+        hits = hits with { Mode = chosen };
+        if (crowd is { } made) made.Hits = hits;
+        return DebugCommandResult.Success(chosen switch
+        {
+            SplatHitMode.Clips => "Hurt splat enemies play the hurt clip of the side the blow came from.",
+            SplatHitMode.Spring => "Hurt splat enemies rest while their bodies spring away from the blow over their clips.",
+            _ => "Hurt splat enemies play their side's hurt clip with their bodies springing away from the blow over it.",
+        });
     }
 
     public DebugCommandResult EnemiesSplatLook(int grid, double coverage, string palette, double poseRate)
@@ -374,6 +404,9 @@ internal sealed class DaggerfallEnemySplatSwitch(
                 Clips = openedBody.Clips,
                 AttackStrike = openedBody.Strikes.TryGetValue(attackClip, out StrikeClip strike) ? strike : null,
                 AlternateAttackStrike = openedBody.Strikes.TryGetValue(altAttackClip, out StrikeClip alternate) ? alternate : null,
+                HurtClips = SplatHurtClips.Named(Own),
+                HitRig = openedBody.HitBody is { } hitBoxes && openedBody.RestPose.Length == openedBody.Rig.Length
+                    ? SplatHitRig.From(openedBody.Rig.Span, hitBoxes, openedBody.RestPose.Span) : null,
             };
             characters.Add(cacheKey, (appearance, figure, tint));
             return figure;

@@ -127,11 +127,12 @@ public sealed class DaggerfallEnemySplatSwitchTests
     public void A_creature_on_its_own_rig_plays_its_own_clips_unfitted_and_lies_as_its_classic_corpse_without_a_death_clip()
     {
         DaggerfallSplatEnemies enemies = Art().SplatEnemies!;
-        // The Rat (mobile 0) is on its own skeleton with its own walk, idle, bite and flinch (#11342): no Mixamo pack binds to it
-        // and nothing is fitted.
+        // The Rat (mobile 0) is on its own skeleton with its own walk, idle, bite and flinch, that flinch turned to each side a
+        // blow comes from (#11342, #11475): no Mixamo pack binds to it and nothing is fitted.
         DaggerfallSplatEnemy rat = enemies.Characters["creature-000"];
         Assert.Equal("creature-000", enemies.Resolve(0, null));
-        Assert.Equal(["attack-melee", "hurt", "idle", "walk"], rat.Clips!.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(["attack-melee", "hurt", "hurt-back", "hurt-back-left", "hurt-back-right", "hurt-front", "hurt-front-left",
+            "hurt-front-right", "idle", "walk"], rat.Clips!.Keys.Order(StringComparer.Ordinal));
         AnimationRecorder animation = AnimationRecorder.Create();
         animation.Clips = [.. rat.Clips.Keys.Select((clip, at) => new AnimationClipInfo(clip, clip, 2F, true, (uint)at + 1))];
         using DaggerfallEnemySplatSwitch sw = Switch(enemies, animation);
@@ -445,6 +446,58 @@ public sealed class DaggerfallEnemySplatSwitchTests
         void Step(ulong id, long actor, int mobileId, ActorActivityKind kind, uint seq, bool defeated)
         {
             Assert.NotNull(sw.Show(id, actor, mobileId, "Male", null, Doing(kind, seq), defeated, null, null));
+            sw.Publishing();
+            sw.Settle();
+        }
+    }
+
+    /// <summary>
+    /// Den #11475: a struck body flinches by its hurt clip for the side the blow came from (clips), or rests and is pushed
+    /// away by springs (spring); the developer switch chooses between them per run.
+    /// </summary>
+    [Fact]
+    public void A_flinch_plays_the_hurt_side_a_blow_came_from_or_with_springs_rests_and_is_pushed()
+    {
+        DaggerfallSplatEnemies enemies = Art().SplatEnemies!;
+        AnimationRecorder animation = AnimationRecorder.Create();
+        animation.Clips = Clips(enemies);
+        // Its hit boxes' joints, the first carrying the rest, from which the springs bend it.
+        animation.Joints = [.. enemies.Characters["npc-466"].HitBody!.Select(box => box.Joint).Distinct()
+            .Select((bone, at) => new AnimationJointInfo(bone, at == 0 ? uint.MaxValue : 0))];
+        // Drawn facing +z at the origin: its root stands unturned there.
+        Transform at = new(Vector3.Zero, Quaternion.Identity, Vector3.One);
+        animation.Live = [new JointPose(at, at)];
+        using DaggerfallEnemySplatSwitch sw = Switch(enemies, animation);
+
+        Step(ActorActivityKind.Idle, 0);
+        // A blow from its front left (its +x side, ahead) plays hurt-front-left; one from behind, hurt-back.
+        sw.Hurt(10, new Vector3(2F, 0F, 2F), null);
+        Step(ActorActivityKind.Flinch, 1);
+        Assert.Equal(("hurt-front-left", AnimationLoopMode.Once), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
+        sw.Hurt(10, new Vector3(0F, 0F, -3F), null);
+        Step(ActorActivityKind.Flinch, 2);
+        Assert.Equal("hurt-back", animation.Playbacks[^1].Clip);
+        // A flinch no blow was dealt for (its own harm) plays its one hurt clip.
+        Step(ActorActivityKind.Flinch, 3);
+        Assert.Equal("hurt", animation.Playbacks[^1].Clip);
+
+        Assert.False(sw.EnemiesSplatHit("ragdoll").Succeeded);
+        Assert.True(sw.EnemiesSplatHit("spring").Succeeded);
+        Step(ActorActivityKind.Idle, 3);
+        int posed = animation.Poses.Count;
+        sw.Hurt(10, new Vector3(0F, 0F, 3F), null);
+        sw.Advance(.05F);
+        Step(ActorActivityKind.Flinch, 4);
+        // It keeps its rest and its springs turn it away from the blow.
+        Assert.Equal("combat-idle", animation.Playbacks[^1].Clip);
+        Assert.True(animation.Poses.Count > posed);
+        Assert.Contains(animation.Poses[^1].Overrides.ToArray(), joint => joint is { Space: PoseSpace.Model, Additive: true });
+
+        Assert.True(sw.EnemiesSplatHit("clips").Succeeded);
+
+        void Step(ActorActivityKind kind, uint seq)
+        {
+            Assert.NotNull(sw.Show(200, 10, 135, "Male", null, Doing(kind, seq), false, null, null));
             sw.Publishing();
             sw.Settle();
         }

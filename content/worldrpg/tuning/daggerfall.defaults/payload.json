@@ -1209,6 +1209,15 @@
   "corpses": {
     "characterLimit": 20
   },
+  "hitReactions": {
+    "mode": "clips",
+    "lean": 0.35,
+    "frequency": 2.2,
+    "loosen": 0.35,
+    "damping": 0.45,
+    "twist": 0.5,
+    "met": 1.6
+  },
   "deathScreen": {
     "fadeSeconds": 2
   },

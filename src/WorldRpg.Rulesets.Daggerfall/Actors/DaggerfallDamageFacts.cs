@@ -35,14 +35,14 @@ internal static class DaggerfallDamageFacts
     }
 
     /// <summary>
-    /// Where the actor that dealt <paramref name="died"/>'s killing blow stood, the player or another actor: the way the
-    /// blow came. Null for a death nothing else dealt (a quest's or a developer's kill, a fall, its own effect) or a killer
-    /// no longer here.
+    /// Where <paramref name="dealer"/>, the player or another actor, stood as its harm reached <paramref name="target"/>: the
+    /// way the blow came. Null for harm nothing else dealt (a quest's or a developer's kill, a fall, its own effect) or a
+    /// dealer no longer here.
     /// </summary>
-    internal static Vector3? KillerStood(ActorDiedFact died, ActorsState actors, PlayerControlState player) =>
-        died.KillerId == died.ActorId ? null
-        : died.KillerId == DaggerfallActorIdentity.PlayerEntityId ? player.Position?.ToVector()
-        : actors.TryGet(died.KillerId, out ActorState killer) ? killer.Position.ToVector() : null;
+    internal static Vector3? DealerStood(long dealer, long target, ActorsState actors, PlayerControlState player) =>
+        dealer == target ? null
+        : dealer == DaggerfallActorIdentity.PlayerEntityId ? player.Position?.ToVector()
+        : actors.TryGet(dealer, out ActorState stood) ? stood.Position.ToVector() : null;
 
     private static readonly TrackId Fatigue = TrackId.Parse(DaggerfallMechanicsIds.Fatigue.Value);
 

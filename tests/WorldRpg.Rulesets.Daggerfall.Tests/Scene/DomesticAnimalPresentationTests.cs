@@ -93,6 +93,7 @@ public sealed class DomesticAnimalPresentationTests
         }
         public void Publishing() { }
         public void Struck(long actor, System.Numerics.Vector3 from) { }
+        public void Hurt(long actor, System.Numerics.Vector3 from, string? bone) { }
         public void Settle() { }
         public void Advance(float seconds) { }
     }

@@ -77,6 +77,9 @@ public interface IDeveloperEnemySplatCommands : IDebugCommandModule
     [DebugCommand("enemies.splat-clip", Description = "Developer: force a specific combat clip (combat-idle, mage-idle, walk, run, attack-melee, attack-melee-2, attack-cast, attack-bow, hurt, death) on splat enemies, or auto to play live combat states.")]
     DebugCommandResult EnemiesSplatClip(string clip);
 
+    [DebugCommand("enemies.splat-hit", Description = "Developer: how hurt splat enemies react for this run: clips (the hurt clip of the side the blow came from), spring (their bodies spring away from the blow over their clips) or both; the tuning's hitReactions holds the shipped one.")]
+    DebugCommandResult EnemiesSplatHit(string mode);
+
     [DebugCommand("enemies.splat-look", Description = "Developer: set enemy splat pixel grid (0 smooth, 1-16), coverage, palette (own|none), and pose rate for this run.")]
     DebugCommandResult EnemiesSplatLook(int grid, double coverage, string palette, double poseRate);
 

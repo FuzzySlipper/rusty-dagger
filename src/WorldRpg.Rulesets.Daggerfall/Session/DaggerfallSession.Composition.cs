@@ -1867,7 +1867,7 @@ internal sealed partial class DaggerfallSession
                 () => _engine.Animation, () => _engine.Content, _tuning.SplatPeople, () => DrawnArt is not null, warnPeople,
                 new SplatFalls(() => _engine.Dynamics, () => _spatial.Session, _tuning.DeathFalls.Ragdoll,
                     _tuning.DeathFalls.StepsPerSecond, _tuning.DeathFalls.LongestFallSeconds, warnPeople),
-                actor => State.Actors.TryGet(actor, out ActorState? body) && body.Actor.Has<DaggerfallRestedBody>());   // Developer
+                actor => State.Actors.TryGet(actor, out ActorState? body) && body.Actor.Has<DaggerfallRestedBody>(), _tuning.HitReactions);   // Developer
             _persistence.CorpseLay = _enemySplats.LaySave;                                       // Developer: a corpse keeps how its body lay
             _persistence.LayCorpse = _enemySplats.Lie;                                           // Developer
             DaggerfallActorInspection actorInspection = new(State.Actors, State.PlayerControl, _roster, _senses, _enemyBehavior, _enemyMagic,

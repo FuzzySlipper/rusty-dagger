@@ -128,6 +128,96 @@ public sealed class EnemySplatCrowdTests
         Assert.Empty(Show(ActorActivityKind.Dead, 0, .01F, defeated: true)!);
     }
 
+    /// <summary>
+    /// Den #11475's clip mode: a hurt figure's flinch plays the hurt clip of the side its blow came from, as it faces (+Z, its
+    /// left +X), its head clip for a blow from the front that met its head, and its one hurt clip for a flinch no blow told it of.
+    /// </summary>
+    [Fact]
+    public void A_flinch_plays_the_hurt_clip_of_the_side_the_blow_came_from()
+    {
+        Recorder engine = Recorder.Create();
+        engine.Pose = [Placed(Vector3.Zero)];
+        using EnemySplatCrowd crowd = new(() => engine.Service) { Hits = Hits(SplatHitMode.Clips) };
+        EnemySplatFigure figure = new("npc-470", new Appearance(new AppearanceHandle(1), static () => { }),
+            "idle", "run", "attack", "attack-2", "cast", "bow", "hurt", "death", .25F, 1F)
+        { HurtClips = new("front", "front-left", "front-right", "back", "back-left", "back-right", "head") };
+        void Show(ActorActivityKind kind, uint sequence)
+        {
+            crowd.Show(9, 9, figure, new ActorActivity(kind, sequence, 1, 0, 0, 0), defeated: false);
+            crowd.Publishing();
+            crowd.Settle();
+        }
+
+        Show(ActorActivityKind.Idle, 0);
+        crowd.Hurt(9, new Vector3(-2, 0, 2), null);
+        Show(ActorActivityKind.Flinch, 1);
+        crowd.Hurt(9, new Vector3(.5F, 1, -3), "mixamorig:Head");
+        Show(ActorActivityKind.Flinch, 2);
+        crowd.Hurt(9, new Vector3(3, 0, 1), "mixamorig:Spine2");
+        Show(ActorActivityKind.Flinch, 3);
+        crowd.Hurt(9, new Vector3(.2F, 1.7F, 3), "mixamorig:Head");
+        Show(ActorActivityKind.Flinch, 4);
+        Show(ActorActivityKind.Flinch, 5);
+
+        Assert.Equal(["idle Repeat", "front-right Once", "back Once", "front-left Once", "head Once", "hurt Once"], engine.Plays);
+    }
+
+    /// <summary>
+    /// Den #11475's spring mode: a hurt figure with a hit rig rests through its flinch while its body turns away from the
+    /// blow over its clip, added on its joints in the model's space, and the turns ease out to nothing; one without a rig
+    /// plays its hurt clip.
+    /// </summary>
+    [Fact]
+    public void A_spring_flinch_rests_and_turns_the_body_away_from_the_blow_until_it_eases_out()
+    {
+        Recorder engine = Recorder.Create();
+        engine.Pose = [Placed(Vector3.Zero)];
+        using EnemySplatCrowd crowd = new(() => engine.Service) { Hits = Hits(SplatHitMode.Spring) };
+        EnemySplatFigure bare = new("creature-007", new Appearance(new AppearanceHandle(1), static () => { }),
+            "idle", "run", "attack", "attack-2", "cast", "bow", "hurt", "death", .25F, 1F);
+        EnemySplatFigure figure = bare with { HitRig = SplatHitReactionTests.Rig() };
+        JointOverride[]? Show(EnemySplatFigure shown, ActorActivityKind kind, uint sequence, float seconds)
+        {
+            int before = engine.Poses.Count;
+            crowd.Advance(seconds);
+            crowd.Show(9, 9, shown, new ActorActivity(kind, sequence, 1, 0, 0, 0), defeated: false);
+            crowd.Publishing();
+            crowd.Settle();
+            return engine.Poses.Count == before ? null : engine.Poses[^1];
+        }
+
+        Assert.Null(Show(figure, ActorActivityKind.Idle, 0, 0));
+        // Struck from straight in front: the body tips back, about its left-right axis, its top furthest.
+        crowd.Hurt(9, new Vector3(0, 1, 3), null);
+        JointOverride[] turned = Show(figure, ActorActivityKind.Flinch, 1, .1F)!;
+        Assert.Equal(["idle Repeat"], engine.Plays);
+        Assert.NotEmpty(turned);
+        Assert.All(turned, joint => Assert.True(joint is { Space: PoseSpace.Model, Additive: true }));
+        Vector3 top = Vector3.Transform(Vector3.UnitY, turned[^1].Rotation);
+        Assert.True(top.Z < -.05F && MathF.Abs(top.X) < 1e-3F, $"{top}");
+        for (int frame = 0; frame < 60 && Show(figure, ActorActivityKind.Idle, 0, .1F) is { Length: > 0 }; frame++) { }
+        Assert.Empty(engine.Poses[^1]);
+        Assert.Null(Show(figure, ActorActivityKind.Idle, 0, .1F));
+
+        crowd.Hurt(10, new Vector3(0, 1, 3), null);
+        crowd.Show(10, 10, bare, new ActorActivity(ActorActivityKind.Idle, 0, 1, 0, 0, 0), defeated: false);
+        crowd.Publishing();
+        crowd.Settle();
+        crowd.Hurt(10, new Vector3(0, 1, 3), null);
+        crowd.Show(10, 10, bare, new ActorActivity(ActorActivityKind.Flinch, 1, 1, 0, 0, 0), defeated: false);
+        crowd.Publishing();
+        crowd.Settle();
+        Assert.Equal("hurt Once", engine.Plays[^1]);
+    }
+
+    internal static SplatHitTuning Hits(SplatHitMode mode) => new(mode, .35F, 2.2F, .35F, .45F, .5F, 1.6F);
+
+    private static JointPose Placed(Vector3 at)
+    {
+        Transform placed = new(at, Quaternion.Identity, Vector3.One);
+        return new(placed, placed);
+    }
+
     public class Recorder : DispatchProxy
     {
         internal List<string> Plays { get; } = [];
@@ -162,6 +252,8 @@ public sealed class EnemySplatCrowdTests
                     return null;
                 case nameof(IAnimationService.SampleJointPose):
                     return new ReadOnlyMemory<JointPose>(Pose);
+                case nameof(IAnimationService.ReadJointPose):
+                    return new AnimationJointPoseResult(Pose, ReadOnlyMemory<IkChainReach>.Empty, default, 0, Pose.Length > 0);
                 default:
                     throw new NotSupportedException(method?.Name);
             }

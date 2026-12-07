@@ -165483,6 +165483,41 @@
      "path": "splat-people/idle.glb",
      "byteLength": 188204,
      "sha256": "6b9fcb073595c8630c2b102aaddd86ff2768c0ae12b33cc0c2b7d5f2f314de76"
+    },
+    "hurt-front": {
+     "path": "splat-enemies/hurt-front.glb",
+     "byteLength": 104652,
+     "sha256": "01a0ba4abb4cf77f5626efaa54f92038f2f864873a2ccecc4aa09f8d2d159ff4"
+    },
+    "hurt-front-left": {
+     "path": "splat-enemies/hurt-front-left.glb",
+     "byteLength": 104656,
+     "sha256": "421586c07a9ff23dbb44869437f53f406762621e674a64f57250da090f75128c"
+    },
+    "hurt-front-right": {
+     "path": "splat-enemies/hurt-front-right.glb",
+     "byteLength": 104656,
+     "sha256": "eafde8ee5838aea8fbefe42e8deecee06d95a00aa81eafdd9b35be096c9284cb"
+    },
+    "hurt-back": {
+     "path": "splat-enemies/hurt-back.glb",
+     "byteLength": 104648,
+     "sha256": "790ef6e7eb6521e37a1dc0bcf1e66d3d015d543c2f51c5f1a60ae90afdfba4ae"
+    },
+    "hurt-back-left": {
+     "path": "splat-enemies/hurt-back-left.glb",
+     "byteLength": 104656,
+     "sha256": "2eb33e315cf6aced22a2afb810701dfe5ccf3a7e3effb9164bb92202f605bc16"
+    },
+    "hurt-back-right": {
+     "path": "splat-enemies/hurt-back-right.glb",
+     "byteLength": 104656,
+     "sha256": "f5e21cc6a4cdd235298d3bdbad4a5f096fa8618301e2faa8246e286993ddd080"
+    },
+    "hurt-head": {
+     "path": "splat-enemies/hurt-head.glb",
+     "byteLength": 104648,
+     "sha256": "19f1f17bb71bee11fb83bca7e1c9155653348940c8a561e7a307f2df7d8825d6"
     }
    },
    "characters": {
@@ -165580,6 +165615,34 @@
       "death": {
        "k": 0.8119,
        "A": -0.0162
+      },
+      "hurt-front": {
+       "k": 0.8119,
+       "A": 0.1007
+      },
+      "hurt-front-left": {
+       "k": 0.8119,
+       "A": 0.1007
+      },
+      "hurt-front-right": {
+       "k": 0.8119,
+       "A": 0.096
+      },
+      "hurt-back": {
+       "k": 0.8119,
+       "A": 0.1013
+      },
+      "hurt-back-left": {
+       "k": 0.8119,
+       "A": 0.0989
+      },
+      "hurt-back-right": {
+       "k": 0.8119,
+       "A": 0.0998
+      },
+      "hurt-head": {
+       "k": 0.8119,
+       "A": 0.1003
       }
      },
      "palette": [
@@ -166075,6 +166138,34 @@
       "death": {
        "k": 0.8314,
        "A": -0.023
+      },
+      "hurt-front": {
+       "k": 0.8314,
+       "A": 0.0915
+      },
+      "hurt-front-left": {
+       "k": 0.8314,
+       "A": 0.0915
+      },
+      "hurt-front-right": {
+       "k": 0.8314,
+       "A": 0.0877
+      },
+      "hurt-back": {
+       "k": 0.8314,
+       "A": 0.0915
+      },
+      "hurt-back-left": {
+       "k": 0.8314,
+       "A": 0.0903
+      },
+      "hurt-back-right": {
+       "k": 0.8314,
+       "A": 0.0902
+      },
+      "hurt-head": {
+       "k": 0.8314,
+       "A": 0.0912
       }
      },
      "palette": [
@@ -166576,6 +166667,34 @@
       "death": {
        "k": 0.8523,
        "A": -0.0311
+      },
+      "hurt-front": {
+       "k": 0.8523,
+       "A": 0.096
+      },
+      "hurt-front-left": {
+       "k": 0.8523,
+       "A": 0.0963
+      },
+      "hurt-front-right": {
+       "k": 0.8523,
+       "A": 0.0913
+      },
+      "hurt-back": {
+       "k": 0.8523,
+       "A": 0.0968
+      },
+      "hurt-back-left": {
+       "k": 0.8523,
+       "A": 0.0943
+      },
+      "hurt-back-right": {
+       "k": 0.8523,
+       "A": 0.0953
+      },
+      "hurt-head": {
+       "k": 0.8523,
+       "A": 0.0959
       }
      },
      "palette": [
@@ -167914,6 +168033,34 @@
       "death": {
        "k": 0.8536,
        "A": -0.032
+      },
+      "hurt-front": {
+       "k": 0.8536,
+       "A": 0.096
+      },
+      "hurt-front-left": {
+       "k": 0.8536,
+       "A": 0.0961
+      },
+      "hurt-front-right": {
+       "k": 0.8536,
+       "A": 0.0928
+      },
+      "hurt-back": {
+       "k": 0.8536,
+       "A": 0.09
+      },
+      "hurt-back-left": {
+       "k": 0.8536,
+       "A": 0.0931
+      },
+      "hurt-back-right": {
+       "k": 0.8536,
+       "A": 0.0899
+      },
+      "hurt-head": {
+       "k": 0.8536,
+       "A": 0.0925
       }
      },
      "palette": [
@@ -168390,6 +168537,34 @@
       "death": {
        "k": 0.901,
        "A": -0.0251
+      },
+      "hurt-front": {
+       "k": 0.901,
+       "A": 0.1179
+      },
+      "hurt-front-left": {
+       "k": 0.901,
+       "A": 0.1195
+      },
+      "hurt-front-right": {
+       "k": 0.901,
+       "A": 0.1205
+      },
+      "hurt-back": {
+       "k": 0.901,
+       "A": 0.1262
+      },
+      "hurt-back-left": {
+       "k": 0.901,
+       "A": 0.1236
+      },
+      "hurt-back-right": {
+       "k": 0.901,
+       "A": 0.1246
+      },
+      "hurt-head": {
+       "k": 0.901,
+       "A": 0.125
       }
      },
      "palette": [
@@ -168875,6 +169050,34 @@
       "death": {
        "k": 0.8128,
        "A": -0.0129
+      },
+      "hurt-front": {
+       "k": 0.8128,
+       "A": 0.0978
+      },
+      "hurt-front-left": {
+       "k": 0.8128,
+       "A": 0.0979
+      },
+      "hurt-front-right": {
+       "k": 0.8128,
+       "A": 0.0959
+      },
+      "hurt-back": {
+       "k": 0.8128,
+       "A": 0.0966
+      },
+      "hurt-back-left": {
+       "k": 0.8128,
+       "A": 0.0965
+      },
+      "hurt-back-right": {
+       "k": 0.8128,
+       "A": 0.0953
+      },
+      "hurt-head": {
+       "k": 0.8128,
+       "A": 0.0965
       }
      },
      "palette": [
@@ -169821,6 +170024,34 @@
       "death": {
        "k": 0.8279,
        "A": -0.0262
+      },
+      "hurt-front": {
+       "k": 0.8279,
+       "A": 0.0887
+      },
+      "hurt-front-left": {
+       "k": 0.8279,
+       "A": 0.0888
+      },
+      "hurt-front-right": {
+       "k": 0.8279,
+       "A": 0.0855
+      },
+      "hurt-back": {
+       "k": 0.8279,
+       "A": 0.0828
+      },
+      "hurt-back-left": {
+       "k": 0.8279,
+       "A": 0.0857
+      },
+      "hurt-back-right": {
+       "k": 0.8279,
+       "A": 0.0824
+      },
+      "hurt-head": {
+       "k": 0.8279,
+       "A": 0.085
       }
      },
      "palette": [
@@ -170849,6 +171080,34 @@
       "death": {
        "k": 0.8368,
        "A": -0.0209
+      },
+      "hurt-front": {
+       "k": 0.8368,
+       "A": 0.0925
+      },
+      "hurt-front-left": {
+       "k": 0.8368,
+       "A": 0.0925
+      },
+      "hurt-front-right": {
+       "k": 0.8368,
+       "A": 0.0879
+      },
+      "hurt-back": {
+       "k": 0.8368,
+       "A": 0.0927
+      },
+      "hurt-back-left": {
+       "k": 0.8368,
+       "A": 0.0904
+      },
+      "hurt-back-right": {
+       "k": 0.8368,
+       "A": 0.0914
+      },
+      "hurt-head": {
+       "k": 0.8368,
+       "A": 0.0924
       }
      },
      "palette": [
@@ -171356,6 +171615,34 @@
       "death": {
        "k": 0.8403,
        "A": -0.0091
+      },
+      "hurt-front": {
+       "k": 0.8403,
+       "A": 0.1078
+      },
+      "hurt-front-left": {
+       "k": 0.8403,
+       "A": 0.1079
+      },
+      "hurt-front-right": {
+       "k": 0.8403,
+       "A": 0.1032
+      },
+      "hurt-back": {
+       "k": 0.8403,
+       "A": 0.1085
+      },
+      "hurt-back-left": {
+       "k": 0.8403,
+       "A": 0.1062
+      },
+      "hurt-back-right": {
+       "k": 0.8403,
+       "A": 0.1071
+      },
+      "hurt-head": {
+       "k": 0.8403,
+       "A": 0.1075
       }
      },
      "palette": [
@@ -171827,6 +172114,34 @@
       "death": {
        "k": 0.9122,
        "A": -0.0978
+      },
+      "hurt-front": {
+       "k": 0.9122,
+       "A": 0.0205
+      },
+      "hurt-front-left": {
+       "k": 0.9122,
+       "A": 0.0205
+      },
+      "hurt-front-right": {
+       "k": 0.9122,
+       "A": 0.0182
+      },
+      "hurt-back": {
+       "k": 0.9122,
+       "A": 0.0202
+      },
+      "hurt-back-left": {
+       "k": 0.9122,
+       "A": 0.018
+      },
+      "hurt-back-right": {
+       "k": 0.9122,
+       "A": 0.019
+      },
+      "hurt-head": {
+       "k": 0.9122,
+       "A": 0.0204
       }
      },
      "palette": [
@@ -172351,6 +172666,34 @@
       "death": {
        "k": 0.8983,
        "A": -0.0277
+      },
+      "hurt-front": {
+       "k": 0.8983,
+       "A": 0.0977
+      },
+      "hurt-front-left": {
+       "k": 0.8983,
+       "A": 0.098
+      },
+      "hurt-front-right": {
+       "k": 0.8983,
+       "A": 0.0933
+      },
+      "hurt-back": {
+       "k": 0.8983,
+       "A": 0.0987
+      },
+      "hurt-back-left": {
+       "k": 0.8983,
+       "A": 0.0962
+      },
+      "hurt-back-right": {
+       "k": 0.8983,
+       "A": 0.0974
+      },
+      "hurt-head": {
+       "k": 0.8983,
+       "A": 0.0978
       }
      },
      "palette": [
@@ -173834,6 +174177,34 @@
       "death": {
        "k": 0.8314,
        "A": -0.0133
+      },
+      "hurt-front": {
+       "k": 0.8314,
+       "A": 0.1026
+      },
+      "hurt-front-left": {
+       "k": 0.8314,
+       "A": 0.1026
+      },
+      "hurt-front-right": {
+       "k": 0.8314,
+       "A": 0.0997
+      },
+      "hurt-back": {
+       "k": 0.8314,
+       "A": 0.1027
+      },
+      "hurt-back-left": {
+       "k": 0.8314,
+       "A": 0.1021
+      },
+      "hurt-back-right": {
+       "k": 0.8314,
+       "A": 0.101
+      },
+      "hurt-head": {
+       "k": 0.8314,
+       "A": 0.1021
       }
      },
      "palette": [
@@ -174341,6 +174712,34 @@
       "death": {
        "k": 0.8325,
        "A": -0.0237
+      },
+      "hurt-front": {
+       "k": 0.8325,
+       "A": 0.1057
+      },
+      "hurt-front-left": {
+       "k": 0.8325,
+       "A": 0.1059
+      },
+      "hurt-front-right": {
+       "k": 0.8325,
+       "A": 0.1023
+      },
+      "hurt-back": {
+       "k": 0.8325,
+       "A": 0.0991
+      },
+      "hurt-back-left": {
+       "k": 0.8325,
+       "A": 0.1027
+      },
+      "hurt-back-right": {
+       "k": 0.8325,
+       "A": 0.099
+      },
+      "hurt-head": {
+       "k": 0.8325,
+       "A": 0.1019
       }
      },
      "palette": [
@@ -174856,6 +175255,34 @@
       "death": {
        "k": 0.8218,
        "A": -0.0228
+      },
+      "hurt-front": {
+       "k": 0.8218,
+       "A": 0.0945
+      },
+      "hurt-front-left": {
+       "k": 0.8218,
+       "A": 0.0945
+      },
+      "hurt-front-right": {
+       "k": 0.8218,
+       "A": 0.0914
+      },
+      "hurt-back": {
+       "k": 0.8218,
+       "A": 0.0894
+      },
+      "hurt-back-left": {
+       "k": 0.8218,
+       "A": 0.0916
+      },
+      "hurt-back-right": {
+       "k": 0.8218,
+       "A": 0.0885
+      },
+      "hurt-head": {
+       "k": 0.8218,
+       "A": 0.0911
       }
      },
      "palette": [
@@ -175341,6 +175768,34 @@
       "death": {
        "k": 0.8387,
        "A": -0.0149
+      },
+      "hurt-front": {
+       "k": 0.8387,
+       "A": 0.1121
+      },
+      "hurt-front-left": {
+       "k": 0.8387,
+       "A": 0.1124
+      },
+      "hurt-front-right": {
+       "k": 0.8387,
+       "A": 0.108
+      },
+      "hurt-back": {
+       "k": 0.8387,
+       "A": 0.1138
+      },
+      "hurt-back-left": {
+       "k": 0.8387,
+       "A": 0.1112
+      },
+      "hurt-back-right": {
+       "k": 0.8387,
+       "A": 0.112
+      },
+      "hurt-head": {
+       "k": 0.8387,
+       "A": 0.1125
       }
      },
      "palette": [
@@ -176260,6 +176715,34 @@
       "death": {
        "k": 0.8927,
        "A": -0.0166
+      },
+      "hurt-front": {
+       "k": 0.8927,
+       "A": 0.1052
+      },
+      "hurt-front-left": {
+       "k": 0.8927,
+       "A": 0.1052
+      },
+      "hurt-front-right": {
+       "k": 0.8927,
+       "A": 0.1009
+      },
+      "hurt-back": {
+       "k": 0.8927,
+       "A": 0.1054
+      },
+      "hurt-back-left": {
+       "k": 0.8927,
+       "A": 0.1032
+      },
+      "hurt-back-right": {
+       "k": 0.8927,
+       "A": 0.1038
+      },
+      "hurt-head": {
+       "k": 0.8927,
+       "A": 0.1048
       }
      },
      "palette": [
@@ -176802,6 +177285,34 @@
       "death": {
        "k": 0.8019,
        "A": -0.0211
+      },
+      "hurt-front": {
+       "k": 0.8019,
+       "A": 0.1119
+      },
+      "hurt-front-left": {
+       "k": 0.8019,
+       "A": 0.1122
+      },
+      "hurt-front-right": {
+       "k": 0.8019,
+       "A": 0.1079
+      },
+      "hurt-back": {
+       "k": 0.8019,
+       "A": 0.1068
+      },
+      "hurt-back-left": {
+       "k": 0.8019,
+       "A": 0.1088
+      },
+      "hurt-back-right": {
+       "k": 0.8019,
+       "A": 0.105
+      },
+      "hurt-head": {
+       "k": 0.8019,
+       "A": 0.108
       }
      },
      "palette": [
@@ -177268,6 +177779,34 @@
       "death": {
        "k": 0.92,
        "A": -0.0522
+      },
+      "hurt-front": {
+       "k": 0.92,
+       "A": 0.1419
+      },
+      "hurt-front-left": {
+       "k": 0.92,
+       "A": 0.1435
+      },
+      "hurt-front-right": {
+       "k": 0.92,
+       "A": 0.1451
+      },
+      "hurt-back": {
+       "k": 0.92,
+       "A": 0.152
+      },
+      "hurt-back-left": {
+       "k": 0.92,
+       "A": 0.1483
+      },
+      "hurt-back-right": {
+       "k": 0.92,
+       "A": 0.1499
+      },
+      "hurt-head": {
+       "k": 0.92,
+       "A": 0.1499
       }
      },
      "palette": [
@@ -177753,6 +178292,34 @@
       "death": {
        "k": 0.9094,
        "A": -0.0816
+      },
+      "hurt-front": {
+       "k": 0.9094,
+       "A": 0.0334
+      },
+      "hurt-front-left": {
+       "k": 0.9094,
+       "A": 0.0334
+      },
+      "hurt-front-right": {
+       "k": 0.9094,
+       "A": 0.0325
+      },
+      "hurt-back": {
+       "k": 0.9094,
+       "A": 0.0324
+      },
+      "hurt-back-left": {
+       "k": 0.9094,
+       "A": 0.0325
+      },
+      "hurt-back-right": {
+       "k": 0.9094,
+       "A": 0.0311
+      },
+      "hurt-head": {
+       "k": 0.9094,
+       "A": 0.0326
       }
      },
      "palette": [
@@ -178276,6 +178843,34 @@
       "death": {
        "k": 0.9665,
        "A": -0.0518
+      },
+      "hurt-front": {
+       "k": 0.9665,
+       "A": 0.0603
+      },
+      "hurt-front-left": {
+       "k": 0.9665,
+       "A": 0.0604
+      },
+      "hurt-front-right": {
+       "k": 0.9665,
+       "A": 0.0584
+      },
+      "hurt-back": {
+       "k": 0.9665,
+       "A": 0.0603
+      },
+      "hurt-back-left": {
+       "k": 0.9665,
+       "A": 0.0601
+      },
+      "hurt-back-right": {
+       "k": 0.9665,
+       "A": 0.0587
+      },
+      "hurt-head": {
+       "k": 0.9665,
+       "A": 0.0602
       }
      },
      "palette": [
@@ -178893,6 +179488,34 @@
       "death": {
        "k": 0.9097,
        "A": -0.0078
+      },
+      "hurt-front": {
+       "k": 0.9097,
+       "A": 0.1352
+      },
+      "hurt-front-left": {
+       "k": 0.9097,
+       "A": 0.1367
+      },
+      "hurt-front-right": {
+       "k": 0.9097,
+       "A": 0.138
+      },
+      "hurt-back": {
+       "k": 0.9097,
+       "A": 0.1437
+      },
+      "hurt-back-left": {
+       "k": 0.9097,
+       "A": 0.1409
+      },
+      "hurt-back-right": {
+       "k": 0.9097,
+       "A": 0.1422
+      },
+      "hurt-head": {
+       "k": 0.9097,
+       "A": 0.1424
       }
      },
      "palette": [
@@ -179359,6 +179982,34 @@
       "death": {
        "k": 0.851,
        "A": -0.0232
+      },
+      "hurt-front": {
+       "k": 0.851,
+       "A": 0.109
+      },
+      "hurt-front-left": {
+       "k": 0.851,
+       "A": 0.1091
+      },
+      "hurt-front-right": {
+       "k": 0.851,
+       "A": 0.1052
+      },
+      "hurt-back": {
+       "k": 0.851,
+       "A": 0.1027
+      },
+      "hurt-back-left": {
+       "k": 0.851,
+       "A": 0.106
+      },
+      "hurt-back-right": {
+       "k": 0.851,
+       "A": 0.1026
+      },
+      "hurt-head": {
+       "k": 0.851,
+       "A": 0.1056
       }
      },
      "palette": [
@@ -179845,6 +180496,34 @@
       "death": {
        "k": 0.9571,
        "A": -0.065
+      },
+      "hurt-front": {
+       "k": 0.9571,
+       "A": 0.0506
+      },
+      "hurt-front-left": {
+       "k": 0.9571,
+       "A": 0.0508
+      },
+      "hurt-front-right": {
+       "k": 0.9571,
+       "A": 0.0459
+      },
+      "hurt-back": {
+       "k": 0.9571,
+       "A": 0.0514
+      },
+      "hurt-back-left": {
+       "k": 0.9571,
+       "A": 0.0488
+      },
+      "hurt-back-right": {
+       "k": 0.9571,
+       "A": 0.0499
+      },
+      "hurt-head": {
+       "k": 0.9571,
+       "A": 0.0508
       }
      },
      "palette": [
@@ -180354,6 +181033,34 @@
       "death": {
        "k": 0.9533,
        "A": -0.0638
+      },
+      "hurt-front": {
+       "k": 0.9533,
+       "A": 0.0524
+      },
+      "hurt-front-left": {
+       "k": 0.9533,
+       "A": 0.0524
+      },
+      "hurt-front-right": {
+       "k": 0.9533,
+       "A": 0.0493
+      },
+      "hurt-back": {
+       "k": 0.9533,
+       "A": 0.0492
+      },
+      "hurt-back-left": {
+       "k": 0.9533,
+       "A": 0.0494
+      },
+      "hurt-back-right": {
+       "k": 0.9533,
+       "A": 0.0477
+      },
+      "hurt-head": {
+       "k": 0.9533,
+       "A": 0.0492
       }
      },
      "palette": [
@@ -181577,6 +182284,34 @@
       "death": {
        "k": 0.9533,
        "A": -0.0582
+      },
+      "hurt-front": {
+       "k": 0.9533,
+       "A": 0.0516
+      },
+      "hurt-front-left": {
+       "k": 0.9533,
+       "A": 0.053
+      },
+      "hurt-front-right": {
+       "k": 0.9533,
+       "A": 0.0521
+      },
+      "hurt-back": {
+       "k": 0.9533,
+       "A": 0.0577
+      },
+      "hurt-back-left": {
+       "k": 0.9533,
+       "A": 0.0551
+      },
+      "hurt-back-right": {
+       "k": 0.9533,
+       "A": 0.0562
+      },
+      "hurt-head": {
+       "k": 0.9533,
+       "A": 0.057
       }
      },
      "palette": [
@@ -182062,6 +182797,34 @@
       "death": {
        "k": 0.9412,
        "A": -0.0842
+      },
+      "hurt-front": {
+       "k": 0.9412,
+       "A": 0.033
+      },
+      "hurt-front-left": {
+       "k": 0.9412,
+       "A": 0.0332
+      },
+      "hurt-front-right": {
+       "k": 0.9412,
+       "A": 0.0286
+      },
+      "hurt-back": {
+       "k": 0.9412,
+       "A": 0.0339
+      },
+      "hurt-back-left": {
+       "k": 0.9412,
+       "A": 0.0314
+      },
+      "hurt-back-right": {
+       "k": 0.9412,
+       "A": 0.0325
+      },
+      "hurt-head": {
+       "k": 0.9412,
+       "A": 0.0333
       }
      },
      "palette": [
@@ -182604,6 +183367,34 @@
       "death": {
        "k": 0.9435,
        "A": -0.0486
+      },
+      "hurt-front": {
+       "k": 0.9435,
+       "A": 0.0695
+      },
+      "hurt-front-left": {
+       "k": 0.9435,
+       "A": 0.0696
+      },
+      "hurt-front-right": {
+       "k": 0.9435,
+       "A": 0.0643
+      },
+      "hurt-back": {
+       "k": 0.9435,
+       "A": 0.0701
+      },
+      "hurt-back-left": {
+       "k": 0.9435,
+       "A": 0.0676
+      },
+      "hurt-back-right": {
+       "k": 0.9435,
+       "A": 0.0685
+      },
+      "hurt-head": {
+       "k": 0.9435,
+       "A": 0.0692
       }
      },
      "palette": [
@@ -183075,6 +183866,34 @@
       "death": {
        "k": 0.8807,
        "A": -0.0332
+      },
+      "hurt-front": {
+       "k": 0.8807,
+       "A": 0.0947
+      },
+      "hurt-front-left": {
+       "k": 0.8807,
+       "A": 0.0947
+      },
+      "hurt-front-right": {
+       "k": 0.8807,
+       "A": 0.0915
+      },
+      "hurt-back": {
+       "k": 0.8807,
+       "A": 0.0882
+      },
+      "hurt-back-left": {
+       "k": 0.8807,
+       "A": 0.0914
+      },
+      "hurt-back-right": {
+       "k": 0.8807,
+       "A": 0.0883
+      },
+      "hurt-head": {
+       "k": 0.8807,
+       "A": 0.0912
       }
      },
      "palette": [
@@ -184246,6 +185065,34 @@
       "death": {
        "k": 0.9244,
        "A": -0.0927
+      },
+      "hurt-front": {
+       "k": 0.9244,
+       "A": 0.0294
+      },
+      "hurt-front-left": {
+       "k": 0.9244,
+       "A": 0.0292
+      },
+      "hurt-front-right": {
+       "k": 0.9244,
+       "A": 0.0263
+      },
+      "hurt-back": {
+       "k": 0.9244,
+       "A": 0.0242
+      },
+      "hurt-back-left": {
+       "k": 0.9244,
+       "A": 0.026
+      },
+      "hurt-back-right": {
+       "k": 0.9244,
+       "A": 0.0231
+      },
+      "hurt-head": {
+       "k": 0.9244,
+       "A": 0.0257
       }
      },
      "palette": [
@@ -185379,6 +186226,34 @@
       "death": {
        "k": 0.9348,
        "A": -0.0777
+      },
+      "hurt-front": {
+       "k": 0.9348,
+       "A": 0.0375
+      },
+      "hurt-front-left": {
+       "k": 0.9348,
+       "A": 0.0376
+      },
+      "hurt-front-right": {
+       "k": 0.9348,
+       "A": 0.0325
+      },
+      "hurt-back": {
+       "k": 0.9348,
+       "A": 0.0378
+      },
+      "hurt-back-left": {
+       "k": 0.9348,
+       "A": 0.0353
+      },
+      "hurt-back-right": {
+       "k": 0.9348,
+       "A": 0.0364
+      },
+      "hurt-head": {
+       "k": 0.9348,
+       "A": 0.0372
       }
      },
      "palette": [
@@ -186551,6 +187426,34 @@
       "death": {
        "k": 0.9163,
        "A": -0.103
+      },
+      "hurt-front": {
+       "k": 0.9163,
+       "A": 0.0164
+      },
+      "hurt-front-left": {
+       "k": 0.9163,
+       "A": 0.0165
+      },
+      "hurt-front-right": {
+       "k": 0.9163,
+       "A": 0.0116
+      },
+      "hurt-back": {
+       "k": 0.9163,
+       "A": 0.0165
+      },
+      "hurt-back-left": {
+       "k": 0.9163,
+       "A": 0.014
+      },
+      "hurt-back-right": {
+       "k": 0.9163,
+       "A": 0.0153
+      },
+      "hurt-head": {
+       "k": 0.9163,
+       "A": 0.016
       }
      },
      "palette": [
@@ -187685,6 +188588,34 @@
       "death": {
        "k": 0.9112,
        "A": -0.0842
+      },
+      "hurt-front": {
+       "k": 0.9112,
+       "A": 0.0437
+      },
+      "hurt-front-left": {
+       "k": 0.9112,
+       "A": 0.0436
+      },
+      "hurt-front-right": {
+       "k": 0.9112,
+       "A": 0.0405
+      },
+      "hurt-back": {
+       "k": 0.9112,
+       "A": 0.0373
+      },
+      "hurt-back-left": {
+       "k": 0.9112,
+       "A": 0.0404
+      },
+      "hurt-back-right": {
+       "k": 0.9112,
+       "A": 0.0373
+      },
+      "hurt-head": {
+       "k": 0.9112,
+       "A": 0.0401
       }
      },
      "palette": [
@@ -188718,6 +189649,34 @@
       "death": {
        "k": 0.9253,
        "A": -0.0859
+      },
+      "hurt-front": {
+       "k": 0.9253,
+       "A": 0.0324
+      },
+      "hurt-front-left": {
+       "k": 0.9253,
+       "A": 0.0322
+      },
+      "hurt-front-right": {
+       "k": 0.9253,
+       "A": 0.0303
+      },
+      "hurt-back": {
+       "k": 0.9253,
+       "A": 0.0301
+      },
+      "hurt-back-left": {
+       "k": 0.9253,
+       "A": 0.0303
+      },
+      "hurt-back-right": {
+       "k": 0.9253,
+       "A": 0.0288
+      },
+      "hurt-head": {
+       "k": 0.9253,
+       "A": 0.0303
       }
      },
      "palette": [
@@ -189279,6 +190238,34 @@
       "death": {
        "k": 0.9218,
        "A": -0.0815
+      },
+      "hurt-front": {
+       "k": 0.9218,
+       "A": 0.0366
+      },
+      "hurt-front-left": {
+       "k": 0.9218,
+       "A": 0.0365
+      },
+      "hurt-front-right": {
+       "k": 0.9218,
+       "A": 0.0337
+      },
+      "hurt-back": {
+       "k": 0.9218,
+       "A": 0.0333
+      },
+      "hurt-back-left": {
+       "k": 0.9218,
+       "A": 0.0336
+      },
+      "hurt-back-right": {
+       "k": 0.9218,
+       "A": 0.0319
+      },
+      "hurt-head": {
+       "k": 0.9218,
+       "A": 0.0335
       }
      },
      "palette": [
@@ -189821,6 +190808,34 @@
       "death": {
        "k": 0.9165,
        "A": -0.0723
+      },
+      "hurt-front": {
+       "k": 0.9165,
+       "A": 0.0437
+      },
+      "hurt-front-left": {
+       "k": 0.9165,
+       "A": 0.0436
+      },
+      "hurt-front-right": {
+       "k": 0.9165,
+       "A": 0.0406
+      },
+      "hurt-back": {
+       "k": 0.9165,
+       "A": 0.0401
+      },
+      "hurt-back-left": {
+       "k": 0.9165,
+       "A": 0.0405
+      },
+      "hurt-back-right": {
+       "k": 0.9165,
+       "A": 0.0387
+      },
+      "hurt-head": {
+       "k": 0.9165,
+       "A": 0.0403
       }
      },
      "palette": [
@@ -190344,6 +191359,34 @@
       "death": {
        "k": 0.9136,
        "A": -0.0755
+      },
+      "hurt-front": {
+       "k": 0.9136,
+       "A": 0.0379
+      },
+      "hurt-front-left": {
+       "k": 0.9136,
+       "A": 0.0379
+      },
+      "hurt-front-right": {
+       "k": 0.9136,
+       "A": 0.0336
+      },
+      "hurt-back": {
+       "k": 0.9136,
+       "A": 0.0379
+      },
+      "hurt-back-left": {
+       "k": 0.9136,
+       "A": 0.0354
+      },
+      "hurt-back-right": {
+       "k": 0.9136,
+       "A": 0.0365
+      },
+      "hurt-head": {
+       "k": 0.9136,
+       "A": 0.0378
       }
      },
      "palette": [
@@ -190847,6 +191890,36 @@
        "path": "splat-enemies/creature-000/hurt.glb",
        "byteLength": 12488,
        "sha256": "8e559d91d04f3440f07b550cced0b354a70b584598162abbc6b0824ef17c0e37"
+      },
+      "hurt-front": {
+       "path": "splat-enemies/creature-000/hurt-front.glb",
+       "byteLength": 16104,
+       "sha256": "5ce24ae50d8d7afa65ffa94947a6621be51e3e45f863dc487591d828a7e1e8d3"
+      },
+      "hurt-front-left": {
+       "path": "splat-enemies/creature-000/hurt-front-left.glb",
+       "byteLength": 16112,
+       "sha256": "7a74768cf8be3f7fe7b8455ed58593b44820f85c952ec646e478ac7d98708ae6"
+      },
+      "hurt-front-right": {
+       "path": "splat-enemies/creature-000/hurt-front-right.glb",
+       "byteLength": 16112,
+       "sha256": "c960b9e41df7978bc7b1b91f2d027e329eea7e0fa86970edc2d7b762ee136b5c"
+      },
+      "hurt-back": {
+       "path": "splat-enemies/creature-000/hurt-back.glb",
+       "byteLength": 16104,
+       "sha256": "01a8c42d0a164b87076267bfe5aebea074890aa97dd556522dc96df46de33b44"
+      },
+      "hurt-back-left": {
+       "path": "splat-enemies/creature-000/hurt-back-left.glb",
+       "byteLength": 16108,
+       "sha256": "20849e1b6f647f40f9c5dd514c92ab94fd401cc63d536a50b7456238d45d2fcd"
+      },
+      "hurt-back-right": {
+       "path": "splat-enemies/creature-000/hurt-back-right.glb",
+       "byteLength": 16112,
+       "sha256": "ec1cc883b9856ed85bbd0014ef5453eaca01c1651488b709429f4daa326990a0"
       }
      },
      "palette": [
@@ -191493,6 +192566,36 @@
        "path": "splat-enemies/creature-001/land.glb",
        "byteLength": 44396,
        "sha256": "94db97e29f800aed3abe7d439a7e26cdec216c10d1618dd543d476b448c0249e"
+      },
+      "hurt-front": {
+       "path": "splat-enemies/creature-001/hurt-front.glb",
+       "byteLength": 56912,
+       "sha256": "faa1c9916a8f94c5c563b78dab4a10557a3ff2171517acd51e6f370730ad1d6a"
+      },
+      "hurt-front-left": {
+       "path": "splat-enemies/creature-001/hurt-front-left.glb",
+       "byteLength": 56916,
+       "sha256": "8e8183f35c24a9670690ed900edd2263f0bdaa98c5c8b74a050529869bccc877"
+      },
+      "hurt-front-right": {
+       "path": "splat-enemies/creature-001/hurt-front-right.glb",
+       "byteLength": 56916,
+       "sha256": "d1115875943e0dcf0fb05e35c1b960404adb6cc7ec83390f4cd7f79955a7df6e"
+      },
+      "hurt-back": {
+       "path": "splat-enemies/creature-001/hurt-back.glb",
+       "byteLength": 56908,
+       "sha256": "1f12a05464718cd0fc2cd6d22f27a8937a5daf439de8cbecaae1a17c566a887f"
+      },
+      "hurt-back-left": {
+       "path": "splat-enemies/creature-001/hurt-back-left.glb",
+       "byteLength": 56916,
+       "sha256": "0ba67b3f785ececea6bb6b46ce38112bffc348f581bc30b1e5e0a97adc9878ad"
+      },
+      "hurt-back-right": {
+       "path": "splat-enemies/creature-001/hurt-back-right.glb",
+       "byteLength": 56916,
+       "sha256": "d06e0cc6605062d31593df552d4dedf3eb8b569a8098c4a6115dfd63d26eb3c6"
       }
      },
      "palette": [
@@ -192139,6 +193242,36 @@
        "path": "splat-enemies/creature-003/land.glb",
        "byteLength": 21992,
        "sha256": "294368f70c598622ffe6d6d481e22f5dbd3a2a496a485ee9f679a4cd7c946d81"
+      },
+      "hurt-front": {
+       "path": "splat-enemies/creature-003/hurt-front.glb",
+       "byteLength": 28736,
+       "sha256": "f7f0aacd1c122073a46eed487da6a78a540c8bcabf7aa169d08446bef9470896"
+      },
+      "hurt-front-left": {
+       "path": "splat-enemies/creature-003/hurt-front-left.glb",
+       "byteLength": 28740,
+       "sha256": "8fb61ba492229573cc8941f4dad7d8245854c554ee9ae58ef6e6ce8509eac600"
+      },
+      "hurt-front-right": {
+       "path": "splat-enemies/creature-003/hurt-front-right.glb",
+       "byteLength": 28744,
+       "sha256": "83a887c8f611606ec958d9314ca5b30c917a150df88f480fa20dd83fcee3ec75"
+      },
+      "hurt-back": {
+       "path": "splat-enemies/creature-003/hurt-back.glb",
+       "byteLength": 28736,
+       "sha256": "4123a0e9fc59977b21d9d66e1e097549262edffad6f5a11573f565349fffb2a6"
+      },
+      "hurt-back-left": {
+       "path": "splat-enemies/creature-003/hurt-back-left.glb",
+       "byteLength": 28740,
+       "sha256": "343b1f5f30e15da42bfe8c7c794e5837bf03e4c6f31aa483c880df7b9471c3ca"
+      },
+      "hurt-back-right": {
+       "path": "splat-enemies/creature-003/hurt-back-right.glb",
+       "byteLength": 28740,
+       "sha256": "d8edf1dab620d425cfcd489e270294202dc92d13ff0a6151a9c3908b7d7bdb1b"
       }
      },
      "palette": [
@@ -192471,6 +193604,36 @@
        "path": "splat-enemies/creature-004/hurt.glb",
        "byteLength": 12516,
        "sha256": "a42ba6991033f75e8f20e1b786867ae062a517565656b474fd76713fae26e25a"
+      },
+      "hurt-front": {
+       "path": "splat-enemies/creature-004/hurt-front.glb",
+       "byteLength": 16136,
+       "sha256": "0dea1a95954dae39e890b0822535692c60e65ca4010364a3ebc0ca6655b0d096"
+      },
+      "hurt-front-left": {
+       "path": "splat-enemies/creature-004/hurt-front-left.glb",
+       "byteLength": 16140,
+       "sha256": "29639555c6af4b1de6d6ad617842cb2cf5f7867311e9be0d217092a3399701a7"
+      },
+      "hurt-front-right": {
+       "path": "splat-enemies/creature-004/hurt-front-right.glb",
+       "byteLength": 16140,
+       "sha256": "72a700af595be910f8a11b657865258ae20aba3d0b7ca3464a6d686e2ccc555f"
+      },
+      "hurt-back": {
+       "path": "splat-enemies/creature-004/hurt-back.glb",
+       "byteLength": 16136,
+       "sha256": "983fe1791d019044eb510a582509c60ad9f463c6b11957a2b9038bd3380a49dc"
+      },
+      "hurt-back-left": {
+       "path": "splat-enemies/creature-004/hurt-back-left.glb",
+       "byteLength": 16140,
+       "sha256": "d7e252caf7504044ff2aa8d6377f5c51d021bf821359918eaafd2e60b6bb8125"
+      },
+      "hurt-back-right": {
+       "path": "splat-enemies/creature-004/hurt-back-right.glb",
+       "byteLength": 16140,
+       "sha256": "3bdf5396d540f67a2494e1c1d431692e42a9e7a2d61a07d2898334e113c8c9c6"
       }
      },
      "palette": [
@@ -193031,6 +194194,36 @@
        "path": "splat-enemies/creature-005/hurt.glb",
        "byteLength": 12492,
        "sha256": "02b7f74ce98e2ea9b9c54e924de8bb5756feaf2ed87a27717449f45f1adbfb30"
+      },
+      "hurt-front": {
+       "path": "splat-enemies/creature-005/hurt-front.glb",
+       "byteLength": 16108,
+       "sha256": "6de9b130d1eb770c06674e32098b4b9edc96ec731a42f1ebcdcdf178b44e67c5"
+      },
+      "hurt-front-left": {
+       "path": "splat-enemies/creature-005/hurt-front-left.glb",
+       "byteLength": 16112,
+       "sha256": "62ac2a7fe1e5cabab6002727c7fc93c4bc372d1c0264427f80adca594bea3c22"
+      },
+      "hurt-front-right": {
+       "path": "splat-enemies/creature-005/hurt-front-right.glb",
+       "byteLength": 16116,
+       "sha256": "d4d612ab4d7158567b48a0f5734156f4480d9dee86da2d3fc433406e384ebad5"
+      },
+      "hurt-back": {
+       "path": "splat-enemies/creature-005/hurt-back.glb",
+       "byteLength": 16108,
+       "sha256": "7f6d8fd3e020a7daa3389b6f9784fff0022b99427b4c1ef15333a4ef1d241bfa"
+      },
+      "hurt-back-left": {
+       "path": "splat-enemies/creature-005/hurt-back-left.glb",
+       "byteLength": 16112,
+       "sha256": "4ac019f4283e134a71802c80f657ad125314060d15739f30103f07642eb1035e"
+      },
+      "hurt-back-right": {
+       "path": "splat-enemies/creature-005/hurt-back-right.glb",
+       "byteLength": 16112,
+       "sha256": "ee0efe6f7054e884352e9e3ede8f63eee605c00014a51fbeeea3adc6787c09de"
       }
      },
      "palette": [
@@ -193591,6 +194784,36 @@
        "path": "splat-enemies/creature-006/hurt.glb",
        "byteLength": 93956,
        "sha256": "0b2b65b871101f666fad90f2348a816b0480c73f9cfca71da97f2157079a8ffc"
+      },
+      "hurt-front": {
+       "path": "splat-enemies/creature-006/hurt-front.glb",
+       "byteLength": 124220,
+       "sha256": "55fe0e5796506747233b3805ba66eb9e2ea0a9ea09e516faf19fc1bc2630e063"
+      },
+      "hurt-front-left": {
+       "path": "splat-enemies/creature-006/hurt-front-left.glb",
+       "byteLength": 124228,
+       "sha256": "a46549a6393efd133a437c1fc719a8de8086d2636165f133f36a8c423dc6bf0d"
+      },
+      "hurt-front-right": {
+       "path": "splat-enemies/creature-006/hurt-front-right.glb",
+       "byteLength": 124228,
+       "sha256": "bf4ecbba34ae125cb44a66997690e4d4397687c42d802d927b10c4ee245fabf2"
+      },
+      "hurt-back": {
+       "path": "splat-enemies/creature-006/hurt-back.glb",
+       "byteLength": 124220,
+       "sha256": "6562f2b3fa9642b9902450cb1fd6cad879a4c4ab03ebdf4574778646b896b63a"
+      },
+      "hurt-back-left": {
+       "path": "splat-enemies/creature-006/hurt-back-left.glb",
+       "byteLength": 124224,
+       "sha256": "2e8dd08143c42b6e3cddd822dc947f8c66188e4c12848eccb981b613508e349f"
+      },
+      "hurt-back-right": {
+       "path": "splat-enemies/creature-006/hurt-back-right.glb",
+       "byteLength": 124228,
+       "sha256": "3885eee4adba778ab6b8db68477f4552839635026553330df6ac2e7eb4da0c83"
       }
      },
      "palette": [
@@ -194379,6 +195602,36 @@
        "path": "splat-enemies/creature-008/hurt.glb",
        "byteLength": 12584,
        "sha256": "4829980ce0ab1374297c52ef27a9a3180b38be8b85e3c7370799c379dc638fe8"
+      },
+      "hurt-front": {
+       "path": "splat-enemies/creature-008/hurt-front.glb",
+       "byteLength": 15624,
+       "sha256": "ab29a3915a416b2107db6a3d666252d51c160dc130473578fb631bb3dcb5cdfb"
+      },
+      "hurt-front-left": {
+       "path": "splat-enemies/creature-008/hurt-front-left.glb",
+       "byteLength": 15628,
+       "sha256": "944fa28c77db43a3e347d6aaf46acc0c5b91c3f0e47987f3c1c385ea523b6c15"
+      },
+      "hurt-front-right": {
+       "path": "splat-enemies/creature-008/hurt-front-right.glb",
+       "byteLength": 15628,
+       "sha256": "a78773afc5b409023b5c2d23874582c8f29b18a767236f9a4309ff847a2f302a"
+      },
+      "hurt-back": {
+       "path": "splat-enemies/creature-008/hurt-back.glb",
+       "byteLength": 15620,
+       "sha256": "52635d5dfefc08c6519f6bc0909e01f1502de79d4e002de0620b4d066645b97e"
+      },
+      "hurt-back-left": {
+       "path": "splat-enemies/creature-008/hurt-back-left.glb",
+       "byteLength": 15628,
+       "sha256": "228b3a143678f4e4d4f443e7434939faf77d26fae4ecca3e7336850a5d3c0a1b"
+      },
+      "hurt-back-right": {
+       "path": "splat-enemies/creature-008/hurt-back-right.glb",
+       "byteLength": 15628,
+       "sha256": "a2f2673802506924546a71257e5d190d7d87e32e35051357b0e6d41d0a7f8ecf"
       }
      },
      "palette": [
@@ -195091,6 +196344,36 @@
        "path": "splat-enemies/creature-009/hurt.glb",
        "byteLength": 25120,
        "sha256": "93cdcf61c8a3e34376b2d16efde79c16d067d2930b946f7005af260b338a075a"
+      },
+      "hurt-front": {
+       "path": "splat-enemies/creature-009/hurt-front.glb",
+       "byteLength": 30756,
+       "sha256": "87d42e30ab20ebb5628f96f0ad4a540b2b4d32f25cdba66a77458755eb68eb96"
+      },
+      "hurt-front-left": {
+       "path": "splat-enemies/creature-009/hurt-front-left.glb",
+       "byteLength": 30760,
+       "sha256": "fb83a6922aec962d0486c654127bea9e54fd47c4d2ecc0621ba010953791e685"
+      },
+      "hurt-front-right": {
+       "path": "splat-enemies/creature-009/hurt-front-right.glb",
+       "byteLength": 30764,
+       "sha256": "262d2bfe986760ff2bacd3b8240efe9f39a0d182aab9fc5425f76437d8f38e0f"
+      },
+      "hurt-back": {
+       "path": "splat-enemies/creature-009/hurt-back.glb",
+       "byteLength": 30756,
+       "sha256": "933501843b46bc48435efca361d33560106cd9c2fb0ae25104f6c52c258d8241"
+      },
+      "hurt-back-left": {
+       "path": "splat-enemies/creature-009/hurt-back-left.glb",
+       "byteLength": 30760,
+       "sha256": "78c082c20067d3778aca6297d4d8251cbd313fc51d31c46c99aa9e148c39d067"
+      },
+      "hurt-back-right": {
+       "path": "splat-enemies/creature-009/hurt-back-right.glb",
+       "byteLength": 30760,
+       "sha256": "7af0bcfa3be4b58578bec1639e6aef753b424434246f3e2d0ef968fea04393da"
       }
      },
      "palette": [
@@ -195684,6 +196967,36 @@
        "path": "splat-enemies/creature-011/hurt.glb",
        "byteLength": 12612,
        "sha256": "18aeeb91157458f6eaf6b3ef0146fc6fe206bb87b76a3a49ad1528240ed5e6c9"
+      },
+      "hurt-front": {
+       "path": "splat-enemies/creature-011/hurt-front.glb",
+       "byteLength": 17240,
+       "sha256": "3c588c584aa6366b7f12b2b9f7a74389909fce68394061dc37f79119fda84583"
+      },
+      "hurt-front-left": {
+       "path": "splat-enemies/creature-011/hurt-front-left.glb",
+       "byteLength": 17244,
+       "sha256": "2760f574ac59ddf2f903484c3200a7d53e81fabbe446af4e2b1c05d242aabb2b"
+      },
+      "hurt-front-right": {
+       "path": "splat-enemies/creature-011/hurt-front-right.glb",
+       "byteLength": 17244,
+       "sha256": "bda4bc221e84937e824a283899a5299c517fc91dd21400aedf75f8acd57783a1"
+      },
+      "hurt-back": {
+       "path": "splat-enemies/creature-011/hurt-back.glb",
+       "byteLength": 17236,
+       "sha256": "1e098469731ead41ed4da3df0cc2e3bedea4cb1c29ee07b0a699cd6849b0af24"
+      },
+      "hurt-back-left": {
+       "path": "splat-enemies/creature-011/hurt-back-left.glb",
+       "byteLength": 17244,
+       "sha256": "79afc80837734840e9c33273e6e444f42fa300b30f0f1335dd4940e3be76e539"
+      },
+      "hurt-back-right": {
+       "path": "splat-enemies/creature-011/hurt-back-right.glb",
+       "byteLength": 17244,
+       "sha256": "5330505d7780ea0bff2398f300f9f0fdcaa71534fbf137eaf4ecb6a2c52c5df9"
       }
      },
      "palette": [
@@ -195931,6 +197244,36 @@
        "path": "splat-enemies/creature-013/land.glb",
        "byteLength": 28084,
        "sha256": "554b8dec80d9cac11a3f18ac982e5521fb626078667d4d19a0b7215c4199339a"
+      },
+      "hurt-front": {
+       "path": "splat-enemies/creature-013/hurt-front.glb",
+       "byteLength": 36460,
+       "sha256": "a9bd37b7c4029bd99e717e1e146e3d9e6f23e9ead5ce3abe4f129da93ce60f8f"
+      },
+      "hurt-front-left": {
+       "path": "splat-enemies/creature-013/hurt-front-left.glb",
+       "byteLength": 36464,
+       "sha256": "a3c30989aa0056d8ed21e6933cc7c454e121379191124cfd2fb3dd210d1d4349"
+      },
+      "hurt-front-right": {
+       "path": "splat-enemies/creature-013/hurt-front-right.glb",
+       "byteLength": 36464,
+       "sha256": "dd39f63a027602090f8efc8761be426f46ed36dc37663eeb322b28cb632046b9"
+      },
+      "hurt-back": {
+       "path": "splat-enemies/creature-013/hurt-back.glb",
+       "byteLength": 36456,
+       "sha256": "12d67e969844208253e75e25f148fdf281ec983bb6f2498cb1ec8c4de3864196"
+      },
+      "hurt-back-left": {
+       "path": "splat-enemies/creature-013/hurt-back-left.glb",
+       "byteLength": 36464,
+       "sha256": "2c363f8b2e4f86301f4202ccc322d1cde41ffe6bdec160bfbb84aac421a2db23"
+      },
+      "hurt-back-right": {
+       "path": "splat-enemies/creature-013/hurt-back-right.glb",
+       "byteLength": 36464,
+       "sha256": "1de7925db68c629ba96c06195d96f478a2f980a617adf99050695c9afb51c4e6"
       }
      },
      "palette": [
@@ -196358,6 +197701,36 @@
        "path": "splat-enemies/creature-014/hurt.glb",
        "byteLength": 13076,
        "sha256": "fb9aa5056bca59c1f41c7c2f6106759f7cbac30a1cb0c2c3391ebc864d328666"
+      },
+      "hurt-front": {
+       "path": "splat-enemies/creature-014/hurt-front.glb",
+       "byteLength": 18708,
+       "sha256": "16ea353524905fca08ddd6dcc56f43100db785e338140e50cf489b3d0fba07b8"
+      },
+      "hurt-front-left": {
+       "path": "splat-enemies/creature-014/hurt-front-left.glb",
+       "byteLength": 18712,
+       "sha256": "ed68b81ea093fd68856834bcf35dfa3c9ebd32497883b637562d778d83d038f0"
+      },
+      "hurt-front-right": {
+       "path": "splat-enemies/creature-014/hurt-front-right.glb",
+       "byteLength": 18716,
+       "sha256": "38d7feec059800e07f0cbce0c3e5ecc05384495330d96802901390a1164d605c"
+      },
+      "hurt-back": {
+       "path": "splat-enemies/creature-014/hurt-back.glb",
+       "byteLength": 18708,
+       "sha256": "bde4642b1559568e101097654f2d4ec47f26e99c153ceeb2562fa0aa62fc8d43"
+      },
+      "hurt-back-left": {
+       "path": "splat-enemies/creature-014/hurt-back-left.glb",
+       "byteLength": 18712,
+       "sha256": "7baef25a80209b55abb53276103c75b669ac2a6cb93a5dfd93deb790bb3e3094"
+      },
+      "hurt-back-right": {
+       "path": "splat-enemies/creature-014/hurt-back-right.glb",
+       "byteLength": 18712,
+       "sha256": "bd4a191a7336b4b0f76dcf30362a1b22cb49071260b27b6427e788dda017bf84"
       }
      },
      "palette": [
@@ -196880,6 +198253,36 @@
        "path": "splat-enemies/creature-018/hurt.glb",
        "byteLength": 25200,
        "sha256": "96a4ba2e5078ddcda2a70b7351c4e100e20cceba31087cba32c7047e69975d92"
+      },
+      "hurt-front": {
+       "path": "splat-enemies/creature-018/hurt-front.glb",
+       "byteLength": 30836,
+       "sha256": "a8f721484f485b749fcda47fbd38da02eddd7f35574fbcdfa5c40eda192bd249"
+      },
+      "hurt-front-left": {
+       "path": "splat-enemies/creature-018/hurt-front-left.glb",
+       "byteLength": 30844,
+       "sha256": "5b25523310d7f42a6ce83fbeb9228dff18ec5efef6d571e6d590c77d3e7917c5"
+      },
+      "hurt-front-right": {
+       "path": "splat-enemies/creature-018/hurt-front-right.glb",
+       "byteLength": 30844,
+       "sha256": "02a4215412bfcee936965a6dbf7180009e68703b44793e5bfeb5b53cd79c48b1"
+      },
+      "hurt-back": {
+       "path": "splat-enemies/creature-018/hurt-back.glb",
+       "byteLength": 30836,
+       "sha256": "7ca51ceacc9d6ae8c7984535e10098ae6ab31d980ed849edaf9c678919f3b71a"
+      },
+      "hurt-back-left": {
+       "path": "splat-enemies/creature-018/hurt-back-left.glb",
+       "byteLength": 30840,
+       "sha256": "3bb67112d8ec0f0bd5870d1403b7ba168e3df672164c4d38116da8604f5abf1f"
+      },
+      "hurt-back-right": {
+       "path": "splat-enemies/creature-018/hurt-back-right.glb",
+       "byteLength": 30844,
+       "sha256": "830e02dfd71089eddd959edbd1101769725db0506d84696924f22c311bb225ad"
       }
      },
      "palette": [
@@ -197364,6 +198767,36 @@
        "path": "splat-enemies/creature-020/hurt.glb",
        "byteLength": 78300,
        "sha256": "6a40a4bb21ff7c5ab9c268e1131512c9023d0abbab7c177e2583fb2cd1e448f3"
+      },
+      "hurt-front": {
+       "path": "splat-enemies/creature-020/hurt-front.glb",
+       "byteLength": 103852,
+       "sha256": "4941163cc3514eab459df7ae9948829143e81cc4e4a462c27928e1f6a8daf337"
+      },
+      "hurt-front-left": {
+       "path": "splat-enemies/creature-020/hurt-front-left.glb",
+       "byteLength": 103856,
+       "sha256": "d32718976a773275a9bc242d9524d47e002b7d8bc3e65b73776692c2b2f2c8a3"
+      },
+      "hurt-front-right": {
+       "path": "splat-enemies/creature-020/hurt-front-right.glb",
+       "byteLength": 103860,
+       "sha256": "0ab805eb7fd99cd36b34f0297a62993e93b04f06ca747e346be6f2e7ad21a0f1"
+      },
+      "hurt-back": {
+       "path": "splat-enemies/creature-020/hurt-back.glb",
+       "byteLength": 103852,
+       "sha256": "defc418ffc2624682ce1bd5af4e65cbb303136b74ae65ef52cc3bc64b3a91bee"
+      },
+      "hurt-back-left": {
+       "path": "splat-enemies/creature-020/hurt-back-left.glb",
+       "byteLength": 103856,
+       "sha256": "90a3159e4f75fbe5bfe935d0a232ea1c4d0e0da7918fd3bd62cf2db7b423a1d0"
+      },
+      "hurt-back-right": {
+       "path": "splat-enemies/creature-020/hurt-back-right.glb",
+       "byteLength": 103856,
+       "sha256": "159195b888f59b35c9a9621b26359cd4e75810d9fc7ba0507df3f718725c08d6"
       }
      },
      "palette": [
@@ -198323,6 +199756,36 @@
        "path": "splat-enemies/creature-022/hurt.glb",
        "byteLength": 15912,
        "sha256": "fc576e1278288244da595e6b37e0d14311d68378645847925cb7e4f690bf7eec"
+      },
+      "hurt-front": {
+       "path": "splat-enemies/creature-022/hurt-front.glb",
+       "byteLength": 22768,
+       "sha256": "ca11f9b55b828743baffe8fc56d0b3f4ba82f964213cf927a99b11ab42975508"
+      },
+      "hurt-front-left": {
+       "path": "splat-enemies/creature-022/hurt-front-left.glb",
+       "byteLength": 22772,
+       "sha256": "e3b9c698d74c566e86dd87fe8acffceafbc2fb9c414ff28fffd83b81b4f593c8"
+      },
+      "hurt-front-right": {
+       "path": "splat-enemies/creature-022/hurt-front-right.glb",
+       "byteLength": 22772,
+       "sha256": "eba6c45846d20ffb71e8eeeecabe91e29eb851c47a1be15c3c11bc1828c402bd"
+      },
+      "hurt-back": {
+       "path": "splat-enemies/creature-022/hurt-back.glb",
+       "byteLength": 22764,
+       "sha256": "22c92cf50a4c3084ffb91b39c01e69dfd124c0cb3a579283c8e5cd27b68b74d8"
+      },
+      "hurt-back-left": {
+       "path": "splat-enemies/creature-022/hurt-back-left.glb",
+       "byteLength": 22772,
+       "sha256": "0898d4c02ba794e5e556ae848721f533ee8c2f2747f1a4a8483071c63cde9454"
+      },
+      "hurt-back-right": {
+       "path": "splat-enemies/creature-022/hurt-back-right.glb",
+       "byteLength": 22772,
+       "sha256": "13c42e6384a5b8d61f6b7c5b75a77878f1e311127c5392120b4c8c2ff5b28479"
       }
      },
      "palette": [
@@ -198921,6 +200384,36 @@
        "path": "splat-enemies/creature-023/hurt.glb",
        "byteLength": 11084,
        "sha256": "8a9a78cda085d2f88c51d2c72425445d3aa6562f725e36251d77bc0d630c5595"
+      },
+      "hurt-front": {
+       "path": "splat-enemies/creature-023/hurt-front.glb",
+       "byteLength": 16716,
+       "sha256": "18c0a4cb278d3b27a0caf809253dce7708aa42c479dedd89ac53625410177183"
+      },
+      "hurt-front-left": {
+       "path": "splat-enemies/creature-023/hurt-front-left.glb",
+       "byteLength": 16720,
+       "sha256": "be4a6a8f43843ae852c0563141122eeff685e985ee85d4dbf35d848db6d0a641"
+      },
+      "hurt-front-right": {
+       "path": "splat-enemies/creature-023/hurt-front-right.glb",
+       "byteLength": 16720,
+       "sha256": "6be470c14e79e38c91058fd4927b72708dbb1ec19c9b548b3899d94f507b6820"
+      },
+      "hurt-back": {
+       "path": "splat-enemies/creature-023/hurt-back.glb",
+       "byteLength": 16716,
+       "sha256": "a42ef8fbd7f19e8c7790c394ac04fa028eb164eb075fe1707007bb7fa4d334e8"
+      },
+      "hurt-back-left": {
+       "path": "splat-enemies/creature-023/hurt-back-left.glb",
+       "byteLength": 16720,
+       "sha256": "4e75e3abf0b82d00cb40fe73b07e8042481604726f4093bb3062384b736b81c9"
+      },
+      "hurt-back-right": {
+       "path": "splat-enemies/creature-023/hurt-back-right.glb",
+       "byteLength": 16720,
+       "sha256": "a83ea6043b5c26251b4436d5606749670ff2ef3e4c14408f9838b1f412870e68"
       }
      },
      "palette": [
@@ -199343,6 +200836,36 @@
        "path": "splat-enemies/creature-034/hurt.glb",
        "byteLength": 21260,
        "sha256": "e6256f8525178b4fc210e6ed4770fb93deacd875c1ea2496da25af7539254658"
+      },
+      "hurt-front": {
+       "path": "splat-enemies/creature-034/hurt-front.glb",
+       "byteLength": 28728,
+       "sha256": "d004553e9b8aaaae05694c6627b65739a8f0a8b6c61f2a9b20bba3e9ee946060"
+      },
+      "hurt-front-left": {
+       "path": "splat-enemies/creature-034/hurt-front-left.glb",
+       "byteLength": 28736,
+       "sha256": "6d05ee16350491c4ad1f5a2b9f30ca87692d73bc6d9e71239f3f557925f2ca0d"
+      },
+      "hurt-front-right": {
+       "path": "splat-enemies/creature-034/hurt-front-right.glb",
+       "byteLength": 28736,
+       "sha256": "9aaed287da99ad7e18f46d03bcea1085aea9efbc4cf5ed37c01dbed7e4ddd396"
+      },
+      "hurt-back": {
+       "path": "splat-enemies/creature-034/hurt-back.glb",
+       "byteLength": 28728,
+       "sha256": "67cfacd0097f01f572636e8cf85cf8a5e3ca70e84cda7b574d60b05f64568071"
+      },
+      "hurt-back-left": {
+       "path": "splat-enemies/creature-034/hurt-back-left.glb",
+       "byteLength": 28732,
+       "sha256": "f655df49427b8ddf8e7d909bcf1d0c842a42795f7c5009fe97f980bb5e07d26c"
+      },
+      "hurt-back-right": {
+       "path": "splat-enemies/creature-034/hurt-back-right.glb",
+       "byteLength": 28736,
+       "sha256": "f5988b1956f2a0ad5977d078382d98ad1a94d5c141db32025bf2a277d9c04b98"
       }
      },
      "palette": [
@@ -199708,6 +201231,36 @@
        "path": "splat-enemies/creature-040/hurt.glb",
        "byteLength": 21068,
        "sha256": "fa7e4760d3c713ecbd2a67420ea6f752f8f003cfe3b2b9743483b63aeacebeef"
+      },
+      "hurt-front": {
+       "path": "splat-enemies/creature-040/hurt-front.glb",
+       "byteLength": 28536,
+       "sha256": "5a508c76519bc1969d304ebb2a59e13a3729edbd8b76c32e601f42c6fcd22340"
+      },
+      "hurt-front-left": {
+       "path": "splat-enemies/creature-040/hurt-front-left.glb",
+       "byteLength": 28540,
+       "sha256": "fff3163228e2bf16da3549bc56bdd12a14c10c321cc80c0b3b091400ceee95b0"
+      },
+      "hurt-front-right": {
+       "path": "splat-enemies/creature-040/hurt-front-right.glb",
+       "byteLength": 28544,
+       "sha256": "31a89bdc13aa88c6411ee879b6be764d259611f051ef38cd09d3d3ffb84cc0e9"
+      },
+      "hurt-back": {
+       "path": "splat-enemies/creature-040/hurt-back.glb",
+       "byteLength": 28536,
+       "sha256": "c94c23bf641d7c8aaf3712f50ef52101e7403c5116b00760675a426575fb2041"
+      },
+      "hurt-back-left": {
+       "path": "splat-enemies/creature-040/hurt-back-left.glb",
+       "byteLength": 28540,
+       "sha256": "4a843d1300b0ab2c39ace1216d451fd97033db95ab87800c2e5904343521bc2c"
+      },
+      "hurt-back-right": {
+       "path": "splat-enemies/creature-040/hurt-back-right.glb",
+       "byteLength": 28540,
+       "sha256": "3bbbadfc9ed26aaf9b5612edcfac4c65daa4ce885519f7130219aa65a2904c22"
       }
      },
      "palette": [
@@ -200073,6 +201626,36 @@
        "path": "splat-enemies/creature-041/hurt.glb",
        "byteLength": 66392,
        "sha256": "ad093d8eff8e9bb422ffb5147f255f7734cd2a0d1379c040f5ad73316b5cafd6"
+      },
+      "hurt-front": {
+       "path": "splat-enemies/creature-041/hurt-front.glb",
+       "byteLength": 88092,
+       "sha256": "39aaa9caf2b485ab4632e4f4396adf5958774d4d3749d79ddbd37b2a0dfb2cac"
+      },
+      "hurt-front-left": {
+       "path": "splat-enemies/creature-041/hurt-front-left.glb",
+       "byteLength": 88096,
+       "sha256": "ee24e2056d626dff9925a58c0e8d026baa40689e74b40df2743a90d9d00efdac"
+      },
+      "hurt-front-right": {
+       "path": "splat-enemies/creature-041/hurt-front-right.glb",
+       "byteLength": 88100,
+       "sha256": "9a08b6f6db3d15e52ce477151e46844481eddcff9aef1d7bed150583ab3effa8"
+      },
+      "hurt-back": {
+       "path": "splat-enemies/creature-041/hurt-back.glb",
+       "byteLength": 88092,
+       "sha256": "24bb649e90aff64bab38a821fec79a4993a3e4452aa91c27f068831f4b5edfee"
+      },
+      "hurt-back-left": {
+       "path": "splat-enemies/creature-041/hurt-back-left.glb",
+       "byteLength": 88096,
+       "sha256": "ddd9b37226fa9adf9817dc2e31ae36b39dc73121e4020373d7d19a25e3a4b34d"
+      },
+      "hurt-back-right": {
+       "path": "splat-enemies/creature-041/hurt-back-right.glb",
+       "byteLength": 88096,
+       "sha256": "1c199140d6b6570ed39751dee670424f8741b58344bdb3e77adb1740a0e3d7a8"
       }
      },
      "palette": [
@@ -201008,6 +202591,36 @@
        "path": "splat-enemies/creature-042/hurt.glb",
        "byteLength": 30412,
        "sha256": "97b1abe56a8796e7e32962757fed2e6c16bac085f8d589cfb504b1ecbe6055ee"
+      },
+      "hurt-front": {
+       "path": "splat-enemies/creature-042/hurt-front.glb",
+       "byteLength": 40712,
+       "sha256": "4b29db5c1f49eda9ad5a964988e9275f9ccb395097e800fb9d38fbb26585f76e"
+      },
+      "hurt-front-left": {
+       "path": "splat-enemies/creature-042/hurt-front-left.glb",
+       "byteLength": 40720,
+       "sha256": "778f3ff5af87d4eac339cd5368024098e7f95f1fefd40520ca6033c8dbd80cd2"
+      },
+      "hurt-front-right": {
+       "path": "splat-enemies/creature-042/hurt-front-right.glb",
+       "byteLength": 40720,
+       "sha256": "1ab40ef4bac6acd733b19d1018f99d1220de699c655cbd52fd10726d804987d5"
+      },
+      "hurt-back": {
+       "path": "splat-enemies/creature-042/hurt-back.glb",
+       "byteLength": 40712,
+       "sha256": "8bebede1d040475dbb724e95dba17e43b5ca07a09d3c3390ac92bd90f05d0e9b"
+      },
+      "hurt-back-left": {
+       "path": "splat-enemies/creature-042/hurt-back-left.glb",
+       "byteLength": 40716,
+       "sha256": "c61e4b166bc9a46321f3024ddf3c7ed6a0ef04742c8220f4cab80ed36c4f746d"
+      },
+      "hurt-back-right": {
+       "path": "splat-enemies/creature-042/hurt-back-right.glb",
+       "byteLength": 40720,
+       "sha256": "0c248c23a9e67608bf153e1ed7afd0b75021cc40da3116b17d948089cc9b063c"
       }
      },
      "palette": [
@@ -206434,6 +208047,34 @@
       "death": {
        "k": 0.9046,
        "A": -0.091
+      },
+      "hurt-front": {
+       "k": 0.9046,
+       "A": 0.0277
+      },
+      "hurt-front-left": {
+       "k": 0.9046,
+       "A": 0.0274
+      },
+      "hurt-front-right": {
+       "k": 0.9046,
+       "A": 0.0249
+      },
+      "hurt-back": {
+       "k": 0.9046,
+       "A": 0.0245
+      },
+      "hurt-back-left": {
+       "k": 0.9046,
+       "A": 0.0247
+      },
+      "hurt-back-right": {
+       "k": 0.9046,
+       "A": 0.0232
+      },
+      "hurt-head": {
+       "k": 0.9046,
+       "A": 0.0247
       }
      },
      "palette": [
@@ -207014,6 +208655,34 @@
       "death": {
        "k": 0.9044,
        "A": -0.0949
+      },
+      "hurt-front": {
+       "k": 0.9044,
+       "A": 0.0244
+      },
+      "hurt-front-left": {
+       "k": 0.9044,
+       "A": 0.0241
+      },
+      "hurt-front-right": {
+       "k": 0.9044,
+       "A": 0.0217
+      },
+      "hurt-back": {
+       "k": 0.9044,
+       "A": 0.0212
+      },
+      "hurt-back-left": {
+       "k": 0.9044,
+       "A": 0.0215
+      },
+      "hurt-back-right": {
+       "k": 0.9044,
+       "A": 0.02
+      },
+      "hurt-head": {
+       "k": 0.9044,
+       "A": 0.0215
       }
      },
      "palette": [

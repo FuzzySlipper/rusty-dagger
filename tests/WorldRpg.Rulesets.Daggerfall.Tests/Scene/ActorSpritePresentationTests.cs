@@ -373,6 +373,7 @@ public sealed class ActorSpritePresentationTests
         public void Settle() { }
         public void Advance(float seconds) { }
         public void Struck(long actor, Vector3 from) { }
+        public void Hurt(long actor, Vector3 from, string? bone) { }
     }
 
     [Fact]

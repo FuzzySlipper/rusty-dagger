@@ -1588,7 +1588,7 @@ internal sealed partial class DaggerfallSession
     /// </summary>
     private void ReactToDeath(ActorDiedFact died)
     {
-        if (DaggerfallDamageFacts.KillerStood(died, State.Actors, State.PlayerControl) is { } from)
+        if (DaggerfallDamageFacts.DealerStood(died.KillerId, died.ActorId, State.Actors, State.PlayerControl) is { } from)
             _enemySplats?.Struck(died.ActorId, from);                                             // Developer: a splat body falls away from the blow
         ItemSouls.CaptureHeldSoul(died);                                                          // Magic
         if (died.ActorId == DaggerfallActorIdentity.PlayerEntityId) { IdentifyChoice.Clear(); CreateItemChoice.Clear(); } // Magic
@@ -1808,6 +1808,10 @@ internal sealed partial class DaggerfallSession
             if (cast.CasterId == DaggerfallActorIdentity.PlayerEntityId && State.PlayerControl.Position is WorldPoint castPos)
                 HomeNightRoutine.NotifyInteriorNoise(castPos, 12f, _sites.Projection.Inputs, _sites.Projection.Lighting, _appearance, _time.Calendar.Sky);   // Society
         }
+        if (fact is AttackMetBoneFact met) _enemySplats?.Met(met.TargetId, met.Bone);             // Developer: the bone a blow met, for the body's reaction
+        if (fact is ActorDamagedFact { ActualHealthLost: > 0 } harmed && harmed.ActorId != DaggerfallActorIdentity.PlayerEntityId
+            && DaggerfallDamageFacts.DealerStood(harmed.SourceActorId, harmed.ActorId, State.Actors, State.PlayerControl) is { } stood)
+            _enemySplats?.Hurt(harmed.ActorId, stood, null);                                     // Developer: a splat body reacts from the blow's side
         _appearance.UpdateRightHandEquipment(State.Equipment.Read(), State.WeaponDrawn);         // Scene
         DaggerfallSiteAppearance.ReactAcross(_sites.Appearances, _appearance, fact, State.Actors);   // Scene
         _outcomes.React(fact);                                                                    // UiProjection
