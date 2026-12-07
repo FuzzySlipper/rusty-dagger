@@ -116,9 +116,7 @@ public sealed record EnemySplatFigure(
     /// fitted body binds its clips under ids, not names. None: it plays its live states only.
     /// </summary>
     public IReadOnlyDictionary<string, string>? Clips { get; init; }
-    /// <summary>Its hurt clips by the side a blow came from; none: it plays its one hurt clip whichever way it was struck.</summary>
-    public SplatHurtClips? HurtClips { get; init; }
-    /// <summary>The joints a blow bends over its clip when it springs (<see cref="SplatHitMode.Spring"/>); none: it plays its hurt clips.</summary>
+    /// <summary>The joints a blow bends over its rest as it flinches (<see cref="EnemySplatCrowd.Hits"/>); none: it plays its hurt clip.</summary>
     public SplatHitRig? HitRig { get; init; }
 }
 
@@ -153,25 +151,10 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
     public string? OverrideClip { get; set; }
 
     /// <summary>
-    /// How a hurt figure reacts: its side's hurt clip, a spring over its clip, or both (<see cref="SplatHitMode"/>); none
-    /// plays its one hurt clip. Springs stop when it no longer springs.
+    /// How a hurt figure's body springs away from a blow over its rest (<see cref="EnemySplatFigure.HitRig"/>); none: a
+    /// flinch plays its hurt clip.
     /// </summary>
-    public SplatHitTuning? Hits
-    {
-        get => hits;
-        set
-        {
-            hits = value;
-            if (Springs(value)) return;
-            foreach (EnemyInstance entry in shown.Values.Where(entry => entry.Springs is not null))
-            {
-                entry.Springs = null;
-                entry.Posing = true;
-            }
-        }
-    }
-
-    private SplatHitTuning? hits;
+    public SplatHitTuning? Hits { get; init; }
 
     /// <summary>How many enemies the last settled snapshot drew as splats.</summary>
     public int Count => shown.Count;
@@ -208,14 +191,7 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
         drawnAs[actor] = id;
         entry.Actor = actor;
         entry.Dead = defeated;
-        // A flinch begun since the last blow reacts from that blow's side, until the next flinch.
-        if (activity.Kind == ActorActivityKind.Flinch && activity.Sequence != entry.SideSequence)
-        {
-            entry.Side = entry.BlowSide;
-            entry.BlowSide = null;
-            entry.SideSequence = activity.Sequence;
-        }
-        (string wantedClip, bool loop, float speed, uint seq) = SelectPlayback(figure, actor, activity, defeated, entry.Side);
+        (string wantedClip, bool loop, float speed, uint seq) = SelectPlayback(figure, actor, activity, defeated);
         entry.WantedClip = wantedClip;
         entry.WantedLoop = loop;
         entry.WantedSpeed = speed;
@@ -248,13 +224,13 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
 
     /// <summary>
     /// A blow that hurt <paramref name="actor"/> from <paramref name="from"/>, met at <paramref name="bone"/>
-    /// (<see cref="IEnemySplatCrowd.Hurt"/>): where it was last drawn, its next flinch plays that side's hurt clip, and
-    /// where it springs, its body is kicked away from there. One not drawn, or dead, takes no reaction.
+    /// (<see cref="IEnemySplatCrowd.Hurt"/>): where it was last drawn, its body is kicked away from there, harder at that
+    /// bone. One not drawn, dead, or without a hit rig takes no reaction.
     /// </summary>
     public void Hurt(long actor, Vector3 from, string? bone)
     {
-        if (disposed || hits is not { } tuning || !drawnAs.TryGetValue(actor, out ulong id) || !shown.TryGetValue(id, out EnemyInstance? entry)
-            || entry.Dead) return;
+        if (disposed || Hits is not { } tuning || !drawnAs.TryGetValue(actor, out ulong id) || !shown.TryGetValue(id, out EnemyInstance? entry)
+            || entry.Dead || entry.Figure.HitRig is not { } rig) return;
         AnimationJointPoseResult pose = Engine.ReadJointPose(entry.Instance);
         if (!pose.Reported || pose.Joints.Length == 0) return;
         JointPose root = pose.Joints.Span[0];
@@ -263,14 +239,10 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
         Vector3 toward = Vector3.Transform(from - root.World.Translation, toModel);
         toward.Y = 0;
         if (toward.LengthSquared() < 1e-6F) return;
-        if (tuning.Mode != SplatHitMode.Spring && entry.Figure.HurtClips is { } sides) entry.BlowSide = sides.Pick(toward, bone);
-        if (!Springs(tuning) || entry.Figure.HitRig is not { } rig) return;
         int at = bone is null || entry.Figure.JointNames is not { } names ? -1 : names.ToList().IndexOf(bone);
         uint? met = at >= 0 ? (uint)at : null;
         (entry.Springs ??= new SplatHitSprings(rig)).Kick(-toward, met, tuning);
     }
-
-    private static bool Springs(SplatHitTuning? tuning) => tuning?.Mode is SplatHitMode.Spring or SplatHitMode.Both;
 
     public void Settle()
     {
@@ -549,7 +521,7 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
     /// The clip an activity plays: a rest loops, and a one-shot plays once for each of its sequences, until its activity
     /// returns to the rest and the rest's clip fades in.
     /// </summary>
-    private (string Clip, bool Loop, float Speed, uint Sequence) SelectPlayback(EnemySplatFigure figure, long actor, ActorActivity activity, bool defeated, string? side)
+    private (string Clip, bool Loop, float Speed, uint Sequence) SelectPlayback(EnemySplatFigure figure, long actor, ActorActivity activity, bool defeated)
     {
         if (!string.IsNullOrEmpty(OverrideClip))
         {
@@ -565,9 +537,9 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
             ActorActivityKind.Strike => ((actor + sequence) % 2 == 0 ? figure.AttackClip : figure.AlternateAttackClip, false, 1.85F, sequence),
             ActorActivityKind.Shoot => (figure.BowClip, false, 1.5F, sequence),
             ActorActivityKind.Cast => (figure.CastClip, false, 1.6F, sequence),
-            // A figure that springs rests through its flinch, the spring over its rest; one with hurt clips plays its side's.
-            ActorActivityKind.Flinch => hits?.Mode == SplatHitMode.Spring && figure.HitRig is not null ? (figure.IdleClip, true, 1F, 0)
-                : (side ?? figure.HurtClip, false, 1.7F, sequence),
+            // A figure that springs rests through its flinch, the spring over its rest; one without a hit rig plays its hurt clip.
+            ActorActivityKind.Flinch => Hits is not null && figure.HitRig is not null ? (figure.IdleClip, true, 1F, 0)
+                : (figure.HurtClip, false, 1.7F, sequence),
             ActorActivityKind.Perch => (figure.PerchClip ?? figure.IdleClip, true, 1F, 0),
             ActorActivityKind.TakeOff => (figure.TakeOffClip ?? figure.MoveClip, false, 1F, sequence),
             ActorActivityKind.Land => (figure.LandClip ?? figure.MoveClip, false, 1F, sequence),
@@ -642,7 +614,7 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
     {
         foreach (EnemyInstance entry in shown.Values)
         {
-            if (entry.Springs is not { } springs || hits is not { } tuning) continue;
+            if (entry.Springs is not { } springs || Hits is not { } tuning) continue;
             if (entry.Dead)
             {
                 entry.Springs = null;
@@ -765,10 +737,6 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
         internal bool Damped { get; set; }
         /// <summary>Whether it is drawn as it lies, held by pose overrides.</summary>
         internal bool Lying { get; set; }
-        /// <summary>The hurt clip its last blow's side plays at its next flinch, and the one its flinch now plays, from the flinch of that sequence.</summary>
-        internal string? BlowSide { get; set; }
-        internal string? Side { get; set; }
-        internal uint SideSequence { get; set; }
         /// <summary>Its hit springs, once a blow has kicked it.</summary>
         internal SplatHitSprings? Springs { get; set; }
         /// <summary>Whether its held arm or hit springs changed since it was last posed.</summary>

@@ -3,20 +3,9 @@ using Rusty.Engine;
 
 namespace WorldRpg.Kit.Presentation;
 
-/// <summary>How a splat figure shows a blow that hurt it.</summary>
-public enum SplatHitMode
-{
-    /// <summary>It plays the hurt clip made for the side the blow came from (<see cref="SplatHurtClips"/>).</summary>
-    Clips,
-    /// <summary>It goes on resting while its body springs away from the blow over its clip and back (<see cref="SplatHitRig"/>).</summary>
-    Spring,
-    /// <summary>The side's hurt clip, and the spring over it.</summary>
-    Both,
-}
-
 /// <summary>
-/// How a hurt splat figure reacts: by <paramref name="Mode"/>, and, where it springs, how its body's springs (one a joint of
-/// its <see cref="SplatHitRig"/>) take the blow.
+/// How a hurt splat figure's body takes a blow: it goes on resting while springs, one a joint of its
+/// <see cref="SplatHitRig"/>, bend it away from the blow over its clip and ease back.
 /// </summary>
 /// <param name="Lean">How far, in radians, a blow bends the body at the top of its chain at most, all its joints together.</param>
 /// <param name="Frequency">How fast, in swings a second, the joints nearest the body's root spring back.</param>
@@ -27,7 +16,7 @@ public enum SplatHitMode
 /// <param name="Damping">The springs' damping ratio, above 0 and below 1: lower swings back past rest more often.</param>
 /// <param name="Twist">How far, in radians, a blow met a metre off the body's upright turns it about that upright at most.</param>
 /// <param name="Met">How many times more the joint the blow met, and those it carries, take than the rest of the chain.</param>
-public sealed record SplatHitTuning(SplatHitMode Mode, float Lean, float Frequency, float Loosen, float Damping, float Twist, float Met)
+public sealed record SplatHitTuning(float Lean, float Frequency, float Loosen, float Damping, float Twist, float Met)
 {
     public SplatHitTuning Validate()
     {
@@ -39,38 +28,6 @@ public sealed record SplatHitTuning(SplatHitMode Mode, float Lean, float Frequen
         if (!(Met is >= 1 and <= 4)) throw new ArgumentException("The joint a blow met takes 1 to 4 times the rest.");
         return this;
     }
-}
-
-/// <summary>
-/// A figure's hurt clips by the side a blow came from, as it faces (+Z in its model, +X its left): the front, either side of
-/// the front, the back and either side of it, each a sixth of the way round, and, where it has one, a blow to the head
-/// from the front half (a bone the blow met named for the head or neck).
-/// </summary>
-public sealed record SplatHurtClips(string Front, string FrontLeft, string FrontRight, string Back, string BackLeft, string BackRight, string? Head = null)
-{
-    /// <summary>The clips named <c>hurt-front</c> and so on, by <paramref name="clip"/> (the id a name is bound under), or none unless it has all six sides.</summary>
-    public static SplatHurtClips? Named(Func<string, string?> clip) =>
-        clip("hurt-front") is { } front && clip("hurt-front-left") is { } frontLeft && clip("hurt-front-right") is { } frontRight
-        && clip("hurt-back") is { } back && clip("hurt-back-left") is { } backLeft && clip("hurt-back-right") is { } backRight
-            ? new(front, frontLeft, frontRight, back, backLeft, backRight, clip("hurt-head"))
-            : null;
-
-    /// <summary>
-    /// The clip for a blow from <paramref name="toward"/> (the way from the body to where its dealer stood, in its model),
-    /// met at <paramref name="bone"/> (none: not known): the front within 30 degrees of its facing, the back within 30 of
-    /// behind it, and the sides between.
-    /// </summary>
-    public string Pick(Vector3 toward, string? bone)
-    {
-        float degrees = MathF.Atan2(toward.X, toward.Z) * 180F / MathF.PI;
-        float off = MathF.Abs(degrees);
-        bool left = degrees > 0;
-        if (off <= 90 && Head is { } head && bone is not null && Heads(bone)) return head;
-        return off <= 30 ? Front : off <= 90 ? (left ? FrontLeft : FrontRight) : off <= 150 ? (left ? BackLeft : BackRight) : Back;
-    }
-
-    private static bool Heads(string bone) =>
-        bone.Contains("head", StringComparison.OrdinalIgnoreCase) || bone.Contains("neck", StringComparison.OrdinalIgnoreCase);
 }
 
 /// <summary>

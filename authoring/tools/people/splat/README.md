@@ -361,9 +361,6 @@ in-place wing beat (flyers), travelling waves (`chain_wave.py`: slaughterfish, l
   `splatEnemies` as the classic monster of mobile NNN (its name, role and world scale in the script's `CREATURES`): a humanoid one with
   the shared combat clips fitted to it, an own-rig one with its own clip packs (`OWN_CLIPS`: a clip it lacks plays its walk,
   and without a death clip it falls as its classic corpse). Then `scripts/data-sync.sh ship art` and `ship animations.rpak`.
-  After any splat-enemies.py run, `python3 -I authoring/tools/people/splat/gsplat/hurt_sides.py art` again: it states the
-  hurt clip for each side a blow comes from (`hurt-front` ... `hurt-back-right`, `hurt-head`), fitted or turned for every
-  character, which a character rewritten without them lacks (it then flinches by its one `hurt` clip).
 - **Runtime size** (Patch 2026-12-01, "Yes, distil them"): `static-npc csize creature-NNN` (on Colab: `STEPS=csize
   hosts/colab/colab-lane.sh bake2 colab-bake2:creature-NNN ...`). `bound_run.sh csize N` puts the round-1 bake in the final's
   metres (`scaffold/creature_size.py prep`), renders 252 views round it at 2176 px aimed at its own centre and size, seeds N

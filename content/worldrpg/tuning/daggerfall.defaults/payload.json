@@ -1210,7 +1210,6 @@
     "characterLimit": 20
   },
   "hitReactions": {
-    "mode": "clips",
     "lean": 0.35,
     "frequency": 2.2,
     "loosen": 0.35,
