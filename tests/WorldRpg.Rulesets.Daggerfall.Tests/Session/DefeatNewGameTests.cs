@@ -1,7 +1,9 @@
 using Rusty.Engine;
+using Rusty.Engine.Mechanics;
 using WorldRpg.Host;
 using WorldRpg.Kit;
 using WorldRpg.Rulesets.Daggerfall.Content;
+using WorldRpg.Rulesets.Daggerfall.Presentation;
 using WorldRpg.Rulesets.Daggerfall.World;
 using Xunit;
 using static WorldRpg.Rulesets.Daggerfall.Tests.TestSessions;
@@ -62,6 +64,45 @@ public sealed class DefeatNewGameTests
         Assert.NotSame(fallen, title);
         Assert.Equal(ProductMode.Title, run.Product.Mode);
         Assert.NotNull(title.State.Character.Pending);
+    }
+
+    [Theory]
+    [InlineData(DaggerfallDeathPresentation.NewGameAction, "Starting a new game")]
+    [InlineData(DaggerfallDeathPresentation.QuitAction, "Returning to the title")]
+    public void A_new_game_after_a_level_up_and_a_death_begins_clean(string choice, string loading)
+    {
+        using Run run = new(videosEnabled: true);
+        run.Product.Update(new ProductUpdate(OuterUpdate(1), [Ui("""{"action":"bundle-select","key":"daggerfall.combat-start"}"""), Ui("""{"action":"begin"}""")]));
+        FinishLoading(run.Product, 1);
+        DaggerfallSession fallen = RunningSession(run.Product);
+
+        // A level-up opens and holds the world; the player then dies with it still open.
+        Assert.True(fallen.State.LevelUps.BeginOghma());
+        run.Product.Update(new ProductUpdate(OuterUpdate(2), []));
+        Assert.Equal(ProductMode.Modal, run.Product.Mode);
+        fallen.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health")).SetCurrent(0);
+        run.Product.Update(new ProductUpdate(OuterUpdate(3), []));
+        Assert.Equal(ProductMode.Dead, run.Product.Mode);
+        FinishDeathFade(run.Product, 4);
+
+        run.Product.Update(new ProductUpdate(OuterUpdate(5), [Ui($$"""{"action":"{{choice}}"}""")]));
+        Assert.Equal(loading, run.Product.Loading?.Title);
+        FinishLoading(run.Product, 5);
+        if (run.Product.Mode == ProductMode.Title)
+        {
+            run.Product.Update(new ProductUpdate(OuterUpdate(6), [Ui("""{"action":"begin"}""")]));
+            FinishLoading(run.Product, 6);
+        }
+
+        DaggerfallSession game = RunningSession(run.Product);
+        Assert.NotSame(fallen, game);
+        Assert.Equal(ProductMode.Playing, run.Product.Mode);
+        Assert.Null(game.State.LevelUps.Pending);
+        Assert.False(game.State.Actors.Player.IsDefeated);
+        Assert.Equal(0d, game.DeathView.Fade);
+        run.Product.Update(new ProductUpdate(OuterUpdate(7), []));
+        Assert.Equal(ProductMode.Playing, run.Product.Mode);
+        Assert.Null(game.PendingModeRequest);
     }
 
     /// <summary>The Host product over the committed bundles, at the classic title.</summary>
