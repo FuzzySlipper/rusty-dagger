@@ -41,8 +41,8 @@ On **People** (`#people`), filter by **Game usage** (named Cast, Spawners, Unuse
 or final asset). Use **Select** on two or more tiles (or **Merge with…** on a character page) to open the in-CMS
 **Compare & combine** view, choose a keeper, and apply merges directly through `NpcReferenceMerges.json`. Use
 **Retire record…** to hide bogus or obsolete `npc-###` entries (stored as `null` in `NpcReferenceMerges.json`, guarded by
-active `daggerfall.people`, pipeline, and concept reference checks, and reversible from **Retired records**). Workbench
-review links open the native media and ratings. Nature records of the climate sets show the Engine-rendered images of the
+active `daggerfall.people`, pipeline, and concept reference checks, and reversible from **Retired records**). A stage's
+earlier review batch links to its media and ratings. Nature records of the climate sets show the Engine-rendered images of the
 flora review.
 
 Weapon and ARCH3D remodel pages show the mesh in Asset Studio's mesh viewer; flora records set the sprite beside the

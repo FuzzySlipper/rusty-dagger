@@ -88,7 +88,7 @@ CLIP_FOLDER = 'splat-enemies'
 # Each creature by its mobile: the classic monster's name, the fighting role its clips are chosen by (DaggerfallEnemySplatSwitch:
 # staff and caster strike with the staff clips, the others with the sword's), and the scale its body draws at in the world.
 # The bakes come out at whatever size they were made (the humanoid ones all about 1.8 m tall); the scales are Patch's, from a
-# Workbench review of each creature beside two townspeople (rusty-dagger #11343, 2026-12-02).
+# review of each creature beside two townspeople (rusty-dagger #11343, 2026-12-02).
 CREATURES = {
     # humanoid, on the Mixamo bones (1.8 m bakes)
     2: ('Spriggan', 'melee', 1.5), 7: ('Orc', 'melee', 1.45), 12: ('Orc Sergeant', 'melee', 1.35),

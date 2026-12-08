@@ -44,7 +44,7 @@ export function StageReviewPage({ pipeline, stage }: { pipeline: string; stage: 
       <div class="review-stage-bar">
         <Chip state={detail.stage.state} />
         {detail.stage.note ? <span>{detail.stage.note}</span> : null}
-        {detail.stage.reviewUrl ? <a href={detail.stage.reviewUrl}>Earlier Workbench batch</a> : null}
+        {detail.stage.reviewUrl ? <a href={detail.stage.reviewUrl}>Earlier review batch</a> : null}
       </div>
       <ReviewPanel
         category="pipeline-stages"
