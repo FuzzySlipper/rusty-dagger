@@ -1,0 +1,18 @@
+scripts/route.py main: FAILED (product): scripts/verify.sh failed
+rusty-dagger verify at aacf24ea789b86b8005dd26a6e591032976ff6b0 FAILED in 46.0 min
+verify on den-k8, 46.0 min, FAIL: /home/agent/dev/rusty-dagger/local/build/route/main-aacf24ea789b-20261207T193002/verify.log
+    lane: run f2bd0fe39354d2b82d0d25ebb0b7c854 of verify on den-k8 at aacf24ea789b86b8005dd26a6e591032976ff6b0 (0 s)
+    lane: tooling took 10 s, peak memory 38 MiB
+    skipped authoring/tools/paper-doll tests: local/art/reference/items is absent; run `dotnet run --project src/Daggerfall.Source.Tool -- export-items`
+    Passed!  - Failed:     0, Passed:    12, Skipped:     0, Total:    12, Duration: 520 ms - WorldRpg.Architecture.Tests.dll (net10.0)
+    Passed!  - Failed:     0, Passed:   542, Skipped:     0, Total:   542, Duration: 15 m 37 s - Daggerfall.Import.Tests.dll (net10.0)
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallScheduleShelterTests.Cross_boundary_storm_sheltering_preserves_identity_social_state_zero_duplicates_and_zero_save_bytes_for_untouched_visitors [4 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallScheduleShelterTests.First_encounter_indoors_preserves_home_social_binding_survives_save_load_and_retires_on_subsequent_outdoor_shelter_flip [3 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallScheduleCatchUpTests.Rest_and_wait_inside_tavern_reconciles_scheduled_visitors_without_orphans_duplicates_or_untouched_save_bytes [2 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallCatalogContentTests.LoadsTheCompleteDonorCatalogWithTheExplicitHorseGap [2 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.SpatialMovementSessionTests.Grounded_spawns_use_engine_floor_hits_while_flying_markers_keep_their_height [1 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.PublishedContentDeliveryTests.Refreshed_art_states_the_bytes_it_ships_and_stands_in_only_for_published_classic_media [39 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.SiteTransitionSessionTests.A_Charing_house_is_entered_by_its_door_and_left_by_its_exit_between_profiles_that_share_a_geographic_site [5 s]
+    Failed!  - Failed:     7, Passed:  5164, Skipped:     8, Total:  5179, Duration: 26 m 57 s - WorldRpg.Rulesets.Daggerfall.Tests.dll (net10.0)
+    lane: verify took 2684 s, peak memory 17255 MiB
+    lane: verify failed (exit 1)
