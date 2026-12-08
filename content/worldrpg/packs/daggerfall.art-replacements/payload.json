@@ -207726,6 +207726,442 @@
        ]
       }
      ]
+    },
+    "npc-018": {
+     "name": "Plum Tunic",
+     "role": "static",
+     "bindings": [],
+     "bodies": {
+      "gaussians": {
+       "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-018.glb",
+       "byteLength": 2305164,
+       "sha256": "a8be8f30bbfc5f56eac2c1323d42b6cf431dd005e4a5e56d484c4b8bbe88117b"
+      },
+      "core": {
+       "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-018.core.glb",
+       "byteLength": 2397556,
+       "sha256": "3c0af3543f22b9884ed7489fcc3a1dcd11efcb5d860d81f2458f56036ef0ef77"
+      }
+     },
+     "fits": {},
+     "clips": {
+      "idle": {
+       "path": "splat-enemies/npc-018/idle.glb",
+       "byteLength": 100672,
+       "sha256": "d4f0c31ee7da85407bc220ca8751cc0e6384aac1c06f07eabc314321dd7ebc70"
+      },
+      "look": {
+       "path": "splat-enemies/npc-018/look.glb",
+       "byteLength": 122756,
+       "sha256": "eb3124598ecde322edeb5a0012aae111ecb17cb4706c9e27f47e189f317430f7"
+      }
+     },
+     "palette": [
+      "#171210",
+      "#9e7370",
+      "#737b6a",
+      "#576054",
+      "#f7bf78",
+      "#241c1a",
+      "#b98985",
+      "#dc9556",
+      "#235e83",
+      "#f6bfbf",
+      "#402723",
+      "#6c4d47",
+      "#87968e",
+      "#f9f7ee",
+      "#612f0b",
+      "#d87215",
+      "#583b33",
+      "#b8c0b9",
+      "#04193e",
+      "#290902",
+      "#fcecab",
+      "#060b0e",
+      "#2f342c",
+      "#401b06",
+      "#ad7340",
+      "#845e5a",
+      "#424940",
+      "#130201",
+      "#0b3807",
+      "#8b4c1b",
+      "#daa09d",
+      "#000000"
+     ],
+     "hitBody": [
+      {
+       "joint": "mixamorig:Hips",
+       "centre": [
+        -0.0058,
+        -0.395,
+        -0.0096
+       ],
+       "rotation": [
+        0.6936,
+        0.7194,
+        -0.0362,
+        0.0037
+       ],
+       "half": [
+        0.4358,
+        0.2229,
+        0.1065
+       ]
+      },
+      {
+       "joint": "mixamorig:Spine",
+       "centre": [
+        0.0292,
+        0.0019,
+        -0.03
+       ],
+       "rotation": [
+        -0.0103,
+        -0.7751,
+        -0.6314,
+        0.0217
+       ],
+       "half": [
+        0.2759,
+        0.124,
+        0.069
+       ]
+      },
+      {
+       "joint": "mixamorig:Spine1",
+       "centre": [
+        0.0072,
+        -0.0057,
+        -0.0133
+       ],
+       "rotation": [
+        0.0184,
+        -0.7473,
+        0.6639,
+        0.0214
+       ],
+       "half": [
+        0.2834,
+        0.1201,
+        0.0689
+       ]
+      },
+      {
+       "joint": "mixamorig:Spine2",
+       "centre": [
+        -0.0069,
+        0.0575,
+        -0.0306
+       ],
+       "rotation": [
+        0.9964,
+        0.0204,
+        -0.0112,
+        0.0819
+       ],
+       "half": [
+        0.2633,
+        0.1214,
+        0.1224
+       ]
+      },
+      {
+       "joint": "mixamorig:Neck",
+       "centre": [
+        -0.0002,
+        -0.0271,
+        -0.0429
+       ],
+       "rotation": [
+        -0.0255,
+        -0.6259,
+        -0.7794,
+        0.0079
+       ],
+       "half": [
+        0.2254,
+        0.1084,
+        0.0494
+       ]
+      },
+      {
+       "joint": "mixamorig:Head",
+       "centre": [
+        -0.0029,
+        0.0871,
+        0.0199
+       ],
+       "rotation": [
+        0.174,
+        0.1463,
+        -0.6368,
+        0.7368
+       ],
+       "half": [
+        0.1601,
+        0.101,
+        0.0879
+       ]
+      },
+      {
+       "joint": "mixamorig:LeftHand",
+       "centre": [
+        0.0322,
+        0.0078,
+        0.0012
+       ],
+       "rotation": [
+        -0.7234,
+        0.5063,
+        0.2946,
+        0.3654
+       ],
+       "half": [
+        0.0703,
+        0.0647,
+        0.0432
+       ]
+      },
+      {
+       "joint": "mixamorig:RightHand",
+       "centre": [
+        0.0032,
+        0.0163,
+        0.0075
+       ],
+       "rotation": [
+        -0.5133,
+        -0.6837,
+        -0.4604,
+        0.2388
+       ],
+       "half": [
+        0.0628,
+        0.0637,
+        0.0422
+       ]
+      }
+     ]
+    },
+    "npc-019": {
+     "name": "Nulfaga",
+     "role": "static",
+     "bindings": [],
+     "bodies": {
+      "gaussians": {
+       "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-019.glb",
+       "byteLength": 2306592,
+       "sha256": "ad6ba510d59b38297dfed0d254b34e327369fa591cdc669db1ac1ddd0e21f733"
+      },
+      "core": {
+       "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-019.core.glb",
+       "byteLength": 2270996,
+       "sha256": "085e2c4c51483201f7ec63fc6a27f57bf7425a9bd8ef16779e2bb22df4c5611c"
+      }
+     },
+     "fits": {},
+     "clips": {
+      "idle": {
+       "path": "splat-enemies/npc-019/idle.glb",
+       "byteLength": 100660,
+       "sha256": "36158100c68b6cfef5762b51bac3af7ac3b024c1b721b6d515a7a3d41a8d20e4"
+      },
+      "look": {
+       "path": "splat-enemies/npc-019/look.glb",
+       "byteLength": 122748,
+       "sha256": "8f356b4b29924cf8e7dde1b7b30d222bb98ff21aa17655d8168241a7c79ed544"
+      }
+     },
+     "palette": [
+      "#20303e",
+      "#f7e9cc",
+      "#28211d",
+      "#3d2009",
+      "#392e25",
+      "#98816a",
+      "#310501",
+      "#fdfdf8",
+      "#150402",
+      "#62371e",
+      "#deaa7f",
+      "#b19b86",
+      "#4f5051",
+      "#6f5a45",
+      "#f3cda4",
+      "#c38c63",
+      "#816c56",
+      "#4994af",
+      "#030e29",
+      "#5d4a38",
+      "#cbbaab",
+      "#191414",
+      "#493c30",
+      "#020311",
+      "#041873",
+      "#8a5634",
+      "#dd7919",
+      "#081803",
+      "#a4734c",
+      "#8a3a0c",
+      "#010000",
+      "#5d1603"
+     ],
+     "hitBody": [
+      {
+       "joint": "mixamorig:Hips",
+       "centre": [
+        0.0011,
+        -0.3715,
+        0.0172
+       ],
+       "rotation": [
+        0.0168,
+        -0.0101,
+        0.7134,
+        0.7005
+       ],
+       "half": [
+        0.4322,
+        0.2625,
+        0.1504
+       ]
+      },
+      {
+       "joint": "mixamorig:Spine",
+       "centre": [
+        -0.0028,
+        -0.0042,
+        0.0106
+       ],
+       "rotation": [
+        0.008,
+        -0.7339,
+        0.679,
+        0.0142
+       ],
+       "half": [
+        0.2935,
+        0.1263,
+        0.0682
+       ]
+      },
+      {
+       "joint": "mixamorig:Spine1",
+       "centre": [
+        -0.0071,
+        0.0008,
+        0.0032
+       ],
+       "rotation": [
+        0.0133,
+        -0.7487,
+        0.6627,
+        0.0071
+       ],
+       "half": [
+        0.2579,
+        0.0948,
+        0.0648
+       ]
+      },
+      {
+       "joint": "mixamorig:Spine2",
+       "centre": [
+        -0.0055,
+        0.0743,
+        -0.0113
+       ],
+       "rotation": [
+        0.0823,
+        0.0237,
+        -0.0043,
+        0.9963
+       ],
+       "half": [
+        0.2385,
+        0.1349,
+        0.1103
+       ]
+      },
+      {
+       "joint": "mixamorig:Neck",
+       "centre": [
+        -0.0054,
+        -0.0274,
+        -0.0244
+       ],
+       "rotation": [
+        -0.4033,
+        0.4512,
+        0.5914,
+        0.5329
+       ],
+       "half": [
+        0.1509,
+        0.1634,
+        0.0466
+       ]
+      },
+      {
+       "joint": "mixamorig:Head",
+       "centre": [
+        0.0094,
+        0.0501,
+        0.0699
+       ],
+       "rotation": [
+        0.1238,
+        0.2209,
+        -0.8155,
+        0.5205
+       ],
+       "half": [
+        0.1381,
+        0.125,
+        0.0759
+       ]
+      },
+      {
+       "joint": "mixamorig:LeftHand",
+       "centre": [
+        -0.0003,
+        -0.0077,
+        0.0091
+       ],
+       "rotation": [
+        0.8879,
+        -0.0548,
+        -0.4025,
+        0.2159
+       ],
+       "half": [
+        0.0721,
+        0.066,
+        0.0201
+       ]
+      },
+      {
+       "joint": "mixamorig:RightHand",
+       "centre": [
+        -0.0044,
+        -0.0101,
+        0.0104
+       ],
+       "rotation": [
+        -0.2079,
+        -0.4776,
+        0.1322,
+        0.8433
+       ],
+       "half": [
+        0.0713,
+        0.0647,
+        0.0221
+       ]
+      }
+     ]
     }
    }
   }
