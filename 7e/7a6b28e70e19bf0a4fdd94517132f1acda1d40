@@ -1,0 +1,15 @@
+scripts/route.py main: FAILED (product): scripts/verify.sh failed
+rusty-dagger verify at 7e7a6b28e70e19bf0a4fdd94517132f1acda1d40 FAILED in 30.8 min
+verify on den-k8, 30.8 min, FAIL: /home/agent/dev/rusty-dagger/local/build/route/main-7e7a6b28e70e-20261208T003003/verify.log
+    lane: run 3a83370183f9b9a269e138ec9bff1cc2 of verify on den-k8 at 7e7a6b28e70e19bf0a4fdd94517132f1acda1d40 (0 s)
+    lane: tooling took 10 s, peak memory 38 MiB
+    skipped authoring/tools/paper-doll tests: local/art/reference/items is absent; run `dotnet run --project src/Daggerfall.Source.Tool -- export-items`
+    Passed!  - Failed:     0, Passed:    12, Skipped:     0, Total:    12, Duration: 429 ms - WorldRpg.Architecture.Tests.dll (net10.0)
+    Passed!  - Failed:     0, Passed:   542, Skipped:     0, Total:   542, Duration: 14 m 48 s - Daggerfall.Import.Tests.dll (net10.0)
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.SpatialMovementSessionTests.Grounded_spawns_use_engine_floor_hits_while_flying_markers_keep_their_height [1 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallCatalogContentTests.LoadsTheCompleteDonorCatalogWithTheExplicitHorseGap [12 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.PublishedContentDeliveryTests.Refreshed_art_states_the_bytes_it_ships_and_stands_in_only_for_published_classic_media [29 s]
+    Failed!  - Failed:     3, Passed:  2865, Skipped:     6, Total:  2874, Duration: 13 m 9 s - WorldRpg.Rulesets.Daggerfall.Tests.dll (net10.0)
+    lane: verify took 1777 s, peak memory 19234 MiB
+    lane: verify failed (exit 4)
+    lane: verify stopped: test host 1880904 held 21 GiB, past the 20 GiB ceiling; running: WorldRpg.Rulesets.Daggerfall.Tests.BundleChoiceSessionTests.Begin_under_the_chosen_combat_start_switches_to_it_and_starts_play_at_once WorldRpg.Rulesets.Daggerfall.Tests.HouseholdMourningAndShopContinuityTests.Arresting_shop_proprietor_provides_temporary_cover_while_jailed_and_returns_original_on_release_unless_exiled WorldRpg.Rulesets.Daggerfall.Tests.ItemSoulEffectsSessionTests.All_29_paid_choices_materialize_normal_items_with_transferable_lifetime_and_arrow_quantity WorldRpg.Rulesets.Daggerfall.Tests.OverlandBandCollisionsTests.Obstructed_transient_raid_anchor_never_spawns_into_blocked_pose_and_retries_when_clear WorldRpg.Rulesets.Daggerfall.Tests.PublishedContentDeliveryTests.The_ruleset_admits_every_selected_classic_descriptor_from_public_content WorldRpg.Rulesets.Daggerfall.Tests.QuestOfferTests.Offer_expires_when_its_provider_is_unavailable WorldRpg.Rulesets.Daggerfall.Tests.QuestWorldVariantSessionTests.Market_closed_bars_charings_market_lane_from_its_next_build_through_a_save_and_load_until_dawn WorldRpg.Rulesets.Daggerfall.Tests.SourceBackedServiceSessionTests.Source_bookseller_does_not_advertise_guild_identify; stacks den-k8:/home/agent/.local/state/den-build/rusty-dagger/outputs/3a83370183f9b9a269e138ec9bff1cc2/verify.ceiling.stacks
