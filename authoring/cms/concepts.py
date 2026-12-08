@@ -227,6 +227,13 @@ def register_routes(router, workspace):
     def approve_candidate(req):
         return workspace.concept_action(req.params["key"], "approve", req.json())
 
+    def list_stages(_req):
+        # Read by the Asset Studio Hub's external CMS bridge: approvals only, so the list stays small.
+        return [{"id": stage["id"], "name": stage["name"], "count": len(stage["candidates"]),
+                 "approvals": stage["approvals"], "conflicts": stage["conflicts"]}
+                for stage in workspace.concept_stages()]
+
+    router.get("/api/concepts", list_stages)
     router.get("/api/concepts/{key}", get_stage)
     router.post("/api/concepts/{key}/candidates", submit_candidate)
     router.post("/api/concepts/{key}/approve", approve_candidate)

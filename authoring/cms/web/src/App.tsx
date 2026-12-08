@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'preact/hooks';
 import { apiRequest } from './api';
 import { ASSET_LABELS, ASSET_PAGES, type ValidationIssue } from './types';
-import { activeSection, parseHash, searchUrl, type Route } from './router';
+import { activeSection, hubUrl, parseHash, searchUrl, type Route } from './router';
 import { useApp } from './state';
 import { Modal } from './components/Modal';
 import { Empty, PageHeading } from './components/ui';
@@ -234,6 +234,9 @@ export function App() {
         </nav>
         <a class="external" href="/media/npc/">
           NPC compare &amp; merge
+        </a>
+        <a class="external" href={hubUrl()} target="_blank" rel="noopener">
+          Asset Studio Hub ↗
         </a>
       </aside>
       <main class="workspace">

@@ -70,6 +70,9 @@ export const puppetStudioUrl = (id?: string, stage?: string): string => {
   return id ? `#puppet-studio/${encodeKey(id)}` : '#puppet-studio';
 };
 export const serviceUrl = (): string => '#service';
+/** Rusty Dagger in the Asset Studio Hub on this host (the splat pipelines, review batches and feed). */
+export const hubUrl = (tab?: 'pipelines' | 'feed'): string =>
+  `${location.protocol}//${location.hostname}:7860/?p=rusty-dagger${tab ? `&tab=${tab}` : ''}`;
 
 function safeDecode(value: string): string {
   try {

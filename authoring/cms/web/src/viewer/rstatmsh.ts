@@ -36,9 +36,10 @@ const MAGIC = 'RSTATMSH';
 
 /**
  * Parse a Rusty Engine `.rstatmsh` binary file directly into a Three.js BufferGeometry
- * with one geometry group per material slot.
+ * with one geometry group per material slot. `three` is the Three.js the geometry is drawn by: the
+ * Asset Studio mesh viewer passes its own.
  */
-export function parseRstatmsh(buffer: ArrayBuffer): ParsedRstatmsh {
+export function parseRstatmsh(buffer: ArrayBuffer, three: typeof THREE = THREE): ParsedRstatmsh {
   if (buffer.byteLength < 12) {
     throw new Error('rstatmsh buffer too small');
   }
@@ -63,26 +64,26 @@ export function parseRstatmsh(buffer: ArrayBuffer): ParsedRstatmsh {
   };
 
   const positions = readF32(source.positionsByteOffset, vCount * 3);
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  const geometry = new three.BufferGeometry();
+  geometry.setAttribute('position', new three.BufferAttribute(positions, 3));
 
   if (source.normalsByteOffset !== undefined) {
     const normals = readF32(source.normalsByteOffset, vCount * 3);
-    geometry.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+    geometry.setAttribute('normal', new three.BufferAttribute(normals, 3));
   }
 
   if (source.uvsByteOffset !== undefined) {
     const uvs = readF32(source.uvsByteOffset, vCount * 2);
-    geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+    geometry.setAttribute('uv', new three.BufferAttribute(uvs, 2));
   }
 
   const idxStart = resourceStart + source.indicesByteOffset;
   if (layout.indexWidth === 'u16') {
     const indices = new Uint16Array(buffer.slice(idxStart, idxStart + iCount * 2));
-    geometry.setIndex(new THREE.BufferAttribute(indices, 1));
+    geometry.setIndex(new three.BufferAttribute(indices, 1));
   } else {
     const indices = new Uint32Array(buffer.slice(idxStart, idxStart + iCount * 4));
-    geometry.setIndex(new THREE.BufferAttribute(indices, 1));
+    geometry.setIndex(new three.BufferAttribute(indices, 1));
   }
 
   if (source.normalsByteOffset === undefined) {

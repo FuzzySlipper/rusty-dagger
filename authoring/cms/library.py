@@ -15,6 +15,9 @@ DEFAULT_NPCS = REPO / "local/art/reference/npc"
 DEFAULT_MERGES = REPO / "src/Daggerfall.Source.Tool/ReferenceExports/NpcReferenceMerges.json"
 DEFAULT_CHARACTERS = REPO / "local/art/generated/people/dagger-characters"
 STAGE_MOUNT = "/generated/people/dagger-characters/"
+ART_PACK_MOUNT = "/media/art-pack/"
+STUDIO_EMBED_MOUNT = "/vendor/asset-studio/"
+ART_PACK_PATH = "worldrpg/packs/daggerfall.art-replacements/"
 
 
 def read_json(path, default):
@@ -126,6 +129,11 @@ class Library:
         return self.repo / "scripts/apply-npc-merges.py"
 
     @property
+    def studio_embeds(self):
+        """The Asset Studio viewer bundles the server copies in with `studio export-embed` (generated, git-ignored)."""
+        return self.repo / "local/authoring/asset-studio-embed"
+
+    @property
     def characters(self):
         return self.character_root or self.pipeline / "outputs/dagger-characters"
 
@@ -157,14 +165,22 @@ class Library:
                 self.world_shared / "media/dungeon/terrain",
                 self.world_classic_shared / "media/dungeon/terrain",
             ),
-            "/media/art-pack/": self.art_pack_root,
+            ART_PACK_MOUNT: self.art_pack_root,
             "/media/atlas/": self.atlas_root,
+            STUDIO_EMBED_MOUNT: self.studio_embeds,
             "/media/maps/": self.maps_root,
         }
 
 
 def asset_url(mount, relative):
     return mount + quote(str(relative), safe="/")
+
+
+def art_pack_url(path):
+    """A payload path (worldrpg/packs/daggerfall.art-replacements/...) under the CMS's art pack mount."""
+    if not path or not isinstance(path, str):
+        return None
+    return asset_url(ART_PACK_MOUNT, path.removeprefix(ART_PACK_PATH).lstrip("/"))
 
 
 def file_link(root, mount, relative):

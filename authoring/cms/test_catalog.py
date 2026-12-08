@@ -22,6 +22,9 @@ SURFACES = """archive,record,set,climate,width,height,frames,exterior_blocks,int
 """
 
 
+ART = "worldrpg/packs/daggerfall.art-replacements"
+
+
 class CatalogTests(TestCase):
     def setUp(self):
         directory = TemporaryDirectory()
@@ -50,7 +53,11 @@ class CatalogTests(TestCase):
                                               "41000": {"status": "accepted", "note": "Bed"},
                                               "60511": {"status": "accepted", "note": "Procedural rock"}})
         self.write(self.library.art_payload, {"artReplacements": {
-            "models": {"41000": {"triangles": 300}},
+            "models": {"41000": {"triangles": 300, "path": f"{ART}/media/models/41000.rstatmsh",
+                                 "slots": [{"slot": 0, "texture": {"path": f"{ART}/media/models/41000-0.png"}}]},
+                       "444": {"triangles": 877, "path": f"{ART}/media/models/444.rstatmsh",
+                               "slots": [{"slot": 0, "material": "material/texture-2-1"}, {"slot": 1, "material": "material/texture-67-0"}]}},
+            "surfaces": [{"replaces": {"archive": 2, "record": 1}, "path": f"{ART}/media/surfaces/texture-002-1.png"}],
             "splatPeople": {"clips": ["walk", "gentle", "idle"], "walks": ["walk"], "skirtWalks": ["gentle"], "idles": ["idle", "idle-hips"]},
             "peopleRig": {"figure": "w453", "walk": "walk", "idle": "idle", "clips": ["attention", "idle", "walk"]}}})
         self.write(self.library.classic_media, {"audio": [
@@ -119,6 +126,24 @@ class CatalogTests(TestCase):
         self.assertEqual((catalog.get("mobile-132")["id"], catalog.get("mobile-128-female")["id"]), ("npc-468", "npc-467"))
         self.assertEqual(catalog.get("mobile-4")["id"], "creature-004")
         self.assertEqual(catalog.get("creature-004")["category"], "creatures")
+
+    def test_remodels_weapons_and_surfaces_carry_the_art_pack_files_the_viewers_open(self):
+        weapons = self.library.art_pack_root / "first-person/weapons"
+        weapons.mkdir(parents=True)
+        for name in ("dagger.glb", "kite-shield.glb", "dagger.arcs.json"):
+            (weapons / name).touch()
+        overview = self.overview()
+        self.assertEqual([(row["id"], row["kind"], row["mesh"]["url"]) for row in overview["weapons"]], [
+            ("weapon-dagger", "", "/media/art-pack/first-person/weapons/dagger.glb"),
+            ("weapon-kite-shield", "shield", "/media/art-pack/first-person/weapons/kite-shield.glb")])
+        props = {row["id"]: row for row in overview["props"]}
+        self.assertEqual(props["prop-m41000"]["mesh"], {"url": "/media/art-pack/media/models/41000.rstatmsh",
+                                                         "slots": {"0": "/media/art-pack/media/models/41000-0.png"}})
+        # A slot naming a classic material draws its refreshed surface where the pack has one, else the classic texture.
+        self.assertEqual({row["id"]: row for row in overview["architecture"]}["arch-m444"]["mesh"]["slots"],
+                         {"0": "/media/art-pack/media/surfaces/texture-002-1.png", "1": "/media/world-materials/texture-67-0.png"})
+        self.assertIsNone({row["id"]: row for row in overview["nature"]}["nature-m60511"]["mesh"])
+        self.assertEqual(overview["textures"][0]["refreshed"], "/media/art-pack/media/surfaces/texture-002-1.png")
 
     def test_textures_animations_and_audio_list_what_the_game_draws_and_plays(self):
         self.assertEqual(self.ids("textures"), ["texture-002-1"])

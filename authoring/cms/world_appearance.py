@@ -2,13 +2,10 @@
 
 from collections import defaultdict
 import json
-from urllib.parse import quote
 
 from cache import FileCache, file_stamp
+from library import art_pack_url
 from locations import DUNGEON_TYPES
-
-ART_PACK_PREFIX = "worldrpg/packs/daggerfall.art-replacements/"
-ART_PACK_MOUNT = "/media/art-pack/"
 
 DEFAULT_CLIMATE_VALUES = (
     {"value": 231, "name": "Woodlands", "climateBase": "temperate"},
@@ -63,14 +60,6 @@ def nature_texture_archive(climate_value: int, season: str) -> int:
     supports_winter = climate_value in (223, 226, 230, 231, 232)
     return base + 1 if season == "winter" and supports_winter else base
 
-
-def _art_pack_url(raw_path: str | None) -> str | None:
-    if not raw_path or not isinstance(raw_path, str):
-        return None
-    rel = raw_path
-    if rel.startswith(ART_PACK_PREFIX):
-        rel = rel[len(ART_PACK_PREFIX):]
-    return ART_PACK_MOUNT + quote(rel.lstrip("/"), safe="/")
 
 
 class WorldAppearanceStore:
@@ -185,7 +174,7 @@ class WorldAppearanceStore:
             rep = entry.get("replaces") or {}
             arch = rep.get("archive")
             rec = rep.get("record")
-            url = _art_pack_url(entry.get("path"))
+            url = art_pack_url(entry.get("path"))
             if isinstance(arch, int) and isinstance(rec, int) and url:
                 surfaces[f"{arch}-{rec}"] = url
 
@@ -194,13 +183,13 @@ class WorldAppearanceStore:
             rep = entry.get("replaces") or {}
             arch = rep.get("archive")
             rec = rep.get("record")
-            url = _art_pack_url(entry.get("path"))
+            url = art_pack_url(entry.get("path"))
             if isinstance(arch, int) and isinstance(rec, int) and url:
                 scenery[f"{arch}-{rec}"] = url
 
         models: dict[str, dict] = {}
         for mid, entry in (ar.get("models") or {}).items():
-            mesh_url = _art_pack_url(entry.get("path"))
+            mesh_url = art_pack_url(entry.get("path"))
             if not mesh_url:
                 continue
             slot_overrides: dict[str, dict] = {}
@@ -209,7 +198,7 @@ class WorldAppearanceStore:
                 if slot_idx is None:
                     continue
                 tex = s.get("texture") or {}
-                tex_url = _art_pack_url(tex.get("path"))
+                tex_url = art_pack_url(tex.get("path"))
                 mat = s.get("material")
                 if tex_url:
                     slot_overrides[str(slot_idx)] = {"textureUrl": tex_url}

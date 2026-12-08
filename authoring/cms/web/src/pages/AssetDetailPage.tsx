@@ -1,6 +1,7 @@
 import { ASSET_LABELS, isCharacterRow } from '../types';
 import { useApp } from '../state';
 import { ReviewPanel } from '../components/ReviewControls';
+import { ImageCompare, MeshViewer } from '../components/StudioViewers';
 import { Breadcrumb, Empty, FactList, PageHeading, SpritePreview } from '../components/ui';
 
 const VIEW_LABELS: Record<string, string> = {
@@ -43,6 +44,24 @@ export function AssetDetailPage({ id }: { id: string }) {
         }
       />
       <FactList facts={row.facts} />
+      {row.mesh ? (
+        <article class="panel">
+          <h2>Mesh</h2>
+          <MeshViewer mesh={row.mesh} />
+        </article>
+      ) : null}
+      {row.views?.sprite && row.views.front ? (
+        <article class="panel">
+          <h2>Sprite against mesh</h2>
+          <ImageCompare src={row.views.sprite} compare={row.views.front} label="Sprite" compareLabel="Mesh front" mode="side-by-side" />
+        </article>
+      ) : null}
+      {row.preview && row.refreshed ? (
+        <article class="panel">
+          <h2>Classic against refreshed</h2>
+          <ImageCompare src={row.preview} compare={row.refreshed} label="Classic" compareLabel="Refreshed" mode="swipe" />
+        </article>
+      ) : null}
       {views.length ? (
         <div class="asset-views">
           {views.map(([angle, url]) => (

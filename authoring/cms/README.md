@@ -25,6 +25,7 @@ is a field, so re-sorting it never changes its id.
 | Props | `prop-210-3`, `prop-m41000` | `export-scenery` and the ARCH3D remodels |
 | Architecture | `arch-m444` | the ARCH3D remodels |
 | Textures | `texture-002-1` | `export-surfaces`, the records a block or the terrain draws |
+| Weapons | `weapon-dagger` | the art pack's held weapons and shields (`first-person/weapons/*.glb`) |
 | Animations | `anim-stroll`, `anim-rig-walk` | the art pack's gsplat clips (shipped in `animations.rpak`) and parts rig clips |
 | Audio | `sound-437`, `music-dungeon-01` | the import's classic sounds by archive ordinal, and the score's tracks |
 
@@ -43,6 +44,14 @@ or final asset). Use **Select** on two or more tiles (or **Merge with…** on a 
 active `daggerfall.people`, pipeline, and concept reference checks, and reversible from **Retired records**). Workbench
 review links open the native media and ratings. Nature records of the climate sets show the Engine-rendered images of the
 flora review.
+
+Weapon and ARCH3D remodel pages show the mesh in Asset Studio's mesh viewer; flora records set the sprite beside the
+mesh render, and texture records swipe the classic surface against the refreshed one. The server copies those viewers from
+the installed Studio (`studio export-embed`) into `local/authoring/asset-studio-embed/` each time it starts, so they are
+generated, never committed, and follow the Studio on this host. The splat pipelines, Patch's review batches and the feed
+live in the Asset Studio Hub (`http://<host>:7860/?p=rusty-dagger`), set up by the repository's
+[asset-studio.json](../../asset-studio.json); the Hub reads this CMS's reviews and concepts (`/api/reviews`,
+`/api/concepts`) and never writes them.
 
 Use **Mark** on a card or detail page, **Marked only** to browse the selection, and **Clear all marks** to reset that
 catalog. Ratings and notes stay with the record when marks are cleared. **Review in CMS** opens locally filed

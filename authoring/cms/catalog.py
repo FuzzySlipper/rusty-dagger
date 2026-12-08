@@ -10,14 +10,14 @@ from collections import defaultdict
 
 from base_pack import read_section as read_base_section
 from cache import FileCache, dir_stamp, file_stamp
-from library import MODEL_CATEGORIES, asset_url, file_link, read_json
+from library import ART_PACK_MOUNT, MODEL_CATEGORIES, art_pack_url, asset_url, file_link, read_json
 from packs import PackStore
 from pipelines import REVIEW_STATES, character_index
 from router import NotFoundError
 
 CATEGORIES = {"npc": "people", "creature": "creatures", "nature": "nature", "prop": "props", "arch": "architecture",
-              "texture": "textures", "anim": "animations", "sound": "audio", "music": "audio"}
-ASSETS = ("people", "creatures", "nature", "props", "architecture", "textures", "animations", "audio")
+              "texture": "textures", "weapon": "weapons", "anim": "animations", "sound": "audio", "music": "audio"}
+ASSETS = ("people", "creatures", "nature", "props", "architecture", "textures", "weapons", "animations", "audio")
 PREFIXES = {"people": "npc", "creatures": "creature", "nature": "nature", "props": "prop", "architecture": "arch"}
 # The flora review's display groups, as nature kinds.
 FLORA_KINDS = {"Trees": "tree", "Bushes": "bush", "Flowers": "flower", "Other plants": "plant", "Cacti": "cactus",
@@ -236,6 +236,7 @@ class Catalog:
             "props": scenery["props"] + models["props"],
             "architecture": models["architecture"],
             "textures": texture_index(self.library, self.cache),
+            "weapons": weapon_index(self.library),
             "animations": animation_index(self.library, self.cache),
             "audio": audio_index(self.library, self.cache),
         }
@@ -322,19 +323,39 @@ def model_category(model, bands):
 def model_index(library, cache=None):
     """The remodelled ARCH3D models, by the category each shows: nature, props or architecture."""
     bands = _cached_json(cache, MODEL_CATEGORIES, {}).get("bands", [])
-    payload = _cached_json(cache, library.art_payload, {}).get("artReplacements", {}).get("models", {})
+    art = _cached_json(cache, library.art_payload, {}).get("artReplacements", {})
+    payload, surfaces = art.get("models", {}), art_surface_urls(art)
     found = {"nature": [], "props": [], "architecture": []}
     for key, note in sorted(_cached_json(cache, library.model_notes, {}).items(), key=lambda item: int(item[0])):
         category, kind = model_category(int(key), bands)
         facts = {"ARCH3D model": key, "Status": note.get("status", ""), "Note": note.get("note", "")}
+        mesh = None
         if key in payload:
             facts["Triangles"] = payload[key]["triangles"]
-        found[category].append(asset(f"{PREFIXES[category]}-m{key}", f"ARCH3D {key}", kind, None, facts))
+            mesh = {"url": art_pack_url(payload[key]["path"]),
+                    "slots": {str(slot["slot"]): slot_texture_url(slot, surfaces) for slot in payload[key].get("slots", [])}}
+        found[category].append(asset(f"{PREFIXES[category]}-m{key}", f"ARCH3D {key}", kind, None, facts, mesh=mesh))
     return found
 
 
+
+def art_surface_urls(art):
+    """The art pack's refreshed surfaces by classic archive and record."""
+    return {(entry["replaces"]["archive"], entry["replaces"]["record"]): art_pack_url(entry["path"])
+            for entry in art.get("surfaces", [])}
+
+
+def slot_texture_url(slot, surfaces):
+    """A remodel slot's texture: its own, else the refreshed surface of the classic material it names, else the classic one."""
+    if slot.get("texture"):
+        return art_pack_url(slot["texture"]["path"])
+    archive, record = (int(part) for part in slot["material"].removeprefix("material/texture-").split("-"))
+    return surfaces.get((archive, record)) or asset_url("/media/world-materials/", f"texture-{archive}-{record}.png")
+
+
 def texture_index(library, cache=None):
-    """Every classic surface texture record a block or the terrain draws, by its texture set."""
+    """Every classic surface texture record a block or the terrain draws, by its texture set, with its refreshed surface."""
+    surfaces = art_surface_urls(_cached_json(cache, library.art_payload, {}).get("artReplacements", {}))
     found = []
     for row in _cached_csv(cache, library.surfaces / "usage.csv"):
         if not any(int(row[field]) for field in ("exterior_blocks", "interior_blocks", "dungeon_blocks", "flat_planes", "standing_planes")):
@@ -343,8 +364,16 @@ def texture_index(library, cache=None):
         stem = f"texture-{archive:03d}-record-{record:03d}"
         preview = file_link(library.surfaces, "/media/surfaces/", f"{row['set']}/texture-{archive:03d}/surface/{stem}-frame-000-source.png")
         found.append(asset(f"texture-{archive:03d}-{record}", f"TEXTURE.{archive:03d} record {record}", row["set"], preview,
-                           {"Climate": row["climate"], "Size": f"{row['width']} × {row['height']}"}, climate=row["climate"]))
+                           {"Climate": row["climate"], "Size": f"{row['width']} × {row['height']}"}, climate=row["climate"],
+                           refreshed=surfaces.get((archive, record))))
     return found
+
+
+def weapon_index(library):
+    """The held weapons and shields the first-person view draws, one GLB each."""
+    return [asset(f"weapon-{glb.stem}", glb.stem.replace("-", " ").capitalize(), "shield" if glb.stem.endswith(("shield", "buckler")) else "",
+                  None, {"File": f"first-person/weapons/{glb.name}"}, mesh={"url": asset_url(ART_PACK_MOUNT, f"first-person/weapons/{glb.name}")})
+            for glb in sorted((library.art_pack_root / "first-person/weapons").glob("*.glb"))]
 
 
 def animation_index(library, cache=None):
@@ -405,6 +434,7 @@ class CatalogStore:
             file_stamp(self.library.classic_media),
             file_stamp(self.library.music_sources),
             file_stamp(MODEL_CATEGORIES),
+            dir_stamp(self.library.art_pack_root / "first-person/weapons", "*.glb"),
         )
 
     def catalog(self) -> Catalog:

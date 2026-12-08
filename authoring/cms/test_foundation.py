@@ -1,5 +1,6 @@
 """Unit tests for the CMS backend foundation: Library, FileCache, PackStore, Router, and HTTP wiring."""
 
+import base64
 from http import HTTPStatus
 import json
 import os
@@ -294,6 +295,19 @@ class ServerIntegrationTests(TestCase):
         self.assertIsNot(first_catalog, self.workspace.catalog())
         status, catalog_b = self._request("GET", "/api/catalog")
         self.assertEqual([row["id"] for row in catalog_b["people"]], ["npc-381", "npc-382"])
+
+    def test_concept_list_reports_each_character_once_with_art_filed_under_earlier_ids(self):
+        image = base64.b64encode(b"\x89PNG\r\n\x1a\nfront").decode()
+        self.workspace.concept_store.submit("381-A", {
+            "batch": "study", "name": "front-a", "filename": "front.png", "image": image,
+            "details": {"prompt": "A villager.", "seed": 1}, "approve": "front",
+        })
+        status, stages = self._request("GET", "/api/concepts")
+        self.assertEqual(status, 200)
+        self.assertEqual([(stage["id"], stage["count"]) for stage in stages], [("npc-381", 1)])
+        self.assertEqual(stages[0]["approvals"]["front"]["name"], "front-a")
+        self.assertIsNone(stages[0]["approvals"]["back"])
+        self.assertEqual(stages[0]["conflicts"], [])
 
     def test_workspace_service_status_and_restart_endpoint(self):
         restarts = []

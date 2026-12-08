@@ -1,0 +1,32 @@
+{
+  "schema": "asset-studio/1",
+  "project": "rusty-dagger",
+  "title": "Rusty Dagger",
+  "mounts": {
+    "art-pack": {"path": "content/worldrpg/packs/daggerfall.art-replacements", "readonly": true},
+    "characters": {"path": "local/art/generated/people/dagger-characters"},
+    "reference": {"path": "local/art/reference", "readonly": true},
+    "concepts": {"path": "local/authoring/concepts", "readonly": true}
+  },
+  "stores": {
+    "sqlite": "local/authoring/asset-studio/studio.sqlite3",
+    "conceptImages": "local/authoring/asset-studio/concept-images"
+  },
+  "externalCms": {
+    "baseUrl": "http://192.168.1.10:8784",
+    "label": "Rusty Dagger CMS",
+    "reviewsEndpoint": "/api/reviews",
+    "conceptsEndpoint": "/api/concepts",
+    "readOnly": true
+  },
+  "catalog": {
+    "categories": [
+      {"id": "weapons", "label": "Held weapons", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/first-person/weapons", "extensions": [".glb"]},
+      {"id": "splat-people", "label": "Splat people", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/media/splat-people", "extensions": [".glb"]},
+      {"id": "splat-enemies", "label": "Splat enemies", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/media/splat-enemies", "extensions": [".glb"]},
+      {"id": "models", "label": "ARCH3D remodels", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/media/models"},
+      {"id": "trees", "label": "Trees", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/media/trees"}
+    ]
+  },
+  "pipelines": {"workspace": "local/art/generated/people/dagger-characters", "gpuHosts": ["den-m5", "den-nimo"]}
+}

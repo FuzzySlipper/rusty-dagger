@@ -136,6 +136,17 @@ class Workspace:
             return self.concept_store.stage(subject["id"], aliases) | subject
         return None
 
+    def concept_stages(self):
+        """Every character's concept stage under its current id, with art filed under its earlier ids."""
+        catalog = self.catalog()
+        stages = {}
+        for key in self.concept_store.subjects() if self.concept_store else ():
+            resolved = self.concept_subject(catalog, key)
+            if resolved and resolved[0]["id"] not in stages:
+                subject, aliases = resolved
+                stages[subject["id"]] = self.concept_store.stage(subject["id"], aliases) | subject
+        return list(stages.values())
+
     def concept_action(self, key, action, body):
         resolved = self.concept_subject(self.catalog(), key)
         if not resolved:
@@ -155,24 +166,16 @@ class Workspace:
 
     def overview(self):
         catalog = self.catalog()
-        concepts = {}
-        if self.concept_store:
-            for key in self.concept_store.subjects():
-                resolved = self.concept_subject(catalog, key)
-                if resolved:
-                    subject, aliases = resolved
-                    id = subject["id"]
-                    if id not in concepts:
-                        stage = self.concept_store.stage(id, aliases)
-                        concepts[id] = {"id": id, "name": subject["name"], "count": len(stage["candidates"]),
-                                        "approved": stage["approved"]["name"] if stage["approved"] else None}
+        concepts = [{"id": stage["id"], "name": stage["name"], "count": len(stage["candidates"]),
+                     "approved": stage["approved"]["name"] if stage["approved"] else None}
+                    for stage in self.concept_stages()]
         overview = self.catalog_store.overview()
         overview["people"] = people_curation_module.enrich_people_rows(
             overview["people"], catalog, self.concept_store, self.people_pack,
         )
         return overview | {
             "reviews": self.reviews().list(),
-            "conceptStages": list(concepts.values()),
+            "conceptStages": concepts,
             "peoplePack": self.people_pack.summary_counts(catalog, self.concept_store),
             "worldBlocks": self.world_blocks.summary_counts(),
             "locations": self.locations.summary_counts(),
@@ -459,6 +462,22 @@ class Handler(SimpleHTTPRequestHandler):
         self._handle("DELETE")
 
 
+# The Asset Studio viewers the CMS pages embed (web/src/components/StudioViewers.tsx).
+STUDIO_EMBEDS = "mesh,media,splat"
+
+
+def export_studio_embeds(target: Path) -> None:
+    """Copy the installed Asset Studio's viewer bundles in, so the CMS serves the viewers of the Studio it runs beside."""
+    try:
+        run = subprocess.run(["studio", "export-embed", str(target), "--only", STUDIO_EMBEDS],
+                             capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError) as error:
+        print(f"Asset Studio viewers unavailable: {error}", file=sys.stderr, flush=True)
+        return
+    if run.returncode:
+        print(f"Asset Studio viewers unavailable: {(run.stderr or run.stdout).strip()}", file=sys.stderr, flush=True)
+
+
 def make_server(host: str, port: int, workspace: Workspace, router: Router | None = None) -> ThreadingHTTPServer:
     """Create a ThreadingHTTPServer bound to a specific workspace and router without global state collisions."""
     bound_router = router if router is not None else create_router(workspace)
@@ -505,6 +524,7 @@ def main():
         ReviewStore(args.reviews.resolve()),
         ConceptStore(args.concept_root.resolve()),
     )
+    export_studio_embeds(library.studio_embeds)
     with make_server(args.host, args.port, workspace) as server:
         print(f"Rusty Dagger Authoring at http://{args.host}:{server.server_port}", flush=True)
         server.serve_forever()
