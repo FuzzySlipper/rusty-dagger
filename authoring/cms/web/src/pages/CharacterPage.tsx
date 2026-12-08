@@ -1,7 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { apiRequest, isAbortError } from '../api';
-import { actorSpecUrl, actorTemplateUrl, blocksUrl, castUrl, conceptsUrl, encodeKey, puppetStudioUrl, spawnerUrl, stageUrl } from '../router';
+import { actorSpecUrl, actorTemplateUrl, blocksUrl, castUrl, conceptsUrl, encodeKey, hubUrl, spawnerUrl, splatsUrl, stageUrl } from '../router';
 import { useApp } from '../state';
 import { ASSET_LABELS, type CharacterDetail, type LinkChoice, type PipelineDetail } from '../types';
 import { ArtDataCard, ArtDataChip } from '../components/ArtDataLink';
@@ -69,8 +69,14 @@ export function PipelineDetailsCard({
           {pipeline.recipe ? <span class="muted"> · {pipeline.recipe}</span> : null}
         </div>
         <div class="actions">
-          <a class="button primary" href={puppetStudioUrl(pipeline.id)}>Open in Puppet Studio</a>
-          <a class="button" href={puppetStudioUrl(pipeline.id, 'mannequin')}>3D Mannequin</a>
+          {pipeline.final?.playable ? (
+            <a class="button primary" href={splatsUrl(pipeline.id)}>
+              Splat viewer
+            </a>
+          ) : null}
+          <a class="button" href={hubUrl('pipelines')} target="_blank" rel="noopener">
+            Open in Hub ↗
+          </a>
           <a href={pipeline.stateUrl}>Stage data</a>
           {pipeline.timelineUrl ? <a href={pipeline.timelineUrl}>Original timeline</a> : null}
           {subject && !automatic && onUnlink ? (

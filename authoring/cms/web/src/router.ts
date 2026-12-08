@@ -19,7 +19,7 @@ export type Route =
   | { page: 'locations'; query: Record<string, string> }
   | { page: 'location'; region: number; index: number; mode?: 'exterior' | 'dungeon' }
   | { page: 'world-map'; region?: number }
-  | { page: 'puppet-studio'; id?: string; stage?: string }
+  | { page: 'splats'; id?: string }
   | { page: 'service' };
 
 export const encodeKey = (value: string): string => encodeURIComponent(value);
@@ -65,10 +65,7 @@ export const locationUrl = (region: number, index: number, mode?: 'exterior' | '
   mode === 'dungeon' ? `#location/${region}/${index}/dungeon` : `#location/${region}/${index}`;
 export const worldMapUrl = (region?: number): string =>
   region !== undefined ? `#world-map/${region}` : '#world-map';
-export const puppetStudioUrl = (id?: string, stage?: string): string => {
-  if (id && stage) return `#puppet-studio/${encodeKey(id)}/${encodeKey(stage)}`;
-  return id ? `#puppet-studio/${encodeKey(id)}` : '#puppet-studio';
-};
+export const splatsUrl = (id?: string): string => (id ? `#splats/${encodeKey(id)}` : '#splats');
 export const serviceUrl = (): string => '#service';
 /** Rusty Dagger in the Asset Studio Hub on this host (the splat pipelines, review batches and feed). */
 export const hubUrl = (tab?: 'pipelines' | 'feed'): string =>
@@ -145,10 +142,7 @@ export function parseHash(hash: string): Route {
     const reg = encoded ? Number(id) : NaN;
     return Number.isInteger(reg) ? { page: 'world-map', region: reg } : { page: 'world-map' };
   }
-  if (page === 'puppet-studio') {
-    if (id && stage) return { page: 'puppet-studio', id, stage };
-    return id ? { page: 'puppet-studio', id } : { page: 'puppet-studio' };
-  }
+  if (page === 'splats') return id ? { page: 'splats', id } : { page: 'splats' };
   if (page === 'service') return { page: 'service' };
   if (page === 'pipelines') return { page: 'listing', category: 'pipelines' };
   if ((ASSET_PAGES as string[]).includes(page)) {
@@ -191,8 +185,8 @@ export function activeSection(
       return 'locations';
     case 'world-map':
       return 'world-map';
-    case 'puppet-studio':
-      return 'puppet-studio';
+    case 'splats':
+      return 'splats';
     case 'service':
       return 'service';
     case 'search':
