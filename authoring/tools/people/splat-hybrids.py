@@ -11,7 +11,7 @@ For each ID-hyb.glb in DIR whose ID the art pack lists, it writes
   media/splat-people/hybrid/ID.glb          a townsperson's, stated as the character's `hybrid` beside its `body`
   media/splat-enemies/ID.hybrid.glb         an enemy's, stated as its `bodies.hybrid`
 
-with the hand joints recorded for the character moved to the wrist (splat/scaffold/hand_wrist.py, rusty-dagger #11382: a hand
+with the hand joints recorded for the character moved to the wrist (hand_wrist.py, rusty-dagger #11382: a hand
 joint far past its wrist with none recorded stops the run), and checks each opens in the Engine as the game opens it: `rusty asset check` from the pinned pair's runtime pack (the
 `rusty` on the path may be another pair's, whose check refuses splat GLBs). The GLBs are art: they never live in Git. Commit the payload,
 then publish them with `scripts/data-sync.sh ship art`.
@@ -20,7 +20,6 @@ then publish them with `scripts/data-sync.sh ship art`.
 """
 import argparse
 import hashlib
-import importlib.util
 import json
 import os
 import re
@@ -28,10 +27,9 @@ import shutil
 import subprocess
 from pathlib import Path
 
+import hand_wrist
+
 ROOT = Path(__file__).resolve().parents[3]
-_wrist = importlib.util.spec_from_file_location('hand_wrist', Path(__file__).parent / 'splat/scaffold/hand_wrist.py')
-hand_wrist = importlib.util.module_from_spec(_wrist)
-_wrist.loader.exec_module(hand_wrist)
 PACK = ROOT / 'content/worldrpg/packs/daggerfall.art-replacements'
 
 

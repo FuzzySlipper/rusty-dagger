@@ -246,7 +246,7 @@ internal sealed record DaggerfallSplatEnemies(IReadOnlyDictionary<string, Dagger
 internal sealed record DaggerfallArtFile(string Path, ContentSha256 Sha256);
 
 /// <summary>
-/// Where in a strike clip, as fractions of it, the swing coils and makes contact (authoring/tools/people/splat/gsplat/strike_marks.py
+/// Where in a strike clip, as fractions of it, the swing coils and makes contact (authoring/tools/people/strike_marks.py
 /// measures them from its motion): the marks it is played to a strike's beats by.
 /// </summary>
 internal readonly record struct DaggerfallStrikeMarks(float Coil, float Contact);

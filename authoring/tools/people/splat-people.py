@@ -6,7 +6,7 @@ classic archive they draw, each with the Engine's skinned-splat GLB on the 22 Mi
 PACKS; the fighters are splat-enemies.py's) and writes:
 
   content/worldrpg/packs/daggerfall.art-replacements/media/splat-people/ID.glb
-      each character's skinned-splat GLB, as asset-pipeline wrote it; art never lives in Git, so these ship through the
+      each character's skinned-splat GLB, as Asset Studio's splat suite wrote it; art never lives in Git, so these ship through the
       data store (scripts/data-sync.sh ship art). A rerun replaces only these: a character keeps the hybrid body
       splat-hybrids.py gave it (media/splat-people/hybrid/), and entries it does not write (the 381 bench) stay
   local/data/animations.rpak, at splat-people/NAME.glb
@@ -24,7 +24,7 @@ the payload change lands, or the game warns that the container holds other clips
 it in a checkout whose local/data is its own (a linked one is read-only).
 
 The clips (rusty-dagger #10978: walkers vary, not clones) are PINOC's library Walking and Standing Idle, softened
-Walking (gentle), and motions generated on Patch's PINOC account, each cut to a seamless loop (asset-pipeline
+Walking (gentle), and motions generated on Patch's PINOC account, each cut to a seamless loop (the splat suite's
 loop_clip.py) and cleaned (clean_clip_noise.py), some softened (gentle_glb.py). Library and generated clips both ship
 (Patch, 2026-11-22). A walker walks one of WALKS (one of SKIRT_WALKS, softer, in a long
 skirt) and stands in one of IDLES, picked by its seed in the game.
@@ -34,19 +34,18 @@ joint, Hips), and per character its name, the classic townsperson archive it dra
 as it), its body, the pelvis fit of each clip it plays (k and A: Hips at (k x, A + k y, k z)) with the speed a fitted
 walk travels, and its palette: PALETTE sRGB colours k-means picks from its own Gaussians, weighted by opacity, which a
 pixel finish can snap its blocks to. A character with a long skirt on joints of its own (its GLB's asset.extras.skirt,
-from asset-pipeline's skirt_bones.py rig) states its skirt: two tiers as the cloth sheet's columns, rows, rest grid and
-bone columns, one tier as the ring's joints, directions, pivots and reach by height. A character whose eyes asset-pipeline
+from the splat suite's skirt_bones.py rig) states its skirt: two tiers as the cloth sheet's columns, rows, rest grid and
+bone columns, one tier as the ring's joints, directions, pivots and reach by height. A character whose eyes the splat suite
 marked (its GLB's asset.extras.eyes: the _GROUP its eye Gaussians are in and its lids' sRGB colour) states its eyes,
 which blink in the game; one without is named as it runs, and its walkers don't blink. Each states the boxes it is hit by
-(splat/gsplat/splat_hit_body.py), which its hybrid body, on the same rig, shares. Each body gets the hand joints recorded for it
-moved to the wrist, and one whose hand joint is far past its wrist stops the run (splat/scaffold/hand_wrist.py, rusty-dagger
-#11382). Rerun it when asset-pipeline marks another character ready, refits one or marks its eyes.
+(splat_hit_body.py), which its hybrid body, on the same rig, shares. Each body gets the hand joints recorded for it
+moved to the wrist, and one whose hand joint is far past its wrist stops the run (hand_wrist.py, rusty-dagger
+#11382). Rerun it when `studio splat` marks another character ready, refits one or marks its eyes.
 
     authoring/tools/people/splat-people.py [--characters DIR] [--clips DIR]
 """
 import argparse
 import hashlib
-import importlib.util
 import json
 import os
 import shutil
@@ -56,15 +55,12 @@ from pathlib import Path
 
 import numpy as np
 
+import hand_wrist
+import splat_hit_body as hit_body
+
 ROOT = Path(__file__).resolve().parents[3]
 PACK = ROOT / 'content/worldrpg/packs/daggerfall.art-replacements'
 MEDIA = PACK / 'media/splat-people'
-_hit = importlib.util.spec_from_file_location('splat_hit_body', Path(__file__).parent / 'splat/gsplat/splat_hit_body.py')
-hit_body = importlib.util.module_from_spec(_hit)
-_hit.loader.exec_module(hit_body)
-_wrist = importlib.util.spec_from_file_location('hand_wrist', Path(__file__).parent / 'splat/scaffold/hand_wrist.py')
-hand_wrist = importlib.util.module_from_spec(_wrist)
-_wrist.loader.exec_module(hand_wrist)
 # What animations.rpak packs, and these clips' folder in it.
 ANIMATIONS = ROOT / 'local/build/animations'
 CLIP_FOLDER = 'splat-people'
@@ -288,7 +284,7 @@ def main():
     args = parser.parse_args()
     every = json.loads((args.characters / 'ready.json').read_text())['ready']
     # A townsperson is named for the classic archive it draws (ARCHIVE or ARCHIVE-VARIANT); the fighters (npc-NNN, creature-NNN)
-    # are splat-enemies.py's, and a static NPC (asset-pipeline static-npc: its own idle and look clips, no Mixamo fit) is not a walker.
+    # are splat-enemies.py's, and a static NPC (the splat suite's static-npc: its own idle and look clips, no Mixamo fit) is not a walker.
     ready_list = [r for r in every if r['id'][0].isdigit() and not r.get('static')]
     extra = mixamo_joints(every, args.characters)
     bodies, fits, skirts = {}, {}, {}

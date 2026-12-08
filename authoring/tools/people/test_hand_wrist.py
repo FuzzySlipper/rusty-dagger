@@ -1,6 +1,6 @@
 """hand_wrist.py on a small skinned body whose right hand joint sits out on a held weapon, as Meshy rigs one (rusty-dagger #11382).
 
-    python3 -m unittest discover -s authoring/tools/people/splat/scaffold -p 'test_*.py'
+    python3 -m unittest discover -s authoring/tools/people -p 'test_*.py'
 """
 import json
 import unittest

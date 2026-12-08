@@ -9,18 +9,18 @@ Takes characters from ready.json (local/art/generated/people/dagger-characters: 
 and its entry in payload.json's artReplacements.splatEnemies.characters, under the People or Creatures record its pipeline
 serves (authoring/cms/links.json: the look content names, npc-017 for pipeline 017): name, role, the classic mobiles it draws for, its
 bodies, the scale it draws at, its clips, its palette, its long skirt, the arm it holds a painted staff in (npc.json rigid_prop:
-held as painted while it rests and moves), and the boxes it is hit by (splat/gsplat/splat_hit_body.py). Each strike clip
-states where it coils and makes contact (splat/gsplat/strike_marks.py), the marks the game plays it to a rhythm's beats by.
+held as painted while it rests and moves), and the boxes it is hit by (splat_hit_body.py). Each strike clip
+states where it coils and makes contact (strike_marks.py), the marks the game plays it to a rhythm's beats by.
 
 A character on the 22 Mixamo body bones plays the section's shared clips, each fitted to its legs (k and A: Hips at
 (k x, A + k y, k z), with the speed a fitted move travels): walk, idle and gentle by the final's own fit (ID-clip-fit.json),
-the combat clips fitted here by splat_glb_clip_fit.py from the sources in COMBAT, PINOC/Mixamo exports. Every joint of its body
+the combat clips fitted here by Studio's clip fit (`studio splat check CHAR clip-fit`) from the sources in COMBAT, PINOC/Mixamo exports. Every joint of its body
 must be one the clip packs name, or the Engine will not bind them: the script stops on one that is not. A creature on its own
 rig (ready.json creature_rig) plays its own clip packs instead (its `clips`, unfitted: made on its joints in its metres), each
 under the name the game plays it by (OWN_CLIPS), its top joint moved with the body where creature_to_glb.py moved the body to
 stand centred over its origin. A hybrid body (`bodies.hybrid`) is splat-hybrids.py's and is kept. Every body gets the hand joints
 recorded for the character moved to the wrist, and one whose hand joint is far past its wrist stops the run
-(splat/scaffold/hand_wrist.py: Meshy rigs a hand held on a weapon at the weapon's head, rusty-dagger #11382).
+(hand_wrist.py: Meshy rigs a hand held on a weapon at the weapon's head, rusty-dagger #11382).
 
 A creature (creature-NNN, NNN below 128) is the classic monster of mobile NNN and takes its name and role from CREATURES. A
 domestic animal (authoring/cms DOMESTIC_ANIMALS: the horses, camel, cow, pig, cat and dog) binds no mobile: it stands in place of
@@ -45,6 +45,9 @@ import sys
 import tempfile
 from pathlib import Path
 
+import splat_hit_body as hit_body
+import strike_marks as strikes
+
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'authoring/cms'))
 from catalog import DOMESTIC_ANIMALS  # noqa: E402
@@ -52,7 +55,6 @@ PACK = ROOT / 'content/worldrpg/packs/daggerfall.art-replacements'
 MEDIA = PACK / 'media/splat-enemies'
 CHARACTERS = ROOT / 'local/art/generated/people/dagger-characters'
 LINKS = ROOT / 'authoring/cms/links.json'
-FIT = ROOT / 'authoring/tools/people/splat/gsplat/splat_glb_clip_fit.py'
 MIXAMO = Path('/data/assets/splat-characters/pinoc-clips/mixamo')
 # Each combat clip pack by its name in the section: the source it was cut from, and whether its k is the leg ratio (a clip
 # that stands) rather than the least planted-toe drift (one that steps).
@@ -120,16 +122,10 @@ def sibling(name):
 
 people = sibling('splat-people')
 hybrids = sibling('splat-hybrids')
-_hit = importlib.util.spec_from_file_location('splat_hit_body', Path(__file__).parent / 'splat/gsplat/splat_hit_body.py')
-hit_body = importlib.util.module_from_spec(_hit)
-_hit.loader.exec_module(hit_body)
-_strikes = importlib.util.spec_from_file_location('strike_marks', Path(__file__).parent / 'splat/gsplat/strike_marks.py')
-strikes = importlib.util.module_from_spec(_strikes)
-_strikes.loader.exec_module(strikes)
 
 
 def clip_entry(name, path):
-    """A clip pack's entry, with where a strike clip coils and makes contact (splat/gsplat/strike_marks.py)."""
+    """A clip pack's entry, with where a strike clip coils and makes contact (strike_marks.py)."""
     return people.entry(path, people.ANIMATIONS) | ({'strike': strikes.marks(path.read_bytes())} if name in strikes.STRIKES else {})
 
 
@@ -171,12 +167,13 @@ def own_clip(source, name, out, body):
     people.write_glb(out, gltf, binary)
 
 
-def combat_fits(body):
-    """The pelvis fit of every combat clip to BODY, fitted here."""
+def combat_fits(character, body):
+    """The pelvis fit of every combat clip to BODY, fitted by Studio's clip fit in the CHARACTER folder."""
     specs = [f'{name}={MIXAMO / source}' + (':leg' if leg else '') for name, (source, leg) in COMBAT.items()]
     with tempfile.TemporaryDirectory() as scratch:
         out = Path(scratch) / 'fit.json'
-        run = subprocess.run(['python3', '-I', str(FIT), str(body), str(out), *specs], capture_output=True, text=True)
+        run = subprocess.run(['studio', 'splat', 'check', str(character), 'clip-fit', '--', str(body), str(out), *specs],
+                             capture_output=True, text=True)
         if run.returncode or not out.exists():
             raise SystemExit(f'{body.name}: the combat fit failed\n{run.stderr[-1500:]}')
         return json.loads(out.read_text())['clips']
@@ -275,7 +272,7 @@ def main():
             own = json.loads(source.with_name(f'{pipeline}-clip-fit.json').read_text())['clips']
             skirt = people.skirt(source)
             fits = {name_: fit_entry(name_, own[name_]) for name_ in BORROWED if name_ in own and (skirt or name_ != 'gentle')}
-            character['fits'] = fits | {name_: fit_entry(name_, fit) for name_, fit in combat_fits(source).items()}
+            character['fits'] = fits | {name_: fit_entry(name_, fit) for name_, fit in combat_fits(args.characters / pipeline, source).items()}
         character['palette'] = people.palette(MEDIA / f'{cid}.glb')
         character['hitBody'] = hit_body.fit(MEDIA / f'{cid}.glb')
         if skirt:

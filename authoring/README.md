@@ -168,17 +168,26 @@ writes its own comparison in `local/art/review/flora/trials/506-11/`.
 
 ## Animated people
 
-- The splat characters are made here, by the bound route in [`tools/people/splat/`](tools/people/splat/README.md) (moved
-  from asset-pipeline on 2026-11-22): `static-npc` for figures that never walk, `dagger-char` for the stage records. Their
-  stages and `ready.json` live under `local/art/generated/people/dagger-characters/`, the tree the CMS reads. New characters
-  are named by their CMS id (`npc-023`); keep the existing ids and numbered stage directories.
+- The splat characters are made with Asset Studio's splat suite. A character's folder is
+  `local/art/generated/people/dagger-characters/ID/`; the CMS reads that tree, and it is the Hub's `dagger-characters`
+  workspace. New characters are named by their CMS id (`npc-023`); keep the existing ids and numbered stage directories.
+
+  ```bash
+  studio splat steps                                    # every step, check and fix
+  studio splat status local/art/generated/people/dagger-characters/npc-019
+  studio splat run local/art/generated/people/dagger-characters/npc-019 STEP --dry-run   # then without --dry-run
+  ```
+
+  GPU steps take `--gpu den-m5` or `--gpu den-nimo` (never the lab 5090), and `ship` takes `--said "Patch's words"`.
+- The packers below stay here, with the helpers only they use beside them: `splat_hit_body.py`, `strike_marks.py` and
+  `hand_wrist.py` (tests: `python3 -m unittest discover -s authoring/tools/people -p 'test_*.py'`).
 - Run `python3 authoring/tools/people/splat-people.py` to publish the ready skinned-splat GLBs and clip fits to the art
   pack's `media/splat-people/` and pack the shared walk and idle clips into `local/data/animations.rpak`. Commit that
   directory and the pack's `payload.json` together, and publish the container in the same turn with
   `scripts/data-sync.sh ship animations.rpak`.
 - Animation clips never go in Git, PINOC library or generated alike: their sources stay on the NAS
   (`/data/assets/splat-characters/pinoc-clips/`) and they ship packed in `animations.rpak` (README, Game data).
-- A new walk or idle joins the script's `PACKS` only after asset-pipeline has looped it (`loop_clip.py`), cleaned it
+- A new walk or idle joins the script's `PACKS` only after the splat suite has looped it (`loop_clip.py`), cleaned it
   (`clean_clip_noise.py`) and fitted it into every ready character's `ID-clip-fit.json`; PINOC's generated motions
   neither loop nor keep the bone lengths still.
 - Fix a part that goes wrong by changing what is generated or how it is rigged, never by repainting the part.
