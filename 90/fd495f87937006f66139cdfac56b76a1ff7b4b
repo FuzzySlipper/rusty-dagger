@@ -1,0 +1,18 @@
+scripts/route.py main: FAILED (product): scripts/verify.sh failed
+rusty-dagger verify at 90fd495f87937006f66139cdfac56b76a1ff7b4b FAILED in 35.9 min
+verify on den-k8, 35.9 min, FAIL: /home/agent/dev/rusty-dagger/local/build/route/main-90fd495f8793-20261207T183002/verify.log
+    lane: run 6b1720fe90873f132f18ab9bf8f72e1f of verify on den-k8 at 90fd495f87937006f66139cdfac56b76a1ff7b4b (0 s)
+    lane: tooling took 10 s, peak memory 38 MiB
+    skipped authoring/tools/paper-doll tests: local/art/reference/items is absent; run `dotnet run --project src/Daggerfall.Source.Tool -- export-items`
+    Passed!  - Failed:     0, Passed:    12, Skipped:     0, Total:    12, Duration: 461 ms - WorldRpg.Architecture.Tests.dll (net10.0)
+    Passed!  - Failed:     0, Passed:   542, Skipped:     0, Total:   542, Duration: 15 m 24 s - Daggerfall.Import.Tests.dll (net10.0)
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallCatalogContentTests.LoadsTheCompleteDonorCatalogWithTheExplicitHorseGap [12 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallScheduleShelterTests.Cross_boundary_storm_sheltering_preserves_identity_social_state_zero_duplicates_and_zero_save_bytes_for_untouched_visitors [2 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallScheduleShelterTests.First_encounter_indoors_preserves_home_social_binding_survives_save_load_and_retires_on_subsequent_outdoor_shelter_flip [2 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallScheduleCatchUpTests.Rest_and_wait_inside_tavern_reconciles_scheduled_visitors_without_orphans_duplicates_or_untouched_save_bytes [3 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.SpatialMovementSessionTests.Grounded_spawns_use_engine_floor_hits_while_flying_markers_keep_their_height [1 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.SiteTransitionSessionTests.A_Charing_house_is_entered_by_its_door_and_left_by_its_exit_between_profiles_that_share_a_geographic_site [8 s]
+    Failed!  - Failed:     6, Passed:  3771, Skipped:     4, Total:  3781, Duration: 17 m 1 s - WorldRpg.Rulesets.Daggerfall.Tests.dll (net10.0)
+    lane: verify took 2071 s, peak memory 17664 MiB
+    lane: verify failed (exit 4)
+    lane: verify stopped: test host 1599321 held 21 GiB, past the 20 GiB ceiling; running: WorldRpg.Rulesets.Daggerfall.Tests.ConvoyFightTests.A_convoy_met_on_the_map_stands_its_guards_beside_a_defender_and_against_a_raider_in_the_scene WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallRacialOverridesTests.One_source_overrides_compound_race_and_cure_restores_known_spell_and_legal_policy WorldRpg.Rulesets.Daggerfall.Tests.DeveloperPlayerCommandsTests.Spell_teaches_a_named_spell_once_and_refuses_what_it_cannot_tell_apart WorldRpg.Rulesets.Daggerfall.Tests.LawSessionTests.Banishment_preserves_penalized_reputation_and_resolves_the_charge WorldRpg.Rulesets.Daggerfall.Tests.OfficeLedgerTests.Local_offices_bind_deterministically_to_exact_live_seeded_slots_before_and_after_visiting WorldRpg.Rulesets.Daggerfall.Tests.OverlandProducersSessionTests.Overland_traffic_dispatch_excludes_unavailable_saved_actors WorldRpg.Rulesets.Daggerfall.Tests.PublishedContentDeliveryTests.Refreshed_art_states_the_bytes_it_ships_and_stands_in_only_for_published_classic_media WorldRpg.Rulesets.Daggerfall.Tests.RoadTravelTests.A_session_resting_twenty_hours_at_once_moves_a_delayed_courier_as_twenty_hours_one_by_one_do; stacks den-k8:/home/agent/.local/state/den-build/rusty-dagger/outputs/6b1720fe90873f132f18ab9bf8f72e1f/verify.ceiling.stacks
