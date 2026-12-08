@@ -184,7 +184,7 @@ def rest_size(path, boxes):
 
 
 def state_payload():
-    pack = Path(__file__).resolve().parents[5] / 'content/worldrpg/packs/daggerfall.art-replacements'
+    pack = Path(__file__).resolve().parents[3] / 'content/worldrpg/packs/daggerfall.art-replacements'
     payload_path = pack / 'payload.json'
     payload = json.loads(payload_path.read_text())
     art = payload['artReplacements']
@@ -199,7 +199,7 @@ def state_payload():
 
 def print_bodies():
     """Each bound mobile's body in the bind pose at the size it is drawn, in metres; a mobile drawn per gender gives each."""
-    pack = Path(__file__).resolve().parents[5] / 'content/worldrpg/packs/daggerfall.art-replacements'
+    pack = Path(__file__).resolve().parents[3] / 'content/worldrpg/packs/daggerfall.art-replacements'
     characters = json.loads((pack / 'payload.json').read_text())['artReplacements']['splatEnemies']['characters']
     for cid, character in characters.items():
         if not character.get('hitBody') or not character.get('bindings'):

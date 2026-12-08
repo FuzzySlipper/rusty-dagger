@@ -22,7 +22,7 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[5]
+ROOT = Path(__file__).resolve().parents[3]
 PAYLOAD = ROOT / 'content/worldrpg/packs/daggerfall.art-replacements/payload.json'
 CONTAINER = ROOT / 'local/data/animations.rpak'
 # The clips an enemy strikes in melee by (DaggerfallEnemySplatSwitch); a cast and a shot are not timed to a rhythm.

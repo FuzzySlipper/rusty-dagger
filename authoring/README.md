@@ -179,8 +179,8 @@ writes its own comparison in `local/art/review/flora/trials/506-11/`.
   ```
 
   GPU steps take `--gpu den-m5` or `--gpu den-nimo` (never the lab 5090), and `ship` takes `--said "Patch's words"`.
-- The packers below stay here, with the helpers only they use beside them: `splat_hit_body.py`, `strike_marks.py` and
-  `hand_wrist.py` (tests: `python3 -m unittest discover -s authoring/tools/people -p 'test_*.py'`).
+- The packers below stay here, with the helpers only they use beside them: `splat_hit_body.py`, `strike_marks.py`,
+  `hand_wrist.py` and its recorded `wrists.json` (tests: `python3 -m unittest discover -s authoring/tools/people -p 'test_*.py'`).
 - Run `python3 authoring/tools/people/splat-people.py` to publish the ready skinned-splat GLBs and clip fits to the art
   pack's `media/splat-people/` and pack the shared walk and idle clips into `local/data/animations.rpak`. Commit that
   directory and the pack's `payload.json` together, and publish the container in the same turn with
