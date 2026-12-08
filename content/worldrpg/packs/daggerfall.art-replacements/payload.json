@@ -207504,6 +207504,11 @@
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-022.core.glb",
        "byteLength": 2263208,
        "sha256": "27767a2bf180716413b3752726b0de190c0972bfd8978296bc0936f25e7dc4ad"
+      },
+      "hybrid": {
+       "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-022.hybrid.glb",
+       "byteLength": 8090368,
+       "sha256": "515160b667e8895e25b2e6bc40160c9f71abb2a2f9f1c0b2b54b82f64d73254f"
       }
      },
      "fits": {},
