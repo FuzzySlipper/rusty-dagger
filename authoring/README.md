@@ -36,13 +36,13 @@ retrieving concept art, and adding a page or data route.
 
 ## Review media for Patch
 
-Patch reviews media on the Asset Studio Hub (`http://192.168.1.10:7860`, project `rusty-dagger`). Always pass the LAN
-address: the receipt link takes the host you call, and a loopback link won't open on his PC.
+Patch reviews media on the Asset Studio Hub (`http://192.168.1.10:7860`, project `rusty-dagger`); the links these print
+open on his PC. Splat character gates go there too, through the splat suite.
 
 ```bash
-studio review create --project rusty-dagger --hub http://192.168.1.10:7860 --title TITLE --description "known faults" --dir DIR
-studio review show BATCH --hub http://192.168.1.10:7860 --json   # his marks and notes
-studio feed send --url http://192.168.1.10:7860/api/v1/feed --title TITLE FILE...   # a quick look, no marks
+studio review create --project rusty-dagger --title TITLE --description "known faults" --dir DIR
+studio review show BATCH --json   # his marks and notes
+studio feed send --title TITLE FILE...   # a quick look, no marks
 ```
 
 ## Reference exports
