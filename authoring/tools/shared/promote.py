@@ -84,9 +84,9 @@ a classic pixel on the whole of ART_PAL, whose small accents a smaller palette l
 atlas of whichever has an accepted final, since only one of them was painted. A record without one stays classic. The game
 draws each at its own size (`placement`, as a scenery sprite's), standing on the atlas's own base (its `foot`).
 
-The `people-rig` area exports the walking test figure (`peopleRig`) from a Workbench directional rig publication
-(PEOPLE_RIG, or $PEOPLE_RIG): each view's compiled model and the pages beside it go to people-rigs/FIGURE/VIEW/ as
-shipped (ground line at y = 0, springs recorded into the walk, walking shoes keyed by the walk), and the entry states
+The `people-rig` area exports the walking test figure (`peopleRig`) from its directional rig publication in
+local/art/reference/people-rig/ (PEOPLE_RIG, or $PEOPLE_RIG): each view's compiled model and the pages beside it go to
+people-rigs/FIGURE/VIEW/ as shipped (ground line at y = 0, springs recorded into the walk, walking shoes keyed by the walk), and the entry states
 every file's bytes and hash, the view sets of its four- and eight-direction artifact sets (`directionalRig`), the
 clips every view holds, its layer stack (`layers.json`, parts-rig-layers/1) and its standing height in rig units
 (PEOPLE_RIG_HEIGHT), by which the game draws it at the height of the person it stands in for.
@@ -166,7 +166,7 @@ PAYLOAD = CONTENT / "worldrpg/packs/daggerfall.art-replacements/payload.json"
 REPLACED = REPOSITORY / "src/Daggerfall.Import.Tool/inputs/replaced-classic.json"
 QUALITY = 90
 ARENA2 = REPOSITORY / "local/inputs/arena2"
-PEOPLE_RIG = Path(os.environ.get("PEOPLE_RIG", "/home/agent/dev/asset-pipeline/live-evidence/publications/w453-walk-20261109"))
+PEOPLE_RIG = Path(os.environ.get("PEOPLE_RIG", REPOSITORY / "local/art/reference/people-rig/w453-walk-20261109"))
 PEOPLE_RIG_FIGURE = "w453"
 # The figure's height in rig units, ground to crown: the front view's walk at 24 fps (rigc render, one pixel a unit)
 # draws her crown 778 units above the sole of her planted foot at its highest.
