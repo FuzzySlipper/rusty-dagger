@@ -33,6 +33,9 @@ internal sealed class DaggerfallDeathPresentation(double fadeSeconds)
 
     private bool Faded => Fade >= 1d;
 
+    /// <summary>A death is fading to black: the fade runs on world time, so the world is not held until it is black.</summary>
+    internal bool Fading => _active && !Faded;
+
     /// <summary>Current death-screen projection state.</summary>
     internal DaggerfallDeathView View => new(
         _active,

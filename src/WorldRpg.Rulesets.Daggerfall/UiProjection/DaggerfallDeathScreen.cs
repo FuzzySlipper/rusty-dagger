@@ -69,6 +69,9 @@ internal sealed class DaggerfallDeathScreen(PresentationState presentation, Acti
     /// <summary>How far the camera has fallen from the eyes to the floor (0 to 1).</summary>
     internal float CameraDrop => _presentation.CameraDrop;
 
+    /// <inheritdoc cref="DaggerfallDeathPresentation.Fading"/>
+    internal bool Fading => _presentation.Fading;
+
     /// <summary>Clears the screen on a return to play or the title.</summary>
     internal void Clear() => _presentation.Clear();
 

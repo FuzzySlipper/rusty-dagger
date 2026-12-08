@@ -119,6 +119,22 @@ public sealed class ActionDrivenTimeSessionTests
     }
 
     [Fact]
+    public void A_death_keeps_world_time_running_until_its_fade_is_black_then_holds_it()
+    {
+        using Fixture f = new();
+        f.Step();
+        f.Session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health")).SetCurrent(0);
+        f.Session.ApplyProductMode(ProductMode.Dead);
+        f.Observe();
+        // The fade runs on admitted steps; a world held at rate 0 would admit none and never open the death screen.
+        Assert.Equal(1, f.Engine.GameplayTime.Read().Rate);
+        Assert.Equal(0d, f.Session.DeathView.Fade);
+        for (int step = 0; step < 121; step++) f.Step();
+        Assert.Equal(1d, f.Session.DeathView.Fade);
+        Assert.Equal(0, f.Engine.GameplayTime.Read().Rate);
+    }
+
+    [Fact]
     public void Host_quick_load_preserves_the_saved_player_preference_during_a_held_update()
     {
         var inputs = ReadInputs(TestData.RepositoryRoot);

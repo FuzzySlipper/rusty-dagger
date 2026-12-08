@@ -4,14 +4,14 @@ using WorldRpg.Kit.Controls;
 namespace WorldRpg.Rulesets.Daggerfall.World;
 
 /// <summary>What the world needs time for in one update, read from the domains that know it.</summary>
-/// <param name="Presentation">The title, an opening cinematic or a playing cinematic runs on world time.</param>
+/// <param name="Presentation">The title, an opening cinematic, a playing cinematic or a death's fade to black runs on world time.</param>
 /// <param name="Playing">The world is open to play: no panel, modal, offer, defeat or pending choice holds it.</param>
 /// <param name="Moving">The player moves, means to, or still settles from movement.</param>
 /// <param name="Acting">An action, a strike, a flight, a door or the site is still in motion.</param>
 internal readonly record struct DaggerfallPlayerTimeDemand(bool Presentation, bool Playing, bool Moving, bool Acting);
 
 /// <summary>
-/// The world's Engine time. A world held by a screen, an offer, a pending choice, a pause or a defeat admits no step,
+/// The world's Engine time. A world held by a screen, an offer, a pending choice, a pause or a defeat (once its fade is black) admits no step,
 /// so nothing counted in steps (a cooldown, an enemy's wind-up) ages behind it. Action-driven play: with it chosen,
 /// the world runs only while the player moves or acts (or a presentation plays) and holds still otherwise; without it
 /// the open world runs at its ordinary rate. It also keeps the world

@@ -1564,7 +1564,8 @@ internal sealed partial class DaggerfallSession
     /// The title or a cinematic plays on world time, whatever holds play: its pictures and sound stop with Engine time,
     /// so step-indexed timers age behind a cinematic that plays over the world.
     /// </summary>
-    private bool PresentationNeedsTime => _mode == ProductMode.Title || _openingCinematics.IsActive || Cinematics?.ActiveSource is not null;
+    private bool PresentationNeedsTime => _mode == ProductMode.Title || _openingCinematics.IsActive || Cinematics?.ActiveSource is not null
+        || _deathScreen.Fading;
 
     /// <summary>Condition's swimming roll for the player as the session holds them now.</summary>
     private bool SwimmingFatigueApplies(long minute) =>
