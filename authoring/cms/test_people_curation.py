@@ -24,7 +24,7 @@ class PeopleCurationTests(TestCase):
         directory = TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
-        self.library = Library(self.root / "local/art/reference/npc", self.root / "pipeline", repo=self.root)
+        self.library = Library(self.root / "local/art/reference/npc", repo=self.root)
         self._write(self.library.npcs / "manifest.json", {
             "entries": [
                 {"id": "npc-010", "name": "King Gothryd", "kind": "Named NPC", "image": "a.png", "aliases": ["334-19"]},

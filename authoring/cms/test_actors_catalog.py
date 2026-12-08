@@ -21,7 +21,7 @@ class ActorsCatalogTests(TestCase):
         directory = TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
-        self.lib = Library(self.root / "local/art/reference/npc", self.root / "pipeline", repo=self.root)
+        self.lib = Library(self.root / "local/art/reference/npc", repo=self.root)
 
         # Art manifests: 1 creature + 2 npc records (one enemy class mobile, one cast visual).
         self._write(self.lib.npcs / "manifest.json", {
@@ -416,7 +416,7 @@ class ActorsCatalogTests(TestCase):
         self.assertEqual(st, 404)
 
         # Verify real committed repository loads cleanly with all templates, specs, and board seats.
-        real_lib = Library(REPO / "local/art/reference/npc", REPO.parent / "asset-pipeline", repo=REPO)
+        real_lib = Library(REPO / "local/art/reference/npc", repo=REPO)
         real_ws = Workspace(real_lib, self.root / "r-links.json", self.root / "r-merges.json", ReviewStore(self.root / "r.sqlite3"), ConceptStore(self.root / "rc"))
         real_ov = real_ws.actors_catalog.overview(real_ws.catalog(), real_ws.concept_store)
         self.assertTrue(real_ov["available"])
@@ -547,7 +547,7 @@ class ActorsCatalogTests(TestCase):
             "private static readonly int[] CloseHours = [22, 16, 15];\n",
             encoding="utf-8",
         )
-        hours_lib = Library(self.lib.npcs, self.root / "pipeline", repo=hours_repo)
+        hours_lib = Library(self.lib.npcs, repo=hours_repo)
         hours_ws = Workspace(hours_lib, self.root / "h-links.json", self.root / "h-merges.json", ReviewStore(self.root / "h.sqlite3"), ConceptStore(self.root / "hc"))
         p_closed = hours_ws.actors_catalog.preview("spec", "town-armorer", hours_ws.catalog(), hours_ws.concept_store, time_of_day="10:00", weather="sunny")
         self.assertEqual(p_closed["effective"]["schedule"]["openHours"], "11:00–15:00")
@@ -576,7 +576,7 @@ class ActorsCatalogTests(TestCase):
 
     def test_party_hire_specs_are_indexed_with_hire_terms_and_pool_preview(self):
         # Verify real daggerfall.base/actors/specs/party-hire.json loads in CMS #actors (#11101).
-        real_lib = Library(self.lib.npcs, self.root / "pipeline", repo=REPO)
+        real_lib = Library(self.lib.npcs, repo=REPO)
         real_ws = Workspace(
             real_lib,
             self.root / "ph-links.json",

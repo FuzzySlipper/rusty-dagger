@@ -30,7 +30,7 @@ class CatalogTests(TestCase):
         directory = TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
-        self.library = Library(self.root / "local/art/reference/npc", self.root / "pipeline", repo=self.root)
+        self.library = Library(self.root / "local/art/reference/npc", repo=self.root)
         self.path = self.root / "links.json"
         self.workspace = Workspace(self.library, self.path, self.root / "merges.json")
         self.write(self.library.npcs / "manifest.json", {

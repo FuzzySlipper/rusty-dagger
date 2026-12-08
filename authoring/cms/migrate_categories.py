@@ -18,7 +18,7 @@ from contextlib import closing
 from pathlib import Path
 
 from catalog import Catalog, category_of
-from library import CMS, DEFAULT_CHARACTERS, DEFAULT_CONCEPTS, DEFAULT_NPCS, DEFAULT_REVIEWS, REPO, Library, read_json
+from library import CMS, DEFAULT_CONCEPTS, DEFAULT_NPCS, DEFAULT_REVIEWS, REPO, Library, read_json
 
 KEPT = ("pipelines", "pipeline-stages", "pipeline-assets", "people", "creatures", "nature", "props", "architecture",
         "textures", "animations", "audio")
@@ -111,12 +111,11 @@ def migrate_links(catalog, path):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--npc-root", type=Path, default=DEFAULT_NPCS)
-    parser.add_argument("--asset-pipeline", type=Path, default=REPO.parent / "asset-pipeline")
     parser.add_argument("--links", type=Path, default=CMS / "links.json")
     parser.add_argument("--reviews", type=Path, default=DEFAULT_REVIEWS)
     parser.add_argument("--concept-root", type=Path, default=DEFAULT_CONCEPTS)
     args = parser.parse_args(argv)
-    library = Library(args.npc_root.resolve(), args.asset_pipeline.resolve(), DEFAULT_CHARACTERS if DEFAULT_CHARACTERS.is_dir() else None)
+    library = Library(args.npc_root.resolve())
     catalog = Catalog(library, {})
     if "mobile-128" not in catalog.aliases:
         raise SystemExit(f"{args.npc_root}: the NPC chart has no enemy class records; run export-npc first.")

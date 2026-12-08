@@ -207,7 +207,6 @@ class WorldBlocksTests(unittest.TestCase):
 
         lib = Library(
             npcs,
-            tmp / "pipeline",
             repo=tmp,
             people_pack_root=people_pack,
             world_blocks_root=world_blocks,

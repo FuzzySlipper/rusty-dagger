@@ -30,7 +30,7 @@ class PeoplePackTests(TestCase):
         directory = TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
-        self.library = Library(self.root / "local/art/reference/npc", self.root / "pipeline", repo=self.root)
+        self.library = Library(self.root / "local/art/reference/npc", repo=self.root)
         self._write(self.library.npcs / "manifest.json", {
             "entries": [
                 {"id": "npc-010", "name": "King Gothryd", "kind": "Named NPC", "image": "gothryd.png"},
@@ -389,7 +389,7 @@ class PeoplePackTests(TestCase):
         self.assertEqual(json.loads(cli_edit)["name"], "Gothryd II")
 
     def test_committed_daggerfall_people_pack_validates_cleanly(self):
-        real_lib = Library(REPO / "local/art/reference/npc", REPO.parent / "asset-pipeline", repo=REPO)
+        real_lib = Library(REPO / "local/art/reference/npc", repo=REPO)
         store = PeoplePackStore(real_lib, self.workspace.cache, self.workspace.packs)
         report = store.validate_all()
         self.assertTrue(report["valid"], f"Unexpected pack validation issues: {report['issues']}")
@@ -508,7 +508,7 @@ class PeoplePackTests(TestCase):
 
     def _unified_workspace(self, root: Path):
         """A workspace whose cast lives in daggerfall.base actors/specs/cast.json, as the game reads it."""
-        lib = Library(root / "local/art/reference/npc", root / "pipeline", repo=root)
+        lib = Library(root / "local/art/reference/npc", repo=root)
         self._write(lib.npcs / "manifest.json", {
             "entries": [
                 {"id": "npc-010", "name": "Lady Brisienna", "kind": "Named NPC", "image": "b.png"},

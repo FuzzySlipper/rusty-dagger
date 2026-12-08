@@ -120,7 +120,6 @@ class WorldAppearanceTests(unittest.TestCase):
 
             lib = Library(
                 npcs,
-                tmp / "pipeline",
                 repo=tmp,
                 imported_payload_path=imp_path,
                 art_pack_dir=art_dir,

@@ -35,7 +35,8 @@ keep their pipeline ids (`381`, `383-A`, `128`), linked to people and creatures 
 It discovers villager variants from NPC aliases.
 Use **Link pipeline** on a character to add a relationship, then **Set as canonical** or **Set as final** to select
 a depiction. These decisions are stored by stable ID in [links.json](links.json). Pipeline approvals stay in
-the character stage files. A single approved front or game-ready output is shown by default when available.
+the character stage files. A single approved front or game-ready output is shown by default when available. A classic mobile's
+turnaround video comes from `local/art/reference/dagger-character/mobile-N/`.
 
 On **People** (`#people`), filter by **Game usage** (named Cast, Spawners, Unused) and **Art status** (needs/has concept
 or final asset). Use **Select** on two or more tiles (or **Merge with…** on a character page) to open the in-CMS

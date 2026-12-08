@@ -13,7 +13,7 @@ DEFAULT_CONCEPTS = REPO / "local/authoring/concepts"
 DEFAULT_REVIEWS = REPO / "local/authoring/reviews.sqlite3"
 DEFAULT_NPCS = REPO / "local/art/reference/npc"
 DEFAULT_MERGES = REPO / "src/Daggerfall.Source.Tool/ReferenceExports/NpcReferenceMerges.json"
-DEFAULT_CHARACTERS = REPO / "local/art/generated/people/dagger-characters"
+CHARACTERS_PATH = "local/art/generated/people/dagger-characters"
 STAGE_MOUNT = "/generated/people/dagger-characters/"
 ART_PACK_MOUNT = "/media/art-pack/"
 STUDIO_EMBED_MOUNT = "/vendor/asset-studio/"
@@ -30,7 +30,6 @@ def read_json(path, default):
 @dataclass(frozen=True)
 class Library:
     npcs: Path
-    pipeline: Path
     character_root: Path | None = None
     repo: Path = REPO
     people_pack_root: Path | None = None
@@ -135,11 +134,12 @@ class Library:
 
     @property
     def characters(self):
-        return self.character_root or self.pipeline / "outputs/dagger-characters"
+        return self.character_root or self.repo / CHARACTERS_PATH
 
     @property
     def turnarounds(self):
-        return self.pipeline / "references/dagger-character"
+        """One turnaround reference per classic character (mobile-N, its video and orbit views)."""
+        return self.repo / "local/art/reference/dagger-character"
 
     @property
     def mounts(self):
@@ -150,7 +150,6 @@ class Library:
             "/media/scenery/": self.scenery,
             "/media/surfaces/": self.surfaces,
             STAGE_MOUNT: self.characters,
-            "/asset-pipeline/outputs/dagger-characters/": self.characters,
             "/media/turnarounds/": self.turnarounds,
             "/media/world-geometry/": (self.world_shared / "geometry", self.world_classic_shared / "geometry"),
             "/media/world-materials/": (

@@ -4,7 +4,7 @@
   python3 authoring/tools/weapons/paint.py BUILD_DIR ICON.png OUT_DIR [--cell 0.002] [--steps 6] [--dither 0.2]
       [--light 0.15] [--size 512]
 
-BUILD_DIR is build.py's output. Each part is a palette_cells.py region (asset-pipeline tools/texture-edit),
+BUILD_DIR is build.py's output. Each part is a palette-cells region (`studio glb palette-cells`),
 constrained to its own object and harvesting a ramp of `--steps` colours from its own icon pixels, so a cell
 --cell metres across takes one flat colour from that ramp by the icon's brightness there, a soft light and an
 ordered dither. The defaults are the set's `crunch` in authoring/specs/weapons/weapons.json (Patch chose 2 mm
@@ -14,11 +14,8 @@ model with the painted `metal` and `trim` textures, sampled nearest, matte) and 
 """
 import argparse
 import json
-import os
 import subprocess
 from pathlib import Path
-
-PIPELINE = Path(os.environ.get('ASSET_PIPELINE', Path(__file__).resolve().parents[4] / 'asset-pipeline'))
 
 
 def main():
@@ -55,13 +52,10 @@ def main():
         'smooth_passes': 2,
     }
     (out / 'spec.json').write_text(json.dumps(spec, indent=1) + '\n')
-    subprocess.run(['blender', '-b', '-noaudio', '--factory-startup', '--python-exit-code', '1', '--python',
-                    str(PIPELINE / 'legacy/experiments/detail-separated-prop/blender_driver.py'), '--',
-                    str(PIPELINE / 'tools/texture-edit/palette_cells.py'), str(out / 'spec.json'), str(out)],
-                   check=True, stdout=subprocess.DEVNULL)
+    subprocess.run(['studio', 'glb', 'palette-cells', str(out / 'spec.json'), str(out)], check=True, stdout=subprocess.DEVNULL)
     swaps = [f'{slot}={out / target["out"]}' for slot, target in spec['targets'].items()]
-    subprocess.run(['python3', str(PIPELINE / 'tools/texture-edit/glb_images.py'), str(build / 'model.glb'),
-                    str(out / 'model.glb'), *swaps, '--nearest', '--matte'], check=True, stdout=subprocess.DEVNULL)
+    subprocess.run(['studio', 'glb', 'swap-images', str(build / 'model.glb'), str(out / 'model.glb'), *swaps, '--nearest', '--matte'],
+                   check=True, stdout=subprocess.DEVNULL)
     print(out / 'model.glb')
 
 

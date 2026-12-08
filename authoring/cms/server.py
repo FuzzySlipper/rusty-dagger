@@ -27,7 +27,7 @@ from catalog import CatalogStore
 import concepts as concepts_module
 from concepts import MEDIA, ConceptStore
 from library import (
-    CMS, DEFAULT_CHARACTERS, DEFAULT_CONCEPTS, DEFAULT_MERGES, DEFAULT_NPCS, DEFAULT_REVIEWS, REPO, Library,
+    CMS, DEFAULT_CONCEPTS, DEFAULT_MERGES, DEFAULT_NPCS, DEFAULT_REVIEWS, REPO, Library,
 )
 import locations as locations_module
 from locations import LocationsStore
@@ -484,7 +484,6 @@ def main():
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8784)
     parser.add_argument("--repo", type=Path, default=REPO)
-    parser.add_argument("--asset-pipeline", type=Path, default=os.getenv("ASSET_PIPELINE", REPO.parent / "asset-pipeline"))
     parser.add_argument("--npc-root", type=Path, default=DEFAULT_NPCS)
     parser.add_argument("--npc-merges", type=Path, default=DEFAULT_MERGES)
     parser.add_argument("--links", type=Path, default=CMS / "links.json")
@@ -497,11 +496,9 @@ def main():
     parser.add_argument("--packs-root", type=Path, default=None,
                         help="override the content/worldrpg/packs directory for variant authoring")
     args = parser.parse_args()
-    character_root = args.characters or DEFAULT_CHARACTERS
     library = Library(
         args.npc_root.resolve(),
-        args.asset_pipeline.resolve(),
-        character_root.resolve() if args.characters or character_root.is_dir() else None,
+        args.characters.resolve() if args.characters else None,
         repo=args.repo.resolve(),
         people_pack_root=args.people_pack.resolve() if args.people_pack else None,
         packs_dir=args.packs_root.resolve() if args.packs_root else None,

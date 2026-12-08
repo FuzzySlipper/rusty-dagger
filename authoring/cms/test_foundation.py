@@ -24,7 +24,7 @@ class LibraryTests(TestCase):
     def test_repo_rooted_library_derives_every_pack_and_reference_path_from_repo(self):
         with TemporaryDirectory() as tmp:
             repo = Path(tmp)
-            library = Library(repo / "local/art/reference/npc", repo / "pipeline", repo=repo)
+            library = Library(repo / "local/art/reference/npc", repo=repo)
             self.assertEqual(library.base_payload, repo / "content/worldrpg/packs/daggerfall.base/payload.json")
             self.assertEqual(library.people_pack, repo / "content/worldrpg/packs/daggerfall.people")
             self.assertEqual(library.art_payload, repo / "content/worldrpg/packs/daggerfall.art-replacements/payload.json")
@@ -201,7 +201,7 @@ class ServerIntegrationTests(TestCase):
         directory = TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
-        self.library = Library(self.root / "local/art/reference/npc", self.root / "pipeline", repo=self.root)
+        self.library = Library(self.root / "local/art/reference/npc", repo=self.root)
         self._write(self.library.npcs / "manifest.json", {
             "entries": [{"id": "npc-381", "name": "Villager", "kind": "Wandering townsfolk"}],
             "aliases": {"381-A": "npc-381"},

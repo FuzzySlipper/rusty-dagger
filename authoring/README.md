@@ -1,7 +1,9 @@
 # Authoring
 
-Art for the visual refresh: raw Daggerfall exports go in, reviewed finals come out. Generic image tooling stays in
-the asset-pipeline checkout (`ASSET_PIPELINE`, default `~/dev/asset-pipeline`); everything Dagger-specific is here.
+Art for the visual refresh: raw Daggerfall exports go in, reviewed finals come out. Generic tooling comes from Asset
+Studio (`studio`; project file `asset-studio.json`); everything Dagger-specific is here. The prompt generators the batch
+runners, `surfaces/`, `scenery/`, `ui/`, `paper-doll/` and `weapons/h3.py` call, and the DeepBump install `relief/` uses,
+are still asset-pipeline's (`ASSET_PIPELINE`, default `~/dev/asset-pipeline`) until Studio has them.
 
 This file holds only what goes wrong at the keyboard. How the pipeline works and why is on the wiki:
 `wiki/rusty-dagger/art-conversion`, `wiki/rusty-dagger/parts-rig-people` and `wiki/rusty-dagger/first-person-held-art`.

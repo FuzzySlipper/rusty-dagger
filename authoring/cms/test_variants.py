@@ -27,8 +27,6 @@ class WorldVariantsAndSlotEditTests(unittest.TestCase):
         self.npcs = self.root / "npcs"
         self.npcs.mkdir()
         _write_json(self.npcs / "index.json", {"npcs": []})
-        self.pipeline = self.root / "pipeline"
-        self.pipeline.mkdir()
         self.links = self.root / "links.json"
         _write_json(self.links, {})
         self.merges = self.root / "merges.json"
@@ -158,7 +156,6 @@ class WorldVariantsAndSlotEditTests(unittest.TestCase):
 
         self.library = Library(
             self.npcs,
-            self.pipeline,
             repo=self.root,
             people_pack_root=self.people_pack,
             world_shared_root=self.shared,
