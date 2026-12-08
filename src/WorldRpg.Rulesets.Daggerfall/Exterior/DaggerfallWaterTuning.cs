@@ -57,7 +57,7 @@ internal sealed record DaggerfallWaterTuning(Color Shallow, Color Deep, float De
         Vector4 moons, Vector3 sea) => new(new RenderResourceReference(shader),
         new Vector4(wind.Bearing, HighestWaves, wind.Speed, fetch), new Vector4(Glint, GlintDegrees * MathF.PI / 180, reach),
         new Vector4(moons.X, moons.Y, WaveMetres, Ripple), new Vector4(sea, Shimmer),
-        new RenderResourceReference(art.Ripples), new RenderResourceReference(art.Foam), reach > 0 ? WavesReach : 0);
+        new RenderResourceReference(art.Ripples), new RenderResourceReference(art.Foam)) { DisplacementBound = reach > 0 ? WavesReach : 0 };
 
     /// <summary>
     /// The travel map's water shader (<c>sea.wgsl</c>, keyword <c>OVERLAND</c>) over the sea's ripple and foam maps:
@@ -69,7 +69,7 @@ internal sealed record DaggerfallWaterTuning(Color Shallow, Color Deep, float De
         new Vector4(shallow, moons.X),
         new Vector4(deep, moons.Y),
         new Vector4(Glint.X, Glint.Y, Ripple, Shimmer),
-        new RenderResourceReference(art.Ripples), new RenderResourceReference(art.Foam), 0);
+        new RenderResourceReference(art.Ripples), new RenderResourceReference(art.Foam));
 
     /// <summary>
     /// How far the waves can carry the water from its mesh, metres, up and sideways, so the Engine culls the water's parts by

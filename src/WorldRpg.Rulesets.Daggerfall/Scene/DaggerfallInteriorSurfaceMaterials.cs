@@ -414,8 +414,7 @@ internal static class DaggerfallInteriorSurfaceMaterials
             new Vector4(rootDarken, tipBoost, sheen, chromaBias),
             Vector4.Zero,
             default,
-            default,
-            maxDisp);
+            default) { DisplacementBound = maxDisp };
     }
 
     /// <summary>
@@ -504,7 +503,6 @@ internal static class DaggerfallInteriorSurfaceMaterials
             new Vector4(rimMetal, cavity, baseSettings.HeightGamma, baseSettings.MortarThreshold),
             new Vector4(hasMap, specialFlags, waterY, hasWater),
             heightRef,
-            default,
-            depth + 0.01f);
+            default) { DisplacementBound = depth + 0.01f };
     }
 }

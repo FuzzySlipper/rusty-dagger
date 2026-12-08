@@ -244,7 +244,7 @@ internal class EngineContextFake : DispatchProxy
                 else FarFocus = request.Focus;
                 return new Heightfield(new HeightfieldHandle(request.Layer == RenderLayer.Scene ? Near : Far), () => { });
             }
-            if (method?.Name == nameof(IHeightfieldService.Read)) return new HeightfieldReadout(true, 0, 0, 0, 0, 0, true, true, 0, 0, 0, 0, 0, 0);
+            if (method?.Name == nameof(IHeightfieldService.Read)) return new HeightfieldReadout(true, 0, 0, 0, 0, 0, true, true, 0, 0, 0, 0, 0, 0, 0);
             return method!.ReturnType.IsValueType && method.ReturnType != typeof(void) ? Activator.CreateInstance(method.ReturnType) : null;
         }
     }

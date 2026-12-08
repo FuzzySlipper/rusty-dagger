@@ -91,7 +91,7 @@ internal sealed class DaggerfallFloraArt(IEngineContext engine, DaggerfallSprite
             ? request with
             {
                 Shader = new MaterialShader(new RenderResourceReference(SnowShader(shader)), new Vector4(snow.Share, snow.Texels, SnowClumpTexels, 0),
-                    new Vector4(snow.Colour, 0), default, default, default, default, 0),
+                    new Vector4(snow.Colour, 0), default, default, default, default),
             }
             : request;
 

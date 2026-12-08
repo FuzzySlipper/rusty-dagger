@@ -260,8 +260,7 @@ internal sealed partial class DaggerfallSiteAppearance
             new Vector4(0.88f, 0.68f, 0f, 0f),
             Vector4.Zero,
             new RenderResourceReference(relief.Image),
-            default,
-            lift + 0.01f);
+            default) { DisplacementBound = lift + 0.01f };
     }
 
     private void ApplyExteriorExtrude(int season, bool refreshed)

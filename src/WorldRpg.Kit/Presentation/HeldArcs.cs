@@ -60,9 +60,9 @@ public sealed class HeldArcs : IDisposable
         arcShader = engine.Graphics.OpenResourceFromContent(new(shader, TextureFilter.Linear, TextureWrap.Clamp, TextureColorSpace.Srgb, "")).Handle;
         rimShader = engine.Graphics.OpenResourceFromContent(new(shader, TextureFilter.Linear, TextureWrap.Clamp, TextureColorSpace.Srgb, "RIM")).Handle;
         Vector4 edge = new(look.Edge, 0), core = new(look.Core, 0), hot = new(look.Hot, look.HotShare);
-        arcMaterial = engine.Graphics.CreateMaterial(Shaded(new(arcShader, new Vector4(look.Width, look.Wander, look.Rate, look.Share), edge, core, hot, default, default, DisplacementBound)));
-        sparkMaterial = engine.Graphics.CreateMaterial(Shaded(new(arcShader, new Vector4(look.SparkWidth, look.Wander, look.Rate, look.SparkShare), edge, core, hot, default, default, DisplacementBound)));
-        rimMaterial = engine.Graphics.CreateMaterial(Shaded(new(rimShader, new Vector4(look.RimWidth, look.RimBehind, look.Rate, 0), new Vector4(look.Rim, 0), default, default, default, default, DisplacementBound)));
+        arcMaterial = engine.Graphics.CreateMaterial(Shaded(new(arcShader, new Vector4(look.Width, look.Wander, look.Rate, look.Share), edge, core, hot, default, default) { DisplacementBound = DisplacementBound }));
+        sparkMaterial = engine.Graphics.CreateMaterial(Shaded(new(arcShader, new Vector4(look.SparkWidth, look.Wander, look.Rate, look.SparkShare), edge, core, hot, default, default) { DisplacementBound = DisplacementBound }));
+        rimMaterial = engine.Graphics.CreateMaterial(Shaded(new(rimShader, new Vector4(look.RimWidth, look.RimBehind, look.Rate, 0), new Vector4(look.Rim, 0), default, default, default, default) { DisplacementBound = DisplacementBound }));
         arcMesh = engine.Graphics.CreateMeshResource(Ribbons(shape.Paths, arcMaterial));
         // A strike surges: the sparks, and some of the arcs again at the sparks' weight, over those always shown.
         sparkMesh = engine.Graphics.CreateMeshResource(Ribbons([.. shape.Sparks, .. shape.Paths.Where(path => path.Group % SurgeEvery == 0).Select(path => path with { Group = path.Group + SurgeGroups })], sparkMaterial));

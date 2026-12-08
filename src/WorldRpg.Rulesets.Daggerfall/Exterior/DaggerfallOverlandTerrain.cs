@@ -189,8 +189,7 @@ internal sealed class DaggerfallOverlandTerrain : IDisposable
                     new Vector4(_palette.Rock, _winter ? 1f : 0f),
                     Vector4.Zero,
                     new RenderResourceReference(_detail),
-                    new RenderResourceReference(_detailRelief),
-                    0),
+                    new RenderResourceReference(_detailRelief)),
             };
         }
         return new MaterialRequest(new Color(1, 1, 1, 1), new RenderResourceReference(_detail), .95f, new Color(1, 1, 1, 1), Vector3.Zero, 0, false)

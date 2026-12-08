@@ -29,7 +29,7 @@ internal static class DaggerfallShellLayer
     internal static MaterialShader Shader(RenderResource shader, float cutoff, float height, int texels, float glints, float ragged = 0,
         float sway = 0, float texelsPerMetre = 1, float gustRate = 0) =>
         new(new RenderResourceReference(shader), new Vector4(texelsPerMetre, sway, gustRate, height), new Vector4(cutoff, ragged, glints, texels),
-            default, default, default, default, sway);
+            default, default, default, default) { DisplacementBound = sway };
 
     /// <summary>The share of a layer's texels that glint: only a stack's top half glints, where light catches a crest.</summary>
     internal static float Glints(float glints, int layer, int layers) => layer >= layers / 2 ? glints : 0;
