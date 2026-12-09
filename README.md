@@ -194,6 +194,8 @@ The art pack's binaries are ignored too, though they sit in `content/`: see the 
   definitions) and run `scripts/data-sync.sh ship art`, which copies every changed
   file to the store and refuses media the payload does not name as those bytes.
   Ship as the payload change lands: the store keeps one version of each file.
+  Art the payload no longer names moves to the store's `annex/` rather than being deleted
+  (Patch, 2026-12-09; no ask needed), with its sums lines removed; `annex/README.md` has the steps.
   `rusty build --release` packs the checkout's copy into `product.rpak` with the
   rest of the content. A pull after a commit that drops tracked art removes it from
   the checkout, so run `scripts/data-sync.sh art` then. The authored UI's images are
