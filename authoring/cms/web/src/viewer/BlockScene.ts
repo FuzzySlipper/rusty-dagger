@@ -17,7 +17,7 @@ import {
   resolveSurfaceUrl,
   type RenderAppearanceConfig,
 } from './appearance';
-import { blockRotation, parseRstatmsh, type ParsedRstatmsh } from './rstatmsh';
+import { parseRstatmsh, type ParsedRstatmsh } from './rstatmsh';
 
 export type LayerName =
   | 'models'
@@ -132,6 +132,11 @@ interface PlacementOffset {
 }
 
 const ZERO_OFFSET: PlacementOffset = { ox: 0, oy: 0, oz: 0, prefix: '' };
+
+/** A published right-handed rotation, which the block documents state for every model, door and gate. */
+function blockRotation(q: Quat): THREE.Quaternion {
+  return new THREE.Quaternion(q.x, q.y, q.z, q.w);
+}
 
 function makeFallbackMaterial(wireframe: boolean, color = 0x7c8a96): THREE.MeshStandardMaterial {
   return new THREE.MeshStandardMaterial({
@@ -890,7 +895,7 @@ export class BlockSceneController {
         if (!res.ok) throw new Error(`HTTP ${res.status} loading ${url}`);
         return res.arrayBuffer();
       })
-      .then(buf => parseRstatmsh(buf));
+      .then(buf => parseRstatmsh(buf, THREE));
     this.meshCache.set(url, promise);
     return promise;
   }

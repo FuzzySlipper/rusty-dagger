@@ -1,5 +1,4 @@
-import * as THREE from 'three';
-import type { Quat } from '../types';
+import type * as THREE from 'three';
 
 interface RstatmshDescriptor {
   payload: {
@@ -36,10 +35,10 @@ const MAGIC = 'RSTATMSH';
 
 /**
  * Parse a Rusty Engine `.rstatmsh` binary file directly into a Three.js BufferGeometry
- * with one geometry group per material slot. `three` is the Three.js the geometry is drawn by: the
- * Asset Studio mesh viewer passes its own.
+ * with one geometry group per material slot. `three` is the Three.js the geometry is drawn by: the block viewer's,
+ * or the one Asset Studio's mesh viewer passes.
  */
-export function parseRstatmsh(buffer: ArrayBuffer, three: typeof THREE = THREE): ParsedRstatmsh {
+export function parseRstatmsh(buffer: ArrayBuffer, three: typeof THREE): ParsedRstatmsh {
   if (buffer.byteLength < 12) {
     throw new Error('rstatmsh buffer too small');
   }
@@ -114,9 +113,4 @@ export function parseRstatmsh(buffer: ArrayBuffer, three: typeof THREE = THREE):
   geometry.computeBoundingSphere();
 
   return { geometry, materialNames, materialSlots };
-}
-
-/** A published right-handed rotation, which the block documents state for every model, door and gate. */
-export function blockRotation(q: Quat): THREE.Quaternion {
-  return new THREE.Quaternion(q.x, q.y, q.z, q.w);
 }
