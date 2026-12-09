@@ -274,6 +274,11 @@
       "npc-024"
     ]
   },
+  "npc-075": {
+    "pipelines": [
+      "npc-075"
+    ]
+  },
   "npc-123": {
     "pipelines": [
       "npc-123"
