@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'preact/hooks';
 
-/** Mounts one of Studio's viewer elements, which the Studio page defines globally (`<as-mesh-viewer>`, …). */
+/** Mounts one of Studio's viewer elements, which the Studio page defines globally (`<as-image-compare>`, …). */
 function StudioElement({ tag, attributes }: { tag: string; attributes: Record<string, string> }) {
   const host = useRef<HTMLDivElement>(null);
   const key = JSON.stringify(attributes);
@@ -13,15 +13,6 @@ function StudioElement({ tag, attributes }: { tag: string; attributes: Record<st
   }, [tag, key]);
 
   return <div class="studio-viewer" ref={host} />;
-}
-
-export interface MeshSource {
-  url: string;
-  slots?: Record<string, string>;
-}
-
-export function MeshViewer({ mesh }: { mesh: MeshSource }) {
-  return <StudioElement tag="as-mesh-viewer" attributes={{ src: mesh.url }} />;
 }
 
 export function ImageCompare({ src, compare, label, compareLabel, mode }: {

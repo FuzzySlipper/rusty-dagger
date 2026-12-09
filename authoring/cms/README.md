@@ -29,7 +29,6 @@ is a field, so re-sorting it never changes its id.
 | Props | `prop-210-3`, `prop-m41000` | `export-scenery` and the ARCH3D remodels |
 | Architecture | `arch-m444` | the ARCH3D remodels |
 | Textures | `texture-002-1` | `export-surfaces`, the records a block or the terrain draws |
-| Weapons | `weapon-dagger` | the art pack's held weapons and shields (`first-person/weapons/*.glb`) |
 | Animations | `anim-stroll`, `anim-rig-walk` | the art pack's gsplat clips (shipped in `animations.rpak`) and parts rig clips |
 | Audio | `sound-437`, `music-dungeon-01` | the import's classic sounds by archive ordinal, and the score's tracks |
 
@@ -49,9 +48,11 @@ or final asset). Use **Select** on two or more tiles (or **Merge with…** on a 
 active `daggerfall.people`, pipeline, and concept reference checks, and reversible from **Retired records**). Nature
 records of the climate sets show the Engine-rendered images of the flora review.
 
-Weapon and ARCH3D remodel pages show the mesh in Studio's mesh viewer; flora records set the sprite beside the mesh
-render, and texture records swipe the classic surface against the refreshed one. The pages use the viewer elements the
-Studio page defines (`<as-mesh-viewer>`, `<as-image-compare>`, `<as-splat-viewer>`). The splat pipelines, Patch's review
+The art pack's own files are Studio's catalog: every directory of `daggerfall.art-replacements` is a category in
+[asset-studio.json](../../asset-studio.json), and Studio reports any file none claims. A record's **Refreshed art** opens
+the files it draws there, and Studio's asset view shows this plugin's inspector beside them: the records that draw the file,
+with the classic picture swiped against a refreshed one. Flora records set the sprite beside the mesh render, using the
+viewer elements the Studio page defines (`<as-image-compare>`, `<as-splat-viewer>`). The splat pipelines, Patch's review
 batches and the feed are Studio's own tabs for the project.
 
 Ratings, marks and notes are Studio's: rate, mark and annotate an asset in Studio's catalog, and decide character stages in

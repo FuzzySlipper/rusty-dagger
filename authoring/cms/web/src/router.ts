@@ -112,6 +112,10 @@ export const locationUrl = (region: number, index: number, mode?: 'exterior' | '
   link(mode === 'dungeon' ? `location/${region}/${index}/dungeon` : `location/${region}/${index}`);
 export const worldMapUrl = (region?: number): string => link(region !== undefined ? `world-map/${region}` : 'world-map');
 export const splatsUrl = (id?: string): string => link(id ? `splats/${encodeKey(id)}` : 'splats');
+/** An asset in Studio's catalog, with its viewers, ratings and this plugin's inspector. */
+export const studioAssetUrl = (id: string): string =>
+  `?${new URLSearchParams({ p: host?.projectId ?? '', tab: 'catalog', asset: id })}`;
+
 /** One of Studio's own tabs for this project (the splat pipelines, review batches and feed). */
 export const hubUrl = (tab?: 'pipelines' | 'feed'): string =>
   `?${new URLSearchParams({ p: host?.projectId ?? '', ...(tab ? { tab } : {}) })}`;

@@ -3,7 +3,7 @@
 import json
 from dataclasses import dataclass
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 
 CMS = Path(__file__).resolve().parent
 REPO = CMS.parents[1]
@@ -171,6 +171,11 @@ class Library:
 
 def asset_url(mount, relative):
     return mount + quote(str(relative), safe="/")
+
+
+def art_pack_file(url):
+    """An art pack mount URL as the project path Studio's catalog names the file by."""
+    return "content/" + ART_PACK_PATH + unquote(url.removeprefix(ART_PACK_MOUNT))
 
 
 def art_pack_url(path):

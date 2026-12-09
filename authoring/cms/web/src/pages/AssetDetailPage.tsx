@@ -1,8 +1,9 @@
-import { serverUrl } from '../api';
-import { pageUrl } from '../router';
+import { useEffect, useState } from 'preact/hooks';
+import { serverUrl, studioAssetIds } from '../api';
+import { pageUrl, studioAssetUrl } from '../router';
 import { ASSET_LABELS, isCharacterRow } from '../types';
 import { useApp } from '../state';
-import { ImageCompare, MeshViewer } from '../components/StudioViewers';
+import { ImageCompare } from '../components/StudioViewers';
 import { Breadcrumb, Empty, FactList, PageHeading, SpritePreview } from '../components/ui';
 
 const VIEW_LABELS: Record<string, string> = {
@@ -45,22 +46,11 @@ export function AssetDetailPage({ id }: { id: string }) {
         }
       />
       <FactList facts={row.facts} />
-      {row.mesh ? (
-        <article class="panel">
-          <h2>Mesh</h2>
-          <MeshViewer mesh={row.mesh} />
-        </article>
-      ) : null}
+      {row.art ? <RefreshedArt paths={row.art} /> : null}
       {row.views?.sprite && row.views.front ? (
         <article class="panel">
           <h2>Sprite against mesh</h2>
           <ImageCompare src={row.views.sprite} compare={row.views.front} label="Sprite" compareLabel="Mesh front" mode="side-by-side" />
-        </article>
-      ) : null}
-      {row.preview && row.refreshed ? (
-        <article class="panel">
-          <h2>Classic against refreshed</h2>
-          <ImageCompare src={row.preview} compare={row.refreshed} label="Classic" compareLabel="Refreshed" mode="swipe" />
         </article>
       ) : null}
       {views.length ? (
@@ -77,5 +67,35 @@ export function AssetDetailPage({ id }: { id: string }) {
         </div>
       ) : null}
     </>
+  );
+}
+
+/** The art pack files a record draws, each opening as Studio's asset: its viewers, ratings and the classic compare. */
+function RefreshedArt({ paths }: { paths: string[] }) {
+  const [ids, setIds] = useState<Map<string, string> | null>(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    studioAssetIds()
+      .then(setIds)
+      .catch(err => setError(err instanceof Error ? err.message : String(err)));
+  }, []);
+
+  return (
+    <article class="panel">
+      <h2>Refreshed art</h2>
+      {error ? <p class="muted">{error}</p> : null}
+      <ul>
+        {paths.map(path => {
+          const id = ids?.get(path);
+          return (
+            <li key={path}>
+              {id ? <a href={studioAssetUrl(id)}>{id}</a> : <code>{path}</code>}
+              {ids && !id ? <small class="muted"> not in Studio's catalog</small> : null}
+            </li>
+          );
+        })}
+      </ul>
+    </article>
   );
 }

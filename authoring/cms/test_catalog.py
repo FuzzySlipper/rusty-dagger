@@ -127,15 +127,8 @@ class CatalogTests(TestCase):
         self.assertEqual(catalog.get("mobile-4")["id"], "creature-004")
         self.assertEqual(catalog.get("creature-004")["category"], "creatures")
 
-    def test_remodels_weapons_and_surfaces_carry_the_art_pack_files_the_viewers_open(self):
-        weapons = self.library.art_pack_root / "first-person/weapons"
-        weapons.mkdir(parents=True)
-        for name in ("dagger.glb", "kite-shield.glb", "dagger.arcs.json"):
-            (weapons / name).touch()
+    def test_remodels_and_surfaces_carry_the_art_pack_files_they_draw(self):
         overview = self.overview()
-        self.assertEqual([(row["id"], row["kind"], row["mesh"]["url"]) for row in overview["weapons"]], [
-            ("weapon-dagger", "", "/media/art-pack/first-person/weapons/dagger.glb"),
-            ("weapon-kite-shield", "shield", "/media/art-pack/first-person/weapons/kite-shield.glb")])
         props = {row["id"]: row for row in overview["props"]}
         self.assertEqual(props["prop-m41000"]["mesh"], {"url": "/media/art-pack/media/models/41000.rstatmsh",
                                                          "slots": {"0": "/media/art-pack/media/models/41000-0.png"}})
@@ -144,6 +137,18 @@ class CatalogTests(TestCase):
                          {"0": "/media/art-pack/media/surfaces/texture-002-1.png", "1": "/media/world-materials/texture-67-0.png"})
         self.assertIsNone({row["id"]: row for row in overview["nature"]}["nature-m60511"]["mesh"])
         self.assertEqual(overview["textures"][0]["refreshed"], "/media/art-pack/media/surfaces/texture-002-1.png")
+        # Each names those files as the project paths Studio's catalog lists them by.
+        self.assertEqual(props["prop-m41000"]["art"], [f"content/worldrpg/packs/daggerfall.art-replacements/media/models/{name}"
+                                                        for name in ("41000-0.png", "41000.rstatmsh")])
+        self.assertNotIn("art", {row["id"]: row for row in overview["nature"]}["nature-m60511"])
+
+    def test_an_art_pack_file_finds_the_records_that_draw_it_with_their_classic_picture(self):
+        records = self.workspace.catalog_store.records_for_art(
+            "content/worldrpg/packs/daggerfall.art-replacements/media/surfaces/texture-002-1.png")
+        texture = next(row for row in records if row["id"] == "texture-002-1")
+        self.assertEqual(texture["file"], "/media/art-pack/media/surfaces/texture-002-1.png")
+        self.assertEqual(texture["classic"], self.overview()["textures"][0]["preview"])
+        self.assertEqual({row["id"] for row in records}, {"texture-002-1", "arch-m444"})
 
     def test_textures_animations_and_audio_list_what_the_game_draws_and_plays(self):
         self.assertEqual(self.ids("textures"), ["texture-002-1"])

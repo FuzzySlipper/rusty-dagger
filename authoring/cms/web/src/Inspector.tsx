@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'preact/hooks';
 import { apiRequest, isAbortError } from './api';
 import { assetUrl, pipelineUrl, subjectUrl } from './router';
+import { ImageCompare } from './components/StudioViewers';
 import { ASSET_LABELS, type AssetCategory, type CharacterDetail } from './types';
 
 /** The asset Studio's detail view shows (`ctx.asset`). */
 export interface StudioAsset {
   id: string;
+  kind: string;
   path: string;
 }
 
@@ -13,6 +15,9 @@ interface ArtRecord {
   id: string;
   name: string;
   category: AssetCategory;
+  /** The classic picture a record shows, and this file as the CMS serves it; set for records other than characters. */
+  classic?: string | null;
+  file?: string;
 }
 
 const isCharacter = (record: ArtRecord) => record.category === 'people' || record.category === 'creatures';
@@ -39,9 +44,14 @@ export function Inspector({ asset }: { asset: StudioAsset }) {
         isCharacter(record) ? (
           <CharacterFacts key={record.id} record={record} />
         ) : (
-          <p key={record.id}>
-            <a href={assetUrl(record.id)}>{record.name}</a> <small>{record.id} · {ASSET_LABELS[record.category]}</small>
-          </p>
+          <div key={record.id}>
+            <p>
+              <a href={assetUrl(record.id)}>{record.name}</a> <small>{record.id} · {ASSET_LABELS[record.category]}</small>
+            </p>
+            {asset.kind === 'image' && record.classic && record.file ? (
+              <ImageCompare src={record.classic} compare={record.file} label="Classic" compareLabel="Refreshed" mode="swipe" />
+            ) : null}
+          </div>
         ),
       )}
     </>

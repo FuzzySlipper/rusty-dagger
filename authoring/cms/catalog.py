@@ -12,14 +12,14 @@ from pathlib import PurePosixPath
 
 from base_pack import read_section as read_base_section
 from cache import FileCache, dir_stamp, file_stamp
-from library import ART_PACK_MOUNT, MODEL_CATEGORIES, art_pack_url, asset_url, file_link, read_json
+from library import ART_PACK_MOUNT, MODEL_CATEGORIES, art_pack_file, art_pack_url, asset_url, file_link, read_json
 from packs import PackStore
 from pipelines import REVIEW_STATES, character_index
 from router import NotFoundError
 
 CATEGORIES = {"npc": "people", "creature": "creatures", "nature": "nature", "prop": "props", "arch": "architecture",
-              "texture": "textures", "weapon": "weapons", "anim": "animations", "sound": "audio", "music": "audio"}
-ASSETS = ("people", "creatures", "nature", "props", "architecture", "textures", "weapons", "animations", "audio")
+              "texture": "textures", "anim": "animations", "sound": "audio", "music": "audio"}
+ASSETS = ("people", "creatures", "nature", "props", "architecture", "textures", "animations", "audio")
 PREFIXES = {"people": "npc", "creatures": "creature", "nature": "nature", "props": "prop", "architecture": "arch"}
 # The flora review's display groups, as nature kinds.
 FLORA_KINDS = {"Trees": "tree", "Bushes": "bush", "Flowers": "flower", "Other plants": "plant", "Cacti": "cactus",
@@ -238,7 +238,6 @@ class Catalog:
             "props": scenery["props"] + models["props"],
             "architecture": models["architecture"],
             "textures": texture_index(self.library, self.cache),
-            "weapons": weapon_index(self.library),
             "animations": animation_index(self.library, self.cache),
             "audio": audio_index(self.library, self.cache),
         }
@@ -262,7 +261,21 @@ def assigned(choice, available):
 
 
 def asset(id, name, kind, preview=None, facts=None, **extra):
-    return {"id": id, "category": category_of(id), "name": name, "kind": kind, "preview": preview, "facts": facts or {}} | extra
+    """A record; `art` lists the art pack files it draws, as project paths, so the page can link Studio's assets."""
+    art = sorted({art_pack_file(url) for url in strings(extra) if url.startswith(ART_PACK_MOUNT)})
+    return ({"id": id, "category": category_of(id), "name": name, "kind": kind, "preview": preview, "facts": facts or {}}
+            | extra | ({"art": art} if art else {}))
+
+
+def strings(value):
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for item in value.values():
+            yield from strings(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from strings(item)
 
 
 def _cached_json(cache, path, default):
@@ -371,13 +384,6 @@ def texture_index(library, cache=None):
     return found
 
 
-def weapon_index(library):
-    """The held weapons and shields the first-person view draws, one GLB each."""
-    return [asset(f"weapon-{glb.stem}", glb.stem.replace("-", " ").capitalize(), "shield" if glb.stem.endswith(("shield", "buckler")) else "",
-                  None, {"File": f"first-person/weapons/{glb.name}"}, mesh={"url": asset_url(ART_PACK_MOUNT, f"first-person/weapons/{glb.name}")})
-            for glb in sorted((library.art_pack_root / "first-person/weapons").glob("*.glb"))]
-
-
 def animation_index(library, cache=None):
     """The motion clips the art pack plays: the gsplat townsfolk's clips, shipped in animations.rpak, and the parts rig's."""
     art = _cached_json(cache, library.art_payload, {}).get("artReplacements", {})
@@ -436,7 +442,6 @@ class CatalogStore:
             file_stamp(self.library.classic_media),
             file_stamp(self.library.music_sources),
             file_stamp(MODEL_CATEGORIES),
-            dir_stamp(self.library.art_pack_root / "first-person/weapons", "*.glb"),
         )
 
     def catalog(self) -> Catalog:
@@ -473,7 +478,7 @@ class CatalogStore:
         except ValueError:
             return []
         quoted = json.dumps(url)
-        return [{key: row[key] for key in ("id", "name", "category")}
+        return [{"id": row["id"], "name": row["name"], "category": row["category"], "classic": row["preview"], "file": url}
                 for category in ASSETS for row in self.overview().get(category, [])
                 if quoted in json.dumps(row)]
 

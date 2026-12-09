@@ -19,10 +19,29 @@ export class ApiError extends Error {
  */
 let base = '';
 let mounts: string[] = [];
+let studioApi = '';
+let studioAssets: Promise<Map<string, string>> | null = null;
 
-export async function attachApiBase(extBase: string): Promise<void> {
+export async function attachApiBase(extBase: string, apiBase: string): Promise<void> {
   base = extBase.replace(/\/+$/, '');
+  studioApi = apiBase.replace(/\/+$/, '');
   mounts = (await apiRequest<{ mounts: string[] }>('/api/mounts')).mounts;
+}
+
+interface StudioCatalog {
+  catalog: { records: Array<{ id: string; runtimeFiles: Array<{ path: string }> }> };
+}
+
+/** Studio's asset id for each project file its catalog lists, read once per page from Studio's own API. */
+export function studioAssetIds(): Promise<Map<string, string>> {
+  studioAssets ??= fetch(`${studioApi}/catalog`)
+    .then(response => {
+      if (!response.ok) throw new ApiError(`Studio's catalog failed (${response.status})`, response.status);
+      return response.json() as Promise<StudioCatalog>;
+    })
+    .then(body => new Map(body.catalog.records.flatMap(record => record.runtimeFiles.map(file => [file.path, record.id] as const))));
+  studioAssets.catch(() => (studioAssets = null));
+  return studioAssets;
 }
 
 /** A server path (`/api/…` or a file mount) as the browser reaches it. */

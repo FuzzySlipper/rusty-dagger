@@ -3,7 +3,7 @@
   "project": "rusty-dagger",
   "title": "Rusty Dagger",
   "mounts": {
-    "art-pack": {"path": "content/worldrpg/packs/daggerfall.art-replacements", "readonly": true},
+    "runtime": {"path": "content/worldrpg/packs/daggerfall.art-replacements", "readonly": true},
     "characters": {"path": "local/art/generated/people/dagger-characters"},
     "reference": {"path": "local/art/reference", "readonly": true},
     "concepts": {"path": "local/authoring/concepts", "readonly": true}
@@ -13,12 +13,34 @@
     "conceptImages": "local/authoring/asset-studio/concept-images"
   },
   "catalog": {
+    "enforceFullCoverage": true,
     "categories": [
-      {"id": "weapons", "label": "Held weapons", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/first-person/weapons", "extensions": [".glb"]},
-      {"id": "splat-people", "label": "Splat people", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/media/splat-people", "extensions": [".glb"]},
-      {"id": "splat-enemies", "label": "Splat enemies", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/media/splat-enemies", "extensions": [".glb"]},
+      {"id": "weapons", "label": "Held weapons", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/first-person/weapons"},
+      {"id": "mounts", "label": "Mounts (first person)", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/first-person/mounts"},
+      {"id": "held-effects", "label": "First-person effects", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/first-person/effects"},
+      {"id": "splat-people", "label": "Splat people", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/media/splat-people"},
+      {"id": "splat-enemies", "label": "Splat enemies", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/media/splat-enemies"},
+      {"id": "people", "label": "People sprites", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/media/people"},
+      {"id": "people-rigs", "label": "Parts rigs", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/media/people-rigs"},
+      {"id": "worn", "label": "Worn equipment", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/media/worn"},
+      {"id": "paper-doll", "label": "Paper doll", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/media/paper-doll"},
+      {"id": "items", "label": "Item icons", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/media/items"},
+      {"id": "spells", "label": "Spell icons", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/media/spells"},
+      {"id": "heraldry", "label": "Heraldry", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/media/heraldry"},
       {"id": "models", "label": "ARCH3D remodels", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/media/models"},
-      {"id": "trees", "label": "Trees", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/media/trees"}
+      {"id": "trees", "label": "Trees", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/media/trees"},
+      {"id": "scenery", "label": "Scenery sprites", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/media/scenery"},
+      {"id": "groundcover", "label": "Ground cover", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/media/groundcover"},
+      {"id": "surfaces", "label": "Surfaces", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/media/surfaces"},
+      {"id": "relief", "label": "Relief maps", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/media/relief"},
+      {"id": "terrain", "label": "Terrain", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/media/terrain"},
+      {"id": "sea", "label": "Sea", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/media/sea"},
+      {"id": "town-dressing", "label": "Town dressing", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/media/town-dressing"},
+      {"id": "notice-board", "label": "Notice board", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/media/notice-board"},
+      {"id": "travel-map", "label": "Travel map", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/media/travel-map"},
+      {"id": "effects", "label": "Effects", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/media/effects"},
+      {"id": "ui", "label": "UI art", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/media/ui"},
+      {"id": "authored-ui", "label": "Authored UI", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/authored-ui"}
     ]
   },
   "pipelines": {"workspace": "local/art/generated/people/dagger-characters", "gpuHosts": ["den-m5", "den-nimo"]},

@@ -10,6 +10,7 @@ import { AppProvider } from './state';
 interface StudioPluginContext {
   projectId: string;
   pluginId: string;
+  apiBase: string;
   extBase: string;
   route: string;
   navigate: (path: string, opts?: { replace?: boolean }) => void;
@@ -18,7 +19,7 @@ interface StudioPluginContext {
 
 async function attach(container: HTMLElement, ctx: StudioPluginContext, route: string, className: string) {
   attachRouteHost(ctx, route);
-  await attachApiBase(ctx.extBase);
+  await attachApiBase(ctx.extBase, ctx.apiBase);
   const style = document.createElement('style');
   style.textContent = css;
   const root = document.createElement('div');

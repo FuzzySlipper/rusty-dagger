@@ -5,7 +5,6 @@ export type AssetCategory =
   | 'props'
   | 'architecture'
   | 'textures'
-  | 'weapons'
   | 'animations'
   | 'audio';
 
@@ -16,7 +15,6 @@ export const ASSET_LABELS: Record<AssetCategory, string> = {
   props: 'Props',
   architecture: 'Architecture',
   textures: 'Textures',
-  weapons: 'Weapons',
   animations: 'Animations',
   audio: 'Audio',
 };
@@ -28,7 +26,6 @@ export const ASSET_PAGES: AssetCategory[] = [
   'props',
   'architecture',
   'textures',
-  'weapons',
   'animations',
   'audio',
 ];
@@ -94,8 +91,10 @@ export interface GenericAssetRow {
   preview: string | null;
   facts: Record<string, string | number | boolean>;
   views?: Record<string, string>;
-  /** The art pack mesh the record draws: a weapon's GLB or a remodel's .rstatmsh with its slot textures. */
+  /** The art pack mesh the record draws: a remodel's .rstatmsh with its slot textures. */
   mesh?: { url: string; slots?: Record<string, string> } | null;
+  /** The art pack files the record draws, as the project paths Studio's catalog names them by. */
+  art?: string[];
   /** A surface record's refreshed texture in the art pack. */
   refreshed?: string | null;
   climate?: string;
@@ -204,7 +203,6 @@ export interface CatalogOverview {
   props: GenericAssetRow[];
   architecture: GenericAssetRow[];
   textures: GenericAssetRow[];
-  weapons: GenericAssetRow[];
   animations: GenericAssetRow[];
   audio: GenericAssetRow[];
   categories: Record<string, AssetCategory>;
