@@ -2,10 +2,9 @@ import { ASSET_PAGES, type AssetCategory } from './types';
 
 export type Route =
   | { page: 'overview' }
-  | { page: 'listing'; category: AssetCategory | 'pipelines' }
+  | { page: 'listing'; category: AssetCategory }
   | { page: 'character'; id: string }
   | { page: 'asset'; id: string }
-  | { page: 'pipeline'; id: string }
   | { page: 'review'; id: string; stage: string }
   | { page: 'search'; term: string }
   | { page: 'actors'; kind?: 'template' | 'spec'; id?: string }
@@ -81,7 +80,6 @@ export function go(href: string): void {
 export const pageUrl = (page: string): string => link(page);
 export const subjectUrl = (id: string): string => link(`character/${encodeKey(id)}`);
 export const assetUrl = (id: string): string => link(`asset/${encodeKey(id)}`);
-export const pipelineUrl = (id: string): string => link(`pipeline/${encodeKey(id)}`);
 export const stageUrl = (id: string, stage: string): string => link(`review/${encodeKey(id)}/${encodeKey(stage)}`);
 export const searchUrl = (term: string): string => link(`search/${encodeKey(term)}`);
 export const actorsUrl = (): string => link('actors');
@@ -118,6 +116,10 @@ export const studioAssetUrl = (id: string): string =>
 export const conceptsUrl = (id: string): string =>
   `?${new URLSearchParams({ p: host?.projectId ?? '', tab: 'concepts', subject: id })}`;
 
+/** A character's stages in Studio's pipelines tab, where its stage decisions are made. */
+export const pipelineUrl = (id: string): string =>
+  `?${new URLSearchParams({ p: host?.projectId ?? '', tab: 'pipelines', dir: id })}`;
+
 /** One of Studio's own tabs for this project (the splat pipelines, review batches and feed). */
 export const hubUrl = (tab?: 'pipelines' | 'feed'): string =>
   `?${new URLSearchParams({ p: host?.projectId ?? '', ...(tab ? { tab } : {}) })}`;
@@ -139,7 +141,6 @@ export function parseView(view: string): Route {
 
   if (page === 'character' && id) return { page: 'character', id };
   if (page === 'asset' && id) return { page: 'asset', id };
-  if (page === 'pipeline' && id) return { page: 'pipeline', id };
   if (page === 'review' && id && stage) return { page: 'review', id, stage };
   if (page === 'search' && id) return { page: 'search', term: id };
   if (page === 'actors') {
@@ -193,7 +194,6 @@ export function parseView(view: string): Route {
     return Number.isInteger(reg) ? { page: 'world-map', region: reg } : { page: 'world-map' };
   }
   if (page === 'splats') return id ? { page: 'splats', id } : { page: 'splats' };
-  if (page === 'pipelines') return { page: 'listing', category: 'pipelines' };
   if ((ASSET_PAGES as string[]).includes(page)) {
     return { page: 'listing', category: page as AssetCategory };
   }
@@ -212,9 +212,8 @@ export function activeSection(
     case 'character':
     case 'asset':
       return categoryOf(route.id) ?? 'overview';
-    case 'pipeline':
     case 'review':
-      return 'pipelines';
+      return 'splats';
     case 'actors':
       return 'actors';
     case 'cast':

@@ -546,12 +546,6 @@ def register_routes(router, workspace):
             raise NotFoundError("Character not found.")
         return subject
 
-    def get_pipeline(req):
-        record = workspace.catalog().pipelines.get(req.params["key"])
-        if record is None:
-            raise NotFoundError("Pipeline not found.")
-        return record
-
     def get_stage_review(req):
         review = workspace.stage_review(req.params["pipeline"], req.params["stage"])
         if review is None:
@@ -562,6 +556,5 @@ def register_routes(router, workspace):
     router.get("/api/art-records", lambda req: {"records": workspace.catalog_store.records_for_art(req.arg("path", ""))})
     router.get("/api/characters/{key}", get_character)
     router.post("/api/characters/{key}/links", lambda req: workspace.update_links(req.params["key"], req.json()))
-    router.get("/api/pipelines/{key}", get_pipeline)
     router.get("/api/stage-review/{pipeline}/{stage:path}", get_stage_review)
     router.post("/api/npcs/merge", lambda req: workspace.merge_npcs(req.json()))

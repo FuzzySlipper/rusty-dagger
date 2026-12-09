@@ -9,7 +9,6 @@ import { OverviewPage } from './pages/OverviewPage';
 import { AssetListingPage } from './pages/AssetListingPage';
 import { CharacterPage } from './pages/CharacterPage';
 import { AssetDetailPage } from './pages/AssetDetailPage';
-import { PipelinePage } from './pages/PipelinePage';
 import { StageReviewPage } from './pages/StageReviewPage';
 import { SearchPage } from './pages/SearchPage';
 import { ActorsPage } from './pages/ActorsPage';
@@ -43,8 +42,6 @@ function renderRoute(route: Route) {
       return <CharacterPage id={route.id} />;
     case 'asset':
       return <AssetDetailPage id={route.id} />;
-    case 'pipeline':
-      return <PipelinePage id={route.id} />;
     case 'review':
       return <StageReviewPage pipeline={route.id} stage={route.stage} />;
     case 'search':
@@ -212,9 +209,6 @@ export function App() {
             World map (Atlas)
           </a>
           <div class="nav-group-label">Pipelines</div>
-          <a href={pageUrl('pipelines')} data-page="pipelines" aria-current={currentSection === 'pipelines' ? 'page' : undefined}>
-            Character stages
-          </a>
           <a href={pageUrl('splats')} data-page="splats" aria-current={currentSection === 'splats' ? 'page' : undefined}>
             Splat characters
           </a>

@@ -8,10 +8,7 @@ export function OverviewPage() {
   const { catalog } = useApp();
   if (!catalog) return null;
 
-  const collections: Array<[string, string, number]> = [
-    ...ASSET_PAGES.map(page => [page, ASSET_LABELS[page], catalog[page].length] as [string, string, number]),
-    ['pipelines', 'Character pipelines', catalog.pipelines.length],
-  ];
+  const collections: Array<[string, string, number]> = ASSET_PAGES.map(page => [page, ASSET_LABELS[page], catalog[page].length]);
 
   const concepts = catalog.conceptStages ?? [];
   const awaitingSelection = concepts.filter(row => !row.approved).length;

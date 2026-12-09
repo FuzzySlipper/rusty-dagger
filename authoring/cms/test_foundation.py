@@ -256,14 +256,10 @@ class ServerIntegrationTests(TestCase):
         self.assertEqual(character["id"], "npc-381")
         self.assertEqual(self._request("GET", "/api/characters/npc-missing")[0], 404)
 
-        # Stage review and pipeline lookup.
+        # Stage review.
         status, stage = self._request("GET", "/api/stage-review/381-A/01-concept")
         self.assertEqual(status, 200)
         self.assertEqual(stage["pipeline"], "381-A")
-
-        status, pipeline = self._request("GET", "/api/pipelines/381-A")
-        self.assertEqual(status, 200)
-        self.assertEqual(pipeline["id"], "381-A")
 
         # External manifest edit invalidates CatalogStore cache automatically.
         manifest = self.library.npcs / "manifest.json"

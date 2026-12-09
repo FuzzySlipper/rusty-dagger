@@ -55,8 +55,9 @@ with the classic picture swiped against a refreshed one. Flora records set the s
 viewer elements the Studio page defines (`<as-image-compare>`, `<as-splat-viewer>`). The splat pipelines, Patch's review
 batches and the feed are Studio's own tabs for the project.
 
-Ratings, marks and notes are Studio's: rate, mark and annotate an asset in Studio's catalog, and decide character stages in
-Studio's pipelines tab. **Stage assets** on a character stage opens its locally filed images and clips. Set
+Ratings, marks and notes are Studio's: rate, mark and annotate an asset in Studio's catalog. A character's stages and their
+decisions are in Studio's pipelines tab, which every pipeline link here opens at that character. **Stage assets** on a
+character stage opens its locally filed images and clips. Set
 `DAGGER_CHAR_ROOT` to use a different character stage root.
 
 ## Concept art

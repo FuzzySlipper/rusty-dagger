@@ -6,14 +6,13 @@ import {
   type CatalogAssetRow,
   type CharacterSummary,
   type PeopleCurationSummary,
-  type PipelineSummary,
 } from '../types';
 import { serverUrl } from '../api';
 import { subjectUrl } from '../router';
 import { useApp } from '../state';
 import { useSessionState } from '../hooks/useSessionState';
 import { PeopleCompareModal, RetireNpcModal, RetiredPeopleModal } from '../components/PeopleCurationModals';
-import { AssetTile, Chip, Empty, PageHeading, PipelineTile, SpritePreview } from '../components/ui';
+import { AssetTile, Chip, Empty, PageHeading, SpritePreview } from '../components/ui';
 
 type SearchableRow = {
   id: string;
@@ -117,7 +116,7 @@ const DEFAULT_LISTING_FILTERS: ListingFilters = {
   artFilter: '',
 };
 
-export function AssetListingPage({ category }: { category: AssetCategory | 'pipelines' }) {
+export function AssetListingPage({ category }: { category: AssetCategory }) {
   const { catalog } = useApp();
   const [filters, setFilters] = useSessionState<ListingFilters>(
     `cms.listing.filters.${category}`,
@@ -143,10 +142,9 @@ export function AssetListingPage({ category }: { category: AssetCategory | 'pipe
 
   if (!catalog) return null;
 
-  const isPipelines = category === 'pipelines';
   const isPeople = category === 'people';
-  const label = isPipelines ? 'Character stages' : ASSET_LABELS[category];
-  const items: Array<CatalogAssetRow | PipelineSummary> = isPipelines ? catalog.pipelines : catalog[category];
+  const label = ASSET_LABELS[category];
+  const items: CatalogAssetRow[] = catalog[category];
 
   const peopleStats = useMemo(() => {
     if (!isPeople) return null;
@@ -162,10 +160,8 @@ export function AssetListingPage({ category }: { category: AssetCategory | 'pipe
   }, [isPeople, catalog.people]);
 
   const kinds = useMemo(() => {
-    if (isPipelines) return [];
-    const assetItems = items as CatalogAssetRow[];
-    return [...new Set(assetItems.map(row => row.kind))].sort();
-  }, [isPipelines, items]);
+    return [...new Set(items.map(row => row.kind))].sort();
+  }, [items]);
 
   const matching = useMemo(() => {
     return matchRecords(items as SearchableRow[], term).filter(row => {
@@ -185,7 +181,7 @@ export function AssetListingPage({ category }: { category: AssetCategory | 'pipe
         }
       }
       return true;
-    }) as Array<CatalogAssetRow | PipelineSummary>;
+    }) as CatalogAssetRow[];
   }, [items, term, facet, usageFilter, artFilter, isPeople]);
 
   function toggleSelect(id: string) {
@@ -377,9 +373,7 @@ export function AssetListingPage({ category }: { category: AssetCategory | 'pipe
 
       <div id="tiles" class="tiles">
         {matching.length ? (
-          isPipelines ? (
-            (matching as PipelineSummary[]).map(row => <PipelineTile key={row.id} row={row} />)
-          ) : isPeople ? (
+          isPeople ? (
             (matching as CharacterSummary[]).map(row => (
               <PeopleCuratableTile
                 key={row.id}
@@ -389,7 +383,7 @@ export function AssetListingPage({ category }: { category: AssetCategory | 'pipe
               />
             ))
           ) : (
-            (matching as CatalogAssetRow[]).map(row => <AssetTile key={row.id} row={row} />)
+            matching.map(row => <AssetTile key={row.id} row={row} />)
           )
         ) : (
           <Empty>No matching records.</Empty>
