@@ -24,10 +24,11 @@ public sealed class DaggerfallEnemySplatSwitchTests
     public void Every_human_enemy_mobile_id_maps_to_a_shipped_splat_with_its_drawn_bodies_and_combat_clips()
     {
         DaggerfallSplatEnemies enemies = Art().SplatEnemies!;
-        // The human fighters are the people (npc-NNN) who fight with the shared clips; a static NPC plays its own.
+        // The human fighters are the people (npc-NNN) who fight with the shared clips: the enemy classes' fifteen and King
+        // Lysandus's spectre (npc-075), whose look names him; a static NPC plays its own.
         Dictionary<string, DaggerfallSplatEnemy> humans = enemies.Characters
             .Where(pair => pair.Key.StartsWith("npc-", StringComparison.Ordinal) && pair.Value.Clips is null).ToDictionary();
-        Assert.Equal(15, humans.Count);
+        Assert.Equal(16, humans.Count);
 
         // Every Daggerfall human enemy mobile ID (128..146) maps cleanly for both Male and Female.
         for (int mobileId = 128; mobileId <= 146; mobileId++)
@@ -667,7 +668,6 @@ public sealed class DaggerfallEnemySplatSwitchTests
         List<string> warnings = [];
         using DaggerfallEnemySplatSwitch sw = new(enemies, Shipped(enemies), () => animation.Service, () => new ContentFake([]),
             DaggerfallSplatPeopleTuning.Default, () => true, warnings.Add);
-        HashSet<string> undepicted = [];
         ulong drawn = 1000;
         foreach ((string path, DaggerfallActorId[] foes) in paths)
         {
@@ -677,20 +677,12 @@ public sealed class DaggerfallEnemySplatSwitchTests
                 {
                     Assert.True(definitions.Actors.TryGetValue(foe, out DaggerfallActorDefinition? definition), $"{path}: {foe.Value} has no actor");
                     ActorVisualSpec visual = DaggerfallActorFactory.DefinitionVisual(definition, gender);
-                    // A look the art set gives no splat body draws its classic sprite.
-                    if (visual.LookId is { } look && !enemies.Characters.ContainsKey(look))
-                    {
-                        undepicted.Add(foe.Value);
-                        continue;
-                    }
                     Assert.True(sw.Show(++drawn, (long)drawn, visual.MobileId, visual.Gender, visual.LookId, Doing(ActorActivityKind.Idle, 0), false, null, null) is not null,
                         $"{path}: {foe.Value} ({gender}, mobile {visual.MobileId}) draws its classic sprite: {string.Join("; ", warnings)}");
                     string character = visual.LookId ?? enemies.Resolve(visual.MobileId!.Value, visual.Gender)!;
                     Assert.Contains(enemies.Characters[character].Bodies["hybrid"].Path, animation.OpenedPaths);
                 }
         }
-        // King Lysandus's spectre wears npc-075, which has no splat body yet.
-        Assert.Equal(["lysandus"], undepicted);
     }
 
     [Fact]
