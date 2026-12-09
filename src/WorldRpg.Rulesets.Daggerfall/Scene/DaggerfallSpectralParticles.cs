@@ -16,22 +16,24 @@ namespace WorldRpg.Rulesets.Daggerfall;
 internal sealed record DaggerfallSpectralParticles(Color Color, float Rate, Vector2 Lifetime, float[] Heights, float Rise, float Drift,
     Vector2 Size, int Flicker, bool Additive, bool Wisp)
 {
-    /// <summary>Thin pale strands curling up the length of the body.</summary>
-    internal static DaggerfallSpectralParticles Wisps { get; } = new(new(.7F, .85F, 1F, .5F), 9F, new(1.4F, 2.4F), [.25F, .75F, 1.25F, 1.7F],
+    /// <summary>Thin pale strands curling up the length of the body, gone within a second so the trail a moving spectre leaves stays short
+    /// (Patch: "they just linger a bit long so the trail behind him looks a bit weird").</summary>
+    internal static DaggerfallSpectralParticles Wisps { get; } = new(new(.7F, .85F, 1F, .5F), 15F, new(.6F, 1F), [.25F, .75F, 1.25F, 1.7F],
         .35F, .12F, new(.16F, .34F), 0, false, true);
 
     /// <summary>Tiny cold sparks that twinkle as they rise.</summary>
-    internal static DaggerfallSpectralParticles Motes { get; } = new(new(.75F, .9F, 1F, .9F), 20F, new(.8F, 1.6F), [.3F, .9F, 1.5F],
+    internal static DaggerfallSpectralParticles Motes { get; } = new(new(.75F, .9F, 1F, .9F), 28F, new(.5F, .9F), [.3F, .9F, 1.5F],
         .3F, .25F, new(.025F, .05F), 3, true, false);
 
     /// <summary>Most particles one emitter keeps alive: every one its rate starts over its longest life, with room to spare.</summary>
     internal uint MaximumAlive => (uint)MathF.Ceiling(Rate * Lifetime.Y * 1.25F) + 4;
 
-    /// <summary>Its colour over its life: in from nothing, flaring and dimming <see cref="Flicker"/> times, out to nothing.</summary>
+    /// <summary>Its colour over its life: in from nothing, then out to nothing, a steady one dissolving fast from its peak and a flickering
+    /// one flaring and dimming <see cref="Flicker"/> times between.</summary>
     internal PresentationParticleColorKey[] ColorCurve()
     {
         Color clear = Color with { A = 0 };
-        if (Flicker == 0) return [new(0, clear), new(.3F, Color), new(1, clear)];
+        if (Flicker == 0) return [new(0, clear), new(.15F, Color), new(.45F, Color with { A = Color.A * .3F }), new(1, clear)];
         int beats = (2 * Flicker) + 1;
         Color dim = Color with { A = Color.A * .25F };
         return [new(0, clear), .. Enumerable.Range(1, beats).Select(beat => new PresentationParticleColorKey(beat / (beats + 1F), beat % 2 == 1 ? Color : dim)),
