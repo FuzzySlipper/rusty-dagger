@@ -1,0 +1,10 @@
+{
+  "createdAt": "2026-12-09T11:54:34Z",
+  "hubRef": "rd-character-front",
+  "id": "rd-character-front",
+  "name": "Character Concept Front (txt2img)",
+  "promotedAt": "2026-12-09T11:56:36Z",
+  "schema": "asset-studio/imggen-workflow/1",
+  "status": "active",
+  "updatedAt": "2026-12-09T11:56:36Z"
+}

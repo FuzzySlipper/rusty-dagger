@@ -1,5 +1,7 @@
 # Sprite-anchored concept art (portrait wide-A turnaround route for dungeon enemies & creatures)
 
+> **Studio Hub (`studio imggen`):** These workflows (including the bundled DWPose, slate, and regen-mask assets under `pose-lock/`) are registered in `authoring/imggen/` and promoted to the shared Asset Studio Hub as `hub:rd-character-front-sprite`, `hub:rd-character-front-poselock`, `hub:rd-character-back`, `hub:rd-character-turnaround-4view`, and `hub:rd-character-view-polish`. See [`../README.md`](../README.md#asset-studio-hub-registry-studio-imggen) for CLI usage.
+
 **Status:** Validated on enemy `128` (Mage, 2026-11-20) and ready for dungeon denizens & non-humanoid creatures (where classic silhouettes and colour blocking matter more than townsperson robes, and where the slightly grittier pen-and-ink + matte gouache finish keeps enemies visually cohesive beside non-human monsters).
 
 Townspeople remain on the text-only New B route ([`../README.md`](../README.md), `front.py`).

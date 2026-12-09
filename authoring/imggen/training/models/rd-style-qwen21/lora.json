@@ -1,0 +1,10 @@
+{
+  "createdAt": "2026-12-09T11:54:34Z",
+  "hubRef": "rd-style-qwen21",
+  "id": "rd-style-qwen21",
+  "name": "Rusty Dagger House Style (Qwen-Image 2.1)",
+  "promotedAt": "2026-12-09T11:56:36Z",
+  "schema": "asset-studio/imggen-lora/1",
+  "status": "active",
+  "updatedAt": "2026-12-09T11:56:36Z"
+}

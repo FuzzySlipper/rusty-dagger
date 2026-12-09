@@ -11,6 +11,15 @@
     "sqlite": "local/authoring/asset-studio/studio.sqlite3",
     "conceptImages": "local/authoring/asset-studio/concept-images"
   },
+  "imggen": {
+    "dir": "authoring/imggen",
+    "examplesDir": "local/authoring/asset-studio/imggen-examples",
+    "hosts": [
+      {"id": "gpu-lab", "url": "http://192.168.1.20:8188", "role": "inference"},
+      {"id": "den-nimo", "url": "http://192.168.1.23:8188", "role": "both"},
+      {"id": "den-m5", "url": "http://192.168.1.24:8188", "role": "both"}
+    ]
+  },
   "catalog": {
     "enforceFullCoverage": true,
     "ignore": ["pack.json", "payload.json", "first-person/daggerfall.held.json"],

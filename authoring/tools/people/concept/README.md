@@ -124,6 +124,32 @@ Bundled in `sprite-anchored-wip/ui-workflows/` and mirrored to the `gpu-lab` Com
 - [`rusty-concept-rd-2stage-sprite.json`](sprite-anchored-wip/ui-workflows/rusty-concept-rd-2stage-sprite.json) — sprite-anchored `img2img` (1:1 style match to `txt2img`)
 - [`rusty-concept-rd-2stage-poselock-txt2img.json`](sprite-anchored-wip/ui-workflows/rusty-concept-rd-2stage-poselock-txt2img.json) — pure `txt2img` with Qwen 2.1 Fun ControlNet Union DWPose + `#30343b` slate border lock
 
+## Asset Studio Hub Registry (`studio imggen`)
+
+All concept-art pipelines, bundled pose-lock assets, training datasets, and promoted house-style LoRAs are registered in `authoring/imggen/` and promoted to the shared **Asset Studio Hub** (`hub:<id>`) so other projects can inspect, adopt (`studio imggen hub use <id>`), or run them directly:
+
+| Workflow ID (Hub) | Active | Deliverable & Lineage |
+| --- | --- | --- |
+| `rd-character-front` | `v2` | Pure `txt2img` front painting (`v1`: New B `front.py` → `v2`: Dual-RD Soft Warm Pulp `RD-Qwen 0.55 → RD-Krea 0.60, d=0.45`) |
+| `rd-character-front-poselock` | `v2` | Riggable empty-handed 22° A-pose front with bundled DWPose + slate + regen mask assets (`v1`: New B → `v2`: Dual-RD Soft Warm Pulp) |
+| `rd-character-front-sprite` | `v2` | Sprite-anchored 2-stage repaint preserving classic pose/props (`v1`: New B → `v2`: Dual-RD Soft Warm Pulp) |
+| `rd-character-back` | `v1` | Single-stage 180° back view from an approved front painting (MiniMax H3 `p-h3-image_w4a8`, `back_ph3.py`) |
+| `rd-character-turnaround-4view` | `v1` | Aligned 4-view orthographic turnaround sheet `4096×1536` (MiniMax H3 `p-h3-image_w4a8`, `turnaround_4view_ph3.py`) |
+| `rd-character-view-polish` | `v2` | Low-denoise (`d=0.22`) brushwork polish on sliced turnaround views (`v1`: New B → `v2`: Custom RD-Krea 0.60) |
+
+Training lineage (also in Hub): dataset `rd-style@v1` (961 curated pairs, trigger `rd_gouache`) and LoRA models `rd-style-krea2` (`rusty-dagger-style-v1-krea2.safetensors`, default `0.60`) and `rd-style-qwen21` (`rusty-dagger-style-v1-qwen21.safetensors`, default `0.55`).
+
+```sh
+# Inspect from any project
+studio imggen hub list
+studio imggen workflow show hub:rd-character-front-poselock
+studio imggen workflow diff hub:rd-character-front 1 2
+
+# Run directly with automatic asset upload, PNG tagging, and SQLite provenance
+studio imggen run hub:rd-character-front-poselock --host den-m5 --seeds 1-3 --out-dir /tmp/out \
+  --var "subject=A stern temple witch-finder in a long black greatcoat..." --var possessive=his
+```
+
 ## Why each part is there
 
 - **Brief, not sprite.** On 2026-11-08 the 24 townspeople were described from their classic frames for the parts-rig

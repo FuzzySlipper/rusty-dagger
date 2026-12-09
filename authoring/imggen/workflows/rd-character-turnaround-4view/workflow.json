@@ -1,0 +1,10 @@
+{
+  "createdAt": "2026-12-09T11:55:14Z",
+  "hubRef": "rd-character-turnaround-4view",
+  "id": "rd-character-turnaround-4view",
+  "name": "Character 4-View Orthographic Turnaround (MiniMax H3)",
+  "promotedAt": "2026-12-09T11:56:36Z",
+  "schema": "asset-studio/imggen-workflow/1",
+  "status": "active",
+  "updatedAt": "2026-12-09T11:56:36Z"
+}
