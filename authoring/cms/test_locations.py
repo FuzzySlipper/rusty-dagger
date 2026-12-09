@@ -11,7 +11,7 @@ import urllib.request
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from concepts import ConceptStore
+from test_concepts import StudioListing
 from library import Library
 from server import Workspace, make_server
 
@@ -191,7 +191,7 @@ class LocationsTests(unittest.TestCase):
         links.write_text("{}", encoding="utf-8")
         merges = tmp / "merges.json"
         merges.write_text("{}", encoding="utf-8")
-        return Workspace(lib, links, merges, ConceptStore(tmp / "concepts"))
+        return Workspace(lib, links, merges, StudioListing().store())
 
     def test_missing_imported_payload_degrades_gracefully(self):
         with tempfile.TemporaryDirectory() as td:

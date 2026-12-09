@@ -9,7 +9,6 @@ CMS = Path(__file__).resolve().parent
 REPO = CMS.parents[1]
 BASE_PAYLOAD = REPO / "content/worldrpg/packs/daggerfall.base/payload.json"
 MODEL_CATEGORIES = CMS / "model-categories.json"
-DEFAULT_CONCEPTS = REPO / "local/authoring/concepts"
 DEFAULT_NPCS = REPO / "local/art/reference/npc"
 DEFAULT_MERGES = REPO / "src/Daggerfall.Source.Tool/ReferenceExports/NpcReferenceMerges.json"
 CHARACTERS_PATH = "local/art/generated/people/dagger-characters"

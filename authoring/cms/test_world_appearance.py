@@ -11,7 +11,7 @@ import urllib.request
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from concepts import ConceptStore
+from test_concepts import StudioListing
 from library import Library
 from server import Workspace, make_server
 from world_appearance import ground_texture_archive, nature_texture_archive
@@ -127,7 +127,7 @@ class WorldAppearanceTests(unittest.TestCase):
             links.write_text("{}", encoding="utf-8")
             merges = tmp / "merges.json"
             merges.write_text("{}", encoding="utf-8")
-            ws = Workspace(lib, links, merges, ConceptStore(tmp / "concepts"))
+            ws = Workspace(lib, links, merges, StudioListing().store())
 
             server = make_server("127.0.0.1", 0, ws)
             thread = threading.Thread(target=server.serve_forever, daemon=True)

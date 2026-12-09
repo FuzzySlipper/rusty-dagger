@@ -220,7 +220,7 @@ export interface LinkChoice {
 }
 
 export interface ConceptCandidate {
-  id: string;
+  id: number;
   subject: string;
   batch: string;
   name: string;
@@ -233,20 +233,6 @@ export interface ConceptCandidate {
   };
   createdAt: string;
   approvedAt?: string;
-}
-
-export type ConceptView = 'front' | 'left' | 'right' | 'back';
-
-export interface ConceptStageDetail {
-  id: string;
-  name: string;
-  classic: string | null;
-  classicUrl: string;
-  candidates: ConceptCandidate[];
-  approvals?: Record<ConceptView, ConceptCandidate | null>;
-  conflicts?: ConceptView[];
-  approved: ConceptCandidate | null;
-  conflict: boolean;
 }
 
 export interface CharacterGameData {

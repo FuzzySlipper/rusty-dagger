@@ -1,6 +1,5 @@
 """Unit tests for the CMS backend foundation: Library, FileCache, PackStore, Router, and HTTP wiring."""
 
-import base64
 from http import HTTPStatus
 import json
 import os
@@ -12,7 +11,7 @@ from urllib.error import HTTPError
 from urllib.request import Request as UrlRequest, urlopen
 
 from cache import FileCache, dir_stamp, file_stamp
-from concepts import ConceptStore
+from test_concepts import StudioListing
 from library import Library
 from packs import PackStore, ValidationError, ValidationIssue, atomic_write_json, format_json
 from router import ConflictError, NotFoundError, Router
@@ -212,7 +211,7 @@ class ServerIntegrationTests(TestCase):
             self.library,
             self.root / "links.json",
             self.root / "merges.json",
-            ConceptStore(self.root / "concepts"),
+            StudioListing().store(),
         )
         self.server = make_server("127.0.0.1", 0, self.workspace)
         self.server.RequestHandlerClass.log_message = lambda *_args: None
@@ -281,15 +280,11 @@ class ServerIntegrationTests(TestCase):
         status, catalog_b = self._request("GET", "/api/catalog")
         self.assertEqual([row["id"] for row in catalog_b["people"]], ["npc-381", "npc-382"])
 
-    def test_concept_list_reports_each_character_once_with_art_filed_under_earlier_ids(self):
-        image = base64.b64encode(b"\x89PNG\r\n\x1a\nfront").decode()
-        self.workspace.concept_store.submit("381-A", {
-            "batch": "study", "name": "front-a", "filename": "front.png", "image": image,
-            "details": {"prompt": "A villager.", "seed": 1}, "approve": "front",
-        })
-        status, stages = self._request("GET", "/api/concepts")
-        self.assertEqual(status, 200)
-        self.assertEqual([(stage["id"], stage["count"]) for stage in stages], [("npc-381", 1)])
+    def test_concept_stages_report_each_character_once_with_art_filed_under_earlier_ids(self):
+        studio = self.workspace.concept_store.fetch
+        studio.approve("381-A", studio.submit("381-A", "front-a"))
+        stages = self.workspace.concept_stages()
+        self.assertEqual([(stage["id"], len(stage["candidates"])) for stage in stages], [("npc-381", 1)])
         self.assertEqual(stages[0]["approvals"]["front"]["name"], "front-a")
         self.assertIsNone(stages[0]["approvals"]["back"])
         self.assertEqual(stages[0]["conflicts"], [])
@@ -306,5 +301,4 @@ class ServerIntegrationTests(TestCase):
         status, body = self._request("GET", "/api/mounts")
         self.assertEqual(status, 200)
         self.assertIn("/media/npc/", body["mounts"])
-        self.assertIn("/media/concepts/", body["mounts"])
         self.assertIn("/plugin/", body["mounts"])

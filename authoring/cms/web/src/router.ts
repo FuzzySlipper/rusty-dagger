@@ -4,7 +4,6 @@ export type Route =
   | { page: 'overview' }
   | { page: 'listing'; category: AssetCategory | 'pipelines' }
   | { page: 'character'; id: string }
-  | { page: 'concepts'; id: string }
   | { page: 'asset'; id: string }
   | { page: 'pipeline'; id: string }
   | { page: 'review'; id: string; stage: string }
@@ -81,7 +80,6 @@ export function go(href: string): void {
 
 export const pageUrl = (page: string): string => link(page);
 export const subjectUrl = (id: string): string => link(`character/${encodeKey(id)}`);
-export const conceptsUrl = (id: string): string => link(`concepts/${encodeKey(id)}`);
 export const assetUrl = (id: string): string => link(`asset/${encodeKey(id)}`);
 export const pipelineUrl = (id: string): string => link(`pipeline/${encodeKey(id)}`);
 export const stageUrl = (id: string, stage: string): string => link(`review/${encodeKey(id)}/${encodeKey(stage)}`);
@@ -116,6 +114,10 @@ export const splatsUrl = (id?: string): string => link(id ? `splats/${encodeKey(
 export const studioAssetUrl = (id: string): string =>
   `?${new URLSearchParams({ p: host?.projectId ?? '', tab: 'catalog', asset: id })}`;
 
+/** A character's concept art in Studio's concepts tab, where it is submitted and approved. */
+export const conceptsUrl = (id: string): string =>
+  `?${new URLSearchParams({ p: host?.projectId ?? '', tab: 'concepts', subject: id })}`;
+
 /** One of Studio's own tabs for this project (the splat pipelines, review batches and feed). */
 export const hubUrl = (tab?: 'pipelines' | 'feed'): string =>
   `?${new URLSearchParams({ p: host?.projectId ?? '', ...(tab ? { tab } : {}) })}`;
@@ -136,7 +138,6 @@ export function parseView(view: string): Route {
   const stage = rest.length ? safeDecode(rest.join('/')) : '';
 
   if (page === 'character' && id) return { page: 'character', id };
-  if (page === 'concepts' && id) return { page: 'concepts', id };
   if (page === 'asset' && id) return { page: 'asset', id };
   if (page === 'pipeline' && id) return { page: 'pipeline', id };
   if (page === 'review' && id && stage) return { page: 'review', id, stage };
@@ -209,7 +210,6 @@ export function activeSection(
     case 'listing':
       return route.category;
     case 'character':
-    case 'concepts':
     case 'asset':
       return categoryOf(route.id) ?? 'overview';
     case 'pipeline':

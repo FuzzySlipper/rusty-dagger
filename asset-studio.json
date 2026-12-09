@@ -5,8 +5,7 @@
   "mounts": {
     "runtime": {"path": "content/worldrpg/packs/daggerfall.art-replacements", "readonly": true},
     "characters": {"path": "local/art/generated/people/dagger-characters"},
-    "reference": {"path": "local/art/reference", "readonly": true},
-    "concepts": {"path": "local/authoring/concepts", "readonly": true}
+    "reference": {"path": "local/art/reference", "readonly": true}
   },
   "stores": {
     "sqlite": "local/authoring/asset-studio/studio.sqlite3",

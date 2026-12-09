@@ -298,7 +298,7 @@ def _resolve_canonical_concept(
     concept_store,
     concept_subjects: set[str],
 ) -> tuple[bool, str | None]:
-    """Return (has_approved_concept, canonical_concept_url) preferring ConceptStore front approval,
+    """Return (has_approved_concept, canonical_concept_url) preferring Studio's front approval,
     then canonical pipeline front concept."""
     if concept_store is not None and (npc_id in concept_subjects or any(a in concept_subjects for a in npc_aliases)):
         stage = concept_store.stage(npc_id, npc_aliases)

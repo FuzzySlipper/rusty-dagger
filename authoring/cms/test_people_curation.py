@@ -1,6 +1,5 @@
 """Unit and HTTP integration tests for in-CMS People curation (compare, merge, guarded retire, art-need filters)."""
 
-import base64
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -9,14 +8,9 @@ from unittest import TestCase
 from urllib.error import HTTPError
 from urllib.request import Request as UrlRequest, urlopen
 
-from concepts import ConceptStore
+from test_concepts import StudioListing
 from library import Library
 from server import Workspace, make_server
-
-PNG_1X1 = base64.b64encode(
-    base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=")
-).decode("ascii")
-
 
 class PeopleCurationTests(TestCase):
     def setUp(self):
@@ -120,7 +114,7 @@ manifest_path.write_text(json.dumps(manifest, indent=2) + "\\n")
             self.library,
             self.root / "links.json",
             self.merges,
-            ConceptStore(self.root / "concepts"),
+            StudioListing().store(),
         )
         self.server = make_server("127.0.0.1", 0, self.workspace)
         self.server.RequestHandlerClass.log_message = lambda *_args: None
@@ -147,11 +141,9 @@ manifest_path.write_text(json.dumps(manifest, indent=2) + "\\n")
                 err.close()
 
     def test_catalog_enriches_people_with_art_need_and_pack_usage_counts(self):
-        cand = self.workspace.concept_action("npc-010", "candidates", {
-            "batch": "b1", "name": "front", "filename": "front.png", "image": PNG_1X1,
-            "details": {"prompt": "Royal portrait", "seed": 1},
-        })
-        self.workspace.concept_action("npc-010", "approve", {"candidate": cand["id"], "view": "front"})
+        studio = self.workspace.concept_store.fetch
+        cand = studio.submit("npc-010", "front")
+        studio.approve("npc-010", cand)
 
         status, overview = self._request("GET", "/api/catalog")
         self.assertEqual(status, 200)
@@ -164,11 +156,9 @@ manifest_path.write_text(json.dumps(manifest, indent=2) + "\\n")
 
     def test_compare_and_merge_surfaces_concept_conflicts_and_updates_chart(self):
         for npc in ("npc-010", "npc-020"):
-            cand = self.workspace.concept_action(npc, "candidates", {
-                "batch": "b1", "name": "front", "filename": "front.png", "image": PNG_1X1,
-                "details": {"prompt": f"Portrait {npc}", "seed": 1},
-            })
-            self.workspace.concept_action(npc, "approve", {"candidate": cand["id"], "view": "front"})
+            studio = self.workspace.concept_store.fetch
+            cand = studio.submit(npc, "front")
+            studio.approve(npc, cand)
 
         status, compared = self._request("POST", "/api/people/compare", {"ids": ["npc-010", "npc-020"]})
         self.assertEqual(status, 200)
@@ -350,12 +340,10 @@ manifest_path.write_text(json.dumps(manifest, indent=2) + "\\n")
             "races": [{"id": "breton", "townspeople": {"male": [385], "female": [453]}}],
         })
 
-        # Approve a front concept for npc-076 in ConceptStore.
-        cand = self.workspace.concept_action("npc-076", "candidates", {
-            "batch": "b1", "name": "front", "filename": "front.png", "image": PNG_1X1,
-            "details": {"prompt": "Guildmaster portrait", "seed": 1},
-        })
-        self.workspace.concept_action("npc-076", "approve", {"candidate": cand["id"], "view": "front"})
+        # Approve a front concept for npc-076 in Studio.
+        studio = self.workspace.concept_store.fetch
+        cand = studio.submit("npc-076", "front")
+        studio.approve("npc-076", cand)
 
         status, overview = self._request("GET", "/api/catalog")
         self.assertEqual(status, 200)
@@ -371,7 +359,7 @@ manifest_path.write_text(json.dumps(manifest, indent=2) + "\\n")
         self.assertEqual(by_id["npc-076"]["curation"]["castIds"], ["oswin-harrowgate"])
         self.assertEqual(by_id["npc-076"]["curation"]["castCount"], 1)
         self.assertTrue(by_id["npc-076"]["curation"]["hasApprovedConcept"])
-        self.assertEqual(by_id["npc-076"]["conceptPreview"], cand["url"])
+        self.assertEqual(by_id["npc-076"]["conceptPreview"], "/api/v1/p/test/concept-images/%d.png" % cand)
 
         # Guarded retire warnings also recognize enemy, wandering, and faction-linked cast usage.
         for npc_id, expected_token in [
@@ -384,7 +372,7 @@ manifest_path.write_text(json.dumps(manifest, indent=2) + "\\n")
             self.assertTrue(refs["requiresConfirmation"])
             self.assertTrue(any(expected_token in w for w in refs["warnings"]), refs["warnings"])
         _, refs76 = self._request("GET", "/api/people/npc-076/references")
-        self.assertEqual(refs76["conceptPreview"], cand["url"])
+        self.assertEqual(refs76["conceptPreview"], "/api/v1/p/test/concept-images/%d.png" % cand)
 
     def test_factions_json_quest_bindings_office_lines_and_faction_sprites_count_as_usage(self):
         manifest = json.loads((self.library.npcs / "manifest.json").read_text(encoding="utf-8"))

@@ -62,47 +62,22 @@ Studio's pipelines tab. **Stage assets** on a character stage opens its locally 
 ## Concept art
 
 Use the [people concept recipes](../tools/people/concept/README.md) to prepare classic reference sheets, write
-costume briefs, and generate front or back candidates.
+costume briefs, and generate front, side and back candidates.
 
-Open **Concept art** from a people or creature record. You can drag and drop ComfyUI PNG/JPEG/WebP renders directly into the upload dropzone on that page (ComfyUI `prompt`, `seed`, `model`, `sampler`, and LoRA metadata are extracted automatically from PNG chunks, with editable fields and optional immediate `front`/`left`/`right`/`back` approval). Candidates are grouped by batch. Open one to inspect the original
-image and its generation details, then choose **Approve as front**, **Approve as left**, **Approve as right**, or **Approve as back**. Each view has one
-approval. The character page uses the front as its canonical depiction. All four approvals appear on the concept
-art page. Previous candidates remain available.
+Concept art is Studio's: submit, compare and approve candidates in Studio's **Concepts** tab, which **Concept art** on
+a people or creature record opens for that character. Each view (front, left, right, back) has one approval, and the
+character page uses the front as its canonical depiction. Studio files art under the character's current id, and the
+pages still show art filed under an earlier id until a new approval replaces it.
 
-Submit existing local generation outputs with `python3 authoring/cms/concept_cli.py add npc-381 batch.json` (each candidate may include `"approve": "front" | "left" | "right" | "back"`), or upload a single image directly without writing a manifest:
-
-```sh
-python3 authoring/cms/concept_cli.py upload npc-381 front.png --batch turnaround --approve front
-python3 authoring/cms/concept_cli.py approve npc-381 front-a --view left
-```
-
-The manifest uses a batch name and distinct candidate names within that batch. Paths are relative to the manifest.
-
-```json
-{
-  "batch": "tunic-study",
-  "defaults": { "model": "local-model", "steps": 25 },
-  "candidates": [
-    { "image": "front-a.png", "prompt": "Exact generation prompt", "seed": 8031, "approve": "front" },
-    { "image": "left-a.png", "prompt": "Exact left profile prompt", "seed": 8032, "approve": "left" }
-  ]
-}
-```
-
-Use `null` if the generator supplies no seed. Other fields, including negative prompts, samplers, and graph settings,
-are saved with the candidate. Re-running the same submission keeps its existing candidate ID. The `approved`
-command defaults to `front` (`--view front|left|right|back`) and returns the selected image's generation metadata. Pass `--image` to save
-its original bytes for downstream work.
+From a shell, `studio concept` submits and fetches the same art. A manifest names a batch, shared `defaults`, and
+candidates with their image (relative to the manifest), exact prompt, seed (`null` when the generator reports none)
+and an optional `approve` view:
 
 ```sh
-python3 authoring/cms/concept_cli.py approved npc-381 --image /tmp/npc-381-front.png
-python3 authoring/cms/concept_cli.py approved npc-381 --view left --image /tmp/npc-381-left.png
-python3 authoring/cms/concept_cli.py approved npc-381 --view right --image /tmp/npc-381-right.png
-python3 authoring/cms/concept_cli.py approved npc-381 --view back --image /tmp/npc-381-back.png
+studio concept add npc-381 batch.json --project rusty-dagger
+studio concept upload npc-381 front.png --batch turnaround --approve front --project rusty-dagger
+studio concept approved npc-381 --view back --image /tmp/npc-381-back.png --project rusty-dagger
 ```
-
-Pass `--url` before the command when accessing the CMS from another machine.
-Images and approvals live under `local/authoring/concepts/` on the CMS host.
 
 ## Game data (`daggerfall.people`)
 
@@ -150,12 +125,12 @@ never reach Studio's page. Follow [ConceptsPage.tsx](web/src/pages/ConceptsPage.
    and their browser mounts in [library.py](library.py); `/api/mounts` lists the mounts for the client.
 4. Add only page-specific styles to [style.css](web/style.css), inside the root block. Open the route directly and through
    its parent link, then exercise its normal actions. Test writes against scratch paths: run the server on a loopback port
-   with `--links` and `--concept-root` (and `--npc-root`/`--npc-merges` for merges, `--people-pack` for game
+   with `--links` (and `--npc-root`/`--npc-merges` for merges, `--people-pack` for game
    data) pointing at copies, and drive it with the CLIs' `--url`.
 
 ```sh
 scratch=$(mktemp -d)
-python3 authoring/cms/server.py --port 8790 --links "$scratch/links.json" --concept-root "$scratch/concepts"
+python3 authoring/cms/server.py --port 8790 --links "$scratch/links.json"
 ```
 
 Run the CMS checks when changing code:

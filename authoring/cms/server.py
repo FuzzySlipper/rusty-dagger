@@ -21,10 +21,8 @@ import blocks as blocks_module
 from blocks import WorldBlocksStore
 import catalog as catalog_module
 from catalog import CatalogStore
-import concepts as concepts_module
-from concepts import MEDIA, ConceptStore
 from library import (
-    CMS, DEFAULT_CONCEPTS, DEFAULT_MERGES, DEFAULT_NPCS, PLUGIN_MOUNT, REPO, Library, read_json,
+    CMS, DEFAULT_MERGES, DEFAULT_NPCS, PLUGIN_MOUNT, REPO, Library, read_json,
 )
 import locations as locations_module
 from locations import LocationsStore
@@ -41,6 +39,7 @@ from people_pack import PeoplePackStore
 from pipelines import STAGES, stage_row
 from review_media import stage_assets, stage_info
 from router import Response, Router
+from studio_concepts import StudioConcepts
 
 WEB = CMS / "web"
 
@@ -109,20 +108,6 @@ class Workspace:
                 subject, aliases = resolved
                 stages[subject["id"]] = self.concept_store.stage(subject["id"], aliases) | subject
         return list(stages.values())
-
-    def concept_action(self, key, action, body):
-        resolved = self.concept_subject(self.catalog(), key)
-        if not resolved:
-            raise ValueError("Unknown character.")
-        subject, aliases = resolved
-        id = subject["id"]
-        if action == "candidates":
-            return self.concept_store.submit(id, body, aliases=aliases)
-        if not isinstance(body, dict):
-            raise ValueError("Choose one candidate to approve.")
-        if action == "unapprove":
-            return self.concept_store.unapprove(id, aliases, body.get("view")) | subject
-        return self.concept_store.approve(id, aliases, body.get("candidate"), body.get("view", "front")) | subject
 
     def review_aliases(self):
         """Every earlier id Studio should file a review or concept under its current one: the catalog's record aliases
@@ -225,7 +210,7 @@ def create_router(workspace: Workspace) -> Router:
     router.get("/health", lambda _req: {"service": "Rusty Dagger Authoring"})
     router.get("/api/workspace/status", lambda _req: workspace.authoring_git_status())
     router.get("/api/review-aliases", lambda _req: workspace.review_aliases())
-    router.get("/api/mounts", lambda _req: {"mounts": [*workspace.library.mounts, MEDIA]})
+    router.get("/api/mounts", lambda _req: {"mounts": [*workspace.library.mounts]})
 
     def npc_chart_html(_req):
         page = (workspace.library.npcs / "index.html").read_text(encoding="utf-8")
@@ -241,7 +226,6 @@ def create_router(workspace: Workspace) -> Router:
     router.get("/media/npc/filter.js", npc_chart_script)
 
     catalog_module.register_routes(router, workspace)
-    concepts_module.register_routes(router, workspace)
     people_pack_module.register_routes(router, workspace)
     actors_catalog_module.register_routes(router, workspace)
     people_curation_module.register_routes(router, workspace)
@@ -277,8 +261,6 @@ class Handler(SimpleHTTPRequestHandler):
     def translate_path(self, path):
         path = unquote(urlsplit(path).path)
         mounts = dict(self.workspace.library.mounts)
-        if self.workspace.concept_store is not None:
-            mounts[MEDIA] = self.workspace.concept_store.images
         for mount, roots in mounts.items():
             if path.startswith(mount):
                 rel = path.removeprefix(mount)
@@ -396,7 +378,8 @@ def main():
     parser.add_argument("--npc-root", type=Path, default=DEFAULT_NPCS)
     parser.add_argument("--npc-merges", type=Path, default=DEFAULT_MERGES)
     parser.add_argument("--links", type=Path, default=CMS / "links.json")
-    parser.add_argument("--concept-root", type=Path, default=DEFAULT_CONCEPTS)
+    parser.add_argument("--studio-api", default=os.getenv("ASSET_STUDIO_API"),
+                        help="the project's Studio API, whose concept art the pages show; Studio passes it to its sidecar")
     parser.add_argument("--characters", type=Path, default=os.getenv("DAGGER_CHAR_ROOT"),
                         help="override the repo-local character stage root")
     parser.add_argument("--people-pack", type=Path, default=None,
@@ -415,7 +398,7 @@ def main():
         library,
         args.links.resolve(),
         args.npc_merges.resolve(),
-        ConceptStore(args.concept_root.resolve()),
+        StudioConcepts(args.studio_api) if args.studio_api else None,
     )
     build = PluginBuild(WEB)
     build.start()

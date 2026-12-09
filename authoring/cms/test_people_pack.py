@@ -1,6 +1,5 @@
 """Unit and HTTP integration tests for daggerfall.people CMS integration."""
 
-import base64
 import json
 from pathlib import Path
 import shutil
@@ -13,16 +12,11 @@ from urllib.error import HTTPError
 from urllib.request import Request as UrlRequest, urlopen
 
 from base_pack import read_section as read_base_section
-from concepts import ConceptStore
+from test_concepts import StudioListing
 from library import REPO, Library
 from packs import ValidationError
 from people_pack import PeoplePackStore
 from server import Workspace, make_server
-
-PNG_1X1 = base64.b64encode(
-    base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=")
-).decode("ascii")
-
 
 class PeoplePackTests(TestCase):
     def setUp(self):
@@ -169,7 +163,7 @@ class PeoplePackTests(TestCase):
             self.library,
             self.root / "links.json",
             self.root / "merges.json",
-            ConceptStore(self.root / "concepts"),
+            StudioListing().store(),
         )
 
     def _write(self, path: Path, value):
@@ -187,11 +181,9 @@ class PeoplePackTests(TestCase):
         self.assertEqual(gothryd["usage"]["slotCount"], 1)
 
         # Approve a front concept on npc-010 -> needsConceptArt flips to False.
-        cand = self.workspace.concept_action("npc-010", "candidates", {
-            "batch": "b1", "name": "front", "filename": "front.png", "image": PNG_1X1,
-            "details": {"prompt": "Royal portrait", "seed": 7},
-        })
-        self.workspace.concept_action("npc-010", "approve", {"candidate": cand["id"], "view": "front"})
+        studio = self.workspace.concept_store.fetch
+        cand = studio.submit("npc-010", "front")
+        studio.approve("npc-010", cand)
         gothryd_after = self.workspace.people_pack.get_cast("king-gothryd", self.workspace.catalog(), self.workspace.concept_store)
         self.assertFalse(gothryd_after["needsConceptArt"])
         self.assertIsNotNone(gothryd_after["art"]["conceptUrl"])
@@ -608,7 +600,7 @@ class PeoplePackTests(TestCase):
             },
         })
 
-        ws = Workspace(lib, root / "links.json", root / "merges.json", ConceptStore(root / "c"))
+        ws = Workspace(lib, root / "links.json", root / "merges.json", StudioListing().store())
         return ws, lib, base_dir
 
     def test_cast_look_is_its_art_record_and_the_look_picker_writes_it(self):

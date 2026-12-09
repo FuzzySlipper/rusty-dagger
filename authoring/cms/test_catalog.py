@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 
 from catalog import ASSETS, CATEGORIES, Catalog, category_of, model_category
-from concepts import ConceptStore
+from test_concepts import StudioListing
 from library import MODEL_CATEGORIES, Library, read_json
 from server import Workspace
 
@@ -187,17 +187,14 @@ class CatalogTests(TestCase):
         image = self.library.npcs / "art/villager.png"
         image.parent.mkdir()
         image.touch()
-        self.workspace.concept_store = ConceptStore(self.root / "concepts")
-        candidate = self.workspace.concept_action("npc-381", "candidates", {
-            "name": "Front", "batch": "Outfit", "filename": "front.png",
-            "image": "iVBORw0KGgo=", "details": {"prompt": "A tunic", "seed": 1},
-        })
+        studio = StudioListing()
+        studio.approve("npc-381", studio.submit("npc-381", "Front"))
+        self.workspace.concept_store = studio.store()
 
         stage = self.workspace.concept_stage("381-A")
-        approved = self.workspace.concept_action("npc-381", "approve", {"candidate": candidate["id"]})
-        for response in (stage, approved):
-            self.assertEqual(response["classic"], "/media/npc/art/villager.png")
-            self.assertEqual(response["classicUrl"], "/media/npc/npc-381/index.html")
+        self.assertEqual(stage["approved"]["name"], "Front")
+        self.assertEqual(stage["classic"], "/media/npc/art/villager.png")
+        self.assertEqual(stage["classicUrl"], "/media/npc/npc-381/index.html")
 
     def test_saves_explicit_choice_from_an_attached_pipeline(self):
         choice = {"pipeline": "381-A", "path": "01-concept/approved/front.png"}

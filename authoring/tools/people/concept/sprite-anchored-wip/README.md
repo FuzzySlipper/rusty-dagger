@@ -64,7 +64,7 @@ The same graph is also available as a 1-click stock-ComfyUI browser workflow in 
 Once a front concept is approved, generate all four aligned orthographic views (`Front | Right Profile | Left Profile | Back`) in one pass with **`turnaround_4view_ph3.py`**:
 1. Runs **MiniMax H3 Image (`p-h3-image_w4a8`)** at `4096×1536` (`4 × 1024×1536` columns, ~`12 s`/sheet warm on RTX 5090), solving both 90° profiles and the 180° back together so hand orientation, cape length, and asymmetric props agree across all four views.
 2. Auto-slices the sheet into four baseline- and height-aligned `832×1216` views (`front`, `right`, `left`, `back`).
-3. Polishes all four views with a light **Krea2-Turbo New B** pass (`--krea-denoise 0.22`, `--krea-style painterly-vivid`, ~`4.8 s`/view) to restore crisp gouache brushwork and warm-umber ink contours without shifting silhouette or geometry, and writes a ready-to-submit `s{i}/batch.json` with per-view `"approve": view` so `concept_cli.py add <id> <dir>/s{i}/batch.json` uploads and approves all 4 directions (`front`, `right`, `left`, `back`, replacing the empty-handed front with the turnaround front) in one command.
+3. Polishes all four views with a light **Krea2-Turbo New B** pass (`--krea-denoise 0.22`, `--krea-style painterly-vivid`, ~`4.8 s`/view) to restore crisp gouache brushwork and warm-umber ink contours without shifting silhouette or geometry, and writes a ready-to-submit `s{i}/batch.json` with per-view `"approve": view` so `studio concept add <id> <dir>/s{i}/batch.json --project rusty-dagger` uploads and approves all 4 directions (`front`, `right`, `left`, `back`, replacing the empty-handed front with the turnaround front) in one command.
 
 ```sh
 # Empty-handed animated turnaround
@@ -91,15 +91,15 @@ Use **MiniMax H3 Image (`p-h3-image_w4a8`)** directly from the approved `front.p
 - Generate 6 seeds and inspect the automatic 2× hand zooms (`back_sheet.jpg`). Validated on `128` (`ph3v2-back-s5.png`).
 
 ```sh
-python3 authoring/cms/concept_cli.py approved mobile-128 --image /tmp/mobile-128-front.png
+studio concept approved mobile-128 --image /tmp/mobile-128-front.png --project rusty-dagger
 python3 authoring/tools/people/concept/back_ph3.py \
   --front /tmp/mobile-128-front.png \
   --extra "The short teal hood covers the back of his head with no cape." \
   --out local/art/generated/studies/people-concept/128-back
 ```
 
-Submit the back candidates to the same [CMS concept stage](../../../../cms/README.md#concept-art) and select
-**Approve as back**. Retrieve it with `concept_cli.py approved mobile-128 --view back`. The same single-stage MiniMax H3 back-view graph is also exported as a 1-click browser workflow in [`ui-workflows/rusty-concept-back-ph3.json`](ui-workflows/rusty-concept-back-ph3.json) — and for weapon-in-hand or asymmetric props where an explicit 90° side profile helps MiniMax H3 orient hands correctly from behind, use the 3-view `2496×1216` sheet workflow [`ui-workflows/rusty-concept-turnaround-3view-ph3.json`](ui-workflows/rusty-concept-turnaround-3view-ph3.json) (both saved in the `gpu-lab` ComfyUI sidebar).
+Submit the back candidates to [Studio's concepts](../../../../cms/README.md#concept-art) and approve one as
+**back**. Retrieve it with `studio concept approved mobile-128 --view back --project rusty-dagger`. The same single-stage MiniMax H3 back-view graph is also exported as a 1-click browser workflow in [`ui-workflows/rusty-concept-back-ph3.json`](ui-workflows/rusty-concept-back-ph3.json) — and for weapon-in-hand or asymmetric props where an explicit 90° side profile helps MiniMax H3 orient hands correctly from behind, use the 3-view `2496×1216` sheet workflow [`ui-workflows/rusty-concept-turnaround-3view-ph3.json`](ui-workflows/rusty-concept-turnaround-3view-ph3.json) (both saved in the `gpu-lab` ComfyUI sidebar).
 
 ## Earlier History (2026-11-08)
 

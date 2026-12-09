@@ -67,9 +67,9 @@ on the authoring host.
    Seed 1 matches her approved design.
 
 4. **Submit and review.** Compare the candidates against the classic sheet for garments, colours, patterns, hood,
-   belt, pouch and footwear. Use the [CMS concept stage](../../../cms/README.md#concept-art) to submit candidates
-   with their actual prompt, seed, and saved workflow graph. Use the CMS ID for the submission, such as
-   `npc-456` for brief ID `456`. Download the selected image with `concept_cli.py approved` for the back view
+   belt, pouch and footwear. Submit candidates to [Studio's concepts](../../../cms/README.md#concept-art)
+   with their actual prompt, seed, and saved workflow graph. Use the character's ID for the submission, such as
+   `npc-456` for brief ID `456`. Download the selected image with `studio concept approved` for the back view
    or scaffold.
 
 What comes next (back painting, pair check, scaffold, orbit) is the character route on the wiki: `rusty-dagger/splat-characters`.

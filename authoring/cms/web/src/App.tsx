@@ -9,7 +9,6 @@ import { OverviewPage } from './pages/OverviewPage';
 import { AssetListingPage } from './pages/AssetListingPage';
 import { CharacterPage } from './pages/CharacterPage';
 import { AssetDetailPage } from './pages/AssetDetailPage';
-import { ConceptsPage } from './pages/ConceptsPage';
 import { PipelinePage } from './pages/PipelinePage';
 import { StageReviewPage } from './pages/StageReviewPage';
 import { SearchPage } from './pages/SearchPage';
@@ -42,8 +41,6 @@ function renderRoute(route: Route) {
       return <AssetListingPage category={route.category} />;
     case 'character':
       return <CharacterPage id={route.id} />;
-    case 'concepts':
-      return <ConceptsPage id={route.id} />;
     case 'asset':
       return <AssetDetailPage id={route.id} />;
     case 'pipeline':
