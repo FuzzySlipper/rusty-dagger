@@ -766,20 +766,6 @@ export interface BlockSlotsResponse {
   };
 }
 
-export interface StageAssetItem {
-  id: string;
-  name: string;
-  url: string;
-  media: 'image' | 'video' | 'model';
-}
-
-export interface StageReviewDetail {
-  pipeline: string;
-  character: string;
-  stage: StageRow;
-  assets: StageAssetItem[];
-}
-
 export interface ValidationIssue {
   field: string;
   message: string;

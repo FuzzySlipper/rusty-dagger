@@ -5,7 +5,6 @@ export type Route =
   | { page: 'listing'; category: AssetCategory }
   | { page: 'character'; id: string }
   | { page: 'asset'; id: string }
-  | { page: 'review'; id: string; stage: string }
   | { page: 'search'; term: string }
   | { page: 'actors'; kind?: 'template' | 'spec'; id?: string }
   | { page: 'cast'; id?: string }
@@ -80,7 +79,6 @@ export function go(href: string): void {
 export const pageUrl = (page: string): string => link(page);
 export const subjectUrl = (id: string): string => link(`character/${encodeKey(id)}`);
 export const assetUrl = (id: string): string => link(`asset/${encodeKey(id)}`);
-export const stageUrl = (id: string, stage: string): string => link(`review/${encodeKey(id)}/${encodeKey(stage)}`);
 export const searchUrl = (term: string): string => link(`search/${encodeKey(term)}`);
 export const actorsUrl = (): string => link('actors');
 export const actorTemplateUrl = (id: string): string => link(`actors/template/${encodeKey(id)}`);
@@ -141,7 +139,6 @@ export function parseView(view: string): Route {
 
   if (page === 'character' && id) return { page: 'character', id };
   if (page === 'asset' && id) return { page: 'asset', id };
-  if (page === 'review' && id && stage) return { page: 'review', id, stage };
   if (page === 'search' && id) return { page: 'search', term: id };
   if (page === 'actors') {
     if ((id === 'template' || id === 'spec') && stage) return { page: 'actors', kind: id, id: stage };
@@ -212,8 +209,6 @@ export function activeSection(
     case 'character':
     case 'asset':
       return categoryOf(route.id) ?? 'overview';
-    case 'review':
-      return 'splats';
     case 'actors':
       return 'actors';
     case 'cast':

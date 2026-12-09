@@ -9,7 +9,6 @@ import { OverviewPage } from './pages/OverviewPage';
 import { AssetListingPage } from './pages/AssetListingPage';
 import { CharacterPage } from './pages/CharacterPage';
 import { AssetDetailPage } from './pages/AssetDetailPage';
-import { StageReviewPage } from './pages/StageReviewPage';
 import { SearchPage } from './pages/SearchPage';
 import { ActorsPage } from './pages/ActorsPage';
 import { CastPage } from './pages/CastPage';
@@ -42,8 +41,6 @@ function renderRoute(route: Route) {
       return <CharacterPage id={route.id} />;
     case 'asset':
       return <AssetDetailPage id={route.id} />;
-    case 'review':
-      return <StageReviewPage pipeline={route.id} stage={route.stage} />;
     case 'search':
       return <SearchPage term={route.term} />;
     case 'actors':

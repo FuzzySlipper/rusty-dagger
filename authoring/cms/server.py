@@ -36,8 +36,6 @@ from packs import PackStore
 import people_curation as people_curation_module
 import people_pack as people_pack_module
 from people_pack import PeoplePackStore
-from pipelines import STAGES, stage_row
-from review_media import stage_assets, stage_info
 from router import Response, Router
 from studio_concepts import StudioConcepts
 
@@ -135,17 +133,6 @@ class Workspace:
             "peoplePack": self.people_pack.summary_counts(catalog, self.concept_store),
             "worldBlocks": self.world_blocks.summary_counts(),
             "locations": self.locations.summary_counts(),
-        }
-
-    def stage_review(self, pipeline, stage):
-        info = stage_info(self.library, pipeline, stage)
-        if not info:
-            return None
-        character, state = info
-        return {
-            "pipeline": pipeline, "character": character.get("name", pipeline),
-            "stage": stage_row(stage, STAGES[stage], state),
-            "assets": stage_assets(self.library, pipeline, stage, state),
         }
 
     def update_links(self, key, body):

@@ -1,7 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { apiRequest, isAbortError } from '../api';
-import { actorSpecUrl, actorTemplateUrl, blocksUrl, castUrl, conceptsUrl, encodeKey, go, hubUrl, pageUrl, spawnerUrl, splatsUrl, stageUrl, subjectUrl } from '../router';
+import { actorSpecUrl, actorTemplateUrl, blocksUrl, castUrl, conceptsUrl, encodeKey, go, hubUrl, pageUrl, spawnerUrl, pipelineUrl, splatsUrl, subjectUrl } from '../router';
 import { useApp } from '../state';
 import { ASSET_LABELS, type CharacterDetail, type LinkChoice, type PipelineDetail } from '../types';
 import { ArtDataCard, ArtDataChip } from '../components/ArtDataLink';
@@ -29,7 +29,7 @@ export function StageTable({ pipeline }: { pipeline: PipelineDetail }) {
               </td>
               <td>{[row.selection.join(', '), row.note].filter(Boolean).join(' · ')}</td>
               <td>
-                <a href={stageUrl(pipeline.id, row.id)}>Stage assets</a>
+                <a href={pipelineUrl(pipeline.id)}>Stage assets</a>
               </td>
             </tr>
           ))}

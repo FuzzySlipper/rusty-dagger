@@ -57,10 +57,9 @@ viewer its `.rstatmsh` loader ([studioMeshLoader.ts](web/src/viewer/studioMeshLo
 game does with refreshed art on. The splat pipelines, Patch's review
 batches and the feed are Studio's own tabs for the project.
 
-Ratings, marks and notes are Studio's: rate, mark and annotate an asset in Studio's catalog. A character's stages and their
-decisions are in Studio's pipelines tab, which every pipeline link here opens at that character. **Stage assets** on a
-character stage opens its locally filed images and clips. Set
-`DAGGER_CHAR_ROOT` to use a different character stage root.
+Ratings, marks and notes are Studio's: rate, mark and annotate an asset in Studio's catalog. A character's stages, their
+filed images and clips, and their decisions are in Studio's pipelines tab, which every pipeline link here opens at that
+character. Set `DAGGER_CHAR_ROOT` to use a different character stage root.
 
 ## Concept art
 

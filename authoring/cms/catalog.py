@@ -538,7 +538,7 @@ class CatalogStore:
 
 
 def register_routes(router, workspace):
-    """Register asset catalog, character, pipeline, stage-review, and NPC merge routes."""
+    """Register asset catalog, character and NPC merge routes."""
 
     def get_character(req):
         subject = workspace.character(req.params["key"])
@@ -546,15 +546,8 @@ def register_routes(router, workspace):
             raise NotFoundError("Character not found.")
         return subject
 
-    def get_stage_review(req):
-        review = workspace.stage_review(req.params["pipeline"], req.params["stage"])
-        if review is None:
-            raise NotFoundError("Stage not found.")
-        return review
-
     router.get("/api/catalog", lambda _req: workspace.overview())
     router.get("/api/art-records", lambda req: {"records": workspace.catalog_store.records_for_art(req.arg("path", ""))})
     router.get("/api/characters/{key}", get_character)
     router.post("/api/characters/{key}/links", lambda req: workspace.update_links(req.params["key"], req.json()))
-    router.get("/api/stage-review/{pipeline}/{stage:path}", get_stage_review)
     router.post("/api/npcs/merge", lambda req: workspace.merge_npcs(req.json()))

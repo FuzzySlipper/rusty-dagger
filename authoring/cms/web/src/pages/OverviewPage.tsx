@@ -1,6 +1,6 @@
 import { ASSET_LABELS, ASSET_PAGES } from '../types';
 import { serverUrl } from '../api';
-import { barksUrl, blocksUrl, castUrl, conceptsUrl, hubUrl, locationsUrl, pageUrl, pipelineUrl, spawnerUrl, stageUrl, worldBlocksUrl } from '../router';
+import { barksUrl, blocksUrl, castUrl, conceptsUrl, hubUrl, locationsUrl, pageUrl, pipelineUrl, spawnerUrl, worldBlocksUrl } from '../router';
 import { useApp } from '../state';
 import { Chip, Empty, PageHeading } from '../components/ui';
 
@@ -158,7 +158,7 @@ export function OverviewPage() {
                     </td>
                     <td>{row.note}</td>
                     <td>
-                      <a href={stageUrl(row.pipeline, row.id)}>Stage assets</a>
+                      <a href={pipelineUrl(row.pipeline)}>Stage assets</a>
                     </td>
                   </tr>
                 ))}
