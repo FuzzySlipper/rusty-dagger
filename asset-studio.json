@@ -14,6 +14,7 @@
   },
   "catalog": {
     "enforceFullCoverage": true,
+    "ignore": ["pack.json", "payload.json", "first-person/daggerfall.held.json"],
     "categories": [
       {"id": "weapons", "label": "Held weapons", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/first-person/weapons"},
       {"id": "mounts", "label": "Mounts (first person)", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/first-person/mounts"},
