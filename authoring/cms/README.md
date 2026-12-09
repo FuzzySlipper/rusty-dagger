@@ -52,7 +52,9 @@ The art pack's own files are Studio's catalog: every directory of `daggerfall.ar
 [asset-studio.json](../../asset-studio.json), and Studio reports any file none claims. A record's **Refreshed art** opens
 the files it draws there, and Studio's asset view shows this plugin's inspector beside them: the records that draw the file,
 with the classic picture swiped against a refreshed one. Flora records set the sprite beside the mesh render, using the
-viewer elements the Studio page defines (`<as-image-compare>`, `<as-splat-viewer>`). The splat pipelines, Patch's review
+viewer elements the Studio page defines (`<as-image-compare>`, `<as-splat-viewer>`). The plugin gives Studio's mesh
+viewer its `.rstatmsh` loader ([studioMeshLoader.ts](web/src/viewer/studioMeshLoader.ts)), which textures each slot as the
+game does with refreshed art on. The splat pipelines, Patch's review
 batches and the feed are Studio's own tabs for the project.
 
 Ratings, marks and notes are Studio's: rate, mark and annotate an asset in Studio's catalog. A character's stages and their

@@ -40,6 +40,15 @@ function followPluginLink(event: MouseEvent) {
   showView(view);
 }
 
+/**
+ * Mesh formats Studio's `<as-mesh-viewer>` draws through this plugin, in the catalog and anywhere else. Studio imports
+ * this module on every page, so the loader and its Three.js arrive with the first mesh.
+ */
+export const meshLoaders = {
+  '.rstatmsh': async (url: string, context: Parameters<typeof import('./viewer/studioMeshLoader').loadRstatmsh>[1]) =>
+    (await import('./viewer/studioMeshLoader')).loadRstatmsh(url, context),
+};
+
 /** Studio's `tab` slot: the whole authoring workspace. */
 export async function mount(container: HTMLElement, ctx: StudioPluginContext) {
   const root = await attach(container, ctx, ctx.route, 'dagger-cms');
