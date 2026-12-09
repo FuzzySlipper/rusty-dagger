@@ -18,15 +18,15 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <paramref name="DiffuseWrap"/> past the terminator, so a torch beside a painted face shades it softly instead of
 /// cutting it in half with black. A character with a hybrid body (its splats over a skinned base mesh that fills what
 /// they leave open and casts the shadow) draws it as <paramref name="Hybrid"/> says. These looks are the gsplat enemies'
-/// too. people.splat-look, people.splat-shadow, people.splat-floor, people.splat-hybrid, people.splat-pace and people.splat-blinks change them
+/// too, and a spectre's splat body is drawn spectral as <paramref name="Spectral"/> says. people.splat-look, people.splat-shadow, people.splat-floor, people.splat-hybrid, people.splat-pace and people.splat-blinks change them
 /// for a run.
 /// </summary>
 internal sealed record DaggerfallSplatPeopleTuning(uint PixelGrid, float PixelCoverage, bool OwnPalette, float PoseRate, float LightFloor,
     float CrossfadeSeconds, SplatShadowCaster ShadowCaster, bool SkirtsSlow, float GaitJitter, SplatBlinks Blinks, float DiffuseWrap = 0F,
-    DaggerfallSplatHybridTuning? Hybrid = null)
+    DaggerfallSplatHybridTuning? Hybrid = null, DaggerfallSplatSpectralTuning? Spectral = null)
 {
     internal static DaggerfallSplatPeopleTuning Default { get; } = new(3, .5F, false, 0F, .15F, .25F, SplatShadowCaster.Ellipsoids, SkirtsSlow: true, GaitJitter: .06F,
-        Blinks: new(2F, 6F, .04F, .07F, .06F), DiffuseWrap: .6F, Hybrid: DaggerfallSplatHybridTuning.Default);
+        Blinks: new(2F, 6F, .04F, .07F, .06F), DiffuseWrap: .6F, Hybrid: DaggerfallSplatHybridTuning.Default, Spectral: DaggerfallSplatSpectralTuning.Default);
 
     /// <summary>How a character's plain splat body is finished.</summary>
     internal DaggerfallSplatLook Look => new(PixelGrid, PixelCoverage, OwnPalette, PoseRate, LightFloor, ShadowCaster, DiffuseWrap);
@@ -63,12 +63,13 @@ internal sealed record DaggerfallSplatPeopleTuning(uint PixelGrid, float PixelCo
     {
         if (PixelGrid > 16 || !(PixelCoverage is > 0 and <= 1) || OwnPalette && PixelGrid == 0 || !float.IsFinite(PoseRate) || PoseRate < 0
             || !(LightFloor is >= 0 and <= 1) || !float.IsFinite(CrossfadeSeconds) || CrossfadeSeconds < 0 || !(GaitJitter is >= 0 and < .5F)
-            || !(DiffuseWrap is >= 0 and <= 1) || Hybrid is null)
+            || !(DiffuseWrap is >= 0 and <= 1) || Hybrid is null || Spectral is null)
             throw new ArgumentException($"The gsplat people draw on a pixel grid of 0 to 16, a coverage above 0 to 1, their own palette only on a grid, " +
                 $"a pose rate and crossfade of 0 or more, a light floor of 0 to 1, a gait jitter of 0 to under 0.5, a diffuse wrap of 0 to 1 and " +
-                $"a hybrid look, not {this}.");
+                $"a hybrid and a spectral look, not {this}.");
         Blinks.Validate();
         Hybrid.Validate();
+        Spectral.Validate();
         return this;
     }
 
@@ -80,7 +81,7 @@ internal sealed record DaggerfallSplatPeopleTuning(uint PixelGrid, float PixelCo
         Slow(e.GetProperty("skirtedPace").GetString()!) ?? throw new ArgumentException(
             $"Long-skirted gsplat people walk slow or clip, not '{e.GetProperty("skirtedPace").GetString()}'."),
         e.GetProperty("gaitJitter").GetSingle(), ReadBlinks(e.GetProperty("blinks")), e.GetProperty("diffuseWrap").GetSingle(),
-        DaggerfallSplatHybridTuning.Read(e.GetProperty("hybrid"))).Validate();
+        DaggerfallSplatHybridTuning.Read(e.GetProperty("hybrid")), DaggerfallSplatSpectralTuning.Read(e.GetProperty("spectral"))).Validate();
 
     private static SplatBlinks ReadBlinks(JsonElement e)
     {
@@ -117,6 +118,32 @@ internal sealed record DaggerfallSplatHybridTuning(bool Bodies, uint PixelGrid, 
     internal static DaggerfallSplatHybridTuning Read(JsonElement e) => new(e.GetProperty("bodies").GetBoolean(), e.GetProperty("pixelGrid").GetUInt32(),
         e.GetProperty("lightFloor").GetSingle(), e.GetProperty("surfaceBias").GetSingle(), e.GetProperty("closeNear").GetSingle(),
         e.GetProperty("closeFar").GetSingle(), e.GetProperty("closeBias").GetSingle(), e.GetProperty("material").GetBoolean());
+}
+
+/// <summary>
+/// How a spectre's splat body draws (Patch 2026-12-09: "give ghosts a spectral look", #11505): its colour scaled by
+/// <paramref name="Tint"/> in linear light (a cold, pale cast), keeping <paramref name="LightFloor"/> of its paint however dark
+/// the light, so it shows in the dark by its own pale light; casting no shadow, as its spec's noShadow says; and wreathed in
+/// <paramref name="Mist"/>. The Engine has no splat opacity yet (rusty-engine #11506), so it is not see-through.
+/// </summary>
+internal sealed record DaggerfallSplatSpectralTuning(System.Numerics.Vector3 Tint, float LightFloor, DaggerfallSpectralMist Mist)
+{
+    internal static DaggerfallSplatSpectralTuning Default { get; } = new(new(.8F, 1.05F, 1.45F), .55F, DaggerfallSpectralMist.Default);
+
+    internal void Validate()
+    {
+        if (!(Tint.X is >= 0 and <= 4) || !(Tint.Y is >= 0 and <= 4) || !(Tint.Z is >= 0 and <= 4) || !(LightFloor is >= 0 and <= 1))
+            throw new ArgumentException($"A spectre's splat body is tinted 0 to 4 on each channel and keeps a light floor of 0 to 1, not {this}.");
+        Mist.Validate();
+    }
+
+    internal static DaggerfallSplatSpectralTuning Read(JsonElement e)
+    {
+        JsonElement tint = e.GetProperty("tint");
+        if (tint.GetArrayLength() != 3) throw new ArgumentException($"A spectre's tint is [red, green, blue], not {tint}.");
+        return new(new(tint[0].GetSingle(), tint[1].GetSingle(), tint[2].GetSingle()), e.GetProperty("lightFloor").GetSingle(),
+            DaggerfallSpectralMist.Read(e.GetProperty("mist")));
+    }
 }
 
 /// <summary>

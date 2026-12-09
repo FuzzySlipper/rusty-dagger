@@ -2648,7 +2648,11 @@
         },
         "hasIdle": false,
         "noShadow": true,
-        "glowColor": null
+        "glowColor": {
+          "red": 3.2,
+          "green": 4.8,
+          "blue": 8.0
+        }
       },
       "sounds": {
         "move": "EnemyGhostMove",

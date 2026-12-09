@@ -65,6 +65,9 @@ internal sealed record DaggerfallMobileDefinition(
     /// <summary>Whether this mobile walks on the floor: anything but a flyer, a spectre or a swimmer.</summary>
     internal bool Walks => Behaviour is not ("Flying" or "Spectral" or "Aquatic");
 
+    /// <summary>Whether this mobile is a spectre (the ghost, the wraith, King Lysandus): its splat body draws spectral.</summary>
+    internal bool Spectral => Behaviour == "Spectral";
+
     /// <summary>The donor's EnemyBasics caster flag: whether this mobile casts spells when enemy spell behavior runs.</summary>
     internal bool RequiresEnemySpellBehavior => CastsMagic;
     internal bool HasBowAttack => HasRangedAttack1 && (!CastsMagic || HasRangedAttack2);

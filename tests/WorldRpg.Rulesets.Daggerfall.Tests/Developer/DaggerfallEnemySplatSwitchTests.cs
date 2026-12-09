@@ -302,6 +302,30 @@ public sealed class DaggerfallEnemySplatSwitchTests
         Assert.Contains("rests splat enemy npc-123 in clip dance", refused.Message, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// Den #11505: a spectre's splat body (King Lysandus, mobile 43) draws in the tuning's spectral look, its colour cast cold
+    /// and its paint kept bright in the dark; a foe that is no spectre draws as baked.
+    /// </summary>
+    [Fact]
+    public void A_spectres_splat_body_draws_in_the_spectral_look()
+    {
+        DaggerfallSplatEnemies enemies = Art().SplatEnemies!;
+        AnimationRecorder animation = AnimationRecorder.Create();
+        animation.Clips = Clips(enemies);
+        animation.Joints = Skirted(enemies);
+        DaggerfallSplatSpectralTuning ghostly = DaggerfallSplatPeopleTuning.Default.Spectral!;
+        using DaggerfallEnemySplatSwitch sw = new(enemies, Shipped(enemies), () => animation.Service, () => new ContentFake([]),
+            DaggerfallSplatPeopleTuning.Default, () => true, _ => { }, spectral: mobile => mobile == 43);
+
+        Assert.NotNull(sw.Show(300, 30, 43, null, "npc-075", Doing(ActorActivityKind.Idle, 0), false, null, null));
+        SplatAppearanceRequest spectre = animation.Splats[^1];
+        Assert.Equal((ghostly.Tint, ghostly.LightFloor), (spectre.Multiplier, spectre.LightFloor));
+
+        Assert.NotNull(sw.Show(301, 31, 135, "Male", null, Doing(ActorActivityKind.Idle, 0), false, null, null));
+        SplatAppearanceRequest warrior = animation.Splats[^1];
+        Assert.Equal((Vector3.One, DaggerfallSplatPeopleTuning.Default.Hybrid!.LightFloor), (warrior.Multiplier, warrior.LightFloor));
+    }
+
     [Fact]
     public void Live_variant_switching_opens_each_body_and_off_releases_appearances_for_classic_sprites()
     {

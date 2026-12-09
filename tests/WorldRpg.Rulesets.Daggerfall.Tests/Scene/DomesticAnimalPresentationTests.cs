@@ -34,7 +34,7 @@ public sealed class DomesticAnimalPresentationTests
         RecordingAnimals animals = new() { Drawn = new(figure, 1.2F) };
         bool refreshed = true;
         using var presentation = new DaggerfallSiteAppearance(content, graphics, MediaInputs(decorations: [placedCow, placedWell]));
-        presentation.UseEnemySplats(() => animals);
+        presentation.UseEnemySplats(() => animals, DaggerfallSpectralMist.Default);
         presentation.UseEffectArt(PresentationRecorder.Create().Service, AnimationRecorder.Create().Service, Art(), () => refreshed);
 
         List<AppearanceFact> facts = [];

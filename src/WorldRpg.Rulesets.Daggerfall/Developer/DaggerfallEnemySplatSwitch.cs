@@ -20,7 +20,8 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// came to rest, which its corpse saves (<see cref="LaySave"/>, <see cref="Lie"/>); one without plays its death clip. A hurt
 /// one with a hit body rests while its body springs away from the side the blow came from, as
 /// <paramref name="hitReactions"/> says; one without plays its hurt clip. One that states a modesty is drawn covered
-/// while <paramref name="modest"/> (the player's modesty setting) says so, read as each is shown.
+/// while <paramref name="modest"/> (the player's modesty setting) says so, read as each is shown. One drawn for a mobile
+/// <paramref name="spectral"/> names (a spectre) is finished in the tuning's spectral look.
 /// </summary>
 internal sealed class DaggerfallEnemySplatSwitch(
     DaggerfallSplatEnemies? splats,
@@ -33,7 +34,8 @@ internal sealed class DaggerfallEnemySplatSwitch(
     SplatFalls? falls = null,
     Func<long, bool>? rested = null,
     SplatHitTuning? hitReactions = null,
-    Func<bool>? modest = null)
+    Func<bool>? modest = null,
+    Func<int, bool>? spectral = null)
     : IEnemySplatCrowd, IPosedActorBodies, IDisposable, IDeveloperEnemySplatCommands
 {
     private static readonly Transform Unplaced = new(Vector3.Zero, Quaternion.Identity, Vector3.One);
@@ -45,7 +47,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
         Dictionary<string, StrikeClip> Strikes)> bodies = [];
     // The dead's lays a save gave before the crowd that draws them was made.
     private readonly Dictionary<long, SplatLay> lays = [];
-    private readonly Dictionary<(string Id, string Variant, string LiveryKey), (Appearance Appearance, EnemySplatFigure Figure, Color? Tint)> characters = [];
+    private readonly Dictionary<(string Id, string Variant, string LiveryKey, bool Spectral), (Appearance Appearance, EnemySplatFigure Figure, Color? Tint)> characters = [];
     private readonly Dictionary<string, RenderResource> packs = new(StringComparer.Ordinal);
     private readonly HashSet<(string Id, string Variant)> broken = [];
     /// <summary>How the enemies' bodies are finished, a hybrid body apart: the tuning's looks until a developer sets another for the run.</summary>
@@ -78,12 +80,13 @@ internal sealed class DaggerfallEnemySplatSwitch(
         // One with no death clip of its own lies as its classic corpse, unless it falls as a ragdoll.
         if (defeated && !enemy.Plays("death") && (falls is null || enemy.HitBody is not { Count: > 0 })) return null;
         string key = tint is { } c ? (liveryKey ?? DaggerfallHeraldry.Hex(c)) : string.Empty;
+        bool spectre = mobileId is int mobile && spectral?.Invoke(mobile) == true;
         // A body that will not open (art this machine has not pulled yet) gives way to its gaussians, and they to the classic sprite.
         foreach (string body in new[] { Drawn(enemy), "gaussians" }.Distinct().Where(body => enemy.Bodies.ContainsKey(body) && !broken.Contains((resolvedId, body))))
         {
             try
             {
-                EnemySplatFigure figure = Open(splats, resolvedId, body, enemy, key, tint);
+                EnemySplatFigure figure = Open(splats, resolvedId, body, enemy, key, tint, spectre);
                 EnemySplatCrowd drawing = Crowd();
                 drawing.Modest = modest?.Invoke() == true;
                 return drawing.Show(id, actor, figure, activity, defeated);
@@ -245,7 +248,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
     {
         look = change(look);
         hybridLook = change(hybridLook);
-        foreach (var (key, opened) in characters) Finish(opened.Appearance, splats!.Characters[key.Id], key.Variant, opened.Tint);
+        foreach (var (key, opened) in characters) Finish(opened.Appearance, splats!.Characters[key.Id], key.Variant, opened.Tint, key.Spectral);
     }
 
     internal void Yield() => yielded = true;
@@ -305,9 +308,10 @@ internal sealed class DaggerfallEnemySplatSwitch(
         : clips is null ? DaggerfallDeveloperReplies.Refused($"{DaggerfallAnimations.ContainerName} is not installed, so splat enemies have no clips.")
         : null;
 
-    private EnemySplatFigure Open(DaggerfallSplatEnemies art, string id, string activeVariant, DaggerfallSplatEnemy enemy, string liveryKey, Color? tint)
+    private EnemySplatFigure Open(DaggerfallSplatEnemies art, string id, string activeVariant, DaggerfallSplatEnemy enemy, string liveryKey, Color? tint,
+        bool spectre)
     {
-        (string Id, string Variant, string LiveryKey) cacheKey = (id, activeVariant, liveryKey);
+        (string Id, string Variant, string LiveryKey, bool Spectral) cacheKey = (id, activeVariant, liveryKey, spectre);
         if (characters.TryGetValue(cacheKey, out var opened)) return opened.Figure;
         IAnimationService engine = animation();
         (string Id, string Variant) bodyKey = (id, activeVariant);
@@ -360,7 +364,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
         try
         {
             appearance = engine.CreateAnimatedMeshAppearance(new(openedBody.Body));
-            Finish(appearance, enemy, activeVariant, tint);
+            Finish(appearance, enemy, activeVariant, tint, spectre);
             // A clip it lacks plays the fallback; its rest is the clip it names to rest in, else its idle, or its walk when it
             // has no idle (a creature's own clips).
             string Clip(string name, string fallback) => openedBody.Clips.TryGetValue(name, out string? found) ? found : fallback;
@@ -446,10 +450,19 @@ internal sealed class DaggerfallEnemySplatSwitch(
         : clip.StartsWith("attack", StringComparison.Ordinal) ? new(0F, fit.Scale, 0F)
         : new(fit.Scale);
 
-    private void Finish(Appearance appearance, DaggerfallSplatEnemy enemy, string bodyVariant, Color? tint)
+    /// <summary>
+    /// Sets how its splats draw: the variant's look, its livery's tint, and for a spectre the spectral cast and light floor
+    /// (the light floor never lowered below the look's).
+    /// </summary>
+    private void Finish(Appearance appearance, DaggerfallSplatEnemy enemy, string bodyVariant, Color? tint, bool spectre)
     {
         DaggerfallSplatLook style = bodyVariant == Hybrid ? hybridLook : look;
         Vector3 tintVec = tint is { } c ? new Vector3(c.R, c.G, c.B) : Vector3.One;
+        if (spectre && tuning.Spectral is { } ghostly)
+        {
+            style = style with { LightFloor = MathF.Max(style.LightFloor, ghostly.LightFloor) };
+            tintVec *= ghostly.Tint;
+        }
         ReadOnlyMemory<Color> palette = style.OwnPalette
             ? (tint is { } tc
                 ? enemy.Palette.Select(p => new Color(p.R * tc.R, p.G * tc.G, p.B * tc.B, p.A)).ToArray()

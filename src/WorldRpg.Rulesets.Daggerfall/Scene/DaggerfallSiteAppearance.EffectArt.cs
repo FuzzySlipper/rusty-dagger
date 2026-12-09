@@ -23,6 +23,9 @@ internal sealed partial class DaggerfallSiteAppearance
     private readonly Dictionary<string, SpriteAtlas> personAtlases = new(StringComparer.Ordinal);
     private IPresentationService? particles;
     private RenderResource? particleGlow;
+    // The mist each spectre drawn as its splat body trails (#11505), and how it is made.
+    private readonly Dictionary<long, (PresentationEmitter Emitter, ulong Id)> spectralMists = [];
+    private DaggerfallSpectralMist? spectralMist;
     private IAnimationService? meshes;
     // Each sprite mesh's model, its width across, its glowing slots, and for a hanging one what it hangs as, the bodies
     // its rig names and the height it hangs from, read as its art is admitted.
@@ -304,6 +307,38 @@ internal sealed partial class DaggerfallSiteAppearance
             0, (ulong)id, 96, true, false, default, ReadOnlyMemory<PresentationParticleCollisionVolume>.Empty, PresentationParticleSizeMode.World,
             Additive($"{DaggerfallSpellElements.Name(element)}Missile") ? PresentationParticleBlendMode.Additive : PresentationParticleBlendMode.Alpha, .1f);
     }
+
+    /// <summary>
+    /// Keeps a mist rising round each spectre drawn as its splat body, its source at the spectre's feet as it moves, so it trails
+    /// behind; retires the mist of each no longer drawn so. Refreshed art only, which alone draws splat bodies.
+    /// </summary>
+    private void ReconcileSpectralMist(List<(long Actor, Vector3 Feet)> spectres)
+    {
+        foreach (long gone in spectralMists.Keys.Where(actor => !spectres.Exists(spectre => spectre.Actor == actor)).ToArray())
+        {
+            Retire(spectralMists[gone].Emitter);
+            spectralMists.Remove(gone);
+        }
+        if (particles is null || particleGlow is null || spectralMist is not { } mist) return;
+        foreach ((long actor, Vector3 feet) in spectres)
+        {
+            if (spectralMists.TryGetValue(actor, out var trailing)) particles.UpdateEmitter(trailing.Emitter, Mist(trailing.Id, actor, feet, mist));
+            else
+            {
+                ulong id = NextVisualEntityId();
+                spectralMists.Add(actor, (particles.CreateEmitter(Mist(id, actor, feet, mist)), id));
+            }
+        }
+    }
+
+    private PresentationParticleDescriptor Mist(ulong id, long actor, Vector3 feet, DaggerfallSpectralMist mist) =>
+        new(id, $"daggerfall.spectral-mist.{actor}", new PresentationAnchor(PresentationAnchorKind.World, feet + (Vector3.UnitY * mist.Height), 0, Vector3.Zero),
+            PresentationParticleVisual.Billboard, new RenderResourceReference(particleGlow!), 1, mist.Rate, 0, mist.Lifetime.X, mist.Lifetime.Y,
+            new Vector3(-mist.Drift, 0, -mist.Drift), new Vector3(mist.Drift, mist.Rise, mist.Drift), Vector3.Zero,
+            new PresentationParticleScalarKey[] { new(0, mist.Size.X), new(1, mist.Size.Y) },
+            new PresentationParticleColorKey[] { new(0, mist.Color with { A = 0 }), new(.3F, mist.Color), new(1, mist.Color with { A = 0 }) },
+            0, id, 96, true, false, default, ReadOnlyMemory<PresentationParticleCollisionVolume>.Empty, PresentationParticleSizeMode.World,
+            PresentationParticleBlendMode.Alpha, .3F);
 
     /// <summary>Each element's particle colour: brighter, fuller versions of its light.</summary>
     private static Color ParticleColor(int element) => element switch

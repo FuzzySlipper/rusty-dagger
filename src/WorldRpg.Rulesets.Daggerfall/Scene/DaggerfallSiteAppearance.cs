@@ -44,7 +44,11 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
     internal void UsePeopleRigs(Func<IWalkerCrowd?> crowd) => peopleRigs = crowd;
     /// <summary>The session's skinned-splat enemy crowd, or null while enemies draw classic directional sprites.</summary>
     private Func<IEnemySplatCrowd?> enemySplats = () => null;
-    internal void UseEnemySplats(Func<IEnemySplatCrowd?> crowd) => enemySplats = crowd;
+    internal void UseEnemySplats(Func<IEnemySplatCrowd?> crowd, DaggerfallSpectralMist mist)
+    {
+        enemySplats = crowd;
+        spectralMist = mist;
+    }
     /// <summary>An actor's look, the art record its render component names, which its refreshed sprite depicts; null when it has none.</summary>
     private Func<long, string?> looks = _ => null;
     internal void UseLooks(Func<long, string?> look) => looks = look;
@@ -564,6 +568,7 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
         Func<long, DaggerfallPerceptionEffectState>? perception = null, Func<long, bool>? actorActive = null)
     {
         if (disposed) return;
+        List<(long Actor, Vector3 Feet)>? spectres = slot == DaggerfallPresentationObjectIds.ActiveLocationSlot ? [] : null;
         foreach (ActorVisual visual in actors.Values)
         {
             if (!state.TryGet(visual.EntityId, out ActorState? actor)) continue;
@@ -606,9 +611,13 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
                 visual.CorpseMeshScale, visual.Sprite.Size.Y, sleeping, sleepingOnBed);
             // A splat character draws at the size chosen for it in the world.
             if (chosen == enemyRigged && enemyDrawn is { Scale: not 1F } drawn) transform = transform with { Scale = new Vector3(drawn.Scale) };
-            facts.Add(new AppearanceFact(id, false, 0, transform, chosen,
-                actorActive?.Invoke(actor.DurableId) != false && (actor.IsDefeated || perception?.Invoke(actor.DurableId).Invisible != true), RenderLayer.Scene));
+            bool shown = actorActive?.Invoke(actor.DurableId) != false && (actor.IsDefeated || perception?.Invoke(actor.DurableId).Invisible != true);
+            // A splat body casts no shadow where its classic sprite casts none (a spectre, a vampire, a daedra), its base mesh included.
+            bool shadowless = chosen == enemyRigged && visual.Mobile?.NoShadow == true;
+            facts.Add(new AppearanceFact(id, false, 0, transform, chosen, shown, RenderLayer.Scene, shadowless ? ShadowCasting.None : ShadowCasting.Cast));
+            if (chosen == enemyRigged && shown && !actor.IsDefeated && visual.Mobile?.Spectral == true) spectres?.Add((actor.DurableId, actor.Position.ToVector()));
         }
+        if (spectres is not null) ReconcileSpectralMist(spectres);
     }
 
     internal static Transform ComposeActorTransform(
@@ -997,6 +1006,8 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
         arrowVisualEntityIds.Clear();
         foreach (var (_, _, trail, _) in spellFlightVisuals.Values) if (trail is not null) Dispose(trail, ref failures);
         spellFlightVisuals.Clear();
+        foreach ((PresentationEmitter mist, _) in spectralMists.Values) Dispose(mist, ref failures);
+        spectralMists.Clear();
         foreach (Appearance visual in doorVisuals.Values.Reverse()) Dispose(visual, ref failures);
         doorVisuals.Clear();
         doorVisualOrdinals.Clear();
