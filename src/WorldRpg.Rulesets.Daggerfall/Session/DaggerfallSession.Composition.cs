@@ -576,7 +576,9 @@ internal sealed partial class DaggerfallSession
                 canOpenDoors: id => DaggerfallEnemyBehaviorModule.CanOpenDoors(id, authored, definitions),
                 openBlockedDoor: actor => _doors.TryOpenForEnemy(actor.Position), questRestrained: id => QuestFoes.Restrained(id), attackAtDistance: _combat.EnemyAttackAtDistance,
                 gameMinute: () => _time.Calendar.MinuteNumber, sight: sight, perches: perches, occluders: () => _doors.ShutOccluders(),
-                bodyRadius: id => BodyRadius(authored.GetValueOrDefault(id)));                     // Actors: each melee body's room in the circle
+                bodyRadius: id => BodyRadius(authored.GetValueOrDefault(id)),                      // Actors: each melee body's room in the circle
+                drift: new DaggerfallSpectreDrift(navigation, tuning.SpectreDrift, id => authored.TryGetValue(id, out DaggerfallActorDefinition? drifter)
+                    && drifter.Capabilities.Movement == ActorMovementMedium.Spectral && drifter.DefaultHarm == ActorHarmPolicyKind.Protected));
             HashSet<ulong> authoredEntityIds = DaggerfallActorFactory.AdmittedAuthoredEntityIds(inputs, playerDefinition.Loadout);
             if (restore is null)
             {
@@ -2208,7 +2210,7 @@ internal sealed partial class DaggerfallSession
         appearance.UseViewLight(_engine.Tween, _viewLight);
         appearance.UsePlayerBeastForm(() => State.RacialOverrides.Current is { State.BeastForm: true } form ? form.State.Kind : null);
         appearance.UsePeopleRigs(() => _people);
-        appearance.UseEnemySplats(() => _enemySplats, _tuning.SplatPeople.Spectral!.Mist);
+        appearance.UseEnemySplats(() => _enemySplats, _tuning.SplatPeople.Spectral!.Wreath);
         appearance.UseLooks(ActorLook);
         appearance.UseNatureField(record => _horizon.GrowsPlaced(record));
         appearance.UseOpenGround(point => _grounding.TerrainHeight(WorldPoint.From(point)));

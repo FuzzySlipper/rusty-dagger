@@ -62,6 +62,8 @@ internal sealed class DaggerfallEnemyBehaviorModule
     private readonly Func<long> _gameMinute;
     /// <summary>Which perching flyers are down on the floor; they land and take off by each one's decision.</summary>
     private readonly DaggerfallFlyerPerches? _perches;
+    /// <summary>The protected spectres' drift, which they take in place of a fight.</summary>
+    private readonly DaggerfallSpectreDrift? _drift;
 
     internal DaggerfallEnemyBehaviorModule(
         IPerceptionService perception,
@@ -80,8 +82,9 @@ internal sealed class DaggerfallEnemyBehaviorModule
         Func<ActorState, bool>? openBlockedDoor = null, Func<long, bool>? questRestrained = null, Func<long, long, double, (double Reach, bool Ranged)?>? attackAtDistance = null,
         ActorReactions? reactions = null, Func<long>? gameMinute = null, IActorSight? sight = null,
         DaggerfallFlyerPerches? perches = null, Func<ReadOnlyMemory<SpatialEntityCollider>>? occluders = null,
-        Func<long, float>? bodyRadius = null)
+        Func<long, float>? bodyRadius = null, DaggerfallSpectreDrift? drift = null)
     {
+        _drift = drift;
         _perches = perches;
         _gameMinute = gameMinute ?? (() => 0L);
         _reactions = reactions;
@@ -365,6 +368,9 @@ internal sealed class DaggerfallEnemyBehaviorModule
         }
     }
 
+    /// <summary>Moves the spectres' drifting rings with the world's origin.</summary>
+    internal void RebaseDrift(Vector3 delta) => _drift?.Rebase(delta);
+
     /// <summary>Clears remembered detection and pacification when a site leaves the live world.</summary>
     internal void ClearPerceptionMemory()
     {
@@ -378,6 +384,7 @@ internal sealed class DaggerfallEnemyBehaviorModule
         _lastTargetDistances.Clear();
         _followBlockedTicks.Clear();
         _perches?.Clear();
+        _drift?.Clear();
         LastPerception = new Dictionary<long, DaggerfallEnemyPerceptionDecision>();
     }
 
@@ -400,6 +407,10 @@ internal sealed class DaggerfallEnemyBehaviorModule
                 _combat.InterruptPendingAttack(actor.DurableId, generation);
                 _lastDecisions.Remove(actor.DurableId);
                 _lastSources.Remove(actor.DurableId);
+                // A protected spectre drifts about instead, unless something holds it still.
+                if (_drift?.Drifts(actor.DurableId) == true && !Overrides.Frozen && !_controlRestrictions(actor.DurableId).Movement
+                    && _reactions?.Holds(actor.DurableId) != true)
+                    _drift.Step(actor, _movementPolicy(actor.DurableId).NavigationMode, generation, simulationStep, deltaSeconds);
                 continue;
             }
             _gates = Trace.Open(actor.DurableId);

@@ -165483,6 +165483,16 @@
      "path": "splat-people/idle.glb",
      "byteLength": 188204,
      "sha256": "6b9fcb073595c8630c2b102aaddd86ff2768c0ae12b33cc0c2b7d5f2f314de76"
+    },
+    "ghost-idle": {
+     "path": "splat-enemies/ghost-idle.glb",
+     "byteLength": 139528,
+     "sha256": "93b2811f3cb95268781fe7676c6f1b4ce64c9c800997ea676d94a650fa3a2639"
+    },
+    "ghost-drift": {
+     "path": "splat-enemies/ghost-drift.glb",
+     "byteLength": 139684,
+     "sha256": "7d04d4b7459a76c7dd86a6634b098737d45e126549cc6cecafbd4a27a6c1e046"
     }
    },
    "characters": {
@@ -208565,8 +208575,18 @@
       "death": {
        "k": 0.8816,
        "A": -0.0386
+      },
+      "ghost-idle": {
+       "k": 0.8816,
+       "A": 0.0892
+      },
+      "ghost-drift": {
+       "k": 0.8816,
+       "A": 0.0892
       }
      },
+     "rest": "ghost-idle",
+     "move": "ghost-drift",
      "palette": [
       "#18638f",
       "#151d28",
@@ -209704,6 +209724,12 @@
      }
     }
    }
+  },
+  "effectWisp": {
+   "path": "worldrpg/packs/daggerfall.art-replacements/media/effects/wisp.png",
+   "byteLength": 21105,
+   "sha256": "c779308ff420a04b218925fc1fc52e47dce6e71abee056d32b1f1f81fb8259ae",
+   "frames": 8
   }
  }
 }

@@ -366,13 +366,14 @@ internal sealed class DaggerfallEnemySplatSwitch(
             appearance = engine.CreateAnimatedMeshAppearance(new(openedBody.Body));
             Finish(appearance, enemy, activeVariant, tint, spectre);
             // A clip it lacks plays the fallback; its rest is the clip it names to rest in, else its idle, or its walk when it
-            // has no idle (a creature's own clips).
+            // has no idle (a creature's own clips). A fitted one rests in its role's fighting idle and moves in its run (a
+            // long skirt in its walk), unless it names the clips it rests and moves in (a spectre's hover and drift).
             string Clip(string name, string fallback) => openedBody.Clips.TryGetValue(name, out string? found) ? found : fallback;
             string? Own(string name) => openedBody.Clips.TryGetValue(name, out string? found) ? found : null;
             string rest = openedBody.Clips.TryGetValue(enemy.Rest ?? "idle", out string? idle) ? idle : openedBody.Clips["walk"];
             bool isCaster = enemy.Role is "caster" or "staff";
-            string idleClip = Clip(isCaster ? "mage-idle" : "combat-idle", rest);
-            string moveKey = enemy.Skirt is not null ? "walk" : (!isCaster && openedBody.Clips.ContainsKey("run-sword") ? "run-sword" : "run");
+            string idleClip = enemy.Rest is not null ? rest : Clip(isCaster ? "mage-idle" : "combat-idle", rest);
+            string moveKey = enemy.Move ?? (enemy.Skirt is not null ? "walk" : (!isCaster && openedBody.Clips.ContainsKey("run-sword") ? "run-sword" : "run"));
             string moveClip = Clip(moveKey, Clip("walk", rest));
             float moveRate = enemy.Fits.TryGetValue(moveKey, out DaggerfallSplatClipFit? mfit) && mfit.Speed is > 0
                 ? Math.Clamp(2.2F / mfit.Speed.Value, .8F, 1.4F)

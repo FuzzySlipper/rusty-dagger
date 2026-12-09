@@ -51,7 +51,7 @@ size and position. Its placement states a frame's world size in metres and its p
 left and bottom), the frames in playing order (`sequence`, indices of `frames`), their rate and whether it loops, and
 for a glint the part of a frame an inventory slot holds (`slot`, fractions, top-down). An effect missing an accepted
 frame stays classic. The area also writes the soft white glow (`effectGlow`) the game's spell trails and impact bursts tint
-in each element's colour, and the world meshes (`meshes`): the `effects` final `corpse-bones.glb`, a skull-free bone
+in each element's colour, the white wisp strands a spectre's wreath plays (`effectWisp`, its `frames` side by side), and the world meshes (`meshes`): the `effects` final `corpse-bones.glb`, a skull-free bone
 pile resting on the floor, stands in for TEXTURE.380 record 1 (the corpse every human enemy class shares, men and
 women alike, so it is no one in particular) and record 4 (the bone pile placed in dungeons). WORLD_MESHES names each such
 sprite mesh, which naming accepts; each entry is keyed by the record it replaces (`380-4`) and states the GLB material
@@ -232,6 +232,7 @@ GLOWING = {(190, 3), (190, 4), (190, 5), (200, 7), (200, 8), (200, 9), (200, 10)
            *((210, record) for record in (0, 1, 2, 3, 4, 5, 6, 8, 9, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29))}
 COOL_GLOW = {(210, 8)}
 GLOW = 64                        # pixels on the particle glow's side
+WISP = (96, 8)                   # pixels on a wisp frame's side, and its frames
 CLOTHING = range(235, 243)
 NEUTRAL = (14, 32)   # saturation (max less min channel, 0-255) over which a pixel fades from dyed cloth to its own colour
 EDGE = 2             # pixels in from the piece's edge where its dye mask starts
@@ -723,6 +724,34 @@ def effect_glow():
     return write(f"{MEDIA}/effects/glow.png", buffer.getvalue())
 
 
+def effect_wisp():
+    """White wisp strands rising up a frame, a strip of WISP frames side by side that a spectre's wreath plays once through
+    each particle's life (rusty-dagger #11505): three thin threads that curl further, loosen and thin out frame by frame,
+    each brightest at its middle and gone at its ends. Seeded, so the same strip every run."""
+    side, frames = WISP
+    rng = np.random.default_rng(11505)
+    y, x = np.mgrid[:side, :side].astype(np.float32)
+    threads = [(rng.uniform(.38, .62), rng.uniform(0, 2 * np.pi), rng.uniform(.9, 1.6), rng.uniform(.6, 1)) for _ in range(3)]
+    strip = np.zeros((side, side * frames), np.float32)
+    for frame in range(frames):
+        age = frame / (frames - 1)
+        alpha = np.zeros((side, side), np.float32)
+        for centre, phase, turns, strength in threads:
+            width = 1.1 + 2.6 * age
+            for t in np.linspace(0, 1, 160):
+                curl = (.06 + .2 * age) * t ** .8 * np.sin(2 * np.pi * (turns * t + .35 * age) + phase)
+                px, py = (centre + curl) * (side - 1), (1 - (.06 + .88 * t)) * (side - 1)
+                weight = strength * np.sin(np.pi * t) ** .7 * (1 - .45 * age)
+                alpha = np.maximum(alpha, weight * np.exp(-((x - px) ** 2 + (y - py) ** 2) / (2 * width ** 2)))
+        strip[:, frame * side:(frame + 1) * side] = alpha
+    a = (np.clip(strip, 0, 1) * 255).round().astype(np.uint8)
+    w = a.shape[1]
+    image = Image.merge("RGBA", (*[Image.new("L", (w, side), 255)] * 3, Image.fromarray(a)))
+    buffer = io.BytesIO()
+    image.save(buffer, "PNG", optimize=True)
+    return write(f"{MEDIA}/effects/wisp.png", buffer.getvalue()) | {"frames": frames}
+
+
 # The hanging roots, chains, cage and lanterns hanging.py builds, which the game hangs from their sprites' tops and swings
 # when an actor walks through them; each GLB states what it hangs as (its scene's `hangs`), which its entry carries.
 HANGING = [(213, 7), (213, 8), (213, 9), (213, 10), (100, 20), (100, 21), (211, 4), (211, 5), (211, 6), (211, 7), (211, 34),
@@ -811,6 +840,7 @@ def effect_units():
             units[f"{archive}-{record}"] = Unit([final], lambda final=final, archive=archive, record=record: [
                 ("meshes", world_mesh_entry(final, archive, record))])
     units["effectGlow"] = Unit([], lambda: [("effectGlow", effect_glow())])
+    units["effectWisp"] = Unit([], lambda: [("effectWisp", effect_wisp())])
     return units
 
 
@@ -1037,7 +1067,7 @@ AREAS = {
     "spells": Area(["spells"], {"images": stem}, spell_units),
     "effects": Area(["effects"], {"effects": lambda entry: entry["replaces"],
                                   "meshes": lambda entry: f"{entry['replaces']['archive']}-{entry['replaces']['record']}",
-                                  "effectGlow": (ONE, "effectGlow")}, effect_units),
+                                  "effectGlow": (ONE, "effectGlow"), "effectWisp": (ONE, "effectWisp")}, effect_units),
     "surfaces": Area(["surfaces"], {"surfaces": stem}, lambda: surface_units("surfaces")),
     "terrain": Area(["terrain"], {"surfaces": stem}, lambda: surface_units("terrain")),
     "scenery": Area(["scenery"], {"scenery": record_stem}, scenery_units),

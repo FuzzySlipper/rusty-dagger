@@ -290,16 +290,22 @@ public sealed class DaggerfallEnemySplatSwitchTests
         Assert.DoesNotContain(animation.Tints, tint => tint.Group == 1);
     }
 
-    /// <summary>A rest that names none of the figure's own clips is refused as the art pack is read, naming the figure and the clip.</summary>
-    [Fact]
-    public void A_rest_clip_the_figure_lacks_is_refused_as_the_art_pack_is_read()
+    /// <summary>
+    /// A rest or move clip the figure does not play (none of an own-rig figure's own clips; none of the shared clips a fitted
+    /// one is fitted to) is refused as the art pack is read, naming the figure and the clip.
+    /// </summary>
+    [Theory]
+    [InlineData("npc-123", "rest")]
+    [InlineData("npc-075", "rest")]
+    [InlineData("npc-075", "move")]
+    public void A_rest_or_move_clip_the_figure_does_not_play_is_refused_as_the_art_pack_is_read(string figure, string key)
     {
         JsonNode section = JsonNode.Parse(File.ReadAllBytes(Path.Combine(TestData.RepositoryRoot,
             "content/worldrpg/packs/daggerfall.art-replacements/payload.json")))!["artReplacements"]!["splatEnemies"]!;
-        section["characters"]!["npc-123"]!["rest"] = "dance";
+        section["characters"]![figure]![key] = "dance";
         InvalidOperationException refused = Assert.Throws<InvalidOperationException>(() => DaggerfallArtReplacements.Read(Encoding.UTF8.GetBytes(
             $"{{\"artReplacements\": {{\"images\": [], \"splatEnemies\": {section.ToJsonString()}}}}}"), "daggerfall.art-replacements"));
-        Assert.Contains("rests splat enemy npc-123 in clip dance", refused.Message, StringComparison.Ordinal);
+        Assert.Contains($"states splat enemy {figure}'s {key} clip dance", refused.Message, StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -320,6 +326,17 @@ public sealed class DaggerfallEnemySplatSwitchTests
         Assert.NotNull(sw.Show(300, 30, 43, null, "npc-075", Doing(ActorActivityKind.Idle, 0), false, null, null));
         SplatAppearanceRequest spectre = animation.Splats[^1];
         Assert.Equal((ghostly.Tint, ghostly.LightFloor), (spectre.Multiplier, spectre.LightFloor));
+        sw.Publishing();
+        sw.Settle();
+
+        // King Lysandus hovers in the clip he states to rest in, not his role's fighting idle, and drifts in his move clip,
+        // not his walk (Patch 2026-12-09, #11505: "some spooky animations instead of a combat pose").
+        Assert.Equal(("ghost-idle", "ghost-drift"), (enemies.Characters["npc-075"].Rest, enemies.Characters["npc-075"].Move));
+        Assert.Equal(("ghost-idle", AnimationLoopMode.Repeat), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
+        Assert.NotNull(sw.Show(300, 30, 43, null, "npc-075", Doing(ActorActivityKind.Move, 0), false, null, null));
+        sw.Publishing();
+        sw.Settle();
+        Assert.Equal(("ghost-drift", AnimationLoopMode.Repeat), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
 
         Assert.NotNull(sw.Show(301, 31, 135, "Male", null, Doing(ActorActivityKind.Idle, 0), false, null, null));
         SplatAppearanceRequest warrior = animation.Splats[^1];

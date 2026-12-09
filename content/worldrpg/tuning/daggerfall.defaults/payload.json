@@ -776,6 +776,16 @@
     "turnDegreesPerSecond": 240.0,
     "easeSeconds": 0.4
   },
+  "spectreDrift": {
+    "speedUnitsPerSecond": 0.8,
+    "radiusMetres": 2.5,
+    "heightMetres": 0.3,
+    "points": 5,
+    "lingerSeconds": 4.0,
+    "navigationMaximumVisited": 64,
+    "turnDegreesPerSecond": 120.0,
+    "easeSeconds": 0.25
+  },
   "lootInteraction": {
     "maximumDistance": 2.25,
     "minimumFacingCosine": 0.5
@@ -1206,7 +1216,8 @@
     "diffuseWrap": 0.6,
     "hybrid": { "bodies": true, "pixelGrid": 2, "lightFloor": 0.05, "surfaceBias": 0.03, "closeNear": 1.2, "closeFar": 3.0, "closeBias": 0.08, "material": true },
     "spectral": { "tint": [0.8, 1.05, 1.45], "lightFloor": 0.55,
-      "mist": { "color": [0.55, 0.72, 1.0, 0.22], "rate": 14, "lifetimeSeconds": [1.6, 2.8], "heightMetres": 0.35, "rise": 0.25, "drift": 0.18, "sizeMetres": [0.35, 1.1] } }
+      "wisps": { "color": [0.7, 0.85, 1.0, 0.5], "rate": 9, "lifetimeSeconds": [1.4, 2.4], "heightsMetres": [0.25, 0.75, 1.25, 1.7], "rise": 0.35, "drift": 0.12, "sizeMetres": [0.16, 0.34], "flicker": 0, "additive": false, "wisp": true },
+      "motes": { "color": [0.75, 0.9, 1.0, 0.9], "rate": 20, "lifetimeSeconds": [0.8, 1.6], "heightsMetres": [0.3, 0.9, 1.5], "rise": 0.3, "drift": 0.25, "sizeMetres": [0.025, 0.05], "flicker": 3, "additive": true, "wisp": false } }
   },
   "corpses": {
     "characterLimit": 20

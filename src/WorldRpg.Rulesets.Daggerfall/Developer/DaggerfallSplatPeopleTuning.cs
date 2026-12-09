@@ -124,17 +124,24 @@ internal sealed record DaggerfallSplatHybridTuning(bool Bodies, uint PixelGrid, 
 /// How a spectre's splat body draws (Patch 2026-12-09: "give ghosts a spectral look", #11505): its colour scaled by
 /// <paramref name="Tint"/> in linear light (a cold, pale cast), keeping <paramref name="LightFloor"/> of its paint however dark
 /// the light, so it shows in the dark by its own pale light; casting no shadow, as its spec's noShadow says; and wreathed in
-/// <paramref name="Mist"/>. The Engine has no splat opacity yet (rusty-engine #11506), so it is not see-through.
+/// <paramref name="Wisps"/> and <paramref name="Motes"/> (Patch: "smaller particles with more detail added so they weren't just
+/// blobs"). The Engine has no splat opacity yet (rusty-engine #11506), so it is not see-through.
 /// </summary>
-internal sealed record DaggerfallSplatSpectralTuning(System.Numerics.Vector3 Tint, float LightFloor, DaggerfallSpectralMist Mist)
+internal sealed record DaggerfallSplatSpectralTuning(System.Numerics.Vector3 Tint, float LightFloor, DaggerfallSpectralParticles Wisps,
+    DaggerfallSpectralParticles Motes)
 {
-    internal static DaggerfallSplatSpectralTuning Default { get; } = new(new(.8F, 1.05F, 1.45F), .55F, DaggerfallSpectralMist.Default);
+    internal static DaggerfallSplatSpectralTuning Default { get; } = new(new(.8F, 1.05F, 1.45F), .55F, DaggerfallSpectralParticles.Wisps,
+        DaggerfallSpectralParticles.Motes);
+
+    /// <summary>Its particle layers, the wisps and then the motes.</summary>
+    internal DaggerfallSpectralParticles[] Wreath => [Wisps, Motes];
 
     internal void Validate()
     {
         if (!(Tint.X is >= 0 and <= 4) || !(Tint.Y is >= 0 and <= 4) || !(Tint.Z is >= 0 and <= 4) || !(LightFloor is >= 0 and <= 1))
             throw new ArgumentException($"A spectre's splat body is tinted 0 to 4 on each channel and keeps a light floor of 0 to 1, not {this}.");
-        Mist.Validate();
+        Wisps.Validate();
+        Motes.Validate();
     }
 
     internal static DaggerfallSplatSpectralTuning Read(JsonElement e)
@@ -142,7 +149,7 @@ internal sealed record DaggerfallSplatSpectralTuning(System.Numerics.Vector3 Tin
         JsonElement tint = e.GetProperty("tint");
         if (tint.GetArrayLength() != 3) throw new ArgumentException($"A spectre's tint is [red, green, blue], not {tint}.");
         return new(new(tint[0].GetSingle(), tint[1].GetSingle(), tint[2].GetSingle()), e.GetProperty("lightFloor").GetSingle(),
-            DaggerfallSpectralMist.Read(e.GetProperty("mist")));
+            DaggerfallSpectralParticles.Read(e.GetProperty("wisps")), DaggerfallSpectralParticles.Read(e.GetProperty("motes")));
     }
 }
 

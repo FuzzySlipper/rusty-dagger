@@ -46,6 +46,7 @@ internal sealed record DaggerfallTuning(
     internal DaggerfallViewmodelTuning Viewmodel { get; init; } = DaggerfallViewmodelTuning.Classic;
     internal DaggerfallWorldOriginTuning WorldOrigin { get; init; } = new(500f);
     internal DaggerfallCivilianWanderTuning CivilianWander { get; init; } = DaggerfallCivilianWanderTuning.Classic;
+    internal DaggerfallSpectreDriftTuning SpectreDrift { get; init; } = DaggerfallSpectreDriftTuning.Default;
     internal DaggerfallSwimmingTuning Swimming { get; init; } = DaggerfallSwimmingTuning.Classic;
     internal DaggerfallWeatherTuning Weather { get; init; } = DaggerfallWeatherTuning.Classic;
     internal DaggerfallAmbientTuning Ambient { get; init; } = DaggerfallAmbientTuning.Classic;
@@ -170,6 +171,7 @@ internal sealed record DaggerfallTuning(
             Viewmodel = DaggerfallViewmodelTuning.Read(root.GetProperty("viewmodel")),
             WorldOrigin = DaggerfallWorldOriginTuning.Read(root.GetProperty("worldOrigin")),
             CivilianWander = DaggerfallCivilianWanderTuning.Read(root.GetProperty("civilianWander")),
+            SpectreDrift = DaggerfallSpectreDriftTuning.Read(root.GetProperty("spectreDrift")),
             Swimming = root.TryGetProperty("swimming", out JsonElement swimming)
                 ? DaggerfallSwimmingTuning.Read(swimming)
                 : DaggerfallSwimmingTuning.Classic,

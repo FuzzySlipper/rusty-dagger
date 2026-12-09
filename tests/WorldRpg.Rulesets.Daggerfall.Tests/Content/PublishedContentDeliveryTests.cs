@@ -992,7 +992,7 @@ public sealed class PublishedContentDeliveryTests
         JsonElement[] owners = [.. images.SelectMany(image => image.TryGetProperty("icon", out JsonElement icon) ? [image, icon] : new[] { image })
             .SelectMany(image => new[] { "dyeMask", "mask" }.Where(part => image.TryGetProperty(part, out _)).Select(part => image.GetProperty(part)).Prepend(image))];
         JsonElement[] files = [.. owners, .. owners.Where(owner => owner.TryGetProperty("world", out _)).Select(owner => owner.GetProperty("world")),
-            .. section.GetProperty("effects").EnumerateArray(), section.GetProperty("effectGlow"),
+            .. section.GetProperty("effects").EnumerateArray(), section.GetProperty("effectGlow"), section.GetProperty("effectWisp"),
             .. section.GetProperty("meshes").EnumerateArray().DistinctBy(mesh => mesh.GetProperty("path").GetString()), .. surfaces,
             .. surfaces.Where(surface => surface.TryGetProperty("glass", out _)).Select(surface => surface.GetProperty("glass")),
             .. scenery, .. scenery.Where(sprite => sprite.TryGetProperty("emission", out _)).Select(sprite => sprite.GetProperty("emission")),

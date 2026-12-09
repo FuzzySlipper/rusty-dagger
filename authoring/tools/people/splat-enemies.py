@@ -27,15 +27,18 @@ domestic animal (authoring/cms DOMESTIC_ANIMALS: the horses, camel, cow, pig, ca
 the TEXTURE.201 scenery flats it consolidates (its `scenery`, by archive and record), resting in its idle. A static NPC (ready.json static: its own idle on a short chain of the Mixamo bones) binds no mobile: it draws only where content
 names it as an actor's look (a cast individual's), plays its own clips like an own-rig creature, and takes ready.json's name.
 An own-rig character rests in its idle (else its walk) unless it states another of its own clips to rest in (`rest`: set with
---rest ID=CLIP, kept on later runs; npc-123 rests in her cast loop). One whose GLB marks what the game's modesty setting covers
-(asset.extras.modesty, asset-pipeline tools/splat-modesty/modesty_mask.py) states it (`modesty`: the groups and their skin).
+--rest ID=CLIP, kept on later runs; npc-123 rests in her cast loop). A fitted character rests in its role's fighting idle and
+moves in its run (a long skirt in its walk) unless it states another of the section's clips it is fitted to (`rest` and `move`,
+--rest and --move ID=CLIP, kept on later runs): King Lysandus's spectre, npc-075, hovers in ghost-idle and drifts in
+ghost-drift. One whose GLB marks what the game's modesty setting covers (asset.extras.modesty, asset-pipeline
+tools/splat-modesty/modesty_mask.py) states it (`modesty`: the groups and their skin).
 Any other character must already be in the section, and keeps its name, role and bindings.
 
 It writes the section's clip packs to local/build/animations/splat-enemies (the shared ones and each own-rig creature's) and
 packs animations.rpak with splat-people.py's. The GLBs are art and never live in Git: commit the payload, then publish them
 with `scripts/data-sync.sh ship art` and the container with `scripts/data-sync.sh ship animations.rpak`.
 
-    authoring/tools/people/splat-enemies.py ID [ID...] [--characters DIR] [--rest ID=CLIP ...]
+    authoring/tools/people/splat-enemies.py ID [ID...] [--characters DIR] [--rest ID=CLIP ...] [--move ID=CLIP ...]
 """
 import argparse
 import importlib.util
@@ -59,8 +62,10 @@ MEDIA = PACK / 'media/splat-enemies'
 CHARACTERS = ROOT / 'local/art/generated/people/dagger-characters'
 LINKS = ROOT / 'authoring/cms/links.json'
 MIXAMO = Path('/data/assets/splat-characters/pinoc-clips/mixamo')
-# Each combat clip pack by its name in the section: the source it was cut from, and whether its k is the leg ratio (a clip
-# that stands) rather than the least planted-toe drift (one that steps).
+# Each shared clip pack fitted here, by its name in the section: the source it was cut from, and whether its k is the leg
+# ratio (a clip that stands) rather than the least planted-toe drift (one that steps). The combat clips, and a spectre's
+# hover and drift: Studio's Mesh2Motion Levitate Idle and Levitate Entrance on the X Bot (retarget-to-xbot.mjs), feet off
+# the ground, so they fit as standing (Patch 2026-12-09, #11505: "some spooky animations instead of a combat pose").
 COMBAT = {
     # The sword-and-shield idle's closing guard, bounced (loop_clip.py --window 204:226 --bounce): its only stretch whose head
     # stays forward; the rest of the idle swings its arms and turns and dips the head to look at its weapon, which reads oddly
@@ -77,7 +82,12 @@ COMBAT = {
     'attack-bow': ('library/bow-draw-and-release.glb', True),
     'hurt': ('library/hit-reaction-back.glb', True),
     'death': ('library/death-backwards.glb', True),
+    'ghost-idle': ('ghost/levitate-idle.glb', True),
+    'ghost-drift': ('ghost/levitate-entrance.glb', True),
 }
+# A hover clip keeps the lift it was made with: the leg fit would seat its dangling feet on the ground, so it sits as the
+# character's fighting idle does (that clip's A), and the spectre floats by the clip's own lift, bobbing as it does.
+HOVER = ('ghost-idle', 'ghost-drift')
 # The classic scenery archive the domestic animals' flats are in.
 ANIMAL_ARCHIVE = 201
 # The clips that travel, whose fit states the speed they move at.
@@ -193,9 +203,13 @@ def main():
     parser.add_argument('--characters', type=Path, default=os.environ.get('DAGGER_CHAR_ROOT') or CHARACTERS,
                         help='character stage root containing ready.json')
     parser.add_argument('--rest', action='append', default=[], metavar='ID=CLIP',
-                        help='an own-rig character rests in this clip of its own in place of its idle (kept on later runs)')
+                        help='a character rests in this clip of its own, or of the section\'s it is fitted to, in place of its idle '
+                             '(kept on later runs)')
+    parser.add_argument('--move', action='append', default=[], metavar='ID=CLIP',
+                        help='a fitted character moves in this clip of the section\'s in place of its run or walk (kept on later runs)')
     args = parser.parse_args()
     rests = dict(pair.split('=', 1) for pair in args.rest)
+    moves = dict(pair.split('=', 1) for pair in args.move)
     ready = {r['id']: r for r in json.loads((args.characters / 'ready.json').read_text())['ready']}
     payload_path = PACK / 'payload.json'
     payload = json.loads(payload_path.read_text())
@@ -284,6 +298,13 @@ def main():
             skirt = people.skirt(source)
             fits = {name_: fit_entry(name_, own[name_]) for name_ in BORROWED if name_ in own and (skirt or name_ != 'gentle')}
             character['fits'] = fits | {name_: fit_entry(name_, fit) for name_, fit in combat_fits(args.characters / pipeline, source).items()}
+            for name_ in HOVER:
+                character['fits'][name_]['A'] = character['fits']['combat-idle']['A']
+            for key, stated in (('rest', rests), ('move', moves)):
+                if clip := stated.get(cid, existing.get(key) if existing else None):
+                    if clip not in character['fits']:
+                        raise SystemExit(f'{cid} {key}s in {clip}, which is not a clip it is fitted to ({", ".join(character["fits"])})')
+                    character[key] = clip
         character['palette'] = people.palette(MEDIA / f'{cid}.glb')
         character['hitBody'] = hit_body.fit(MEDIA / f'{cid}.glb')
         if covered := people.modesty(MEDIA / f'{cid}.glb'):

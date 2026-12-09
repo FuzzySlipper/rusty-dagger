@@ -23,9 +23,11 @@ internal sealed partial class DaggerfallSiteAppearance
     private readonly Dictionary<string, SpriteAtlas> personAtlases = new(StringComparer.Ordinal);
     private IPresentationService? particles;
     private RenderResource? particleGlow;
-    // The mist each spectre drawn as its splat body trails (#11505), and how it is made.
-    private readonly Dictionary<long, (PresentationEmitter Emitter, ulong Id)> spectralMists = [];
-    private DaggerfallSpectralMist? spectralMist;
+    // The wisp strands the art pack draws (frames side by side), and the particles each spectre drawn as its splat body is
+    // wreathed in (#11505): its emitters, a layer's heights after another's, and the layers they are made by.
+    private (RenderResource Texture, ushort Frames)? particleWisp;
+    private readonly Dictionary<long, List<(PresentationEmitter Emitter, ulong Id)>> spectralWreaths = [];
+    private IReadOnlyList<DaggerfallSpectralParticles> spectralWreath = [];
     private IAnimationService? meshes;
     // Each sprite mesh's model, its width across, its glowing slots, and for a hanging one what it hangs as, the bodies
     // its rig names and the height it hangs from, read as its art is admitted.
@@ -56,6 +58,12 @@ internal sealed partial class DaggerfallSiteAppearance
             RenderResourceInfo texture = appearance.OpenTexture(content, glow.Path, glow.Sha256, TextureFilter.Linear);
             ownedResources.Add(texture.Handle);
             particleGlow = texture.Handle;
+        }
+        if (art.EffectWisp is { } wisp)
+        {
+            RenderResourceInfo texture = appearance.OpenTexture(content, wisp.File.Path, wisp.File.Sha256, TextureFilter.Linear);
+            ownedResources.Add(texture.Handle);
+            particleWisp = (texture.Handle, wisp.Frames);
         }
         // Each model is drawn at its placed width from its width across (x), as the Engine admitted it.
         Dictionary<string, (RenderResource Model, float Width)> models = new(StringComparer.Ordinal);
@@ -312,33 +320,42 @@ internal sealed partial class DaggerfallSiteAppearance
     /// Keeps a mist rising round each spectre drawn as its splat body, its source at the spectre's feet as it moves, so it trails
     /// behind; retires the mist of each no longer drawn so. Refreshed art only, which alone draws splat bodies.
     /// </summary>
-    private void ReconcileSpectralMist(List<(long Actor, Vector3 Feet)> spectres)
+    private void ReconcileSpectralWreaths(List<(long Actor, Vector3 Feet)> spectres)
     {
-        foreach (long gone in spectralMists.Keys.Where(actor => !spectres.Exists(spectre => spectre.Actor == actor)).ToArray())
+        foreach (long gone in spectralWreaths.Keys.Where(actor => !spectres.Exists(spectre => spectre.Actor == actor)).ToArray())
         {
-            Retire(spectralMists[gone].Emitter);
-            spectralMists.Remove(gone);
+            foreach ((PresentationEmitter emitter, _) in spectralWreaths[gone]) Retire(emitter);
+            spectralWreaths.Remove(gone);
         }
-        if (particles is null || particleGlow is null || spectralMist is not { } mist) return;
+        if (particles is null || particleGlow is null) return;
         foreach ((long actor, Vector3 feet) in spectres)
         {
-            if (spectralMists.TryGetValue(actor, out var trailing)) particles.UpdateEmitter(trailing.Emitter, Mist(trailing.Id, actor, feet, mist));
+            (DaggerfallSpectralParticles Layer, float Height, string Signal)[] emitted = [.. spectralWreath.SelectMany((layer, index) =>
+                layer.Heights.Select((height, at) => (layer, height, $"daggerfall.spectral.{actor}.{index}.{at}")))];
+            if (spectralWreaths.TryGetValue(actor, out var wreathed))
+                foreach (((PresentationEmitter emitter, ulong id), var made) in wreathed.Zip(emitted))
+                    particles.UpdateEmitter(emitter, Wreath(id, made.Signal, feet + (Vector3.UnitY * made.Height), made.Layer));
             else
-            {
-                ulong id = NextVisualEntityId();
-                spectralMists.Add(actor, (particles.CreateEmitter(Mist(id, actor, feet, mist)), id));
-            }
+                spectralWreaths.Add(actor, [.. emitted.Select(made =>
+                {
+                    ulong id = NextVisualEntityId();
+                    return (particles.CreateEmitter(Wreath(id, made.Signal, feet + (Vector3.UnitY * made.Height), made.Layer)), id);
+                })]);
         }
     }
 
-    private PresentationParticleDescriptor Mist(ulong id, long actor, Vector3 feet, DaggerfallSpectralMist mist) =>
-        new(id, $"daggerfall.spectral-mist.{actor}", new PresentationAnchor(PresentationAnchorKind.World, feet + (Vector3.UnitY * mist.Height), 0, Vector3.Zero),
-            PresentationParticleVisual.Billboard, new RenderResourceReference(particleGlow!), 1, mist.Rate, 0, mist.Lifetime.X, mist.Lifetime.Y,
-            new Vector3(-mist.Drift, 0, -mist.Drift), new Vector3(mist.Drift, mist.Rise, mist.Drift), Vector3.Zero,
-            new PresentationParticleScalarKey[] { new(0, mist.Size.X), new(1, mist.Size.Y) },
-            new PresentationParticleColorKey[] { new(0, mist.Color with { A = 0 }), new(.3F, mist.Color), new(1, mist.Color with { A = 0 }) },
-            0, id, 96, true, false, default, ReadOnlyMemory<PresentationParticleCollisionVolume>.Empty, PresentationParticleSizeMode.World,
-            PresentationParticleBlendMode.Alpha, .3F);
+    /// <summary>One emitter of a spectre's wreath: a wisp layer plays the wisp strands once through each particle's life.</summary>
+    private PresentationParticleDescriptor Wreath(ulong id, string signal, Vector3 at, DaggerfallSpectralParticles layer)
+    {
+        (RenderResource texture, ushort frames) = layer.Wisp && particleWisp is { } wisp ? wisp : (particleGlow!, (ushort)1);
+        float framesPerSecond = frames > 1 ? frames / ((layer.Lifetime.X + layer.Lifetime.Y) / 2) : 0;
+        return new(id, signal, new PresentationAnchor(PresentationAnchorKind.World, at, 0, Vector3.Zero),
+            PresentationParticleVisual.Billboard, new RenderResourceReference(texture), frames, layer.Rate, 0, layer.Lifetime.X, layer.Lifetime.Y,
+            new Vector3(-layer.Drift, 0, -layer.Drift), new Vector3(layer.Drift, layer.Rise, layer.Drift), Vector3.Zero,
+            new PresentationParticleScalarKey[] { new(0, layer.Size.X), new(1, layer.Size.Y) }, layer.ColorCurve(),
+            framesPerSecond, id, layer.MaximumAlive, true, false, default, ReadOnlyMemory<PresentationParticleCollisionVolume>.Empty,
+            PresentationParticleSizeMode.World, layer.Additive ? PresentationParticleBlendMode.Additive : PresentationParticleBlendMode.Alpha, .2F);
+    }
 
     /// <summary>Each element's particle colour: brighter, fuller versions of its light.</summary>
     private static Color ParticleColor(int element) => element switch

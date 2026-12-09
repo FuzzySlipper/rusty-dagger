@@ -196,7 +196,9 @@ internal sealed record DaggerfallSplatHitBox(string Joint, Vector3 Centre, Quate
 /// no mobile: it stands in place of the classic scenery flats it states (<paramref name="Scenery"/>, by archive and record).
 /// Each is hit by the boxes on its joints (<paramref name="HitBody"/>), where it is drawn. One with a staff painted in hand
 /// holds that arm (<paramref name="HeldArm"/>, Left or Right) as painted while it rests and moves. One that rests in a
-/// clip of its own other than its idle names it (<paramref name="Rest"/>; none: its idle, else its walk). A revealing one
+/// clip other than its idle names it (<paramref name="Rest"/>: one of its own, or of the shared clips it is fitted to; none:
+/// its idle, else its walk, and a fitted one its role's fighting idle), as a fitted one moving in a clip other than its run
+/// or walk does (<paramref name="Move"/>): King Lysandus's spectre hovers and drifts (#11505). A revealing one
 /// states what the game's modesty setting covers (<paramref name="Modesty"/>, as asset-pipeline marked it in its GLB's
 /// asset.extras.modesty), or none.
 /// </summary>
@@ -204,7 +206,7 @@ internal sealed record DaggerfallSplatEnemy(string Name, string Role, IReadOnlyL
     IReadOnlyDictionary<string, DaggerfallArtFile> Bodies, IReadOnlyDictionary<string, DaggerfallSplatClipFit> Fits,
     IReadOnlyList<Color> Palette, SplatSkirt? Skirt = null, IReadOnlyDictionary<string, DaggerfallArtFile>? Clips = null, float Scale = 1F,
     IReadOnlyList<(int Archive, int Record)>? Scenery = null, IReadOnlyList<DaggerfallSplatHitBox>? HitBody = null, string? HeldArm = null,
-    IReadOnlyDictionary<string, DaggerfallStrikeMarks>? Strikes = null, string? Rest = null, SplatModesty? Modesty = null)
+    IReadOnlyDictionary<string, DaggerfallStrikeMarks>? Strikes = null, string? Rest = null, SplatModesty? Modesty = null, string? Move = null)
 {
     /// <summary>Whether it has a clip named <paramref name="clip"/> to play.</summary>
     internal bool Plays(string clip) => Clips?.ContainsKey(clip) ?? Fits.ContainsKey(clip);
@@ -498,6 +500,12 @@ internal sealed class DaggerfallArtReplacements
     internal DaggerfallArtFile? EffectGlow { get; }
 
     /// <summary>
+    /// The white wisp strands, curling as they play, a spectre's wreath draws (#11505), when the set has them: its file, a
+    /// strip of <c>Frames</c> equal frames side by side.
+    /// </summary>
+    internal (DaggerfallArtFile File, ushort Frames)? EffectWisp { get; private init; }
+
+    /// <summary>
     /// The meshes drawn in place of classic world sprites, by the texture archive and record each replaces: the bone pile
     /// for the corpse every human enemy class shares (so it is no one in particular) and for the bone piles placed in dungeons,
     /// the placed rocks, logs and barrel, and the roots, chains, cage and lanterns that hang and swing.
@@ -643,6 +651,7 @@ internal sealed class DaggerfallArtReplacements
         Dictionary<string, DaggerfallDyeTint> tints = new(StringComparer.Ordinal);
         Dictionary<string, DaggerfallEffectArt> effects = new(StringComparer.Ordinal);
         DaggerfallArtFile? glow = null;
+        (DaggerfallArtFile File, ushort Frames)? wisp = null;
         DaggerfallGroundCoverArt? groundCover = null;
         Dictionary<(int, int), DaggerfallTreeArt> trees = [];
         DaggerfallArtFile? treeSnow = null;
@@ -777,6 +786,10 @@ internal sealed class DaggerfallArtReplacements
                 }
             if (section.TryGetProperty("effectGlow", out JsonElement glowValue))
                 glow = new(glowValue.GetProperty("path").GetString()!, DaggerfallContentHash.Parse(glowValue.GetProperty("sha256").GetString()!, "The refreshed effect glow"));
+            if (section.TryGetProperty("effectWisp", out JsonElement wispValue))
+                wisp = (new(wispValue.GetProperty("path").GetString()!, DaggerfallContentHash.Parse(wispValue.GetProperty("sha256").GetString()!, "The refreshed effect wisp")),
+                    wispValue.GetProperty("frames").GetUInt16() is var frames and > 0 ? frames
+                        : throw new InvalidOperationException($"Content pack '{packId}' names an effect wisp of no frames."));
             if (section.TryGetProperty("meshes", out JsonElement meshArt))
                 foreach (JsonElement mesh in meshArt.EnumerateArray())
                 {
@@ -1051,7 +1064,7 @@ internal sealed class DaggerfallArtReplacements
         }
 
         return new DaggerfallArtReplacements(byClassic, tints, effects, glow, meshes, surfaces, scenery, people)
-        { PeopleByAssetId = peopleByAssetId, GroundCover = groundCover, Trees = trees, TreeSnow = treeSnow, Sea = sea, TravelMap = travelMap, Heraldry = heraldry, NoticeBoard = noticeBoard, TownDressing = townDressing, PeopleRig = peopleRig, SplatPeople = splatPeople, SplatEnemies = splatEnemies, Models = models, TitleScene = titleScene };
+        { EffectWisp = wisp, PeopleByAssetId = peopleByAssetId, GroundCover = groundCover, Trees = trees, TreeSnow = treeSnow, Sea = sea, TravelMap = travelMap, Heraldry = heraldry, NoticeBoard = noticeBoard, TownDressing = townDressing, PeopleRig = peopleRig, SplatPeople = splatPeople, SplatEnemies = splatEnemies, Models = models, TitleScene = titleScene };
 
         DaggerfallPeopleRig PeopleRig(JsonElement rig)
         {
@@ -1224,7 +1237,8 @@ internal sealed class DaggerfallArtReplacements
                     Scale(character.Name, character.Value), scenery, HitBody($"splat enemy {character.Name}", character.Value),
                     character.Value.TryGetProperty("heldArm", out JsonElement arm) ? arm.GetString() : null,
                     own is null ? null : Strikes($"splat enemy {character.Name}'s", ownClips),
-                    Rest(character.Name, character.Value, own), Modesty(character.Name, character.Value));
+                    Stated("rest", character.Name, character.Value, own, fits), Modesty(character.Name, character.Value),
+                    own is null ? Stated("move", character.Name, character.Value, own, fits) : null);
             }, StringComparer.Ordinal);
             return new(clips, splats.GetProperty("joint").GetString()!, splats.GetProperty("producer").GetString()!,
                 splats.GetProperty("license").GetString()!, characters, strikes);
@@ -1242,13 +1256,15 @@ internal sealed class DaggerfallArtReplacements
                 }, StringComparer.Ordinal);
 
 
-            // The clip of its own it rests in, in place of its idle: a figure with no such clip would stand in no clip at all.
-            string? Rest(string id, JsonElement character, Dictionary<string, DaggerfallArtFile>? own)
+            // The clip it rests or moves in, in place of its idle or its run: one of its own, or of the shared clips it is fitted
+            // to. A figure with no such clip would stand or move in no clip at all.
+            string? Stated(string key, string id, JsonElement character, Dictionary<string, DaggerfallArtFile>? own,
+                Dictionary<string, DaggerfallSplatClipFit> fits)
             {
-                if (!character.TryGetProperty("rest", out JsonElement rest)) return null;
-                string clip = rest.GetString()!;
-                return own?.ContainsKey(clip) == true ? clip
-                    : throw new InvalidOperationException($"Content pack '{packId}' rests splat enemy {id} in clip {clip}, which is not one of its own clips.");
+                if (!character.TryGetProperty(key, out JsonElement stated)) return null;
+                string clip = stated.GetString()!;
+                return (own?.ContainsKey(clip) ?? (fits.ContainsKey(clip) && clips.ContainsKey(clip))) ? clip
+                    : throw new InvalidOperationException($"Content pack '{packId}' states splat enemy {id}'s {key} clip {clip}, which is not one it plays.");
             }
 
             // What the modesty setting covers, as asset-pipeline marked it: one to eight splat groups (1 to 255), each tinted

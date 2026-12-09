@@ -278,7 +278,7 @@ public sealed class ActorSpritePresentationTests
         RecordingFighters fighters = new();
         using var presentation = new DaggerfallSiteAppearance(content, graphics, MediaInputs());
         presentation.UseEffectArt(PresentationRecorder.Create().Service, AnimationRecorder.Create().Service, art, () => true);
-        presentation.UseEnemySplats(() => fighters, DaggerfallSpectralMist.Default);
+        presentation.UseEnemySplats(() => fighters, [DaggerfallSpectralParticles.Wisps, DaggerfallSpectralParticles.Motes]);
         presentation.AdmitActor(41, billboard.Standing((182, 17)));
         string Shown(ulong step)
         {
@@ -316,7 +316,7 @@ public sealed class ActorSpritePresentationTests
         using Appearance figure = new(new AppearanceHandle(77), static () => { });
         RecordingFighters fighters = new() { Drawn = new(figure, 1.75F) };
         using var presentation = new DaggerfallSiteAppearance(content, graphics, MediaInputs());
-        presentation.UseEnemySplats(() => fighters, DaggerfallSpectralMist.Default);
+        presentation.UseEnemySplats(() => fighters, [DaggerfallSpectralParticles.Wisps, DaggerfallSpectralParticles.Motes]);
         presentation.AdmitActor(41, billboard.Standing((182, 17)));
         presentation.Advance(OuterUpdate(1));
         List<AppearanceFact> facts = [];
@@ -326,19 +326,23 @@ public sealed class ActorSpritePresentationTests
     }
 
     /// <summary>
-    /// Den #11505: a spectre drawn as its splat body casts no shadow, as its spec's noShadow says, and trails a mist that
-    /// rises from its feet and follows it; a foe that casts a shadow keeps it and trails none; and the mist goes once the
+    /// Den #11505: a spectre drawn as its splat body casts no shadow, as its spec's noShadow says, and is wreathed in wisps
+    /// and motes rising from up its body that follow it, the wisps playing the art pack's wisp strands and the motes glowing
+    /// on what is behind them; a foe that casts a shadow keeps it and is wreathed in none; and the wreath goes once the
     /// spectre is no longer drawn as its splat body.
     /// </summary>
     [Fact]
-    public void A_spectre_drawn_as_its_splat_body_casts_no_shadow_and_trails_mist_that_follows_it()
+    public void A_spectre_drawn_as_its_splat_body_casts_no_shadow_and_is_wreathed_in_wisps_and_motes_that_follow_it()
     {
         List<string> releases = []; var graphics = new AppearanceFake(releases);
         ContentFake content = MediaContent(releases);
         content.Add("person.png", Hash);
         content.Add("refreshed/glow.png", Hash);
+        content.Add("refreshed/wisp.png", Hash);
         DaggerfallArtReplacements art = DaggerfallArtReplacements.Read(Encoding.UTF8.GetBytes("""
             {"artReplacements": {"images": [], "effectGlow": {"path": "refreshed/glow.png", "byteLength": 1,
+              "sha256": "0000000000000001000000000000000200000000000000030000000000000004"},
+              "effectWisp": {"path": "refreshed/wisp.png", "byteLength": 1, "frames": 8,
               "sha256": "0000000000000001000000000000000200000000000000030000000000000004"}}}
             """), "test.art");
         NormalizedBillboardSprite billboard = new("person.png", Hash, 8, 8, [new NormalizedAtlasFrame(7, 0, 0, 8, 8)], 7, new Vector2(.5F, .5F), new Vector2(2F, 4F));
@@ -352,10 +356,11 @@ public sealed class ActorSpritePresentationTests
         using Appearance figure = new(new AppearanceHandle(77), static () => { });
         RecordingFighters fighters = new() { Drawn = new(figure, 1F) };
         PresentationRecorder particles = PresentationRecorder.Create();
-        DaggerfallSpectralMist mist = DaggerfallSpectralMist.Default;
+        DaggerfallSpectralParticles wisps = DaggerfallSpectralParticles.Wisps, motes = DaggerfallSpectralParticles.Motes;
+        int emitters = wisps.Heights.Length + motes.Heights.Length;
         using var presentation = new DaggerfallSiteAppearance(content, graphics, MediaInputs(), definitions: TestPayload.Definitions);
         presentation.UseEffectArt(particles.Service, AnimationRecorder.Create().Service, art, () => true);
-        presentation.UseEnemySplats(() => fighters, mist);
+        presentation.UseEnemySplats(() => fighters, [wisps, motes]);
         presentation.AddActor(41, billboard.Standing((182, 17)), mobileId: 43);
         presentation.AddActor(42, billboard.Standing((182, 17)), mobileId: 16);
         List<AppearanceFact> Drawn(ulong step)
@@ -370,21 +375,25 @@ public sealed class ActorSpritePresentationTests
         ulong Id(long actor) => DaggerfallPresentationObjectIds.Gameplay(actor, "Actor");
         Assert.Equal(ShadowCasting.None, first.Single(fact => fact.ObjectId == Id(41)).ShadowCasting);
         Assert.Equal(ShadowCasting.Cast, first.Single(fact => fact.ObjectId == Id(42)).ShadowCasting);
-        PresentationParticleDescriptor rising = Assert.Single(particles.Created);
-        Assert.Equal(new Vector3(1F, mist.Height, 1F), rising.Anchor.Position);
+        Assert.Equal(emitters, particles.Created.Count);
+        PresentationParticleDescriptor wisp = particles.Created[0], mote = particles.Created[^1];
+        Assert.Equal(new Vector3(1F, wisps.Heights[0], 1F), wisp.Anchor.Position);
+        Assert.Equal(new Vector3(1F, motes.Heights[^1], 1F), mote.Anchor.Position);
+        Assert.Equal((8, PresentationParticleBlendMode.Alpha), (wisp.SpriteFrameCount, wisp.Blend));
+        Assert.Equal((1, PresentationParticleBlendMode.Additive), (mote.SpriteFrameCount, mote.Blend));
 
         // It follows him as he moves.
         lysandus.ApplyPose(new ActorPose(new WorldPoint(2F, 0F, 3F), 0F));
         Drawn(2);
-        Assert.Single(particles.Created);
-        Assert.Equal(new Vector3(2F, mist.Height, 3F), particles.Updated[^1].Anchor.Position);
+        Assert.Equal(emitters, particles.Created.Count);
+        Assert.Equal(new Vector3(2F, motes.Heights[^1], 3F), particles.Updated[^1].Anchor.Position);
 
-        // Drawn as his classic sprite, he trails no mist: it is released once the update that retired it is over.
+        // Drawn as his classic sprite, he is wreathed in nothing: it is released once the update that retired it is over.
         fighters.Drawn = null;
         Drawn(3);
         presentation.BeginAdmittedUpdate();
         presentation.BeginAdmittedUpdate();
-        Assert.Equal(1, particles.Released);
+        Assert.Equal(emitters, particles.Released);
     }
 
     /// <summary>
