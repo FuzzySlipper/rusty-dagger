@@ -638,6 +638,7 @@ internal sealed class DaggerfallHudProjection(IUiService ui, IReadOnlyList<Dagge
         ("lookSensitivity", Setting(builder, settings.LookSensitivity)),
         ("invertVertical", builder.Boolean(settings.InvertVertical)),
         ("uiScale", settings.UiScale is float uiScale ? Setting(builder, uiScale) : builder.Null()),
+        ("modesty", builder.Boolean(settings.Modesty)),
         // Ground cover grows only from a refreshed art set, so it is offered only with one.
         ("groundCover", refreshedArt ? builder.Object(
             ("grows", builder.Boolean(settings.GroundCover)),

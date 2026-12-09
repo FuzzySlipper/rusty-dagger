@@ -26,13 +26,16 @@ A creature (creature-NNN, NNN below 128) is the classic monster of mobile NNN an
 domestic animal (authoring/cms DOMESTIC_ANIMALS: the horses, camel, cow, pig, cat and dog) binds no mobile: it stands in place of
 the TEXTURE.201 scenery flats it consolidates (its `scenery`, by archive and record), resting in its idle. A static NPC (ready.json static: its own idle on a short chain of the Mixamo bones) binds no mobile: it draws only where content
 names it as an actor's look (a cast individual's), plays its own clips like an own-rig creature, and takes ready.json's name.
+An own-rig character rests in its idle (else its walk) unless it states another of its own clips to rest in (`rest`: set with
+--rest ID=CLIP, kept on later runs; npc-123 rests in her cast loop). One whose GLB marks what the game's modesty setting covers
+(asset.extras.modesty, asset-pipeline tools/splat-modesty/modesty_mask.py) states it (`modesty`: the groups and their skin).
 Any other character must already be in the section, and keeps its name, role and bindings.
 
 It writes the section's clip packs to local/build/animations/splat-enemies (the shared ones and each own-rig creature's) and
 packs animations.rpak with splat-people.py's. The GLBs are art and never live in Git: commit the payload, then publish them
 with `scripts/data-sync.sh ship art` and the container with `scripts/data-sync.sh ship animations.rpak`.
 
-    authoring/tools/people/splat-enemies.py ID [ID...] [--characters DIR]
+    authoring/tools/people/splat-enemies.py ID [ID...] [--characters DIR] [--rest ID=CLIP ...]
 """
 import argparse
 import importlib.util
@@ -189,7 +192,10 @@ def main():
     parser.add_argument('ids', nargs='+', help='ready characters to write into the section')
     parser.add_argument('--characters', type=Path, default=os.environ.get('DAGGER_CHAR_ROOT') or CHARACTERS,
                         help='character stage root containing ready.json')
+    parser.add_argument('--rest', action='append', default=[], metavar='ID=CLIP',
+                        help='an own-rig character rests in this clip of its own in place of its idle (kept on later runs)')
     args = parser.parse_args()
+    rests = dict(pair.split('=', 1) for pair in args.rest)
     ready = {r['id']: r for r in json.loads((args.characters / 'ready.json').read_text())['ready']}
     payload_path = PACK / 'payload.json'
     payload = json.loads(payload_path.read_text())
@@ -268,6 +274,10 @@ def main():
                     character['clips'][played] = clip_entry(played, out)
             if not {'walk', 'idle'} & set(character['clips']):
                 raise SystemExit(f'{cid} has neither a walk nor an idle to rest by')
+            if rest := rests.get(cid, existing.get('rest') if existing else None):
+                if rest not in character['clips']:
+                    raise SystemExit(f'{cid} rests in {rest}, which is not one of its clips ({", ".join(character["clips"])})')
+                character['rest'] = rest
             skirt = None
         else:
             own = json.loads(source.with_name(f'{pipeline}-clip-fit.json').read_text())['clips']
@@ -276,6 +286,8 @@ def main():
             character['fits'] = fits | {name_: fit_entry(name_, fit) for name_, fit in combat_fits(args.characters / pipeline, source).items()}
         character['palette'] = people.palette(MEDIA / f'{cid}.glb')
         character['hitBody'] = hit_body.fit(MEDIA / f'{cid}.glb')
+        if covered := people.modesty(MEDIA / f'{cid}.glb'):
+            character['modesty'] = covered
         if skirt:
             character['skirt'] = skirt
         section['characters'][cid] = character

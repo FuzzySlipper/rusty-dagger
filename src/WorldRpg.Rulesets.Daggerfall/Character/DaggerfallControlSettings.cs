@@ -179,6 +179,14 @@ public sealed class DaggerfallControlSettings
     /// <summary>Whether idle gameplay holds Engine time until the player moves or acts.</summary>
     public bool ActionDrivenTime { get; private set; }
     public void SetActionDrivenTime(bool enabled) => ActionDrivenTime = enabled;
+
+    /// <summary>
+    /// Whether revealing splat figures are drawn covered: each that states a modesty has its marked groups tinted to its
+    /// skin, at once for those already drawn. A gameplay preference, persisted with the controls.
+    /// </summary>
+    public bool Modesty { get; private set; } = DefaultModesty;
+    public const bool DefaultModesty = false;
+    public void SetModesty(bool covered) => Modesty = covered;
     /// <summary>Whether the vertical look device axis is inverted.</summary>
     public bool InvertVertical { get; private set; } = DaggerfallInput.Look.InvertVertical;
 
@@ -354,6 +362,7 @@ public sealed class DaggerfallControlSettings
         _bindings = CopyBindings(preferences.Bindings);
         SetLook(preferences.LookSensitivity, preferences.InvertVertical);
         ActionDrivenTime = preferences.ActionDrivenTime;
+        SetModesty(preferences.Modesty);
         SetUiScale(preferences.UiScale);
         GroundCover = preferences.GroundCover;
         SetClutterDistance(preferences.ClutterDistance);
@@ -437,7 +446,7 @@ public sealed class DaggerfallControlSettings
     /// <summary>Serializes the bindings for the settings holder.</summary>
     public string Serialize() => JsonSerializer.Serialize(new DaggerfallControlPreferences(_bindings, LookSensitivity, InvertVertical, ActionDrivenTime, UiScale, _controller, _volumes, GroundCover, ClutterDistance,
         LampShadows.Lamps.ToString().ToLowerInvariant(), LampShadows.SectorShare, LampShadows.Outdoors, SurfaceRelief, ReliefDistance,
-        InteriorExtrude, InteriorExtrudeDepth, InteriorExtrudeCutoff, InteriorExtrudeDistance, ExteriorExtrude), DaggerfallControlSettingsJsonContext.Default.DaggerfallControlPreferences);
+        InteriorExtrude, InteriorExtrudeDepth, InteriorExtrudeCutoff, InteriorExtrudeDistance, ExteriorExtrude, Modesty), DaggerfallControlSettingsJsonContext.Default.DaggerfallControlPreferences);
 
     /// <summary>Parses a complete persisted binding set after validating every action and control.</summary>
     public static DaggerfallControlSettings Parse(string json)
@@ -619,7 +628,8 @@ internal sealed record DaggerfallControlPreferences(
     float InteriorExtrudeDepth = DaggerfallControlSettings.DefaultInteriorExtrudeDepth,
     float InteriorExtrudeCutoff = DaggerfallControlSettings.DefaultInteriorExtrudeCutoff,
     float InteriorExtrudeDistance = DaggerfallControlSettings.DefaultInteriorExtrudeDistance,
-    bool ExteriorExtrude = DaggerfallControlSettings.DefaultExteriorExtrude);
+    bool ExteriorExtrude = DaggerfallControlSettings.DefaultExteriorExtrude,
+    bool Modesty = DaggerfallControlSettings.DefaultModesty);
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(DaggerfallControlPreferences))]

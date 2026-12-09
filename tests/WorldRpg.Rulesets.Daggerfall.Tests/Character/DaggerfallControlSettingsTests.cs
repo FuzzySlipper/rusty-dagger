@@ -273,6 +273,21 @@ public sealed class DaggerfallControlSettingsTests
         Assert.False(parsed.ExteriorExtrude);
     }
 
+    /// <summary>Modesty (#11396) starts off, also for preferences saved before it, and a choice round-trips and outlives a controls reset.</summary>
+    [Fact]
+    public void Modesty_defaults_off_and_round_trips_while_surviving_reset()
+    {
+        Assert.False(new DaggerfallControlSettings().Modesty);
+        Assert.False(DaggerfallControlSettings.Parse(PersistedBindings(new("attack", "Primary"))).Modesty);
+
+        DaggerfallControlSettings settings = new();
+        settings.SetModesty(true);
+        DaggerfallControlSettings parsed = DaggerfallControlSettings.Parse(settings.Serialize());
+        Assert.True(parsed.Modesty);
+        parsed.Reset();
+        Assert.True(parsed.Modesty);
+    }
+
     [Fact]
     public void Interior_extrude_defaults_round_trip_and_reject_off_step_or_out_of_range_values()
     {

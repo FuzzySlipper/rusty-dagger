@@ -55,6 +55,8 @@ public sealed class DaggerfallCharacterActionsTests
         Assert.Equal(.35f, _controls.Settings.Volume("music"), 3);
         actions.ChangeControls(new DaggerfallPlayerUiAction("controls-exterior-extrude", Enabled: false));
         Assert.False(_controls.Settings.ExteriorExtrude);
+        actions.ChangeControls(new DaggerfallPlayerUiAction("controls-modesty", Enabled: true));
+        Assert.True(_controls.Settings.Modesty);
         Assert.Throws<ArgumentException>(() => actions.ChangeControls(new DaggerfallPlayerUiAction("character-begin")));
     }
 

@@ -195,13 +195,16 @@ internal sealed record DaggerfallSplatHitBox(string Joint, Vector3 Centre, Quate
 /// its body draws at <paramref name="Scale"/> times its own metres, the size chosen for it in the world. A domestic animal binds
 /// no mobile: it stands in place of the classic scenery flats it states (<paramref name="Scenery"/>, by archive and record).
 /// Each is hit by the boxes on its joints (<paramref name="HitBody"/>), where it is drawn. One with a staff painted in hand
-/// holds that arm (<paramref name="HeldArm"/>, Left or Right) as painted while it rests and moves.
+/// holds that arm (<paramref name="HeldArm"/>, Left or Right) as painted while it rests and moves. One that rests in a
+/// clip of its own other than its idle names it (<paramref name="Rest"/>; none: its idle, else its walk). A revealing one
+/// states what the game's modesty setting covers (<paramref name="Modesty"/>, as asset-pipeline marked it in its GLB's
+/// asset.extras.modesty), or none.
 /// </summary>
 internal sealed record DaggerfallSplatEnemy(string Name, string Role, IReadOnlyList<DaggerfallSplatEnemyBinding> Bindings,
     IReadOnlyDictionary<string, DaggerfallArtFile> Bodies, IReadOnlyDictionary<string, DaggerfallSplatClipFit> Fits,
     IReadOnlyList<Color> Palette, SplatSkirt? Skirt = null, IReadOnlyDictionary<string, DaggerfallArtFile>? Clips = null, float Scale = 1F,
     IReadOnlyList<(int Archive, int Record)>? Scenery = null, IReadOnlyList<DaggerfallSplatHitBox>? HitBody = null, string? HeldArm = null,
-    IReadOnlyDictionary<string, DaggerfallStrikeMarks>? Strikes = null)
+    IReadOnlyDictionary<string, DaggerfallStrikeMarks>? Strikes = null, string? Rest = null, SplatModesty? Modesty = null)
 {
     /// <summary>Whether it has a clip named <paramref name="clip"/> to play.</summary>
     internal bool Plays(string clip) => Clips?.ContainsKey(clip) ?? Fits.ContainsKey(clip);
@@ -1220,7 +1223,8 @@ internal sealed class DaggerfallArtReplacements
                     character.Value.GetProperty("role").GetString()!, bindings, bodies, fits, palette, ReadEnemySkirt(character.Name, character.Value), own,
                     Scale(character.Name, character.Value), scenery, HitBody($"splat enemy {character.Name}", character.Value),
                     character.Value.TryGetProperty("heldArm", out JsonElement arm) ? arm.GetString() : null,
-                    own is null ? null : Strikes($"splat enemy {character.Name}'s", ownClips));
+                    own is null ? null : Strikes($"splat enemy {character.Name}'s", ownClips),
+                    Rest(character.Name, character.Value, own), Modesty(character.Name, character.Value));
             }, StringComparer.Ordinal);
             return new(clips, splats.GetProperty("joint").GetString()!, splats.GetProperty("producer").GetString()!,
                 splats.GetProperty("license").GetString()!, characters, strikes);
@@ -1237,6 +1241,30 @@ internal sealed class DaggerfallArtReplacements
                         : throw new InvalidOperationException($"Content pack '{packId}' states {owner} strike clip {clip.Name} coiling at {marks.Coil} and making contact at {marks.Contact}, not coiling before contact within the clip.");
                 }, StringComparer.Ordinal);
 
+
+            // The clip of its own it rests in, in place of its idle: a figure with no such clip would stand in no clip at all.
+            string? Rest(string id, JsonElement character, Dictionary<string, DaggerfallArtFile>? own)
+            {
+                if (!character.TryGetProperty("rest", out JsonElement rest)) return null;
+                string clip = rest.GetString()!;
+                return own?.ContainsKey(clip) == true ? clip
+                    : throw new InvalidOperationException($"Content pack '{packId}' rests splat enemy {id} in clip {clip}, which is not one of its own clips.");
+            }
+
+            // What the modesty setting covers, as asset-pipeline marked it: one to eight splat groups (1 to 255), each tinted
+            // to the skin's sRGB colour, which the Engine's group tint takes as it is. The Engine tints at most eight groups an instance.
+            SplatModesty? Modesty(string id, JsonElement character)
+            {
+                if (!character.TryGetProperty("modesty", out JsonElement modesty)) return null;
+                int[] groups = [.. modesty.GetProperty("groups").EnumerateArray().Select(group => group.GetInt32())];
+                string skin = modesty.GetProperty("skin").GetString()!;
+                if (groups.Length is 0 or > 8 || groups.Distinct().Count() != groups.Length || groups.Any(group => group is < 1 or > 255)
+                    || skin.Length != 7 || skin[0] != '#' || !int.TryParse(skin.AsSpan(1), System.Globalization.NumberStyles.HexNumber,
+                        System.Globalization.CultureInfo.InvariantCulture, out int rgb))
+                    throw new InvalidOperationException($"Content pack '{packId}' gives splat enemy {id} modesty over groups [{string.Join(", ", groups)}] in skin '{skin}'; " +
+                        "modesty covers one to eight distinct groups of 1 to 255 in a skin #rrggbb.");
+                return new([.. groups.Select(group => (byte)group)], new(((rgb >> 16) & 0xFF) / 255F, ((rgb >> 8) & 0xFF) / 255F, (rgb & 0xFF) / 255F, 1F));
+            }
 
             float Scale(string id, JsonElement character)
             {

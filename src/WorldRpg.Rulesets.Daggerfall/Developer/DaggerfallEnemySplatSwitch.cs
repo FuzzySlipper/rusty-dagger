@@ -19,7 +19,8 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <paramref name="falls"/>, one with a hit body falls as a ragdoll built on its own skeleton when it dies, and lies as it
 /// came to rest, which its corpse saves (<see cref="LaySave"/>, <see cref="Lie"/>); one without plays its death clip. A hurt
 /// one with a hit body rests while its body springs away from the side the blow came from, as
-/// <paramref name="hitReactions"/> says; one without plays its hurt clip.
+/// <paramref name="hitReactions"/> says; one without plays its hurt clip. One that states a modesty is drawn covered
+/// while <paramref name="modest"/> (the player's modesty setting) says so, read as each is shown.
 /// </summary>
 internal sealed class DaggerfallEnemySplatSwitch(
     DaggerfallSplatEnemies? splats,
@@ -31,7 +32,8 @@ internal sealed class DaggerfallEnemySplatSwitch(
     Action<string> warn,
     SplatFalls? falls = null,
     Func<long, bool>? rested = null,
-    SplatHitTuning? hitReactions = null)
+    SplatHitTuning? hitReactions = null,
+    Func<bool>? modest = null)
     : IEnemySplatCrowd, IPosedActorBodies, IDisposable, IDeveloperEnemySplatCommands
 {
     private static readonly Transform Unplaced = new(Vector3.Zero, Quaternion.Identity, Vector3.One);
@@ -82,7 +84,9 @@ internal sealed class DaggerfallEnemySplatSwitch(
             try
             {
                 EnemySplatFigure figure = Open(splats, resolvedId, body, enemy, key, tint);
-                return Crowd().Show(id, actor, figure, activity, defeated);
+                EnemySplatCrowd drawing = Crowd();
+                drawing.Modest = modest?.Invoke() == true;
+                return drawing.Show(id, actor, figure, activity, defeated);
             }
             catch (Exception exception)
             {
@@ -357,10 +361,11 @@ internal sealed class DaggerfallEnemySplatSwitch(
         {
             appearance = engine.CreateAnimatedMeshAppearance(new(openedBody.Body));
             Finish(appearance, enemy, activeVariant, tint);
-            // A clip it lacks plays the fallback; its rest is its idle, or its walk when it has no idle (a creature's own clips).
+            // A clip it lacks plays the fallback; its rest is the clip it names to rest in, else its idle, or its walk when it
+            // has no idle (a creature's own clips).
             string Clip(string name, string fallback) => openedBody.Clips.TryGetValue(name, out string? found) ? found : fallback;
             string? Own(string name) => openedBody.Clips.TryGetValue(name, out string? found) ? found : null;
-            string rest = openedBody.Clips.TryGetValue("idle", out string? idle) ? idle : openedBody.Clips["walk"];
+            string rest = openedBody.Clips.TryGetValue(enemy.Rest ?? "idle", out string? idle) ? idle : openedBody.Clips["walk"];
             bool isCaster = enemy.Role is "caster" or "staff";
             string idleClip = Clip(isCaster ? "mage-idle" : "combat-idle", rest);
             string moveKey = enemy.Skirt is not null ? "walk" : (!isCaster && openedBody.Clips.ContainsKey("run-sword") ? "run-sword" : "run");
@@ -390,6 +395,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
                 Clips = openedBody.Clips,
                 AttackStrike = openedBody.Strikes.TryGetValue(attackClip, out StrikeClip strike) ? strike : null,
                 AlternateAttackStrike = openedBody.Strikes.TryGetValue(altAttackClip, out StrikeClip alternate) ? alternate : null,
+                Modesty = enemy.Modesty,
                 HitRig = openedBody.HitBody is { } hitBoxes && openedBody.RestPose.Length == openedBody.Rig.Length
                     ? SplatHitRig.From(openedBody.Rig.Span, hitBoxes, openedBody.RestPose.Span) : null,
             };

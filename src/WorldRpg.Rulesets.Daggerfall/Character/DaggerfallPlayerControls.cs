@@ -85,7 +85,7 @@ internal sealed class DaggerfallPlayerControls(IInputService mappings, IAudioSer
     internal void Change(Action<DaggerfallControlSettings> edit) => Change(edit, reset: false);
 
     /// <summary>
-    /// Returns the bindings to their defaults, keeping the interface scale, the ground cover, the lamp shadows, the surface
+    /// Returns the bindings to their defaults, keeping the interface scale, modesty, the ground cover, the lamp shadows, the surface
     /// relief and the sound levels: they are not bindings.
     /// </summary>
     internal void Reset() => Change(null, reset: true);
@@ -98,6 +98,7 @@ internal sealed class DaggerfallPlayerControls(IInputService mappings, IAudioSer
             if (reset)
             {
                 candidate.SetUiScale(Settings.UiScale);
+                candidate.SetModesty(Settings.Modesty);
                 candidate.SetGroundCover(Settings.GroundCover);
                 candidate.SetClutterDistance(Settings.ClutterDistance);
                 candidate.SetLampShadows(Settings.LampShadows);

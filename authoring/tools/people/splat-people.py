@@ -258,11 +258,44 @@ def eyes(body):
     if marked is None:
         return None
     group, lid = marked.get('group'), marked.get('lid', '')
-    if not isinstance(group, int) or not 1 <= group <= 255 or len(lid) != 7 or lid[0] != '#' or any(c not in '0123456789abcdefABCDEF' for c in lid[1:]):
+    if not isinstance(group, int) or not 1 <= group <= 255 or not colour(lid):
         raise SystemExit(f'{body} marks eyes {marked}, not a group of 1 to 255 and lids #rrggbb')
+    if not (splat_groups(body, gltf, binary, 'eyes') == group).any():
+        raise SystemExit(f'{body} marks eyes in group {group}, which none of its Gaussians is in')
+    return {'group': group, 'lid': lid.lower()}
+
+
+def modesty(body):
+    """What a body's GLB marks for the game's modesty setting to cover (asset.extras.modesty: its groups by what they
+    paint, and the skin they are tinted to) as the payload states it, or None: one to eight groups, each one its _GROUP
+    gives some Gaussians and none its eyes' group (asset-pipeline tools/splat-modesty/modesty_mask.py marks them)."""
+    gltf, binary = read_glb(body)
+    extras = gltf['asset'].get('extras', {})
+    marked = extras.get('modesty')
+    if marked is None:
+        return None
+    named, skin = marked.get('groups', {}), marked.get('skin', '')
+    groups = sorted(named.values()) if isinstance(named, dict) else []
+    if not 1 <= len(groups) <= 8 or len(set(groups)) != len(groups) or any(not isinstance(g, int) or not 1 <= g <= 255 for g in groups) or not colour(skin):
+        raise SystemExit(f'{body} marks modesty {marked}, not one to eight groups of 1 to 255 and a skin #rrggbb')
+    if (eye := extras.get('eyes', {}).get('group')) in groups:
+        raise SystemExit(f'{body} covers group {eye}, its eyes, under modesty')
+    present = splat_groups(body, gltf, binary, 'modesty')
+    if empty := [g for g in groups if not (present == g).any()]:
+        raise SystemExit(f'{body} covers groups {empty} under modesty, which none of its Gaussians is in')
+    return {'groups': groups, 'skin': skin.lower()}
+
+
+def colour(value):
+    """Whether value is an sRGB colour #rrggbb."""
+    return isinstance(value, str) and len(value) == 7 and value[0] == '#' and all(c in '0123456789abcdefABCDEF' for c in value[1:])
+
+
+def splat_groups(body, gltf, binary, what):
+    """The _GROUP of each of a body's Gaussians (one unsigned byte each), which what (eyes, modesty) marks groups of."""
     attributes = gltf['meshes'][0]['primitives'][0]['attributes']
     if '_GROUP' not in attributes:
-        raise SystemExit(f'{body} marks eyes in group {group} but carries no _GROUP')
+        raise SystemExit(f'{body} marks {what} but carries no _GROUP')
     accessor = gltf['accessors'][attributes['_GROUP']]
     if (accessor['componentType'], accessor['type']) != (5121, 'SCALAR'):
         raise SystemExit(f'{body} keeps _GROUP as {accessor["componentType"]} {accessor["type"]}, not one unsigned byte a Gaussian')
@@ -270,10 +303,7 @@ def eyes(body):
     # glTF pads vertex attributes to 4 bytes, so a byte a Gaussian may sit in a wider stride.
     stride = view.get('byteStride', 1)
     start = view.get('byteOffset', 0) + accessor.get('byteOffset', 0)
-    groups = np.frombuffer(binary, np.uint8, stride * (accessor['count'] - 1) + 1, start)[::stride]
-    if not (groups == group).any():
-        raise SystemExit(f'{body} marks eyes in group {group}, which none of its Gaussians is in')
-    return {'group': group, 'lid': lid.lower()}
+    return np.frombuffer(binary, np.uint8, stride * (accessor['count'] - 1) + 1, start)[::stride]
 
 
 def main():

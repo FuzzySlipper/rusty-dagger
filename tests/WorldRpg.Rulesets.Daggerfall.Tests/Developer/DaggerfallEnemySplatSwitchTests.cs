@@ -242,6 +242,65 @@ public sealed class DaggerfallEnemySplatSwitchTests
         Assert.Equal(("look", AnimationLoopMode.Once), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
     }
 
+    /// <summary>
+    /// The witch (npc-123, #11396) rests in the clip of her own the art pack names, her cast loop, not her idle; and while
+    /// the player's modesty setting is on, the groups her body marks for it are tinted wholly to her skin as she is first
+    /// drawn, cleared at the next snapshot once it is off and covered again once it is on, while her eyes' group is left alone.
+    /// </summary>
+    [Fact]
+    public void A_static_npc_rests_in_the_clip_it_names_and_is_covered_while_the_modesty_setting_is_on()
+    {
+        DaggerfallSplatEnemies enemies = Art().SplatEnemies!;
+        DaggerfallSplatEnemy witch = enemies.Characters["npc-123"];
+        Assert.Equal("cast", witch.Rest);
+        Assert.NotNull(witch.Modesty);
+        SplatModesty modesty = witch.Modesty;
+        Assert.Equal([2, 3], modesty.Groups);
+        Assert.Equal(new Color(0xa1 / 255F, 0x7c / 255F, 0x5f / 255F, 1F), modesty.Skin);
+        AnimationRecorder animation = AnimationRecorder.Create();
+        animation.Clips = [new("idle", "idle", 8F, true, 1), new("look", "look", 10F, false, 2), new("cast", "cast", 4F, true, 3)];
+        bool modest = true;
+        using DaggerfallEnemySplatSwitch sw = new(enemies, Shipped(enemies), () => animation.Service, () => new ContentFake([]),
+            DaggerfallSplatPeopleTuning.Default, () => true, _ => { }, modest: () => modest);
+        void Draw(ActorActivityKind kind, uint sequence)
+        {
+            Assert.NotNull(sw.Show(700, 70, null, "Female", "npc-123", Doing(kind, sequence), false, null, null));
+            sw.Publishing();
+            sw.Settle();
+        }
+
+        Draw(ActorActivityKind.Idle, 0);
+        Assert.Equal(("cast", AnimationLoopMode.Repeat), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
+        Assert.Equal([(2, 1F), (3, 1F)], animation.Tints.Select(tint => ((int)tint.Group, tint.Weight)));
+        Assert.All(animation.Tints, tint => Assert.Equal(modesty.Skin, tint.Target));
+        // Noticing the player, she looks round once, then rests in her cast again.
+        Draw(ActorActivityKind.Notice, 1);
+        Assert.Equal(("look", AnimationLoopMode.Once), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
+        Draw(ActorActivityKind.Idle, 0);
+        Assert.Equal(("cast", AnimationLoopMode.Repeat), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
+        Assert.Equal(2, animation.Tints.Count);
+
+        modest = false;
+        Draw(ActorActivityKind.Idle, 0);
+        Assert.Equal([(2, 0F), (3, 0F)], animation.Tints.Skip(2).Select(tint => ((int)tint.Group, tint.Weight)));
+        modest = true;
+        Draw(ActorActivityKind.Idle, 0);
+        Assert.Equal([(2, 1F), (3, 1F)], animation.Tints.Skip(4).Select(tint => ((int)tint.Group, tint.Weight)));
+        Assert.DoesNotContain(animation.Tints, tint => tint.Group == 1);
+    }
+
+    /// <summary>A rest that names none of the figure's own clips is refused as the art pack is read, naming the figure and the clip.</summary>
+    [Fact]
+    public void A_rest_clip_the_figure_lacks_is_refused_as_the_art_pack_is_read()
+    {
+        JsonNode section = JsonNode.Parse(File.ReadAllBytes(Path.Combine(TestData.RepositoryRoot,
+            "content/worldrpg/packs/daggerfall.art-replacements/payload.json")))!["artReplacements"]!["splatEnemies"]!;
+        section["characters"]!["npc-123"]!["rest"] = "dance";
+        InvalidOperationException refused = Assert.Throws<InvalidOperationException>(() => DaggerfallArtReplacements.Read(Encoding.UTF8.GetBytes(
+            $"{{\"artReplacements\": {{\"images\": [], \"splatEnemies\": {section.ToJsonString()}}}}}"), "daggerfall.art-replacements"));
+        Assert.Contains("rests splat enemy npc-123 in clip dance", refused.Message, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Live_variant_switching_opens_each_body_and_off_releases_appearances_for_classic_sprites()
     {

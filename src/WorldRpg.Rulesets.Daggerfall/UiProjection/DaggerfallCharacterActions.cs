@@ -117,6 +117,7 @@ internal sealed class DaggerfallCharacterActions(DaggerfallCharacterCreation cre
             case DaggerfallUiActionKind.ActionDrivenTime: controls.ChangePlayerTime(action.Enabled!.Value); break;
             case DaggerfallUiActionKind.ControlsLook: controls.Change(settings => settings.SetLook(action.Sensitivity!.Value, action.Invert!.Value)); break;
             case DaggerfallUiActionKind.ControlsUiScale: controls.Change(settings => settings.SetUiScale(action.Scale)); break;
+            case DaggerfallUiActionKind.ControlsModesty: controls.Change(settings => settings.SetModesty(action.Enabled!.Value)); break;
             case DaggerfallUiActionKind.ControlsGroundCover: controls.Change(settings => settings.SetGroundCover(action.Enabled!.Value)); break;
             case DaggerfallUiActionKind.ControlsClutterDistance: controls.Change(settings => settings.SetClutterDistance(action.Scale!.Value)); break;
             case DaggerfallUiActionKind.ControlsLampShadows: controls.Change(settings => settings.SetLampShadows(

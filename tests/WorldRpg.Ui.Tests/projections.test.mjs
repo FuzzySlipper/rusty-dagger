@@ -6062,6 +6062,26 @@ test('the interface scale fits the reference layout to the window unless the pla
   } finally { f.dispose(); }
 });
 
+test('the modesty toggle on the Game tab shows the published choice and asks for its opposite', () => {
+  const f = fixture();
+  try {
+    f.publish({ controls: { diagnostic: '', bindings: [], modesty: false } });
+    f.root.querySelector('[data-action="settings"]').click();
+    const toggle = f.root.querySelector('[data-settings-panel="game"] [data-setting="modesty"]');
+    assert.equal(toggle.textContent, 'Modesty: Off');
+    assert.equal(toggle.getAttribute('aria-pressed'), 'false');
+    toggle.click();
+    assert.deepEqual(f.actions.at(-1), { action: 'controls-modesty', enabled: true });
+    // The DOM moves nothing itself: it shows On once the ruleset publishes it.
+    assert.equal(toggle.textContent, 'Modesty: Off');
+    f.publish({ controls: { diagnostic: '', bindings: [], modesty: true } });
+    assert.equal(toggle.textContent, 'Modesty: On');
+    assert.equal(toggle.getAttribute('aria-pressed'), 'true');
+    toggle.click();
+    assert.deepEqual(f.actions.at(-1), { action: 'controls-modesty', enabled: false });
+  } finally { f.dispose(); }
+});
+
 test('settings offer no choice of art: classic art is a developer comparison, not a player setting', () => {
   const f = fixture();
   try {

@@ -42,7 +42,9 @@ public sealed class DaggerfallControlsProjectionTests
         settings.SetInteriorExtrudeDistance(2.25F);
         settings.SetVolume("music", .35F);
         settings.SetUiScale(1.25F);
+        settings.SetModesty(true);
         Dictionary<string, object?> controls = Published(settings);
+        Assert.True(Assert.IsType<bool>(controls["modesty"]));
 
         Dictionary<string, object?> relief = Row(controls, "surfaceRelief");
         Assert.False(Assert.IsType<bool>(relief["extrude"]));

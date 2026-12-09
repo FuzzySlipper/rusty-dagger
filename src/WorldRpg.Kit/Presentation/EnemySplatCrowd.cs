@@ -118,6 +118,8 @@ public sealed record EnemySplatFigure(
     public IReadOnlyDictionary<string, string>? Clips { get; init; }
     /// <summary>The joints a blow bends over its rest as it flinches (<see cref="EnemySplatCrowd.Hits"/>); none: it plays its hurt clip.</summary>
     public SplatHitRig? HitRig { get; init; }
+    /// <summary>What it covers while the crowd is modest (<see cref="EnemySplatCrowd.Modest"/>); none: it draws as baked either way.</summary>
+    public SplatModesty? Modesty { get; init; }
 }
 
 /// <summary>
@@ -125,7 +127,9 @@ public sealed record EnemySplatFigure(
 /// each one's hit body where its skeleton was drawn. With <paramref name="falls"/>, a figure with a ragdoll falls as one
 /// when it dies, in one Dynamics world on the site's collision, onto the floor, stairs and the other dead; once its bodies
 /// sleep (or it has fallen as long as it may) it is laid as it lies (<see cref="Lay"/>) and the ragdoll let go. A body laid
-/// before, as a save keeps it (<see cref="Lie"/>), is drawn so at once, without falling again.
+/// before, as a save keeps it (<see cref="Lie"/>), is drawn so at once, without falling again. While the crowd is
+/// <see cref="Modest"/>, each figure with a <see cref="EnemySplatFigure.Modesty"/> is drawn covered, from the snapshot that
+/// first shows it, and one already shown is covered or bared again at the next snapshot after the switch changes.
 /// </summary>
 public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? falls = null) : IDisposable, IPosedActorBodies
 {
@@ -159,6 +163,9 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
     /// <summary>How many enemies the last settled snapshot drew as splats.</summary>
     public int Count => shown.Count;
 
+    /// <summary>Whether figures with something to cover are drawn covered (<see cref="EnemySplatFigure.Modesty"/>).</summary>
+    public bool Modest { get; set; }
+
     public void Advance(float elapsed)
     {
         if (!float.IsFinite(elapsed) || elapsed < 0)
@@ -187,7 +194,10 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
             entry.Skirt = null;
             entry.Lying = false;
             entry.HoldSent = -1F;
+            // The new instance draws as baked.
+            entry.Covered = false;
         }
+        Cover(entry);
         drawnAs[actor] = id;
         entry.Actor = actor;
         entry.Dead = defeated;
@@ -217,6 +227,15 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
         seen.Clear();
         posed.Clear();
         if (failures is { Count: > 0 }) throw new AggregateException(failures);
+    }
+
+    /// <summary>Tints the figure's covered groups to its skin while the crowd is modest, and clears them while it is not, where that changed.</summary>
+    private void Cover(EnemyInstance entry)
+    {
+        if (entry.Figure.Modesty is not { } modesty || entry.Covered == Modest) return;
+        foreach (byte group in modesty.Groups)
+            Engine.SetSplatGroupTint(new(entry.Instance, group, modesty.Skin, Modest ? 1F : 0F));
+        entry.Covered = Modest;
     }
 
     /// <summary>Where the blow that killed <paramref name="actor"/> came from, for its fall (<see cref="IEnemySplatCrowd.Struck"/>).</summary>
@@ -741,5 +760,7 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
         internal SplatHitSprings? Springs { get; set; }
         /// <summary>Whether its held arm or hit springs changed since it was last posed.</summary>
         internal bool Posing { get; set; }
+        /// <summary>Whether its instance draws its modesty's groups covered.</summary>
+        internal bool Covered { get; set; }
     }
 }

@@ -9,6 +9,8 @@ export interface ControlsProjection {
   /** The player's chosen interface scale, or null to follow the window. */
   readonly uiScale?: number | null;
   readonly uiScaleRange?: UiScaleRange;
+  /** Whether revealing figures are drawn covered. */
+  readonly modesty?: boolean;
   /** Ground cover's video choices, offered only with a refreshed art set: whether it grows, and how far, as a share of its reach. */
   readonly groundCover?: GroundCoverChoice | null;
   /** Lamp shadows' video choices: which lamps cast near the player, in sectors of what share of the game's side, and outdoors too. */
@@ -145,7 +147,18 @@ export function mountControls(hosts: ControlsHosts, claim: (action: ControlActio
   timeToggle.setAttribute('aria-pressed', 'false'); timeToggle.textContent = 'Action-driven time: Off';
   const timeNote = document.createElement('p'); timeNote.className = 'dagger-settings-note';
   timeNote.textContent = 'Action-driven time pauses while you are idle or looking around. Movement and actions advance the world; swings and jumps finish before it pauses.';
-  gameplay.append(gameplayHeading, timeToggle, timeNote);
+  // Modesty: covers what revealing figures bare; the ruleset applies it at once to figures already drawn.
+  const modestyToggle = document.createElement('button'); modestyToggle.type = 'button'; modestyToggle.dataset.setting = 'modesty';
+  let modesty = false;
+  const paintModesty = (): void => {
+    modestyToggle.setAttribute('aria-pressed', String(modesty));
+    modestyToggle.textContent = `Modesty: ${modesty ? 'On' : 'Off'}`;
+  };
+  paintModesty();
+  modestyToggle.addEventListener('click', () => claim({ action: 'controls-modesty', enabled: !modesty }));
+  const modestyNote = document.createElement('p'); modestyNote.className = 'dagger-settings-note';
+  modestyNote.textContent = 'Modesty covers the bare skin of revealing figures with plain skin.';
+  gameplay.append(gameplayHeading, timeToggle, timeNote, modestyToggle, modestyNote);
   // Interface scale: a bounded stepper whose limits and steps the ruleset publishes, plus automatic.
   // The choice is a player preference the ruleset persists; scale.ts applies it.
   const interfaceSection = document.createElement('section'); interfaceSection.className = 'dagger-settings-section'; interfaceSection.setAttribute('aria-label', 'Interface');
@@ -252,6 +265,7 @@ export function mountControls(hosts: ControlsHosts, claim: (action: ControlActio
       diagnostic = value.diagnostic;
       scale = value.uiScaleRange ? { chosen: value.uiScale ?? null, range: value.uiScaleRange, effective: effectiveScale } : null;
       paintScale();
+      if ((value.modesty ?? false) !== modesty) { modesty = value.modesty ?? false; paintModesty(); }
       drawSound(value);
       const look = JSON.stringify([value.lookSensitivity, value.invertVertical]);
       if (look !== lastLook) { sensitivity.value = String(value.lookSensitivity ?? 1); invert.checked = value.invertVertical ?? true; lastLook = look; }

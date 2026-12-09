@@ -36,6 +36,42 @@ public sealed class EnemySplatCrowdTests
         Assert.Equal(["walk Repeat", "walk Once", "walk Repeat"], engine.Plays);
     }
 
+    /// <summary>
+    /// A revealing figure (#11396: npc-123's groups 2 and 3) is covered from the snapshot that first shows it while the crowd
+    /// is modest, bared and covered again at the next snapshot as the setting changes, covered once more when it draws as a
+    /// new instance, and told nothing while nothing changes; a figure with nothing to cover is never tinted.
+    /// </summary>
+    [Fact]
+    public void A_modest_crowd_covers_a_revealing_figure_as_it_is_shown_and_as_the_setting_changes()
+    {
+        Recorder engine = Recorder.Create();
+        using EnemySplatCrowd crowd = new(() => engine.Service) { Modest = true };
+        EnemySplatFigure plain = new("npc-024", new Appearance(new AppearanceHandle(1), static () => { }),
+            "idle", "idle", "idle", "idle", "idle", "idle", "idle", "idle", .25F, 1F);
+        EnemySplatFigure witch = plain with { Name = "npc-123", Modesty = new SplatModesty([2, 3], new Color(.63F, .49F, .37F, 1F)) };
+        EnemySplatFigure recast = witch with { Name = "npc-123 [core]" };
+        void Show(EnemySplatFigure figure)
+        {
+            crowd.Show(9, 9, figure, new ActorActivity(ActorActivityKind.Idle, 0, 1, 0, 0, 0), defeated: false);
+            crowd.Show(10, 10, plain, new ActorActivity(ActorActivityKind.Idle, 0, 1, 0, 0, 0), defeated: false);
+            crowd.Publishing();
+            crowd.Settle();
+        }
+
+        Show(witch);
+        Assert.Equal([(2, 1F), (3, 1F)], engine.Tints);
+        Show(witch);
+        Assert.Equal(2, engine.Tints.Count);
+        crowd.Modest = false;
+        Show(witch);
+        Assert.Equal([(2, 1F), (3, 1F), (2, 0F), (3, 0F)], engine.Tints);
+        crowd.Modest = true;
+        Show(witch);
+        engine.Tints.Clear();
+        Show(recast);
+        Assert.Equal([(2, 1F), (3, 1F)], engine.Tints);
+    }
+
     /// <summary>A perching flyer (#11353) rests on the floor in its perch and lands and takes off once in its own clips; a figure without them plays its idle and its move.</summary>
     [Fact]
     public void A_flyer_perches_lands_and_takes_off_in_its_own_clips_or_its_idle_and_move()
@@ -191,6 +227,8 @@ public sealed class EnemySplatCrowdTests
         /// <summary>The clip, speed and starting point of the last playback asked for.</summary>
         internal (string Clip, float Speed, float From) Last => (Requests[^1].Clip, Requests[^1].Speed, Requests[^1].NormalizedTime);
         internal List<JointOverride[]> Poses { get; } = [];
+        /// <summary>Each group tint asked for, as group and weight.</summary>
+        internal List<(byte Group, float Weight)> Tints { get; } = [];
         internal IAnimationService Service { get; private set; } = null!;
         internal JointPose[] Pose { get; set; } = [];
 
@@ -213,6 +251,12 @@ public sealed class EnemySplatCrowdTests
                     Plays.Add($"{play.Clip} {play.LoopMode}");
                     Requests.Add(play);
                     return null;
+                case nameof(IAnimationService.SetSplatGroupTint):
+                    SplatGroupTintRequest tint = (SplatGroupTintRequest)args![0]!;
+                    Tints.Add((tint.Group, tint.Weight));
+                    return null;
+                case nameof(IAnimationService.ReplaceInstance):
+                    return new AnimationInstance(new AnimationInstanceHandle(2), static () => { });
                 case nameof(IAnimationService.SetPose):
                     Poses.Add(((AnimationPoseRequest)args![0]!).Overrides.ToArray());
                     return null;
