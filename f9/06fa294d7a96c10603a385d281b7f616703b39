@@ -1,0 +1,17 @@
+scripts/route.py main: FAILED (product): scripts/verify.sh failed
+rusty-dagger verify at f906fa294d7a96c10603a385d281b7f616703b39 FAILED in 31.5 min
+verify on den-k8, 31.5 min, FAIL: /home/agent/dev/rusty-dagger/local/build/route/main-f906fa294d7a-20261209T000003/verify.log
+    lane: run 8e263fd9522cf125dd6716a628c2e3a4 of verify on den-k8 at f906fa294d7a96c10603a385d281b7f616703b39 (0 s)
+    lane: tooling took 11 s, peak memory 39 MiB
+    skipped authoring/tools/paper-doll tests: local/art/reference/items is absent; run `dotnet run --project src/Daggerfall.Source.Tool -- export-items`
+    Passed!  - Failed:     0, Passed:    12, Skipped:     0, Total:    12, Duration: 402 ms - WorldRpg.Architecture.Tests.dll (net10.0)
+    Passed!  - Failed:     0, Passed:   542, Skipped:     0, Total:   542, Duration: 13 m 45 s - Daggerfall.Import.Tests.dll (net10.0)
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.SiteTransitionSessionTests.A_Charing_house_is_entered_by_its_door_and_left_by_its_exit_between_profiles_that_share_a_geographic_site [6 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.SpatialMovementSessionTests.Grounded_spawns_use_engine_floor_hits_while_flying_markers_keep_their_height [1 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallScheduleShelterTests.Cross_boundary_storm_sheltering_preserves_identity_social_state_zero_duplicates_and_zero_save_bytes_for_untouched_visitors [2 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallScheduleShelterTests.First_encounter_indoors_preserves_home_social_binding_survives_save_load_and_retires_on_subsequent_outdoor_shelter_flip [1 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.HudSnapshotContractTests.Published_hud_snapshot_matches_the_fixture_the_ui_suite_renders [2 s]
+    Failed!  - Failed:     5, Passed:  3972, Skipped:     4, Total:  3981, Duration: 14 m 40 s - WorldRpg.Rulesets.Daggerfall.Tests.dll (net10.0)
+    lane: verify took 1825 s, peak memory 19657 MiB
+    lane: verify failed (exit 4)
+    lane: verify stopped: test host 2611199 held 21 GiB, past the 20 GiB ceiling; running: WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallCatalogContentTests.RejectsMalformedCatalogReferencesAndCanonicalLoadoutShapes WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallLocationOverridesTests.The_shipped_content_carries_the_same_overrides_the_tests_read_from_the_pack WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallRestSessionTests.Ordinary_world_minutes_follow_source_window_and_location_eligibility WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallTextSetTests.Rejects_a_malformed_value_that_still_carries_text WorldRpg.Rulesets.Daggerfall.Tests.InteriorSaveSessionTests.A_save_inside_a_dungeon_restores_to_the_same_place_with_the_same_cells_resident WorldRpg.Rulesets.Daggerfall.Tests.PublishedContentDeliveryTests.Refreshed_art_states_the_bytes_it_ships_and_stands_in_only_for_published_classic_media WorldRpg.Rulesets.Daggerfall.Tests.QuestFoeLifecycleTests.Actual_loaded_or_retained_command_preserves_death_or_removal_lifetime_after_save_and_both_site_returns WorldRpg.Rulesets.Daggerfall.Tests.SocialCleanupsTests.Caravan_travellers_preserve_origin_household_and_witnessed_roadside_murder_starts_home_kin_grudge; stacks den-k8:/home/agent/.local/state/den-build/rusty-dagger/outputs/8e263fd9522cf125dd6716a628c2e3a4/verify.ceiling.stacks
