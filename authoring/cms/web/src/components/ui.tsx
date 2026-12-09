@@ -1,7 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { ASSET_LABELS, STATE_NAMES, isCharacterRow, type CatalogAssetRow, type PipelineSummary } from '../types';
 import { assetUrl, pipelineUrl, subjectUrl } from '../router';
-import { TileReview } from './ReviewControls';
 
 export function PageHeading({
   title,
@@ -80,7 +79,6 @@ export function Empty({ children }: { children: ComponentChildren }) {
 }
 
 export function Tile({
-  category,
   id,
   href,
   preview,
@@ -88,7 +86,6 @@ export function Tile({
   status,
   pixel = false,
 }: {
-  category: string;
   id: string;
   href: string;
   preview: string | null | undefined;
@@ -106,7 +103,6 @@ export function Tile({
           <small>{status}</small>
         </div>
       </a>
-      <TileReview category={category} id={id} />
     </article>
   );
 }
@@ -118,7 +114,6 @@ export function AssetTile({ row }: { row: CatalogAssetRow }) {
       : row.kind;
     return (
       <Tile
-        category={row.category}
         id={row.id}
         href={subjectUrl(row.id)}
         preview={row.classic}
@@ -130,7 +125,6 @@ export function AssetTile({ row }: { row: CatalogAssetRow }) {
   }
   return (
     <Tile
-      category={row.category}
       id={row.id}
       href={assetUrl(row.id)}
       preview={row.preview}
@@ -147,7 +141,6 @@ export function PipelineTile({ row }: { row: PipelineSummary }) {
     : row.stages.find(stage => stage.state === 'needs-Patch' || stage.state === 'needs-check')?.name;
   return (
     <Tile
-      category="pipelines"
       id={row.id}
       href={pipelineUrl(row.id)}
       preview={row.thumbnail}

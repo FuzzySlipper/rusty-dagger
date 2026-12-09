@@ -1,6 +1,4 @@
 import type { ComponentChildren } from 'preact';
-import { useApp } from '../state';
-import { ReviewBadge } from './ReviewControls';
 import { Chip, SpritePreview } from './ui';
 
 export interface ArtDataLinkProps {
@@ -10,8 +8,6 @@ export interface ArtDataLinkProps {
   subtitle?: string;
   thumbnail?: string | null;
   pixel?: boolean;
-  reviewCategory?: string;
-  reviewId?: string;
   badge?: { state: string; label?: string } | null;
   meta?: ComponentChildren;
   actions?: ComponentChildren;
@@ -28,15 +24,10 @@ export function ArtDataCard({
   subtitle,
   thumbnail,
   pixel = true,
-  reviewCategory,
-  reviewId,
   badge,
   meta,
   actions,
 }: ArtDataLinkProps) {
-  const { reviewFor } = useApp();
-  const review = reviewCategory && reviewId ? reviewFor(reviewCategory, reviewId) : null;
-
   return (
     <article class="art-data-card">
       <a class="art-data-link" href={href}>
@@ -47,7 +38,6 @@ export function ArtDataCard({
           <div class="art-data-top">
             <code>{id}</code>
             {badge ? <Chip state={badge.state} label={badge.label} /> : null}
-            {review ? <ReviewBadge row={review} /> : null}
           </div>
           <strong>{title}</strong>
           {subtitle ? <small class="muted">{subtitle}</small> : null}

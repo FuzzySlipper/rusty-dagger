@@ -13,7 +13,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from concepts import ConceptStore
 from library import Library
-from reviews import ReviewStore
 from server import Workspace, make_server
 from world_appearance import ground_texture_archive, nature_texture_archive
 
@@ -128,7 +127,7 @@ class WorldAppearanceTests(unittest.TestCase):
             links.write_text("{}", encoding="utf-8")
             merges = tmp / "merges.json"
             merges.write_text("{}", encoding="utf-8")
-            ws = Workspace(lib, links, merges, ReviewStore(tmp / "reviews.sqlite3"), ConceptStore(tmp / "concepts"))
+            ws = Workspace(lib, links, merges, ConceptStore(tmp / "concepts"))
 
             server = make_server("127.0.0.1", 0, ws)
             thread = threading.Thread(target=server.serve_forever, daemon=True)

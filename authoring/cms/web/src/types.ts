@@ -45,27 +45,6 @@ export const STATE_NAMES: Record<string, string> = {
   skipped: 'Skipped',
 };
 
-export type Rating = 'good' | 'maybe' | 'bad';
-
-export interface ReviewRow {
-  category: string;
-  id: string;
-  marked: boolean;
-  rating: Rating | null;
-  previousRating?: Rating | null;
-  note: string;
-  revision: string | null;
-  updated: string | null;
-  related?: ReviewRow[];
-}
-
-export interface ReviewPatch {
-  marked?: boolean;
-  rating?: Rating | null;
-  note?: string;
-  expectedRevision?: string | null;
-}
-
 export interface BriefInfo {
   brief?: string;
   [key: string]: unknown;
@@ -138,7 +117,6 @@ export interface StageRow {
   note: string;
   reviewUrl: string | null;
   selection: string[];
-  revision?: string;
 }
 
 export interface PipelineConceptArt {
@@ -232,7 +210,6 @@ export interface CatalogOverview {
   categories: Record<string, AssetCategory>;
   pipelines: PipelineSummary[];
   review: PendingStageReview[];
-  reviews: ReviewRow[];
   conceptStages: ConceptStageSummary[];
   peoplePack?: PeoplePackCounts;
   worldBlocks?: WorldBlocksSummaryCounts;
@@ -810,13 +787,12 @@ export interface StageAssetItem {
   name: string;
   url: string;
   media: 'image' | 'video' | 'model';
-  revision: string;
 }
 
 export interface StageReviewDetail {
   pipeline: string;
   character: string;
-  stage: StageRow & { revision: string };
+  stage: StageRow;
   assets: StageAssetItem[];
 }
 
@@ -841,7 +817,6 @@ export interface PeopleCompareItem {
     front: ConceptCandidate | null;
     back: ConceptCandidate | null;
   };
-  review: ReviewRow;
   placementCount: number;
   peoplePack: CharacterPeoplePackUsage;
 }
@@ -868,7 +843,6 @@ export interface PeopleReferencesResponse {
   conceptCount: number;
   hasApprovedConcept: boolean;
   hasFinalAsset: boolean;
-  review: ReviewRow;
 }
 
 export interface Vec3 {

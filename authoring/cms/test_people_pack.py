@@ -17,7 +17,6 @@ from concepts import ConceptStore
 from library import REPO, Library
 from packs import ValidationError
 from people_pack import PeoplePackStore
-from reviews import ReviewStore
 from server import Workspace, make_server
 
 PNG_1X1 = base64.b64encode(
@@ -170,7 +169,6 @@ class PeoplePackTests(TestCase):
             self.library,
             self.root / "links.json",
             self.root / "merges.json",
-            ReviewStore(self.root / "reviews.sqlite3"),
             ConceptStore(self.root / "concepts"),
         )
 
@@ -610,7 +608,7 @@ class PeoplePackTests(TestCase):
             },
         })
 
-        ws = Workspace(lib, root / "links.json", root / "merges.json", ReviewStore(root / "r.sqlite3"), ConceptStore(root / "c"))
+        ws = Workspace(lib, root / "links.json", root / "merges.json", ConceptStore(root / "c"))
         return ws, lib, base_dir
 
     def test_cast_look_is_its_art_record_and_the_look_picker_writes_it(self):

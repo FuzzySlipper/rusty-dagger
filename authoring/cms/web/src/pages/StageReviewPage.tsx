@@ -2,7 +2,6 @@ import { useEffect, useState } from 'preact/hooks';
 import { apiRequest, isAbortError } from '../api';
 import { encodeKey, pipelineUrl } from '../router';
 import type { StageReviewDetail } from '../types';
-import { ReviewPanel } from '../components/ReviewControls';
 import { Breadcrumb, Chip, Empty, PageHeading, SpritePreview } from '../components/ui';
 
 export function StageReviewPage({ pipeline, stage }: { pipeline: string; stage: string }) {
@@ -40,18 +39,12 @@ export function StageReviewPage({ pipeline, stage }: { pipeline: string; stage: 
   return (
     <>
       <Breadcrumb href={pipelineUrl(detail.pipeline)} label="Character stages" />
-      <PageHeading title={`${detail.stage.name} review`} intro={`${detail.character} · ${detail.pipeline}`} />
+      <PageHeading title={detail.stage.name} intro={`${detail.character} · ${detail.pipeline}`} />
       <div class="review-stage-bar">
         <Chip state={detail.stage.state} />
         {detail.stage.note ? <span>{detail.stage.note}</span> : null}
         {detail.stage.reviewUrl ? <a href={detail.stage.reviewUrl}>Earlier review batch</a> : null}
       </div>
-      <ReviewPanel
-        category="pipeline-stages"
-        id={`${detail.pipeline}/${detail.stage.id}`}
-        heading="Stage decision"
-        revision={detail.stage.revision}
-      />
       <h2>Stage assets</h2>
       {detail.assets.length ? (
         <div class="asset-reviews">
@@ -65,12 +58,6 @@ export function StageReviewPage({ pipeline, stage }: { pipeline: string; stage: 
               <div class="asset-name">
                 <a href={asset.url}>{asset.name}</a>
               </div>
-              <ReviewPanel
-                category="pipeline-assets"
-                id={asset.id}
-                heading="Asset review"
-                revision={asset.revision}
-              />
             </article>
           ))}
         </div>

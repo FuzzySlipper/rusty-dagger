@@ -15,7 +15,7 @@ so links survive reload and open in new tabs. [asset-studio.json](../../asset-st
 Scripts reach the same API at `http://127.0.0.1:7860/api/v1/p/rusty-dagger/ext/dagger`, the CLIs' default (`DAGGER_CMS_URL`
 or `--url` overrides it).
 
-## Review and link records
+## Link records
 
 The CMS sorts every asset by what it shows. An asset id is `<prefix>-<key>`: the prefix names its category and the key is
 its classic source key, except that people keep their `npc-` numbers. A record's finer kind (tree or rock, light or sign)
@@ -46,43 +46,17 @@ On **People** (`/people`), filter by **Game usage** (named Cast, Spawners, Unuse
 or final asset). Use **Select** on two or more tiles (or **Merge with…** on a character page) to open the in-CMS
 **Compare & combine** view, choose a keeper, and apply merges directly through `NpcReferenceMerges.json`. Use
 **Retire record…** to hide bogus or obsolete `npc-###` entries (stored as `null` in `NpcReferenceMerges.json`, guarded by
-active `daggerfall.people`, pipeline, and concept reference checks, and reversible from **Retired records**). A stage's
-earlier review batch links to its media and ratings. Nature records of the climate sets show the Engine-rendered images of the
-flora review.
+active `daggerfall.people`, pipeline, and concept reference checks, and reversible from **Retired records**). Nature
+records of the climate sets show the Engine-rendered images of the flora review.
 
 Weapon and ARCH3D remodel pages show the mesh in Studio's mesh viewer; flora records set the sprite beside the mesh
 render, and texture records swipe the classic surface against the refreshed one. The pages use the viewer elements the
 Studio page defines (`<as-mesh-viewer>`, `<as-image-compare>`, `<as-splat-viewer>`). The splat pipelines, Patch's review
 batches and the feed are Studio's own tabs for the project.
 
-Use **Mark** on a card or detail page, **Marked only** to browse the selection, and **Clear all marks** to reset that
-catalog. Ratings and notes stay with the record when marks are cleared. **Review in CMS** opens locally filed
-images and clips, with ratings and notes on each asset and on the stage. Use the saved stage decisions when
-applying production changes through the existing character tools.
-
-Review data is keyed by category and ID in `local/authoring/reviews.sqlite3`. Use the CLI on the CMS host, or
-set `DAGGER_CMS_URL` or pass `--url` before the subcommand from another machine.
-
-Use the catalog category and stable ID when looking up a note or rating: an asset category above (`people`,
-`creatures`, `nature`, `props`, `architecture`, `textures`, `animations`, `audio`), or a character stage's.
-
-| Category | Example ID |
-| --- | --- |
-| `people` | `npc-381` |
-| `nature` | `nature-500-12` |
-| `pipelines` | `452` |
-| `pipeline-stages` | `452/01-concept` |
-| `pipeline-assets` | `452/01-concept/approved/front.png` |
-
-```sh
-python3 authoring/cms/review_cli.py marked nature --ids
-python3 authoring/cms/review_cli.py get people npc-381
-python3 authoring/cms/review_cli.py set nature nature-500-12 --mark --note "Check this render in the next pass"
-python3 authoring/cms/review_cli.py list pipeline-assets --prefix 452/01-concept/ --rating bad
-```
-
-Set `DAGGER_CHAR_ROOT` to use a different character stage root. Keep the same character IDs and relative paths
-so the CMS can find their reviews.
+Ratings, marks and notes are Studio's: rate, mark and annotate an asset in Studio's catalog, and decide character stages in
+Studio's pipelines tab. **Stage assets** on a character stage opens its locally filed images and clips. Set
+`DAGGER_CHAR_ROOT` to use a different character stage root.
 
 ## Concept art
 
@@ -163,8 +137,7 @@ never reach Studio's page. Follow [ConceptsPage.tsx](web/src/pages/ConceptsPage.
    `activeSection()` highlight the parent section in the navigation.
 2. Put each view in its own component under `web/src/pages/` and reuse the shared primitives under `web/src/components/`
    (`ArtDataCard`/`ArtDataChip` for bidirectional art ↔ data links, `DataTable` for filterable/paginated tables,
-   `DirtyBar`/`FieldRow`/`ValidationSummary` for structured forms, `Modal` for inspectors/pickers, and `ReviewPanel`/
-   `TileReview` for shared marks, ratings, and notes). Read cached catalog data from `useApp()` ([state.tsx](web/src/state.tsx))
+   `DirtyBar`/`FieldRow`/`ValidationSummary` for structured forms, and `Modal` for inspectors/pickers). Read cached catalog data from `useApp()` ([state.tsx](web/src/state.tsx))
    and fetch detail or table endpoints with `apiRequest()` ([api.ts](web/src/api.ts)) using an `AbortController` so a
    slower response cannot overwrite a newer view. `apiRequest` adds Studio's proxy base and rebases the file URLs a
    response carries; use `serverUrl()` for any other server path.
@@ -176,13 +149,12 @@ never reach Studio's page. Follow [ConceptsPage.tsx](web/src/pages/ConceptsPage.
    and their browser mounts in [library.py](library.py); `/api/mounts` lists the mounts for the client.
 4. Add only page-specific styles to [style.css](web/style.css), inside the root block. Open the route directly and through
    its parent link, then exercise its normal actions. Test writes against scratch paths: run the server on a loopback port
-   with `--links`, `--reviews` and `--concept-root` (and `--npc-root`/`--npc-merges` for merges, `--people-pack` for game
+   with `--links` and `--concept-root` (and `--npc-root`/`--npc-merges` for merges, `--people-pack` for game
    data) pointing at copies, and drive it with the CLIs' `--url`.
 
 ```sh
 scratch=$(mktemp -d)
-python3 authoring/cms/server.py --port 8790 --links "$scratch/links.json" \
-  --reviews "$scratch/reviews.sqlite3" --concept-root "$scratch/concepts"
+python3 authoring/cms/server.py --port 8790 --links "$scratch/links.json" --concept-root "$scratch/concepts"
 ```
 
 Run the CMS checks when changing code:

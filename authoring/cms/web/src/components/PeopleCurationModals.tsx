@@ -4,7 +4,6 @@ import { castUrl, encodeKey, spawnerUrl, subjectUrl } from '../router';
 import { useApp } from '../state';
 import type { CharacterSummary, PeopleCompareResponse, PeopleReferencesResponse } from '../types';
 import { Modal } from './Modal';
-import { ReviewBadge } from './ReviewControls';
 import { Chip, Empty, SpritePreview } from './ui';
 
 export function PeopleCompareModal({
@@ -76,7 +75,7 @@ export function PeopleCompareModal({
       open={open}
       fullScreen
       title="Compare & combine People records"
-      subtitle={`Choose one keeper among ${ids.length} selected records; aliases, review notes, concepts, and usages fold into the keeper.`}
+      subtitle={`Choose one keeper among ${ids.length} selected records; aliases, concepts, and usages fold into the keeper.`}
       onClose={onClose}
       headerActions={
         <button
@@ -141,7 +140,6 @@ export function PeopleCompareModal({
                   </div>
 
                   <div class="cast-badges">
-                    <ReviewBadge row={item.review} />
                     {item.conceptStage.front ? <Chip state="approved" label="Front concept" /> : null}
                     {item.conceptStage.back ? <Chip state="approved" label="Back concept" /> : null}
                     {item.final ? <Chip state="approved" label="Final asset" /> : null}
@@ -149,11 +147,6 @@ export function PeopleCompareModal({
                   </div>
 
                   {item.brief?.brief ? <p class="muted compare-brief">{item.brief.brief}</p> : null}
-                  {item.review.note ? (
-                    <p class="compare-note">
-                      <strong>Review note:</strong> {item.review.note}
-                    </p>
-                  ) : null}
 
                   <div class="compare-section">
                     <h4>daggerfall.people usage</h4>

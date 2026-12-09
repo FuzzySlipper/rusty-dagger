@@ -12,7 +12,6 @@ from urllib.request import Request as UrlRequest, urlopen
 from base_pack import read_section as read_base_section
 from concepts import ConceptStore
 from library import REPO, Library
-from reviews import ReviewStore
 from server import Workspace, make_server
 
 
@@ -270,7 +269,6 @@ class ActorsCatalogTests(TestCase):
             self.lib,
             self.root / "links.json",
             self.root / "merges.json",
-            ReviewStore(self.root / "reviews.sqlite3"),
             ConceptStore(self.root / "concepts"),
         )
 
@@ -417,7 +415,7 @@ class ActorsCatalogTests(TestCase):
 
         # Verify real committed repository loads cleanly with all templates, specs, and board seats.
         real_lib = Library(REPO / "local/art/reference/npc", repo=REPO)
-        real_ws = Workspace(real_lib, self.root / "r-links.json", self.root / "r-merges.json", ReviewStore(self.root / "r.sqlite3"), ConceptStore(self.root / "rc"))
+        real_ws = Workspace(real_lib, self.root / "r-links.json", self.root / "r-merges.json", ConceptStore(self.root / "rc"))
         real_ov = real_ws.actors_catalog.overview(real_ws.catalog(), real_ws.concept_store)
         self.assertTrue(real_ov["available"])
         self.assertGreaterEqual(real_ov["counts"]["templates"], 70)
@@ -548,7 +546,7 @@ class ActorsCatalogTests(TestCase):
             encoding="utf-8",
         )
         hours_lib = Library(self.lib.npcs, repo=hours_repo)
-        hours_ws = Workspace(hours_lib, self.root / "h-links.json", self.root / "h-merges.json", ReviewStore(self.root / "h.sqlite3"), ConceptStore(self.root / "hc"))
+        hours_ws = Workspace(hours_lib, self.root / "h-links.json", self.root / "h-merges.json", ConceptStore(self.root / "hc"))
         p_closed = hours_ws.actors_catalog.preview("spec", "town-armorer", hours_ws.catalog(), hours_ws.concept_store, time_of_day="10:00", weather="sunny")
         self.assertEqual(p_closed["effective"]["schedule"]["openHours"], "11:00–15:00")
         self.assertEqual(p_closed["effective"]["schedule"]["reason"], "after-hours")
@@ -571,7 +569,6 @@ class ActorsCatalogTests(TestCase):
             real_lib,
             self.root / "ph-links.json",
             self.root / "ph-merges.json",
-            ReviewStore(self.root / "ph.sqlite3"),
             ConceptStore(self.root / "phc"),
         )
         overview = real_ws.actors_catalog.overview(real_ws.catalog(), real_ws.concept_store)

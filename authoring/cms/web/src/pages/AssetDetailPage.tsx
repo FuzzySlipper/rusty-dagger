@@ -2,7 +2,6 @@ import { serverUrl } from '../api';
 import { pageUrl } from '../router';
 import { ASSET_LABELS, isCharacterRow } from '../types';
 import { useApp } from '../state';
-import { ReviewPanel } from '../components/ReviewControls';
 import { ImageCompare, MeshViewer } from '../components/StudioViewers';
 import { Breadcrumb, Empty, FactList, PageHeading, SpritePreview } from '../components/ui';
 
@@ -77,7 +76,6 @@ export function AssetDetailPage({ id }: { id: string }) {
           ))}
         </div>
       ) : null}
-      <ReviewPanel category={row.category} id={row.id} />
     </>
   );
 }

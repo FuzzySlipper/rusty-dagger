@@ -453,8 +453,6 @@ function CastDetailView({ id }: { id: string }) {
               title={cast.art.npcName ?? cast.art.npcId}
               subtitle={`${cast.art.npcKind ?? ''} · ${cast.art.pipelineCount} pipelines`}
               thumbnail={cast.art.classic}
-              reviewCategory="people"
-              reviewId={cast.art.npcId}
               badge={
                 cast.art.hasFinalAsset
                   ? { state: 'approved', label: 'Final ready' }

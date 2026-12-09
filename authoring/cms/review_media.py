@@ -23,27 +23,6 @@ def stage_info(library, pipeline, stage):
     return state, state.get("stages", {}).get(stage, {})
 
 
-def file_revision(path):
-    try:
-        stat = path.stat()
-        return f"{stat.st_mtime_ns}:{stat.st_size}" if path.is_file() else "missing"
-    except FileNotFoundError:
-        return "missing"
-
-
-def revision(library, category, id):
-    if category not in ("pipeline-stages", "pipeline-assets"):
-        return None
-    pipeline, slash, rest = id.partition("/")
-    if not slash:
-        return "missing"
-    if category == "pipeline-stages":
-        info = stage_info(library, pipeline, rest)
-        return (info[1].get("updated") or "unrecorded") if info else "missing"
-    file = (library.characters / pipeline / rest).resolve()
-    return file_revision(file) if file.is_relative_to(library.characters.resolve()) else "missing"
-
-
 def stage_assets(library, pipeline, stage, state):
     root = library.characters / pipeline
     base = root / stage
@@ -83,6 +62,5 @@ def stage_assets(library, pipeline, stage, state):
     for relative, name in paths.items():
         id = f"{pipeline}/{relative}"
         if url := file_link(library.characters, STAGE_MOUNT, id):
-            assets.append({"id": id, "name": name, "url": url, "media": MEDIA[Path(relative).suffix.lower()],
-                           "revision": file_revision(root / relative)})
+            assets.append({"id": id, "name": name, "url": url, "media": MEDIA[Path(relative).suffix.lower()]})
     return assets

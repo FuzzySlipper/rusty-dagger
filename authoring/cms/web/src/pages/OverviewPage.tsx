@@ -1,12 +1,11 @@
 import { ASSET_LABELS, ASSET_PAGES } from '../types';
 import { serverUrl } from '../api';
-import { barksUrl, blocksUrl, castUrl, conceptsUrl, locationsUrl, pageUrl, pipelineUrl, spawnerUrl, stageUrl, worldBlocksUrl } from '../router';
+import { barksUrl, blocksUrl, castUrl, conceptsUrl, hubUrl, locationsUrl, pageUrl, pipelineUrl, spawnerUrl, stageUrl, worldBlocksUrl } from '../router';
 import { useApp } from '../state';
-import { ReviewBadge } from '../components/ReviewControls';
 import { Chip, Empty, PageHeading } from '../components/ui';
 
 export function OverviewPage() {
-  const { catalog, reviewFor } = useApp();
+  const { catalog } = useApp();
   if (!catalog) return null;
 
   const collections: Array<[string, string, number]> = [
@@ -16,9 +15,6 @@ export function OverviewPage() {
 
   const concepts = catalog.conceptStages ?? [];
   const awaitingSelection = concepts.filter(row => !row.approved).length;
-  const pendingRatings = catalog.review.filter(
-    row => !reviewFor('pipeline-stages', `${row.pipeline}/${row.id}`).rating,
-  ).length;
 
   return (
     <>
@@ -139,7 +135,7 @@ export function OverviewPage() {
       <section class="panel">
         <div class="section-heading">
           <h2>Stage reviews</h2>
-          <span class="muted">{pendingRatings} awaiting a CMS rating</span>
+          <a href={hubUrl('pipelines')}>Decide in Studio pipelines</a>
         </div>
         {catalog.review.length ? (
           <div class="table-wrap">
@@ -150,7 +146,7 @@ export function OverviewPage() {
                   <th>Stage</th>
                   <th>State</th>
                   <th>Note</th>
-                  <th>Review</th>
+                  <th>Assets</th>
                 </tr>
               </thead>
               <tbody>
@@ -161,12 +157,11 @@ export function OverviewPage() {
                     </td>
                     <td>{row.name}</td>
                     <td>
-                      <Chip state={row.state} />{' '}
-                      <ReviewBadge row={reviewFor('pipeline-stages', `${row.pipeline}/${row.id}`)} />
+                      <Chip state={row.state} />
                     </td>
                     <td>{row.note}</td>
                     <td>
-                      <a href={stageUrl(row.pipeline, row.id)}>Review in CMS</a>
+                      <a href={stageUrl(row.pipeline, row.id)}>Stage assets</a>
                     </td>
                   </tr>
                 ))}

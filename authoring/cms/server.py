@@ -24,7 +24,7 @@ from catalog import CatalogStore
 import concepts as concepts_module
 from concepts import MEDIA, ConceptStore
 from library import (
-    CMS, DEFAULT_CONCEPTS, DEFAULT_MERGES, DEFAULT_NPCS, DEFAULT_REVIEWS, PLUGIN_MOUNT, REPO, Library, read_json,
+    CMS, DEFAULT_CONCEPTS, DEFAULT_MERGES, DEFAULT_NPCS, PLUGIN_MOUNT, REPO, Library, read_json,
 )
 import locations as locations_module
 from locations import LocationsStore
@@ -39,9 +39,7 @@ import people_curation as people_curation_module
 import people_pack as people_pack_module
 from people_pack import PeoplePackStore
 from pipelines import STAGES, stage_row
-from review_media import revision, stage_assets, stage_info
-import reviews as reviews_module
-from reviews import ReviewStore, Reviews
+from review_media import stage_assets, stage_info
 from router import Response, Router
 
 WEB = CMS / "web"
@@ -50,11 +48,10 @@ WEB = CMS / "web"
 class Workspace:
     """Composition root connecting the local library, caches, pack I/O, and domain stores."""
 
-    def __init__(self, library, links, merges, review_store=None, concept_store=None, cache=None, packs=None):
+    def __init__(self, library, links, merges, concept_store=None, cache=None, packs=None):
         self.library = library
         self.links = links
         self.merges = merges
-        self.review_store = review_store
         self.concept_store = concept_store
         self.cache = cache if cache is not None else FileCache()
         self.packs = packs if packs is not None else PackStore(self.cache)
@@ -139,9 +136,6 @@ class Workspace:
         merged = {id: target for id in merges if (target := current(id))}
         return {"aliases": self.catalog().aliases | merged}
 
-    def reviews(self):
-        return Reviews(self.review_store, self.catalog().aliases, lambda category, id: revision(self.library, category, id))
-
     def overview(self):
         catalog = self.catalog()
         concepts = [{"id": stage["id"], "name": stage["name"], "count": len(stage["candidates"]),
@@ -152,7 +146,6 @@ class Workspace:
             overview["people"], catalog, self.concept_store, self.people_pack,
         )
         return overview | {
-            "reviews": self.reviews().list(),
             "conceptStages": concepts,
             "peoplePack": self.people_pack.summary_counts(catalog, self.concept_store),
             "worldBlocks": self.world_blocks.summary_counts(),
@@ -166,7 +159,7 @@ class Workspace:
         character, state = info
         return {
             "pipeline": pipeline, "character": character.get("name", pipeline),
-            "stage": stage_row(stage, STAGES[stage], state) | {"revision": state.get("updated") or "unrecorded"},
+            "stage": stage_row(stage, STAGES[stage], state),
             "assets": stage_assets(self.library, pipeline, stage, state),
         }
 
@@ -248,7 +241,6 @@ def create_router(workspace: Workspace) -> Router:
     router.get("/media/npc/filter.js", npc_chart_script)
 
     catalog_module.register_routes(router, workspace)
-    reviews_module.register_routes(router, workspace)
     concepts_module.register_routes(router, workspace)
     people_pack_module.register_routes(router, workspace)
     actors_catalog_module.register_routes(router, workspace)
@@ -404,7 +396,6 @@ def main():
     parser.add_argument("--npc-root", type=Path, default=DEFAULT_NPCS)
     parser.add_argument("--npc-merges", type=Path, default=DEFAULT_MERGES)
     parser.add_argument("--links", type=Path, default=CMS / "links.json")
-    parser.add_argument("--reviews", type=Path, default=DEFAULT_REVIEWS)
     parser.add_argument("--concept-root", type=Path, default=DEFAULT_CONCEPTS)
     parser.add_argument("--characters", type=Path, default=os.getenv("DAGGER_CHAR_ROOT"),
                         help="override the repo-local character stage root")
@@ -424,7 +415,6 @@ def main():
         library,
         args.links.resolve(),
         args.npc_merges.resolve(),
-        ReviewStore(args.reviews.resolve()),
         ConceptStore(args.concept_root.resolve()),
     )
     build = PluginBuild(WEB)

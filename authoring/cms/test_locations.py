@@ -13,7 +13,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from concepts import ConceptStore
 from library import Library
-from reviews import ReviewStore
 from server import Workspace, make_server
 
 
@@ -192,7 +191,7 @@ class LocationsTests(unittest.TestCase):
         links.write_text("{}", encoding="utf-8")
         merges = tmp / "merges.json"
         merges.write_text("{}", encoding="utf-8")
-        return Workspace(lib, links, merges, ReviewStore(tmp / "reviews.sqlite3"), ConceptStore(tmp / "concepts"))
+        return Workspace(lib, links, merges, ConceptStore(tmp / "concepts"))
 
     def test_missing_imported_payload_degrades_gracefully(self):
         with tempfile.TemporaryDirectory() as td:

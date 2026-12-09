@@ -15,7 +15,6 @@ from cache import FileCache, dir_stamp, file_stamp
 from concepts import ConceptStore
 from library import Library
 from packs import PackStore, ValidationError, ValidationIssue, atomic_write_json, format_json
-from reviews import ReviewStore
 from router import ConflictError, NotFoundError, Router
 from server import Workspace, make_server
 
@@ -213,7 +212,6 @@ class ServerIntegrationTests(TestCase):
             self.library,
             self.root / "links.json",
             self.root / "merges.json",
-            ReviewStore(self.root / "reviews.sqlite3"),
             ConceptStore(self.root / "concepts"),
         )
         self.server = make_server("127.0.0.1", 0, self.workspace)
@@ -258,19 +256,6 @@ class ServerIntegrationTests(TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(character["id"], "npc-381")
         self.assertEqual(self._request("GET", "/api/characters/npc-missing")[0], 404)
-
-        # Reviews with slash in ID + empty-body POST clear-marks.
-        status, saved = self._request("POST", "/api/reviews/pipeline-assets/381-A/01-concept/front.png",
-                                      {"marked": True, "note": "Check silhouette"})
-        self.assertEqual(status, 200)
-        self.assertTrue(saved["marked"])
-
-        status, fetched = self._request("GET", "/api/reviews/pipeline-assets/381-A%2F01-concept%2Ffront.png")
-        self.assertEqual(status, 200)
-        self.assertEqual(fetched["note"], "Check silhouette")
-
-        status, cleared = self._request("POST", "/api/marks/pipeline-assets/clear")
-        self.assertEqual((status, cleared), (200, {"cleared": 1}))
 
         # Stage review and pipeline lookup.
         status, stage = self._request("GET", "/api/stage-review/381-A/01-concept")

@@ -13,7 +13,6 @@ import { subjectUrl } from '../router';
 import { useApp } from '../state';
 import { useSessionState } from '../hooks/useSessionState';
 import { PeopleCompareModal, RetireNpcModal, RetiredPeopleModal } from '../components/PeopleCurationModals';
-import { TileReview } from '../components/ReviewControls';
 import { AssetTile, Chip, Empty, PageHeading, PipelineTile, SpritePreview } from '../components/ui';
 
 type SearchableRow = {
@@ -100,7 +99,6 @@ function PeopleCuratableTile({
           {selected ? 'Selected' : 'Select'}
         </button>
       </div>
-      <TileReview category={row.category} id={row.id} />
     </article>
   );
 }
@@ -108,8 +106,6 @@ function PeopleCuratableTile({
 interface ListingFilters {
   term: string;
   facet: string;
-  ratingFilter: string;
-  markedOnly: boolean;
   usageFilter: UsageFilter;
   artFilter: ArtNeedFilter;
 }
@@ -117,24 +113,19 @@ interface ListingFilters {
 const DEFAULT_LISTING_FILTERS: ListingFilters = {
   term: '',
   facet: '',
-  ratingFilter: '',
-  markedOnly: false,
   usageFilter: '',
   artFilter: '',
 };
 
 export function AssetListingPage({ category }: { category: AssetCategory | 'pipelines' }) {
-  const { catalog, reviewFor, markedCount, clearMarks } = useApp();
+  const { catalog } = useApp();
   const [filters, setFilters] = useSessionState<ListingFilters>(
     `cms.listing.filters.${category}`,
     DEFAULT_LISTING_FILTERS,
   );
-  const { term, facet, ratingFilter, markedOnly, usageFilter, artFilter } = filters;
+  const { term, facet, usageFilter, artFilter } = filters;
   const patchFilters = (change: Partial<ListingFilters>) => setFilters(prev => ({ ...prev, ...change }));
-  const hasActiveFilters = Boolean(term || facet || ratingFilter || markedOnly || usageFilter || artFilter);
-
-  const [clearing, setClearing] = useState(false);
-  const [markStatus, setMarkStatus] = useState('');
+  const hasActiveFilters = Boolean(term || facet || usageFilter || artFilter);
 
   // People curation state (multi-select merge + batch guarded retire)
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -144,7 +135,6 @@ export function AssetListingPage({ category }: { category: AssetCategory | 'pipe
   const [curationStatus, setCurationStatus] = useState('');
 
   useEffect(() => {
-    setMarkStatus('');
     setSelectedIds([]);
     setCompareOpen(false);
     setRetireIds([]);
@@ -179,13 +169,7 @@ export function AssetListingPage({ category }: { category: AssetCategory | 'pipe
 
   const matching = useMemo(() => {
     return matchRecords(items as SearchableRow[], term).filter(row => {
-      const saved = reviewFor(category, row.id);
       if (facet && (row.kind ?? '') !== facet) return false;
-      if (markedOnly && !saved.marked) return false;
-      if (ratingFilter) {
-        if (ratingFilter === 'unrated' && saved.rating) return false;
-        if (ratingFilter !== 'unrated' && saved.rating !== ratingFilter) return false;
-      }
       if (isPeople && isCharacterRow(row as CatalogAssetRow)) {
         const curation = (row as CharacterSummary).curation;
         if (curation) {
@@ -202,25 +186,10 @@ export function AssetListingPage({ category }: { category: AssetCategory | 'pipe
       }
       return true;
     }) as Array<CatalogAssetRow | PipelineSummary>;
-  }, [items, term, facet, markedOnly, ratingFilter, usageFilter, artFilter, category, isPeople, reviewFor]);
-
-  const marks = markedCount(category);
+  }, [items, term, facet, usageFilter, artFilter, isPeople]);
 
   function toggleSelect(id: string) {
     setSelectedIds(prev => (prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id]));
-  }
-
-  async function handleClearMarks() {
-    setClearing(true);
-    setMarkStatus('');
-    try {
-      await clearMarks(category);
-      setMarkStatus('Marks cleared.');
-    } catch (error) {
-      setMarkStatus(error instanceof Error ? error.message : String(error));
-    } finally {
-      setClearing(false);
-    }
   }
 
   return (
@@ -396,29 +365,6 @@ export function AssetListingPage({ category }: { category: AssetCategory | 'pipe
             </label>
           </>
         ) : null}
-        <label>
-          Rating
-          <select
-            id="rating-filter"
-            value={ratingFilter}
-            onChange={event => patchFilters({ ratingFilter: (event.currentTarget as HTMLSelectElement).value })}
-          >
-            <option value="">All ratings</option>
-            <option value="good">Good</option>
-            <option value="maybe">Maybe</option>
-            <option value="bad">Bad</option>
-            <option value="unrated">Unrated</option>
-          </select>
-        </label>
-        <label class="mark-filter">
-          <input
-            type="checkbox"
-            id="marked-filter"
-            checked={markedOnly}
-            onChange={event => patchFilters({ markedOnly: (event.currentTarget as HTMLInputElement).checked })}
-          />{' '}
-          Marked only
-        </label>
         {hasActiveFilters ? (
           <button type="button" onClick={() => setFilters(DEFAULT_LISTING_FILTERS)}>
             Reset filters
@@ -426,16 +372,6 @@ export function AssetListingPage({ category }: { category: AssetCategory | 'pipe
         ) : null}
         <output id="results" aria-live="polite">
           {matching.length} {matching.length === 1 ? 'record' : 'records'}
-        </output>
-      </div>
-
-      <div class="mark-bar">
-        <span id="marked-count">{marks} marked</span>
-        <button type="button" data-clear-marks={category} disabled={clearing || marks === 0} onClick={handleClearMarks}>
-          Clear all marks
-        </button>
-        <output id="mark-status" role="status">
-          {markStatus}
         </output>
       </div>
 

@@ -6,11 +6,9 @@ import { useApp } from '../state';
 import { ASSET_LABELS, type CharacterDetail, type LinkChoice, type PipelineDetail } from '../types';
 import { ArtDataCard, ArtDataChip } from '../components/ArtDataLink';
 import { MergePartnerPickerModal, PeopleCompareModal, RetireNpcModal } from '../components/PeopleCurationModals';
-import { ReviewBadge, ReviewPanel } from '../components/ReviewControls';
 import { Breadcrumb, Chip, Empty, FactList, PageHeading, SpritePreview } from '../components/ui';
 
 export function StageTable({ pipeline }: { pipeline: PipelineDetail }) {
-  const { reviewFor } = useApp();
   return (
     <div class="table-wrap">
       <table>
@@ -19,7 +17,7 @@ export function StageTable({ pipeline }: { pipeline: PipelineDetail }) {
             <th>Stage</th>
             <th>State</th>
             <th>Selection or note</th>
-            <th>Review</th>
+            <th>Assets</th>
           </tr>
         </thead>
         <tbody>
@@ -31,8 +29,7 @@ export function StageTable({ pipeline }: { pipeline: PipelineDetail }) {
               </td>
               <td>{[row.selection.join(', '), row.note].filter(Boolean).join(' · ')}</td>
               <td>
-                <a href={stageUrl(pipeline.id, row.id)}>Review in CMS</a>{' '}
-                <ReviewBadge row={reviewFor('pipeline-stages', `${pipeline.id}/${row.id}`)} />
+                <a href={stageUrl(pipeline.id, row.id)}>Stage assets</a>
               </td>
             </tr>
           ))}
@@ -375,8 +372,6 @@ export function CharacterPage({ id }: { id: string }) {
           )}
         </article>
       </div>
-
-      <ReviewPanel category={subject.category} id={subject.id} />
 
       {subject.actorRecords && (subject.actorRecords.spawners.length > 0 || subject.actorRecords.templates.length > 0) ? (
         <section class="panel" id="actor-records-usage">

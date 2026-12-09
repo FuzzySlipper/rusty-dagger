@@ -468,7 +468,6 @@ def compare_records(body, workspace) -> dict:
     if len(resolved_ids) < 2:
         raise ValueError("Select at least two distinct People records to compare or merge.")
 
-    reviews = workspace.reviews()
     items = []
     approved_fronts = []
     approved_backs = []
@@ -477,7 +476,6 @@ def compare_records(body, workspace) -> dict:
 
     for npc_id in resolved_ids:
         detail = workspace.character(npc_id)
-        review = reviews.item("people", npc_id)
         stage = workspace.concept_stage(npc_id) if workspace.concept_store else None
         front = (stage or {}).get("approvals", {}).get("front") or (stage or {}).get("approved")
         back = (stage or {}).get("approvals", {}).get("back")
@@ -507,7 +505,6 @@ def compare_records(body, workspace) -> dict:
                 "front": front,
                 "back": back,
             },
-            "review": review,
             "placementCount": detail.get("game", {}).get("placementCount", 0),
             "peoplePack": detail.get("peoplePack", {"visualKeys": [], "cast": [], "spawners": [], "slotCount": 0}),
         })
@@ -581,7 +578,6 @@ def references_for(npc_id: str, workspace) -> dict:
         or (detail.get("concept") and detail["concept"].get("approved"))
     )
     has_final = bool(detail.get("final"))
-    review = workspace.reviews().item("people", canonical)
 
     blockers = []
     if merged_members:
@@ -627,7 +623,6 @@ def references_for(npc_id: str, workspace) -> dict:
         "conceptCount": concept_count,
         "hasApprovedConcept": has_approved_concept,
         "hasFinalAsset": has_final,
-        "review": review,
     }
 
 

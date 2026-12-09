@@ -11,7 +11,6 @@ from urllib.request import Request as UrlRequest, urlopen
 
 from concepts import ConceptStore
 from library import Library
-from reviews import ReviewStore
 from server import Workspace, make_server
 
 PNG_1X1 = base64.b64encode(
@@ -121,7 +120,6 @@ manifest_path.write_text(json.dumps(manifest, indent=2) + "\\n")
             self.library,
             self.root / "links.json",
             self.merges,
-            ReviewStore(self.root / "reviews.sqlite3"),
             ConceptStore(self.root / "concepts"),
         )
         self.server = make_server("127.0.0.1", 0, self.workspace)

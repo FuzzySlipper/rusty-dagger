@@ -3,7 +3,6 @@ import { apiRequest, isAbortError } from '../api';
 import { encodeKey, pageUrl, subjectUrl } from '../router';
 import { useApp } from '../state';
 import type { PipelineDetail } from '../types';
-import { ReviewPanel } from '../components/ReviewControls';
 import { Breadcrumb, Empty, PageHeading } from '../components/ui';
 import { PipelineDetailsCard } from './CharacterPage';
 
@@ -53,7 +52,6 @@ export function PipelinePage({ id }: { id: string }) {
           ))}
         </div>
       ) : null}
-      <ReviewPanel category="pipelines" id={pipeline.id} />
       <PipelineDetailsCard pipeline={pipeline} subject={null} />
     </>
   );
