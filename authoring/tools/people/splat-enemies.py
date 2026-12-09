@@ -85,7 +85,8 @@ BORROWED = ('walk', 'gentle', 'idle')
 # rests on the floor, takes off and lands in its own. A creature with a `move` (creature_actions.py: its walk sped up and
 # lengthened, #11377) walks by that instead of its walking.
 OWN_CLIPS = {'walking': 'walk', 'move': 'walk', 'idle': 'idle', 'attack': 'attack-melee', 'hurt': 'hurt', 'death': 'death',
-             'perching': 'perch', 'take-off': 'take-off', 'landing': 'land', 'look': 'look'}
+             'perching': 'perch', 'take-off': 'take-off', 'landing': 'land', 'look': 'look',
+             'cast': 'cast'}   # cast: npc-123's staff lifted and lowered over and over, a static NPC's loop (Patch 2026-12-08)
 CLIP_FOLDER = 'splat-enemies'
 # Each creature by its mobile: the classic monster's name, the fighting role its clips are chosen by (DaggerfallEnemySplatSwitch:
 # staff and caster strike with the staff clips, the others with the sword's), and the scale its body draws at in the world.
