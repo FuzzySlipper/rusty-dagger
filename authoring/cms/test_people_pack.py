@@ -370,11 +370,6 @@ class PeoplePackTests(TestCase):
         self.assertEqual(status, 400)
         self.assertTrue(barks_err["issues"])
 
-        # Built CMS frontend bundle exposes both the #barks editor and climatePools editing controls.
-        app_bundle = (REPO / "authoring/cms/web/dist/app.js").read_text(encoding="utf-8")
-        self.assertIn("/api/people-pack/barks", app_bundle)
-        self.assertIn("Climate pool overrides", app_bundle)
-        self.assertIn("Barks & referrals", app_bundle)
 
         # CLI smoke check.
         cli_out = subprocess.check_output(

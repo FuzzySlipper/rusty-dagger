@@ -309,18 +309,17 @@ class ServerIntegrationTests(TestCase):
         self.assertIsNone(stages[0]["approvals"]["back"])
         self.assertEqual(stages[0]["conflicts"], [])
 
-    def test_workspace_service_status_and_restart_endpoint(self):
-        restarts = []
-        self.workspace._restart_runner = lambda: restarts.append(True)
-
-        status, info = self._request("GET", "/api/workspace/service")
+    def test_review_aliases_follow_merges_to_their_end_and_skip_retired_ids(self):
+        self._write(self.root / "merges.json", {"npc-500": "npc-400", "npc-400": "npc-381", "npc-501": None})
+        status, body = self._request("GET", "/api/review-aliases")
         self.assertEqual(status, 200)
-        self.assertEqual(info["service"], "Rusty Dagger Authoring")
-        self.assertIsInstance(info["pid"], int)
-        self.assertIn(info["restartStrategy"], ("den-serve", "exec"))
-        self.assertIn("git", info)
+        aliases = body["aliases"]
+        self.assertEqual((aliases["381-A"], aliases["npc-500"], aliases["npc-400"]), ("npc-381",) * 3)
+        self.assertNotIn("npc-501", aliases)
 
-        status, resp = self._request("POST", "/api/workspace/restart", {})
-        self.assertEqual(status, 202)
-        self.assertTrue(resp["restarting"])
-        self.assertEqual(restarts, [True])
+    def test_mounts_name_every_file_mount_the_server_answers(self):
+        status, body = self._request("GET", "/api/mounts")
+        self.assertEqual(status, 200)
+        self.assertIn("/media/npc/", body["mounts"])
+        self.assertIn("/media/concepts/", body["mounts"])
+        self.assertIn("/plugin/", body["mounts"])

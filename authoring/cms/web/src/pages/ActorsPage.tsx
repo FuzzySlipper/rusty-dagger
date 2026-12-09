@@ -5,7 +5,10 @@ import {
   actorTemplateUrl,
   actorsUrl,
   blocksUrl,
+  castUrl,
   encodeKey,
+  link,
+  spawnerUrl,
   subjectUrl,
 } from '../router';
 import type {
@@ -693,8 +696,8 @@ function SpecInspector({
         intro={`${detail.id} · family: ${detail.family}${detail.template ? ` · template: ${detail.template}` : ''}`}
         action={
           <div class="actions">
-            {detail.editorHref ? (
-              <a class="button primary" href={detail.editorHref}>
+            {detail.editorRoute ? (
+              <a class="button primary" href={link(detail.editorRoute)}>
                 Edit in {detail.family === 'cast' ? 'Cast' : 'Spawners'} editor
               </a>
             ) : null}
@@ -920,8 +923,8 @@ export function ActorsPage({ kind, id }: { kind?: 'template' | 'spec'; id?: stri
         intro={`${overview.counts.templates} templates · ${overview.counts.specs} spawner specs across creatures, enemies, townsfolk, and cast`}
         action={
           <div class="actions">
-            <a class="button" href="#cast">Cast editor</a>
-            <a class="button" href="#spawners">Spawners editor</a>
+            <a class="button" href={castUrl()}>Cast editor</a>
+            <a class="button" href={spawnerUrl()}>Spawners editor</a>
           </div>
         }
       />
@@ -1032,10 +1035,10 @@ export function ActorsPage({ kind, id }: { kind?: 'template' | 'spec'; id?: stri
                     </td>
                     <td>
                       <a href={actorSpecUrl(sp.id)}>Inspect</a>
-                      {sp.editorHref ? (
+                      {sp.editorRoute ? (
                         <>
                           {' · '}
-                          <a href={sp.editorHref}>Edit</a>
+                          <a href={link(sp.editorRoute)}>Edit</a>
                         </>
                       ) : null}
                     </td>

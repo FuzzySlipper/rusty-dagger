@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { apiRequest, isAbortError } from '../api';
-import { encodeKey, subjectUrl } from '../router';
+import { encodeKey, pageUrl, subjectUrl } from '../router';
 import { useApp } from '../state';
 import type { PipelineDetail } from '../types';
 import { ReviewPanel } from '../components/ReviewControls';
@@ -42,7 +42,7 @@ export function PipelinePage({ id }: { id: string }) {
 
   return (
     <>
-      <Breadcrumb href="#pipelines" label="Character stages" />
+      <Breadcrumb href={pageUrl('pipelines')} label="Character stages" />
       <PageHeading title={summary?.name ?? pipeline.name} intro={pipeline.id} />
       {summary?.subjects.length ? (
         <div class="actions">

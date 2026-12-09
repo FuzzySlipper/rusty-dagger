@@ -12,7 +12,7 @@ from urllib.request import Request, urlopen
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--url", default=os.getenv("DAGGER_CMS_URL", "http://127.0.0.1:8784"))
+    parser.add_argument("--url", default=os.getenv("DAGGER_CMS_URL", "http://127.0.0.1:7860/api/v1/p/rusty-dagger/ext/dagger"))
     commands = parser.add_subparsers(dest="command", required=True)
     marked = commands.add_parser("marked", help="list records in the temporary selection")
     marked.add_argument("category")

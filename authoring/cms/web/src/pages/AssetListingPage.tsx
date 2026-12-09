@@ -8,6 +8,7 @@ import {
   type PeopleCurationSummary,
   type PipelineSummary,
 } from '../types';
+import { serverUrl } from '../api';
 import { subjectUrl } from '../router';
 import { useApp } from '../state';
 import { useSessionState } from '../hooks/useSessionState';
@@ -232,7 +233,7 @@ export function AssetListingPage({ category }: { category: AssetCategory | 'pipe
               <button type="button" onClick={() => setRetiredModalOpen(true)}>
                 Retired records
               </button>
-              <a class="button" href="/media/npc/">
+              <a class="button" href={serverUrl('/media/npc/')} target="_blank" rel="noopener">
                 Legacy chart
               </a>
             </div>

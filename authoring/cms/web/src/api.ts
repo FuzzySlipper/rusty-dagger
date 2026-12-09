@@ -12,6 +12,35 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * Studio proxies the sidecar at `ctx.extBase`, so every request and every file URL the server returns gets that base.
+ * The server names its file mounts (`/media/npc/`, …) at `/api/mounts`; strings in a response that start with one of
+ * them are rebased.
+ */
+let base = '';
+let mounts: string[] = [];
+
+export async function attachApiBase(extBase: string): Promise<void> {
+  base = extBase.replace(/\/+$/, '');
+  mounts = (await apiRequest<{ mounts: string[] }>('/api/mounts')).mounts;
+}
+
+/** A server path (`/api/…` or a file mount) as the browser reaches it. */
+export const serverUrl = (path: string): string => base + path;
+
+function rebase(value: unknown): unknown {
+  if (typeof value === 'string') {
+    return value.startsWith('/') && mounts.some(mount => value.startsWith(mount)) ? base + value : value;
+  }
+  if (Array.isArray(value)) return value.map(rebase);
+  if (value && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [key, item] of Object.entries(value)) out[key] = rebase(item);
+    return out;
+  }
+  return value;
+}
+
 export interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
   body?: unknown;
@@ -25,7 +54,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     init.headers = { 'Content-Type': 'application/json' };
     init.body = JSON.stringify(body);
   }
-  const response = await fetch(path, init);
+  const response = await fetch(serverUrl(path), init);
   let data: Record<string, unknown> = {};
   try {
     data = (await response.json()) as Record<string, unknown>;
@@ -37,7 +66,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     const issues = Array.isArray(data.issues) ? (data.issues as ValidationIssue[]) : [];
     throw new ApiError(message, response.status, issues);
   }
-  return data as T;
+  return rebase(data) as T;
 }
 
 export function isAbortError(error: unknown): boolean {

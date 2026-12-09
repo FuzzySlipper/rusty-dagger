@@ -7,6 +7,8 @@ with pipelines and concept art; every other record is a reviewable asset with it
 
 import csv
 from collections import defaultdict
+import json
+from pathlib import PurePosixPath
 
 from base_pack import read_section as read_base_section
 from cache import FileCache, dir_stamp, file_stamp
@@ -454,6 +456,27 @@ class CatalogStore:
         )
         return dict(cached)
 
+    def records_for_art(self, path):
+        """The records a file of the art pack depicts, for Studio's asset inspector: the character a figure is named for
+        (`splat-people/381.glb` by its stage id, `splat-enemies/creature-000.glb` by its own), else every record that draws
+        the file."""
+        catalog = self.catalog()
+        stem = PurePosixPath(path).name.split(".")[0]
+        subject = catalog.resolve(stem)
+        if subject not in catalog.subjects:
+            subject = catalog.aliases.get(f"mobile-{stem}")
+        if subject in catalog.subjects:
+            row = catalog.summary(subject, catalog.subjects[subject])
+            return [{key: row[key] for key in ("id", "name", "category")}]
+        try:
+            url = asset_url(ART_PACK_MOUNT, (self.library.repo / path).relative_to(self.library.art_pack_root).as_posix())
+        except ValueError:
+            return []
+        quoted = json.dumps(url)
+        return [{key: row[key] for key in ("id", "name", "category")}
+                for category in ASSETS for row in self.overview().get(category, [])
+                if quoted in json.dumps(row)]
+
     def update_links(self, key: str, body) -> str:
         if not isinstance(body, dict):
             raise ValueError("A link update needs a JSON object.")
@@ -531,6 +554,7 @@ def register_routes(router, workspace):
         return review
 
     router.get("/api/catalog", lambda _req: workspace.overview())
+    router.get("/api/art-records", lambda req: {"records": workspace.catalog_store.records_for_art(req.arg("path", ""))})
     router.get("/api/characters/{key}", get_character)
     router.post("/api/characters/{key}/links", lambda req: workspace.update_links(req.params["key"], req.json()))
     router.get("/api/pipelines/{key}", get_pipeline)

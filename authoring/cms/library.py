@@ -16,7 +16,10 @@ DEFAULT_MERGES = REPO / "src/Daggerfall.Source.Tool/ReferenceExports/NpcReferenc
 CHARACTERS_PATH = "local/art/generated/people/dagger-characters"
 STAGE_MOUNT = "/generated/people/dagger-characters/"
 ART_PACK_MOUNT = "/media/art-pack/"
-STUDIO_EMBED_MOUNT = "/vendor/asset-studio/"
+# The plugin module Studio loads (`uiModule` in asset-studio.json), built by the server from web/.
+PLUGIN_MOUNT = "/plugin/"
+# Where web/'s `npm run build` writes that module (generated, git-ignored), beside this code whatever data --repo names.
+PLUGIN_MODULE = REPO / "local/authoring/cms-plugin"
 ART_PACK_PATH = "worldrpg/packs/daggerfall.art-replacements/"
 
 
@@ -127,10 +130,6 @@ class Library:
     def merge_script(self):
         return self.repo / "scripts/apply-npc-merges.py"
 
-    @property
-    def studio_embeds(self):
-        """The Asset Studio viewer bundles the server copies in with `studio export-embed` (generated, git-ignored)."""
-        return self.repo / "local/authoring/asset-studio-embed"
 
     @property
     def characters(self):
@@ -166,7 +165,7 @@ class Library:
             ),
             ART_PACK_MOUNT: self.art_pack_root,
             "/media/atlas/": self.atlas_root,
-            STUDIO_EMBED_MOUNT: self.studio_embeds,
+            PLUGIN_MOUNT: PLUGIN_MODULE,
             "/media/maps/": self.maps_root,
         }
 

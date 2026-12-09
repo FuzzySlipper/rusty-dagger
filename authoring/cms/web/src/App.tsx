@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from 'preact/hooks';
-import { apiRequest } from './api';
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
+import { apiRequest, serverUrl } from './api';
 import { ASSET_LABELS, ASSET_PAGES, type ValidationIssue } from './types';
-import { activeSection, hubUrl, parseHash, searchUrl, type Route } from './router';
+import { activeSection, currentView, go, hubUrl, onViewChange, pageUrl, parseView, searchUrl, type Route } from './router';
 import { useApp } from './state';
 import { Modal } from './components/Modal';
 import { Empty, PageHeading } from './components/ui';
@@ -22,7 +22,6 @@ import { WorldBlockDetailPage, WorldBlocksListPage } from './pages/WorldBlocksPa
 import { LocationDetailPage, LocationsListPage } from './pages/LocationsPage';
 import { WorldAtlasPage } from './pages/WorldAtlasPage';
 import { SplatsPage } from './pages/SplatsPage';
-import { ServicePage } from './pages/ServicePage';
 
 interface WorkspaceGitStatus {
   gitAvailable: boolean;
@@ -75,14 +74,13 @@ function renderRoute(route: Route) {
       return <WorldAtlasPage initialRegion={route.region} />;
     case 'splats':
       return <SplatsPage id={route.id} />;
-    case 'service':
-      return <ServicePage />;
   }
 }
 
 export function App() {
   const { catalog, loading, error, categoryOf, refreshCatalog } = useApp();
-  const [route, setRoute] = useState<Route>(() => parseHash(window.location.hash));
+  const [route, setRoute] = useState<Route>(() => parseView(currentView()));
+  const workspace = useRef<HTMLElement>(null);
   const [query, setQuery] = useState('');
   const [refreshing, setRefreshing] = useState(false);
 
@@ -105,14 +103,14 @@ export function App() {
     void loadGitStatus();
   }, [loadGitStatus, route.page]);
 
-  useEffect(() => {
-    function onHashChange() {
-      setRoute(parseHash(window.location.hash));
-      window.scrollTo(0, 0);
-    }
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
-  }, []);
+  useEffect(
+    () =>
+      onViewChange(view => {
+        setRoute(parseView(view));
+        workspace.current?.scrollTo(0, 0);
+      }),
+    [],
+  );
 
   const currentSection = activeSection(route, categoryOf);
 
@@ -120,7 +118,7 @@ export function App() {
     event.preventDefault();
     const term = query.trim();
     if (term) {
-      window.location.hash = searchUrl(term);
+      go(searchUrl(term));
     }
   }
 
@@ -156,7 +154,7 @@ export function App() {
   return (
     <div class="shell">
       <aside class="sidebar">
-        <a class="brand" href="#overview">
+        <a class="brand" href={pageUrl('overview')}>
           <span class="monogram" aria-hidden="true">
             RD
           </span>
@@ -165,14 +163,14 @@ export function App() {
           </span>
         </a>
         <nav class="navigation" aria-label="Workspace">
-          <a href="#overview" data-page="overview" aria-current={currentSection === 'overview' ? 'page' : undefined}>
+          <a href={pageUrl('overview')} data-page="overview" aria-current={currentSection === 'overview' ? 'page' : undefined}>
             Overview
           </a>
           <div class="nav-group-label">Art &amp; assets</div>
           {ASSET_PAGES.map(page => (
             <a
               key={page}
-              href={`#${page}`}
+              href={pageUrl(page)}
               data-page={page}
               aria-current={currentSection === page ? 'page' : undefined}
             >
@@ -180,62 +178,58 @@ export function App() {
             </a>
           ))}
           <div class="nav-group-label">Game data</div>
-          <a href="#actors" data-page="actors" aria-current={currentSection === 'actors' ? 'page' : undefined}>
+          <a href={pageUrl('actors')} data-page="actors" aria-current={currentSection === 'actors' ? 'page' : undefined}>
             Actors (unified)
           </a>
-          <a href="#cast" data-page="cast" aria-current={currentSection === 'cast' ? 'page' : undefined}>
+          <a href={pageUrl('cast')} data-page="cast" aria-current={currentSection === 'cast' ? 'page' : undefined}>
             Cast individuals
           </a>
-          <a href="#spawners" data-page="spawners" aria-current={currentSection === 'spawners' ? 'page' : undefined}>
+          <a href={pageUrl('spawners')} data-page="spawners" aria-current={currentSection === 'spawners' ? 'page' : undefined}>
             Typed spawners
           </a>
-          <a href="#barks" data-page="barks" aria-current={currentSection === 'barks' ? 'page' : undefined}>
+          <a href={pageUrl('barks')} data-page="barks" aria-current={currentSection === 'barks' ? 'page' : undefined}>
             Barks &amp; referrals
           </a>
-          <a href="#blocks" data-page="blocks" aria-current={currentSection === 'blocks' ? 'page' : undefined}>
+          <a href={pageUrl('blocks')} data-page="blocks" aria-current={currentSection === 'blocks' ? 'page' : undefined}>
             Block slots
           </a>
           <a
-            href="#world-blocks"
+            href={pageUrl('world-blocks')}
             data-page="world-blocks"
             aria-current={currentSection === 'world-blocks' ? 'page' : undefined}
           >
             World blocks (3D)
           </a>
           <a
-            href="#locations"
+            href={pageUrl('locations')}
             data-page="locations"
             aria-current={currentSection === 'locations' ? 'page' : undefined}
           >
             Towns &amp; locations (3D)
           </a>
           <a
-            href="#world-map"
+            href={pageUrl('world-map')}
             data-page="world-map"
             aria-current={currentSection === 'world-map' ? 'page' : undefined}
           >
             World map (Atlas)
           </a>
           <div class="nav-group-label">Pipelines</div>
-          <a href="#pipelines" data-page="pipelines" aria-current={currentSection === 'pipelines' ? 'page' : undefined}>
+          <a href={pageUrl('pipelines')} data-page="pipelines" aria-current={currentSection === 'pipelines' ? 'page' : undefined}>
             Character stages
           </a>
-          <a href="#splats" data-page="splats" aria-current={currentSection === 'splats' ? 'page' : undefined}>
+          <a href={pageUrl('splats')} data-page="splats" aria-current={currentSection === 'splats' ? 'page' : undefined}>
             Splat characters
           </a>
-          <div class="nav-group-label">System</div>
-          <a href="#service" data-page="service" aria-current={currentSection === 'service' ? 'page' : undefined}>
-            Service &amp; status
-          </a>
         </nav>
-        <a class="external" href="/media/npc/">
+        <a class="external" href={serverUrl('/media/npc/')} target="_blank" rel="noopener">
           NPC compare &amp; merge
         </a>
-        <a class="external" href={hubUrl()} target="_blank" rel="noopener">
-          Asset Studio Hub ↗
+        <a class="external" href={hubUrl('pipelines')}>
+          Studio pipelines
         </a>
       </aside>
-      <main class="workspace">
+      <main class="workspace" ref={workspace}>
         <header class="topbar">
           <form id="asset-search" role="search" onSubmit={submitSearch}>
             <label class="visually-hidden" for="query">

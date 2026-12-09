@@ -432,7 +432,7 @@ export interface ActorSpecSummary {
   encounterTableCount: number;
   blockSlotCount: number;
   boardSeatCount: number;
-  editorHref: string | null;
+  editorRoute: string | null;
 }
 
 export interface ActorsOverview {
@@ -537,7 +537,7 @@ export interface ActorSpecDetail {
   defaultPoolCount: number;
   regionalPoolCount: number;
   climatePoolCount: number;
-  editorHref: string | null;
+  editorRoute: string | null;
   templateFields: ActorFieldProvenance[];
   attributeRows: ActorStatProvenance[];
   skillRows: ActorStatProvenance[];

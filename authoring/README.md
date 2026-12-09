@@ -11,7 +11,7 @@ Each tool's usage is in its own header.
 
 ```
 authoring/
-  cms/      LAN catalog, concept art, and review tools
+  cms/      Daggerfall's Asset Studio plugin: the data editors, world views and catalog (the Daggerfall tab)
   tools/    shared/ (what every 2D area runs: batches, cut-out, finals, matte, ledger, promote), paper-doll/ (bodies,
             heads, worn layers, doll preview), scenery/, surfaces/, terrain/, groundcover/, trees/, rocks/ (rocks, logs and
             dead trees, models and placed props), hanging/ (the roots, chains, cage and lanterns that swing), ui/ (screen
@@ -29,10 +29,11 @@ local/art/  (ignored, beside the other working files in local/; see the README)
 (accepted) the art pack, `content/worldrpg/packs/daggerfall.art-replacements/`. Never commit anything from
 `local/art`.
 
-## LAN authoring workspace
+## Authoring workspace
 
-The [CMS guide](cms/README.md) covers starting the LAN site, reviewing and marking records, submitting and
-retrieving concept art, and adding a page or data route.
+The workspace is the Daggerfall tab of the Asset Studio Hub,
+`http://192.168.1.10:7860/?p=rusty-dagger&tab=plugin:dagger`. The [CMS guide](cms/README.md) covers how Studio runs it,
+reviewing and marking records, submitting and retrieving concept art, and adding a page or data route.
 
 ## Review media for Patch
 

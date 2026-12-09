@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { apiRequest, isAbortError } from '../api';
-import { blocksUrl, castUrl, spawnerUrl, subjectUrl, worldBlockUrl } from '../router';
+import { blocksUrl, castUrl, go, spawnerUrl, subjectUrl, worldBlockUrl } from '../router';
 import type { BlockSlotItem, BlockSlotsResponse, PeoplePackOverview } from '../types';
 import { ArtDataChip } from '../components/ArtDataLink';
 import { DataTable, type DataColumn } from '../components/DataTable';
@@ -85,7 +85,7 @@ export function BlockSlotsPage({ initialQuery }: { initialQuery: Record<string, 
   }, [q, spawner, castId, kind, buildingType, deriveRegional, interaction, harm, page]);
 
   function resetFilters() {
-    window.location.hash = blocksUrl();
+    go(blocksUrl());
   }
 
   const columns: Array<DataColumn<BlockSlotItem>> = [

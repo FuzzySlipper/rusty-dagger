@@ -12,13 +12,6 @@
     "sqlite": "local/authoring/asset-studio/studio.sqlite3",
     "conceptImages": "local/authoring/asset-studio/concept-images"
   },
-  "externalCms": {
-    "baseUrl": "http://192.168.1.10:8784",
-    "label": "Rusty Dagger CMS",
-    "reviewsEndpoint": "/api/reviews",
-    "conceptsEndpoint": "/api/concepts",
-    "readOnly": true
-  },
   "catalog": {
     "categories": [
       {"id": "weapons", "label": "Held weapons", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/first-person/weapons", "extensions": [".glb"]},
@@ -28,5 +21,16 @@
       {"id": "trees", "label": "Trees", "runtime": "content/worldrpg/packs/daggerfall.art-replacements/media/trees"}
     ]
   },
-  "pipelines": {"workspace": "local/art/generated/people/dagger-characters", "gpuHosts": ["den-m5", "den-nimo"]}
+  "pipelines": {"workspace": "local/art/generated/people/dagger-characters", "gpuHosts": ["den-m5", "den-nimo"]},
+  "plugins": [
+    {
+      "id": "dagger",
+      "label": "Rusty Dagger",
+      "tabLabel": "Daggerfall",
+      "uiModule": "plugin/dagger.mjs",
+      "slots": ["tab", "inspector"],
+      "aliasEndpoint": "/api/review-aliases",
+      "apiProxy": {"command": ["python3", "authoring/cms/server.py", "--port", "{port}"], "healthPath": "/health"}
+    }
+  ]
 }

@@ -19,57 +19,102 @@ export type Route =
   | { page: 'locations'; query: Record<string, string> }
   | { page: 'location'; region: number; index: number; mode?: 'exterior' | 'dungeon' }
   | { page: 'world-map'; region?: number }
-  | { page: 'splats'; id?: string }
-  | { page: 'service' };
+  | { page: 'splats'; id?: string };
 
 export const encodeKey = (value: string): string => encodeURIComponent(value);
 
-export const subjectUrl = (id: string): string => `#character/${encodeKey(id)}`;
-export const conceptsUrl = (id: string): string => `#concepts/${encodeKey(id)}`;
-export const assetUrl = (id: string): string => `#asset/${encodeKey(id)}`;
-export const pipelineUrl = (id: string): string => `#pipeline/${encodeKey(id)}`;
-export const stageUrl = (id: string, stage: string): string => `#review/${encodeKey(id)}/${encodeKey(stage)}`;
-export const searchUrl = (term: string): string => `#search/${encodeKey(term)}`;
-export const actorsUrl = (): string => '#actors';
-export const actorTemplateUrl = (id: string): string => `#actors/template/${encodeKey(id)}`;
-export const actorSpecUrl = (id: string): string => `#actors/spec/${encodeKey(id)}`;
-export const castUrl = (id?: string): string => (id ? `#cast/${encodeKey(id)}` : '#cast');
-export const spawnerUrl = (id?: string): string => (id ? `#spawners/${encodeKey(id)}` : '#spawners');
-export const barksUrl = (): string => '#barks';
-export const blocksUrl = (filters: Record<string, string | number | undefined> = {}): string => {
+/**
+ * The plugin's route lives in Studio's URL as `&view=/cast/npc-019`. Studio owns history: `navigate` pushes the view and
+ * Back/Forward come back through `onRouteChange`.
+ */
+export interface RouteHost {
+  projectId: string;
+  pluginId: string;
+  navigate: (path: string, opts?: { replace?: boolean }) => void;
+}
+
+let host: RouteHost | null = null;
+let view = '';
+const listeners = new Set<(view: string) => void>();
+
+export function attachRouteHost(next: RouteHost, initial: string): void {
+  host = next;
+  view = initial;
+}
+
+export const currentView = (): string => view;
+
+export function onViewChange(listener: (view: string) => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+/** Show a view; `fromHost` is a change Studio already made to its URL (Back/Forward). */
+export function showView(next: string, fromHost = false): void {
+  view = next;
+  if (!fromHost) host?.navigate(next);
+  for (const listener of listeners) listener(next);
+}
+
+/** The Studio URL of a plugin route, `cast/npc-019`, so links open in a new tab and survive reload. */
+export function link(path: string): string {
+  const params = new URLSearchParams({ p: host?.projectId ?? '', tab: `plugin:${host?.pluginId ?? ''}` });
+  if (path) params.set('view', `/${path}`);
+  return `?${params}`;
+}
+
+/** The plugin view an href leads to, or null when it leads anywhere else. */
+export function viewOfHref(href: string): string | null {
+  if (!host) return null;
+  const url = new URL(href, location.href);
+  if (url.origin !== location.origin || url.pathname !== location.pathname) return null;
+  const params = url.searchParams;
+  if (params.get('p') !== host.projectId || params.get('tab') !== `plugin:${host.pluginId}`) return null;
+  return params.get('view') ?? '';
+}
+
+/** Follow a plugin link from code. */
+export function go(href: string): void {
+  const next = viewOfHref(href);
+  if (next !== null) showView(next);
+}
+
+export const pageUrl = (page: string): string => link(page);
+export const subjectUrl = (id: string): string => link(`character/${encodeKey(id)}`);
+export const conceptsUrl = (id: string): string => link(`concepts/${encodeKey(id)}`);
+export const assetUrl = (id: string): string => link(`asset/${encodeKey(id)}`);
+export const pipelineUrl = (id: string): string => link(`pipeline/${encodeKey(id)}`);
+export const stageUrl = (id: string, stage: string): string => link(`review/${encodeKey(id)}/${encodeKey(stage)}`);
+export const searchUrl = (term: string): string => link(`search/${encodeKey(term)}`);
+export const actorsUrl = (): string => link('actors');
+export const actorTemplateUrl = (id: string): string => link(`actors/template/${encodeKey(id)}`);
+export const actorSpecUrl = (id: string): string => link(`actors/spec/${encodeKey(id)}`);
+export const castUrl = (id?: string): string => link(id ? `cast/${encodeKey(id)}` : 'cast');
+export const spawnerUrl = (id?: string): string => link(id ? `spawners/${encodeKey(id)}` : 'spawners');
+export const barksUrl = (): string => link('barks');
+
+function withQuery(page: string, filters: Record<string, string | number | undefined>): string {
   const params = new URLSearchParams();
   for (const [k, v] of Object.entries(filters)) {
     if (v !== undefined && v !== '') params.set(k, String(v));
   }
   const qs = params.toString();
-  return qs ? `#blocks?${qs}` : '#blocks';
-};
-export const worldBlocksUrl = (filters: Record<string, string | number | undefined> = {}): string => {
-  const params = new URLSearchParams();
-  for (const [k, v] of Object.entries(filters)) {
-    if (v !== undefined && v !== '') params.set(k, String(v));
-  }
-  const qs = params.toString();
-  return qs ? `#world-blocks?${qs}` : '#world-blocks';
-};
-export const worldBlockUrl = (key: string): string => `#world-block/${encodeKey(key)}`;
-export const locationsUrl = (filters: Record<string, string | number | undefined> = {}): string => {
-  const params = new URLSearchParams();
-  for (const [k, v] of Object.entries(filters)) {
-    if (v !== undefined && v !== '') params.set(k, String(v));
-  }
-  const qs = params.toString();
-  return qs ? `#locations?${qs}` : '#locations';
-};
+  return link(qs ? `${page}?${qs}` : page);
+}
+
+export const blocksUrl = (filters: Record<string, string | number | undefined> = {}): string => withQuery('blocks', filters);
+export const worldBlocksUrl = (filters: Record<string, string | number | undefined> = {}): string =>
+  withQuery('world-blocks', filters);
+export const worldBlockUrl = (key: string): string => link(`world-block/${encodeKey(key)}`);
+export const locationsUrl = (filters: Record<string, string | number | undefined> = {}): string =>
+  withQuery('locations', filters);
 export const locationUrl = (region: number, index: number, mode?: 'exterior' | 'dungeon'): string =>
-  mode === 'dungeon' ? `#location/${region}/${index}/dungeon` : `#location/${region}/${index}`;
-export const worldMapUrl = (region?: number): string =>
-  region !== undefined ? `#world-map/${region}` : '#world-map';
-export const splatsUrl = (id?: string): string => (id ? `#splats/${encodeKey(id)}` : '#splats');
-export const serviceUrl = (): string => '#service';
-/** Rusty Dagger in the Asset Studio Hub on this host (the splat pipelines, review batches and feed). */
+  link(mode === 'dungeon' ? `location/${region}/${index}/dungeon` : `location/${region}/${index}`);
+export const worldMapUrl = (region?: number): string => link(region !== undefined ? `world-map/${region}` : 'world-map');
+export const splatsUrl = (id?: string): string => link(id ? `splats/${encodeKey(id)}` : 'splats');
+/** One of Studio's own tabs for this project (the splat pipelines, review batches and feed). */
 export const hubUrl = (tab?: 'pipelines' | 'feed'): string =>
-  `${location.protocol}//${location.hostname}:7860/?p=rusty-dagger${tab ? `&tab=${tab}` : ''}`;
+  `?${new URLSearchParams({ p: host?.projectId ?? '', ...(tab ? { tab } : {}) })}`;
 
 function safeDecode(value: string): string {
   try {
@@ -79,8 +124,8 @@ function safeDecode(value: string): string {
   }
 }
 
-export function parseHash(hash: string): Route {
-  const raw = hash.startsWith('#') ? hash.slice(1) : hash;
+export function parseView(view: string): Route {
+  const raw = view.startsWith('/') ? view.slice(1) : view;
   const [pathPart, queryPart = ''] = raw.split('?');
   const [page = 'overview', encoded = '', ...rest] = pathPart.split('/');
   const id = encoded ? safeDecode(encoded) : '';
@@ -143,7 +188,6 @@ export function parseHash(hash: string): Route {
     return Number.isInteger(reg) ? { page: 'world-map', region: reg } : { page: 'world-map' };
   }
   if (page === 'splats') return id ? { page: 'splats', id } : { page: 'splats' };
-  if (page === 'service') return { page: 'service' };
   if (page === 'pipelines') return { page: 'listing', category: 'pipelines' };
   if ((ASSET_PAGES as string[]).includes(page)) {
     return { page: 'listing', category: page as AssetCategory };
@@ -187,8 +231,6 @@ export function activeSection(
       return 'world-map';
     case 'splats':
       return 'splats';
-    case 'service':
-      return 'service';
     case 'search':
       return '';
   }

@@ -19,7 +19,7 @@ def request(origin: str, path: str, *, method: str = "GET", body=None):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--url", default=os.getenv("DAGGER_CMS_URL", "http://127.0.0.1:8784"))
+    parser.add_argument("--url", default=os.getenv("DAGGER_CMS_URL", "http://127.0.0.1:7860/api/v1/p/rusty-dagger/ext/dagger"))
     commands = parser.add_subparsers(dest="command", required=True)
 
     commands.add_parser("overview", help="show cast/spawner/slot counts and anomaly totals")

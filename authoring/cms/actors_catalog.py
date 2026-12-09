@@ -971,7 +971,7 @@ class ActorsCatalogStore:
                 "encounterTableCount": len(enc_tables),
                 "blockSlotCount": block_usage["slotCount"],
                 "boardSeatCount": len(seats),
-                "editorHref": f"#cast/{sid}" if fam == "cast" else (f"#spawners/{sid}" if fam == "town" else None),
+                "editorRoute": f"cast/{sid}" if fam == "cast" else (f"spawners/{sid}" if fam == "town" else None),
             })
 
         return {
@@ -1147,7 +1147,7 @@ class ActorsCatalogStore:
             "regionalPoolCount": len(sp.get("regionalPools") or {}),
             "climatePoolCount": len(sp.get("climatePools") or {}),
             "hireTerms": sp.get("hireTerms"),
-            "editorHref": f"#cast/{spec_id}" if fam == "cast" else (f"#spawners/{spec_id}" if fam == "town" else None),
+            "editorRoute": f"cast/{spec_id}" if fam == "cast" else (f"spawners/{spec_id}" if fam == "town" else None),
             "templateFields": tpl["fields"] if tpl else [],
             "attributeRows": tpl["attributeRows"] if tpl else [],
             "skillRows": tpl["skillRows"] if tpl else [],

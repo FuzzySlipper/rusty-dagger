@@ -1,3 +1,5 @@
+import { serverUrl } from '../api';
+import { pageUrl } from '../router';
 import { ASSET_LABELS, isCharacterRow } from '../types';
 import { useApp } from '../state';
 import { ReviewPanel } from '../components/ReviewControls';
@@ -31,13 +33,13 @@ export function AssetDetailPage({ id }: { id: string }) {
 
   return (
     <>
-      <Breadcrumb href={`#${row.category}`} label={ASSET_LABELS[row.category]} />
+      <Breadcrumb href={pageUrl(row.category)} label={ASSET_LABELS[row.category]} />
       <PageHeading
         title={row.name}
         intro={`${row.id}${row.kind ? ` · ${row.kind}` : ''}`}
         action={
           row.views ? (
-            <a class="button" href="/media/flora/">
+            <a class="button" href={serverUrl('/media/flora/')} target="_blank" rel="noopener">
               Original flora review
             </a>
           ) : undefined

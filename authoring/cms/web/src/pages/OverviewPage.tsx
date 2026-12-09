@@ -1,5 +1,6 @@
 import { ASSET_LABELS, ASSET_PAGES } from '../types';
-import { barksUrl, blocksUrl, castUrl, conceptsUrl, locationsUrl, pipelineUrl, spawnerUrl, stageUrl, worldBlocksUrl } from '../router';
+import { serverUrl } from '../api';
+import { barksUrl, blocksUrl, castUrl, conceptsUrl, locationsUrl, pageUrl, pipelineUrl, spawnerUrl, stageUrl, worldBlocksUrl } from '../router';
 import { useApp } from '../state';
 import { ReviewBadge } from '../components/ReviewControls';
 import { Chip, Empty, PageHeading } from '../components/ui';
@@ -24,7 +25,7 @@ export function OverviewPage() {
       <PageHeading
         title="Authoring overview"
         action={
-          <a class="button primary" href="/media/npc/">
+          <a class="button primary" href={serverUrl('/media/npc/')} target="_blank" rel="noopener">
             Compare &amp; merge NPCs
           </a>
         }
@@ -32,7 +33,7 @@ export function OverviewPage() {
 
       <div class="collections">
         {collections.map(([id, label, count]) => (
-          <a key={id} class="collection" href={`#${id}`}>
+          <a key={id} class="collection" href={pageUrl(id)}>
             <strong>{count}</strong>
             <span>{label}</span>
           </a>

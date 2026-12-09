@@ -1,7 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { apiRequest, isAbortError } from '../api';
-import { actorSpecUrl, actorTemplateUrl, blocksUrl, castUrl, conceptsUrl, encodeKey, hubUrl, spawnerUrl, splatsUrl, stageUrl } from '../router';
+import { actorSpecUrl, actorTemplateUrl, blocksUrl, castUrl, conceptsUrl, encodeKey, go, hubUrl, pageUrl, spawnerUrl, splatsUrl, stageUrl, subjectUrl } from '../router';
 import { useApp } from '../state';
 import { ASSET_LABELS, type CharacterDetail, type LinkChoice, type PipelineDetail } from '../types';
 import { ArtDataCard, ArtDataChip } from '../components/ArtDataLink';
@@ -74,8 +74,8 @@ export function PipelineDetailsCard({
               Splat viewer
             </a>
           ) : null}
-          <a class="button" href={hubUrl('pipelines')} target="_blank" rel="noopener">
-            Open in Hub ↗
+          <a class="button" href={hubUrl('pipelines')}>
+            Studio pipelines
           </a>
           <a href={pipeline.stateUrl}>Stage data</a>
           {pipeline.timelineUrl ? <a href={pipeline.timelineUrl}>Original timeline</a> : null}
@@ -316,7 +316,7 @@ export function CharacterPage({ id }: { id: string }) {
 
   return (
     <>
-      <Breadcrumb href={`#${subject.category}`} label={ASSET_LABELS[subject.category]} />
+      <Breadcrumb href={pageUrl(subject.category)} label={ASSET_LABELS[subject.category]} />
       <PageHeading
         title={subject.name}
         intro={`${subject.id} · ${subject.kind}`}
@@ -382,7 +382,7 @@ export function CharacterPage({ id }: { id: string }) {
         <section class="panel" id="actor-records-usage">
           <div class="section-heading">
             <h2>Unified actor records</h2>
-            <a class="button" href="#actors">
+            <a class="button" href={pageUrl('actors')}>
               Open Actors view
             </a>
           </div>
@@ -598,7 +598,7 @@ export function CharacterPage({ id }: { id: string }) {
             onClose={() => setCompareIds([])}
             onMerged={keeperId => {
               setCompareIds([]);
-              window.location.hash = `#character/${encodeKey(keeperId)}`;
+              go(subjectUrl(keeperId));
             }}
           />
           <RetireNpcModal
@@ -607,7 +607,7 @@ export function CharacterPage({ id }: { id: string }) {
             onClose={() => setRetireOpen(false)}
             onRetired={() => {
               setRetireOpen(false);
-              window.location.hash = '#people';
+              go(pageUrl('people'));
             }}
           />
         </>

@@ -4,8 +4,8 @@
   "type": "module",
   "scripts": {
     "check": "tsc --noEmit",
-    "build": "rm -rf dist && esbuild src/main.tsx --bundle --splitting --format=esm --target=es2022 --jsx=automatic --jsx-import-source=preact --minify --outdir=dist --entry-names=app",
-    "watch": "esbuild src/main.tsx --bundle --splitting --format=esm --target=es2022 --jsx=automatic --jsx-import-source=preact --sourcemap --watch --outdir=dist --entry-names=app"
+    "build": "esbuild src/plugin.tsx --bundle --splitting --format=esm --target=es2022 --jsx=automatic --jsx-import-source=preact --loader:.css=text --out-extension:.js=.mjs --entry-names=dagger --outdir=../../../local/authoring/cms-plugin --minify",
+    "watch": "esbuild src/plugin.tsx --bundle --splitting --format=esm --target=es2022 --jsx=automatic --jsx-import-source=preact --loader:.css=text --out-extension:.js=.mjs --entry-names=dagger --outdir=../../../local/authoring/cms-plugin --sourcemap --watch"
   },
   "dependencies": {
     "@types/three": "^0.187.0",

@@ -1,20 +1,17 @@
 #!/usr/bin/env python3
-"""Serve the Rusty Dagger authoring workspace on the LAN."""
+"""Rusty Dagger's Asset Studio plugin sidecar: the authoring API and the plugin module, proxied by Studio."""
 
 import argparse
-from datetime import datetime, timezone
 from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
-import shutil
 import sqlite3
 from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import threading
-import time
 from urllib.parse import unquote, urlsplit
 
 from cache import FileCache
@@ -27,7 +24,7 @@ from catalog import CatalogStore
 import concepts as concepts_module
 from concepts import MEDIA, ConceptStore
 from library import (
-    CMS, DEFAULT_CONCEPTS, DEFAULT_MERGES, DEFAULT_NPCS, DEFAULT_REVIEWS, REPO, Library,
+    CMS, DEFAULT_CONCEPTS, DEFAULT_MERGES, DEFAULT_NPCS, DEFAULT_REVIEWS, PLUGIN_MOUNT, REPO, Library, read_json,
 )
 import locations as locations_module
 from locations import LocationsStore
@@ -48,38 +45,12 @@ from reviews import ReviewStore, Reviews
 from router import Response, Router
 
 WEB = CMS / "web"
-_PROCESS_STARTED_AT = datetime.now(timezone.utc).isoformat()
-_PROCESS_STARTED_MONO = time.monotonic()
-
-
-def _git_head(repo: Path) -> tuple[str | None, str | None]:
-    if not (repo / ".git").exists():
-        return None, None
-    try:
-        proc = subprocess.run(
-            ["git", "log", "-1", "--format=%h%n%s"],
-            cwd=repo, capture_output=True, text=True, timeout=5,
-        )
-    except (OSError, subprocess.SubprocessError):
-        return None, None
-    if proc.returncode != 0:
-        return None, None
-    lines = proc.stdout.splitlines()
-    return (lines[0].strip() if lines else None), (lines[1].strip() if len(lines) > 1 else None)
-
-
-def _den_serve_executable() -> str | None:
-    found = shutil.which("den-serve")
-    if found:
-        return found
-    candidate = Path.home() / ".local/bin/den-serve"
-    return str(candidate) if candidate.is_file() else None
 
 
 class Workspace:
     """Composition root connecting the local library, caches, pack I/O, and domain stores."""
 
-    def __init__(self, library, links, merges, review_store=None, concept_store=None, cache=None, packs=None, restart_runner=None):
+    def __init__(self, library, links, merges, review_store=None, concept_store=None, cache=None, packs=None):
         self.library = library
         self.links = links
         self.merges = merges
@@ -87,8 +58,6 @@ class Workspace:
         self.concept_store = concept_store
         self.cache = cache if cache is not None else FileCache()
         self.packs = packs if packs is not None else PackStore(self.cache)
-        self._restart_runner = restart_runner
-        self._launch_commit, self._launch_subject = _git_head(library.repo)
         self.catalog_store = CatalogStore(library, links, self.cache, self.packs)
         self.people_pack = PeoplePackStore(library, self.cache, self.packs)
         self.actors_catalog = ActorsCatalogStore(library, self.cache, self.packs, self.people_pack)
@@ -157,6 +126,18 @@ class Workspace:
         if action == "unapprove":
             return self.concept_store.unapprove(id, aliases, body.get("view")) | subject
         return self.concept_store.approve(id, aliases, body.get("candidate"), body.get("view", "front")) | subject
+
+    def review_aliases(self):
+        """Every earlier id Studio should file a review or concept under its current one: the catalog's record aliases
+        and the merges in NpcReferenceMerges.json, followed to their end (a retired id, null, has no current id)."""
+        merges = read_json(self.merges, {})
+
+        def current(id, seen=()):
+            target = merges.get(id)
+            return current(target, (*seen, id)) if target in merges and target not in seen else target
+
+        merged = {id: target for id in merges if (target := current(id))}
+        return {"aliases": self.catalog().aliases | merged}
 
     def reviews(self):
         return Reviews(self.review_store, self.catalog().aliases, lambda category, id: revision(self.library, category, id))
@@ -243,88 +224,6 @@ class Workspace:
                 modified.append({"status": code, "path": file_path})
         return {"gitAvailable": True, "modified": modified}
 
-    def _den_serve_project(self) -> tuple[str | None, str | None, Path]:
-        cms_dir = self.library.repo / "authoring/cms"
-        config_path = cms_dir / ".den-serve.json"
-        den_serve = _den_serve_executable()
-        if not den_serve or not config_path.is_file():
-            return None, None, cms_dir
-        try:
-            cfg = json.loads(config_path.read_text(encoding="utf-8"))
-            project = cfg.get("project") if isinstance(cfg, dict) else None
-            if isinstance(project, str) and project.strip():
-                return den_serve, project.strip(), cms_dir
-        except (OSError, ValueError):
-            pass
-        return None, None, cms_dir
-
-    def service_status(self):
-        current_commit, current_subject = _git_head(self.library.repo)
-        den_serve, project, cms_dir = self._den_serve_project()
-        stale = bool(self._launch_commit and current_commit and self._launch_commit != current_commit)
-        return {
-            "service": "Rusty Dagger Authoring",
-            "pid": os.getpid(),
-            "startedAt": _PROCESS_STARTED_AT,
-            "uptimeSeconds": round(max(0.0, time.monotonic() - _PROCESS_STARTED_MONO), 1),
-            "launchCommit": self._launch_commit,
-            "launchSubject": self._launch_subject,
-            "currentCommit": current_commit,
-            "currentSubject": current_subject,
-            "stale": stale,
-            "restartStrategy": "den-serve" if (den_serve and project) else "exec",
-            "denServeProject": project,
-            "repoRoot": str(self.library.repo),
-            "cmsRoot": str(cms_dir),
-            "git": self.authoring_git_status(),
-        }
-
-    def trigger_restart(self):
-        pid = os.getpid()
-        if self._restart_runner is not None:
-            self._restart_runner()
-            return {
-                "restarting": True,
-                "strategy": "custom",
-                "pid": pid,
-                "message": "Restart scheduled.",
-            }
-
-        den_serve, project, cms_dir = self._den_serve_project()
-        if den_serve and project:
-            def _run_den_serve():
-                subprocess.Popen(
-                    [den_serve, "restart", project, "-repo", str(cms_dir)],
-                    cwd=str(cms_dir),
-                    stdin=subprocess.DEVNULL,
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                    start_new_session=True,
-                )
-
-            timer = threading.Timer(0.25, _run_den_serve)
-            timer.daemon = True
-            timer.start()
-            return {
-                "restarting": True,
-                "strategy": "den-serve",
-                "pid": pid,
-                "message": f"Scheduled restart via den-serve ({project}).",
-            }
-
-        def _run_exec():
-            os.execv(sys.executable, [sys.executable, *sys.argv])
-
-        timer = threading.Timer(0.25, _run_exec)
-        timer.daemon = True
-        timer.start()
-        return {
-            "restarting": True,
-            "strategy": "exec",
-            "pid": pid,
-            "message": "Scheduled in-place server restart.",
-        }
-
 
 def create_router(workspace: Workspace) -> Router:
     """Assemble the CMS route table from each domain module."""
@@ -332,20 +231,13 @@ def create_router(workspace: Workspace) -> Router:
 
     router.get("/health", lambda _req: {"service": "Rusty Dagger Authoring"})
     router.get("/api/workspace/status", lambda _req: workspace.authoring_git_status())
-    router.get("/api/workspace/service", lambda _req: workspace.service_status())
-    router.post(
-        "/api/workspace/restart",
-        lambda _req: Response(
-            json.dumps(workspace.trigger_restart()).encode("utf-8"),
-            HTTPStatus.ACCEPTED,
-            "application/json; charset=utf-8",
-        ),
-    )
+    router.get("/api/review-aliases", lambda _req: workspace.review_aliases())
+    router.get("/api/mounts", lambda _req: {"mounts": [*workspace.library.mounts, MEDIA]})
 
     def npc_chart_html(_req):
         page = (workspace.library.npcs / "index.html").read_text(encoding="utf-8")
-        page = page.replace("<body>", '<body data-merge-endpoint="/api/npcs/merge">', 1)
-        page = page.replace("<header>", '<header><nav><a href="/#people">Authoring workspace</a></nav>', 1)
+        # Relative, so the merge reaches this server through Studio's proxy too.
+        page = page.replace("<body>", '<body data-merge-endpoint="../../api/npcs/merge">', 1)
         return Response(page.encode("utf-8"), HTTPStatus.OK, "text/html; charset=utf-8")
 
     def npc_chart_script(_req):
@@ -372,6 +264,7 @@ def create_router(workspace: Workspace) -> Router:
 class Handler(SimpleHTTPRequestHandler):
     workspace: Workspace
     router: Router
+    plugin_build = None
 
     def end_headers(self):
         self.send_header("Cache-Control", "no-cache")
@@ -408,8 +301,7 @@ class Handler(SimpleHTTPRequestHandler):
                         return str(file)
                     fallback = file
                 return str(fallback)
-        file = (WEB / path.lstrip("/")).resolve()
-        return str(file if file.is_relative_to(WEB) else WEB / "missing")
+        return str(WEB / "missing")
 
     def _read_body(self):
         raw_length = self.headers.get("Content-Length")
@@ -439,6 +331,11 @@ class Handler(SimpleHTTPRequestHandler):
             self.json_response({"error": str(error)}, HTTPStatus.INTERNAL_SERVER_ERROR)
 
     def do_GET(self):
+        if self.plugin_build and urlsplit(self.path).path.startswith(PLUGIN_MOUNT):
+            error = self.plugin_build.wait()
+            if error:
+                self.json_response({"error": error}, HTTPStatus.SERVICE_UNAVAILABLE)
+                return
         self._handle("GET", allow_static=True)
 
     def do_POST(self):
@@ -451,23 +348,42 @@ class Handler(SimpleHTTPRequestHandler):
         self._handle("DELETE")
 
 
-# The Asset Studio viewers the CMS pages embed (web/src/components/StudioViewers.tsx).
-STUDIO_EMBEDS = "mesh,media,splat"
+class PluginBuild:
+    """Builds the web app into the Studio plugin module (`npm run build`, git-ignored) and holds its requests until done."""
+
+    def __init__(self, web: Path):
+        self.web = web
+        self.done = threading.Event()
+        self.error = None
+
+    def start(self):
+        threading.Thread(target=self.run, daemon=True).start()
+
+    def run(self):
+        try:
+            if not (self.web / "node_modules").is_dir():
+                self.npm("ci")
+            self.npm("run", "build")
+        except (OSError, subprocess.SubprocessError, RuntimeError) as error:
+            self.error = str(error)
+            print(f"Plugin build failed: {error}", file=sys.stderr, flush=True)
+        finally:
+            self.done.set()
+
+    def npm(self, *args):
+        run = subprocess.run(["npm", "--prefix", str(self.web), *args], capture_output=True, text=True, timeout=600)
+        if run.returncode:
+            raise RuntimeError((run.stderr or run.stdout).strip())
+
+    def wait(self):
+        """None once the module is ready, else why it is not."""
+        if not self.done.wait(timeout=120):
+            return "The plugin module is still building."
+        return self.error
 
 
-def export_studio_embeds(target: Path) -> None:
-    """Copy the installed Asset Studio's viewer bundles in, so the CMS serves the viewers of the Studio it runs beside."""
-    try:
-        run = subprocess.run(["studio", "export-embed", str(target), "--only", STUDIO_EMBEDS],
-                             capture_output=True, text=True, timeout=60)
-    except (OSError, subprocess.SubprocessError) as error:
-        print(f"Asset Studio viewers unavailable: {error}", file=sys.stderr, flush=True)
-        return
-    if run.returncode:
-        print(f"Asset Studio viewers unavailable: {(run.stderr or run.stdout).strip()}", file=sys.stderr, flush=True)
-
-
-def make_server(host: str, port: int, workspace: Workspace, router: Router | None = None) -> ThreadingHTTPServer:
+def make_server(host: str, port: int, workspace: Workspace, router: Router | None = None,
+                plugin_build: PluginBuild | None = None) -> ThreadingHTTPServer:
     """Create a ThreadingHTTPServer bound to a specific workspace and router without global state collisions."""
     bound_router = router if router is not None else create_router(workspace)
 
@@ -476,13 +392,14 @@ def make_server(host: str, port: int, workspace: Workspace, router: Router | Non
 
     BoundHandler.workspace = workspace
     BoundHandler.router = bound_router
+    BoundHandler.plugin_build = plugin_build
     return ThreadingHTTPServer((host, port), BoundHandler)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--host", default="127.0.0.1")
-    parser.add_argument("--port", type=int, default=8784)
+    parser.add_argument("--port", type=int, default=0, help="Studio passes the port it proxies; 0 picks a free one")
     parser.add_argument("--repo", type=Path, default=REPO)
     parser.add_argument("--npc-root", type=Path, default=DEFAULT_NPCS)
     parser.add_argument("--npc-merges", type=Path, default=DEFAULT_MERGES)
@@ -510,8 +427,9 @@ def main():
         ReviewStore(args.reviews.resolve()),
         ConceptStore(args.concept_root.resolve()),
     )
-    export_studio_embeds(library.studio_embeds)
-    with make_server(args.host, args.port, workspace) as server:
+    build = PluginBuild(WEB)
+    build.start()
+    with make_server(args.host, args.port, workspace, plugin_build=build) as server:
         print(f"Rusty Dagger Authoring at http://{args.host}:{server.server_port}", flush=True)
         server.serve_forever()
 

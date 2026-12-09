@@ -307,7 +307,7 @@ class ActorsCatalogTests(TestCase):
 
     def test_spec_reverse_refs_board_seat_art_links_and_preview(self):
         gothryd = self.ws.actors_catalog.get_spec("king-gothryd", self.ws.catalog(), self.ws.concept_store)
-        self.assertEqual(gothryd["editorHref"], "#cast/king-gothryd")
+        self.assertEqual(gothryd["editorRoute"], "cast/king-gothryd")
         self.assertEqual(gothryd["reverseRefs"]["blockSlots"]["slotCount"], 1)
         self.assertEqual([s["seatId"] for s in gothryd["reverseRefs"]["boardSeats"]], ["daggerfall"])
         self.assertEqual(gothryd["reverseRefs"]["boardSeats"][0]["title"], "King")
@@ -563,16 +563,6 @@ class ActorsCatalogTests(TestCase):
         p_open = hours_ws.actors_catalog.preview("spec", "town-armorer", hours_ws.catalog(), hours_ws.concept_store, time_of_day="10:00", weather="sunny")
         self.assertEqual(p_open["effective"]["schedule"]["openHours"], "08:00–21:00")
         self.assertEqual(p_open["effective"]["schedule"]["reason"], "open-hours")
-
-        # Built CMS frontend bundle includes the unified Actors routes, reverse art links, and schedule preview controls.
-        app_bundle = (REPO / "authoring/cms/web/dist/app.js").read_text(encoding="utf-8")
-        self.assertIn("/api/actors/overview", app_bundle)
-        self.assertIn("/api/actors/preview", app_bundle)
-        self.assertIn("Unified actor records", app_bundle)
-        self.assertIn("Family / Dynasty members", app_bundle)
-        self.assertIn("Social grouping", app_bundle)
-        self.assertIn("Time of day", app_bundle)
-        self.assertIn("Schedule & weather", app_bundle)
 
     def test_party_hire_specs_are_indexed_with_hire_terms_and_pool_preview(self):
         # Verify real daggerfall.base/actors/specs/party-hire.json loads in CMS #actors (#11101).

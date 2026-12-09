@@ -3,7 +3,7 @@ import { hubUrl, pipelineUrl, splatsUrl } from '../router';
 import { SplatViewer } from '../components/StudioViewers';
 import { Empty, PageHeading } from '../components/ui';
 
-/** The playable splat characters, each in Asset Studio's splat viewer; their pipelines run in the Hub. */
+/** The playable splat characters, each in Asset Studio's splat viewer; their pipelines run in Studio's Pipelines. */
 export function SplatsPage({ id }: { id?: string }) {
   const { catalog } = useApp();
   if (!catalog) return null;
@@ -14,10 +14,10 @@ export function SplatsPage({ id }: { id?: string }) {
     <>
       <PageHeading
         title="Splat characters"
-        intro="Playable splat characters from the character stages. Run, check and fix their pipelines in the Asset Studio Hub."
+        intro="Playable splat characters from the character stages. Run, check and fix their pipelines in Studio's Pipelines."
         action={
-          <a class="button" href={hubUrl('pipelines')} target="_blank" rel="noopener">
-            Open in Hub ↗
+          <a class="button" href={hubUrl('pipelines')}>
+            Studio pipelines
           </a>
         }
       />

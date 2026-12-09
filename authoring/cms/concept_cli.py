@@ -150,7 +150,7 @@ def approve_candidate(origin, path, candidate_ref: str, view: str):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--url", default=os.getenv("DAGGER_CMS_URL", "http://127.0.0.1:8784"))
+    parser.add_argument("--url", default=os.getenv("DAGGER_CMS_URL", "http://127.0.0.1:7860/api/v1/p/rusty-dagger/ext/dagger"))
     commands = parser.add_subparsers(dest="command", required=True)
 
     add = commands.add_parser("add", help="submit a batch using a JSON manifest (supports per-candidate 'approve')")
