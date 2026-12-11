@@ -16,11 +16,12 @@ public sealed class ActorLookFactoryTests
     private static readonly DaggerfallDefinitions Definitions = TestPayload.Definitions;
 
     [Theory]
-    [InlineData("Male", "npc-503")]
-    [InlineData("Female", "npc-469")]
-    public void A_registry_person_from_a_spec_with_a_look_wears_it_by_gender_over_its_own_billboard(string gender, string look)
+    [InlineData("hire-road-guard", "Male", "npc-470")]
+    [InlineData("hire-road-guard", "Female", "npc-469")]
+    [InlineData("hire-orc-sellsword", "Male", "npc-503")]
+    public void A_registry_person_from_a_spec_with_a_look_wears_it_by_gender_over_its_own_billboard(string spec, string gender, string look)
     {
-        ActorVisualSpec visual = Materialize(Npc(DaggerfallNpcKind.Static, gender), "hire-orc-sellsword");
+        ActorVisualSpec visual = Materialize(Npc(DaggerfallNpcKind.Static, gender), spec);
         Assert.Equal((ActorVisualKind.Billboard, (int?)210, (int?)4, look), (visual.Kind, visual.Archive, visual.Record, visual.LookId));
     }
 
@@ -47,7 +48,7 @@ public sealed class ActorLookFactoryTests
     [Fact]
     public void A_definition_actor_keeps_its_classic_sprite_and_takes_its_gendered_look_when_its_gender_resolves()
     {
-        DaggerfallActorDefinition hire = Definitions.RequireActor(new DaggerfallActorId("hire-orc-sellsword"));
+        DaggerfallActorDefinition hire = Definitions.RequireActor(new DaggerfallActorId("hire-road-guard"));
         using ActorsState actors = new();
         DaggerfallMechanicsState mechanics = new();
         ActorState actor = DaggerfallActorFactory.CreateNonPlayerActor(actors, 4_000_101, hire,

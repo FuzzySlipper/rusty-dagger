@@ -78,8 +78,9 @@ public sealed class SellswordDealHireTests
     }
 
     /// <summary>
-    /// Den #11224: the sellsword's spec names its look in content, the barbarian records by gender. It wears that look in
-    /// the tavern, hired beside the party and after a reload, over its own billboard.
+    /// Den #11224, #11225: the sellsword's spec names its look in content, npc-503, the orc Patch approved; every
+    /// sellsword is a male orc. It wears that look in the tavern, hired beside the party and after a reload, over its own
+    /// billboard.
     /// </summary>
     [Fact]
     public void An_orc_sellsword_draws_in_its_specs_look_in_the_tavern_beside_the_party_and_after_a_reload()
@@ -105,8 +106,7 @@ public sealed class SellswordDealHireTests
     private static void AssertSellswordLook(DaggerfallSession session, DaggerfallNpc orc)
     {
         ActorVisualSpec look = session.State.Actors.Get(orc.DurableId).Actor.Get<ActorRenderComponent>().Spec;
-        string gender = orc.Appearance.Gender.ToLowerInvariant();
-        Assert.Equal((ActorVisualKind.Billboard, (int?)orc.Appearance.BillboardArchive, gender, gender == "female" ? "npc-469" : "npc-470"),
+        Assert.Equal((ActorVisualKind.Billboard, (int?)orc.Appearance.BillboardArchive, "male", "npc-503"),
             (look.Kind, look.Archive, look.Gender, look.LookId));
         Assert.NotNull(session.ActiveAppearance.SpriteFor(orc.DurableId));
     }
