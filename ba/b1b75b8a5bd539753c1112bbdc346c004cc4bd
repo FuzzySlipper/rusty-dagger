@@ -1,0 +1,22 @@
+scripts/route.py main: FAILED (product): scripts/verify.sh failed
+rusty-dagger verify at bab1b75b8a5bd539753c1112bbdc346c004cc4bd FAILED in 31.9 min
+verify on den-nimo, 31.9 min, FAIL: /home/agent/dev/rusty-dagger/local/build/route/main-bab1b75b8a5b-20261210T230002/verify.log
+    lane: run ba3462f7bd8c1501b89f05e20350184c of verify on den-nimo at bab1b75b8a5bd539753c1112bbdc346c004cc4bd (0 s)
+    lane: tooling took 10 s, peak memory 39 MiB
+    skipped authoring/tools/paper-doll tests: local/art/reference/items is absent; run `dotnet run --project src/Daggerfall.Source.Tool -- export-items`
+    Passed!  - Failed:     0, Passed:    12, Skipped:     0, Total:    12, Duration: 315 ms - WorldRpg.Architecture.Tests.dll (net10.0)
+    Passed!  - Failed:     0, Passed:   542, Skipped:     0, Total:   542, Duration: 12 m 6 s - Daggerfall.Import.Tests.dll (net10.0)
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallAlterationEffectsTests.Destroyed_shield_item_source_removes_its_rule_and_malformed_saved_pool_is_refused [6 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallAlterationEffectsTests.Shield_does_not_spend_on_dead_targets_and_exact_depletion_removes_it_without_health_loss [2 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallAlterationEffectsTests.Shield_cast_partial_damage_restore_topup_depletion_and_expiry_use_one_canonical_application [4 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.PromotedClassicCastIntegrationTests.Shared_fallback_cast_individuals_and_generic_occupant_select_distinct_refreshed_and_splat_visuals [350 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallScheduleCatchUpTests.Rest_and_wait_inside_tavern_reconciles_scheduled_visitors_without_orphans_duplicates_or_untouched_save_bytes [1 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.SpatialMovementSessionTests.Grounded_spawns_use_engine_floor_hits_while_flying_markers_keep_their_height [3 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallScheduleShelterTests.Cross_boundary_storm_sheltering_preserves_identity_social_state_zero_duplicates_and_zero_save_bytes_for_untouched_visitors [5 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallScheduleShelterTests.First_encounter_indoors_preserves_home_social_binding_survives_save_load_and_retires_on_subsequent_outdoor_shelter_flip [2 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.SiteTransitionSessionTests.A_Charing_house_is_entered_by_its_door_and_left_by_its_exit_between_profiles_that_share_a_geographic_site [8 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallCatalogContentTests.LoadsTheCompleteDonorCatalogWithTheExplicitHorseGap [6 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.HudSnapshotContractTests.Published_hud_snapshot_matches_the_fixture_the_ui_suite_renders [6 s]
+    Failed!  - Failed:    11, Passed:  5175, Skipped:     8, Total:  5194, Duration: 16 m 56 s - WorldRpg.Rulesets.Daggerfall.Tests.dll (net10.0)
+    lane: verify took 1835 s, peak memory 29633 MiB
+    lane: verify failed (exit 1)
