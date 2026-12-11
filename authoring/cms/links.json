@@ -358,5 +358,50 @@
     "pipelines": [
       "npc-472"
     ]
+  },
+  "npc-501": {
+    "pipelines": [
+      "npc-501"
+    ]
+  },
+  "npc-502": {
+    "pipelines": [
+      "npc-502"
+    ]
+  },
+  "npc-503": {
+    "pipelines": [
+      "npc-503"
+    ]
+  },
+  "npc-551": {
+    "pipelines": [
+      "npc-551"
+    ]
+  },
+  "npc-552": {
+    "pipelines": [
+      "npc-552"
+    ]
+  },
+  "npc-553": {
+    "pipelines": [
+      "npc-553"
+    ]
+  },
+  "npc-554": {
+    "pipelines": [
+      "npc-554"
+    ]
+  },
+  "npc-555": {
+    "pipelines": [
+      "npc-555"
+    ]
+  },
+  "npc-556": {
+    "pipelines": [
+      "npc-556"
+    ]
   }
 }
