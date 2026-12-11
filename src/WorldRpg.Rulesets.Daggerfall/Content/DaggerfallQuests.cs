@@ -19,6 +19,10 @@ internal enum DaggerfallQuestDisposition
 /// <param name="Messages">The QRC message blocks.</param>
 /// <param name="Blocks">The QBN blocks.</param>
 /// <param name="Diagnostics">Why a diagnosed record may not run.</param>
+/// <param name="FoeCurse">
+/// The disease, by its quest-table name, that this quest's foes bring the player instead of harm, or null when they
+/// harm as any foe does. The Curse of Daggerfall's spectres carry Caliron's Curse rather than kill a new character.
+/// </param>
 internal sealed record DaggerfallQuestSourceDefinition(
     string Name,
     string DisplayName,
@@ -26,7 +30,8 @@ internal sealed record DaggerfallQuestSourceDefinition(
     DaggerfallQuestDisposition Disposition,
     IReadOnlyList<DaggerfallQuestMessageDefinition> Messages,
     IReadOnlyList<DaggerfallQuestBlockDefinition> Blocks,
-    IReadOnlyList<DaggerfallQuestDiagnosticDefinition> Diagnostics)
+    IReadOnlyList<DaggerfallQuestDiagnosticDefinition> Diagnostics,
+    string? FoeCurse = null)
 {
     /// <summary>Whether a source is one of the main quests whose finished instances are never tombstoned away.</summary>
     internal static bool IsProtectedMainQuest(string sourceFile)

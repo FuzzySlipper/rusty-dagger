@@ -1,6 +1,7 @@
 {
   "name": "S0000977",
   "displayName": "Curse of Daggerfall",
+  "foeCurse": "Caliron's_Curse",
   "sourceFile": "S0000977.txt",
   "messages": [
     {

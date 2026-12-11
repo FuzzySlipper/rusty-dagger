@@ -59,6 +59,8 @@ internal static class DaggerfallQuestContent
         DaggerfallQuestCatalog questCatalog = ReadCatalog(catalog!.Value.Value.Rows, diagnostics);
         DaggerfallQuestTables questTables = ReadTables(tables!.Value.Value, diagnostics);
         CheckCorpora(corpora, questCatalog, quests, diagnostics);
+        foreach (DaggerfallQuestSourceDefinition quest in quests.Values.Where(quest => quest.FoeCurse is { } curse && !questTables.Diseases.Lookup.ContainsKey(curse)))
+            diagnostics.Add($"Quest '{quest.SourceFile}' gives its foes the curse '{quest.FoeCurse}', which the quest tables name no disease.");
         diagnostics.ThrowIfAny();
         return new(new ReadOnlyDictionary<string, DaggerfallQuestSourceDefinition>(quests), questTables, questCatalog, corpora.AsReadOnly());
     }
@@ -149,7 +151,8 @@ internal static class DaggerfallQuestContent
             quests.TryAdd(record.SourceFile, new(record.Name, record.DisplayName ?? string.Empty, record.SourceFile,
                 shared ? DaggerfallQuestDisposition.Diagnosed : DaggerfallQuestDisposition.Compiled,
                 record.Messages, record.Blocks,
-                shared ? [new(1, record.SourceFile, $"Quest name '{record.Name}' resolves to {names[record.Name]} sources.")] : []));
+                shared ? [new(1, record.SourceFile, $"Quest name '{record.Name}' resolves to {names[record.Name]} sources.")] : [],
+                record.FoeCurse));
         }
         return quests;
     }
@@ -294,7 +297,7 @@ internal sealed record DaggerfallQuestActorItemTablesDocument(IReadOnlyList<Dagg
     IReadOnlyList<DaggerfallQuestFactionTableRow> Factions, IReadOnlyList<DaggerfallQuestFoeTableRow> Foes);
 
 internal sealed record DaggerfallQuestRecordDocument(string Name, string SourceFile, IReadOnlyList<DaggerfallQuestMessageDefinition> Messages,
-    IReadOnlyList<DaggerfallQuestBlockDefinition> Blocks, string? DisplayName = null);
+    IReadOnlyList<DaggerfallQuestBlockDefinition> Blocks, string? DisplayName = null, string? FoeCurse = null);
 
 /// <summary>
 /// The quests pack's documents, read strictly: a member the reader does not know, or one it needs and finds missing,

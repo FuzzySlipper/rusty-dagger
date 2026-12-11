@@ -4,9 +4,11 @@ using WorldRpg.Rulesets.Daggerfall.Content;
 
 namespace WorldRpg.Rulesets.Daggerfall;
 
+/// <param name="FoeCurseChance">The percent chance a hit from the foes of a quest that names a curse for them lays it (<see cref="DaggerfallQuestFoeCurses"/>).</param>
 internal sealed record DaggerfallQuestSpawningTuning(float MinimumFoeDistance, float MaximumFoeDistance,
     float MinimumWildernessDistance, float MaximumWildernessDistance, int MaximumActiveGuards,
-    float GuardWitnessDistance, float GuardWitnessAngleDegrees, float GuardConversionAngleDegrees, int GuardConversionChance)
+    float GuardWitnessDistance, float GuardWitnessAngleDegrees, float GuardConversionAngleDegrees, int GuardConversionChance,
+    int FoeCurseChance)
 {
     internal DaggerfallQuestSpawningTuning Validate() => float.IsFinite(MinimumFoeDistance) && MinimumFoeDistance > 0
         && float.IsFinite(MaximumFoeDistance) && MaximumFoeDistance >= MinimumFoeDistance
@@ -15,7 +17,8 @@ internal sealed record DaggerfallQuestSpawningTuning(float MinimumFoeDistance, f
         && MaximumActiveGuards >= 0 && float.IsFinite(GuardWitnessDistance) && GuardWitnessDistance > 0
         && float.IsFinite(GuardWitnessAngleDegrees) && GuardWitnessAngleDegrees is >= 0 and <= 180
         && float.IsFinite(GuardConversionAngleDegrees) && GuardConversionAngleDegrees is >= 0 and <= 180
-        && GuardConversionChance is >= 0 and <= 100 ? this : throw new ArgumentException("Quest spawn tuning has invalid ranges, angles, count, or chance.");
+        && GuardConversionChance is >= 0 and <= 100 && FoeCurseChance is >= 0 and <= 100
+            ? this : throw new ArgumentException("Quest spawn tuning has invalid ranges, angles, count, or chance.");
 
     internal static DaggerfallQuestSpawningTuning Read(JsonElement section) => new DaggerfallQuestSpawningTuning(
         section.GetProperty("minimumFoeDistance").GetSingle(),
@@ -26,7 +29,8 @@ internal sealed record DaggerfallQuestSpawningTuning(float MinimumFoeDistance, f
         section.GetProperty("guardWitnessDistance").GetSingle(),
         section.GetProperty("guardWitnessAngleDegrees").GetSingle(),
         section.GetProperty("guardConversionAngleDegrees").GetSingle(),
-        section.GetProperty("guardConversionChance").GetInt32()).Validate();
+        section.GetProperty("guardConversionChance").GetInt32(),
+        section.GetProperty("foeCurseChance").GetInt32()).Validate();
 }
 
 internal sealed record DaggerfallQuestFoeSpawn(int IntervalSeconds, int? MaximumGroups, int Chance, bool Send);

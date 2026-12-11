@@ -40,6 +40,10 @@ internal sealed class DaggerfallDiseases(DaggerfallEffectLifecycle effects, Acto
     internal int Cure(DaggerfallClassicDisease disease) =>
         DaggerfallDiseasePolicy.CureDisease(effects, actors.Player.DurableId, disease);
 
+    /// <summary>Whether the player has the disease now.</summary>
+    internal bool Afflicted(DaggerfallClassicDisease disease) =>
+        DaggerfallDiseasePolicy.Afflicts(effects, actors.Player.DurableId, disease);
+
     internal int CureAll() =>
         DaggerfallDiseasePolicy.CureAllDiseases(effects, actors.Player.DurableId);
 

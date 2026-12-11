@@ -15,15 +15,18 @@ internal sealed class DaggerfallQuestDiseases(DaggerfallDefinitions definitions,
         DaggerfallClassicDisease.Chrondiasis, DaggerfallClassicDisease.WizardFever];
 
     /// <summary>Whether the quest sources name this disease with an id the game knows.</summary>
-    internal bool Knows(string name) => definitions.QuestSources.Tables.Diseases.Lookup.TryGetValue(name, out int disease)
-        && disease >= 0 && disease < QuestDiseases.Length;
+    internal bool Knows(string name) => Named(definitions, name) is not null;
+
+    /// <summary>The disease the quest sources name, or null when they name none the game knows.</summary>
+    internal static DaggerfallClassicDisease? Named(DaggerfallDefinitions definitions, string name) =>
+        definitions.QuestSources.Tables.Diseases.Lookup.TryGetValue(name, out int id) && id >= 0 && id < QuestDiseases.Length
+            ? QuestDiseases[id] : null;
 
     internal void Apply(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation)
     {
         string name = operation.Targets.Single();
-        if (!definitions.QuestSources.Tables.Diseases.Lookup.TryGetValue(name, out int id) || id < 0 || id >= QuestDiseases.Length)
-            throw new NotSupportedException($"Quest disease '{name}' has no admitted disease identity.");
-        var disease = QuestDiseases[id];
+        var disease = Named(definitions, name)
+            ?? throw new NotSupportedException($"Quest disease '{name}' has no admitted disease identity.");
         if (operation.Kind == DaggerfallQuestTaskOperationKind.CurePcDisease) { diseases.Cure(disease); return; }
         // Source quest exposure bypasses saving throws, while the disease owner retains level-one immunity.
         string prefix = $"quest:{instance.InstanceId}:disease:{operation.SourceLine}";

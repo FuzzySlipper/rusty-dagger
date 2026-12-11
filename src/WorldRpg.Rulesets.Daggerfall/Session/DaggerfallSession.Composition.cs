@@ -606,6 +606,9 @@ internal sealed partial class DaggerfallSession
             // The curses an infection becomes; a curse's cure passes an hour, through quest time when a quest cures it.
             DaggerfallTransformationHealing transformationHealing = new(_diseases, _poisoning, effects, actors, character);
             DaggerfallAfflictionQuests afflictionQuests = new(quests, definitions, actors, social, character);
+            // Quests: the foes of a quest that names a curse for them curse the player rather than harm them.
+            actors.Player.Actor.Get<CombatContributions>().Rules.Add(new DaggerfallQuestFoeCurses(quests, definitions, _diseases, _random,
+                actors.Player.DurableId, () => _time.AbsoluteGameSeconds, tuning.QuestSpawning.FoeCurseChance));
             _lycanthropy = new DaggerfallLycanthropy(racialOverrides, _time, tuning.Lycanthropy,
                 () => _heldEnchantments.HircinesRingEquipped, _equipmentMoves.UnequipHands, actors, _random, Presentation, afflictionQuests, transformationHealing,
                 seconds => AdvanceElapsedTime(seconds), seconds => AdvanceQuestTime(seconds));

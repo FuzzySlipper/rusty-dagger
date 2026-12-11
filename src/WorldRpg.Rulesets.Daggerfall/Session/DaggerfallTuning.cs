@@ -34,7 +34,7 @@ internal sealed record DaggerfallTuning(
 {
     internal DaggerfallQuestOfferTuning QuestOffers { get; init; } = new(25, 25);
     internal DaggerfallQuestRewardTuning QuestRewards { get; init; } = new(7, 18, 4, 50);
-    internal DaggerfallQuestSpawningTuning QuestSpawning { get; init; } = new(5f, 20f, 8f, 25f, 5, 77.5f, 95f, 105.469f, 25);
+    internal DaggerfallQuestSpawningTuning QuestSpawning { get; init; } = new(5f, 20f, 8f, 25f, 5, 77.5f, 95f, 105.469f, 25, 25);
     internal DaggerfallLawTuning Law { get; init; } = new(5, 10, 2, 5, 12.8f, 51.2f, 3.2d);
     internal DaggerfallPoliticsTuning Politics { get; init; } = DaggerfallPoliticsTuning.Default;
     internal DaggerfallConditionPriceTuning ConditionPrices { get; init; } = DaggerfallConditionPriceTuning.Default;

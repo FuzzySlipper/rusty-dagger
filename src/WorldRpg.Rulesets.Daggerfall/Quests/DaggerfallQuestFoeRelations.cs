@@ -64,6 +64,9 @@ internal sealed partial class DaggerfallQuestInstances
         && instance.Resources.Any(resource => resource.SelectedFoe is not null && resource.FoeRelations?.Actors.Any(actor => actor.Infighting == true) == true));
     internal bool IsQuestFoe(long actorId) => _instances.Values.Any(instance => instance.Lifecycle == DaggerfallQuestLifecycle.Active
         && instance.Resources.Any(resource => resource.SelectedFoe is not null && resource.Binding.ActorIds.Contains(actorId)));
+    /// <summary>The source of the active quest whose foe the actor is, or null when no active quest binds it as a foe.</summary>
+    internal string? FoeQuestSource(long actorId) => _instances.Values.LastOrDefault(instance => instance.Lifecycle == DaggerfallQuestLifecycle.Active
+        && instance.Resources.Any(resource => resource.SelectedFoe is not null && resource.Binding.ActorIds.Contains(actorId)))?.SourceFile;
     /// <summary>Whether an active quest's resource binds the actor, foe or not: its body keeps that meaning, so it is never removed.</summary>
     internal bool BindsActor(long actorId) => _instances.Values.Any(instance => instance.Lifecycle == DaggerfallQuestLifecycle.Active
         && instance.Resources.Any(resource => resource.Binding.ActorIds.Contains(actorId)));

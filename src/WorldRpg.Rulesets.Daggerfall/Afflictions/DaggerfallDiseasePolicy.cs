@@ -44,6 +44,10 @@ internal enum DaggerfallDiseaseAdmission
 }
 
 /// <summary>Stable source values for a disease exposure. The caller supplies the actual hit, item, or quest provenance.</summary>
+/// <param name="SparesNewcomers">
+/// Whether a level-one player is immune, as to every disease caught in classic. A curse laid by a quest's foes is not
+/// caught, and falls on a new character too.
+/// </param>
 internal sealed record DaggerfallDiseaseExposure(
     string Instance,
     string Source,
@@ -55,7 +59,8 @@ internal sealed record DaggerfallDiseaseExposure(
     int BiographyModifier = 0,
     int? ActiveResistanceChance = null,
     DaggerfallDiseaseCareerTolerance RaceTolerance = DaggerfallDiseaseCareerTolerance.Normal,
-    bool BypassSavingThrows = false)
+    bool BypassSavingThrows = false,
+    bool SparesNewcomers = true)
 {
     internal void ValidateSavingThrowInputs()
     {
@@ -169,7 +174,7 @@ internal static class DaggerfallDiseasePolicy
         ArgumentNullException.ThrowIfNull(exposure);
         exposure.ValidateSavingThrowInputs();
         if (exposure.TargetId != actors.Player.DurableId) return DaggerfallDiseaseAdmission.TargetIsNotPlayer;
-        if (actors.Player.Progression.Level <= 1) return DaggerfallDiseaseAdmission.LevelOneImmune;
+        if (exposure.SparesNewcomers && actors.Player.Progression.Level <= 1) return DaggerfallDiseaseAdmission.LevelOneImmune;
 
         if (!exposure.BypassSavingThrows)
         {
@@ -241,6 +246,10 @@ internal static class DaggerfallDiseasePolicy
         foreach (EffectInstanceId instance in instances) _ = effects.Cure(instance);
         return instances.Length;
     }
+
+    /// <summary>Whether the named target has the disease now.</summary>
+    internal static bool Afflicts(DaggerfallEffectLifecycle effects, long targetId, DaggerfallClassicDisease disease) =>
+        effects.Active.Any(effect => effect.Context.Target.Value == checked((ulong)targetId) && effect.Definition.Key == Data[disease].Key);
 
     /// <summary>Cures all currently compiled ordinary and staged transformation diseases on the named target.</summary>
     internal static int CureAllDiseases(DaggerfallEffectLifecycle effects, long targetId)

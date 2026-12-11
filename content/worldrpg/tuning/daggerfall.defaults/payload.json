@@ -18,7 +18,8 @@
     "guardWitnessDistance": 77.5,
     "guardWitnessAngleDegrees": 95,
     "guardConversionAngleDegrees": 105.469,
-    "guardConversionChance": 25
+    "guardConversionChance": 25,
+    "foeCurseChance": 25
   },
   "law": {
     "minimumResponseSeconds": 5,
