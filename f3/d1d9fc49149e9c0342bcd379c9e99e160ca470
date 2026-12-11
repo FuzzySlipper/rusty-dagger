@@ -1,0 +1,17 @@
+scripts/route.py main: FAILED (product): scripts/verify.sh failed
+rusty-dagger verify at f3d1d9fc49149e9c0342bcd379c9e99e160ca470 FAILED in 31.2 min
+verify on den-k8, 31.2 min, FAIL: /home/agent/dev/rusty-dagger/local/build/route/main-f3d1d9fc4914-20261211T043002/verify.log
+    lane: run 181e613e52c324fef579efa9da34781c of verify on den-k8 at f3d1d9fc49149e9c0342bcd379c9e99e160ca470 (0 s)
+    lane: tooling took 10 s, peak memory 39 MiB
+    skipped authoring/tools/paper-doll tests: local/art/reference/items is absent; run `dotnet run --project src/Daggerfall.Source.Tool -- export-items`
+    Passed!  - Failed:     0, Passed:    12, Skipped:     0, Total:    12, Duration: 403 ms - WorldRpg.Architecture.Tests.dll (net10.0)
+    Passed!  - Failed:     0, Passed:   542, Skipped:     0, Total:   542, Duration: 13 m 47 s - Daggerfall.Import.Tests.dll (net10.0)
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallAlterationEffectsTests.Destroyed_shield_item_source_removes_its_rule_and_malformed_saved_pool_is_refused [4 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallAlterationEffectsTests.Shield_does_not_spend_on_dead_targets_and_exact_depletion_removes_it_without_health_loss [1 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallScheduleCatchUpTests.Rest_and_wait_inside_tavern_reconciles_scheduled_visitors_without_orphans_duplicates_or_untouched_save_bytes [2 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallAlterationEffectsTests.Shield_cast_partial_damage_restore_topup_depletion_and_expiry_use_one_canonical_application [3 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.SiteTransitionSessionTests.A_Charing_house_is_entered_by_its_door_and_left_by_its_exit_between_profiles_that_share_a_geographic_site [5 s]
+    Failed!  - Failed:     5, Passed:  3488, Skipped:     6, Total:  3499, Duration: 13 m 59 s - WorldRpg.Rulesets.Daggerfall.Tests.dll (net10.0)
+    lane: verify took 1784 s, peak memory 18386 MiB
+    lane: verify failed (exit 4)
+    lane: verify stopped: test host 93363 held 21 GiB, past the 20 GiB ceiling; running: WorldRpg.Rulesets.Daggerfall.Tests.ActorLookContentTests.A_templates_look_reaches_its_specs_unless_they_name_their_own WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallAttributeDrainEffectsTests.All_attributes_accumulate_one_source_floor_without_debt_and_restore_matching_partial_healing WorldRpg.Rulesets.Daggerfall.Tests.DeveloperSocialCommandsTests.Social_vouch_grant_and_revoke_route_through_Introductions_and_persist_across_save_load WorldRpg.Rulesets.Daggerfall.Tests.DeveloperWorldCommandsTests.Commands_list_the_places_a_name_matches_and_refuse_a_dead_player WorldRpg.Rulesets.Daggerfall.Tests.ItemSoulEffectsSessionTests.Star_is_filled_first_but_ordinary_gem_consumed_first_and_current_soul_state_restores WorldRpg.Rulesets.Daggerfall.Tests.OfficeDialogueAndVouchingTests.Guildhall_greetings_rumours_and_ambient_barks_reflect_local_hall_master_and_major_seat_vacancy_regency_and_seating WorldRpg.Rulesets.Daggerfall.Tests.PublishedContentDeliveryTests.Refreshed_art_states_the_bytes_it_ships_and_stands_in_only_for_published_classic_media WorldRpg.Rulesets.Daggerfall.Tests.QuestWorldActionTests.Location_variant_is_kept_through_unload_and_restore_then_dash_removes_it; stacks den-k8:/home/agent/.local/state/den-build/rusty-dagger/outputs/181e613e52c324fef579efa9da34781c/verify.ceiling.stacks
