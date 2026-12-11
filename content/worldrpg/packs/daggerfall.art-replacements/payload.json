@@ -164689,7 +164689,12 @@
         0.0274
        ]
       }
-     ]
+     ],
+     "hybrid": {
+      "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/npc-501.glb",
+      "byteLength": 12096396,
+      "sha256": "c5f645d56e108293b8bd03575dfd578a36099f96a40a392b5d968b2b4aa8f47f"
+     }
     },
     "npc-502": {
      "name": "Knight retainer",
@@ -165246,7 +165251,12 @@
         0.0259
        ]
       }
-     ]
+     ],
+     "hybrid": {
+      "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/npc-502.glb",
+      "byteLength": 12376820,
+      "sha256": "a824d0a9f6c0e600d527268aa23c7eea0706c517056cf7bc504a943d23617a58"
+     }
     },
     "npc-503": {
      "name": "Orc sellsword",
@@ -165765,7 +165775,12 @@
         0.0337
        ]
       }
-     ]
+     ],
+     "hybrid": {
+      "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/npc-503.glb",
+      "byteLength": 13194176,
+      "sha256": "a0e54c7eee696436ef2fb81643458fae303bd8e8ba921ea25961b045bfdf11c7"
+     }
     },
     "npc-551": {
      "name": "Recruitment crier",
@@ -166303,7 +166318,12 @@
         0.0288
        ]
       }
-     ]
+     ],
+     "hybrid": {
+      "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/npc-551.glb",
+      "byteLength": 12166464,
+      "sha256": "a75583c600a2383343bd2837827010340de396f72f261e51a843f91e4041ef72"
+     }
     },
     "npc-552": {
      "name": "Recruitment crier",
@@ -167533,7 +167553,12 @@
         0.0186
        ]
       }
-     ]
+     ],
+     "hybrid": {
+      "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/npc-552.glb",
+      "byteLength": 11447140,
+      "sha256": "4af7654c004ffbf97c328a94d7d36d1aa72ae989de985992fb66dcf1e6ac2951"
+     }
     },
     "npc-553": {
      "name": "Witch-finder",
@@ -168633,7 +168658,12 @@
         0.0404
        ]
       }
-     ]
+     ],
+     "hybrid": {
+      "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/npc-553.glb",
+      "byteLength": 11605384,
+      "sha256": "6ba1227fc0694010b8dd4948f7315dbf8767d6045a25ee5cbf931d9c059de0c7"
+     }
     },
     "npc-554": {
      "name": "Witch-finder",
@@ -169825,7 +169855,12 @@
         0.0263
        ]
       }
-     ]
+     ],
+     "hybrid": {
+      "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/npc-554.glb",
+      "byteLength": 11227196,
+      "sha256": "24eda070be06637330897656fe521e389cfb536c8190ea9aa8a3c7118490b4ae"
+     }
     },
     "npc-555": {
      "name": "Festival reveller",
@@ -170382,7 +170417,12 @@
         0.0295
        ]
       }
-     ]
+     ],
+     "hybrid": {
+      "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/npc-555.glb",
+      "byteLength": 12929984,
+      "sha256": "7218c15972c7f5bf89e8d8814d5de482747b22aec92ca5b0b5f06edcec616ff7"
+     }
     },
     "npc-556": {
      "name": "Festival reveller",
@@ -171593,7 +171633,12 @@
         0.0306
        ]
       }
-     ]
+     ],
+     "hybrid": {
+      "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/npc-556.glb",
+      "byteLength": 12457092,
+      "sha256": "38857b6c74f142f8653609bae0a51be8b54761b0f69cd67be124232a2d62863a"
+     }
     }
    }
   },
