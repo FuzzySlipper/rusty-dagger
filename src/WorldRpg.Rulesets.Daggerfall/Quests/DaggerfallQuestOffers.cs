@@ -44,11 +44,15 @@ internal sealed partial class DaggerfallQuestInstances
 
     /// <summary>
     /// Prepares the compiled quest of <paramref name="sourceFile"/> as this provider's offer in place of their own choice (the
-    /// developer's quest.start), when nothing is offered already and its program can run, as an ordinary offer's must.
+    /// developer's quest.start), when nothing is offered already, it has an offer to make (a story quest such as S0000977 has
+    /// none, and an offer with no text could not be shown) and its program can run, as an ordinary offer's must.
     /// </summary>
     internal DaggerfallQuestOfferSave PrepareNamedOffer(long provider, DaggerfallNpcSite site, int faction, string sourceFile)
     {
         if (PendingOffer is not null) throw new NotSupportedException("Answer the current provider offer first.");
+        DaggerfallQuestSourceDefinition source = _definitions.QuestSources.Resolve(sourceFile);
+        if (!source.Messages.Any(message => message.Id == 1000 && message.Lines.Any(line => !string.IsNullOrWhiteSpace(line))))
+            throw new NotSupportedException($"{source.Name} has no offer for anyone to make: it is not work a person gives.");
         _admission?.RequireRunnable(sourceFile);
         return PendingOrFree(provider) ?? PrepareOffer(provider, site, faction, sourceFile, null);
     }

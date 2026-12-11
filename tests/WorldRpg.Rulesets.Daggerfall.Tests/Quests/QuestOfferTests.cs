@@ -114,7 +114,8 @@ public sealed class QuestOfferTests
     /// <summary>
     /// The developer's quest.start (#11345) offers the named compiled quest as the nearest questgiver's work and accepts it,
     /// through the dialogue's offer and answer: the Mages Guild's questor gives the Oracle's quest, which binds her; an
-    /// unknown name, or an offer already waiting, starts nothing.
+    /// unknown name, a story quest no one offers (the Curse of Daggerfall, whose offer is empty, once left an offer whose
+    /// rendering faulted the next update, #11521), or an offer already waiting, starts nothing.
     /// </summary>
     [Fact]
     public void Quest_start_offers_the_named_quest_as_the_nearest_questgivers_work_and_accepts_it()
@@ -129,6 +130,13 @@ public sealed class QuestOfferTests
         DebugCommandResult unknown = commands.Start("N0NOSUCH");
         Assert.False(unknown.Succeeded);
         Assert.Contains("N0NOSUCH", unknown.Message);
+        Assert.Empty(session.State.Quests.All);
+
+        DebugCommandResult story = commands.Start("S0000977");
+        Assert.False(story.Succeeded);
+        Assert.Contains("S0000977 has no offer", story.Message);
+        Assert.Null(session.State.Quests.PendingOffer);
+        session.AdvanceElapsedTime(1);
         Assert.Empty(session.State.Quests.All);
 
         DebugCommandResult started = commands.Start("N0B21Y14");

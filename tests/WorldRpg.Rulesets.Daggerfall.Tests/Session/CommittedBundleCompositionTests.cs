@@ -152,6 +152,13 @@ public sealed class CommittedBundleCompositionTests
         NewGameSessionTests.Commit(titleSession);
         using DaggerfallSession game = Assert.IsType<DaggerfallSession>(titleSession.CreateNewGame());
         Assert.All(newGame.Quests, file => Assert.Contains(game.State.Quests.All, quest => quest.SourceFile == file));
+        // The Curse of Daggerfall runs from the start, as every way out of the classic tutorial starts it (#11521), held
+        // over Daggerfall itself, where King Lysandus walks each night.
+        DaggerfallSiteRecord daggerfall = TestPayload.Definitions.Locations.Records.Single(site => site.Id.Region == 17 && site.Name == "Daggerfall" && site.Exterior is not null);
+        var curse = Assert.Single(game.State.Quests.All, quest => quest.SourceFile == "S0000977.txt");
+        Assert.Equal(DaggerfallQuestLifecycle.Active, curse.Lifecycle);
+        Assert.Equal([(daggerfall.Id.Region, daggerfall.Id.Index)],
+            curse.Resources.Single(resource => resource.Symbol == "daggerfall").Binding.Places.Select(place => (place.Region, place.Index)));
 
         // Each new game the ruleset composes draws from a seed of its own, which its saves keep.
         using IGameSession otherTitle = CreateWithBundle(_ => { });
