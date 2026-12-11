@@ -24,11 +24,12 @@ public sealed class DaggerfallEnemySplatSwitchTests
     public void Every_human_enemy_mobile_id_maps_to_a_shipped_splat_with_its_drawn_bodies_and_combat_clips()
     {
         DaggerfallSplatEnemies enemies = Art().SplatEnemies!;
-        // The human fighters are the people (npc-NNN) who fight with the shared clips: the enemy classes' fifteen and King
-        // Lysandus's spectre (npc-075), whose look names him; a static NPC plays its own.
+        // The human fighters are the people (npc-NNN) who fight with the shared clips: the enemy classes' fifteen, and King
+        // Lysandus's spectre (npc-075) and the orc sellsword hire (npc-503), whose looks name them; a static NPC plays its own.
         Dictionary<string, DaggerfallSplatEnemy> humans = enemies.Characters
             .Where(pair => pair.Key.StartsWith("npc-", StringComparison.Ordinal) && pair.Value.Clips is null).ToDictionary();
-        Assert.Equal(16, humans.Count);
+        Assert.Equal(17, humans.Count);
+        Assert.Empty(humans["npc-503"].Bindings);
 
         // Every Daggerfall human enemy mobile ID (128..146) maps cleanly for both Male and Female.
         for (int mobileId = 128; mobileId <= 146; mobileId++)

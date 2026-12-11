@@ -32,7 +32,8 @@ moves in its run (a long skirt in its walk) unless it states another of the sect
 --rest and --move ID=CLIP, kept on later runs): King Lysandus's spectre, npc-075, hovers in ghost-idle and drifts in
 ghost-drift. One whose GLB marks what the game's modesty setting covers (asset.extras.modesty, asset-pipeline
 tools/splat-modesty/modesty_mask.py) states it (`modesty`: the groups and their skin).
-Any other character must already be in the section, and keeps its name, role and bindings.
+Any other character must already be in the section, and keeps its name, role and bindings: state a new one as just those
+(npc-503, the orc sellsword hire, binds no mobile and draws only where content names it as a look).
 
 It writes the section's clip packs to local/build/animations/splat-enemies (the shared ones and each own-rig creature's) and
 packs animations.rpak with splat-people.py's. The GLBs are art and never live in Git: commit the payload, then publish them
@@ -267,7 +268,7 @@ def main():
             if check.returncode:
                 raise SystemExit(f'{cid}: the Engine refuses {target.name}\n{check.stdout[-1500:]}{check.stderr[-500:]}')
             bodies[variant] = people.entry(target)
-        if existing and 'hybrid' in existing['bodies']:
+        if existing and 'hybrid' in existing.get('bodies', {}):
             bodies['hybrid'] = existing['bodies']['hybrid']
         character = {'name': name, 'role': role, 'bindings': bindings, 'bodies': bodies} | ({'scale': scale} if scale != 1.0 else {})
         if animal:

@@ -16,7 +16,7 @@ public sealed class ActorLookFactoryTests
     private static readonly DaggerfallDefinitions Definitions = TestPayload.Definitions;
 
     [Theory]
-    [InlineData("Male", "npc-470")]
+    [InlineData("Male", "npc-503")]
     [InlineData("Female", "npc-469")]
     public void A_registry_person_from_a_spec_with_a_look_wears_it_by_gender_over_its_own_billboard(string gender, string look)
     {
@@ -41,7 +41,7 @@ public sealed class ActorLookFactoryTests
     public void A_spec_look_overrides_the_fallback_whatever_kind_of_person_wears_it()
     {
         ActorVisualSpec walker = Materialize(Npc(DaggerfallNpcKind.Civilian, "Male"), "hire-orc-sellsword");
-        Assert.Equal("npc-470", walker.LookId);
+        Assert.Equal("npc-503", walker.LookId);
     }
 
     [Fact]

@@ -126,7 +126,7 @@
       "displayName": "Orcish Sellsword",
       "role": "orc-sellsword",
       "look": {
-        "male": "npc-470",
+        "male": "npc-503",
         "female": "npc-469"
       },
       "genders": [
