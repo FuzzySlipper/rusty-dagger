@@ -11,7 +11,8 @@ character, each garment's SAM3 text prompt and each variant's edits, and which v
                           garment in every view from its prompt on the lab ComfyUI, and every Gaussian is labelled garment
                           when more than half its visible weight (T x alpha) in the voting views falls inside the masks;
                           never-seen ones take their 8 nearest seen neighbours' share. The held-out views score it (IoU
-                          against their masks); a label under MIN_IOU is reported and its variants refused.
+                          against their masks); a label under MIN_IOU is reported and its variants refused. A label
+                          holds while the body's Gaussians do (a rebinding that rewrites only skin weights keeps it).
   make ID                 writes each variant: the labelled Gaussians' _COLOR and _ALBEDO edited (hue set or turned, chroma
                           scaled, lightness moved about the garment's mean with its spread scaled; saturated trim of
                           another hue kept), on the plain body and the hybrid body's splats alike, and the hybrid base
@@ -183,6 +184,15 @@ def splats(gltf, binary):
             'opacities': np.log(alpha / (1 - alpha)), 'rgb': colour[:, :3]}
 
 
+def gaussians_digest(gltf, binary):
+    """The digest of what a label is made from: the Gaussians' positions, rotations, scales and colours, not their skin."""
+    attrs = primitives(gltf)[0]['attributes']
+    digest = hashlib.sha256()
+    for name in ('POSITION', '_ROTATION', '_SCALE', '_COLOR'):
+        digest.update(np.ascontiguousarray(accessor(gltf, binary, attrs[name])).tobytes())
+    return digest.hexdigest()
+
+
 # ---------------------------------------------------------------- rasteriser (asset-pipeline garment_recolour.py's)
 
 def camera(elevation, azimuth, size=SIZE):
@@ -326,7 +336,7 @@ def body_path(cid, hybrid=False):
 
 
 def cmd_label(a):
-    character = load_spec()['characters'][a.id]; sp = splats(*read_glb(body_path(a.id)))
+    character = load_spec()['characters'][a.id]; glb = read_glb(body_path(a.id)); sp = splats(*glb)
     for garment in a.garments or list(character['garments']):
         prompt = character['garments'][garment]; out = WORK / a.id / garment; out.mkdir(parents=True, exist_ok=True)
         vote, held = views(VOTE), views(HELD); t0 = time.time()
@@ -353,7 +363,7 @@ def cmd_label(a):
             if i % 6 == 0:
                 Image.fromarray((np.concatenate([p, np.repeat(m[..., None], 3, 2)], 1) * 255).astype(np.uint8)).save(out / f'mask-{i:02d}.jpg', quality=85)
         L, C, h = lch(to_oklab(sp['rgb'][label]))
-        report = {'prompt': prompt, 'body': entry_of(body_path(a.id))['sha256'], 'gaussians': n, 'labelled': int(label.sum()),
+        report = {'prompt': prompt, 'gaussians_sha256': gaussians_digest(*glb), 'gaussians': n, 'labelled': int(label.sum()),
                   'unseen': int((~seen).sum()), 'precision': round(tp / max(tp + fp, 1), 4), 'recall': round(tp / max(tp + fn, 1), 4),
                   'iou': round(tp / max(tp + fp + fn, 1), 4), 'garment': {'L': round(float(L.mean()), 3), 'C': round(float(C.mean()), 3),
                   'h': round(float(np.degrees(np.arctan2(np.sin(np.radians(h)).mean(), np.cos(np.radians(h)).mean())) % 360), 1)},
@@ -372,14 +382,14 @@ def entry_of(path, root=ROOT / 'content'):
 
 
 def labels(cid, body):
-    """Each garment's label and report, refused when it was made on another body. A Gaussian two garments claim (a mantle
+    """Each garment's label and report, refused when it was made on other Gaussians. A Gaussian two garments claim (a mantle
     over a tunic's front) belongs to the one with the larger share of it."""
-    shares, reports = {}, {}
+    shares, reports, made_on = {}, {}, gaussians_digest(*read_glb(body))
     for garment_dir in sorted((WORK / cid).iterdir()) if (WORK / cid).exists() else []:
         if (garment_dir / 'label.json').exists():
             reports[garment_dir.name] = json.loads((garment_dir / 'label.json').read_text())
-            if reports[garment_dir.name]['body'] != entry_of(body)['sha256']:
-                raise SystemExit(f'{cid} {garment_dir.name} was labelled on another body: label it again')
+            if reports[garment_dir.name]['gaussians_sha256'] != made_on:
+                raise SystemExit(f'{cid} {garment_dir.name} was labelled on other Gaussians: label it again')
             shares[garment_dir.name] = np.load(garment_dir / 'label.npz')['share']
     if not shares:
         return {}
