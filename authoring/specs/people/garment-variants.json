@@ -1,0 +1,1097 @@
+{
+ "about": "Townspeople colour variants (rusty-dagger #11269), made by authoring/tools/people/splat-variants.py. Per character: each garment's SAM3 text prompt, and each variant's edits in OKLCH (to_hue or hue in degrees, chroma scale, C_shift, L_shift about the garment's mean, L_scale of its spread, keep_trim degrees of hue and keep_vivid chroma, the trim left alone). kept: Patch kept it, and publish ships it.",
+ "characters": {
+  "381": {
+   "garments": {
+    "tunic": "white linen tunic"
+   },
+   "variants": [
+    {
+     "name": "woad",
+     "edits": [
+      {
+       "garment": "tunic",
+       "to_hue": 245,
+       "C_shift": 0.028,
+       "keep_vivid": 0.065
+      }
+     ],
+     "kept": true
+    },
+    {
+     "name": "weld",
+     "edits": [
+      {
+       "garment": "tunic",
+       "to_hue": 95,
+       "C_shift": 0.035,
+       "keep_vivid": 0.065
+      }
+     ]
+    },
+    {
+     "name": "russet",
+     "edits": [
+      {
+       "garment": "tunic",
+       "to_hue": 40,
+       "C_shift": 0.05,
+       "L_shift": -0.18,
+       "L_scale": 0.8,
+       "keep_vivid": 0.065
+      }
+     ],
+     "kept": true
+    }
+   ]
+  },
+  "382": {
+   "garments": {
+    "kilt": "white cloth wrap"
+   },
+   "variants": [
+    {
+     "name": "woad",
+     "edits": [
+      {
+       "garment": "kilt",
+       "to_hue": 245,
+       "C_shift": 0.035
+      }
+     ],
+     "kept": true
+    },
+    {
+     "name": "undyed",
+     "edits": [
+      {
+       "garment": "kilt",
+       "chroma": 0.4,
+       "L_shift": -0.06
+      }
+     ]
+    },
+    {
+     "name": "madder",
+     "edits": [
+      {
+       "garment": "kilt",
+       "to_hue": 30,
+       "C_shift": 0.06,
+       "L_shift": -0.16,
+       "L_scale": 0.8
+      }
+     ],
+     "kept": true
+    }
+   ]
+  },
+  "383-A": {
+   "garments": {
+    "tunic": "teal tunic"
+   },
+   "variants": [
+    {
+     "name": "madder",
+     "edits": [
+      {
+       "garment": "tunic",
+       "to_hue": 28,
+       "chroma": 1.4,
+       "keep_trim": 60
+      }
+     ],
+     "kept": true
+    },
+    {
+     "name": "moss",
+     "edits": [
+      {
+       "garment": "tunic",
+       "to_hue": 135,
+       "chroma": 1.2,
+       "keep_trim": 60
+      }
+     ]
+    },
+    {
+     "name": "plum",
+     "edits": [
+      {
+       "garment": "tunic",
+       "to_hue": 330,
+       "chroma": 1.2,
+       "keep_trim": 60
+      }
+     ],
+     "kept": true
+    }
+   ]
+  },
+  "384-C": {
+   "garments": {
+    "tunic": "yellow and grey striped tunic"
+   },
+   "variants": [
+    {
+     "name": "madder",
+     "edits": [
+      {
+       "garment": "tunic",
+       "to_hue": 28,
+       "L_shift": -0.12
+      }
+     ],
+     "kept": true
+    },
+    {
+     "name": "woad",
+     "edits": [
+      {
+       "garment": "tunic",
+       "to_hue": 250,
+       "L_shift": -0.05
+      }
+     ],
+     "kept": true
+    },
+    {
+     "name": "green",
+     "edits": [
+      {
+       "garment": "tunic",
+       "to_hue": 140,
+       "chroma": 0.8,
+       "L_shift": -0.08
+      }
+     ]
+    }
+   ]
+  },
+  "385": {
+   "garments": {
+    "tunic": "teal tunic",
+    "hood": "orange hood"
+   },
+   "variants": [
+    {
+     "name": "moss",
+     "edits": [
+      {
+       "garment": "tunic",
+       "to_hue": 135,
+       "keep_trim": 60
+      }
+     ]
+    },
+    {
+     "name": "plum-teal",
+     "edits": [
+      {
+       "garment": "tunic",
+       "to_hue": 330,
+       "keep_trim": 60
+      },
+      {
+       "garment": "hood",
+       "to_hue": 200,
+       "chroma": 0.7
+      }
+     ],
+     "kept": true
+    },
+    {
+     "name": "rust-indigo",
+     "edits": [
+      {
+       "garment": "tunic",
+       "to_hue": 50,
+       "keep_trim": 60
+      },
+      {
+       "garment": "hood",
+       "to_hue": 275,
+       "chroma": 0.6,
+       "L_shift": -0.08
+      }
+     ],
+     "kept": true
+    }
+   ]
+  },
+  "386-C": {
+   "garments": {
+    "tunic": "teal tunic",
+    "mantle": "pale blue mantle"
+   },
+   "variants": [
+    {
+     "name": "madder",
+     "edits": [
+      {
+       "garment": "tunic",
+       "to_hue": 28,
+       "chroma": 1.4
+      }
+     ],
+     "kept": true
+    },
+    {
+     "name": "moss",
+     "edits": [
+      {
+       "garment": "tunic",
+       "to_hue": 135,
+       "chroma": 1.2
+      }
+     ],
+     "kept": true
+    },
+    {
+     "name": "indigo",
+     "edits": [
+      {
+       "garment": "tunic",
+       "to_hue": 280,
+       "chroma": 1.2
+      }
+     ]
+    }
+   ]
+  },
+  "387-A": {
+   "garments": {
+    "tunic": "green tunic"
+   },
+   "variants": [
+    {
+     "name": "madder",
+     "edits": [
+      {
+       "garment": "tunic",
+       "to_hue": 28,
+       "chroma": 1.5
+      }
+     ],
+     "kept": true
+    },
+    {
+     "name": "woad",
+     "edits": [
+      {
+       "garment": "tunic",
+       "to_hue": 245,
+       "chroma": 1.5
+      }
+     ],
+     "kept": true
+    },
+    {
+     "name": "rust",
+     "edits": [
+      {
+       "garment": "tunic",
+       "to_hue": 50,
+       "chroma": 1.4
+      }
+     ]
+    }
+   ]
+  },
+  "388": {
+   "garments": {
+    "tunic": "orange tunic",
+    "hood": "green hood with its jagged collar"
+   },
+   "variants": [
+    {
+     "name": "teal",
+     "edits": [
+      {
+       "garment": "tunic",
+       "to_hue": 200,
+       "chroma": 0.6,
+       "L_shift": -0.05
+      }
+     ],
+     "kept": true
+    },
+    {
+     "name": "moss",
+     "edits": [
+      {
+       "garment": "tunic",
+       "to_hue": 115,
+       "chroma": 0.6,
+       "L_shift": -0.06
+      }
+     ]
+    },
+    {
+     "name": "indigo-umber",
+     "edits": [
+      {
+       "garment": "tunic",
+       "to_hue": 275,
+       "chroma": 0.7
+      },
+      {
+       "garment": "hood",
+       "to_hue": 60,
+       "chroma": 0.9
+      }
+     ],
+     "kept": true
+    }
+   ]
+  },
+  "389": {
+   "garments": {
+    "tunic": "teal shirt",
+    "hood": "green hood with its jagged collar"
+   },
+   "variants": [
+    {
+     "name": "madder",
+     "edits": [
+      {
+       "garment": "tunic",
+       "to_hue": 28,
+       "chroma": 1.5
+      }
+     ],
+     "kept": true
+    },
+    {
+     "name": "rust",
+     "edits": [
+      {
+       "garment": "tunic",
+       "to_hue": 50,
+       "chroma": 1.4
+      }
+     ]
+    },
+    {
+     "name": "plum-umber",
+     "edits": [
+      {
+       "garment": "tunic",
+       "to_hue": 330,
+       "chroma": 1.3
+      },
+      {
+       "garment": "hood",
+       "to_hue": 60,
+       "chroma": 0.9
+      }
+     ],
+     "kept": true
+    }
+   ]
+  },
+  "390-B": {
+   "garments": {
+    "tunic": "teal shirt"
+   },
+   "variants": [
+    {
+     "name": "madder",
+     "edits": [
+      {
+       "garment": "tunic",
+       "to_hue": 28,
+       "chroma": 1.5
+      }
+     ],
+     "kept": true
+    },
+    {
+     "name": "ochre",
+     "edits": [
+      {
+       "garment": "tunic",
+       "to_hue": 80,
+       "chroma": 1.3
+      }
+     ],
+     "kept": true
+    },
+    {
+     "name": "indigo",
+     "edits": [
+      {
+       "garment": "tunic",
+       "to_hue": 280,
+       "chroma": 1.2
+      }
+     ]
+    }
+   ]
+  },
+  "391": {
+   "garments": {
+    "tunic": "green tunic",
+    "hood": "blue-green hood"
+   },
+   "variants": [
+    {
+     "name": "rust",
+     "edits": [
+      {
+       "garment": "tunic",
+       "to_hue": 50,
+       "chroma": 1.4
+      }
+     ]
+    },
+    {
+     "name": "woad-rust",
+     "edits": [
+      {
+       "garment": "tunic",
+       "to_hue": 245,
+       "chroma": 1.4
+      },
+      {
+       "garment": "hood",
+       "to_hue": 45,
+       "chroma": 1.3
+      }
+     ],
+     "kept": true
+    },
+    {
+     "name": "madder-ochre",
+     "edits": [
+      {
+       "garment": "tunic",
+       "to_hue": 28,
+       "chroma": 1.5
+      },
+      {
+       "garment": "hood",
+       "to_hue": 85,
+       "chroma": 1.3
+      }
+     ],
+     "kept": true
+    }
+   ]
+  },
+  "392": {
+   "garments": {
+    "blouse": "light blue blouse",
+    "hood": "dark blue hood"
+   },
+   "variants": [
+    {
+     "name": "sage",
+     "edits": [
+      {
+       "garment": "blouse",
+       "to_hue": 140,
+       "chroma": 1.3,
+       "keep_trim": 60
+      }
+     ]
+    },
+    {
+     "name": "umber",
+     "edits": [
+      {
+       "garment": "blouse",
+       "to_hue": 55,
+       "chroma": 1.4,
+       "L_shift": -0.22,
+       "L_scale": 0.6,
+       "keep_trim": 60
+      }
+     ],
+     "kept": true
+    },
+    {
+     "name": "madder-moss",
+     "edits": [
+      {
+       "garment": "blouse",
+       "to_hue": 28,
+       "chroma": 2.4,
+       "L_shift": -0.2,
+       "L_scale": 0.8,
+       "keep_trim": 60
+      },
+      {
+       "garment": "hood",
+       "to_hue": 150,
+       "chroma": 0.8
+      }
+     ],
+     "kept": true
+    }
+   ]
+  },
+  "393": {
+   "garments": {
+    "cloak": "dark blue hooded cloak",
+    "skirt": "striped skirt"
+   },
+   "variants": [
+    {
+     "name": "moss",
+     "edits": [
+      {
+       "garment": "cloak",
+       "to_hue": 140
+      }
+     ],
+     "kept": true
+    },
+    {
+     "name": "madder",
+     "edits": [
+      {
+       "garment": "cloak",
+       "to_hue": 25,
+       "chroma": 1.3
+      },
+      {
+       "garment": "skirt",
+       "hue": 120,
+       "chroma": 0.6
+      }
+     ],
+     "kept": true
+    },
+    {
+     "name": "umber",
+     "edits": [
+      {
+       "garment": "cloak",
+       "to_hue": 55,
+       "L_shift": -0.03
+      },
+      {
+       "garment": "skirt",
+       "hue": 200,
+       "chroma": 0.8
+      }
+     ]
+    }
+   ]
+  },
+  "394": {
+   "garments": {
+    "robe": "rust-orange robe",
+    "hood": "green hood"
+   },
+   "variants": [
+    {
+     "name": "teal",
+     "edits": [
+      {
+       "garment": "robe",
+       "to_hue": 200,
+       "chroma": 0.6,
+       "L_shift": -0.05
+      }
+     ]
+    },
+    {
+     "name": "indigo-rust",
+     "edits": [
+      {
+       "garment": "robe",
+       "to_hue": 270,
+       "chroma": 0.7
+      },
+      {
+       "garment": "hood",
+       "to_hue": 50,
+       "chroma": 1.3
+      }
+     ],
+     "kept": true
+    },
+    {
+     "name": "moss-woad",
+     "edits": [
+      {
+       "garment": "robe",
+       "to_hue": 120,
+       "chroma": 0.6,
+       "L_shift": -0.05
+      },
+      {
+       "garment": "hood",
+       "to_hue": 250,
+       "chroma": 1.2
+      }
+     ],
+     "kept": true
+    }
+   ]
+  },
+  "395": {
+   "garments": {
+    "cape": "cream cape",
+    "skirt": "cream wrap skirt"
+   },
+   "variants": [
+    {
+     "name": "woad",
+     "edits": [
+      {
+       "garment": "skirt",
+       "to_hue": 245,
+       "C_shift": 0.03
+      }
+     ],
+     "kept": true
+    },
+    {
+     "name": "russet",
+     "edits": [
+      {
+       "garment": "cape",
+       "to_hue": 40,
+       "C_shift": 0.05,
+       "L_shift": -0.18,
+       "L_scale": 0.8,
+       "keep_vivid": 0.08
+      }
+     ]
+    },
+    {
+     "name": "madder-weld",
+     "edits": [
+      {
+       "garment": "skirt",
+       "to_hue": 28,
+       "C_shift": 0.06,
+       "L_shift": -0.18,
+       "L_scale": 0.8
+      },
+      {
+       "garment": "cape",
+       "to_hue": 95,
+       "C_shift": 0.03,
+       "keep_vivid": 0.08
+      }
+     ],
+     "kept": true
+    }
+   ]
+  },
+  "396": {
+   "garments": {
+    "dress": "orange dress"
+   },
+   "variants": [
+    {
+     "name": "teal",
+     "edits": [
+      {
+       "garment": "dress",
+       "to_hue": 200,
+       "chroma": 0.6,
+       "L_shift": -0.05
+      }
+     ],
+     "kept": true
+    },
+    {
+     "name": "madder",
+     "edits": [
+      {
+       "garment": "dress",
+       "to_hue": 25,
+       "L_shift": -0.06
+      }
+     ]
+    },
+    {
+     "name": "woad",
+     "edits": [
+      {
+       "garment": "dress",
+       "to_hue": 250,
+       "chroma": 0.6
+      }
+     ],
+     "kept": true
+    }
+   ]
+  },
+  "397-B": {
+   "garments": {
+    "dress": "pale green dress"
+   },
+   "variants": [
+    {
+     "name": "woad",
+     "edits": [
+      {
+       "garment": "dress",
+       "to_hue": 240,
+       "C_shift": 0.015,
+       "keep_trim": 60
+      }
+     ]
+    },
+    {
+     "name": "madder",
+     "edits": [
+      {
+       "garment": "dress",
+       "to_hue": 28,
+       "C_shift": 0.05,
+       "L_shift": -0.15,
+       "L_scale": 0.8,
+       "keep_trim": 60
+      }
+     ],
+     "kept": true
+    },
+    {
+     "name": "weld",
+     "edits": [
+      {
+       "garment": "dress",
+       "to_hue": 90,
+       "C_shift": 0.03,
+       "keep_trim": 60
+      }
+     ],
+     "kept": true
+    }
+   ]
+  },
+  "398": {
+   "garments": {
+    "hood": "teal hood",
+    "skirt": "blue skirt"
+   },
+   "variants": [
+    {
+     "name": "madder",
+     "edits": [
+      {
+       "garment": "skirt",
+       "to_hue": 28,
+       "chroma": 1.2,
+       "keep_trim": 60
+      }
+     ],
+     "kept": true
+    },
+    {
+     "name": "moss-umber",
+     "edits": [
+      {
+       "garment": "hood",
+       "to_hue": 140,
+       "chroma": 0.8,
+       "L_shift": -0.04
+      },
+      {
+       "garment": "skirt",
+       "to_hue": 55,
+       "keep_trim": 60
+      }
+     ]
+    },
+    {
+     "name": "madder-moss",
+     "edits": [
+      {
+       "garment": "hood",
+       "to_hue": 25,
+       "chroma": 1.2,
+       "L_shift": -0.1
+      },
+      {
+       "garment": "skirt",
+       "to_hue": 140,
+       "chroma": 0.9,
+       "keep_trim": 60
+      }
+     ],
+     "kept": true
+    }
+   ]
+  },
+  "451": {
+   "garments": {
+    "hood": "green hood"
+   },
+   "variants": [
+    {
+     "name": "madder",
+     "edits": [
+      {
+       "garment": "hood",
+       "to_hue": 25,
+       "chroma": 1.3
+      }
+     ],
+     "kept": true
+    },
+    {
+     "name": "woad",
+     "edits": [
+      {
+       "garment": "hood",
+       "to_hue": 250
+      }
+     ],
+     "kept": true
+    },
+    {
+     "name": "umber",
+     "edits": [
+      {
+       "garment": "hood",
+       "to_hue": 55
+      }
+     ]
+    }
+   ]
+  },
+  "452-B": {
+   "garments": {
+    "skirt": "rust-orange skirt",
+    "hood": "teal hood"
+   },
+   "variants": [
+    {
+     "name": "teal",
+     "edits": [
+      {
+       "garment": "skirt",
+       "hue": 180,
+       "chroma": 0.6
+      }
+     ],
+     "kept": true
+    },
+    {
+     "name": "madder-hood",
+     "edits": [
+      {
+       "garment": "hood",
+       "to_hue": 25,
+       "chroma": 1.3
+      }
+     ]
+    },
+    {
+     "name": "crimson-moss",
+     "edits": [
+      {
+       "garment": "skirt",
+       "hue": -60,
+       "chroma": 0.9
+      },
+      {
+       "garment": "hood",
+       "to_hue": 140
+      }
+     ],
+     "kept": true
+    }
+   ]
+  },
+  "453": {
+   "garments": {
+    "skirt": "rust-red skirt",
+    "underskirt": "teal underskirt"
+   },
+   "variants": [
+    {
+     "name": "moss",
+     "edits": [
+      {
+       "garment": "skirt",
+       "to_hue": 135,
+       "chroma": 0.7
+      }
+     ],
+     "kept": true
+    },
+    {
+     "name": "woad",
+     "edits": [
+      {
+       "garment": "skirt",
+       "to_hue": 250,
+       "chroma": 0.6,
+       "L_shift": -0.03
+      }
+     ],
+     "kept": true
+    },
+    {
+     "name": "umber-madder",
+     "edits": [
+      {
+       "garment": "skirt",
+       "to_hue": 55,
+       "chroma": 0.8,
+       "L_shift": -0.06
+      },
+      {
+       "garment": "underskirt",
+       "to_hue": 25,
+       "chroma": 1.5
+      }
+     ]
+    }
+   ],
+   "accepted": {
+    "skirt": "SAM's held-out masks disagree on whether the teal underskirt is part of it; the underskirt is labelled apart and keeps its own Gaussians"
+   }
+  },
+  "454": {
+   "garments": {
+    "jacket": "rust jacket",
+    "skirt": "blue skirt"
+   },
+   "variants": [
+    {
+     "name": "moss",
+     "edits": [
+      {
+       "garment": "jacket",
+       "to_hue": 135,
+       "chroma": 0.6
+      }
+     ],
+     "kept": true
+    },
+    {
+     "name": "madder",
+     "edits": [
+      {
+       "garment": "skirt",
+       "to_hue": 25,
+       "chroma": 1.5,
+       "keep_trim": 60
+      }
+     ]
+    },
+    {
+     "name": "indigo-ochre",
+     "edits": [
+      {
+       "garment": "jacket",
+       "to_hue": 270,
+       "chroma": 0.6
+      },
+      {
+       "garment": "skirt",
+       "to_hue": 80,
+       "chroma": 1.3,
+       "keep_trim": 60
+      }
+     ],
+     "kept": true
+    }
+   ]
+  },
+  "455": {
+   "garments": {
+    "skirt": "rust skirt",
+    "hood": "rust hood"
+   },
+   "variants": [
+    {
+     "name": "woad",
+     "edits": [
+      {
+       "garment": "skirt",
+       "to_hue": 250,
+       "chroma": 0.6,
+       "keep_trim": 45
+      }
+     ],
+     "kept": true
+    },
+    {
+     "name": "teal-hood",
+     "edits": [
+      {
+       "garment": "hood",
+       "to_hue": 200,
+       "chroma": 0.6
+      }
+     ],
+     "kept": true
+    },
+    {
+     "name": "umber-indigo",
+     "edits": [
+      {
+       "garment": "skirt",
+       "to_hue": 55,
+       "chroma": 0.8,
+       "L_shift": -0.05,
+       "keep_trim": 45
+      },
+      {
+       "garment": "hood",
+       "to_hue": 270,
+       "chroma": 0.6
+      }
+     ]
+    }
+   ]
+  },
+  "456": {
+   "garments": {
+    "skirt": "blue skirt",
+    "blouse": "white blouse"
+   },
+   "variants": [
+    {
+     "name": "madder",
+     "edits": [
+      {
+       "garment": "skirt",
+       "to_hue": 25,
+       "chroma": 1.3,
+       "keep_trim": 60
+      }
+     ]
+    },
+    {
+     "name": "moss",
+     "edits": [
+      {
+       "garment": "skirt",
+       "to_hue": 140,
+       "keep_trim": 60
+      }
+     ],
+     "kept": true
+    },
+    {
+     "name": "weld-umber",
+     "edits": [
+      {
+       "garment": "blouse",
+       "to_hue": 95,
+       "C_shift": 0.03
+      },
+      {
+       "garment": "skirt",
+       "to_hue": 55,
+       "keep_trim": 60
+      }
+     ],
+     "kept": true
+    }
+   ]
+  }
+ }
+}

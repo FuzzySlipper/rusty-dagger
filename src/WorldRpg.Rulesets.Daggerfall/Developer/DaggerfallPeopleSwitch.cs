@@ -66,9 +66,9 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
     private static readonly Transform Unplaced = new(Vector3.Zero, Quaternion.Identity, Vector3.One);
     private static readonly float[] SpawnRows = [4F, 5.5F, 7F, 8.5F];
 
-    /// <summary>The characters' opened bodies, by character and whether it is the hybrid body.</summary>
-    private readonly Dictionary<(string Id, bool Hybrid), (RenderResource Body, SplatWalk[] Walks, string[] Idles, SplatSkirtRig? Skirt, SplatHitBox[]? HitBody)> bodies = [];
-    private readonly Dictionary<(string Id, bool Hybrid, string LiveryKey), (Appearance Appearance, SplatFigure Figure, Color? Tint)> characters = [];
+    /// <summary>The characters' opened bodies, by character, colour variant (0 its own, then its variants) and whether it is the hybrid body.</summary>
+    private readonly Dictionary<(string Id, int Variant, bool Hybrid), (RenderResource Body, SplatWalk[] Walks, string[] Idles, SplatSkirtRig? Skirt, SplatHitBox[]? HitBody)> bodies = [];
+    private readonly Dictionary<(string Id, int Variant, bool Hybrid, string LiveryKey), (Appearance Appearance, SplatFigure Figure, Color? Tint)> characters = [];
     /// <summary>How the gsplat people's plain bodies are finished: the tuning's look until a developer sets another for the run.</summary>
     private DaggerfallSplatLook look = tuning.Look;
     /// <summary>How their hybrid bodies are finished, the same way.</summary>
@@ -167,7 +167,7 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
         }
         if (!splats!.Characters.TryGetValue(character, out DaggerfallSplatPerson? person))
             return DaggerfallDeveloperReplies.Refused($"The art set has no gsplat character '{character}'; it has {string.Join(", ", splats.Characters.Keys.Order(StringComparer.Ordinal))}, own or off.");
-        SplatFigure figure = Open(splats, character, person);
+        SplatFigure figure = Open(splats, character, person, 0);
         Splats().Use(figure);
         rigCrowd?.Use(null);
         Crowd = splatCrowd;
@@ -187,7 +187,7 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
         if (!splats!.Characters.TryGetValue(character, out DaggerfallSplatPerson? person))
             return DaggerfallDeveloperReplies.Refused($"The art set has no gsplat character '{character}'; it has {string.Join(", ", splats.Characters.Keys.Order(StringComparer.Ordinal))}, or off.");
         letGo = false;
-        SplatFigure figure = Open(splats, character, person);
+        SplatFigure figure = Open(splats, character, person, 0);
         Splats();
         HashSet<long> spawned = [.. splatCrowd!.Assigned.Keys];
         DebugCommandResult placed = default!;
@@ -196,8 +196,12 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
         foreach (float metres in SpawnRows)
             if ((placed = stage.Place(count, metres, (count - 1) * SpawnSpacing, crossing: false, spawned, out walkers)).Succeeded) break;
         if (!placed.Succeeded) return placed;
-        foreach (ActorState walker in walkers) splatCrowd.Assign(walker.DurableId, figure);
-        return DebugCommandResult.Success($"{count} walking {(count == 1 ? "person stands" : "people stand")} in front of the player as gsplat {figure.Name}, until people.unstage.");
+        // They stand in the character's own colours and then each of its variants in turn, so one spawn shows them all.
+        int worn = 1 + (person.Variants?.Count ?? 0);
+        foreach ((ActorState walker, int at) in walkers.Select((walker, at) => (walker, at)))
+            splatCrowd.Assign(walker.DurableId, at % worn == 0 ? figure : Open(splats, character, person, at % worn));
+        return DebugCommandResult.Success($"{count} walking {(count == 1 ? "person stands" : "people stand")} in front of the player as gsplat {figure.Name}" +
+            (worn == 1 ? "" : $" and its {worn - 1} colour variant{(worn == 2 ? "" : "s")}") + ", until people.unstage.");
     }
 
     public DebugCommandResult SplatLook(int grid, double coverage, string palette, double poseRate)
@@ -224,7 +228,7 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
         }
         foreach (var (key, opened) in characters.ToArray())
         {
-            SplatWalk[] updatedWalks = bodies[(key.Id, key.Hybrid)].Walks;
+            SplatWalk[] updatedWalks = bodies[(key.Id, key.Variant, key.Hybrid)].Walks;
             SplatFigure figure = opened.Figure with { Walks = updatedWalks };
             characters[key] = opened with { Figure = figure };
             if (splatCrowd?.Figure?.Appearance == opened.Appearance) splatCrowd.Use(figure);
@@ -296,7 +300,7 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
             : "Gsplat people draw their plain splat bodies.");
 
         SplatFigure? Reopen(SplatFigure figure) => characters.FirstOrDefault(opened => opened.Value.Figure == figure) is { Value.Figure: not null } found
-            ? Open(splats!, found.Key.Id, splats!.Characters[found.Key.Id], found.Key.LiveryKey, found.Value.Tint)
+            ? Open(splats!, found.Key.Id, splats!.Characters[found.Key.Id], found.Key.Variant, found.Key.LiveryKey, found.Value.Tint)
             : null;
     }
 
@@ -305,7 +309,7 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
     {
         look = change(look);
         hybridLook = change(hybridLook);
-        foreach (var (key, opened) in characters) Finish(opened.Appearance, splats!.Characters[key.Id], key.Hybrid, opened.Tint);
+        foreach (var (key, opened) in characters) Finish(opened.Appearance, splats!.Characters[key.Id], key.Variant, key.Hybrid, opened.Tint);
     }
 
     /// <summary>
@@ -362,7 +366,7 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
             try { opened.Appearance.Dispose(); }
             catch (Exception exception) { (failures ??= []).Add(exception); }
         }
-        HashSet<(string Id, bool Hybrid)> retainedBodies = [.. characters.Keys.Select(key => (key.Id, key.Hybrid))];
+        HashSet<(string Id, int Variant, bool Hybrid)> retainedBodies = [.. characters.Keys.Select(key => (key.Id, key.Variant, key.Hybrid))];
         foreach (var (id, openedBody) in bodies.Where(pair => !retainedBodies.Contains(pair.Key)).ToArray())
         {
             bodies.Remove(id);
@@ -438,7 +442,8 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
             && render.Spec.Tint is { } tint
             ? (render.Spec.LiveryKey ?? DaggerfallHeraldry.Hex(tint), (Color?)tint)
             : (string.Empty, null);
-        try { return Open(splats!, resolved.Id, splats!.Characters[resolved.Id], liveryKey, liveryTint); }
+        DaggerfallSplatPerson person = splats!.Characters[resolved.Id];
+        try { return Open(splats!, resolved.Id, person, Variant(seed(actor), person), liveryKey, liveryTint); }
         catch (Exception exception)
         {
             broken.Add(resolved.Id);
@@ -469,22 +474,32 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
     }
 
     /// <summary>
-    /// Character <paramref name="id"/> (optionally in <paramref name="liveryKey"/> / <paramref name="tint"/> livery),
-    /// opened on its first use: its body (its hybrid body while hybrids draw and it has one) with each walk and idle its
-    /// walkers may play bound by joint names and fitted to its legs, drawn lit. One in a long skirt plays the skirt walks,
-    /// its skirt fitted to its rig as it stands at rest.
+    /// The colour variant a walker of <paramref name="person"/> with seed <paramref name="walkerSeed"/> wears: 0, the
+    /// character's own colours, or one of its variants, each as often; the seed is mixed first, since its low bits pick the gait.
     /// </summary>
-    private SplatFigure Open(DaggerfallSplatPeople art, string id, DaggerfallSplatPerson person, string liveryKey = "", Color? tint = null)
+    private static int Variant(int walkerSeed, DaggerfallSplatPerson person) =>
+        person.Variants is { Count: > 0 } variants ? (int)((uint)walkerSeed * 0x9E3779B1u >> 8) % (variants.Count + 1) : 0;
+
+    /// <summary>
+    /// Character <paramref name="id"/> in colour variant <paramref name="variant"/> (0 its own, else its variants by
+    /// number; optionally in <paramref name="liveryKey"/> / <paramref name="tint"/> livery), opened on its first use: that
+    /// body (its hybrid body while hybrids draw and it has one) with each walk and idle its walkers may play bound by joint
+    /// names and fitted to its legs, drawn lit. One in a long skirt plays the skirt walks, its skirt fitted to its rig as
+    /// it stands at rest.
+    /// </summary>
+    private SplatFigure Open(DaggerfallSplatPeople art, string id, DaggerfallSplatPerson person, int variant, string liveryKey = "", Color? tint = null)
     {
+        DaggerfallSplatVariant? colours = variant == 0 ? null : person.Variants![variant - 1];
         bool drawsHybrid = hybrid && person.Hybrid is not null;
-        (string Id, bool Hybrid, string LiveryKey) cacheKey = (id, drawsHybrid, liveryKey);
+        (string Id, int Variant, bool Hybrid, string LiveryKey) cacheKey = (id, variant, drawsHybrid, liveryKey);
         if (characters.TryGetValue(cacheKey, out var opened)) return opened.Figure;
         IAnimationService engine = animation();
-        if (!bodies.TryGetValue((id, drawsHybrid), out var openedBody))
+        if (!bodies.TryGetValue((id, variant, drawsHybrid), out var openedBody))
         {
             IReadOnlyList<string> walks = art.WalksOf(person);
             RenderResource body;
-            using (ContentReference reference = Reference(drawsHybrid ? person.Hybrid! : person.Body)) body = engine.OpenAnimatedMeshFromContent(new(reference));
+            DaggerfallArtFile drawn = drawsHybrid ? (colours?.Hybrid ?? person.Hybrid!) : (colours?.Body ?? person.Body);
+            using (ContentReference reference = Reference(drawn)) body = engine.OpenAnimatedMeshFromContent(new(reference));
             try
             {
                 foreach (string clip in walks.Concat(art.Idles))
@@ -509,7 +524,7 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
                     : null;
                 // Either body is the same splats on the same rig, so both are hit by the boxes fitted to them.
                 openedBody = (body, walking, idles, skirtRig, DaggerfallSplatHitBox.OnJoints($"Splat person {id}", person.HitBody, joints, warn));
-                bodies.Add((id, drawsHybrid), openedBody);
+                bodies.Add((id, variant, drawsHybrid), openedBody);
             }
             catch
             {
@@ -525,8 +540,8 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
         try
         {
             appearance = engine.CreateAnimatedMeshAppearance(new(openedBody.Body));
-            Finish(appearance, person, drawsHybrid, tint);
-            string body = drawsHybrid ? ", hybrid" : "";
+            Finish(appearance, person, variant, drawsHybrid, tint);
+            string body = (colours is null ? "" : $", {colours.Name}") + (drawsHybrid ? ", hybrid" : "");
             string figureLabel = string.IsNullOrEmpty(liveryKey)
                 ? $"{id} ({person.Name}{body})"
                 : $"{id} ({person.Name}{body}) [{liveryKey}]";
@@ -542,17 +557,18 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
     }
 
     /// <summary>
-    /// Draws <paramref name="person"/>'s appearance lit, in the run's look for its plain or <paramref name="hybridBody"/> and
-    /// optional guard livery tint.
+    /// Draws <paramref name="person"/>'s appearance in colour variant <paramref name="variant"/> lit, in the run's look for
+    /// its plain or <paramref name="hybridBody"/> and optional guard livery tint, snapping to that variant's own palette.
     /// </summary>
-    private void Finish(Appearance appearance, DaggerfallSplatPerson person, bool hybridBody, Color? tint = null)
+    private void Finish(Appearance appearance, DaggerfallSplatPerson person, int variant, bool hybridBody, Color? tint = null)
     {
         DaggerfallSplatLook style = hybridBody ? hybridLook : look;
         Vector3 tintVec = tint is { } c ? new Vector3(c.R, c.G, c.B) : Vector3.One;
+        IReadOnlyList<Color> own = variant == 0 ? person.Palette : person.Variants![variant - 1].Palette;
         ReadOnlyMemory<Color> palette = style.OwnPalette
             ? (tint is { } tc
-                ? person.Palette.Select(p => new Color(p.R * tc.R, p.G * tc.G, p.B * tc.B, p.A)).ToArray()
-                : person.Palette.ToArray())
+                ? own.Select(p => new Color(p.R * tc.R, p.G * tc.G, p.B * tc.B, p.A)).ToArray()
+                : own.ToArray())
             : ReadOnlyMemory<Color>.Empty;
         animation().SetSplatAppearance(style.Request(appearance, tintVec, palette));
     }

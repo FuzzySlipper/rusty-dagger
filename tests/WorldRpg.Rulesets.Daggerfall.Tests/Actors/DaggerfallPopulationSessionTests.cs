@@ -973,7 +973,8 @@ public sealed class DaggerfallPopulationSessionTests
 
         Assert.True(session.Commands<IDeveloperPeopleCommands>().Splat("385").Succeeded);
         session.Update(new ProductUpdate(OuterUpdate(3), []));
-        Appearance character = Drawn(animation, fixture.Composition.ArtReplacements!.SplatPeople!, "385");
+        // people.splat draws them all in its own colours: none of its variants is opened.
+        Appearance character = Assert.Single(Drawn(animation, fixture.Composition.ArtReplacements!.SplatPeople!, "385"));
         // The walks and idles it picks among, each played under its own name here.
         DaggerfallSplatPeople splats = fixture.Composition.ArtReplacements!.SplatPeople!;
         SplatFigure splatFigure = new("385", character, [.. splats.Walks.Select(clip => new SplatWalk(clip, 1F, 1F))], splats.Idles, 0F);
@@ -1023,13 +1024,14 @@ public sealed class DaggerfallPopulationSessionTests
         Dictionary<long, Appearance> worn = [];
         foreach (ActorState civilian in civilians)
         {
-            // With no command given, each wears the character of the classic townsperson art its race and gender dress it in.
+            // With no command given, each wears the character of the classic townsperson art its race and gender dress it in,
+            // in its own colours or one of its colour variants.
             DaggerfallNpcAppearance look = session.State.Npcs.Require(civilian.DurableId).Appearance;
             Assert.True(TestPayload.Definitions.Catalogs.TryGetRace(look.Race, out DaggerfallRaceDefinition race));
             int archive = Assert.IsType<int>(race.Townsperson(look.Gender, look.NameSeed));
-            Appearance character = Drawn(animation, art.SplatPeople!, art.SplatPeople!.ByArchive[archive]);
             AppearanceFact fact = Assert.Single(snapshot, fact => fact.ObjectId == DaggerfallPresentationObjectIds.Gameplay(civilian.DurableId, "Actor"));
-            Assert.Same(character, fact.Appearance);
+            Assert.Contains(fact.Appearance, Drawn(animation, art.SplatPeople!, art.SplatPeople!.ByArchive[archive]));
+            Appearance character = fact.Appearance;
             Assert.True(Vector3.Distance(Vector3.Transform(Vector3.UnitZ, fact.Transform.Rotation), ActorHeading.Forward(civilian.HeadingYawRadians)) < 1e-4F);
             worn[civilian.DurableId] = character;
         }
@@ -1056,14 +1058,19 @@ public sealed class DaggerfallPopulationSessionTests
             Assert.True(TestPayload.Definitions.Catalogs.TryGetRace(look.Race, out DaggerfallRaceDefinition race));
             string character = art.SplatPeople!.ByArchive[race.Townsperson(look.Gender, look.NameSeed)!.Value];
             AppearanceFact fact = fixture.Appearance.Snapshots[^1].First(fact => fact.ObjectId == DaggerfallPresentationObjectIds.Gameplay(civilian.DurableId, "Actor"));
-            Assert.Same(Drawn(animation, art.SplatPeople!, character), fact.Appearance);
+            Assert.Contains(fact.Appearance, Drawn(animation, art.SplatPeople!, character));
             Assert.NotSame(worn[civilian.DurableId], fact.Appearance);
         }
     }
 
-    /// <summary>The appearance gsplat character <paramref name="id"/> was last opened as: its hybrid body, which the tuning draws.</summary>
-    private static Appearance Drawn(AnimationRecorder animation, DaggerfallSplatPeople splats, string id) =>
-        animation.Splats[animation.OpenedPaths.LastIndexOf((splats.Characters[id].Hybrid ?? splats.Characters[id].Body).Path)].Appearance;
+    /// <summary>
+    /// The appearances gsplat character <paramref name="id"/> was last opened as, in its own colours and each colour variant:
+    /// its hybrid bodies, which the tuning draws.
+    /// </summary>
+    private static Appearance[] Drawn(AnimationRecorder animation, DaggerfallSplatPeople splats, string id) =>
+        [.. new[] { (splats.Characters[id].Hybrid ?? splats.Characters[id].Body).Path }
+            .Concat(splats.Characters[id].Variants?.Select(variant => (variant.Hybrid ?? variant.Body).Path) ?? [])
+            .Select(path => animation.OpenedPaths.LastIndexOf(path)).Where(at => at >= 0).Select(at => animation.Splats[at].Appearance)];
 
     private static int PopulationTextureOpens(AppearanceFake appearance) =>
         appearance.OpenedResourcePaths.Count(path => path == "sprite/population.png");

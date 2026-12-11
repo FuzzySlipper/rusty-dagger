@@ -140684,6 +140684,102 @@
         0.0507
        ]
       }
+     ],
+     "variants": [
+      {
+       "name": "woad",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/381/woad.glb",
+        "byteLength": 1154220,
+        "sha256": "38365334e64badf27a2a6c1613201a5e11a46ee6f40bbbf0ea78944f92b6901f"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/381/woad.glb",
+        "byteLength": 11580200,
+        "sha256": "4fbd938bebc89d86a8b45f0fb80a6f8a267f25ee0ad26f4dddd0c3b97d0cc1b0"
+       },
+       "palette": [
+        "#98664f",
+        "#010b2d",
+        "#d61827",
+        "#3f5d75",
+        "#b8856b",
+        "#93bee4",
+        "#07025d",
+        "#120102",
+        "#dcaa85",
+        "#03051a",
+        "#6586a3",
+        "#2f4c64",
+        "#633420",
+        "#b3dffd",
+        "#8e160f",
+        "#7a9fc0",
+        "#834b33",
+        "#610a04",
+        "#46211b",
+        "#2a1411",
+        "#00000c",
+        "#d7722a",
+        "#f4d5ae",
+        "#008200",
+        "#000000",
+        "#3c0302",
+        "#3609b9",
+        "#220202",
+        "#4f708b",
+        "#09263e",
+        "#1c3a52",
+        "#ddf8fe"
+       ]
+      },
+      {
+       "name": "russet",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/381/russet.glb",
+        "byteLength": 1154220,
+        "sha256": "a12702453ee9a11613854638cd621619bb2b6c74abcc132337b05927a3f8d4fc"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/381/russet.glb",
+        "byteLength": 11482296,
+        "sha256": "50a5c1819cca88b753f91e9ecd04a9ecdfe636a8951c0951a58f5383fc90ac21"
+       },
+       "palette": [
+        "#a3acb8",
+        "#0e0101",
+        "#994112",
+        "#53200c",
+        "#9b5d45",
+        "#dc7528",
+        "#06074b",
+        "#010211",
+        "#b57157",
+        "#033a0f",
+        "#703a27",
+        "#421605",
+        "#4f3b48",
+        "#c18670",
+        "#6c0506",
+        "#824a36",
+        "#602d19",
+        "#4c0202",
+        "#251315",
+        "#0d5e6c",
+        "#000000",
+        "#da162a",
+        "#d5a487",
+        "#727276",
+        "#030000",
+        "#422121",
+        "#290ac2",
+        "#190102",
+        "#910d12",
+        "#260201",
+        "#360401",
+        "#f3ddc0"
+       ]
+      }
      ]
     },
     "382": {
@@ -141187,6 +141283,102 @@
         0.1041,
         0.0687,
         0.0549
+       ]
+      }
+     ],
+     "variants": [
+      {
+       "name": "woad",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/382/woad.glb",
+        "byteLength": 1156748,
+        "sha256": "385dfb2b5d955150fb379a65f95203389986eb1b755596170fe08012aa4916ca"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/382/woad.glb",
+        "byteLength": 12841048,
+        "sha256": "0b4940ae33adf5be33aac50d958de7c79337b43b39c9c944fcd2f1e20b42a889"
+       },
+       "palette": [
+        "#542e1d",
+        "#103654",
+        "#bee7fd",
+        "#80787b",
+        "#d49e78",
+        "#011737",
+        "#49464a",
+        "#010726",
+        "#9ccaf0",
+        "#250502",
+        "#062945",
+        "#06468f",
+        "#6c96bd",
+        "#527ea3",
+        "#e7fbfa",
+        "#020211",
+        "#204460",
+        "#b67c57",
+        "#75442c",
+        "#86afd4",
+        "#391e0d",
+        "#010306",
+        "#325572",
+        "#446887",
+        "#3d0303",
+        "#af360a",
+        "#ecccab",
+        "#140101",
+        "#212328",
+        "#945f3d",
+        "#681103",
+        "#000000"
+       ]
+      },
+      {
+       "name": "madder",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/382/madder.glb",
+        "byteLength": 1156748,
+        "sha256": "79c7ba99ee4193cba1e877ad0cc7a5e7cdf5f28a23bc1fea10319ba1942412b9"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/382/madder.glb",
+        "byteLength": 12685952,
+        "sha256": "e46e58df732ee042cbe76b528fdcd78dfd6178aa0e9af6ab7d99e5ff6c06edb6"
+       },
+       "palette": [
+        "#361d0d",
+        "#3d0302",
+        "#d39881",
+        "#6a2a1f",
+        "#a9b6cc",
+        "#0b0000",
+        "#43444f",
+        "#005c2f",
+        "#c17f6b",
+        "#030000",
+        "#1c0000",
+        "#4d0b06",
+        "#95523e",
+        "#b3330e",
+        "#eec6a0",
+        "#0e3c91",
+        "#531d13",
+        "#7d869b",
+        "#6d6765",
+        "#ad6953",
+        "#21212a",
+        "#04073e",
+        "#513321",
+        "#740903",
+        "#130100",
+        "#2f0100",
+        "#f3f1e7",
+        "#010000",
+        "#02030f",
+        "#7b402e",
+        "#240401",
+        "#000000"
        ]
       }
      ]
@@ -141713,6 +141905,102 @@
         0.0219
        ]
       }
+     ],
+     "variants": [
+      {
+       "name": "madder",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/383-A/madder.glb",
+        "byteLength": 1155316,
+        "sha256": "2d9da7951cd8447a09ff94aa091035df0cdef580de3ba0467c4173c851de0086"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/383-A/madder.glb",
+        "byteLength": 12083840,
+        "sha256": "1475cbdf35b5c5bf8c21215223fda0a174dfd99aa43d8dba095004b4fd46b0f4"
+       },
+       "palette": [
+        "#631cd9",
+        "#720503",
+        "#d11718",
+        "#71483f",
+        "#ad6f5d",
+        "#741a85",
+        "#413e3d",
+        "#522103",
+        "#925c4c",
+        "#100100",
+        "#d18b73",
+        "#c36e24",
+        "#eaa63c",
+        "#4b251d",
+        "#0d1692",
+        "#04095a",
+        "#f5e4db",
+        "#29100b",
+        "#ebba9d",
+        "#080000",
+        "#3f0301",
+        "#380138",
+        "#020130",
+        "#020316",
+        "#000000",
+        "#793b18",
+        "#190201",
+        "#8f4c2b",
+        "#250301",
+        "#a597a0",
+        "#381a14",
+        "#613126"
+       ]
+      },
+      {
+       "name": "plum",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/383-A/plum.glb",
+        "byteLength": 1155316,
+        "sha256": "16fefdf896181e9c0e760901193bd4449ee7e30063c1df89cb86baae0b048b89"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/383-A/plum.glb",
+        "byteLength": 12046376,
+        "sha256": "55dc420eed8fc5e9df32a1eb1e25b354065402fcb995bb74517ed754b76b1fa2"
+       },
+       "palette": [
+        "#3b12ce",
+        "#811003",
+        "#ab14bb",
+        "#784023",
+        "#be9bb6",
+        "#0e056f",
+        "#341e31",
+        "#432214",
+        "#956e91",
+        "#241022",
+        "#c88c6e",
+        "#a96d4b",
+        "#e49b32",
+        "#5d301c",
+        "#09507e",
+        "#010232",
+        "#efbf89",
+        "#160100",
+        "#f3dbe4",
+        "#160814",
+        "#530a01",
+        "#2e150c",
+        "#0d0000",
+        "#06010b",
+        "#000000",
+        "#d13f13",
+        "#210301",
+        "#91552f",
+        "#360201",
+        "#785472",
+        "#462c43",
+        "#5d4056"
+       ]
+      }
      ]
     },
     "384-C": {
@@ -142199,6 +142487,102 @@
         0.0475
        ]
       }
+     ],
+     "variants": [
+      {
+       "name": "madder",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/384-C/madder.glb",
+        "byteLength": 1158108,
+        "sha256": "079028840c0d9ba1bb5ad416c90398e6cb8d0d7aaea4956342d03aaa981e9619"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/384-C/madder.glb",
+        "byteLength": 12842832,
+        "sha256": "13337d8c8031a870ce02dc170d4d9fa9eba904d7437389611bc3913dc607496c"
+       },
+       "palette": [
+        "#c29d93",
+        "#97140d",
+        "#f5836f",
+        "#452821",
+        "#9a7f7a",
+        "#2d0201",
+        "#1d0203",
+        "#d7614e",
+        "#662e1f",
+        "#5556a0",
+        "#594746",
+        "#c98659",
+        "#120101",
+        "#854631",
+        "#180f6d",
+        "#e4c7c1",
+        "#0f0637",
+        "#a96145",
+        "#f9a892",
+        "#080001",
+        "#030219",
+        "#f8fbf2",
+        "#95b1e7",
+        "#2c1713",
+        "#fee7a2",
+        "#f7b966",
+        "#01000a",
+        "#b43c2a",
+        "#630c07",
+        "#776360",
+        "#430803",
+        "#000000"
+       ]
+      },
+      {
+       "name": "woad",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/384-C/woad.glb",
+        "byteLength": 1158108,
+        "sha256": "60f05d6994096965257cfa570d37a609e12aed4b15b72318bf06a29990a36383"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/384-C/woad.glb",
+        "byteLength": 12930820,
+        "sha256": "718b9b89937a2dccdd45b66f07446241b491573f9f1507d04772f531a98daa37"
+       },
+       "palette": [
+        "#9fb1ca",
+        "#1563b0",
+        "#52a8f5",
+        "#6c1505",
+        "#7c8fa6",
+        "#401f14",
+        "#3b0603",
+        "#f28846",
+        "#475263",
+        "#0f1825",
+        "#647080",
+        "#d09669",
+        "#250606",
+        "#3486d1",
+        "#28323f",
+        "#f5f7f2",
+        "#01041d",
+        "#b47047",
+        "#77cefd",
+        "#170001",
+        "#01010c",
+        "#fbe1a8",
+        "#03265a",
+        "#01103c",
+        "#b6dff8",
+        "#f9ba75",
+        "#0c0001",
+        "#c42f10",
+        "#0b4480",
+        "#8d5134",
+        "#663624",
+        "#000000"
+       ]
+      }
      ]
     },
     "385": {
@@ -142664,6 +143048,102 @@
         0.1246,
         0.063,
         0.0523
+       ]
+      }
+     ],
+     "variants": [
+      {
+       "name": "plum-teal",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/385/plum-teal.glb",
+        "byteLength": 1160828,
+        "sha256": "76e323cc636ebca8e9491c6a10355b121cf2f1c23a82886a4d927b479b275325"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/385/plum-teal.glb",
+        "byteLength": 5713664,
+        "sha256": "eae5e7d3595380f8243cbfc1ebf76c9faad44746907685a9cbd7dc37c39e8325"
+       },
+       "palette": [
+        "#f7eff4",
+        "#fdd114",
+        "#651003",
+        "#573d58",
+        "#0b0c6f",
+        "#c0804f",
+        "#f29112",
+        "#f7e399",
+        "#b389b0",
+        "#715b6e",
+        "#72cfdc",
+        "#2a162a",
+        "#a65a26",
+        "#402a3e",
+        "#deacdc",
+        "#ef4006",
+        "#06b2bc",
+        "#72401f",
+        "#04646d",
+        "#3f0502",
+        "#efa46b",
+        "#034043",
+        "#170a16",
+        "#021a27",
+        "#00030f",
+        "#210301",
+        "#9f1b03",
+        "#906d90",
+        "#322c0f",
+        "#0c0206",
+        "#078b95",
+        "#000000"
+       ]
+      },
+      {
+       "name": "rust-indigo",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/385/rust-indigo.glb",
+        "byteLength": 1160828,
+        "sha256": "618deae5adccca705a10332934ab6d7fdaf32524b3df63ed4f99b65aac75166f"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/385/rust-indigo.glb",
+        "byteLength": 5713664,
+        "sha256": "e7e0b819a13a9c93bd3d64f17731824312910c2887b7926b9981e36f258ce03b"
+       },
+       "palette": [
+        "#b6c3d5",
+        "#fddf17",
+        "#480401",
+        "#503523",
+        "#2c0703",
+        "#f59d12",
+        "#f64505",
+        "#fadd9f",
+        "#b2724b",
+        "#734326",
+        "#f7f8f1",
+        "#1b0b05",
+        "#a31803",
+        "#666764",
+        "#dd895b",
+        "#bc550f",
+        "#7582cb",
+        "#344176",
+        "#565fa6",
+        "#19bedd",
+        "#f2af78",
+        "#18234b",
+        "#120201",
+        "#3c2011",
+        "#0a0c26",
+        "#23290e",
+        "#6e1303",
+        "#915a3a",
+        "#01020e",
+        "#070100",
+        "#9b9284",
+        "#000000"
        ]
       }
      ]
@@ -143171,6 +143651,102 @@
         0.0522
        ]
       }
+     ],
+     "variants": [
+      {
+       "name": "madder",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/386-C/madder.glb",
+        "byteLength": 1158704,
+        "sha256": "20f63204f4539503d1d9fa213313630652c4e988f9df992526bb7082329e7edd"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/386-C/madder.glb",
+        "byteLength": 12375812,
+        "sha256": "9f3c46286dc57585ea777a91fe2be94d0e32b3f82d4fe9e57104b29e477365a9"
+       },
+       "palette": [
+        "#483628",
+        "#401b13",
+        "#4a5056",
+        "#240202",
+        "#6c5f46",
+        "#283441",
+        "#2f2816",
+        "#a05942",
+        "#c97653",
+        "#180101",
+        "#1a1f25",
+        "#967f60",
+        "#69757b",
+        "#2d0e09",
+        "#f7eadd",
+        "#dd9873",
+        "#1b1604",
+        "#b0bec2",
+        "#02081d",
+        "#0f0100",
+        "#610501",
+        "#582717",
+        "#f3c199",
+        "#643a2c",
+        "#919a9b",
+        "#804635",
+        "#901a05",
+        "#189600",
+        "#de190d",
+        "#3d0301",
+        "#080000",
+        "#000000"
+       ]
+      },
+      {
+       "name": "moss",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/386-C/moss.glb",
+        "byteLength": 1158704,
+        "sha256": "b45d05d91c420141ac82227ffe70922de509b7aa85bc3f39c56901d21ab3b396"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/386-C/moss.glb",
+        "byteLength": 12309412,
+        "sha256": "057953ce8aa2d87680615e72bd495d80e1d2aa21d928b2e025a2c556ba813283"
+       },
+       "palette": [
+        "#303b21",
+        "#3c9205",
+        "#370501",
+        "#151d07",
+        "#4f5654",
+        "#35220d",
+        "#071702",
+        "#d23408",
+        "#bf7a55",
+        "#31393f",
+        "#220100",
+        "#985b3e",
+        "#687375",
+        "#0b4700",
+        "#e7f1db",
+        "#dc9d70",
+        "#010901",
+        "#afc7b0",
+        "#1f2b16",
+        "#0f2980",
+        "#851c03",
+        "#42502f",
+        "#f3c895",
+        "#5b6f40",
+        "#8c9996",
+        "#73422d",
+        "#582d1e",
+        "#110200",
+        "#82975b",
+        "#540e01",
+        "#070c21",
+        "#000000"
+       ]
+      }
      ]
     },
     "387-A": {
@@ -143676,6 +144252,102 @@
         0.0324
        ]
       }
+     ],
+     "variants": [
+      {
+       "name": "madder",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/387-A/madder.glb",
+        "byteLength": 1155680,
+        "sha256": "327343f0dfdd1f2bdb7ee10b3d7e639041af6129ab8fdc28b14f488d0d852174"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/387-A/madder.glb",
+        "byteLength": 12709928,
+        "sha256": "286c45a51caf9d4b00e388766231618d6280a4c76c512f6705de118c2883aa64"
+       },
+       "palette": [
+        "#150f9d",
+        "#5d5252",
+        "#0a0543",
+        "#d61b17",
+        "#b6795e",
+        "#d99777",
+        "#1e0202",
+        "#9b5d4a",
+        "#130101",
+        "#824a37",
+        "#c67a1d",
+        "#411c0e",
+        "#8d0e08",
+        "#938e9d",
+        "#2b1915",
+        "#4b2b24",
+        "#090001",
+        "#eff2e0",
+        "#95510f",
+        "#683829",
+        "#612b0a",
+        "#f2af26",
+        "#f8e472",
+        "#3f0302",
+        "#e0bba6",
+        "#713891",
+        "#2b0401",
+        "#03041b",
+        "#263c41",
+        "#5e0403",
+        "#000000",
+        "#1b98a5"
+       ]
+      },
+      {
+       "name": "woad",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/387-A/woad.glb",
+        "byteLength": 1155680,
+        "sha256": "6186396788809f1df322890dc6d932956f1d7b6d7e3c3d7ce9f1daa23f0fa0f2"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/387-A/woad.glb",
+        "byteLength": 12768588,
+        "sha256": "3e6c27e102417a19565a123c39c34722933003743c837be0e1b9de5425bd5be9"
+       },
+       "palette": [
+        "#080a5e",
+        "#1b3d5a",
+        "#0d2639",
+        "#ba6e18",
+        "#4aa9e6",
+        "#deb199",
+        "#240202",
+        "#91819b",
+        "#180202",
+        "#3976a5",
+        "#9d654c",
+        "#4a2c24",
+        "#b8150c",
+        "#c68965",
+        "#030a27",
+        "#674d53",
+        "#0d0001",
+        "#ebedda",
+        "#894e25",
+        "#6a3b29",
+        "#662e08",
+        "#eea824",
+        "#f8e06e",
+        "#4a1004",
+        "#0e19ba",
+        "#215985",
+        "#360301",
+        "#301b12",
+        "#010211",
+        "#6d0304",
+        "#000000",
+        "#2a6f2e"
+       ]
+      }
      ]
     },
     "388": {
@@ -144162,6 +144834,102 @@
         0.0267
        ]
       }
+     ],
+     "variants": [
+      {
+       "name": "teal",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/388/teal.glb",
+        "byteLength": 1094092,
+        "sha256": "a02245ce6da021adf7bcb082d5cdc5bf1029bf3ae805ae73c96a40bb04e24449"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/388/teal.glb",
+        "byteLength": 12342968,
+        "sha256": "3f0d79a6b6a20d51efa7374fd559e89c1a3d487c3a48f872dddfc7c1237d267a"
+       },
+       "palette": [
+        "#3f453d",
+        "#876f48",
+        "#021616",
+        "#022f32",
+        "#4b2c1b",
+        "#000d0e",
+        "#0715bd",
+        "#daa67b",
+        "#88bcc5",
+        "#020134",
+        "#450902",
+        "#260904",
+        "#dfceb1",
+        "#000606",
+        "#24261f",
+        "#060362",
+        "#012023",
+        "#cb5021",
+        "#7b7f86",
+        "#130101",
+        "#72462b",
+        "#00000c",
+        "#930803",
+        "#01011a",
+        "#586456",
+        "#23989f",
+        "#000000",
+        "#06757c",
+        "#04595e",
+        "#ae8d5e",
+        "#e9eeea",
+        "#024145"
+       ]
+      },
+      {
+       "name": "indigo-umber",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/388/indigo-umber.glb",
+        "byteLength": 1094092,
+        "sha256": "6d56ace465e79b0f8017bc0d3e3fadb13a9fb92f6be70e2ba814e70546f8d423"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/388/indigo-umber.glb",
+        "byteLength": 12622892,
+        "sha256": "d7b0950b1f345a4879942fbfc223f3d0d27657ab7c8161a6275daa7cf1a9c1e5"
+       },
+       "palette": [
+        "#370601",
+        "#885f45",
+        "#05061a",
+        "#23294d",
+        "#26170c",
+        "#020311",
+        "#a12a05",
+        "#c99574",
+        "#b8bdd9",
+        "#090b23",
+        "#006d01",
+        "#1b0502",
+        "#eebc92",
+        "#052f04",
+        "#0d0100",
+        "#581a02",
+        "#181c3d",
+        "#d9771a",
+        "#616dae",
+        "#010109",
+        "#543626",
+        "#0b1106",
+        "#39251b",
+        "#0f132e",
+        "#6f4933",
+        "#808dd9",
+        "#000000",
+        "#6d6d77",
+        "#414b85",
+        "#a67757",
+        "#f0ede8",
+        "#353b61"
+       ]
+      }
      ]
     },
     "389": {
@@ -144589,6 +145357,102 @@
         0.0912,
         0.0612,
         0.0519
+       ]
+      }
+     ],
+     "variants": [
+      {
+       "name": "madder",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/389/madder.glb",
+        "byteLength": 1087316,
+        "sha256": "1fb3400101e9f34feea3b832dd3df4a2dcc1a9435fc0502b995d1a5f5e41e172"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/389/madder.glb",
+        "byteLength": 12371388,
+        "sha256": "b97ef617157ae3338c9ec0a1e848117d81a4abb287b3d89985fdfc854dac4f1d"
+       },
+       "palette": [
+        "#ab5c49",
+        "#d01115",
+        "#040c5b",
+        "#7a7c4c",
+        "#613325",
+        "#0b2a36",
+        "#303e47",
+        "#2b0606",
+        "#070dae",
+        "#dbe9ee",
+        "#431e17",
+        "#010830",
+        "#450202",
+        "#4b5755",
+        "#864235",
+        "#1b0101",
+        "#050e1e",
+        "#272c26",
+        "#110000",
+        "#000112",
+        "#7b8da0",
+        "#0b0000",
+        "#000009",
+        "#a8bccb",
+        "#ebbe8d",
+        "#770405",
+        "#181f0f",
+        "#040f03",
+        "#060000",
+        "#000000",
+        "#cf8a63",
+        "#5b6b7d"
+       ]
+      },
+      {
+       "name": "plum-umber",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/389/plum-umber.glb",
+        "byteLength": 1087316,
+        "sha256": "653d0c7812419e089f3e466b2dc6f7654801b541194c3c7ea43793cfa8ab4d90"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/389/plum-umber.glb",
+        "byteLength": 12383368,
+        "sha256": "6d14b595aff4d8616c1f9bc0a922b543e1e01fa203a86ced6c2266f6ee801cb1"
+       },
+       "palette": [
+        "#916b4f",
+        "#562f51",
+        "#381536",
+        "#707c8f",
+        "#263543",
+        "#3f4d5c",
+        "#470602",
+        "#512d1e",
+        "#b15231",
+        "#e2e6ef",
+        "#030751",
+        "#301c14",
+        "#734a34",
+        "#556576",
+        "#7f497b",
+        "#20071f",
+        "#010520",
+        "#260503",
+        "#110211",
+        "#160101",
+        "#9193ad",
+        "#0e1e2e",
+        "#070007",
+        "#aebdd0",
+        "#f1b88d",
+        "#051cc1",
+        "#0c0100",
+        "#00010d",
+        "#07230a",
+        "#000000",
+        "#c88862",
+        "#910808"
        ]
       }
      ]
@@ -145115,6 +145979,102 @@
         0.0231
        ]
       }
+     ],
+     "variants": [
+      {
+       "name": "madder",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/390-B/madder.glb",
+        "byteLength": 1155512,
+        "sha256": "e4cbae5671911ce34a324b34a1a9fe231a4320adb4aa54711c8990d6577c3240"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/390-B/madder.glb",
+        "byteLength": 12522668,
+        "sha256": "deab28744623ce9dee4b3515c530029e084258a86044808a212b0bcb7ff745e5"
+       },
+       "palette": [
+        "#eeb133",
+        "#1043a9",
+        "#956752",
+        "#8999a0",
+        "#290803",
+        "#0d0000",
+        "#031e4b",
+        "#c02099",
+        "#4a575f",
+        "#5d2b19",
+        "#6e838d",
+        "#934f34",
+        "#f6c093",
+        "#bd0b05",
+        "#0e1623",
+        "#d06c13",
+        "#421b0d",
+        "#010414",
+        "#9badb6",
+        "#5a6b75",
+        "#690603",
+        "#292f34",
+        "#743c29",
+        "#000000",
+        "#b2c3cf",
+        "#38444d",
+        "#f8f9ef",
+        "#1b0101",
+        "#bb6f50",
+        "#c3e7ef",
+        "#d89270",
+        "#3d0302"
+       ]
+      },
+      {
+       "name": "ochre",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/390-B/ochre.glb",
+        "byteLength": 1155512,
+        "sha256": "d3d8ef0dc20bde0553dcd90e1fe8232a8b9f3df2c9ca93661a705c833e9dffb0"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/390-B/ochre.glb",
+        "byteLength": 12496632,
+        "sha256": "35ca13e859a544e754bfd42d7a6673b0cdd1b7c453192e82914c11c6602565e2"
+       },
+       "palette": [
+        "#f0b331",
+        "#1e7caf",
+        "#b37f4f",
+        "#8b989f",
+        "#1f0300",
+        "#0e0c9c",
+        "#292d32",
+        "#a51576",
+        "#47545c",
+        "#5a330c",
+        "#70818a",
+        "#865317",
+        "#f6c791",
+        "#bf0b02",
+        "#100200",
+        "#cc7216",
+        "#422108",
+        "#030716",
+        "#9badb6",
+        "#596872",
+        "#640603",
+        "#061b37",
+        "#6a4226",
+        "#000000",
+        "#b1c2cf",
+        "#34424b",
+        "#f8faf1",
+        "#291503",
+        "#916539",
+        "#c5e5ec",
+        "#da9c6f",
+        "#390202"
+       ]
+      }
      ]
     },
     "391": {
@@ -145620,6 +146580,102 @@
         0.0495
        ]
       }
+     ],
+     "variants": [
+      {
+       "name": "woad-rust",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/391/woad-rust.glb",
+        "byteLength": 1157528,
+        "sha256": "509d9c44b1bc2cf7db4e69d2d5fea5786bb466f999bc9573320b5727d068f23f"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/391/woad-rust.glb",
+        "byteLength": 12407628,
+        "sha256": "e2cfb396cd4b602966b5a9f850e7640c5738f7d62e9506098ac400238c341fc3"
+       },
+       "palette": [
+        "#11a9f7",
+        "#0658a9",
+        "#5b93c3",
+        "#060b24",
+        "#330401",
+        "#273f59",
+        "#86410a",
+        "#ba681c",
+        "#3f1503",
+        "#de9736",
+        "#3f241e",
+        "#d6a280",
+        "#94644a",
+        "#f7cc52",
+        "#774e3b",
+        "#f3d5a1",
+        "#230301",
+        "#710502",
+        "#3a5875",
+        "#b38065",
+        "#ecf7f2",
+        "#000113",
+        "#8acff2",
+        "#042f61",
+        "#170100",
+        "#1d2c3f",
+        "#592709",
+        "#4a749c",
+        "#0b0000",
+        "#5f3828",
+        "#061939",
+        "#000000"
+       ]
+      },
+      {
+       "name": "madder-ochre",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/391/madder-ochre.glb",
+        "byteLength": 1157528,
+        "sha256": "41a69dd2fbea7c6e096f9147c9ba9f8648bbb40c955c415a04c9453964be33af"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/391/madder-ochre.glb",
+        "byteLength": 12348308,
+        "sha256": "1187f37bfe3903cdb56457e81eaa9ae521bd2d0851010fe5dcfa0dd394846de8"
+       },
+       "palette": [
+        "#143ab4",
+        "#282c3f",
+        "#ad6f55",
+        "#030232",
+        "#290201",
+        "#384059",
+        "#97330c",
+        "#d55e1a",
+        "#3d0801",
+        "#cb896a",
+        "#05041e",
+        "#92a9cd",
+        "#6a7a99",
+        "#f2be42",
+        "#5f372a",
+        "#e2a78a",
+        "#1b0301",
+        "#5d0b04",
+        "#515d72",
+        "#925a46",
+        "#f7f2e6",
+        "#000014",
+        "#f5d3a1",
+        "#0c045a",
+        "#0e0100",
+        "#341b0e",
+        "#622e07",
+        "#754a39",
+        "#00000c",
+        "#48271e",
+        "#16182b",
+        "#000000"
+       ]
+      }
      ]
     },
     "392": {
@@ -146068,6 +147124,102 @@
         0.035
        ]
       }
+     ],
+     "variants": [
+      {
+       "name": "umber",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/392/umber.glb",
+        "byteLength": 1154884,
+        "sha256": "a438099b96b66c99c2db3f33efc39ee4923f3903c7bfda2e1f2aaf4b45ef9959"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/392/umber.glb",
+        "byteLength": 12483624,
+        "sha256": "e9d398a0353fade8941529cf9832f143360d328e0a8a977f62c93cec51bf92ea"
+       },
+       "palette": [
+        "#4b0401",
+        "#0d0bb1",
+        "#f3c38b",
+        "#6f98c9",
+        "#ac1cdf",
+        "#534f58",
+        "#e8934b",
+        "#1f0401",
+        "#7c0502",
+        "#b6b3b4",
+        "#03085b",
+        "#51270c",
+        "#088ec6",
+        "#4d6795",
+        "#12b61d",
+        "#644028",
+        "#020d33",
+        "#f3f1e7",
+        "#968f8e",
+        "#310a01",
+        "#124067",
+        "#3a333a",
+        "#0f0101",
+        "#020317",
+        "#7a7272",
+        "#93360d",
+        "#000000",
+        "#a0d2f3",
+        "#291f1c",
+        "#bf6433",
+        "#7d513e",
+        "#dc1108"
+       ]
+      },
+      {
+       "name": "madder-moss",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/392/madder-moss.glb",
+        "byteLength": 1154884,
+        "sha256": "61f032fc9453c46528c0735022b964126fad785ffbf68908326a31afc873418d"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/392/madder-moss.glb",
+        "byteLength": 12533568,
+        "sha256": "89496159d938034a04df62785fb2711d091a4b232a2b58b826077c704712894f"
+       },
+       "palette": [
+        "#410604",
+        "#aa1bdf",
+        "#f3c38c",
+        "#2fafdc",
+        "#302c30",
+        "#aa1208",
+        "#c85a24",
+        "#205b3c",
+        "#580602",
+        "#9ea39f",
+        "#0e1f91",
+        "#7a0a03",
+        "#4e8162",
+        "#4d4b4d",
+        "#150101",
+        "#9e5448",
+        "#0c1126",
+        "#f2f3e8",
+        "#828981",
+        "#210101",
+        "#073b12",
+        "#5b281b",
+        "#0a0001",
+        "#011703",
+        "#6e6669",
+        "#873c2a",
+        "#000000",
+        "#b8cac4",
+        "#310101",
+        "#ed0c05",
+        "#ce8668",
+        "#f59d29"
+       ]
+      }
      ]
     },
     "393": {
@@ -146495,6 +147647,102 @@
         0.0649,
         0.05,
         0.0377
+       ]
+      }
+     ],
+     "variants": [
+      {
+       "name": "moss",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/393/moss.glb",
+        "byteLength": 1157100,
+        "sha256": "b5e287d9fca05326d4eef842749c728bb7073f1481998d8194f9f9fb9273971a"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/393/moss.glb",
+        "byteLength": 12777272,
+        "sha256": "7f95fc68489d1813bb2f89d272d689e099a7bb74dc9e7615d38503f9d4cd831a"
+       },
+       "palette": [
+        "#314c65",
+        "#064503",
+        "#0a43a2",
+        "#f0bb8a",
+        "#33432f",
+        "#021b63",
+        "#5d8054",
+        "#350401",
+        "#81a076",
+        "#bf1506",
+        "#ae6c3e",
+        "#1c2b19",
+        "#1f0201",
+        "#e8f1de",
+        "#041a03",
+        "#117b06",
+        "#91aac3",
+        "#8d532d",
+        "#a8ca9f",
+        "#0f0001",
+        "#f9bf34",
+        "#122a3f",
+        "#020923",
+        "#4f6e8f",
+        "#cf7e1a",
+        "#671504",
+        "#476240",
+        "#d78f52",
+        "#441c11",
+        "#2a91e0",
+        "#693922",
+        "#000100"
+       ]
+      },
+      {
+       "name": "madder",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/393/madder.glb",
+        "byteLength": 1157100,
+        "sha256": "1f84a9980f852ca20b062355d21b934a23acdbc86c2796b9f501fa16dd592641"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/393/madder.glb",
+        "byteLength": 12874840,
+        "sha256": "8e4360df819b555eeeac98023f1dd733e261741208a316eaa4ee34f94c61bf3a"
+       },
+       "palette": [
+        "#2a79c9",
+        "#260202",
+        "#487571",
+        "#e48775",
+        "#340806",
+        "#091f8e",
+        "#bf6355",
+        "#1a0101",
+        "#7bb0b7",
+        "#a8120b",
+        "#599796",
+        "#223c39",
+        "#100000",
+        "#f2edec",
+        "#010a40",
+        "#3e201f",
+        "#a27f7f",
+        "#71413c",
+        "#efb5a0",
+        "#1a1c19",
+        "#f69d40",
+        "#080000",
+        "#020d13",
+        "#825c5c",
+        "#e8100d",
+        "#4f0603",
+        "#59302b",
+        "#9edbe8",
+        "#3a5455",
+        "#994d3c",
+        "#720b06",
+        "#000000"
        ]
       }
      ]
@@ -146981,6 +148229,102 @@
         0.0707,
         0.0613,
         0.0388
+       ]
+      }
+     ],
+     "variants": [
+      {
+       "name": "indigo-rust",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/394/indigo-rust.glb",
+        "byteLength": 1150692,
+        "sha256": "24a183a51d784f73e1c9fdad80be6ae3318bbf78a2e6ee4597ba31a7aa9eb89f"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/394/indigo-rust.glb",
+        "byteLength": 12567056,
+        "sha256": "9d3ad3b91ba973e14597f069d910c0ed430446d6a0a3340750923d9ad36083a1"
+       },
+       "palette": [
+        "#738cd9",
+        "#e84c0f",
+        "#6074b3",
+        "#090ab6",
+        "#010258",
+        "#050a21",
+        "#882305",
+        "#030617",
+        "#cc8f6a",
+        "#4e0e02",
+        "#010311",
+        "#2a160b",
+        "#4d5e98",
+        "#784933",
+        "#1c2543",
+        "#01020b",
+        "#230501",
+        "#005f64",
+        "#a16749",
+        "#263054",
+        "#000105",
+        "#efb88f",
+        "#412518",
+        "#0f0101",
+        "#000000",
+        "#5d3424",
+        "#f2efe2",
+        "#313e67",
+        "#0b112a",
+        "#141b35",
+        "#3d4c7c",
+        "#a1b9ed"
+       ]
+      },
+      {
+       "name": "moss-woad",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/394/moss-woad.glb",
+        "byteLength": 1150692,
+        "sha256": "723ab2f15c5bd5a2ff5059768b659bfd4d5b9b555af3575e490f73f2abd24fc0"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/394/moss-woad.glb",
+        "byteLength": 12367328,
+        "sha256": "12f31137147a8d61e03c19e775ac3df3148621f4ed6708516692877ba212931f"
+       },
+       "palette": [
+        "#9aa16f",
+        "#0613ba",
+        "#72803d",
+        "#455019",
+        "#365670",
+        "#1f384e",
+        "#0f2031",
+        "#0a0e01",
+        "#cb855d",
+        "#01072b",
+        "#02071a",
+        "#000011",
+        "#596627",
+        "#01025b",
+        "#592c1b",
+        "#050600",
+        "#4a1006",
+        "#00010a",
+        "#a25536",
+        "#333b10",
+        "#000005",
+        "#ebb68e",
+        "#020300",
+        "#240402",
+        "#000000",
+        "#1b1f04",
+        "#edede0",
+        "#70422f",
+        "#111602",
+        "#262c08",
+        "#547da5",
+        "#84b0d6"
        ]
       }
      ]
@@ -147902,6 +149246,102 @@
         0.0294
        ]
       }
+     ],
+     "variants": [
+      {
+       "name": "woad",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/395/woad.glb",
+        "byteLength": 1020732,
+        "sha256": "6cfde0b78bef14c303495f6c2153e6edc8ca75fa27e7c9df5c2a9a602686c721"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/395/woad.glb",
+        "byteLength": 13033700,
+        "sha256": "3739ba329a9342ff65cfb8c401fee93e3f93782b22a13314a736be202dc4997a"
+       },
+       "palette": [
+        "#ebd6b4",
+        "#f6fbf0",
+        "#8dccf8",
+        "#041632",
+        "#365f81",
+        "#48769d",
+        "#42251a",
+        "#91200e",
+        "#b3e7fe",
+        "#012452",
+        "#71aada",
+        "#7a614d",
+        "#1a3348",
+        "#064473",
+        "#a27f61",
+        "#2d0502",
+        "#03061f",
+        "#681205",
+        "#1a0201",
+        "#00010e",
+        "#f0b426",
+        "#0c6bb5",
+        "#20b1f6",
+        "#9a5731",
+        "#613d2c",
+        "#588eba",
+        "#010000",
+        "#d0a583",
+        "#2a4964",
+        "#d27034",
+        "#450601",
+        "#db1e21"
+       ]
+      },
+      {
+       "name": "madder-weld",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/395/madder-weld.glb",
+        "byteLength": 1020732,
+        "sha256": "fd5f49aef2545342deece2a73e05490747b4e95005ab94144cf65e05ef217519"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/395/madder-weld.glb",
+        "byteLength": 12895560,
+        "sha256": "bcd02469de64479afa909dade01c2b36a0546cdd82d385fb4f499e58fc8f6862"
+       },
+       "palette": [
+        "#f4f9eb",
+        "#eedbac",
+        "#b96253",
+        "#120100",
+        "#543a22",
+        "#702218",
+        "#577fa7",
+        "#680705",
+        "#eeb324",
+        "#264a72",
+        "#8e7746",
+        "#6d5836",
+        "#89cae9",
+        "#2d0201",
+        "#a78f63",
+        "#1f0201",
+        "#050000",
+        "#3d0302",
+        "#010312",
+        "#0b0f41",
+        "#d27a69",
+        "#960607",
+        "#a0493b",
+        "#894905",
+        "#4f0404",
+        "#86332a",
+        "#000000",
+        "#d5b185",
+        "#4f1f10",
+        "#d75925",
+        "#31200f",
+        "#d2171a"
+       ]
+      }
      ]
     },
     "396": {
@@ -148367,6 +149807,102 @@
         0.0428,
         0.0321,
         0.0205
+       ]
+      }
+     ],
+     "variants": [
+      {
+       "name": "teal",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/396/teal.glb",
+        "byteLength": 1156736,
+        "sha256": "544abfcd58159c0bbc9228315b0a94158ecf5c19a5146edef132209acd95491d"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/396/teal.glb",
+        "byteLength": 12246108,
+        "sha256": "7a08aadbbc948f1766103e544603c516864880a2a8f15a67e7854b5be46a05da"
+       },
+       "palette": [
+        "#026369",
+        "#6d4332",
+        "#281714",
+        "#1404a9",
+        "#8b300c",
+        "#4a7279",
+        "#5c1003",
+        "#022d31",
+        "#8ec5d4",
+        "#000c0d",
+        "#ddaf4f",
+        "#4fa5ad",
+        "#011518",
+        "#034f54",
+        "#0b98a1",
+        "#e5f2f1",
+        "#3c241d",
+        "#8e573e",
+        "#000011",
+        "#eebf9f",
+        "#310401",
+        "#037b81",
+        "#012124",
+        "#000307",
+        "#150202",
+        "#ab7459",
+        "#090341",
+        "#033e42",
+        "#553229",
+        "#df5921",
+        "#be9282",
+        "#000000"
+       ]
+      },
+      {
+       "name": "woad",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/396/woad.glb",
+        "byteLength": 1156736,
+        "sha256": "f7bc4458eb18c708af65d8393cd9c9ac50471cd6ef8fa0ea8638e74892d67e33"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/396/woad.glb",
+        "byteLength": 12488180,
+        "sha256": "2a8063ac4323925fe1bc2bc0bfd35b7bc05db3fef08f89aeee4a41e05f676a4c"
+       },
+       "palette": [
+        "#386490",
+        "#713f31",
+        "#340401",
+        "#020c1c",
+        "#922f0c",
+        "#6a613d",
+        "#5f1204",
+        "#152e47",
+        "#9bc3ea",
+        "#2b1816",
+        "#d4bb45",
+        "#7b8ca4",
+        "#00010c",
+        "#2a5075",
+        "#5f9cd6",
+        "#e7f4f5",
+        "#3e241d",
+        "#92563f",
+        "#0a1f37",
+        "#eec1a2",
+        "#170202",
+        "#457bb1",
+        "#051428",
+        "#000106",
+        "#11160c",
+        "#ac765b",
+        "#010513",
+        "#1d3d5f",
+        "#563228",
+        "#e15c23",
+        "#cb947d",
+        "#000000"
        ]
       }
      ]
@@ -149788,6 +151324,102 @@
         0.0189
        ]
       }
+     ],
+     "variants": [
+      {
+       "name": "madder",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/397-B/madder.glb",
+        "byteLength": 1022272,
+        "sha256": "a75c5763e632a6b40bb7cba0d9bc37d475a5bc6a14f99540bc6b472ee3ca99e4"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/397-B/madder.glb",
+        "byteLength": 11611260,
+        "sha256": "2b11684ea24975163d6d4110f9842d17f057769e53b78f10fc095240c84b487b"
+       },
+       "palette": [
+        "#f2e9e9",
+        "#ecc0a4",
+        "#5b0602",
+        "#93877f",
+        "#9c5b51",
+        "#160101",
+        "#145978",
+        "#180f6c",
+        "#260201",
+        "#4a1c15",
+        "#9fafd9",
+        "#040928",
+        "#5b271f",
+        "#81382c",
+        "#baa896",
+        "#d78c72",
+        "#380403",
+        "#a65a37",
+        "#4a3b3d",
+        "#8b4c41",
+        "#2b1f23",
+        "#983fc4",
+        "#b41f09",
+        "#ba705b",
+        "#695f63",
+        "#000000",
+        "#6d3103",
+        "#39140d",
+        "#6a332a",
+        "#78433a",
+        "#e66529",
+        "#040000"
+       ]
+      },
+      {
+       "name": "weld",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/397-B/weld.glb",
+        "byteLength": 1022272,
+        "sha256": "857ab2a36a332f9b9a0d8f2553193cb4e28966d9e16cc6a615651b0065d9c5ef"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/397-B/weld.glb",
+        "byteLength": 11778056,
+        "sha256": "7f8e4a939ac95c8f5d46cef477d30a8a6ca26049eb1e61f2e245f65547aaab73"
+       },
+       "palette": [
+        "#c9c2d7",
+        "#faf4e2",
+        "#4f411d",
+        "#6a567b",
+        "#d4b989",
+        "#260201",
+        "#0c3e7c",
+        "#3e2b49",
+        "#3e2f0a",
+        "#693324",
+        "#859fb3",
+        "#1a0600",
+        "#625332",
+        "#a68f56",
+        "#ae59ce",
+        "#d4835a",
+        "#3f0501",
+        "#ab6342",
+        "#44221c",
+        "#b7a477",
+        "#0c0d30",
+        "#7a6a41",
+        "#7a4e05",
+        "#f2d7a3",
+        "#9f906c",
+        "#0f0201",
+        "#641303",
+        "#2c1a07",
+        "#8d4830",
+        "#8e7c50",
+        "#c62a0b",
+        "#000000"
+       ]
+      }
      ]
     },
     "398": {
@@ -151188,6 +152820,102 @@
         0.021
        ]
       }
+     ],
+     "variants": [
+      {
+       "name": "madder",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/398/madder.glb",
+        "byteLength": 972496,
+        "sha256": "15073249a6f99f7c37cb8ef0f5f3e18e3b552227d86c2f81e8a2f42e81b5fc0f"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/398/madder.glb",
+        "byteLength": 12616248,
+        "sha256": "5726d3ca466d51692531b644a2a0af4b70b6f53cac57582fe5fb12a78811e8db"
+       },
+       "palette": [
+        "#012d01",
+        "#03066d",
+        "#dd9c2f",
+        "#2f140d",
+        "#13363d",
+        "#020230",
+        "#396c76",
+        "#1c0201",
+        "#204d57",
+        "#ad6858",
+        "#2b0201",
+        "#a41e04",
+        "#431f15",
+        "#bd6c19",
+        "#07262e",
+        "#120000",
+        "#6d0802",
+        "#2db8cb",
+        "#f3d078",
+        "#583022",
+        "#000212",
+        "#1222c0",
+        "#450401",
+        "#0a0000",
+        "#8f5239",
+        "#74402f",
+        "#e7f2ea",
+        "#03171e",
+        "#000000",
+        "#d39175",
+        "#9bc5ca",
+        "#668d96"
+       ]
+      },
+      {
+       "name": "madder-moss",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/398/madder-moss.glb",
+        "byteLength": 972496,
+        "sha256": "9ede17a9a4512b0935362976f40f28de25c3986dfd39181a7233617657440738"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/398/madder-moss.glb",
+        "byteLength": 12531100,
+        "sha256": "e84f3b779cf69faa75cd11d4ee96d2c9b45fdf449f47d10c811f12d193020771"
+       },
+       "palette": [
+        "#12210f",
+        "#3f5b71",
+        "#c1761e",
+        "#043e01",
+        "#160101",
+        "#1b3545",
+        "#45150c",
+        "#031e02",
+        "#210403",
+        "#809484",
+        "#300a07",
+        "#20790a",
+        "#32452c",
+        "#445c3f",
+        "#09192c",
+        "#021001",
+        "#1f311b",
+        "#c36f61",
+        "#a2c1bc",
+        "#a70a08",
+        "#0b0000",
+        "#4793b0",
+        "#54281d",
+        "#010516",
+        "#93513a",
+        "#733e24",
+        "#f0a08e",
+        "#000600",
+        "#000000",
+        "#e4a737",
+        "#e9dcd2",
+        "#5e795a"
+       ]
+      }
      ]
     },
     "451": {
@@ -151634,6 +153362,102 @@
         0.0714,
         0.0605,
         0.0393
+       ]
+      }
+     ],
+     "variants": [
+      {
+       "name": "madder",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/451/madder.glb",
+        "byteLength": 1085960,
+        "sha256": "fd8a60281de1234f8bc2e297c1d817a799342c678cdbf1b8773778bc254cae12"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/451/madder.glb",
+        "byteLength": 12940384,
+        "sha256": "c011730e67ce736ad4f2dfc50f8d383bfcd171de9ba2362933c0d5926944de59"
+       },
+       "palette": [
+        "#2c3223",
+        "#538f97",
+        "#500205",
+        "#8f9565",
+        "#010423",
+        "#d27b58",
+        "#350609",
+        "#f04447",
+        "#1e715f",
+        "#582420",
+        "#89cac8",
+        "#a4090f",
+        "#036825",
+        "#210204",
+        "#7a392d",
+        "#000214",
+        "#637143",
+        "#f9dacb",
+        "#040242",
+        "#405034",
+        "#110102",
+        "#75040a",
+        "#05036f",
+        "#0c403b",
+        "#05c28e",
+        "#f0a086",
+        "#9f5647",
+        "#220db2",
+        "#000109",
+        "#eb0b11",
+        "#07231c",
+        "#000000"
+       ]
+      },
+      {
+       "name": "woad",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/451/woad.glb",
+        "byteLength": 1085960,
+        "sha256": "46317d9554c8cbae9fbb8244a24057152625cf46aa08c5167bf560572d281a4c"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/451/woad.glb",
+        "byteLength": 12941912,
+        "sha256": "a57b964342d228b4cd5adb7bebf2af20841209614512dec7c1c016937f35407b"
+       },
+       "palette": [
+        "#22445b",
+        "#5f93b0",
+        "#57231e",
+        "#909766",
+        "#020c3f",
+        "#79bbec",
+        "#420407",
+        "#108cea",
+        "#404e33",
+        "#600306",
+        "#11b871",
+        "#a7070f",
+        "#065d0b",
+        "#2b0407",
+        "#a55c45",
+        "#01031e",
+        "#637141",
+        "#c7f1f6",
+        "#060a76",
+        "#7d3b2a",
+        "#160103",
+        "#7d060d",
+        "#064da0",
+        "#1d352c",
+        "#076c4b",
+        "#ecb992",
+        "#e18c4c",
+        "#456c85",
+        "#00010c",
+        "#e91c1e",
+        "#07201e",
+        "#000000"
        ]
       }
      ]
@@ -153015,6 +154839,102 @@
         0.1549,
         0.0785,
         0.021
+       ]
+      }
+     ],
+     "variants": [
+      {
+       "name": "teal",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/452-B/teal.glb",
+        "byteLength": 1023836,
+        "sha256": "d64045d4ed9e2831b8dd0688e9c3023eb20b8673edef60063e23eb4ed3f70efe"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/452-B/teal.glb",
+        "byteLength": 12054636,
+        "sha256": "8b3301fb7aa17c0f6e8a8552d318fba4f8a61b100830d719e51dd6b9632b6fc4"
+       },
+       "palette": [
+        "#180cd0",
+        "#01014d",
+        "#b0afb2",
+        "#f2f4f4",
+        "#941302",
+        "#1d0100",
+        "#155060",
+        "#2e2a31",
+        "#5d2f1a",
+        "#000d11",
+        "#041f28",
+        "#8c898c",
+        "#6c9cc1",
+        "#400b02",
+        "#d7d3d3",
+        "#d99f7e",
+        "#7eceef",
+        "#be7648",
+        "#0e9ebe",
+        "#5d5c62",
+        "#286478",
+        "#052d38",
+        "#447e95",
+        "#01151a",
+        "#3f444f",
+        "#0c3f4d",
+        "#020284",
+        "#010121",
+        "#00030b",
+        "#767378",
+        "#000000",
+        "#814c32"
+       ]
+      },
+      {
+       "name": "crimson-moss",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/452-B/crimson-moss.glb",
+        "byteLength": 1023836,
+        "sha256": "f88d3eca8c5704802a1ad135093cae82db7d3b74f8bd8240f3317f70e8b8dbe2"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/452-B/crimson-moss.glb",
+        "byteLength": 12042260,
+        "sha256": "7a53e52aabdf0a8fe13714362f39fe7905fafd99cfb762f611cad7371f9b60fb"
+       },
+       "palette": [
+        "#0b8fd6",
+        "#033e01",
+        "#949c90",
+        "#f3f5f4",
+        "#84290b",
+        "#09030b",
+        "#587e4f",
+        "#3b4a39",
+        "#451405",
+        "#243223",
+        "#22081e",
+        "#7f7f80",
+        "#cd7f78",
+        "#200100",
+        "#d6d6d4",
+        "#eba48e",
+        "#b2bbb2",
+        "#d98f1c",
+        "#af569b",
+        "#545157",
+        "#7e4165",
+        "#32102b",
+        "#a46355",
+        "#150215",
+        "#612d51",
+        "#4a2139",
+        "#117a05",
+        "#0b1d0a",
+        "#083768",
+        "#6c6a6e",
+        "#000000",
+        "#714333"
        ]
       }
      ]
@@ -154436,6 +156356,102 @@
         0.0184
        ]
       }
+     ],
+     "variants": [
+      {
+       "name": "moss",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/453/moss.glb",
+        "byteLength": 1018716,
+        "sha256": "a307b432b191f2d031f8f03d243c3199c746937432b1f98ebb3c95fed943f11f"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/453/moss.glb",
+        "byteLength": 12525352,
+        "sha256": "4088fb825367939e2bd622c52ea85d20085b160942484a3f27c0303cd4301716"
+       },
+       "palette": [
+        "#490401",
+        "#70bbcc",
+        "#071b2c",
+        "#3a6570",
+        "#160100",
+        "#7ba661",
+        "#f3de99",
+        "#5b381f",
+        "#243c15",
+        "#2b0501",
+        "#488298",
+        "#7b4f30",
+        "#040d00",
+        "#f7f9dd",
+        "#6f1e07",
+        "#33511f",
+        "#41210e",
+        "#f1ca57",
+        "#dfb085",
+        "#5d8743",
+        "#de9d36",
+        "#cb6927",
+        "#be8a5c",
+        "#163341",
+        "#9c6c3d",
+        "#0a1b02",
+        "#96420e",
+        "#46692e",
+        "#162b07",
+        "#010615",
+        "#000000",
+        "#294e54"
+       ]
+      },
+      {
+       "name": "woad",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/453/woad.glb",
+        "byteLength": 1018716,
+        "sha256": "bed5514269031bf32a58ffb5219111215da3ed02104f40a8e1dee6325fe4df58"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/453/woad.glb",
+        "byteLength": 12548060,
+        "sha256": "7b8365d0273e53c72f161af53d8070aea05c62e5bb88e0f499d7d3e811efeb5f"
+       },
+       "palette": [
+        "#480401",
+        "#84c2de",
+        "#331809",
+        "#143858",
+        "#280201",
+        "#5491c0",
+        "#f3de99",
+        "#7b390e",
+        "#041c36",
+        "#4d280f",
+        "#42739b",
+        "#7d5333",
+        "#000208",
+        "#faf9dc",
+        "#750d06",
+        "#5c3b25",
+        "#010a19",
+        "#f2cc58",
+        "#e0b185",
+        "#2e587b",
+        "#dfa139",
+        "#cd6f29",
+        "#c08b5e",
+        "#000411",
+        "#9d6f41",
+        "#076c00",
+        "#a54d15",
+        "#2a4b5b",
+        "#031424",
+        "#150100",
+        "#000000",
+        "#152e3d"
+       ]
+      }
      ]
     },
     "454": {
@@ -154922,6 +156938,102 @@
         0.0273
        ]
       }
+     ],
+     "variants": [
+      {
+       "name": "moss",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/454/moss.glb",
+        "byteLength": 1155864,
+        "sha256": "ee36074c15e6b09a2e4237a5e8d69a93cad0851f95181868ccfd244902a65fa3"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/454/moss.glb",
+        "byteLength": 12656352,
+        "sha256": "085836bb5e299ae6c9b5d97edd73f9ecf85f94453cf3eecc7936bd065edb298d"
+       },
+       "palette": [
+        "#263619",
+        "#353d51",
+        "#262938",
+        "#17240e",
+        "#4c576f",
+        "#668b50",
+        "#374d27",
+        "#c58051",
+        "#1b60b5",
+        "#0b1c31",
+        "#e9b390",
+        "#220101",
+        "#041e69",
+        "#642f12",
+        "#4c6b39",
+        "#986044",
+        "#a09587",
+        "#fcee7d",
+        "#607695",
+        "#03081f",
+        "#edb232",
+        "#071303",
+        "#110001",
+        "#b2560b",
+        "#f7f4e2",
+        "#7a9ac1",
+        "#79452e",
+        "#551104",
+        "#01010e",
+        "#a6d0ed",
+        "#370a04",
+        "#000000"
+       ]
+      },
+      {
+       "name": "indigo-ochre",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/454/indigo-ochre.glb",
+        "byteLength": 1155864,
+        "sha256": "a58c8ba0153daa115bce6c2d2d5c46d2f6406c5a345be5cdee8f17e2e905499f"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/454/indigo-ochre.glb",
+        "byteLength": 12810932,
+        "sha256": "05c8e533ae52c9900caf9390b817526b2c7fc1c6942efe19e16ba81d63da80b9"
+       },
+       "palette": [
+        "#242c4b",
+        "#43301e",
+        "#0ed926",
+        "#161c36",
+        "#603f28",
+        "#6173ad",
+        "#333f66",
+        "#ad805e",
+        "#814c1e",
+        "#140300",
+        "#edc7a3",
+        "#0a0e23",
+        "#210501",
+        "#5b2e05",
+        "#4a5889",
+        "#cb8628",
+        "#88aada",
+        "#fdf07d",
+        "#725743",
+        "#030512",
+        "#d9a27a",
+        "#090000",
+        "#00410a",
+        "#881803",
+        "#f7f7e3",
+        "#966540",
+        "#ad5909",
+        "#500803",
+        "#321f0a",
+        "#f2bc3a",
+        "#340301",
+        "#000000"
+       ]
+      }
      ]
     },
     "455": {
@@ -155368,6 +157480,102 @@
         0.0666,
         0.0552,
         0.0342
+       ]
+      }
+     ],
+     "variants": [
+      {
+       "name": "woad",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/455/woad.glb",
+        "byteLength": 1154296,
+        "sha256": "dac78048bcb125b8f0046829d305aa3422dc0537d7ef0a112ed92dd94fbf9aef"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/455/woad.glb",
+        "byteLength": 13331596,
+        "sha256": "38b5151cfca4a209fe16d335e5e1cd1edae02a044c635667850538a96d278a69"
+       },
+       "palette": [
+        "#3e5d78",
+        "#6898bc",
+        "#831008",
+        "#f7e6d0",
+        "#bc836a",
+        "#30495e",
+        "#010212",
+        "#c9200a",
+        "#4e2726",
+        "#2501af",
+        "#855649",
+        "#172a3a",
+        "#eaae3f",
+        "#500702",
+        "#0d1c2a",
+        "#ebb890",
+        "#000108",
+        "#e45d3e",
+        "#1b84b9",
+        "#9bc1e1",
+        "#050b1b",
+        "#040167",
+        "#21384c",
+        "#040133",
+        "#a75b34",
+        "#713d2b",
+        "#2b0303",
+        "#1f5d02",
+        "#130102",
+        "#341717",
+        "#000000",
+        "#517695"
+       ]
+      },
+      {
+       "name": "teal-hood",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/455/teal-hood.glb",
+        "byteLength": 1154296,
+        "sha256": "bd9701e94263627ca0ab574d3141c3e108e0bfba796547ddaf9af37d74b4164d"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/455/teal-hood.glb",
+        "byteLength": 13292680,
+        "sha256": "f1412f19a98241f86e63dc523978d3f93b5da29b7b73bf9df61e993c17733e19"
+       },
+       "palette": [
+        "#0a6d73",
+        "#bc642b",
+        "#720e05",
+        "#e3f0ec",
+        "#ad7a64",
+        "#763e29",
+        "#020124",
+        "#5faeb5",
+        "#460502",
+        "#b5088e",
+        "#c80e07",
+        "#542b26",
+        "#92d7df",
+        "#092e32",
+        "#0b0045",
+        "#e8b697",
+        "#2a0a0a",
+        "#0c98a1",
+        "#8e543c",
+        "#e49f43",
+        "#391c1a",
+        "#0b484d",
+        "#295f02",
+        "#070180",
+        "#010311",
+        "#3a5459",
+        "#1b0203",
+        "#03191b",
+        "#000208",
+        "#0d0102",
+        "#000000",
+        "#467e87"
        ]
       }
      ]
@@ -156825,6 +159033,102 @@
         0.1911,
         0.0764,
         0.0213
+       ]
+      }
+     ],
+     "variants": [
+      {
+       "name": "moss",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/456/moss.glb",
+        "byteLength": 927508,
+        "sha256": "4e6d4f48d68f956afe4da1e82e42155c6bef92da61858fd54c175c4a1c7b3688"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/456/moss.glb",
+        "byteLength": 12321968,
+        "sha256": "be1d5b4a8682aa67cb504936b18d11b93b6f0398d409bd4fb181e278e4eb16c5"
+       },
+       "palette": [
+        "#e4ae7d",
+        "#845130",
+        "#365530",
+        "#ca8e5b",
+        "#421003",
+        "#595f53",
+        "#918f8a",
+        "#9b500a",
+        "#75746f",
+        "#1c4970",
+        "#25301e",
+        "#310201",
+        "#0d3509",
+        "#051d54",
+        "#6c3a16",
+        "#f6de9c",
+        "#f5f5ef",
+        "#071a05",
+        "#463c39",
+        "#542707",
+        "#df940a",
+        "#406b9d",
+        "#b0b0aa",
+        "#a96d40",
+        "#200201",
+        "#010d01",
+        "#d4d4cd",
+        "#000222",
+        "#100100",
+        "#7d0f06",
+        "#000000",
+        "#54a2d5"
+       ]
+      },
+      {
+       "name": "weld-umber",
+       "body": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/variants/456/weld-umber.glb",
+        "byteLength": 927508,
+        "sha256": "6588910b3dfafa214fab2e719c19510a99bbb3a666125d77062e4381ab1c8700"
+       },
+       "hybrid": {
+        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/variants/456/weld-umber.glb",
+        "byteLength": 12368592,
+        "sha256": "b33697e9f58b91e20f7a926ae537a6b0c6af8dd16c2c7dd4f0214690ad58e882"
+       },
+       "palette": [
+        "#dea477",
+        "#9b633b",
+        "#250801",
+        "#c2844f",
+        "#380201",
+        "#573c25",
+        "#9c9383",
+        "#a1520b",
+        "#685b46",
+        "#20496d",
+        "#552805",
+        "#051d55",
+        "#1a0200",
+        "#371904",
+        "#794725",
+        "#f3cf8a",
+        "#e4dbc3",
+        "#0d0100",
+        "#000222",
+        "#773306",
+        "#df9509",
+        "#476d9b",
+        "#bfb5a9",
+        "#7f7667",
+        "#036dbb",
+        "#3f2b18",
+        "#faf6e5",
+        "#050000",
+        "#006b02",
+        "#600a02",
+        "#000000",
+        "#62a8d6"
        ]
       }
      ]

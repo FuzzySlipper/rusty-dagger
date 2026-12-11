@@ -135,12 +135,19 @@ internal sealed record DaggerfallSplatPeople(IReadOnlyDictionary<string, Daggerf
 /// pelvis fit of each clip it plays to its legs, by clip, the colours of its own paint a pixel finish may snap to, its
 /// long skirt, or null, its eyes (the splat group its eye Gaussians are in, and its lids' colour), which blink, or null,
 /// its hybrid body, or null: the same splats on the same rig over a skinned base mesh (`extras.splatBaseMesh`) that
-/// fills what they leave open and casts the shadow, and the boxes on its joints it is hit by where it is drawn, either
-/// body, or null to be hit as its actor's box.
+/// fills what they leave open and casts the shadow, the boxes on its joints it is hit by where it is drawn, either
+/// body, or null to be hit as its actor's box, and its colour variants, which its walkers wear by their seed beside it.
 /// </summary>
 internal sealed record DaggerfallSplatPerson(string Name, int? Archive, DaggerfallArtFile Body, IReadOnlyDictionary<string, DaggerfallSplatClipFit> Fits,
     IReadOnlyList<Color> Palette, SplatSkirt? Skirt = null, SplatEyes? Eyes = null, DaggerfallArtFile? Hybrid = null,
-    IReadOnlyList<DaggerfallSplatHitBox>? HitBody = null);
+    IReadOnlyList<DaggerfallSplatHitBox>? HitBody = null, IReadOnlyList<DaggerfallSplatVariant>? Variants = null);
+
+/// <summary>
+/// One colour variant of a gsplat character (rusty-dagger #11269): its body with a garment or two recoloured, the same
+/// splats on the same rig in the same order (its eyes, skirt, fits and hit boxes are the character's), its hybrid body
+/// made the same way where the character has one, and the colours of its own paint a pixel finish may snap to.
+/// </summary>
+internal sealed record DaggerfallSplatVariant(string Name, DaggerfallArtFile Body, DaggerfallArtFile? Hybrid, IReadOnlyList<Color> Palette);
 
 /// <summary>
 /// A clip's pelvis fit: the top joint's translation t becomes (<paramref name="Scale"/> t.x, <paramref name="Lift"/> +
@@ -1112,18 +1119,25 @@ internal sealed class DaggerfallArtReplacements
                 int? archive = character.Value.TryGetProperty("archive", out JsonElement archiveEl) && archiveEl.ValueKind != JsonValueKind.Null
                     ? archiveEl.GetInt32()
                     : null;
+                DaggerfallArtFile? hybridBody = character.Value.TryGetProperty("hybrid", out JsonElement hybrid) ? File(hybrid, $"Splat person {character.Name}'s hybrid body") : null;
                 DaggerfallSplatPerson person = new(character.Value.GetProperty("name").GetString()!, archive,
                     File(character.Value.GetProperty("body"), $"Splat person {character.Name}'s body"),
                     character.Value.GetProperty("fits").EnumerateObject().ToDictionary(fit => fit.Name, fit => new DaggerfallSplatClipFit(
                         fit.Value.GetProperty("k").GetSingle(), fit.Value.GetProperty("A").GetSingle(),
                         fit.Value.TryGetProperty("speed", out JsonElement speed) ? speed.GetSingle() : null), StringComparer.Ordinal),
-                    [.. character.Value.GetProperty("palette").EnumerateArray().Select(colour => Color.FromSrgbHex(
-                        int.Parse(colour.GetString()!.TrimStart('#'), System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture), 1F))],
-                    Skirt(character.Name, character.Value), Eyes(character.Name, character.Value),
-                    character.Value.TryGetProperty("hybrid", out JsonElement hybrid) ? File(hybrid, $"Splat person {character.Name}'s hybrid body") : null,
-                    HitBody($"splat person {character.Name}", character.Value));
-                if (person.Palette.Count is 0 or > 256)
-                    throw new InvalidOperationException($"Content pack '{packId}' gives splat person {character.Name} {person.Palette.Count} palette colours, not 1 to 256.");
+                    Palette(character.Name, character.Value), Skirt(character.Name, character.Value), Eyes(character.Name, character.Value), hybridBody,
+                    HitBody($"splat person {character.Name}", character.Value),
+                    character.Value.TryGetProperty("variants", out JsonElement variants) ? [.. variants.EnumerateArray().Select(variant =>
+                    {
+                        string name = variant.GetProperty("name").GetString()!, who = $"{character.Name}~{name}";
+                        // A variant is drawn wherever its character is, so it has a hybrid body exactly when the character does.
+                        DaggerfallArtFile? variantHybrid = variant.TryGetProperty("hybrid", out JsonElement drawn) ? File(drawn, $"Splat person {who}'s hybrid body") : null;
+                        if ((variantHybrid is null) != (hybridBody is null))
+                            throw new InvalidOperationException($"Content pack '{packId}' gives splat person {who} {(variantHybrid is null ? "no" : "a")} hybrid body, where {character.Name} has {(hybridBody is null ? "none" : "one")}.");
+                        return new DaggerfallSplatVariant(name, File(variant.GetProperty("body"), $"Splat person {who}'s body"), variantHybrid, Palette(who, variant));
+                    })] : null);
+                if (person.Variants?.GroupBy(variant => variant.Name).FirstOrDefault(named => named.Count() > 1) is { } twice)
+                    throw new InvalidOperationException($"Content pack '{packId}' gives splat person {character.Name} two variants named {twice.Key}.");
                 // Every clip a walker of it may play is fitted to its legs, a walk with the speed its stride travels.
                 foreach (string clip in (person.Skirt is null ? walks : skirtWalks).Concat(idles))
                 {
@@ -1145,6 +1159,16 @@ internal sealed class DaggerfallArtReplacements
                 throw new InvalidOperationException($"Content pack '{packId}' gives townsperson archive {shared.Key} to splat people {string.Join(" and ", shared.Select(character => character.Key))}.");
             return new(clips, walks, skirtWalks, idles, splats.GetProperty("joint").GetString()!,
                 splats.GetProperty("producer").GetString()!, splats.GetProperty("license").GetString()!, characters);
+
+            // The colours of a body's own paint a pixel finish may snap to: 1 to 256 of them.
+            Color[] Palette(string who, JsonElement body)
+            {
+                Color[] palette = [.. body.GetProperty("palette").EnumerateArray().Select(colour => Color.FromSrgbHex(
+                    int.Parse(colour.GetString()!.TrimStart('#'), System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture), 1F))];
+                return palette.Length is 0 or > 256
+                    ? throw new InvalidOperationException($"Content pack '{packId}' gives splat person {who} {palette.Length} palette colours, not 1 to 256.")
+                    : palette;
+            }
 
             // A set of clips walkers pick from: one at least, each a pack, none twice, and no clip both a walk and an idle.
             string[] Set(string name)

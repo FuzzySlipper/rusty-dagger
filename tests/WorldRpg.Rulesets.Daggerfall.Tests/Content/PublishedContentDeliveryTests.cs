@@ -1019,9 +1019,12 @@ public sealed class PublishedContentDeliveryTests
             .. new[] { "clouds", "sea", "window", "logo" }.Select(layer => section.GetProperty("titleScene").GetProperty(layer)),
             .. section.GetProperty("peopleRig").GetProperty("views").EnumerateObject()
                 .SelectMany(view => view.Value.GetProperty("pages").EnumerateArray().Prepend(view.Value.GetProperty("model"))),
-            // Each gsplat townsperson's body and hybrid body; their clips ship in the animations container.
-            .. section.GetProperty("splatPeople").GetProperty("characters").EnumerateObject().SelectMany(character =>
-                character.Value.TryGetProperty("hybrid", out JsonElement hybrid) ? [character.Value.GetProperty("body"), hybrid] : new[] { character.Value.GetProperty("body") }),
+            // Each gsplat townsperson's body and hybrid body, and its colour variants' (#11269); their clips ship in the
+            // animations container.
+            .. section.GetProperty("splatPeople").GetProperty("characters").EnumerateObject()
+                .SelectMany(character => character.Value.TryGetProperty("variants", out JsonElement variants)
+                    ? variants.EnumerateArray().Prepend(character.Value) : [character.Value])
+                .SelectMany(body => body.TryGetProperty("hybrid", out JsonElement hybrid) ? [body.GetProperty("body"), hybrid] : new[] { body.GetProperty("body") }),
             // Each splat enemy's body in every variant; they share the townspeople's clips.
             .. section.GetProperty("splatEnemies").GetProperty("characters").EnumerateObject()
                 .SelectMany(enemy => enemy.Value.GetProperty("bodies").EnumerateObject().Select(body => body.Value)),

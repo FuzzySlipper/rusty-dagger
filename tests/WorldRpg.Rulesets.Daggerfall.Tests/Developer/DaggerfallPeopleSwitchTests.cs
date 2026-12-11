@@ -207,6 +207,83 @@ public sealed class DaggerfallPeopleSwitchTests
         Assert.Equal([splats.Characters["385"].Hybrid!.Path, splats.Characters["385"].Body.Path], animation.OpenedPaths);
     }
 
+    /// <summary>Den #11269: a street shows one villager in its own colours and its colour variants, each walker in one by its seed.</summary>
+    [Fact]
+    public void Each_walker_wears_its_characters_own_colours_or_a_variant_by_its_seed_with_its_eyes_and_the_variants_palette()
+    {
+        AnimationRecorder animation = AnimationRecorder.Create();
+        DaggerfallSplatPeople splats = Art(characters => characters["385"]!["variants"] = Variants("385", "sage", "umber")).SplatPeople!;
+        animation.Clips = Clips(splats);
+        DaggerfallSplatPerson townsman = splats.Characters["385"];
+        Assert.Equal(["sage", "umber"], townsman.Variants!.Select(variant => variant.Name));
+        using ActorsState actors = new();
+        DaggerfallSplatPeopleTuning tuning = DaggerfallSplatPeopleTuning.Default with { OwnPalette = true, PixelGrid = 3 };
+        using DaggerfallPeopleSwitch people = new(null, splats, Shipped(), () => PartsRigsRecorder.Create().Service, () => animation.Service,
+            () => new ContentFake([]), WalkerSpeed, tuning, actors, Stage(actors), [385], _ => "npc-385", actor => (int)actor, () => true, _ => { });
+
+        // Forty walkers wear all three, each body opened once; a walker keeps the one its seed gives it.
+        Appearance[] shown = [.. Enumerable.Range(100, 40).Select(actor => people.Show((ulong)actor, actor, 1.7F, walking: true)!)];
+        Assert.Equal(new[] { townsman.Hybrid!.Path, townsman.Variants[0].Hybrid!.Path, townsman.Variants[1].Hybrid!.Path }.Order(),
+            animation.OpenedPaths.Order());
+        Assert.Equal(3, shown.Distinct().Count());
+        Assert.Same(shown[7], people.Show(107, 107, 1.7F, walking: true));
+        // Each finishes in its own body's palette (the variant's, snapped to by the pixel finish), and blinks as the character does.
+        Assert.True(new HashSet<Color> { townsman.Palette[0], townsman.Variants[0].Palette[0], townsman.Variants[1].Palette[0] }
+            .SetEquals(animation.Splats.Select(request => request.Palette.Span[0])));
+        Assert.All(Assert.IsType<SplatCrowd>(people.Crowd).Drawn, figure => Assert.Same(townsman.Eyes, figure.Eyes));
+    }
+
+    [Fact]
+    public void Spawn_stands_a_character_in_its_own_colours_then_each_variant_in_turn()
+    {
+        AnimationRecorder animation = AnimationRecorder.Create();
+        DaggerfallArtReplacements art = Art(characters => characters["385"]!["variants"] = Variants("385", "sage", "umber"));
+        animation.Clips = Clips(art.SplatPeople!);
+        using ActorsState actors = new();
+        actors.CreatePlayer(1, new Rusty.Engine.Entities.EntityTypeId("player"), new Rusty.Engine.Mechanics.StatsComponent(), "health");
+        foreach (long id in new long[] { 10, 11, 12 })
+        {
+            ActorState civilian = actors.CreateActor(id, new Rusty.Engine.Entities.EntityTypeId(DaggerfallActorKinds.Civilian),
+                new Rusty.Engine.Mechanics.StatsComponent(), new ActorPose(new WorldPoint(10F + id, 0F, 0F), 0F), "health");
+            civilian.Stats.AddTrack(Rusty.Engine.Mechanics.TrackId.Parse("health"), new Rusty.Engine.Mechanics.Track(new Rusty.Engine.Mechanics.Stat(1), 1));
+            civilian.Actor.Add(new WorldRpg.Kit.Ai.WanderMemoryComponent());
+        }
+        using DaggerfallPeopleSwitch people = new(null, art.SplatPeople, Shipped(), () => PartsRigsRecorder.Create().Service, () => animation.Service,
+            () => new ContentFake([]), WalkerSpeed, DaggerfallSplatPeopleTuning.Default, actors, Stage(actors), [], _ => null, _ => 0, () => true, _ => { });
+
+        var spawned = people.Spawn("385", 3);
+        Assert.True(spawned.Succeeded, spawned.Message);
+        Assert.EndsWith("and its 2 colour variants, until people.unstage.", spawned.Message);
+        DaggerfallSplatPerson townsman = art.SplatPeople!.Characters["385"];
+        Assert.Equal([townsman.Hybrid!.Path, townsman.Variants![0].Hybrid!.Path, townsman.Variants[1].Hybrid!.Path], animation.OpenedPaths);
+    }
+
+    [Fact]
+    public void A_variant_has_a_hybrid_body_exactly_when_its_character_does()
+    {
+        InvalidOperationException refused = Assert.Throws<InvalidOperationException>(() => Art(characters =>
+        {
+            System.Text.Json.Nodes.JsonArray variants = Variants("385", "sage");
+            variants[0]!.AsObject().Remove("hybrid");
+            characters["385"]!["variants"] = variants;
+        }));
+        Assert.Equal("Content pack 'daggerfall.art-replacements' gives splat person 385~sage no hybrid body, where 385 has one.", refused.Message);
+    }
+
+    /// <summary>Colour variants of character <paramref name="id"/> as splat-variants.py states them: a body, a hybrid body and a palette of one colour each.</summary>
+    private static System.Text.Json.Nodes.JsonArray Variants(string id, params string[] names) => [.. names.Select((name, at) => (System.Text.Json.Nodes.JsonNode)new System.Text.Json.Nodes.JsonObject
+    {
+        ["name"] = name,
+        ["body"] = Media($"variants/{id}/{name}.glb", at),
+        ["hybrid"] = Media($"hybrid/variants/{id}/{name}.glb", at),
+        ["palette"] = new System.Text.Json.Nodes.JsonArray($"#{0x10 + 0x20 * at:x2}2030"),
+    })];
+
+    private static System.Text.Json.Nodes.JsonObject Media(string path, int at) => new()
+    {
+        ["path"] = $"worldrpg/packs/daggerfall.art-replacements/media/splat-people/{path}", ["byteLength"] = 1, ["sha256"] = new string((char)('b' + at), 64),
+    };
+
     [Fact]
     public void A_walker_drawn_as_its_character_is_hit_by_its_boxes_on_its_joints_hybrid_or_plain_and_a_sprite_by_its_box()
     {
@@ -307,8 +384,9 @@ public sealed class DaggerfallPeopleSwitchTests
             civilian.Stats.AddTrack(Rusty.Engine.Mechanics.TrackId.Parse("health"), new Rusty.Engine.Mechanics.Track(new Rusty.Engine.Mechanics.Stat(1), 1));
             civilian.Actor.Add(new WorldRpg.Kit.Ai.WanderMemoryComponent());
         }
-        // These walkers wear no townsperson art, so the crowd draws them as their sprites.
-        using DaggerfallPeopleSwitch people = new(null, Art().SplatPeople, Shipped(), () => PartsRigsRecorder.Create().Service, () => animation.Service,
+        // These walkers wear no townsperson art, so the crowd draws them as their sprites. 454 has no colour variants
+        // here, so every walker it stands is the one character (a spawn's variants have their own test).
+        using DaggerfallPeopleSwitch people = new(null, Art(characters => characters["454"]!.AsObject().Remove("variants")).SplatPeople, Shipped(), () => PartsRigsRecorder.Create().Service, () => animation.Service,
             () => new ContentFake([]), WalkerSpeed, DaggerfallSplatPeopleTuning.Default, actors, Stage(actors), [], _ => null, _ => 0, () => true, _ => { });
 
         var spawned = people.Spawn("454", 2);
