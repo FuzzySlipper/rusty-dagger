@@ -379,3 +379,4 @@
 554 town-witch-finder-female | Witch-finder (female)
 555 town-reveller-male | Festival reveller (male)
 556 town-reveller-female | Festival reveller (female)
+557 town-house-knight-male | House knight (male)
