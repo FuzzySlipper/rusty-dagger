@@ -3,7 +3,9 @@
 
 Takes the ready townspeople (local/art/generated/people/dagger-characters/ready.json: 09-game approved by Patch, named for the
 classic archive they draw, each with the Engine's skinned-splat GLB on the 22 Mixamo body bones and its fit to every clip in
-PACKS; the fighters are splat-enemies.py's) and writes:
+PACKS; the fighters are splat-enemies.py's), and the cast walkers: ready npc-NNN characters no classic art depicts (the
+party hires and the town characters a board condition brings out, rusty-dagger #11518), which draw where content names
+them as an actor's look. Name a cast walker once on the command line; later runs keep every one the section holds. It writes:
 
   content/worldrpg/packs/daggerfall.art-replacements/media/splat-people/ID.glb
       each character's skinned-splat GLB, as Asset Studio's splat suite wrote it; art never lives in Git, so these ship through the
@@ -31,18 +33,18 @@ skirt) and stands in one of IDLES, picked by its seed in the game.
 
 It states artReplacements.splatPeople in payload.json: the clips by their path in the container, the three sets, the joint the fits move (the top
 joint, Hips), and per character its name, the classic townsperson archive it draws (each walker wearing that art draws
-as it), its body, the pelvis fit of each clip it plays (k and A: Hips at (k x, A + k y, k z)) with the speed a fitted
+as it; a cast walker states none), its body, the pelvis fit of each clip it plays (k and A: Hips at (k x, A + k y, k z)) with the speed a fitted
 walk travels, and its palette: PALETTE sRGB colours k-means picks from its own Gaussians, weighted by opacity, which a
 pixel finish can snap its blocks to. A character with a long skirt on joints of its own (its GLB's asset.extras.skirt,
-from the splat suite's skirt_bones.py rig) states its skirt: two tiers as the cloth sheet's columns, rows, rest grid and
-bone columns, one tier as the ring's joints, directions, pivots and reach by height. A character whose eyes the splat suite
+from the splat suite's skirt_bones.py rig) states its skirt: two tiers as the cloth sheet's columns, rows, rest grid,
+bone columns and mode (bell, slit or cloak: how it meets at the front), one tier as the ring's joints, directions, pivots and reach by height. A character whose eyes the splat suite
 marked (its GLB's asset.extras.eyes: the _GROUP its eye Gaussians are in and its lids' sRGB colour) states its eyes,
 which blink in the game; one without is named as it runs, and its walkers don't blink. Each states the boxes it is hit by
 (splat_hit_body.py), which its hybrid body, on the same rig, shares. Each body gets the hand joints recorded for it
 moved to the wrist, and one whose hand joint is far past its wrist stops the run (hand_wrist.py, rusty-dagger
 #11382). Rerun it when `studio splat` marks another character ready, refits one or marks its eyes.
 
-    authoring/tools/people/splat-people.py [--characters DIR] [--clips DIR]
+    authoring/tools/people/splat-people.py [--characters DIR] [--clips DIR] [CAST_ID...]
 """
 import argparse
 import hashlib
@@ -244,7 +246,7 @@ def skirt(body):
     if rest.get('tiers') == 2:
         return {'tiers': 2, 'hips': rest['hips'], 'legs': legs, 'centre': rounded(rest['centre']),
                 'columns': rest['nu'], 'rows': rest['nv'], 'grid': [rounded(point) for column in rest['grid0'] for point in column],
-                'boneColumns': rest['bone_cols'], 'upper': rest['joints'][0::2], 'lower': rest['joints'][1::2], 'slit': rest['mode'] == 'slit'}
+                'boneColumns': rest['bone_cols'], 'upper': rest['joints'][0::2], 'lower': rest['joints'][1::2], 'mode': rest['mode']}
     return {'tiers': 1, 'hips': rest['hips'], 'legs': legs, 'centre': rounded(rest['centre']), 'top': round(rest['top'], 6),
             'hem': round(rest['hem'], 6), 'joints': rest['joints'], 'theta': rounded(rest['theta']),
             'pivots': [rounded(point) for point in rest['pivots']], 'heights': rounded(rest['ys']), 'reach': [rounded(column) for column in rest['rad']]}
@@ -311,11 +313,20 @@ def main():
     parser.add_argument('--characters', type=Path, default=os.environ.get('DAGGER_CHAR_ROOT') or CHARACTERS,
                         help="character stage root containing ready.json")
     parser.add_argument('--clips', type=Path, default=CLIPS, help="the PINOC Mixamo exports PACKS names, looped and cleaned")
+    parser.add_argument('cast', nargs='*', help='ready npc-NNN walkers to add as cast walkers, drawn by look (kept on later runs)')
     args = parser.parse_args()
     every = json.loads((args.characters / 'ready.json').read_text())['ready']
-    # A townsperson is named for the classic archive it draws (ARCHIVE or ARCHIVE-VARIANT); the fighters (npc-NNN, creature-NNN)
-    # are splat-enemies.py's, and a static NPC (the splat suite's static-npc: its own idle and look clips, no Mixamo fit) is not a walker.
-    ready_list = [r for r in every if r['id'][0].isdigit() and not r.get('static')]
+    payload_path = PACK / 'payload.json'
+    payload = json.loads(payload_path.read_text())
+    before = payload['artReplacements'].get('splatPeople', {}).get('characters', {})
+    # A townsperson is named for the classic archive it draws (ARCHIVE or ARCHIVE-VARIANT); a cast walker is a ready character
+    # the section holds without one, or one named here; the other fighters (npc-NNN, creature-NNN) are splat-enemies.py's, and a
+    # static NPC (the splat suite's static-npc: its own idle and look clips, no Mixamo fit) is not a walker.
+    ready_ids = {r['id'] for r in every}
+    if unready := sorted(set(args.cast) - ready_ids):
+        raise SystemExit(f'{", ".join(unready)} not in ready.json')
+    cast = set(args.cast) | {cid for cid, character in before.items() if cid in ready_ids and character.get('archive') is None}
+    ready_list = [r for r in every if (r['id'][0].isdigit() or r['id'] in cast) and not r.get('static')]
     extra = mixamo_joints(every, args.characters)
     bodies, fits, skirts = {}, {}, {}
     for ready in ready_list:
@@ -338,10 +349,7 @@ def main():
     for name, file in PACKS.items():
         clip_pack(args.clips / file, name, ANIMATIONS / CLIP_FOLDER / f'{name}.glb', extra)
         clips[name] = entry(ANIMATIONS / CLIP_FOLDER / f'{name}.glb', ANIMATIONS)
-    payload_path = PACK / 'payload.json'
-    payload = json.loads(payload_path.read_text())
     # An entry this does not write (the 381 bench) stays as it is, and a character keeps the hybrid body splat-hybrids.py gave it.
-    before = payload['artReplacements'].get('splatPeople', {}).get('characters', {})
     written = {ready['id'] for ready in ready_list}
     characters = {cid: character for cid, character in before.items() if cid not in written}
     for ready in ready_list:
@@ -351,12 +359,12 @@ def main():
         walks = SKIRT_WALKS if skirts[cid] else WALKS
         characters[cid] = {
             'name': ready['name'],
-            'archive': int(cid.split('-')[0]),  # the stage names a character ARCHIVE or ARCHIVE-VARIANT
+            # the stage names a townsperson ARCHIVE or ARCHIVE-VARIANT, and a cast walker by its look
+            'archive': None if cid in cast else int(cid.split('-')[0]),
             'body': entry(MEDIA / f'{cid}.glb'),
             'fits': {name: {'k': fit[name]['k'], 'A': fit[name]['A']} | ({'speed': round(fit[name]['fitted']['speed_m_s'], 4)} if name in walks else {})
                      for name in walks + IDLES},
             'palette': palette(MEDIA / f'{cid}.glb'),
-            'hitBody': hit_body.fit(MEDIA / f'{cid}.glb'),
         }
         if skirts[cid]:
             characters[cid]['skirt'] = skirts[cid]
@@ -364,6 +372,7 @@ def main():
             characters[cid]['eyes'] = marked
         if 'hybrid' in before.get(cid, {}):
             characters[cid]['hybrid'] = before[cid]['hybrid']
+        characters[cid]['hitBody'] = hit_body.fit(MEDIA / f'{cid}.glb')
     payload['artReplacements']['splatPeople'] = {
         'clips': clips, 'walks': list(WALKS), 'skirtWalks': list(SKIRT_WALKS), 'idles': list(IDLES), 'joint': TOP_JOINT,
         'producer': 'PINOC (Viggle): library and generated motions, Mixamo rig', 'license': 'PINOC clip',

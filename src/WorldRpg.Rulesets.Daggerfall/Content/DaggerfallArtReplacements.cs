@@ -1188,7 +1188,7 @@ internal sealed class DaggerfallArtReplacements
                     {
                         2 => new SplatClothSkirt(hips, pushers, centre, skirt.GetProperty("columns").GetInt32(), skirt.GetProperty("rows").GetInt32(),
                             Points(skirt.GetProperty("grid")), [.. skirt.GetProperty("boneColumns").EnumerateArray().Select(column => column.GetInt32())],
-                            Names(skirt.GetProperty("upper")), Names(skirt.GetProperty("lower")), skirt.GetProperty("slit").GetBoolean()),
+                            Names(skirt.GetProperty("upper")), Names(skirt.GetProperty("lower")), ClothMode(skirt)),
                         1 => new SplatRingSkirt(hips, pushers, centre, skirt.GetProperty("top").GetSingle(), skirt.GetProperty("hem").GetSingle(),
                             Names(skirt.GetProperty("joints")), Floats(skirt.GetProperty("theta")), Points(skirt.GetProperty("pivots")),
                             Floats(skirt.GetProperty("heights")), [.. skirt.GetProperty("reach").EnumerateArray().Select(Floats)]),
@@ -1306,7 +1306,7 @@ internal sealed class DaggerfallArtReplacements
                         [.. skirt.GetProperty("boneColumns").EnumerateArray().Select(v => v.GetInt32())],
                         [.. skirt.GetProperty("upper").EnumerateArray().Select(v => v.GetString()!)],
                         [.. skirt.GetProperty("lower").EnumerateArray().Select(v => v.GetString()!)],
-                        skirt.GetProperty("slit").GetBoolean()),
+                        ClothMode(skirt)),
                     1 => new SplatRingSkirt(hips, pushers, centre, skirt.GetProperty("top").GetSingle(), skirt.GetProperty("hem").GetSingle(),
                         [.. skirt.GetProperty("joints").EnumerateArray().Select(v => v.GetString()!)],
                         [.. skirt.GetProperty("theta").EnumerateArray().Select(v => v.GetSingle())],
@@ -1319,6 +1319,15 @@ internal sealed class DaggerfallArtReplacements
                 return rest;
             }
         }
+
+        // How a two-tier skirt's sheet meets itself at the front, in the rig's word for it.
+        SplatClothMode ClothMode(JsonElement skirt) => skirt.GetProperty("mode").GetString() switch
+        {
+            "bell" => SplatClothMode.Bell,
+            "slit" => SplatClothMode.Slit,
+            "cloak" => SplatClothMode.Cloak,
+            var mode => throw new InvalidOperationException($"Content pack '{packId}' states a cloth skirt of mode '{mode}', not bell, slit or cloak."),
+        };
 
         DaggerfallArtWorldImage? World(JsonElement owner, string mediaId)
         {

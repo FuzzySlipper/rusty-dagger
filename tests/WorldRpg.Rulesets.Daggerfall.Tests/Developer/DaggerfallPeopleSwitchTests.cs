@@ -567,20 +567,30 @@ public sealed class DaggerfallPeopleSwitchTests
     }
 
     [Fact]
-    public void The_art_set_states_the_six_long_skirts_on_their_joints_each_walking_the_skirt_walks()
+    public void The_art_set_states_the_ten_long_skirts_on_their_joints_each_walking_the_skirt_walks()
     {
         DaggerfallSplatPeople splats = Art().SplatPeople!;
         Assert.Equal(["gentle", "stroll-gentle"], splats.SkirtWalks);
-        Assert.Equal(["395", "397-B", "398", "452-B", "453", "456"], splats.Characters.Where(person => person.Value.Skirt is not null).Select(person => person.Key).Order(StringComparer.Ordinal));
+        Assert.Equal(["395", "397-B", "398", "452-B", "453", "456", "npc-552", "npc-553", "npc-554", "npc-556"],
+            splats.Characters.Where(person => person.Value.Skirt is not null).Select(person => person.Key).Order(StringComparer.Ordinal));
         // 395's wrap hangs on one tier, a ring of 8; the rest on two, a 16 x 7 sheet with a column of joints on every other.
         SplatRingSkirt ring = Assert.IsType<SplatRingSkirt>(splats.Characters["395"].Skirt);
         Assert.Equal((8, 16), (ring.Joints.Count, ring.Heights.Count));
         foreach (string id in new[] { "397-B", "398", "452-B", "453", "456" })
         {
             SplatClothSkirt cloth = Assert.IsType<SplatClothSkirt>(splats.Characters[id].Skirt);
-            Assert.Equal((16, 7, 112, false), (cloth.Columns, cloth.Rows, cloth.Grid.Count, cloth.Slit));
+            Assert.Equal((16, 7, 112, SplatClothMode.Bell), (cloth.Columns, cloth.Rows, cloth.Grid.Count, cloth.Mode));
             Assert.Equal([0, 2, 4, 6, 8, 10, 12, 14], cloth.BoneColumns);
             Assert.Equal(("Skirt0_U", "Skirt7_L", "mixamorig:Hips", "mixamorig:LeftUpLeg"), (cloth.Upper[0], cloth.Lower[^1], cloth.Hips, cloth.Legs.LeftUpLeg));
+        }
+        // The cast walkers' long coats and skirts hang on six columns of joints; 553's open coat is a cloak's open sheet.
+        foreach ((string id, int columns, SplatClothMode mode) in new[] { ("npc-552", 12, SplatClothMode.Bell), ("npc-553", 11, SplatClothMode.Cloak),
+                     ("npc-554", 12, SplatClothMode.Bell), ("npc-556", 12, SplatClothMode.Bell) })
+        {
+            SplatClothSkirt cloth = Assert.IsType<SplatClothSkirt>(splats.Characters[id].Skirt);
+            Assert.Equal((columns, 7, columns * 7, mode), (cloth.Columns, cloth.Rows, cloth.Grid.Count, cloth.Mode));
+            Assert.Equal([0, 2, 4, 6, 8, 10], cloth.BoneColumns);
+            Assert.Equal(("Skirt0_U", "Skirt5_L"), (cloth.Upper[0], cloth.Lower[^1]));
         }
         // Their walks are softer, shorter in the stride and slower than the walkers' pace.
         Assert.All(splats.Characters.Values.Where(person => person.Skirt is not null), person => Assert.All(splats.SkirtWalks, clip =>

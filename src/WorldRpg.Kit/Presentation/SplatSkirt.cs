@@ -25,11 +25,11 @@ public abstract record SplatSkirt(string Hips, SplatSkirtLegs Legs, Vector2 Cent
 /// A skirt on two tiers of joints, driven by a cloth sheet: <paramref name="Columns"/> columns round the skirt, from the
 /// front (+z) round through +x, of <paramref name="Rows"/> points from the hips to the hem (<paramref name="Grid"/>, column
 /// by column, top first). Bone column i of the sheet is <paramref name="BoneColumns"/>[i]: its upper joint hangs at the
-/// top of that column and its lower joint at row <see cref="KneeRow"/>, the knee of the cloth. A slit skirt parts at the
-/// front below the hips.
+/// top of that column and its lower joint at row <see cref="KneeRow"/>, the knee of the cloth. <paramref name="Mode"/> says
+/// whether the sheet closes round the front.
 /// </summary>
 public sealed record SplatClothSkirt(string Hips, SplatSkirtLegs Legs, Vector2 Centre, int Columns, int Rows, IReadOnlyList<Vector3> Grid,
-    IReadOnlyList<int> BoneColumns, IReadOnlyList<string> Upper, IReadOnlyList<string> Lower, bool Slit) : SplatSkirt(Hips, Legs, Centre)
+    IReadOnlyList<int> BoneColumns, IReadOnlyList<string> Upper, IReadOnlyList<string> Lower, SplatClothMode Mode) : SplatSkirt(Hips, Legs, Centre)
 {
     /// <summary>The row the lower joints hang at.</summary>
     public int KneeRow => Rows / 2;
@@ -43,6 +43,17 @@ public sealed record SplatClothSkirt(string Hips, SplatSkirtLegs Legs, Vector2 C
                 $"this one has {Columns} x {Rows}, {Grid.Count} points and {BoneColumns.Count} bone columns for {Upper.Count} upper and {Lower.Count} lower joints.");
         return this;
     }
+}
+
+/// <summary>How a cloth sheet's last column meets its first, at the front, as the splat suite's <c>skirt_bones.py</c> rigged it.</summary>
+public enum SplatClothMode
+{
+    /// <summary>Closed all round, a bell.</summary>
+    Bell,
+    /// <summary>Parted at the front below the hips, a wrap skirt.</summary>
+    Slit,
+    /// <summary>An open sheet over its own arc that never meets at the front: a cloak or an open coat behind the legs.</summary>
+    Cloak,
 }
 
 /// <summary>
@@ -239,8 +250,9 @@ internal sealed class ClothLayout
                 if (j + 1 < nv) Edge(k, j, k, j + 1, Warp);
                 if (j + 2 < nv) Edge(k, j, k, j + 2, WarpBend);
                 int next = (k + 1) % nu;
-                // A slit skirt's two front columns hold together only at the hips.
-                if (!(skirt.Slit && k == nu - 1 && j >= 2))
+                // A slit skirt's two front columns hold together only at the hips, and a cloak's never.
+                bool slit = skirt.Mode == SplatClothMode.Slit, cloak = skirt.Mode == SplatClothMode.Cloak;
+                if (!(slit && k == nu - 1 && j >= 2) && !(cloak && k == nu - 1))
                 {
                     Edge(k, j, next, j, Weft);
                     if (j + 1 < nv)
@@ -249,7 +261,7 @@ internal sealed class ClothLayout
                         Edge(next, j, k, j + 1, Shear);
                     }
                 }
-                if (!(skirt.Slit && (k == nu - 2 || k == nu - 1) && j >= 2)) Edge(k, j, (k + 2) % nu, j, WeftBend);
+                if (!(slit && (k == nu - 2 || k == nu - 1) && j >= 2) && !(cloak && k >= nu - 2)) Edge(k, j, (k + 2) % nu, j, WeftBend);
             }
         // The top row rides the hips: its points have no weight in the sheet.
         Edges = [.. edges.Select(edge => new ClothEdge(edge.A, edge.B, edge.Length, edge.Compliance, edge.A % nv == 0 ? 0 : 1, edge.B % nv == 0 ? 0 : 1))];

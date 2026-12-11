@@ -66,6 +66,29 @@ public sealed class SplatSkirtTests
     }
 
     [Fact]
+    public void A_cloaks_two_front_edges_are_not_tied_so_a_knee_pushing_one_leaves_the_other_hanging()
+    {
+        // The left knee swings forward into the front column (0); the last column (15) hangs just to its right.
+        float Dragged(SplatClothMode mode)
+        {
+            (AnimationJointInfo[] joints, JointPose[] rest) = ClothRig(out SplatClothSkirt skirt, mode);
+            SplatClothSheet sheet = (SplatClothSheet)SplatSkirtRig.Resolve(skirt, joints, rest).Sheet();
+            sheet.Step(0, rest);
+            Vector3[] stride = [.. RestLegs];
+            stride[1] = new(.09F, .6F, .35F);
+            stride[2] = new(.09F, .2F, .5F);
+            for (int step = 1; step <= 60; step++)
+                sheet.Step(Step, Posed(rest, HipsAt, [.. RestLegs.Zip(stride, (from, to) => Vector3.Lerp(from, to, MathF.Min(step / 30F, 1)))]));
+            int hem = (skirt.Columns - 1) * skirt.Rows + skirt.Rows - 1;
+            return Vector3.Distance(skirt.Grid[hem], sheet.Points[hem]);
+        }
+
+        // A bell's front holds together, so the push drags the last column along; a cloak's sheet is open there.
+        float bell = Dragged(SplatClothMode.Bell), cloak = Dragged(SplatClothMode.Cloak);
+        Assert.True(cloak < bell / 2, $"the cloak's last column is dragged {cloak} m, the bell's {bell} m");
+    }
+
+    [Fact]
     public void A_long_pause_hangs_the_cloth_at_rest_about_the_hips_again()
     {
         (AnimationJointInfo[] joints, JointPose[] rest) = ClothRig(out SplatClothSkirt skirt);
@@ -119,8 +142,8 @@ public sealed class SplatSkirtTests
         Assert.Throws<ArgumentException>(() => SplatSkirtRig.Resolve(skirt with { Grid = [.. skirt.Grid.Skip(1)] }, joints, rest));
     }
 
-    /// <summary>A cone of cloth 16 columns round and 7 rows down, 25 cm out at the hips and 30 at the hem, a bone column on every other.</summary>
-    private static (AnimationJointInfo[], JointPose[]) ClothRig(out SplatClothSkirt skirt)
+    /// <summary>A cone of cloth 16 columns round and 7 rows down, 25 cm out at the hips and 30 at the hem, a bone column on every other, meeting at the front as <paramref name="mode"/> says.</summary>
+    private static (AnimationJointInfo[], JointPose[]) ClothRig(out SplatClothSkirt skirt, SplatClothMode mode = SplatClothMode.Bell)
     {
         const int columns = 16, rows = 7;
         List<Vector3> grid = [];
@@ -132,7 +155,7 @@ public sealed class SplatSkirtTests
             }
         int[] bones = [0, 2, 4, 6, 8, 10, 12, 14];
         string[] upper = [.. bones.Select((_, i) => $"Skirt{i}_U")], lower = [.. bones.Select((_, i) => $"Skirt{i}_L")];
-        skirt = new("Hips", Legs, Vector2.Zero, columns, rows, grid, bones, upper, lower, Slit: false);
+        skirt = new("Hips", Legs, Vector2.Zero, columns, rows, grid, bones, upper, lower, mode);
         List<(string Name, Vector3 At)> named = [.. Body()];
         for (int i = 0; i < bones.Length; i++)
         {
