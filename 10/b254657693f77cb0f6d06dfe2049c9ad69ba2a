@@ -1,0 +1,18 @@
+scripts/route.py main: FAILED (product): scripts/verify.sh failed
+rusty-dagger verify at 10b254657693f77cb0f6d06dfe2049c9ad69ba2a FAILED in 23.1 min
+verify on den-k8, 23.1 min, FAIL: /home/agent/dev/rusty-dagger/local/build/route/main-10b254657693-20261212T010002/verify.log
+    lane: run 4fd0480794dd0c52b1bae2bd8007b3dd of verify on den-k8 at 10b254657693f77cb0f6d06dfe2049c9ad69ba2a (0 s)
+    lane: tooling took 10 s, peak memory 39 MiB
+    skipped authoring/tools/paper-doll tests: local/art/reference/items is absent; run `dotnet run --project src/Daggerfall.Source.Tool -- export-items`
+    Passed!  - Failed:     0, Passed:    12, Skipped:     0, Total:    12, Duration: 408 ms - WorldRpg.Architecture.Tests.dll (net10.0)
+    Passed!  - Failed:     0, Passed:   542, Skipped:     0, Total:   542, Duration: 13 m 33 s - Daggerfall.Import.Tests.dll (net10.0)
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.SiteTransitionSessionTests.A_Charing_house_is_entered_by_its_door_and_left_by_its_exit_between_profiles_that_share_a_geographic_site [5 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallAlterationEffectsTests.Destroyed_shield_item_source_removes_its_rule_and_malformed_saved_pool_is_refused [3 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallAlterationEffectsTests.Shield_does_not_spend_on_dead_targets_and_exact_depletion_removes_it_without_health_loss [1 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.PromotedClassicCastIntegrationTests.Shared_fallback_cast_individuals_and_generic_occupant_select_distinct_refreshed_and_splat_visuals [358 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallAlterationEffectsTests.Shield_cast_partial_damage_restore_topup_depletion_and_expiry_use_one_canonical_application [3 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.SpatialMovementSessionTests.Grounded_spawns_use_engine_floor_hits_while_flying_markers_keep_their_height [2 s]
+    Failed!  - Failed:     6, Passed:  1377, Skipped:     2, Total:  1385, Duration: 6 m 16 s - WorldRpg.Rulesets.Daggerfall.Tests.dll (net10.0)
+    lane: verify took 1303 s, peak memory 20260 MiB
+    lane: verify failed (exit 4)
+    lane: verify stopped: test host 678560 held 21 GiB, past the 20 GiB ceiling; running: WorldRpg.Rulesets.Daggerfall.Tests.BundleChoiceSessionTests.A_remembered_game_that_no_longer_composes_is_explained_on_the_title_screen_after_start_and_attach WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallPopulationSessionTests.Seeded_townspeople_materialize_content_archetype_stats_and_persist_wounded_sparse_diff_with_zero_untouched_bytes WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallReferenceCatalogTests.Rejects_a_pack_whose_catalogs_do_not_hold_together WorldRpg.Rulesets.Daggerfall.Tests.HouseholdGrudgePersistenceAndDecayTests.Great_house_and_royal_dynasty_standings_persist_past_word_spread_expiry_and_save_load_while_preserving_courier_arrival WorldRpg.Rulesets.Daggerfall.Tests.NormalizedMediaValidationTests.Normalized_media_parses_an_imported_preferred_rest_state_and_rejects_unknown_presentation_states WorldRpg.Rulesets.Daggerfall.Tests.PublishedContentDeliveryTests.Reads_a_published_artifact_by_name_from_admitted_content WorldRpg.Rulesets.Daggerfall.Tests.QuestDestinationCoverageTests.Every_destination_the_quest_corpora_can_select_resolves_with_the_markers_it_was_selected_for WorldRpg.Rulesets.Daggerfall.Tests.SpatialMovementSessionTests.Grounded_spawns_use_engine_floor_hits_while_flying_markers_keep_their_height; stacks den-k8:/home/agent/.local/state/den-build/rusty-dagger/outputs/4fd0480794dd0c52b1bae2bd8007b3dd/verify.ceiling.stacks
