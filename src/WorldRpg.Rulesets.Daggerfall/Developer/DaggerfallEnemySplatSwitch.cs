@@ -15,7 +15,7 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <c>cards-core</c>, <c>hybrid</c>: the splats over a skinned base mesh), classic sprite fallback (<c>enemies.splat off</c>),
 /// and developer clip inspection. They draw their hybrid bodies where they have one while the tuning's
 /// <c>splatPeople.hybrid</c> says so, and their gaussians otherwise or where that body will not open, in the tuning's look for each. Each drawn one is hit
-/// by the boxes on its joints where its skeleton was drawn (<see cref="Posed"/>); a sprite keeps its actor's box. With
+/// by the boxes on its joints where its skeleton was drawn (<see cref="Posed"/>), stood where <paramref name="standing"/> says its actor stands now; a sprite keeps its actor's box. With
 /// <paramref name="falls"/>, one with a hit body falls as a ragdoll built on its own skeleton when it dies, and lies as it
 /// came to rest, which its corpse saves (<see cref="LaySave"/>, <see cref="Lie"/>); one without plays its death clip. A hurt
 /// one with a hit body rests while its body springs away from the side the blow came from, as
@@ -35,7 +35,8 @@ internal sealed class DaggerfallEnemySplatSwitch(
     Func<long, bool>? rested = null,
     SplatHitTuning? hitReactions = null,
     Func<bool>? modest = null,
-    Func<int, bool>? spectral = null)
+    Func<int, bool>? spectral = null,
+    Func<long, Vector3?>? standing = null)
     : IEnemySplatCrowd, IPosedActorBodies, IDisposable, IDeveloperEnemySplatCommands
 {
     private static readonly Transform Unplaced = new(Vector3.Zero, Quaternion.Identity, Vector3.One);
@@ -127,7 +128,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
     private EnemySplatCrowd Crowd()
     {
         if (crowd is not null) return crowd;
-        crowd = new(animation, falls) { Hits = hits };
+        crowd = new(animation, falls, standing) { Hits = hits };
         foreach ((long actor, SplatLay lay) in lays) crowd.Lie(actor, lay);
         lays.Clear();
         return crowd;

@@ -131,7 +131,8 @@ public sealed record EnemySplatFigure(
 /// <see cref="Modest"/>, each figure with a <see cref="EnemySplatFigure.Modesty"/> is drawn covered, from the snapshot that
 /// first shows it, and one already shown is covered or bared again at the next snapshot after the switch changes.
 /// </summary>
-public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? falls = null) : IDisposable, IPosedActorBodies
+/// <param name="standing">Where an actor's feet are now, which its drawn body moves with (<see cref="Posed"/>); null for one not standing anywhere.</param>
+public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? falls = null, Func<long, Vector3?>? standing = null) : IDisposable, IPosedActorBodies
 {
     private readonly Dictionary<ulong, EnemyInstance> shown = [];
     private readonly HashSet<ulong> seen = [];
@@ -200,6 +201,7 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
         Cover(entry);
         drawnAs[actor] = id;
         entry.Actor = actor;
+        entry.Standing = standing?.Invoke(actor);
         entry.Dead = defeated;
         (string wantedClip, bool loop, float speed, uint seq) = SelectPlayback(figure, actor, activity, defeated);
         entry.WantedClip = wantedClip;
@@ -271,6 +273,8 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
         seconds = 0;
         foreach (EnemyInstance entry in shown.Values)
         {
+            // The snapshot just accepted is the one the Engine reads back next.
+            entry.Stood = entry.Standing;
             // A creature whose strike or flinch falls back to its rest clip plays that clip once, then must loop it again.
             bool changed = entry.PlayedClip != entry.WantedClip || entry.PlayedLoop != entry.WantedLoop
                 || (!entry.WantedLoop && entry.PlayedSequence != entry.WantedSequence);
@@ -568,16 +572,20 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
     }
 
     /// <summary>
-    /// The enemy's hit body where the Engine last drew its skeleton: each box on its joint, scaled as the joint draws.
-    /// Null for an enemy not drawn as a splat, one whose figure has no hit body, or one not yet posed.
+    /// The enemy's hit body where the Engine last drew its skeleton: each box on its joint, scaled as the joint draws, moved
+    /// as far as the enemy has moved since that draw. Null for an enemy not drawn as a splat, one whose figure has no hit
+    /// body, or one not yet posed.
     /// </summary>
     public PosedActorBody? Posed(long actor)
     {
         if (disposed || !drawnAs.TryGetValue(actor, out ulong id) || !shown.TryGetValue(id, out EnemyInstance? entry)
             || entry.Figure.HitBody is not { Count: > 0 } boxes) return null;
-        if (posed.TryGetValue(actor, out PosedActorBody? known)) return known;
-        AnimationJointPoseResult pose = Engine.ReadJointPose(entry.Instance);
-        return posed[actor] = pose.Reported ? Pose(boxes, pose.Joints.Span) : null;
+        if (!posed.TryGetValue(actor, out PosedActorBody? drawn))
+        {
+            AnimationJointPoseResult pose = Engine.ReadJointPose(entry.Instance);
+            posed[actor] = drawn = pose.Reported ? Pose(boxes, pose.Joints.Span) : null;
+        }
+        return drawn is not null && entry.Stood is Vector3 stood && standing?.Invoke(actor) is Vector3 now ? drawn.Moved(now - stood) : drawn;
     }
 
     /// <summary>Whether the enemy was drawn as a splat figure in the last snapshot.</summary>
@@ -743,6 +751,9 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
         internal float Hold { get; set; }
         internal float HoldSent { get; set; } = -1F;
         internal long Actor { get; set; }
+        /// <summary>Where its actor stood in the snapshot being built, and in the one the Engine last drew.</summary>
+        internal Vector3? Standing { get; set; }
+        internal Vector3? Stood { get; set; }
         /// <summary>Whether the actor it draws is dead.</summary>
         internal bool Dead { get; set; }
         internal DynamicsRagdoll? Ragdoll { get; set; }

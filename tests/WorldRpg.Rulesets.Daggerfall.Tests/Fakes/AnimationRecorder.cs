@@ -36,6 +36,8 @@ internal class AnimationRecorder : DispatchProxy
     internal int ReleasedInstances { get; private set; }
     /// <summary>The pose every instance reports it was drawn in; none reports it unposed.</summary>
     internal JointPose[]? Live { get; set; }
+    /// <summary>The pose an instance reports it was drawn in, by the object it was made for, ahead of <see cref="Live"/>; null reports it unposed.</summary>
+    internal Func<ulong, JointPose[]?>? DrawnFor { get; set; }
     internal AnimationClipInfo[] Clips { get; set; } = [];
     /// <summary>The bounds an opened model reports: a metre cube standing on its floor, unless a test states its own.</summary>
     internal AnimatedMeshInfo MeshInfo { get; set; } = new(new(-.5F, 0, -.5F), new(.5F, 1, .5F), 0, 0, 0);
@@ -63,7 +65,7 @@ internal class AnimationRecorder : DispatchProxy
         nameof(IAnimationService.SetPlayback) => Record(Playbacks, (AnimationPlaybackRequest)args![0]!),
         nameof(IAnimationService.SetSplatGroupTint) => Record(Tints, (SplatGroupTintRequest)args![0]!),
         nameof(IAnimationService.UpdateAnimatedMeshMaterialFactors) => Factors((AnimatedMeshMaterialFactorsRequest)args![0]!),
-        nameof(IAnimationService.ReadJointPose) => Live is { } live
+        nameof(IAnimationService.ReadJointPose) => (DrawnFor is { } drawn ? drawn(InstanceRequests[(int)(((AnimationInstance)args![0]!).Handle.Value - 7001)].ObjectId) : Live) is { } live
             ? new AnimationJointPoseResult(live, ReadOnlyMemory<IkChainReach>.Empty, default, 0, true) : default(AnimationJointPoseResult),
         nameof(IAnimationService.SetPose) => Record(Poses, Copied((AnimationPoseRequest)args![0]!)),
         nameof(IAnimationService.SetLayers) => null,

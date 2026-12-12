@@ -409,7 +409,7 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
         string[] blind = [.. splats!.Characters.Where(character => character.Value.Archive is not null && character.Value.Eyes is null).Select(character => character.Key).Order(StringComparer.Ordinal)];
         if (blind.Length != 0)
             warn($"Gsplat character{(blind.Length == 1 ? "" : "s")} {string.Join(", ", blind)} {(blind.Length == 1 ? "has" : "have")} no eyes marked, so walkers drawn as them don't blink.");
-        splatCrowd = new(animation, seed, tuning.GaitJitter);
+        splatCrowd = new(animation, seed, tuning.GaitJitter, actor => actors.TryGet(actor, out ActorState? walker) ? walker.Position.ToVector() : null);
         splatCrowd.UseOwn(Own);
         splatCrowd.Blink(blinking ? tuning.Blinks : null);
         return splatCrowd;

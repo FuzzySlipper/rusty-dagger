@@ -1,3 +1,4 @@
+using System.Numerics;
 using Rusty.Engine;
 using WorldRpg.Kit.Combat;
 using WorldRpg.Kit.World;
@@ -65,9 +66,11 @@ public readonly record struct SplatGait(SplatWalk Walk, string Idle, float Rate,
 /// blinks (<see cref="Blink"/>), a figure with eyes has each walker blink on its own clock, keyed by its seed: each settle
 /// moves the clock on by the same time and tints the eyes toward the lids by how shut they are, telling the Engine only
 /// when that changes. A walker drawn as a figure with a hit body is hit by its boxes where the Engine last drew its
-/// skeleton (<see cref="Posed"/>).
+/// skeleton (<see cref="Posed"/>), stood where the walker stands now (<paramref name="standing"/>).
 /// </summary>
-public sealed class SplatCrowd(Func<IAnimationService> engine, Func<long, int> seeds, float jitter) : IWalkerCrowd, IPosedActorBodies, IDisposable
+/// <param name="standing">Where an actor's feet are now, which its drawn body moves with; null for one not standing anywhere.</param>
+public sealed class SplatCrowd(Func<IAnimationService> engine, Func<long, int> seeds, float jitter, Func<long, Vector3?>? standing = null)
+    : IWalkerCrowd, IPosedActorBodies, IDisposable
 {
     private readonly Dictionary<ulong, Walker> shown = [];
     private readonly HashSet<ulong> seen = [];
@@ -158,6 +161,7 @@ public sealed class SplatCrowd(Func<IAnimationService> engine, Func<long, int> s
             walker.Closure = 0;
         }
         drawnAs[actor] = id;
+        walker.Standing = standing?.Invoke(actor);
         walker.Wanted = walking ? walker.Gait.Walk.Clip : walker.Gait.Idle;
         return figure.Appearance;
     }
@@ -183,6 +187,8 @@ public sealed class SplatCrowd(Func<IAnimationService> engine, Func<long, int> s
         posed.Clear();
         foreach (Walker walker in shown.Values)
         {
+            // The snapshot just accepted is the one the Engine reads back next.
+            walker.Stood = walker.Standing;
             if (walker.Played == walker.Wanted) continue;
             // A new instance starts its clip at once; a walker that stops or sets off crossfades into the other. Either starts
             // at the walker's own phase, so walkers shown or setting off together are not in step.
@@ -242,16 +248,19 @@ public sealed class SplatCrowd(Func<IAnimationService> engine, Func<long, int> s
 
     /// <summary>
     /// The walker's hit body where the Engine last drew its skeleton: each box on its joint, scaled as the joint draws
-    /// (<see cref="EnemySplatCrowd.Pose"/>). Null for a walker not drawn as a figure, one whose figure has no hit body, or
-    /// one not yet posed.
+    /// (<see cref="EnemySplatCrowd.Pose"/>), moved as far as the walker has moved since that draw. Null for a walker not
+    /// drawn as a figure, one whose figure has no hit body, or one not yet posed.
     /// </summary>
     public PosedActorBody? Posed(long actor)
     {
         if (disposed || !drawnAs.TryGetValue(actor, out ulong id) || !shown.TryGetValue(id, out Walker? walker)
             || walker.Figure.HitBody is not { Count: > 0 } boxes) return null;
-        if (posed.TryGetValue(actor, out PosedActorBody? known)) return known;
-        AnimationJointPoseResult pose = Engine.ReadJointPose(walker.Instance);
-        return posed[actor] = pose.Reported ? EnemySplatCrowd.Pose(boxes, pose.Joints.Span) : null;
+        if (!posed.TryGetValue(actor, out PosedActorBody? drawn))
+        {
+            AnimationJointPoseResult pose = Engine.ReadJointPose(walker.Instance);
+            posed[actor] = drawn = pose.Reported ? EnemySplatCrowd.Pose(boxes, pose.Joints.Span) : null;
+        }
+        return drawn is not null && walker.Stood is Vector3 stood && standing?.Invoke(actor) is Vector3 now ? drawn.Moved(now - stood) : drawn;
     }
 
     public void Dispose()
@@ -290,5 +299,8 @@ public sealed class SplatCrowd(Func<IAnimationService> engine, Func<long, int> s
         internal SplatBlinkClock? Blink { get; set; }
         /// <summary>How shut its eyes were last drawn: 0 open, 1 shut.</summary>
         internal float Closure { get; set; }
+        /// <summary>Where its actor stood in the snapshot being built, and in the one the Engine last drew.</summary>
+        internal Vector3? Standing { get; set; }
+        internal Vector3? Stood { get; set; }
     }
 }

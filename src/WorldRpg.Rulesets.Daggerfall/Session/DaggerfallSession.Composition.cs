@@ -1874,7 +1874,8 @@ internal sealed partial class DaggerfallSession
                     _tuning.DeathFalls.StepsPerSecond, _tuning.DeathFalls.LongestFallSeconds, warnPeople),
                 actor => State.Actors.TryGet(actor, out ActorState? body) && body.Actor.Has<DaggerfallRestedBody>(), _tuning.HitReactions,
                 () => _controls.Settings.Modesty,
-                mobile => definitions.Mobiles.Mobiles.TryGetValue(mobile, out DaggerfallMobileDefinition? spectre) && spectre.Spectral);   // Developer
+                mobile => definitions.Mobiles.Mobiles.TryGetValue(mobile, out DaggerfallMobileDefinition? spectre) && spectre.Spectral,
+                actor => State.Actors.TryGet(actor, out ActorState? standing) ? standing.Position.ToVector() : null);   // Developer
             _persistence.CorpseLay = _enemySplats.LaySave;                                       // Developer: a corpse keeps how its body lay
             _persistence.LayCorpse = _enemySplats.Lie;                                           // Developer
             DaggerfallActorInspection actorInspection = new(State.Actors, State.PlayerControl, _roster, _senses, _enemyBehavior, _enemyMagic,

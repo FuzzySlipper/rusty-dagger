@@ -9,6 +9,7 @@ using WorldRpg.Kit.Controls;
 using WorldRpg.Kit.Presentation;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Modules.Combat;
+using WorldRpg.Rulesets.Daggerfall.Modules.Interaction;
 using WorldRpg.Rulesets.Daggerfall.Presentation;
 using WorldRpg.Rulesets.Daggerfall.World;
 using Xunit;
@@ -1060,6 +1061,67 @@ public sealed class DaggerfallPopulationSessionTests
             AppearanceFact fact = fixture.Appearance.Snapshots[^1].First(fact => fact.ObjectId == DaggerfallPresentationObjectIds.Gameplay(civilian.DurableId, "Actor"));
             Assert.Contains(fact.Appearance, Drawn(animation, art.SplatPeople!, character));
             Assert.NotSame(worn[civilian.DurableId], fact.Appearance);
+        }
+    }
+
+    /// <summary>
+    /// #11612: a walker staged anew on higher ground, then carried hundreds of metres by an origin commit, each before the Engine draws it
+    /// again, is sighted for use at the height the Engine drew its body above its feet, never below the ground it stands on.
+    /// </summary>
+    [Fact]
+    public void Walkers_staged_anew_and_carried_by_an_origin_commit_are_sighted_where_they_stand_now()
+    {
+        DaggerfallArtReplacements art = DaggerfallPeopleSwitchTests.Art();
+        using ResidentPopulationFixture fixture = ResidentPopulationFixture.Create(art);
+        DaggerfallSession session = fixture.Session;
+        AnimationRecorder animation = fixture.Engine.Animation;
+        animation.Clips = DaggerfallPeopleSwitchTests.Clips(art.SplatPeople!);
+        animation.Joints = DaggerfallPeopleSwitchTests.HitJoints(art.SplatPeople!);
+        // The Engine draws every joint of a walker 1 m above where the last snapshot placed it.
+        animation.DrawnFor = id => fixture.Appearance.Snapshots[^1].FirstOrDefault(fact => fact.ObjectId == id) is { } fact
+            ? [.. animation.Joints.Select(_ => new JointPose(Up(fact.Transform), Up(fact.Transform)))] : null;
+        static Transform Up(Transform placed) => placed with { Translation = placed.Translation + Vector3.UnitY, Scale = Vector3.One };
+        session.AdvanceElapsedTime(8 * 60 * 60);
+        session.Update(new ProductUpdate(OuterUpdate(2), []));
+        session.Update(new ProductUpdate(OuterUpdate(3), []));
+
+        Dictionary<long, double> drawn = SightHeights();
+        long walker = Assert.Single(drawn.Keys);
+        // Sighted at its drawn body, not its sprite.
+        Assert.NotNull(((WorldRpg.Kit.Combat.IPosedActorBodies)session).Posed(walker));
+        Assert.True(drawn[walker] > 0d, $"Sighted {drawn[walker]} m above the feet.");
+
+        // Staged anew 20 m off and 3 m up a slope before the Engine draws it there, as people.stage and people.spawn stand a
+        // walker (this fixture's ground offers them no clear floor to choose), it is sighted as high above its new feet.
+        ActorState staged = session.State.Actors.Get(walker);
+        staged.ApplyPose(new ActorPose(WorldPoint.From(staged.Position.ToVector() + new Vector3(20F, 3F, 0F)), staged.HeadingYawRadians));
+        Assert.Equal(drawn[walker], SightHeights()[walker], 3);
+        session.Update(new ProductUpdate(OuterUpdate(4), []));
+        drawn = SightHeights();
+
+        // The player 600 m below the origin: the origin follows, and every walker's place in the frame moves up as far.
+        float before = session.State.Actors.Get(walker).Position.Y;
+        WorldPoint player = session.State.PlayerControl.Position!.Value;
+        session.State.PlayerControl.MoveTo(new Vector3((float)player.X, -600F, (float)player.Z));
+        int commits = fixture.Engine.OriginCommits.Count;
+        Assert.True(session.Exterior.RebaseExteriorIfNeeded());
+        Assert.Equal(commits + 1, fixture.Engine.OriginCommits.Count);
+        Assert.True(session.State.Actors.Get(walker).Position.Y - before > 500F);
+        Dictionary<long, double> carried = SightHeights();
+        Assert.Equal(drawn.Keys.Order(), carried.Keys.Order());
+        foreach ((long id, double height) in drawn) Assert.Equal(height, carried[id], 3);
+
+        Dictionary<long, double> SightHeights()
+        {
+            Dictionary<long, double> heights = [];
+            foreach (DaggerfallActivationTarget target in session.Activation.Module!.InspectTargets()
+                .Where(target => target.Kind == DaggerfallActivationTargetKind.Npc && target.SightHeight is not null
+                    && session.State.Actors.Get(checked((long)target.Identity.Value)).Actor.TypeId.Value == DaggerfallActorKinds.Civilian))
+            {
+                target.ToKitCandidate().Validate();
+                heights[checked((long)target.Identity.Value)] = target.SightHeight!.Value;
+            }
+            return heights;
         }
     }
 

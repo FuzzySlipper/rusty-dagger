@@ -380,6 +380,38 @@ public sealed class SplatCrowdTests
         }
     }
 
+    /// <summary>
+    /// The Engine reads back the pose it drew for the last snapshot. A walker moved since (staged on other ground, or carried
+    /// by an origin commit) is hit and sighted where it stands now (#11612), and once drawn there its body is taken as drawn.
+    /// </summary>
+    [Fact]
+    public void A_walker_moved_since_it_was_drawn_is_hit_where_it_stands_now()
+    {
+        AnimationRecorder engine = AnimationRecorder.Create();
+        Vector3 feet = new(3F, 10F, 0F);
+        using SplatCrowd crowd = new(() => engine.Service, _ => 0, 0F, actor => actor == 70 ? feet : null);
+        crowd.Use(Figure("385", 1) with { HitBody = [new(0, "mixamorig:Hips", new Vector3(0F, .1F, 0F), Quaternion.Identity, new Vector3(.18F, .12F, .1F))] });
+        crowd.Show(7, 70, 1.7F, walking: false);
+        Publish(crowd);
+        // Drawn with its hips 1 m above its feet.
+        Transform hips = new(feet + Vector3.UnitY, Quaternion.Identity, Vector3.One);
+        engine.Drawn = [new(hips, hips)];
+        Assert.Equal(new Vector3(3F, 11.1F, 0F), crowd.Posed(70)!.Core);
+
+        // Staged 4 m along and carried 500 m down by an origin commit before the Engine draws it again: its body goes with it.
+        feet = new(7F, -490F, 0F);
+        PosedActorBody moved = crowd.Posed(70)!;
+        Assert.Equal(new Vector3(7F, -488.9F, 0F), moved.Core);
+        Assert.Equal(-488.78F, moved.Maximum.Y, 3);
+
+        // Drawn where it now stands, the body is taken as drawn.
+        crowd.Show(7, 70, 1.7F, walking: false);
+        Publish(crowd);
+        hips = new(feet + Vector3.UnitY, Quaternion.Identity, Vector3.One);
+        engine.Drawn = [new(hips, hips)];
+        Assert.Equal(new Vector3(7F, -488.9F, 0F), crowd.Posed(70)!.Core);
+    }
+
     private sealed class FloatTolerance(float tolerance) : IEqualityComparer<float>
     {
         public bool Equals(float x, float y) => MathF.Abs(x - y) <= tolerance;

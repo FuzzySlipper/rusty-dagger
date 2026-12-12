@@ -2,6 +2,7 @@ using System.Numerics;
 using System.Reflection;
 using Rusty.Engine;
 using WorldRpg.Kit.Actors;
+using WorldRpg.Kit.Combat;
 using WorldRpg.Kit.Presentation;
 using Xunit;
 
@@ -210,6 +211,43 @@ public sealed class EnemySplatCrowdTests
         crowd.Publishing();
         crowd.Settle();
         Assert.Equal("hurt Once", engine.Plays[^1]);
+    }
+
+    /// <summary>
+    /// The Engine reads back the pose it drew for the last snapshot. An enemy moved since (staged, or carried by an origin
+    /// commit) is hit, sighted and searched as a corpse where it lies now (#11612), and once drawn there its body is taken
+    /// as drawn.
+    /// </summary>
+    [Fact]
+    public void An_enemy_moved_since_it_was_drawn_is_hit_where_it_stands_now()
+    {
+        Recorder engine = Recorder.Create();
+        Vector3 feet = new(2F, 10F, 0F);
+        using EnemySplatCrowd crowd = new(() => engine.Service, standing: actor => actor == 9 ? feet : null);
+        EnemySplatFigure figure = new EnemySplatFigure("creature-007", new Appearance(new AppearanceHandle(1), static () => { }),
+            "idle", "run", "attack", "attack-2", "cast", "bow", "hurt", "death", .25F, 1F)
+        {
+            HitBody = [new(0, "hips", new Vector3(0F, .1F, 0F), Quaternion.Identity, new Vector3(.2F, .2F, .2F))],
+        };
+        void Draw(bool dead)
+        {
+            crowd.Show(9, 9, figure, new ActorActivity(dead ? ActorActivityKind.Dead : ActorActivityKind.Idle, 0, 1, 0, 0, 0), dead);
+            crowd.Publishing();
+            crowd.Settle();
+        }
+        Draw(dead: false);
+        // Drawn with its hips 1 m above its feet.
+        engine.Pose = [Placed(feet + Vector3.UnitY)];
+        Assert.Equal(new Vector3(2F, 11.1F, 0F), crowd.Posed(9)!.Core);
+
+        // Moved 3 m along and 500 m down before the Engine draws it again: its body goes with it.
+        feet = new(5F, -490F, 0F);
+        Assert.Equal(new Vector3(5F, -488.9F, 0F), crowd.Posed(9)!.Core);
+
+        // Dead and drawn where it now lies, its body is taken as drawn.
+        Draw(dead: true);
+        engine.Pose = [Placed(feet + new Vector3(0F, .2F, 0F))];
+        Assert.Equal(.3F, crowd.Posed(9)!.Core.Y - feet.Y, 3);
     }
 
     internal static SplatHitTuning Hits { get; } = new(.35F, 2.2F, .35F, .45F, .5F, 1.6F);
