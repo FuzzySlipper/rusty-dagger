@@ -173235,8 +173235,8 @@
      "archive": null,
      "body": {
       "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/npc-557.glb",
-      "byteLength": 2178004,
-      "sha256": "1a7c00791f4336f2d7ca8e0daf5875b5f37f2044daf10065262484897f6a4807"
+      "byteLength": 2306088,
+      "sha256": "1f35619262fa629835c00d0617ddc65ceb1119810380582b98ef175a65f6480a"
      },
      "fits": {
       "walk": {
@@ -173305,6 +173305,15 @@
       "#533821",
       "#706150"
      ],
+     "eyes": {
+      "group": 1,
+      "lid": "#4e3427"
+     },
+     "hybrid": {
+      "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/npc-557.glb",
+      "byteLength": 19791728,
+      "sha256": "0e5ab19c16da0bd0d54660b6b7250a7135b2cd604119f29b42e04cb6148c4288"
+     },
      "hitBody": [
       {
        "joint": "mixamorig:Hips",
@@ -173782,56 +173791,51 @@
        ]
       }
      ],
-     "hybrid": {
-      "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/npc-557.glb",
-      "byteLength": 19290876,
-      "sha256": "c11141f10b19dae88b1af676d7e11511987be236b5f82a8fa0255d7af27642db"
-     },
      "variants": [
       {
        "name": "daggerfall",
        "body": {
         "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/heraldry/npc-557/daggerfall.glb",
-        "byteLength": 2178004,
-        "sha256": "99d216a1dd3a82e94bb19274cc210f0e03ed512f9b6e15538b889b8d24e2ae99"
+        "byteLength": 2306088,
+        "sha256": "d072c8a4bf6d26d6e2f50cb6df670777c8aadb6396028ce004235e1ddc272a89"
        },
        "hybrid": {
         "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/heraldry/npc-557/daggerfall.glb",
-        "byteLength": 19290876,
-        "sha256": "07e822fa8f19505341815fdffb457b3ae6e6f7a86ce2daa8941deadd138eb612"
+        "byteLength": 19791728,
+        "sha256": "30437fb709d6d91eaa5bcb3a16cd73247ee0805623b828b9424a846e1c5b8068"
        },
        "palette": [
-        "#1f83a9",
-        "#902819",
-        "#fbfbf9",
-        "#58230f",
-        "#3f3a37",
-        "#b0afb0",
-        "#381303",
-        "#eec29b",
-        "#535253",
+        "#217fa7",
+        "#896040",
+        "#fcfcfa",
+        "#57321a",
+        "#383534",
+        "#b6b5b6",
+        "#421404",
+        "#ecbc95",
+        "#504843",
         "#143f21",
         "#174525",
-        "#8f8d8c",
+        "#969495",
         "#082210",
-        "#302823",
-        "#112a41",
-        "#6d6e70",
+        "#2c241f",
+        "#102637",
+        "#7a7877",
         "#041708",
-        "#d6d4d4",
-        "#1f1a16",
-        "#946c50",
-        "#cb8f62",
-        "#210901",
+        "#ddd9d4",
+        "#1c1713",
+        "#5d5e60",
+        "#c28860",
+        "#240a01",
         "#1a4b29",
-        "#021223",
-        "#110200",
-        "#1d466f",
-        "#d63735",
-        "#0d0d0e",
+        "#030f21",
+        "#120200",
+        "#133c68",
+        "#d53634",
+        "#07090d",
         "#000000",
         "#11371c",
-        "#6b492f",
+        "#8a2519",
         "#0d2f18"
        ]
       },
@@ -173839,46 +173843,46 @@
        "name": "wayrest",
        "body": {
         "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/heraldry/npc-557/wayrest.glb",
-        "byteLength": 2178004,
-        "sha256": "8fbc0b1300877911a42a0480b080757bd56fb0f07458f73a1b57d568ee684a04"
+        "byteLength": 2306088,
+        "sha256": "a5e3f7607b7b2e4d9b6b56d64e59c5d613b72de1a093ee21a5e0295bc9914341"
        },
        "hybrid": {
         "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/heraldry/npc-557/wayrest.glb",
-        "byteLength": 19290876,
-        "sha256": "5f53d5b809ddea7285b12dacf79f861cb50a84909ef0da44b564f373f70afec0"
+        "byteLength": 19791728,
+        "sha256": "815898212f3883a5f82ea90126a5b2797d40b418dbde256922cd7e316fb6af4f"
        },
        "palette": [
-        "#335fba",
-        "#565454",
-        "#fcfdfc",
+        "#325fb8",
+        "#545252",
+        "#fcfdfb",
         "#952903",
-        "#423e3d",
-        "#a8a5a6",
-        "#2f2b2a",
-        "#e2ad8b",
-        "#2f58ae",
+        "#423d3b",
+        "#bebfc3",
+        "#2e2a28",
+        "#e1ac8b",
+        "#2f57ad",
         "#2b509f",
-        "#c2c4c7",
-        "#8e8886",
+        "#a19fa0",
+        "#8d837f",
         "#183166",
         "#1f1a18",
-        "#4a0901",
-        "#746d69",
-        "#55331c",
-        "#eae1d6",
-        "#071527",
+        "#4b0b01",
+        "#716a67",
+        "#4f2f18",
+        "#e7dfd6",
+        "#051325",
         "#3764c4",
-        "#fad038",
-        "#230b02",
+        "#facf38",
+        "#210701",
         "#3a69ce",
-        "#37200d",
-        "#0b0d0f",
+        "#301a07",
+        "#0c0e0e",
         "#0f234b",
-        "#b58037",
-        "#120200",
+        "#b58033",
+        "#100200",
         "#000000",
         "#264992",
-        "#795626",
+        "#775325",
         "#203f80"
        ]
       }
