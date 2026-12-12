@@ -403,5 +403,10 @@
     "pipelines": [
       "npc-556"
     ]
+  },
+  "npc-557": {
+    "pipelines": [
+      "npc-557"
+    ]
   }
 }
