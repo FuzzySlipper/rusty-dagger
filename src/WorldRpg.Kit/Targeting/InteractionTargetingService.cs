@@ -23,6 +23,8 @@ namespace WorldRpg.Kit.Targeting;
 /// <para>
 /// <paramref name="SightHeight"/> sights a target standing on the floor above its position: a person's
 /// position is where they stand, and a line of sight ending on the floor there can be stopped by the floor.
+/// A sight height below the position is admitted by <see cref="InteractionTargetingService"/>, which says so
+/// and sights the target at its position.
 /// </para>
 /// </remarks>
 public readonly record struct InteractionTargetCandidate(
@@ -62,8 +64,10 @@ public readonly record struct InteractionTargetCandidate(
         if (SurfaceNormal is Vector3 normal && (!float.IsFinite(normal.X) || !float.IsFinite(normal.Y) || !float.IsFinite(normal.Z)
             || normal.LengthSquared() < 1e-12f))
             throw new ArgumentOutOfRangeException(nameof(SurfaceNormal), "A surface target requires a finite, non-zero surface normal.");
-        if (SightHeight is double height && (!double.IsFinite(height) || height < 0d || height > float.MaxValue))
-            throw new ArgumentOutOfRangeException(nameof(SightHeight));
+        // A sight point that is nowhere would have Engine sight and focus judge a point no target stands at.
+        if (SightHeight is double height && (!double.IsFinite(height) || Math.Abs(height) > float.MaxValue))
+            throw new ArgumentOutOfRangeException(nameof(SightHeight), height,
+                "A sight height must be finite: a target sighted nowhere would be found visible or hidden by a point it does not stand at.");
     }
 }
 
@@ -92,7 +96,8 @@ public sealed class InteractionTargetingService(
     SpatialMovementSystem spatial,
     EntityDirectory entities,
     Func<ReadOnlyMemory<SpatialEntityCollider>>? occluders = null,
-    float lookRayEyeOffset = 0f)
+    float lookRayEyeOffset = 0f,
+    Action<string>? warn = null)
 {
     /// <summary>
     /// How far a surface target's sight point stands off its surface: enough that a ray from the open side
@@ -109,6 +114,9 @@ public sealed class InteractionTargetingService(
     private readonly float _lookRayEyeOffset = float.IsFinite(lookRayEyeOffset) && lookRayEyeOffset >= 0f
         ? lookRayEyeOffset
         : throw new ArgumentOutOfRangeException(nameof(lookRayEyeOffset));
+
+    // The targets already said to report a sight height below where they stand.
+    private readonly HashSet<DurableIdentityReference> _sightedBelow = [];
 
     public InteractionTargetingEvidence? LastEvidence { get; private set; }
 
@@ -135,11 +143,7 @@ public sealed class InteractionTargetingService(
             return new(null, InteractionReason.NoCandidate, false, "No eligible target within reach.", "focus", "invalid-query");
         }
 
-        InteractionTargetCandidate[] declared = candidates.Select(candidate =>
-        {
-            candidate.Validate();
-            return candidate;
-        }).ToArray();
+        InteractionTargetCandidate[] declared = [.. candidates.Select(Admitted)];
         if (declared.GroupBy(candidate => candidate.QueryIdentity).Any(group => group.Skip(1).Any()))
             throw new InvalidOperationException("One Engine interaction identity cannot be registered as multiple targets.");
         if (!declared.Any(IsCurrent))
@@ -166,11 +170,26 @@ public sealed class InteractionTargetingService(
     public WorldInteraction CreateInspection(EntityId observer, WorldPoint origin, Vector3 forward,
         double maximumDistance, double minimumFacingCosine, IEnumerable<InteractionTargetCandidate> candidates)
     {
-        InteractionTargetCandidate[] declared = candidates.ToArray();
-        foreach (var candidate in declared) candidate.Validate();
+        InteractionTargetCandidate[] declared = [.. candidates.Select(Admitted)];
         InteractionScene scene = new(_perception, _spatial, _entities, observer, origin, forward,
             (float)maximumDistance, (float)minimumFacingCosine, declared, null, _occluders, _lookRayEyeOffset);
         return new WorldInteraction(scene, targetedUseEnabled: false);
+    }
+
+    /// <summary>
+    /// A valid candidate as offered. One whose sight height puts its sight point below where it stands is sighted at
+    /// its position instead, and <paramref name="warn"/> is told once per target with the height it reported.
+    /// </summary>
+    private InteractionTargetCandidate Admitted(InteractionTargetCandidate candidate)
+    {
+        if (candidate.SightHeight is double height && height < 0d)
+        {
+            if (_sightedBelow.Add(candidate.Identity))
+                warn?.Invoke($"Interaction target '{candidate.Label}' ({candidate.Identity}) reports a sight height of {height:0.###} m, below where it stands; it is sighted at its position.");
+            candidate = candidate with { SightHeight = null };
+        }
+        candidate.Validate();
+        return candidate;
     }
 
     private bool IsCurrent(InteractionTargetCandidate candidate) =>

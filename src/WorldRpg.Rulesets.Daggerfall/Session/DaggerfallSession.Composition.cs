@@ -2247,7 +2247,9 @@ internal sealed partial class DaggerfallSession
         IDaggerfallNpcActivationOwner people = ComposeDialogue();
         DaggerfallDoorActivationOwner door;
         DaggerfallActivationModule module = new(
-            new InteractionTargetingService(engine.Perception, _spatial, State.Actors.Entities, _sight.ActorOccluders, (float)_tuning.Camera.EyeHeight),
+            new InteractionTargetingService(engine.Perception, _spatial, State.Actors.Entities, _sight.ActorOccluders, (float)_tuning.Camera.EyeHeight,
+                message => engine.Diagnostics.Publish(new DiagnosticsPublishRequest(DiagnosticsSeverity.Warning, DiagnosticsDisposition.Accepted,
+                    "daggerfall.activation", "activation.sight", message, string.Empty))),
             reach,
             new DaggerfallActivationContributions(
                 new DaggerfallCorpseActivationOwner(() => _corpseLoot.Corpses.Keys,

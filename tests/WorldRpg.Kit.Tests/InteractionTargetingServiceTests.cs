@@ -171,7 +171,32 @@ public sealed class InteractionTargetingServiceTests
             [standing with { SightHeight = .8d }], _ => new(true, "Spoke."));
         Assert.True(use.Performed);
         Assert.Equal(.8f, perception.Requests[^1].Targets.Span[0].Center.Y, 6);
-        Assert.Throws<ArgumentOutOfRangeException>(() => (standing with { SightHeight = -1d }).Validate());
+        // A sight point nowhere is refused.
+        Assert.Throws<ArgumentOutOfRangeException>(() => (standing with { SightHeight = double.NaN }).Validate());
+        Assert.Throws<ArgumentOutOfRangeException>(() => (standing with { SightHeight = double.PositiveInfinity }).Validate());
+    }
+
+    /// <summary>
+    /// A target reporting a sight height below where it stands (#11612: a drawn body left behind its actor) is sighted at
+    /// its position, and the height it reported is said once, not on every query.
+    /// </summary>
+    [Fact]
+    public void A_target_sighted_below_where_it_stands_is_sighted_at_its_position_and_said_once()
+    {
+        using ActorsState actors = Actors();
+        PerceptionDouble perception = PerceptionDouble.Create();
+        perception.Responder = request => Receipt([.. request.Targets.ToArray().Select(target =>
+            new PerceptionPair(1, target.Entity, 1d, 1d, PerceptionPairKind.Visible, 1d))]);
+        using SpatialMovementSystem spatial = Spatial();
+        List<string> warnings = [];
+        InteractionTargetingService targeting = new(perception.Service, spatial, actors.Entities, warn: warnings.Add);
+        InteractionTargetCandidate below = Candidate(actors, 2, precedence: 0) with { Position = new WorldPoint(1.5f, .2f, 0), SightHeight = -.65d };
+
+        Assert.True(targeting.Activate(actors.Player.Actor.Entity, new WorldPoint(0, .9f, 0), Vector3.UnitX, 2.25d, .5d, [below],
+            _ => new(true, "Spoke.")).Performed);
+        Assert.Equal(.2f, perception.Requests[^1].Targets.Span[0].Center.Y, 6);
+        _ = targeting.Inspect(actors.Player.Actor.Entity, new WorldPoint(0, .9f, 0), Vector3.UnitX, 2.25d, .5d, [below]);
+        Assert.Contains("-0.65 m", Assert.Single(warnings));
     }
 
     [Fact]
