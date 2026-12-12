@@ -1,0 +1,57 @@
+{
+ "about": "House arms on plain-tabard knights (rusty-dagger #11268), made by authoring/tools/people/splat-heraldry.py. parahuman: the asset-studio parahuman whose garment.tabard carries every house's texture in its UV (a knight with no top, so the tabard hangs free). houses: each house's banner in the art pack, whose top band is the field and whose charge goes on the chest of the tabard's front and back. characters: each knight's houses, shipped as its variants.",
+ "parahuman": {
+  "preset": "mpfb-knight",
+  "params": {
+   "body.archetype": "heroic-warrior",
+   "body.gender": 1,
+   "body.muscle": 0.72,
+   "body.fat": 0.16,
+   "body.proportions": 0.82,
+   "body.chestShape": 0.1,
+   "body.stomachTone": 0.76,
+   "body.shoulderWidth": 1.06,
+   "body.waistWidth": 0.96,
+   "body.hipWidth": 0.96,
+   "body.armGirth": 1.05,
+   "body.legGirth": 1.04,
+   "frame.height": 1.82,
+   "outfit.top": "none",
+   "outfit.neckline": "crew",
+   "outfit.neckDepth": 0.02,
+   "outfit.neckWidth": 0.0,
+   "outfit.bottom": "trousers",
+   "outfit.armor": "none",
+   "outfit.belt": "cinched",
+   "outfit.cloak": "tabard",
+   "outfit.shoes": "riding-boots",
+   "outfit.topColor": "#1d3d8c",
+   "outfit.bottomColor": "#1d263b",
+   "outfit.shoeColor": "#282220",
+   "outfit.accentColor": "#c9a23f",
+   "outfit.bootHeight": 0.98,
+   "outfit.bootCuffHeight": 0.24,
+   "outfit.bootFlare": 0.2,
+   "outfit.fit": 0.7,
+   "outfit.fullness": 0.26,
+   "style.skinTone": "#e0b394",
+   "style.eyeColor": "#457ab0",
+   "style.hairStyle": "crop",
+   "style.hairColor": "#b8893c",
+   "style.facialHair": "none"
+  },
+  "pose": "portrait"
+ },
+ "houses": {
+  "daggerfall": "media/heraldry/seat-daggerfall-banner.png",
+  "wayrest": "media/heraldry/seat-wayrest-banner.png"
+ },
+ "characters": {
+  "npc-557": {
+   "houses": [
+    "daggerfall",
+    "wayrest"
+   ]
+  }
+ }
+}

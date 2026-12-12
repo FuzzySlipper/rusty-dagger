@@ -22,6 +22,7 @@ character, each garment's SAM3 text prompt and each variant's edits, and which v
                           (studio review create --dir DIR); mark the ones he keeps "kept": true in the spec.
   publish                 writes every kept variant into the art pack, media/splat-people/variants/ID/NAME.glb and
                           hybrid/variants/ID/NAME.glb (a content path takes no ~), and states it in the character's `variants` with its own palette.
+                          A character in authoring/specs/people/heraldry.json takes its variants from splat-heraldry.py instead.
                           The GLBs are art: they never live in Git. Commit the payload, then ship them with
                           `scripts/data-sync.sh ship art`. Rerun it after splat-people.py or splat-hybrids.py replace a
                           body, since a variant is made from the body as it stands.
@@ -513,8 +514,10 @@ def cmd_review(a):
 def cmd_publish(a):
     spec = load_spec()['characters']; payload_path = PACK / 'payload.json'
     payload = json.loads(payload_path.read_text()); characters = payload['artReplacements']['splatPeople']['characters']
-    stated = set()
+    stated = set(); heraldic = json.loads((ROOT / 'authoring/specs/people/heraldry.json').read_text())['characters']
     for cid, character in spec.items():
+        if cid in heraldic:
+            raise SystemExit(f'{cid} wears house arms (heraldry.json, splat-heraldry.py): a character takes its variants from one tool')
         kept = [v for v in character['variants'] if v.get('kept')]
         if not kept:
             characters[cid].pop('variants', None); continue

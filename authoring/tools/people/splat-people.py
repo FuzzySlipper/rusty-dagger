@@ -10,7 +10,8 @@ them as an actor's look. Name a cast walker once on the command line; later runs
   content/worldrpg/packs/daggerfall.art-replacements/media/splat-people/ID.glb
       each character's skinned-splat GLB, as Asset Studio's splat suite wrote it; art never lives in Git, so these ship through the
       data store (scripts/data-sync.sh ship art). A rerun replaces only these: a character keeps the hybrid body
-      splat-hybrids.py gave it (media/splat-people/hybrid/), and entries it does not write (the 381 bench) stay
+      splat-hybrids.py gave it (media/splat-people/hybrid/) and its variants (splat-variants.py's or splat-heraldry.py's,
+      to be made again from a body this replaces), and entries it does not write (the 381 bench) stay
   local/data/animations.rpak, at splat-people/NAME.glb
       each clip of PACKS as a clip pack: the PINOC Mixamo export's skeleton, skin and one clip named NAME, without the
       X Bot mesh it is exported with. The exports name their clips alike (Armature.001|Scene), and one character carries
@@ -373,6 +374,8 @@ def main():
         if 'hybrid' in before.get(cid, {}):
             characters[cid]['hybrid'] = before[cid]['hybrid']
         characters[cid]['hitBody'] = hit_body.fit(MEDIA / f'{cid}.glb')
+        if 'variants' in before.get(cid, {}):   # splat-variants.py's or splat-heraldry.py's, made again after a body changes
+            characters[cid]['variants'] = before[cid]['variants']
     payload['artReplacements']['splatPeople'] = {
         'clips': clips, 'walks': list(WALKS), 'skirtWalks': list(SKIRT_WALKS), 'idles': list(IDLES), 'joint': TOP_JOINT,
         'producer': 'PINOC (Viggle): library and generated motions, Mixamo rig', 'license': 'PINOC clip',

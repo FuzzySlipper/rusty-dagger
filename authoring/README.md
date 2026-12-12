@@ -191,6 +191,11 @@ writes its own comparison in `local/art/review/flora/trials/506-11/`.
   writes the variants and a sheet for Patch's review, and `publish` ships the ones marked `kept`. Run `publish` again
   after `splat-people.py` or `splat-hybrids.py` replaces a body; a label made on other Gaussians is refused, while a
   rebinding that rewrites only skin weights keeps it.
+- `authoring/tools/people/splat-heraldry.py` dresses a plain-tabard knight in each house's arms
+  (`authoring/specs/people/heraldry.json`): `fit ID` reposes the asset-studio parahuman's tabard onto the shipped body,
+  `label ID NPZ` takes the tabard label made on that body (asset-pipeline `garment_recolour.py vote`), and `publish` ships
+  each house as one of the knight's variants. Rerun all three after a body is replaced. A character takes its variants from
+  this tool or from `splat-variants.py`, never both.
 - Animation clips never go in Git, PINOC library or generated alike: their sources stay on the NAS
   (`/data/assets/splat-characters/pinoc-clips/`) and they ship packed in `animations.rpak` (README, Game data).
 - A new walk or idle joins the script's `PACKS` only after the splat suite has looped it (`loop_clip.py`), cleaned it
