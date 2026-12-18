@@ -398,8 +398,11 @@ def held_round(options, rounds):
     text = (f'main fails the full verify ({part}) at {newest} ("{subject}"), the first commit that failed: {why}. '
             f'The last that passed is {last or "none within 2000 commits"}'
             f'{f"; the {unchecked} commits between were not checked" if unchecked else ""}.\n\n{report}')
-    subprocess.run(['crew-claude', 'board', 'new', BOARD, f'main fails the full verify ({part}) at {newest[:12]}', text],
-                   check=False)
+    # The timer runs outside any agent session, where crew-claude refuses; crew-system writes as system/NAME.
+    subprocess.run(['crew-system', '--name', 'rusty-dagger-main-check', 'board', 'new', BOARD,
+                    f'main fails the full verify ({part}) at {newest[:12]}', '-'],
+                   input=text + '\n\nAnswer on this thread: replies to system/rusty-dagger-main-check are not delivered.',
+                   text=True, check=False)
     return 1
 
 
