@@ -131579,8 +131579,8 @@
   "models": {
    "444": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/444.rstatmsh",
-    "byteLength": 96137,
-    "sha256": "b2f0d93d0db5e256d21bc116c8774f437b73c6c0283dd609c0c40c967251d468",
+    "byteLength": 96134,
+    "sha256": "abe8f010bccdd2cca67d37ab98cc1c8a280974a1b508368be9ace172bc69da99",
     "triangles": 877,
     "slots": [
      {
@@ -131615,8 +131615,8 @@
    },
    "445": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/445.rstatmsh",
-    "byteLength": 44645,
-    "sha256": "b6d2f4b951d58c3b69abde56e3c4104f620491111487b522b331fb30759ca98c",
+    "byteLength": 44642,
+    "sha256": "b98c3a1a9789c6dcc4d50f53bb29ad61aff7673d4b44f451b69f3e7eb2b42e6c",
     "triangles": 402,
     "slots": [
      {
@@ -131643,8 +131643,8 @@
    },
    "446": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/446.rstatmsh",
-    "byteLength": 52476,
-    "sha256": "698e38884f1b7ffb5ec83c0aada11f8850de4fe98494032fcde14d4d88cfe31c",
+    "byteLength": 52473,
+    "sha256": "e5ec4aa3657d075a67b673b7ccdeb89425c15a603ef208d3a85f98621de3d0c2",
     "triangles": 472,
     "slots": [
      {
@@ -131683,8 +131683,8 @@
    },
    "447": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/447.rstatmsh",
-    "byteLength": 52476,
-    "sha256": "b8eb41d8fd7c7350fef2c04ca55e583f6e8dc45eafecf146fb5b1eae028721cc",
+    "byteLength": 52473,
+    "sha256": "924095c7eb726bb502da2b6df56edb5bbfa02193cb23ec7fe603003c3665ea26",
     "triangles": 472,
     "slots": [
      {
@@ -131723,8 +131723,8 @@
    },
    "517": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/517.rstatmsh",
-    "byteLength": 113475,
-    "sha256": "2b4750c7f3b372ee3fd08ca29dee544b1b84e387e4d900449dff4c90e226eaef",
+    "byteLength": 113472,
+    "sha256": "e64eb668c67bd70bea371d006868dd347d1b5eb2135e22f424bbbef241d8d01f",
     "triangles": 1026,
     "slots": [
      {
@@ -131875,8 +131875,8 @@
    },
    "518": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/518.rstatmsh",
-    "byteLength": 49282,
-    "sha256": "ea02ee0a7355af233982eec0541703c3a165ebdbdaaeafff282dff7a29731593",
+    "byteLength": 49279,
+    "sha256": "7b32846d8a527b2ea246869061bcf7545cea495e992f9152e519cabd4baeec1a",
     "triangles": 432,
     "slots": [
      {
@@ -132027,8 +132027,8 @@
    },
    "520": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/520.rstatmsh",
-    "byteLength": 53170,
-    "sha256": "1d84976ca45bfeba0c5a48c282cf8c5878a829292d9b9842cfead8c42455adb7",
+    "byteLength": 53167,
+    "sha256": "0014f7b1035d19db2fc5bfad615e41d4da43dbcc177be9124022a76d8a7b62fc",
     "triangles": 468,
     "slots": [
      {
@@ -132179,8 +132179,8 @@
    },
    "735": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/735.rstatmsh",
-    "byteLength": 432326,
-    "sha256": "f41881d5924483e38a4952f4ae42472b7c8321216b29411e4de01de1185fb4e5",
+    "byteLength": 432323,
+    "sha256": "6a64e6143014373214f85b009e7a56044ab90c07f03464ece3235976b37cd358",
     "triangles": 3987,
     "slots": [
      {
@@ -132259,8 +132259,8 @@
    },
    "736": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/736.rstatmsh",
-    "byteLength": 382753,
-    "sha256": "3f197e85f2db070d588a1d77c5791065c5f51ecfbd1b835361ae4a054b6a9d17",
+    "byteLength": 382750,
+    "sha256": "24fa8ee221f10c60ed2d870ab125ba76fa8a0dfb054dfabaebada628789886a9",
     "triangles": 3528,
     "slots": [
      {
@@ -132339,8 +132339,8 @@
    },
    "737": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/737.rstatmsh",
-    "byteLength": 399277,
-    "sha256": "6f0f8ec5013869341033be13fa66cabb5268864a252727421d97282c81386db7",
+    "byteLength": 399274,
+    "sha256": "37a339473c2dbb95a23c72654d6fa276e53c48b3a5c60dda987133e5aa37bb75",
     "triangles": 3681,
     "slots": [
      {
@@ -132419,8 +132419,8 @@
    },
    "744": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/744.rstatmsh",
-    "byteLength": 79470,
-    "sha256": "298f8a4ce11eb9b9e2a7d360a10811f01aa224421ef3751e2b7273d9b883d111",
+    "byteLength": 79467,
+    "sha256": "1a0a96d0df5314beadb9f168dacff0adec67dd1a4a81ec9ba3efd398e80c6a85",
     "triangles": 720,
     "slots": [
      {
@@ -132499,8 +132499,8 @@
    },
    "745": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/745.rstatmsh",
-    "byteLength": 96967,
-    "sha256": "eeb6a7ec3ad5a81be39f3de06e8dd4a7c7c2abc0f4ba6a605384b2e7582c8fdc",
+    "byteLength": 96964,
+    "sha256": "887e80fbc2b66e2b6df521fa80c7f59934ce3f42b2acadc61c273312ce56ffe4",
     "triangles": 882,
     "slots": [
      {
@@ -132579,8 +132579,8 @@
    },
    "746": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/746.rstatmsh",
-    "byteLength": 58083,
-    "sha256": "461f470e7f8121ba04f500917d6d4617bd4a03f9cab0168953d6c1b6957d8a3b",
+    "byteLength": 58080,
+    "sha256": "d11761673a7d003252ddcfe7313077946a143d4ccb45ec83226cf9a99db6de7a",
     "triangles": 522,
     "slots": [
      {
@@ -132659,8 +132659,8 @@
    },
    "747": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/747.rstatmsh",
-    "byteLength": 40584,
-    "sha256": "7428a6826e2cf14b9ca50f45849bbdd7df627e19c6c8cd0df9222dce5d8687a0",
+    "byteLength": 40581,
+    "sha256": "317cc2eea502f6ceca7690126a7322fe1fb03d235a43853c7b7f3d1f45f39892",
     "triangles": 360,
     "slots": [
      {
@@ -132739,8 +132739,8 @@
    },
    "748": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/748.rstatmsh",
-    "byteLength": 25017,
-    "sha256": "40565258efd625e764de0da00f7d62eae50e7dfeb3b2a90f1eda1826f787412e",
+    "byteLength": 25014,
+    "sha256": "4a11e74277464b6c84ea99fc745f13b5d849f5568cc14f02920d1fb5a8d435de",
     "triangles": 216,
     "slots": [
      {
@@ -132819,8 +132819,8 @@
    },
    "749": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/749.rstatmsh",
-    "byteLength": 42527,
-    "sha256": "79e2772fcd9b1ce46dd606c243aa5eb4c2722006062f09026c26a3a431fc88d7",
+    "byteLength": 42524,
+    "sha256": "1f9f31a3d3a864bf58cd5d21907eccb7d00d440fb36e458e9da553aa0ef4c541",
     "triangles": 378,
     "slots": [
      {
@@ -132899,8 +132899,8 @@
    },
    "750": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/750.rstatmsh",
-    "byteLength": 48360,
-    "sha256": "fd1b54e345ef4f8dfca8b7bc5f7360b08ee1675f142b1bbca509a6112dcc630b",
+    "byteLength": 48357,
+    "sha256": "9d94803078a97127cef2655ed86d0269b0ba44ae2bdf2da5875511c6d7580370",
     "triangles": 432,
     "slots": [
      {
@@ -132979,8 +132979,8 @@
    },
    "751": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/751.rstatmsh",
-    "byteLength": 46427,
-    "sha256": "f0c22c8873be369140b61939a1cd8fc73b07bf33fe6c390b126379677eafec03",
+    "byteLength": 46424,
+    "sha256": "74526dd23e0d350b9a327f4475eaac4502841e44bc3fc5c01535eceaeca5a60d",
     "triangles": 414,
     "slots": [
      {
@@ -133059,8 +133059,8 @@
    },
    "752": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/752.rstatmsh",
-    "byteLength": 61967,
-    "sha256": "bd3e921818df8ab2a4c7a4d5d9b0e246efac6e7b30e7fee1a3fb47b8db077dfb",
+    "byteLength": 61964,
+    "sha256": "e439ce6bbfd647ae2bb1d7cf8c7f7e68b39e7c1e3a3789132378ac44aa399607",
     "triangles": 558,
     "slots": [
      {
@@ -133139,8 +133139,8 @@
    },
    "753": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/753.rstatmsh",
-    "byteLength": 20169,
-    "sha256": "28957e676c4fe578aad0e6811113b87bb63d332f4c6996a32f8ccb1391915392",
+    "byteLength": 20166,
+    "sha256": "d47410ed30de1ac27c89921f2f32665bb95cf2fda363ac77106a5b6afb556feb",
     "triangles": 171,
     "slots": [
      {
@@ -133219,8 +133219,8 @@
    },
    "754": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/754.rstatmsh",
-    "byteLength": 28901,
-    "sha256": "28956791b9d7dd1d28aa6af26e7656771a4e082e7f56944fb2d5248c60b45160",
+    "byteLength": 28898,
+    "sha256": "38635c6f0c7fed890ca3fe54da9a06129ff5bcf88eb19392545d35c1bc8487ee",
     "triangles": 252,
     "slots": [
      {
@@ -133299,8 +133299,8 @@
    },
    "905": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/905.rstatmsh",
-    "byteLength": 20169,
-    "sha256": "3557f990efd9a2ea648bf9c4ef7788f30583f7827261218bbf53f1da56bacb04",
+    "byteLength": 20166,
+    "sha256": "0c7539d23f33f3b595eb306ab3aaf85aa868770ee608d5a8637b46c1942a06aa",
     "triangles": 171,
     "slots": [
      {
@@ -133379,8 +133379,8 @@
    },
    "41000": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41000.rstatmsh",
-    "byteLength": 68775,
-    "sha256": "8230eb6e5a4ed1770a3e564236aac4d069f134b443b1e0e38eb7f82bd1021efe",
+    "byteLength": 68772,
+    "sha256": "c6c88838f04f74a058431ad6dc35730664790ef7c865eb57fb0833546920db70",
     "triangles": 628,
     "slots": [
      {
@@ -133395,8 +133395,8 @@
    },
    "41001": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41001.rstatmsh",
-    "byteLength": 15628,
-    "sha256": "f4a43547f568ef0227f6c2713bffcc654bbb17432470e179f2e3f720be8b046c",
+    "byteLength": 15625,
+    "sha256": "d5c5847ae12c3d2df47d13797fcea4dcf4ba5a915486b6cfdbc49cb5ce81e172",
     "triangles": 136,
     "slots": [
      {
@@ -133411,8 +133411,8 @@
    },
    "41002": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41002.rstatmsh",
-    "byteLength": 176771,
-    "sha256": "e15c18bab5b89944c5c602c7b8422ee312d4e348b745a55521f72a29692b6c56",
+    "byteLength": 176768,
+    "sha256": "dc5850eb6055384e73be415d21900be1a1b9b107dfcc28294d165c58dc7df854",
     "triangles": 1628,
     "slots": [
      {
@@ -133427,8 +133427,8 @@
    },
    "41003": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41003.rstatmsh",
-    "byteLength": 100314,
-    "sha256": "0cd7d76e50e9e80305a7b37f4715359fdcb7f1a621bc05b6b3f99bae2aa8b0e0",
+    "byteLength": 100311,
+    "sha256": "1678cc2536dd37930437bb43aa50805c7cefc5f2f137d6c009a0e311a88f33ee",
     "triangles": 920,
     "slots": [
      {
@@ -133443,8 +133443,8 @@
    },
    "41004": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41004.rstatmsh",
-    "byteLength": 162093,
-    "sha256": "489f506ebd2279197a74ee906edd32557389a685e9af8cba370231de231f24b6",
+    "byteLength": 162090,
+    "sha256": "5b3036f00a64a3fa6cfcf99caa54fa67eda7eb3d3038bf0b17bedfcb5f1a777a",
     "triangles": 1492,
     "slots": [
      {
@@ -133459,8 +133459,8 @@
    },
    "41005": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41005.rstatmsh",
-    "byteLength": 28704,
-    "sha256": "2174602926ed9841efbbbe56d5fd4afcf22516b74144e4a2bc11afcbd3852314",
+    "byteLength": 28701,
+    "sha256": "0dea24ad8be1e956673b932c71428bf4fed7dc6e986f04d8ae42003912d7a4a7",
     "triangles": 252,
     "slots": [
      {
@@ -133505,8 +133505,8 @@
    },
    "41006": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41006.rstatmsh",
-    "byteLength": 42306,
-    "sha256": "b39692cfeed4a4e552935ae4b2d321908c004c3eebc3c709c27c47b7968f966a",
+    "byteLength": 42303,
+    "sha256": "c25ba5e9d0a89387d2a6bbf6e70c412f1ee9961ce895d6af97439f64665dd358",
     "triangles": 378,
     "slots": [
      {
@@ -133551,8 +133551,8 @@
    },
    "41007": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41007.rstatmsh",
-    "byteLength": 104208,
-    "sha256": "666a2df34cb0229a24c4609dcaaf83451e61546176c277a18ed51b2f543b0936",
+    "byteLength": 104205,
+    "sha256": "77f5657c509f54c4f4cd0e53586a95b088b7525e7a87d706c95f783119526bdf",
     "triangles": 956,
     "slots": [
      {
@@ -133567,8 +133567,8 @@
    },
    "41008": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41008.rstatmsh",
-    "byteLength": 104208,
-    "sha256": "e6a2e385c0d58b41a9555104ff4efe8b890c4259f96fcfd1b6a6e59e8c495eb3",
+    "byteLength": 104205,
+    "sha256": "edcbc4e02a0df964e6c2229a86a72898c50725fe7ffaf619e5fff545121e5a4c",
     "triangles": 956,
     "slots": [
      {
@@ -133583,8 +133583,8 @@
    },
    "41009": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41009.rstatmsh",
-    "byteLength": 217187,
-    "sha256": "7d798b65918ebb670a8b51a4705c00505347dfec7090fa8706a002a5730a278d",
+    "byteLength": 217184,
+    "sha256": "3e06ee5fa512c6b0f456e84e0b64011c7af8ec294983db6c86f8f005e191b777",
     "triangles": 2000,
     "slots": [
      {
@@ -133607,8 +133607,8 @@
    },
    "41010": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41010.rstatmsh",
-    "byteLength": 61756,
-    "sha256": "e6d0e981de80cf505fc2cd7c9fac17c5d38a26e63ecfd5c7d31fb6e900d1b710",
+    "byteLength": 61753,
+    "sha256": "bec1ab24c63fadc97afb2011e3235da44d43f9867df92239b1c9c1310d00e33d",
     "triangles": 558,
     "slots": [
      {
@@ -133653,8 +133653,8 @@
    },
    "41011": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41011.rstatmsh",
-    "byteLength": 74708,
-    "sha256": "13c443896095977e577a496720bee35aed73bdb031688bfb672bea281b643e8d",
+    "byteLength": 74705,
+    "sha256": "d2702e08af1b05d73c023d390e191ba375b7352ab48e830ec318a1186ad45d4b",
     "triangles": 678,
     "slots": [
      {
@@ -133699,8 +133699,8 @@
    },
    "41012": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41012.rstatmsh",
-    "byteLength": 31944,
-    "sha256": "a4e4aa79a14ef5d20c19389ec70763884d86ac3da6446f537f6969febc34c387",
+    "byteLength": 31941,
+    "sha256": "706ff69bbf5ccbf579c8857617f091e76c04580f9724689697309a72b7a39d89",
     "triangles": 282,
     "slots": [
      {
@@ -133745,8 +133745,8 @@
    },
    "41013": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41013.rstatmsh",
-    "byteLength": 38332,
-    "sha256": "ad4a1f7a834f4711aa52ddb6235220c2242eb1e6cf6e1b16d616445250bcfdd2",
+    "byteLength": 38329,
+    "sha256": "b6060aadd3871188d21f3e2cedba2daa14f387a9cbaa4d0d95f0fd5f142a5469",
     "triangles": 342,
     "slots": [
      {
@@ -133787,8 +133787,8 @@
    },
    "41014": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41014.rstatmsh",
-    "byteLength": 69447,
-    "sha256": "d632e1c5ee7bfb6403d7c2b4115a75f6ad8ddac939785189dfbaacb2678866e1",
+    "byteLength": 69444,
+    "sha256": "de5f97a645524b9ab4936b5cec3c7a76987ead16365235e5db085fdd2e5a81d9",
     "triangles": 630,
     "slots": [
      {
@@ -133829,8 +133829,8 @@
    },
    "41015": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41015.rstatmsh",
-    "byteLength": 84989,
-    "sha256": "f1e46430e26f54975ef41bfb6fa891acc2032fa5399767a40221bce4c325046f",
+    "byteLength": 84986,
+    "sha256": "76bea2d24b6ee17710b05a4073bfbf40a1148dc555a71e50381f4667ec26ee21",
     "triangles": 774,
     "slots": [
      {
@@ -133871,8 +133871,8 @@
    },
    "41016": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41016.rstatmsh",
-    "byteLength": 66754,
-    "sha256": "53cd6eda7ed19d4f32a2c094b65c01db4c6a5d2b56bd81dac3ecb0ccb3f49004",
+    "byteLength": 66751,
+    "sha256": "78f44a9cebfabd686a20517f82b933b460e20d7581f4d25c33e8685c2ab2f5ba",
     "triangles": 606,
     "slots": [
      {
@@ -133909,8 +133909,8 @@
    },
    "41017": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41017.rstatmsh",
-    "byteLength": 82307,
-    "sha256": "09d8ed4d032f48b3a40c7f8a360b80fff2f10f9ea11062b8e859a74a067ee38b",
+    "byteLength": 82304,
+    "sha256": "f812314ce7945080791ddd5f89e2c17216a2c1a2760d0d1d6dbdbce7c13d55ca",
     "triangles": 750,
     "slots": [
      {
@@ -133947,8 +133947,8 @@
    },
    "41018": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41018.rstatmsh",
-    "byteLength": 35746,
-    "sha256": "b6505f1d86c2c98bcd2409fae8fad3870d9172e6353a36701f9554edda793c3b",
+    "byteLength": 35743,
+    "sha256": "4885383260820ea435dd21532ea14d5964760b6ea2d7323fae7e614449f9d598",
     "triangles": 318,
     "slots": [
      {
@@ -133989,8 +133989,8 @@
    },
    "41019": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41019.rstatmsh",
-    "byteLength": 43515,
-    "sha256": "d6ff3d696428381860361bac3a50de364348f146f0a2e8cdadaff74fe52e2993",
+    "byteLength": 43512,
+    "sha256": "e2cf63a61a2ebd1caceaf1875283897ef8602db7dac7beb8d2667f95dd7ab383",
     "triangles": 390,
     "slots": [
      {
@@ -134031,8 +134031,8 @@
    },
    "41020": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41020.rstatmsh",
-    "byteLength": 19522,
-    "sha256": "9b30c16708f44cc3cbb34718902bb1221352f8b1ccc4e4e28d6359ffb91f44e8",
+    "byteLength": 19519,
+    "sha256": "8a1874a6e9364b75c89eb2475e7de99178ca9fe935f6a9c27989ab6bf9d1ed96",
     "triangles": 172,
     "slots": [
      {
@@ -134047,8 +134047,8 @@
    },
    "41021": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41021.rstatmsh",
-    "byteLength": 23634,
-    "sha256": "546c87700df28684b4130e77e066278b3cecf106bc65f50e2028655a4a1210c4",
+    "byteLength": 23631,
+    "sha256": "b791587cf8a3e879fa8bd8cfd70bd450b5450dca104131682ae6659825904328",
     "triangles": 210,
     "slots": [
      {
@@ -134063,8 +134063,8 @@
    },
    "41022": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41022.rstatmsh",
-    "byteLength": 71361,
-    "sha256": "0bbbec40ae66a176b675de69db70c82b76e74ebcf6155ea0e05313534687183e",
+    "byteLength": 71358,
+    "sha256": "0999e9d9b7d786b5f793444c0e910ea6fee8ac345e6985b72492bff5b2f4f032",
     "triangles": 652,
     "slots": [
      {
@@ -134079,8 +134079,8 @@
    },
    "41023": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41023.rstatmsh",
-    "byteLength": 71363,
-    "sha256": "684a416d2d433e8bda14bfc7b5cd4398cab2e93c24b9d82f2c89617d0ea1a826",
+    "byteLength": 71360,
+    "sha256": "b83259fd9708955250d408396b1f946794407f7231053f76e3500e3ad22e7819",
     "triangles": 652,
     "slots": [
      {
@@ -134095,8 +134095,8 @@
    },
    "41024": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41024.rstatmsh",
-    "byteLength": 23631,
-    "sha256": "b67e6f5f2d6d6f8bce1ed2e90caa0635a5ac3bf9a5cbe7e523854078c86506d0",
+    "byteLength": 23628,
+    "sha256": "03081d5e2a480ee941953f84f49bfd10b3dc0f28aefbd60b73e7e67c9ba3faec",
     "triangles": 210,
     "slots": [
      {
@@ -134111,8 +134111,8 @@
    },
    "41025": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41025.rstatmsh",
-    "byteLength": 34349,
-    "sha256": "d90c624536e22d2d2dd27a3c307cb7cd658c9c48e400c121ae947f889d1bfe75",
+    "byteLength": 34346,
+    "sha256": "c0310c13535683968773db910f4ff3f861a2ecba3f9808c7334b5e66519d1804",
     "triangles": 306,
     "slots": [
      {
@@ -134149,8 +134149,8 @@
    },
    "41026": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41026.rstatmsh",
-    "byteLength": 42128,
-    "sha256": "11c6a772b390470cf8f32e797b2ea06e6e005c58b8f9d704d9b078ab0eb5ced8",
+    "byteLength": 42125,
+    "sha256": "92cbe6ebe10f01538fdea5f50b38daeb49189ba39f553918ca7e659e9d1f9ee9",
     "triangles": 378,
     "slots": [
      {
@@ -134187,8 +134187,8 @@
    },
    "41027": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41027.rstatmsh",
-    "byteLength": 46102,
-    "sha256": "906d5571b54dbae4ecfd2490d8af7457934818845857c3b144d55e43ef607c5c",
+    "byteLength": 46099,
+    "sha256": "574785112dd7099f45d98d2ce64a8aacc984ac3b10c88f5cc746dcac491f9cb1",
     "triangles": 414,
     "slots": [
      {
@@ -134229,8 +134229,8 @@
    },
    "41028": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41028.rstatmsh",
-    "byteLength": 36045,
-    "sha256": "1fe5999bcd9e7ae64d1554e18cdff3b60447821d3e46bb265d684f2b21e04d1e",
+    "byteLength": 36042,
+    "sha256": "8caf03c78897396e7ae56f054eb437215c6dc26c24df941fa21b456fbda40aab",
     "triangles": 320,
     "slots": [
      {
@@ -134275,8 +134275,8 @@
    },
    "41029": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41029.rstatmsh",
-    "byteLength": 56471,
-    "sha256": "2414256d6b4333a71709070c51f92ee8604771855e91e297b03cb97b1e7fe844",
+    "byteLength": 56468,
+    "sha256": "ea05dd42e3a39d993f0d97efaf4a78bbc028a535eb1bc8f4f93d9278047a32c2",
     "triangles": 510,
     "slots": [
      {
@@ -134317,8 +134317,8 @@
    },
    "41030": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41030.rstatmsh",
-    "byteLength": 37242,
-    "sha256": "ea224c7fdda8b746966125e431429ef4a5c5a9255d14b2c4ed1c627c55d5b5bd",
+    "byteLength": 37239,
+    "sha256": "17d0b7fb490ba1e0a79fdf0b013902601d28678ec73c5ea3a0d9d87618dc0b4b",
     "triangles": 336,
     "slots": [
      {
@@ -134333,8 +134333,8 @@
    },
    "41031": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41031.rstatmsh",
-    "byteLength": 35734,
-    "sha256": "921d1d694c7b477368c49d23fed02589276c86f097f8b87d96f8708e5c181b50",
+    "byteLength": 35731,
+    "sha256": "4fb6f60dd88400723452737198faf57233380bef3c9f8925575ce6a9a39fd965",
     "triangles": 318,
     "slots": [
      {
@@ -134375,8 +134375,8 @@
    },
    "41032": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41032.rstatmsh",
-    "byteLength": 133125,
-    "sha256": "2adb3a82592169680c7e76119ad2004246b3df76ab3cae85cc13ccfc07dfb251",
+    "byteLength": 133122,
+    "sha256": "f1a52172a0c05d584dd452c81724133d1b1bce0fd5cf4b6b8f2bf2d2d8cbcb4d",
     "triangles": 1224,
     "slots": [
      {
@@ -134391,8 +134391,8 @@
    },
    "41033": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41033.rstatmsh",
-    "byteLength": 69643,
-    "sha256": "22b6de00af2b50786816219d37f4bf6498e73a0a2b1917157478672124bc2aa0",
+    "byteLength": 69640,
+    "sha256": "4fdaff815b4b81c47c59e6ad8fc0f6c73869867cb8b35eb1f4182ef690e5091a",
     "triangles": 636,
     "slots": [
      {
@@ -134407,8 +134407,8 @@
    },
    "41034": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41034.rstatmsh",
-    "byteLength": 208324,
-    "sha256": "8a18ef102e05d898bba78b2370e22b09876793e9c67bc03938533c915040c3f8",
+    "byteLength": 208321,
+    "sha256": "25ee638f618f539c53446370e617ce08f0ece67bd942109b31994b330f5211f4",
     "triangles": 1920,
     "slots": [
      {
@@ -134423,8 +134423,8 @@
    },
    "41035": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41035.rstatmsh",
-    "byteLength": 40156,
-    "sha256": "0a842b59624ef5f9c5786d26ca64c412169b66be7ee267aa40101554ac38320d",
+    "byteLength": 40153,
+    "sha256": "9d5fdcbf3a730863458a86fdeb0e156e7cf63e5d11bb205eed93a73f6b80d763",
     "triangles": 358,
     "slots": [
      {
@@ -134469,8 +134469,8 @@
    },
    "41036": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41036.rstatmsh",
-    "byteLength": 31728,
-    "sha256": "f66ca7cfc26f46844d82d30ed31602093dd7b56b55b1f5e7fb949b76c56214a5",
+    "byteLength": 31725,
+    "sha256": "055b34c0e8799d8e2bc9c60346a5538dd7b655fc41bfab6bc3621d58c0fbfdb8",
     "triangles": 280,
     "slots": [
      {
@@ -134515,8 +134515,8 @@
    },
    "41037": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41037.rstatmsh",
-    "byteLength": 22655,
-    "sha256": "28a8b538da4e249a84d7bbeb9a2fdb72c296c76c8ad4dced1bf542e9542563b8",
+    "byteLength": 22652,
+    "sha256": "c6dbed2cb1c48d8c52dcbc7397fecbadad97ca1fd71f7a8970c2a59b0d0a4478",
     "triangles": 196,
     "slots": [
      {
@@ -134561,8 +134561,8 @@
    },
    "41039": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41039.rstatmsh",
-    "byteLength": 24067,
-    "sha256": "0633c4dde1c844c504f967b830b25f599e419158ae93c8195d7e211153c8894c",
+    "byteLength": 24064,
+    "sha256": "12e8a1892b233fadc4dae8d06f13729b778348950b30c8df8a94210fadbd09cd",
     "triangles": 210,
     "slots": [
      {
@@ -134603,8 +134603,8 @@
    },
    "41040": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41040.rstatmsh",
-    "byteLength": 29251,
-    "sha256": "a1552c49010d77eadb6021110bcd852c1be0eb9544a18ff2b44f2519f0ad033f",
+    "byteLength": 29248,
+    "sha256": "3e6ad25c887ab262e2774ef8787051f6b1fe4d89ecbcee88aa71e16ef06cfe0a",
     "triangles": 258,
     "slots": [
      {
@@ -134645,8 +134645,8 @@
    },
    "41041": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41041.rstatmsh",
-    "byteLength": 83704,
-    "sha256": "cd179e71f30546239c9eb7dcb7ee7091f3d2f876605a96b0cdd0afc1b6d5a0c8",
+    "byteLength": 83701,
+    "sha256": "2367a3b299a9d474e6ea7d7dd6b96ff5bc2dc671c208f24d6a5e14475f4b2c57",
     "triangles": 762,
     "slots": [
      {
@@ -134687,8 +134687,8 @@
    },
    "41042": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41042.rstatmsh",
-    "byteLength": 113503,
-    "sha256": "df72d2c1b10e6f038ebbfe5a0153c0710d06184fdc81942977824f1341e4d172",
+    "byteLength": 113500,
+    "sha256": "fb11faeb4714322c89426c45ff722b6625e83654d5c4ebce33d7eb68cf89c84d",
     "triangles": 1038,
     "slots": [
      {
@@ -134729,8 +134729,8 @@
    },
    "41043": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41043.rstatmsh",
-    "byteLength": 42878,
-    "sha256": "52e9cf1f76e6262c5b9153a0d839d991a06c9663bdb0bb45fbb628607f4537a0",
+    "byteLength": 42875,
+    "sha256": "2d65f8e73f75bce963ea33862d0b521d42ffabef9dc0384ac39b6155a997592a",
     "triangles": 384,
     "slots": [
      {
@@ -134771,8 +134771,8 @@
    },
    "41044": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41044.rstatmsh",
-    "byteLength": 57774,
-    "sha256": "2f4afa7ea59fb277169bf651dc5469eaa61d88472ce72e0d7f2142463bc4013e",
+    "byteLength": 57771,
+    "sha256": "1dc71b8f6a940645d424757b50bca885204e2780847fedef50cc5b37f799a23b",
     "triangles": 522,
     "slots": [
      {
@@ -134813,8 +134813,8 @@
    },
    "41045": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41045.rstatmsh",
-    "byteLength": 62161,
-    "sha256": "b9f563fcf1a258a0a92dd2f4f4c83a3160afc50a256a6d63edb2818692f336df",
+    "byteLength": 62158,
+    "sha256": "4b9e75c97dba06addbcbb33ee44c34b484ece93be36d69209eaabc3634bfc7a8",
     "triangles": 558,
     "slots": [
      {
@@ -134885,8 +134885,8 @@
    },
    "41046": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41046.rstatmsh",
-    "byteLength": 71223,
-    "sha256": "b3056b6171d723efcb2dc8286a4744b9a485a4382133c2c477fa0eb272129aaf",
+    "byteLength": 71220,
+    "sha256": "609b512f1b7a14a9dcc5803a58d6ebecb6e1f3cf985413b6c4f469d0125923b6",
     "triangles": 642,
     "slots": [
      {
@@ -134957,8 +134957,8 @@
    },
    "41047": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41047.rstatmsh",
-    "byteLength": 56877,
-    "sha256": "dfbe94123dfd1024d0aaa081ff32a1667eaec656011c2288142c27c569dd920b",
+    "byteLength": 56874,
+    "sha256": "536de6bb96d1078cfaa4c1764d3ca072373d64d6cc05b32f64481eae4adecc2b",
     "triangles": 510,
     "slots": [
      {
@@ -135025,8 +135025,8 @@
    },
    "41048": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41048.rstatmsh",
-    "byteLength": 69433,
-    "sha256": "26cf652d9acee255c4a9983578d23abdafd820845ac372ca4bb6b8ff68bd660a",
+    "byteLength": 69430,
+    "sha256": "6b236276c27e572af2c3d271ef46957db697625108e500d1e6a6f0f64000b192",
     "triangles": 630,
     "slots": [
      {
@@ -135067,8 +135067,8 @@
    },
    "41049": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41049.rstatmsh",
-    "byteLength": 26012,
-    "sha256": "46d58b14fb0970980f6016d6364c5df8940a82e783c870b29930a8d0360fc5a7",
+    "byteLength": 26009,
+    "sha256": "e8899bbdc962942563b21fdc5119378f15849b52a3de3210064ea1dcfb426bde",
     "triangles": 228,
     "slots": [
      {
@@ -135109,8 +135109,8 @@
    },
    "41050": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41050.rstatmsh",
-    "byteLength": 160802,
-    "sha256": "3be1eda11ef1372dc6ba117db4f808669c3b4f8ce3db46650efe35185dac8734",
+    "byteLength": 160799,
+    "sha256": "1824b8c2d65ea0ce915e7a4312ba086006444959597f403a0e4adedcbf0ebd0d",
     "triangles": 1480,
     "slots": [
      {
@@ -135125,8 +135125,8 @@
    },
    "41051": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41051.rstatmsh",
-    "byteLength": 109361,
-    "sha256": "cb360359dcd54cec49d2b1aedb8a10a50d1ab1ed3b0dca572d9030b9b1e1d655",
+    "byteLength": 109358,
+    "sha256": "d2eae01f39bf570d9d133e155e920c173d216f94478360e15706904fda06a19d",
     "triangles": 1004,
     "slots": [
      {
@@ -135141,8 +135141,8 @@
    },
    "41100": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41100.rstatmsh",
-    "byteLength": 25996,
-    "sha256": "ae73b2d258d6886b2d0fe04112ad6e002aff2a9fe309cd6f2fca18a88f1ad73e",
+    "byteLength": 25993,
+    "sha256": "a1131aac61edba439bd9353735464d6f24da027d17a74c2c02328965fd41caeb",
     "triangles": 232,
     "slots": [
      {
@@ -135157,8 +135157,8 @@
    },
    "41101": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41101.rstatmsh",
-    "byteLength": 28600,
-    "sha256": "361a36545c685a149de847465331a52e5da29c6e024c421322627061f9a83a49",
+    "byteLength": 28597,
+    "sha256": "59fd978757ee7e942a2a5a097fedc63fc168be90cace4c6f6ac1ccc8fdf65561",
     "triangles": 256,
     "slots": [
      {
@@ -135173,8 +135173,8 @@
    },
    "41102": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41102.rstatmsh",
-    "byteLength": 35068,
-    "sha256": "849f8f188b8f9cd91672a188a34339b93ba95ae4a5f0ceec80f13ab4969c2983",
+    "byteLength": 35065,
+    "sha256": "623bfe49b00a24061f0d7a66dc81532f2e322042b2a66c5b0a7745b27702a28f",
     "triangles": 316,
     "slots": [
      {
@@ -135189,8 +135189,8 @@
    },
    "41103": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41103.rstatmsh",
-    "byteLength": 26649,
-    "sha256": "272e73cb1c74f2db00cfb7a2762d5c58ae960eef30193e404430f193f42fefac",
+    "byteLength": 26646,
+    "sha256": "0b29cd35c7ebe23f1d1842592766f7e6958e53df0d5c82661508ca84832214f9",
     "triangles": 238,
     "slots": [
      {
@@ -135205,8 +135205,8 @@
    },
    "41104": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41104.rstatmsh",
-    "byteLength": 40482,
-    "sha256": "a6bc9b6741170f5e7ad8c79626d488bf7a88ba524e3f7dec584d5441aeb56686",
+    "byteLength": 40479,
+    "sha256": "12de0e25360c90291eac855f412fdb262469706c9550a1f6f8f990ef958bd6f2",
     "triangles": 366,
     "slots": [
      {
@@ -135221,8 +135221,8 @@
    },
    "41105": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41105.rstatmsh",
-    "byteLength": 24717,
-    "sha256": "d3ea655b45211d227807e471339ddc5415f68dff519ef14a9f1673dca5350f27",
+    "byteLength": 24714,
+    "sha256": "3eaf6962dbcfaf09b550c7fa3898bd9790d7d3e43a6389404a8fe09d9e426d1e",
     "triangles": 220,
     "slots": [
      {
@@ -135237,8 +135237,8 @@
    },
    "41106": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41106.rstatmsh",
-    "byteLength": 11755,
-    "sha256": "d4b3d94d127a99cd114c457af9242cf3b3e262c7af7438042920702dc83ee9ff",
+    "byteLength": 11752,
+    "sha256": "d153d780dbb70b74e02e42676aa72b9c5657c811933c92cf546dafd2472787f6",
     "triangles": 100,
     "slots": [
      {
@@ -135253,8 +135253,8 @@
    },
    "41107": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41107.rstatmsh",
-    "byteLength": 4814,
-    "sha256": "9873a86ea62cfff56569f0187256fb0d4a3b19afc582fe024ff5da8babb32f7c",
+    "byteLength": 4811,
+    "sha256": "477285311de7c50f75606d3f10f58030da471229febbf072296ea19d87ff4ff5",
     "triangles": 36,
     "slots": [
      {
@@ -135269,8 +135269,8 @@
    },
    "41108": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41108.rstatmsh",
-    "byteLength": 20826,
-    "sha256": "a3161966c917b229a5289aeae199bca0a1fb0e2baae9c492997e1e9f0241adbc",
+    "byteLength": 20823,
+    "sha256": "3080ffdb65fec00ff31550fe749513efee1235e4811d833766a8f3783d02bad1",
     "triangles": 184,
     "slots": [
      {
@@ -135285,8 +135285,8 @@
    },
    "41109": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41109.rstatmsh",
-    "byteLength": 22115,
-    "sha256": "c5c53e16da23e68ceb616ff73b42349c89be3195c96a7b02d367371c0f4b529a",
+    "byteLength": 22112,
+    "sha256": "26cf893269953eed002e2c295fb718a34ca4ef77c3e113255107fbc364ee2d39",
     "triangles": 196,
     "slots": [
      {
@@ -135301,8 +135301,8 @@
    },
    "41110": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41110.rstatmsh",
-    "byteLength": 22109,
-    "sha256": "8c6a1ee7e337aad3a1f9c213a86432bcec395724f48647b476c7c8a7b1c349b7",
+    "byteLength": 22106,
+    "sha256": "725aeb03d288794844871d26a568e4126c7055db52ff88e281ad00f84e6a3446",
     "triangles": 196,
     "slots": [
      {
@@ -135317,8 +135317,8 @@
    },
    "41111": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41111.rstatmsh",
-    "byteLength": 17352,
-    "sha256": "8a036204bdc0bd0595024f8cfce0546df15ef326eb67f5e679b494cfc57e2cec",
+    "byteLength": 17349,
+    "sha256": "54f30240baf9eb145adb39ac55d21ace893648250f576319787aad1402f400e0",
     "triangles": 152,
     "slots": [
      {
@@ -135333,8 +135333,8 @@
    },
    "41112": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41112.rstatmsh",
-    "byteLength": 20819,
-    "sha256": "dfda8d7fc1892a38b092cecc79cb83d512611e6317ac33aedc25b3ad06c6b3d4",
+    "byteLength": 20816,
+    "sha256": "a2cab3be341288304a50962f14f64e59b3dc1ecf5af8db22cef850639b13d6eb",
     "triangles": 184,
     "slots": [
      {
@@ -135349,8 +135349,8 @@
    },
    "41113": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41113.rstatmsh",
-    "byteLength": 18227,
-    "sha256": "65cbe103fe851b5b8f19338f9a924c134a3f99fce5d920642368fa443dfe87ed",
+    "byteLength": 18224,
+    "sha256": "4507d5cb26c465301fae6b1feeef7ca486f28c2cb50f6ccf310072850a79ad24",
     "triangles": 160,
     "slots": [
      {
@@ -135365,8 +135365,8 @@
    },
    "41114": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41114.rstatmsh",
-    "byteLength": 18228,
-    "sha256": "9fd9968200f904dca954329c8728f13c77781e7d558af651af24e477e156a7ba",
+    "byteLength": 18225,
+    "sha256": "42e771e64277edbbddeb1a5c4e7c8afc646ed2e9bdb2db58314ada1084fa42a5",
     "triangles": 160,
     "slots": [
      {
@@ -135381,8 +135381,8 @@
    },
    "41115": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41115.rstatmsh",
-    "byteLength": 161928,
-    "sha256": "308cc531134d1e4c9df83b67f46580bc62c2497df44f63bdbb8fb9b88759a603",
+    "byteLength": 161925,
+    "sha256": "684e292bd1a5fef56e5815d725ce5e9eacaf58c709b5904f24507b7530edf82d",
     "triangles": 1490,
     "slots": [
      {
@@ -135397,8 +135397,8 @@
    },
    "41116": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41116.rstatmsh",
-    "byteLength": 33682,
-    "sha256": "0ef6ffd291946238ea6c7a5a5651962392fa8e70e1ad8ca33648d435874b564f",
+    "byteLength": 33679,
+    "sha256": "f2f331a5a5a49a535faaf629a82f706f6a5f7c44129920f342031c9943f732e6",
     "triangles": 302,
     "slots": [
      {
@@ -135425,8 +135425,8 @@
    },
    "41117": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41117.rstatmsh",
-    "byteLength": 25486,
-    "sha256": "556e877959bfec9bb01cfd75b90bbea91f4f321d645a7096ac34e172e2b484bb",
+    "byteLength": 25483,
+    "sha256": "ade6581d387f4621cfab2fcee2fef3a2261351ff4bebcab4f836a0a7d43ff073",
     "triangles": 226,
     "slots": [
      {
@@ -135453,8 +135453,8 @@
    },
    "41118": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41118.rstatmsh",
-    "byteLength": 162645,
-    "sha256": "77dc55365bd72973d2a815b1c632103afb80b3cbd3bf2a8111c5fc9da819e6dd",
+    "byteLength": 162642,
+    "sha256": "62dee6665fa96617be340e3fb004711c33790c7979b23dfa75df2eb6505fbca7",
     "triangles": 1495,
     "slots": [
      {
@@ -135477,8 +135477,8 @@
    },
    "41119": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41119.rstatmsh",
-    "byteLength": 27729,
-    "sha256": "9f610d96eb73f7a2564af3fc0408dc1b1b9c3e124c4ca0e17e2117b181244f98",
+    "byteLength": 27726,
+    "sha256": "25cd876f62f6e34373c7889ce05e697c8b45b3c02015373be0fe0d2fc7d9c0ff",
     "triangles": 248,
     "slots": [
      {
@@ -135493,8 +135493,8 @@
    },
    "41120": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41120.rstatmsh",
-    "byteLength": 144800,
-    "sha256": "2d42cfe4ff4056e5da602304bc073e401c85b66a10abe715565d85fd71c545f3",
+    "byteLength": 144797,
+    "sha256": "7e433f3ad7a7e886add32d981791e791e71573a02b29296f4d733fabd181d31f",
     "triangles": 1332,
     "slots": [
      {
@@ -135509,8 +135509,8 @@
    },
    "41121": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41121.rstatmsh",
-    "byteLength": 24498,
-    "sha256": "71ddea22fbc3d91c6afc25f4b412d17eff63a8e6b4d0488cb0be5d49e598097d",
+    "byteLength": 24495,
+    "sha256": "d684ebf4cf7f43da95ac65e6cfdfa8fcf056359421c6b5874429b04e1bf1dcf4",
     "triangles": 218,
     "slots": [
      {
@@ -135525,8 +135525,8 @@
    },
    "41122": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41122.rstatmsh",
-    "byteLength": 59483,
-    "sha256": "ea5572afcacd5edb4cd21ee071fedde97111430e787d48a24f6ea4c820f93e8d",
+    "byteLength": 59480,
+    "sha256": "cada40ef8860d80ff95be61b63dac9c8f4aacb9a11806461a8090256040bcdc4",
     "triangles": 542,
     "slots": [
      {
@@ -135541,8 +135541,8 @@
    },
    "41123": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41123.rstatmsh",
-    "byteLength": 61206,
-    "sha256": "4e6d0f2495b3201b3c8133b0d85bf3e52e15a2aeb5b406d37b7920e8e4c75e9c",
+    "byteLength": 61203,
+    "sha256": "90238a43862195e3c6f1c163731e38c9e636ed012b2dec77b1f375bde782212c",
     "triangles": 558,
     "slots": [
      {
@@ -135557,8 +135557,8 @@
    },
    "41124": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41124.rstatmsh",
-    "byteLength": 21558,
-    "sha256": "d8d4afd9f267dac1d48757b3a099957abd4b8625890175536255c0cf434d7fc5",
+    "byteLength": 21555,
+    "sha256": "b2aab6d009f0063553e7ae04b507e157a7bffc5be4afebb66c8828893bea5260",
     "triangles": 186,
     "slots": [
      {
@@ -135603,8 +135603,8 @@
    },
    "41125": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41125.rstatmsh",
-    "byteLength": 163179,
-    "sha256": "f4bec424460f28a2d0f8209d1c5150b390b0663bc793ac4c15ae96cd24e58584",
+    "byteLength": 163176,
+    "sha256": "6b8aedeee237599737e7bc491d860abd575825979bf12ddf47424cbd561c4266",
     "triangles": 1500,
     "slots": [
      {
@@ -135627,8 +135627,8 @@
    },
    "41126": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41126.rstatmsh",
-    "byteLength": 35928,
-    "sha256": "bc8cf8b0b4016d3038ab299f9a38f8a4f4cfe6349f421e127d165097618de38d",
+    "byteLength": 35925,
+    "sha256": "44c4245b00541f1b8faeff4dbbff3676e4a39b0b00f26ae94404779c85fc45a3",
     "triangles": 324,
     "slots": [
      {
@@ -135643,8 +135643,8 @@
    },
    "41127": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41127.rstatmsh",
-    "byteLength": 16071,
-    "sha256": "2c997597002dcfb393783b2c085ff7b306d7d5dd97df6b428f53ce9c14634b8d",
+    "byteLength": 16068,
+    "sha256": "d2074b684fc4ee97425d4b29cc231230c5cc76f0b3ca1b54e12fe69f5c72d0e1",
     "triangles": 140,
     "slots": [
      {
@@ -135659,8 +135659,8 @@
    },
    "41128": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41128.rstatmsh",
-    "byteLength": 27944,
-    "sha256": "6a3c70e0e40012e50cae19a4a55e607b995d4d216a04f8e04012b932234e7b82",
+    "byteLength": 27941,
+    "sha256": "806cc65aa715b3c1bda3bbfb20d54a827389586ce8ddc0c44e7d0458c940c613",
     "triangles": 250,
     "slots": [
      {
@@ -135675,8 +135675,8 @@
    },
    "41129": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41129.rstatmsh",
-    "byteLength": 26006,
-    "sha256": "4502257291f900f70f407126ee61c5a2139bf4c746dfec5dfef3f2a430b9168b",
+    "byteLength": 26003,
+    "sha256": "4cefc8c22b384ae9279298d7bded7f55e419f512e18c6f5ca7574d7a2cea1565",
     "triangles": 232,
     "slots": [
      {
@@ -135691,8 +135691,8 @@
    },
    "41130": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41130.rstatmsh",
-    "byteLength": 20821,
-    "sha256": "c136f323310c27dabb60dbb49ceb91da0a8ccaddd303434cc7a4fa8d241714e8",
+    "byteLength": 20818,
+    "sha256": "97efadaf58f99e101e7879e295b5cdfc47d7faac686a50e33736472e6689fdc6",
     "triangles": 184,
     "slots": [
      {
@@ -135707,8 +135707,8 @@
    },
    "41209": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41209.rstatmsh",
-    "byteLength": 18254,
-    "sha256": "d31c3f379c92fe6cd932535b4663dfaf2affebd4e729a29d74767695bae1fa5a",
+    "byteLength": 18251,
+    "sha256": "1800e6e38f957974c712977083ebb1d0e7eddd2323024f1d7c676275921477ad",
     "triangles": 160,
     "slots": [
      {
@@ -135723,8 +135723,8 @@
    },
    "41214": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41214.rstatmsh",
-    "byteLength": 160138,
-    "sha256": "ba0d62619703cb94e25acb20a93bd670b11ee64e9637b9e2ab23b6f0fe09f64e",
+    "byteLength": 160135,
+    "sha256": "115d6068091783de263579f0b20b3f86f09cbc589975d19691b66947a8d294e4",
     "triangles": 1474,
     "slots": [
      {
@@ -135739,8 +135739,8 @@
    },
    "41220": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41220.rstatmsh",
-    "byteLength": 27967,
-    "sha256": "a232b99f31cb978246a1d10cfd59e6cd7d17f830c27a538009bc3b713969fdb5",
+    "byteLength": 27964,
+    "sha256": "e65865e793f06570927a61373c2b2d5b30591a99d4c72a4706fe116ad39c6a7f",
     "triangles": 249,
     "slots": [
      {
@@ -135759,8 +135759,8 @@
    },
    "41221": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41221.rstatmsh",
-    "byteLength": 35531,
-    "sha256": "a1a0f645be86ab5cbab7a6cffccfbc9591e0e8db80d1556489ecd84bd49570bb",
+    "byteLength": 35528,
+    "sha256": "7ad1d782db0f148f7deea6984407117c3b7fe68f10ba208d84ff6e2afb2e886b",
     "triangles": 319,
     "slots": [
      {
@@ -135779,8 +135779,8 @@
    },
    "41222": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41222.rstatmsh",
-    "byteLength": 35619,
-    "sha256": "830901f0d56023c8fa71b6c1da9e1f120b1fe86403e8887a9480388a7301dd9a",
+    "byteLength": 35616,
+    "sha256": "dcb3dcfd5a5642810a8ebfa744623c79ee9ba363305825c75be8a7808ceb736d",
     "triangles": 319,
     "slots": [
      {
@@ -135803,8 +135803,8 @@
    },
    "41239": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41239.rstatmsh",
-    "byteLength": 321280,
-    "sha256": "3220e4205c93c63eaaa870d217c3c967bb6ab0301edce72465792d3429183335",
+    "byteLength": 321277,
+    "sha256": "7ee891097ce12368ca4b0445fa8b71111188a79b33281cbda6da976996fd3251",
     "triangles": 2966,
     "slots": [
      {
@@ -135819,8 +135819,8 @@
    },
    "41241": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41241.rstatmsh",
-    "byteLength": 321280,
-    "sha256": "bfce6ccf9867fce61cbed66ce560d3006dfebfc7bee7dce390c043ad05a63f74",
+    "byteLength": 321277,
+    "sha256": "7c0433f6f3721fdd35257439776dd8fe671ff18889ea94ebfc9d928591b4b0dc",
     "triangles": 2966,
     "slots": [
      {
@@ -135835,8 +135835,8 @@
    },
    "41242": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41242.rstatmsh",
-    "byteLength": 17153,
-    "sha256": "2e6b603fe733739395b79465f5123a7deff0a48f39b5af0b7965a8792bd70dd0",
+    "byteLength": 17150,
+    "sha256": "1c40d14fbcdc2929913a491fa7c4d1d0c6747e69344f9004ab2ec2a6ad635682",
     "triangles": 150,
     "slots": [
      {
@@ -135851,8 +135851,8 @@
    },
    "41300": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41300.rstatmsh",
-    "byteLength": 324194,
-    "sha256": "93b37e77bf968207c052beb1f9840376d48391c8643497a9bc4d6bc338a24655",
+    "byteLength": 324191,
+    "sha256": "5ec451497138dd51faa8faec1c80601cf144a51da637782f20582cd351f8243d",
     "triangles": 2990,
     "slots": [
      {
@@ -135879,8 +135879,8 @@
    },
    "41301": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41301.rstatmsh",
-    "byteLength": 271275,
-    "sha256": "5a52909bdf1957938903a5eab11d3f770f5185d87f6868d320ab847d959172a6",
+    "byteLength": 271272,
+    "sha256": "fb85303276b9481b8f7453f9db9eef5ac2cc07e5b86931b71e8a6ab547ed57cf",
     "triangles": 2500,
     "slots": [
      {
@@ -135907,8 +135907,8 @@
    },
    "41302": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41302.rstatmsh",
-    "byteLength": 271256,
-    "sha256": "95c6131b3584dd4f3c26286456974bbe9324a9d43bb9323f43a3e62ff56e7f5c",
+    "byteLength": 271253,
+    "sha256": "1e408238509e559b48733b6ad5e6dbfee59d1158840c0024ce60ac5189096365",
     "triangles": 2499,
     "slots": [
      {
@@ -135939,8 +135939,8 @@
    },
    "41303": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41303.rstatmsh",
-    "byteLength": 271184,
-    "sha256": "5f97c42e4f6e341d5e889c894ab8762150f8a6153a5b9cbd698cf5458f7501fb",
+    "byteLength": 271181,
+    "sha256": "aa66da9524c375b2e5e862c219309613b531a1d86b2ac62464003eabea089f99",
     "triangles": 2500,
     "slots": [
      {
@@ -135963,8 +135963,8 @@
    },
    "41304": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41304.rstatmsh",
-    "byteLength": 162339,
-    "sha256": "38a47cbe48ebb1869b431011009b50fd862d783af28c5cc9dc44269feea38c08",
+    "byteLength": 162336,
+    "sha256": "5283d72a7955940fc42df7f4b374a8eb9414413055f283e7ad56074007e64fdf",
     "triangles": 1493,
     "slots": [
      {
@@ -135983,8 +135983,8 @@
    },
    "41305": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41305.rstatmsh",
-    "byteLength": 162913,
-    "sha256": "f4be9217dd41b8f1d4c1a2a037af274a6cbfaff913611c6a7158130a074f2afc",
+    "byteLength": 162910,
+    "sha256": "478faf14f99395282fef2878be204473cc887a88daf46add1926ecead1cda8fc",
     "triangles": 1500,
     "slots": [
      {
@@ -135995,8 +135995,8 @@
    },
    "41306": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41306.rstatmsh",
-    "byteLength": 163004,
-    "sha256": "0e27c326a2e22c629e70e047fe9c5c4d4004c0d2bbde1a721cc7bb2419a23bfd",
+    "byteLength": 163001,
+    "sha256": "59145c4b804bd6a4d4be8f0132ae1a08a09c07e2179ef1b235db2896bac72d10",
     "triangles": 1500,
     "slots": [
      {
@@ -136011,8 +136011,8 @@
    },
    "41307": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41307.rstatmsh",
-    "byteLength": 162998,
-    "sha256": "2ab64d3fb9aab47ac3d2ebc7117d7cc1acc10cf7e115959af988a55ef4a48595",
+    "byteLength": 162995,
+    "sha256": "c3f8324334802638bd286221cfc2f3fc665d60031dc01539de381a15206a36c0",
     "triangles": 1500,
     "slots": [
      {
@@ -136027,8 +136027,8 @@
    },
    "41308": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41308.rstatmsh",
-    "byteLength": 163004,
-    "sha256": "3d8afb1429e53c4502c6928c62b9f28d7af662b20b82108544ec7c89cbc4e680",
+    "byteLength": 163001,
+    "sha256": "d7605fb260b4b3c040c43e0265d0a1a252c0529650e91339de3ee5f9fe38898a",
     "triangles": 1500,
     "slots": [
      {
@@ -136043,8 +136043,8 @@
    },
    "41309": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41309.rstatmsh",
-    "byteLength": 162989,
-    "sha256": "80e9ec66dc76ffa7dffb6ee6b5f5d067c48bd5b3949e050686c206b794f81321",
+    "byteLength": 162986,
+    "sha256": "21759dc1ddb22ee4559c69de31b8adcf5308658a0a9811bbdb88bf19adbe7331",
     "triangles": 1500,
     "slots": [
      {
@@ -136059,8 +136059,8 @@
    },
    "41310": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41310.rstatmsh",
-    "byteLength": 162999,
-    "sha256": "c55eea956b6f2cacc7e8ca75763f269cc2ea6ee333fc6f1537a0dc4791916012",
+    "byteLength": 162996,
+    "sha256": "1dcb108a6f0344c1672e3cdc276a7b32b9c9bac9506484d0f93bfb07f62cb9bf",
     "triangles": 1500,
     "slots": [
      {
@@ -136075,8 +136075,8 @@
    },
    "41311": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41311.rstatmsh",
-    "byteLength": 162989,
-    "sha256": "fc6effac4a4703b090a6323d7917c28f32d628fc87fff0f5d82754b15f6ca08e",
+    "byteLength": 162986,
+    "sha256": "99ec075099aa3c7e39be10bc29e974ed3478659112db41137a10152d74e1e39e",
     "triangles": 1500,
     "slots": [
      {
@@ -136091,8 +136091,8 @@
    },
    "41312": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41312.rstatmsh",
-    "byteLength": 271178,
-    "sha256": "451c8ea6c88665a780935945becac750061dba56ea53f040bfe056b07542b99f",
+    "byteLength": 271175,
+    "sha256": "526844af9e173fff6a14bb340c58dfbd06b753c3183c662564abb6b6211fc198",
     "triangles": 2500,
     "slots": [
      {
@@ -136115,8 +136115,8 @@
    },
    "41313": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41313.rstatmsh",
-    "byteLength": 325260,
-    "sha256": "4adfaf278b6680e5952c672e61efccb60617e5ac0b74c028e6bbffb9bc9b87c0",
+    "byteLength": 325257,
+    "sha256": "afcb42b02443d2fa3c4eeb89f548097dd55fe80f20025f23447371223570a2d7",
     "triangles": 2999,
     "slots": [
      {
@@ -136147,8 +136147,8 @@
    },
    "41315": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41315.rstatmsh",
-    "byteLength": 163003,
-    "sha256": "ce3af7b9edfc6e40fcab3d72b9481ab977db40987e192f7c9f018e836717a5df",
+    "byteLength": 163000,
+    "sha256": "8f26eedc4a1c6c28dd57c21dbdc6d51d27e755dbad8a11b351e61014fe7f9fc5",
     "triangles": 1500,
     "slots": [
      {
@@ -136163,8 +136163,8 @@
    },
    "41316": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41316.rstatmsh",
-    "byteLength": 162985,
-    "sha256": "194aee888361a58e4a7cf771ba54d8363d1a20d4001dcbf055fafdae4cdc4866",
+    "byteLength": 162982,
+    "sha256": "eed081d94eb208dd815ac0926e0298689128c8301affc3d251f5c3365295846d",
     "triangles": 1499,
     "slots": [
      {
@@ -136183,8 +136183,8 @@
    },
    "41317": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41317.rstatmsh",
-    "byteLength": 163005,
-    "sha256": "8f44b8b16fba148a7d3cec4bcedf7aeb0b659e04914ba150ffa1a4ca5314fac8",
+    "byteLength": 163002,
+    "sha256": "b83e2a38e1bf7a3c640b9b4ccd01da858f75806e148e0f2e2a7595d3947f9a43",
     "triangles": 1500,
     "slots": [
      {
@@ -136199,8 +136199,8 @@
    },
    "41318": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41318.rstatmsh",
-    "byteLength": 164930,
-    "sha256": "52fd94d4c3f1d5c706bcd6b4ead52058f8fd5f9a598b3da66302f47864ce6ab5",
+    "byteLength": 164927,
+    "sha256": "f440a5811afb33c6d857e8e40305c9ea514e92716aa38ff84c00a83331aa332e",
     "triangles": 1517,
     "slots": [
      {
@@ -136219,8 +136219,8 @@
    },
    "41319": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41319.rstatmsh",
-    "byteLength": 162999,
-    "sha256": "83876261ca1a99bc5f91b2647400eb209da1d57e0de978b2570f61cbbfeb5f87",
+    "byteLength": 162996,
+    "sha256": "1058246f4760351e19ba4a0dc2be4e1082912af1c54ed5e2bac7eaafdfcda8d3",
     "triangles": 1500,
     "slots": [
      {
@@ -136235,8 +136235,8 @@
    },
    "41320": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41320.rstatmsh",
-    "byteLength": 163094,
-    "sha256": "683fa919fa0039979a9177e74289994befac344224b00577d73e072502a8e5b6",
+    "byteLength": 163091,
+    "sha256": "b1e08732aa48af8316d7a5450fc1aea1c15920818237c4cc07d81f74e3cda19e",
     "triangles": 1500,
     "slots": [
      {
@@ -136255,8 +136255,8 @@
    },
    "41321": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41321.rstatmsh",
-    "byteLength": 163095,
-    "sha256": "2504b312aaf26063e5af159f58e1c81fd4c4d96f189f0b0187fd7affe03e200c",
+    "byteLength": 163092,
+    "sha256": "80ba1f8f9fdc7976ecb761924133aff7f0cd61307644198a139efc57394264cc",
     "triangles": 1500,
     "slots": [
      {
@@ -136275,8 +136275,8 @@
    },
    "41322": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41322.rstatmsh",
-    "byteLength": 162878,
-    "sha256": "c3112ec6c1f3f466be0820c64e96ec28443039cb1fee3d6c73f001889f2e5019",
+    "byteLength": 162875,
+    "sha256": "400aa82289a448af7276df366c4289662adb16b9e336e287d21e590d678391ff",
     "triangles": 1498,
     "slots": [
      {
@@ -136295,8 +136295,8 @@
    },
    "41323": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41323.rstatmsh",
-    "byteLength": 165038,
-    "sha256": "3201a8d46d53740b9cb45ad168811c8e87ff486351328e97ab008617290f63b0",
+    "byteLength": 165035,
+    "sha256": "7654ae5620a0b2742b5be1930d6ea69249f1d57c87a37be65c632b6bd50c8d25",
     "triangles": 1518,
     "slots": [
      {
@@ -136315,8 +136315,8 @@
    },
    "41324": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41324.rstatmsh",
-    "byteLength": 163095,
-    "sha256": "41c7c426f15af078d941e4080635f5fb468af71116e3fea6546adcbffddbf4d6",
+    "byteLength": 163092,
+    "sha256": "0e62e92766a34bba0dba30436802f3a462218e1c5c4e1d9c6634b106d6fa0388",
     "triangles": 1500,
     "slots": [
      {
@@ -136335,8 +136335,8 @@
    },
    "41325": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41325.rstatmsh",
-    "byteLength": 162878,
-    "sha256": "8d689a955e52f82f5baf1145e6201f6a72e0d2743ee1420e8255db6bfb7878db",
+    "byteLength": 162875,
+    "sha256": "ff559e7621efb2b27b80b981ce84f8cf5eafa5dfad22a02d5f73aacdb2288c3a",
     "triangles": 1498,
     "slots": [
      {
@@ -136355,8 +136355,8 @@
    },
    "41326": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41326.rstatmsh",
-    "byteLength": 165036,
-    "sha256": "e354b3db856ba6caea6fc7d0e264362d796694837fc9ceea57bda560aab74206",
+    "byteLength": 165033,
+    "sha256": "745fd0cf87f1d3e58f16c534c1bc7963ba7d9daf8218c92dfe0a628600c578cd",
     "triangles": 1518,
     "slots": [
      {
@@ -136375,8 +136375,8 @@
    },
    "41327": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41327.rstatmsh",
-    "byteLength": 163095,
-    "sha256": "85138a2a621e0443b81cf34c1fd0783508e27415a9d556c54f52d82dde51bba1",
+    "byteLength": 163092,
+    "sha256": "26837dd34d9e0ea26cf2329255ef046ba8be0ffe4969a19c33e9ea96eef87f5f",
     "triangles": 1500,
     "slots": [
      {
@@ -136395,8 +136395,8 @@
    },
    "41400": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41400.rstatmsh",
-    "byteLength": 11686,
-    "sha256": "2f5672f9ada29e898c22a245cb3286a295ecb5218c0310b50cfd140e881cc9b7",
+    "byteLength": 11683,
+    "sha256": "da93de1ace4fab16a31b0911f0dad21baf236f393d0be9d9b91ac15b158fcc18",
     "triangles": 98,
     "slots": [
      {
@@ -136420,8 +136420,8 @@
    },
    "41409": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41409.rstatmsh",
-    "byteLength": 18650,
-    "sha256": "5c516dc1ffffe4f5d42f67ea7147389c5dd603a7b938dd3eb41bdff240db369f",
+    "byteLength": 18647,
+    "sha256": "7c730d982b79a443ce5828b49c24d6221c847a390f71843f0d5da3cfd7253fe6",
     "triangles": 164,
     "slots": [
      {
@@ -136436,8 +136436,8 @@
    },
    "41700": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41700.rstatmsh",
-    "byteLength": 162990,
-    "sha256": "d942659946f42285422fdb2bf9a0a13e1ff2edc7b40e878fef2515745f76bdb3",
+    "byteLength": 162987,
+    "sha256": "ba5e77e354b2a158f51275aef958ea2ec406bfb4956d7f03cab4baad87916b26",
     "triangles": 1500,
     "slots": [
      {
@@ -136452,8 +136452,8 @@
    },
    "41701": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41701.rstatmsh",
-    "byteLength": 162896,
-    "sha256": "87987906eded1c9207359df25ffbabfaeb5257d6441f7c02366224f81023f3c8",
+    "byteLength": 162893,
+    "sha256": "c0e9c5116751c65d29bf6dba562532b53652113844cbd4e9acd0cd1223c48696",
     "triangles": 1499,
     "slots": [
      {
@@ -136468,8 +136468,8 @@
    },
    "41704": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41704.rstatmsh",
-    "byteLength": 34653,
-    "sha256": "cc26e9ef50ba002cfab1bdccf2250f57717fad3c5ee666304288fe88fcc8e083",
+    "byteLength": 34650,
+    "sha256": "ff530a8a86a617ec905f2077021493bd77e93139507d4be2bdfbceecedba4f03",
     "triangles": 312,
     "slots": [
      {
@@ -136497,8 +136497,8 @@
    },
    "41705": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41705.rstatmsh",
-    "byteLength": 34638,
-    "sha256": "171020affcd7633ca4178a8647d9ce7cc7cf7058f7eb0af3fcf80c647276b220",
+    "byteLength": 34635,
+    "sha256": "723284b153d0de0dfe203ca5f12c461276afbdcb56a8f506dbc682dd26b0c956",
     "triangles": 312,
     "slots": [
      {
@@ -136526,8 +136526,8 @@
    },
    "41706": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41706.rstatmsh",
-    "byteLength": 34650,
-    "sha256": "9be798367febb9668e5a74591adee22e7edb31fb689033828c662164a8bc6a58",
+    "byteLength": 34647,
+    "sha256": "bbe01e353f32c7fbb7072120e3e0527729968270ba0e2452a2e91ea11f36682e",
     "triangles": 312,
     "slots": [
      {
@@ -136555,8 +136555,8 @@
    },
    "41707": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41707.rstatmsh",
-    "byteLength": 34636,
-    "sha256": "8cc408b50dec45d83d64c32fcc61cf656688dde2c82b98059fee4a8005068d5e",
+    "byteLength": 34633,
+    "sha256": "48141450ff8201bdbb37c7202bc920823a4ec3d382cbc18b5dbee91454f66410",
     "triangles": 312,
     "slots": [
      {
@@ -136584,8 +136584,8 @@
    },
    "41708": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41708.rstatmsh",
-    "byteLength": 91678,
-    "sha256": "ca2744b68a86ef66b32911dfe6785ccaf3cf966dbcd931e0bb03c3f7ab602037",
+    "byteLength": 91675,
+    "sha256": "7361355ab57de8407cdb4c4c42cf2b217ef54b0cc4d8fb29203f5dd79cde8ea3",
     "triangles": 840,
     "slots": [
      {
@@ -136613,8 +136613,8 @@
    },
    "41709": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41709.rstatmsh",
-    "byteLength": 91662,
-    "sha256": "0703a23e7377790e1ef3aac51e57bfc64ee0c0e6c67c72f0fb6a67080664fe38",
+    "byteLength": 91659,
+    "sha256": "46fa7fbe87d96afa2e3de37d18d423a5b81c1c5e3c4cd5858381f383f0c28994",
     "triangles": 840,
     "slots": [
      {
@@ -136642,8 +136642,8 @@
    },
    "41710": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41710.rstatmsh",
-    "byteLength": 34654,
-    "sha256": "9dbaf9f17f6db242c45025397e6c11d8aa370eb156ae9a2da7ff0221b9fc018a",
+    "byteLength": 34651,
+    "sha256": "852771f1ac7882695198d4d38540cb086e7b31e8aba66afe95427a3aafeb9c1c",
     "triangles": 312,
     "slots": [
      {
@@ -136671,8 +136671,8 @@
    },
    "41711": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41711.rstatmsh",
-    "byteLength": 91665,
-    "sha256": "0e15543d47fbda711e943d6975ca9b02797988f6f0da3bb83598343e1f04c9b3",
+    "byteLength": 91662,
+    "sha256": "6ecddd40e6023d254c72135b216bff83836c0d5a4db765b70987df458066db49",
     "triangles": 840,
     "slots": [
      {
@@ -136700,8 +136700,8 @@
    },
    "41712": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41712.rstatmsh",
-    "byteLength": 34638,
-    "sha256": "74ad148b5f8491d9a4b4d85e08cf32d067872d040bebd678f32f44113a34a6ff",
+    "byteLength": 34635,
+    "sha256": "48b27afb4498e8d19ed022e4d2e6a00d62a13cff575b69561d36df3de6fe9d79",
     "triangles": 312,
     "slots": [
      {
@@ -136729,8 +136729,8 @@
    },
    "41713": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41713.rstatmsh",
-    "byteLength": 91668,
-    "sha256": "6876443edb8bd2e49055ededc44ad49a388fc5f010e03063527a381f2cceaa1a",
+    "byteLength": 91665,
+    "sha256": "dc8afcdb810ff4a595c3ef06456082ea69343783cb97981582d896957529ede2",
     "triangles": 840,
     "slots": [
      {
@@ -136758,8 +136758,8 @@
    },
    "41714": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41714.rstatmsh",
-    "byteLength": 91667,
-    "sha256": "592e6d80792da03309ff00eebdf2356337fec7d134ee7af8f4f12fda6912942e",
+    "byteLength": 91664,
+    "sha256": "fcc7413326958d07d95ec5d30365bd7ecb9e33b5c81edd0e5b7b3c81749b1dec",
     "triangles": 840,
     "slots": [
      {
@@ -136787,8 +136787,8 @@
    },
    "41715": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41715.rstatmsh",
-    "byteLength": 91668,
-    "sha256": "9df4c0408c06078e34833cddfafd3776b40ead2606d74ecb6f7d062494d663b0",
+    "byteLength": 91665,
+    "sha256": "8597d6bdc91e026ff51c1635818ea7ce6639ed65f86bf7277affe4880d15c35d",
     "triangles": 840,
     "slots": [
      {
@@ -136816,8 +136816,8 @@
    },
    "41716": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41716.rstatmsh",
-    "byteLength": 91665,
-    "sha256": "dd45cbdb9c4bcf0c5b13c86d2f9d9fd9e85d95d3a0476c65592d370be202a899",
+    "byteLength": 91662,
+    "sha256": "90cd7c62623be1978c11b16cdf9c0b22f70a1828c0d3622465bb81b0e81b61c4",
     "triangles": 840,
     "slots": [
      {
@@ -136845,8 +136845,8 @@
    },
    "41717": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41717.rstatmsh",
-    "byteLength": 91671,
-    "sha256": "6d15cb95d0c1c78f7fb3fcf526520a144b67b91e8f7b74be8e3010981c2c14cc",
+    "byteLength": 91668,
+    "sha256": "6eb908ce69ba1448be4c44282231bb782c7e2108fdff79ece1aabf51a04544c5",
     "triangles": 840,
     "slots": [
      {
@@ -136874,8 +136874,8 @@
    },
    "41719": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41719.rstatmsh",
-    "byteLength": 91663,
-    "sha256": "b25772043974a3b8fe95728dbb6ecff7b6607968025510c89e34a51bf78e4a0f",
+    "byteLength": 91660,
+    "sha256": "b5dec90a7890ddae944ba3041443e56a2abf6a69abb43a4f82db8c212f81b387",
     "triangles": 840,
     "slots": [
      {
@@ -136903,8 +136903,8 @@
    },
    "41722": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41722.rstatmsh",
-    "byteLength": 35596,
-    "sha256": "39ec26bc0445f34ba32e119886e271fbffe6561064028806dd73695f35c85a04",
+    "byteLength": 35593,
+    "sha256": "dbf2265eaffa02a8e2c54bb45a4231e963e39140d9cb14e7956f274ed559df07",
     "triangles": 320,
     "slots": [
      {
@@ -136936,8 +136936,8 @@
    },
    "41723": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41723.rstatmsh",
-    "byteLength": 35593,
-    "sha256": "a53e8ca3a21ceae1b9cb9211ed3dca0c9a0438651f9a866993983ec0613e0d30",
+    "byteLength": 35590,
+    "sha256": "1df1c2132f77bfc61b9a640701a2f580d02ca23396e8e8adafed31f4de4e6155",
     "triangles": 320,
     "slots": [
      {
@@ -136969,8 +136969,8 @@
    },
    "41731": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41731.rstatmsh",
-    "byteLength": 35595,
-    "sha256": "48070621da4916b51a59d54dbeb92ca7efbcff897cd05414ee3ae2a25c6420a3",
+    "byteLength": 35592,
+    "sha256": "75f977c7ed69fc59756710c946194820e4a51246d455558f9cba0a476a0e91ae",
     "triangles": 320,
     "slots": [
      {
@@ -137002,8 +137002,8 @@
    },
    "41732": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41732.rstatmsh",
-    "byteLength": 35598,
-    "sha256": "9f9cb60b362058883c4d39ec132b2286447f10c2ae3101b031179b8fea4bc9ee",
+    "byteLength": 35595,
+    "sha256": "0fd1ad7e2bd3f29848f27f8518bae64e7e97c25476b68c58c03a8b8b2813240c",
     "triangles": 320,
     "slots": [
      {
@@ -137035,8 +137035,8 @@
    },
    "41733": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41733.rstatmsh",
-    "byteLength": 35595,
-    "sha256": "3550d1953f8da69057bd1837362399412311d95ee6a6059247f04d97e9dcbdee",
+    "byteLength": 35592,
+    "sha256": "bb808b0cad3ba65e33fba876eacd0cdead6edb823eff4504455452d02048ccb9",
     "triangles": 320,
     "slots": [
      {
@@ -137068,8 +137068,8 @@
    },
    "41734": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41734.rstatmsh",
-    "byteLength": 18402,
-    "sha256": "5d33e24857bdd0bb1d9300e4b6137d48e3bd2b9dbd14e73123d25071d0f87d6d",
+    "byteLength": 18399,
+    "sha256": "868382324edd477c603e90e73d668e7fa763577fd33ff3fa18577d13251a5cec",
     "triangles": 160,
     "slots": [
      {
@@ -137093,8 +137093,8 @@
    },
    "41735": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41735.rstatmsh",
-    "byteLength": 18392,
-    "sha256": "1cc596e07df5e9f95326165739d4b98c02dcc2d0a3222f58ce8ba6af54b9f937",
+    "byteLength": 18389,
+    "sha256": "35998c1037f6065fc0c766f2fc3e09ce6cc17ad19d518490259a2fb1bab3e402",
     "triangles": 160,
     "slots": [
      {
@@ -137118,8 +137118,8 @@
    },
    "41736": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41736.rstatmsh",
-    "byteLength": 15154,
-    "sha256": "c870f356b05ae4bbd317c35581c8080167b2f0cb1673cc5f120bd004dec75a0c",
+    "byteLength": 15151,
+    "sha256": "b321123fa6c1058653300ae2580424edfc226c204a170c8d8c182d652de0441b",
     "triangles": 130,
     "slots": [
      {
@@ -137143,8 +137143,8 @@
    },
    "41737": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41737.rstatmsh",
-    "byteLength": 18219,
-    "sha256": "31c1fd24802ba00177e2d45be8b41e347016ef31492bbcb5e06deb4d677d97c5",
+    "byteLength": 18216,
+    "sha256": "2a15f31d2cf148eb7484f88769210a496b12dd8c206cba91c5767b46257da120",
     "triangles": 160,
     "slots": [
      {
@@ -137160,8 +137160,8 @@
    },
    "41800": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41800.rstatmsh",
-    "byteLength": 100314,
-    "sha256": "9e88138f46cca15f417b94e8eb15749bc8feae1c50745c54e5432a0d463fc95b",
+    "byteLength": 100311,
+    "sha256": "de9744d92dc5f24991d9ace17640d74ee8ed43cca8c179124a5e7ef5823b6fb4",
     "triangles": 920,
     "slots": [
      {
@@ -137176,8 +137176,8 @@
    },
    "41801": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41801.rstatmsh",
-    "byteLength": 162093,
-    "sha256": "372aca2d84d06e26b85b59c412ad6d120ef35d9d0e310535aea019c995337305",
+    "byteLength": 162090,
+    "sha256": "9af4424cacd2c957dbe926ba83fe5b178cc72c47575c3b543bbdb3bdff1b0020",
     "triangles": 1492,
     "slots": [
      {
@@ -137192,8 +137192,8 @@
    },
    "41802": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41802.rstatmsh",
-    "byteLength": 104208,
-    "sha256": "073560bfc97b461b9c3fd267e7f882ad0e346b9987940dda12e1bfc0e84689f2",
+    "byteLength": 104205,
+    "sha256": "3fe2439e6ea9caba9f933dabf755c8ea3eea46eb1bd9ee68456a7d4b93ed6830",
     "triangles": 956,
     "slots": [
      {
@@ -137208,8 +137208,8 @@
    },
    "41803": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41803.rstatmsh",
-    "byteLength": 160802,
-    "sha256": "0ba0be370d9849e726c953ae23475b4bc777b79cb1ec46d63a6726329ae5fe6d",
+    "byteLength": 160799,
+    "sha256": "9c084cb6a3d5bbe82b4bed7920c4c805588bd3f2e188bde5585fae546fe5d3fa",
     "triangles": 1480,
     "slots": [
      {
@@ -137224,8 +137224,8 @@
    },
    "41804": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41804.rstatmsh",
-    "byteLength": 133125,
-    "sha256": "a384127c21a025411888fa97ed4ec80b4d1bb8581c39348b6b6fb618eeb6480f",
+    "byteLength": 133122,
+    "sha256": "cbe3d076c2faa15306425fa135052b51f5c417a8409f3325adadbeb45bf9560b",
     "triangles": 1224,
     "slots": [
      {
@@ -137240,8 +137240,8 @@
    },
    "41805": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41805.rstatmsh",
-    "byteLength": 69643,
-    "sha256": "e962a80956a74795480f2dd6dcbd97880ecfda9bd1d8c4ec5e352c2cd1d03aca",
+    "byteLength": 69640,
+    "sha256": "034dcfb7b5cd32cde2bb889dac1bddb79f1809878e7b7887e6badc1b258aa725",
     "triangles": 636,
     "slots": [
      {
@@ -137256,8 +137256,8 @@
    },
    "41806": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41806.rstatmsh",
-    "byteLength": 208324,
-    "sha256": "c566730fdc02b3f0d095d3ec70d0b18e229a9b02ab3555e9fe9ae9ba313b4873",
+    "byteLength": 208321,
+    "sha256": "b03437b6f5d96d60502a92c4b42855d27742c80271b0f6dcbdd740f85891c862",
     "triangles": 1920,
     "slots": [
      {
@@ -137272,8 +137272,8 @@
    },
    "41807": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41807.rstatmsh",
-    "byteLength": 40156,
-    "sha256": "d173f3efa84ad15367a9a240c301dd7b31e979013ace14f7903113736f76838a",
+    "byteLength": 40153,
+    "sha256": "5013a96ec4327440f21ed19e31409746a3f35d4358db9d47cd920ef09f662f7b",
     "triangles": 358,
     "slots": [
      {
@@ -137318,8 +137318,8 @@
    },
    "41808": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41808.rstatmsh",
-    "byteLength": 31728,
-    "sha256": "1620a0ae772f114aa8cc3a306dd4c072f792d7144de473a2af7e17f90c94ed91",
+    "byteLength": 31725,
+    "sha256": "72857148c51a670c08eb34719a7a91e875026ce8998228bf0ab6fc0683958758",
     "triangles": 280,
     "slots": [
      {
@@ -137364,8 +137364,8 @@
    },
    "41809": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41809.rstatmsh",
-    "byteLength": 22655,
-    "sha256": "cbf2917411c7e14c3b8cbca59ff16be7a21de404d0c0bef0048c5918998f1d48",
+    "byteLength": 22652,
+    "sha256": "ed230a14cad47f829d15bd85d8e9896f147e8121b35740254e57ba3bc432ad2e",
     "triangles": 196,
     "slots": [
      {
@@ -137410,8 +137410,8 @@
    },
    "41810": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41810.rstatmsh",
-    "byteLength": 69649,
-    "sha256": "8fb3f0c912856c7e76d3d42ba19b9de2964f4f2729f01fc66cd90e8c6c232816",
+    "byteLength": 69646,
+    "sha256": "a9a334e47e01473b949a2da5b08beb76c1dff0cf02f7e5ea9ff22dcc58202c08",
     "triangles": 636,
     "slots": [
      {
@@ -137426,8 +137426,8 @@
    },
    "41811": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41811.rstatmsh",
-    "byteLength": 120823,
-    "sha256": "faa0e2453fd244d495c8ee87d5f72d43d9a6736fc232fdfb6868c7d0c85783ba",
+    "byteLength": 120820,
+    "sha256": "a2b2ec15f74ef05e7b7aa928652db14a5f016a161561ac03b4b4ec05b8052d90",
     "triangles": 1110,
     "slots": [
      {
@@ -137442,8 +137442,8 @@
    },
    "41812": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41812.rstatmsh",
-    "byteLength": 151712,
-    "sha256": "12084a7e3dd7da637deb1b6c3ff26891cc56bc0a3a8f24ba935e65d059a8f050",
+    "byteLength": 151709,
+    "sha256": "436b06eb97ead764d5393115af220d823fea1e679cc5b6da0b102ea112169d72",
     "triangles": 1396,
     "slots": [
      {
@@ -137458,8 +137458,8 @@
    },
    "41813": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41813.rstatmsh",
-    "byteLength": 120822,
-    "sha256": "0979b424561a01ad79c707be5527a1acd37f97ce3cd68932fe7f80491b19fdf5",
+    "byteLength": 120819,
+    "sha256": "920d4b774cc239d409ffe3fa78efc946b2006562de5437735665589d0969ce24",
     "triangles": 1110,
     "slots": [
      {
@@ -137474,8 +137474,8 @@
    },
    "41814": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41814.rstatmsh",
-    "byteLength": 109361,
-    "sha256": "c06ee4740d19a25bd3da62e591ddd6d21001b584626d15750fe87d20b9163237",
+    "byteLength": 109358,
+    "sha256": "1cf65b5e0f60d548129c6bd38af60fb07b3133ef957ae7fc6d34e29d87798929",
     "triangles": 1004,
     "slots": [
      {
@@ -137490,8 +137490,8 @@
    },
    "41815": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41815.rstatmsh",
-    "byteLength": 143953,
-    "sha256": "abc2a947bbf3ca47303d101029effa847c442583fa8c7f998a34cb21b8f01dcf",
+    "byteLength": 143950,
+    "sha256": "3db437c4dd359751870bc6db5ec5f14705c8392400153211901101a3f35355d9",
     "triangles": 1324,
     "slots": [
      {
@@ -137506,8 +137506,8 @@
    },
    "41816": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41816.rstatmsh",
-    "byteLength": 85841,
-    "sha256": "fd0c0c501994a6955d9d9a2309238eac84e3bd8b7a3d041b70c26991b16e7d36",
+    "byteLength": 85838,
+    "sha256": "a0261e1571ac5f0cc923338d7efff7e635b8723de6d08c60bf500ef56b636255",
     "triangles": 786,
     "slots": [
      {
@@ -137522,8 +137522,8 @@
    },
    "41817": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41817.rstatmsh",
-    "byteLength": 85841,
-    "sha256": "3e08de435058f0086c0e357b2600159662172328eef16431a4913d10393889e8",
+    "byteLength": 85838,
+    "sha256": "d7b7e972e70ca95c4e15d9885030dd89d7f7dcec99ddbbdbefb58ee834a3a8b4",
     "triangles": 786,
     "slots": [
      {
@@ -137538,8 +137538,8 @@
    },
    "41818": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41818.rstatmsh",
-    "byteLength": 91681,
-    "sha256": "5bf3a913a36f7b21bb4cd097ed3da387073375511330309f3aa1ad4cb51fd468",
+    "byteLength": 91678,
+    "sha256": "a602a5a92e92bd7a6ee591ab7972c8ca6c4472c04390ff51674d86dcfa551eb8",
     "triangles": 840,
     "slots": [
      {
@@ -137554,8 +137554,8 @@
    },
    "41819": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41819.rstatmsh",
-    "byteLength": 86282,
-    "sha256": "c43fccf5f9d82fa0521d09c7d6950487bf6b751e8710604907b3be835bd0a718",
+    "byteLength": 86279,
+    "sha256": "679683e14244affe90162ec68f870b85baaf72323514b94ad88c9cfa10772bb8",
     "triangles": 790,
     "slots": [
      {
@@ -137570,8 +137570,8 @@
    },
    "41820": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41820.rstatmsh",
-    "byteLength": 40275,
-    "sha256": "a105233fdaea1e61c8079d6894a64d40451c1e66e814bdc1ef50e06b930b8457",
+    "byteLength": 40272,
+    "sha256": "1e035940de77be28898ab445861fd354c8ac617d62d03d84811a1b18820af2a5",
     "triangles": 364,
     "slots": [
      {
@@ -137586,8 +137586,8 @@
    },
    "41821": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41821.rstatmsh",
-    "byteLength": 82600,
-    "sha256": "8ec2f59f93ecb7ffb5ee1a148d2d043167dc64e3dbf2abac3d77582c19cf9b68",
+    "byteLength": 82597,
+    "sha256": "2bfb8f2c2a938f16d00ad4af52328114941dd569a94ced3dc9ee71623f93c81a",
     "triangles": 756,
     "slots": [
      {
@@ -137602,8 +137602,8 @@
    },
    "41822": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41822.rstatmsh",
-    "byteLength": 94705,
-    "sha256": "3a9209e65d4b6f5ced638e0fafed36024dac7340d181f9974d8e5d3dea67de8b",
+    "byteLength": 94702,
+    "sha256": "88fce387140a3449334ec648e69537bac0c1bf47fbcf67ebec82218d4e31afb9",
     "triangles": 868,
     "slots": [
      {
@@ -137618,8 +137618,8 @@
    },
    "41823": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41823.rstatmsh",
-    "byteLength": 39409,
-    "sha256": "d08ecaa5efa06b96d2167b39fa6e95d6f5dbe7ce51065a8730d6c4bd1d735fba",
+    "byteLength": 39406,
+    "sha256": "a301b67892fc78801d6c24855cc6affd555d09a2ab8478fffbbc3363ecb7999a",
     "triangles": 356,
     "slots": [
      {
@@ -137634,8 +137634,8 @@
    },
    "41824": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41824.rstatmsh",
-    "byteLength": 114578,
-    "sha256": "90b51058a3c5572b070ae7f787dac3a08dc1224d929369d19bada77cc849be73",
+    "byteLength": 114575,
+    "sha256": "45d667c5bfb6d3bd6532cc62aad2c990542b518473477367342de0a1a4715f05",
     "triangles": 1052,
     "slots": [
      {
@@ -137650,8 +137650,8 @@
    },
    "41825": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41825.rstatmsh",
-    "byteLength": 48453,
-    "sha256": "00ec1064a6f918d6e3cd2fc4fa9569f15805412ee260acabd0288cbea21350ef",
+    "byteLength": 48450,
+    "sha256": "b7c3332b4aa06fe9dc4d1cf1b09f07752394a6d23567207cfdf8b3c43a9a7e65",
     "triangles": 440,
     "slots": [
      {
@@ -137666,8 +137666,8 @@
    },
    "41826": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41826.rstatmsh",
-    "byteLength": 85831,
-    "sha256": "a8064507f5017a952296d4a727f6f932e968943e6bf34f2ab80169bc205f5b9c",
+    "byteLength": 85828,
+    "sha256": "9c027fda5138e57cb37fee1dd8449579748699c9806124bb35bbfa7fed269eee",
     "triangles": 786,
     "slots": [
      {
@@ -137682,8 +137682,8 @@
    },
    "41827": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41827.rstatmsh",
-    "byteLength": 148466,
-    "sha256": "618a4a0093193c0d20d69cb6458602bd68dfb04242d3085b739a4745fb0ab0c3",
+    "byteLength": 148463,
+    "sha256": "8b2ef6a35f3c4cdd8fdf91752fd598d246640e2f0f26a7c6aab271e6bf2fb4ff",
     "triangles": 1366,
     "slots": [
      {
@@ -137698,8 +137698,8 @@
    },
    "41828": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41828.rstatmsh",
-    "byteLength": 91237,
-    "sha256": "8d1f3b94b3cb258dcbae22a6e0c0aa4fdd99ea1b4eccd362ab3748997c55e31b",
+    "byteLength": 91234,
+    "sha256": "9973c274c46c324d15eaed07f26939ddc2a9933e94e474dc2e994eae53ff7480",
     "triangles": 836,
     "slots": [
      {
@@ -137714,8 +137714,8 @@
    },
    "41829": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41829.rstatmsh",
-    "byteLength": 86695,
-    "sha256": "75cc5d2cd2a708a3b26d7112b52c6068eee6ce1cb273790dd92cdc0224a2f8c0",
+    "byteLength": 86692,
+    "sha256": "76b5170004ebe51df7427c030f552c8987cdb2c759c4a112df9123ff6dff5ede",
     "triangles": 794,
     "slots": [
      {
@@ -137730,8 +137730,8 @@
    },
    "41830": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41830.rstatmsh",
-    "byteLength": 143949,
-    "sha256": "e25fb77406113ff2482ae4ea5d4dcb7decaa0d582e1d756a236b6903d247fd1f",
+    "byteLength": 143946,
+    "sha256": "15637816c7a4481a85e8b90972006fbf0c9a9df48be1ba2a1762066f67ea986c",
     "triangles": 1324,
     "slots": [
      {
@@ -137746,8 +137746,8 @@
    },
    "41831": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41831.rstatmsh",
-    "byteLength": 149974,
-    "sha256": "8c10cf241a3808e23b3c44e5abb863b55b0e1c0c09ad1d9a308495667c92e3f3",
+    "byteLength": 149971,
+    "sha256": "3ebe272fe906b2c8e8e884ee58711fabaa1720445c5734e3a392ee5874603d03",
     "triangles": 1380,
     "slots": [
      {
@@ -137762,8 +137762,8 @@
    },
    "41832": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41832.rstatmsh",
-    "byteLength": 115007,
-    "sha256": "c174827327b265e180bc51cb5707507b55d4040b7f78909f8223cf5fe444ce29",
+    "byteLength": 115004,
+    "sha256": "bdb29a5ca05e4aa9ffd1aab07976edefef31fb37e7087446f78e8517f20a9333",
     "triangles": 1056,
     "slots": [
      {
@@ -137778,8 +137778,8 @@
    },
    "41833": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41833.rstatmsh",
-    "byteLength": 142005,
-    "sha256": "89ecdcd5717f29e0aa37528800801e36267dad024af6ce76c6fb82a460c72953",
+    "byteLength": 142002,
+    "sha256": "01f8d9bc4199a9e5344182244020b94a14a8d3447580ba333e1288b15087c2eb",
     "triangles": 1306,
     "slots": [
      {
@@ -137794,8 +137794,8 @@
    },
    "41834": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/41834.rstatmsh",
-    "byteLength": 115861,
-    "sha256": "91c4382120787441dad80fafc56c626911ab5874d5900c216038febcf3eeab92",
+    "byteLength": 115858,
+    "sha256": "caa5cbf26aa710904365d30712af465f4c586cd63fb64e279f95c0394ecb09e1",
     "triangles": 1064,
     "slots": [
      {
@@ -137810,8 +137810,8 @@
    },
    "43061": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/43061.rstatmsh",
-    "byteLength": 38685,
-    "sha256": "c8b9bf16f1b3c161ffedfb4aa7ce18db68aafbc066892d1ff6b296a7b2c53e3d",
+    "byteLength": 38682,
+    "sha256": "19ab6ff4ba35e3095e31ef5ba408be32fc86b2e0d87434e5f66c091f8ba25450",
     "triangles": 349,
     "slots": [
      {
@@ -137826,8 +137826,8 @@
    },
    "43073": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/43073.rstatmsh",
-    "byteLength": 38685,
-    "sha256": "a214cdf4b703c557b495983de06a07418f7abb55c2e1064e7ed9789dcf52c7e8",
+    "byteLength": 38682,
+    "sha256": "2b8088c0cc8eb69bfe36adef16d55269b4622512d508c274e10cf1432f7b1e20",
     "triangles": 349,
     "slots": [
      {
@@ -137842,8 +137842,8 @@
    },
    "51109": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/51109.rstatmsh",
-    "byteLength": 11755,
-    "sha256": "e07e328cecbe6c6cb0e1846fb7d7582e04b8eb5628b5542951ae75c1b4260f7b",
+    "byteLength": 11752,
+    "sha256": "98a0e6ce9755b30423b31f5be855fc3555305012fc00ee4009323ce77656a660",
     "triangles": 100,
     "slots": [
      {
@@ -137858,8 +137858,8 @@
    },
    "51128": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/51128.rstatmsh",
-    "byteLength": 32482,
-    "sha256": "dd1dd47e53b5e14b14b3db8f83cdad9c35c45546df488e1e14ddc58f95203796",
+    "byteLength": 32479,
+    "sha256": "093fe2112f27f072b9ba11ff404103eb78b678d2626c36962eafb89c7f7bb901",
     "triangles": 288,
     "slots": [
      {
@@ -137900,8 +137900,8 @@
    },
    "60511": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/60511.rstatmsh",
-    "byteLength": 35518,
-    "sha256": "cddecbfdd8a630f42980a162b5a2dab93d6516ac3123af32ac3842cec2bb61f1",
+    "byteLength": 35515,
+    "sha256": "daf84c23cf6bdbf599d0f73a4a26f8a8feec9012dc88ff5d36d6796ca9eb9cca",
     "triangles": 320,
     "slots": [
      {
@@ -137929,8 +137929,8 @@
    },
    "60512": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/60512.rstatmsh",
-    "byteLength": 35518,
-    "sha256": "4eff8ac7465cbbc35438159ff1dc5455263ec8574ab1e94026421d9617a7af49",
+    "byteLength": 35515,
+    "sha256": "f5be1c0cd37cbe2239db2f899b0971ab40e502392435cc7172510db16a4da817",
     "triangles": 320,
     "slots": [
      {
@@ -137958,8 +137958,8 @@
    },
    "60513": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/60513.rstatmsh",
-    "byteLength": 35516,
-    "sha256": "c1822589e3016bdec0bd4999ebc511a501b394f4701952b804475e6574ee0dec",
+    "byteLength": 35513,
+    "sha256": "ace38bf4ea28c0bcce524f62a1b47c7557db5cc9a831145e3b0565300c701a2c",
     "triangles": 320,
     "slots": [
      {
@@ -137987,8 +137987,8 @@
    },
    "60514": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/60514.rstatmsh",
-    "byteLength": 35515,
-    "sha256": "381394bbb43e47236e934c2993c799ed005883001d4c1ab97e945635bce72b06",
+    "byteLength": 35512,
+    "sha256": "04ce5a2c6b07d89ed2149160ccd3f08f1107c22e174129f7d7a5f6151b130d06",
     "triangles": 320,
     "slots": [
      {
@@ -138016,8 +138016,8 @@
    },
    "60515": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/60515.rstatmsh",
-    "byteLength": 35510,
-    "sha256": "eb1649fb776e221bbe22b64597baebece59552f924234f5c446fce5b4afd4667",
+    "byteLength": 35507,
+    "sha256": "fb755fae6606ed962ffb64c3fbcc9097ad89f5c5071a3f4452435efbe58fe1dd",
     "triangles": 320,
     "slots": [
      {
@@ -138045,8 +138045,8 @@
    },
    "60516": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/60516.rstatmsh",
-    "byteLength": 35509,
-    "sha256": "cd7d9a10126e01dd1dfa713f87fa771ba08f6229d1ebd1867c1f7db32c1265b2",
+    "byteLength": 35506,
+    "sha256": "cf3e9772aa360379bf0a88cb9d870c5be9d57ee030e6ef06934ed41c15d17311",
     "triangles": 320,
     "slots": [
      {
@@ -138074,8 +138074,8 @@
    },
    "60517": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/60517.rstatmsh",
-    "byteLength": 35511,
-    "sha256": "b3b89fded35c173d5c53383e468589179b7955d6e01eed454a647725be1612a7",
+    "byteLength": 35508,
+    "sha256": "b61923f0a0d8c522983fee6bf51612d40b205a06e585f6a8064eefbbfa71b853",
     "triangles": 320,
     "slots": [
      {
@@ -138103,8 +138103,8 @@
    },
    "60518": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/60518.rstatmsh",
-    "byteLength": 35508,
-    "sha256": "7b47e6331ce413c4cdc001ea89fd9d675ea44c69be132738d7fe45340277c828",
+    "byteLength": 35505,
+    "sha256": "8b8984f37588849f2a5aacfcfcb7cf2b7b44931ca24f259818025383a89129f5",
     "triangles": 320,
     "slots": [
      {
@@ -138132,8 +138132,8 @@
    },
    "60519": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/60519.rstatmsh",
-    "byteLength": 35509,
-    "sha256": "07c28ea663cd68192101329d00bf493f8c987b783d9a086b56d2a34cba50768c",
+    "byteLength": 35506,
+    "sha256": "52692f88ed03c062bb803aece062793cf88cd78e5a39c0c67520c7f7c144b9e4",
     "triangles": 320,
     "slots": [
      {
@@ -138161,8 +138161,8 @@
    },
    "60520": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/60520.rstatmsh",
-    "byteLength": 35515,
-    "sha256": "6d9f9ca47960488e6d6b4ca026721fb7180d60b4b558db8c76b198aae497fa00",
+    "byteLength": 35512,
+    "sha256": "96715f9c182a3aa994a09816f97b9b8c4c1ae29bc9909fe99efb29bf992c2750",
     "triangles": 320,
     "slots": [
      {
@@ -138190,8 +138190,8 @@
    },
    "62323": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/62323.rstatmsh",
-    "byteLength": 324808,
-    "sha256": "bf648c4f8a64e44b653bac8ef67dcf7355b9b73053932937349b52b165080a30",
+    "byteLength": 324805,
+    "sha256": "2a9842bfe8bd0a6595ba408387aee4b824d2df117bcbb73902d6d13e9e4b5501",
     "triangles": 2999,
     "slots": [
      {
@@ -138202,8 +138202,8 @@
    },
    "62325": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/62325.rstatmsh",
-    "byteLength": 324910,
-    "sha256": "5314631ae05ae7f7773d6c353d3e850ff8361aee9bf749a43f924d051b572478",
+    "byteLength": 324907,
+    "sha256": "bd619153b9167f83c8b6a4421e02bee26967eeda3117c3309998a6a78a32a30e",
     "triangles": 3000,
     "slots": [
      {
@@ -138214,8 +138214,8 @@
    },
    "62327": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/62327.rstatmsh",
-    "byteLength": 324808,
-    "sha256": "b66b522ed13d1797631e9f945e4a302a090e16e699dc075cf102ab6b6b69d297",
+    "byteLength": 324805,
+    "sha256": "ea6a3090b8f89fbdbb2188a67245ddb90958407baeef1e9e52ab17f5128b7bd2",
     "triangles": 2999,
     "slots": [
      {
@@ -138226,8 +138226,8 @@
    },
    "62329": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/62329.rstatmsh",
-    "byteLength": 324910,
-    "sha256": "429339ddffdd48b1fdafaa820db3debed3e0873158bdd38cac673cf6184867d7",
+    "byteLength": 324907,
+    "sha256": "db9b6456a67618507186675660b604b465361eb66e3469f38e1e4382f36f70e6",
     "triangles": 3000,
     "slots": [
      {
@@ -138238,8 +138238,8 @@
    },
    "74086": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/74086.rstatmsh",
-    "byteLength": 163171,
-    "sha256": "fd2dba870a340b002a16d6515b44aae1e42fda516f3d535fa45a5fa517790260",
+    "byteLength": 163168,
+    "sha256": "356f27bee106814064c7947d680f6b893bb9bcd4996ad2599a05a449abe4ccba",
     "triangles": 1500,
     "slots": [
      {
@@ -138262,8 +138262,8 @@
    },
    "74091": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/74091.rstatmsh",
-    "byteLength": 163266,
-    "sha256": "720ea4757e0db0eb335a552006f78769b14c58874afb50681cd710925f2fe557",
+    "byteLength": 163263,
+    "sha256": "a08ba4dad91f4b5ca4092c72308909989943df202c1f63049ae792711acc8ce2",
     "triangles": 1500,
     "slots": [
      {
@@ -138290,8 +138290,8 @@
    },
    "74226": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/74226.rstatmsh",
-    "byteLength": 324681,
-    "sha256": "9a6a57cc5990669981b4b2702c79f4654cbb7d2bdd6317e6debc9266ff7a817a",
+    "byteLength": 324678,
+    "sha256": "c87faedfdd1f5e552caf90d846055378ae063364a65691d348a6c7c74f07e257",
     "triangles": 2992,
     "slots": [
      {
@@ -138330,8 +138330,8 @@
    },
    "74229": {
     "path": "worldrpg/packs/daggerfall.art-replacements/media/models/74229.rstatmsh",
-    "byteLength": 217166,
-    "sha256": "447ffca800cea2129a293fae3152726255bc11f92e857ccab030def85269cb73",
+    "byteLength": 217163,
+    "sha256": "ea245f016b073340c92ee26268af062639401d6cb0f3de20b87ae4a0d34d6450",
     "triangles": 1999,
     "slots": [
      {
@@ -173919,8 +173919,8 @@
    "places": {
     "city": {
      "path": "worldrpg/packs/daggerfall.art-replacements/media/travel-map/places/city.rstatmsh",
-     "byteLength": 134611,
-     "sha256": "824a6040fdaca3ff6599e888e612d581f0edf69b8af1fdff91d5625d3a32b06d",
+     "byteLength": 134608,
+     "sha256": "9214da57c7bf4c4100dfd0b618075551a0fba0d86ddfd923f5b840e4585aafa7",
      "slots": [
       "#141820",
       "#7c7870",
@@ -173946,8 +173946,8 @@
     },
     "town": {
      "path": "worldrpg/packs/daggerfall.art-replacements/media/travel-map/places/town.rstatmsh",
-     "byteLength": 42207,
-     "sha256": "c66635220b2aaf3e17277126971d64b2a7707cd61f742c87fc7724fa789a9144",
+     "byteLength": 42204,
+     "sha256": "afb82bea467f61ff53da4a2ce713c82ece1ed1bd2f62c222ab48aa33cc747e20",
      "slots": [
       "#141820",
       "#d8c8a4",
@@ -173969,8 +173969,8 @@
     },
     "village": {
      "path": "worldrpg/packs/daggerfall.art-replacements/media/travel-map/places/village.rstatmsh",
-     "byteLength": 22774,
-     "sha256": "b74a473bb279476a311847bde82b3fc01488f60010ed16f45f7d4eca7085f836",
+     "byteLength": 22771,
+     "sha256": "07e577375882753df83ed9a1464b615ef3e6e641e65707b96b46bc546e3a0438",
      "slots": [
       "#141820",
       "#8e8a82",
@@ -173992,8 +173992,8 @@
     },
     "farm": {
      "path": "worldrpg/packs/daggerfall.art-replacements/media/travel-map/places/farm.rstatmsh",
-     "byteLength": 15842,
-     "sha256": "5e5300fafd87d02986dfa26859c6ced918e4a2b2f3e49ad2fe57abee6dac55bf",
+     "byteLength": 15839,
+     "sha256": "dc0686cf33177c95929f178b75560392efa599b48baba81eb1c76fe471e3a685",
      "slots": [
       "#141820",
       "#c8b26a",
@@ -174015,8 +174015,8 @@
     },
     "wealthy-home": {
      "path": "worldrpg/packs/daggerfall.art-replacements/media/travel-map/places/wealthy-home.rstatmsh",
-     "byteLength": 26058,
-     "sha256": "a1069688edd62d42e17201a7e8b696eabcf9a50c725e3b4cf23590174467fd70",
+     "byteLength": 26055,
+     "sha256": "896703ab64605b540673a47b398f0ad3d9604cedfb785f2b2f3a5b61ead876d2",
      "slots": [
       "#141820",
       "#3f5a2e",
@@ -174034,8 +174034,8 @@
     },
     "poor-home": {
      "path": "worldrpg/packs/daggerfall.art-replacements/media/travel-map/places/poor-home.rstatmsh",
-     "byteLength": 10079,
-     "sha256": "945e81f239940143f474f75361d21e46b6edecbdc2b8c1dae277b548588dc077",
+     "byteLength": 10076,
+     "sha256": "76d8398efc9cd13a078f3e079f72bf9af3d9d0e17db1a09a6692c432b52a7374",
      "slots": [
       "#141820",
       "#7a5a3a",
@@ -174053,8 +174053,8 @@
     },
     "tavern": {
      "path": "worldrpg/packs/daggerfall.art-replacements/media/travel-map/places/tavern.rstatmsh",
-     "byteLength": 14847,
-     "sha256": "4f6cfec6d2d5927ed1ced35ab6aba928a4a4f434d46ae1659dc71fa393eb9400",
+     "byteLength": 14844,
+     "sha256": "d1f0e6d43d139d1cd222d04f0960629ec13404ed1d5a8479e8ba7ea5a01b347e",
      "slots": [
       "#141820",
       "#d8c8a4",
@@ -174078,8 +174078,8 @@
     },
     "temple": {
      "path": "worldrpg/packs/daggerfall.art-replacements/media/travel-map/places/temple.rstatmsh",
-     "byteLength": 19216,
-     "sha256": "587430c22952ddd5713ce4761996e2cf84ae2c1f65b4cfc71218951f64286c94",
+     "byteLength": 19213,
+     "sha256": "2f4ac884faf79e7381df48169b8a9ed112650485b62e3ee7f0caf33a2f368269",
      "slots": [
       "#141820",
       "#7c7870",
@@ -174099,8 +174099,8 @@
     },
     "cult": {
      "path": "worldrpg/packs/daggerfall.art-replacements/media/travel-map/places/cult.rstatmsh",
-     "byteLength": 17387,
-     "sha256": "0a476c99f0660fc6e7b8df98f297c275dfc99cede36e055f4dc1f62de59c8b80",
+     "byteLength": 17384,
+     "sha256": "6b20ba3d1bf324eed9039742caee6885da169648efeb659b58cfea22172f3cb9",
      "slots": [
       "#141820",
       "#4c4846"
@@ -174112,8 +174112,8 @@
     },
     "coven": {
      "path": "worldrpg/packs/daggerfall.art-replacements/media/travel-map/places/coven.rstatmsh",
-     "byteLength": 17328,
-     "sha256": "7cbe307acc78171ae0b861adf54fd0d3e42be0200f104d7b2aa5bf1e444e3b11",
+     "byteLength": 17325,
+     "sha256": "5f5112bb2a92b907f23570c458608915dbd9f375d72580de2a4395d4b9bb7a2d",
      "slots": [
       "#141820",
       "#5a3a64",
@@ -174129,8 +174129,8 @@
     },
     "labyrinth": {
      "path": "worldrpg/packs/daggerfall.art-replacements/media/travel-map/places/labyrinth.rstatmsh",
-     "byteLength": 51600,
-     "sha256": "ffa12531b621c53dcdb545d528883b262cff530f5ebb68523c5c8160bad20bad",
+     "byteLength": 51597,
+     "sha256": "a79105f0317cc50483ace6f01001dfbc1dd6bc321a8ba926abd206ed7426f796",
      "slots": [
       "#141820",
       "#4c4846",
@@ -174144,8 +174144,8 @@
     },
     "keep": {
      "path": "worldrpg/packs/daggerfall.art-replacements/media/travel-map/places/keep.rstatmsh",
-     "byteLength": 25098,
-     "sha256": "ca5b0f1d73dbceb04e7f2f1e5b000792b411e0344c806dbc41ed64d3b8b12675",
+     "byteLength": 25095,
+     "sha256": "f02af98f3ab34815d4f49f5d423daf65f8a1e697bedfda2ea97dfeb032de3435",
      "slots": [
       "#141820",
       "#8e8a82",
@@ -174161,8 +174161,8 @@
     },
     "ruin": {
      "path": "worldrpg/packs/daggerfall.art-replacements/media/travel-map/places/ruin.rstatmsh",
-     "byteLength": 21250,
-     "sha256": "a26f6392a76dbc10fb836f5dd2d800a4f08edfcc37bc391b651a9d0dfecfe2fa",
+     "byteLength": 21247,
+     "sha256": "f2d8a8de5dc828fd7bc428d5b1d2b0f6f6ab9af8961424fe37890bd11a0e57ff",
      "slots": [
       "#141820",
       "#8e8a82",
@@ -174176,8 +174176,8 @@
     },
     "graveyard": {
      "path": "worldrpg/packs/daggerfall.art-replacements/media/travel-map/places/graveyard.rstatmsh",
-     "byteLength": 42683,
-     "sha256": "8ee39d46289898f581e7dc5a0b758e911a3986266adc6bd195155a0e993054e4",
+     "byteLength": 42680,
+     "sha256": "b85c998ac3651cf996218d4cda048221db8603858f4ff32bf95d63ad39df7ddf",
      "slots": [
       "#141820",
       "#6a4a2c",
@@ -174195,8 +174195,8 @@
     },
     "ship": {
      "path": "worldrpg/packs/daggerfall.art-replacements/media/travel-map/places/ship.rstatmsh",
-     "byteLength": 10187,
-     "sha256": "1f3b9e2d238e37bc8f3747d6bf4394f323717e067f1380ce637420b7b235ffd7",
+     "byteLength": 10184,
+     "sha256": "53ee066e7743ca03e9dfa6267d958a797f40a5b2c559b8344036b7714b3e9d9b",
      "slots": [
       "#141820",
       "#6a4a2c",
@@ -174214,8 +174214,8 @@
    "forests": {
     "temperate": {
      "path": "worldrpg/packs/daggerfall.art-replacements/media/travel-map/forests/temperate.rstatmsh",
-     "byteLength": 7288,
-     "sha256": "9c2a448db31b26279c53ef3aaad19bc866761c9d451fdb63d529900690e5cd8a",
+     "byteLength": 7285,
+     "sha256": "140b2a161d4ffb703159246fe7afc288081017af2149a9166e6c93574c89a192",
      "slots": [
       "#141820",
       "#5c4028",
@@ -174235,8 +174235,8 @@
     },
     "pine": {
      "path": "worldrpg/packs/daggerfall.art-replacements/media/travel-map/forests/pine.rstatmsh",
-     "byteLength": 6471,
-     "sha256": "0ad494d0d3bae94eff002eaf4f7247406acdfb25cbabec57ab4c3a3640edac16",
+     "byteLength": 6468,
+     "sha256": "ff7a203d16afc23f5541387f046951fc533eb352c436b926e740a09980ce3cf4",
      "slots": [
       "#141820",
       "#5c4028",
@@ -174252,8 +174252,8 @@
     },
     "palm": {
      "path": "worldrpg/packs/daggerfall.art-replacements/media/travel-map/forests/palm.rstatmsh",
-     "byteLength": 5917,
-     "sha256": "cb168e8dbc9a8a2b0854c3fc67fb10f4092062d068d1ab69f9a0d5764f60859f",
+     "byteLength": 5914,
+     "sha256": "cb5a130605d2b66a70875068578832f7093ef68fe1cb3701ac4d38861612d3bb",
      "slots": [
       "#141820",
       "#5c4028",
@@ -174269,8 +174269,8 @@
     },
     "deadwood": {
      "path": "worldrpg/packs/daggerfall.art-replacements/media/travel-map/forests/deadwood.rstatmsh",
-     "byteLength": 5723,
-     "sha256": "86ca8938383b3113895909e3c3ff29cc6deda2bb9c5c0dc65a41265c2d08f655",
+     "byteLength": 5720,
+     "sha256": "6d178a4835a05ec338327040ad239865147b575f48e05935092ca9b9aeaa0f80",
      "slots": [
       "#141820",
       "#3c342e",

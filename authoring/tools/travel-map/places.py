@@ -236,7 +236,7 @@ class Model:
                     {'name': 'uv', 'components': 2, 'kind': 'f32'}]},
                 'groups': groups,
                 'bounds': {'min': lows, 'max': highs},
-                'source': {'kind': 'resource', 'resource': f'mesh-resource/{digest}', 'contentHash': f'sha256:{digest}',
+                'source': {'kind': 'resource', 'resource': f'mesh-resource/{digest}', 'identity': f'sha256:{digest}',
                            'byteLength': size, 'encoding': 'packedStreamsLeV2', 'positionsByteOffset': offsets['positions'],
                            'normalsByteOffset': offsets['normals'], 'uvsByteOffset': offsets['uvs'],
                            'indicesByteOffset': offsets['indices']},

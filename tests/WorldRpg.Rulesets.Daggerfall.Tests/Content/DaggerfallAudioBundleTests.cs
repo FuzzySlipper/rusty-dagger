@@ -172,7 +172,7 @@ public sealed class DaggerfallAudioBundleTests
         {
             nameof(IContentService.OpenContainer) => Open(((ContentContainerOpenRequest)arguments![0]!).Path),
             nameof(IContentService.ReadBundleIdentity) => TestSessions.Digest(Encoding.UTF8.GetBytes(bundlePath)),
-            nameof(IContentService.ReadBundleFiles) => (ReadOnlyMemory<ContentReferenceInfo>)new[] { new ContentReferenceInfo(SiteRoot + bundlePath, default, 1) },
+            nameof(IContentService.ReadBundleFiles) => (ReadOnlyMemory<ContentReferenceInfo>)new[] { new ContentReferenceInfo(SiteRoot + bundlePath, true, default, 1) },
             nameof(IContentService.OpenBundleReference) => OpenReference((ContentBundleReferenceRequest)arguments![0]!),
             nameof(IContentService.ReadBytes) => ReadBytes(),
             // The site's own mesh, which the appearance opens by path and digest; these tests read no body of it.

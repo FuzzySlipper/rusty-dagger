@@ -64,7 +64,7 @@ public sealed class EngineBinaryContentTests
         Assert.Equal([0F, 0F, 1F, 0F, 0F, 1F], mesh.Uvs!);
         Assert.Equal([0u, 1u, 2u], mesh.Indices);
         Assert.Equal(
-            $"mesh-resource/{source.GetProperty("contentHash").GetString()!["sha256:".Length..]}",
+            $"mesh-resource/{source.GetProperty("identity").GetString()!["sha256:".Length..]}",
             source.GetProperty("resource").GetString());
     }
 

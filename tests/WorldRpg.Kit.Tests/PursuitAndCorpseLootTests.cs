@@ -459,7 +459,7 @@ public sealed class PursuitAndCorpseLootTests
             _ => throw new NotSupportedException(method?.Name),
         };
 
-        private static SpatialHit FloorHit(SpatialRaycastRequest request, float floor) => new(true, SpatialHitKind.StaticMesh, 0, 1, 1, 1, 0, 0, 0,
+        private static SpatialHit FloorHit(SpatialRaycastRequest request, float floor) => new(true, SpatialHitKind.StaticMesh, 0, 1, 1, 0, 0, 0,
             default, request.Origin with { Y = floor }, Vector3.UnitY, request.Origin.Y - floor, 0d, 0d, false, true);
 
         private NavigationStepResult Evaluate(NavigationStepRequest request)

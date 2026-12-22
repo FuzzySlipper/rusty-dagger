@@ -34,7 +34,7 @@ internal sealed class DaggerfallExteriorGroundCollider : IDisposable
         MapPixel = (origin.MapPixelX, origin.MapPixelY);
         _collider = _spatial.CreateHeightfieldCollider(new(session, TileCells, DaggerfallHorizonGround.FinestNearCellMetres, ReachMetres, default));
         double offsetX = origin.MapPixelX * (double)DaggerfallExteriorCellResidency.CellSize, offsetZ = origin.MapPixelY * (double)DaggerfallExteriorCellResidency.CellSize;
-        _streamer = new HeightfieldColliderStreamer(engine, _collider, new Heights(ground, offsetX, offsetZ), CommitsPerUpdate);
+        _streamer = new HeightfieldColliderStreamer(_spatial, _collider, new Heights(ground, offsetX, offsetZ), CommitsPerUpdate);
     }
 
     /// <summary>The map pixel this collider's frame stands on.</summary>

@@ -749,7 +749,7 @@ internal static class TestSessions
         Func<SpatialRaycastRequest, SpatialHit> floor = session.Spatial().FloorHit;
         session.Spatial().FloorHit = request => MathF.Abs(request.Direction.Y) > .9f ? floor(request)
             : entities.Length == 0 ? default
-            : new SpatialHit(true, SpatialHitKind.Entity, entities[0], 0, 0, 0, 0, 0, 0, default,
+            : new SpatialHit(true, SpatialHitKind.Entity, entities[0], 0, 0, 0, 0, 0, default,
                 request.Origin + request.Direction * .5f, -request.Direction, .5d, 0d, 0d, false, true);
     }
 
@@ -806,7 +806,7 @@ internal static class TestSessions
 
     /// <summary>A contact result touching the given entities at one point.</summary>
     internal static SpatialContactResult Touching(Vector3 point, ulong[] entities) => new(
-        entities.Select(entity => new SpatialContact(SpatialHitKind.Entity, entity, 0, 0, 0, 0, 0, point, Vector3.Zero, 0d, .1d, false)).ToArray(),
+        entities.Select(entity => new SpatialContact(SpatialHitKind.Entity, entity, 0, 0, 0, 0, point, Vector3.Zero, 0d, .1d, false)).ToArray(),
         false, false, 1, 1);
 
     internal static long PlayerHealth(DaggerfallSession session) => session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health")).ValueInt64;

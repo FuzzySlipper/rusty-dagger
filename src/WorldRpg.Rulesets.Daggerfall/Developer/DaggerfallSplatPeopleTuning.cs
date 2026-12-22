@@ -164,5 +164,5 @@ internal sealed record DaggerfallSplatLook(uint Grid, float Coverage, bool OwnPa
 {
     internal SplatAppearanceRequest Request(Appearance appearance, System.Numerics.Vector3 multiplier, ReadOnlyMemory<Color> palette) =>
         new(appearance, multiplier, Grid, Coverage, palette, PoseRate, SplatLighting.Lit, LightFloor, Shadow, FadeNear, FadeFar, SurfaceBias,
-            CloseNear, CloseFar, CloseBias, Material, DiffuseWrap);
+            CloseNear, CloseFar, CloseBias, Material, DiffuseWrap, Transparency: 0F);
 }

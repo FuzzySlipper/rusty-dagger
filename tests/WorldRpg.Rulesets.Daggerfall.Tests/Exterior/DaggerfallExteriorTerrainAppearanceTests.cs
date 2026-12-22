@@ -306,7 +306,6 @@ public sealed class DaggerfallExteriorTerrainAppearanceTests
         internal IEnumerable<string> OpenedPaths => _resources.OrderBy(entry => entry.Key).Select(entry => entry.Value);
         public Material ReplaceMaterial(MaterialUpdateRequest request) => throw new NotSupportedException();
         public Appearance CreatePrimitive(PrimitiveAppearanceRequest request) => CreateAppearance();
-        public Appearance ReplacePrimitive(PrimitiveAppearanceReplaceRequest request) => throw new NotSupportedException();
 
         public MeshResource CreateMeshResource(MeshResourceCreateRequest request)
         {
@@ -324,8 +323,6 @@ public sealed class DaggerfallExteriorTerrainAppearanceTests
         public MeshResource TakeMeshPartitionPart(MeshPartitionPartRequest request) => throw new NotSupportedException();
         public Appearance CreateStaticMesh(StaticMeshAppearanceRequest request) => CreateAppearance();
         public Appearance CreateStaticMeshFromContent(StaticMeshContentAppearanceRequest request) => CreateAppearance();
-        public Appearance ReplaceStaticMesh(Appearance appearance, StaticMeshAppearanceRequest request) => throw new NotSupportedException();
-        public Appearance ReplaceStaticMeshFromContent(Appearance appearance, StaticMeshContentAppearanceRequest request) => throw new NotSupportedException();
         public void UpdateStaticMeshMaterials(StaticMeshMaterialUpdateRequest request) => throw new NotSupportedException();
         public void UpdateStaticMeshMaterialFactors(StaticMeshMaterialFactorsRequest request) => throw new NotSupportedException();
         public Appearance CreateSprite(SpriteAppearanceRequest request) => throw new NotSupportedException();
@@ -334,14 +331,12 @@ public sealed class DaggerfallExteriorTerrainAppearanceTests
             BatchRequests.Add(request);
             return CreateAppearance();
         }
-        public Appearance ReplaceSprite(SpriteAppearanceReplaceRequest request) => throw new NotSupportedException();
         public SpriteAtlas CreateSpriteAtlas(SpriteAtlasCreateRequest request)
         {
             AtlasTextures.Add(_resources[request.Texture.Handle.Value]);
             return new SpriteAtlas(new SpriteAtlasHandle(_nextHandle++), () => Releases.Add("atlas"));
         }
         public Appearance CreateSpriteFromAtlas(SpriteFromAtlasRequest request) => throw new NotSupportedException();
-        public Appearance ReplaceSpriteFromAtlas(SpriteFromAtlasReplaceRequest request) => throw new NotSupportedException();
         public void SetSpriteFrame(SpriteFrameUpdateRequest request) => throw new NotSupportedException();
         public void SetSpriteViewport(SpriteViewportUpdateRequest request) => throw new NotSupportedException();
         public SpriteReadout ReadSprite(Appearance appearance) => throw new NotSupportedException();

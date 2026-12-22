@@ -35,7 +35,7 @@ public sealed class DaggerfallActorInspectionTests : IDisposable
         // Every step's route is found, so a maneuver never turns into Blocked.
         PlanarNavCell[] path = [new(0, 0, 0), new(1, 0, 0)];
         spatial.NavigationResult = request => new(path, path.Select(_ => new NavigationPathEdge(NavigationEdgeKind.Walk)).ToArray(),
-            NavigationPathOutcome.Reached, request.From, path[1], NavigationEdgeKind.Walk, 0, 1, 2, 1, 1, 1, false, default, default);
+            NavigationPathOutcome.Reached, request.From, path[1], NavigationEdgeKind.Walk, 0, 1, 2, 1, 1, false, default, default);
         var engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases), _perception.Service,
             random: MotorRandom.Create(strafe: true));
         _session = DaggerfallSession.StartNew(engine.Context, new(TestPayload.Definitions, profile, DaggerfallTuning.Defaults));

@@ -45,11 +45,11 @@ public sealed class WorldRpgSaveSlots : IDisposable
         ArgumentNullException.ThrowIfNull(engine);
         ArgumentException.ThrowIfNullOrWhiteSpace(scope);
         _catalog = new ProductStateStore<List<WorldRpgPersistedSaveSlot>>(
-            engine,
+            engine.Persistence,
             scope + "/slots",
             new JsonProductStateCodec<List<WorldRpgPersistedSaveSlot>>(WorldRpgSaveJsonContext.Default.ListWorldRpgPersistedSaveSlot));
         _payloads = new ProductStateStore<byte[]>(
-            engine,
+            engine.Persistence,
             scope + "/slots",
             new JsonProductStateCodec<byte[]>(WorldRpgSaveJsonContext.Default.ByteArray));
     }

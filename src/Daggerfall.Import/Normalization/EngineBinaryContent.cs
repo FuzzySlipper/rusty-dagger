@@ -186,8 +186,8 @@ public sealed record StaticMeshFacts(
 /// magic, a u32 descriptor length, the descriptor (the JSON form's static mesh document whose payload
 /// source is a <c>resource</c> naming the bytes that follow), then the Engine's packed mesh resource: an
 /// 8-byte magic (<c>RMSHLE01</c> positions and normals, <c>RMSHLE02</c> with UVs), its total byte length
-/// and payload count (1) as u32, then f32 positions, normals and UVs and u32 indices. The resource's
-/// identity is <c>mesh-resource/&lt;sha256 hex&gt;</c> of those bytes, the content hash the Engine checks.
+/// and payload count (1) as u32, then f32 positions, normals and UVs and u32 indices. The descriptor's
+/// <c>resource</c> and <c>identity</c> name it by the SHA-256 of those bytes; the Engine requires both and reads neither.
 /// </summary>
 public static class StaticMeshBinary
 {
@@ -288,7 +288,7 @@ public static class StaticMeshBinary
             writer.WriteStartObject();
             writer.WriteString("kind", "resource");
             writer.WriteString("resource", $"mesh-resource/{digest}");
-            writer.WriteString("contentHash", $"sha256:{digest}");
+            writer.WriteString("identity", $"sha256:{digest}");
             writer.WriteNumber("byteLength", byteLength);
             writer.WriteString("encoding", uvsOffset is null ? "packedStreamsLeV1" : "packedStreamsLeV2");
             writer.WriteNumber("positionsByteOffset", positionsOffset);

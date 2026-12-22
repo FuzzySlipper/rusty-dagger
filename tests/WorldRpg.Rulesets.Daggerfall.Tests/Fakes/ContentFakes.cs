@@ -99,7 +99,7 @@ internal sealed class ContentFake : IContentService
     {
         KeyValuePair<string, ContentSha256> item = references[reference.Handle.Value];
         ulong length = Bytes(item.Key) is { } body ? (ulong)body.Length : 1;
-        return new[] { new ContentReferenceInfo(item.Key, item.Value, length) };
+        return new[] { new ContentReferenceInfo(item.Key, true, item.Value, length) };
     }
 
     public ReadOnlyMemory<byte> ReadBytes(ContentReadBytesRequest request)
@@ -278,7 +278,7 @@ internal sealed class BundleContentFake : IContentService
             .Select(entry =>
             {
                 (ContentSha256 digest, ulong length) = entry.Value.Identity();
-                return new ContentReferenceInfo(entry.Key, digest, length);
+                return new ContentReferenceInfo(entry.Key, true, digest, length);
             })
             .ToArray();
     }
@@ -347,7 +347,7 @@ internal sealed class BundleContentFake : IContentService
     {
         (string bundle, string path) = Referenced(reference.Handle.Value);
         (ContentSha256 digest, ulong length) = FileAt(bundle, path).Identity();
-        return new[] { new ContentReferenceInfo(path, digest, length) };
+        return new[] { new ContentReferenceInfo(path, true, digest, length) };
     }
 
     public ReadOnlyMemory<byte> ReadBytes(ContentReadBytesRequest request)

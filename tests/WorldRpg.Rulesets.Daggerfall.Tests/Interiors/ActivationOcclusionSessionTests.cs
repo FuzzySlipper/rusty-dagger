@@ -76,7 +76,7 @@ public sealed class ActivationOcclusionSessionTests
                     entity = box.Entity;
                 }
             return double.IsFinite(best)
-                ? new SpatialHit(true, SpatialHitKind.Entity, entity, 0, 0, 0, 0, 0, 0, default,
+                ? new SpatialHit(true, SpatialHitKind.Entity, entity, 0, 0, 0, 0, 0, default,
                     request.Origin + request.Direction * (float)best, -request.Direction, best, 0d, 0d, false, true)
                 : default;
         };

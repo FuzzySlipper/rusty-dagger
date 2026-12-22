@@ -115,7 +115,7 @@ internal class SpatialFake : DispatchProxy
         Surface = new CharacterSurfaceConfig(.9f, .02f, 16f, 9f, .35f, .04f, .2f, 8f, .2f),
         Recovery = new CharacterRecoveryConfig(.7f, 18f, .002f, .003f),
         Platform = new CharacterPlatformConfig(true, true, true, .8f, 0f, .03f),
-        ExternalMotion = new CharacterExternalMotionConfig(1f, 0f, 40f, 70f, 1f, 400f),
+        ExternalMotion = new CharacterExternalMotionConfig(1f, 0f, 40f, 70f, 400f),
         Solver = new CharacterSolverConfig(4, 7, 3, 24, 1, 8f, 48),
     };
 
@@ -200,7 +200,7 @@ internal class SpatialFake : DispatchProxy
 
     private static NavigationStepResult NoRoute(NavigationStepRequest request) => new(
         ReadOnlyMemory<PlanarNavCell>.Empty, ReadOnlyMemory<NavigationPathEdge>.Empty,
-        request.From == request.Target ? NavigationPathOutcome.Reached : NavigationPathOutcome.NoPath, request.Target, default, default, 0f, 0, 0, 0, 0, 0, false, default, default);
+        request.From == request.Target ? NavigationPathOutcome.Reached : NavigationPathOutcome.NoPath, request.Target, default, default, 0f, 0, 0, 0, 0, false, default, default);
 
     private object? RegisterTrigger(SpatialTriggerRegisterRequest request)
     {
@@ -282,7 +282,7 @@ internal class SpatialFake : DispatchProxy
         SessionColliders colliders = Live(request.Session);
         colliders.Assets.Clear();
         colliders.Instances.Clear();
-        return new(request.Content.Handle.Value, hash, 1, 2, 3, 4, 5, 6, 7, 8);
+        return new(request.Content.Handle.Value, 1, 2, 3, 4, 5, 6, 7, 8);
     }
 
     /// <remarks>
@@ -526,7 +526,7 @@ internal class SpatialFake : DispatchProxy
     {
         ReadCalls++;
         SpatialContentArtifactReplaceRequest request = LastRequest ?? throw new InvalidOperationException("Read before replace.");
-        return new(true, request.Content.Handle.Value, hash, 2, 3, 4, 5, 6, 7, 8);
+        return new(true, request.Content.Handle.Value, 2, 3, 4, 5, 6, 7, 8);
     }
 
     private CharacterStepReceipt Step(CharacterStepRequest request)

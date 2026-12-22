@@ -68,7 +68,7 @@ public sealed class PlaytestInspectionTests
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, new(TestPayload.Definitions, charing, DaggerfallTuning.Defaults));
         Assert.True(session.AwaitArrivalGround().Done);
-        spatial.FloorHit = request => new(true, SpatialHitKind.StaticMesh, 0, 0, 0, 0, 0, 0, 0, default,
+        spatial.FloorHit = request => new(true, SpatialHitKind.StaticMesh, 0, 0, 0, 0, 0, 0, default,
             request.Origin with { Y = 10 }, Vector3.UnitY, request.Origin.Y - 10, 0, 0, false, true);
         IPlaytestNavigationCommands navigation = session.Commands<IPlaytestNavigationCommands>();
         WorldPoint player = session.State.PlayerControl.Position!.Value;
@@ -106,7 +106,7 @@ public sealed class PlaytestInspectionTests
         spatial.NavigationGrids = [new(composed, NavigationProjectionKind.HostWalkableCells, true, 100, 1, 1, .5, .3f, 1.8f, -100, 100, -100, 100)];
         PlanarNavCell[] path = [new(0, 20, 0), new(1, 20, 0), new(2, 20, 0), new(2, 20, 1)];
         spatial.NavigationResult = request => new(path, path.Select(_ => new NavigationPathEdge(NavigationEdgeKind.Walk)).ToArray(),
-            NavigationPathOutcome.Reached, new Vector3(.75f, 10, .25f), path[1], NavigationEdgeKind.Walk, 0, 1, 9, 1, 1, 1, false, default, default);
+            NavigationPathOutcome.Reached, new Vector3(.75f, 10, .25f), path[1], NavigationEdgeKind.Walk, 0, 1, 9, 1, 1, false, default, default);
         using JsonDocument route = JsonDocument.Parse(navigation.ReadRoute(1.25, 10, .75).Message);
         NavigationStepRequest asked = spatial.NavigationRequests[^1];
         Assert.Equal(new Vector3(1.25f, 10, .75f), asked.Target);

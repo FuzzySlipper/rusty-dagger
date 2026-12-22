@@ -149,8 +149,8 @@ public sealed class DaggerfallCinematicPresentationTests
                 nameof(IContentService.OpenContainer) => OpenContainer((ContentContainerOpenRequest)args![0]!),
                 nameof(IContentService.ReadBundleIdentity) => TestSessions.Digest(System.Text.Encoding.UTF8.GetBytes("anim0000.webm\nanim0011.webm\ndag2.webm")),
                 nameof(IContentService.ReadBundleFiles) => (ReadOnlyMemory<ContentReferenceInfo>)Enumerable.Range(0, 16)
-                    .Select(index => new ContentReferenceInfo($"{DaggerfallCinematicPresentation.Root}/anim{index:0000}.webm", default, 1))
-                    .Append(new($"{DaggerfallCinematicPresentation.Root}/dag2.webm", default, 1)).ToArray(),
+                    .Select(index => new ContentReferenceInfo($"{DaggerfallCinematicPresentation.Root}/anim{index:0000}.webm", true, default, 1))
+                    .Append(new($"{DaggerfallCinematicPresentation.Root}/dag2.webm", true, default, 1)).ToArray(),
                 nameof(IContentService.OpenBundleReference) => OpenReference((ContentBundleReferenceRequest)args![0]!),
                 _ => throw new NotSupportedException(method),
             });

@@ -28,7 +28,7 @@ internal class EngineBundleContent : DispatchProxy
         content._root = root;
         content._files = [.. admitted.Where(entry => entry.Key.StartsWith(root + "/", StringComparison.Ordinal))
             .OrderBy(entry => entry.Key, StringComparer.Ordinal)
-            .Select(entry => new ContentReferenceInfo(entry.Key, TestSessions.Digest(entry.Value.Span), checked((ulong)entry.Value.Length)))];
+            .Select(entry => new ContentReferenceInfo(entry.Key, true, TestSessions.Digest(entry.Value.Span), checked((ulong)entry.Value.Length)))];
         return service;
     }
 

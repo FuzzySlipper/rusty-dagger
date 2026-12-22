@@ -116,7 +116,7 @@ public sealed class ContactRulesAcceptanceTests
         ulong enemy = session.State.Actors.Get(Enemy).Actor.Entity.Value;
         // The missile's level segments meet the enemy's body; the controller's downward probes still find no floor.
         spatial.FloorHit = request => MathF.Abs(request.Direction.Y) < .5f
-            ? new SpatialHit(true, SpatialHitKind.Entity, enemy, 0, 0, 0, 0, 0, 0, default, request.Origin + request.Direction * .1f, -request.Direction, .1d, 0d, 0d, false, true)
+            ? new SpatialHit(true, SpatialHitKind.Entity, enemy, 0, 0, 0, 0, 0, default, request.Origin + request.Direction * .1f, -request.Direction, .1d, 0d, 0d, false, true)
             : default;
         string spell = Learn(session, DaggerfallSpellTarget.SingleTargetAtRange);
 
@@ -179,7 +179,7 @@ public sealed class ContactRulesAcceptanceTests
         session.State.Actors.Get(archer).Actor.Get<Modules.Behavior.DaggerfallEnemyPerceptionMemory>().SetForcedHostile(true);
         ulong player = session.State.Actors.Player.Actor.Entity.Value;
         // Every ray the line of fire and the arrow cast meets the player's body first.
-        spatial.FloorHit = request => new SpatialHit(true, SpatialHitKind.Entity, player, 0, 0, 0, 0, 0, 0, default,
+        spatial.FloorHit = request => new SpatialHit(true, SpatialHitKind.Entity, player, 0, 0, 0, 0, 0, default,
             request.Origin + request.Direction * .2f, -request.Direction, .2d, 0d, 0d, false, true);
         double separation = TestPayload.Definitions.EnemyRanged.MinimumDistance + 2d;
         perception.Receipt = Receipt(new PerceptionPair((ulong)archer, 1, separation, 1d, PerceptionPairKind.Visible, 1d));
@@ -197,7 +197,7 @@ public sealed class ContactRulesAcceptanceTests
         using NewGameBowSessionTests.Fixture f = new(4, random: RandomMaximum.Create());
         ulong target = f.Game.State.Actors.Get(NewGameBowSessionTests.Fixture.Target).Actor.Entity.Value;
         f.Spatial.FloorHit = request => MathF.Abs(request.Direction.Y) < .5f
-            ? new SpatialHit(true, SpatialHitKind.Entity, target, 0, 0, 0, 0, 0, 0, default, request.Origin + request.Direction * .2f, -request.Direction, .2d, 0d, 0d, false, true)
+            ? new SpatialHit(true, SpatialHitKind.Entity, target, 0, 0, 0, 0, 0, default, request.Origin + request.Direction * .2f, -request.Direction, .2d, 0d, 0d, false, true)
             : default;
         double health = Health(f.Game, NewGameBowSessionTests.Fixture.Target);
 

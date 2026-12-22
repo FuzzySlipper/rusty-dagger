@@ -209,7 +209,7 @@ internal sealed class DaggerfallHorizon : IDisposable
             _heightfield = _engine.Heightfield.Create(new HeightfieldCreateRequest(DaggerfallHorizonGround.TileCells, DaggerfallHorizonGround.Rings,
                 _bound!, RenderLayer.Backdrop, Vector3.Zero, 1 / Scale, HeightfieldFocus.At(_ground.Current.CentreX, _ground.Current.CentreZ))
                 with { ShadowCasting = ShadowCasting.None });
-            _streamer = new HeightfieldStreamer(_engine, _heightfield, _ground, FarCommitsPerUpdate);
+            _streamer = new HeightfieldStreamer(_engine.Heightfield, _heightfield, _ground, FarCommitsPerUpdate);
             _farFrame = _ground.Current;
         }
 
@@ -267,7 +267,7 @@ internal sealed class DaggerfallHorizon : IDisposable
             _near = _engine.Heightfield.Create(new HeightfieldCreateRequest(DaggerfallHorizonGround.TileCells, DaggerfallHorizonGround.NearRings, _bound!, RenderLayer.Scene,
                 Vector3.Zero, 1, HeightfieldFocus.At(x - offsetX, z - offsetZ))
                 with { Session = session, Anchor = Global(0, 0, 0), ShadowCasting = ShadowCasting.None });
-            _nearStreamer = new HeightfieldStreamer(_engine, _near, new NearGround(_ground, offsetX, offsetZ), CommitsPerUpdate);
+            _nearStreamer = new HeightfieldStreamer(_engine.Heightfield, _near, new NearGround(_ground, offsetX, offsetZ), CommitsPerUpdate);
             _nearFrame = (origin.MapPixelX, origin.MapPixelY);
             _nearSeen = true;
         }

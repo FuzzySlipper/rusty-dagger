@@ -110,7 +110,7 @@ internal sealed class DaggerfallHeldViewmodel : IDisposable
         string armsPath = retro ? armSet.RetroModel : armSet.Model;
         using (ContentReference armsModel = art.Container.OpenReference(armsPath))
         {
-            arms = new FirstPersonArms(engine, art.Document.Arms, art.Document.Rig, armsObject, armsModel);
+            arms = new FirstPersonArms(engine.Animation, engine.Content, art.Document.Arms, art.Document.Rig, armsObject, armsModel);
             armsPose = engine.Animation.OpenAnimatedMeshFromContent(new(armsModel));
         }
         try

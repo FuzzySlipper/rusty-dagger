@@ -58,7 +58,6 @@ internal sealed class EngineGraphicsOutsideUpdate(IGraphicsService engine) : IGr
     public void UpdateMaterial(MaterialUpdateRequest arg0) => _engine.UpdateMaterial(arg0);
     public Material ReplaceMaterial(MaterialUpdateRequest arg0) => _engine.ReplaceMaterial(arg0);
     public Appearance CreatePrimitive(PrimitiveAppearanceRequest arg0) { CreatedResources++; return _engine.CreatePrimitive(arg0); }
-    public Appearance ReplacePrimitive(PrimitiveAppearanceReplaceRequest arg0) => _engine.ReplacePrimitive(arg0);
     public MeshResource CreateMeshResource(MeshResourceCreateRequest arg0) { CreatedResources++; return _engine.CreateMeshResource(arg0); }
     public Appearance CreateMeshAppearance(MeshResource arg0) { CreatedResources++; return _engine.CreateMeshAppearance(arg0); }
     public MeshPartition PartitionMesh(MeshPartitionRequest arg0) => _engine.PartitionMesh(arg0);
@@ -66,16 +65,12 @@ internal sealed class EngineGraphicsOutsideUpdate(IGraphicsService engine) : IGr
     public MeshResource TakeMeshPartitionPart(MeshPartitionPartRequest arg0) => _engine.TakeMeshPartitionPart(arg0);
     public Appearance CreateStaticMesh(StaticMeshAppearanceRequest arg0) { CreatedResources++; return _engine.CreateStaticMesh(arg0); }
     public Appearance CreateStaticMeshFromContent(StaticMeshContentAppearanceRequest arg0) { CreatedResources++; return _engine.CreateStaticMeshFromContent(arg0); }
-    public Appearance ReplaceStaticMesh(Appearance arg0, StaticMeshAppearanceRequest arg1) => _engine.ReplaceStaticMesh(arg0, arg1);
-    public Appearance ReplaceStaticMeshFromContent(Appearance arg0, StaticMeshContentAppearanceRequest arg1) => _engine.ReplaceStaticMeshFromContent(arg0, arg1);
     public void UpdateStaticMeshMaterials(StaticMeshMaterialUpdateRequest arg0) => _engine.UpdateStaticMeshMaterials(arg0);
     public void UpdateStaticMeshMaterialFactors(StaticMeshMaterialFactorsRequest arg0) => _engine.UpdateStaticMeshMaterialFactors(arg0);
     public Appearance CreateSprite(SpriteAppearanceRequest arg0) { CreatedResources++; return _engine.CreateSprite(arg0); }
     public Appearance CreateSpriteBatch(SpriteBatchRequest arg0) { CreatedResources++; return _engine.CreateSpriteBatch(arg0); }
-    public Appearance ReplaceSprite(SpriteAppearanceReplaceRequest arg0) => _engine.ReplaceSprite(arg0);
     public SpriteAtlas CreateSpriteAtlas(SpriteAtlasCreateRequest arg0) { CreatedResources++; return _engine.CreateSpriteAtlas(arg0); }
     public Appearance CreateSpriteFromAtlas(SpriteFromAtlasRequest arg0) { CreatedResources++; return _engine.CreateSpriteFromAtlas(arg0); }
-    public Appearance ReplaceSpriteFromAtlas(SpriteFromAtlasReplaceRequest arg0) => _engine.ReplaceSpriteFromAtlas(arg0);
     public void SetSpriteFrame(SpriteFrameUpdateRequest arg0) => _engine.SetSpriteFrame(arg0);
     public void SetSpriteEmission(SpriteEmissionUpdateRequest arg0) => _engine.SetSpriteEmission(arg0);
     public void SetSpriteViewport(SpriteViewportUpdateRequest arg0) => _engine.SetSpriteViewport(arg0);

@@ -62,7 +62,7 @@ public sealed class ActorContactTests
         using Scene scene = new(eligible: id => id != 2);
         SegmentContact contact = scene.Contact.Segment(1, Chest, Chest + new Vector3(10f, 0f, 0f));
         Assert.Equal((ContactKind.Actor, (long?)3), (contact.Kind, contact.ActorId));
-        Assert.Null(scene.Contact.ActorFor(new SpatialHit(true, SpatialHitKind.Entity, 999, 0, 0, 0, 0, 0, 0, default,
+        Assert.Null(scene.Contact.ActorFor(new SpatialHit(true, SpatialHitKind.Entity, 999, 0, 0, 0, 0, 0, default,
             Vector3.Zero, Vector3.UnitY, 1d, 0d, 0d, false, true)));
     }
 
@@ -285,7 +285,7 @@ public sealed class ActorContactTests
                 if (Enter(request.Origin, request.Direction, collider.Min, collider.Max) is double t && t <= request.MaxDistance && t < best)
                 { best = t; kind = SpatialHitKind.Entity; entity = collider.Entity; }
             if (kind == SpatialHitKind.None) return default;
-            return new SpatialHit(true, kind, entity, 0, 0, 0, 0, 0, 0, default,
+            return new SpatialHit(true, kind, entity, 0, 0, 0, 0, 0, default,
                 request.Origin + request.Direction * (float)best, -request.Direction, best, 0d, 0d, false, true);
         }
 
@@ -300,7 +300,7 @@ public sealed class ActorContactTests
                 .Where(box => box.Min.X <= max.X && box.Max.X >= min.X && box.Min.Y <= max.Y && box.Max.Y >= min.Y
                     && box.Min.Z <= max.Z && box.Max.Z >= min.Z)
                 .OrderBy(box => box.Entity).ThenBy(box => box.Part)
-                .Select(box => new SpatialContact(SpatialHitKind.Entity, box.Entity, box.Part, 0, 0, 0, 0,
+                .Select(box => new SpatialContact(SpatialHitKind.Entity, box.Entity, box.Part, 0, 0, 0,
                     Vector3.Clamp(center, box.Min, box.Max), Vector3.Zero, 0d, .1d, false))];
             return new(contacts, WorldOverlap, false, 1, 1);
         }
@@ -314,10 +314,10 @@ public sealed class ActorContactTests
             Vector3 direction = delta / length;
             List<SpatialContact> met = [];
             if (WallAt is float wall && wall <= length)
-                met.Add(new(SpatialHitKind.StaticMesh, 0, 0, 0, 1, 1, 1, origin + direction * wall, -direction, wall / length, 0d, false));
+                met.Add(new(SpatialHitKind.StaticMesh, 0, 0, 0, 1, 1, origin + direction * wall, -direction, wall / length, 0d, false));
             foreach ((ulong entity, uint part, Vector3 lo, Vector3 hi) in Boxes(request))
                 if (Enter(origin, direction, lo, hi) is double t && t <= length)
-                    met.Add(new(SpatialHitKind.Entity, entity, part, 0, 0, 0, 0, origin + direction * (float)t, -direction, t / length, 0d, false));
+                    met.Add(new(SpatialHitKind.Entity, entity, part, 0, 0, 0, origin + direction * (float)t, -direction, t / length, 0d, false));
             return new(met.OrderBy(contact => contact.Fraction).ToArray(), WallAt is not null, false, 1, 1);
         }
 

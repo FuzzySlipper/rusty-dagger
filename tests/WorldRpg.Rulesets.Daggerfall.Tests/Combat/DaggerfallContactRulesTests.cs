@@ -297,8 +297,8 @@ public sealed class DaggerfallContactRulesTests
         fixture.GivePlayerArrows(1);
         ulong brigand = fixture.Actors.Get(2).Actor.Entity.Value;
         fixture.Spatial.FloorHit = request => meetsActor
-            ? new SpatialHit(true, SpatialHitKind.Entity, brigand, 0, 0, 0, 0, 0, 0, default, request.Origin + request.Direction * .7f, -request.Direction, .7d, 0d, 0d, false, true)
-            : new SpatialHit(true, SpatialHitKind.StaticMesh, 0, 1, 1, 1, 0, 0, 0, default, request.Origin + request.Direction, -request.Direction, 1d, 0d, 0d, false, true);
+            ? new SpatialHit(true, SpatialHitKind.Entity, brigand, 0, 0, 0, 0, 0, default, request.Origin + request.Direction * .7f, -request.Direction, .7d, 0d, 0d, false, true)
+            : new SpatialHit(true, SpatialHitKind.StaticMesh, 0, 1, 1, 0, 0, 0, default, request.Origin + request.Direction, -request.Direction, 1d, 0d, 0d, false, true);
         AttackRequest shot = new(Player, 2, 3, 5, .125d, Delayed: true);
         fixture.StartSwing(shot, out bool admitted);
         Assert.True(admitted);

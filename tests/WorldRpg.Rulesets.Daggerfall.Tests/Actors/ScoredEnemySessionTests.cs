@@ -130,7 +130,7 @@ public sealed class ScoredEnemySessionTests
                 new PerceptionPair(observer.Entity, target.Entity, Vector3.Distance(observer.Origin, target.Center), 1d, PerceptionPairKind.Visible, 1d)))]);
             PlanarNavCell[] path = [new(0, 0, 0), new(1, 0, 0)];
             Spatial.NavigationResult = request => new(path, path.Select(_ => new NavigationPathEdge(NavigationEdgeKind.Walk)).ToArray(),
-                NavigationPathOutcome.Reached, request.Target, path[1], NavigationEdgeKind.Walk, 0, 1, 2, 1, 1, 1, false, default, default);
+                NavigationPathOutcome.Reached, request.Target, path[1], NavigationEdgeKind.Walk, 0, 1, 2, 1, 1, false, default, default);
             // The population authored for the dungeon waits far off, so only the spawned enemy decides near the player.
             Vector3 player = Session.State.PlayerControl.Position!.Value.ToVector();
             foreach (ActorState other in Session.State.Actors.All.Where(actor => actor.DurableId != Session.State.Actors.Player.DurableId))

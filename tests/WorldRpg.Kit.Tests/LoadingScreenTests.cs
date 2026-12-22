@@ -1,6 +1,7 @@
 using Rusty.Engine;
 using WorldRpg.Kit.Presentation;
 using Xunit;
+using UiValueBuilder = WorldRpg.Kit.Presentation.UiValueBuilder;
 
 namespace WorldRpg.Kit.Tests;
 

@@ -222,7 +222,7 @@ public sealed class InteractionTargetingServiceTests
 
         // 1. Perception receives the actor occluders; when the look ray hits the nearer hostile (99 at 0.4m), the person at 2.0m is blocked.
         perception.Receipt = Receipt(new PerceptionPair(1, 3, 2d, 1d, PerceptionPairKind.Visible, 1d));
-        spatialDouble.RayHit = request => new SpatialHit(true, SpatialHitKind.Entity, 99, 0, 0, 0, 0, 0, 0, default,
+        spatialDouble.RayHit = request => new SpatialHit(true, SpatialHitKind.Entity, 99, 0, 0, 0, 0, 0, default,
             request.Origin + request.Direction * .4f, -request.Direction, .4d, 0d, 0d, false, true);
 
         InteractionUseReceipt blocked = targeting.Activate(actors.Player.Actor.Entity, new WorldPoint(0, 0, 0), Vector3.UnitX, 2.25d, .5d, [person],
@@ -232,7 +232,7 @@ public sealed class InteractionTargetingServiceTests
         Assert.Equal(InteractionVisibility.Occluded, Assert.Single(targeting.LastEvidence!.Focus.Candidates.ToArray()).Candidate.Visibility);
 
         // 2. When the look ray strikes the candidate itself (entity 3), it is not blocked by itself.
-        spatialDouble.RayHit = request => new SpatialHit(true, SpatialHitKind.Entity, 3, 0, 0, 0, 0, 0, 0, default,
+        spatialDouble.RayHit = request => new SpatialHit(true, SpatialHitKind.Entity, 3, 0, 0, 0, 0, 0, default,
             request.Origin + request.Direction * 1.7f, -request.Direction, 1.7d, 0d, 0d, false, true);
         InteractionUseReceipt self = targeting.Activate(actors.Player.Actor.Entity, new WorldPoint(0, 0, 0), Vector3.UnitX, 2.25d, .5d, [person],
             _ => new(true, "Spoke."));

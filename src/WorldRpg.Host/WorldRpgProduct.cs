@@ -72,12 +72,12 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
     private static InvalidOperationException NoGame() => new("No game is composed: the product shows why its content cannot be played.");
 
     private ProductStateStore<string> PlayerPreferences => _playerPreferences ??= new ProductStateStore<string>(
-        _context.Engine,
+        _context.Engine.Persistence,
         PlayerPreferencesScope,
         new JsonProductStateCodec<string>(WorldRpgSaveJsonContext.Default.String));
 
     private ProductStateStore<string> BundleChoice => _bundleChoice ??= new ProductStateStore<string>(
-        _context.Engine,
+        _context.Engine.Persistence,
         BundleChoiceScope,
         new JsonProductStateCodec<string>(WorldRpgSaveJsonContext.Default.String));
 

@@ -17,7 +17,7 @@ internal sealed class DaggerfallFloraArt(IEngineContext engine, DaggerfallSprite
         RenderResource image = engine.Graphics.OpenTexture(engine.Content, look.Image.Path, look.Image.Sha256, TextureFilter.NearestMipmapped).Handle;
         try
         {
-            VegetationSprite sprite = new(engine, new RenderResourceReference(image), look.UvMin, look.UvMax, look.Size, look.Pivot,
+            VegetationSprite sprite = new(engine.Graphics, new RenderResourceReference(image), look.UvMin, look.UvMax, look.Size, look.Pivot,
                 sprites.Flora(DaggerfallSiteAppearance.LitSprite), sprites.Nature);
             return new(sprite.Look, [sprite, image], look.Size.Y, false);
         }

@@ -60,7 +60,7 @@ internal sealed class DaggerfallFarForest : IDisposable
             _winter = winter ? 1 : 0;
             _field = _engine.Vegetation.Create(new VegetationFieldCreateRequest(default, CellMetres * TileCells, TileCells, VegetationFocus.At(x, 0, z))
                 with { Layer = RenderLayer.Backdrop, Origin = Vector3.Zero, Scale = 1 / 1_000f });
-            _streamer = new VegetationStreamer(_engine, _field, new Sampler(this));
+            _streamer = new VegetationStreamer(_engine.Vegetation, _field, new Sampler(this));
             _seen = true;
         }
 
@@ -136,7 +136,7 @@ internal sealed class DaggerfallFarForest : IDisposable
                 RenderResource image = _engine.Graphics.OpenTexture(_engine.Content, look.Image.Path, look.Image.Sha256, TextureFilter.NearestMipmapped).Handle;
                 try
                 {
-                    grown = (new VegetationSprite(_engine, new RenderResourceReference(image), look.UvMin, look.UvMax, look.Size, look.Pivot,
+                    grown = (new VegetationSprite(_engine.Graphics, new RenderResourceReference(image), look.UvMin, look.UvMax, look.Size, look.Pivot,
                         _sprites.Flora(DaggerfallSiteAppearance.LitSprite), _sprites.Nature), image);
                 }
                 catch

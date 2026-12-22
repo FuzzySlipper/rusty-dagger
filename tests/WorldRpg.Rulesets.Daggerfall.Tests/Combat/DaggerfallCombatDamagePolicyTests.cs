@@ -652,7 +652,7 @@ public sealed class DaggerfallCombatDamagePolicyTests
         using DamagePolicyFixture fixture = new(armed: false);
         fixture.EquipPlayerBow("iron-short-bow", 3001);
         fixture.GivePlayerArrows(3);
-        fixture.Spatial.FloorHit = request => new SpatialHit(true, SpatialHitKind.StaticMesh, 0, 1, 1, 1, 0, 0, 0, default,
+        fixture.Spatial.FloorHit = request => new SpatialHit(true, SpatialHitKind.StaticMesh, 0, 1, 1, 0, 0, 0, default,
             request.Origin + request.Direction, -request.Direction, 1d, 0d, 0d, false, true);
         AttackRequest request = new(DaggerfallActorIdentity.PlayerEntityId, 2, 5, 9, .125d, Delayed: true);
         fixture.StartSwing(request, out bool started);
@@ -933,7 +933,7 @@ public sealed class DaggerfallCombatDamagePolicyTests
         internal void ArrowsMeet(long actorId)
         {
             ulong entity = EntityOf(actorId);
-            Spatial.FloorHit = request => new SpatialHit(true, SpatialHitKind.Entity, entity, 0, 0, 0, 0, 0, 0, default,
+            Spatial.FloorHit = request => new SpatialHit(true, SpatialHitKind.Entity, entity, 0, 0, 0, 0, 0, default,
                 request.Origin + request.Direction * .7f, -request.Direction, .7d, 0d, 0d, false, true);
         }
 

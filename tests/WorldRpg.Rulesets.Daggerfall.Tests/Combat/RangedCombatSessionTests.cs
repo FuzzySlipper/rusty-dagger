@@ -734,7 +734,7 @@ public sealed class RangedCombatSessionTests
         spatial.FloorHit = request => PlayerBody(player, request, .1f);
     }
 
-    private static SpatialHit PlayerBody(ulong player, SpatialRaycastRequest request, float distance) => new(true, SpatialHitKind.Entity, player, 0, 0, 0, 0, 0, 0, default,
+    private static SpatialHit PlayerBody(ulong player, SpatialRaycastRequest request, float distance) => new(true, SpatialHitKind.Entity, player, 0, 0, 0, 0, 0, default,
         request.Origin + request.Direction * distance, -request.Direction, distance, 0d, 0d, false, true);
 
     /// <summary>The damage marker the placed archer's authored ranged sequence publishes.</summary>

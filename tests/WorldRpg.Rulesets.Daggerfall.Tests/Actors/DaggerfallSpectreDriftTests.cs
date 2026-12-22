@@ -32,7 +32,7 @@ public sealed class DaggerfallSpectreDriftTests
             Vector3 way = request.Target - request.From;
             Vector3 next = way.Length() <= request.MaxStepUnits ? request.Target : request.From + Vector3.Normalize(way) * request.MaxStepUnits;
             return new(ReadOnlyMemory<PlanarNavCell>.Empty, ReadOnlyMemory<NavigationPathEdge>.Empty, NavigationPathOutcome.Reached, next,
-                default, default, 0F, 0, 0, 0, 0, 0, false, default, default);
+                default, default, 0F, 0, 0, 0, 0, false, default, default);
         };
         DaggerfallSpectreDriftTuning tuning = DaggerfallSpectreDriftTuning.Default;
         DaggerfallSpectreDrift drift = new(new ActorNavigationCoordinator(fake.Service, spatial.Session), tuning, id => id == Spectre);

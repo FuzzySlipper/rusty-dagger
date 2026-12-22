@@ -632,7 +632,7 @@ public sealed class PlayerAttackSessionTests
             float bearing = float.RadiansToDegrees(MathF.Atan2(request.Direction.X, -request.Direction.Z));
             foreach (BearingBody body in bodies)
                 if (bearing >= body.FromDegrees && bearing <= body.ToDegrees && body.Distance <= request.MaxDistance)
-                    return new SpatialHit(true, SpatialHitKind.Entity, session.State.Actors.Get(body.Actor).Actor.Entity.Value, 0, 0, 0, 0, 0, 0, default,
+                    return new SpatialHit(true, SpatialHitKind.Entity, session.State.Actors.Get(body.Actor).Actor.Entity.Value, 0, 0, 0, 0, 0, default,
                         request.Origin + request.Direction * body.Distance, -request.Direction, body.Distance, 0d, 0d, false, true);
             return default;
         };

@@ -99,7 +99,7 @@ internal sealed class DaggerfallFloraField : IDisposable
             // origin were the arrival's would grow other trees on the same ground after a different arrival.
             _field = _engine.Vegetation.Create(new VegetationFieldCreateRequest(session, TileCells * CellMetres, TileCells, Focus(local))
                 with { Origin = FieldOrigin(_frame) });
-            _streamer = new VegetationStreamer(_engine, _field, new Sampler(this));
+            _streamer = new VegetationStreamer(_engine.Vegetation, _field, new Sampler(this));
             _seen = true;
             foreach (VegetationLayerRequest extra in _extras.Values) _engine.Vegetation.SetLayer(extra with { Field = _field });
         }

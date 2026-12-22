@@ -76,5 +76,5 @@ public sealed class PlaytestNavigationTests
     }
 
     private static SpatialHit Hit(Vector3 point, Vector3 normal) =>
-        new(true, SpatialHitKind.StaticMesh, 0, 0, 0, 0, 0, 0, 0, default, point, normal, 1, 0, 0, false, true);
+        new(true, SpatialHitKind.StaticMesh, 0, 0, 0, 0, 0, 0, default, point, normal, 1, 0, 0, false, true);
 }

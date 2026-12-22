@@ -554,7 +554,7 @@ public sealed class VisibleScheduleTransitionsAndNightRoutinesTests
             Vector3 next = dist > 1e-4f ? request.From + ((delta / dist) * step) : request.Target;
             PlanarNavCell[] navPath = [new(0, 0, 0), new(1, 0, 0)];
             return new(navPath, navPath.Select(_ => new NavigationPathEdge(NavigationEdgeKind.Walk)).ToArray(),
-                NavigationPathOutcome.Reached, next, navPath[1], NavigationEdgeKind.Walk, step, 1, 2, 1, 1, 1, false, default, default);
+                NavigationPathOutcome.Reached, next, navPath[1], NavigationEdgeKind.Walk, step, 1, 2, 1, 1, false, default, default);
         };
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         DaggerfallSessionComposition composition = new(definitions, exterior, DaggerfallTuning.Defaults) { Profiles = profiles };
@@ -644,14 +644,14 @@ public sealed class VisibleScheduleTransitionsAndNightRoutinesTests
             PlanarNavCell[] navPath = [new(0, 0, 0), new(1, 0, 0)];
             if (blockNavigation)
             {
-                return new(navPath, ReadOnlyMemory<NavigationPathEdge>.Empty, NavigationPathOutcome.NoPath, request.From, navPath[0], NavigationEdgeKind.Walk, 0f, 1, 1, 0, 0, 0, false, default, default);
+                return new(navPath, ReadOnlyMemory<NavigationPathEdge>.Empty, NavigationPathOutcome.NoPath, request.From, navPath[0], NavigationEdgeKind.Walk, 0f, 1, 1, 0, 0, false, default, default);
             }
             Vector3 delta = request.Target - request.From;
             float dist = delta.Length();
             float step = MathF.Min(dist, request.MaxStepUnits);
             Vector3 next = dist > 1e-4f ? request.From + ((delta / dist) * step) : request.Target;
             return new(navPath, navPath.Select(_ => new NavigationPathEdge(NavigationEdgeKind.Walk)).ToArray(),
-                NavigationPathOutcome.Reached, next, navPath[1], NavigationEdgeKind.Walk, step, 1, 2, 1, 1, 1, false, default, default);
+                NavigationPathOutcome.Reached, next, navPath[1], NavigationEdgeKind.Walk, step, 1, 2, 1, 1, false, default, default);
         };
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         DaggerfallSessionComposition composition = new(definitions, exterior, DaggerfallTuning.Defaults) { Profiles = profiles };

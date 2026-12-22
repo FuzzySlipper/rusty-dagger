@@ -328,7 +328,7 @@ public sealed class AllyFriendlyFireSessionTests
                 float step = MathF.Min(0.25f, dist);
                 Vector3 next = dist <= 1e-5f ? request.Target : request.From + Vector3.Normalize(delta) * step;
                 return new NavigationStepResult(ReadOnlyMemory<PlanarNavCell>.Empty, ReadOnlyMemory<NavigationPathEdge>.Empty,
-                    NavigationPathOutcome.Reached, next, default, default, dist, 1, 1, 1, 1, 0, false, default, default);
+                    NavigationPathOutcome.Reached, next, default, default, dist, 1, 1, 1, 1, false, default, default);
             };
             Perception = PerceptionFake.Create();
             Appearance = new AppearanceFake(_releases);
@@ -401,7 +401,7 @@ public sealed class AllyFriendlyFireSessionTests
             ulong[] offered = [.. request.Entities.ToArray().Select(body => body.Entity)];
             foreach (ulong body in _rayBodies)
                 if (offered.Contains(body))
-                    return new SpatialHit(true, SpatialHitKind.Entity, body, 0, 0, 0, 0, 0, 0, default,
+                    return new SpatialHit(true, SpatialHitKind.Entity, body, 0, 0, 0, 0, 0, default,
                         request.Origin + request.Direction * .1f, -request.Direction, .1d, 0d, 0d, false, true);
             return default;
         }

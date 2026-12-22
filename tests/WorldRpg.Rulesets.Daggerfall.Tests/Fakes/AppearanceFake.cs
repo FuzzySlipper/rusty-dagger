@@ -111,7 +111,6 @@ internal sealed class AppearanceFake(List<string> releases) : IGraphicsService
     public void UpdateMaterial(MaterialUpdateRequest request) { MaterialUpdates.Add(request); }
     public Material ReplaceMaterial(MaterialUpdateRequest request) => CreateMaterial(request.Replacement);
     public Appearance CreatePrimitive(PrimitiveAppearanceRequest request) => CreateAppearance();
-    public Appearance ReplacePrimitive(PrimitiveAppearanceReplaceRequest request) => CreateAppearance();
     public Appearance CreateStaticMesh(StaticMeshAppearanceRequest request) => CreateAppearance();
     internal List<MeshResourceCreateRequest> MeshRequests { get; } = [];
     public MeshResource CreateMeshResource(MeshResourceCreateRequest request)
@@ -134,8 +133,6 @@ internal sealed class AppearanceFake(List<string> releases) : IGraphicsService
         if (path is not null) StaticMeshByPath[path] = value;
         return value;
     }
-    public Appearance ReplaceStaticMesh(Appearance appearance, StaticMeshAppearanceRequest request) => CreateAppearance();
-    public Appearance ReplaceStaticMeshFromContent(Appearance appearance, StaticMeshContentAppearanceRequest request) => CreateAppearance();
     public void UpdateStaticMeshMaterials(StaticMeshMaterialUpdateRequest request)
     {
         StaticMeshBindings.AddRange(request.Bindings.ToArray());
@@ -148,7 +145,6 @@ internal sealed class AppearanceFake(List<string> releases) : IGraphicsService
     public Appearance CreateSprite(SpriteAppearanceRequest request) => CreateAppearance();
     public Appearance CreateSpriteBatch(SpriteBatchRequest request) { BatchRequests.Add(request); return CreateAppearance(); }
     internal List<SpriteBatchRequest> BatchRequests { get; } = [];
-    public Appearance ReplaceSprite(SpriteAppearanceReplaceRequest request) => CreateAppearance();
     public SpriteAtlas CreateSpriteAtlas(SpriteAtlasCreateRequest request)
     {
         AtlasRequests.Add(request);
@@ -174,7 +170,6 @@ internal sealed class AppearanceFake(List<string> releases) : IGraphicsService
         liveSprites.Add(sprite, request.Atlas);
         return sprite;
     }
-    public Appearance ReplaceSpriteFromAtlas(SpriteFromAtlasReplaceRequest request) => CreateAppearance();
     public void SetSpriteViewport(SpriteViewportUpdateRequest request) => ViewportRequests.Add(request);
     internal List<SpriteViewportUpdateRequest> ViewportRequests { get; } = [];
     public void SetSpriteFrame(SpriteFrameUpdateRequest request) => SetFrameRequests.Add(request);

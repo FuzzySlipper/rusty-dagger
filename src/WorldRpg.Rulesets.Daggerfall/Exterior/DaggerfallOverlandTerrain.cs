@@ -132,7 +132,7 @@ internal sealed class DaggerfallOverlandTerrain : IDisposable
             _land ??= _engine.Graphics.CreateMaterial(Land());
             _field = _engine.Heightfield.Create(new HeightfieldCreateRequest(TileCells, Rings, new HeightfieldMaterial[] { new(0, _water), new(1, _land) }, RenderLayer.Backdrop,
                 Vector3.Zero, Scale, HeightfieldFocus.At(x, z)));
-            _streamer = new HeightfieldStreamer(_engine, _field, new Sampler(this), CommitsPerUpdate);
+            _streamer = new HeightfieldStreamer(_engine.Heightfield, _field, new Sampler(this), CommitsPerUpdate);
             _shown = true;
         }
         else if (winter != _winter)

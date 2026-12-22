@@ -268,7 +268,7 @@ public sealed class CivilianAimSessionTests
             ulong[] offered = [.. request.Entities.ToArray().Select(body => body.Entity)];
             foreach (ulong body in Bodies)
                 if (offered.Contains(body))
-                    return new SpatialHit(true, SpatialHitKind.Entity, body, 0, 0, 0, 0, 0, 0, default, request.Origin + request.Direction * .1f, -request.Direction, .1d, 0d, 0d, false, true);
+                    return new SpatialHit(true, SpatialHitKind.Entity, body, 0, 0, 0, 0, 0, default, request.Origin + request.Direction * .1f, -request.Direction, .1d, 0d, 0d, false, true);
             return default;
         }
     }
