@@ -26,3 +26,5 @@ tests/**/ReviewProbe*.cs
 /content/worldrpg/packs/daggerfall.art-replacements/**/*.webp
 /content/worldrpg/packs/daggerfall.art-replacements/**/*.glb
 /content/worldrpg/packs/daggerfall.art-replacements/**/*.rstatmsh
+/content/worldrpg/packs/daggerfall.art-replacements/**/*.bbsplat.json
+/content/worldrpg/packs/daggerfall.art-replacements/**/*.bbbin
