@@ -2,7 +2,6 @@ using Rusty.Engine;
 using WorldRpg.Kit.Presentation;
 using WorldRpg.Rulesets.Daggerfall.Presentation;
 using Xunit;
-using UiValueBuilder = WorldRpg.Kit.Presentation.UiValueBuilder;
 
 namespace WorldRpg.Rulesets.Daggerfall.Tests;
 

@@ -1,3 +1,5 @@
+using Rusty.Engine;
+
 namespace WorldRpg.Kit.Presentation;
 
 /// <summary>
