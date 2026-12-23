@@ -21,7 +21,7 @@ internal sealed partial class DaggerfallSiteAppearance
     private float lampLevel;
     private Func<(int Archive, int Record), bool> grownInField = _ => false;
     /// <summary>The splat characters the refreshed set has, among them the domestic animals that stand in for scenery flats.</summary>
-    private DaggerfallSplatEnemies? splatAnimals;
+    private DaggerfallSplatEnemies? splatCharacters;
     /// <summary>The height of the open ground under a scene point, or null where none is known (an interior, ground not yet in).</summary>
     private Func<Vector3, float?> openGround = _ => null;
     /// <summary>
@@ -68,7 +68,7 @@ internal sealed partial class DaggerfallSiteAppearance
         foreach (var decoration in inputs.Decorations)
         {
             DecorationVisual visual = new(decoration, NextLocationVisualOrdinal());
-            visual.Animal = splatAnimals?.ForScenery(decoration.Source);
+            visual.Animal = splatCharacters?.ForScenery(decoration.Source);
             AttachDecorationMesh(visual);
             AttachDecorationSprites(visual);
             decorations.Add(visual);

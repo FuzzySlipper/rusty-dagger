@@ -6,18 +6,21 @@ moves most, the faint ones and its strays left out. A joint carrying enough of t
 bind frame: turned to their main axes, spanning most of them along each, so a wing is a thin plate and a leg a long bar.
 The game places each box on its joint as the character is posed, so a strike meets the body where it is drawn. Boxes are
 in the joint's frame and the GLB's units (centre, rotation as x y z w, half extents); the game scales them with the joint.
+A body whose base mesh leads (a final of splat-finals.py: cards over a skinned mesh) is measured by points spread evenly over
+that mesh instead, and the joints that only shape the flesh there (HELPERS) give what they move to the joint they hang from.
 The room the boxes take in the bind pose, at the size a character is drawn, measures the gameplay body its actor template
 authors ("body": half width, half depth, height, in metres); the template is that body's one home, not the art.
 
     splat_hit_body.py GLB            print the boxes as JSON
     splat_hit_body.py --payload      state every splat enemy's and townsperson's hitBody in the art pack's payload, from its
-                                     gaussians body (a hybrid body is its splats on the same rig, so it is hit by the same boxes)
+                                     gaussians body, or its hybrid where that is its one body (a hybrid body is its splats on the same rig, so it is hit by the same boxes)
     splat_hit_body.py --bodies       print each bound mobile's body as drawn, to author or check its template's body
 
 splat-enemies.py and splat-people.py state a character's hitBody as they write it; --payload refits them all after this
 fit changes.
 """
 import json
+import re
 import struct
 import sys
 from pathlib import Path
@@ -38,6 +41,11 @@ FILL = 0.55
 MAX_SPLITS = 3
 # A splat farther from the middle of its joint's splats than this many times the spread of most of them is a stray.
 STRAY = 2.0
+
+# Points spread over a base mesh to measure it by.
+SURFACE = 20000
+# The Parahuman joints that shape the flesh about a bone rather than carry a part of the body: correctives, twists, fingers, eyes.
+HELPERS = re.compile(r'h_|eye|breast_|.*_twist_|(index|middle|ring|pinky|thumb)_', re.IGNORECASE)
 
 COMPONENTS = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
 WIDTH = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
@@ -146,6 +154,10 @@ def fit(path):
     joints = accessor(primitive['JOINTS_0']).astype(np.int64)
     weights = accessor(primitive['WEIGHTS_0']).astype(np.float64)
     owner = joints[np.arange(len(points)), np.argmax(weights, axis=1)]
+    if gltf['meshes'][0]['primitives'][0].get('mode', 4) == 4:
+        points, owner = surface(points, owner, accessor(gltf['meshes'][0]['primitives'][0]['indices']).reshape(-1, 3))
+        opacity = np.ones(len(points))
+        owner = carriers(gltf, skin['joints'], names)[owner]
     solid = opacity >= MIN_OPACITY
     needed = max(MIN_SPLATS, int(MIN_SHARE * solid.sum()))
     boxes = []
@@ -161,6 +173,28 @@ def fit(path):
     if not boxes:
         raise SystemExit(f'{path}: no joint carries {needed} solid splats, so it has no body to hit')
     return boxes
+
+
+def surface(points, owner, triangles):
+    """SURFACE points spread evenly over the mesh, each with the joint that moves most a corner of its triangle."""
+    rng = np.random.default_rng(12163)
+    a, b, c = (points[triangles[:, k]] for k in range(3))
+    area = np.linalg.norm(np.cross(b - a, c - a), axis=1)
+    picked = triangles[rng.choice(len(triangles), SURFACE, p=area / area.sum())]
+    share = rng.dirichlet((1, 1, 1), SURFACE)
+    return (points[picked] * share[:, :, None]).sum(axis=1), owner[picked[np.arange(SURFACE), share.argmax(axis=1)]]
+
+
+def carriers(gltf, joints, names):
+    """The joint that carries what each joint moves: itself, or for a helper the nearest joint above it that is none."""
+    parent = {child: index for index, node in enumerate(gltf['nodes']) for child in node.get('children', [])}
+    at = {node: index for index, node in enumerate(joints)}
+    carrier = []
+    for index in range(len(joints)):
+        while HELPERS.match(names[index]):
+            index = at[parent[joints[index]]]
+        carrier.append(index)
+    return np.array(carrier)
 
 
 def rest_size(path, boxes):
@@ -183,16 +217,21 @@ def rest_size(path, boxes):
     return rounded([np.abs(corners[:, 0]).max(), np.abs(corners[:, 2]).max(), corners[:, 1].max()])
 
 
+def measured(character):
+    """The body an enemy's boxes are fitted to: its gaussians, or the hybrid where that is its one body."""
+    return character['bodies'].get('gaussians') or character['bodies']['hybrid']
+
+
 def state_payload():
     pack = Path(__file__).resolve().parents[3] / 'content/worldrpg/packs/daggerfall.art-replacements'
     payload_path = pack / 'payload.json'
     payload = json.loads(payload_path.read_text())
     art = payload['artReplacements']
     for cid, character in art['splatEnemies']['characters'].items():
-        character['hitBody'] = fit(pack.parent.parent.parent / character['bodies']['gaussians']['path'])
+        character['hitBody'] = fit(pack.parent.parent.parent / measured(character)['path'])
         print(f'{cid}: {len(character["hitBody"])} boxes')
     for cid, character in art['splatPeople']['characters'].items():
-        character['hitBody'] = fit(pack.parent.parent.parent / character['body']['path'])
+        character['hitBody'] = fit(pack.parent.parent.parent / character.get('body', character.get('hybrid'))['path'])
         print(f'townsperson {cid}: {len(character["hitBody"])} boxes')
     payload_path.write_text(json.dumps(payload, indent=1, ensure_ascii=False) + '\n')
 
@@ -204,7 +243,7 @@ def print_bodies():
     for cid, character in characters.items():
         if not character.get('hitBody') or not character.get('bindings'):
             continue
-        body = pack.parent.parent.parent / character['bodies']['gaussians']['path']
+        body = pack.parent.parent.parent / measured(character)['path']
         scale = character.get('scale', 1)
         half_width, half_depth, height = (round(value * scale, 2) for value in rest_size(body, character['hitBody']))
         for binding in character['bindings']:

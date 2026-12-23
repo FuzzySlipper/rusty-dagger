@@ -125,8 +125,13 @@ internal sealed record DaggerfallSplatPeople(IReadOnlyDictionary<string, Daggerf
             && ByArchive.TryGetValue(archive, out string? character) ? character
         : null;
 
-    /// <summary>The walks <paramref name="person"/>'s walkers walk: the skirt walks in a long skirt, the walks otherwise.</summary>
-    internal IReadOnlyList<string> WalksOf(DaggerfallSplatPerson person) => person.Skirt is null ? Walks : SkirtWalks;
+    private static readonly string[] OwnWalks = ["walk"], OwnIdles = ["idle"];
+
+    /// <summary>The walks <paramref name="person"/>'s walkers walk: its own where it brings its clips, else the skirt walks in a long skirt and the walks otherwise.</summary>
+    internal IReadOnlyList<string> WalksOf(DaggerfallSplatPerson person) => person.Clips is not null ? OwnWalks : person.Skirt is null ? Walks : SkirtWalks;
+
+    /// <summary>The idles <paramref name="person"/>'s walkers stand in: its own where it brings its clips, else any of the set's.</summary>
+    internal IReadOnlyList<string> IdlesOf(DaggerfallSplatPerson person) => person.Clips is not null ? OwnIdles : Idles;
 }
 
 /// <summary>
@@ -137,10 +142,13 @@ internal sealed record DaggerfallSplatPeople(IReadOnlyDictionary<string, Daggerf
 /// its hybrid body, or null: the same splats on the same rig over a skinned base mesh (`extras.splatBaseMesh`) that
 /// fills what they leave open and casts the shadow, the boxes on its joints it is hit by where it is drawn, either
 /// body, or null to be hit as its actor's box, and its colour variants, which its walkers wear by their seed beside it.
+/// One on a skeleton of its own brings its clips (<paramref name="Clips"/>: its <c>walk</c> and <c>idle</c>, made on its joints
+/// and played unfitted, its fits stating only the speed its walk travels), and may have its hybrid body alone.
 /// </summary>
-internal sealed record DaggerfallSplatPerson(string Name, int? Archive, DaggerfallArtFile Body, IReadOnlyDictionary<string, DaggerfallSplatClipFit> Fits,
+internal sealed record DaggerfallSplatPerson(string Name, int? Archive, DaggerfallArtFile? Body, IReadOnlyDictionary<string, DaggerfallSplatClipFit> Fits,
     IReadOnlyList<Color> Palette, SplatSkirt? Skirt = null, SplatEyes? Eyes = null, DaggerfallArtFile? Hybrid = null,
-    IReadOnlyList<DaggerfallSplatHitBox>? HitBody = null, IReadOnlyList<DaggerfallSplatVariant>? Variants = null);
+    IReadOnlyList<DaggerfallSplatHitBox>? HitBody = null, IReadOnlyList<DaggerfallSplatVariant>? Variants = null,
+    IReadOnlyDictionary<string, DaggerfallArtFile>? Clips = null);
 
 /// <summary>
 /// One colour variant of a gsplat character (rusty-dagger #11269): its body with a garment or two recoloured, the same
@@ -198,9 +206,11 @@ internal sealed record DaggerfallSplatHitBox(string Joint, Vector3 Centre, Quate
 /// <summary>
 /// One shipped splat enemy character with its optional geometry variants (gaussians, core, cards, cards-core, hybrid) and
 /// either the shared combat clips fitted to its Mixamo bones (<paramref name="Fits"/>) or, for a creature on its own rig,
-/// its own clip packs by the name the crowd plays (<paramref name="Clips"/>), which are made on its joints and play unfitted;
+/// its own clip packs by the name the crowd plays (<paramref name="Clips"/>), which are made on its joints and play unfitted
+/// (a fit then states only the speed a move travels);
 /// its body draws at <paramref name="Scale"/> times its own metres, the size chosen for it in the world. A domestic animal binds
-/// no mobile: it stands in place of the classic scenery flats it states (<paramref name="Scenery"/>, by archive and record).
+/// no mobile: it stands in place of the classic flats it states (<paramref name="Scenery"/>, by archive and record), as a person
+/// content names no look for does in place of the billboard they were placed as.
 /// Each is hit by the boxes on its joints (<paramref name="HitBody"/>), where it is drawn. One with a staff painted in hand
 /// holds that arm (<paramref name="HeldArm"/>, Left or Right) as painted while it rests and moves. One that rests in a
 /// clip other than its idle names it (<paramref name="Rest"/>: one of its own, or of the shared clips it is fitted to; none:
@@ -219,7 +229,7 @@ internal sealed record DaggerfallSplatEnemy(string Name, string Role, IReadOnlyL
     internal bool Plays(string clip) => Clips?.ContainsKey(clip) ?? Fits.ContainsKey(clip);
 }
 
-/// <summary>The shipped splat enemies, their combat clip packs in animations.rpak, and lookup by mobile id and gender, or by the scenery flat an animal stands in for.</summary>
+/// <summary>The shipped splat enemies, their combat clip packs in animations.rpak, and lookup by mobile id and gender, or by the classic flat an animal or a person stands in for.</summary>
 internal sealed record DaggerfallSplatEnemies(IReadOnlyDictionary<string, DaggerfallArtFile> Clips, string Joint, string Producer, string License,
     IReadOnlyDictionary<string, DaggerfallSplatEnemy> Characters, IReadOnlyDictionary<string, DaggerfallStrikeMarks>? Strikes = null)
 {
@@ -240,7 +250,7 @@ internal sealed record DaggerfallSplatEnemies(IReadOnlyDictionary<string, Dagger
         .SelectMany(pair => (pair.Value.Scenery ?? []).Select(flat => (flat, pair.Key)))
         .ToDictionary(pair => pair.flat, pair => pair.Key);
 
-    /// <summary>The character standing in place of the classic scenery flat <paramref name="flat"/>, or null where none does.</summary>
+    /// <summary>The character standing in place of the classic flat <paramref name="flat"/>, an animal's scenery or a person's billboard, or null where none does.</summary>
     internal string? ForScenery((int Archive, int Record) flat) => byScenery.GetValueOrDefault(flat);
 
     internal string? Resolve(int mobileId, string? gender)
@@ -1120,8 +1130,10 @@ internal sealed class DaggerfallArtReplacements
                     ? archiveEl.GetInt32()
                     : null;
                 DaggerfallArtFile? hybridBody = character.Value.TryGetProperty("hybrid", out JsonElement hybrid) ? File(hybrid, $"Splat person {character.Name}'s hybrid body") : null;
-                DaggerfallSplatPerson person = new(character.Value.GetProperty("name").GetString()!, archive,
-                    File(character.Value.GetProperty("body"), $"Splat person {character.Name}'s body"),
+                DaggerfallArtFile? plainBody = character.Value.TryGetProperty("body", out JsonElement plain) ? File(plain, $"Splat person {character.Name}'s body") : null;
+                if (plainBody is null && hybridBody is null)
+                    throw new InvalidOperationException($"Content pack '{packId}' gives splat person {character.Name} no body.");
+                DaggerfallSplatPerson person = new(character.Value.GetProperty("name").GetString()!, archive, plainBody,
                     character.Value.GetProperty("fits").EnumerateObject().ToDictionary(fit => fit.Name, fit => new DaggerfallSplatClipFit(
                         fit.Value.GetProperty("k").GetSingle(), fit.Value.GetProperty("A").GetSingle(),
                         fit.Value.TryGetProperty("speed", out JsonElement speed) ? speed.GetSingle() : null), StringComparer.Ordinal),
@@ -1135,13 +1147,17 @@ internal sealed class DaggerfallArtReplacements
                         if ((variantHybrid is null) != (hybridBody is null))
                             throw new InvalidOperationException($"Content pack '{packId}' gives splat person {who} {(variantHybrid is null ? "no" : "a")} hybrid body, where {character.Name} has {(hybridBody is null ? "none" : "one")}.");
                         return new DaggerfallSplatVariant(name, File(variant.GetProperty("body"), $"Splat person {who}'s body"), variantHybrid, Palette(who, variant));
-                    })] : null);
+                    })] : null,
+                    OwnClips($"splat person {character.Name}", character.Value));
                 if (person.Variants?.GroupBy(variant => variant.Name).FirstOrDefault(named => named.Count() > 1) is { } twice)
                     throw new InvalidOperationException($"Content pack '{packId}' gives splat person {character.Name} two variants named {twice.Key}.");
+                if (person.Clips is { } own && !(own.ContainsKey("walk") && own.ContainsKey("idle")))
+                    throw new InvalidOperationException($"Content pack '{packId}' gives splat person {character.Name} clips of its own without a walk and an idle, which its walkers play.");
                 // Every clip a walker of it may play is fitted to its legs, a walk with the speed its stride travels.
-                foreach (string clip in (person.Skirt is null ? walks : skirtWalks).Concat(idles))
+                string[] walked = person.Clips is not null ? ["walk"] : person.Skirt is null ? walks : skirtWalks;
+                foreach (string clip in walked.Concat(person.Clips is not null ? ["idle"] : idles))
                 {
-                    bool walk = !idles.Contains(clip);
+                    bool walk = walked.Contains(clip);
                     if (!person.Fits.TryGetValue(clip, out DaggerfallSplatClipFit? fit))
                         throw new InvalidOperationException($"Content pack '{packId}' gives splat person {character.Name} no fit of clip {clip}, which its walkers play.");
                     if (!float.IsFinite(fit.Scale) || fit.Scale <= 0 || !float.IsFinite(fit.Lift) || walk != (fit.Speed is not null) || fit.Speed is { } speed && !(float.IsFinite(speed) && speed > 0))
@@ -1232,6 +1248,11 @@ internal sealed class DaggerfallArtReplacements
             }
         }
 
+        // The clips a figure on a skeleton of its own brings, by the name the game plays each by; null for one fitted to its section's.
+        Dictionary<string, DaggerfallArtFile>? OwnClips(string who, JsonElement character) => character.TryGetProperty("clips", out JsonElement clips)
+            ? clips.EnumerateObject().ToDictionary(clip => clip.Name, clip => File(clip.Value, $"The {who}'s clip {clip.Name}"), StringComparer.Ordinal)
+            : null;
+
         DaggerfallSplatEnemies SplatEnemies(JsonElement splats)
         {
             Dictionary<string, DaggerfallArtFile> clips = splats.GetProperty("clips").EnumerateObject()
@@ -1244,9 +1265,7 @@ internal sealed class DaggerfallArtReplacements
                         binding.TryGetProperty("gender", out JsonElement g) && g.ValueKind == JsonValueKind.String ? g.GetString() : null))];
                 Dictionary<string, DaggerfallArtFile> bodies = character.Value.GetProperty("bodies").EnumerateObject()
                     .ToDictionary(body => body.Name, body => File(body.Value, $"Splat enemy {character.Name}'s {body.Name} body"), StringComparer.Ordinal);
-                Dictionary<string, DaggerfallArtFile>? own = character.Value.TryGetProperty("clips", out JsonElement ownClips)
-                    ? ownClips.EnumerateObject().ToDictionary(clip => clip.Name, clip => File(clip.Value, $"Splat enemy {character.Name}'s clip {clip.Name}"), StringComparer.Ordinal)
-                    : null;
+                Dictionary<string, DaggerfallArtFile>? own = OwnClips($"splat enemy {character.Name}", character.Value);
                 Dictionary<string, DaggerfallSplatClipFit> fits = character.Value.GetProperty("fits").EnumerateObject()
                     .ToDictionary(fit => fit.Name, fit => new DaggerfallSplatClipFit(
                         fit.Value.GetProperty("k").GetSingle(), fit.Value.GetProperty("A").GetSingle(),
@@ -1260,7 +1279,7 @@ internal sealed class DaggerfallArtReplacements
                     character.Value.GetProperty("role").GetString()!, bindings, bodies, fits, palette, ReadEnemySkirt(character.Name, character.Value), own,
                     Scale(character.Name, character.Value), scenery, HitBody($"splat enemy {character.Name}", character.Value),
                     character.Value.TryGetProperty("heldArm", out JsonElement arm) ? arm.GetString() : null,
-                    own is null ? null : Strikes($"splat enemy {character.Name}'s", ownClips),
+                    own is null ? null : Strikes($"splat enemy {character.Name}'s", character.Value.GetProperty("clips")),
                     Stated("rest", character.Name, character.Value, own, fits), Modesty(character.Name, character.Value),
                     own is null ? Stated("move", character.Name, character.Value, own, fits) : null);
             }, StringComparer.Ordinal);

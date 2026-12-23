@@ -1,0 +1,280 @@
+#!/usr/bin/env python3
+"""splat-finals: every finished card-and-mesh NPC body into the art pack, each on its own skeleton with its own clips.
+
+A final is a folder npc-NNN in FINALS (Asset Studio's scripts/sync_splat_finals.py files them, approved by Patch): npc-NNN.glb,
+the body the Engine draws (billboard cards over a skinned base mesh, asset-studio's pack_engine_glb.py), and the
+*.bbsplat.json that names its `core`, the GLB the body was packed from, whose clips are made on its joints. To add one, drop
+its folder there and run this: it takes every final each time, and needs nothing said about any one of them.
+
+Where a final goes follows from its id:
+
+  a townsperson   the splatPeople character of that id, or of the classic archive NNN: its walkers walk and stand in the final's
+                  own walk and idle, in place of the body, fits, eyes and colour variants it had
+  a fighter       the splatEnemies character that binds a mobile: keeps its name, role and bindings, and fights in the final's
+                  own clips. One without an attack clip keeps the body it has
+  anyone else     a `static` splatEnemies character, who stands or sits in the final's idle. It draws whoever content names
+                  npc-NNN as their look, and, by its `scenery`, everyone placed as one of its classic billboards
+
+The classic billboards of an NPC have one home, src/Daggerfall.Source.Tool/ReferenceExports: NpcReferenceIds.txt gives each
+number its flats and NpcReferenceMerges.json the numbers merged into another. This states them in the payload from there.
+
+Clips are exported from the core by the name the game plays each by (CLIPS, or a clip the core already names so) into
+animations.rpak, with the speed a walk or run travels measured from its planted feet. A final is left out, and the reason
+said, when it has no skeleton or no idle, when its body's joints are not its core's, when it does not stand on y = 0, or when
+the Engine refuses it; whoever it would draw keeps what draws them today. A strike clip states where it coils and makes contact
+(strike_marks.py), and each body the boxes it is hit by (splat_hit_body.py).
+
+The GLBs are art and never live in Git: commit the payload, then publish with `scripts/data-sync.sh ship art` and
+`scripts/data-sync.sh ship animations.rpak`. It packs animations.rpak, so the checkout needs a local/data of its own.
+
+    authoring/tools/people/splat-finals.py [--finals DIR]
+"""
+import argparse
+import importlib.util
+import io
+import json
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+from scipy.spatial.transform import Rotation
+
+import splat_hit_body as hit_body
+import strike_marks as strikes
+
+ROOT = Path(__file__).resolve().parents[3]
+PACK = ROOT / 'content/worldrpg/packs/daggerfall.art-replacements'
+FINALS = Path('/mnt/den-nas-backup/data/rusty-dagger/assets/splat-people-finals')
+REFERENCE = ROOT / 'src/Daggerfall.Source.Tool/ReferenceExports'
+CLIP_FOLDER = 'splat-finals'
+# The clips a core names otherwise than the game does, the first found taken.
+CLIPS = {'idle': ('Standing-Idle', 'Seated-Idle'), 'walk': ('Meshy-Walk', 'Walk'), 'run': ('Meshy-Run',)}
+ATTACKS = ('attack-sword', 'attack-sword-2', 'attack-melee', 'attack-melee-2', 'attack-cast', 'attack-bow')
+# What each sort of figure plays, of the clips its core has.
+WALKER = ('idle', 'walk')
+STANDING = ('idle', 'look')
+FIGHTER = ('idle', 'combat-idle', 'mage-idle', 'walk', 'run', 'run-sword', 'look', 'hurt', 'death', *ATTACKS)
+TRAVELS = ('walk', 'run', 'run-sword')
+# The joints that touch the ground, which a stride is measured by, and how near its lowest one counts as planted.
+FEET = ('ball_l', 'ball_r')
+PLANTED = 0.015
+# How far off the floor a body may stand, and off its core's joints its own may lie, in metres.
+FLOOR = 0.03
+RIG = 1e-5
+
+
+def sibling(name):
+    """A sibling tool written as a script (its file name has a hyphen), loaded as a module."""
+    spec = importlib.util.spec_from_file_location(name.replace('-', '_'), Path(__file__).with_name(f'{name}.py'))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+people = sibling('splat-people')
+hybrids = sibling('splat-hybrids')
+
+
+class LeftOut(Exception):
+    """Why a final is not published."""
+
+
+def references(folder=REFERENCE):
+    """Each NPC id's display name (or None) and classic billboards (archive, record), those of the ids merged into it included."""
+    names, flats = {}, {}
+    for line in (folder / 'NpcReferenceIds.txt').read_text().splitlines():
+        if not line.strip() or line.startswith('#'):
+            continue
+        sources, _, name = line.partition('|')
+        number, *sources = sources.split()
+        names[f'npc-{number}'] = name.strip() or None
+        # A flat's number is the classic one: its archive above the low seven bits, which are its record.
+        flats[f'npc-{number}'] = [(int(m[1]) >> 7, int(m[1]) & 127) for s in sources if (m := re.fullmatch(r'npc-flat-(\d+)', s))]
+    for merged, keeper in json.loads((folder / 'NpcReferenceMerges.json').read_text()).items():
+        taken = flats.pop(merged, [])
+        if keeper:
+            flats.setdefault(keeper, []).extend(taken)
+    return names, {cid: sorted(set(records)) for cid, records in flats.items()}
+
+
+def rig(gltf, accessor):
+    """Each skin joint's rest (translation, rotation) and inverse bind, by name."""
+    skin = gltf['skins'][0]
+    binds = accessor(skin['inverseBindMatrices'])
+    return {gltf['nodes'][node]['name']: np.r_[gltf['nodes'][node].get('translation', [0, 0, 0]),
+                                               gltf['nodes'][node].get('rotation', [0, 0, 0, 1]), binds[index]]
+            for index, node in enumerate(skin['joints'])}
+
+
+def travel(gltf, accessor, animation):
+    """The metres a second a move walked in place travels: how fast its planted feet slide back under it."""
+    nodes = gltf['nodes']
+    parent = {child: index for index, node in enumerate(nodes) for child in node.get('children', [])}
+    named = {node.get('name'): index for index, node in enumerate(nodes)}
+    seconds = max(accessor(s['input'])[-1, 0] for s in animation['samplers'])
+    times = np.arange(0, seconds, 1 / 120)
+    keyed = {}
+    for channel in animation['channels']:
+        sampler = animation['samplers'][channel['sampler']]
+        at, values = accessor(sampler['input'])[:, 0], accessor(sampler['output'])
+        if channel['target']['path'] == 'rotation':
+            values = values * np.where(np.cumprod(np.r_[1, np.sign((values[1:] * values[:-1]).sum(1))]) < 0, -1, 1)[:, None]
+        keyed[channel['target']['node'], channel['target']['path']] = np.stack([np.interp(times, at, v) for v in values.T], axis=1)
+    worlds = {}
+
+    def world(node):
+        """The node's turns and places over the clip."""
+        if node not in worlds:
+            turn = keyed.get((node, 'rotation'), np.tile(nodes[node].get('rotation', [0, 0, 0, 1]), (len(times), 1)))
+            place = keyed.get((node, 'translation'), np.tile(nodes[node].get('translation', [0, 0, 0]), (len(times), 1)))
+            turn = Rotation.from_quat(turn)
+            if node in parent:
+                above, origin = world(parent[node])
+                turn, place = above * turn, above.apply(place) + origin
+            worlds[node] = turn, place
+        return worlds[node]
+
+    speeds = []
+    for foot in FEET:
+        path = world(named[foot])[1]
+        planted = path[:, 1] < path[:, 1].min() + PLANTED
+        speeds.append(-np.median(np.gradient(path[:, 2], times)[planted]))
+    return round(float(np.mean(speeds)), 4)
+
+
+def palette(gltf, binary):
+    """The colours of the body's own paint: its base texture's and its cards' tiles, by how solid each texel is."""
+    rng = np.random.default_rng(12163)
+    texels = []
+    for image in gltf['images']:
+        view = gltf['bufferViews'][image['bufferView']]
+        start = view.get('byteOffset', 0)
+        pixels = np.asarray(Image.open(io.BytesIO(binary[start:start + view['byteLength']])).convert('RGBA'), np.float64).reshape(-1, 4)
+        pixels = pixels[pixels[:, 3] > 127]
+        texels.append(pixels[rng.choice(len(pixels), min(len(pixels), 8000), replace=False)])
+    texels = np.concatenate(texels)
+    return people.paints(texels[:, :3], texels[:, 3] / 255)
+
+
+def skirt(gltf):
+    """The long skirt the body carries on joints of its own, which its asset.extras.skirt states as the payload does, or None."""
+    return gltf['asset'].get('extras', {}).get('skirt')
+
+
+def publish(folder, art, references_, rusty):
+    """Writes one final's body and clips, and its character into the payload's art; returns what it did, or raises LeftOut."""
+    cid = folder.name
+    names, flats = references_
+    manifest = next(iter(sorted(folder.glob('*.bbsplat.json'))), None)
+    body, core = folder / f'{cid}.glb', folder / json.loads(manifest.read_text()).get('core', '') if manifest else None
+    if not core or not core.is_file():
+        raise LeftOut('it names no core to take clips from')
+    made, made_accessor = hit_body.read_glb(core)
+    if not made.get('skins'):
+        raise LeftOut('it has no skeleton')
+    if not body.is_file():
+        raise LeftOut(f'it has no packed {body.name}')
+
+    walkers, fighters = art['splatPeople']['characters'], art['splatEnemies']['characters']
+    number = int(cid.removeprefix('npc-'))
+    walker = cid if cid in walkers else next((k for k, c in walkers.items() if c.get('archive') == number), None)
+    before = walkers[walker] if walker else fighters.get(cid)
+    fights = not walker and bool(before and before['bindings'])
+
+    clips = {animation['name']: animation for animation in made.get('animations', [])}
+    plays = {}
+    for name in WALKER if walker else FIGHTER if fights else STANDING:
+        if found := next((clip for clip in (name, *CLIPS.get(name, ())) if clip in clips), None):
+            plays[name] = found
+    if 'idle' not in plays:
+        raise LeftOut('it has no idle')
+    if walker and 'walk' not in plays:
+        raise LeftOut('a townsperson walks, and it has no walk')
+    if fights and not {'attack-sword', 'attack-melee'} & set(plays):
+        raise LeftOut('a fighter strikes, and it has no attack-sword or attack-melee')
+
+    gltf, accessor = hit_body.read_glb(body)
+    mine, its = rig(gltf, accessor), rig(made, made_accessor)
+    if set(mine) != set(its) or max(np.abs(mine[joint] - its[joint]).max() for joint in mine) > RIG:
+        raise LeftOut('its joints are not where its core has them, so the clips would not fit it: pack it again from the core')
+    low = min(accessor(p['attributes']['POSITION'])[:, 1].min() for p in gltf['meshes'][0]['primitives'] if p.get('mode', 4) == 4)
+    if abs(low) > FLOOR:
+        raise LeftOut(f'its lowest point is {low:.2f} m, not on the floor')
+    check = subprocess.run([str(rusty), 'asset', 'check', str(body)], capture_output=True, text=True)
+    if check.returncode:
+        raise LeftOut(f'the Engine refuses it: {check.stdout[-800:]}{check.stderr[-400:]}')
+
+    out = PACK / (f'media/splat-people/hybrid/{walker}.glb' if walker else f'media/splat-enemies/{cid}.hybrid.glb')
+    out.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(body, out)
+    packs, fits = {}, {}
+    for name, clip in plays.items():
+        pack = people.ANIMATIONS / CLIP_FOLDER / cid / f'{name}.glb'
+        pack.parent.mkdir(parents=True, exist_ok=True)
+        people.clip_pack(core, name, pack, {}, clip)
+        packs[name] = people.entry(pack, people.ANIMATIONS) | ({'strike': strikes.marks(pack.read_bytes())} if name in strikes.STRIKES else {})
+        if name in TRAVELS:
+            fits[name] = {'k': 1, 'A': 0, 'speed': travel(made, made_accessor, clips[clip])}
+        elif walker:
+            fits[name] = {'k': 1, 'A': 0}
+
+    character = {'name': before['name'] if before else names.get(cid) or cid}
+    if walker:
+        character |= {'archive': before.get('archive'), 'hybrid': people.entry(out)}
+    else:
+        character |= {'role': before['role'] if before else 'static', 'bindings': before['bindings'] if before else [],
+                      'bodies': {'hybrid': people.entry(out)}}
+        if not fights and flats.get(cid):
+            character['scenery'] = [{'archive': archive, 'record': record} for archive, record in flats[cid]]
+    character |= {'clips': packs, 'fits': fits, 'palette': palette(*people.read_glb(body)), 'hitBody': hit_body.fit(body)}
+    if worn := skirt(gltf):
+        character['skirt'] = worn
+    (walkers if walker else fighters)[walker or cid] = character
+    return (f'{"townsperson " + walker if walker else character["role"]}; {", ".join(f"{name} ({clip})" for name, clip in plays.items())}'
+            + (f'; billboards {", ".join(f"{a}-{r}" for a, r in flats[cid])}' if 'scenery' in character else ''))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument('--finals', type=Path, default=FINALS, help='the finals, a folder npc-NNN each')
+    args = parser.parse_args()
+    people.owned_container()
+    payload_path = PACK / 'payload.json'
+    payload = json.loads(payload_path.read_text())
+    art = payload['artReplacements']
+    before = media(art)
+    shutil.rmtree(people.ANIMATIONS / CLIP_FOLDER, ignore_errors=True)
+    folders = sorted(folder for folder in args.finals.glob('npc-*') if folder.is_dir())
+    if not folders:
+        raise SystemExit(f'{args.finals} holds no finals')
+    known, rusty, left = references(), hybrids.pinned_rusty(), []
+    for folder in folders:
+        try:
+            print(f'{folder.name}: {publish(folder, art, known, rusty)}')
+        except LeftOut as reason:
+            left.append(f'{folder.name}: left out, {reason}')
+    people.pack_animations(payload)
+    payload_path.write_text(json.dumps(payload, indent=1, ensure_ascii=False) + '\n')
+    # A body a final took the place of would be media the payload does not name, which ship art refuses.
+    for path in before - media(art):
+        (ROOT / 'content' / path).unlink(missing_ok=True)
+    print(*left, sep='\n')
+    print(f'stated {len(folders) - len(left)} finals and packed {people.CONTAINER.relative_to(ROOT)}; commit the payload, then '
+          'scripts/data-sync.sh ship art and scripts/data-sync.sh ship animations.rpak')
+
+
+def media(art):
+    """The body files the two sections name."""
+    found = set()
+    for character in [*art['splatPeople']['characters'].values(), *art['splatEnemies']['characters'].values()]:
+        bodies = [character.get('body'), character.get('hybrid'), *character.get('bodies', {}).values(),
+                  *(variant.get(key) for variant in character.get('variants', []) for key in ('body', 'hybrid'))]
+        found |= {body['path'] for body in bodies if body}
+    return found
+
+
+if __name__ == '__main__':
+    main()

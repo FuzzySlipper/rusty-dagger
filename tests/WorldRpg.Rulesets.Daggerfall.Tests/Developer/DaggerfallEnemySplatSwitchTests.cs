@@ -142,7 +142,8 @@ public sealed class DaggerfallEnemySplatSwitchTests
         sw.Publishing();
         sw.Settle();
         Assert.Equal(rat.Clips.Values.Select(clip => clip.Path).Order(StringComparer.Ordinal), animation.OpenedPackPaths.Order(StringComparer.Ordinal));
-        Assert.Equal(rat.Clips.Count, animation.JointNameBindings.Count);
+        Assert.Equal(rat.Clips.Count, animation.OwnBindings.Count);
+        Assert.Empty(animation.JointNameBindings);
         Assert.Empty(animation.Fits);
         // It rests in its idle, moves in its walk, strikes in its bite and flinches in its own clips.
         Assert.Equal(("idle", AnimationLoopMode.Repeat), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
@@ -242,6 +243,38 @@ public sealed class DaggerfallEnemySplatSwitchTests
         sw.Publishing();
         sw.Settle();
         Assert.Equal(("look", AnimationLoopMode.Once), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
+    }
+
+    /// <summary>
+    /// Den #12163: a finished card body draws whoever stood as one of its NPC's classic billboards, those of the records merged
+    /// into it among them (npc-340's 357-4 is npc-172's), and has its hybrid body alone, whichever variant is chosen.
+    /// </summary>
+    [Fact]
+    public void A_finished_body_stands_in_for_its_npcs_billboards_and_draws_its_one_body_in_any_variant()
+    {
+        DaggerfallSplatEnemies enemies = Art().SplatEnemies!;
+        Assert.Equal("npc-172", enemies.ForScenery((182, 35)));
+        Assert.Equal("npc-172", enemies.ForScenery((357, 4)));
+        // The master storyteller's body has no skeleton yet, so nothing stands in for him.
+        Assert.Null(enemies.ForScenery((182, 14)));
+        DaggerfallSplatEnemy body = enemies.Characters["npc-172"];
+        Assert.Equal(["hybrid"], body.Bodies.Keys);
+        AnimationRecorder animation = AnimationRecorder.Create();
+        animation.Clips = [new("idle", "idle", 8F, true, 1)];
+        using DaggerfallEnemySplatSwitch sw = Switch(enemies, animation);
+        foreach (string variant in new[] { "hybrid", "gaussians" })
+        {
+            Assert.True(sw.EnemiesSplatVariant(variant).Succeeded);
+            Assert.NotNull(sw.Show(800, 80, null, "Male", "npc-172", Doing(ActorActivityKind.Idle, 0), false, null, null));
+            sw.Publishing();
+            sw.Settle();
+        }
+
+        Assert.Equal([body.Bodies["hybrid"].Path], animation.OpenedPaths);
+        Assert.Equal(DaggerfallSplatPeopleTuning.Default.Hybrid!.LightFloor, animation.Splats[^1].LightFloor);
+        Assert.Equal([body.Clips!["idle"].Path], animation.OpenedPackPaths);
+        Assert.Single(animation.OwnBindings);
+        Assert.Empty(animation.Fits);
     }
 
     /// <summary>

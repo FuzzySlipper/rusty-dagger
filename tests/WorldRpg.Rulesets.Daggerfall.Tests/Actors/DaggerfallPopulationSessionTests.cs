@@ -1130,7 +1130,7 @@ public sealed class DaggerfallPopulationSessionTests
     /// its hybrid bodies, which the tuning draws.
     /// </summary>
     private static Appearance[] Drawn(AnimationRecorder animation, DaggerfallSplatPeople splats, string id) =>
-        [.. new[] { (splats.Characters[id].Hybrid ?? splats.Characters[id].Body).Path }
+        [.. new[] { (splats.Characters[id].Hybrid ?? splats.Characters[id].Body!).Path }
             .Concat(splats.Characters[id].Variants?.Select(variant => (variant.Hybrid ?? variant.Body).Path) ?? [])
             .Select(path => animation.OpenedPaths.LastIndexOf(path)).Where(at => at >= 0).Select(at => animation.Splats[at].Appearance)];
 

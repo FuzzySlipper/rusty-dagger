@@ -14,6 +14,8 @@ internal class AnimationRecorder : DispatchProxy
     /// <summary>Content paths that will not open, as a body this machine has not pulled yet: opening one throws.</summary>
     internal HashSet<string> Unopenable { get; } = [];
     internal List<string?> OpenedPackPaths { get; } = [];
+    /// <summary>Each clip pack bound as a body's own, its channels as authored.</summary>
+    internal List<AnimationClipPackAssociationRequest> OwnBindings { get; } = [];
     /// <summary>Each clip pack bound by joint names, as (mesh, pack) handle values.</summary>
     internal List<(ulong Mesh, ulong Pack, string Producer, string License)> JointNameBindings { get; } = [];
     internal List<AnimationClipTranslationFitRequest> Fits { get; } = [];
@@ -60,6 +62,7 @@ internal class AnimationRecorder : DispatchProxy
         nameof(IAnimationService.ReplaceInstance) => Replace((AnimationInstance)args![0]!, (AnimationInstanceRequest)args[1]!),
         nameof(IAnimationService.OpenAnimationClipPackFromContent) => OpenPack((AnimationContentRequest)args![0]!),
         nameof(IAnimationService.AssociateAnimationClipPackByJointNames) => Bind((AnimationClipPackAssociationRequest)args![0]!),
+        nameof(IAnimationService.AssociateAnimationClipPack) => Record(OwnBindings, (AnimationClipPackAssociationRequest)args![0]!),
         nameof(IAnimationService.FitAnimationClipTranslation) => Record(Fits, (AnimationClipTranslationFitRequest)args![0]!),
         nameof(IAnimationService.SetSplatAppearance) => Record(Splats, (SplatAppearanceRequest)args![0]!),
         nameof(IAnimationService.SetPlayback) => Record(Playbacks, (AnimationPlaybackRequest)args![0]!),

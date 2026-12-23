@@ -474,6 +474,40 @@ public sealed class ActorSpritePresentationTests
         Assert.Contains("refreshed/people/texture-182-record-000.png", graphics.OpenedResourcePaths);
     }
 
+    /// <summary>
+    /// Den #12163: a person placed as a classic billboard, whom content names no look for, draws as the splat character that
+    /// stands in for that billboard; one of another billboard has none, and one content gives a look keeps to its look.
+    /// </summary>
+    [Fact]
+    public void A_person_without_a_look_draws_as_the_character_standing_in_for_its_billboard()
+    {
+        List<string> releases = []; var graphics = new AppearanceFake(releases);
+        ContentFake content = MediaContent(releases);
+        content.Add("person.png", Hash);
+        DaggerfallArtReplacements art = DaggerfallArtReplacements.Read(Encoding.UTF8.GetBytes("""
+            {"artReplacements": {"images": [], "splatEnemies": {"clips": {}, "joint": "pelvis", "producer": "test", "license": "test",
+              "characters": {"npc-172": {"name": "Villager", "role": "static", "bindings": [], "bodies": {"hybrid": {"path": "a.glb", "byteLength": 1, "sha256": "HASH"}},
+                "scenery": [{"archive": 182, "record": 35}, {"archive": 357, "record": 4}], "fits": {},
+                "clips": {"idle": {"path": "idle.glb", "byteLength": 1, "sha256": "HASH"}}, "palette": []}}}}}
+            """.Replace("HASH", "0000000000000001000000000000000200000000000000030000000000000004", StringComparison.Ordinal)), "test.art");
+        NormalizedBillboardSprite billboard = new("person.png", Hash, 8, 8, [new NormalizedAtlasFrame(7, 0, 0, 8, 8)], 7, new Vector2(.5F, .5F), new Vector2(2F, 4F));
+        using ActorsState actors = ActorsAt(new WorldPoint(0F, 0F, 0F));
+        RecordingFighters people = new();
+        using var presentation = new DaggerfallSiteAppearance(content, graphics, MediaInputs());
+        presentation.UseEffectArt(PresentationRecorder.Create().Service, AnimationRecorder.Create().Service, art, () => true);
+        presentation.UseEnemySplats(() => people, []);
+        ActorVisualSpec[] placed = [ActorVisualSpec.Billboard(357, 4), ActorVisualSpec.Billboard(182, 0), ActorVisualSpec.Billboard(182, 35, "npc-022")];
+        foreach ((ActorVisualSpec visual, int at) in placed.Select((visual, at) => (visual, at)))
+        {
+            actors.CreateActor(41 + at, new Rusty.Engine.Entities.EntityTypeId(DaggerfallActorKinds.StaticNpc), HealthyMechanics(),
+                new ActorPose(new WorldPoint(1F + at, 0F, 1F), 0F), "health").Actor.Add(new ActorRenderComponent(visual));
+            presentation.AddActor(41 + at, billboard.Standing((visual.Archive!.Value, visual.Record!.Value)));
+        }
+
+        presentation.AppendActorFacts([], actors, DaggerfallPresentationObjectIds.ActiveLocationSlot);
+        Assert.Equal([":Idle", "npc-022:Idle", "npc-172:Idle"], people.Shown.Order(StringComparer.Ordinal));
+    }
+
     private sealed class RecordingFighters : WorldRpg.Kit.Presentation.IEnemySplatCrowd
     {
         internal List<string> Shown { get; } = [];

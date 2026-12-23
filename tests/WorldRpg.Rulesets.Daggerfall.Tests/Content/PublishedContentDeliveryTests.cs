@@ -1024,7 +1024,7 @@ public sealed class PublishedContentDeliveryTests
             .. section.GetProperty("splatPeople").GetProperty("characters").EnumerateObject()
                 .SelectMany(character => character.Value.TryGetProperty("variants", out JsonElement variants)
                     ? variants.EnumerateArray().Prepend(character.Value) : [character.Value])
-                .SelectMany(body => body.TryGetProperty("hybrid", out JsonElement hybrid) ? [body.GetProperty("body"), hybrid] : new[] { body.GetProperty("body") }),
+                .SelectMany(body => new[] { "body", "hybrid" }.Where(part => body.TryGetProperty(part, out _)).Select(part => body.GetProperty(part))),
             // Each splat enemy's body in every variant; they share the townspeople's clips.
             .. section.GetProperty("splatEnemies").GetProperty("characters").EnumerateObject()
                 .SelectMany(enemy => enemy.Value.GetProperty("bodies").EnumerateObject().Select(body => body.Value)),

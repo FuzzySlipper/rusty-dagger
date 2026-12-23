@@ -95,7 +95,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
             catch (Exception exception)
             {
                 broken.Add((resolvedId, body));
-                warn($"Splat enemy {resolvedId} ({body}) would not open, so enemies using it draw {(body == "gaussians" ? "their classic sprites" : "its gaussians")}: {exception.Message}");
+                warn($"Splat enemy {resolvedId} ({body}) would not open, so enemies using it draw {(body != "gaussians" && enemy.Bodies.ContainsKey("gaussians") ? "its gaussians" : "their classic sprites")}: {exception.Message}");
             }
         }
         return null;
@@ -301,8 +301,8 @@ internal sealed class DaggerfallEnemySplatSwitch(
         if (failures is { Count: > 0 }) throw new AggregateException(failures);
     }
 
-    /// <summary>The body the enemy draws in the chosen variant: its gaussians where it has no body of that variant.</summary>
-    private string Drawn(DaggerfallSplatEnemy enemy) => enemy.Bodies.ContainsKey(variant) ? variant : "gaussians";
+    /// <summary>The body the enemy draws in the chosen variant: its gaussians where it has no body of that variant, or its hybrid where that is its one body.</summary>
+    private string Drawn(DaggerfallSplatEnemy enemy) => enemy.Bodies.ContainsKey(variant) ? variant : enemy.Bodies.ContainsKey("gaussians") ? "gaussians" : Hybrid;
 
     private DebugCommandResult? Unplayable() =>
         splats is null ? DaggerfallDeveloperReplies.Refused("The art set carries no splat enemies.")
@@ -325,9 +325,9 @@ internal sealed class DaggerfallEnemySplatSwitch(
             {
                 if (enemy.Clips is { } own)
                 {
-                    // A creature's own clips are made on its own joints, in its metres: they play as made.
+                    // Its own clips are made on its own skeleton, in its metres: they play as made.
                     foreach (DaggerfallArtFile clipFile in own.Values)
-                        engine.AssociateAnimationClipPackByJointNames(new(body, Pack(engine, clipFile), art.Producer, art.License));
+                        engine.AssociateAnimationClipPack(new(body, Pack(engine, clipFile), art.Producer, art.License));
                 }
                 else
                 {
@@ -375,7 +375,8 @@ internal sealed class DaggerfallEnemySplatSwitch(
             bool isCaster = enemy.Role is "caster" or "staff";
             string idleClip = enemy.Rest is not null ? rest : Clip(isCaster ? "mage-idle" : "combat-idle", rest);
             string moveKey = enemy.Move ?? (enemy.Skirt is not null ? "walk" : (!isCaster && openedBody.Clips.ContainsKey("run-sword") ? "run-sword" : "run"));
-            string moveClip = Clip(moveKey, Clip("walk", rest));
+            if (!openedBody.Clips.ContainsKey(moveKey)) moveKey = "walk";
+            string moveClip = Clip(moveKey, rest);
             float moveRate = enemy.Fits.TryGetValue(moveKey, out DaggerfallSplatClipFit? mfit) && mfit.Speed is > 0
                 ? Math.Clamp(2.2F / mfit.Speed.Value, .8F, 1.4F)
                 : 1F;

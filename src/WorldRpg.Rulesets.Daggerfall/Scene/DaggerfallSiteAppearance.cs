@@ -588,9 +588,9 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
                 : null;
             bool sleeping = sleepOverlay?.IsSleeping == true;
             bool sleepingOnBed = sleeping && sleepOverlay!.SleepingOnBed;
-            // The look's refreshed depiction draws where the art has one: a people character, else a fighting character
-            // (named by the look, or bound to the classic mobile), else the classic sprite. A person walks while it wanders
-            // or moves as its activity says.
+            // The look's refreshed depiction draws where the art has one: a people character, else a splat character (named by
+            // the look, bound to the classic mobile, or, for a person content names no look for, standing in for the billboard
+            // it was placed as), else the classic sprite. A person walks while it wanders or moves as its activity says.
             ActorActivity activity = actor.Activity.At(drawnStep.Generation, drawnStep.Step);
             bool walking = !sleeping
                 && (actor.Actor.TryGet<WanderMemoryComponent>(out WanderMemoryComponent? wander) && IWalkerCrowd.Walks(wander.State)
@@ -598,7 +598,7 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
             Appearance? rigged = !actor.IsDefeated && render is not null
                 ? peopleRigs()?.Show(id, actor.DurableId, visual.Sprite.Size.Y, walking) : null;
             EnemySplatDrawn? enemyDrawn = rigged is null && render is not null
-                ? enemySplats()?.Show(id, actor.DurableId, render.Spec.MobileId, render.Spec.Gender, render.Spec.LookId, activity, actor.IsDefeated, render.Spec.Tint, render.Spec.LiveryKey)
+                ? enemySplats()?.Show(id, actor.DurableId, render.Spec.MobileId, render.Spec.Gender, render.Spec.LookId ?? StandIn(render.Spec), activity, actor.IsDefeated, render.Spec.Tint, render.Spec.LiveryKey)
                 : null;
             Appearance? enemyRigged = enemyDrawn?.Appearance;
             Appearance? chosen = rigged ?? enemyRigged ?? (actor.IsDefeated
@@ -622,6 +622,10 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
         }
         if (spectres is not null) ReconcileSpectralWreaths(spectres);
     }
+
+    /// <summary>The splat character standing in for the billboard <paramref name="visual"/> was placed as, or null for one the art has none for.</summary>
+    private string? StandIn(ActorVisualSpec visual) =>
+        visual is { Archive: int archive, Record: int record } ? splatCharacters?.ForScenery((archive, record)) : null;
 
     internal static Transform ComposeActorTransform(
         ActorState actor,

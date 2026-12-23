@@ -75,7 +75,7 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
     private DaggerfallSplatLook hybridLook = tuning.HybridLook;
     /// <summary>Whether characters with a hybrid body draw it: the tuning's choice until people.splat-hybrid.</summary>
     private bool hybrid = tuning.Hybrid!.Bodies;
-    /// <summary>The clip packs opened for the characters, by the clip each carries; each opens on the first character that plays it.</summary>
+    /// <summary>The clip packs opened for the characters, by path; each opens on the first character that plays it.</summary>
     private readonly Dictionary<string, RenderResource> packs = new(StringComparer.Ordinal);
     /// <summary>The characters that would not open, said once each; walkers wearing their art draw their sprites.</summary>
     private readonly HashSet<string> broken = new(StringComparer.Ordinal);
@@ -406,7 +406,7 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
         int[] missing = [.. townspeople.Where(archive => !splats!.ByArchive.ContainsKey(archive)).Distinct().Order()];
         if (missing.Length != 0)
             warn($"Townsperson art {string.Join(", ", missing)} has no gsplat character; walkers wearing it draw their sprites.");
-        string[] blind = [.. splats!.Characters.Where(character => character.Value.Archive is not null && character.Value.Eyes is null).Select(character => character.Key).Order(StringComparer.Ordinal)];
+        string[] blind = [.. splats!.Characters.Where(character => character.Value is { Archive: not null, Eyes: null, Clips: null }).Select(character => character.Key).Order(StringComparer.Ordinal)];
         if (blind.Length != 0)
             warn($"Gsplat character{(blind.Length == 1 ? "" : "s")} {string.Join(", ", blind)} {(blind.Length == 1 ? "has" : "have")} no eyes marked, so walkers drawn as them don't blink.");
         splatCrowd = new(animation, seed, tuning.GaitJitter, actor => actors.TryGet(actor, out ActorState? walker) ? walker.Position.ToVector() : null);
@@ -490,24 +490,31 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
     private SplatFigure Open(DaggerfallSplatPeople art, string id, DaggerfallSplatPerson person, int variant, string liveryKey = "", Color? tint = null)
     {
         DaggerfallSplatVariant? colours = variant == 0 ? null : person.Variants![variant - 1];
-        bool drawsHybrid = hybrid && person.Hybrid is not null;
+        bool drawsHybrid = person.Hybrid is not null && (hybrid || person.Body is null);
         (string Id, int Variant, bool Hybrid, string LiveryKey) cacheKey = (id, variant, drawsHybrid, liveryKey);
         if (characters.TryGetValue(cacheKey, out var opened)) return opened.Figure;
         IAnimationService engine = animation();
         if (!bodies.TryGetValue((id, variant, drawsHybrid), out var openedBody))
         {
-            IReadOnlyList<string> walks = art.WalksOf(person);
+            IReadOnlyList<string> walks = art.WalksOf(person), idleClips = art.IdlesOf(person);
             RenderResource body;
-            DaggerfallArtFile drawn = drawsHybrid ? (colours?.Hybrid ?? person.Hybrid!) : (colours?.Body ?? person.Body);
+            DaggerfallArtFile drawn = drawsHybrid ? (colours?.Hybrid ?? person.Hybrid!) : (colours?.Body ?? person.Body!);
             using (ContentReference reference = Reference(drawn)) body = engine.OpenAnimatedMeshFromContent(new(reference));
             try
             {
-                foreach (string clip in walks.Concat(art.Idles))
+                foreach (string clip in walks.Concat(idleClips))
                 {
-                    if (!packs.TryGetValue(clip, out RenderResource? pack))
+                    DaggerfallArtFile clipFile = (person.Clips ?? art.Clips)[clip];
+                    if (!packs.TryGetValue(clipFile.Path, out RenderResource? pack))
                     {
-                        using ContentReference reference = clips!.Open(art.Clips[clip]);
-                        packs.Add(clip, pack = engine.OpenAnimationClipPackFromContent(new(reference)));
+                        using ContentReference reference = clips!.Open(clipFile);
+                        packs.Add(clipFile.Path, pack = engine.OpenAnimationClipPackFromContent(new(reference)));
+                    }
+                    // Its own clips are made on its own skeleton, in its metres: they play as made.
+                    if (person.Clips is not null)
+                    {
+                        engine.AssociateAnimationClipPack(new(body, pack, art.Producer, art.License));
+                        continue;
                     }
                     engine.AssociateAnimationClipPackByJointNames(new(body, pack, art.Producer, art.License));
                     // A walk's pelvis carries its travel forward (+z); the walker moves itself, so the walk keeps only its sway.
@@ -517,7 +524,7 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
                 }
                 AnimationClipInfo[] bound = engine.ReadClips(body).ToArray();
                 SplatWalk[] walking = [.. walks.Select(clip => Walk(person, clip) with { Clip = ClipId(bound, clip) })];
-                string[] idles = [.. art.Idles.Select(clip => ClipId(bound, clip))];
+                string[] idles = [.. idleClips.Select(clip => ClipId(bound, clip))];
                 AnimationJointInfo[] joints = engine.ReadJoints(body).ToArray();
                 SplatSkirtRig? skirtRig = person.Skirt is { } worn
                     ? SplatSkirtRig.Resolve(worn, joints, engine.SampleModelJointPose(new(body, "", 0, "", 0, 0, false, Unplaced)).Span)

@@ -186,6 +186,11 @@ writes its own comparison in `local/art/review/flora/trials/506-11/`.
   pack's `media/splat-people/` and pack the shared walk and idle clips into `local/data/animations.rpak`. Commit that
   directory and the pack's `payload.json` together, and publish the container in the same turn with
   `scripts/data-sync.sh ship animations.rpak`.
+- Run `authoring/tools/people/splat-finals.py` to publish the finished card-and-mesh NPC bodies, all of them each time. To
+  add one, drop its `npc-NNN/` folder in the finals store (the script's `FINALS`) and run it: where the body goes, whose
+  billboards it draws and which clips it plays all follow from its id and its files. It names each final it leaves out and
+  why. It needs a `local/data` of the checkout's own; commit the payload, then `scripts/data-sync.sh ship art` and
+  `scripts/data-sync.sh ship animations.rpak`.
 - `authoring/tools/people/splat-variants.py` makes the townspeople's colour variants from the shipped bodies: `label ID`
   finds each garment named in `authoring/specs/people/garment-variants.json` (SAM3 on the lab ComfyUI), `make ID`
   writes the variants and a sheet for Patch's review, and `publish` ships the ones marked `kept`. Run `publish` again

@@ -107,15 +107,16 @@ def skin_joints(path):
     return {named(j): (named(parent[j]) if j in parent else None) for j in gltf['skins'][0]['joints']}
 
 
-def clip_pack(source, name, out, extra):
-    """The export's skeleton, skin and one clip, renamed name: nodes keep their order, meshes and their data go. Each
-    joint of extra (name: parent name) the export lacks joins its skin under its parent, unmoved and without channels."""
+def clip_pack(source, name, out, extra, clip=None):
+    """The export's skeleton, skin and one clip (its only one, or the one named clip), renamed name: nodes keep their order,
+    meshes and their data go. Each joint of extra (name: parent name) the export lacks joins its skin under its parent, unmoved and without channels."""
     gltf, binary = read_glb(source)
-    if len(gltf.get('animations', [])) != 1:
-        raise SystemExit(f'{source} carries {len(gltf.get("animations", []))} clips, not one')
+    animations = [made for made in gltf.get('animations', []) if clip in (None, made.get('name'))]
+    if len(animations) != 1:
+        raise SystemExit(f'{source} carries {len(animations)} clips{f" named {clip}" if clip else ""}, not one')
     if len(gltf['skins']) != 1:
         raise SystemExit(f'{source} carries {len(gltf["skins"])} skins, not one')
-    animation = gltf['animations'][0]
+    animation = animations[0]
     skin = gltf['skins'][0]
     accessors, views, data = [], [], bytearray()
 
@@ -175,7 +176,11 @@ def palette(body):
     view = gltf['bufferViews'][accessor['bufferView']]
     start = view.get('byteOffset', 0) + accessor.get('byteOffset', 0)
     rgba = np.frombuffer(binary, np.uint8, accessor['count'] * 4, start).reshape(-1, 4).astype(np.float64)
-    colours, weights = rgba[:, :3], rgba[:, 3] / 255
+    return paints(rgba[:, :3], rgba[:, 3] / 255)
+
+
+def paints(colours, weights):
+    """PALETTE sRGB colours (#rrggbb) that k-means picks from colours (0 to 255), each counted by its weight."""
     rng = np.random.default_rng(10922)
     centres = colours[rng.choice(len(colours), PALETTE, replace=False, p=weights / weights.sum())]
     for _ in range(40):
@@ -200,12 +205,17 @@ def mixamo_joints(ready_list, root):
     return extra
 
 
+def owned_container():
+    """Stops where animations.rpak cannot be packed: a linked local/data is this machine's one read-only copy."""
+    if CONTAINER.parent.is_symlink() or not os.access(CONTAINER.parent, os.W_OK):
+        raise SystemExit(f'{CONTAINER.parent} is linked or read-only: give this checkout a local/data of its own to pack animations.rpak')
+
+
 def pack_animations(payload):
     """Packs animations.rpak from ANIMATIONS: every clip the art pack's splatPeople and splatEnemies sections state, their
     characters' own clips too, by the path and digest stated. A clip the folder lacks (the other section's writer ran in
     another checkout) is taken from the container it replaces when its bytes are the ones stated, or the packing stops."""
-    if CONTAINER.parent.is_symlink() or not os.access(CONTAINER.parent, os.W_OK):
-        raise SystemExit(f'{CONTAINER.parent} is linked or read-only: give this checkout a local/data of its own to pack animations.rpak')
+    owned_container()
     art = payload['artReplacements']
     stated = {}
     for section in ('splatPeople', 'splatEnemies'):
@@ -327,7 +337,8 @@ def main():
     if unready := sorted(set(args.cast) - ready_ids):
         raise SystemExit(f'{", ".join(unready)} not in ready.json')
     cast = set(args.cast) | {cid for cid, character in before.items() if cid in ready_ids and character.get('archive') is None}
-    ready_list = [r for r in every if (r['id'][0].isdigit() or r['id'] in cast) and not r.get('static')]
+    # One on its own skeleton with its own clips is splat-finals.py's, and stays as that wrote it.
+    ready_list = [r for r in every if (r['id'][0].isdigit() or r['id'] in cast) and not r.get('static') and 'clips' not in before.get(r['id'], {})]
     extra = mixamo_joints(every, args.characters)
     bodies, fits, skirts = {}, {}, {}
     for ready in ready_list:
@@ -337,8 +348,7 @@ def main():
         packs = (SKIRT_WALKS if skirts[ready['id']] else WALKS) + IDLES
         if any(fits[ready['id']].get(name, {}).get('path') != PACKS[name] for name in packs):
             raise SystemExit(f'{ready["id"]} was not fitted to {", ".join(PACKS[name] for name in packs)}')
-    if CONTAINER.parent.is_symlink() or not os.access(CONTAINER.parent, os.W_OK):
-        raise SystemExit(f'{CONTAINER.parent} is linked or read-only: give this checkout a local/data of its own to pack animations.rpak')
+    owned_container()
     # Only the bodies this writes are replaced: hybrid/ is splat-hybrids.py's and bench/ the 381 bench's, which stay.
     MEDIA.mkdir(parents=True, exist_ok=True)
     for body in MEDIA.glob('*.glb'):
