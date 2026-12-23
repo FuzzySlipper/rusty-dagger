@@ -364,6 +364,31 @@ public sealed class WorldRpgProductSaveLoadTests
     }
 
     [Fact]
+    public void A_chosen_game_that_fails_once_it_runs_stays_the_game_and_hears_why_instead_of_the_title_it_replaced()
+    {
+        LoadTestRuleset ruleset = new();
+        using WorldRpgProduct product = new(Context(new InMemoryPersistenceService()), ruleset, new GameBundleId("test.bundle"));
+        product.Start();
+        LoadTestSession title = ruleset.RequireCurrent();
+
+        ruleset.PublishFailure = "the title could not be drawn";
+        title.ArmBundleRequest(new GameBundleId("test.second"));
+        product.Update(Update(1));
+        FinishLoading(product, 1);
+
+        LoadTestSession chosen = ruleset.RequireCurrent();
+        Assert.NotSame(title, chosen);
+        Assert.Equal((true, null), (title.Disposed, title.BundleOutcome));
+        Assert.Equal((false, "the title could not be drawn"), (chosen.Disposed, chosen.BundleOutcome));
+
+        // It is the chosen game that runs, so choosing it again has nothing to open.
+        chosen.ArmBundleRequest(new GameBundleId("test.second"));
+        product.Update(Update(2));
+        Assert.Null(product.Loading);
+        Assert.Same(chosen, ruleset.RequireCurrent());
+    }
+
+    [Fact]
     public void A_load_whose_previous_session_fails_disposal_runs_the_loaded_game_and_warns()
     {
         InMemoryPersistenceService persistence = new();
@@ -620,9 +645,12 @@ public sealed class WorldRpgProductSaveLoadTests
         /// <summary>Why a restored game cannot arrive once it runs, or null when it can.</summary>
         internal string? ArrivalFailure { get; set; }
 
+        /// <summary>Why a fresh session cannot publish itself as it takes over, or null when it can.</summary>
+        internal string? PublishFailure { get; set; }
+
         public IGameSession CreateSession(GameSessionContext context) => CreateFailure is { } failure
             ? throw new InvalidOperationException(failure)
-            : Track(new LoadTestSession());
+            : Track(new LoadTestSession { PublishFailure = PublishFailure });
 
         public IGameSession CreateSession(GameSessionContext context, RulesetSavePayload saved) => RestoreFailure is { } failure
             ? throw new InvalidOperationException(failure)
@@ -642,6 +670,7 @@ public sealed class WorldRpgProductSaveLoadTests
     private sealed class LoadTestSession : ISaveableGameSession, ISaveRequestingGameSession, IModeAwareGameSession, IPlayerPreferencesSession, IGameBundleChoiceSession, ISaveDescribingGameSession, IQuitRequestingGameSession, IArrivalSession
     {
         internal string? ArrivalFailure { get; init; }
+        internal string? PublishFailure { get; init; }
 
         public LoadingProgress AwaitArrival() => ArrivalFailure is { } failure ? throw new InvalidOperationException(failure) : LoadingProgress.Finished;
 
@@ -716,6 +745,7 @@ public sealed class WorldRpgProductSaveLoadTests
         public void PublishInitial()
         {
             PreferencesAtInitialPublication = ActivePreferences;
+            if (PublishFailure is { } failure) throw new InvalidOperationException(failure);
         }
 
         public string CapturePlayerPreferences() => ActivePreferences ?? string.Empty;

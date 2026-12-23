@@ -442,8 +442,14 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
             }),
         ], error =>
         {
-            opened?.Session.Dispose();
-            choosing.ReportBundleOutcome($"The game '{title}' could not be opened: {error.Message}");
+            // Until the chosen game is adopted the one that asked still runs. After, it is retired, and the chosen game
+            // runs and hears what failed.
+            if (ReferenceEquals(_session, choosing))
+            {
+                opened?.Session.Dispose();
+                choosing.ReportBundleOutcome($"The game '{title}' could not be opened: {error.Message}");
+            }
+            else (_session as IGameBundleChoiceSession)?.ReportBundleOutcome(error.Message);
         });
     }
 
@@ -487,7 +493,7 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
         {
             ReplaceSession(opened.Session, ProductMode.Title, $"the entry screen chose the game '{requested.Value}'");
         }
-        catch
+        catch when (!ReferenceEquals(_session, opened.Session))
         {
             (_composition, _ruleset, _compositionIdentity) = (previousComposition, previousRuleset, previousIdentity);
             throw;
