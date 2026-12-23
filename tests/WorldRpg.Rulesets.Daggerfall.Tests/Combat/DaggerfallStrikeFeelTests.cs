@@ -162,19 +162,34 @@ public sealed class DaggerfallStrikeFeelTests
     [InlineData("fastA")]
     [InlineData("fastB")]
     [InlineData(DaggerfallAttackIds.PowerOut)]
-    public void A_blow_that_lands_as_its_cut_starts_still_drives_the_view_along_the_cut(string attack)
+    public void A_blow_that_meets_its_target_anywhere_in_the_cut_moves_the_view_nearly_as_far_as_a_miss_and_never_further(string attack)
     {
-        using Fight fight = new() { Skill = DaggerfallSkills.BluntWeapon };
-        DaggerfallAttackTiming timing = Tuning.Timing(attack, fight.Skill)!.Value;
-        fight.Begin(attack);
-        ViewLean wound = fight.Run(timing.Windup);
-        fight.Land(attack);
-        ViewLean struck = fight.Run(Step);
-
-        // Along the cut's main axis, and further past level than the wind-up was short of it.
+        DaggerfallAttackTiming timing = Tuning.Timing(attack, DaggerfallSkills.BluntWeapon)!.Value;
         double Main(ViewLean lean) => attack == DaggerfallAttackIds.PowerOut ? lean.PitchDegrees : lean.RollDegrees;
-        Assert.True(Main(struck) * Main(wound) < 0d);
-        Assert.True(Math.Abs(Main(struck)) > Math.Abs(Main(wound)));
+        // How far the view goes past level along the cut and against it, from the step the blow meets its target.
+        (double Along, double Against) Peaks(double share, Action<Fight>? meets)
+        {
+            using Fight fight = new() { Skill = DaggerfallSkills.BluntWeapon };
+            fight.Begin(attack);
+            fight.Run(timing.Windup + timing.Commit * share);
+            meets?.Invoke(fight);
+            double along = 0d, against = 0d;
+            int sign = attack == "fastB" ? 1 : -1;
+            for (double at = 0d; at < timing.Commit + timing.Recovery; at += Step)
+            {
+                double lean = Main(fight.Run(Step)) * sign;
+                along = Math.Max(along, lean);
+                against = Math.Max(against, -lean);
+            }
+            return (along, against);
+        }
+        double missed = Peaks(0d, null).Along;
+        foreach (double share in (double[])[0d, .25d, .5d, .75d, 1d])
+        {
+            Assert.InRange(Peaks(share, fight => fight.Land(attack)).Along, missed * .65d, missed * .95d);
+            Assert.InRange(Peaks(share, fight => fight.Land(attack, DaggerfallStrikeLevel.Knockdown)).Along, missed * .65d, missed);
+            Assert.InRange(Peaks(share, fight => fight.Feel.Turned()).Against, missed * .65d, missed * .95d);
+        }
         Assert.True(Tuning.Feel.LandedCarry < Tuning.Feel.StaggerCarry && Tuning.Feel.StaggerCarry < Tuning.Feel.KnockdownCarry);
     }
 

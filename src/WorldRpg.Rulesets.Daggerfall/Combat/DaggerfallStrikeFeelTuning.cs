@@ -20,8 +20,8 @@ internal readonly record struct DaggerfallStrikeWeight(double Heft, int HitStopS
 /// <param name="LandedCarry">The share of its swing a blow keeps through a target that barely gives.</param>
 /// <param name="StaggerCarry">The share it keeps through a target it staggers.</param>
 /// <param name="KnockdownCarry">The share it keeps through a target it knocks down.</param>
-/// <param name="Landed">How far a landed blow jolts the view along its cut.</param>
-/// <param name="Turned">How far a blow the target turned throws the view back.</param>
+/// <param name="Landed">How far a landed blow jolts the view along its cut, short of the full swing a miss makes.</param>
+/// <param name="Turned">How far a blow the target turned throws the view back, no further than the full swing.</param>
 /// <param name="Taken">How far a blow the player takes knocks the view: back, and away from its side.</param>
 /// <param name="TakenFullShare">The share of the player's health a blow must take to knock by all of it.</param>
 /// <param name="TakenLeast">The share of it the slightest blow knocks by.</param>
@@ -48,7 +48,7 @@ internal sealed record DaggerfallStrikeFeelTuning(IReadOnlyDictionary<string, Da
             [DaggerfallAttackIds.Shot] = new(.4d, 1),
             [DaggerfallAttackIds.Cast] = new(.5d, 1),
         },
-        .25d, 1, 1.4d, new(1.2d, .8d, 2.2d), .4d, .2d, 30d, 9d, .25d, .5d, .8d, new(.9d, .7d, 1.1d), new(1.3d, 1.2d, 2d), new(2.2d, 1.2d, 3d), .2d, .35d, .4d,
+        .25d, 1, 1.4d, new(1.2d, .8d, 2.2d), .4d, .2d, 30d, 9d, .25d, .5d, .8d, new(1.1d, .7d, 2d), new(1.2d, .8d, 2.1d), new(2.2d, 1.2d, 3d), .2d, .35d, .4d,
         11d, .015d, .06d, .03d, .06d);
 
     /// <summary>The weight behind an attack: its own where it has one, or the weapon's.</summary>

@@ -27,8 +27,8 @@ internal sealed class DaggerfallStrikeFeel(DaggerfallAttackTuning tuning, FirstP
     private sealed record Motion(string Attack, DaggerfallAttackTiming? Timing, DaggerfallStrikeWeight Weight, Vector2 Cut, ViewLean Full, ViewLean From)
     {
         internal double Seconds { get; set; }
-        // Where a blow that met something stopped the view, when, and the share of the swing it keeps.
-        internal (ViewLean At, double Seconds, double Carry)? Met { get; set; }
+        // When a blow met something and stopped the swing, and the share of it the view still follows.
+        internal (double Seconds, double Carry)? Met { get; set; }
     }
 
     private readonly DaggerfallStrikeFeelTuning feel = tuning.Feel;
@@ -78,9 +78,7 @@ internal sealed class DaggerfallStrikeFeel(DaggerfallAttackTuning tuning, FirstP
         // An arrow lands after the bow has let it go, so it moves no one but its target.
         if (struck.Attack == DaggerfallAttackIds.Shot || _motion is not { } motion) return;
         double carry = struck.Reaction.Level switch { DaggerfallStrikeLevel.Knockdown => feel.KnockdownCarry, DaggerfallStrikeLevel.Stagger => feel.StaggerCarry, _ => feel.LandedCarry };
-        // A blow often lands as its cut starts, with the view still wound the other way: it drives the view through level first,
-        // or the jolt would only undo the wind-up. It then stops short of where a miss carries on to.
-        Stop(motion, Opposed(_swing, motion.Full) ? default : _swing, carry);
+        Stop(motion, carry);
         Knock(motion.Cut != default ? Along(feel.Landed, motion.Cut) : new(feel.Landed.PitchDegrees, 0d, 0d), weight.Heft);
         _arms += Back(motion.Cut, feel.LandedArms * weight.Heft);
     }
@@ -91,7 +89,7 @@ internal sealed class DaggerfallStrikeFeel(DaggerfallAttackTuning tuning, FirstP
         // A kick shoves whatever it meets, and Landed answers that; an arrow and a spell have left the hands.
         if (_motion is not { } motion || motion.Attack is DaggerfallAttackIds.Kick or DaggerfallAttackIds.Shot or DaggerfallAttackIds.Cast) return;
         Catch(motion.Weight);
-        Stop(motion, _swing, 0d);
+        Stop(motion, 0d);
         Knock(motion.Cut != default ? Along(feel.Turned, -motion.Cut) : new(feel.Turned.PitchDegrees, 0d, 0d), motion.Weight.Heft);
         _arms += Back(motion.Cut, feel.TurnedArms * motion.Weight.Heft);
     }
@@ -135,7 +133,7 @@ internal sealed class DaggerfallStrikeFeel(DaggerfallAttackTuning tuning, FirstP
     {
         ViewLean free = Free(motion);
         return motion.Met is not { } met ? free
-            : ViewLean.Lerp(met.At, free * met.Carry, 1d - Math.Exp(-feel.SwingSettleRate * (motion.Seconds - met.Seconds)));
+            : ViewLean.Lerp(default, free * met.Carry, 1d - Math.Exp(-feel.SwingSettleRate * (motion.Seconds - met.Seconds)));
     }
 
     // Where the view leans through a motion that meets nothing.
@@ -154,10 +152,9 @@ internal sealed class DaggerfallStrikeFeel(DaggerfallAttackTuning tuning, FirstP
         return motion.Full * (1d - Eased((at - timing.Commit - held) / (timing.Recovery - held)));
     }
 
-    private static void Stop(Motion motion, ViewLean at, double carry) => motion.Met = (at, motion.Seconds, carry);
-
-    private static bool Opposed(ViewLean a, ViewLean b) =>
-        a.PitchDegrees * b.PitchDegrees + a.YawDegrees * b.YawDegrees + a.RollDegrees * b.RollDegrees < 0d;
+    // The jolt takes the view over from level, so it peaks alike wherever in the cut the blow met: with the view still
+    // wound the other way, where it would only undo the wind-up, or almost through, where it would pass the miss's finish.
+    private static void Stop(Motion motion, double carry) => motion.Met = (motion.Seconds, carry);
 
     private void Knock(ViewLean knock, double scale) => _knock += knock * scale;
 
