@@ -1750,8 +1750,9 @@ internal sealed class DaggerfallActorRoster
 
     /// <summary>
     /// Settles the start site's placed actors, built before its collision was, onto it (#11459), each as any placement is
-    /// (<see cref="Settle"/>). One restored from a save is not among them: it keeps the pose it was saved at. Where each
-    /// comes to stand is its baseline, so one that never moves from there writes no pose to a save.
+    /// (<see cref="Settle"/>). One restored from a save is not among them: it keeps the pose it was saved at. Where an
+    /// authored placement comes to stand is its baseline, so one that never moves from there writes no pose to a save; a
+    /// person's baseline is their slot's pose in the site's own coordinates and stays so.
     /// </summary>
     internal void SettlePlaced(IEnumerable<long> placed)
     {
@@ -1759,7 +1760,8 @@ internal sealed class DaggerfallActorRoster
             if (_actors.TryGet(id, out ActorState? actor) && _definitionsByActor.TryGetValue(id, out DaggerfallActorDefinition? definition))
             {
                 Settle(actor, definition);
-                if (actor.Actor.TryGet<ActorOriginComponent>(out ActorOriginComponent? origin)) origin.SetBaselinePose(actor.Position);
+                if (actor.Actor.TryGet<ActorOriginComponent>(out ActorOriginComponent? placement) && placement.Origin.IsFixedPlacement)
+                    placement.SetBaselinePose(actor.Position);
             }
     }
 
