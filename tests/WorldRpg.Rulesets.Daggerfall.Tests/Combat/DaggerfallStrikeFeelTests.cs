@@ -2,6 +2,7 @@ using System.Numerics;
 using System.Reflection;
 using Rusty.Engine;
 using WorldRpg.Kit.Controls;
+using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Facts;
 using WorldRpg.Rulesets.Daggerfall.Modules.Combat;
 using Xunit;
