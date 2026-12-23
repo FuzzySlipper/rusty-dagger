@@ -125,7 +125,7 @@ public sealed class DaggerfallAttributeTransferEffectsTests
         internal DaggerfallSession Session { get; }
         private readonly DaggerfallSessionComposition _composition;
         internal Fixture() { _composition = new(TestPayload.Definitions, ReadInputs(TestData.RepositoryRoot), DaggerfallTuning.Defaults); Session = DaggerfallSession.StartNew(Engine().Context, _composition); }
-        private EngineContextFake Engine() { List<string> releases = []; ContentFake content = new(releases); PopulateContent(content, _composition.StartSite); return EngineContextFake.Create(content, SpatialFake.Create(_composition.StartSite.Geometry.Spatial[0].Sha256, releases).Service, new AppearanceFake(releases), random: RandomMaximum.Create()); }
+        private EngineContextFake Engine() { List<string> releases = []; ContentFake content = new(releases); PopulateContent(content, _composition.StartSite); return EngineContextFake.Create(content, SpatialFake.Create(releases).Service, new AppearanceFake(releases), random: RandomMaximum.Create()); }
         internal DaggerfallSession Restore(RulesetSavePayload payload) => DaggerfallSession.Restore(Engine().Context, _composition, payload);
         public void Dispose() => Session.Dispose();
     }

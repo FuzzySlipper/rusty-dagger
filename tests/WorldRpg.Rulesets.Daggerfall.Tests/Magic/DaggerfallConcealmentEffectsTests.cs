@@ -145,7 +145,7 @@ public sealed class DaggerfallConcealmentEffectsTests
         private EngineContextFake Engine(AppearanceFake graphics)
         {
             List<string> releases = []; ContentFake content = new(releases); PopulateContent(content, _composition.StartSite);
-            return EngineContextFake.Create(content, SpatialFake.Create(_composition.StartSite.Geometry.Spatial[0].Sha256, releases).Service,
+            return EngineContextFake.Create(content, SpatialFake.Create(releases).Service,
                 graphics, PerceptionFake.Create().Service, random: RandomMaximum.Create());
         }
         internal DaggerfallSession Restore(RulesetSavePayload payload) => DaggerfallSession.Restore(Engine(new([])).Context, _composition, payload);

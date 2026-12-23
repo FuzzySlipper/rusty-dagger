@@ -130,7 +130,7 @@ public sealed class QuestIndividualAndOfficeBindingTests
         ContentFake content = new(releases);
         PopulateContent(content, awayTown);
         PopulateContent(content, palaceSite);
-        SpatialFake spatial = SpatialFake.Create(awayTown.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         DaggerfallSessionComposition composition = new(definitions, awayTown, DaggerfallTuning.Defaults) { Profiles = profiles };
 
@@ -191,7 +191,7 @@ public sealed class QuestIndividualAndOfficeBindingTests
         ContentFake content = new(releases);
         PopulateContent(content, awayTown);
         PopulateContent(content, hall);
-        SpatialFake spatial = SpatialFake.Create(awayTown.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         DaggerfallSessionComposition composition = new(definitions, awayTown, DaggerfallTuning.Defaults)
         {
@@ -260,7 +260,7 @@ public sealed class QuestIndividualAndOfficeBindingTests
         ContentFake content = new(releases);
         PopulateContent(content, homeSite);
         PopulateContent(content, destSite);
-        SpatialFake spatial = SpatialFake.Create(homeSite.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         DaggerfallSessionComposition composition = new(definitions, homeSite, DaggerfallTuning.Defaults) { Profiles = profiles };
 
@@ -361,7 +361,7 @@ public sealed class QuestIndividualAndOfficeBindingTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, town);
-        SpatialFake spatial = SpatialFake.Create(town.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         DaggerfallSessionComposition composition = new(definitions, town, DaggerfallTuning.Defaults)
         {

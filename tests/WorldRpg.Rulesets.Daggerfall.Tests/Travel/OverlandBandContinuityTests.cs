@@ -692,7 +692,7 @@ public sealed class OverlandBandContinuityTests
             ContentFake content = new(releases);
             PopulateContent(content, Origin);
             PopulateContent(content, Destination);
-            SpatialFake spatial = SpatialFake.Create(Origin.Geometry.Spatial[0].Sha256, releases);
+            SpatialFake spatial = SpatialFake.Create(releases);
             AppearanceFake appearance = new(releases);
             return EngineContextFake.Create(content, spatial.Service, appearance);
         }

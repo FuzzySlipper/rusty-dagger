@@ -186,7 +186,7 @@ public sealed class DaggerfallDetectionEffectsTests
         private EngineContextFake CreateEngine()
         {
             List<string> releases = []; ContentFake content = new(releases); PopulateContent(content, Composition.StartSite); if (Destination is not null) PopulateContent(content, Destination);
-            return EngineContextFake.Create(content, SpatialFake.Create(Composition.StartSite.Geometry.Spatial[0].Sha256, releases).Service, new AppearanceFake(releases), Perception.Service, random: _random);
+            return EngineContextFake.Create(content, SpatialFake.Create(releases).Service, new AppearanceFake(releases), Perception.Service, random: _random);
         }
         internal void Submit(object action) => Session.Update(new ProductUpdate(OuterUpdate(++_step), [Ui(JsonSerializer.Serialize(action))]));
         internal DaggerfallSession Restore(RulesetSavePayload payload) => DaggerfallSession.Restore(CreateEngine().Context, Composition, payload);

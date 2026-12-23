@@ -205,7 +205,7 @@ public sealed class CrimeCallerSessionTests
         private EngineContextFake Engine()
         {
             List<string> releases = []; ContentFake content = new(releases); PopulateContent(content, composition.StartSite);
-            var spatial = SpatialFake.Create(composition.StartSite.Geometry.Spatial[0].Sha256, releases); spatial.KeepPosition = true;
+            var spatial = SpatialFake.Create(releases); spatial.KeepPosition = true;
             var perception = PerceptionFake.Create();
             perception.Responder = request => request.Observers.ToArray().Any(observer => observer.Entity == 1)
                 ? Receipt(new PerceptionPair(1, checked((ulong)TargetId), 1, 1, PerceptionPairKind.Visible, 1)) : Receipt();

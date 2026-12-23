@@ -24,7 +24,7 @@ public sealed class HostSaveSlotTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, inputs);
-        var spatial = SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases);
+        var spatial = SpatialFake.Create(releases);
         InMemoryPersistenceService persistence = new();
         var engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases), persistence: persistence);
         using WorldRpgSaveSlots slots = new(engine.Context, "worldrpg.saves");
@@ -71,7 +71,7 @@ public sealed class HostSaveSlotTests
         List<string> releases = [];
         ContentFake sourceContent = new(releases);
         PopulateContent(sourceContent, inputs);
-        SpatialFake sourceSpatial = SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake sourceSpatial = SpatialFake.Create(releases);
         EngineContextFake sourceEngine = EngineContextFake.Create(sourceContent, sourceSpatial.Service, new AppearanceFake(releases), persistence: persistence);
         TestDaggerfallRuleset sourceRuleset = new();
         double savedHealth;
@@ -123,7 +123,7 @@ public sealed class HostSaveSlotTests
 
         ContentFake resumedContent = new(releases);
         PopulateContent(resumedContent, inputs);
-        SpatialFake resumedSpatial = SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake resumedSpatial = SpatialFake.Create(releases);
         EngineContextFake resumedEngine = EngineContextFake.Create(resumedContent, resumedSpatial.Service, new AppearanceFake(releases), persistence: persistence);
         TestDaggerfallRuleset resumedRuleset = new();
         // A reopened process reads the slot through the same catalog and resumes through the ruleset's
@@ -180,7 +180,7 @@ public sealed class HostSaveSlotTests
         InMemoryPersistenceService persistence = new();
         ContentFake content = new(releases);
         PopulateContent(content, inputs);
-        SpatialFake spatial = SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         PerceptionFake perception = PerceptionFake.Create();
         perception.Receipt = Receipt(new PerceptionPair(1, (ulong)HoldActor(1), 1d, 1d, PerceptionPairKind.Visible, 1d));
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases), perception.Service, persistence: persistence);
@@ -298,7 +298,7 @@ public sealed class HostSaveSlotTests
             List<string> releases = [];
             ContentFake content = new(releases);
             PopulateContent(content, inputs);
-            SpatialFake spatial = SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases);
+            SpatialFake spatial = SpatialFake.Create(releases);
             EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases), persistence: persistence);
             using WorldRpgSaveSlots slots = new(engine.Context, "worldrpg.saves");
             slots.SaveSlot("slot-1", "Forged", DaggerfallSavePayload.Encode(rejected), PersistenceRevisionGuard.Absent);
@@ -323,7 +323,7 @@ public sealed class HostSaveSlotTests
         InMemoryPersistenceService persistence = new();
         ContentFake content = new(releases);
         PopulateContent(content, inputs);
-        SpatialFake spatial = SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases), persistence: persistence);
         ProductInputConfiguration input = new(default, default, ReadOnlyMemory<ProductInputDescriptor>.Empty, ReadOnlyMemory<ProductInputMapping>.Empty);
         string preferenceKey = DaggerfallRuleset.Identity.Value;
@@ -354,7 +354,7 @@ public sealed class HostSaveSlotTests
         List<string> resumedReleases = [];
         ContentFake resumedContent = new(resumedReleases);
         PopulateContent(resumedContent, inputs);
-        EngineContextFake resumed = EngineContextFake.Create(resumedContent, SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, resumedReleases).Service,
+        EngineContextFake resumed = EngineContextFake.Create(resumedContent, SpatialFake.Create(resumedReleases).Service,
             new AppearanceFake(resumedReleases), persistence: persistence);
         using WorldRpgProduct reopened = new(new ProductCreateContext(resumed.Context, FullContent(root), input), new TestDaggerfallRuleset(), new GameBundleId("daggerfall.classic"));
         Assert.Equal(KeyboardControl.KeyB, Assert.Single(resumed.PhysicalInput.Mappings, mapping => Encoding.UTF8.GetString(mapping.Intent.Span) == "move.forward").Keyboard);

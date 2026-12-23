@@ -101,7 +101,7 @@ public sealed class PromotedClassicCastIntegrationTests
         ContentFake content = new(releases);
         PopulateContent(content, awayTown);
         PopulateContent(content, bladesHall);
-        SpatialFake spatial = SpatialFake.Create(awayTown.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         DaggerfallSessionComposition composition = new(definitions, awayTown, DaggerfallTuning.Defaults) { Profiles = profiles };
 
@@ -159,7 +159,7 @@ public sealed class PromotedClassicCastIntegrationTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, palace);
-        SpatialFake spatial = SpatialFake.Create(palace.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         DaggerfallSessionComposition composition = new(definitions, palace, DaggerfallTuning.Defaults);
 
@@ -288,7 +288,7 @@ public sealed class PromotedClassicCastIntegrationTests
         content.Add("splats/npc-022.glb", hash);
         content.Add("splats/npc-042.glb", hash);
         AppearanceFake graphics = new(releases);
-        SpatialFake spatial = SpatialFake.Create(testProfile.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, graphics);
 
         // Publish refreshed sprites for npc-022, npc-042, AND generic 182/23, plus cast-specific splat characters

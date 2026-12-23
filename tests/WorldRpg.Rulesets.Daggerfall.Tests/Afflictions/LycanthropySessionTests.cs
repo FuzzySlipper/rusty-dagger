@@ -223,7 +223,7 @@ public sealed class LycanthropySessionTests
     {
         var inputs = ReadInputs(TestData.RepositoryRoot); List<string> releases = [];
         ContentFake content = new(releases); PopulateContent(content, inputs);
-        var spatial = SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases);
+        var spatial = SpatialFake.Create(releases);
         var engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         var composition = new DaggerfallSessionComposition(definitions ?? TestPayload.Definitions, inputs, DaggerfallTuning.Defaults);
         return save is null ? DaggerfallSession.StartNew(engine.Context, composition) : DaggerfallSession.Restore(engine.Context, composition, save);

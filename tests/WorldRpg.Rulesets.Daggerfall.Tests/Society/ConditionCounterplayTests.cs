@@ -48,7 +48,7 @@ public sealed class ConditionCounterplayTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, dungeonProfile);
-        SpatialFake spatial = SpatialFake.Create(dungeonProfile.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         DaggerfallSessionComposition composition = new(definitions, dungeonProfile, DaggerfallTuning.Defaults) { Profiles = profiles };
 
@@ -144,7 +144,7 @@ public sealed class ConditionCounterplayTests
         List<string> restoreReleases = [];
         ContentFake restoreContent = new(restoreReleases);
         PopulateContent(restoreContent, dungeonProfile);
-        SpatialFake restoreSpatial = SpatialFake.Create(dungeonProfile.Geometry.Spatial[0].Sha256, restoreReleases);
+        SpatialFake restoreSpatial = SpatialFake.Create(restoreReleases);
         EngineContextFake restoreEngine = EngineContextFake.Create(restoreContent, restoreSpatial.Service, new AppearanceFake(restoreReleases));
         using DaggerfallSession restored = DaggerfallSession.Restore(restoreEngine.Context, composition, afterClear);
         Assert.Equal(1, restored.WorldConditions.MaxSeverity(dungeonSite.Id.Region, DaggerfallWorldConditionKind.MonsterSurge));
@@ -163,7 +163,7 @@ public sealed class ConditionCounterplayTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, originProfile);
-        SpatialFake spatial = SpatialFake.Create(originProfile.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         spatial.FloorHit = WalkableFlatFloor;
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         DaggerfallSessionComposition composition = new(definitions, originProfile, DaggerfallTuning.Defaults) { Profiles = profiles };
@@ -207,7 +207,7 @@ public sealed class ConditionCounterplayTests
         List<string> restoreReleases = [];
         ContentFake restoreContent = new(restoreReleases);
         PopulateContent(restoreContent, originProfile);
-        SpatialFake restoreSpatial = SpatialFake.Create(originProfile.Geometry.Spatial[0].Sha256, restoreReleases);
+        SpatialFake restoreSpatial = SpatialFake.Create(restoreReleases);
         restoreSpatial.FloorHit = WalkableFlatFloor;
         EngineContextFake restoreEngine = EngineContextFake.Create(restoreContent, restoreSpatial.Service, new AppearanceFake(restoreReleases));
         using DaggerfallSession restored = DaggerfallSession.Restore(restoreEngine.Context, composition, midFight);
@@ -246,7 +246,7 @@ public sealed class ConditionCounterplayTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, originProfile);
-        SpatialFake spatial = SpatialFake.Create(originProfile.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         DaggerfallSessionComposition composition = new(definitions, originProfile, DaggerfallTuning.Defaults) { Profiles = profiles };
 
@@ -294,7 +294,7 @@ public sealed class ConditionCounterplayTests
         List<string> restoreReleases = [];
         ContentFake restoreContent = new(restoreReleases);
         PopulateContent(restoreContent, originProfile);
-        SpatialFake restoreSpatial = SpatialFake.Create(originProfile.Geometry.Spatial[0].Sha256, restoreReleases);
+        SpatialFake restoreSpatial = SpatialFake.Create(restoreReleases);
         EngineContextFake restoreEngine = EngineContextFake.Create(restoreContent, restoreSpatial.Service, new AppearanceFake(restoreReleases));
         using DaggerfallSession restored = DaggerfallSession.Restore(restoreEngine.Context, composition, saved);
         restored.WorldConditions.BindExternalSource(boardProvider);

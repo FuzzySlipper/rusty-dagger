@@ -19,7 +19,7 @@ public sealed class SessionAppearanceHooksTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, exterior); PopulateContent(content, interior);
-        var spatial = SpatialFake.Create(exterior.Geometry.Spatial[0].Sha256, releases);
+        var spatial = SpatialFake.Create(releases);
         var audio = AudioRecorder.Create();
         var engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases), audioService: audio.Service);
         var tuning = DaggerfallTuning.Defaults with { PresentationAudio = DaggerfallTuning.Defaults.PresentationAudio with {

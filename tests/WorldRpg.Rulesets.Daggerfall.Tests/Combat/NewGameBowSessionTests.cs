@@ -141,7 +141,7 @@ public sealed class NewGameBowSessionTests
             List<string> releases = [];
             ContentFake content = new(releases);
             PopulateContent(content, inputs);
-            var spatial = SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases);
+            var spatial = SpatialFake.Create(releases);
             spatial.KeepPosition = true;
             Spatial = spatial;
             var perception = PerceptionFake.Create();

@@ -351,7 +351,7 @@ public sealed class SceneClutterAndCrowdTests
             ContentFake content = new(releases);
             PopulateContent(content, charingProfile);
             PopulateContent(content, targetProfile);
-            SpatialFake spatial = SpatialFake.Create(charingProfile.Geometry.Spatial[0].Sha256, releases);
+            SpatialFake spatial = SpatialFake.Create(releases);
             AppearanceFake appearance = new(releases);
             return EngineContextFake.Create(content, spatial.Service, appearance);
         }

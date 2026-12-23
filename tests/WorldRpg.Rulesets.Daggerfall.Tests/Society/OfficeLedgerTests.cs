@@ -171,7 +171,7 @@ public sealed class OfficeLedgerTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, fixture.ExteriorProfile);
-        SpatialFake spatial = SpatialFake.Create(fixture.ExteriorProfile.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         DaggerfallSessionComposition questComp = new(questDefs, fixture.ExteriorProfile, DaggerfallTuning.Defaults)
         {

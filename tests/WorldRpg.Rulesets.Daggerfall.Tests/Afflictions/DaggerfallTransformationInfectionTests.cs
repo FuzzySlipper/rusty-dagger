@@ -243,7 +243,7 @@ public sealed class DaggerfallTransformationInfectionTests
         private IEngineContext Engine()
         {
             List<string> releases = []; ContentFake content = new(releases); PopulateContent(content, Composition.StartSite); if (Destination is not null) PopulateContent(content, Destination);
-            var spatial = SpatialFake.Create(Composition.StartSite.Geometry.Spatial[0].Sha256, releases);
+            var spatial = SpatialFake.Create(releases);
             var engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases), random: RandomMaximum.Create());
             return _media is null ? engine.Context : DaggerfallCinematicPresentationTests.Proxy.Create<IEngineContext>((method, args) => method == "get_Video" ? _media.Video : typeof(IEngineContext).GetMethod(method)!.Invoke(engine.Context, args));
         }

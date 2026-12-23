@@ -21,7 +21,7 @@ public sealed class DaggerfallViewLightTests
     {
         List<string> releases = [];
         AppearanceFake appearance = new(releases);
-        EngineContextFake engine = EngineContextFake.Create(new ContentFake(releases), SpatialFake.Create(Hash, releases).Service, appearance);
+        EngineContextFake engine = EngineContextFake.Create(new ContentFake(releases), SpatialFake.Create(releases).Service, appearance);
         DaggerfallSiteProfile profile = new(new ProjectFacts(null, new Dictionary<long, AuthoredActor>()),
             FixtureGeometry("spatial/site.json", Hash, 1, "mesh/site.json", Hash),
             new AuthoredWorldAppearance(default, default, true, RenderLayer.Scene), new PlayerInitialLook(0, 0), [], new Dictionary<long, NormalizedActorSprite>(),

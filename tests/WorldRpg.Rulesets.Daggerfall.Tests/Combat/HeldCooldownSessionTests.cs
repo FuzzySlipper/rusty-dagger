@@ -50,7 +50,7 @@ public sealed class HeldCooldownSessionTests
         ContentFake content = new(releases);
         PopulateContent(content, inputs);
         EngineContextFake engine = EngineContextFake.Create(content,
-            SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases).Service, new AppearanceFake(releases));
+            SpatialFake.Create(releases).Service, new AppearanceFake(releases));
         ProductInputConfiguration input = new(default, default, ReadOnlyMemory<ProductInputDescriptor>.Empty, ReadOnlyMemory<ProductInputMapping>.Empty);
         using WorldRpgProduct product = new(new ProductCreateContext(engine.Context, FullContent(root), input),
             new TestDaggerfallRuleset(videosEnabled: false), new GameBundleId("daggerfall.classic"));
@@ -118,7 +118,7 @@ public sealed class HeldCooldownSessionTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, inputs);
-        SpatialFake spatial = SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         PerceptionFake perception = PerceptionFake.Create();
         perception.Receipt = Receipt(new PerceptionPair((ulong)HoldActor(1), 1, 1d, 1d, PerceptionPairKind.Visible, 1d));
         AppearanceFake appearance = new(releases);

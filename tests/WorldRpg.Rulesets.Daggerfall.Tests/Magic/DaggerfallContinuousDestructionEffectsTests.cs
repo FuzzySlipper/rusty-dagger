@@ -186,7 +186,7 @@ public sealed class DaggerfallContinuousDestructionEffectsTests
         var composition=new DaggerfallSessionComposition(TestPayload.Definitions,source,DaggerfallTuning.Defaults)
             {Profiles=new([source,destination])};
         List<string> releases=[];ContentFake content=new(releases);PopulateContent(content,source);PopulateContent(content,destination);
-        var spatial=SpatialFake.Create(source.Geometry.Spatial[0].Sha256,releases);
+        var spatial=SpatialFake.Create(releases);
         var engine=EngineContextFake.Create(content,spatial.Service,new AppearanceFake(releases),PerceptionFake.Create().Service,random:RandomMaximum.Create());
         using var s=DaggerfallSession.StartNew(engine.Context,composition);
         var track=Track(s,1,name);track.Maximum.BaseValue=1000;track.SetCurrent(1000);
@@ -262,7 +262,7 @@ public sealed class DaggerfallContinuousDestructionEffectsTests
         private EngineContextFake Engine()
         {
             List<string> releases=[];ContentFake content=new(releases);PopulateContent(content,_composition.StartSite);
-            var spatial=SpatialFake.Create(_composition.StartSite.Geometry.Spatial[0].Sha256,releases);
+            var spatial=SpatialFake.Create(releases);
             return EngineContextFake.Create(content,spatial.Service,new AppearanceFake(releases),PerceptionFake.Create().Service,random:RandomMaximum.Create());
         }
         internal DaggerfallSession Restore(RulesetSavePayload payload)=>DaggerfallSession.Restore(Engine().Context,_composition,payload);

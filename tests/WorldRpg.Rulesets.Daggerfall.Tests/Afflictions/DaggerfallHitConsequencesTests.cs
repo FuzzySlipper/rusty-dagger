@@ -275,7 +275,7 @@ public sealed class DaggerfallHitConsequencesTests
         List<string> releases = [];
         ContentFake content = new(releases);
         TestSessions.PopulateContent(content, hold); TestSessions.PopulateContent(content, castle);
-        var spatial = SpatialFake.Create(castle.Geometry.Spatial[0].Sha256, releases);
+        var spatial = SpatialFake.Create(releases);
         var random = HitRandom.Create();
         var engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases), random: random);
         var composition = new DaggerfallSessionComposition(definitions, castle, DaggerfallTuning.Defaults)

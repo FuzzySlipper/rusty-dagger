@@ -578,7 +578,7 @@ public sealed class HouseholdGrudgePersistenceAndDecayTests
             _profile = ReadInputs(TestData.RepositoryRoot);
             _content = new ContentFake(_releases);
             PopulateContent(_content, _profile);
-            _spatial = SpatialFake.Create(_profile.Geometry.Spatial[0].Sha256, _releases);
+            _spatial = SpatialFake.Create(_releases);
             EngineContextFake engine = EngineContextFake.Create(_content, _spatial.Service, new AppearanceFake(_releases), Perception.Service, random: _random);
             Session = DaggerfallSession.StartNew(engine.Context, new(TestPayload.Definitions, _profile, DaggerfallTuning.Defaults));
         }

@@ -119,7 +119,7 @@ public sealed class ScoredEnemySessionTests
             DaggerfallSiteProfile inputs = ReadInputs(root);
             ContentFake content = new(releases);
             PopulateContent(content, inputs);
-            Spatial = SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases);
+            Spatial = SpatialFake.Create(releases);
             PerceptionFake perception = PerceptionFake.Create();
             // Every playback completes as it advances, so a swing or shot clears and the next can begin.
             AppearanceFake appearance = new(releases);

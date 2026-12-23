@@ -62,7 +62,7 @@ public sealed class CombatStartBundleTests
         ResolvedGameComposition composition = Resolve(FullContent(root), new GameBundleId(Bundle)).RequireComposition();
         ContentFake resumedContent = new(releases);
         PopulateContent(resumedContent, dungeon);
-        EngineContextFake resumedEngine = EngineContextFake.Create(resumedContent, SpatialFake.Create(dungeon.Geometry.Spatial[0].Sha256, releases).Service,
+        EngineContextFake resumedEngine = EngineContextFake.Create(resumedContent, SpatialFake.Create(releases).Service,
             new AppearanceFake(releases));
         using IGameSession resumed = ruleset.CreateSession(new GameSessionContext(resumedEngine.Context, composition), game.CaptureSave());
         DaggerfallSession restored = Assert.IsType<DaggerfallSession>(resumed);
@@ -124,7 +124,7 @@ public sealed class CombatStartBundleTests
     {
         ContentFake content = new(releases);
         PopulateContent(content, dungeon);
-        SpatialFake spatial = SpatialFake.Create(dungeon.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         spatial.KeepPosition = true;
         // Floor a metre below wherever a straight-down look asks, and nothing else in the way.
         spatial.FloorHit = request => request.Direction.Y < -.99f

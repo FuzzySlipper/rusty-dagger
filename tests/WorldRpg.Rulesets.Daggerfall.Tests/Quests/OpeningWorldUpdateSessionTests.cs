@@ -62,7 +62,7 @@ public sealed class OpeningWorldUpdateSessionTests
         PopulateContent(content, exterior);
         PopulateContent(content, Assembly.Value.Assemble(Exterior, "closed"));
         foreach (DaggerfallSiteProfile near in world.NearbyExteriors(Charing)) AssembledWorldRun.Admit(content, near);
-        SpatialFake spatial = SpatialFake.Create(exterior.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         spatial.KeepPosition = true;
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases), PerceptionFake.Create().Service);
         DaggerfallSessionComposition composition = new(world.Definitions, exterior, DaggerfallTuning.Defaults, world.Identity)

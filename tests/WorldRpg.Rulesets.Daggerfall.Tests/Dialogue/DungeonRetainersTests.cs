@@ -101,7 +101,7 @@ public sealed class DungeonRetainersTests
             Identity = Resolve(FullContent(root), new GameBundleId("daggerfall.classic")).RequireComposition().Identity;
         }
 
-        private EngineContextFake CreateEngine(DaggerfallSiteProfile startProfile, out SpatialFake spatial, out PerceptionFake perception, out AppearanceFake appearance)
+        private EngineContextFake CreateEngine(out SpatialFake spatial, out PerceptionFake perception, out AppearanceFake appearance)
         {
             ContentFake content = new(_releases);
             PopulateContent(content, ExteriorProfile);
@@ -109,7 +109,7 @@ public sealed class DungeonRetainersTests
             PopulateContent(content, MagesProfile);
             PopulateContent(content, FightersProfile);
             PopulateContent(content, DungeonProfile);
-            spatial = SpatialFake.Create(startProfile.Geometry.Spatial[0].Sha256, _releases);
+            spatial = SpatialFake.Create(_releases);
             spatial.KeepPosition = true;
             WireStraightLineNavigation(spatial);
             WireClearFloor(spatial);
@@ -132,7 +132,7 @@ public sealed class DungeonRetainersTests
 
         internal DaggerfallSession Start(DaggerfallSiteProfile startProfile)
         {
-            EngineContextFake engine = CreateEngine(startProfile, out SpatialFake spatial, out PerceptionFake perception, out AppearanceFake appearance);
+            EngineContextFake engine = CreateEngine(out SpatialFake spatial, out PerceptionFake perception, out AppearanceFake appearance);
             Spatial = spatial;
             Perception = perception;
             Appearance = appearance;
@@ -145,10 +145,10 @@ public sealed class DungeonRetainersTests
             return session;
         }
 
-        internal DaggerfallSession Restore(RulesetSavePayload saved, DaggerfallSiteProfile activeProfileHint,
+        internal DaggerfallSession Restore(RulesetSavePayload saved,
             out SpatialFake restoredSpatial, out AppearanceFake restoredAppearance)
         {
-            EngineContextFake engine = CreateEngine(activeProfileHint, out restoredSpatial, out _, out restoredAppearance);
+            EngineContextFake engine = CreateEngine(out restoredSpatial, out _, out restoredAppearance);
             DaggerfallSessionComposition composition = new(Definitions, ExteriorProfile, DaggerfallTuning.Defaults, Identity)
             {
                 Profiles = Profiles,
@@ -266,7 +266,7 @@ public sealed class DungeonRetainersTests
 
         // 4. Save & reload while delving underground -> exact split persists (Knight underground, Road Guard & Driver still held outside)!
         RulesetSavePayload savedInDungeon = session.CaptureSave();
-        using DaggerfallSession reloadedInDungeon = fixture.Restore(savedInDungeon, fixture.DungeonProfile, out _, out _);
+        using DaggerfallSession reloadedInDungeon = fixture.Restore(savedInDungeon, out _, out _);
         Assert.Equal(fixture.DungeonProfile.ProfileKey, reloadedInDungeon.Sites.ActiveProfile);
         Assert.True(reloadedInDungeon.State.Actors.TryGet(knight.DurableId, out ActorState? restoredKnight));
         Assert.True(restoredKnight!.Actor.Get<ActorHarmPolicy>().IsCombatant);
@@ -509,7 +509,7 @@ public sealed class DungeonRetainersTests
 
         // 3. Full save/load round-trip underground preserves both the dead Knightly Retainer and the dismissed Battlemage!
         RulesetSavePayload saved = session.CaptureSave();
-        using DaggerfallSession reloaded = fixture.Restore(saved, fixture.DungeonProfile, out _, out _);
+        using DaggerfallSession reloaded = fixture.Restore(saved, out _, out _);
         Assert.Empty(reloaded.OverlandParties.PartyPortraits());
         Assert.Equal(ActorLocationKind.Dead, reloaded.State.ActorLedger.Require(knight.DurableId).Location?.Kind);
         Assert.False(reloaded.PartyHire.TryGetContract(battlemage.DurableId, out _));

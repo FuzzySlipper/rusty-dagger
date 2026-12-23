@@ -110,8 +110,8 @@ public sealed class ProvincialNobilityTests
         ContentFake contentA = new(releasesA), contentB = new(releasesB);
         PopulateContent(contentA, fixtureA.ExteriorProfile);
         PopulateContent(contentB, fixtureA.ExteriorProfile);
-        SpatialFake spatialA = SpatialFake.Create(fixtureA.ExteriorProfile.Geometry.Spatial[0].Sha256, releasesA);
-        SpatialFake spatialB = SpatialFake.Create(fixtureA.ExteriorProfile.Geometry.Spatial[0].Sha256, releasesB);
+        SpatialFake spatialA = SpatialFake.Create(releasesA);
+        SpatialFake spatialB = SpatialFake.Create(releasesB);
         EngineContextFake engineA = EngineContextFake.Create(contentA, spatialA.Service, new AppearanceFake(releasesA));
         EngineContextFake engineB = EngineContextFake.Create(contentB, spatialB.Service, new AppearanceFake(releasesB));
 
@@ -177,7 +177,7 @@ public sealed class ProvincialNobilityTests
         ContentFake content = new(releases);
         PopulateContent(content, exterior);
         PopulateContent(content, palace);
-        SpatialFake spatial = SpatialFake.Create(palace.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         DaggerfallSessionComposition composition = new(definitions, palace, DaggerfallTuning.Defaults)
         {
@@ -283,7 +283,7 @@ public sealed class ProvincialNobilityTests
         ContentFake content = new(releases);
         PopulateContent(content, exterior);
         PopulateContent(content, palace);
-        SpatialFake spatial = SpatialFake.Create(palace.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         DaggerfallSessionComposition composition = new(definitions, palace, DaggerfallTuning.Defaults)
         {
@@ -391,7 +391,7 @@ public sealed class ProvincialNobilityTests
         ContentFake content = new(releases);
         PopulateContent(content, exterior);
         PopulateContent(content, palace);
-        SpatialFake spatial = SpatialFake.Create(exterior.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         DaggerfallSessionComposition composition = new(definitions, exterior, DaggerfallTuning.Defaults)
         {

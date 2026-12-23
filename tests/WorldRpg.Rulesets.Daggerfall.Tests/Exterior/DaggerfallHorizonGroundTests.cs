@@ -321,7 +321,7 @@ public sealed class DaggerfallHorizonGroundTests
     {
         List<string> releases = [];
         AppearanceFake appearance = new(releases);
-        EngineContextFake engine = EngineContextFake.Create(new ContentFake(releases), SpatialFake.Create(TestSessions.Hash, releases).Service, appearance);
+        EngineContextFake engine = EngineContextFake.Create(new ContentFake(releases), SpatialFake.Create(releases).Service, appearance);
         Material water = engine.Context.Graphics.CreateMaterial(default);
         DaggerfallSeaShore shore = new(engine.Context, Ground(Coast()), water, 6.4F);
         const double tile = Size / 8;
@@ -577,7 +577,7 @@ public sealed class DaggerfallHorizonGroundTests
         DaggerfallTerrainRivers rivers = DaggerfallTerrainRivers.Read(River(480, 8));
         List<string> releases = [];
         AppearanceFake appearance = new(releases);
-        EngineContextFake engine = EngineContextFake.Create(new ContentFake(releases), SpatialFake.Create(TestSessions.Hash, releases).Service, appearance);
+        EngineContextFake engine = EngineContextFake.Create(new ContentFake(releases), SpatialFake.Create(releases).Service, appearance);
         Material water = engine.Context.Graphics.CreateMaterial(default);
         const float repeat = 7f;
         DaggerfallRiverWater meshes = new(engine.Context, rivers, water, repeat);

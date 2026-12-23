@@ -31,7 +31,7 @@ public sealed class DaggerfallScheduleShelterTests
         ContentFake content = new(releases);
         PopulateContent(content, exterior);
         PopulateContent(content, tavern);
-        SpatialFake spatial = SpatialFake.Create(exterior.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         DaggerfallSessionComposition composition = new(definitions, exterior, DaggerfallTuning.Defaults) { Profiles = profiles };
 
@@ -254,7 +254,7 @@ public sealed class DaggerfallScheduleShelterTests
         ContentFake content = new(releases);
         PopulateContent(content, shopProfile);
         PopulateContent(content, tavernProfile);
-        SpatialFake spatial = SpatialFake.Create(shopProfile.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         DaggerfallSessionComposition composition = new(definitions, shopProfile, DaggerfallTuning.Defaults) { Profiles = profiles };
 
@@ -523,7 +523,7 @@ public sealed class DaggerfallScheduleShelterTests
         ContentFake content = new(releases);
         PopulateContent(content, exterior);
         PopulateContent(content, tavern);
-        SpatialFake spatial = SpatialFake.Create(tavern.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         DaggerfallSessionComposition composition = new(definitions, tavern, DaggerfallTuning.Defaults) { Profiles = profiles };
 
@@ -599,7 +599,7 @@ public sealed class DaggerfallScheduleShelterTests
         List<string> mixerReleases = [];
         ContentFake mixerContent = new(mixerReleases);
         PopulateContent(mixerContent, mixerTavern);
-        SpatialFake mixerSpatial = SpatialFake.Create(mixerTavern.Geometry.Spatial[0].Sha256, mixerReleases);
+        SpatialFake mixerSpatial = SpatialFake.Create(mixerReleases);
         EngineContextFake mixerEngine = EngineContextFake.Create(mixerContent, mixerSpatial.Service, new AppearanceFake(mixerReleases));
         DaggerfallSessionComposition mixerComp = new(definitions, mixerTavern, DaggerfallTuning.Defaults) { Profiles = mixerProfiles };
 

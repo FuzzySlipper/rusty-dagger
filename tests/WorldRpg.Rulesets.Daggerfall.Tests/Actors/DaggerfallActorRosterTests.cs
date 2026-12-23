@@ -60,7 +60,7 @@ public sealed class DaggerfallActorRosterTests
     {
         using ActorsState actors = new();
         List<string> releases = [];
-        SpatialFake fake = SpatialFake.Create(new ContentSha256(1, 2, 3, 4), releases);
+        SpatialFake fake = SpatialFake.Create(releases);
         using SpatialMovementSystem spatial = new(fake.Service, new ContentFake(releases), null, DaggerfallTuning.Defaults.Spatial);
         DaggerfallTuning tuning = DaggerfallTuning.Defaults;
         DaggerfallActorGrounding grounding = new(fake.Service, spatial, tuning.EnemyBehavior.SpawnGroundProbeLift, tuning.EnemyBehavior.SpawnGroundProbeDistance);
@@ -87,7 +87,7 @@ public sealed class DaggerfallActorRosterTests
         // waiting: a retired one has no entity left to read its identity from (#11372, "Unknown entity 828").
         using ActorsState actors = new();
         List<string> releases = [];
-        SpatialFake fake = SpatialFake.Create(new ContentSha256(1, 2, 3, 4), releases);
+        SpatialFake fake = SpatialFake.Create(releases);
         using SpatialMovementSystem spatial = new(fake.Service, new ContentFake(releases), null, DaggerfallTuning.Defaults.Spatial);
         DaggerfallTuning tuning = DaggerfallTuning.Defaults;
         DaggerfallActorGrounding grounding = new(fake.Service, spatial, tuning.EnemyBehavior.SpawnGroundProbeLift, tuning.EnemyBehavior.SpawnGroundProbeDistance);
@@ -217,7 +217,7 @@ public sealed class DaggerfallActorRosterTests
             ]));
             UniqueItems = DaggerfallUniqueItemAllocator.Sharing(Identities, new HashSet<ulong>());
             List<string> releases = [];
-            SpatialFake fake = SpatialFake.Create(new ContentSha256(1, 2, 3, 4), releases);
+            SpatialFake fake = SpatialFake.Create(releases);
             _spatial = new SpatialMovementSystem(fake.Service, new ContentFake(releases), null, DaggerfallTuning.Defaults.Spatial);
             DaggerfallCorpseLootModule corpses = new(PerceptionFake.Create().Service, _spatial, containers, Instances,
                 Actors.Player.Actor.Entity, Actors, new Dictionary<long, DaggerfallActorDefinition>(), Definitions, null, RandomMinimum.Create(),

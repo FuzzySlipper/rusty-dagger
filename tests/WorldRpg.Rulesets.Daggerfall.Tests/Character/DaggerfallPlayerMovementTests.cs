@@ -281,7 +281,7 @@ public sealed class DaggerfallPlayerMovementTests
             Actors.CreatePlayer(DaggerfallActorIdentity.PlayerEntityId, new EntityTypeId("player"), stats, "health", DaggerfallActorFactory.PlayerCapabilities);
             DaggerfallCharacterState character = new(definitions, stats, player);
             List<string> releases = [];
-            Spatial = SpatialFake.Create(new ContentSha256(1, 2, 3, 4), releases);
+            Spatial = SpatialFake.Create(releases);
             _spatial = new SpatialMovementSystem(Spatial.Service, new ContentFake(releases), null, tuning.Spatial);
             Input = new PlayerInputSystem(tuning.PlayerControl, DaggerfallInput.Controls, DaggerfallInput.Bindings, tuning.ControllerInput);
             Movement = new DaggerfallPlayerMovement(Input, _spatial, new DaggerfallLocomotionPolicy(tuning.Locomotion, new DaggerfallControlSettings()),

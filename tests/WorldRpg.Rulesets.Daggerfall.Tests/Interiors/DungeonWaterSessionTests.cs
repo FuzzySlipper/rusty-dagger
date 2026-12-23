@@ -24,7 +24,7 @@ public sealed class DungeonWaterSessionTests
         center.Y = water.Maximum.Y - 2;
         List<string> releases = [];
         var content = new ContentFake(releases); PopulateContent(content, profile);
-        var spatial = SpatialFake.Create(world.Source.Geometry.Spatial[0].Sha256, releases);
+        var spatial = SpatialFake.Create(releases);
         spatial.KeepPosition = true;
         spatial.MovementFact = request => new(request.Command.Movement.Mode, 1f, true, false, false, false);
         spatial.TriggerResult = request => new(

@@ -126,7 +126,7 @@ public sealed class PropertyCrimeSessionTests
             List<string> releases = [];
             ContentFake content = new(releases);
             PopulateContent(content, _composition.StartSite);
-            _spatial = SpatialFake.Create(_composition.StartSite.Geometry.Spatial[0].Sha256, releases);
+            _spatial = SpatialFake.Create(releases);
             _spatial.KeepPosition = true;
             _perception = PerceptionFake.Create();
             return EngineContextFake.Create(content, _spatial.Service, new AppearanceFake(releases), _perception.Service, random: PropertyRandom.Create(_caught)).Context;

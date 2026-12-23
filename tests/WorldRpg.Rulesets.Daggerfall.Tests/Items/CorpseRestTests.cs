@@ -49,7 +49,7 @@ public sealed class CorpseRestTests
         ContentFake content = new(releases);
         PopulateContent(content, source);
         PopulateContent(content, destination);
-        SpatialFake spatial = SpatialFake.Create(source.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, new(definitions, source, DaggerfallTuning.Defaults));
         session.AdmitSiteProfiles(new DaggerfallSiteProfiles([source, destination]));

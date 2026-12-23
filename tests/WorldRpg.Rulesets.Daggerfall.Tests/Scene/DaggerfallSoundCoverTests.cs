@@ -12,7 +12,7 @@ public sealed class DaggerfallSoundCoverTests
     public void Static_geometry_between_source_and_listener_covers_the_sound_from_eye_height_clear_of_the_source()
     {
         List<string> releases = [];
-        SpatialFake fake = SpatialFake.Create(new ContentSha256(1, 2, 3, 4), releases);
+        SpatialFake fake = SpatialFake.Create(releases);
         using SpatialMovementSystem spatial = new(fake.Service, new ContentFake(releases), null, DaggerfallTuning.Defaults.Spatial);
         DaggerfallSoundCover cover = new(spatial, 1.5f);
         SpatialHitKind kind = SpatialHitKind.StaticMesh;

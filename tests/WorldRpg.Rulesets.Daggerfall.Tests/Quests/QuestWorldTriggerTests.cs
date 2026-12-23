@@ -97,7 +97,7 @@ public sealed class QuestWorldTriggerTests
         var profile = Assembled(DaggerfallWorldProfileIds.Exterior(Charing));
         List<string> releases = [];
         ContentFake content = new(releases); PopulateContent(content, profile);
-        var spatial = SpatialFake.Create(profile.Geometry.Spatial[0].Sha256, releases); spatial.KeepPosition = true;
+        var spatial = SpatialFake.Create(releases); spatial.KeepPosition = true;
         var engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         using var session = DaggerfallSession.StartNew(engine.Context, new(definitions, profile, DaggerfallTuning.Defaults));
         Assert.Equal(profile.Site, session.Sites.ReadQuestLocation().ExteriorLocation?.Id);

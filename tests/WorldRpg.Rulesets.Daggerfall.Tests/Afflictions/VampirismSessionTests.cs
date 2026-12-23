@@ -237,7 +237,7 @@ public sealed class VampirismSessionTests
         {
             List<string> releases = []; ContentFake content = new(releases);
             foreach (var profile in profiles) PopulateContent(content, profile);
-            var spatial = SpatialFake.Create(profiles[0].Geometry.Spatial[0].Sha256, releases);
+            var spatial = SpatialFake.Create(releases);
             return EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases), random: VampireRandom.Create());
         }
         internal DaggerfallSession Restore() => DaggerfallSession.Restore(Engine().Context, composition, Session.CaptureSave());

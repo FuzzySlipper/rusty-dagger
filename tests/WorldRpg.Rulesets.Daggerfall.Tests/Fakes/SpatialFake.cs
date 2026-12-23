@@ -1,7 +1,6 @@
 using System.Numerics;
 using System.Reflection;
 using Rusty.Engine;
-using static WorldRpg.Rulesets.Daggerfall.Tests.TestSessions;
 
 namespace WorldRpg.Rulesets.Daggerfall.Tests;
 
@@ -38,7 +37,6 @@ internal class SpatialFake : DispatchProxy
         // A body the ray is told to ignore is passed through, as the Engine does.
         return hit.Present && request.IgnoredEntities.Span.Contains(hit.Entity) ? default : hit;
     }
-    private ContentSha256 hash = Hash;
     private List<string> releases = null!;
     internal ISpatialService Service { get; private set; } = null!;
     internal int HeightfieldColliderCreates { get; private set; }
@@ -119,12 +117,11 @@ internal class SpatialFake : DispatchProxy
         Solver = new CharacterSolverConfig(4, 7, 3, 24, 1, 8f, 48),
     };
 
-    internal static SpatialFake Create(ContentSha256 contentHash, List<string> releaseLog)
+    internal static SpatialFake Create(List<string> releaseLog)
     {
         ISpatialService service = DispatchProxy.Create<ISpatialService, SpatialFake>();
         SpatialFake fake = (SpatialFake)(object)service;
         fake.Service = service;
-        fake.hash = contentHash;
         fake.releases = releaseLog;
         return fake;
     }

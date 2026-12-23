@@ -64,7 +64,7 @@ public sealed class PlaytestInspectionTests
         DaggerfallSiteProfile charing = Assembled(DaggerfallWorldProfileIds.Exterior(Charing));
         List<string> releases = [];
         ContentFake content = new(releases); PopulateContent(content, charing);
-        SpatialFake spatial = SpatialFake.Create(charing.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, new(TestPayload.Definitions, charing, DaggerfallTuning.Defaults));
         Assert.True(session.AwaitArrivalGround().Done);

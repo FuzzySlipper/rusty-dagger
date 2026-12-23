@@ -146,7 +146,7 @@ public sealed class HostilitySignalingTests
         PopulateContent(content, profile);
         foreach (DaggerfallHostilityBarkClip clip in TestPayload.Definitions.People.HostilityBarks.Clips)
             content.Add(clip.Path, clip.Sha256, [0x4F, 0x67, 0x67, 0x53]);
-        SpatialFake spatial = SpatialFake.Create(profile.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases), PerceptionFake.Create().Service);
         using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, new(TestPayload.Definitions, profile, DaggerfallTuning.Defaults));
 

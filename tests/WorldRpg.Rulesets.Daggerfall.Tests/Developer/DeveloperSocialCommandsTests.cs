@@ -222,7 +222,7 @@ public sealed class DeveloperSocialCommandsTests
         ContentFake content = new(releases);
         PopulateContent(content, palaceProfile);
         PopulateContent(content, cityExteriorProfile);
-        SpatialFake spatial = SpatialFake.Create(palaceProfile.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         DaggerfallSiteProfiles profiles = new([palaceProfile, cityExteriorProfile], Assembly.Value);
         DaggerfallSessionComposition composition = new(TestPayload.Definitions, palaceProfile, DaggerfallTuning.Defaults) { Profiles = profiles };

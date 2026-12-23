@@ -120,7 +120,7 @@ public sealed class DaggerfallMapPresentationTests
         var profile = Assembled(DaggerfallWorldProfileIds.Exterior(Charing));
         List<string> releases = [];
         ContentFake content = new(releases); PopulateContent(content, profile);
-        var engine = EngineContextFake.Create(content, SpatialFake.Create(profile.Geometry.Spatial[0].Sha256, releases).Service,
+        var engine = EngineContextFake.Create(content, SpatialFake.Create(releases).Service,
             new AppearanceFake(releases), random: MapRandom.Create());
         var composition = new DaggerfallSessionComposition(definitions, profile, DaggerfallTuning.Defaults)
         {

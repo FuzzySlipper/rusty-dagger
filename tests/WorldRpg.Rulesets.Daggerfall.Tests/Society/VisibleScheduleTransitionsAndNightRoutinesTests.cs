@@ -301,7 +301,7 @@ public sealed class VisibleScheduleTransitionsAndNightRoutinesTests
         ContentFake content = new(releases);
         PopulateContent(content, exterior);
         PopulateContent(content, residence);
-        SpatialFake spatial = SpatialFake.Create(residence.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         AppearanceFake appearanceFake = new(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, appearanceFake);
         DaggerfallSessionComposition composition = new(definitions, residence, DaggerfallTuning.Defaults) { Profiles = profiles };
@@ -441,7 +441,7 @@ public sealed class VisibleScheduleTransitionsAndNightRoutinesTests
         ContentFake content = new(releases);
         PopulateContent(content, exterior);
         PopulateContent(content, residence);
-        SpatialFake spatial = SpatialFake.Create(residence.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         DaggerfallSessionComposition composition = new(definitions, residence, DaggerfallTuning.Defaults) { Profiles = profiles };
 
@@ -508,7 +508,7 @@ public sealed class VisibleScheduleTransitionsAndNightRoutinesTests
         ContentFake content = new(releases);
         PopulateContent(content, exterior);
         PopulateContent(content, residence);
-        SpatialFake spatial = SpatialFake.Create(residence.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         DaggerfallSessionComposition composition = new(definitions, residence, DaggerfallTuning.Defaults) { Profiles = profiles };
 
@@ -545,7 +545,7 @@ public sealed class VisibleScheduleTransitionsAndNightRoutinesTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, exterior);
-        SpatialFake spatial = SpatialFake.Create(exterior.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         spatial.NavigationResult = request =>
         {
             Vector3 delta = request.Target - request.From;
@@ -638,7 +638,7 @@ public sealed class VisibleScheduleTransitionsAndNightRoutinesTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, exterior);
-        SpatialFake spatial = SpatialFake.Create(exterior.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         spatial.NavigationResult = request =>
         {
             PlanarNavCell[] navPath = [new(0, 0, 0), new(1, 0, 0)];

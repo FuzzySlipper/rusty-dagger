@@ -125,7 +125,7 @@ public sealed class ClassicArtOnDemandSessionTests(ITestOutputHelper output)
             content.Remove(path);
         List<string> releases = [];
         AppearanceFake graphics = new(releases);
-        EngineContextFake engine = EngineContextFake.Create(content, SpatialFake.Create(site.Geometry.Spatial[0].Sha256, releases).Service, graphics);
+        EngineContextFake engine = EngineContextFake.Create(content, SpatialFake.Create(releases).Service, graphics);
         using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, new(TestPayload.Definitions, site, DaggerfallTuning.Defaults)
         {
             Data = DataOf(content), ArtReplacements = art, Profiles = new DaggerfallSiteProfiles([site]),
@@ -178,7 +178,7 @@ public sealed class ClassicArtOnDemandSessionTests(ITestOutputHelper output)
         out string[] delivered)
     {
         List<string> releases = [];
-        engine = EngineContextFake.Create(content, SpatialFake.Create(site.Geometry.Spatial[0].Sha256, releases).Service, new AppearanceFake(releases));
+        engine = EngineContextFake.Create(content, SpatialFake.Create(releases).Service, new AppearanceFake(releases));
         DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, new(TestPayload.Definitions, site, DaggerfallTuning.Defaults)
         {
             Data = DataOf(content), ArtReplacements = art, Profiles = new DaggerfallSiteProfiles([site]),

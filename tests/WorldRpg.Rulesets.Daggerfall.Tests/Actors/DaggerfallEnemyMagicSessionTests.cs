@@ -474,7 +474,7 @@ public sealed class DaggerfallEnemyMagicSessionTests
             inputs = ReadInputs(root);
             ContentFake content = new(releases);
             PopulateContent(content, inputs);
-            Spatial = SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases);
+            Spatial = SpatialFake.Create(releases);
             Perception = PerceptionFake.Create();
             EngineContextFake engine = EngineContextFake.Create(content, Spatial.Service,
                 new AppearanceFake(releases), Perception.Service);

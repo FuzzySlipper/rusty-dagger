@@ -150,7 +150,7 @@ public sealed class DaggerfallCureEffectsTests
         ]);
         var composition = new DaggerfallSessionComposition(CureDefinitions.Value, inputs, DaggerfallTuning.Defaults) { Effects = catalog };
         List<string> releases = []; ContentFake content = new(releases); PopulateContent(content, inputs);
-        var engine = EngineContextFake.Create(content, SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases).Service,
+        var engine = EngineContextFake.Create(content, SpatialFake.Create(releases).Service,
             new AppearanceFake(releases), random: RandomMaximum.Create());
         using var s = session = DaggerfallSession.StartNew(engine.Context, composition);
         s.State.Progression.AdvanceTo(0, 100);
@@ -271,7 +271,7 @@ public sealed class DaggerfallCureEffectsTests
         private EngineContextFake Engine()
         {
             List<string> releases = []; ContentFake content = new(releases); PopulateContent(content, _composition.StartSite);
-            Spatial = SpatialFake.Create(_composition.StartSite.Geometry.Spatial[0].Sha256, releases); Spatial.KeepPosition = true;
+            Spatial = SpatialFake.Create(releases); Spatial.KeepPosition = true;
             return EngineContextFake.Create(content, Spatial.Service, new AppearanceFake(releases), random: RandomMaximum.Create());
         }
         internal DaggerfallSession Restore(RulesetSavePayload payload) => DaggerfallSession.Restore(Engine().Context, _composition, payload);

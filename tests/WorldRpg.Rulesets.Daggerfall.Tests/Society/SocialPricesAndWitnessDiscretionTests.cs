@@ -335,7 +335,7 @@ public sealed class SocialPricesAndWitnessDiscretionTests
         ContentFake content = new(releases);
         PopulateContent(content, exterior);
         PopulateContent(content, interior);
-        SpatialFake spatial = SpatialFake.Create(exterior.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         spatial.KeepPosition = true;
         PerceptionFake perception = PerceptionFake.Create();
         perception.Responder = request =>
@@ -563,7 +563,7 @@ public sealed class SocialPricesAndWitnessDiscretionTests
             List<string> releases = [];
             ContentFake content = new(releases);
             PopulateContent(content, _town);
-            SpatialFake spatial = SpatialFake.Create(_town.Geometry.Spatial[0].Sha256, releases);
+            SpatialFake spatial = SpatialFake.Create(releases);
             spatial.KeepPosition = true;
             PerceptionFake perception = PerceptionFake.Create();
             perception.Responder = request =>

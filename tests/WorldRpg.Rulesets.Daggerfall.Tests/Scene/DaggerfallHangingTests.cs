@@ -450,7 +450,7 @@ public sealed class DaggerfallHangingTests
         AppearanceFake graphics = new(releases);
         DaggerfallSiteAppearance appearance = new(content, graphics, MediaInputs(decorations: [placed]));
         appearance.UseEffectArt(PresentationRecorder.Create().Service, animation.Service, Art(lantern: lantern), () => true, report);
-        SpatialFake spatial = SpatialFake.Create(Hash, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, graphics);
         return new Site
         {

@@ -62,7 +62,7 @@ public sealed class EnemyMotorSessionTests
             var profile = ReadInputs(TestData.RepositoryRoot);
             List<string> releases = [];
             var content = new ContentFake(releases); PopulateContent(content, profile);
-            Spatial = SpatialFake.Create(profile.Geometry.Spatial[0].Sha256, releases); Spatial.KeepPosition = true;
+            Spatial = SpatialFake.Create(releases); Spatial.KeepPosition = true;
             var engine = EngineContextFake.Create(content, Spatial.Service, new AppearanceFake(releases), Perception.Service,
                 random: MotorRandom.Create(strafe));
             Session = DaggerfallSession.StartNew(engine.Context, new(TestPayload.Definitions, profile, DaggerfallTuning.Defaults));

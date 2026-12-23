@@ -29,7 +29,7 @@ public sealed class DaggerfallMusicSessionTests
         List<string> releases = [];
         ContentFake contentService = new(releases);
         PopulateContent(contentService, inputs);
-        EngineContextFake engine = EngineContextFake.Create(contentService, SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases).Service, new AppearanceFake(releases));
+        EngineContextFake engine = EngineContextFake.Create(contentService, SpatialFake.Create(releases).Service, new AppearanceFake(releases));
         ResolvedCompositionIdentity identity = TestSessions.Resolve(content, new GameBundleId("daggerfall.classic")).RequireComposition().Identity;
         using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, new(definitions, inputs, DaggerfallTuning.Defaults, identity) { Music = bundle });
 
@@ -124,7 +124,7 @@ public sealed class DaggerfallMusicSessionTests
         PopulateContent(contentService, inputs);
         // A transition resolves the destination's own spatial content, so the fake carries both sites.
         PopulateContent(contentService, castle);
-        EngineContextFake engine = EngineContextFake.Create(contentService, SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases).Service, new AppearanceFake(releases));
+        EngineContextFake engine = EngineContextFake.Create(contentService, SpatialFake.Create(releases).Service, new AppearanceFake(releases));
         ResolvedCompositionIdentity identity = TestSessions.Resolve(content, new GameBundleId("daggerfall.classic")).RequireComposition().Identity;
         using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, new(definitions, inputs, DaggerfallTuning.Defaults, identity) { Music = bundle });
         session.AdmitSiteProfiles(new DaggerfallSiteProfiles([inputs, castle]));
@@ -168,7 +168,7 @@ public sealed class DaggerfallMusicSessionTests
         List<string> releases = [];
         ContentFake contentService = new(releases);
         PopulateContent(contentService, inputs);
-        EngineContextFake engine = EngineContextFake.Create(contentService, SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases).Service, new AppearanceFake(releases));
+        EngineContextFake engine = EngineContextFake.Create(contentService, SpatialFake.Create(releases).Service, new AppearanceFake(releases));
         ResolvedCompositionIdentity identity = TestSessions.Resolve(content, new GameBundleId("daggerfall.classic")).RequireComposition().Identity;
         using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, new(definitions, inputs, DaggerfallTuning.Defaults, identity));
 
@@ -254,7 +254,7 @@ public sealed class DaggerfallMusicSessionTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, inputs);
-        var spatial = SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases);
+        var spatial = SpatialFake.Create(releases);
         var perception = PerceptionFake.Create();
         perception.Receipt = Receipt(new PerceptionPair(1, (ulong)HoldActor(1), 1d, 1d, PerceptionPairKind.Visible, 1d));
         var appearance = new AppearanceFake(releases);
@@ -296,7 +296,7 @@ public sealed class DaggerfallMusicSessionTests
         List<string> releases = [];
         ContentFake content = new(releases);
         foreach (var profile in profiles) { PopulateContent(content, profile); PopulateTerrainContent(content, profile); }
-        return EngineContextFake.Create(content, SpatialFake.Create(profiles[0].Geometry.Spatial[0].Sha256, releases).Service, new AppearanceFake(releases));
+        return EngineContextFake.Create(content, SpatialFake.Create(releases).Service, new AppearanceFake(releases));
     }
 
     private static void PopulateTerrainContent(ContentFake content, DaggerfallSiteProfile profile)

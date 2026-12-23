@@ -841,7 +841,7 @@ public sealed class DaggerfallHeldArtTests
         content.Add("weapon/claws.png", Hash);
         content.Add("effect/fire-missile.png", Hash);
         AppearanceFake appearance = new(releases);
-        EngineContextFake engine = EngineContextFake.Create(content, SpatialFake.Create(Hash, releases).Service, appearance, PerceptionFake.Create().Service);
+        EngineContextFake engine = EngineContextFake.Create(content, SpatialFake.Create(releases).Service, appearance, PerceptionFake.Create().Service);
         DaggerfallHeldArt art = Read(document ?? Document());
         engine.Animation.Joints = Joints(art.Document.Rig);
         engine.Animation.Clips = [.. art.Document.Families.Values.SelectMany(family => family.Strikes.Values.Select(clip => clip.Clip).Append(family.Idle.Clip).Concat(family.PowerHold is { } hold ? [hold.Clip] : []).Concat(family.Guard is { } guard ? GuardClips(guard) : [])).Concat(GuardClips(art.Document.Shield!.Guard)).Append("draw").Concat(art.Document.Mount!.Gaits.Select(gait => gait.Clip)).Distinct()

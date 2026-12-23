@@ -437,7 +437,7 @@ public sealed class BloodFeudVendettaTests
             PopulateContent(_content, _profile);
             foreach (DaggerfallHostilityBarkClip clip in TestPayload.Definitions.People.HostilityBarks.Clips)
                 _content.Add(clip.Path, clip.Sha256, [0x4F, 0x67, 0x67, 0x53]);
-            Spatial = SpatialFake.Create(_profile.Geometry.Spatial[0].Sha256, _releases);
+            Spatial = SpatialFake.Create(_releases);
             Spatial.FloorHit = request => request.Direction.Y < -0.5f
                 ? default(SpatialHit) with { Present = true, Point = new Vector3(request.Origin.X, request.Origin.Y - 1f, request.Origin.Z), Normal = Vector3.UnitY, Distance = 1d }
                 : default;

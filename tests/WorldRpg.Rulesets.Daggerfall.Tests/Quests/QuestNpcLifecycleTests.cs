@@ -108,7 +108,7 @@ public sealed class QuestNpcLifecycleTests
         var profile = StaticNpcAdmissionTests.StaticProviderSite(Assembled(DaggerfallWorldProfileIds.Interior(Charing, new(1, 1, 0))), 2, named.P3);
         List<string> releases = [];
         var contentService = new ContentFake(releases); PopulateContent(contentService, profile);
-        var spatial = SpatialFake.Create(profile.Geometry.Spatial[0].Sha256, releases); spatial.KeepPosition = true;
+        var spatial = SpatialFake.Create(releases); spatial.KeepPosition = true;
         var perception = PerceptionFake.Create();
         var appearance = new AppearanceFake(releases);
         var engine = EngineContextFake.Create(contentService, spatial.Service, appearance, perception.Service);

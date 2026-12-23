@@ -26,7 +26,7 @@ public sealed class DaggerfallInteriorLookTests
     public void Preset_selection_accepts_known_presets_resets_to_baseline_and_refuses_unknown_names()
     {
         List<string> releases = [];
-        EngineContextFake engine = EngineContextFake.Create(new ContentFake(releases), SpatialFake.Create(Hash, releases).Service, new AppearanceFake(releases));
+        EngineContextFake engine = EngineContextFake.Create(new ContentFake(releases), SpatialFake.Create(releases).Service, new AppearanceFake(releases));
         using DaggerfallInteriorLook look = new(engine.Context, null, Tuning);
 
         Assert.Equal("auto", look.Preset);
@@ -113,7 +113,7 @@ public sealed class DaggerfallInteriorLookTests
     {
         List<string> releases = [];
         AppearanceFake graphics = new(releases);
-        EngineContextFake engine = EngineContextFake.Create(new ContentFake(releases), SpatialFake.Create(Hash, releases).Service, graphics);
+        EngineContextFake engine = EngineContextFake.Create(new ContentFake(releases), SpatialFake.Create(releases).Service, graphics);
         DaggerfallSiteProfile profile = new(new ProjectFacts(null, new Dictionary<long, AuthoredActor>()),
             FixtureGeometry("spatial/site.json", Hash, 1, "mesh/site.json", Hash),
             new AuthoredWorldAppearance(default, default, true, RenderLayer.Scene), new PlayerInitialLook(0, 0), [], new Dictionary<long, NormalizedActorSprite>(),
@@ -189,7 +189,7 @@ public sealed class DaggerfallInteriorLookTests
     public void Interior_extrude_modes_validate_and_scale_surface_classes()
     {
         List<string> releases = [];
-        EngineContextFake engine = EngineContextFake.Create(new ContentFake(releases), SpatialFake.Create(Hash, releases).Service, new AppearanceFake(releases));
+        EngineContextFake engine = EngineContextFake.Create(new ContentFake(releases), SpatialFake.Create(releases).Service, new AppearanceFake(releases));
         using DaggerfallInteriorLook look = new(engine.Context, data: null, Tuning);
         Assert.Equal("auto", look.ExtrudeMode);
         Assert.Null(look.SelectExtrude("on"));

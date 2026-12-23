@@ -419,7 +419,7 @@ public sealed class DaggerfallNpcSchedulePolicyTests
         DaggerfallSiteProfile profile = ReadInputs(TestData.RepositoryRoot);
         ContentFake content = new(releases);
         PopulateContent(content, profile);
-        SpatialFake spatial = SpatialFake.Create(profile.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(
             content, spatial.Service, new AppearanceFake(releases), PerceptionFake.Create().Service, random: RandomMinimum.Create());
         using DaggerfallSession session = DaggerfallSession.StartNew(

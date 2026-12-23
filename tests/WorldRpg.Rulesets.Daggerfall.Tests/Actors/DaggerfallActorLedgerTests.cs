@@ -196,7 +196,7 @@ public sealed class DaggerfallActorLedgerTests
         ContentFake content = new(releases);
         PopulateContent(content, homeTown);
         PopulateContent(content, otherTown);
-        SpatialFake spatial = SpatialFake.Create(homeTown.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         DaggerfallSessionComposition composition = new(definitions, homeTown, DaggerfallTuning.Defaults) { Profiles = profiles };
 
@@ -327,7 +327,7 @@ public sealed class DaggerfallActorLedgerTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, town);
-        SpatialFake spatial = SpatialFake.Create(town.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         DaggerfallSessionComposition composition = new(definitions, town, DaggerfallTuning.Defaults)
         {
@@ -408,7 +408,7 @@ public sealed class DaggerfallActorLedgerTests
         ContentFake content = new(releases);
         PopulateContent(content, homeTown);
         PopulateContent(content, otherTown);
-        SpatialFake spatial = SpatialFake.Create(homeTown.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         DaggerfallSessionComposition composition = new(definitions, homeTown, DaggerfallTuning.Defaults) { Profiles = profiles };
 

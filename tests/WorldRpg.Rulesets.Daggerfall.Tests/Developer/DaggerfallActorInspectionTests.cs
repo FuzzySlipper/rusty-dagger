@@ -31,7 +31,7 @@ public sealed class DaggerfallActorInspectionTests : IDisposable
         var profile = ReadInputs(TestData.RepositoryRoot);
         List<string> releases = [];
         var content = new ContentFake(releases); PopulateContent(content, profile);
-        var spatial = _spatial = SpatialFake.Create(profile.Geometry.Spatial[0].Sha256, releases); spatial.KeepPosition = true;
+        var spatial = _spatial = SpatialFake.Create(releases); spatial.KeepPosition = true;
         // Every step's route is found, so a maneuver never turns into Blocked.
         PlanarNavCell[] path = [new(0, 0, 0), new(1, 0, 0)];
         spatial.NavigationResult = request => new(path, path.Select(_ => new NavigationPathEdge(NavigationEdgeKind.Walk)).ToArray(),

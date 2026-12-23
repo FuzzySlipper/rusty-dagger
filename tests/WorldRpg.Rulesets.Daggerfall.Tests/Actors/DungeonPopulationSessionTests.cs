@@ -24,7 +24,7 @@ public sealed class DungeonPopulationSessionTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, inputs);
-        SpatialFake spatial = SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         spatial.KeepPosition = true;
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, new(TestPayload.Definitions, inputs, DaggerfallTuning.Defaults));
@@ -55,7 +55,7 @@ public sealed class DungeonPopulationSessionTests
         List<string> releases = [];
         var content = new ContentFake(releases);
         PopulateContent(content, profile); PopulateContent(content, world.Source);
-        var spatial = SpatialFake.Create(world.Source.Geometry.Spatial[0].Sha256, releases);
+        var spatial = SpatialFake.Create(releases);
         spatial.KeepPosition = true;
         var perception = PerceptionFake.Create();
         var engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases), perception.Service, random: DungeonTreasureRandom.Create());

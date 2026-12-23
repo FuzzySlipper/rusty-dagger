@@ -478,7 +478,7 @@ public sealed class PropertySessionTests
                 PopulateContent(content, profile);
                 PopulateTerrainContent(content, profile);
             }
-            var spatial = SpatialFake.Create(Land.Geometry.Spatial[0].Sha256, releases);
+            var spatial = SpatialFake.Create(releases);
             spatial.KeepPosition = true;
             var engine = EngineContextFake.Create(content, spatial.Service,
                 new AppearanceFake(releases), random: LodgingRandom.Create());

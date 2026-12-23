@@ -38,7 +38,7 @@ public sealed class SiteAppearanceLifecycleTests
         List<string> releases = [];
         ContentFake content = new(releases); PopulateContent(content, inputs);
         AppearanceFake graphics = new(releases);
-        var spatial = SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases);
+        var spatial = SpatialFake.Create(releases);
         var engine = EngineContextFake.Create(content, spatial.Service, graphics);
         using var session = DaggerfallSession.StartNew(engine.Context, new(definitions, inputs, DaggerfallTuning.Defaults));
         var enemy = session.State.Actors.Get(inputs.Project.Actors.Values.First().EntityId);
@@ -67,7 +67,7 @@ public sealed class SiteAppearanceLifecycleTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, inputs);
-        SpatialFake spatial = SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         AppearanceFake graphics = new(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, graphics, PerceptionFake.Create().Service);
 
@@ -104,7 +104,7 @@ public sealed class SiteAppearanceLifecycleTests
         ContentFake content = new(releases);
         PopulateContent(content, inputs);
         AppearanceFake appearance = new(releases);
-        SpatialFake spatial = SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, appearance);
         using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, new(definitions, inputs, DaggerfallTuning.Defaults));
         // The outer update owns final publication: simulation completes first, then one snapshot.
@@ -407,7 +407,7 @@ public sealed class SiteAppearanceLifecycleTests
         ContentFake content = new(releases);
         PopulateContent(content, inputs);
         AppearanceFake appearance = new(releases);
-        EngineContextFake engine = EngineContextFake.Create(content, SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases).Service, appearance);
+        EngineContextFake engine = EngineContextFake.Create(content, SpatialFake.Create(releases).Service, appearance);
         DaggerfallSiteLightingTuning tuning = DaggerfallTuning.Defaults.SiteLighting;
         float sector = tuning.ShadowSectorMetres;
         DaggerfallSiteLight Lamp(string id, float x, float range) => new(id, new WorldPoint(x, 2F, -1F), range, 1F, Vector3.One);
@@ -456,7 +456,7 @@ public sealed class SiteAppearanceLifecycleTests
         ContentFake content = new(releases);
         PopulateContent(content, inputs);
         AppearanceFake appearance = new(releases);
-        EngineContextFake engine = EngineContextFake.Create(content, SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases).Service, appearance);
+        EngineContextFake engine = EngineContextFake.Create(content, SpatialFake.Create(releases).Service, appearance);
         DaggerfallSiteLightingTuning tuning = DaggerfallTuning.Defaults.SiteLighting;
         float sector = tuning.ShadowSectorMetres;
         DaggerfallSiteProfile Place(DaggerfallWorldProfileKind kind, params DaggerfallSiteLight[] lights) => new(new ProjectFacts(null, new Dictionary<long, AuthoredActor>()),
@@ -509,7 +509,7 @@ public sealed class SiteAppearanceLifecycleTests
         ContentFake content = new(releases);
         PopulateContent(content, inputs);
         AppearanceFake appearance = new(releases);
-        EngineContextFake engine = EngineContextFake.Create(content, SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases).Service, appearance);
+        EngineContextFake engine = EngineContextFake.Create(content, SpatialFake.Create(releases).Service, appearance);
 
         using (DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, new(definitions, inputs, DaggerfallTuning.Defaults)))
         {
@@ -723,7 +723,7 @@ public sealed class SiteAppearanceLifecycleTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, inputs);
-        SpatialFake spatial = SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         PerceptionFake perception = PerceptionFake.Create();
         AppearanceFake appearance = new(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, appearance, perception.Service);
@@ -848,7 +848,7 @@ public sealed class SiteAppearanceLifecycleTests
     {
         List<string> releases = [];
         AppearanceFake appearance = new(releases);
-        EngineContextFake engine = EngineContextFake.Create(new ContentFake(releases), SpatialFake.Create(Hash, releases).Service, appearance);
+        EngineContextFake engine = EngineContextFake.Create(new ContentFake(releases), SpatialFake.Create(releases).Service, appearance);
         DaggerfallCalendar noon = DaggerfallCalendar.Start with { Hour = 12 };
         using DaggerfallSiteLighting lighting = new(appearance, engine.Context.CameraView, SkyExterior(), DaggerfallTuning.Defaults.SiteLighting, noon.Sky);
         int created = appearance.LightRequests.Count;
@@ -876,7 +876,7 @@ public sealed class SiteAppearanceLifecycleTests
     {
         List<string> releases = [];
         AppearanceFake appearance = new(releases);
-        EngineContextFake engine = EngineContextFake.Create(new ContentFake(releases), SpatialFake.Create(Hash, releases).Service, appearance);
+        EngineContextFake engine = EngineContextFake.Create(new ContentFake(releases), SpatialFake.Create(releases).Service, appearance);
         int cleared = engine.ClearedSkyBackgrounds;
         using DaggerfallSiteLighting lighting = new(appearance, engine.Context.CameraView, SkyExterior(), DaggerfallTuning.Defaults.SiteLighting,
             DaggerfallCalendar.Start.Sky, carriesSky: false);
@@ -894,7 +894,7 @@ public sealed class SiteAppearanceLifecycleTests
     {
         List<string> releases = [];
         AppearanceFake appearance = new(releases);
-        EngineContextFake engine = EngineContextFake.Create(new ContentFake(releases), SpatialFake.Create(Hash, releases).Service, appearance);
+        EngineContextFake engine = EngineContextFake.Create(new ContentFake(releases), SpatialFake.Create(releases).Service, appearance);
         using DaggerfallSiteLighting lighting = new(appearance, engine.Context.CameraView, SkyExterior(), DaggerfallTuning.Defaults.SiteLighting, DaggerfallCalendar.Start.Sky);
 
         Assert.Equal(DaggerfallTuning.Defaults.SiteLighting.NightColor, appearance.LightRequests.Single(request => request.Descriptor.Kind == LightKind.Ambient).Descriptor.Color);
@@ -910,7 +910,7 @@ public sealed class SiteAppearanceLifecycleTests
     {
         List<string> releases = [];
         AppearanceFake appearance = new(releases);
-        EngineContextFake engine = EngineContextFake.Create(new ContentFake(releases), SpatialFake.Create(Hash, releases).Service, appearance);
+        EngineContextFake engine = EngineContextFake.Create(new ContentFake(releases), SpatialFake.Create(releases).Service, appearance);
         DaggerfallCalendar noon = DaggerfallCalendar.Start with { Hour = 12 };
         using DaggerfallSiteLighting lighting = new(appearance, engine.Context.CameraView, SkyExterior(), DaggerfallTuning.Defaults.SiteLighting, noon.Sky);
 

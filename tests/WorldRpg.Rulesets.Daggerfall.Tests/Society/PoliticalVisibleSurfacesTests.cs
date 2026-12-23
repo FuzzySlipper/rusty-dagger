@@ -433,7 +433,7 @@ public sealed class PoliticalVisibleSurfacesTests
         ContentFake content = new(releases);
         PopulateContent(content, fixture.ExteriorProfile);
         PopulateContent(content, fixture.MagesProfile);
-        SpatialFake spatial = SpatialFake.Create(fixture.ExteriorProfile.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         DaggerfallSessionComposition composition = new(scenarioDefs, fixture.ExteriorProfile, DaggerfallTuning.Defaults)
         {

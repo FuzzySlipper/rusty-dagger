@@ -128,7 +128,7 @@ public sealed class QuestGuardSpawnTests
         {
             List<string> releases = [];
             ContentFake content = new(releases); PopulateContent(content, profile);
-            Spatial = SpatialFake.Create(profile.Geometry.Spatial[0].Sha256, releases); Spatial.KeepPosition = true;
+            Spatial = SpatialFake.Create(releases); Spatial.KeepPosition = true;
             Spatial.FloorHit = request => request.Direction.Y < 0 ? default(SpatialHit) with
             { Present = true, Point = new(request.Origin.X, 0, request.Origin.Z), Normal = Vector3.UnitY, Converged = true } : default;
             var perception = PerceptionFake.Create();

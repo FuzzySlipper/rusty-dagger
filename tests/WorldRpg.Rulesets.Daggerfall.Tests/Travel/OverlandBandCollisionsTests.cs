@@ -85,7 +85,7 @@ public sealed class OverlandBandCollisionsTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, originProfile);
-        SpatialFake spatial = SpatialFake.Create(originProfile.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         DaggerfallSessionComposition composition = new(definitions, originProfile, DaggerfallTuning.Defaults) { Profiles = profiles };
 
@@ -144,7 +144,7 @@ public sealed class OverlandBandCollisionsTests
         List<string> restoreReleases = [];
         ContentFake restoreContent = new(restoreReleases);
         PopulateContent(restoreContent, originProfile);
-        SpatialFake restoreSpatial = SpatialFake.Create(originProfile.Geometry.Spatial[0].Sha256, restoreReleases);
+        SpatialFake restoreSpatial = SpatialFake.Create(restoreReleases);
         EngineContextFake restoreEngine = EngineContextFake.Create(restoreContent, restoreSpatial.Service, new AppearanceFake(restoreReleases));
         using DaggerfallSession restored = DaggerfallSession.Restore(restoreEngine.Context, composition, savedRaid);
         restored.ApplyProductMode(ProductMode.Playing);
@@ -189,7 +189,7 @@ public sealed class OverlandBandCollisionsTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, originProfile);
-        SpatialFake spatial = SpatialFake.Create(originProfile.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         DaggerfallSessionComposition composition = new(definitions, originProfile, DaggerfallTuning.Defaults) { Profiles = profiles };
 
@@ -237,7 +237,7 @@ public sealed class OverlandBandCollisionsTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, originProfile);
-        SpatialFake spatial = SpatialFake.Create(originProfile.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         DaggerfallSessionComposition composition = new(definitions, originProfile, DaggerfallTuning.Defaults) { Profiles = profiles };
 
@@ -305,7 +305,7 @@ public sealed class OverlandBandCollisionsTests
         List<string> restoreReleases = [];
         ContentFake restoreContent = new(restoreReleases);
         PopulateContent(restoreContent, originProfile);
-        SpatialFake restoreSpatial = SpatialFake.Create(originProfile.Geometry.Spatial[0].Sha256, restoreReleases);
+        SpatialFake restoreSpatial = SpatialFake.Create(restoreReleases);
         restoreSpatial.FloorHit = WalkableFlatFloor;
         EngineContextFake restoreEngine = EngineContextFake.Create(restoreContent, restoreSpatial.Service, new AppearanceFake(restoreReleases));
         using DaggerfallSession restored = DaggerfallSession.Restore(restoreEngine.Context, composition, saved);
@@ -354,7 +354,7 @@ public sealed class OverlandBandCollisionsTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, originProfile);
-        SpatialFake spatial = SpatialFake.Create(originProfile.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         DaggerfallSessionComposition composition = new(definitions, originProfile, DaggerfallTuning.Defaults) { Profiles = profiles };
 
@@ -406,7 +406,7 @@ public sealed class OverlandBandCollisionsTests
         List<string> partialReleases = [];
         ContentFake partialContent = new(partialReleases);
         PopulateContent(partialContent, originProfile);
-        SpatialFake partialSpatial = SpatialFake.Create(originProfile.Geometry.Spatial[0].Sha256, partialReleases);
+        SpatialFake partialSpatial = SpatialFake.Create(partialReleases);
         Vector3? blocked9mAnchor = null;
         const float obstacleRadius = 3.0f;
         partialSpatial.FloorHit = request =>
@@ -478,7 +478,7 @@ public sealed class OverlandBandCollisionsTests
         List<string> blockedReleases = [];
         ContentFake blockedContent = new(blockedReleases);
         PopulateContent(blockedContent, originProfile);
-        SpatialFake blockedSpatial = SpatialFake.Create(originProfile.Geometry.Spatial[0].Sha256, blockedReleases);
+        SpatialFake blockedSpatial = SpatialFake.Create(blockedReleases);
         blockedSpatial.FloorHit = WalkableFlatFloor;
         blockedSpatial.OverlapHit = _ => new SpatialHit { Present = true };
         EngineContextFake blockedEngine = EngineContextFake.Create(blockedContent, blockedSpatial.Service, new AppearanceFake(blockedReleases));
@@ -509,7 +509,7 @@ public sealed class OverlandBandCollisionsTests
         List<string> reloadedBlockedReleases = [];
         ContentFake reloadedBlockedContent = new(reloadedBlockedReleases);
         PopulateContent(reloadedBlockedContent, originProfile);
-        SpatialFake reloadedBlockedSpatial = SpatialFake.Create(originProfile.Geometry.Spatial[0].Sha256, reloadedBlockedReleases);
+        SpatialFake reloadedBlockedSpatial = SpatialFake.Create(reloadedBlockedReleases);
         reloadedBlockedSpatial.FloorHit = WalkableFlatFloor;
         reloadedBlockedSpatial.OverlapHit = _ => new SpatialHit { Present = true };
         EngineContextFake reloadedBlockedEngine = EngineContextFake.Create(reloadedBlockedContent, reloadedBlockedSpatial.Service, new AppearanceFake(reloadedBlockedReleases));
@@ -544,7 +544,7 @@ public sealed class OverlandBandCollisionsTests
         List<string> partSaveReleases = [];
         ContentFake partSaveContent = new(partSaveReleases);
         PopulateContent(partSaveContent, originProfile);
-        SpatialFake partSaveSpatial = SpatialFake.Create(originProfile.Geometry.Spatial[0].Sha256, partSaveReleases);
+        SpatialFake partSaveSpatial = SpatialFake.Create(partSaveReleases);
         partSaveSpatial.FloorHit = WalkableFlatFloor;
         DaggerfallSession? partSaveSession = null;
         HashSet<long> partSaveBefore = [];
@@ -585,7 +585,7 @@ public sealed class OverlandBandCollisionsTests
             List<string> partReloadReleases = [];
             ContentFake partReloadContent = new(partReloadReleases);
             PopulateContent(partReloadContent, originProfile);
-            SpatialFake partReloadSpatial = SpatialFake.Create(originProfile.Geometry.Spatial[0].Sha256, partReloadReleases);
+            SpatialFake partReloadSpatial = SpatialFake.Create(partReloadReleases);
             partReloadSpatial.FloorHit = WalkableFlatFloor;
             EngineContextFake partReloadEngine = EngineContextFake.Create(partReloadContent, partReloadSpatial.Service, new AppearanceFake(partReloadReleases));
             using DaggerfallSession partReloadSession = DaggerfallSession.Restore(partReloadEngine.Context, composition, savedPartial);
@@ -617,7 +617,7 @@ public sealed class OverlandBandCollisionsTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, originProfile);
-        SpatialFake spatial = SpatialFake.Create(originProfile.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         DaggerfallSessionComposition composition = new(definitions, originProfile, DaggerfallTuning.Defaults) { Profiles = profiles };
 
@@ -652,7 +652,7 @@ public sealed class OverlandBandCollisionsTests
         List<string> restoreReleases = [];
         ContentFake restoreContent = new(restoreReleases);
         PopulateContent(restoreContent, originProfile);
-        SpatialFake restoreSpatial = SpatialFake.Create(originProfile.Geometry.Spatial[0].Sha256, restoreReleases);
+        SpatialFake restoreSpatial = SpatialFake.Create(restoreReleases);
         EngineContextFake restoreEngine = EngineContextFake.Create(restoreContent, restoreSpatial.Service, new AppearanceFake(restoreReleases));
         using DaggerfallSession restored = DaggerfallSession.Restore(restoreEngine.Context, composition, saved);
         Assert.NotNull(restored);

@@ -616,7 +616,7 @@ public sealed class DaggerfallExpeditionSessionTests
             ContentFake content = new(releases);
             PopulateContent(content, Origin); PopulateContent(content, Destination);
             PopulateTerrainContent(content, Origin); PopulateTerrainContent(content, Destination);
-            Spatial = SpatialFake.Create(Origin.Geometry.Spatial[0].Sha256, releases);
+            Spatial = SpatialFake.Create(releases);
             var engine = Engine = EngineContextFake.Create(content, Spatial.Service,
                 Appearance = new AppearanceFake(releases), random: random ?? (encounter ? TravelEncounterRandom.CreateEncounter() : bands ? TravelBandRandom.CreateBands() : LodgingRandom.Create()));
             DaggerfallSkyMedia sky = DaggerfallSkyMedia.Read(TestSessions.Data(FullContent(TestData.RepositoryRoot)));

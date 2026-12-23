@@ -154,7 +154,7 @@ public sealed class DaggerfallNpcRegistryTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, charing);
-        SpatialFake spatial = SpatialFake.Create(charing.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         DaggerfallSessionComposition composition = new(definitions, charing, DaggerfallTuning.Defaults)
         {
@@ -204,7 +204,7 @@ public sealed class DaggerfallNpcRegistryTests
         ContentFake content = new(releases);
         PopulateContent(content, hold);
         PopulateContent(content, castle);
-        SpatialFake spatial = SpatialFake.Create(hold.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         DaggerfallSessionComposition composition = new(definitions, hold, DaggerfallTuning.Defaults) { Profiles = profiles };
 
@@ -233,7 +233,7 @@ public sealed class DaggerfallNpcRegistryTests
         ContentFake reloadContent = new(releases);
         PopulateContent(reloadContent, hold);
         PopulateContent(reloadContent, castle);
-        SpatialFake reloadSpatial = SpatialFake.Create(hold.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake reloadSpatial = SpatialFake.Create(releases);
         EngineContextFake reloadEngine = EngineContextFake.Create(reloadContent, reloadSpatial.Service, new AppearanceFake(releases));
 
         using DaggerfallSession restored = DaggerfallSession.Restore(reloadEngine.Context, composition, savedAway);

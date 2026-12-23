@@ -536,7 +536,7 @@ public sealed class OverlandEncounterExchangeTests
             ContentFake content = new(releases);
             PopulateContent(content, origin);
             PopulateContent(content, destination);
-            SpatialFake spatial = SpatialFake.Create(origin.Geometry.Spatial[0].Sha256, releases);
+            SpatialFake spatial = SpatialFake.Create(releases);
             return EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         }
 

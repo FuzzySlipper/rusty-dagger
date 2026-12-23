@@ -129,7 +129,7 @@ internal sealed class AssembledWorldRun : IDisposable
         _world = world;
         List<string> releases = [];
         ContentFake content = Content(world, destination, building, releases, variant);
-        Spatial = SpatialFake.Create(world.Source.Geometry.Spatial[0].Sha256, releases);
+        Spatial = SpatialFake.Create(releases);
         // The player stays where a test places them, so a door is used from where they stood.
         Spatial.KeepPosition = true;
         Appearance = new AppearanceFake(releases);

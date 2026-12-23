@@ -57,7 +57,7 @@ public sealed class CommittedBundleCompositionTests
         // An exterior start streams the assembled exteriors around it.
         if (start.Site is { } site && start.ProfileKey == DaggerfallWorldProfileIds.Exterior(site))
             foreach (DaggerfallSiteProfile near in new AssembledWorld().NearbyExteriors(site)) AssembledWorldRun.Admit(content, near);
-        SpatialFake spatial = SpatialFake.Create(start.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         // The player stays put: one step must not stream in neighbouring exterior cells the fake does not carry.
         spatial.KeepPosition = true;
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
@@ -244,7 +244,7 @@ public sealed class CommittedBundleCompositionTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, inputs);
-        EngineContextFake engine = EngineContextFake.Create(content, SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases).Service, new AppearanceFake(releases));
+        EngineContextFake engine = EngineContextFake.Create(content, SpatialFake.Create(releases).Service, new AppearanceFake(releases));
         return new DaggerfallRuleset(videosEnabled: false).CreateSession(new GameSessionContext(engine.Context, composition));
     }
 }

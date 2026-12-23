@@ -23,7 +23,7 @@ public sealed class SpatialMovementSessionTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, inputs);
-        SpatialFake spatial = SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         spatial.FloorHit = request => new SpatialHit { Present = true, Point = request.Origin - Vector3.UnitY, Normal = Vector3.UnitY };
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
 
@@ -52,7 +52,7 @@ public sealed class SpatialMovementSessionTests
     {
         List<string> releases = [];
         ContentFake content = new("spatial/hold.json", Hash, releases);
-        SpatialFake spatial = SpatialFake.Create(Hash, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         SpatialTuning tuning = new(.5, 32, 32, 2);
 
         using (SpatialMovementSystem system = new(spatial.Service, content, new SpatialContentArtifact("spatial/hold.json", Hash, 7), tuning))
@@ -71,7 +71,7 @@ public sealed class SpatialMovementSessionTests
     {
         List<string> releases = [];
         ContentFake content = new("spatial/hold.json", Hash, releases);
-        SpatialFake spatial = SpatialFake.Create(Hash, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         spatial.RejectConfigValidation = true;
 
         Assert.Throws<InvalidOperationException>(() => new SpatialMovementSystem(spatial.Service, content, new SpatialContentArtifact("spatial/hold.json", Hash, 7), new SpatialTuning(.5, 32, 32, 2)));
@@ -86,7 +86,7 @@ public sealed class SpatialMovementSessionTests
     {
         List<string> releases = [];
         ContentFake content = new("spatial/hold.json", Hash, releases);
-        SpatialFake spatial = SpatialFake.Create(Hash, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         SpatialTuning tuning = new(.5, 32, 32, 2, new CharacterControllerTuning(
             StandingHeight: 1.8f,
             Radius: .25f,
@@ -131,8 +131,8 @@ public sealed class SpatialMovementSessionTests
     {
         List<string> releases = [];
         ContentFake content = new("spatial/hold.json", Hash, releases);
-        SpatialFake source = SpatialFake.Create(Hash, releases);
-        SpatialFake resumed = SpatialFake.Create(Hash, releases);
+        SpatialFake source = SpatialFake.Create(releases);
+        SpatialFake resumed = SpatialFake.Create(releases);
         SpatialTuning tuning = new(.5, 32, 32, 2);
         PlayerControlState player = new(new WorldPoint(0, 0, 0), 0, 0);
         using SpatialMovementSystem first = new(source.Service, content, new SpatialContentArtifact("spatial/hold.json", Hash, 7), tuning);
@@ -152,7 +152,7 @@ public sealed class SpatialMovementSessionTests
     {
         List<string> releases = [];
         ContentFake content = new("spatial/hold.json", Hash, releases);
-        SpatialFake spatial = SpatialFake.Create(Hash, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         SpatialTuning tuning = new(.5, 32, 32, 2);
         PlayerControlState player = new(new WorldPoint(0, 0, 0), 0, 0);
 
@@ -173,7 +173,7 @@ public sealed class SpatialMovementSessionTests
     {
         List<string> releases = [];
         ContentFake content = new("spatial/hold.json", Hash, releases);
-        SpatialFake spatial = SpatialFake.Create(Hash, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         SpatialTuning tuning = new(.5, 32, 32, 2, new CharacterControllerTuning(
             ForwardSpeed: 0f,
             BackwardSpeed: 0f,
@@ -199,7 +199,7 @@ public sealed class SpatialMovementSessionTests
     {
         List<string> releases = [];
         ContentFake content = new("spatial/hold.json", Hash, releases);
-        SpatialFake spatial = SpatialFake.Create(Hash, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         PlayerControlState player = new(new WorldPoint(1f, 2f, 3f), 0f, 0f);
         ProductUpdateState update = new(1f / 60f);
         update.PlanarIntent = new Vector2(.25f, .5f);
@@ -218,7 +218,7 @@ public sealed class SpatialMovementSessionTests
     {
         List<string> releases = [];
         ContentFake content = new("spatial/hold.json", Hash, releases);
-        SpatialFake spatial = SpatialFake.Create(Hash, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         PlayerControlState player = new(new WorldPoint(1f, 2f, 3f), 0f, 0f);
         CharacterWaterVolume volume = new(77, new Vector3(-2f, -1f, -2f), new Vector3(2f, 4f, 2f));
         CharacterMovementRequest movement = new(
@@ -248,7 +248,7 @@ public sealed class SpatialMovementSessionTests
     {
         List<string> releases = [];
         ContentFake content = new("spatial/hold.json", Hash, releases);
-        SpatialFake spatial = SpatialFake.Create(Hash, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
 
         using SpatialMovementSystem system = new(spatial.Service, content,
             new SpatialContentArtifact("spatial/hold.json", Hash, 7), new SpatialTuning(.5, 32, 32, 2));
@@ -282,7 +282,7 @@ public sealed class SpatialMovementSessionTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, inputs);
-        SpatialFake spatial = SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, new(definitions, inputs, DaggerfallTuning.Defaults));
 
@@ -306,7 +306,7 @@ public sealed class SpatialMovementSessionTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, inputs);
-        SpatialFake spatial = SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, new(definitions, inputs, DaggerfallTuning.Defaults));
         Track health = session.State.Actors.Player.Stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Health.Value));
@@ -331,7 +331,7 @@ public sealed class SpatialMovementSessionTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, inputs);
-        SpatialFake spatial = SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         spatial.FloorHit = request => request.Direction.Y == 0f
             ? default(SpatialHit) with { Present = true, Normal = new Vector3(0f, 0f, 1f) }
             : default;
@@ -349,7 +349,7 @@ public sealed class SpatialMovementSessionTests
 
         ContentFake resumedContent = new(releases);
         PopulateContent(resumedContent, inputs);
-        SpatialFake resumedSpatial = SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake resumedSpatial = SpatialFake.Create(releases);
         EngineContextFake resumedEngine = EngineContextFake.Create(resumedContent, resumedSpatial.Service, new AppearanceFake(releases));
         ResolvedCompositionIdentity identity = TestSessions.Resolve(FullContent(root), new GameBundleId("daggerfall.classic")).RequireComposition().Identity;
         using DaggerfallSession restored = DaggerfallSession.Restore(resumedEngine.Context, new(definitions, inputs, DaggerfallTuning.Defaults, identity), DaggerfallSavePayload.Encode(saved));
@@ -366,7 +366,7 @@ public sealed class SpatialMovementSessionTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, inputs);
-        SpatialFake spatial = SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         DaggerfallEffectCatalog effects = new([
             new DaggerfallEffectDefinition("levitation-test", "levitation-test", DaggerfallEffectStacking.Stack, 1, 1,
@@ -394,7 +394,7 @@ public sealed class SpatialMovementSessionTests
 
         ContentFake resumedContent = new(releases);
         PopulateContent(resumedContent, inputs);
-        SpatialFake resumedSpatial = SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake resumedSpatial = SpatialFake.Create(releases);
         EngineContextFake resumedEngine = EngineContextFake.Create(resumedContent, resumedSpatial.Service, new AppearanceFake(releases));
         ResolvedCompositionIdentity identity = TestSessions.Resolve(FullContent(root), new GameBundleId("daggerfall.classic")).RequireComposition().Identity;
         using DaggerfallSession restored = DaggerfallSession.Restore(resumedEngine.Context, new(definitions, inputs, DaggerfallTuning.Defaults, identity) { Effects = effects }, session.CaptureSave());
@@ -422,7 +422,7 @@ public sealed class SpatialMovementSessionTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, inputs);
-        SpatialFake spatial = SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         ProductInputEvent[] input =
         [
@@ -453,7 +453,7 @@ public sealed class SpatialMovementSessionTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, inputs);
-        SpatialFake spatial = SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
 
         using (DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, new(definitions, inputs, DaggerfallTuning.Defaults)))
@@ -475,7 +475,7 @@ public sealed class SpatialMovementSessionTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, inputs);
-        SpatialFake spatial = SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
 
         using (DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, new(definitions, inputs, DaggerfallTuning.Defaults)))
@@ -497,7 +497,7 @@ public sealed class SpatialMovementSessionTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, inputs);
-        SpatialFake spatial = SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, new(definitions, inputs, DaggerfallTuning.Defaults));
         WorldPoint? positionBefore = session.State.PlayerControl.Position;
@@ -529,7 +529,7 @@ public sealed class SpatialMovementSessionTests
     {
         List<string> releases = [];
         ContentFake content = new("spatial/hold.json", Hash, releases);
-        SpatialFake spatial = SpatialFake.Create(Hash, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         PlayerControlState player = new(new WorldPoint(1f, 2f, 3f), 0f, 0f) { Motion = default(CharacterMotion) with { LastCommandSequence = 41 } };
         Transform transform = new(Vector3.One, Quaternion.Identity, Vector3.One);
         CharacterSupport support = new(true, CharacterSupportLifecycle.Active, 99, transform);
@@ -578,7 +578,7 @@ public sealed class SpatialMovementSessionTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, inputs);
-        SpatialFake spatial = SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         AppearanceFake appearance = new(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, appearance, PerceptionFake.Create().Service);
         using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, new(definitions, inputs, DaggerfallTuning.Defaults));

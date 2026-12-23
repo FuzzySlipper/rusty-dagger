@@ -75,7 +75,7 @@ public sealed class EnemyTacticEquivalenceTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, dungeon);
-        SpatialFake spatial = SpatialFake.Create(dungeon.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         spatial.KeepPosition = true;
         PerceptionFake perception = PerceptionFake.Create();
         // Every playback completes as it advances, so a swing or shot clears and the next can begin.

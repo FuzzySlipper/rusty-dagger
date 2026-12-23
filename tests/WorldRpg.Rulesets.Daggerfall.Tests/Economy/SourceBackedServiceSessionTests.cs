@@ -684,7 +684,7 @@ internal sealed class SourceBackedServiceSessionFixture : IDisposable
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateStreamedContent(content, _sites.Concat(_guildInteriors));
-        SpatialFake spatial = SpatialFake.Create((_guildInteriors.Contains(profile) ? _guildWorld!.Source : profile).Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         return DaggerfallSession.StartNew(engine.Context, _composition with { StartSite = profile,
             Profiles = _guildInteriors.Contains(profile) ? _guildWorld!.Profiles : _profiles });
@@ -699,7 +699,7 @@ internal sealed class SourceBackedServiceSessionFixture : IDisposable
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateStreamedContent(content, _sites.Concat(_guildInteriors));
-        SpatialFake spatial = SpatialFake.Create((_guildInteriors.Contains(active) ? _guildWorld!.Source : active).Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         return DaggerfallSession.Restore(engine.Context, _composition with { StartSite = active, Profiles = _guildWorld?.Profiles ?? _profiles }, saved);
     }

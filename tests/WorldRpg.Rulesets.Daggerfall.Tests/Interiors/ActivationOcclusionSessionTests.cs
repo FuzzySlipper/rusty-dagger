@@ -24,7 +24,7 @@ public sealed class ActivationOcclusionSessionTests
         DaggerfallSiteProfile inputs = ReadInputs(root);
         ContentFake content = new(releases);
         PopulateContent(content, inputs);
-        SpatialFake spatial = SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         spatial.KeepPosition = true;
         PerceptionFake perception = PerceptionFake.Create();
 

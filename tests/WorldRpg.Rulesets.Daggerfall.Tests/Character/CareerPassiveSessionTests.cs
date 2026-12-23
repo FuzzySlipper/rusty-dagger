@@ -319,7 +319,7 @@ public sealed class CareerPassiveSessionTests
         var inputs = profile ?? ReadInputs(TestData.RepositoryRoot);
         List<string> releases = []; ContentFake content = new(releases); PopulateContent(content, inputs);
         foreach (var texture in inputs.TerrainTextures.Values) content.Add(texture.TexturePath, texture.TextureSha256);
-        var context = EngineContextFake.Create(content, SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases).Service,
+        var context = EngineContextFake.Create(content, SpatialFake.Create(releases).Service,
             new AppearanceFake(releases), random: RandomMaximum.Create()).Context;
         DaggerfallSessionComposition composition = new(TestPayload.Definitions, inputs, DaggerfallTuning.Defaults)
         { Sky = profile?.ProfileKey.Kind == DaggerfallWorldProfileKind.Exterior ? DaggerfallSkyMedia.Read(TestSessions.Data(FullContent(TestData.RepositoryRoot))) : null };

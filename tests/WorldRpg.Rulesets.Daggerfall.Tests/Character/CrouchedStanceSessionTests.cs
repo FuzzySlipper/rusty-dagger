@@ -210,7 +210,7 @@ public sealed class CrouchedStanceSessionTests
             ContentFake content = new(releases);
             PopulateContent(content, Composition.StartSite);
             if (Destination is not null) PopulateContent(content, Destination);
-            SpatialFake spatial = SpatialFake.Create(Composition.StartSite.Geometry.Spatial[0].Sha256, releases);
+            SpatialFake spatial = SpatialFake.Create(releases);
             return EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases), PerceptionFake.Create().Service);
         }
 

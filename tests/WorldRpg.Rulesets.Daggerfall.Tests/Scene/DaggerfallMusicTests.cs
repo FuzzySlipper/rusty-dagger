@@ -190,7 +190,7 @@ public sealed class DaggerfallMusicTests
     private static EngineContextFake Engine()
     {
         List<string> releases = [];
-        return EngineContextFake.Create(new ContentFake(releases), SpatialFake.Create(TestSessions.Hash, releases).Service, new AppearanceFake(releases));
+        return EngineContextFake.Create(new ContentFake(releases), SpatialFake.Create(releases).Service, new AppearanceFake(releases));
     }
 
     private static DaggerfallInteriorBuilding Building(int type, int faction) => new(0, 0, new("TEST.RMB", 0), type, faction);

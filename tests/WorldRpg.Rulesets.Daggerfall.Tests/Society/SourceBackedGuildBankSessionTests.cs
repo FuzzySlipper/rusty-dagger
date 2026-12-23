@@ -416,7 +416,7 @@ internal sealed class SourceBackedGuildBankSessionFixture : IDisposable
         ContentFake content = new(releases);
         _contents.Add(content);
         PopulateStreamedContent(content, _sites);
-        SpatialFake spatial = SpatialFake.Create(profile.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases), random: Random, video: Video);
         DaggerfallSessionComposition composition = _composition with { StartSite = profile };
         return DaggerfallSession.StartNew(engine.Context, configure?.Invoke(composition) ?? composition);
@@ -432,7 +432,7 @@ internal sealed class SourceBackedGuildBankSessionFixture : IDisposable
         ContentFake content = new(releases);
         _contents.Add(content);
         PopulateStreamedContent(content, _sites);
-        SpatialFake spatial = SpatialFake.Create(active.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases), random: Random, video: Video);
         return DaggerfallSession.Restore(engine.Context, _composition with { StartSite = active }, saved);
     }

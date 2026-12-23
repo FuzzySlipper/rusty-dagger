@@ -837,7 +837,7 @@ public sealed class WordSpreadAndCouriersTests
             ContentFake content = new(releases);
             foreach (DaggerfallSiteProfile profile in profiles)
                 PopulateContent(content, profile);
-            SpatialFake spatial = SpatialFake.Create(profiles[0].Geometry.Spatial[0].Sha256, releases);
+            SpatialFake spatial = SpatialFake.Create(releases);
             return EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         }
 

@@ -83,7 +83,7 @@ public sealed class LooseItemSessionTests
             DaggerfallSiteProfile inputs = ReadInputs(TestData.RepositoryRoot);
             ContentFake content = new(releases);
             PopulateContent(content, inputs);
-            SpatialFake spatial = SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases);
+            SpatialFake spatial = SpatialFake.Create(releases);
             spatial.KeepPosition = true;
             spatial.FloorHit = request => request.Direction.Y >= -.5F || !spatial.ContentResidencyRequests.Any(admission => admission.Admitted.Length > 0) ? default
                 : new SpatialHit { Present = true, Point = request.Origin with { Y = .25F }, Normal = Vector3.UnitY };

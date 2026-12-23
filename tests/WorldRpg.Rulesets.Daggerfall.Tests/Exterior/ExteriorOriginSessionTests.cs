@@ -231,7 +231,7 @@ public sealed class ExteriorOriginSessionTests(Xunit.Abstractions.ITestOutputHel
         ContentFake content = new(releases);
         PopulateContent(content, exterior);
         PopulateContent(content, interior);
-        SpatialFake spatial = SpatialFake.Create(exterior.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         spatial.KeepPosition = true;
         AppearanceFake appearance = new(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, appearance);
@@ -323,7 +323,7 @@ public sealed class ExteriorOriginSessionTests(Xunit.Abstractions.ITestOutputHel
         ContentFake restoredContent = new(restoredReleases);
         PopulateContent(restoredContent, exterior);
         PopulateContent(restoredContent, interior);
-        SpatialFake restoredSpatial = SpatialFake.Create(exterior.Geometry.Spatial[0].Sha256, restoredReleases);
+        SpatialFake restoredSpatial = SpatialFake.Create(restoredReleases);
         EngineContextFake restoredEngine = EngineContextFake.Create(restoredContent, restoredSpatial.Service,
             new AppearanceFake(restoredReleases));
         using DaggerfallSession restored = DaggerfallSession.Restore(restoredEngine.Context,
@@ -391,7 +391,7 @@ public sealed class ExteriorOriginSessionTests(Xunit.Abstractions.ITestOutputHel
         ContentFake insideContent = new(insideReleases);
         PopulateContent(insideContent, exterior);
         PopulateContent(insideContent, interior);
-        SpatialFake insideSpatial = SpatialFake.Create(interior.Geometry.Spatial[0].Sha256, insideReleases);
+        SpatialFake insideSpatial = SpatialFake.Create(insideReleases);
         EngineContextFake insideEngine = EngineContextFake.Create(insideContent, insideSpatial.Service,
             new AppearanceFake(insideReleases));
         using DaggerfallSession fromInside = DaggerfallSession.Restore(insideEngine.Context,
@@ -438,7 +438,7 @@ public sealed class ExteriorOriginSessionTests(Xunit.Abstractions.ITestOutputHel
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, exterior);
-        SpatialFake spatial = SpatialFake.Create(exterior.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         var composition = new DaggerfallSessionComposition(definitions, exterior, DaggerfallTuning.Defaults);
         using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, composition);
@@ -456,7 +456,7 @@ public sealed class ExteriorOriginSessionTests(Xunit.Abstractions.ITestOutputHel
         List<string> restoredReleases = [];
         ContentFake restoredContent = new(restoredReleases);
         PopulateContent(restoredContent, exterior);
-        SpatialFake restoredSpatial = SpatialFake.Create(exterior.Geometry.Spatial[0].Sha256, restoredReleases);
+        SpatialFake restoredSpatial = SpatialFake.Create(restoredReleases);
         restoredSpatial.KeepPosition = true;
         EngineContextFake restoredEngine = EngineContextFake.Create(restoredContent, restoredSpatial.Service,
             new AppearanceFake(restoredReleases));
@@ -489,7 +489,7 @@ public sealed class ExteriorOriginSessionTests(Xunit.Abstractions.ITestOutputHel
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, exterior);
-        SpatialFake spatial = SpatialFake.Create(exterior.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         spatial.KeepPosition = true;
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context,
@@ -624,7 +624,7 @@ public sealed class ExteriorOriginSessionTests(Xunit.Abstractions.ITestOutputHel
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, exterior);
-        SpatialFake spatial = SpatialFake.Create(exterior.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         return (DaggerfallSession.StartNew(engine.Context, new DaggerfallSessionComposition(definitions, exterior, DaggerfallTuning.Defaults)), spatial);
     }
@@ -639,7 +639,7 @@ public sealed class ExteriorOriginSessionTests(Xunit.Abstractions.ITestOutputHel
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, exterior);
-        SpatialFake spatial = SpatialFake.Create(exterior.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         spatial.KeepPosition = true;
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context,
@@ -680,7 +680,7 @@ public sealed class ExteriorOriginSessionTests(Xunit.Abstractions.ITestOutputHel
         ContentFake content = new(releases);
         PopulateContent(content, exterior);
         PopulateContent(content, interior);
-        SpatialFake spatial = SpatialFake.Create(exterior.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         RulesetSavePayload save;
         long far;
@@ -718,7 +718,7 @@ public sealed class ExteriorOriginSessionTests(Xunit.Abstractions.ITestOutputHel
         ContentFake resumedContent = new(resumedReleases);
         PopulateContent(resumedContent, exterior);
         PopulateContent(resumedContent, interior);
-        SpatialFake resumedSpatial = SpatialFake.Create(interior.Geometry.Spatial[0].Sha256, resumedReleases);
+        SpatialFake resumedSpatial = SpatialFake.Create(resumedReleases);
         EngineContextFake resumedEngine = EngineContextFake.Create(resumedContent, resumedSpatial.Service, new AppearanceFake(resumedReleases));
         ResolvedCompositionIdentity identity = TestSessions.Resolve(admitted, new GameBundleId("daggerfall.classic")).RequireComposition().Identity;
         using DaggerfallSession restored = DaggerfallSession.Restore(resumedEngine.Context,
@@ -742,7 +742,7 @@ public sealed class ExteriorOriginSessionTests(Xunit.Abstractions.ITestOutputHel
         DaggerfallSiteProfile exterior = Assembled(DaggerfallWorldProfileIds.Exterior(Charing));
         List<string> releases = [];
         ContentFake content = new(releases); PopulateContent(content, exterior);
-        SpatialFake spatial = SpatialFake.Create(exterior.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, new(definitions, exterior, DaggerfallTuning.Defaults));
         var before = session.Exterior.CaptureExteriorResidency()!.Value;
@@ -778,7 +778,7 @@ public sealed class ExteriorOriginSessionTests(Xunit.Abstractions.ITestOutputHel
         DaggerfallSiteProfile exterior = Assembled(DaggerfallWorldProfileIds.Exterior(Charing));
         List<string> releases = [];
         ContentFake content = new(releases); PopulateContent(content, exterior);
-        SpatialFake spatial = SpatialFake.Create(exterior.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, new(definitions, exterior, DaggerfallTuning.Defaults));
         DaggerfallExteriorCellId center = session.Exterior.CaptureExteriorResidency()!.Value.Center;
@@ -796,7 +796,7 @@ public sealed class ExteriorOriginSessionTests(Xunit.Abstractions.ITestOutputHel
         DaggerfallSiteProfile exterior = Assembled(DaggerfallWorldProfileIds.Exterior(Charing));
         List<string> releases = [];
         ContentFake content = new(releases); PopulateContent(content, exterior);
-        SpatialFake spatial = SpatialFake.Create(exterior.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, new(definitions, exterior, DaggerfallTuning.Defaults));
         DaggerfallExteriorCellId site = session.Exterior.CaptureExteriorResidency()!.Value.Center;
@@ -823,7 +823,7 @@ public sealed class ExteriorOriginSessionTests(Xunit.Abstractions.ITestOutputHel
         DaggerfallSiteProfile exterior = Assembled(DaggerfallWorldProfileIds.Exterior(Charing));
         List<string> releases = [];
         ContentFake content = new(releases); PopulateContent(content, exterior);
-        SpatialFake spatial = SpatialFake.Create(exterior.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, new(definitions, exterior, DaggerfallTuning.Defaults));
         var before = session.Exterior.CaptureExteriorResidency()!.Value;
@@ -863,7 +863,7 @@ public sealed class ExteriorOriginSessionTests(Xunit.Abstractions.ITestOutputHel
         ContentFake content = new(releases);
         PopulateContent(content, exterior);
         PopulateContent(content, interior);
-        SpatialFake spatial = SpatialFake.Create(exterior.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context,
             new(definitions, exterior, DaggerfallTuning.Defaults) { Profiles = new([exterior, interior]) });
@@ -911,7 +911,7 @@ public sealed class ExteriorOriginSessionTests(Xunit.Abstractions.ITestOutputHel
         ContentFake content = new(releases);
         PopulateContent(content, exterior);
         PopulateContent(content, interior);
-        SpatialFake spatial = SpatialFake.Create(exterior.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context,
             new(definitions, exterior, DaggerfallTuning.Defaults) { Profiles = new([exterior, interior]) });

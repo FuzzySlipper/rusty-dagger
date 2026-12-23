@@ -35,7 +35,7 @@ public sealed class ExpeditionBandReadabilityTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, originProfile);
-        SpatialFake spatial = SpatialFake.Create(originProfile.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         DaggerfallSessionComposition composition = new(definitions, originProfile, DaggerfallTuning.Defaults) { Profiles = profiles };
 

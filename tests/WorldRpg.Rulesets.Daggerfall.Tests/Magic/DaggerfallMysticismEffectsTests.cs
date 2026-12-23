@@ -290,7 +290,7 @@ public sealed class DaggerfallMysticismEffectsTests
         private EngineContextFake Engine()
         {
             List<string> releases = []; ContentFake content = new(releases); PopulateContent(content, Composition.StartSite); if (Destination is not null) PopulateContent(content, Destination);
-            Spatial = SpatialFake.Create(Composition.StartSite.Geometry.Spatial[0].Sha256, releases);
+            Spatial = SpatialFake.Create(releases);
             return EngineContextFake.Create(content, Spatial.Service, new AppearanceFake(releases), Perception.Service, random: RandomMaximum.Create());
         }
         internal DaggerfallSession Restore(RulesetSavePayload payload) => DaggerfallSession.Restore(Engine().Context, Composition, payload);

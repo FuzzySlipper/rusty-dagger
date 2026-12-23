@@ -362,7 +362,7 @@ public sealed class GuardContinuitySessionTests
             ContentFake content = new(releases);
             PopulateContent(content, Town);
             PopulateContent(content, OtherSite);
-            SpatialFake spatial = SpatialFake.Create(Town.Geometry.Spatial[0].Sha256, releases);
+            SpatialFake spatial = SpatialFake.Create(releases);
             spatial.KeepPosition = true;
             spatial.FloorHit = request => request.Direction.Y < 0
                 ? default(SpatialHit) with { Present = true, Point = new(request.Origin.X, 0, request.Origin.Z), Normal = Vector3.UnitY, Converged = true }

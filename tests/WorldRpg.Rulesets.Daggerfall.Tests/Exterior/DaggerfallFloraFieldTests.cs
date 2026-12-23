@@ -346,7 +346,7 @@ public sealed class DaggerfallFloraFieldTests
         content.Add("trees/rock-stone.png", Hash);
         content.Add("flora/rock.png", Hash);
         content.Add("flora/bush.png", Hash);
-        return EngineContextFake.Create(content, SpatialFake.Create(Hash, releases).Service, new AppearanceFake(releases));
+        return EngineContextFake.Create(content, SpatialFake.Create(releases).Service, new AppearanceFake(releases));
     }
 
     private static DaggerfallHorizonGround Ground(int climate = 231)

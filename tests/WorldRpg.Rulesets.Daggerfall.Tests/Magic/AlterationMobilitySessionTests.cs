@@ -220,7 +220,7 @@ public sealed class AlterationMobilitySessionTests
             var inputs = ReadInputs(TestData.RepositoryRoot);
             List<string> releases = [];
             ContentFake content = new(releases); PopulateContent(content, inputs);
-            Spatial = SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases);
+            Spatial = SpatialFake.Create(releases);
             var engine = EngineContextFake.Create(content, Spatial.Service, new AppearanceFake(releases), random: minimumRandom ? RandomMinimum.Create() : RandomMaximum.Create());
             var composition = new DaggerfallSessionComposition(TestPayload.Definitions, inputs, DaggerfallTuning.Defaults);
             Session = save is null ? DaggerfallSession.StartNew(engine.Context, composition) : DaggerfallSession.Restore(engine.Context, composition, save);

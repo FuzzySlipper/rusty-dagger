@@ -328,7 +328,7 @@ public sealed class CreatureFactionRelationsAndLairTruceTests
             _identity = Resolve(FullContent(root), new GameBundleId("daggerfall.classic")).RequireComposition().Identity;
             ContentFake content = new(_releases);
             PopulateContent(content, _inputs);
-            Spatial = SpatialFake.Create(_inputs.Geometry.Spatial[0].Sha256, _releases);
+            Spatial = SpatialFake.Create(_releases);
             Spatial.KeepPosition = true;
             Perception = PerceptionFake.Create();
             EngineContextFake engine = EngineContextFake.Create(content, Spatial.Service, new AppearanceFake(_releases), Perception.Service);
@@ -354,7 +354,7 @@ public sealed class CreatureFactionRelationsAndLairTruceTests
         {
             ContentFake content = new(_releases);
             PopulateContent(content, _inputs);
-            SpatialFake spatial = SpatialFake.Create(_inputs.Geometry.Spatial[0].Sha256, _releases);
+            SpatialFake spatial = SpatialFake.Create(_releases);
             EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(_releases));
             return DaggerfallSession.Restore(engine.Context, new(_definitions, _inputs, DaggerfallTuning.Defaults, _identity), saved);
         }

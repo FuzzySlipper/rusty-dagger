@@ -348,7 +348,7 @@ public sealed class ExteriorBuildingDoorSessionTests
             ContentFake content = new(releases);
             PopulateContent(content, Exterior);
             foreach (DaggerfallSiteProfile interior in Profiles.Value.Interiors) PopulateContent(content, interior);
-            _spatial = SpatialFake.Create(Exterior.Geometry.Spatial[0].Sha256, releases);
+            _spatial = SpatialFake.Create(releases);
             _spatial.KeepPosition = true;
             _perception = PerceptionFake.Create();
             _perception.Responder = request => Receipt(request.Targets.Span.ToArray()

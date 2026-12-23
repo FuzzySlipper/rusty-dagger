@@ -319,7 +319,7 @@ public sealed class AllyFriendlyFireSessionTests
             Inputs = ReadInputs(root);
             ContentFake content = new(_releases);
             PopulateContent(content, Inputs);
-            Spatial = SpatialFake.Create(Inputs.Geometry.Spatial[0].Sha256, _releases);
+            Spatial = SpatialFake.Create(_releases);
             Spatial.KeepPosition = true;
             Spatial.NavigationResult = request =>
             {

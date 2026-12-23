@@ -402,7 +402,7 @@ public sealed class LawSessionTests
         {
             List<string> releases = []; ContentFake content = new(releases); PopulateContent(content, Inputs); PopulateContent(content, Other);
             if (Outside is not null) PopulateContent(content, Outside);
-            Spatial = SpatialFake.Create(Inputs.Geometry.Spatial[0].Sha256, releases); Spatial.KeepPosition = true;
+            Spatial = SpatialFake.Create(releases); Spatial.KeepPosition = true;
             var perception = PerceptionFake.Create();
             perception.Responder = request => Receipt(request.Observers.ToArray().SelectMany(observer => request.Targets.ToArray()
                 .Select(target => new PerceptionPair(observer.Entity, target.Entity, 1, 1, PerceptionPairKind.Visible, 1))).ToArray());

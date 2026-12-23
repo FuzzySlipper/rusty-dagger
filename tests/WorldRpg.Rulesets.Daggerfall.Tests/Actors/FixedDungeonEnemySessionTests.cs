@@ -40,7 +40,7 @@ public sealed class FixedDungeonEnemySessionTests
         List<string> releases = [];
         var content = new ContentFake(releases);
         PopulateContent(content, profile);
-        var spatial = SpatialFake.Create(world.Source.Geometry.Spatial[0].Sha256, releases);
+        var spatial = SpatialFake.Create(releases);
         var perception = PerceptionFake.Create();
         perception.Receipt = Receipt(new PerceptionPair((ulong)placement.EntityId, 1, 1, 1, PerceptionPairKind.Visible, 1));
         var engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases), perception.Service);

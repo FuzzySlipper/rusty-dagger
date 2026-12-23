@@ -89,7 +89,7 @@ public sealed class RoadGuardCombatTests
             DaggerfallSiteProfiles profiles = new([ExteriorProfile]);
             ContentFake content = new(_releases);
             PopulateContent(content, ExteriorProfile);
-            Spatial = SpatialFake.Create(ExteriorProfile.Geometry.Spatial[0].Sha256, _releases);
+            Spatial = SpatialFake.Create(_releases);
             Spatial.KeepPosition = true;
             WireStraightLineNavigation(Spatial);
             Perception = CreateAllVisiblePerception(playerWallOcclusionDistance: 20d);
@@ -105,7 +105,7 @@ public sealed class RoadGuardCombatTests
         {
             ContentFake content = new(_releases);
             PopulateContent(content, ExteriorProfile);
-            restoredSpatial = SpatialFake.Create(ExteriorProfile.Geometry.Spatial[0].Sha256, _releases);
+            restoredSpatial = SpatialFake.Create(_releases);
             restoredSpatial.KeepPosition = true;
             WireStraightLineNavigation(restoredSpatial);
             PerceptionFake perception = CreateAllVisiblePerception();

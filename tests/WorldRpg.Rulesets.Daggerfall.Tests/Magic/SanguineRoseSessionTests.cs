@@ -309,7 +309,7 @@ public sealed class SanguineRoseSessionTests
         private (EngineContextFake, SpatialFake, PerceptionFake, AppearanceFake) CreateEngine()
         {
             List<string> releases = []; ContentFake content = new(releases); PopulateContent(content, Inputs); PopulateContent(content, Castle);
-            var spatial = SpatialFake.Create(Inputs.Geometry.Spatial[0].Sha256, releases); spatial.KeepPosition = true;
+            var spatial = SpatialFake.Create(releases); spatial.KeepPosition = true;
             spatial.FloorHit = request => request.Direction.Y < 0f ? default(SpatialHit) with
             { Present = true, Point = new(request.Origin.X, 0, request.Origin.Z), Normal = Vector3.UnitY, Converged = true } : default;
             var perception = PerceptionFake.Create();

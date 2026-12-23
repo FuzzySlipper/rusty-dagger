@@ -27,7 +27,7 @@ public sealed class AssembledSiteSessionTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, start);
-        EngineContextFake engine = EngineContextFake.Create(content, SpatialFake.Create(start.Geometry.Spatial[0].Sha256, releases).Service, new AppearanceFake(releases));
+        EngineContextFake engine = EngineContextFake.Create(content, SpatialFake.Create(releases).Service, new AppearanceFake(releases));
 
         using IGameSession created = new DaggerfallRuleset(videosEnabled: false).CreateSession(new GameSessionContext(engine.Context, composition));
 
@@ -65,7 +65,7 @@ public sealed class AssembledSiteSessionTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, start);
-        EngineContextFake engine = EngineContextFake.Create(content, SpatialFake.Create(start.Geometry.Spatial[0].Sha256, releases).Service, new AppearanceFake(releases));
+        EngineContextFake engine = EngineContextFake.Create(content, SpatialFake.Create(releases).Service, new AppearanceFake(releases));
 
         using IGameSession created = new DaggerfallRuleset(videosEnabled: false).CreateSession(new GameSessionContext(engine.Context, composition));
         DaggerfallSession session = Assert.IsType<DaggerfallSession>(created);
@@ -112,7 +112,7 @@ public sealed class AssembledSiteSessionTests
         PopulateContent(content, source);
         PopulateContent(content, profiles.Require(interior));
         PopulateContent(content, profiles.Require(dungeon));
-        SpatialFake spatial = SpatialFake.Create(source.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         DaggerfallSessionComposition composition = new(definitions, source, DaggerfallTuning.Defaults) { Profiles = profiles };
 

@@ -168,7 +168,7 @@ public sealed class DaggerfallHouseholdsTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, profile);
-        SpatialFake spatial = SpatialFake.Create(profile.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases), PerceptionFake.Create().Service);
 
         using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, new(TestPayload.Definitions, profile, DaggerfallTuning.Defaults));
@@ -228,7 +228,7 @@ public sealed class DaggerfallHouseholdsTests
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, profile);
-        SpatialFake spatial = SpatialFake.Create(profile.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases), PerceptionFake.Create().Service);
 
         DaggerfallSessionComposition composition = new(TestPayload.Definitions, profile, DaggerfallTuning.Defaults);

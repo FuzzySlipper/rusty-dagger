@@ -430,7 +430,7 @@ public sealed class DaggerfallWeatherSessionTests
     {
         List<string> releases=[]; var content = new ContentFake(releases);
         foreach(var site in sites) PopulateContent(content,site);
-        var spatial = SpatialFake.Create(sites[0].Geometry.Spatial[0].Sha256,releases);
+        var spatial = SpatialFake.Create(releases);
         var appearance = new AppearanceFake(releases);
         return (EngineContextFake.Create(content,spatial.Service,appearance),spatial,appearance);
     }

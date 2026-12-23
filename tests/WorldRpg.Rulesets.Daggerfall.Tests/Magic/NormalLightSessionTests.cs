@@ -99,7 +99,7 @@ public sealed class NormalLightSessionTests
                 PopulateContent(content, Destination);
             }
             Graphics = new(releases) { RejectDisposeOfRetainedAppearance = true };
-            var engine = EngineContextFake.Create(content, SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases).Service, Graphics);
+            var engine = EngineContextFake.Create(content, SpatialFake.Create(releases).Service, Graphics);
             var composition = new DaggerfallSessionComposition(TestPayload.Definitions, inputs, DaggerfallTuning.Defaults);
             Session = save is null ? DaggerfallSession.StartNew(engine.Context, composition) : DaggerfallSession.Restore(engine.Context, composition, save);
             if (Destination is not null) Session.AdmitSiteProfiles(new([inputs, Destination]));

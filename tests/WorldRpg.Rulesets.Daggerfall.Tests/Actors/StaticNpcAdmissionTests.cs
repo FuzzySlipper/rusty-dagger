@@ -24,7 +24,7 @@ public sealed class StaticNpcAdmissionTests
             : ReadInputs(root), factionId: 5911);
         List<string> releases = [];
         ContentFake content = new(releases); PopulateContent(content, inputs);
-        var spatial = SpatialFake.Create(inputs.Geometry.Spatial[0].Sha256, releases);
+        var spatial = SpatialFake.Create(releases);
         var engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         using var session = DaggerfallSession.StartNew(engine.Context, new(TestPayload.Definitions, inputs, DaggerfallTuning.Defaults));
         var npc = Assert.Single(session.State.Npcs.All, npc => npc.Kind == DaggerfallNpcKind.Static);
@@ -52,7 +52,7 @@ public sealed class StaticNpcAdmissionTests
         ContentFake contentService = new(releases);
         PopulateContent(contentService, providerSite);
         PopulateContent(contentService, outside);
-        SpatialFake spatial = SpatialFake.Create(providerSite.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(contentService, spatial.Service, new AppearanceFake(releases));
         DaggerfallSiteProfiles profiles = new([providerSite, outside]);
         DaggerfallSessionComposition composition = new(definitions, providerSite, DaggerfallTuning.Defaults)
@@ -122,7 +122,7 @@ public sealed class StaticNpcAdmissionTests
         ContentFake contentService = new(releases);
         PopulateContent(contentService, outside);
         PopulateContent(contentService, providerSite);
-        SpatialFake spatial = SpatialFake.Create(outside.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         AppearanceFake appearance = new(releases);
         EngineContextFake engine = EngineContextFake.Create(contentService, spatial.Service, appearance);
         DaggerfallSiteProfiles profiles = new([outside, providerSite]);
@@ -163,7 +163,7 @@ public sealed class StaticNpcAdmissionTests
         ContentFake contentService = new(releases);
         PopulateContent(contentService, outside);
         PopulateContent(contentService, providerSite);
-        SpatialFake spatial = SpatialFake.Create(outside.Geometry.Spatial[0].Sha256, releases);
+        SpatialFake spatial = SpatialFake.Create(releases);
         AppearanceFake appearance = new(releases);
         EngineContextFake engine = EngineContextFake.Create(contentService, spatial.Service, appearance);
         DaggerfallSiteProfiles profiles = new([outside, providerSite]);
