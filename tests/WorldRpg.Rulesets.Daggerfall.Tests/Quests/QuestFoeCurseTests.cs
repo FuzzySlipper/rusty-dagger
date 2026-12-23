@@ -32,7 +32,7 @@ public sealed class QuestFoeCurseTests
         int blows = Batter(s, spectre, health, whole);
         Assert.InRange(blows, 1, 200);
         Assert.Single(s.State.Effects.Active, effect => effect.Definition.Key == Curse);
-        Assert.Contains(s.HudFrames.ReadActiveEffects(), row => row.Name == "Disease calirons curse");
+        Assert.Contains(s.HudFrames.ReadActiveEffects(), row => row.Name == "Caliron's Curse");
 
         // A cursed player is not cursed again by it, and still takes no harm.
         for (int blow = 0; blow < 20; blow++) Strike(s, spectre);

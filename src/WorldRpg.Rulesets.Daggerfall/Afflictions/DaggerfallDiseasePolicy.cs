@@ -251,6 +251,9 @@ internal static class DaggerfallDiseasePolicy
     internal static bool Afflicts(DaggerfallEffectLifecycle effects, long targetId, DaggerfallClassicDisease disease) =>
         effects.Active.Any(effect => effect.Context.Target.Value == checked((ulong)targetId) && effect.Definition.Key == Data[disease].Key);
 
+    /// <summary>The effect a disease acts as on whoever has it.</summary>
+    internal static string EffectKey(DaggerfallClassicDisease disease) => Data[disease].Key;
+
     /// <summary>Cures all currently compiled ordinary and staged transformation diseases on the named target.</summary>
     internal static int CureAllDiseases(DaggerfallEffectLifecycle effects, long targetId)
     {

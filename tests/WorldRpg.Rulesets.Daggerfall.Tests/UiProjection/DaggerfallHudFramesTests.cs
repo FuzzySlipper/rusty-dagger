@@ -34,8 +34,26 @@ public sealed class DaggerfallHudFramesTests
         Assert.Empty(Frames(stage).ReadActiveEffects());
     }
 
-    private static DaggerfallHudFrames Frames(SocietyStage stage) => new(null!, stage.Actors, new PresentationState("Ready", 5d), stage.Player,
-        null!, null!, null!, null!, null!, stage.Definitions, null!, null!, null!, null!, stage.Effects, null!, null!, null!, null!, null!,
+    [Fact]
+    public void Every_disease_is_listed_by_its_own_name()
+    {
+        using SocietyStage stage = new();
+        DaggerfallEffectLifecycle effects = new(stage.Actors, new DaggerfallEffectCatalog(
+            DaggerfallDiseasePolicy.Definitions(stage.Random.Service, () => 0, () => stage.Character.Career)));
+        foreach (DaggerfallClassicDisease disease in Enum.GetValues<DaggerfallClassicDisease>())
+            Assert.Equal(DaggerfallDiseaseAdmission.Started, DaggerfallDiseasePolicy.InflictDisease(effects, stage.Actors, stage.Random.Service, () => 0,
+                new($"test:{disease}", "test", null, stage.Actors.Player.DurableId, [disease], BypassSavingThrows: true, SparesNewcomers: false),
+                stage.Character.Career));
+
+        IReadOnlyList<DaggerfallActiveEffectView> rows = Frames(stage, effects).ReadActiveEffects();
+        Assert.Equal(["Blood Rot", "Brain Fever", "Caliron's Curse", "Cholera", "Chrondiasis", "Consumption", "Dementia", "Leprosy", "Plague",
+            "Red Death", "Stomach Rot", "Swamp Rot", "Typhoid Fever", "Witches' Pox", "Wizard Fever", "Wound Rot", "Yellow Fever"],
+            rows.Select(row => row.Name).Order(StringComparer.Ordinal));
+        Assert.All(rows, row => Assert.Equal((row.Name, $"{row.Name}. Active until removed."), (row.Spell, row.Detail)));
+    }
+
+    private static DaggerfallHudFrames Frames(SocietyStage stage, DaggerfallEffectLifecycle? effects = null) => new(null!, stage.Actors, new PresentationState("Ready", 5d), stage.Player,
+        null!, null!, null!, null!, null!, stage.Definitions, null!, null!, null!, null!, effects ?? stage.Effects, null!, null!, null!, null!, null!,
         null!, null!, null!, null!, null!, null!, null!, null!, null!, stage.Sites, item => $"item {item}", null, null!, stage.Law, null!,
         null!, null!, null!, null!, null!, null!, null, null!, null!, null!, () => null, () => false, () => false, deadzone: 0.25f, null!);
 }

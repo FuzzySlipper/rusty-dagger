@@ -18,7 +18,7 @@ internal sealed record DaggerfallActiveEffectView(string Id, string Name, string
 internal static class DaggerfallMagicPresentation
 {
     internal static IReadOnlyList<DaggerfallActiveEffectView> Read(DaggerfallEffectLifecycle effects, PlayerActorState player,
-        Func<ulong, string> itemName)
+        Func<ulong, string> itemName, IReadOnlyDictionary<string, string> diseaseNames)
     {
         if (player.IsDefeated) return [];
         List<DaggerfallActiveEffectView> rows = [];
@@ -30,7 +30,8 @@ internal static class DaggerfallMagicPresentation
             long? seconds = effect.Lifecycle.RemainingRounds is uint rounds ? checked((long)rounds * DaggerfallCalendar.SecondsPerMinute) : null;
             string remaining = seconds is long value ? DaggerfallCalendar.DescribeDuration(value) + " remaining" : "Active until removed";
             string? source = effect.Context.Item is { } item ? itemName(item.Value) : null;
-            string name = DaggerfallEffectCatalog.Label(effect.Definition.Key);
+            // A disease has a name of its own; a spell's effect is called what its key says.
+            string name = diseaseNames.GetValueOrDefault(effect.Definition.Key) ?? DaggerfallEffectCatalog.Label(effect.Definition.Key);
             string detail = $"{name}. {(source is null ? "" : $"From {source}. ")}{remaining}.";
             rows.Add(new(effect.Context.Instance.Value, name, effect.BundleName ?? name, source, seconds, remaining, detail));
         }

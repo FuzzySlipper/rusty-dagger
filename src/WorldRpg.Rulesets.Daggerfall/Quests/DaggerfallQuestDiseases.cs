@@ -22,6 +22,15 @@ internal sealed class DaggerfallQuestDiseases(DaggerfallDefinitions definitions,
         definitions.QuestSources.Tables.Diseases.Lookup.TryGetValue(name, out int id) && id >= 0 && id < QuestDiseases.Length
             ? QuestDiseases[id] : null;
 
+    /// <summary>
+    /// What the player calls each disease ("Caliron's Curse"), by the effect it acts as: the quest sources' disease
+    /// table is the one list of their names, which writes a space as an underscore. A disease's first row is its name
+    /// and any other an alias.
+    /// </summary>
+    internal static IReadOnlyDictionary<string, string> Names(DaggerfallDefinitions definitions) =>
+        definitions.QuestSources.Tables.Diseases.Rows.Where(row => row.Id >= 0 && row.Id < QuestDiseases.Length).DistinctBy(row => row.Id)
+            .ToDictionary(row => DaggerfallDiseasePolicy.EffectKey(QuestDiseases[row.Id]), row => row.Name.Replace('_', ' '), StringComparer.Ordinal);
+
     internal void Apply(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation)
     {
         string name = operation.Targets.Single();

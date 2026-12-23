@@ -60,6 +60,8 @@ internal sealed class DaggerfallHudFrames(DaggerfallHudProjection hud, ActorsSta
     DaggerfallSpeechBubbles? speechBubbles = null,
     FirstPersonCameraTuning? cameraTuning = null)
 {
+    private readonly IReadOnlyDictionary<string, string> _diseaseNames = DaggerfallQuestDiseases.Names(definitions);
+
     /// <summary>The device the player last pressed something on ("keyboard" or "controller"), so the HUD names its bindings for it.</summary>
     internal string InputDevice { get; private set; } = "keyboard";
 
@@ -122,7 +124,7 @@ internal sealed class DaggerfallHudFrames(DaggerfallHudProjection hud, ActorsSta
 
     /// <summary>The player's active effects as the HUD lists them.</summary>
     internal IReadOnlyList<DaggerfallActiveEffectView> ReadActiveEffects() =>
-        DaggerfallMagicPresentation.Read(effects, actors.Player, effectItemName);
+        DaggerfallMagicPresentation.Read(effects, actors.Player, effectItemName, _diseaseNames);
 
     /// <summary>
     /// Notes the device this update's input came from, when it carries one: a pad button or a stick moved past the
