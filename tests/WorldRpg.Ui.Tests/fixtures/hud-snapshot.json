@@ -270,6 +270,8 @@
     "invertVertical": true,
     "uiScale": null,
     "modesty": false,
+    "cameraMotion": 1,
+    "cameraMotionStep": 0.25,
     "groundCover": null,
     "lampShadows": {
       "lamps": "main",
