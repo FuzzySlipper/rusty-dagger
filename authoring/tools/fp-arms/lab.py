@@ -5,6 +5,7 @@ The first-person animation lab: the game's arms, weapons and holds in Asset Stud
   lab.py setup                               the FPS context and a weapon rig for every held item, in local/build/fp-arms/lab
   lab.py preview ITEM ACTION [--out PNG]     the game's view of an attack at its beats: idle, cocked, strike, held, back
   lab.py trace ITEM CLIP [--out SPEC]        a draft camera-space spec that follows a clip the arms already play
+  lab.py try [CLIP...]                       bakes them into the lab's arms, to preview and scrub at once
   lab.py bake [CLIP...]                      the lab's own clips onto the arms' skeleton
   lab.py merge CLIPS.glb                     puts them in place of the clips they are named after (build.sh runs it)
 
@@ -14,7 +15,9 @@ Ours are tracked in authoring/motion/fps. A spec that `trace` drafted from a bou
 in local/authoring/fp-lab, which Git ignores, until its keys are reworked into our own.
 
 A weapon key takes one thing the studio doesn't know: `forearm`, the way the arm runs from hand to elbow as
-[right, up, forward]. It decides how much sleeve the view shows. Without it the arm goes where a body's would.
+[right, up, forward], and `offForearm`, the same for a two-hander's other arm. They decide how much sleeve the view shows.
+Without them the arm goes where a body's would. The weapon keeps its line whatever they say: the Engine turns back a hand bent past
+its wrist's range, weapon and all, so the forearm gives way until the wrist is in it.
 
 The game's arms are drawn larger than life (`scale` in authoring/specs/fp-arms/arms.json), which no solver with a body behind it
 can reach through. So the lab holds everything at life size, weapon included. Shrunk about the eye it is the same picture,
@@ -43,6 +46,8 @@ ARMS = WORK / "staging/first-person"
 SPECS = (ROOT / "authoring/motion/fps", ROOT / "local/authoring/fp-lab")
 CONTEXT = ROOT / "authoring/motion/fps-context.json"
 STUDIO = Path(os.environ.get("ASSET_STUDIO") or ROOT.parent / "asset-studio") / "bin/studio"
+# The bought clips on the arms' skeleton at life size, before any of the lab's take their place: what a new clip starts from.
+CONVERTED = LAB / "converted.glb"
 # Which of the lab's grip recipes each family's handles are.
 RECIPES = {"dagger": "dagger", "sns": "sword", "longsword": "sword", "halberd": "staff"}
 TWO_HANDED = ("longsword", "halberd")
@@ -277,11 +282,12 @@ def turning(times, at, turns):
 
 
 def lines_of(keys, side, times, solved):
-    """The way a forearm runs, hand to elbow, at each time: a key's `forearm` [right, up, forward], or else the solve's."""
-    named = [k for k in keys if "forearm" in k]
-    if side != "r" or not named:
+    """The way a forearm runs, hand to elbow, at each time: a key's `forearm` [right, up, forward], or `offForearm` for the other hand, or else the solve's."""
+    field = "forearm" if side == "r" else "offForearm"
+    named = [k for k in keys if field in k]
+    if not named:
         return solved
-    ways = np.array([k["forearm"] for k in named], dtype=float) * np.array([-1, 1, 1])
+    ways = np.array([k[field] for k in named], dtype=float) * np.array([-1, 1, 1])
     found = np.stack([np.interp(times, [k["t"] for k in named], ways[:, i]) for i in range(3)], axis=1)
     return found / np.linalg.norm(found, axis=1, keepdims=True)
 
@@ -292,16 +298,113 @@ def swung(before, after):
     return glb.turn_of(q / np.linalg.norm(q, axis=1, keepdims=True))
 
 
+def dots(a, b):
+    return (a * b).sum(axis=1, keepdims=True)
+
+
+def unit(v):
+    return v / np.linalg.norm(v, axis=1, keepdims=True)
+
+
+def about(axis, radians):
+    """Turns about unit axes."""
+    half = np.reshape(radians, (-1, 1)) / 2
+    return glb.turn_of(np.hstack([np.sin(half) * axis, np.cos(half)]))
+
+
+def wrist_range(held):
+    """How far the Engine lets a wrist bend, in degrees: past it, the game turns the hand back and the weapon with it."""
+    return {"flexion": 70, "extension": 60, "radial": 20, "ulnar": 35, "roll": 90, "elbow": 30} | held["rig"].get("wrist", {})
+
+
+def hand_frame(wrist, index, middle, pinky, side):
+    """The Engine's axes for a hand, as columns: across it, along it, and out of its palm or back."""
+    y = unit(middle - wrist)
+    x = (index - pinky) if side == "l" else (pinky - index)
+    x = unit(x - y * dots(x, y))
+    return np.stack([x, y, np.cross(x, y)], axis=2)
+
+
+def bend_of(fore, frame, side):
+    """Flexion and ulnar bend in degrees between a forearm (elbow to wrist) and a hand."""
+    x, y, z = (np.swapaxes(frame, 1, 2) @ fore[..., None])[..., 0].T
+    return np.degrees(np.arctan2(z, y)), -np.degrees(np.arcsin(np.clip(x * (-1 if side == "l" else 1), -1, 1)))
+
+
+def in_reach(fore, frame, side, limits, spare=2):
+    """The forearm nearest the one asked for that the hand can keep its turn on."""
+    flexion, ulnar = bend_of(fore, frame, side)
+    f = np.radians(np.clip(flexion, spare - limits["extension"], limits["flexion"] - spare))
+    u = np.radians(np.clip(ulnar, spare - limits["radial"], limits["ulnar"] - spare))
+    return (frame @ np.stack([-np.sin(u) * (-1 if side == "l" else 1), np.cos(u) * np.cos(f), np.cos(u) * np.sin(f)], axis=1)[..., None])[..., 0]
+
+
+def roll_of(shoulder, elbow, wrist, frame, side):
+    """How far a hand is rolled about its forearm from its neutral turn, in degrees, as the Engine has it."""
+    sign = -1 if side == "l" else 1
+    along, fore = unit(wrist - shoulder), unit(wrist - elbow)
+    bend = elbow - shoulder
+    bend = unit(bend - along * dots(bend, along))
+    inside, thumb = -bend - fore * dots(-bend, fore), -sign * frame[:, :, 0]
+    thumb = thumb - fore * dots(thumb, fore)
+    return np.degrees(np.arctan2(dots(np.cross(inside, thumb), fore)[:, 0] * sign, dots(inside, thumb)[:, 0]))
+
+
+def turned_back(world, side, limits):
+    """How far the Engine turns a clip's hand back into its wrist's range at each time, in degrees, once the elbow has swung to help."""
+    at = lambda n: world[f"{n}_{side}"][:, :3, 3]
+    shoulder, elbow, wrist = at("upperarm"), at("lowerarm"), at("hand")
+    frame, along = hand_frame(wrist, at("index_01"), at("middle_01"), at("pinky_01"), side), unit(wrist - shoulder)
+    least = np.full(len(wrist), np.inf)
+    for swing in np.linspace(-limits["elbow"], limits["elbow"], 25):
+        moved = shoulder + (about(along, np.full(len(wrist), np.radians(swing))) @ (elbow - shoulder)[..., None])[..., 0]
+        flexion, ulnar = bend_of(unit(wrist - moved), frame, side)
+        past = lambda value, low, high: np.maximum(0, value - high) + np.maximum(0, -value - low)
+        roll = roll_of(shoulder, moved, wrist, frame, side)
+        least = np.minimum(least, np.sqrt(past(flexion, limits["extension"], limits["flexion"]) ** 2
+                                          + past(ulnar, limits["radial"], limits["ulnar"]) ** 2 + past(roll, limits["roll"], limits["roll"]) ** 2))
+    return least
+
+
+def write_clip(out, name, times, local, above, rest):
+    """One clip as a GLB of its own: each joint's matrices in its parent, on the arms' resting skeleton."""
+    doc, builder = {"asset": {"version": "2.0", "generator": "lab.py"}, "scene": 0}, glb.Builder()
+    order = list(local)
+    doc["nodes"] = [{"name": n, "translation": (rest[n] - (rest[above[n]] if above.get(n) in local else 0)).tolist()} for n in order]
+    for n in order:
+        if above.get(n) in local:
+            doc["nodes"][order.index(above[n])].setdefault("children", []).append(order.index(n))
+    doc["scenes"] = [{"nodes": [i for i, n in enumerate(order) if above.get(n) not in local]}]
+    inverse = np.tile(np.eye(4, dtype=np.float32), (len(order), 1, 1))
+    inverse[:, :3, 3] = [-rest[n] for n in order]
+    doc["skins"] = [{"joints": list(range(len(order))), "inverseBindMatrices": builder.add(inverse.transpose(0, 2, 1).reshape(-1, 16), "MAT4")}]
+    when, once = (builder.add(t.astype(np.float32), "SCALAR", bounds=True) for t in (times, times[:1]))
+    channels, samplers = [], []
+    for i, n in enumerate(order):
+        rows = np.array([glb.quaternion_of(m) for m in local[n][:, :3, :3]])
+        for k in range(1, len(rows)):
+            rows[k] *= 1 if rows[k] @ rows[k - 1] >= 0 else -1
+        for path, values, kind in (("rotation", rows, "VEC4"), ("translation", local[n][:, :3, 3], "VEC3")):
+            if path == "rotation" or np.abs(values - doc["nodes"][i]["translation"]).max() > 1e-5:
+                # What never moves needs one key.
+                still = np.abs(values - values[0]).max() < 1e-5
+                samplers.append({"input": once if still else when, "output": builder.add((values[:1] if still else values).astype(np.float32), kind), "interpolation": "LINEAR"})
+                channels.append({"sampler": len(samplers) - 1, "target": {"node": i, "path": path}})
+    doc["animations"] = [{"name": name, "channels": channels, "samplers": samplers}]
+    doc["bufferViews"], doc["accessors"] = builder.views, builder.accessors
+    glb.write(out, doc, builder.blob)
+
+
 def settle(baked, spec):
     """
     Turns the studio's solve into a clip for arms with no body: the shoulder slides, out of view, so the item meets every
     key exactly; a second hand stays on its handle and the fingers hold as the family's idle has them; and what the spec
     doesn't drive goes on with the idle.
-    Returns the furthest a shoulder slid, in metres.
+    Returns the furthest a shoulder slid, in metres, and the furthest a forearm gave way for the wrist, in degrees.
     """
     held, item, name = definition(), str(spec["heldItem"]), spec["name"]
     family = held["items"][item]["family"]
-    source, arms = glb.Clips(baked), glb.Clips(LAB / "arms/male-leather.glb")
+    source, arms = glb.Clips(baked), glb.Clips(CONVERTED)
     clip, idle = next(iter(source.clips)), held["families"][family]["idle"]["clip"]
     length = source.length(clip)
     times = np.linspace(0, length, round(length * 60) + 1)
@@ -338,11 +441,16 @@ def settle(baked, spec):
         off = np.linalg.inv(world["hand_r"][0]) @ world["hand_l"][0]
         wrists["l"] = (hand @ off[:3, :3], wrists["r"][1] + hand @ off[:3, 3])
 
-    placed, placed_turns, slid = dict(world), {}, 0
+    placed, placed_turns, slid, gave, limits = dict(world), {}, 0, 0, wrist_range(held)
     for side, (turn, wrist) in wrists.items():
         line = solved_at(f"lowerarm_{side}") - solved_at(f"hand_{side}")
         line /= np.linalg.norm(line, axis=1, keepdims=True)
-        swing_by = swung(line, lines_of(layer["keys"], side, times, line))
+        frame = turn @ hand_frame(*(rest[f"{n}_{side}"][None] for n in ("hand", "index_01", "middle_01", "pinky_01")), side)
+        asked = lines_of(layer["keys"], side, times, line)
+        # The weapon keeps its line, and the forearm gives way to what the wrist can do.
+        kept = -in_reach(-asked, frame, side, limits)
+        gave = max(gave, np.degrees(np.arccos(np.clip(dots(asked, kept), -1, 1))).max())
+        swing_by = swung(line, kept)
         placed_turns[f"lowerarm_{side}"] = swing_by @ turns[f"lowerarm_{side}"]
         # The upper arm runs from the elbow back toward the idle's shoulder, so its cut end stays behind the eye.
         reach = solved_at(f"lowerarm_{side}") - solved_at(f"upperarm_{side}")
@@ -371,29 +479,8 @@ def settle(baked, spec):
             placed[joint] = m
             local[joint] = np.linalg.inv(placed[above[joint]]) @ m
 
-    doc, builder = {"asset": {"version": "2.0", "generator": "lab.py"}, "scene": 0}, glb.Builder()
-    order = list(local)
-    doc["nodes"] = [{"name": n, "translation": (rest[n] - (rest[above[n]] if above.get(n) in local else 0)).tolist()} for n in order]
-    for n in order:
-        if above.get(n) in local:
-            doc["nodes"][order.index(above[n])].setdefault("children", []).append(order.index(n))
-    doc["scenes"] = [{"nodes": [i for i, n in enumerate(order) if above.get(n) not in local]}]
-    inverse = np.tile(np.eye(4, dtype=np.float32), (len(order), 1, 1))
-    inverse[:, :3, 3] = [-rest[n] for n in order]
-    doc["skins"] = [{"joints": list(range(len(order))), "inverseBindMatrices": builder.add(inverse.transpose(0, 2, 1).reshape(-1, 16), "MAT4")}]
-    when, channels, samplers = builder.add(times.astype(np.float32), "SCALAR", bounds=True), [], []
-    for i, n in enumerate(order):
-        rows = np.array([glb.quaternion_of(m) for m in local[n][:, :3, :3]])
-        for k in range(1, len(rows)):
-            rows[k] *= 1 if rows[k] @ rows[k - 1] >= 0 else -1
-        for path, values, kind in (("rotation", rows, "VEC4"), ("translation", local[n][:, :3, 3], "VEC3")):
-            if path == "rotation" or np.abs(values - doc["nodes"][i]["translation"]).max() > 1e-5:
-                samplers.append({"input": when, "output": builder.add(values.astype(np.float32), kind), "interpolation": "LINEAR"})
-                channels.append({"sampler": len(samplers) - 1, "target": {"node": i, "path": path}})
-    doc["animations"] = [{"name": name, "channels": channels, "samplers": samplers}]
-    doc["bufferViews"], doc["accessors"] = builder.views, builder.accessors
-    glb.write(baked, doc, builder.blob)
-    return float(slid)
+    write_clip(baked, name, times, local, above, rest)
+    return float(slid), float(gave)
 
 
 def bake(names, out):
@@ -411,53 +498,111 @@ def bake(names, out):
                         "--prop", ART / look_of(definition(), item)[1], "--weapon-rig", LAB / f"rigs/{item}.weapon-rig.json", "--skeleton-only", "--no-diagnostics", "--out", done)
         if not report.get("ok", True):
             raise SystemExit(f"{name}: {json.dumps(report)[:1500]}")
-        slid = settle(done, spec)
-        print(f"{name}: shoulder slides up to {slid * 100:.0f} cm")
+        slid, gave = settle(done, spec)
+        print(f"{name}: shoulder slides up to {slid * 100:.0f} cm, forearm gives way up to {gave:.0f}° for the wrist")
         return name, done
 
     with ThreadPoolExecutor(4) as pool:
         return dict(pool.map(one, names or list(found)))
 
 
+def smooth(share):
+    share = np.clip(share, 0, 1)
+    return share * share * (3 - 2 * share)
+
+
+def follow(baked, out):
+    """
+    Carries the clips the lab hasn't made onto the idles it has: a kick, a spell or a guard starts and ends with the
+    weapon where the new idle holds it. Each arm joint moves by what the idle moved it, all through a clip that rests the
+    weapon, and fading out as a guard is raised. Returns the clips it changed.
+    """
+    held, pack, done = definition(), glb.Clips(CONVERTED), {}
+    above = {pack.names[c]: pack.names[p] for c, p in pack.parent.items()}
+    rest = {n: m[0][:3, 3] for n, m in pack.world(None, [0]).items()}
+    for name, family in held["families"].items():
+        idle = family.get("idle", {}).get("clip")
+        if idle not in baked:
+            continue
+        old, new = pack.world(idle, [0]), glb.Clips(baked[idle]).world(idle, [0])
+        always, both, guard = lambda s, t: np.ones(len(s)), "rl" if name in TWO_HANDED else "r", family.get("guard") or {}
+        jobs = [(strike["clip"], always, always if action != "cast" else lambda s, t: 1 - smooth(np.minimum(t, t[-1] - t) / .15))
+                for action, strike in family["strikes"].items() if action in ("kick", "cast")]
+        jobs += [(guard[k]["clip"], share, share) for k, share in (("raise", lambda s, t: 1 - smooth(s)), ("lower", lambda s, t: smooth(s))) if k in guard]
+        if held["shield"]["family"] == name:
+            jobs += [(g["clip"], always, always) for g in held["shield"]["guard"].values()]
+        for clip, right, left in jobs:
+            if clip in baked or clip in done:
+                continue
+            times = np.linspace(0, pack.length(clip), round(pack.length(clip) * 60) + 1)
+            world = pack.world(clip, times)
+            local = {n: np.linalg.inv(world[above[n]]) @ world[n] if n in above else world[n] for n in world if n in rest and n in new}
+            moved = {}
+            for side in both:
+                share = (right if side == "r" else left)(times / times[-1], times)
+                for joint in (f"{j}_{side}" for j in ("upperarm", "lowerarm", "lowerarm_twist_01", "lowerarm_twist_02", "hand")):
+                    q = glb.quaternion_of(new[joint][0, :3, :3] @ old[joint][0, :3, :3].T)
+                    half = np.arccos(np.clip(q[3], -1, 1)) * share
+                    way = q[:3] / max(np.linalg.norm(q[:3]), 1e-9)
+                    m = world[joint].copy()
+                    m[:, :3, :3] = glb.turn_of(np.hstack([np.sin(half)[:, None] * way, np.cos(half)[:, None]])) @ m[:, :3, :3]
+                    m[:, :3, 3] += share[:, None] * (new[joint][0, :3, 3] - old[joint][0, :3, 3])
+                    moved[joint] = m
+            for joint, m in moved.items():
+                local[joint] = np.linalg.inv(moved.get(above[joint], world[above[joint]])) @ m
+            done[clip] = out / f"{clip}.glb"
+            write_clip(done[clip], clip, times, local, above, rest)
+    return done
+
+
+def put(pack_path, made):
+    """Puts clips, each a GLB of its own, in place of the clips of their names in a pack or a set of arms."""
+    pack = glb.Clips(pack_path)
+    builder = glb.Builder()
+    builder.blob, builder.views, builder.accessors = bytearray(pack.blob), pack.doc["bufferViews"], pack.doc["accessors"]
+    for animation in pack.doc["animations"]:
+        if animation["name"] not in made:
+            continue
+        source, copied = glb.Clips(made[animation["name"]]), {}
+        clip = next(iter(source.clips.values()))
+
+        def copy(index):
+            if index not in copied:
+                kind = source.doc["accessors"][index]["type"]
+                copied[index] = builder.add(glb.values(source.doc, source.blob, index).astype(np.float32), kind, bounds=kind == "SCALAR")
+            return copied[index]
+
+        channels = [c for c in clip["channels"] if source.names[c["target"]["node"]] in pack.names]
+        animation["channels"] = [{"sampler": i, "target": {"node": pack.names.index(source.names[c["target"]["node"]]), "path": c["target"]["path"]}} for i, c in enumerate(channels)]
+        animation["samplers"] = [{"input": copy(clip["samplers"][c["sampler"]]["input"]), "output": copy(clip["samplers"][c["sampler"]]["output"]), "interpolation": "LINEAR"} for c in channels]
+    glb.write(pack_path, pack.doc, builder.blob)
+
+
 def merge(clips_path):
     """Puts the lab's clips into the arms' clip pack under the names the definition plays."""
     names = list(specs())
+    glb.resized(clips_path, CONVERTED, 1 / larger(), Skeleton(WORK / "skeleton.glb").eye)
     if not names:
         return print("no lab clips: every clip is the converted one")
     setup()
+    strangers = [n for n in names if n not in glb.Clips(clips_path).clips]
+    if strangers:
+        raise SystemExit(f"the held definition plays no {', '.join(strangers)}")
     with tempfile.TemporaryDirectory() as td:
         baked = bake(names, Path(td))
-        eye = Skeleton(WORK / "skeleton.glb").eye
-        for path in baked.values():
-            glb.resized(path, path, larger(), eye)
-        pack = glb.Clips(clips_path)
-        strangers = [n for n in names if n not in pack.clips]
-        if strangers:
-            raise SystemExit(f"the held definition plays no {', '.join(strangers)}")
-        doc, builder, copied = pack.doc, glb.Builder(), {}
+        followed = follow(baked, Path(td))
+        for path in (made := baked | followed).values():
+            glb.resized(path, path, larger(), Skeleton(WORK / "skeleton.glb").eye)
+        put(clips_path, made)
+    print(f"lab clips: {', '.join(names)}" + (f"\nfollowing their idles: {', '.join(followed)}" if followed else ""))
 
-        def copy(source, index, tag):
-            if (tag, index) not in copied:
-                accessor = source.doc["accessors"][index]
-                copied[tag, index] = builder.add(glb.values(source.doc, source.blob, index).astype(np.float32), accessor["type"], bounds=accessor["type"] == "SCALAR")
-            return copied[tag, index]
 
-        animations = []
-        for name, clip in pack.clips.items():
-            source = glb.Clips(baked[name]) if name in baked else pack
-            clip = next(iter(source.clips.values())) if name in baked else clip
-            tag = name if name in baked else ""
-            channels = [c for c in clip["channels"] if source.names[c["target"]["node"]] in pack.names]
-            animations.append({"name": name, "channels": [{"sampler": i, "target": {"node": pack.names.index(source.names[c["target"]["node"]]), "path": c["target"]["path"]}} for i, c in enumerate(channels)],
-                               "samplers": [{"input": copy(source, clip["samplers"][c["sampler"]]["input"], tag), "output": copy(source, clip["samplers"][c["sampler"]]["output"], tag),
-                                             "interpolation": "LINEAR"} for c in channels]})
-        for skin in doc.get("skins", []):
-            if "inverseBindMatrices" in skin:
-                skin["inverseBindMatrices"] = copy(pack, skin["inverseBindMatrices"], "")
-        doc.pop("meshes", None)
-        doc["animations"], doc["bufferViews"], doc["accessors"] = animations, builder.views, builder.accessors
-        glb.write(clips_path, doc, builder.blob)
-    print(f"lab clips: {', '.join(names)}")
+def attempt(names):
+    """Bakes specs straight into the lab's own arms, for `preview` and the FPS Lab tab, in seconds and with no build."""
+    out = LAB / "baked"
+    out.mkdir(parents=True, exist_ok=True)
+    baked = bake(names, out)
+    put(LAB / "arms/male-leather.glb", baked | follow(baked, out))
 
 
 def main():
@@ -476,8 +621,10 @@ def main():
     make = commands.add_parser("bake")
     make.add_argument("clips", nargs="*")
     make.add_argument("--out", type=Path, default=LAB / "baked")
-    put = commands.add_parser("merge")
-    put.add_argument("pack", type=Path)
+    quick = commands.add_parser("try")
+    quick.add_argument("clips", nargs="*")
+    into = commands.add_parser("merge")
+    into.add_argument("pack", type=Path)
     args = parser.parse_args()
     if args.command == "setup":
         setup()
@@ -485,6 +632,8 @@ def main():
         preview(args.item, args.action, args.out or LAB / f"previews/{args.item}-{args.action}.png", args.arms)
     elif args.command == "trace":
         trace(args.item, args.clip, args.out)
+    elif args.command == "try":
+        attempt(args.clips)
     elif args.command == "bake":
         args.out.mkdir(parents=True, exist_ok=True)
         for name, path in bake(args.clips, args.out).items():

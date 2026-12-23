@@ -1,0 +1,37 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "fpp_sns_attackheavyu_end",
+ "name": "FPP_sns_AttackHeavyU_End",
+ "heldItem": "120",
+ "description": "The heavy blow: over the top and down through the middle, left low",
+ "fps": 60,
+ "duration": 0.8,
+ "loop": false,
+ "stance": "relaxed",
+ "marks": {
+  "start": 0,
+  "strike": 0.2,
+  "recover": 0.35,
+  "end": 0.8
+ },
+ "layers": [
+  {
+   "weaponIk": "R",
+   "curve": "eased",
+   "mode": "set",
+   "leadWith": "cuttingEdge",
+   "elbowDrop": 0.5,
+   "label": "The heavy blow",
+   "keys": [
+    {"t": 0, "pos": [73, 9, 0.35], "aim": [152, 39], "edgeDir": [-0.2, 0.6, 0.3], "forearm": [-0.6, -0.45, 0.66], "ease": "inOut"},
+    {"t": 0.13, "pos": [32, 8, 0.48], "aim": [60, 80], "edgeDir": [-0.1, -0.4, 0.9], "forearm": [0.3, -0.85, -0.3], "ease": "in"},
+    {"t": 0.2, "pos": [8, -12, 0.52], "aim": [-4, 20], "edgeDir": [-0.2, -1, 0.2], "forearm": [0.4, -0.65, -0.65], "ease": "in"},
+    {"t": 0.235, "pos": [2, -25, 0.47], "aim": [-50, -4], "edgeDir": [-0.1, -0.8, -0.5], "forearm": [0.5, -0.45, -0.75], "ease": "linear"},
+    {"t": 0.45, "pos": [-3, -29, 0.46], "aim": [-60, -11], "edgeDir": [-0.1, -0.8, -0.5], "forearm": [0.5, -0.45, -0.75], "ease": "out"},
+    {"t": 0.62, "pos": [16, -38, 0.5], "aim": [-42, 30], "edgeDir": [-0.45, -0.3, 0.7], "forearm": [0.35, -0.6, -0.7], "ease": "inOut"},
+    {"t": 0.8, "pos": [32, -32, 0.5], "aim": [-14, 56], "edgeDir": [-0.5, 0, 0.85], "forearm": [0.25, -0.6, -0.76], "ease": "inOut"}
+   ]
+  }
+ ]
+}

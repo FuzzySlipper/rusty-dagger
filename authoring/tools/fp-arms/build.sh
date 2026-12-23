@@ -38,6 +38,8 @@ python3 $tools/lab.py merge $work/arms-clips.glb
 python3 $tools/arms.py build $work/skeleton.glb $work/arms-clips.glb "$stage/first-person" & sets=$!
 python3 $tools/arms.py claws $work/skeleton.glb $work/arms-clips.glb "$stage/first-person" $work/claws & beasts=$!
 wait $sets; wait $beasts
+# The lab shows the arms just made.
+python3 $tools/lab.py setup
 
 python3 - "$stage/first-person" <<'PY'
 import hashlib, json, pathlib, sys

@@ -423,9 +423,9 @@
       },
       "long-blade": {
         "fast": {
-          "windup": 0.25,
+          "windup": 0.3,
           "commit": 0.15,
-          "recovery": 0.33
+          "recovery": 0.4
         },
         "powerChargeSeconds": 0.7,
         "powerRelease": {
@@ -437,9 +437,9 @@
       },
       "axe": {
         "fast": {
-          "windup": 0.3,
+          "windup": 0.35,
           "commit": 0.15,
-          "recovery": 0.35
+          "recovery": 0.43
         },
         "powerChargeSeconds": 0.8,
         "powerRelease": {
@@ -451,9 +451,9 @@
       },
       "blunt-weapon": {
         "fast": {
-          "windup": 0.32,
+          "windup": 0.37,
           "commit": 0.15,
-          "recovery": 0.38
+          "recovery": 0.46
         },
         "powerChargeSeconds": 0.85,
         "powerRelease": {

@@ -98,6 +98,13 @@
       0.0818,
       -0.0364
     ],
+    "wrist": {
+      "flexion": 80,
+      "extension": 75,
+      "radial": 35,
+      "ulnar": 50,
+      "roll": 180
+    },
     "grip": {
       "main": {
         "fingers": [
@@ -439,12 +446,12 @@
       "twoHanded": true,
       "idle": {
         "clip": "FPP_Longs_Idle",
-        "seconds": 4.4333,
+        "seconds": 4.6,
         "frameSeconds": 0.1
       },
       "powerHold": {
         "clip": "FPP_Longs_AttackHeavy_D_Idle",
-        "seconds": 4.4333
+        "seconds": 2.6
       },
       "leftHand": [
         "cast"
@@ -478,9 +485,9 @@
           "clip": "FPP_Longs_Attack_R",
           "marks": {
             "start": 0,
-            "strike": 0.165,
-            "recover": 0.366,
-            "end": 0.835
+            "strike": 0.353,
+            "recover": 0.529,
+            "end": 1
           },
           "fade": 0.1
         },
@@ -488,9 +495,9 @@
           "clip": "FPP_Longs_Attack_L",
           "marks": {
             "start": 0,
-            "strike": 0.196,
-            "recover": 0.406,
-            "end": 0.897
+            "strike": 0.353,
+            "recover": 0.529,
+            "end": 1
           },
           "fade": 0.1
         },
@@ -498,9 +505,9 @@
           "clip": "FPP_Longs_Attack_D",
           "marks": {
             "start": 0,
-            "strike": 0.155,
-            "recover": 0.378,
-            "end": 0.897
+            "strike": 0.353,
+            "recover": 0.529,
+            "end": 1
           },
           "fade": 0.1
         },
@@ -508,9 +515,9 @@
           "clip": "FPP_Longs_Attack_F",
           "marks": {
             "start": 0,
-            "strike": 0.165,
-            "recover": 0.359,
-            "end": 0.812
+            "strike": 0.353,
+            "recover": 0.529,
+            "end": 1
           },
           "fade": 0.1
         },
@@ -518,7 +525,7 @@
           "clip": "FPP_Longs_AttackHeavy_D_Start",
           "marks": {
             "start": 0,
-            "strike": 0.953,
+            "strike": 1,
             "recover": 1,
             "end": 1
           },
@@ -528,9 +535,9 @@
           "clip": "FPP_Longs_AttackHeavy_D_End",
           "marks": {
             "start": 0,
-            "strike": 0.121,
-            "recover": 0.364,
-            "end": 0.931
+            "strike": 0.25,
+            "recover": 0.437,
+            "end": 1
           },
           "fade": 0.1
         },
@@ -570,12 +577,12 @@
       },
       "idle": {
         "clip": "FPP_sns_Idle",
-        "seconds": 4.6333,
+        "seconds": 4,
         "frameSeconds": 0.1
       },
       "powerHold": {
         "clip": "FPP_sns_AttackHeavyU_Loop",
-        "seconds": 4.6333
+        "seconds": 2.4
       },
       "leftHand": [
         "cast"
@@ -609,9 +616,9 @@
           "clip": "FPP_sns_Attack_RD",
           "marks": {
             "start": 0,
-            "strike": 0.167,
-            "recover": 0.377,
-            "end": 0.867
+            "strike": 0.353,
+            "recover": 0.529,
+            "end": 1
           },
           "fade": 0.1
         },
@@ -619,9 +626,9 @@
           "clip": "FPP_sns_Attack_LU",
           "marks": {
             "start": 0,
-            "strike": 0.233,
-            "recover": 0.45,
-            "end": 0.956
+            "strike": 0.353,
+            "recover": 0.529,
+            "end": 1
           },
           "fade": 0.1
         },
@@ -629,9 +636,9 @@
           "clip": "FPP_sns_Attack_RU",
           "marks": {
             "start": 0,
-            "strike": 0.244,
-            "recover": 0.438,
-            "end": 0.889
+            "strike": 0.353,
+            "recover": 0.529,
+            "end": 1
           },
           "fade": 0.1
         },
@@ -639,9 +646,9 @@
           "clip": "FPP_sns_Attack_F",
           "marks": {
             "start": 0,
-            "strike": 0.187,
-            "recover": 0.383,
-            "end": 0.84
+            "strike": 0.353,
+            "recover": 0.529,
+            "end": 1
           },
           "fade": 0.1
         },
@@ -649,7 +656,7 @@
           "clip": "FPP_sns_AttackHeavyU_Start",
           "marks": {
             "start": 0,
-            "strike": 0.757,
+            "strike": 1,
             "recover": 1,
             "end": 1
           },
@@ -659,9 +666,9 @@
           "clip": "FPP_sns_AttackHeavyU_End",
           "marks": {
             "start": 0,
-            "strike": 0.149,
-            "recover": 0.375,
-            "end": 0.904
+            "strike": 0.25,
+            "recover": 0.437,
+            "end": 1
           },
           "fade": 0.1
         },
@@ -1354,7 +1361,8 @@
     },
     "114": {
       "family": "dagger",
-      "model": "first-person/weapons/tanto.glb"
+      "model": "first-person/weapons/tanto.glb",
+      "grip": [0, 0, -0.026]
     },
     "115": {
       "family": "halberd",
@@ -1362,35 +1370,43 @@
     },
     "116": {
       "family": "sns",
-      "model": "first-person/weapons/shortsword.glb"
+      "model": "first-person/weapons/shortsword.glb",
+      "grip": [0.0029, 0.0012, -0.04]
     },
     "117": {
       "family": "sns",
-      "model": "first-person/weapons/wakizashi.glb"
+      "model": "first-person/weapons/wakizashi.glb",
+      "grip": [0.0029, 0.0012, -0.071]
     },
     "118": {
       "family": "sns",
-      "model": "first-person/weapons/broadsword.glb"
+      "model": "first-person/weapons/broadsword.glb",
+      "grip": [0.0029, 0.0012, -0.012]
     },
     "119": {
       "family": "sns",
-      "model": "first-person/weapons/saber.glb"
+      "model": "first-person/weapons/saber.glb",
+      "grip": [0.0029, 0.0012, -0.036]
     },
     "120": {
       "family": "sns",
-      "model": "first-person/weapons/longsword.glb"
+      "model": "first-person/weapons/longsword.glb",
+      "grip": [0.0029, 0.0012, -0.042]
     },
     "121": {
       "family": "sns",
-      "model": "first-person/weapons/katana.glb"
+      "model": "first-person/weapons/katana.glb",
+      "grip": [0.0029, 0.0012, -0.092]
     },
     "122": {
       "family": "longsword",
-      "model": "first-person/weapons/claymore.glb"
+      "model": "first-person/weapons/claymore.glb",
+      "grip": [0.0035, 0.0158, -0.075]
     },
     "123": {
       "family": "longsword",
-      "model": "first-person/weapons/dai-katana.glb"
+      "model": "first-person/weapons/dai-katana.glb",
+      "grip": [0.0035, 0.0158, -0.105]
     },
     "124": {
       "family": "sns",
@@ -1399,6 +1415,7 @@
     "125": {
       "family": "longsword",
       "model": "first-person/weapons/flail.glb",
+      "grip": [0.0035, 0.0158, -0.048],
       "chain": {
         "handle": "handle",
         "links": ["link0", "link1", "link2", "link3", "link4"],
@@ -1420,15 +1437,18 @@
       },
     "126": {
       "family": "longsword",
-      "model": "first-person/weapons/warhammer.glb"
+      "model": "first-person/weapons/warhammer.glb",
+      "grip": [0.0035, 0.0158, -0.118]
     },
     "127": {
       "family": "sns",
-      "model": "first-person/weapons/battle-axe.glb"
+      "model": "first-person/weapons/battle-axe.glb",
+      "grip": [0.0029, 0.0012, -0.069]
     },
     "128": {
       "family": "longsword",
-      "model": "first-person/weapons/war-axe.glb"
+      "model": "first-person/weapons/war-axe.glb",
+      "grip": [0.0035, 0.0158, -0.178]
     },
     "288": {
       "family": "sns",

@@ -1,0 +1,37 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "fpp_sns_attack_f",
+ "name": "FPP_sns_Attack_F",
+ "heldItem": "120",
+ "description": "Thrust: drawn back beside the ribs, then sent out at full reach",
+ "fps": 60,
+ "duration": 0.85,
+ "loop": false,
+ "stance": "relaxed",
+ "marks": {
+  "start": 0,
+  "strike": 0.3,
+  "recover": 0.45,
+  "end": 0.85
+ },
+ "layers": [
+  {
+   "weaponIk": "R",
+   "curve": "eased",
+   "mode": "set",
+   "leadWith": "cuttingEdge",
+   "elbowDrop": 0.5,
+   "label": "Thrust",
+   "keys": [
+    {"t": 0, "pos": [32, -32, 0.5], "aim": [-14, 56], "edgeDir": [-0.5, 0, 0.85], "forearm": [0.25, -0.6, -0.76], "ease": "inOut"},
+    {"t": 0.17, "pos": [42, -34, 0.34], "aim": [-14, 12], "edgeDir": [0, -1, 0.1], "forearm": [0.2, -0.5, -0.85], "ease": "out"},
+    {"t": 0.24, "pos": [44, -34, 0.31], "aim": [-15, 12], "edgeDir": [0, -1, 0.1], "forearm": [0.2, -0.5, -0.85], "ease": "inOut"},
+    {"t": 0.3, "pos": [13, -21, 0.5], "aim": [-14, 15], "edgeDir": [0, -1, 0.1], "forearm": [0.3, -0.45, -0.85], "ease": "in"},
+    {"t": 0.48, "pos": [14, -22, 0.49], "aim": [-15, 16], "edgeDir": [0, -1, 0.1], "forearm": [0.3, -0.45, -0.85], "ease": "out"},
+    {"t": 0.66, "pos": [27, -33, 0.5], "aim": [-14, 38], "edgeDir": [-0.4, -0.4, 0.7], "forearm": [0.25, -0.6, -0.76], "ease": "inOut"},
+    {"t": 0.85, "pos": [32, -32, 0.5], "aim": [-14, 56], "edgeDir": [-0.5, 0, 0.85], "forearm": [0.25, -0.6, -0.76], "ease": "inOut"}
+   ]
+  }
+ ]
+}

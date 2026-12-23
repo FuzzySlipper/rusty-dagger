@@ -1,0 +1,35 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "fpp_longs_attackheavy_d_start",
+ "name": "FPP_Longs_AttackHeavy_D_Start",
+ "heldItem": "122",
+ "description": "The great blow's wind-up: the sword goes back over the shoulder, out of sight, behind the arms",
+ "fps": 60,
+ "duration": 0.7,
+ "loop": false,
+ "stance": "relaxed",
+ "marks": {
+  "start": 0,
+  "strike": 0.7,
+  "recover": 0.7,
+  "end": 0.7
+ },
+ "layers": [
+  {
+   "weaponIk": "R",
+   "curve": "eased",
+   "mode": "set",
+   "leadWith": "cuttingEdge",
+   "elbowDrop": 0.5,
+   "lockOffHand": true,
+   "label": "The great blow's wind-up",
+   "keys": [
+    {"t": 0, "pos": [18, -36, 0.52], "aim": [-18, 54], "edgeDir": [-0.5, 0, 0.85], "forearm": [0.3, -0.55, -0.78], "ease": "inOut", "offForearm": [-0.5, -0.7, -0.5]},
+    {"t": 0.3, "pos": [32, -10, 0.44], "aim": [66, 62], "edgeDir": [-0.1, -0.2, 1], "forearm": [0.35, -0.8, -0.4], "offForearm": [-0.55, -0.8, -0.2], "ease": "inOut"},
+    {"t": 0.52, "pos": [72, 4, 0.36], "aim": [150, 40], "edgeDir": [-0.2, 0.6, 0.3], "forearm": [-0.6, -0.45, 0.66], "offForearm": [-0.35, -0.8, 0.45], "ease": "out"},
+    {"t": 0.7, "pos": [73, 5, 0.35], "aim": [152, 39], "edgeDir": [-0.2, 0.6, 0.3], "forearm": [-0.6, -0.45, 0.66], "offForearm": [-0.35, -0.8, 0.45], "ease": "inOut"}
+   ]
+  }
+ ]
+}

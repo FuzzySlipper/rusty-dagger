@@ -143,8 +143,9 @@ def resized(source, out, size, about):
     """Writes a skinned GLB and its clips at `size` times their size, grown about a point."""
     doc, blob = read(source)
     about = np.asarray(about, dtype=np.float64)
-    parent = {c for n in doc["nodes"] for c in n.get("children", [])}
     joints = {j for skin in doc.get("skins", []) for j in skin["joints"]}
+    # A joint under a plain node (an armature) is as much a root as one under nothing.
+    parent = {c for j in joints for c in doc["nodes"][j].get("children", [])}
     move = lambda rows, root: (rows - about) * size + about if root else rows * size
     placed, binds, moved = set(), set(), {}
     for mesh in doc.get("meshes", []):

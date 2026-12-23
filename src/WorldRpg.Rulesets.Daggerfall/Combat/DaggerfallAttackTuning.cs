@@ -145,9 +145,9 @@ internal sealed record DaggerfallAttackTuning(
         new Dictionary<string, DaggerfallWeaponClassAttacks>(StringComparer.Ordinal)
         {
             [DaggerfallSkills.ShortBlade] = ShortBlade,
-            [DaggerfallSkills.LongBlade] = new(new(.25d, .15d, .33d), .7d, new(.2d, .15d, .4d), 2.3f),
-            [DaggerfallSkills.Axe] = new(new(.3d, .15d, .35d), .8d, new(.22d, .15d, .45d), 2.2f),
-            [DaggerfallSkills.BluntWeapon] = new(new(.32d, .15d, .38d), .85d, new(.25d, .15d, .45d), 2.2f),
+            [DaggerfallSkills.LongBlade] = new(new(.3d, .15d, .4d), .7d, new(.2d, .15d, .4d), 2.3f),
+            [DaggerfallSkills.Axe] = new(new(.35d, .15d, .43d), .8d, new(.22d, .15d, .45d), 2.2f),
+            [DaggerfallSkills.BluntWeapon] = new(new(.37d, .15d, .46d), .85d, new(.25d, .15d, .45d), 2.2f),
             [DaggerfallSkills.HandToHand] = new(new(.15d, .1d, .2d), .4d, new(.12d, .1d, .3d), 1.6f),
         },
         new Dictionary<string, DaggerfallAttackPath>(StringComparer.Ordinal)

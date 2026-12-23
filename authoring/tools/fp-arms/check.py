@@ -8,6 +8,9 @@ What it holds to:
   - every clip the definition names is in every human set of arms, and the build is newer than what it was made from;
   - no hand or finger is shrunk to a point, and no cuff is wrung round;
   - an item sits in the hand: the fingers close on its handle, and a two-hander's other hand is on it too;
+  - a weapon with a guard is held up against it, as a sword is, not down by its pommel;
+  - no clip made in the lab bends a wrist past its range (the definition's `rig.wrist`), or the game would turn the hand
+    back, weapon and all, and draw another swing than the one that was made;
   - a clip starts where the idle leaves the hands, and a held guard starts where raising it ends;
   - nothing Git tracks holds the bought art or anything drawn from it.
 
@@ -31,6 +34,9 @@ from arms import ROOT  # noqa: E402
 ROLL = 200  # Degrees a hand may roll about its forearm. The halberd's recovery comes near it out of view.
 GRIP = .075  # Metres from an item's handle line to the middle of the curled fingers.
 OFF_GRIP = .09  # The same for the other hand on a two-hander: some clips slide it.
+GUARDS = ("guard", "tsuba", "bell")  # What the weapon models call the part a hand sits against.
+NEAR_GUARD = .025  # Metres from it to the middle of the nearest finger.
+BENT = 3  # Degrees the Engine may turn a hand back.
 HANDOVER = .06  # Metres a hand may be from the idle when a strike starts: the game blends over a tenth of a second.
 FRESH = ("arms.py", "build.py", "paint.py", "glb.py", "build.sh")
 # (check, clip): bought clips known to be wrong, waiting for a redo in the lab.
@@ -83,6 +89,42 @@ def grips(held, arms, faults):
             away = (palm - at) - turn[:, 2] * ((palm - at) @ turn[:, 2])
             if np.linalg.norm(away) > most / lab.larger():
                 faults.append((f"grip {side}", clip, f"item {item}'s handle is {np.linalg.norm(away) * 100:.0f} cm from the {'right' if side == 'r' else 'left'} hand's fingers"))
+
+
+def at_guards(held, arms, faults):
+    """The hand that holds a weapon with a guard sits against it."""
+    for item in lab.held_items(held):
+        family = held["items"][item]["family"]
+        doc, blob = glb.read(lab.ART / lab.look_of(held, item)[1])
+        parts = [doc["meshes"][n["mesh"]] for n in doc["nodes"] if "mesh" in n and n.get("name") in GUARDS]
+        if not parts:
+            continue
+        rig = json.loads((lab.LAB / f"rigs/{item}.weapon-rig.json").read_text())
+        # The item runs along its -Z: the guard's near side is its greatest z.
+        guard = max(glb.values(doc, blob, p["attributes"]["POSITION"])[:, 2].max() for m in parts for p in m["primitives"]) * rig["socket"]["scale"]
+        clip = held["families"][family]["idle"]["clip"]
+        world = arms.world(clip, [0])
+        hand = world["hand_r"][0]
+        turn = hand[:3, :3] / np.linalg.norm(hand[:3, 0])
+        at = hand[:3, 3] + turn @ np.array(rig["socket"]["position"])
+        along = (turn @ glb.turn_of(np.array(rig["socket"]["quaternion"])))[:, 2]
+        gap = min((world[f"{f}_02_r"][0, :3, 3] - at) @ along for f in ("index", "pinky")) - guard
+        if gap > NEAR_GUARD:
+            faults.append(("guard gap", f"item {item}", f"is held {gap * 100:.1f} cm below its guard: take its `grip` z in the definition down by the difference"))
+
+
+def wrists(held, arms, named, faults):
+    """No clip of ours asks a wrist for more than the Engine allows. The bought ones that do are listed."""
+    limits, ours, bought = lab.wrist_range(held), lab.specs(), []
+    for clip in sorted(named):
+        world = arms.world(clip, np.arange(round(arms.length(clip) * 60) + 1) / 60)
+        back = max(lab.turned_back(world, side, limits).max() for side in "rl")
+        if back > BENT and clip in ours:
+            faults.append(("wrist", clip, f"bends a wrist {back:.0f}° past its range, so the game draws another swing: turn the key's `forearm` or ease its aim"))
+        elif back > 20:
+            bought.append(f"{clip} {back:.0f}°")
+    if bought:
+        print(f"bought clips the game bends back into the wrist's range: {', '.join(bought)}")
 
 
 def handovers(held, arms, faults):
@@ -181,7 +223,9 @@ def main():
     arms = glb.Clips(lab.LAB / "arms/male-leather.glb")
     if not any(kind == "missing" for kind, _, _ in faults):
         grips(held, arms, faults)
+        at_guards(held, arms, faults)
         handovers(held, arms, faults)
+        wrists(held, arms, named, faults)
         if args.strikes:
             strikes(held, arms)
     found = {(kind, where) for kind, where, _ in faults}

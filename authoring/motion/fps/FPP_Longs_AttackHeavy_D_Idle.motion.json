@@ -1,0 +1,29 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "fpp_longs_attackheavy_d_idle",
+ "name": "FPP_Longs_AttackHeavy_D_Idle",
+ "heldItem": "122",
+ "description": "The great blow, held: only the arms show, loaded and breathing",
+ "fps": 60,
+ "duration": 2.6,
+ "loop": true,
+ "stance": "relaxed",
+ "layers": [
+  {
+   "weaponIk": "R",
+   "curve": "eased",
+   "mode": "set",
+   "leadWith": "cuttingEdge",
+   "elbowDrop": 0.5,
+   "lockOffHand": true,
+   "label": "The great blow, held",
+   "keys": [
+    {"t": 0, "pos": [73, 5, 0.35], "aim": [152, 39], "edgeDir": [-0.2, 0.6, 0.3], "forearm": [-0.6, -0.45, 0.66], "offForearm": [-0.35, -0.8, 0.45], "ease": "inOut"},
+    {"t": 0.9, "pos": [74, 6, 0.35], "aim": [154, 41], "edgeDir": [-0.2, 0.6, 0.3], "forearm": [-0.6, -0.45, 0.66], "offForearm": [-0.35, -0.8, 0.45], "ease": "inOut"},
+    {"t": 1.8, "pos": [72.5, 4.4, 0.35], "aim": [151, 38], "edgeDir": [-0.2, 0.6, 0.3], "forearm": [-0.6, -0.45, 0.66], "offForearm": [-0.35, -0.8, 0.45], "ease": "inOut"},
+    {"t": 2.6, "pos": [73, 5, 0.35], "aim": [152, 39], "edgeDir": [-0.2, 0.6, 0.3], "forearm": [-0.6, -0.45, 0.66], "offForearm": [-0.35, -0.8, 0.45], "ease": "inOut"}
+   ]
+  }
+ ]
+}

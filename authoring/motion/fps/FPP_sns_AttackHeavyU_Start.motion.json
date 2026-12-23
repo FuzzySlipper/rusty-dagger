@@ -1,0 +1,34 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "fpp_sns_attackheavyu_start",
+ "name": "FPP_sns_AttackHeavyU_Start",
+ "heldItem": "120",
+ "description": "The heavy blow's wind-up: the sword goes back over the shoulder, out of sight, behind the raised elbow",
+ "fps": 60,
+ "duration": 0.7,
+ "loop": false,
+ "stance": "relaxed",
+ "marks": {
+  "start": 0,
+  "strike": 0.7,
+  "recover": 0.7,
+  "end": 0.7
+ },
+ "layers": [
+  {
+   "weaponIk": "R",
+   "curve": "eased",
+   "mode": "set",
+   "leadWith": "cuttingEdge",
+   "elbowDrop": 0.5,
+   "label": "The heavy blow's wind-up",
+   "keys": [
+    {"t": 0, "pos": [32, -32, 0.5], "aim": [-14, 56], "edgeDir": [-0.5, 0, 0.85], "forearm": [0.25, -0.6, -0.76], "ease": "inOut"},
+    {"t": 0.28, "pos": [42, -8, 0.46], "aim": [70, 62], "edgeDir": [-0.1, -0.2, 1], "forearm": [0.3, -0.8, -0.4], "ease": "inOut"},
+    {"t": 0.5, "pos": [72, 8, 0.36], "aim": [150, 40], "edgeDir": [-0.2, 0.6, 0.3], "forearm": [-0.6, -0.45, 0.66], "ease": "out"},
+    {"t": 0.7, "pos": [73, 9, 0.35], "aim": [152, 39], "edgeDir": [-0.2, 0.6, 0.3], "forearm": [-0.6, -0.45, 0.66], "ease": "inOut"}
+   ]
+  }
+ ]
+}
