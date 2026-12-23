@@ -255,8 +255,10 @@ public sealed class DaggerfallEnemySplatSwitchTests
         DaggerfallSplatEnemies enemies = Art().SplatEnemies!;
         Assert.Equal("npc-172", enemies.ForScenery((182, 35)));
         Assert.Equal("npc-172", enemies.ForScenery((357, 4)));
-        // The master storyteller's body has no skeleton yet, so nothing stands in for him.
-        Assert.Null(enemies.ForScenery((182, 14)));
+        // The man crouching on his crate, the most placed person of all (#12169).
+        Assert.Equal("npc-151", enemies.ForScenery((182, 14)));
+        // Nobody has made a body for his neighbour, so nothing stands in for that one.
+        Assert.Null(enemies.ForScenery((182, 13)));
         DaggerfallSplatEnemy body = enemies.Characters["npc-172"];
         Assert.Equal(["hybrid"], body.Bodies.Keys);
         AnimationRecorder animation = AnimationRecorder.Create();
