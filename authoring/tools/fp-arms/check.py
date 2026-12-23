@@ -53,7 +53,8 @@ OPEN = .7  # How squarely a spell's palm faces ahead as it leaves: the cosine.
 PLAYED = (0, .22, .35, .65)
 CUT = .08  # Seconds a cut may take there.
 SEEN = np.tan(np.radians(65 / 2))
-ALIKE = .45  # How near two strikes' weapons may lie on the screen as they hit, in half its height, before they pass for one move.
+ALIKE = .45  # How near two strikes' weapons may lie on the screen as they hit, in half its height, before they pass for one move,
+SLOPED = 40  # unless they slope this many degrees apart: a dagger is so short that every strike of it lies near the last.
 
 
 def view(points):
@@ -230,9 +231,11 @@ def strikes(held, arms):
             print(f"{family + ' ' + action:18}{cocked:7.0f}°{seen_before:8.0%}{cut:7.2f}s{held_for:8.0%}  {', '.join(misses) or '-'}")
         fast = [a for a in lines if a.startswith("fast")]  # A power blow is one of them done harder.
         pairs = [(np.nanmean(np.linalg.norm(lines[a] - lines[b], axis=1)), a, b) for i, a in enumerate(fast) for b in fast[i + 1:]]
+        slope = {a: np.subtract(*lines[a][~np.isnan(lines[a]).any(axis=1)][[-1, 0]]) for a in fast}
         for apart, a, b in sorted(pairs):
-            if apart < ALIKE:
-                print(f"{family + ' ' + a:18}looks like {b} at the hit: the weapon lies {apart:.2f} of half a screen away; give one another line or finish")
+            crossed = np.degrees(np.arccos(np.clip(slope[a] @ slope[b] / np.linalg.norm(slope[a]) / np.linalg.norm(slope[b]), -1, 1)))
+            if apart < ALIKE and crossed < SLOPED:
+                print(f"{family + ' ' + a:18}looks like {b} at the hit: the weapon lies {apart:.2f} of half a screen away and {crossed:.0f}° round; give one another line or finish")
 
 
 def tracked(faults):

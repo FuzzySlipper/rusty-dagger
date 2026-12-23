@@ -4,7 +4,7 @@
  "id": "fpp_dag_attackd",
  "name": "FPP_Dag_AttackD",
  "heldItem": "113",
- "description": "Hacking cut, from above the brow down through the middle",
+ "description": "Hacking cut: from above the brow down through the middle, until the point faces the ground",
  "fps": 60,
  "duration": 0.85,
  "loop": false,
@@ -22,15 +22,16 @@
    "mode": "set",
    "leadWith": "cuttingEdge",
    "elbowDrop": 0.5,
-   "label": "Hacking cut, from above the brow down through the middle",
+   "label": "Hacking cut",
    "keys": [
     {"t": 0, "idle": true, "ease": "inOut"},
-    {"t": 0.17, "pos": [25, -1, 0.31], "aim": [10, 64], "edgeDir": [-0.1, -0.4, 0.9], "forearm": [0.55, -0.5, -0.65], "ease": "out"},
-    {"t": 0.25, "pos": [27, 4, 0.3], "aim": [26, 80], "edgeDir": [-0.1, -0.35, 0.93], "forearm": [0.6, -0.5, -0.6], "ease": "inOut"},
-    {"t": 0.3, "pos": [10, -14, 0.35], "aim": [-21, 38], "edgeDir": [-0.4, -0.76, 0.5], "forearm": [-0.1, -0.5, -0.86], "ease": "in"},
-    {"t": 0.335, "pos": [4, -21, 0.32], "aim": [-54, 16], "edgeDir": [-0.55, -0.02, -0.83], "forearm": [0.35, -0.85, -0.35], "ease": "linear"},
-    {"t": 0.5, "pos": [2, -24.5, 0.285], "aim": [-61, 14], "edgeDir": [-0.53, -0.02, -0.85], "forearm": [0.33, -0.87, -0.3], "ease": "out"},
-    {"t": 0.66, "pos": [19, -31, 0.31], "aim": [-44, 32], "edgeDir": [-0.45, -0.5, 0.5], "forearm": [0.1, -0.7, -0.7], "ease": "inOut"},
+    {"t": 0.17, "pos": [19, 0, 0.32], "aim": [4, 72], "edgeDir": [-0.1, -0.4, 0.9], "forearm": [0.55, -0.5, -0.65], "ease": "out"},
+    {"t": 0.25, "pos": [16, 7, 0.32], "aim": [4, 102], "edgeDir": [-0.1, -0.1, 0.95], "forearm": [0.6, -0.5, -0.6], "ease": "inOut"},
+    {"t": 0.3, "pos": [15, -9, 0.34], "aim": [-32, 14], "edgeDir": [-0.86, -0.3, -0.42], "forearm": [0.4, -0.8, -0.45], "ease": "in"},
+    {"t": 0.3167, "pos": [15, -10.5, 0.335], "aim": [-44, -7], "edgeDir": [-0.82, 0.05, -0.57], "forearm": [0.42, -0.8, -0.43], "ease": "linear"},
+    {"t": 0.335, "pos": [15, -12.5, 0.33], "aim": [-54, -27], "edgeDir": [-0.72, 0.4, -0.57], "forearm": [0.4, -0.8, -0.45], "ease": "linear"},
+    {"t": 0.5, "pos": [15, -15, 0.32], "aim": [-57, -34], "edgeDir": [-0.62, 0.65, -0.44], "forearm": [0.4, -0.8, -0.45], "ease": "out"},
+    {"t": 0.66, "pos": [23, -27, 0.31], "aim": [-46, 16], "edgeDir": [-0.62, -0.2, -0.7], "forearm": [0.4, -0.8, -0.4], "ease": "inOut"},
     {"t": 0.85, "idle": true, "ease": "inOut"}
    ]
   }

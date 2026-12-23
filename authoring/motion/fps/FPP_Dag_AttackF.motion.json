@@ -4,7 +4,7 @@
  "id": "fpp_dag_attackf",
  "name": "FPP_Dag_AttackF",
  "heldItem": "113",
- "description": "Stab: drawn back beside the ribs, then driven in and up under theirs",
+ "description": "Stab: drawn back low past the ribs, then driven out along the aim to arm's length",
  "fps": 60,
  "duration": 0.85,
  "loop": false,
@@ -25,11 +25,11 @@
    "label": "Stab",
    "keys": [
     {"t": 0, "idle": true, "ease": "inOut"},
-    {"t": 0.17, "pos": [40, -25, 0.25], "aim": [-28, 22], "edgeDir": [-0.13, -0.91, 0.39], "forearm": [-0.4, -0.6, -0.7], "ease": "out"},
-    {"t": 0.25, "pos": [44, -24, 0.22], "aim": [-32, 14], "edgeDir": [-0.09, -0.95, 0.28], "forearm": [-0.3, -0.62, -0.72], "ease": "inOut"},
-    {"t": 0.3, "pos": [9, -15, 0.39], "aim": [-30, 27], "edgeDir": [-0.28, -0.84, 0.46], "forearm": [0, -0.55, -0.83], "ease": "in"},
-    {"t": 0.48, "pos": [11, -17, 0.365], "aim": [-33, 30], "edgeDir": [-0.3, -0.8, 0.5], "forearm": [-0.15, -0.55, -0.82], "ease": "out"},
-    {"t": 0.66, "pos": [26, -26, 0.31], "aim": [-31, 38], "edgeDir": [-0.36, -0.75, 0.55], "forearm": [-0.2, -0.6, -0.75], "ease": "inOut"},
+    {"t": 0.17, "pos": [42, -29, 0.22], "aim": [-27, 28], "edgeDir": [-0.13, -0.91, 0.39], "forearm": [-0.3, -0.6, -0.74], "ease": "out"},
+    {"t": 0.25, "pos": [47, -31, 0.17], "aim": [-30, 28], "edgeDir": [-0.13, -0.91, 0.39], "forearm": [-0.3, -0.6, -0.74], "ease": "inOut"},
+    {"t": 0.3, "pos": [12, -15, 0.41], "aim": [-33, 28], "edgeDir": [0.1, -0.87, 0.45], "forearm": [0.02, -0.62, -0.78], "ease": "in"},
+    {"t": 0.48, "pos": [13, -16, 0.39], "aim": [-35, 29], "edgeDir": [0.1, -0.87, 0.45], "forearm": [0, -0.62, -0.78], "ease": "out"},
+    {"t": 0.66, "pos": [26, -26, 0.32], "aim": [-30, 37], "edgeDir": [-0.2, -0.78, 0.55], "forearm": [-0.2, -0.6, -0.75], "ease": "inOut"},
     {"t": 0.85, "idle": true, "ease": "inOut"}
    ]
   }
