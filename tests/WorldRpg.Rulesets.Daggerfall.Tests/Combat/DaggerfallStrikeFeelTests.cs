@@ -43,7 +43,13 @@ public sealed class DaggerfallStrikeFeelTests
             Feel = new(Tuning, Camera, player, () => Rate, () => (Skill, null), () => Guarding, _ => Attacker, () => Motion);
         }
 
-        internal void Begin(string attack) => Feel.Begin(new PlayerAttackMotionFact(attack, attack == DaggerfallAttackIds.PowerHold ? null : Tuning.Timing(attack, Skill), 1, 1));
+        internal void Begin(string attack) => Feel.Begin(new PlayerAttackMotionFact(attack, attack switch
+        {
+            DaggerfallAttackIds.PowerHold => null,
+            DaggerfallAttackIds.ShotDraw => new(Tuning.Shot.Draw, 0d, 0d),
+            DaggerfallAttackIds.Shot => Tuning.Shot.Release,
+            _ => Tuning.Timing(attack, Skill),
+        }, 1, 1));
         internal void Land(string attack, DaggerfallStrikeLevel level = DaggerfallStrikeLevel.Flinch) => Feel.Landed(new ActorStruckFact(Enemy, new(level, 0d, 0d), attack, 1, 1));
 
         internal ViewLean Run(double seconds)
