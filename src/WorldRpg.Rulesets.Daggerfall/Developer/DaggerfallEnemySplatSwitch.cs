@@ -54,6 +54,8 @@ internal sealed class DaggerfallEnemySplatSwitch(
     /// <summary>How the enemies' bodies are finished, a hybrid body apart: the tuning's looks until a developer sets another for the run.</summary>
     private DaggerfallSplatLook look = tuning.Look;
     private DaggerfallSplatLook hybridLook = tuning.HybridLook;
+    /// <summary>The light the figures take where the player is, put on either look as a character is finished.</summary>
+    private readonly DaggerfallSplatLight light = new(tuning.Light);
     private EnemySplatCrowd? crowd;
     private bool enabled = splats is not null && clips is not null;
     private string? forcedCharacter;
@@ -228,14 +230,16 @@ internal sealed class DaggerfallEnemySplatSwitch(
     public DebugCommandResult EnemiesSplatLight(double strength, double wrap)
     {
         if (!(strength is >= 0 and <= 4) || !(wrap is >= 0 and <= 1)) return DaggerfallDeveloperReplies.Refused("enemies.splat-light takes STRENGTH from 0 to 4 and WRAP from 0 to 1.");
-        Restyle(style => style with { Strength = (float)strength, DiffuseWrap = (float)wrap });
+        light.Paint = (float)strength;
+        Restyle(style => style with { DiffuseWrap = (float)wrap });
         return DebugCommandResult.Success($"Splat enemies take the light at {strength:0.##} of their paint, wrapped {wrap:0.##}.");
     }
 
     public DebugCommandResult EnemiesSplatFloor(double floor)
     {
         if (!(floor is >= 0 and <= 1)) return DaggerfallDeveloperReplies.Refused("enemies.splat-floor takes FLOOR from 0 to 1.");
-        Restyle(style => style with { LightFloor = (float)floor });
+        light.Floor = (float)floor;
+        Restyle(style => style);
         return DebugCommandResult.Success(floor == 0
             ? "Splat enemies take the scene's own light however dark it is."
             : $"Splat enemies keep {floor:0.##} of their paint however dark the light.");
@@ -249,6 +253,12 @@ internal sealed class DaggerfallEnemySplatSwitch(
         return DebugCommandResult.Success(far > 0
             ? $"Splat enemies fade over {near:0.##}–{far:0.##} m with {bias:0.###} m surface bias."
             : $"Splat enemy distance fade disabled (surface bias {bias:0.###} m).");
+    }
+
+    /// <summary>Lights the figures for <paramref name="place"/>, where the player now is.</summary>
+    internal void LightFor(DaggerfallWorldProfileKind place)
+    {
+        if (light.Move(place)) Restyle(style => style);
     }
 
     /// <summary>Changes the look of every variant, hybrid or not, for the run, and finishes every open character again.</summary>
@@ -466,11 +476,12 @@ internal sealed class DaggerfallEnemySplatSwitch(
     /// </summary>
     private void Finish(Appearance appearance, DaggerfallSplatEnemy enemy, string bodyVariant, Color? tint, bool spectre)
     {
-        DaggerfallSplatLook style = bodyVariant == Hybrid ? hybridLook : look;
+        DaggerfallSplatLook style = light.On(bodyVariant == Hybrid ? hybridLook : look);
         Vector3 tintVec = tint is { } c ? new Vector3(c.R, c.G, c.B) : Vector3.One;
         if (spectre && tuning.Spectral is { } ghostly)
         {
-            style = style with { LightFloor = MathF.Max(style.LightFloor, ghostly.LightFloor) };
+            // Its pale light is its own, in any place.
+            style = style with { Strength = 1F, LightFloor = MathF.Max(style.LightFloor, ghostly.LightFloor) };
             tintVec *= ghostly.Tint;
         }
         ReadOnlyMemory<Color> palette = style.OwnPalette

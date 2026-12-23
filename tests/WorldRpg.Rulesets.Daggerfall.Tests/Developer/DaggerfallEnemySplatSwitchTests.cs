@@ -271,7 +271,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
         }
 
         Assert.Equal([body.Bodies["hybrid"].Path], animation.OpenedPaths);
-        Assert.Equal(DaggerfallSplatPeopleTuning.Default.Hybrid!.LightFloor, animation.Splats[^1].LightFloor);
+        Assert.Equal(DaggerfallSplatPeopleTuning.Default.Light.Outdoors.Floor, animation.Splats[^1].LightFloor);
         Assert.Equal([body.Clips!["idle"].Path], animation.OpenedPackPaths);
         Assert.Single(animation.OwnBindings);
         Assert.Empty(animation.Fits);
@@ -374,7 +374,43 @@ public sealed class DaggerfallEnemySplatSwitchTests
 
         Assert.NotNull(sw.Show(301, 31, 135, "Male", null, Doing(ActorActivityKind.Idle, 0), false, null, null));
         SplatAppearanceRequest warrior = animation.Splats[^1];
-        Assert.Equal((Vector3.One, DaggerfallSplatPeopleTuning.Default.Hybrid!.LightFloor), (warrior.Multiplier, warrior.LightFloor));
+        Assert.Equal((Vector3.One, DaggerfallSplatPeopleTuning.Default.Light.Outdoors.Floor), (warrior.Multiplier, warrior.LightFloor));
+    }
+
+    /// <summary>
+    /// Den #12164: a splat figure takes the light of the place the player is in, a developer's floor holding from place to
+    /// place, while a spectre keeps its own pale light everywhere.
+    /// </summary>
+    [Fact]
+    public void Splat_figures_take_the_light_of_the_players_place_and_a_spectre_keeps_its_own()
+    {
+        DaggerfallSplatEnemies enemies = Art().SplatEnemies!;
+        AnimationRecorder animation = AnimationRecorder.Create();
+        animation.Clips = Clips(enemies);
+        animation.Joints = Skirted(enemies);
+        DaggerfallSplatPeopleTuning tuning = DaggerfallSplatPeopleTuning.Default with { Light = new(new(.6F, .15F), new(.75F, .12F), new(1F, .1F)) };
+        using DaggerfallEnemySplatSwitch sw = new(enemies, Shipped(enemies), () => animation.Service, () => new ContentFake([]),
+            tuning, () => true, _ => { }, spectral: mobile => mobile == 43);
+        Assert.NotNull(sw.Show(300, 30, 43, null, "npc-075", Doing(ActorActivityKind.Idle, 0), false, null, null));
+        Appearance spectre = animation.Splats[^1].Appearance;
+        Assert.NotNull(sw.Show(301, 31, 135, "Male", null, Doing(ActorActivityKind.Idle, 0), false, null, null));
+        Appearance warrior = animation.Splats[^1].Appearance;
+        (Vector3, float) Lit(Appearance figure) => animation.Splats.Last(request => request.Appearance == figure) is var last ? (last.Multiplier, last.LightFloor) : default;
+        Assert.Equal((Vector3.One, .1F), Lit(warrior));
+
+        sw.LightFor(DaggerfallWorldProfileKind.Interior);
+        Assert.Equal((new Vector3(.6F), .15F), Lit(warrior));
+        Assert.Equal((tuning.Spectral!.Tint, tuning.Spectral.LightFloor), Lit(spectre));
+        int finished = animation.Splats.Count;
+        sw.LightFor(DaggerfallWorldProfileKind.Interior);
+        Assert.Equal(finished, animation.Splats.Count);
+
+        Assert.True(sw.EnemiesSplatFloor(.3).Succeeded);
+        sw.LightFor(DaggerfallWorldProfileKind.Dungeon);
+        Assert.Equal((new Vector3(.75F), .3F), Lit(warrior));
+
+        Assert.Throws<ArgumentException>(() => (tuning with { Light = tuning.Light with { House = new(0F, .1F) } }).Validate());
+        Assert.Throws<ArgumentException>(() => (tuning with { Light = tuning.Light with { Dungeon = new(1F, 1.1F) } }).Validate());
     }
 
     [Fact]
@@ -403,7 +439,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
         Assert.NotSame(hybrid, gaussians);
         Assert.Equal(enemies.Characters["npc-466"].Bodies["gaussians"].Path, animation.OpenedPaths[^1]);
         look = animation.Splats[^1];
-        Assert.Equal((3U, .15F, SplatShadowCaster.Ellipsoids, 0F, false, .6F),
+        Assert.Equal((3U, .05F, SplatShadowCaster.Ellipsoids, 0F, false, .6F),
             (look.PixelGrid, look.LightFloor, look.ShadowCaster, look.SurfaceBias, look.Material, look.DiffuseWrap));
         sw.Publishing();
         sw.Settle();

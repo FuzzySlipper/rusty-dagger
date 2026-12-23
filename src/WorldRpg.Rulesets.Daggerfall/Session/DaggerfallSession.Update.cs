@@ -951,6 +951,8 @@ internal sealed partial class DaggerfallSession
             player, _overland.Open, _site.ActiveSite?.DungeonType, TryCurrentInteriorBuildingType(),
             _controls.Settings.InteriorExtrude, _controls.Settings.InteriorExtrudeTuning,
             _controls.Settings.ExteriorExtrude); // Scene
+        _people.LightFor(site.Inputs.ProfileKind);                                                // Developer
+        _enemySplats.LightFor(site.Inputs.ProfileKind);                                           // Developer
         _weatherPresentation.Update(site.Inputs, site.WorldOffset, site.Lighting, site.Appearance, _time.Calendar.Sky,
             _tuning.Weather.Daylight(_time.Calendar, conditions.Kind), _tuning.Weather.Sunlight(_time.Calendar.Season, conditions.Kind),
             LocalWeather.Climate, conditions,

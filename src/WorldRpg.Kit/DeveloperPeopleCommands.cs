@@ -32,10 +32,10 @@ public interface IDeveloperPeopleCommands : IDebugCommandModule
     [DebugCommand("people.splat-shadow", Description = "Developer: cast the gsplat people into the sun's shadow as none, ellipsoids (one a joint), core (their matte inset core) or splats (their own silhouette), for this run; the tuning's splatPeople holds the shipped caster.")]
     DebugCommandResult SplatShadow(string caster);
 
-    [DebugCommand("people.splat-floor", Description = "Developer: keep FLOOR (0 to 1) of the gsplat people's paint however dark the light, plain and hybrid bodies alike, for this run (0: the scene's own light is the floor); the tuning's splatPeople holds the shipped floors (0.15 plain, hybrid.lightFloor for hybrids).")]
+    [DebugCommand("people.splat-floor", Description = "Developer: keep FLOOR (0 to 1) of the gsplat people's paint however dark the light, plain and hybrid bodies alike, for this run (0: the scene's own light is the floor); the tuning's splatPeople.light holds the shipped floor of each place.")]
     DebugCommandResult SplatFloor(double floor);
 
-    [DebugCommand("people.splat-light", Description = "Developer: scale the gsplat people's paint by STRENGTH (0 to 4, 1 as painted) before the light falls on it, and reach the light WRAP (0 to 1) past the terminator, plain and hybrid bodies alike, for this run.")]
+    [DebugCommand("people.splat-light", Description = "Developer: scale the gsplat people's paint by STRENGTH (0 to 4, 1 as painted) before the light falls on it, and reach the light WRAP (0 to 1) past the terminator, plain and hybrid bodies alike, for this run; the tuning's splatPeople.light holds the shipped strength of each place.")]
     DebugCommandResult SplatLight(double strength, double wrap);
 
     [DebugCommand("people.splat-fade", Description = "Developer: fade the splat detail layer over a co-located base mesh from NEAR to FAR metres (0 0 disables fade), with BIAS metres of forward depth bias over the base mesh.")]
@@ -86,10 +86,10 @@ public interface IDeveloperEnemySplatCommands : IDebugCommandModule
     [DebugCommand("enemies.splat-shadow", Description = "Developer: set enemy splat shadow caster to none, ellipsoids, core or splats for this run.")]
     DebugCommandResult EnemiesSplatShadow(string caster);
 
-    [DebugCommand("enemies.splat-floor", Description = "Developer: keep FLOOR (0 to 1) of the splat enemies' paint however dark the light, every variant alike, for this run; the tuning's splatPeople holds the shipped floors.")]
+    [DebugCommand("enemies.splat-floor", Description = "Developer: keep FLOOR (0 to 1) of the splat enemies' paint however dark the light, every variant alike, for this run; the tuning's splatPeople.light holds the shipped floor of each place.")]
     DebugCommandResult EnemiesSplatFloor(double floor);
 
-    [DebugCommand("enemies.splat-light", Description = "Developer: scale the splat enemies' paint by STRENGTH (0 to 4, 1 as painted) before the light falls on it, and reach the light WRAP (0 to 1) past the terminator, every variant alike, for this run.")]
+    [DebugCommand("enemies.splat-light", Description = "Developer: scale the splat enemies' paint by STRENGTH (0 to 4, 1 as painted) before the light falls on it, and reach the light WRAP (0 to 1) past the terminator, every variant alike, for this run; the tuning's splatPeople.light holds the shipped strength of each place.")]
     DebugCommandResult EnemiesSplatLight(double strength, double wrap);
 
     [DebugCommand("enemies.splat-fade", Description = "Developer: fade enemy splat layers over a co-located base mesh from NEAR to FAR metres (0 0 disables fade), with BIAS metres of forward depth bias.")]

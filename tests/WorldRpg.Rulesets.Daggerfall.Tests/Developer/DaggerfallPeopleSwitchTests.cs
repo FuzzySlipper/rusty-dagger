@@ -89,14 +89,14 @@ public sealed class DaggerfallPeopleSwitchTests
         SplatAppearanceRequest look = Assert.Single(animation.Splats);
         Assert.Same(figure.Appearance, look.Appearance);
         // ... in the tuning's look: 3 px blocks.
-        Assert.Equal((System.Numerics.Vector3.One, 3U, .5F, 0F, SplatLighting.Lit, .15F, SplatShadowCaster.Ellipsoids),
+        Assert.Equal((System.Numerics.Vector3.One, 3U, .5F, 0F, SplatLighting.Lit, .05F, SplatShadowCaster.Ellipsoids),
             (look.Multiplier, look.PixelGrid, look.PixelCoverage, look.PoseRate, look.Lighting, look.LightFloor, look.ShadowCaster));
         Assert.True(look.Palette.IsEmpty);
 
         // people.splat-look sets the grid, coverage, palette and pose rate for the run, lit as before.
         Assert.True(people.SplatLook(5, .7, "own", 12).Succeeded);
         SplatAppearanceRequest tried = animation.Splats[^1];
-        Assert.Equal((5U, .7F, 12F, SplatLighting.Lit, .15F), (tried.PixelGrid, tried.PixelCoverage, tried.PoseRate, tried.Lighting, tried.LightFloor));
+        Assert.Equal((5U, .7F, 12F, SplatLighting.Lit, .05F), (tried.PixelGrid, tried.PixelCoverage, tried.PoseRate, tried.Lighting, tried.LightFloor));
         Assert.Equal(townsman.Palette, tried.Palette.ToArray());
         Assert.True(people.SplatLook(0, .5, "none", 0).Succeeded);
         Assert.Equal((0U, 0F), (animation.Splats[^1].PixelGrid, animation.Splats[^1].PoseRate));
@@ -163,7 +163,7 @@ public sealed class DaggerfallPeopleSwitchTests
         Assert.Equal([HybridPath, townsman.Body.Path], animation.OpenedPaths);
         look = animation.Splats[^1];
         Assert.Same(splats.Appearance, look.Appearance);
-        Assert.Equal((3U, .15F, SplatShadowCaster.Ellipsoids, 0F, 0F, false, .6F),
+        Assert.Equal((3U, .05F, SplatShadowCaster.Ellipsoids, 0F, 0F, false, .6F),
             (look.PixelGrid, look.LightFloor, look.ShadowCaster, look.SurfaceBias, look.CloseBias, look.Material, look.DiffuseWrap));
 
         // The look commands change both bodies' looks for the run: a grid reaches the hybrid too, and a light floor.

@@ -73,6 +73,8 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
     private DaggerfallSplatLook look = tuning.Look;
     /// <summary>How their hybrid bodies are finished, the same way.</summary>
     private DaggerfallSplatLook hybridLook = tuning.HybridLook;
+    /// <summary>The light the figures take where the player is, put on either look as a character is finished.</summary>
+    private readonly DaggerfallSplatLight light = new(tuning.Light);
     /// <summary>Whether characters with a hybrid body draw it: the tuning's choice until people.splat-hybrid.</summary>
     private bool hybrid = tuning.Hybrid!.Bodies;
     /// <summary>The clip packs opened for the characters, by path; each opens on the first character that plays it.</summary>
@@ -267,14 +269,16 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
     public DebugCommandResult SplatLight(double strength, double wrap)
     {
         if (!(strength is >= 0 and <= 4) || !(wrap is >= 0 and <= 1)) return DaggerfallDeveloperReplies.Refused("people.splat-light takes STRENGTH from 0 to 4 and WRAP from 0 to 1.");
-        Restyle(style => style with { Strength = (float)strength, DiffuseWrap = (float)wrap });
+        light.Paint = (float)strength;
+        Restyle(style => style with { DiffuseWrap = (float)wrap });
         return DebugCommandResult.Success($"Gsplat people take the light at {strength:0.##} of their paint, wrapped {wrap:0.##}.");
     }
 
     public DebugCommandResult SplatFloor(double floor)
     {
         if (!(floor is >= 0 and <= 1)) return DaggerfallDeveloperReplies.Refused("people.splat-floor takes FLOOR from 0 to 1.");
-        Restyle(style => style with { LightFloor = (float)floor });
+        light.Floor = (float)floor;
+        Restyle(style => style);
         return DebugCommandResult.Success(floor == 0
             ? "Gsplat people take the scene's own light however dark it is."
             : $"Gsplat people keep {floor:0.##} of their paint however dark the light.");
@@ -309,6 +313,12 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
         SplatFigure? Reopen(SplatFigure figure) => characters.FirstOrDefault(opened => opened.Value.Figure == figure) is { Value.Figure: not null } found
             ? Open(splats!, found.Key.Id, splats!.Characters[found.Key.Id], found.Key.Variant, found.Key.LiveryKey, found.Value.Tint)
             : null;
+    }
+
+    /// <summary>Lights the figures for <paramref name="place"/>, where the player now is.</summary>
+    internal void LightFor(DaggerfallWorldProfileKind place)
+    {
+        if (light.Move(place)) Restyle(style => style);
     }
 
     /// <summary>Changes the look of both bodies, plain and hybrid, for the run, and finishes every open character again.</summary>
@@ -576,7 +586,7 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
     /// </summary>
     private void Finish(Appearance appearance, DaggerfallSplatPerson person, int variant, bool hybridBody, Color? tint = null)
     {
-        DaggerfallSplatLook style = hybridBody ? hybridLook : look;
+        DaggerfallSplatLook style = light.On(hybridBody ? hybridLook : look);
         Vector3 tintVec = tint is { } c ? new Vector3(c.R, c.G, c.B) : Vector3.One;
         IReadOnlyList<Color> own = variant == 0 ? person.Palette : person.Variants![variant - 1].Palette;
         ReadOnlyMemory<Color> palette = style.OwnPalette
