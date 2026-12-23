@@ -77,8 +77,10 @@ internal sealed class DaggerfallStrikeFeel(DaggerfallAttackTuning tuning, FirstP
         Catch(weight);
         // An arrow lands after the bow has let it go, so it moves no one but its target.
         if (struck.Attack == DaggerfallAttackIds.Shot || _motion is not { } motion) return;
-        double carry = struck.Reaction.Level switch { DaggerfallStrikeLevel.Knockdown => feel.KnockdownCarry, DaggerfallStrikeLevel.Stagger => feel.StaggerCarry, _ => 0d };
-        Stop(motion, carry);
+        double carry = struck.Reaction.Level switch { DaggerfallStrikeLevel.Knockdown => feel.KnockdownCarry, DaggerfallStrikeLevel.Stagger => feel.StaggerCarry, _ => feel.LandedCarry };
+        // A blow often lands as its cut starts, with the view still wound the other way: it drives the view through level first,
+        // or the jolt would only undo the wind-up and a hit would move the view less than a miss.
+        Stop(motion, Opposed(_swing, motion.Full) ? default : _swing, carry);
         Knock(motion.Cut != default ? Along(feel.Landed, motion.Cut) : new(feel.Landed.PitchDegrees, 0d, 0d), weight.Heft);
         _arms += Back(motion.Cut, feel.LandedArms * weight.Heft);
     }
@@ -89,7 +91,7 @@ internal sealed class DaggerfallStrikeFeel(DaggerfallAttackTuning tuning, FirstP
         // A kick shoves whatever it meets, and Landed answers that; an arrow and a spell have left the hands.
         if (_motion is not { } motion || motion.Attack is DaggerfallAttackIds.Kick or DaggerfallAttackIds.Shot or DaggerfallAttackIds.Cast) return;
         Catch(motion.Weight);
-        Stop(motion, 0d);
+        Stop(motion, _swing, 0d);
         Knock(motion.Cut != default ? Along(feel.Turned, -motion.Cut) : new(feel.Turned.PitchDegrees, 0d, 0d), motion.Weight.Heft);
         _arms += Back(motion.Cut, feel.TurnedArms * motion.Weight.Heft);
     }
@@ -152,7 +154,10 @@ internal sealed class DaggerfallStrikeFeel(DaggerfallAttackTuning tuning, FirstP
         return motion.Full * (1d - Eased((at - timing.Commit - held) / (timing.Recovery - held)));
     }
 
-    private void Stop(Motion motion, double carry) => motion.Met = (_swing, motion.Seconds, carry);
+    private static void Stop(Motion motion, ViewLean at, double carry) => motion.Met = (at, motion.Seconds, carry);
+
+    private static bool Opposed(ViewLean a, ViewLean b) =>
+        a.PitchDegrees * b.PitchDegrees + a.YawDegrees * b.YawDegrees + a.RollDegrees * b.RollDegrees < 0d;
 
     private void Knock(ViewLean knock, double scale) => _knock += knock * scale;
 

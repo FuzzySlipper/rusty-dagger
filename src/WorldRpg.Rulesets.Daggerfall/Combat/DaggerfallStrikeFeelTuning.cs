@@ -17,7 +17,8 @@ internal readonly record struct DaggerfallStrikeWeight(double Heft, int HitStopS
 /// <param name="HoldShare">The share of the recovery the finish is held for.</param>
 /// <param name="ThrustDegrees">A path shorter than this is a thrust, which has no side to lean to.</param>
 /// <param name="SwingSettleRate">How fast a swing that was stopped or cut settles, per second.</param>
-/// <param name="StaggerCarry">The share of its swing a blow keeps through a target it staggers; one that only flinches stops it.</param>
+/// <param name="LandedCarry">The share of its swing a blow keeps through a target that barely gives.</param>
+/// <param name="StaggerCarry">The share it keeps through a target it staggers.</param>
 /// <param name="KnockdownCarry">The share it keeps through a target it knocks down.</param>
 /// <param name="Landed">How far a landed blow jolts the view along its cut.</param>
 /// <param name="Turned">How far a blow the target turned throws the view back.</param>
@@ -32,7 +33,7 @@ internal readonly record struct DaggerfallStrikeWeight(double Heft, int HitStopS
 /// <param name="GuardedArms">How far a blow caught on a raised guard drives them in.</param>
 internal sealed record DaggerfallStrikeFeelTuning(IReadOnlyDictionary<string, DaggerfallStrikeWeight> Weights,
     double HitStopRate, int PowerHitStopSteps, double PowerScale, ViewLean Swing, double WindupShare, double HoldShare, double ThrustDegrees, double SwingSettleRate,
-    double StaggerCarry, double KnockdownCarry, ViewLean Landed, ViewLean Turned, ViewLean Taken, double TakenFullShare, double TakenLeast, double GuardedScale,
+    double LandedCarry, double StaggerCarry, double KnockdownCarry, ViewLean Landed, ViewLean Turned, ViewLean Taken, double TakenFullShare, double TakenLeast, double GuardedScale,
     double KnockSettleRate, double LandedArms, double TurnedArms, double TakenArms, double GuardedArms)
 {
     internal static DaggerfallStrikeFeelTuning Default { get; } = new(
@@ -47,7 +48,7 @@ internal sealed record DaggerfallStrikeFeelTuning(IReadOnlyDictionary<string, Da
             [DaggerfallAttackIds.Shot] = new(.4d, 1),
             [DaggerfallAttackIds.Cast] = new(.5d, 1),
         },
-        .25d, 1, 1.4d, new(1.2d, .8d, 2.2d), .4d, .2d, 30d, 9d, .4d, .8d, new(.9d, .7d, 1.1d), new(1.3d, 1.2d, 2d), new(2.2d, 1.2d, 3d), .2d, .35d, .4d,
+        .25d, 1, 1.4d, new(1.2d, .8d, 2.2d), .4d, .2d, 30d, 9d, .25d, .5d, .8d, new(.9d, .7d, 1.1d), new(1.3d, 1.2d, 2d), new(2.2d, 1.2d, 3d), .2d, .35d, .4d,
         11d, .015d, .06d, .03d, .06d);
 
     /// <summary>The weight behind an attack: its own where it has one, or the weapon's.</summary>
@@ -65,7 +66,7 @@ internal sealed record DaggerfallStrikeFeelTuning(IReadOnlyDictionary<string, Da
             weights.Add(entry.Name, new(Positive(entry.Value, "heft"), (int)Positive(entry.Value, "hitStopSteps")));
         return new(weights, Positive(root, "hitStopRate"), (int)Positive(root, "powerHitStopSteps"), Positive(root, "powerScale"),
             Lean(root, "swing"), Share(root, "windupShare"), Share(root, "holdShare"), Positive(root, "thrustDegrees"), Positive(root, "swingSettleRate"),
-            Share(root, "staggerCarry"), Share(root, "knockdownCarry"), Lean(root, "landed"), Lean(root, "turned"), Lean(root, "taken"),
+            Share(root, "landedCarry"), Share(root, "staggerCarry"), Share(root, "knockdownCarry"), Lean(root, "landed"), Lean(root, "turned"), Lean(root, "taken"),
             Share(root, "takenFullShare"), Share(root, "takenLeast"), Share(root, "guardedScale"), Positive(root, "knockSettleRate"),
             Positive(root, "landedArms"), Positive(root, "turnedArms"), Positive(root, "takenArms"), Positive(root, "guardedArms"));
     }

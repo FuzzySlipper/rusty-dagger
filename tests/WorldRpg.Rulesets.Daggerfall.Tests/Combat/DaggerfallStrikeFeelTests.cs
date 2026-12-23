@@ -158,6 +158,26 @@ public sealed class DaggerfallStrikeFeelTests
         Assert.True(caught.X > 0f && thrown.X > 2f * caught.X && thrown.Z > caught.Z);
     }
 
+    [Theory]
+    [InlineData("fastA")]
+    [InlineData("fastB")]
+    [InlineData(DaggerfallAttackIds.PowerOut)]
+    public void A_blow_that_lands_as_its_cut_starts_still_drives_the_view_along_the_cut(string attack)
+    {
+        using Fight fight = new() { Skill = DaggerfallSkills.BluntWeapon };
+        DaggerfallAttackTiming timing = Tuning.Timing(attack, fight.Skill)!.Value;
+        fight.Begin(attack);
+        ViewLean wound = fight.Run(timing.Windup);
+        fight.Land(attack);
+        ViewLean struck = fight.Run(Step);
+
+        // Along the cut's main axis, and further past level than the wind-up was short of it.
+        double Main(ViewLean lean) => attack == DaggerfallAttackIds.PowerOut ? lean.PitchDegrees : lean.RollDegrees;
+        Assert.True(Main(struck) * Main(wound) < 0d);
+        Assert.True(Math.Abs(Main(struck)) > Math.Abs(Main(wound)));
+        Assert.True(Tuning.Feel.LandedCarry < Tuning.Feel.StaggerCarry && Tuning.Feel.StaggerCarry < Tuning.Feel.KnockdownCarry);
+    }
+
     [Fact]
     public void A_blow_taken_knocks_the_view_away_from_its_side_and_a_guard_takes_most_of_it()
     {
