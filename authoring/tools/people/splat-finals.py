@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """splat-finals: every finished card-and-mesh NPC body into the art pack, each on its own skeleton with its own clips.
 
-A final is a folder npc-NNN in FINALS (Asset Studio's scripts/sync_splat_finals.py files them, approved by Patch): npc-NNN.glb,
-the body the Engine draws (billboard cards over a skinned base mesh, asset-studio's pack_engine_glb.py), and the
-*.bbsplat.json that names its `core`, the GLB the body was packed from, whose clips are made on its joints. To add one, drop
-its folder there and run this: it takes every final each time, and needs nothing said about any one of them.
+A final is a folder npc-NNN in FINALS (Asset Studio's scripts/sync_splat_finals.py files them, approved by Patch): a
+*.bbsplat.json and the three files it names, the `core` (the skinned mesh, whose clips are made on its joints), the `body` (its
+billboard cards) and their `atlas`. This packs them into the one GLB the Engine draws with asset-studio's pack_engine_glb.py
+(ASSET_STUDIO, default ~/dev/asset-studio). To add one, drop its folder there and run this: it takes every final each time, and
+needs nothing said about any one of them. FINALS is outside the art pack because its files don't ship: `ship art` refuses media
+the payload does not name, and a release would pack them.
 
 Where a final goes follows from its id:
 
@@ -33,9 +35,12 @@ import argparse
 import importlib.util
 import io
 import json
+import os
 import re
 import shutil
 import subprocess
+import sys
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -48,6 +53,7 @@ import strike_marks as strikes
 ROOT = Path(__file__).resolve().parents[3]
 PACK = ROOT / 'content/worldrpg/packs/daggerfall.art-replacements'
 FINALS = Path('/mnt/den-nas-backup/data/rusty-dagger/assets/splat-people-finals')
+PACKER = Path(os.environ.get('ASSET_STUDIO') or Path.home() / 'dev/asset-studio') / 'workers/py/bbsplat'
 REFERENCE = ROOT / 'src/Daggerfall.Source.Tool/ReferenceExports'
 CLIP_FOLDER = 'splat-finals'
 # The clips a core names otherwise than the game does, the first found taken.
@@ -164,19 +170,27 @@ def skirt(gltf):
     return gltf['asset'].get('extras', {}).get('skirt')
 
 
-def publish(folder, art, references_, rusty):
+def packed(manifest, scratch):
+    """The one GLB the Engine draws, packed in scratch from the manifest's core, cards and atlas."""
+    body = scratch / f'{manifest.parent.name}.glb'
+    run = subprocess.run([sys.executable, '-m', 'bbsplat_gsplat.pack_engine_glb', str(manifest), str(body)], cwd=PACKER,
+                         capture_output=True, text=True)
+    if run.returncode:
+        raise LeftOut(f'it does not pack: {run.stderr[-600:]}')
+    return body
+
+
+def publish(folder, art, references_, rusty, scratch):
     """Writes one final's body and clips, and its character into the payload's art; returns what it did, or raises LeftOut."""
     cid = folder.name
     names, flats = references_
     manifest = next(iter(sorted(folder.glob('*.bbsplat.json'))), None)
-    body, core = folder / f'{cid}.glb', folder / json.loads(manifest.read_text()).get('core', '') if manifest else None
+    core = folder / json.loads(manifest.read_text()).get('core', '') if manifest else None
     if not core or not core.is_file():
         raise LeftOut('it names no core to take clips from')
     made, made_accessor = hit_body.read_glb(core)
     if not made.get('skins'):
         raise LeftOut('it has no skeleton')
-    if not body.is_file():
-        raise LeftOut(f'it has no packed {body.name}')
 
     walkers, fighters = art['splatPeople']['characters'], art['splatEnemies']['characters']
     number = int(cid.removeprefix('npc-'))
@@ -196,10 +210,11 @@ def publish(folder, art, references_, rusty):
     if fights and not {'attack-sword', 'attack-melee'} & set(plays):
         raise LeftOut('a fighter strikes, and it has no attack-sword or attack-melee')
 
+    body = packed(manifest.resolve(), scratch)
     gltf, accessor = hit_body.read_glb(body)
     mine, its = rig(gltf, accessor), rig(made, made_accessor)
     if set(mine) != set(its) or max(np.abs(mine[joint] - its[joint]).max() for joint in mine) > RIG:
-        raise LeftOut('its joints are not where its core has them, so the clips would not fit it: pack it again from the core')
+        raise LeftOut('its joints are not where its core has them, so the clips would not fit it')
     low = min(accessor(p['attributes']['POSITION'])[:, 1].min() for p in gltf['meshes'][0]['primitives'] if p.get('mode', 4) == 4)
     if abs(low) > FLOOR:
         raise LeftOut(f'its lowest point is {low:.2f} m, not on the floor')
@@ -251,11 +266,12 @@ def main():
     if not folders:
         raise SystemExit(f'{args.finals} holds no finals')
     known, rusty, left = references(), hybrids.pinned_rusty(), []
-    for folder in folders:
-        try:
-            print(f'{folder.name}: {publish(folder, art, known, rusty)}')
-        except LeftOut as reason:
-            left.append(f'{folder.name}: left out, {reason}')
+    with tempfile.TemporaryDirectory() as scratch:
+        for folder in folders:
+            try:
+                print(f'{folder.name}: {publish(folder, art, known, rusty, Path(scratch))}')
+            except LeftOut as reason:
+                left.append(f'{folder.name}: left out, {reason}')
     people.pack_animations(payload)
     payload_path.write_text(json.dumps(payload, indent=1, ensure_ascii=False) + '\n')
     # A body a final took the place of would be media the payload does not name, which ship art refuses.
