@@ -156,13 +156,13 @@ internal sealed record DaggerfallSplatSpectralTuning(System.Numerics.Vector3 Tin
 /// <summary>
 /// How a gsplat figure is finished, for the Engine's splat appearance: its pixel grid, coverage, own palette and pose rate,
 /// its light floor and diffuse wrap, how it casts, its distance fade over a base mesh, its surface and close bias, and
-/// whether its Gaussians' material is read. Always lit.
+/// whether its Gaussians' material is read, and the <paramref name="Strength"/> its paint is scaled by in linear light. Always lit.
 /// </summary>
 internal sealed record DaggerfallSplatLook(uint Grid, float Coverage, bool OwnPalette, float PoseRate, float LightFloor, SplatShadowCaster Shadow,
     float DiffuseWrap, float FadeNear = 0F, float FadeFar = 0F, float SurfaceBias = 0F, float CloseNear = 0F, float CloseFar = 0F,
-    float CloseBias = 0F, bool Material = false)
+    float CloseBias = 0F, bool Material = false, float Strength = 1F)
 {
     internal SplatAppearanceRequest Request(Appearance appearance, System.Numerics.Vector3 multiplier, ReadOnlyMemory<Color> palette) =>
-        new(appearance, multiplier, Grid, Coverage, palette, PoseRate, SplatLighting.Lit, LightFloor, Shadow, FadeNear, FadeFar, SurfaceBias,
+        new(appearance, multiplier * Strength, Grid, Coverage, palette, PoseRate, SplatLighting.Lit, LightFloor, Shadow, FadeNear, FadeFar, SurfaceBias,
             CloseNear, CloseFar, CloseBias, Material, DiffuseWrap, Transparency: 0F);
 }

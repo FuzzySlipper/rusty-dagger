@@ -225,6 +225,13 @@ internal sealed class DaggerfallEnemySplatSwitch(
         return DebugCommandResult.Success($"Splat enemies cast shadows as {caster}.");
     }
 
+    public DebugCommandResult EnemiesSplatLight(double strength, double wrap)
+    {
+        if (!(strength is >= 0 and <= 4) || !(wrap is >= 0 and <= 1)) return DaggerfallDeveloperReplies.Refused("enemies.splat-light takes STRENGTH from 0 to 4 and WRAP from 0 to 1.");
+        Restyle(style => style with { Strength = (float)strength, DiffuseWrap = (float)wrap });
+        return DebugCommandResult.Success($"Splat enemies take the light at {strength:0.##} of their paint, wrapped {wrap:0.##}.");
+    }
+
     public DebugCommandResult EnemiesSplatFloor(double floor)
     {
         if (!(floor is >= 0 and <= 1)) return DaggerfallDeveloperReplies.Refused("enemies.splat-floor takes FLOOR from 0 to 1.");

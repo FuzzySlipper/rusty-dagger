@@ -264,6 +264,13 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
         });
     }
 
+    public DebugCommandResult SplatLight(double strength, double wrap)
+    {
+        if (!(strength is >= 0 and <= 4) || !(wrap is >= 0 and <= 1)) return DaggerfallDeveloperReplies.Refused("people.splat-light takes STRENGTH from 0 to 4 and WRAP from 0 to 1.");
+        Restyle(style => style with { Strength = (float)strength, DiffuseWrap = (float)wrap });
+        return DebugCommandResult.Success($"Gsplat people take the light at {strength:0.##} of their paint, wrapped {wrap:0.##}.");
+    }
+
     public DebugCommandResult SplatFloor(double floor)
     {
         if (!(floor is >= 0 and <= 1)) return DaggerfallDeveloperReplies.Refused("people.splat-floor takes FLOOR from 0 to 1.");

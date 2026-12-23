@@ -175,6 +175,10 @@ public sealed class DaggerfallPeopleSwitchTests
         Assert.Equal(.08F, animation.Splats.Last(request => request.Appearance == hybrid.Appearance).LightFloor);
         Assert.Equal(.08F, animation.Splats[^1].LightFloor);
         Assert.False(people.SplatFloor(1.5).Succeeded);
+        Assert.True(people.SplatLight(.5, .3).Succeeded);
+        Assert.Equal((new Vector3(.5F), .3F), (animation.Splats.Last(request => request.Appearance == hybrid.Appearance).Multiplier, animation.Splats.Last(request => request.Appearance == hybrid.Appearance).DiffuseWrap));
+        Assert.False(people.SplatLight(5, .3).Succeeded);
+        Assert.False(people.SplatLight(1, 1.1).Succeeded);
         Assert.True(people.SplatHybrid("on").Succeeded);
         Assert.Same(hybrid, Assert.IsType<SplatCrowd>(people.Crowd).Figure);
         Assert.Equal(2, animation.OpenedPaths.Count);

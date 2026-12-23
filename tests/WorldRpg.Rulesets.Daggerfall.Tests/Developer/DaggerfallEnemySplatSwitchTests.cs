@@ -650,6 +650,11 @@ public sealed class DaggerfallEnemySplatSwitchTests
         Assert.True(sw.EnemiesSplatFloor(.1).Succeeded);
         Assert.Equal(.1F, animation.Splats[^1].LightFloor);
         Assert.False(sw.EnemiesSplatFloor(-.1).Succeeded);
+        Vector3 livery = animation.Splats[^1].Multiplier;
+        Assert.True(sw.EnemiesSplatLight(.5, .3).Succeeded);
+        Assert.Equal((livery * .5F, .3F), (animation.Splats[^1].Multiplier, animation.Splats[^1].DiffuseWrap));
+        Assert.False(sw.EnemiesSplatLight(5, .3).Succeeded);
+        Assert.False(sw.EnemiesSplatLight(1, 1.1).Succeeded);
         Assert.True(sw.EnemiesSplatFade(4, 12, .02).Succeeded);
         Assert.Equal((4F, 12F, .02F), (animation.Splats[^1].FadeNear, animation.Splats[^1].FadeFar, animation.Splats[^1].SurfaceBias));
         Assert.False(sw.EnemiesSplatFade(12, 4, 0).Succeeded);
