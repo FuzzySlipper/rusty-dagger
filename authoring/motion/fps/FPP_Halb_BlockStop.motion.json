@@ -4,7 +4,7 @@
  "id": "fpp_halb_blockstop",
  "name": "FPP_Halb_BlockStop",
  "heldItem": "115",
- "description": "Staff held out across the body in both hands: let down",
+ "description": "Staff set across the body, butt at the left hip and the length of it over the right shoulder: let down",
  "fps": 60,
  "duration": 0.35,
  "loop": false,
@@ -17,9 +17,10 @@
    "leadWith": "cuttingEdge",
    "elbowDrop": 0.5,
    "lockOffHand": true,
-   "label": "Staff held out across the body in both hands",
+   "posAt": "hand",
+   "label": "Staff set across the body, butt at the left hip and the length of it over the right shoulder",
    "keys": [
-    {"t": 0, "pos": [24.0, -13.0, 0.5], "aim": [82, 16], "edgeDir": [0, 0.25, 1], "forearm": [0.4, -0.75, -0.5], "offForearm": [-0.3, -0.75, -0.55], "ease": "inOut"},
+    {"t": 0, "pos": [-6.0, -18.0, 0.4], "aim": [62, 34], "edgeDir": [-0.45, 0.6, 0.65], "forearm": [0.5, -0.65, -0.55], "offForearm": [-0.5, -0.65, -0.55], "ease": "inOut"},
     {"t": 0.35, "idle": true, "ease": "inOut"}
    ]
   }

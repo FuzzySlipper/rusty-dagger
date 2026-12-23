@@ -4,7 +4,7 @@
  "id": "fpp_dag_blockend",
  "name": "FPP_Dag_BlockEnd",
  "heldItem": "113",
- "description": "Reversed dagger, fist high and the blade barring the way across: let down",
+ "description": "Dagger set across, fist out and the blade barring the way: let down",
  "fps": 60,
  "duration": 0.35,
  "loop": false,
@@ -16,9 +16,9 @@
    "mode": "set",
    "leadWith": "cuttingEdge",
    "elbowDrop": 0.5,
-   "label": "Reversed dagger, fist high and the blade barring the way across",
+   "label": "Dagger set across, fist out and the blade barring the way",
    "keys": [
-    {"t": 0, "pos": [20.0, -9.0, 0.36], "aim": [-66, -6], "edgeDir": [0, 0.85, 0.5], "forearm": [0.4, -0.85, -0.35], "ease": "inOut"},
+    {"t": 0, "pos": [20.0, -10.0, 0.31], "aim": [-70, 22], "edgeDir": [0.2, 0.8, 0.6], "forearm": [0.5, -0.75, -0.45], "ease": "inOut"},
     {"t": 0.35, "idle": true, "ease": "inOut"}
    ]
   }

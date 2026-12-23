@@ -1,0 +1,39 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "fpp_halb_attack_f",
+ "name": "FPP_Halb_Attack_F",
+ "heldItem": "115",
+ "description": "Thrust from the hip, both hands behind it",
+ "fps": 60,
+ "duration": 0.85,
+ "loop": false,
+ "stance": "relaxed",
+ "marks": {
+  "start": 0,
+  "strike": 0.3,
+  "recover": 0.45,
+  "end": 0.85
+ },
+ "layers": [
+  {
+   "weaponIk": "R",
+   "curve": "eased",
+   "mode": "set",
+   "leadWith": "cuttingEdge",
+   "elbowDrop": 0.5,
+   "lockOffHand": true,
+   "posAt": "hand",
+   "label": "Thrust from the hip, both hands behind it",
+   "keys": [
+    {"t": 0, "idle": true, "ease": "inOut"},
+    {"t": 0.18, "pos": [38, -36, 0.3], "aim": [-24, 18], "edgeDir": [0.52, -0.7, 0.48], "forearm": [0.3, -0.5, -0.8], "offForearm": [-0.8, -0.55, -0.25], "ease": "out"},
+    {"t": 0.255, "pos": [41, -36, 0.27], "aim": [-25, 18], "edgeDir": [0.52, -0.7, 0.49], "forearm": [0.3, -0.5, -0.8], "offForearm": [-0.8, -0.55, -0.25], "ease": "inOut"},
+    {"t": 0.3, "pos": [16, -20, 0.46], "aim": [-23, 18], "edgeDir": [0.53, -0.7, 0.47], "forearm": [0.35, -0.55, -0.75], "offForearm": [-0.5, -0.7, -0.5], "ease": "in"},
+    {"t": 0.49, "pos": [18, -22, 0.44], "aim": [-26, 19], "edgeDir": [0.5, -0.7, 0.51], "forearm": [0.35, -0.55, -0.75], "offForearm": [-0.5, -0.7, -0.5], "ease": "out"},
+    {"t": 0.67, "pos": [20, -32, 0.41], "aim": [-20, 38], "edgeDir": [0.29, -0.68, 0.67], "forearm": [0.3, -0.55, -0.78], "offForearm": [-0.5, -0.7, -0.5], "ease": "inOut"},
+    {"t": 0.85, "idle": true, "ease": "inOut"}
+   ]
+  }
+ ]
+}

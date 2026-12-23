@@ -33,8 +33,9 @@ wait $claws; wait $clips
 eye=$(python3 -c "import json; print(','.join(map(str, json.load(open('$work/skeleton.json'))['eye'])))")
 "$studio" motion retarget $work/clips.glb --all-clips --first-person --rig mpfb-57-fps --reference-rig $work/skeleton.glb \
   --target-eye "$eye" --fps 60 --out $work/arms-clips.glb --json > $work/convert.json
-python3 $tools/arms.py fit $work/measure.json $work/convert.json $work/arms-clips.glb $work/skeleton.glb
 python3 $tools/lab.py merge $work/arms-clips.glb
+# After the merge: the shoulder is measured on the rig's clip, which may be one of the lab's.
+python3 $tools/arms.py fit $work/measure.json $work/convert.json $work/arms-clips.glb $work/skeleton.glb
 python3 $tools/arms.py build $work/skeleton.glb $work/arms-clips.glb "$stage/first-person" & sets=$!
 python3 $tools/arms.py claws $work/skeleton.glb $work/arms-clips.glb "$stage/first-person" $work/claws & beasts=$!
 wait $sets; wait $beasts

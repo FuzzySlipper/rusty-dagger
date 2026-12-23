@@ -1,0 +1,44 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "fpp_dag_powerstrike",
+ "name": "FPP_Dag_PowerStrike",
+ "heldItem": "113",
+ "description": "The great stab: driven down through the middle and left there",
+ "fps": 60,
+ "duration": 0.8,
+ "loop": false,
+ "stance": "relaxed",
+ "marks": {
+  "start": 0,
+  "strike": 0.2,
+  "recover": 0.35,
+  "end": 0.8
+ },
+ "layers": [
+  {
+   "weaponIk": "R",
+   "curve": "eased",
+   "mode": "set",
+   "leadWith": "cuttingEdge",
+   "elbowDrop": 0.5,
+   "label": "The great stab",
+   "keys": [
+    {"t": 0, "pos": [34.0, 8.0, 0.28], "aim": [-45, 27], "edgeDir": [-0.28, -0.88, 0.37], "forearm": [0.63, -0.4, -0.66], "ease": "inOut"},
+    {"t": 0.12, "pos": [38, 12, 0.26], "aim": [-42, 34], "edgeDir": [-0.28, -0.88, 0.37], "forearm": [0.63, -0.4, -0.66], "ease": "out"},
+    {"t": 0.2, "pos": [11, -14, 0.34], "aim": [-40, 18], "edgeDir": [-0.3, -0.84, 0.42], "forearm": [0.05, -0.6, -0.8], "ease": "in"},
+    {"t": 0.235, "pos": [7, -20, 0.32], "aim": [-54, 10], "edgeDir": [-0.52, -0.2, -0.82], "forearm": [0.35, -0.85, -0.35], "ease": "linear"},
+    {"t": 0.45, "pos": [4, -23, 0.3], "aim": [-61, 6], "edgeDir": [-0.5, -0.15, -0.85], "forearm": [0.38, -0.86, -0.3], "ease": "out"},
+    {"t": 0.62, "pos": [20, -31, 0.31], "aim": [-44, 28], "edgeDir": [-0.3, -0.75, 0.5], "forearm": [-0.2, -0.6, -0.75], "ease": "inOut"},
+    {"t": 0.8, "idle": true, "ease": "inOut"}
+   ]
+  }
+ ],
+ "offHand": {
+  "keys": [
+   {"t": 0, "at": [-0.17, -0.13, 0.36], "fingers": [0.35, 0.6, 0.7], "palm": [0.5, -0.5, 0.7], "forearm": [-0.35, -0.7, -0.6], "curl": 0.3, "ease": "inOut"},
+   {"t": 0.2, "at": [-0.34, -0.42, 0.16], "fingers": [0.35, 0.6, 0.7], "palm": [0.5, -0.5, 0.7], "forearm": [-0.35, -0.7, -0.6], "curl": 0.5, "ease": "in"},
+   {"t": 0.8, "at": [-0.34, -0.42, 0.16], "fingers": [0.35, 0.6, 0.7], "palm": [0.5, -0.5, 0.7], "forearm": [-0.35, -0.7, -0.6], "curl": 0.5, "ease": "inOut"}
+  ]
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "fpp_dag_powerhold",
+ "name": "FPP_Dag_PowerHold",
+ "heldItem": "113",
+ "description": "The great stab, held: poised and breathing",
+ "fps": 60,
+ "duration": 2.8,
+ "loop": true,
+ "stance": "relaxed",
+ "layers": [
+  {
+   "weaponIk": "R",
+   "curve": "eased",
+   "mode": "set",
+   "leadWith": "cuttingEdge",
+   "elbowDrop": 0.5,
+   "label": "The great stab, held",
+   "keys": [
+    {"t": 0, "pos": [34.0, 8.0, 0.28], "aim": [-45, 27], "edgeDir": [-0.28, -0.88, 0.37], "forearm": [0.63, -0.4, -0.66], "ease": "inOut"},
+    {"t": 0.78, "pos": [34.4, 8.6, 0.28], "aim": [-46, 28], "edgeDir": [-0.28, -0.88, 0.37], "forearm": [0.63, -0.4, -0.66], "ease": "inOut"},
+    {"t": 1.68, "pos": [33.68, 7.52, 0.28], "aim": [-44.2, 26.2], "edgeDir": [-0.28, -0.88, 0.37], "forearm": [0.63, -0.4, -0.66], "ease": "inOut"},
+    {"t": 2.3, "pos": [34.16, 8.24, 0.28], "aim": [-45.4, 27.4], "edgeDir": [-0.28, -0.88, 0.37], "forearm": [0.63, -0.4, -0.66], "ease": "inOut"},
+    {"t": 2.8, "pos": [34.0, 8.0, 0.28], "aim": [-45, 27], "edgeDir": [-0.28, -0.88, 0.37], "forearm": [0.63, -0.4, -0.66], "ease": "inOut"}
+   ]
+  }
+ ],
+ "offHand": {
+  "keys": [
+   {"t": 0, "at": [-0.17, -0.13, 0.36], "fingers": [0.35, 0.6, 0.7], "palm": [0.5, -0.5, 0.7], "forearm": [-0.35, -0.7, -0.6], "curl": 0.3, "ease": "inOut"},
+   {"t": 0.78, "at": [-0.17, -0.126, 0.36], "fingers": [0.35, 0.6, 0.7], "palm": [0.5, -0.5, 0.7], "forearm": [-0.35, -0.7, -0.6], "curl": 0.3, "ease": "inOut"},
+   {"t": 1.68, "at": [-0.17, -0.1332, 0.36], "fingers": [0.35, 0.6, 0.7], "palm": [0.5, -0.5, 0.7], "forearm": [-0.35, -0.7, -0.6], "curl": 0.3, "ease": "inOut"},
+   {"t": 2.3, "at": [-0.17, -0.12840000000000001, 0.36], "fingers": [0.35, 0.6, 0.7], "palm": [0.5, -0.5, 0.7], "forearm": [-0.35, -0.7, -0.6], "curl": 0.3, "ease": "inOut"},
+   {"t": 2.8, "at": [-0.17, -0.13, 0.36], "fingers": [0.35, 0.6, 0.7], "palm": [0.5, -0.5, 0.7], "forearm": [-0.35, -0.7, -0.6], "curl": 0.3, "ease": "inOut"}
+  ]
+ }
+}

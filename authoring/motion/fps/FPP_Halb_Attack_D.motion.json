@@ -1,0 +1,40 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "fpp_halb_attack_d",
+ "name": "FPP_Halb_Attack_D",
+ "heldItem": "115",
+ "description": "Downright blow, both arms over the head and down the middle",
+ "fps": 60,
+ "duration": 0.85,
+ "loop": false,
+ "stance": "relaxed",
+ "marks": {
+  "start": 0,
+  "strike": 0.3,
+  "recover": 0.45,
+  "end": 0.85
+ },
+ "layers": [
+  {
+   "weaponIk": "R",
+   "curve": "eased",
+   "mode": "set",
+   "leadWith": "cuttingEdge",
+   "elbowDrop": 0.5,
+   "lockOffHand": true,
+   "posAt": "hand",
+   "label": "Downright blow, both arms over the head and down the middle",
+   "keys": [
+    {"t": 0, "idle": true, "ease": "inOut"},
+    {"t": 0.18, "pos": [18, -4, 0.38], "aim": [12, 74], "edgeDir": [0.17, -0.28, 0.95], "forearm": [0.55, -0.55, -0.62], "offForearm": [-0.5, -0.7, -0.5], "ease": "out"},
+    {"t": 0.235, "pos": [20, 1, 0.38], "aim": [22, 86], "edgeDir": [0.18, -0.07, 0.98], "forearm": [0.55, -0.55, -0.62], "offForearm": [-0.5, -0.7, -0.5], "ease": "inOut"},
+    {"t": 0.3, "pos": [11, -15, 0.44], "aim": [-6, 26], "edgeDir": [0.22, -0.87, 0.45], "forearm": [0.2, -0.7, -0.68], "offForearm": [-0.5, -0.7, -0.5], "ease": "in"},
+    {"t": 0.34, "pos": [15, -23, 0.42], "aim": [-40, 6], "edgeDir": [0.71, -0.28, 0.64], "forearm": [0.35, -0.65, -0.68], "offForearm": [-0.5, -0.7, -0.5], "ease": "linear"},
+    {"t": 0.52, "pos": [14, -26, 0.41], "aim": [-49, 1], "edgeDir": [0.62, -0.32, 0.72], "forearm": [0.35, -0.65, -0.68], "offForearm": [-0.5, -0.7, -0.5], "ease": "out"},
+    {"t": 0.68, "pos": [17, -35, 0.4], "aim": [-34, 36], "edgeDir": [0.57, -0.39, 0.72], "forearm": [0.35, -0.6, -0.7], "offForearm": [-0.5, -0.7, -0.5], "ease": "inOut"},
+    {"t": 0.85, "idle": true, "ease": "inOut"}
+   ]
+  }
+ ]
+}

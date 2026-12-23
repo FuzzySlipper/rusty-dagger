@@ -840,7 +840,8 @@ for name, family in families.items():
                            "marks": suggested, "tipSpeed": speeds}
     measure["families"][name] = {
         "idleSeconds": round((len(samples[family["idle"]["clip"]]) - 1) / 60, 4),
-        "powerHoldSeconds": round((len(samples[family["powerHold"]["clip"]]) - 1) / 60, 4),
+        # A hold made in the lab has its own length, in its spec.
+        **({"powerHoldSeconds": round((len(samples[family["powerHold"]["clip"]]) - 1) / 60, 4)} if family["powerHold"]["clip"] in samples else {}),
         "grip": rounded(look.transposed() @ (palm - at)),
         "hold": degrees(look.transposed()),
         "strikes": strikes,

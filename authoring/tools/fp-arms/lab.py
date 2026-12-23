@@ -578,6 +578,8 @@ def at_idle(held, spec):
     own = specs().get(idle)
     if own:
         start = weapon_layer(own[1])["keys"][0]
+        if weapon_layer(own[1]).get("posAt") != layer.get("posAt"):
+            raise SystemExit(f"{spec['name']}: its `posAt` must be what {idle} has, for it has `idle` keys")
     else:
         clips = glb.Clips(CONVERTED)
         grip, point, edge = (p[0] for p in swing(clips, idle, item, [0]))
@@ -587,6 +589,43 @@ def at_idle(held, spec):
                  "aim": np.degrees([np.arctan2(point[0], point[2]), np.arcsin(np.clip(point[1], -1, 1))]).tolist(), "edgeDir": edge.tolist(), **arm}
     fill = lambda k: {**start, **{a: v for a, v in k.items() if a != "idle"}} if k.get("idle") else k
     return spec | {"layers": [layer | {"keys": [fill(k) for k in layer["keys"]]}, *(x for x in spec["layers"] if x is not layer)]}
+
+
+def free_hand(held, spec):
+    """
+    The spec with its free hand where our own idle rests it, if that idle's spec says: at its `idle` keys, and all through
+    when the spec has nothing to say of that hand.
+    """
+    idle = held["families"][family_of(held, spec)]["idle"]["clip"]
+    own = specs().get(idle)
+    rests = part_of(own[1], "offHand") if own and spec["name"] != idle else None
+    if not rests or part_of(spec, "shield"):
+        return spec
+    still = {k: v for k, v in rests["keys"][0].items() if k != "t"}
+    part = part_of(spec, "offHand") or {"keys": [{"t": 0, "idle": True}, {"t": spec["duration"], "idle": True}]}
+    return spec | {"offHand": part | {"keys": [{**still, **{a: v for a, v in k.items() if a != "idle"}} if k.get("idle") else k for k in part["keys"]]}}
+
+
+def by_hand(held, spec):
+    """
+    A spec whose layer says `"posAt": "hand"`, keyed again by its item's origin, as the studio wants it, frame by frame.
+    A key's `pos` is that origin, by the guard on a blade; but a staff's is its middle, far from the hand that swings it.
+    """
+    layer = weapon_layer(spec)
+    if not layer or layer.get("posAt") != "hand":
+        return spec
+    keys, mirror = layer["keys"], np.array([-1, 1, 1])
+    at, hands, aims = targets(keys)
+    times = np.unique(np.round(np.append(np.arange(0, at[-1], 1 / 60), at), 4))
+    ahead = look_of(held, str(spec["heldItem"]))[2][2] / larger()
+    row = {k["t"]: i for i, k in enumerate(keys)}
+    aims = blended(keys, times, lambda k: np.tile(aims[row[k["t"]]], (len(times), 1, 1)))
+    grips = blended(keys, times, lambda k: np.tile(hands[row[k["t"]]], (len(times), 1))) - aims[:, :, 2] * ahead
+    arms = {f: blended(keys, times, lambda k: np.tile(np.array(k[f], dtype=float), (len(times), 1))) for f in ("forearm", "offForearm") if all(f in k for k in keys)}
+    angles = lambda v: [float(np.degrees(np.arctan2(v[0], v[2]))), float(np.degrees(np.arcsin(np.clip(v[1] / np.linalg.norm(v), -1, 1))))]
+    made = [{"t": float(t), "pos": [*angles(g * mirror), float(np.linalg.norm(g))], "aim": angles(-a[:, 2] * mirror), "edgeDir": (a[:, 1] * mirror).tolist(),
+             "ease": "linear", **{f: v[i].tolist() for f, v in arms.items()}} for i, (t, g, a) in enumerate(zip(times, grips, aims))]
+    return spec | {"layers": [{k: v for k, v in layer.items() if k != "posAt"} | {"keys": made}, *(x for x in spec["layers"] if x is not layer)]}
 
 
 def settle(baked, spec, out):
@@ -728,14 +767,14 @@ def bake(names, out):
         path, spec = found[name]
         done, solved = out / f"{name}.glb", None
         if weapon_layer(spec):
-            item, spec = str(spec["heldItem"]), at_idle(held, spec)
+            item, spec = str(spec["heldItem"]), by_hand(held, at_idle(held, spec))
             asked, solved = out / f"{name}.motion.json", out / f"{name}.solved.glb"
             asked.write_text(json.dumps({k: v for k, v in spec.items() if k not in PARTS}))
             report = studio("bake", asked, "--rig", "mpfb-57-fps", "--fps-context", CONTEXT, "--reference-rig", LAB / "skeleton.glb",
                             "--prop", ART / look_of(held, item)[1], "--weapon-rig", LAB / f"rigs/{item}.weapon-rig.json", "--skeleton-only", "--no-diagnostics", "--out", solved)
             if not report.get("ok", True):
                 raise SystemExit(f"{name}: {json.dumps(report)[:1500]}")
-        slid, gave, short = settle(solved, spec, done)
+        slid, gave, short = settle(solved, free_hand(held, spec), done)
         print(f"{name}: shoulder slides up to {slid * 100:.0f} cm, forearm gives way up to {gave:.0f}° for the wrist" + (f", foot {short * 100:.0f} cm out of the leg's reach" if short > .005 else ""))
         return name, done
 

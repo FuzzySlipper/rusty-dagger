@@ -25,9 +25,9 @@
    "label": "The left hand gathers the spell, then throws it off an open palm",
    "keys": [
     {"t": 0, "idle": true, "ease": "inOut"},
-    {"t": 0.21, "pos": [39, -11, 0.29], "aim": [-8, -24], "edgeDir": [-0.25, 0.9, 0.3], "forearm": [0.3, -0.9, -0.35], "ease": "inOut"},
-    {"t": 0.3, "pos": [43, -15, 0.28], "aim": [-6, -29], "edgeDir": [-0.25, 0.9, 0.3], "forearm": [0.3, -0.9, -0.35], "ease": "in"},
-    {"t": 0.45, "pos": [42, -14, 0.29], "aim": [-7, -27], "edgeDir": [-0.25, 0.9, 0.3], "forearm": [0.3, -0.9, -0.35], "ease": "inOut"},
+    {"t": 0.21, "pos": [36, -28, 0.33], "aim": [-8, 50], "edgeDir": [-0.39, -0.72, 0.57], "forearm": [-0.2, -0.6, -0.75], "ease": "inOut"},
+    {"t": 0.3, "pos": [41, -33, 0.31], "aim": [6, 44], "edgeDir": [-0.39, -0.72, 0.57], "forearm": [-0.2, -0.6, -0.75], "ease": "in"},
+    {"t": 0.45, "pos": [40, -32, 0.32], "aim": [3, 45], "edgeDir": [-0.39, -0.72, 0.57], "forearm": [-0.2, -0.6, -0.75], "ease": "inOut"},
     {"t": 0.62, "idle": true, "ease": "inOut"}
    ]
   }

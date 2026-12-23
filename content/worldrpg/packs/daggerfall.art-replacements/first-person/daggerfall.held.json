@@ -194,9 +194,9 @@
   },
   "arms": {
     "shoulder": [
-      0.1773,
-      -0.2727,
-      0.1005
+      0.2007,
+      -0.075,
+      0.2271
     ],
     "pole": [
       0.5,
@@ -299,14 +299,14 @@
       "look": {
         "model": "first-person/weapons/dagger.glb",
         "grip": [
-          0.0,
-          0.0,
+          0.0029,
+          0.0012,
           0.0
         ],
         "hold": [
-          -7.22,
-          92.26,
-          25.91
+          6.98,
+          -87.91,
+          35.78
         ]
       },
       "idle": {
@@ -315,8 +315,8 @@
         "frameSeconds": 0.1
       },
       "powerHold": {
-        "clip": "FPP_Dag_AttackHeavyD_Start",
-        "at": 1
+        "clip": "FPP_Dag_PowerHold",
+        "seconds": 2.8
       },
       "leftHand": [
         "cast"
@@ -328,7 +328,7 @@
         },
         "hold": {
           "clip": "FPP_Dag_BlockLoop",
-          "seconds": 4
+          "seconds": 5.8
         },
         "lower": {
           "clip": "FPP_Dag_BlockEnd",
@@ -347,22 +347,22 @@
           "fade": 0.1
         },
         "fastA": {
-          "clip": "FPP_Dag_AttackR",
+          "clip": "FPP_Dag_Forehand",
           "marks": {
             "start": 0,
-            "strike": 0.171,
-            "recover": 0.343,
-            "end": 0.743
+            "strike": 0.353,
+            "recover": 0.529,
+            "end": 1
           },
           "fade": 0.1
         },
         "fastB": {
-          "clip": "FPP_Dag_AttackLSlash",
+          "clip": "FPP_Dag_Backhand",
           "marks": {
             "start": 0,
-            "strike": 0.148,
-            "recover": 0.363,
-            "end": 0.864
+            "strike": 0.353,
+            "recover": 0.529,
+            "end": 1
           },
           "fade": 0.1
         },
@@ -370,9 +370,9 @@
           "clip": "FPP_Dag_AttackD",
           "marks": {
             "start": 0,
-            "strike": 0.107,
-            "recover": 0.327,
-            "end": 0.84
+            "strike": 0.353,
+            "recover": 0.529,
+            "end": 1
           },
           "fade": 0.1
         },
@@ -380,29 +380,29 @@
           "clip": "FPP_Dag_AttackF",
           "marks": {
             "start": 0,
-            "strike": 0.164,
-            "recover": 0.326,
-            "end": 0.705
+            "strike": 0.353,
+            "recover": 0.529,
+            "end": 1
           },
           "fade": 0.1
         },
         "powerIn": {
-          "clip": "FPP_Dag_AttackHeavyD_Start",
+          "clip": "FPP_Dag_PowerRaise",
           "marks": {
             "start": 0,
-            "strike": 0.867,
+            "strike": 1,
             "recover": 1,
             "end": 1
           },
           "fade": 0.1
         },
         "powerOut": {
-          "clip": "FPP_Dag_AttackHeavyD_End",
+          "clip": "FPP_Dag_PowerStrike",
           "marks": {
             "start": 0,
-            "strike": 0.123,
-            "recover": 0.353,
-            "end": 0.889
+            "strike": 0.25,
+            "recover": 0.437,
+            "end": 1
           },
           "fade": 0.1
         },
@@ -698,7 +698,7 @@
         "grip": [
           0.0046,
           0.0069,
-          -0.0823
+          0.36
         ],
         "hold": [
           -27.03,
@@ -708,13 +708,13 @@
       },
       "idle": {
         "clip": "FPP_Halb_Idle",
-        "seconds": 6.0333,
+        "seconds": 4.6,
         "frameSeconds": 0.1
       },
       "twoHanded": true,
       "powerHold": {
         "clip": "FPP_Halb_AttackHeavy_R_Loop",
-        "seconds": 4.5667
+        "seconds": 2.8
       },
       "leftHand": [
         "cast"
@@ -748,9 +748,9 @@
           "clip": "FPP_Halb_Attack_R",
           "marks": {
             "start": 0,
-            "strike": 0.275,
-            "recover": 0.46,
-            "end": 0.892
+            "strike": 0.353,
+            "recover": 0.529,
+            "end": 1
           },
           "fade": 0.1
         },
@@ -758,9 +758,9 @@
           "clip": "FPP_Halb_Attack_LD",
           "marks": {
             "start": 0,
-            "strike": 0.276,
-            "recover": 0.444,
-            "end": 0.835
+            "strike": 0.353,
+            "recover": 0.529,
+            "end": 1
           },
           "fade": 0.1
         },
@@ -768,9 +768,9 @@
           "clip": "FPP_Halb_Attack_D",
           "marks": {
             "start": 0,
-            "strike": 0.229,
-            "recover": 0.412,
-            "end": 0.84
+            "strike": 0.353,
+            "recover": 0.529,
+            "end": 1
           },
           "fade": 0.1
         },
@@ -778,9 +778,9 @@
           "clip": "FPP_Halb_Attack_F",
           "marks": {
             "start": 0,
-            "strike": 0.209,
-            "recover": 0.409,
-            "end": 0.876
+            "strike": 0.353,
+            "recover": 0.529,
+            "end": 1
           },
           "fade": 0.1
         },
@@ -788,7 +788,7 @@
           "clip": "FPP_Halb_AttackHeavy_R_Start",
           "marks": {
             "start": 0,
-            "strike": 0.933,
+            "strike": 1,
             "recover": 1,
             "end": 1
           },
@@ -797,10 +797,10 @@
         "powerOut": {
           "clip": "FPP_Halb_AttackHeavy_R_End",
           "marks": {
-            "start": 0.481,
-            "strike": 0.571,
-            "recover": 0.679,
-            "end": 0.931
+            "start": 0,
+            "strike": 0.25,
+            "recover": 0.437,
+            "end": 1
           },
           "fade": 0.1
         },

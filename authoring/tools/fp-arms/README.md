@@ -46,8 +46,10 @@ Dagger leans toward weight, with Kingdom Come: Deliverance 2 as the reference fo
 
 - An unhurried wind-up, a cut of about a tenth of a second, a finish that drifts on before the return. The slowness goes
   in the wind-up and the return, never in the cut.
-- Hands go where they went historically: up against a sword's guard, and part-way up an axe's or hammer's haft with the
-  butt showing below.
+- Hands go where they went historically: up against a sword's guard, part-way up an axe's or hammer's haft with the
+  butt showing below, and on a staff one at the butt and the other a quarter of the way up.
+- A dagger is held point up. Point down is as old, but then the fist hides the blade.
+- A hand with nothing to do stays out of view, and comes up only for a reason: a spell, or to reach ahead of a stab.
 - A guard puts the weapon's flat, or the shield's face, across the view and stays there. Raising it is quick, for it counts
   from the moment it is asked for.
 - A kick goes out straight, toes up, and stays out after it lands. A spell gathers in an upturned palm, then throws it open.
@@ -66,7 +68,11 @@ Dagger leans toward weight, with Kingdom Come: Deliverance 2 as the reference fo
    - `shield`: an `item`, and keys saying where it is `at`, which way its `face` and `top` look; the hand follows it;
    - `leg`: `hip`, `foot`, and the `ankle`'s bend.
 
-   A key of `{"t": 0, "idle": true}` is whatever the family's idle is, so a clip still meets an idle that changes. A spec
+   A key's `pos` is the item's origin, by the guard on a blade. A staff's origin is its middle, so its layers say
+   `"posAt": "hand"`: `pos` is then the main hand, and the staff swings about it.
+
+   A key of `{"t": 0, "idle": true}` is whatever the family's idle is, so a clip still meets an idle that changes. If the
+   idle's spec has an `offHand`, that is where the family's clips leave that hand unless they key it. A spec
    that holds nothing names its `family` instead of a `heldItem`. The studio's own preview knows only the weapon part.
 4. `lab.py try` bakes the specs straight into the lab's arms in seconds, to preview and scrub. `preview 120 hold
    --shield 110` shows a guard (`raise`, `hold`, `lower`) behind a shield.

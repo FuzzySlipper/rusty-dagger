@@ -1,0 +1,38 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "fpp_dag_attackd",
+ "name": "FPP_Dag_AttackD",
+ "heldItem": "113",
+ "description": "Hacking cut, from above the brow down through the middle",
+ "fps": 60,
+ "duration": 0.85,
+ "loop": false,
+ "stance": "relaxed",
+ "marks": {
+  "start": 0,
+  "strike": 0.3,
+  "recover": 0.45,
+  "end": 0.85
+ },
+ "layers": [
+  {
+   "weaponIk": "R",
+   "curve": "eased",
+   "mode": "set",
+   "leadWith": "cuttingEdge",
+   "elbowDrop": 0.5,
+   "label": "Hacking cut, from above the brow down through the middle",
+   "keys": [
+    {"t": 0, "idle": true, "ease": "inOut"},
+    {"t": 0.17, "pos": [25, -1, 0.31], "aim": [10, 64], "edgeDir": [-0.1, -0.4, 0.9], "forearm": [0.55, -0.5, -0.65], "ease": "out"},
+    {"t": 0.25, "pos": [27, 4, 0.3], "aim": [26, 80], "edgeDir": [-0.1, -0.35, 0.93], "forearm": [0.6, -0.5, -0.6], "ease": "inOut"},
+    {"t": 0.3, "pos": [10, -14, 0.35], "aim": [-21, 38], "edgeDir": [-0.4, -0.76, 0.5], "forearm": [-0.1, -0.5, -0.86], "ease": "in"},
+    {"t": 0.335, "pos": [4, -21, 0.32], "aim": [-54, 16], "edgeDir": [-0.55, -0.02, -0.83], "forearm": [0.35, -0.85, -0.35], "ease": "linear"},
+    {"t": 0.5, "pos": [2, -24.5, 0.285], "aim": [-61, 14], "edgeDir": [-0.53, -0.02, -0.85], "forearm": [0.33, -0.87, -0.3], "ease": "out"},
+    {"t": 0.66, "pos": [19, -31, 0.31], "aim": [-44, 32], "edgeDir": [-0.45, -0.5, 0.5], "forearm": [0.1, -0.7, -0.7], "ease": "inOut"},
+    {"t": 0.85, "idle": true, "ease": "inOut"}
+   ]
+  }
+ ]
+}

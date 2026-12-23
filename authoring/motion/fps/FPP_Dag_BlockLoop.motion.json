@@ -4,9 +4,9 @@
  "id": "fpp_dag_blockloop",
  "name": "FPP_Dag_BlockLoop",
  "heldItem": "113",
- "description": "Reversed dagger, fist high and the blade barring the way across: held, breathing",
+ "description": "Dagger set across, fist out and the blade barring the way: held, breathing",
  "fps": 60,
- "duration": 4,
+ "duration": 5.8,
  "loop": true,
  "stance": "relaxed",
  "layers": [
@@ -16,13 +16,13 @@
    "mode": "set",
    "leadWith": "cuttingEdge",
    "elbowDrop": 0.5,
-   "label": "Reversed dagger, fist high and the blade barring the way across",
+   "label": "Dagger set across, fist out and the blade barring the way",
    "keys": [
-    {"t": 0, "pos": [20.0, -9.0, 0.36], "aim": [-66, -6], "edgeDir": [0, 0.85, 0.5], "forearm": [0.4, -0.85, -0.35], "ease": "inOut"},
-    {"t": 1.12, "pos": [20.4, -8.5, 0.36], "aim": [-65, -5], "edgeDir": [0, 0.85, 0.5], "forearm": [0.4, -0.85, -0.35], "ease": "inOut"},
-    {"t": 2.4, "pos": [19.68, -9.4, 0.36], "aim": [-66.8, -6.8], "edgeDir": [0, 0.85, 0.5], "forearm": [0.4, -0.85, -0.35], "ease": "inOut"},
-    {"t": 3.28, "pos": [20.16, -8.8, 0.36], "aim": [-65.6, -5.6], "edgeDir": [0, 0.85, 0.5], "forearm": [0.4, -0.85, -0.35], "ease": "inOut"},
-    {"t": 4, "pos": [20.0, -9.0, 0.36], "aim": [-66, -6], "edgeDir": [0, 0.85, 0.5], "forearm": [0.4, -0.85, -0.35], "ease": "inOut"}
+    {"t": 0, "pos": [20.0, -10.0, 0.31], "aim": [-70, 22], "edgeDir": [0.2, 0.8, 0.6], "forearm": [0.5, -0.75, -0.45], "ease": "inOut"},
+    {"t": 1.62, "pos": [20.4, -9.5, 0.31], "aim": [-69, 23], "edgeDir": [0.2, 0.8, 0.6], "forearm": [0.5, -0.75, -0.45], "ease": "inOut"},
+    {"t": 3.48, "pos": [19.68, -10.4, 0.31], "aim": [-70.8, 21.2], "edgeDir": [0.2, 0.8, 0.6], "forearm": [0.5, -0.75, -0.45], "ease": "inOut"},
+    {"t": 4.76, "pos": [20.16, -9.8, 0.31], "aim": [-69.6, 22.4], "edgeDir": [0.2, 0.8, 0.6], "forearm": [0.5, -0.75, -0.45], "ease": "inOut"},
+    {"t": 5.8, "pos": [20.0, -10.0, 0.31], "aim": [-70, 22], "edgeDir": [0.2, 0.8, 0.6], "forearm": [0.5, -0.75, -0.45], "ease": "inOut"}
    ]
   }
  ]

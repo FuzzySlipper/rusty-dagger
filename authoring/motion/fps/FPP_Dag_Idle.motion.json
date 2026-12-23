@@ -1,0 +1,35 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "fpp_dag_idle",
+ "name": "FPP_Dag_Idle",
+ "heldItem": "113",
+ "description": "Dagger guard: point up and in, close by the ribs, breathing",
+ "fps": 60,
+ "duration": 5.8,
+ "loop": true,
+ "stance": "relaxed",
+ "layers": [
+  {
+   "weaponIk": "R",
+   "curve": "eased",
+   "mode": "set",
+   "leadWith": "cuttingEdge",
+   "elbowDrop": 0.5,
+   "label": "Dagger guard",
+   "keys": [
+    {"t": 0, "pos": [33.0, -27.0, 0.3], "aim": [-28, 42], "edgeDir": [-0.39, -0.72, 0.57], "forearm": [-0.2, -0.6, -0.75], "ease": "inOut"},
+    {"t": 1.62, "pos": [33.4, -26.5, 0.3], "aim": [-29, 43], "edgeDir": [-0.39, -0.72, 0.57], "forearm": [-0.2, -0.6, -0.75], "ease": "inOut"},
+    {"t": 3.48, "pos": [32.68, -27.4, 0.3], "aim": [-27.2, 41.2], "edgeDir": [-0.39, -0.72, 0.57], "forearm": [-0.2, -0.6, -0.75], "ease": "inOut"},
+    {"t": 4.76, "pos": [33.16, -26.8, 0.3], "aim": [-28.4, 42.4], "edgeDir": [-0.39, -0.72, 0.57], "forearm": [-0.2, -0.6, -0.75], "ease": "inOut"},
+    {"t": 5.8, "pos": [33.0, -27.0, 0.3], "aim": [-28, 42], "edgeDir": [-0.39, -0.72, 0.57], "forearm": [-0.2, -0.6, -0.75], "ease": "inOut"}
+   ]
+  }
+ ],
+ "offHand": {
+  "keys": [
+   {"t": 0, "at": [-0.34, -0.42, 0.16], "fingers": [0.35, 0.6, 0.7], "palm": [0.5, -0.5, 0.7], "forearm": [-0.35, -0.7, -0.6], "curl": 0.5, "ease": "inOut"},
+   {"t": 5.8, "at": [-0.34, -0.42, 0.16], "fingers": [0.35, 0.6, 0.7], "palm": [0.5, -0.5, 0.7], "forearm": [-0.35, -0.7, -0.6], "curl": 0.5, "ease": "inOut"}
+  ]
+ }
+}

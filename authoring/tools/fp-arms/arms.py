@@ -519,13 +519,18 @@ def reseat(seat, hand):
             "turn": degrees_of(turn @ turned(seat["turn"])), "scale": round(seat["scale"] / 100, 4)}
 
 
+def shoulder_of(clips, definition, eye):
+    """Where the right upper arm sits from the eye as the rig's clip starts. The game puts it at `arms.shoulder`, and every
+    clip goes with it, so if the two differ the whole view is off by as much."""
+    # The body faces +Z and the camera -Z.
+    return ((clips.world(definition["rig"]["clip"], [0])["upperarm_r"][0, :3, 3] - eye) * (-1, 1, -1)).round(4).tolist()
+
+
 def fit(measure_path, convert_path, clips_path, skeleton_path):
     measure, hands = json.loads(measure_path.read_text()), json.loads(convert_path.read_text())["hands"]
     clips = glb.Clips(clips_path)
     definition = json.loads((ROOT / "content/worldrpg/packs/daggerfall.art-replacements/first-person/daggerfall.held.json").read_text())
-    shoulder = clips.world(definition["rig"]["clip"], [0])["upperarm_r"][0, :3, 3] - Skeleton(skeleton_path).eye
-    # The body faces +Z and the camera -Z.
-    measure["shoulder"] = (shoulder * (-1, 1, -1)).round(4).tolist()
+    measure["shoulder"] = shoulder_of(clips, definition, Skeleton(skeleton_path).eye)
     measure["palm"][1] = round(measure["palm"][1] - hands["r"]["sourceKnuckleM"] + hands["r"]["targetKnuckleM"], 4)
     measure["bowSeat"] = reseat(measure["bowSeat"], hands["l"]["sourceHandInTarget"])
     measure["handInParahuman"] = hands

@@ -1,0 +1,39 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "fpp_halb_attackheavy_r_end",
+ "name": "FPP_Halb_AttackHeavy_R_End",
+ "heldItem": "115",
+ "description": "The great round blow: swept right round and through, left low on the far side",
+ "fps": 60,
+ "duration": 0.8,
+ "loop": false,
+ "stance": "relaxed",
+ "marks": {
+  "start": 0,
+  "strike": 0.2,
+  "recover": 0.35,
+  "end": 0.8
+ },
+ "layers": [
+  {
+   "weaponIk": "R",
+   "curve": "eased",
+   "mode": "set",
+   "leadWith": "cuttingEdge",
+   "elbowDrop": 0.5,
+   "lockOffHand": true,
+   "posAt": "hand",
+   "label": "The great round blow",
+   "keys": [
+    {"t": 0, "pos": [52.0, -2.0, 0.38], "aim": [128, 34], "edgeDir": [-0.33, 0.82, 0.47], "forearm": [0.1, -0.95, 0.2], "offForearm": [-0.45, -0.85, -0.1], "ease": "inOut"},
+    {"t": 0.15, "pos": [40, -7, 0.42], "aim": [96, 40], "edgeDir": [-0.56, 0.71, 0.42], "forearm": [0.35, -0.8, -0.4], "offForearm": [-0.7, -0.65, -0.2], "ease": "in"},
+    {"t": 0.2, "pos": [8, -17, 0.46], "aim": [-2, 16], "edgeDir": [-0.58, 0.78, -0.24], "forearm": [0.5, -0.5, -0.7], "offForearm": [-0.5, -0.7, -0.5], "ease": "in"},
+    {"t": 0.24, "pos": [-1, -20, 0.42], "aim": [-66, 8], "edgeDir": [-0.04, 0.92, -0.4], "forearm": [0.7, -0.55, -0.45], "offForearm": [-0.2, -0.8, -0.55], "ease": "linear"},
+    {"t": 0.47, "pos": [-5, -24, 0.41], "aim": [-77, 1], "edgeDir": [-0.07, 0.93, -0.37], "forearm": [0.7, -0.55, -0.45], "offForearm": [-0.2, -0.8, -0.55], "ease": "out"},
+    {"t": 0.63, "pos": [8, -36, 0.4], "aim": [-50, 34], "edgeDir": [0.77, 0.53, 0.36], "forearm": [0.5, -0.6, -0.6], "offForearm": [-0.5, -0.7, -0.5], "ease": "inOut"},
+    {"t": 0.8, "idle": true, "ease": "inOut"}
+   ]
+  }
+ ]
+}

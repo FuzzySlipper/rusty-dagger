@@ -1,0 +1,41 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "fpp_dag_powerraise",
+ "name": "FPP_Dag_PowerRaise",
+ "heldItem": "113",
+ "description": "The great stab: raised beside the brow, the free hand out ahead",
+ "fps": 60,
+ "duration": 0.7,
+ "loop": false,
+ "stance": "relaxed",
+ "marks": {
+  "start": 0,
+  "strike": 0.7,
+  "recover": 0.7,
+  "end": 0.7
+ },
+ "layers": [
+  {
+   "weaponIk": "R",
+   "curve": "eased",
+   "mode": "set",
+   "leadWith": "cuttingEdge",
+   "elbowDrop": 0.5,
+   "label": "The great stab",
+   "keys": [
+    {"t": 0, "idle": true, "ease": "inOut"},
+    {"t": 0.3, "pos": [39, -8, 0.29], "aim": [-28, 42], "edgeDir": [-0.35, -0.76, 0.55], "forearm": [0.3, -0.6, -0.75], "ease": "inOut"},
+    {"t": 0.52, "pos": [34.32, 8.48, 0.28], "aim": [-45.8, 27.8], "edgeDir": [-0.28, -0.88, 0.37], "forearm": [0.63, -0.4, -0.66], "ease": "out"},
+    {"t": 0.7, "pos": [34.0, 8.0, 0.28], "aim": [-45, 27], "edgeDir": [-0.28, -0.88, 0.37], "forearm": [0.63, -0.4, -0.66], "ease": "inOut"}
+   ]
+  }
+ ],
+ "offHand": {
+  "keys": [
+   {"t": 0, "idle": true, "ease": "inOut"},
+   {"t": 0.52, "at": [-0.17, -0.13, 0.36], "fingers": [0.35, 0.6, 0.7], "palm": [0.5, -0.5, 0.7], "forearm": [-0.35, -0.7, -0.6], "curl": 0.3, "ease": "out"},
+   {"t": 0.7, "at": [-0.17, -0.13, 0.36], "fingers": [0.35, 0.6, 0.7], "palm": [0.5, -0.5, 0.7], "forearm": [-0.35, -0.7, -0.6], "curl": 0.3, "ease": "inOut"}
+  ]
+ }
+}

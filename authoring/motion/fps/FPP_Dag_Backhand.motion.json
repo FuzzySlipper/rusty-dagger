@@ -1,0 +1,38 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "fpp_dag_backhand",
+ "name": "FPP_Dag_Backhand",
+ "heldItem": "113",
+ "description": "Backhand slash, from the left shoulder out to the right",
+ "fps": 60,
+ "duration": 0.85,
+ "loop": false,
+ "stance": "relaxed",
+ "marks": {
+  "start": 0,
+  "strike": 0.3,
+  "recover": 0.45,
+  "end": 0.85
+ },
+ "layers": [
+  {
+   "weaponIk": "R",
+   "curve": "eased",
+   "mode": "set",
+   "leadWith": "cuttingEdge",
+   "elbowDrop": 0.5,
+   "label": "Backhand slash, from the left shoulder out to the right",
+   "keys": [
+    {"t": 0, "idle": true, "ease": "inOut"},
+    {"t": 0.17, "pos": [-13, -17, 0.3], "aim": [-70, 60], "edgeDir": [0.1, -0.1, 1], "forearm": [0.4, -0.7, -0.6], "ease": "out"},
+    {"t": 0.25, "pos": [-17, -14, 0.29], "aim": [-80, 52], "edgeDir": [0.1, -0.1, 1], "forearm": [0.4, -0.7, -0.6], "ease": "inOut"},
+    {"t": 0.3, "pos": [2.5, -18, 0.34], "aim": [14, 40], "edgeDir": [0.82, -0.5, 0.25], "forearm": [0, -0.45, -0.9], "ease": "in"},
+    {"t": 0.335, "pos": [16, -18, 0.33], "aim": [62, 36], "edgeDir": [0.55, -0.83, 0.1], "forearm": [-0.3, -0.52, -0.8], "ease": "linear"},
+    {"t": 0.5, "pos": [20, -20, 0.32], "aim": [74, 32], "edgeDir": [0.51, -0.84, 0.18], "forearm": [-0.27, -0.52, -0.81], "ease": "out"},
+    {"t": 0.66, "pos": [32, -28, 0.31], "aim": [22, 46], "edgeDir": [-0.2, -0.6, 0.75], "forearm": [-0.2, -0.6, -0.75], "ease": "inOut"},
+    {"t": 0.85, "idle": true, "ease": "inOut"}
+   ]
+  }
+ ]
+}

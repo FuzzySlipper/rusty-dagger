@@ -23,12 +23,13 @@
    "leadWith": "cuttingEdge",
    "elbowDrop": 0.5,
    "lockOffHand": true,
+   "posAt": "hand",
    "label": "Front kick, driven straight up the middle and left out there, the weapon swung aside",
    "keys": [
     {"t": 0, "idle": true, "ease": "inOut"},
-    {"t": 0.13, "pos": [33, -18, 0.42], "aim": [20, 70], "edgeDir": [0, 0.25, 1], "forearm": [0.35, -0.75, -0.55], "offForearm": [-0.1, -0.8, -0.6], "ease": "out"},
-    {"t": 0.27, "pos": [43, -24, 0.42], "aim": [52, 60], "edgeDir": [0, 0.25, 1], "forearm": [0.35, -0.75, -0.55], "offForearm": [-0.1, -0.8, -0.6], "ease": "in"},
-    {"t": 0.47, "pos": [42, -23, 0.42], "aim": [48, 61], "edgeDir": [0, 0.25, 1], "forearm": [0.35, -0.75, -0.55], "offForearm": [-0.1, -0.8, -0.6], "ease": "inOut"},
+    {"t": 0.13, "pos": [27, -24, 0.4], "aim": [6, 62], "edgeDir": [0.13, -0.47, 0.87], "forearm": [0.35, -0.7, -0.6], "offForearm": [-0.1, -0.75, -0.65], "ease": "out"},
+    {"t": 0.27, "pos": [38, -31, 0.4], "aim": [44, 50], "edgeDir": [0.09, -0.55, 0.83], "forearm": [0.35, -0.7, -0.6], "offForearm": [-0.1, -0.75, -0.65], "ease": "in"},
+    {"t": 0.47, "pos": [37, -30, 0.4], "aim": [41, 52], "edgeDir": [0.13, -0.55, 0.82], "forearm": [0.35, -0.7, -0.6], "offForearm": [-0.1, -0.75, -0.65], "ease": "inOut"},
     {"t": 0.77, "idle": true, "ease": "inOut"}
    ]
   }

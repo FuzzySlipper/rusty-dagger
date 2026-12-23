@@ -1,0 +1,38 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "fpp_dag_forehand",
+ "name": "FPP_Dag_Forehand",
+ "heldItem": "113",
+ "description": "Forehand slash, from outside the right shoulder flat across to the left",
+ "fps": 60,
+ "duration": 0.85,
+ "loop": false,
+ "stance": "relaxed",
+ "marks": {
+  "start": 0,
+  "strike": 0.3,
+  "recover": 0.45,
+  "end": 0.85
+ },
+ "layers": [
+  {
+   "weaponIk": "R",
+   "curve": "eased",
+   "mode": "set",
+   "leadWith": "cuttingEdge",
+   "elbowDrop": 0.5,
+   "label": "Forehand slash, from outside the right shoulder flat across to the left",
+   "keys": [
+    {"t": 0, "idle": true, "ease": "inOut"},
+    {"t": 0.17, "pos": [33, -10, 0.31], "aim": [50, 58], "edgeDir": [-0.2, -0.2, 0.96], "forearm": [0.35, -0.75, -0.6], "ease": "out"},
+    {"t": 0.25, "pos": [36, -7, 0.3], "aim": [64, 56], "edgeDir": [-0.2, -0.2, 0.96], "forearm": [0.35, -0.75, -0.6], "ease": "inOut"},
+    {"t": 0.3, "pos": [7, -16, 0.34], "aim": [-12, 36], "edgeDir": [-0.82, -0.52, 0.2], "forearm": [0.28, -0.9, -0.3], "ease": "in"},
+    {"t": 0.335, "pos": [-16, -17, 0.32], "aim": [-66, 24], "edgeDir": [-0.47, -0.2, -0.86], "forearm": [0.42, -0.86, -0.25], "ease": "linear"},
+    {"t": 0.5, "pos": [-21, -20, 0.3], "aim": [-76, 20], "edgeDir": [-0.3, -0.1, -0.95], "forearm": [0.46, -0.86, -0.2], "ease": "out"},
+    {"t": 0.66, "pos": [14, -29, 0.31], "aim": [-52, 36], "edgeDir": [-0.45, -0.4, 0.6], "forearm": [0.2, -0.75, -0.6], "ease": "inOut"},
+    {"t": 0.85, "idle": true, "ease": "inOut"}
+   ]
+  }
+ ]
+}

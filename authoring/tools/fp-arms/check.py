@@ -6,6 +6,7 @@ Checks the built first-person arms against the held definition. Exits 1 with a l
 
 What it holds to:
   - every clip the definition names is in every human set of arms, and the build is newer than what it was made from;
+  - the game's eye is the clips' own: `arms.shoulder` is where the rig's clip has the shoulder in this build;
   - no hand or finger is shrunk to a point, and no cuff is wrung round;
   - an item sits in the hand: the fingers close on its handle, and a two-hander's other hand is on it too;
   - a weapon with a guard is held up against it, as a sword is, not down by its pommel;
@@ -31,9 +32,10 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import glb  # noqa: E402
 import lab  # noqa: E402
-from arms import ROOT  # noqa: E402
+from arms import ROOT, Skeleton, shoulder_of  # noqa: E402
 
 ROLL = 200  # Degrees a hand may roll about its forearm. The halberd's recovery comes near it out of view.
+EYE_OFF = .002  # Metres the definition's shoulder may be from the built one.
 GRIP = .075  # Metres from an item's handle line to the middle of the curled fingers.
 OFF_GRIP = .09  # The same for the other hand on a two-hander: some clips slide it.
 GUARDS = ("guard", "tsuba", "bell")  # What the weapon models call the part a hand sits against.
@@ -56,6 +58,14 @@ def view(points):
     """Points [right, up, forward] from the eye as places on the screen: -1 to 1 each way, NaN behind it."""
     ahead = np.where(points[..., 2] > .05, points[..., 2], np.nan)
     return np.stack([points[..., 0] / ahead / SEEN / (16 / 9), points[..., 1] / ahead / SEEN], axis=-1)
+
+
+def eyes(held, faults):
+    """The clips are seen from the eye they were made for."""
+    built = shoulder_of(glb.Clips(lab.ARMS / "arms-male-leather.glb"), held, Skeleton(lab.WORK / "skeleton.glb").eye)
+    off = np.linalg.norm(np.subtract(built, held["arms"]["shoulder"]))
+    if off > EYE_OFF:
+        faults.append(("eye", held["rig"]["clip"], f"every clip draws {off * 100:.1f} cm out of place: set the definition's arms.shoulder to {built}"))
 
 
 def grips(held, arms, faults):
@@ -253,6 +263,7 @@ def main():
             faults.append(("knuckle", clip["name"], f"moves a hand {clip['knuckleErrorMm']} mm from where the bought clip has it"))
     arms = glb.Clips(lab.LAB / "arms/male-leather.glb")
     if not any(kind == "missing" for kind, _, _ in faults):
+        eyes(held, faults)
         grips(held, arms, faults)
         at_guards(held, arms, faults)
         handovers(held, arms, named, faults)

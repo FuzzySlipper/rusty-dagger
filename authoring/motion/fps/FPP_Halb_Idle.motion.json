@@ -1,0 +1,31 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "fpp_halb_idle",
+ "name": "FPP_Halb_Idle",
+ "heldItem": "115",
+ "description": "Staff in the low guard: hands by the waist, point up and in, breathing",
+ "fps": 60,
+ "duration": 4.6,
+ "loop": true,
+ "stance": "relaxed",
+ "layers": [
+  {
+   "weaponIk": "R",
+   "curve": "eased",
+   "mode": "set",
+   "leadWith": "cuttingEdge",
+   "elbowDrop": 0.5,
+   "lockOffHand": true,
+   "posAt": "hand",
+   "label": "Staff in the low guard",
+   "keys": [
+    {"t": 0, "pos": [20.0, -33.0, 0.4], "aim": [-17, 50], "edgeDir": [0, 0.25, 1], "forearm": [0.3, -0.55, -0.78], "offForearm": [-0.5, -0.7, -0.5], "ease": "inOut"},
+    {"t": 1.29, "pos": [20.3, -32.5, 0.4], "aim": [-18, 51], "edgeDir": [0, 0.25, 1], "forearm": [0.3, -0.55, -0.78], "offForearm": [-0.5, -0.7, -0.5], "ease": "inOut"},
+    {"t": 2.76, "pos": [19.76, -33.4, 0.4], "aim": [-16.2, 49.2], "edgeDir": [0, 0.25, 1], "forearm": [0.3, -0.55, -0.78], "offForearm": [-0.5, -0.7, -0.5], "ease": "inOut"},
+    {"t": 3.77, "pos": [20.12, -32.8, 0.4], "aim": [-17.4, 50.4], "edgeDir": [0, 0.25, 1], "forearm": [0.3, -0.55, -0.78], "offForearm": [-0.5, -0.7, -0.5], "ease": "inOut"},
+    {"t": 4.6, "pos": [20.0, -33.0, 0.4], "aim": [-17, 50], "edgeDir": [0, 0.25, 1], "forearm": [0.3, -0.55, -0.78], "offForearm": [-0.5, -0.7, -0.5], "ease": "inOut"}
+   ]
+  }
+ ]
+}
