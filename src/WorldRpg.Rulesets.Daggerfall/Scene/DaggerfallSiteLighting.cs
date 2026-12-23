@@ -490,6 +490,9 @@ internal sealed class DaggerfallSiteLighting : IDisposable
         if (_carriesSky && _profileKind == DaggerfallWorldProfileKind.Exterior
             && SunRequest(sky, exteriorDaylight) is var next && (_sunRequest is not { } held || Moved(held.Descriptor, next.Descriptor)))
         {
+            // Its brightness and colour follow while it stands where it last turned to: only a turn redraws its shadows.
+            if (_sunRequest is { } stood && !Turned(stood.Descriptor, next.Descriptor))
+                next = next with { Descriptor = next.Descriptor with { Direction = stood.Descriptor.Direction } };
             _sunRequest = next;
             if (_sun is { } sun) _graphics.UpdateLight(new(sun, next));
         }
@@ -706,15 +709,18 @@ internal sealed class DaggerfallSiteLighting : IDisposable
         new LightDescriptor(LightKind.Ambient, AmbientColor(level), AmbientEffectiveIntensity(level), true,
             Vector3.Zero, Vector3.Zero, false, 0F, 0F, 0F, 0F, LightShadowIntent.Disabled));
 
-    /// <summary>
-    /// Whether the sun has changed enough to show. Every turn makes the Engine refit and redraw the sun's shadow, and game
-    /// time moves the sun about a twentieth of a degree each real second, so it turns once it has moved
-    /// <see cref="SunTurnDegrees"/>, or brightened, dimmed or changed colour by a step the eye can see.
-    /// </summary>
+    /// <summary>Whether the sun has turned, brightened, dimmed or changed colour by a step the eye can see.</summary>
     private static bool Moved(LightDescriptor held, LightDescriptor next) =>
-        Vector3.Dot(Vector3.Normalize(held.Direction), Vector3.Normalize(next.Direction)) < SunTurnCosine
+        Turned(held, next)
         || MathF.Abs(next.Intensity - held.Intensity) > SunStep * MathF.Max(held.Intensity, SunStep)
         || Vector3.Distance(next.Color, held.Color) > SunStep;
+
+    /// <summary>
+    /// Whether the sun has moved <see cref="SunTurnDegrees"/> since its light last turned. Every turn makes the Engine
+    /// redraw all of the sun's shadows, and game time moves the sun about a twentieth of a degree each real second.
+    /// </summary>
+    private static bool Turned(LightDescriptor held, LightDescriptor next) =>
+        Vector3.Dot(Vector3.Normalize(held.Direction), Vector3.Normalize(next.Direction)) < SunTurnCosine;
 
     private const float SunTurnDegrees = .05f;
     private static readonly float SunTurnCosine = MathF.Cos(SunTurnDegrees * MathF.PI / 180f);
