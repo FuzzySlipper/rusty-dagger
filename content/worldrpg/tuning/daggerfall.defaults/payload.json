@@ -1366,7 +1366,7 @@
     "tuftReach": 70,
     "tuftFade": 25,
     "tuftWidth": 0.5,
-    "tuftHeight": 0.45,
+    "tuftHeight": 0.3,
     "tuftScaleMin": 0.7,
     "tuftScaleMax": 1.4
   },

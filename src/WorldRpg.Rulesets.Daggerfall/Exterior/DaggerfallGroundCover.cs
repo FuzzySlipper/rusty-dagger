@@ -41,6 +41,12 @@ internal sealed class DaggerfallGroundCover : IDisposable
     private const float TuftTintSpread = .15f;
     private const float TuftFlutter = .05f, TuftBend = .03f;
 
+    /// <summary>
+    /// How far down its picture a tuft stands on the ground. The picture's lower half is one solid block of blades, a post
+    /// where a town's thin grass doesn't hide it, so a tuft is the upper half, where the blades fan out.
+    /// </summary>
+    private const float TuftFoot = .5f;
+
     private readonly IEngineContext _engine;
     private readonly DaggerfallHorizonGround _ground;
     /// <summary>The tufts' own field, whose cover is the ground's grass, thinned in towns.</summary>
@@ -199,12 +205,15 @@ internal sealed class DaggerfallGroundCover : IDisposable
         _tufting = default;
     }
 
-    /// <summary>Adds the shells to the world's snapshot while they stand.</summary>
+    /// <summary>
+    /// Adds the shells to the world's snapshot while they stand. They cast no shadow: a sun casts from both faces of a
+    /// mesh, so each layer would darken the layers under it, and their colour already darkens toward the roots.
+    /// </summary>
     internal void AppendFacts(List<AppearanceFact> facts)
     {
         if (_shells is { } shells)
             facts.Add(new AppearanceFact(DaggerfallPresentationObjectIds.GroundCover, false, 0, new Transform(shells.At, Quaternion.Identity, Vector3.One),
-                shells.Look, true, RenderLayer.Scene));
+                shells.Look, true, RenderLayer.Scene, ShadowCasting.None));
     }
 
     /// <summary>A snapshot without the retired shells was accepted: they are let go.</summary>
@@ -381,7 +390,7 @@ internal sealed class DaggerfallGroundCover : IDisposable
             Vector3 across = new(MathF.Cos(angle) * width / 2, 0, MathF.Sin(angle) * width / 2);
             uint first = (uint)positions.Count;
             positions.AddRange([-across, across, across + (Vector3.UnitY * height), -across + (Vector3.UnitY * height)]);
-            uvs.AddRange([new(0, 1), new(1, 1), new(1, 0), new(0, 0)]);
+            uvs.AddRange([new(0, TuftFoot), new(1, TuftFoot), new(1, 0), new(0, 0)]);
             colours.AddRange([new(1, 1, 1, 0), new(1, 1, 1, 0), new(1, 1, 1, 1), new(1, 1, 1, 1)]);
             indices.AddRange([first, first + 1, first + 2, first, first + 2, first + 3]);
         }
