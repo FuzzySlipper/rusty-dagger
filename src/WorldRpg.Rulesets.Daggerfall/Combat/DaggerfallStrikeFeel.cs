@@ -79,7 +79,7 @@ internal sealed class DaggerfallStrikeFeel(DaggerfallAttackTuning tuning, FirstP
         if (struck.Attack == DaggerfallAttackIds.Shot || _motion is not { } motion) return;
         double carry = struck.Reaction.Level switch { DaggerfallStrikeLevel.Knockdown => feel.KnockdownCarry, DaggerfallStrikeLevel.Stagger => feel.StaggerCarry, _ => feel.LandedCarry };
         // A blow often lands as its cut starts, with the view still wound the other way: it drives the view through level first,
-        // or the jolt would only undo the wind-up and a hit would move the view less than a miss.
+        // or the jolt would only undo the wind-up. It then stops short of where a miss carries on to.
         Stop(motion, Opposed(_swing, motion.Full) ? default : _swing, carry);
         Knock(motion.Cut != default ? Along(feel.Landed, motion.Cut) : new(feel.Landed.PitchDegrees, 0d, 0d), weight.Heft);
         _arms += Back(motion.Cut, feel.LandedArms * weight.Heft);
