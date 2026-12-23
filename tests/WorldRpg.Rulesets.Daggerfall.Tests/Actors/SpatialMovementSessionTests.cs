@@ -15,7 +15,7 @@ namespace WorldRpg.Rulesets.Daggerfall.Tests;
 public sealed class SpatialMovementSessionTests
 {
     [Fact]
-    public void Grounded_spawns_use_engine_floor_hits_while_flying_markers_keep_their_height()
+    public void Grounded_and_hovering_spawns_use_engine_floor_hits_while_other_markers_keep_their_height()
     {
         string root = TestData.RepositoryRoot;
         DaggerfallSiteProfile inputs = ReadInputs(root);
@@ -32,14 +32,17 @@ public sealed class SpatialMovementSessionTests
         foreach (AuthoredActor source in inputs.Project.Actors.Values)
         {
             WorldPoint actual = session.State.Actors.Get(source.EntityId).Position;
-            bool grounded = definitions.Walks(definitions.Actors[source.ActorId]);
-            Assert.Equal(source.Position.Y + (grounded ? DaggerfallTuning.Defaults.EnemyBehavior.SpawnGroundProbeLift - 1f : 0f), actual.Y, precision: 4);
+            // A walker stands on its floor and a hovering flyer at its hover over it (#11459).
+            float? above = definitions.StandsAboveFloor(definitions.Actors[source.ActorId]);
+            Assert.Equal(source.Position.Y + (above is float height ? DaggerfallTuning.Defaults.EnemyBehavior.SpawnGroundProbeLift - 1f + height : 0f), actual.Y, precision: 4);
             Assert.Equal(source.Position.X, actual.X);
             Assert.Equal(source.Position.Z, actual.Z);
+            // Where it settled is where it belongs, so an untouched one writes no pose to a save.
+            Assert.Equal(actual, session.State.Actors.Get(source.EntityId).Actor.Get<ActorOriginComponent>().BaselinePose);
         }
-        // Each grounded spawn probes once, as does each dungeon treasure pile resting on its floor and the new game's
+        // Each spawn placed by its floor probes once, as does each dungeon treasure pile resting on its floor and the new game's
         // player standing at its start.
-        Assert.Equal(session.DefinitionsByActor.Count(actor => actor.Key != 1 && definitions.Walks(actor.Value)) + inputs.DungeonPopulation.Treasures.Count + 1,
+        Assert.Equal(session.DefinitionsByActor.Count(actor => actor.Key != 1 && definitions.StandsAboveFloor(actor.Value) is not null) + inputs.DungeonPopulation.Treasures.Count + 1,
             spatial.FloorProbes.Count);
         Assert.All(spatial.FloorProbes, request => Assert.Equal(-Vector3.UnitY, request.Direction));
     }

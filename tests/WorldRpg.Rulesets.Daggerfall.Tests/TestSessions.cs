@@ -89,6 +89,21 @@ internal static class TestSessions
 
     internal static readonly DaggerfallSiteId PrivateersHold = new(17, 179);
     internal static readonly DaggerfallSiteId Charing = new(17, 4);
+
+    /// <summary>
+    /// The first of a town's taverns, in block order, whose visitors at a minute and in settled weather count a street walker
+    /// and someone else besides. Which tavern that is follows where the town's walkers stand, which its imported ground decides.
+    /// </summary>
+    internal static DaggerfallSiteBuildingSource TavernWithWalkers(DaggerfallDefinitions definitions, DaggerfallSiteRecord town,
+        DaggerfallSiteProfile exterior, int minuteOfDay, DaggerfallWeatherKind weather)
+    {
+        DaggerfallSiteBuildingSource[] buildings = [.. town.Exterior!.Buildings.Values];
+        DaggerfallTownShelterAssignment plan = DaggerfallScheduleShelterResolver.ResolveTown(DaggerfallTuning.Defaults.Social.WorldSocialSeed,
+            definitions, town, buildings, exterior.Population, minuteOfDay, weather, DaggerfallWeatherShelterElapsed.Settled);
+        return buildings.Where(building => building.Source.BuildingType == 15)
+            .OrderBy(building => building.Id.BlockY).ThenBy(building => building.Id.BlockX).ThenBy(building => building.Id.Index)
+            .First(building => plan.VisitorsFor(building.Id) is { Count: > 1 } visitors && visitors.Any(visitor => visitor.IsExteriorWalker));
+    }
     internal static readonly DaggerfallSiteId CastleNecromoghan = new(17, 9);
     internal static readonly DaggerfallSiteId HawkstonCemetery = new(17, 0);
     internal static readonly DaggerfallSiteId TombsOfKlerd = new(0, 11);

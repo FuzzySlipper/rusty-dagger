@@ -102,10 +102,10 @@ public sealed class DaggerfallAlterationEffectsTests
         Track restoredHealth = restored.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health"));
         var hit = restored.State.Kit.Rules.ApplyToHealth(new(restored.State.Actors.Player.Actor, restored.State.Actors.Player.Actor, "poison"), initial.Starting + 3, restoredHealth);
         Assert.Equal(3, hit.ActualHealthLost); Assert.Equal(before - 3, restoredHealth.Current);
-        Assert.Empty(restored.State.Effects.Active); Assert.Empty(restored.State.Actors.Player.Actor.Get<CombatContributions>().Rules);
+        Assert.Empty(restored.State.Effects.Active); AssertUnshielded(restored.State.Actors.Player.Actor);
         restored.SpellRelease.ReadyPlayerSpell("spell.017"); restored.SpellRelease.ReleaseReadySpell(1, Vector3.UnitZ);
         restored.State.Effects.AdvanceElapsedRounds(100);
-        Assert.Empty(restored.State.Effects.Active); Assert.Empty(restored.State.Actors.Player.Actor.Get<CombatContributions>().Rules);
+        Assert.Empty(restored.State.Effects.Active); AssertUnshielded(restored.State.Actors.Player.Actor);
         var after = restored.State.Kit.Rules.ApplyToHealth(new(restored.State.Actors.Player.Actor, restored.State.Actors.Player.Actor, "melee"), 1, restoredHealth);
         Assert.Equal(1, after.ActualHealthLost);
     }
@@ -123,7 +123,7 @@ public sealed class DaggerfallAlterationEffectsTests
         health.SetCurrent(health.Maximum.Value);
         var applied = s.State.Kit.Rules.ApplyToHealth(new(player.Actor, player.Actor, "magic"), initial.Remaining, health);
         Assert.Equal(0, applied.ActualHealthLost); Assert.False(applied.Defeated);
-        Assert.Empty(s.State.Effects.Active); Assert.Empty(player.Actor.Get<CombatContributions>().Rules);
+        Assert.Empty(s.State.Effects.Active); AssertUnshielded(player.Actor);
     }
 
     [Fact]
@@ -142,8 +142,12 @@ public sealed class DaggerfallAlterationEffectsTests
         s.State.ItemInstances.ReplaceUnique(source, s.State.ItemInstances.RequireUnique(source) with { CurrentCondition = 0 });
         Assert.Single(s.State.Effects.Active);
         s.ItemLifetime.DestroyUnique(source);
-        Assert.Empty(s.State.Effects.Active); Assert.Empty(s.State.Actors.Player.Actor.Get<CombatContributions>().Rules);
+        Assert.Empty(s.State.Effects.Active); AssertUnshielded(s.State.Actors.Player.Actor);
     }
+
+    // The one rule a player carries without a shield is the standing answer to a quest's cursing foes (#11526).
+    private static void AssertUnshielded(Rusty.Engine.Entities.Actor player) =>
+        Assert.IsType<DaggerfallQuestFoeCurses>(Assert.Single(player.Get<CombatContributions>().Rules));
 
     internal static void Resistance(DaggerfallSession session, string instance, DaggerfallMagicResistanceElement element, int chance,
         uint rounds, long target = 1, ulong? item = null)

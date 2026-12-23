@@ -254,15 +254,6 @@ internal sealed partial class DaggerfallSession
                 projection.Appearance.RetireActor(actor.DurableId);
                 projection.Appearance.AddActor(actor.DurableId, sprite.ForGender(actor.Actor.TryGet<DaggerfallActorGender>(out var gender) ? gender.Value : "unspecified"), mobileId);
             }
-            if (saved is null)
-            {
-                foreach (ActorState actor in actors.All.Where(actor => definitions.Walks(authored[actor.DurableId])))
-                {
-                    _grounding.Ground(actor);
-                    if (actor.Actor.TryGet<ActorOriginComponent>(out ActorOriginComponent? originComp))
-                        originComp.SetBaselinePose(actor.Position);
-                }
-            }
             _camera = new FirstPersonCameraSystem(engine.CameraView, assembled.PlayerControl, tuning.Camera);
             partiallyConstructed.Add(_camera);
             DaggerfallActorSight sight = new(authored, definitions, () => _sites.Projection.Inputs, (float)tuning.Camera.EyeHeight,

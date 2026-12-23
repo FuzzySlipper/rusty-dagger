@@ -269,6 +269,7 @@
     "lookSensitivity": 1,
     "invertVertical": true,
     "uiScale": null,
+    "modesty": false,
     "groundCover": null,
     "lampShadows": {
       "lamps": "main",

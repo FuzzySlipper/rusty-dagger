@@ -18,7 +18,8 @@ public sealed class DaggerfallCatalogContentTests
         Assert.Equal(4, definitions.Vocabulary.Tracks.Count);
         Assert.Equal(7, definitions.Vocabulary.ArmorParts.Count);
         Assert.Equal(2, definitions.Vocabulary.Progression.Count);
-        Assert.Equal(42, definitions.Actors.Values.Count(actor => actor.Kind == "monster"));
+        // The donor's 42, without its horse (39), and King Lysandus's spectre, WorldRpg's own mobile 43 (#11395).
+        Assert.Equal(43, definitions.Actors.Values.Count(actor => actor.Kind == "monster"));
         Assert.DoesNotContain(definitions.Actors.Values, actor => actor.MobileId == 39);
         Assert.Equal(32, definitions.Items.Count);
         Assert.Equal(25, definitions.EquipmentSlots.Count);
@@ -31,7 +32,7 @@ public sealed class DaggerfallCatalogContentTests
         Assert.Empty(archerDefinition.Loadout);
         Assert.Equal(new DaggerfallItemId("arrow"), definitions.EnemyRanged.ArrowItem);
         Assert.Equal(12, definitions.EnemyRanged.StartingArrows);
-        Assert.Equal(new[] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 40, 41, 42 }, definitions.Actors.Values.Where(actor => actor.Kind == "monster").Select(actor => actor.MobileId!.Value).Order());
+        Assert.Equal(new[] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43 }, definitions.Actors.Values.Where(actor => actor.Kind == "monster").Select(actor => actor.MobileId!.Value).Order());
         Assert.Equal("both", definitions.Items[new DaggerfallItemId("iron-short-bow")].Weapon!.Handedness);
         Assert.Equal("right-hand", definitions.RequireActor(new DaggerfallActorId("player")).Loadout[0].EquipSlot!.Value.Value);
         Assert.Equal(8, definitions.RequireActor(new DaggerfallActorId("player")).HitPointsPerLevel);

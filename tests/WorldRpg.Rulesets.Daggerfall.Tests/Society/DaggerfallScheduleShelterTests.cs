@@ -22,11 +22,8 @@ public sealed class DaggerfallScheduleShelterTests
     {
         DaggerfallDefinitions definitions = TestPayload.Definitions;
         DaggerfallSiteRecord charing = definitions.Locations.Records.Single(r => r.Id == Charing);
-        DaggerfallSiteBuildingSource tavernBuilding = charing.Exterior!.Buildings.Values
-            .OrderBy(b => b.Id.BlockY).ThenBy(b => b.Id.BlockX).ThenBy(b => b.Id.Index)
-            .First(b => b.Source.BuildingType == 15);
-
         DaggerfallSiteProfile exterior = Assembled(DaggerfallWorldProfileIds.Exterior(Charing));
+        DaggerfallSiteBuildingSource tavernBuilding = TavernWithWalkers(definitions, charing, exterior, 12 * 60, DaggerfallWeatherKind.Thunder);
         DaggerfallSiteProfile tavern = Assembled(DaggerfallWorldProfileIds.Interior(Charing, tavernBuilding.Id));
         DaggerfallSiteProfiles profiles = new([exterior, tavern]);
 
@@ -517,11 +514,8 @@ public sealed class DaggerfallScheduleShelterTests
         DaggerfallDefinitions definitions = TestPayload.Definitions;
         DaggerfallSiteRecord charing = definitions.Locations.Records.Single(r => r.Id == Charing);
         DaggerfallSiteBuildingSource[] charingBuildings = [.. charing.Exterior!.Buildings.Values];
-        DaggerfallSiteBuildingSource tavernBuilding = charingBuildings
-            .OrderBy(b => b.Id.BlockY).ThenBy(b => b.Id.BlockX).ThenBy(b => b.Id.Index)
-            .First(b => b.Source.BuildingType == 15);
-
         DaggerfallSiteProfile exterior = Assembled(DaggerfallWorldProfileIds.Exterior(Charing));
+        DaggerfallSiteBuildingSource tavernBuilding = TavernWithWalkers(definitions, charing, exterior, 12 * 60, DaggerfallWeatherKind.Thunder);
         DaggerfallSiteProfile tavern = Assembled(DaggerfallWorldProfileIds.Interior(Charing, tavernBuilding.Id));
         DaggerfallSiteProfiles profiles = new([exterior, tavern]);
 

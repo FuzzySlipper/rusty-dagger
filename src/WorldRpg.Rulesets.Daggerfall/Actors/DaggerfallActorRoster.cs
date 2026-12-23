@@ -1750,13 +1750,17 @@ internal sealed class DaggerfallActorRoster
 
     /// <summary>
     /// Settles the start site's placed actors, built before its collision was, onto it (#11459), each as any placement is
-    /// (<see cref="Settle"/>). One restored from a save is not among them: it keeps the pose it was saved at.
+    /// (<see cref="Settle"/>). One restored from a save is not among them: it keeps the pose it was saved at. Where each
+    /// comes to stand is its baseline, so one that never moves from there writes no pose to a save.
     /// </summary>
     internal void SettlePlaced(IEnumerable<long> placed)
     {
         foreach (long id in placed)
             if (_actors.TryGet(id, out ActorState? actor) && _definitionsByActor.TryGetValue(id, out DaggerfallActorDefinition? definition))
+            {
                 Settle(actor, definition);
+                if (actor.Actor.TryGet<ActorOriginComponent>(out ActorOriginComponent? origin)) origin.SetBaselinePose(actor.Position);
+            }
     }
 
     /// <summary>
@@ -2718,7 +2722,7 @@ internal sealed class DaggerfallActorRoster
 /// hovering flyer at its hover); a marker stands about a metre over a dungeon's floor, and an idle actor is never stepped,
 /// so one left there floats (#11459). A placement with no floor within reach below stays where it was put and is
 /// reported. A point placed under the open ground of an exterior (a height guessed before the ground streamed in) is
-/// looked down from that ground, so the ray finds it.
+/// looked down from that ground, so the ray finds it; should it not, the actor stands on that ground, never under it.
 /// </summary>
 /// <param name="unplaced">Told of each placement no floor was found under, in words.</param>
 internal sealed class DaggerfallActorGrounding(ISpatialService spatialService, SpatialMovementSystem spatial, float probeLift, double probeDistance,
@@ -2748,7 +2752,11 @@ internal sealed class DaggerfallActorGrounding(ISpatialService spatialService, S
         if (FloorUnder(actor.Position, probeDistance) is { } floor)
             actor.ApplyPose(new ActorPose(floor with { Y = floor.Y + above }, actor.HeadingYawRadians));
         else
-            unplaced?.Invoke($"Actor {actor.DurableId} placed at {actor.Position} has no floor within {probeDistance} m below it and stays there.");
+        {
+            WorldPoint placed = actor.Position, open = Above(placed);
+            if (open != placed) actor.ApplyPose(new ActorPose(open with { Y = open.Y + above }, actor.HeadingYawRadians));
+            unplaced?.Invoke($"Actor {actor.DurableId} placed at {placed} has no floor within {probeDistance} m below it and {(open != placed ? "stands on the open ground over it" : "stays there")}.");
+        }
     }
 
     /// <summary>

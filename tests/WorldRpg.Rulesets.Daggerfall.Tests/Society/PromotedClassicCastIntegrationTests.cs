@@ -409,6 +409,7 @@ public sealed class PromotedClassicCastIntegrationTests
             knightSplat["name"] = "The Great Knight";
             knightSplat.Remove("archive");
             knightSplat.Remove("hybrid");
+            knightSplat.Remove("variants");
             knightSplat["body"] = new JsonObject { ["path"] = "splats/npc-022.glb", ["sha256"] = hashHex };
             characters["npc-022"] = knightSplat;
 
@@ -416,6 +417,7 @@ public sealed class PromotedClassicCastIntegrationTests
             balthamSplat["name"] = "Baltham Greyman";
             balthamSplat.Remove("archive");
             balthamSplat.Remove("hybrid");
+            balthamSplat.Remove("variants");
             balthamSplat["body"] = new JsonObject { ["path"] = "splats/npc-042.glb", ["sha256"] = hashHex };
             characters["npc-042"] = balthamSplat;
         }
