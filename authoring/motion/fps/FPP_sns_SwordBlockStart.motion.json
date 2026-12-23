@@ -19,7 +19,7 @@
    "label": "One-handed parry, the blade set across the body",
    "keys": [
     {"t": 0, "idle": true, "ease": "inOut"},
-    {"t": 0.2, "pos": [26, -14, 0.43], "aim": [-78, 22], "edgeDir": [0.2, 0.8, 0.6], "forearm": [0.5, -0.75, -0.45], "ease": "out"},
+    {"t": 0.18, "pos": [24, -11, 0.45], "aim": [-82, 19], "edgeDir": [0.2, 0.8, 0.6], "forearm": [0.5, -0.75, -0.45], "ease": "out"},
     {"t": 0.3, "pos": [27.0, -17.0, 0.4], "aim": [-74, 24], "edgeDir": [0.2, 0.8, 0.6], "forearm": [0.5, -0.75, -0.45], "ease": "inOut"}
    ]
   }

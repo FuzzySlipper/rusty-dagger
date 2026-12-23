@@ -24,6 +24,8 @@ RAMPS = {
 # How the tone of a texel is made: a floor, the light's share, and how far the part's own texture moves it.
 LIGHT_FLOOR = .2
 LIGHT_SHARE = .62
+# The least of the light a part gets. A palm faces away from it, and unlifted turns up for a spell as if on another hand.
+LIT = {"skin": .5}
 DETAIL_SHARE = {"skin": .5, "cloth": .3, "wool": .2, "leather": .45, "mail": 0, "iron": .22}
 # How deep a material folds, and how far apart its folds lie (metres, around the limb and down it).
 FOLDS = {"cloth": .17, "wool": .14, "leather": .06}
@@ -85,7 +87,8 @@ def paint(kinds, light, detail, along):
         # Small forms only: what the texture is against its own surroundings, as a share of it.
         around = inside(detail, here, 6)
         small = np.clip((detail - around) / np.maximum(around, .05), -1, 1)
-        tone = LIGHT_FLOOR + (inside(light, here, 1) * .5 + .5) * LIGHT_SHARE + small * DETAIL_SHARE[kind]
+        least = LIT.get(kind, 0)
+        tone = LIGHT_FLOOR + (least + (1 - least) * (inside(light, here, 1) * .5 + .5)) * LIGHT_SHARE + small * DETAIL_SHARE[kind]
         if kind in FOLDS:
             points = along[here]
             # Folds run slantwise round the limb, so they never read as rings.

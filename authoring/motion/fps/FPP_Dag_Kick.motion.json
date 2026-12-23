@@ -25,7 +25,8 @@
    "label": "Front kick, driven straight up the middle and left out there, the weapon swung aside",
    "keys": [
     {"t": 0, "idle": true, "ease": "inOut"},
-    {"t": 0.2, "pos": [48, -12, 0.3], "aim": [-14, -26], "edgeDir": [-0.25, 0.9, 0.3], "forearm": [0.35, -0.9, -0.3], "ease": "out"},
+    {"t": 0.13, "pos": [38, -8, 0.3], "aim": [-18, -20], "edgeDir": [-0.25, 0.9, 0.3], "forearm": [0.35, -0.9, -0.3], "ease": "out"},
+    {"t": 0.27, "pos": [50, -16, 0.3], "aim": [-10, -30], "edgeDir": [-0.25, 0.9, 0.3], "forearm": [0.35, -0.9, -0.3], "ease": "in"},
     {"t": 0.47, "pos": [49, -13, 0.3], "aim": [-13, -27], "edgeDir": [-0.25, 0.9, 0.3], "forearm": [0.35, -0.9, -0.3], "ease": "inOut"},
     {"t": 0.77, "idle": true, "ease": "inOut"}
    ]
