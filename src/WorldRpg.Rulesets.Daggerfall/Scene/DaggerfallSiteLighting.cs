@@ -722,7 +722,7 @@ internal sealed class DaggerfallSiteLighting : IDisposable
     private static bool Turned(LightDescriptor held, LightDescriptor next) =>
         Vector3.Dot(Vector3.Normalize(held.Direction), Vector3.Normalize(next.Direction)) < SunTurnCosine;
 
-    private const float SunTurnDegrees = .05f;
+    private const float SunTurnDegrees = .1f;
     private static readonly float SunTurnCosine = MathF.Cos(SunTurnDegrees * MathF.PI / 180f);
     /// <summary>A sun's brightness or colour changes by less than this share before it shows.</summary>
     private const float SunStep = .005f;
