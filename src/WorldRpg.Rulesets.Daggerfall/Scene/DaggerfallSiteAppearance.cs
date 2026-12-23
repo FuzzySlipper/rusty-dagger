@@ -96,7 +96,7 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
         if (candleAppearance is not null) return;
         // The refreshed candle places itself; only the classic one needs the published billboard.
         if (!refreshed && candleSprite is null) throw new InvalidOperationException("Normal light requires the published magic candle billboard 210/3.");
-        candleVisualId = NextVisualEntityId();
+        candleVisualId = DaggerfallPresentationObjectIds.TakeTransient();
         if (!candleLooks.TryGetValue(refreshed, out var look)) candleLooks.Add(refreshed, look = CandleLook(candleSprite, refreshed));
         candleRefreshed = refreshed;
         candleAppearance = appearance.CreateSpriteFromAtlas(new(look.Atlas, refreshed ? 0 : candleSprite!.InitialFrameId, look.Pivot,
@@ -188,8 +188,6 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
             throw new NotSupportedException($"Quest sound '{clip}' has no admitted audio owner.");
         Emit(clip, Event(0, 0, checked(++questSoundEmission), checked((ulong)count), $"quest:{quest}:{line}"), 0);
     }
-    // Transient visuals count down through their own band of the snapshot's object identities.
-    private ulong nextVisualEntityId = DaggerfallPresentationObjectIds.TransientVisualFirst;
     private readonly HashSet<PresentationEventIdentity> deliveredEvents = [];
     private readonly HashSet<PresentationEventIdentity> appliedImpacts = [];
     private readonly HashSet<(string Instance, DaggerfallEffectOutcomeKind Kind, ulong Generation, ulong Step)> effectFeedback = [];
@@ -530,7 +528,7 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
             foreach (DaggerfallRangedFlightView flight in flights)
             {
                 if (!arrowVisualEntityIds.TryGetValue(flight.Identity, out ulong visualId))
-                    arrowVisualEntityIds.Add(flight.Identity, visualId = NextVisualEntityId());
+                    arrowVisualEntityIds.Add(flight.Identity, visualId = DaggerfallPresentationObjectIds.TakeTransient());
                 Vector3 direction = flight.Direction.LengthSquared() > .000001f
                     ? flight.Direction : Vector3.UnitZ;
                 Vector3 up = MathF.Abs(Vector3.Dot(direction, Vector3.UnitY)) > .99f
@@ -1426,7 +1424,7 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
                 weapon.Frames.Select(frame => new NormalizedSpriteFrame(frame.Id, frame.X, frame.Y, frame.Width, frame.Height)).ToArray());
             atlas = appearance.CreateSpriteAtlas(new SpriteAtlasCreateRequest(texture.Handle, frames));
             visual = appearance.CreateSpriteFromAtlas(new SpriteFromAtlasRequest(atlas, weapon.Frames[0].Id, new Vector2(.5F, 0F), new Vector2(weapon.Frames[0].Width, weapon.Frames[0].Height), BillboardMode.None, SpriteSizeMode.Pixel, style.RenderOrder, SpriteDepthPolicy.DepthTestOff, new Color(1F, 1F, 1F, 1F)));
-            viewmodel = new ViewmodelVisual(weapon, NextVisualEntityId(), new Transform(Vector3.Zero, Quaternion.Identity, Vector3.One), atlas, visual);
+            viewmodel = new ViewmodelVisual(weapon, DaggerfallPresentationObjectIds.TakeTransient(), new Transform(Vector3.Zero, Quaternion.Identity, Vector3.One), atlas, visual);
             CreateHeld(weapon);
             StartWeaponAction("idle");
         }
@@ -1529,9 +1527,6 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
         Retire(weapon);
         RetireHeld();
     }
-
-    private ulong NextVisualEntityId() => DaggerfallPresentationObjectIds.Take(ref nextVisualEntityId,
-        DaggerfallPresentationObjectIds.TransientVisualFloor, "transient visual");
 
     // Ordinals keep counting across a suspended and resumed location, so a resumed visual never takes a retired one's identity.
     // Resolving the identity refuses an ordinal beyond the slot's range.

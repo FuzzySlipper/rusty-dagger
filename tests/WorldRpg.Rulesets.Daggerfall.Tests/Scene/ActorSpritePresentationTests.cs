@@ -397,6 +397,52 @@ public sealed class ActorSpritePresentationTests
     }
 
     /// <summary>
+    /// Den #11534: a loaded game draws its spectres before the game it replaces lets go of its own, and the Engine knows an
+    /// emitter by the identity it was made under, so the two games' wreaths carry different ones.
+    /// </summary>
+    [Fact]
+    public void A_spectres_wreath_outlives_the_game_a_loaded_one_replaced()
+    {
+        List<string> releases = []; var graphics = new AppearanceFake(releases);
+        ContentFake content = MediaContent(releases);
+        content.Add("person.png", Hash);
+        content.Add("refreshed/glow.png", Hash);
+        DaggerfallArtReplacements art = DaggerfallArtReplacements.Read(Encoding.UTF8.GetBytes("""
+            {"artReplacements": {"images": [], "effectGlow": {"path": "refreshed/glow.png", "byteLength": 1,
+              "sha256": "0000000000000001000000000000000200000000000000030000000000000004"}}}
+            """), "test.art");
+        NormalizedBillboardSprite billboard = new("person.png", Hash, 8, 8, [new NormalizedAtlasFrame(7, 0, 0, 8, 8)], 7, new Vector2(.5F, .5F), new Vector2(2F, 4F));
+        using ActorsState actors = ActorsAt(new WorldPoint(0F, 0F, 0F));
+        actors.CreateActor(41, new Rusty.Engine.Entities.EntityTypeId(DaggerfallActorKinds.StaticNpc),
+            HealthyMechanics(), new ActorPose(new WorldPoint(1F, 0F, 1F), 0F), "health")
+            .Actor.Add(new ActorRenderComponent(ActorVisualSpec.DirectionalMobile(43, null) with { LookId = "npc-075" }));
+        using Appearance figure = new(new AppearanceHandle(77), static () => { });
+        RecordingFighters fighters = new() { Drawn = new(figure, 1F) };
+        PresentationRecorder particles = PresentationRecorder.Create();
+        DaggerfallSiteAppearance Game()
+        {
+            DaggerfallSiteAppearance game = new(content, graphics, MediaInputs(), definitions: TestPayload.Definitions);
+            game.UseEffectArt(particles.Service, AnimationRecorder.Create().Service, art, () => true);
+            game.UseEnemySplats(() => fighters, [DaggerfallSpectralParticles.Wisps, DaggerfallSpectralParticles.Motes]);
+            game.AddActor(41, billboard.Standing((182, 17)), mobileId: 43);
+            return game;
+        }
+        void Draw(DaggerfallSiteAppearance game, ulong step)
+        {
+            game.Advance(OuterUpdate(step));
+            game.AppendActorFacts([], actors, DaggerfallPresentationObjectIds.ActiveLocationSlot);
+        }
+
+        DaggerfallSiteAppearance replaced = Game();
+        Draw(replaced, 1);
+        using DaggerfallSiteAppearance loaded = Game();
+        Draw(loaded, 1);
+        replaced.Dispose();
+        Draw(loaded, 2);
+        Assert.Equal(particles.Released, particles.Updated.Count);
+    }
+
+    /// <summary>
     /// Den #11224: an actor's refreshed sprite depicts the look its render component names, whoever admitted it: a
     /// definition actor admitted without one still draws its look's record, not its source sprite's replacement.
     /// </summary>

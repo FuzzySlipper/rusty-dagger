@@ -199,7 +199,7 @@ internal sealed partial class DaggerfallSiteAppearance
         string? activeInstance = null, long? target = null, long? source = null, ulong? item = null)
     {
         if (EffectSprite(name) is not { } sprite) return null;
-        EffectVisual spawned = new(NextVisualEntityId(), position, sprite.Atlas, sprite.Visual, sprite.Playback)
+        EffectVisual spawned = new(DaggerfallPresentationObjectIds.TakeTransient(), position, sprite.Atlas, sprite.Visual, sprite.Playback)
         { ActiveInstance = activeInstance, TargetActor = target, SourceActor = source, SourceItem = item, Refreshed = sprite.Refreshed };
         effects.Add(spawned);
         return spawned;
@@ -283,7 +283,7 @@ internal sealed partial class DaggerfallSiteAppearance
             }
             if (DaggerfallSpellElements.Name(flight.Element) is not { } element
                 || SpawnEffect($"{element}Missile", flight.Position, Event(0, 0, checked((ulong)flight.Sequence), 0, "spell-flight")) is not { } spawned) continue;
-            ulong trailId = NextVisualEntityId();
+            ulong trailId = DaggerfallPresentationObjectIds.TakeTransient();
             PresentationEmitter? emitter = spawned.Refreshed && particles is not null && particleGlow is not null
                 ? particles.CreateEmitter(Trail(trailId, flight.Sequence, flight.Element, flight.Position.ToVector())) : null;
             spellFlightVisuals.Add(flight.Sequence, (spawned, flight.Element, emitter, trailId));
@@ -296,7 +296,7 @@ internal sealed partial class DaggerfallSiteAppearance
         if (DaggerfallSpellElements.Name(element) is not { } name
             || SpawnEffect($"{name}Impact", WorldPoint.From(position), Event(0, 0, checked((ulong)sequence), 0, "spell-impact")) is not { Refreshed: true }
             || particles is null || particleGlow is null) return;
-        particles.EmitParticles(Particles(NextVisualEntityId(), $"daggerfall.spell-impact.{sequence}", element, position,
+        particles.EmitParticles(Particles(DaggerfallPresentationObjectIds.TakeTransient(), $"daggerfall.spell-impact.{sequence}", element, position,
             rate: 0, burst: 24, lifetime: (.35f, .7f), speed: 2.5f, size: .3f));
     }
 
@@ -338,7 +338,7 @@ internal sealed partial class DaggerfallSiteAppearance
             else
                 spectralWreaths.Add(actor, [.. emitted.Select(made =>
                 {
-                    ulong id = NextVisualEntityId();
+                    ulong id = DaggerfallPresentationObjectIds.TakeTransient();
                     return (particles.CreateEmitter(Wreath(id, made.Signal, feet + (Vector3.UnitY * made.Height), made.Layer)), id);
                 })]);
         }

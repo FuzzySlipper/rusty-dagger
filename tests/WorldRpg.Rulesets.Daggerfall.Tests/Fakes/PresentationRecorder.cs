@@ -10,6 +10,9 @@ internal class PresentationRecorder : DispatchProxy
     internal List<PresentationParticleDescriptor> Updated { get; } = [];
     internal List<PresentationParticleDescriptor> Emitted { get; } = [];
     internal int Released { get; private set; }
+    // As the Engine keeps them: by the identity the product gave each, so making one again under a live identity replaces
+    // it, and either owner's release ends it.
+    private readonly HashSet<ulong> live = [];
     internal static PresentationRecorder Create()
     {
         var service = Create<IPresentationService, PresentationRecorder>();
@@ -19,15 +22,25 @@ internal class PresentationRecorder : DispatchProxy
     protected override object? Invoke(MethodInfo? method, object?[]? args) => method?.Name switch
     {
         nameof(IPresentationService.CreateEmitter) => NewEmitter((PresentationParticleDescriptor)args![0]!),
-        nameof(IPresentationService.UpdateEmitter) => Update((PresentationParticleDescriptor)args![1]!),
+        nameof(IPresentationService.UpdateEmitter) => Update((PresentationEmitter)args![0]!, (PresentationParticleDescriptor)args[1]!),
         nameof(IPresentationService.EmitParticles) => Emit((PresentationParticleDescriptor)args![0]!),
         _ => throw new NotSupportedException(method?.Name),
     };
     private PresentationEmitter NewEmitter(PresentationParticleDescriptor descriptor)
     {
         Created.Add(descriptor);
-        return new(new PresentationEmitterHandle((ulong)Created.Count), () => Released++);
+        live.Add(descriptor.LogicalId);
+        return new(new PresentationEmitterHandle(descriptor.LogicalId), () =>
+        {
+            if (!live.Remove(descriptor.LogicalId)) throw new InvalidOperationException("emitter owner is not live");
+            Released++;
+        });
     }
-    private object? Update(PresentationParticleDescriptor descriptor) {Updated.Add(descriptor); return null;}
+    private object? Update(PresentationEmitter emitter, PresentationParticleDescriptor descriptor)
+    {
+        if (!live.Contains(emitter.Handle.Value)) throw new InvalidOperationException("emitter owner is not live");
+        Updated.Add(descriptor);
+        return null;
+    }
     private PresentationParticleEmissionReceipt Emit(PresentationParticleDescriptor descriptor) {Emitted.Add(descriptor); return default!;}
 }

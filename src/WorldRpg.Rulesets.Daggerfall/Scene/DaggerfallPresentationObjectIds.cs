@@ -33,7 +33,12 @@ internal static class DaggerfallPresentationObjectIds
     /// </summary>
     internal const ulong HeldVisualFloor = 1UL << 52;
     private static ulong nextHeld = TransientVisualFloor - 1;
-    internal const ulong TransientVisualFirst = Maximum;
+    /// <summary>
+    /// The transient visuals, numbered once for the whole product as the held arms are: the Engine knows a particle
+    /// emitter by the identity it was made under, and a loaded game draws its own before the game it replaces lets go of
+    /// its.
+    /// </summary>
+    private static ulong nextTransient = Maximum;
 
     /// <summary>Map pixel coordinates, wider than the world map, that nature identities carry.</summary>
     private const int CellBits = 12;
@@ -122,11 +127,14 @@ internal static class DaggerfallPresentationObjectIds
         return LocationSlotBase(slot) + LocationPartLimit + ordinal;
     }
 
-    /// <summary>The next identity counted down from <paramref name="next"/> without passing <paramref name="floor"/>.</summary>
     /// <summary>The next held object.</summary>
     internal static ulong TakeHeld() => Take(ref nextHeld, HeldVisualFloor, "held visual");
 
-    internal static ulong Take(ref ulong next, ulong floor, string band)
+    /// <summary>The next transient visual.</summary>
+    internal static ulong TakeTransient() => Take(ref nextTransient, TransientVisualFloor, "transient visual");
+
+    /// <summary>The next identity counted down from <paramref name="next"/> without passing <paramref name="floor"/>.</summary>
+    private static ulong Take(ref ulong next, ulong floor, string band)
     {
         if (next < floor) throw new InvalidOperationException($"Presentation {band} identities are exhausted.");
         return next--;

@@ -64,7 +64,7 @@ internal sealed partial class DaggerfallSiteAppearance
     private void StartCastGlow(int element)
     {
         if (DaggerfallSpellElements.Name(element) is not { } name || EffectSprite($"{name}Missile", CastGlowScale) is not { } sprite) return;
-        castGlow = new EffectVisual(NextVisualEntityId(), WorldPoint.From(Vector3.Zero), sprite.Atlas, sprite.Visual, sprite.Playback) { Refreshed = sprite.Refreshed };
+        castGlow = new EffectVisual(DaggerfallPresentationObjectIds.TakeTransient(), WorldPoint.From(Vector3.Zero), sprite.Atlas, sprite.Visual, sprite.Playback) { Refreshed = sprite.Refreshed };
     }
 
     // The element on the palm, on the viewmodel layer with the arms; the spell having left, it goes.
@@ -103,7 +103,7 @@ internal sealed partial class DaggerfallSiteAppearance
                 };
             playback = appearance.CreateSpritePlayback(new SpritePlaybackCreateRequest(visual, atlas, frames, ReadOnlyMemory<SpritePlaybackMarker>.Empty, SpritePlaybackLoopMode.OneShot, 1d));
             appearance.ControlSpritePlayback(new SpritePlaybackControlRequest(playback, SpritePlaybackControl.Start));
-            castHand = new ViewmodelVisual(hand, NextVisualEntityId(), new Transform(Vector3.Zero, Quaternion.Identity, Vector3.One), atlas, visual) { Playback = playback };
+            castHand = new ViewmodelVisual(hand, DaggerfallPresentationObjectIds.TakeTransient(), new Transform(Vector3.Zero, Quaternion.Identity, Vector3.One), atlas, visual) { Playback = playback };
         }
         catch
         {
