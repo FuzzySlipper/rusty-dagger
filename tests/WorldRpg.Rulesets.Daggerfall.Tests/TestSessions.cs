@@ -222,7 +222,7 @@ internal static class TestSessions
         {
             string relative = Path.GetRelativePath(contentRoot, file).Replace(Path.DirectorySeparatorChar, '/');
             if (!relative.StartsWith(DaggerfallWorldMedia.AudioRoot + "/", StringComparison.Ordinal))
-                yield return new ProductContentFile(Encoding.UTF8.GetBytes(relative), TestContentFiles.Read(file));
+                yield return TestContentFiles.Admitted(file);
         }
 
         foreach (ProductContentFile file in ClassicGroupFiles(root)) yield return file;
@@ -235,7 +235,7 @@ internal static class TestSessions
         yield return new ProductContentFile(Encoding.UTF8.GetBytes(DaggerfallWorldMedia.ClassicInventoryPath),
             TestContentFiles.Read(Path.Combine(contentRoot, DaggerfallWorldMedia.ClassicInventoryPath)));
         foreach (string path in ClassicGroupArtifacts(root))
-            yield return new ProductContentFile(Encoding.UTF8.GetBytes(path), TestContentFiles.Read(Path.Combine(contentRoot, path)));
+            yield return TestContentFiles.Admitted(Path.Combine(contentRoot, path));
     }
 
     internal static ProductContent FullContent(string root, params string[] selectedPublicationRoots)
@@ -310,9 +310,15 @@ internal static class TestSessions
         foreach (string file in Directory.GetFiles(Path.Combine(contentRoot, "worldrpg"), "*", SearchOption.AllDirectories))
         {
             string relative = Path.GetRelativePath(contentRoot, file).Replace(Path.DirectorySeparatorChar, '/');
-            byte[] bytes = rewritten is { } tracked && tracked.Path == relative ? tracked.Rewrite(TestContentFiles.ReadCopy(file)) : TestContentFiles.Read(file);
-            eager.Add(new ProductContentFile(Encoding.UTF8.GetBytes(relative), bytes));
-            bundles.AddEager(relative, bytes);
+            if (rewritten is { } tracked && tracked.Path == relative)
+            {
+                byte[] bytes = tracked.Rewrite(TestContentFiles.ReadCopy(file));
+                eager.Add(new ProductContentFile(Encoding.UTF8.GetBytes(relative), bytes));
+                bundles.AddEager(relative, bytes);
+                continue;
+            }
+            eager.Add(TestContentFiles.Admitted(file));
+            bundles.AddEagerFile(relative, file);
         }
 
         // The data container a real import packed, installed beside the product; each body is read when the
@@ -331,10 +337,7 @@ internal static class TestSessions
                 continue;
             }
             string file = Path.Combine(contentRoot, path);
-            // A JSON body is read by many fixtures and kept; a binary one (a spatial artifact, an image, a ground
-            // grid) is read afresh each time the product opens it, so the suite does not keep every one it touched.
-            bool kept = path.EndsWith(".json", StringComparison.Ordinal);
-            bundles.AddEntry(TestDataContainers.Data, path, entry.Sha256, entry.ByteLength, () => kept ? TestContentFiles.Read(file) : TestContentFiles.ReadUncached(file));
+            bundles.AddEntry(TestDataContainers.Data, path, entry.Sha256, entry.ByteLength, () => TestContentFiles.Body(file));
         }
 
         if (selectedPublicationRoots is not { Count: > 0 } && TestDataContainers.Exists(TestDataContainers.Music))
@@ -424,7 +427,7 @@ internal static class TestSessions
         string contentRoot = Path.Combine(root, "content");
         string selected = Path.Combine(contentRoot, relativeDirectory);
         return new ProductContent(TestContentFiles.AllFiles(selected)
-            .Select(path => new ProductContentFile(Encoding.UTF8.GetBytes(Path.GetRelativePath(contentRoot, path).Replace(Path.DirectorySeparatorChar, '/')), TestContentFiles.Read(path)))
+            .Select(TestContentFiles.Admitted)
             .ToArray());
     }
 

@@ -1,4 +1,6 @@
+using System.Buffers;
 using System.Collections.Concurrent;
+using Rusty.Engine;
 
 namespace WorldRpg.Rulesets.Daggerfall.Tests;
 
@@ -10,11 +12,14 @@ namespace WorldRpg.Rulesets.Daggerfall.Tests;
 /// <remarks>
 /// The product sees the same union: its tracked content beside the opened container, at the same
 /// content-root-relative paths. A fixture keeps naming <c>content/&lt;path&gt;</c> and never which of the two
-/// holds it. Reads are cached, since many fixtures read the same large payloads.
+/// holds it. JSON is kept once read, since many fixtures read the same large payloads. The content is gigabytes of
+/// art, so a binary file is only shared while something uses it (<see cref="Body"/>), and content that admits whole
+/// trees names each file and reads it when it is used (<see cref="Admitted"/>).
 /// </remarks>
 internal static class TestContentFiles
 {
     private static readonly ConcurrentDictionary<string, byte[]> Bytes = new(StringComparer.Ordinal);
+    private static readonly ConcurrentDictionary<string, FileBody> Bodies = new(StringComparer.Ordinal);
     private static readonly ConcurrentDictionary<string, string[]> Listings = new(StringComparer.Ordinal);
 
     private static string ContentRoot { get; } = Path.Combine(TestData.RepositoryRoot, "content");
@@ -22,8 +27,16 @@ internal static class TestContentFiles
     /// <summary>A file's bytes; callers must not modify the shared array.</summary>
     internal static byte[] Read(string path) => Bytes.GetOrAdd(Path.GetFullPath(path), ReadFresh);
 
-    /// <summary>A file's bytes read afresh, for large bundle bodies a fixture reads only when the product opens them.</summary>
-    internal static byte[] ReadUncached(string path) => ReadFresh(Path.GetFullPath(path));
+    /// <summary>A file's bytes for content that opens it: JSON kept as <see cref="Read"/> keeps it, anything else shared
+    /// by everything that uses it at once and then let go. Callers must not modify the shared array.</summary>
+    internal static byte[] Body(string path) => BodyOf(path).Bytes();
+
+    /// <summary>A file admitted to product content under its content-root-relative path, its body read when used.</summary>
+    internal static ProductContentFile Admitted(string path) =>
+        new(System.Text.Encoding.UTF8.GetBytes(ContentRelative(Path.GetFullPath(path))
+            ?? throw new ArgumentException($"'{path}' is not under the content root.", nameof(path))), BodyOf(path).Memory);
+
+    private static FileBody BodyOf(string path) => Bodies.GetOrAdd(Path.GetFullPath(path), static path => new(path, Length(path)));
 
     /// <summary>A file's bytes read afresh into an array the caller may change, as <see cref="File.ReadAllBytes(string)"/> reads them.</summary>
     internal static byte[] ReadCopy(string path) => ReadFresh(Path.GetFullPath(path));
@@ -57,6 +70,39 @@ internal static class TestContentFiles
     private static (string Container, string Relative)? Holder(string path) =>
         ContentRelative(path) is { Length: > 0 } relative && Derived.FirstOrDefault(container => TestDataContainers.Contains(container, relative)) is { } held
             ? (held, relative) : null;
+
+    private static int Length(string path) => checked((int)(File.Exists(path) ? new FileInfo(path).Length
+        : Holder(path) is { } held ? (long)TestDataContainers.Entries(held.Container)[held.Relative].ByteLength
+        : throw new FileNotFoundException($"'{path}' is neither tracked nor in the data or classic-art container.", path)));
+
+    /// <summary>One file's bytes as memory that holds the file only while they are used.</summary>
+    private sealed class FileBody(string path, int length) : MemoryManager<byte>
+    {
+        private readonly bool _kept = path.EndsWith(".json", StringComparison.Ordinal);
+        private readonly WeakReference<byte[]?> _shared = new(null);
+
+        public override Memory<byte> Memory => CreateMemory(length);
+
+        internal byte[] Bytes()
+        {
+            if (_kept) return Read(path);
+            lock (_shared)
+            {
+                if (_shared.TryGetTarget(out byte[]? bytes)) return bytes;
+                _shared.SetTarget(bytes = ReadFresh(path));
+                return bytes;
+            }
+        }
+
+        public override Span<byte> GetSpan() => Bytes();
+
+        public override MemoryHandle Pin(int elementIndex = 0) => Bytes().AsMemory(elementIndex).Pin();
+
+        /// <summary>Nothing to do: each handle <see cref="Pin"/> returns releases its own array.</summary>
+        public override void Unpin() { }
+
+        protected override void Dispose(bool disposing) { }
+    }
 
     private static byte[] ReadFresh(string path) =>
         File.Exists(path) ? File.ReadAllBytes(path)

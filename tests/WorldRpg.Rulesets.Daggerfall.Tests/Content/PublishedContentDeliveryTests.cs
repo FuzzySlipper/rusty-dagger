@@ -1069,16 +1069,11 @@ public sealed class PublishedContentDeliveryTests
         });
     }
 
-    private static ProductContent AdmittedContent()
-    {
-        string contentRoot = Path.Combine(TestData.RepositoryRoot, "content");
-        string selected = Path.Combine(contentRoot, "worldrpg");
-        ProductContentFile[] files = [.. TestContentFiles.AllFiles(selected)
-            .Select(path => new ProductContentFile(
-                Encoding.UTF8.GetBytes(Path.GetRelativePath(contentRoot, path).Replace(Path.DirectorySeparatorChar, '/')),
-                TestContentFiles.ReadCopy(path)))];
-        return new ProductContent(files);
-    }
+    /// <summary>Every tracked and imported content file, admitted by name; a fact reads the bodies it checks.</summary>
+    private static ProductContent AdmittedContent() => Admitted.Value;
+
+    private static readonly SharedFixture<ProductContent> Admitted = new(() =>
+        new(TestContentFiles.AllFiles(Path.Combine(TestData.RepositoryRoot, "content", "worldrpg")).Select(TestContentFiles.Admitted).ToArray()));
 
     /// <summary>
     /// Every admitted content-file name in the published group, read through the same directory listing a

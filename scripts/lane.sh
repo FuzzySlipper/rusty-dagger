@@ -111,7 +111,7 @@ fi
 step "inputs, data and art ready for importer revision $wanted"
 
 # A test host may hold at most this much, resident plus swapped: a runaway would otherwise take the worker down
-# (one reached 31 GiB resident and 79 GiB of swap on den-agents). The whole ruleset suite peaks near 13 GiB.
+# (one reached 31 GiB resident and 79 GiB of swap on den-agents). The ruleset suite peaks near 11 GiB, whole or in parts.
 total_gib=$(($(awk '/^MemTotal/ { print $2 }' /proc/meminfo) / 1024 / 1024))
 ceiling_gib=${DAGGER_TEST_CEILING_GIB:-$((total_gib * 3 / 4 < 32 ? total_gib * 3 / 4 : 32))}
 # dotnet-stack, into the kept directory, names the tests a stopped host was running.

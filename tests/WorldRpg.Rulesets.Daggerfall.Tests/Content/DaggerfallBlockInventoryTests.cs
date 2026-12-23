@@ -12,13 +12,12 @@ namespace WorldRpg.Rulesets.Daggerfall.Tests;
 /// building fields); the tasks that publish dungeon, exterior and geometry assemblies are its consumers — so what is checked here is the artifact itself, from its own published
 /// numbers, rather than through a reader invented for a consumer that does not exist.
 /// </remarks>
-public sealed class DaggerfallBlockInventoryTests
+public sealed class DaggerfallBlockInventoryTests(DaggerfallBlockInventoryTests.Inventory inventory) : IClassFixture<DaggerfallBlockInventoryTests.Inventory>
 {
     [Fact]
     public void The_published_inventory_accounts_for_every_record_the_archive_declares()
     {
-        using JsonDocument pack = Pack();
-        JsonElement blocks = pack.RootElement.GetProperty("blocks");
+        JsonElement blocks = inventory.Blocks;
         JsonElement[] records = [.. blocks.GetProperty("records").EnumerateArray()];
 
         Assert.Equal(1295, records.Length);
@@ -99,7 +98,6 @@ public sealed class DaggerfallBlockInventoryTests
         // A building's faction sits eighteen bytes into its twenty-six-byte slot, after four uninterpreted
         // words; reading it a word early states zero for every building in the corpus. And a sub-record's
         // counts are a pair: the outside half alone understates every building with an inside.
-        using JsonDocument pack = Pack();
         JsonElement[] city = [.. Records("rmb")];
         JsonElement wall = city.Single(record => record.GetProperty("sourceKey").GetString() == "WALLAA03.RMB");
         JsonElement slot = wall.GetProperty("rmb").GetProperty("buildings")[0];
@@ -164,11 +162,10 @@ public sealed class DaggerfallBlockInventoryTests
         // This is the cross-check the task asks for: the dungeon records the location publication carries
         // name their blocks, and every one of those names has to be an identity the inventory publishes.
         // A name that resolved to nothing would leave a dungeon referencing a block no task can read.
-        using JsonDocument pack = Pack();
-        string[] inventory = [.. pack.RootElement.GetProperty("blocks").GetProperty("records").EnumerateArray()
+        string[] carried = [.. inventory.Blocks.GetProperty("records").EnumerateArray()
             .Select(record => record.GetProperty("sourceKey").GetString()!)];
 
-        string[] referenced = [.. pack.RootElement.GetProperty("locations").GetProperty("dungeons").EnumerateArray()
+        string[] referenced = [.. inventory.Locations.GetProperty("dungeons").EnumerateArray()
             .SelectMany(dungeon => dungeon.GetProperty("blocks").EnumerateArray())
             .Select(block => block.GetString()!)
             .Distinct(StringComparer.Ordinal)
@@ -176,8 +173,8 @@ public sealed class DaggerfallBlockInventoryTests
 
         // Includes the blocks of the type-zero Crypt dungeons the location section carries.
         Assert.Equal(187, referenced.Length);
-        Assert.Empty(referenced.Except(inventory, StringComparer.Ordinal));
-        Assert.All(referenced, name => Assert.Contains(name, inventory));
+        Assert.Empty(referenced.Except(carried, StringComparer.Ordinal));
+        Assert.All(referenced, name => Assert.Contains(name, carried));
     }
 
     /// <summary>The disposition a record of one kind carries, which the reader derives from the kind.</summary>
@@ -188,15 +185,27 @@ public sealed class DaggerfallBlockInventoryTests
         _ => "unknownKind",
     };
 
-    private static IEnumerable<JsonElement> Records(string kind) =>
-        Pack().RootElement.GetProperty("blocks").GetProperty("records").EnumerateArray().Where(record => record.GetProperty("kind").GetString() == kind).ToArray();
+    private IEnumerable<JsonElement> Records(string kind) =>
+        inventory.Blocks.GetProperty("records").EnumerateArray().Where(record => record.GetProperty("kind").GetString() == kind).ToArray();
 
-    /// <summary>The block document from the import records, beside the imported locations it joins.</summary>
-    private static JsonDocument Pack()
+    /// <summary>
+    /// The block document from the import records, beside the imported locations it joins: parsed once for these facts,
+    /// since the document alone is about 95 MB, and let go after them.
+    /// </summary>
+    public sealed class Inventory : IDisposable
     {
-        string payloads = Path.Combine(TestData.RepositoryRoot, "content", "worldrpg", "payloads");
-        using JsonDocument imported = JsonDocument.Parse(TestContentFiles.ReadCopy(Path.Combine(payloads, "daggerfall.imported.json")));
-        string blocks = TestContentFiles.ReadText(Path.Combine(TestData.ImportRecords, "daggerfall.blocks.json"));
-        return JsonDocument.Parse($"{{\"blocks\":{blocks},\"locations\":{imported.RootElement.GetProperty("locations").GetRawText()}}}");
+        private readonly JsonDocument _blocks = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(TestData.ImportRecords, "daggerfall.blocks.json")));
+        private readonly JsonDocument _imported = JsonDocument.Parse(TestContentFiles.Read(
+            Path.Combine(TestData.RepositoryRoot, "content", "worldrpg", "payloads", "daggerfall.imported.json")));
+
+        internal JsonElement Blocks => _blocks.RootElement;
+
+        internal JsonElement Locations => _imported.RootElement.GetProperty("locations");
+
+        public void Dispose()
+        {
+            _blocks.Dispose();
+            _imported.Dispose();
+        }
     }
 }

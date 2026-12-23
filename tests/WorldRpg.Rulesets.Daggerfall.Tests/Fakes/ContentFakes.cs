@@ -98,7 +98,7 @@ internal sealed class ContentFake : IContentService
     public ReadOnlyMemory<ContentReferenceInfo> ReadReferenceInfo(ContentReference reference)
     {
         KeyValuePair<string, ContentSha256> item = references[reference.Handle.Value];
-        ulong length = Bytes(item.Key) is { } body ? (ulong)body.Length : 1;
+        ulong length = bodies.TryGetValue(item.Key, out byte[]? body) ? (ulong)body.Length : Shipped(item.Key) is { } file ? (ulong)new FileInfo(file).Length : 1;
         return new[] { new ContentReferenceInfo(item.Key, true, item.Value, length) };
     }
 
@@ -123,9 +123,15 @@ internal sealed class ContentFake : IContentService
     private byte[]? Bytes(string path)
     {
         if (bodies.TryGetValue(path, out byte[]? body)) return body;
+        return Shipped(path) is { } file ? TestContentFiles.Body(file) : null;
+    }
+
+    /// <summary>The checkout's file for a path of the refreshed media, or null for any other path or a file it lacks.</summary>
+    private static string? Shipped(string path)
+    {
         if (!path.StartsWith("worldrpg/packs/daggerfall.art-replacements/media/", StringComparison.Ordinal)) return null;
         string file = Path.Combine(TestData.RepositoryRoot, "content", path);
-        return File.Exists(file) ? bodies[path] = File.ReadAllBytes(file) : null;
+        return File.Exists(file) ? file : null;
     }
 }
 /// <summary>Bundles and installed containers for full-product tests; bodies stay outside the eager snapshot.</summary>
@@ -164,7 +170,7 @@ internal sealed class BundleContentFake : IContentService
 
     private sealed class BundleFile(byte[]? bytes, string? diskPath, Func<byte[]>? read = null, (ContentSha256 Digest, ulong Length)? known = null)
     {
-        internal byte[] Read() => bytes ?? read?.Invoke() ?? TestContentFiles.ReadUncached(diskPath!);
+        internal byte[] Read() => bytes ?? read?.Invoke() ?? TestContentFiles.Body(diskPath!);
 
         /// <summary>
         /// Measured once by whichever thread asks first. The fake is shared across parallel test classes, and a cached
@@ -220,6 +226,9 @@ internal sealed class BundleContentFake : IContentService
 
     /// <summary>Declares a file of the eager snapshot, so a presentation owner can resolve it by its path and digest.</summary>
     internal void AddEager(string path, byte[] bytes) => eager[path] = new(bytes, null);
+
+    /// <summary>Declares a file of the eager snapshot read from the checkout only when the product uses it.</summary>
+    internal void AddEagerFile(string path, string diskPath) => eager[path] = new(null, diskPath);
 
     /// <summary>Declares a bundle file read from the checkout only when the product uses it.</summary>
     internal void AddFile(string bundle, string path, string diskPath) => Files(bundle).Add(path, new(null, diskPath));
