@@ -701,16 +701,17 @@ public sealed class PlayerAttackSessionTests
     }
 
     /// <summary>When a body between two bearings takes the blow, in seconds after the tap.</summary>
-    private static double BlowLandsAt(float from, float to)
+    private static (double At, DaggerfallAttackTiming Fast) BlowLandsAt(float from, float to)
     {
         (DaggerfallSession session, Func<double> _) = WithoutViewmodel();
         using DaggerfallSession disposable = session;
         PlaceByBearing(session, new BearingBody(HoldActor(1), from, to));
+        DaggerfallAttackTiming fast = FastAttack(session);
         session.Update(new ProductUpdate(OuterUpdate(1), AttackTap));
         for (ulong step = 2; step < 60; step++)
         {
             session.Update(new ProductUpdate(OuterUpdate(step), []));
-            if (Wounds(session, HoldActor(1)) > 0d) return (step - 1) / 60d;
+            if (Wounds(session, HoldActor(1)) > 0d) return ((step - 1) / 60d, fast);
         }
         throw new Xunit.Sdk.XunitException("The blow never landed.");
     }
@@ -719,10 +720,11 @@ public sealed class PlayerAttackSessionTests
     public void The_blow_resolves_inside_the_hit_window_and_later_for_a_body_later_in_the_arc()
     {
         const double step = 1d / 60d;
-        double early = BlowLandsAt(30f, 36f), late = BlowLandsAt(-58f, -50f);
+        (double early, DaggerfallAttackTiming fast) = BlowLandsAt(30f, 36f);
+        (double late, _) = BlowLandsAt(-58f, -50f);
 
-        Assert.InRange(early, Fast.Windup - step / 2d, Fast.Windup + Fast.Commit + step / 2d);
-        Assert.InRange(late, Fast.Windup - step / 2d, Fast.Windup + Fast.Commit + step / 2d);
+        Assert.InRange(early, fast.Windup - step / 2d, fast.Windup + fast.Commit + step / 2d);
+        Assert.InRange(late, fast.Windup - step / 2d, fast.Windup + fast.Commit + step / 2d);
         Assert.True(early < late, $"A body at the arc's start took the blow at {early}, one at its end at {late}.");
     }
 
@@ -732,10 +734,11 @@ public sealed class PlayerAttackSessionTests
         (DaggerfallSession session, Func<double> _) = WithoutViewmodel();
         using DaggerfallSession disposable = session;
         PlaceByBearing(session);
+        DaggerfallAttackTiming fast = FastAttack(session);
 
         ulong step = 1;
         session.Update(new ProductUpdate(OuterUpdate(step++), AttackTap));
-        RunSeconds(session, ref step, Fast.Windup + Fast.Commit - 3d / 60d);
+        RunSeconds(session, ref step, fast.Windup + fast.Commit - 3d / 60d);
         Assert.NotNull(session.State.Actors.Player.Attack.Pending);
 
         RunSeconds(session, ref step, 4d / 60d);
@@ -751,7 +754,7 @@ public sealed class PlayerAttackSessionTests
         object appearance = typeof(DaggerfallSession).GetProperty("_appearance", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(session)!;
         Assert.Null(typeof(DaggerfallSiteAppearance).GetField("viewmodel", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(appearance));
         double before = health();
-        double windup = DaggerfallTuning.Defaults.Attacks.For("long-blade").Fast.Windup;
+        double windup = FastAttack(session).Windup;
 
         ulong step = 1;
         session.Update(new ProductUpdate(OuterUpdate(step++), AttackTap));

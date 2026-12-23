@@ -27,6 +27,15 @@ namespace WorldRpg.Rulesets.Daggerfall.Tests;
 /// <summary>Session-building helpers shared by the ruleset session suites: content, inputs, updates and receipts.</summary>
 internal static class TestSessions
 {
+    /// <summary>A fast attack as this session's player makes it: the held weapon's tuned timing, at the pace Speed and skill give.</summary>
+    internal static DaggerfallAttackTiming FastAttack(DaggerfallSession session)
+    {
+        IDaggerfallPlayerAttacks attacks = session.PlayerAttack;
+        DaggerfallAttackTiming fast = DaggerfallTuning.Defaults.Attacks.For(attacks.WeaponSkill).Fast;
+        double scale = attacks.TimeScale(DaggerfallAttackIds.Fast[0]);
+        return new(fast.Windup * scale, fast.Commit * scale, fast.Recovery * scale);
+    }
+
     internal static readonly ContentSha256 Hash = new(1, 2, 3, 4);
 
     internal static DaggerfallSavePayload CapturedSave(string root)

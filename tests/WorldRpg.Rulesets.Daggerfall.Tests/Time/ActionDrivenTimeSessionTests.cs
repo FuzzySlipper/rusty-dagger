@@ -68,7 +68,7 @@ public sealed class ActionDrivenTimeSessionTests
         Assert.True(after < before);
         Assert.False(f.Session.PlayerTimeHeld);
         // Time runs through the attack's whole motion, by the rules' clock, and holds again once it has ended.
-        WorldRpg.Rulesets.Daggerfall.Modules.Combat.DaggerfallAttackTiming motion = DaggerfallTuning.Defaults.Attacks.For("long-blade").Fast;
+        WorldRpg.Rulesets.Daggerfall.Modules.Combat.DaggerfallAttackTiming motion = FastAttack(f.Session);
         for (int step = 0; step < (int)(motion.Duration * 60d) - 2; step++)
         {
             f.Step();
