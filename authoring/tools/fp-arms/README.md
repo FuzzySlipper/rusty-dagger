@@ -48,6 +48,9 @@ Dagger leans toward weight, with Kingdom Come: Deliverance 2 as the reference fo
   in the wind-up and the return, never in the cut.
 - Hands go where they went historically: up against a sword's guard, and part-way up an axe's or hammer's haft with the
   butt showing below.
+- A guard puts the weapon's flat, or the shield's face, across the view and stays there. Raising it is quick, for it counts
+  from the moment it is asked for.
+- A kick goes out straight, toes up, and stays out after it lands. A spell gathers in an upturned palm, then throws it open.
 - A big weapon may leave the view. Hidden hands at rest are fine, and so is a held power blow that shows only the arm.
 
 1. `check.py --strikes` lists what each strike lacks: a wind-up nobody sees, a slow cut, a finish out of view.
@@ -57,9 +60,16 @@ Dagger leans toward weight, with Kingdom Come: Deliverance 2 as the reference fo
    `authoring/motion/fps/` with `name` (the clip it replaces) and `heldItem` (the item it is made with). A weapon key's
    `forearm`, the way the arm runs from hand to elbow (`offForearm` for a two-hander's other arm), decides how much
    sleeve shows. The Engine turns a hand bent past `rig.wrist` back, weapon and all, so the forearm gives way until the
-   wrist is in range, and the bake prints by how much.
-4. `lab.py try` bakes the specs straight into the lab's arms in seconds, to preview and scrub. A family's kick, cast
-   and guard follow its new idle by themselves.
+   wrist is in range, and the bake prints by how much. Beside the weapon a spec can key:
+   - `offHand` or `mainHand`, a hand that holds nothing: `at` (the wrist, metres right, up and ahead of the eye), `fingers`,
+     `palm` and `forearm` (directions), and `curl` (0 open, 1 a fist);
+   - `shield`: an `item`, and keys saying where it is `at`, which way its `face` and `top` look; the hand follows it;
+   - `leg`: `hip`, `foot`, and the `ankle`'s bend.
+
+   A key of `{"t": 0, "idle": true}` is whatever the family's idle is, so a clip still meets an idle that changes. A spec
+   that holds nothing names its `family` instead of a `heldItem`. The studio's own preview knows only the weapon part.
+4. `lab.py try` bakes the specs straight into the lab's arms in seconds, to preview and scrub. `preview 120 hold
+   --shield 110` shows a guard (`raise`, `hold`, `lower`) behind a shield.
 5. `build.sh` puts every spec from both folders in place of the clip it names, and prints which. Set the strike's marks
    in the definition to match, then `check.py`.
 6. Capture it in the game (below), show the frames to someone who hasn't been told what changed, and post before and
