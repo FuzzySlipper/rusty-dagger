@@ -4,6 +4,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import splat_hit_body
 
@@ -24,6 +25,15 @@ class References(unittest.TestCase):
         self.assertNotIn('npc-340', flats)
         self.assertNotIn('npc-128', flats)
         self.assertEqual('Witch-finder (male)', names['npc-553'])
+
+
+class Drops(unittest.TestCase):
+    def test_a_drop_folder_inside_the_art_pack_is_refused_before_anything_is_written(self):
+        inside = finals.PACK / 'media/splat-people/bbsplat'
+        with mock.patch('sys.argv', ['splat-finals.py', '--finals', str(inside)]), \
+                mock.patch.object(finals.people, 'owned_container', side_effect=AssertionError('went on')):
+            with self.assertRaisesRegex(SystemExit, 'inside the art pack'):
+                finals.main()
 
 
 class Carriers(unittest.TestCase):

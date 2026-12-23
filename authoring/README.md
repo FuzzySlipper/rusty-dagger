@@ -190,7 +190,8 @@ writes its own comparison in `local/art/review/flora/trials/506-11/`.
   add one, drop its `npc-NNN/` folder in the finals store (the script's `FINALS`) and run it: where the body goes, whose
   billboards it draws and which clips it plays all follow from its id and its files. It names each final it leaves out and
   why. The drop is the four files the bake makes; it packs them itself, with asset-studio's packer. Never drop them under
-  the art pack's `media/`: `ship art` refuses media the payload does not name. It needs a `local/data` of the checkout's own; commit the payload, then `scripts/data-sync.sh ship art` and
+  the art pack's `media/`: `ship art` refuses media the payload does not name, and the tool refuses such a folder. It needs
+  a `local/data` of the checkout's own; commit the payload, then `scripts/data-sync.sh ship art` and
   `scripts/data-sync.sh ship animations.rpak`.
 - `authoring/tools/people/splat-variants.py` makes the townspeople's colour variants from the shipped bodies: `label ID`
   finds each garment named in `authoring/specs/people/garment-variants.json` (SAM3 on the lab ComfyUI), `make ID`

@@ -256,6 +256,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--finals', type=Path, default=FINALS, help='the finals, a folder npc-NNN each')
     args = parser.parse_args()
+    if args.finals.resolve().is_relative_to(PACK.resolve()):
+        raise SystemExit(f'{args.finals} is inside the art pack: ship art would refuse these sources, and a release would pack them. '
+                         f'Drop finals in {FINALS}')
     people.owned_container()
     payload_path = PACK / 'payload.json'
     payload = json.loads(payload_path.read_text())
