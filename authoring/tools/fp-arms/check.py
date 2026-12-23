@@ -2,7 +2,8 @@
 """
 Checks the built first-person arms against the held definition. Exits 1 with a line per fault. Takes seconds.
 
-  check.py [--strikes]      --strikes also lists how each strike reads: what cocks, snaps and holds in view, and what doesn't
+  check.py [--strikes]      --strikes also lists how each strike reads: what cocks, snaps and holds in view, and what doesn't,
+                            and which light strikes of a family look alike as they hit
 
 What it holds to:
   - every clip the definition names is in every human set of arms, and the build is newer than what it was made from;
@@ -52,6 +53,7 @@ OPEN = .7  # How squarely a spell's palm faces ahead as it leaves: the cosine.
 PLAYED = (0, .22, .35, .65)
 CUT = .08  # Seconds a cut may take there.
 SEEN = np.tan(np.radians(65 / 2))
+ALIKE = .45  # How near two strikes' weapons may lie on the screen as they hit, in half its height, before they pass for one move.
 
 
 def view(points):
@@ -202,7 +204,7 @@ def strikes(held, arms):
         item = next(i for i in lab.held_items(held) if held["items"][i]["family"] == family)
         tip = json.loads((lab.LAB / f"rigs/{item}.weapon-rig.json").read_text())
         blade = -tip["aim"]["muzzle"][2] / lab.larger()
-        rate = held["families"][family]
+        rate, lines = held["families"][family], {}
         for action, strike in rate["strikes"].items():
             if not action.startswith(("fast", "powerOut")):
                 continue
@@ -221,9 +223,16 @@ def strikes(held, arms):
             peak = int(speed.argmax())
             slow = np.flatnonzero(speed < speed[peak] * .3)
             cut = played[min(slow[slow > peak], default=len(speed))] - played[max(slow[slow < peak], default=0)]
+            # Where the weapon lies on the screen from the hit until the view starts back, as a viewer takes it in.
+            lines[action] = np.nanmean(shown[after], axis=0) * [16 / 9, 1]
             held_for = inside[after].mean() if after.any() else 0
             misses = [m for m, bad in (("no wind-up", cocked < 35), ("wind-up out of view", seen_before < .3), ("slow cut", cut > CUT), ("finish out of view", held_for < .3)) if bad]
             print(f"{family + ' ' + action:18}{cocked:7.0f}°{seen_before:8.0%}{cut:7.2f}s{held_for:8.0%}  {', '.join(misses) or '-'}")
+        fast = [a for a in lines if a.startswith("fast")]  # A power blow is one of them done harder.
+        pairs = [(np.nanmean(np.linalg.norm(lines[a] - lines[b], axis=1)), a, b) for i, a in enumerate(fast) for b in fast[i + 1:]]
+        for apart, a, b in sorted(pairs):
+            if apart < ALIKE:
+                print(f"{family + ' ' + a:18}looks like {b} at the hit: the weapon lies {apart:.2f} of half a screen away; give one another line or finish")
 
 
 def tracked(faults):

@@ -53,9 +53,14 @@ Dagger leans toward weight, with Kingdom Come: Deliverance 2 as the reference fo
 - A guard puts the weapon's flat, or the shield's face, across the view and stays there. Raising it is quick, for it counts
   from the moment it is asked for.
 - A kick goes out straight, toes up, and stays out after it lands. A spell gathers in an upturned palm, then throws it open.
+- Each strike of a chain lies along its own line across the screen as it hits: a cut finishes to its side, a downright blow
+  slopes to the ground with the hands above the point, and a thrust runs to the middle of the view. Straight ahead is
+  where a long weapon looks shortest, so a downright blow that ends there reads as a pole held up. A thrust is drawn
+  back low until the hand nearly leaves the view, on about the line it goes out on: turn it and it reads as a swing.
 - A big weapon may leave the view. Hidden hands at rest are fine, and so is a held power blow that shows only the arm.
 
-1. `check.py --strikes` lists what each strike lacks: a wind-up nobody sees, a slow cut, a finish out of view.
+1. `check.py --strikes` lists what each strike lacks: a wind-up nobody sees, a slow cut, a finish out of view, and which
+   light strikes of a family look alike as they hit.
 2. `lab.py setup`, then `lab.py preview 120 fastA` for the game's view of a strike at its beats. Asset Studio's **FPS
    Lab** tab shows the same arms, weapons and clips to scrub (`studio serve` in this repository).
 3. `lab.py trace 120 fastA` drafts a spec that follows the bought clip. Rework it, or start one from scratch in

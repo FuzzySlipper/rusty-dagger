@@ -4,7 +4,7 @@
  "id": "fpp_halb_attack_d",
  "name": "FPP_Halb_Attack_D",
  "heldItem": "115",
- "description": "Downright blow, both arms over the head and down the middle",
+ "description": "Downright blow: the staff tipped back over the head, then down through the view until its end points at the ground",
  "fps": 60,
  "duration": 0.85,
  "loop": false,
@@ -24,15 +24,16 @@
    "elbowDrop": 0.5,
    "lockOffHand": true,
    "posAt": "hand",
-   "label": "Downright blow, both arms over the head and down the middle",
+   "label": "Downright blow",
    "keys": [
     {"t": 0, "idle": true, "ease": "inOut"},
-    {"t": 0.18, "pos": [18, -4, 0.38], "aim": [12, 74], "edgeDir": [0.17, -0.28, 0.95], "forearm": [0.55, -0.55, -0.62], "offForearm": [-0.5, -0.7, -0.5], "ease": "out"},
-    {"t": 0.235, "pos": [20, 1, 0.38], "aim": [22, 86], "edgeDir": [0.18, -0.07, 0.98], "forearm": [0.55, -0.55, -0.62], "offForearm": [-0.5, -0.7, -0.5], "ease": "inOut"},
-    {"t": 0.3, "pos": [11, -15, 0.44], "aim": [-6, 26], "edgeDir": [0.22, -0.87, 0.45], "forearm": [0.2, -0.7, -0.68], "offForearm": [-0.5, -0.7, -0.5], "ease": "in"},
-    {"t": 0.34, "pos": [15, -23, 0.42], "aim": [-40, 6], "edgeDir": [0.71, -0.28, 0.64], "forearm": [0.35, -0.65, -0.68], "offForearm": [-0.5, -0.7, -0.5], "ease": "linear"},
-    {"t": 0.52, "pos": [14, -26, 0.41], "aim": [-49, 1], "edgeDir": [0.62, -0.32, 0.72], "forearm": [0.35, -0.65, -0.68], "offForearm": [-0.5, -0.7, -0.5], "ease": "out"},
-    {"t": 0.68, "pos": [17, -35, 0.4], "aim": [-34, 36], "edgeDir": [0.57, -0.39, 0.72], "forearm": [0.35, -0.6, -0.7], "offForearm": [-0.5, -0.7, -0.5], "ease": "inOut"},
+    {"t": 0.1, "pos": [13, -14, 0.37], "aim": [-2, 82], "edgeDir": [0.34, -0.13, 0.93], "forearm": [0.55, -0.62, -0.55], "offForearm": [-0.5, -0.7, -0.5], "ease": "inOut"},
+    {"t": 0.19, "pos": [8, 5, 0.34], "aim": [0, 128], "edgeDir": [0.34, 0.58, 0.74], "forearm": [0.6, -0.6, -0.5], "offForearm": [-0.55, -0.8, -0.2], "ease": "out"},
+    {"t": 0.24, "pos": [7, 8, 0.33], "aim": [0, 136], "edgeDir": [0.34, 0.68, 0.65], "forearm": [0.6, -0.6, -0.5], "offForearm": [-0.55, -0.8, -0.2], "ease": "inOut"},
+    {"t": 0.3, "pos": [13, -12, 0.5], "aim": [-13, -2], "edgeDir": [0.66, 0.73, 0.18], "forearm": [0.6, -0.6, -0.53], "offForearm": [-0.2, -0.75, -0.63], "ease": "in"},
+    {"t": 0.335, "pos": [16, -17, 0.48], "aim": [-20, -29], "edgeDir": [0.4, 0.72, 0.57], "forearm": [0.6, -0.6, -0.53], "offForearm": [-0.2, -0.75, -0.63], "ease": "linear"},
+    {"t": 0.52, "pos": [16.5, -20, 0.47], "aim": [-21, -33], "edgeDir": [0.37, 0.69, 0.62], "forearm": [0.6, -0.6, -0.53], "offForearm": [-0.2, -0.75, -0.63], "ease": "out"},
+    {"t": 0.69, "pos": [18, -30, 0.42], "aim": [-19, 18], "edgeDir": [0.67, 0.74, -0.03], "forearm": [0.45, -0.6, -0.66], "offForearm": [-0.5, -0.7, -0.5], "ease": "inOut"},
     {"t": 0.85, "idle": true, "ease": "inOut"}
    ]
   }
