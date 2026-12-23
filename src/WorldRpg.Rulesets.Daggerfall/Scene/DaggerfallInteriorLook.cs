@@ -388,7 +388,8 @@ internal sealed class DaggerfallInteriorLook : IDisposable
                     new(profile.ProbeExtentXZ, profile.ProbeExtentY, profile.ProbeExtentXZ),
                     profile.ProbeSpacing,
                     profile.ProbeBounces,
-                    IndirectAmbient.Floor));
+                    IndirectAmbient.Floor,
+                    default));
                 _probeCenter = snapped;
             }
         }
