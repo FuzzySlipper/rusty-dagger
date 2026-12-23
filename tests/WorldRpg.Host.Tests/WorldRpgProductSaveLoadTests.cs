@@ -364,29 +364,55 @@ public sealed class WorldRpgProductSaveLoadTests
     }
 
     [Fact]
-    public void A_load_whose_previous_session_fails_disposal_keeps_the_current_session_and_reports()
+    public void A_load_whose_previous_session_fails_disposal_runs_the_loaded_game_and_warns()
     {
         InMemoryPersistenceService persistence = new();
         LoadTestRuleset ruleset = new();
-        using WorldRpgProduct product = new(Context(persistence), ruleset, new GameBundleId("test.bundle"));
+        List<string> warnings = [];
+        using WorldRpgProduct product = new(Context(persistence, warnings: warnings), ruleset, new GameBundleId("test.bundle"));
         product.Start();
 
         LoadTestSession previous = ruleset.RequireCurrent();
         previous.ArmSlotRequest(new(SaveSlotOperation.Save, Label: "Before the failure"));
         product.Update(Update(1));
         previous.ThrowOnDispose = true;
+        string? told = previous.Outcome;
+        int updates = previous.Updates;
         previous.ArmSlotRequest(new(SaveSlotOperation.Load, "slot-1"));
-        ProductUpdateResult result = product.Update(Update(2));
+        product.Update(Update(2));
         FinishLoading(product, 2);
 
-        Assert.Equal(ProductUpdateResult.None, result);
-        Assert.Same(previous, ruleset.Current);
+        // The disposed session is never run or spoken to again: the loaded game is the product's.
         Assert.True(previous.Disposed);
-        Assert.NotNull(ruleset.Replacement);
-        Assert.True(ruleset.Replacement.Disposed);
-        Assert.StartsWith("Load failed:", previous.Outcome, StringComparison.Ordinal);
-        Assert.Contains("boom", previous.Outcome, StringComparison.Ordinal);
-        previous.ThrowOnDispose = false;
+        Assert.Equal((told, updates + 1), (previous.Outcome, previous.Updates));
+        LoadTestSession loaded = ruleset.Replacement!;
+        Assert.Equal(1, loaded.Updates);
+        Assert.False(loaded.Disposed);
+        Assert.Equal("Game loaded.", loaded.Outcome);
+        Assert.Contains("boom", Assert.Single(warnings), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_loaded_game_whose_arrival_fails_runs_on_and_hears_why_instead_of_the_game_it_replaced()
+    {
+        InMemoryPersistenceService persistence = new();
+        LoadTestRuleset ruleset = new() { ArrivalFailure = "the ground was refused" };
+        using WorldRpgProduct product = new(Context(persistence), ruleset, new GameBundleId("test.bundle"));
+        product.Start();
+        LoadTestSession previous = ruleset.RequireCurrent();
+        previous.ArmSlotRequest(new(SaveSlotOperation.Save, Label: "Before"));
+        product.Update(Update(1));
+        string? told = previous.Outcome;
+
+        previous.ArmSlotRequest(new(SaveSlotOperation.Load, "slot-1"));
+        product.Update(Update(2));
+        FinishLoading(product, 2);
+
+        LoadTestSession loaded = ruleset.Replacement!;
+        Assert.Equal((true, told), (previous.Disposed, previous.Outcome));
+        Assert.Equal((false, "the ground was refused"), (loaded.Disposed, loaded.Outcome));
+        product.Update(Update(3));
+        Assert.Equal(1, loaded.Updates);
     }
 
     [Fact]
@@ -508,8 +534,8 @@ public sealed class WorldRpgProductSaveLoadTests
         Assert.Null(product.Loading);
     }
 
-    private static ProductCreateContext Context(IPersistenceService persistence, IHostService? host = null) =>
-        new(Engine(persistence, host), Content(), EmptyInput());
+    private static ProductCreateContext Context(IPersistenceService persistence, IHostService? host = null, List<string>? warnings = null) =>
+        new(Engine(persistence, host, warnings), Content(), EmptyInput());
 
     private static ProductContent Content(bool second = true) => new(new ReadOnlyMemory<ProductContentFile>(
     [
@@ -527,12 +553,26 @@ public sealed class WorldRpgProductSaveLoadTests
         new InputContext("test"u8.ToArray()),
         Array.Empty<ProductInputDescriptor>(), Array.Empty<ProductInputMapping>());
 
-    private static IEngineContext Engine(IPersistenceService persistence, IHostService? host = null)
+    private static IEngineContext Engine(IPersistenceService persistence, IHostService? host = null, List<string>? warnings = null)
     {
         IEngineContext context = DispatchProxy.Create<IEngineContext, PersistenceContextProxy>();
         ((PersistenceContextProxy)(object)context).PersistenceService = persistence;
         ((PersistenceContextProxy)(object)context).HostService = host ?? WindowHost(exitAvailable: false);
+        IDiagnosticsService diagnostics = DispatchProxy.Create<IDiagnosticsService, DiagnosticsProxy>();
+        ((DiagnosticsProxy)(object)diagnostics).Warnings = warnings ?? [];
+        ((PersistenceContextProxy)(object)context).DiagnosticsService = diagnostics;
         return context;
+    }
+
+    private class DiagnosticsProxy : DispatchProxy
+    {
+        internal List<string> Warnings { get; set; } = [];
+        protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
+        {
+            if (targetMethod?.Name != nameof(IDiagnosticsService.Publish)) throw new NotSupportedException(targetMethod?.Name);
+            Warnings.Add(((DiagnosticsPublishRequest)args![0]!).Message);
+            return null;
+        }
     }
 
     /// <summary>The Engine's host: whether the product has a window a quit can close, and the exits asked of it.</summary>
@@ -577,13 +617,16 @@ public sealed class WorldRpgProductSaveLoadTests
         /// <summary>Why the next save cannot be restored, or null when it can.</summary>
         internal string? RestoreFailure { get; set; }
 
+        /// <summary>Why a restored game cannot arrive once it runs, or null when it can.</summary>
+        internal string? ArrivalFailure { get; set; }
+
         public IGameSession CreateSession(GameSessionContext context) => CreateFailure is { } failure
             ? throw new InvalidOperationException(failure)
             : Track(new LoadTestSession());
 
         public IGameSession CreateSession(GameSessionContext context, RulesetSavePayload saved) => RestoreFailure is { } failure
             ? throw new InvalidOperationException(failure)
-            : Track(new LoadTestSession { SaveValue = saved.Bytes.Span[0] }, replacement: true);
+            : Track(new LoadTestSession { SaveValue = saved.Bytes.Span[0], ArrivalFailure = ArrivalFailure }, replacement: true);
 
         internal LoadTestSession RequireCurrent() =>
             Current ?? throw new InvalidOperationException("The ruleset did not create a session.");
@@ -596,8 +639,12 @@ public sealed class WorldRpgProductSaveLoadTests
         }
     }
 
-    private sealed class LoadTestSession : ISaveableGameSession, ISaveRequestingGameSession, IModeAwareGameSession, IPlayerPreferencesSession, IGameBundleChoiceSession, ISaveDescribingGameSession, IQuitRequestingGameSession
+    private sealed class LoadTestSession : ISaveableGameSession, ISaveRequestingGameSession, IModeAwareGameSession, IPlayerPreferencesSession, IGameBundleChoiceSession, ISaveDescribingGameSession, IQuitRequestingGameSession, IArrivalSession
     {
+        internal string? ArrivalFailure { get; init; }
+
+        public LoadingProgress AwaitArrival() => ArrivalFailure is { } failure ? throw new InvalidOperationException(failure) : LoadingProgress.Finished;
+
         /// <summary>Whether the Host offered Quit, and how often it said the game as it stands is kept.</summary>
         internal bool? QuitAvailable { get; private set; }
         internal int Kept { get; private set; }
@@ -729,10 +776,12 @@ public sealed class WorldRpgProductSaveLoadTests
     {
         internal IPersistenceService? PersistenceService { get; set; }
         internal IHostService? HostService { get; set; }
+        internal IDiagnosticsService? DiagnosticsService { get; set; }
         protected override object? Invoke(MethodInfo? targetMethod, object?[]? args) => targetMethod?.Name switch
         {
             "get_Persistence" => PersistenceService,
             "get_Host" => HostService,
+            "get_Diagnostics" => DiagnosticsService,
             _ => throw new NotSupportedException($"Unexpected Engine service member '{targetMethod?.Name}'."),
         };
     }

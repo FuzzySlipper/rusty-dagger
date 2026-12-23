@@ -748,8 +748,10 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
     /// The one session replacement: the replacement receives the player's preferences and publishes,
     /// then becomes the running session, the previous one is retired, and the product enters
     /// <paramref name="mode"/>. A replacement that cannot publish is disposed and the running session
-    /// stays. The replacement is always the decision, but the mode only moved if it was not already
-    /// <paramref name="mode"/>: the recorded outcome answers the mode question, not the session one.
+    /// stays. Past that the replacement is the running session for good: the one before it is disposed, whatever
+    /// its disposal reports, and nothing may call it or put it back. The replacement is always the decision,
+    /// but the mode only moved if it was not already <paramref name="mode"/>: the recorded outcome answers the
+    /// mode question, not the session one.
     /// </summary>
     private void ReplaceSession(IGameSession replacement, ProductMode mode, string reason)
     {
@@ -770,7 +772,16 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
         IGameSession previous = _session;
         _session = replacement;
         OfferDebugCommands();
-        previous.Dispose();
+        try
+        {
+            previous.Dispose();
+        }
+        catch (Exception error)
+        {
+            _context.Engine.Diagnostics.Publish(new DiagnosticsPublishRequest(DiagnosticsSeverity.Warning, DiagnosticsDisposition.Accepted,
+                "worldrpg.host", "session.retire.failed",
+                $"The session that was replaced did not let go of everything it held; the one that replaced it runs: {error}", string.Empty));
+        }
         replacement.PublishInitial();
         ProductMode from = _mode;
         _mode = mode;
@@ -1197,45 +1208,21 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
                 YieldToReplacement();
                 restored = saveable.CreateSession(SessionContext(Composition), payload);
             }),
-            new("Entering the world", () => AdoptLoadedGame(requesting, restored!), AwaitArrival),
-        ], error => requesting.ReportSaveOutcome($"Load failed: {error.Message}"));
+            new("Entering the world", () => AdoptLoadedGame(restored!), AwaitArrival),
+        ], error =>
+        {
+            // Until the restored game is adopted the one that asked still runs. After, it is retired, and what failed is
+            // the arrival of the game that replaced it, which hears of it.
+            if (ReferenceEquals(_session, requesting)) requesting.ReportSaveOutcome($"Load failed: {error.Message}");
+            else (_session as ISaveRequestingGameSession)?.ReportSaveOutcome(error.Message);
+        });
     }
 
-    /// <summary>Makes a restored session the running one; a replacement that cannot be adopted is discarded and reported.</summary>
-    private void AdoptLoadedGame(ISaveRequestingGameSession requesting, IGameSession replacement)
+    /// <summary>Makes a restored session the running one.</summary>
+    private void AdoptLoadedGame(IGameSession replacement)
     {
-        IGameSession previous = _session;
-        try
-        {
-            ReplaceSession(replacement, ProductMode.Playing, "the product loaded a saved game");
-            _started = true;
-        }
-        catch (Exception error) when (!ReferenceEquals(_session, replacement))
-        {
-            // The replacement could not publish; ReplaceSession disposed it and kept this session.
-            requesting.ReportSaveOutcome($"Load failed: {error.Message}");
-            return;
-        }
-        catch (Exception error)
-        {
-            // The replacement is constructed and published; only adopting it can still fail here.
-            // Put the current session back so a failing dispose or mode apply cannot strand the
-            // product on a half-adopted session, and report instead of throwing out of the update.
-            _session = previous;
-            try
-            {
-                replacement.Dispose();
-            }
-            catch (Exception disposeError)
-            {
-                requesting.ReportSaveOutcome($"Load failed: {error.Message}; discarding the replacement also failed: {disposeError.Message}");
-                return;
-            }
-
-            requesting.ReportSaveOutcome($"Load failed: {error.Message}");
-            return;
-        }
-
+        ReplaceSession(replacement, ProductMode.Playing, "the product loaded a saved game");
+        _started = true;
         if (replacement is ISaveRequestingGameSession resumed) resumed.ReportSaveOutcome("Game loaded.");
         RefreshSaveSlots();
     }
