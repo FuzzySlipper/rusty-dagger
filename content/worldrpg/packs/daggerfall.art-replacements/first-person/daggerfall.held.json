@@ -4,7 +4,7 @@
     "clip": "FPP_Dag_Idle",
     "turn": [
       0,
-      0,
+      180,
       0
     ],
     "scale": 1,
@@ -42,7 +42,11 @@
       "twist": [
         {
           "joint": "lowerarm_twist_01_r",
-          "share": 0.5
+          "share": 0.45
+        },
+        {
+          "joint": "lowerarm_twist_02_r",
+          "share": 0.85
         }
       ]
     },
@@ -80,14 +84,18 @@
       "twist": [
         {
           "joint": "lowerarm_twist_01_l",
-          "share": 0.5
+          "share": 0.45
+        },
+        {
+          "joint": "lowerarm_twist_02_l",
+          "share": 0.85
         }
       ]
     },
     "digits": "Measured",
     "palm": [
       0.0041,
-      0.0955,
+      0.0818,
       -0.0364
     ],
     "grip": {
@@ -134,23 +142,23 @@
   "armSets": {
     "male-leather": {
       "model": "first-person/arms-male-leather.glb",
-      "retroModel": "first-person/arms-male-leather-retro.glb"
+      "retroModel": "first-person/arms-male-leather.glb"
     },
     "female-leather": {
       "model": "first-person/arms-female-leather.glb",
-      "retroModel": "first-person/arms-female-leather-retro.glb"
+      "retroModel": "first-person/arms-female-leather.glb"
     },
     "male-cloth": {
       "model": "first-person/arms-male-cloth.glb",
-      "retroModel": "first-person/arms-male-cloth-retro.glb"
+      "retroModel": "first-person/arms-male-cloth.glb"
     },
     "female-cloth": {
       "model": "first-person/arms-female-cloth.glb",
-      "retroModel": "first-person/arms-female-cloth-retro.glb"
+      "retroModel": "first-person/arms-female-cloth.glb"
     },
     "male-chainmail": {
       "model": "first-person/arms-male-chainmail.glb",
-      "retroModel": "first-person/arms-male-chainmail-retro.glb"
+      "retroModel": "first-person/arms-male-chainmail.glb"
     },
     "claws": {
       "model": "first-person/arms-claws.glb",
@@ -179,9 +187,9 @@
   },
   "arms": {
     "shoulder": [
-      0.171,
-      -0.2297,
-      0.0546
+      0.1773,
+      -0.2727,
+      0.1005
     ],
     "pole": [
       0.5,
@@ -944,16 +952,16 @@
         "arrow": "first-person/weapons/arrow.glb",
         "seat": {
           "at": [
-            5.409,
-            5.8001,
-            -3.9247
+            -0.0476,
+            -0.0349,
+            0.0543
           ],
           "turn": [
-            34.0,
-            1.41,
-            -82.73
+            5.19,
+            117.53,
+            123.39
           ],
-          "scale": 100
+          "scale": 1
         },
         "joint": "nock",
         "nock": {
@@ -1163,9 +1171,9 @@
   "shield": {
     "family": "sns",
     "seat": {
-      "at": [9.87, 5.07, -10],
-      "turn": [165, -6, 50],
-      "scale": 100
+      "at": [-0.0593, -0.0157, 0.1266],
+      "turn": [-42.45, -25.66, 6.39],
+      "scale": 1
     },
     "carry": {
       "grip": [-0.34, -0.33, -0.5],
@@ -1198,9 +1206,9 @@
       "112": {
         "model": "first-person/weapons/tower-shield.glb",
         "seat": {
-          "at": [9.87, 5.07, -10],
-          "turn": [165, 34, 50],
-          "scale": 100
+          "at": [-0.0593, -0.0157, 0.1266],
+          "turn": [-61.03, -83.32, 42.93],
+          "scale": 1
         }
       }
     }

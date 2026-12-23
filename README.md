@@ -163,8 +163,8 @@ The art pack's binaries are ignored too, though they sit in `content/`: see the 
 - The store and `data-sync` carry `classic-art.rpak` with each revision's other
   containers, and `status` prints its revision: a developer's checkout has every
   container, so it runs exactly what a player has and can still compare.
-- `local/data/first-person.rpak` is optional: 3D first-person arms built from
-  purchased art by `authoring/tools/fp-arms/build.sh`. Without it a 3D `viewmodel.style`
+- `local/data/first-person.rpak` is optional: 3D first-person arms playing
+  purchased clips, built by `authoring/tools/fp-arms/build.sh`. Without it a 3D `viewmodel.style`
   draws the classic weapon sprites, with a warning. It ships with the game packed,
   never as the raw art in `local/inputs/fp-melee`, so it is the one file in the
   store's `ship/` root (beside `lan/`), which holds what ships but lives outside

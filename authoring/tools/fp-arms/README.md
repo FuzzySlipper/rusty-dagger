@@ -1,44 +1,67 @@
-# First-person arms
+# First-person arms and their animation lab
 
 Builds `local/data/first-person.rpak`, the 3D arms, weapons and mounts the held viewmodel draws (`viewmodel.style` `held`
-or `heldRetro`). The design is on the wiki page `wiki/rusty-dagger/first-person-held-art`.
+or `heldRetro`), and is where its animations are made. The design is on the wiki page
+`wiki/rusty-dagger/first-person-held-art`.
+
+The arms are our own: parahumans (`authoring/specs/fp-arms/arms.json`) cut to arms and legs and painted by `paint.py`. The
+clips are bought ones carried onto them, until the lab replaces them one by one.
 
 ## Licence: never commit the art
 
-The meshes and clips are Unity Asset Store purchases. They may ship inside the game, but the raw assets, and any GLB
-converted from them, must never be committed: this repository is public. They live in the ignored `local/inputs/fp-melee/`
-(sources) and `local/data/first-person.rpak` (the built container), and stay out of tracked content packs. That covers the
-arms' pixel paint and the claw arms' GLBs too: they derive from the pack or carry its clips. The held definition
-and the game's own weapon and mount models are committed, in the art pack's folder
+The clips are Unity Asset Store purchases. They may ship inside the game, but the raw assets, and any GLB converted from
+them, must never be committed: this repository is public. They live in the ignored `local/inputs/fp-melee/` (sources) and
+`local/data/first-person.rpak` (the built container), and stay out of tracked content packs. Every built arms GLB carries
+them, and the claw arms' meshes derive from the pack too. A spec that `lab.py trace` drafts from a bought clip is made
+from it and stays in the ignored `local/authoring/fp-lab/` until its keys are our own. The held definition and the game's
+own weapon and mount models are committed, in the art pack's folder
 (`content/worldrpg/packs/daggerfall.art-replacements/first-person/`).
 
 ## Building
 
 ```sh
 authoring/tools/fp-arms/copy-sources.sh ../rusty-riders/old-game/Assets/MoreArt/FpMelee    # once
-authoring/tools/fp-arms/build.sh
+authoring/tools/fp-arms/build.sh                                                           # about half a minute
+authoring/tools/fp-arms/check.py
 ```
 
-- Needs Blender 5 and the `rusty` CLI; about two minutes for each set of arms. If `build.sh` reports that
-  `build.py` failed, rerun `build.py` by hand to see Blender's output.
+- Needs Blender 5, the `rusty` CLI, and `asset-studio` and `rusty-parahuman` beside this checkout (or `ASSET_STUDIO`,
+  `RUSTY_PARAHUMAN`). Blender's own output is in `local/build/fp-arms/*.log`.
 - A clip is named by its FBX file stem. To add one, name it in the definition and build again. A name ending
   `.mirrored` bakes the clip the other way round.
 - The build writes `local/build/fp-arms/measure.json` (shoulder, palm, grips, holds, `bowSeat`, suggested marks). Copy
   what the definition should take from it, then tune in the game. Changing where the bow clips aim means copying
-  `bowSeat` to `bow.seat` again.
-- A shield `seat` is in centimetres with `scale` 100: the arms' skeleton root is scaled 0.01.
-- Average any map that goes into the paint with `paint.area`; Blender's own scaling aliases the cloth's weave.
+  `bowSeat` to `bow.seat` again. Seats are in metres with `scale` 1.
 - `RIDE_HAND` in `build.py` moves with `REINS_AHEAD` in `authoring/tools/mounts/horse.py` and `FIST` and `REINS_END`
   in `cart.py`.
+- The container and the definition change together: `scripts/data-sync.sh ship first-person.rpak` when you push.
 
-## Tuning
+## Making an animation
+
+Read asset-studio's `docs/motion/fps-authoring.md` first: it says what makes a first-person view work. In short, the
+weapon is the subject and larger than life; show a clear wind-up, cut in a frame or two, then hold the finish in view;
+nothing has to touch the crosshair; and keep arms cropped.
+
+1. `check.py --strikes` lists what each strike lacks: a wind-up nobody sees, a slow cut, a finish out of view.
+2. `lab.py setup`, then `lab.py preview 120 fastA` for the game's view of a strike at its beats. Asset Studio's **FPS
+   Lab** tab shows the same arms, weapons and clips to scrub (`studio serve` in this repository).
+3. `lab.py trace 120 fastA` drafts a spec that follows the bought clip. Rework it, or start one from scratch in
+   `authoring/motion/fps/` with `name` (the clip it replaces) and `heldItem` (the item it is made with). A weapon key's
+   `forearm`, the way the arm runs from hand to elbow, decides how much sleeve shows.
+4. `build.sh` puts every spec from both folders in place of the clip it names, and prints which. Set the strike's marks
+   in the definition to match, then `check.py`.
+5. Capture it in the game (below), show the frames to someone who hasn't been told what changed, and post before and
+   after to the Hub feed.
+
+## Tuning in the game
 
 Run `rusty dev --output window --live-debug` at 1920×1080 or more, with `held` or `heldRetro`.
 
 - The developer tools' **Workbench** tab and the `held.motion*` commands show a look with a chosen attack and tune
   its marks and fade, the idle loop, grips and holds, the shoulder and the palm. A look is a classic visual
   (`weapon.dagger.steel`) or `item.N` for template N. **Save** writes into the held definition: commit it.
-- `held.clip` reads what the arms play now; `held.shield` moves a shield's seat or carry and answers what to save.
+- `held.arms SET` shows another set of arms, `held.clip` reads what they play now, and `held.shield` moves a shield's
+  seat or carry and answers what to save.
 - `authoring/tools/fp-arms/sheet.sh ORIGIN LOOK OUT_DIR [STEP] [ATTACK...]` writes a contact sheet per attack from a running
   host, its hit outlined: the quickest way to place marks. It jumps between moments, so film a flail's chain with
   `held.motion.play` and `engine.time.advance` instead.

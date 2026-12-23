@@ -1,0 +1,13 @@
+{
+  "schema": "asset-studio.fps-context/1",
+  "name": "Rusty Dagger: held arms",
+  "rig": "mpfb-57-fps",
+  "camera": {
+    "fovDeg": 65,
+    "aspect": 1.777778,
+    "nearM": 0.05,
+    "eyeAnchorM": [0, 1.6836111545562744, 0.13284946978092194],
+    "fpsOffset": [0, 0, 0]
+  },
+  "characterGlb": "../../local/build/fp-arms/lab/arms/male-leather.glb"
+}

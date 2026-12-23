@@ -62,6 +62,14 @@
       "slots": ["tab", "inspector"],
       "aliasEndpoint": "/api/review-aliases",
       "apiProxy": {"command": ["python3", "authoring/cms/server.py", "--port", "{port}"], "healthPath": "/health"}
+    },
+    {
+      "id": "dagger-fps",
+      "label": "First-person lab",
+      "tabLabel": "FPS Lab",
+      "preset": "motion-fps",
+      "uiModule": "studio-plugins/fps-lab.mjs",
+      "slots": ["tab"]
     }
   ]
 }

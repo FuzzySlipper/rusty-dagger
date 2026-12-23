@@ -1,29 +1,26 @@
-"""Builds the first-person arms with their clips from the old game's MedievalFPArms and FPP melee clips
-(run under Blender 5 by authoring/tools/fp-arms/build.sh; authoring/tools/fp-arms/README.md).
+"""Bakes the held viewmodel's clips from the old game's FPP melee clips, and grows the claw arms' meshes (run under Blender 5
+by authoring/tools/fp-arms/build.sh; authoring/tools/fp-arms/README.md).
 
-usage: blender -b --factory-startup --python authoring/tools/fp-arms/build.py -- SOURCES DEFINITION OUT_DIR
+usage: blender -b --factory-startup --python authoring/tools/fp-arms/build.py -- clips SOURCES DEFINITION OUT_DIR
+       blender -b --factory-startup --python authoring/tools/fp-arms/build.py -- claws SKELETON.json OUT_DIR
 
-SOURCES is local/inputs/fp-melee (authoring/tools/fp-arms/copy-sources.sh). DEFINITION is the held definition, which names every clip
-the game plays: the rig's own clip and each family's idle, power hold and attack clips, by their FBX file stems. Writes into OUT_DIR:
-
-- each of the definition's armSets: its model, the arms (mesh, skeleton and a colour map painted by paint.py and drawn
-  nearest; claws() grows the claw arms on the skeleton instead, with a paint of their own) with every clip the definition
-  names, and its retroModel, the same at most RETRO_TEXTURE, which the heldRetro style draws. The clips are the model's own, not clip packs: the Engine shares an opened model's clip packs between
-  everything that opens it, so a second set of arms on the same model (a weapon swapped, another site's viewmodel) could
-  not associate its packs again.
-- measure.json: what the definition is fitted with, measured on the clips: where the right upper arm sits from the eye
-  at the start of the rig's clip (arms.shoulder), where the dagger family's weapon bone sits in the hand (rig.palm),
-  each family's look grip and hold at that palm, and each attack clip's frames with the weapon's speed per frame.
+`clips`: SOURCES is local/inputs/fp-melee (authoring/tools/fp-arms/copy-sources.sh). DEFINITION is the held definition, which names
+every clip the game plays: the rig's own clip and each family's idle, power hold and attack clips, by their FBX file stems. Writes
+clips.glb, every one of them on the pack's skeleton, which `studio motion retarget --first-person` then carries onto the
+parahuman arms (arms.py), and measure.json, what the definition is fitted with, measured on the clips: where the right
+upper arm sits from the eye at the start of the rig's clip (arms.shoulder), where the dagger family's weapon bone sits in
+the hand (rig.palm), each family's look grip and hold at that palm, and each attack clip's frames with the weapon's speed
+per frame. `arms.py fit` turns the hand's part of it into the parahuman hand's terms.
 
 Each clip is baked as the clip's own camera bone sees it: every frame, the whole body is moved so the camera bone sits
-at the origin looking down the view (+Y here, -Z once exported Y-up), so the clip carries only what moves in view and
-the Engine places the model with its origin at the eye. The clips' skeleton (the full UE4 mannequin, with root, camera
-and weapon bones) differs from the arms' (no root, camera_mount and weapon_mount), so each frame is copied bone by
-bone in world space onto the arms' own skeleton, whose rest pose is the clips'.
+at the origin looking down the view (+Y here, -Z once exported Y-up), so the clip carries only what moves in view. The clips'
+skeleton (the full UE4 mannequin, with root, camera and weapon bones) differs from the pack's arms' (no root, camera_mount
+and weapon_mount), so each frame is copied bone by bone in world space onto the arms' own skeleton, whose rest pose is the clips'.
+
+`claws`: the claw arms' meshes, grown on the parahuman skeleton (arms.py skeleton), each as OUT_DIR/NAME.npz.
 """
 import json
 import math
-import struct
 import sys
 from pathlib import Path
 
@@ -33,49 +30,25 @@ import numpy as np
 from mathutils import Matrix, Quaternion, Vector
 
 sys.path.append(str(Path(__file__).parent))
-import paint as pixel_paint
+import glb  # noqa: E402
+import paint as pixel_paint  # noqa: E402
 
-sources, definition_path, out = (Path(a) for a in sys.argv[sys.argv.index("--") + 1:])
-definition = json.loads(definition_path.read_text())
-pack_root = sources / "MedievalFPArms"
-# Each arm set's mesh file, the stem and colour of its textures in the pack, and how much its colour map is lifted before
-# the paint reads it: the chainmail's is made for metal shading and is nearly black.
-SOURCES = {
-    "male-leather": ("FPArms_Male-Leather-Armor_LPR_LOD0", "FPArms_Male-Leather-Armor", "Medium_COL.png", 1),
-    "female-leather": ("FPArms_Female-Leather-Armor_LOD0_LPR", "FPArms_Female-Leather-Armor", "Medium_COL.png", 1),
-    "male-cloth": ("FPArms_Male-Cloth-LOD0_LPR", "FPArms_Male-Medieval-Cloth", "Medium_COL.png", 1),
-    "female-cloth": ("FPArms_Female-Medieval-Cloth_LOD0_LPR", "FPArms_Female-Medieval-Cloth", "Medium_COL.png", 1),
-    "male-chainmail": ("FPArms_Male-Chainmail_LPR_LOD0", "FPArms_Male-Chainmail", "COL.png", 2.5),
-}
-# The painted arms' size, whose texels draw as big as the weapons' and the classic sprites', and the size of the pack's maps
-# the paint reads.
-TEXTURE = 256
-PAINT_SOURCE = 1024
-FUR_TEXTURE = 64
-# How far a face may follow the pack's `sleeve` bone and stay: more, and it belongs to the cloth sets' loose left cuff.
-FLAP_WEIGHT = .25
-# The legs' rings and their small plain textures: nothing of the pack's art goes into them.
-LEG_SIDES = 10
-LEG_TEXTURE = 32
-# The most a retro model (heldRetro) draws, unfiltered, as Daggerfall draws its world; the painted arms already fit.
-RETRO_TEXTURE = 256
-# The arm sets grown on the skeleton (claws()) rather than taken from the pack, each with its fur from dark to light, and
-# the file whose skeleton they grow on. The first is in the colours of the classic WEAPON11 frames, the boar's in its hide's
+action, *given = sys.argv[sys.argv.index("--") + 1:]
+given = [Path(path) for path in given]
+# The pack's arms whose skeleton the clips are baked on: every set of it has the same joints.
+PACK_ARMS = "MedievalFPArms/Meshes/FPArms_Male-Leather-Armor_LPR_LOD0.fbx"
+# The arm sets grown on the skeleton (claws()), each with its fur from dark to light. The first is in the colours of the classic WEAPON11 frames, the boar's in its hide's
 # on the refreshed paper doll.
 CLAW_FUR = {
     "claws": ((.16, .1, .06), (.23, .15, .07), (.34, .22, .11), (.4, .25, .15), (.51, .31, .19), (.55, .34, .22)),
     "claws-boar": ((.08, .06, .06), (.14, .1, .09), (.22, .15, .13), (.3, .2, .17), (.38, .25, .21), (.45, .31, .26)),
 }
-CLAW_SKELETON = "male-leather"
 # Their texture, at about the weapons' 2 mm cells, and the colours they share.
 CLAW_TEXTURE = 512
 MOTTLE = ((.07, .07, .07), (.12, .12, .12))
 SKIN = ((.2, .14, .15), (.33, .2, .22), (.45, .28, .31), (.54, .34, .38))
 NAIL = ((.07, .07, .07), (.12, .12, .12), (.23, .23, .23), (.31, .31, .31))
 FINGERS = ("index", "middle", "ring", "pinky", "thumb")
-# How far the clips' hands stay open on the claw arms: each joint's curl in degrees, knuckle first, and the knuckle's spread.
-CLAW_CURL = (8, 28, 22)
-CLAW_SPREAD = 9
 # The clips' camera bone looks along its X with its Y up and its Z to the right; the baked view looks along +Y with +Z
 # up and +X to the right, which the Y-up export turns into the Engine's camera space (-Z ahead, +Y up, +X right).
 VIEW = Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
@@ -159,248 +132,22 @@ def remove(objects):
         bpy.data.objects.remove(obj, do_unlink=True)
 
 
-def pixels_of(image):
-    """`image` as an array of rows from the top, its channels as they are stored."""
-    pixels = np.empty(len(image.pixels), dtype=np.float32)
-    image.pixels.foreach_get(pixels)
-    return pixels.reshape(image.size[1], image.size[0], 4)[::-1]
-
-
-def pack_map(path, channels=slice(0, 1), lift=1):
-    """A map of the pack at PAINT_SOURCE, its values averaged: Blender's own scale would alias the cloth's weave into blotches."""
-    image = bpy.data.images.load(str(path))
-    image.colorspace_settings.name = "Non-Color"
-    values = pixel_paint.area(pixels_of(image)[..., channels], PAINT_SOURCE)
-    bpy.data.images.remove(image)
-    return np.minimum(values * lift, 1)
-
-
-def painted_image(name, colours, alpha=None):
-    """An image of `colours`, rows from the top, sRGB 0-1."""
-    size = colours.shape[0]
-    image = bpy.data.images.new(name, size, size, alpha=alpha is not None)
-    rgba = np.ones((size, size, 4), dtype=np.float32)
-    rgba[..., :3] = colours
-    if alpha is not None:
-        rgba[..., 3] = alpha
-    image.pixels.foreach_set(rgba[::-1].ravel())
-    image.update()
-    image.pack()
-    return image
-
-
-def baked_normals(meshes, normal_map):
-    """The meshes' object-space normals with the pack's normal map on them, as colours, black where no mesh covers."""
-    target = bpy.data.images.new("baked-normals", PAINT_SOURCE, PAINT_SOURCE, float_buffer=True, alpha=False)
-    target.colorspace_settings.name = "Non-Color"
-    normals = bpy.data.images.load(str(normal_map))
-    normals.colorspace_settings.name = "Non-Color"
-    added = []
-    for obj in meshes:
-        for slot in obj.material_slots:
-            nodes, links = slot.material.node_tree.nodes, slot.material.node_tree.links
-            bsdf = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
-            source, mapped, baked = nodes.new("ShaderNodeTexImage"), nodes.new("ShaderNodeNormalMap"), nodes.new("ShaderNodeTexImage")
-            source.image, baked.image = normals, target
-            links.new(source.outputs["Color"], mapped.inputs["Color"])
-            links.new(mapped.outputs["Normal"], bsdf.inputs["Normal"])
-            nodes.active = baked
-            added.append((nodes, (source, mapped, baked)))
-    scene = bpy.context.scene
-    scene.render.engine = "CYCLES"
-    scene.cycles.samples = 1
-    scene.render.bake.margin = 6
-    scene.render.bake.normal_space = "OBJECT"
-    bpy.ops.object.select_all(action="DESELECT")
-    for obj in meshes:
-        obj.select_set(True)
-    bpy.context.view_layer.objects.active = meshes[0]
-    bpy.ops.object.bake(type="NORMAL")
-    for nodes, created in added:
-        for node in created:
-            nodes.remove(node)
-    values = pixels_of(target)[..., :3].copy()
-    bpy.data.images.remove(target)
-    bpy.data.images.remove(normals)
-    return values
-
-
-def draw(material, image):
-    """Gives `material` the flat painted `image`, drawn nearest."""
-    nodes, links = material.node_tree.nodes, material.node_tree.links
-    bsdf = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
-    colour = nodes.new("ShaderNodeTexImage")
-    colour.label = "colour"
-    colour.image = image
-    colour.interpolation = "Closest"
-    links.new(colour.outputs["Color"], bsdf.inputs["Base Color"])
-    bsdf.inputs["Roughness"].default_value = .85
-    bsdf.inputs["Metallic"].default_value = 0
-    return colour
-
-
-def paint_body(meshes, stem, colour, lift):
-    """Paints the arms from the pack's maps."""
-    textures = pack_root / "Textures"
-    image = painted_image(f"{stem}-paint", pixel_paint.paint(
-        pack_map(textures / f"{stem}_{colour}", slice(0, 3), lift), pack_map(textures / f"{stem}_AO.png"), pack_map(textures / f"{stem}_RGS.png"),
-        pack_map(textures / f"{stem}_MET.png"), baked_normals(meshes, textures / f"{stem}_NRM.png"), TEXTURE))
-    for obj in meshes:
-        for slot in obj.material_slots:
-            draw(slot.material, image)
-
-
-def paint_fur(obj, stem):
-    """The cloth sets' frayed cuffs, their alpha cut hard; a Greater Than node is how glTF's alpha mask exports."""
-    cut = pixel_paint.area(pack_map(pack_root / f"Textures/{stem}_Fur_COL.tga", slice(0, 4)), FUR_TEXTURE)
-    image = painted_image(f"{stem}-fur", pixel_paint.cloth(cut[..., :3]), cut[..., 3] > .5)
-    for slot in obj.material_slots:
-        nodes, links = slot.material.node_tree.nodes, slot.material.node_tree.links
-        colour = draw(slot.material, image)
-        cut = nodes.new("ShaderNodeMath")
-        cut.operation = "GREATER_THAN"
-        cut.inputs[1].default_value = .5
-        links.new(colour.outputs["Alpha"], cut.inputs[0])
-        links.new(cut.outputs[0], next(n for n in nodes if n.type == "BSDF_PRINCIPLED").inputs["Alpha"])
-
-
-def retro():
-    """Turns the arms' materials into the retro arms': at most RETRO_TEXTURE, drawn nearest."""
-    for obj in bpy.data.objects:
-        if obj.type != "MESH":
-            continue
-        for slot in obj.material_slots:
-            colour = next(n for n in slot.material.node_tree.nodes if n.label == "colour")
-            if colour.image.size[0] > RETRO_TEXTURE:
-                colour.image.scale(RETRO_TEXTURE, RETRO_TEXTURE)
-            colour.interpolation = "Closest"
-
-
-def cut_flap(meshes):
-    """Cuts the loose cuff that hangs from the `sleeve` bone: the torn sleeve stays, but this piece breaks the arm's outline."""
-    for obj in meshes:
-        group = obj.vertex_groups.get("sleeve")
-        if group is None:
-            continue
-        mesh = bmesh.new()
-        mesh.from_mesh(obj.data)
-        weights = mesh.verts.layers.deform.verify()
-        flap = [face for face in mesh.faces if max(vert[weights].get(group.index, 0) for vert in face.verts) > FLAP_WEIGHT]
-        bmesh.ops.delete(mesh, geom=flap, context="FACES")
-        mesh.to_mesh(obj.data)
-        mesh.free()
-
-
-def arms(name):
-    """The arm set `name`, painted, as one mesh; the pack's own unarmed clip is dropped."""
-    mesh_file, stem, colour, lift = SOURCES[name]
+def pack_rig():
+    """The pack's arms, without their maps and their own clip."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.scene.render.fps = 60
-    imported = import_fbx(pack_root / f"Meshes/{mesh_file}.fbx")
-    for action in list(bpy.data.actions):
-        bpy.data.actions.remove(action)
-    rig = next(o for o in imported if o.type == "ARMATURE")
-    meshes = [obj for obj in imported if obj.type == "MESH"]
-    for obj in meshes:
-        obj.data.uv_layers[0].name = "UVMap"
-    cut_flap(meshes)
-    fur = [obj for obj in meshes if "_Fur" in obj.name]
-    paint_body([obj for obj in meshes if obj not in fur], stem, colour, lift)
-    for obj in fur:
-        paint_fur(obj, stem)
-    legs(rig, meshes)
-    return rig
-
-
-def plain(name, colour):
-    """A rough material of `colour` (sRGB 0-1) on a small noisy texture, drawn nearest, labelled for retro()."""
-    random = np.random.default_rng(sum(name.encode()))
-    grain = 1 + random.normal(0, 0.09, (LEG_TEXTURE, LEG_TEXTURE, 1))
-    return nearest(name, np.clip(np.array(colour) * grain, 0, 1))
-
-
-def nearest(name, colours):
-    """A rough material drawing `colours`, a square of sRGB 0-1 whose first row is the bottom, nearest, labelled for retro()."""
-    size = colours.shape[0]
-    pixels = np.concatenate([colours, np.ones((size, size, 1))], axis=2)
-    image = bpy.data.images.new(name, size, size)
-    image.pixels.foreach_set(pixels.ravel().astype(np.float32))
-    image.pack()
-    material = bpy.data.materials.new(name)
-    material.use_nodes = True
-    nodes = material.node_tree.nodes
-    bsdf = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
-    node = nodes.new("ShaderNodeTexImage")
-    node.label = "colour"
-    node.image = image
-    node.interpolation = "Closest"
-    material.node_tree.links.new(node.outputs["Color"], bsdf.inputs["Base Color"])
-    bsdf.inputs["Roughness"].default_value = 0.8
-    return material
-
-
-def legs(rig, meshes, cloth=(.32, .28, .23), boots=(.3, .19, .11)):
-    """
-    Grows a low leg and boot on each of the skeleton's legs and joins them to the arms' `meshes`, as the Engine draws one
-    mesh for the arms: the pack has arms only, and a kick needs something to kick with. Rings of LEG_SIDES run down each
-    leg's bones, every ring on the bones given, so nothing here comes from the pack.
-    """
-    mesh = bpy.data.meshes.new("legs")
-    leg = bpy.data.objects.new("legs", mesh)
-    bpy.context.scene.collection.objects.link(leg)
-    leg.matrix_world = rig.matrix_world
-    bm = bmesh.new()
-    uv = bm.loops.layers.uv.new()
-    deform = bm.verts.layers.deform.verify()
-    groups = {}
-    for side in "lr":
-        bones = {n: rig.data.bones[f"{n}_{side}"] for n in ("thigh", "calf", "foot", "ball")}
-        for b in bones.values():
-            groups[b.name] = leg.vertex_groups.new(name=b.name).index
-        thigh, calf, foot, ball = (bones[n] for n in ("thigh", "calf", "foot", "ball"))
-        toe = ball.head_local + (ball.tail_local - ball.head_local).normalized() * 9
-        # (centre, half width, half depth, the bones it follows, boot?): cm in the skeleton's space.
-        rings = [(thigh.head_local, 9, 9.5, [thigh], False), (thigh.head_local.lerp(calf.head_local, .5), 7.5, 8, [thigh], False),
-                 (calf.head_local, 6, 6.5, [thigh, calf], False), (calf.head_local.lerp(foot.head_local, .35), 6, 6.5, [calf], False),
-                 (calf.head_local.lerp(foot.head_local, .55), 6.5, 7, [calf], True), (calf.head_local.lerp(foot.head_local, .9), 5.5, 6, [calf], True),
-                 (foot.head_local, 5.5, 7, [calf, foot], True), (foot.head_local.lerp(ball.head_local, .5), 5.5, 5, [foot], True),
-                 (ball.head_local, 6, 3.8, [foot, ball], True), (toe, 4.2, 2.4, [ball], True)]
-        previous = None
-        for at, (centre, wide, deep, follow, boot) in enumerate(rings):
-            ahead = (rings[min(at + 1, len(rings) - 1)][0] - rings[max(at - 1, 0)][0]).normalized()
-            across = ahead.cross(Vector((0, 1, 0)) if abs(ahead.y) < .9 else Vector((1, 0, 0))).normalized()
-            up = across.cross(ahead)
-            ring = []
-            for step in range(LEG_SIDES):
-                turn = 2 * math.pi * step / LEG_SIDES
-                vert = bm.verts.new(centre + across * math.cos(turn) * wide + up * math.sin(turn) * deep)
-                for b in follow:
-                    vert[deform][groups[b.name]] = 1 / len(follow)
-                ring.append(vert)
-            if previous:
-                for step in range(LEG_SIDES):
-                    face = bm.faces.new((previous[step], previous[(step + 1) % LEG_SIDES], ring[(step + 1) % LEG_SIDES], ring[step]))
-                    face.material_index = 1 if boot else 0
-                    for loop, u, v in zip(face.loops, (step, step + 1, step + 1, step), (at - 1, at - 1, at, at)):
-                        loop[uv].uv = (u / LEG_SIDES, v / len(rings))
-            previous = ring
-        bm.faces.new(reversed(previous)).material_index = 1
-    bm.normal_update()
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    bm.to_mesh(mesh)
-    bm.free()
-    mesh.materials.append(plain("legs-cloth", cloth))
-    mesh.materials.append(plain("legs-boot", boots))
-    bpy.ops.object.select_all(action="DESELECT")
-    leg.select_set(True)
-    for obj in meshes:
-        obj.select_set(True)
-    bpy.context.view_layer.objects.active = max(meshes, key=lambda obj: len(obj.data.vertices))
-    bpy.ops.object.join()
+    imported = import_fbx(sources / PACK_ARMS)
+    for clip in list(bpy.data.actions):
+        bpy.data.actions.remove(clip)
+    for obj in imported:
+        if obj.type == "MESH":
+            obj.data.materials.clear()
+    return next(o for o in imported if o.type == "ARMATURE")
 
 
 def head(rig, bone):
-    return rig.data.bones[bone].head_local.copy()
+    """Where a joint rests: of an armature, or of a plain table of joints."""
+    return rig[bone].copy() if isinstance(rig, dict) else rig.data.bones[bone].head_local.copy()
 
 
 def digit(rig, side, finger):
@@ -464,22 +211,6 @@ def arm_weights(bones, at):
     return {name: 1}
 
 
-def lattice_noise(points, cell, seed):
-    """Smooth noise from 0 to 1 at `points` (N, 3), its features about `cell` across on each axis."""
-    grid = np.random.default_rng(seed).random((64, 64, 64))
-    scaled = points / cell
-    low = np.floor(scaled).astype(int)
-    t = scaled - low
-    t = t * t * (3 - 2 * t)
-    total = np.zeros(len(points))
-    for corner in range(8):
-        offset = np.array([corner & 1, corner >> 1 & 1, corner >> 2 & 1])
-        at = (low + offset) % 64
-        share = np.prod(np.where(offset, t, 1 - t), axis=1)
-        total += share * grid[at[:, 0], at[:, 1], at[:, 2]]
-    return total
-
-
 def ramp(colours, value):
     """`colours`' nearest step for `value` (N) from 0 to 1."""
     table = np.array(colours)
@@ -521,9 +252,9 @@ def paint(mesh, surface, forearm, fur_ramp):
     # Both arms read alike: the left's x folded onto the right's.
     points[:, 0] = -np.abs(points[:, 0])
     down = points @ np.array(forearm).T
-    streak = lattice_noise(down, np.array((.55, .55, 3.2)), 1)
-    tone = lattice_noise(down, np.array((5, 5, 9)), 2)
-    patch = lattice_noise(down, np.array((1.5, 1.5, 3.2)), 3)
+    streak = pixel_paint.lattice_noise(down, np.array((.55, .55, 3.2)), 1)
+    tone = pixel_paint.lattice_noise(down, np.array((5, 5, 9)), 2)
+    patch = pixel_paint.lattice_noise(down, np.array((1.5, 1.5, 3.2)), 3)
     fur = np.clip(streak * .75 + tone * .55 - .27, 0, .999)
     colours = ramp(fur_ramp, fur)
     mottled = patch + (streak - .5) * .5 > .7
@@ -546,24 +277,19 @@ def paint(mesh, surface, forearm, fur_ramp):
     return image
 
 
-def claws(name):
+def claws(name, skeleton, path):
     """
-    A beast's arms, the set `name`, grown on the skeleton as legs() grows a leg, so nothing here comes from the pack's art: an arm and
-    palm fused from tubes down the bones, a finger and curved nail on each digit and a shag of fur shards, with legs that
-    match. The skeleton is an arm set's, so every clip plays on it as it plays on the rest.
+    A beast's arms, the set `name`, grown on the shared skeleton: an arm and palm fused from tubes down the bones, a finger and
+    curved nail on each digit and a shag of fur shards. Writes the mesh to `path` in the skeleton's space, with its paint.
     """
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.context.scene.render.fps = 60
-    imported = import_fbx(pack_root / f"Meshes/{SOURCES[CLAW_SKELETON][0]}.fbx")
-    for action in list(bpy.data.actions):
-        bpy.data.actions.remove(action)
-    rig = next(o for o in imported if o.type == "ARMATURE")
-    remove([o for o in imported if o.type == "MESH"])
+    eye = np.array(skeleton["eye"])
+    # Blender's space, in cm about the eye: +X left, -Y ahead, +Z up.
+    rig = {joint: Vector((x, -z, y)) * 100 for joint, (x, y, z) in ((joint, np.array(at) - eye) for joint, at in skeleton["joints"].items())}
 
     mesh = bpy.data.meshes.new(name)
     obj = bpy.data.objects.new(name, mesh)
     bpy.context.scene.collection.objects.link(obj)
-    obj.parent = rig
     bm = bmesh.new()
     for side in "lr":
         bones = arm_bones(rig, side)
@@ -668,7 +394,6 @@ def claws(name):
         face.smooth = face not in shards
     bm.to_mesh(mesh)
     bm.free()
-    obj.modifiers.new("rig", "ARMATURE").object = rig
 
     mesh.uv_layers.new(name="UVMap")
     bpy.ops.object.mode_set(mode="EDIT")
@@ -678,10 +403,19 @@ def claws(name):
     wrist, elbow = head(rig, "hand_r"), head(rig, "lowerarm_r")
     down = (wrist - elbow).normalized()
     across = down.cross(Vector((0, 1, 0))).normalized()
-    fur = CLAW_FUR[name]
-    mesh.materials.append(nearest(name, paint(mesh, surface, Matrix((across, across.cross(down), down)), fur)))
-    legs(rig, [obj], fur[3], fur[1])
-    return rig
+    image = paint(mesh, surface, Matrix((across, across.cross(down), down)), CLAW_FUR[name])
+    corners = [i for triangle in mesh.loop_triangles for i in triangle.loops]
+    to_gltf = np.array(((1, 0, 0), (0, 0, 1), (0, -1, 0)))
+    joints = [group.name for group in obj.vertex_groups]
+    weights = np.zeros((len(mesh.vertices), len(joints)))
+    for vert in mesh.vertices:
+        for group in vert.groups:
+            weights[vert.index, group.group] = group.weight
+    vertices = [mesh.loops[i].vertex_index for i in corners]
+    np.savez_compressed(path, joints=joints, image=image[::-1],
+                        at=np.array([mesh.vertices[v].co for v in vertices]) @ to_gltf.T / 100 + eye,
+                        normal=np.array([mesh.corner_normals[i].vector for i in corners]) @ to_gltf.T,
+                        uv=np.array([mesh.uv_layers.active.data[i].uv for i in corners]) * (1, -1) + (0, 1), weights=weights[vertices])
 
 
 def hand_shape(rig, side, curls, spread=0):
@@ -701,11 +435,6 @@ def hand_shape(rig, side, curls, spread=0):
                 turn = turn @ Matrix.Rotation(math.radians(spread), 4, local @ ahead.cross(outward).normalized())
             basis[bone.name] = turn
     return basis
-
-
-def open_hand(rig):
-    """The claw arms' fingers, held by CLAW_CURL and CLAW_SPREAD whatever a clip's hands do."""
-    return hand_shape(rig, "l", CLAW_CURL, CLAW_SPREAD) | hand_shape(rig, "r", CLAW_CURL, CLAW_SPREAD)
 
 
 def frame_of(forward, up):
@@ -810,7 +539,7 @@ def bow_clip(rig, base, stem):
         posed = start | left | right
         frames.append(pose_basis(bones, posed))
         samples.append({name: rig.matrix_world @ m for name, m in posed.items()} | {"weapon_r": rig.matrix_world @ posed["hand_r"], "weapon_l": rig.matrix_world @ posed["hand_l"]})
-    keyed(rig, stem, bones, frames)
+    baked[stem] = frames
     return samples
 
 
@@ -846,7 +575,7 @@ def ride_clip(rig, base, stem, seconds=2):
             posed |= solve_arm(rig, start, side, wrist, frame_of(point, Vector((0, .2, 1))), Vector((.7 * mirror, -.4, -.6)), hand_shape(rig, side, BOW_GRIP))
         frames.append(pose_basis(bones, posed))
         samples.append({name: rig.matrix_world @ m for name, m in posed.items()} | {"weapon_r": rig.matrix_world @ posed["hand_r"], "weapon_l": rig.matrix_world @ posed["hand_l"]})
-    keyed(rig, stem, bones, frames)
+    baked[stem] = frames
     return samples
 
 
@@ -869,12 +598,11 @@ def swapped(name):
     return name[:-1] + {"l": "r", "r": "l"}[name[-1]] if name.endswith(("_l", "_r")) else name
 
 
-def bake(rig, stem, hands=None):
+def bake(rig, stem):
     """
-    Bakes clip `stem` onto the arms as an action of that name, as its camera bone sees it; returns its samples. A stem
+    Bakes clip `stem` onto the arms into `baked`, as its camera bone sees it; returns its samples. A stem
     ending in MIRRORED is the clip the other way round, for a pack with one punch and two fists. The pack's own clips have
-    no camera bone: they are made for the arms, whose camera_mount is the eye. `hands` holds bones to a pose of their own
-    through the clip: the claw arms' open fingers, whatever a clip's hand grips.
+    no camera bone: they are made for the arms, whose camera_mount is the eye.
     """
     mirrored = stem.endswith(MIRRORED)
     imported = import_fbx(clip_file(stem.removesuffix(MIRRORED)))
@@ -908,11 +636,11 @@ def bake(rig, stem, hands=None):
         posed = {b.name: unrig @ view @ world(source, b.name) @ rest[b.name] for b in bones}
         if mirrored:
             posed = {b.name: flip @ posed[swapped(b.name)] @ turned[b.name] for b in bones}
-        frames.append(pose_basis(bones, posed) | (hands or {}))
+        frames.append(pose_basis(bones, posed))
         samples.append({name: rig.matrix_world @ m for name, m in posed.items()} | {"weapon_r": view @ world(source, held["r"]), "weapon_l": view @ world(source, held["l"])})
     remove(imported)
     bpy.data.actions.remove(clip)
-    keyed(rig, stem, bones, frames)
+    baked[stem] = frames
     return samples
 
 
@@ -928,45 +656,60 @@ def pose_basis(bones, posed):
     return basis
 
 
-def keyed(rig, stem, bones, frames):
-    """`frames`, each bone's pose by name, as an action of the arms named `stem`."""
-    action = bpy.data.actions.new(stem)
-    rig.animation_data_create()
-    rig.animation_data.action = action
-    for b in bones:
-        pb = rig.pose.bones[b.name]
-        pb.rotation_mode = "QUATERNION"
-        path = f'pose.bones["{b.name}"]'
-        tracks = [("location", 3, lambda m: m.to_translation()), ("rotation_quaternion", 4, lambda m: m.to_quaternion()),
-                  ("scale", 3, lambda m: m.to_scale())]
-        for prop, size, read in tracks:
-            values = [read(f[b.name]) for f in frames]
-            if prop == "rotation_quaternion":
-                for i in range(1, len(values)):
-                    if values[i].dot(values[i - 1]) < 0:
-                        values[i] = -values[i]
-            for index in range(size):
-                curve = action.fcurve_ensure_for_datablock(rig, f"{path}.{prop}", index=index)
-                curve.keyframe_points.add(len(values))
-                curve.keyframe_points.foreach_set("co", [c for i, v in enumerate(values) for c in (i, v[index])])
-                curve.update()
-    rig.animation_data.action = None
-    action.use_fake_user = True
+def mend(rig, stem, donor):
+    """
+    Gives a clip's shrunken hand and fingers the shape they have at the end of the clip `donor` that leads into it. The
+    pack's FPP_Dag_BlockLoop has its left hand and right thumb drawn to a point.
+    """
+    gone = set()
+    for b in rig.data.bones:
+        if b.name[:-5] in FINGERS and baked[stem][0][b.name].to_translation().length > (b.head_local - b.parent.head_local).length * .5:
+            gone |= {b.name, b.parent.name}
+    # One lost finger leaves its hand alone.
+    gone -= {f"hand_{side}" for side in "lr" if f"middle_01_{side}" not in gone}
+    for b in rig.data.bones:
+        if b.parent and b.parent.name in gone and b.name[:-5] in FINGERS:
+            gone.add(b.name)
+    for frame in baked[stem]:
+        frame.update({name: baked[donor][-1][name] for name in gone})
+    return gone
 
 
-def export(path, keep):
-    """Exports the arms with only the actions named in `keep`."""
-    for action in list(bpy.data.actions):
-        if action.name not in keep:
-            bpy.data.actions.remove(action)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    bpy.ops.export_scene.gltf(filepath=str(path), export_format="GLB", export_animation_mode="ACTIONS",
-                              export_image_format="AUTO", export_yup=True, export_frame_range=False,
-                              export_force_sampling=True)
-    data = path.read_bytes()
-    names = [a["name"] for a in json.loads(data[20:20 + struct.unpack_from("<I", data, 12)[0]]).get("animations", [])]
-    if sorted(names) != sorted(keep):
-        raise SystemExit(f"{path}: exported clips {names}, expected {sorted(keep)}")
+def write_clips(rig, path):
+    """Writes every baked clip on the rig's bones, each frame a key: Blender's own exporter samples the scene, a minute's work."""
+    bones = list(rig.data.bones)
+    at = {b.name: i for i, b in enumerate(bones)}
+    rest = {b.name: (b.parent.matrix_local.inverted() if b.parent else Matrix.Identity(4)) @ b.matrix_local for b in bones}
+
+    def placed(matrix):
+        turn = matrix.to_quaternion()
+        return matrix.to_translation()[:], (turn.x, turn.y, turn.z, turn.w), matrix.to_scale()[:]
+
+    def node(name, matrix, children):
+        found = dict(zip(("translation", "rotation", "scale"), placed(matrix)), name=name)
+        return found | ({"children": children} if children else {})
+
+    builder = glb.Builder()
+    to_gltf = Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, 0), (0, 0, 0, 1)))
+    nodes = [node(b.name, rest[b.name], [at[c.name] for c in b.children]) for b in bones]
+    nodes.append(node("rig", to_gltf @ rig.matrix_world, [at[b.name] for b in bones if b.parent is None]))
+    binds = np.array([[list(row) for row in b.matrix_local.inverted().transposed()] for b in bones], dtype=np.float32).reshape(-1, 16)
+    doc = {"asset": {"version": "2.0", "generator": "build.py"}, "scene": 0, "scenes": [{"nodes": [len(bones)]}], "nodes": nodes,
+           "skins": [{"joints": list(range(len(bones))), "inverseBindMatrices": builder.add(binds, "MAT4")}], "animations": []}
+    for stem, frames in baked.items():
+        times = builder.add((np.arange(len(frames)) / 60).astype(np.float32)[:, None], "SCALAR", bounds=True)
+        samplers, channels = [], []
+        for name in frames[0]:
+            moved = [placed(rest[name] @ frame[name]) for frame in frames]
+            turns = np.array([turn for _, turn, _ in moved])
+            flips = np.cumprod(np.where((turns[1:] * turns[:-1]).sum(axis=1) < 0, -1, 1))
+            turns[1:] *= flips[:, None]
+            for path_name, rows, kind in (("translation", [m[0] for m in moved], "VEC3"), ("rotation", turns, "VEC4")):
+                channels.append({"sampler": len(samplers), "target": {"node": at[name], "path": path_name}})
+                samplers.append({"input": times, "output": builder.add(np.array(rows, dtype=np.float32), kind), "interpolation": "LINEAR"})
+        doc["animations"].append({"name": stem, "samplers": samplers, "channels": channels})
+    doc["bufferViews"], doc["accessors"] = builder.views, builder.accessors
+    glb.write(path, doc, builder.blob)
 
 
 def camera(v):
@@ -1036,6 +779,16 @@ def rounded(v, places=4):
     return [round(c, places) for c in v]
 
 
+if action == "claws":
+    skeleton, out = json.loads(given[0].read_text()), given[1]
+    out.mkdir(parents=True, exist_ok=True)
+    for name in CLAW_FUR:
+        claws(name, skeleton, out / f"{name}.npz")
+    print("BUILT", out)
+    raise SystemExit
+
+sources, definition_path, out = given
+definition = json.loads(definition_path.read_text())
 rig_clip = definition["rig"]["clip"]
 families = definition["families"]
 shield = definition["shield"]
@@ -1047,16 +800,16 @@ def guard_stems(guard):
 
 stems = [rig_clip, *guard_stems(shield["guard"]), *(stem for family in families.values() for stem in (
     family["idle"]["clip"], family["powerHold"]["clip"], *guard_stems(family.get("guard")), *(clip["clip"] for clip in family["strikes"].values())))]
-# Every set's joints are the clips' (bake refuses others), so the samples of any set measure them all.
-for name, arm_set in definition["armSets"].items():
-    rig = claws(name) if name in CLAW_FUR else arms(name)
-    hands = open_hand(rig) if name in CLAW_FUR else None
-    samples = {stem: bake(rig, stem, hands) for stem in dict.fromkeys(stems) if stem not in BOW_CLIPS and stem != RIDE_CLIP}
-    samples |= {stem: bow_clip(rig, samples[rig_clip][0], stem) for stem in stems if stem in BOW_CLIPS}
-    samples[RIDE_CLIP] = ride_clip(rig, samples[rig_clip][0], RIDE_CLIP)
-    export(out / arm_set["model"], list(samples))
-    retro()
-    export(out / arm_set["retroModel"], list(samples))
+rig = pack_rig()
+# Each clip's frames, by its stem: every bone's pose against its rest.
+baked = {}
+samples = {stem: bake(rig, stem) for stem in dict.fromkeys(stems) if stem not in BOW_CLIPS and stem != RIDE_CLIP}
+samples |= {stem: bow_clip(rig, samples[rig_clip][0], stem) for stem in stems if stem in BOW_CLIPS}
+samples[RIDE_CLIP] = ride_clip(rig, samples[rig_clip][0], RIDE_CLIP)
+for guard in (shield["guard"], *(family.get("guard") for family in families.values())):
+    if guard and mend(rig, guard["hold"]["clip"], guard["raise"]["clip"]):
+        print("mended", guard["hold"]["clip"])
+write_clips(rig, out / "clips.glb")
 
 measure = {"shoulder": rounded(camera(samples[rig_clip][0]["upperarm_r"].translation)), "families": {}}
 palm = None

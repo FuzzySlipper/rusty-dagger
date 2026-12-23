@@ -330,7 +330,7 @@ internal sealed record DaggerfallHeldDrawing(string Family, int? Item, string Me
     internal const string Steel = "steel";
 }
 
-/// <summary>One set of arms: its model, and the same arms with the retro look (their colour map alone, small and drawn nearest), which the heldRetro style draws; container paths.</summary>
+/// <summary>One set of arms: its model, and the same arms with the retro look (their colour map alone, small and drawn nearest), which the heldRetro style draws; container paths. Arms painted small to begin with name one model for both.</summary>
 internal sealed record DaggerfallHeldArmSet(string Model, string RetroModel);
 
 /// <summary>The arm set each gender draws.</summary>

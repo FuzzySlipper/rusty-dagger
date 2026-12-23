@@ -885,9 +885,9 @@ public sealed class DaggerfallHeldArtTests
     private static string[] Weapons() => Directory.GetFiles(Path.Combine(TestData.RepositoryRoot, "content/worldrpg/packs/daggerfall.art-replacements/first-person/weapons"), "*.glb")
         .Select(path => $"first-person/weapons/{Path.GetFileName(path)}").ToArray();
 
-    // Both models of every arm set.
+    // The models of every arm set. One that both styles draw is listed once.
     private static string[] ArmModels() => Document()["armSets"]!.AsObject()
-        .SelectMany(set => new[] { set.Value!["model"]!.GetValue<string>(), set.Value!["retroModel"]!.GetValue<string>() }).ToArray();
+        .SelectMany(set => new[] { set.Value!["model"]!.GetValue<string>(), set.Value!["retroModel"]!.GetValue<string>() }).Distinct().ToArray();
 
     // The definition read over a container that carries the given models (by default what authoring/tools/fp-arms/build.sh
     // packs: every arm set and the committed weapon models).

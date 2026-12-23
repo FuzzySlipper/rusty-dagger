@@ -7,7 +7,7 @@
 # (scripts/route.py data) is the one publisher; every checkout pulls the revision its commit needs. The data is derived
 # from arena2 and never leaves our network. Beside lan/, the store's ship/ root holds what ships with the game but lives
 # outside GitHub, finals only, so it can be published whole: exactly the shipped containers, first-person.rpak (the packed
-# arms authoring/tools/fp-arms/build.sh builds from purchased art, which ships packed but never as raw assets),
+# arms authoring/tools/fp-arms/build.sh builds with purchased clips, which ships packed but never as raw assets),
 # music.rpak (Patch's arrangement of the score, which authoring/tools/music/build.sh packs from the store's assets/music/)
 # and animations.rpak (the animation clips, which never live in Git: authoring/tools/people/splat-people.py packs the
 # townspeople's from their NAS sources), and art/: the art pack's binaries (its images, meshes and splats, the files

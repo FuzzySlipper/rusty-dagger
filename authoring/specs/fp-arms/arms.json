@@ -1,0 +1,30 @@
+{
+  "about": "The first-person arms (authoring/tools/fp-arms). Each set is a parahuman recipe over `base`, and what each of its parts is painted as. `skeleton` is the set whose joints every other set is fitted to, and `scale` its size, which brings a parahuman's hand to the size the weapons' grips were made for.",
+  "skeleton": "male-cloth",
+  "scale": 1.2,
+  "base": {
+    "schema": "parahuman/1",
+    "quality": "medium",
+    "surfaceMode": "styled",
+    "mittenHands": false,
+    "seed": 10493,
+    "wardrobe": {"boots": "riding-cuffed-amiga"},
+    "params": {
+      "body.age": 0.4, "body.muscle": 0.62, "body.weight": 0.5, "body.height": 1.8, "body.proportions": 0.5,
+      "outfit.top": "shirt", "outfit.sleeveLength": 1.0, "outfit.bottom": "trousers", "outfit.shoes": "boots",
+      "outfit.armor": "none", "outfit.cloak": "none", "outfit.fit": 0.5, "outfit.fullness": 0.5, "style.hairStyle": "none"
+    }
+  },
+  "sets": {
+    "male-cloth": {"params": {"body.gender": 1}, "wardrobe": {"bracers": "monk-cloth-wraps-amiga"},
+      "paint": {"skin": "skin", "sleeve": "cloth", "bracers": "wool", "legs": "wool", "boots": "leather"}},
+    "female-cloth": {"params": {"body.gender": 0, "body.muscle": 0.45}, "wardrobe": {"bracers": "monk-cloth-wraps-amiga"},
+      "paint": {"skin": "skin", "sleeve": "cloth", "bracers": "wool", "legs": "wool", "boots": "leather"}},
+    "male-leather": {"params": {"body.gender": 1}, "wardrobe": {"bracers": "alchemist-leather-amiga"},
+      "paint": {"skin": "skin", "glove": "leather", "sleeve": "cloth", "bracers": "leather", "legs": "wool", "boots": "leather"}},
+    "female-leather": {"params": {"body.gender": 0, "body.muscle": 0.45}, "wardrobe": {"bracers": "alchemist-leather-amiga"},
+      "paint": {"skin": "skin", "glove": "leather", "sleeve": "cloth", "bracers": "leather", "legs": "wool", "boots": "leather"}},
+    "male-chainmail": {"params": {"body.gender": 1}, "wardrobe": {"bracers": "mercenary-iron-amiga"},
+      "paint": {"skin": "skin", "glove": "mail", "sleeve": "mail", "bracers": "iron", "legs": "wool", "boots": "leather"}}
+  }
+}
