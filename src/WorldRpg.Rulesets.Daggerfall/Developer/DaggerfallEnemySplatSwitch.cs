@@ -56,6 +56,8 @@ internal sealed class DaggerfallEnemySplatSwitch(
     private DaggerfallSplatLook hybridLook = tuning.HybridLook;
     /// <summary>The light the figures take where the player is, put on either look as a character is finished.</summary>
     private readonly DaggerfallSplatLight light = new(tuning.Light);
+    /// <summary>How far through their base mesh the splats of a character whose mesh carries the paint draw: the tuning's until a developer sets another for the run.</summary>
+    private float paintedMeshBias = tuning.Hybrid!.PaintedMeshBias;
     private EnemySplatCrowd? crowd;
     private bool enabled = splats is not null && clips is not null;
     private string? forcedCharacter;
@@ -249,6 +251,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
     {
         if (!double.IsFinite(near) || !double.IsFinite(far) || !double.IsFinite(bias) || near < 0 || far < 0 || bias < 0 || bias > .5 || (far > 0 && far <= near))
             return DaggerfallDeveloperReplies.Refused("enemies.splat-fade takes NEAR >= 0, FAR > NEAR (or 0 to disable), and BIAS in 0..0.5.");
+        paintedMeshBias = (float)bias;
         Restyle(style => style with { FadeNear = (float)near, FadeFar = (float)far, SurfaceBias = (float)bias });
         return DebugCommandResult.Success(far > 0
             ? $"Splat enemies fade over {near:0.##}–{far:0.##} m with {bias:0.###} m surface bias."
@@ -477,6 +480,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
     private void Finish(Appearance appearance, DaggerfallSplatEnemy enemy, string bodyVariant, Color? tint, bool spectre)
     {
         DaggerfallSplatLook style = light.On(bodyVariant == Hybrid ? hybridLook : look);
+        if (enemy.PaintedMesh) style = style.Within(paintedMeshBias);
         Vector3 tintVec = tint is { } c ? new Vector3(c.R, c.G, c.B) : Vector3.One;
         if (spectre && tuning.Spectral is { } ghostly)
         {

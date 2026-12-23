@@ -148,7 +148,11 @@ internal sealed record DaggerfallSplatPeople(IReadOnlyDictionary<string, Daggerf
 internal sealed record DaggerfallSplatPerson(string Name, int? Archive, DaggerfallArtFile? Body, IReadOnlyDictionary<string, DaggerfallSplatClipFit> Fits,
     IReadOnlyList<Color> Palette, SplatSkirt? Skirt = null, SplatEyes? Eyes = null, DaggerfallArtFile? Hybrid = null,
     IReadOnlyList<DaggerfallSplatHitBox>? HitBody = null, IReadOnlyList<DaggerfallSplatVariant>? Variants = null,
-    IReadOnlyDictionary<string, DaggerfallArtFile>? Clips = null);
+    IReadOnlyDictionary<string, DaggerfallArtFile>? Clips = null)
+{
+    /// <summary>Whether its hybrid body is its only one: finished as cards over a mesh that carries the paint itself.</summary>
+    internal bool PaintedMesh => Body is null && Hybrid is not null;
+}
 
 /// <summary>
 /// One colour variant of a gsplat character (rusty-dagger #11269): its body with a garment or two recoloured, the same
@@ -227,6 +231,9 @@ internal sealed record DaggerfallSplatEnemy(string Name, string Role, IReadOnlyL
 {
     /// <summary>Whether it has a clip named <paramref name="clip"/> to play.</summary>
     internal bool Plays(string clip) => Clips?.ContainsKey(clip) ?? Fits.ContainsKey(clip);
+
+    /// <summary>Whether its hybrid body is its only one: finished as cards over a mesh that carries the paint itself.</summary>
+    internal bool PaintedMesh => Bodies.Count == 1 && Bodies.ContainsKey("hybrid");
 }
 
 /// <summary>The shipped splat enemies, their combat clip packs in animations.rpak, and lookup by mobile id and gender, or by the classic flat an animal or a person stands in for.</summary>

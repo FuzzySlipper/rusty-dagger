@@ -98,26 +98,28 @@ internal sealed record DaggerfallSplatPeopleTuning(uint PixelGrid, float PixelCo
 /// best of both): <paramref name="Bodies"/> draws the hybrid body where the art has one, else the plain one; on a pixel grid
 /// of <paramref name="PixelGrid"/> (0 smooth; on a grid its blocks average base mesh and splats alike, hiding blemishes); its splats drawing over their base mesh within
 /// <paramref name="SurfaceBias"/> metres, and within <paramref name="CloseBias"/> inside <paramref name="CloseNear"/> metres of
-/// the camera, easing back by <paramref name="CloseFar"/> (a hood brim the mesh holds more solid than the paint); and reading
+/// the camera, easing back by <paramref name="CloseFar"/> (a hood brim the mesh holds more solid than the paint), but at every
+/// distance within <paramref name="PaintedMeshBias"/> for a character whose mesh carries the paint itself, where more shows the
+/// hair behind a cheek through it (Patch 2026-12-23, #12164); and reading
 /// each Gaussian's occlusion, roughness and metal when <paramref name="Material"/>.
 /// </summary>
 internal sealed record DaggerfallSplatHybridTuning(bool Bodies, uint PixelGrid, float SurfaceBias, float CloseNear, float CloseFar,
-    float CloseBias, bool Material)
+    float CloseBias, float PaintedMeshBias, bool Material)
 {
-    internal static DaggerfallSplatHybridTuning Default { get; } = new(true, 2, .03F, 1.2F, 3F, .08F, true);
+    internal static DaggerfallSplatHybridTuning Default { get; } = new(true, 2, .03F, 1.2F, 3F, .08F, 0F, true);
 
     internal void Validate()
     {
         // The Engine refuses a bias past half a metre and a close curve whose far end is not past its near end.
-        if (PixelGrid > 16 || !(SurfaceBias is >= 0 and <= .5F) || !(CloseBias is >= 0 and <= .5F)
+        if (PixelGrid > 16 || !(SurfaceBias is >= 0 and <= .5F) || !(CloseBias is >= 0 and <= .5F) || !(PaintedMeshBias is >= 0 and <= .5F)
             || !(CloseNear >= 0) || !float.IsFinite(CloseFar) || CloseFar <= CloseNear)
-            throw new ArgumentException($"A hybrid gsplat body draws on a pixel grid of 0 to 16, a surface and close bias of " +
+            throw new ArgumentException($"A hybrid gsplat body draws on a pixel grid of 0 to 16, a surface, close and painted mesh bias of " +
                 $"0 to 0.5 m and a close curve whose far end is past its near end, not {this}.");
     }
 
     internal static DaggerfallSplatHybridTuning Read(JsonElement e) => new(e.GetProperty("bodies").GetBoolean(), e.GetProperty("pixelGrid").GetUInt32(),
         e.GetProperty("surfaceBias").GetSingle(), e.GetProperty("closeNear").GetSingle(),
-        e.GetProperty("closeFar").GetSingle(), e.GetProperty("closeBias").GetSingle(), e.GetProperty("material").GetBoolean());
+        e.GetProperty("closeFar").GetSingle(), e.GetProperty("closeBias").GetSingle(), e.GetProperty("paintedMeshBias").GetSingle(), e.GetProperty("material").GetBoolean());
 }
 
 /// <summary>
@@ -213,6 +215,9 @@ internal sealed record DaggerfallSplatLook(uint Grid, float Coverage, bool OwnPa
     float DiffuseWrap, float FadeNear = 0F, float FadeFar = 0F, float SurfaceBias = 0F, float CloseNear = 0F, float CloseFar = 0F,
     float CloseBias = 0F, bool Material = false, float Strength = 1F)
 {
+    /// <summary>The look with its splats drawing over their base mesh within <paramref name="bias"/> metres, near and far.</summary>
+    internal DaggerfallSplatLook Within(float bias) => this with { SurfaceBias = bias, CloseBias = bias };
+
     internal SplatAppearanceRequest Request(Appearance appearance, System.Numerics.Vector3 multiplier, ReadOnlyMemory<Color> palette) =>
         new(appearance, multiplier * Strength, Grid, Coverage, palette, PoseRate, SplatLighting.Lit, LightFloor, Shadow, FadeNear, FadeFar, SurfaceBias,
             CloseNear, CloseFar, CloseBias, Material, DiffuseWrap, Transparency: 0F);

@@ -272,6 +272,12 @@ public sealed class DaggerfallEnemySplatSwitchTests
 
         Assert.Equal([body.Bodies["hybrid"].Path], animation.OpenedPaths);
         Assert.Equal(DaggerfallSplatPeopleTuning.Default.Light.Outdoors.Floor, animation.Splats[^1].LightFloor);
+        // The mesh carries his face, so no card behind it is let through, near or far (#12164); a developer's bias holds for both.
+        Assert.True(body.PaintedMesh);
+        Assert.Equal((0F, 0F), (animation.Splats[^1].SurfaceBias, animation.Splats[^1].CloseBias));
+        Assert.True(sw.EnemiesSplatFade(0, 0, .02).Succeeded);
+        Assert.Equal((.02F, .02F), (animation.Splats[^1].SurfaceBias, animation.Splats[^1].CloseBias));
+        Assert.False(enemies.Characters["npc-018"].PaintedMesh);
         Assert.Equal([body.Clips!["idle"].Path], animation.OpenedPackPaths);
         Assert.Single(animation.OwnBindings);
         Assert.Empty(animation.Fits);

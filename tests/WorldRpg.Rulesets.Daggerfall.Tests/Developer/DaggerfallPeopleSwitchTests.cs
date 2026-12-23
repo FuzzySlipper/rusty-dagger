@@ -663,6 +663,9 @@ public sealed class DaggerfallPeopleSwitchTests
 
         Assert.True(people.SplatHybrid("off").Succeeded);
         Assert.NotNull(people.Show(100, 10, 1.7F, walking: true));
+        // Its mesh carries its face, so no card behind that is let through, near or far (#12164).
+        Assert.Equal((0F, 0F), (animation.Splats[^1].SurfaceBias, animation.Splats[^1].CloseBias));
+        Assert.Equal(["393", "npc-553"], splats.Characters.Where(other => other.Value.PaintedMesh).Select(other => other.Key).Order(StringComparer.Ordinal));
         SplatFigure figure = Assert.IsType<SplatCrowd>(people.Crowd).Own!(10)!;
         Assert.Equal([person.Hybrid!.Path], animation.OpenedPaths);
         Assert.Equal([person.Clips!["walk"].Path, person.Clips["idle"].Path], animation.OpenedPackPaths);

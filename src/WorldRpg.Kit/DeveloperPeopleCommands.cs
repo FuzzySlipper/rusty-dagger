@@ -38,7 +38,7 @@ public interface IDeveloperPeopleCommands : IDebugCommandModule
     [DebugCommand("people.splat-light", Description = "Developer: scale the gsplat people's paint by STRENGTH (0 to 4, 1 as painted) before the light falls on it, and reach the light WRAP (0 to 1) past the terminator, plain and hybrid bodies alike, for this run; the tuning's splatPeople.light holds the shipped strength of each place.")]
     DebugCommandResult SplatLight(double strength, double wrap);
 
-    [DebugCommand("people.splat-fade", Description = "Developer: fade the splat detail layer over a co-located base mesh from NEAR to FAR metres (0 0 disables fade), with BIAS metres of forward depth bias over the base mesh.")]
+    [DebugCommand("people.splat-fade", Description = "Developer: fade the splat detail layer over a co-located base mesh from NEAR to FAR metres (0 0 disables fade), with BIAS metres of forward depth bias over the base mesh; a body with a painted mesh takes BIAS close up too.")]
     DebugCommandResult SplatFade(double near, double far, double bias);
 
     [DebugCommand("people.splat-hybrid", Description = "Developer: gsplat people whose character has a hybrid body (its splats over a skinned base mesh that fills their holes and casts their shadow) draw it (on) or their plain splat body (off), for this run; the tuning's splatPeople.hybrid holds the shipped choice and look. people.splat-look, -shadow and -fade change both bodies' looks.")]
@@ -92,6 +92,6 @@ public interface IDeveloperEnemySplatCommands : IDebugCommandModule
     [DebugCommand("enemies.splat-light", Description = "Developer: scale the splat enemies' paint by STRENGTH (0 to 4, 1 as painted) before the light falls on it, and reach the light WRAP (0 to 1) past the terminator, every variant alike, for this run; the tuning's splatPeople.light holds the shipped strength of each place.")]
     DebugCommandResult EnemiesSplatLight(double strength, double wrap);
 
-    [DebugCommand("enemies.splat-fade", Description = "Developer: fade enemy splat layers over a co-located base mesh from NEAR to FAR metres (0 0 disables fade), with BIAS metres of forward depth bias.")]
+    [DebugCommand("enemies.splat-fade", Description = "Developer: fade enemy splat layers over a co-located base mesh from NEAR to FAR metres (0 0 disables fade), with BIAS metres of forward depth bias; a body with a painted mesh takes BIAS close up too.")]
     DebugCommandResult EnemiesSplatFade(double near, double far, double bias);
 }

@@ -75,6 +75,8 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
     private DaggerfallSplatLook hybridLook = tuning.HybridLook;
     /// <summary>The light the figures take where the player is, put on either look as a character is finished.</summary>
     private readonly DaggerfallSplatLight light = new(tuning.Light);
+    /// <summary>How far through their base mesh the splats of a character whose mesh carries the paint draw: the tuning's until a developer sets another for the run.</summary>
+    private float paintedMeshBias = tuning.Hybrid!.PaintedMeshBias;
     /// <summary>Whether characters with a hybrid body draw it: the tuning's choice until people.splat-hybrid.</summary>
     private bool hybrid = tuning.Hybrid!.Bodies;
     /// <summary>The clip packs opened for the characters, by path; each opens on the first character that plays it.</summary>
@@ -288,6 +290,7 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
     {
         if (!double.IsFinite(near) || !double.IsFinite(far) || !double.IsFinite(bias) || near < 0 || far < 0 || bias < 0 || bias > .5 || (far > 0 && far <= near))
             return DaggerfallDeveloperReplies.Refused("people.splat-fade takes NEAR >= 0, FAR > NEAR (or 0 to disable), and BIAS in 0..0.5.");
+        paintedMeshBias = (float)bias;
         Restyle(style => style with { FadeNear = (float)near, FadeFar = (float)far, SurfaceBias = (float)bias });
         return DebugCommandResult.Success(far > 0
             ? $"Gsplat people fade over {near:0.##}–{far:0.##} m with {bias:0.###} m surface bias."
@@ -587,6 +590,7 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
     private void Finish(Appearance appearance, DaggerfallSplatPerson person, int variant, bool hybridBody, Color? tint = null)
     {
         DaggerfallSplatLook style = light.On(hybridBody ? hybridLook : look);
+        if (person.PaintedMesh) style = style.Within(paintedMeshBias);
         Vector3 tintVec = tint is { } c ? new Vector3(c.R, c.G, c.B) : Vector3.One;
         IReadOnlyList<Color> own = variant == 0 ? person.Palette : person.Variants![variant - 1].Palette;
         ReadOnlyMemory<Color> palette = style.OwnPalette
