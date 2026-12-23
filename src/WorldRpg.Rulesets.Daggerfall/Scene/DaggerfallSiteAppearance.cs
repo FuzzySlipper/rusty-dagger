@@ -1,5 +1,6 @@
 using WorldRpg.Kit.Combat;
 using System.Numerics;
+using System.Runtime.InteropServices;
 using Rusty.Engine;
 using Rusty.Engine.Entities;
 using WorldRpg.Rulesets.Daggerfall.Facts;
@@ -506,7 +507,7 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
             exteriorExtrudeViewpoint = playerActor.Position.ToVector();
         if (surfacesRefreshed != drawRefreshedEffects() || surfacesRelief != reliefChoice()) ApplySurfaces();
         ReconcileGroundVisuals(groundContainers, groundLook);
-        List<AppearanceFact> facts = [];
+        List<AppearanceFact> facts = new(publishedFactCount);
         if (candleAppearance is { } candle && candlePosition is Vector3 candleAt)
             facts.Add(new(candleVisualId, false, 0, new Transform(candleAt, Quaternion.Identity, Vector3.One), candle, true, RenderLayer.Scene));
         AppendLocationFacts(facts, DaggerfallPresentationObjectIds.ActiveLocationSlot);
@@ -553,12 +554,16 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
         }
         peopleRigs()?.Publishing();
         enemySplats()?.Publishing();
-        appearance.PublishSnapshot([.. facts]);
+        appearance.PublishSnapshot(CollectionsMarshal.AsSpan(facts));
+        publishedFactCount = facts.Count;
         ReachHeld();
         completeSnapshot?.Invoke();
         peopleRigs()?.Settle();
         enemySplats()?.Settle();
     }
+
+    /// <summary>How many facts the last snapshot held, the room the next one starts with.</summary>
+    private int publishedFactCount;
 
     internal const float SleepingBedHeightMeters = 0.55f;
     internal const float SleepingFloorHeightMeters = 0.18f;
@@ -711,9 +716,8 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
     internal void SyncRestoredDefeat(ActorsState actors)
     {
         ArgumentNullException.ThrowIfNull(actors);
-        foreach (ActorState actor in actors.All.OrderBy(actor => actor.DurableId))
-            if (actor.IsDefeated)
-                TransitionToCorpse(actor.DurableId);
+        foreach (ActorState actor in actors.All.Where(actor => actor.IsDefeated).OrderBy(actor => actor.DurableId))
+            TransitionToCorpse(actor.DurableId);
     }
 
     /// <summary>

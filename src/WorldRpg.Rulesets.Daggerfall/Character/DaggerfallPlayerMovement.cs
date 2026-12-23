@@ -269,7 +269,7 @@ internal sealed class DaggerfallPlayerMovement
     /// </summary>
     /// <param name="actionColliders">The active dungeon actions' trigger colliders (Interiors'), read as the request is built.</param>
     internal SpatialTriggerReconcileResult ReconcileTriggers(CharacterStepEnvironment environment, ulong simulationStep,
-        IEnumerable<SpatialEntityCollider> actionColliders)
+        IReadOnlyCollection<SpatialEntityCollider> actionColliders)
     {
         Rusty.Engine.Entities.EntityId player = _actors.Player.Actor.Entity;
         if (!_waterColliders.Water.Equals(environment.WaterVolumes))

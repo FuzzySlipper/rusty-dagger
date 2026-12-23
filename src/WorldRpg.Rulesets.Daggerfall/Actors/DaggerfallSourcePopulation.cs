@@ -390,8 +390,8 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
     }
 
     /// <summary>Whether <paramref name="actorId"/> is one of the active site's source civilians, which this population walks.</summary>
-    internal bool Walks(long actorId) => npcs.All.Any(npc => npc.DurableId == actorId && DaggerfallCivilians.IsSourcePopulation(npc)
-        && npcs.IsGameplayActive(actorId) && npc.Profile == activeProfile())
+    internal bool Walks(long actorId) => npcs.TryGet(actorId, out DaggerfallNpc? npc) && DaggerfallCivilians.IsSourcePopulation(npc)
+        && npcs.IsGameplayActive(actorId) && npc.Profile == activeProfile()
         && !IsPromotedCombatant(actorId);
 
     private bool IsPromotedCombatant(long actorId) =>
@@ -409,12 +409,6 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
     /// </summary>
     internal void Step(ulong simulationStep, float deltaSeconds)
     {
-        HashSet<long> activeSource = npcs.All
-            .Where(npc => DaggerfallCivilians.IsSourcePopulation(npc)
-                && npcs.IsGameplayActive(npc.DurableId)
-                && npc.Profile == activeProfile())
-            .Select(npc => npc.DurableId)
-            .ToHashSet();
         bool exteriorActive = profile().ProfileKind == DaggerfallWorldProfileKind.Exterior && locationLoaded();
         if (!exteriorActive)
             ClearTransientTransitions();
@@ -437,8 +431,8 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
                 continue;
             }
             bool recycled = false;
-            DaggerfallNpc? populationNpc = npcs.All.FirstOrDefault(npc =>
-                DaggerfallCivilians.IsSourcePopulation(npc) && npc.DurableId == actor.DurableId);
+            DaggerfallNpc? populationNpc = npcs.TryGet(actor.DurableId, out DaggerfallNpc? person)
+                && DaggerfallCivilians.IsSourcePopulation(person) ? person : null;
             if (populationNpc is not null
                 && admitted
                 && locationLoaded()
@@ -454,7 +448,8 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
                 recycled = true;
             }
 
-            if (!admitted || recycled || !activeSource.Contains(actor.DurableId))
+            if (!admitted || recycled || populationNpc is null
+                || !npcs.IsGameplayActive(actor.DurableId) || populationNpc.Profile != activeProfile())
             {
                 CancelRetirement(actor.DurableId);
                 CancelEmergence(actor.DurableId);

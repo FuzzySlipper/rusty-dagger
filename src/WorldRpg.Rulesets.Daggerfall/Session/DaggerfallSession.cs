@@ -702,7 +702,7 @@ internal sealed partial class DaggerfallSession : ISaveableGameSession, IModeAwa
             weather,
             weatherElapsed,
             holidayId: holidayId,
-            isActiveQuestor: id => State.Quests.QuestContacts(id).Count > 0 || State.Quests.IsNpcUnavailable(id),
+            isActiveQuestor: id => State.Quests.IsQuestor(id) || State.Quests.IsNpcUnavailable(id),
             isOfficeHolder: officeHolderIds.Contains,
             isHomeSlotSuppressed: (id, homeProfile) =>
                 State.ActorLedger.IsHomeSlotSuppressed(id, homeProfile)
@@ -859,7 +859,7 @@ internal sealed partial class DaggerfallSession : ISaveableGameSession, IModeAwa
             || (State.ActorLedger.TryGet(actorId, out ActorLedgerEntry? entry) && entry?.Location?.Kind == ActorLocationKind.WithParty);
         bool isOnOverlandBand = State.ActorLedger.TryGet(actorId, out ActorLedgerEntry? bandEntry)
             && bandEntry?.Location?.Kind == ActorLocationKind.OnOverlandBand;
-        bool isActiveQuestor = State.Quests.QuestContacts(actorId).Count > 0 || State.Quests.IsNpcUnavailable(actorId);
+        bool isActiveQuestor = State.Quests.IsQuestor(actorId) || State.Quests.IsNpcUnavailable(actorId);
         bool isOfficeHolder = OfficeLedger.IsExteriorOfficeHolder(actorId, siteRecord);
 
         return DaggerfallNpcSchedulePolicy.EvaluateExteriorPlacement(

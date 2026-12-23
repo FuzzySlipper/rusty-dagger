@@ -316,27 +316,31 @@ public sealed class DaggerfallNpcRegistry
         (!TryGet(durableId, out DaggerfallNpc? npc) || npc.Presence == DaggerfallNpcPresence.Active)
         && !_questUnavailable(durableId);
 
-    /// <summary>Every known NPC projected from live <c>EntityStore</c> people and <see cref="DaggerfallActorLedger"/> social records.</summary>
+    /// <summary>
+    /// Every known NPC projected from live <c>EntityStore</c> people and <see cref="DaggerfallActorLedger"/> social records,
+    /// built anew each time it is read. One person is read with <see cref="TryGet"/>, never by searching this.
+    /// </summary>
     public IReadOnlyList<DaggerfallNpc> All
     {
         get
         {
-            Dictionary<long, DaggerfallNpc> merged = [];
+            List<DaggerfallNpc> people = [];
             if (_actors is not null)
             {
                 foreach (ActorState actor in _actors.All)
                 {
                     if (actor.Actor.TryGet<ActorPersonComponent>(out ActorPersonComponent? person))
-                        merged[actor.DurableId] = person.Snapshot;
+                        people.Add(person.Snapshot);
                 }
             }
             foreach (ActorLedgerEntry entry in _ledger.All)
             {
-                if (merged.ContainsKey(entry.DurableId)) continue;
+                if (TryGetLivePerson(entry.DurableId, out _)) continue;
                 if (FromLedgerEntry(entry) is { } ledgerNpc)
-                    merged[entry.DurableId] = ledgerNpc;
+                    people.Add(ledgerNpc);
             }
-            return [.. merged.Values.OrderBy(npc => npc.DurableId)];
+            people.Sort((left, right) => left.DurableId.CompareTo(right.DurableId));
+            return people;
         }
     }
 

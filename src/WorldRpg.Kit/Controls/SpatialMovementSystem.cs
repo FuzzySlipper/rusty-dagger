@@ -610,7 +610,14 @@ public sealed class SpatialMovementSystem : IDisposable
             return ReadOnlyMemory<SpatialEntityCollider>.Empty;
 
         ReadOnlySpan<CharacterObstacle> obstacles = selected.Obstacles.Span;
-        List<SpatialEntityCollider> colliders = new(obstacles.Length);
+        int enabled = 0;
+        foreach (CharacterObstacle obstacle in obstacles)
+            if (obstacle.CollisionEnabled) enabled++;
+        if (enabled == 0) return ReadOnlyMemory<SpatialEntityCollider>.Empty;
+
+        // A city's doors are thousands of obstacles and every query projects them, so the array is made once at its size.
+        SpatialEntityCollider[] colliders = new SpatialEntityCollider[enabled];
+        int next = 0;
         foreach (CharacterObstacle obstacle in obstacles)
         {
             if (!obstacle.CollisionEnabled) continue;
@@ -618,7 +625,7 @@ public sealed class SpatialMovementSystem : IDisposable
             if (transform.Scale != Vector3.One)
                 throw new ArgumentException("Character obstacle transforms require unit scale.", nameof(environment));
             Vector3 translation = transform.Translation;
-            colliders.Add(new SpatialEntityCollider(
+            colliders[next++] = new SpatialEntityCollider(
                 obstacle.Entity,
                 translation + obstacle.BoundsMin,
                 translation + obstacle.BoundsMax,
@@ -626,9 +633,9 @@ public sealed class SpatialMovementSystem : IDisposable
                 0,
                 Enabled: true,
                 StaticCollider: false,
-                Trigger: false));
+                Trigger: false);
         }
-        return colliders.Count == 0 ? ReadOnlyMemory<SpatialEntityCollider>.Empty : colliders.ToArray();
+        return colliders;
     }
 
     private static void ValidateColliders(ReadOnlySpan<SpatialEntityCollider> colliders, string parameterName)

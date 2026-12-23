@@ -688,7 +688,7 @@ internal sealed class DaggerfallExteriorWorld : IDaggerfallWaterSurface
         DaggerfallExteriorWorldOrigin origin = ActiveOrigin(residency);
         DaggerfallExteriorWorldBounds bounds = new(_definitions.Terrain.Width, _definitions.Terrain.Height);
         DaggerfallExteriorCellId cell = DaggerfallExteriorSessionOrigin.CellForLocalPosition(local, origin, bounds);
-        if (!residency.ResidentCells.Contains(cell)) return false;
+        if (!residency.IsResident(cell)) return false;
         Vector3 corner = origin.LocalTranslation(cell);
         float x = Math.Clamp((local.X - corner.X) / DaggerfallExteriorCellResidency.CellSize, 0F, 1F);
         float z = Math.Clamp((corner.Z - local.Z) / DaggerfallExteriorCellResidency.CellSize, 0F, 1F);
@@ -709,7 +709,7 @@ internal sealed class DaggerfallExteriorWorld : IDaggerfallWaterSurface
         DaggerfallExteriorWorldOrigin origin = ActiveOrigin(residency);
         DaggerfallExteriorCellId cell = DaggerfallExteriorSessionOrigin.CellForLocalPosition(WorldPoint.From(local), origin,
             new DaggerfallExteriorWorldBounds(_definitions.Terrain.Width, _definitions.Terrain.Height));
-        if (!residency.ResidentCells.Contains(cell)) return $"Map pixel {cell.X},{cell.Y} is outside the resident exterior window.";
+        if (!residency.IsResident(cell)) return $"Map pixel {cell.X},{cell.Y} is outside the resident exterior window.";
         return _groundCollider?.StandsAt(local, origin) == true ? null
             : "The streamed ground there has not stood up: it is beyond the ground's reach of the player or still arriving.";
     }
@@ -969,7 +969,7 @@ internal sealed class DaggerfallExteriorWorld : IDaggerfallWaterSurface
         if (_admittingInitialResidency) return;
         DaggerfallExteriorCellId siteCell = ActiveExteriorCell();
         DaggerfallExteriorCellResidency residency = EnsureExteriorResidency();
-        bool locationWindowContainsSite = residency.ResidentCells.Contains(siteCell);
+        bool locationWindowContainsSite = residency.IsResident(siteCell);
         if (locationWindowContainsSite)
         {
             if (!_locationLoaded) LoadExteriorLocation(center);

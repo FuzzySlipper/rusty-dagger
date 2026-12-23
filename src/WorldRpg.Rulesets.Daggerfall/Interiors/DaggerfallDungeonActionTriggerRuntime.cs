@@ -176,7 +176,7 @@ internal sealed class DaggerfallDungeonActionTriggerRuntime : IDisposable
     /// replaces its whole trigger geometry and overlap set on every reconcile, so these rows go into
     /// the same request as the water volumes and the player rather than a request of their own.
     /// </summary>
-    internal IEnumerable<SpatialEntityCollider> ContactColliders(DaggerfallDungeonActionGraph graph, ulong tick)
+    internal IReadOnlyCollection<SpatialEntityCollider> ContactColliders(DaggerfallDungeonActionGraph graph, ulong tick)
     {
         ThrowIfDisposed();
         ArgumentNullException.ThrowIfNull(graph);

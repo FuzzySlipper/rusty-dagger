@@ -97,20 +97,24 @@ internal sealed class DaggerfallSwimmingPolicy
     internal void ObserveTriggers(ReadOnlySpan<SpatialTriggerFact> facts, ulong playerEntity, ReadOnlySpan<CharacterWaterVolume> volumes)
     {
         if (playerEntity == 0) throw new ArgumentOutOfRangeException(nameof(playerEntity));
-        HashSet<ulong> admitted = [];
-        foreach (CharacterWaterVolume volume in volumes)
-            admitted.Add(volume.Validate().Trigger);
-
         foreach (SpatialTriggerFact fact in facts)
         {
-            if (fact.Subject != playerEntity || !admitted.Contains(fact.Trigger)) continue;
+            if (fact.Subject != playerEntity || !Holds(volumes, fact.Trigger)) continue;
             _overlapping.Remove(fact.Trigger);
             if (fact.Enter) _overlapping.Add(fact.Trigger);
         }
 
         // A river's boxes overlap: leaving one still leaves the swimmer in the one entered last.
-        _overlapping.RemoveAll(trigger => !admitted.Contains(trigger));
+        for (int index = _overlapping.Count - 1; index >= 0; index--)
+            if (!Holds(volumes, _overlapping[index])) _overlapping.RemoveAt(index);
         _activeWaterTrigger = _overlapping.Count == 0 ? null : _overlapping[^1];
+    }
+
+    private static bool Holds(ReadOnlySpan<CharacterWaterVolume> volumes, ulong trigger)
+    {
+        foreach (CharacterWaterVolume volume in volumes)
+            if (volume.Validate().Trigger == trigger) return true;
+        return false;
     }
 
     internal CharacterWaterVolume? ActiveVolume(ReadOnlySpan<CharacterWaterVolume> volumes)

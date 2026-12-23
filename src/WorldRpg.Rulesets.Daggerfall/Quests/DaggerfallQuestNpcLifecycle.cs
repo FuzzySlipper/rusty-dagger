@@ -26,9 +26,7 @@ internal static partial class DaggerfallQuestTaskCompiler
 internal sealed partial class DaggerfallQuestInstances
 {
     /// <summary>Quest absence overlays the registry's own schedule and removal state.</summary>
-    internal bool IsNpcUnavailable(long id) => _instances.Values.Any(instance => instance.Lifecycle == DaggerfallQuestLifecycle.Active
-        && instance.Resources.Any(resource => resource.SelectedPerson is not null && resource.Binding.ActorIds.Contains(id)
-            && (resource.IsHidden || resource.IsNpcDestroyed)));
+    internal bool IsNpcUnavailable(long id) => AnyActiveNpcResource(id, resource => resource.IsHidden || resource.IsNpcDestroyed);
 
     void IDaggerfallQuestTaskLifecycle.NpcCommand(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation, string task, int index)
     {

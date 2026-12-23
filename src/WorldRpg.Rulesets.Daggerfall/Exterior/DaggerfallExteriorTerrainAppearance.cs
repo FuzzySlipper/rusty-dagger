@@ -123,14 +123,15 @@ internal sealed class DaggerfallExteriorTerrainAppearance : IDisposable
             _refreshedDrawn = !_refreshedDrawn;
             RedrawNature();
         }
-        HashSet<ulong> ids = [];
+        AppearanceFact[] terrain = BuildFacts();
+        HashSet<ulong> ids = new(baseFacts.Count + terrain.Length);
         foreach (AppearanceFact fact in baseFacts)
         {
             if (!ids.Add(fact.ObjectId))
                 throw new InvalidOperationException($"Complete appearance snapshot contains duplicate object {fact.ObjectId}.");
         }
 
-        foreach (AppearanceFact fact in BuildFacts())
+        foreach (AppearanceFact fact in terrain)
         {
             if (!ids.Add(fact.ObjectId))
             {

@@ -149,6 +149,9 @@ internal sealed class DaggerfallExteriorCellResidency
         .ThenBy(cell => cell.X)
         .ToArray();
 
+    /// <summary>Whether <paramref name="cell"/> is in the resident window.</summary>
+    internal bool IsResident(DaggerfallExteriorCellId cell) => _resident.Contains(cell);
+
     /// <summary>The cells one past the window's edge, within the world: those the next crossing brings in.</summary>
     internal IEnumerable<DaggerfallExteriorCellId> Bordering()
     {

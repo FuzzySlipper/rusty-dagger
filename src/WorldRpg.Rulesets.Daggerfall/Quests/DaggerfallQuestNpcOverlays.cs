@@ -7,8 +7,9 @@ internal sealed partial class DaggerfallQuestInstances
 {
     private Action<long, string?, int>? _escortFaceChanged;
     internal void BindEscortOverlay(Action<long, string?, int> onEscortFaceChanged) => _escortFaceChanged = onEscortFaceChanged;
-    internal bool IsEscortWithParty(long id) => ActiveNpcResources(id).Any(value => value.Resource.EscortFaceMedia is not null);
-    internal bool IsNpcMuted(long id) => ActiveNpcResources(id).Any(value => value.Resource.IsMuted);
+    internal bool IsEscortWithParty(long id) => AnyActiveNpcResource(id, resource => resource.EscortFaceMedia is not null);
+    internal bool IsNpcMuted(long id) => AnyActiveNpcResource(id, resource => resource.IsMuted);
+    internal bool IsQuestor(long id) => AnyActiveNpcResource(id, resource => resource.IsQuestor);
     internal IReadOnlyList<DaggerfallQuestContact> QuestContacts(long id) => ActiveNpcResources(id)
         .Where(value => value.Resource.IsQuestor).Select(value => new DaggerfallQuestContact(value.Instance.InstanceId, value.Resource.Symbol)).ToArray();
 
@@ -115,6 +116,21 @@ internal sealed partial class DaggerfallQuestInstances
                 && !string.IsNullOrWhiteSpace(declaration.Parameters[index + 1]))
                 return declaration.Parameters[index + 1];
         return null;
+    }
+
+    /// <summary>
+    /// Whether an active quest binds person <paramref name="id"/> to a resource that <paramref name="matches"/>. Every
+    /// person in the scene is asked about on every step, so this builds nothing.
+    /// </summary>
+    private bool AnyActiveNpcResource(long id, Func<DaggerfallQuestResourceState, bool> matches)
+    {
+        foreach (DaggerfallQuestRuntimeInstance instance in _instances.Values)
+        {
+            if (instance.Lifecycle != DaggerfallQuestLifecycle.Active) continue;
+            foreach (DaggerfallQuestResourceState resource in instance.Resources)
+                if (resource.SelectedPerson is not null && resource.Binding.ActorIds.Contains(id) && matches(resource)) return true;
+        }
+        return false;
     }
 
     private IEnumerable<(DaggerfallQuestRuntimeInstance Instance, DaggerfallQuestResourceState Resource)> ActiveNpcResources(long id) =>

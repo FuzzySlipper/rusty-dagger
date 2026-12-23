@@ -96,6 +96,24 @@ public sealed class DaggerfallSourcePopulationTests
         Assert.Equal(WanderState.Unloaded, stage.Civilians.Actors.Get(person).Wander.State);
     }
 
+    /// <summary>A city knows hundreds of people, and every walker is looked up on every step.</summary>
+    [Fact]
+    public void A_step_allocates_no_more_for_a_town_that_knows_many_people()
+    {
+        using Stage stage = new();
+        stage.Person();
+        long Allocated()
+        {
+            stage.Population.Step(1, .25f);
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            stage.Population.Step(2, .25f);
+            return GC.GetAllocatedBytesForCurrentThread() - before;
+        }
+        long alone = Allocated();
+        for (int count = 0; count < 200; count++) stage.Civilians.Register(sourcePopulation: false);
+        Assert.InRange(Allocated(), 0, alone + 1024);
+    }
+
     /// <summary>A real town by region and name.</summary>
     private static DaggerfallSiteRecord Town(int region, string name) =>
         TestPayload.Definitions.Locations.Records.Single(site => site.Id.Region == region && site.Name == name && site.Exterior is not null);
