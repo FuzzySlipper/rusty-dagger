@@ -13,6 +13,10 @@
 #import rusty::image::{ImagePixel, effect_parameter, picture_size}
 
 const LUMA_WEIGHTS: vec3<f32> = vec3<f32>(0.2126, 0.7152, 0.0722);
+// Where the far tint begins and where it is whole, in metres. It comes in with one over the distance, so most of it
+// has come by 10 m.
+const FAR_TINT_START: f32 = 2.0;
+const FAR_TINT_END: f32 = 25.0;
 
 fn hash12(p: vec2<f32>) -> f32 {
     var p3 = fract(vec3<f32>(p.x, p.y, p.x) * 0.1031);
@@ -66,8 +70,8 @@ fn image_effect(pixel: ImagePixel) -> vec4<f32> {
     }
 
     // Subtle far-depth chromatic tint into the shadow hue (only over world geometry, warm-protected).
-    if curve_param.z > 0.0 && pixel.depth < 0.9999 {
-        let far_w = smoothstep(0.95, 0.997, pixel.depth) * (1.0 - warmth * 0.70);
+    if curve_param.z > 0.0 && !pixel.sky {
+        let far_w = (1.0 - smoothstep(1.0 / FAR_TINT_END, 1.0 / FAR_TINT_START, 1.0 / pixel.distance)) * (1.0 - warmth * 0.70);
         let far_luma = max(dot(sh_param.rgb, LUMA_WEIGHTS), 0.16);
         let far_hue = sh_param.rgb / far_luma;
         let far_target = clamp(far_hue * max(luma, 0.05), vec3<f32>(0.0), vec3<f32>(1.0));
