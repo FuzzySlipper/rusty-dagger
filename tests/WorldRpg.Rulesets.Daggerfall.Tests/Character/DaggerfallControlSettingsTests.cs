@@ -288,6 +288,19 @@ public sealed class DaggerfallControlSettingsTests
         Assert.True(parsed.Modesty);
     }
 
+    /// <summary>Camera motion starts full, also for preferences saved before it; a choice round-trips, and one off its steps is refused.</summary>
+    [Fact]
+    public void Camera_motion_defaults_full_round_trips_and_refuses_values_off_its_steps()
+    {
+        Assert.Equal(1f, DaggerfallControlSettings.Parse(PersistedBindings(new("attack", "Primary"))).CameraMotion);
+
+        DaggerfallControlSettings settings = new();
+        settings.SetCameraMotion(0f);
+        Assert.Equal(0f, DaggerfallControlSettings.Parse(settings.Serialize()).CameraMotion);
+        foreach (float refused in (float[])[-.25f, 1.25f, .3f, float.NaN])
+            Assert.Throws<ArgumentOutOfRangeException>(() => settings.SetCameraMotion(refused));
+    }
+
     [Fact]
     public void Interior_extrude_defaults_round_trip_and_reject_off_step_or_out_of_range_values()
     {

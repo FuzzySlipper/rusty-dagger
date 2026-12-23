@@ -99,8 +99,8 @@ internal sealed record AttackHitFact(long AttackerId, long TargetId, int Calcula
 /// headshots or limb harm are Patch's call.
 /// </summary>
 internal sealed record AttackMetBoneFact(long AttackerId, long TargetId, string Bone, ulong OriginatingGeneration, ulong OriginatingSimulationStep) : IProductFact;
-/// <summary>A player's blow landed on a body: what it did to it, and whether it was one of the heavy ones.</summary>
-internal sealed record ActorStruckFact(long TargetId, DaggerfallStrikeReaction Reaction, bool Heavy, ulong OriginatingGeneration, ulong OriginatingSimulationStep) : IProductFact;
+/// <summary>A player's blow landed on a body: what it did to it, and which attack it was, one of <see cref="Modules.Combat.DaggerfallAttackIds"/>.</summary>
+internal sealed record ActorStruckFact(long TargetId, DaggerfallStrikeReaction Reaction, string Attack, ulong OriginatingGeneration, ulong OriginatingSimulationStep) : IProductFact;
 /// <summary>The damage a target's mitigation took off one connected blow: deflected aside and absorbed by its protection.</summary>
 internal readonly record struct DaggerfallHarmMitigation(int Deflected, int Absorbed);
 /// <summary>

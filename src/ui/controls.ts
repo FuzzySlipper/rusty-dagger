@@ -11,6 +11,9 @@ export interface ControlsProjection {
   readonly uiScaleRange?: UiScaleRange;
   /** Whether revealing figures are drawn covered. */
   readonly modesty?: boolean;
+  /** How much swings and blows move the view, from 0 (not at all) to 1, and the step it moves in. */
+  readonly cameraMotion?: number;
+  readonly cameraMotionStep?: number;
   /** Ground cover's video choices, offered only with a refreshed art set: whether it grows, and how far, as a share of its reach. */
   readonly groundCover?: GroundCoverChoice | null;
   /** Lamp shadows' video choices: which lamps cast near the player, in sectors of what share of the game's side, and outdoors too. */
@@ -107,6 +110,23 @@ export interface ControlsHosts {
   readonly input: HTMLElement;
 }
 
+/** A share from 0 to 1 as a stepper counting the ruleset's steps, with its percentage beside it. */
+function levelRow(caption: string, label: string, level: number, step: number, choose: (level: number) => void): HTMLElement {
+  const row = document.createElement('div'); row.className = 'dagger-controls-volume';
+  const name = document.createElement('span'); name.textContent = caption;
+  const stepper = createStepper(label);
+  stepper.limit(0, Math.round(1 / step), Math.round(level / step));
+  const shown = document.createElement('output'); const paint = (): void => { shown.textContent = `${Math.round(stepper.value() * step * 100)}%`; };
+  paint();
+  stepper.input.addEventListener('input', () => {
+    paint();
+    const chosen = Math.round(stepper.value() * step * 1000) / 1000;
+    if (Math.abs(chosen - level) > 1e-6) choose(chosen);
+  });
+  row.append(name, stepper.element, shown);
+  return row;
+}
+
 /** Only captures the player's proposed key. C# validates conflicts and owns the active map. */
 export function mountControls(hosts: ControlsHosts, claim: (action: ControlAction) => void) {
   const status = document.createElement('p'); status.setAttribute('role', 'status');
@@ -158,7 +178,26 @@ export function mountControls(hosts: ControlsHosts, claim: (action: ControlActio
   modestyToggle.addEventListener('click', () => claim({ action: 'controls-modesty', enabled: !modesty }));
   const modestyNote = document.createElement('p'); modestyNote.className = 'dagger-settings-note';
   modestyNote.textContent = 'Modesty covers the bare skin of revealing figures with plain skin.';
-  gameplay.append(gameplayHeading, timeToggle, timeNote, modestyToggle, modestyNote);
+  // Camera motion: how much of a fight's view movement the player wants.
+  const motionRow = document.createElement('div'); motionRow.hidden = true;
+  const motionNote = document.createElement('p'); motionNote.className = 'dagger-settings-note'; motionNote.hidden = true;
+  motionNote.textContent = 'Camera motion is how much swings and blows move the view. At 0% they do not move it at all. Your aim is never affected.';
+  let lastMotion = '';
+  const drawMotion = (value: ControlsProjection): void => {
+    const step = value.cameraMotionStep ?? 0;
+    const share = value.cameraMotion ?? 1;
+    const identity = JSON.stringify([share, step]);
+    if (identity === lastMotion) return;
+    lastMotion = identity;
+    redraw(motionRow, identity, () => {
+      motionRow.hidden = motionNote.hidden = step <= 0;
+      if (motionRow.hidden) { motionRow.replaceChildren(); return; }
+      const row = levelRow('Camera motion', 'Camera motion', share, step, next => claim({ action: 'controls-camera-motion', scale: next }));
+      row.dataset.setting = 'camera-motion';
+      motionRow.replaceChildren(row);
+    });
+  };
+  gameplay.append(gameplayHeading, timeToggle, timeNote, motionRow, motionNote, modestyToggle, modestyNote);
   // Interface scale: a bounded stepper whose limits and steps the ruleset publishes, plus automatic.
   // The choice is a player preference the ruleset persists; scale.ts applies it.
   const interfaceSection = document.createElement('section'); interfaceSection.className = 'dagger-settings-section'; interfaceSection.setAttribute('aria-label', 'Interface');
@@ -209,19 +248,8 @@ export function mountControls(hosts: ControlsHosts, claim: (action: ControlActio
       if (sound.hidden) { sound.replaceChildren(); return; }
       const heading = document.createElement('h3'); heading.textContent = 'Sound';
       sound.replaceChildren(heading, ...volumes.map(bus => {
-        const row = document.createElement('div'); row.className = 'dagger-controls-volume'; row.dataset.volume = bus.id;
-        const name = document.createElement('span'); name.textContent = bus.label;
-        const steps = Math.round(1 / step);
-        const stepper = createStepper(`${bus.label} volume`);
-        stepper.limit(0, steps, Math.round(bus.level / step));
-        const shown = document.createElement('output'); const paint = (): void => { shown.textContent = `${Math.round(stepper.value() * step * 100)}%`; };
-        paint();
-        stepper.input.addEventListener('input', () => {
-          paint();
-          const level = Math.round(stepper.value() * step * 1000) / 1000;
-          if (Math.abs(level - bus.level) > 1e-6) claim({ action: 'controls-volume', item: bus.id, scale: level });
-        });
-        row.append(name, stepper.element, shown);
+        const row = levelRow(bus.label, `${bus.label} volume`, bus.level, step, level => claim({ action: 'controls-volume', item: bus.id, scale: level }));
+        row.dataset.volume = bus.id;
         return row;
       }));
     });
@@ -266,6 +294,7 @@ export function mountControls(hosts: ControlsHosts, claim: (action: ControlActio
       scale = value.uiScaleRange ? { chosen: value.uiScale ?? null, range: value.uiScaleRange, effective: effectiveScale } : null;
       paintScale();
       if ((value.modesty ?? false) !== modesty) { modesty = value.modesty ?? false; paintModesty(); }
+      drawMotion(value);
       drawSound(value);
       const look = JSON.stringify([value.lookSensitivity, value.invertVertical]);
       if (look !== lastLook) { sensitivity.value = String(value.lookSensitivity ?? 1); invert.checked = value.invertVertical ?? true; lastLook = look; }

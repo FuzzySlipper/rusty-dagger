@@ -78,17 +78,10 @@ internal sealed record DaggerfallCombatantTuning(double SpeedPerPointAbove50, do
 /// <param name="PushPerImpact">How fast each point of force over weight throws a target, in metres per second.</param>
 /// <param name="MaximumPush">The fastest a blow throws anything.</param>
 /// <param name="PushDeceleration">How fast a thrown target slows, in metres per second per second.</param>
-/// <param name="HitStopRate">The rate world time runs at through a hit-stop.</param>
-/// <param name="HitStopSteps">How many admitted steps a blow's hit-stop lasts.</param>
-/// <param name="HeavyHitStopSteps">How many a kick's or a power attack's lasts.</param>
-/// <param name="PunchDegrees">How far a landed blow knocks the view.</param>
-/// <param name="HeavyPunchDegrees">How far a kick or a power attack knocks it.</param>
-/// <param name="PunchSettleRate">How fast the view settles back, per second.</param>
 internal sealed record DaggerfallStrikeTuning(double FastForce, double PowerForce, double KickForce, double StrengthPerPointAbove50, int DefaultWeight, int MinimumWeight,
-    double StaggerImpact, double KnockdownImpact, double StaggerSeconds, double KnockdownSeconds, double PushPerImpact, double MaximumPush, double PushDeceleration,
-    double HitStopRate, int HitStopSteps, int HeavyHitStopSteps, double PunchDegrees, double HeavyPunchDegrees, double PunchSettleRate)
+    double StaggerImpact, double KnockdownImpact, double StaggerSeconds, double KnockdownSeconds, double PushPerImpact, double MaximumPush, double PushDeceleration)
 {
-    internal static DaggerfallStrikeTuning Default { get; } = new(400d, 900d, 1600d, .01d, 240, 160, 2.5d, 5d, .5d, 1.6d, 1d, 7d, 9d, .25d, 1, 2, .5d, 1.5d, 14d);
+    internal static DaggerfallStrikeTuning Default { get; } = new(400d, 900d, 1600d, .01d, 240, 160, 2.5d, 5d, .5d, 1.6d, 1d, 7d, 9d);
 
     /// <summary>Whether a player's attack is one of the heavy ones.</summary>
     internal static bool Heavy(string attack) => attack is DaggerfallAttackIds.Kick or DaggerfallAttackIds.PowerOut;
@@ -111,8 +104,7 @@ internal sealed record DaggerfallStrikeTuning(double FastForce, double PowerForc
     internal static DaggerfallStrikeTuning Read(JsonElement root) => new(
         Positive(root, "fastForce"), Positive(root, "powerForce"), Positive(root, "kickForce"), Positive(root, "strengthPerPointAbove50"),
         (int)Positive(root, "defaultWeight"), (int)Positive(root, "minimumWeight"), Positive(root, "staggerImpact"), Positive(root, "knockdownImpact"), Positive(root, "staggerSeconds"), Positive(root, "knockdownSeconds"),
-        Positive(root, "pushPerImpact"), Positive(root, "maximumPush"), Positive(root, "pushDeceleration"), Positive(root, "hitStopRate"),
-        (int)Positive(root, "hitStopSteps"), (int)Positive(root, "heavyHitStopSteps"), Positive(root, "punchDegrees"), Positive(root, "heavyPunchDegrees"), Positive(root, "punchSettleRate"));
+        Positive(root, "pushPerImpact"), Positive(root, "maximumPush"), Positive(root, "pushDeceleration"));
 
     private static double Positive(JsonElement parent, string name) => parent.GetProperty(name).GetDouble() is > 0d and var value && double.IsFinite(value)
         ? value : throw new InvalidOperationException($"Strike tuning '{name}' must be positive.");
@@ -129,6 +121,7 @@ internal sealed record DaggerfallAttackTuning(
     internal DaggerfallCombatantTuning Combatant { get; init; } = DaggerfallCombatantTuning.Default;
     internal DaggerfallStaminaTuning Stamina { get; init; } = DaggerfallStaminaTuning.Default;
     internal DaggerfallStrikeTuning Strike { get; init; } = DaggerfallStrikeTuning.Default;
+    internal DaggerfallStrikeFeelTuning Feel { get; init; } = DaggerfallStrikeFeelTuning.Default;
 
     /// <summary>How far along the view an attack's start looks for a civilian it is aimed at, in metres.</summary>
     internal double AimRange { get; init; } = 64d;
@@ -211,7 +204,7 @@ internal sealed record DaggerfallAttackTuning(
             groups.Add(new(group.GetProperty("templates").EnumerateArray().Select(template => template.GetInt32()).ToHashSet(), ReadPaths(group.GetProperty("paths"))));
         return new(Positive(root, "powerThresholdSeconds"), Positive(root, "powerDamageMultiplier"), Positive(root, "powerStaminaMultiplier"),
             ReadTiming(root.GetProperty("kick")), root.GetProperty("kickStaminaCost").GetInt32(), root.GetProperty("kickDamage").GetInt32(), (float)Positive(root, "kickReach"), classes, ReadPaths(root.GetProperty("paths")), groups)
-        { Shot = new(Positive(root.GetProperty("shot"), "draw"), ReadTiming(root.GetProperty("shot").GetProperty("release"))), Combatant = DaggerfallCombatantTuning.Read(root.GetProperty("combatant")), Stamina = DaggerfallStaminaTuning.Read(root.GetProperty("stamina")), Strike = DaggerfallStrikeTuning.Read(root.GetProperty("strike")), Cast = ReadTiming(root.GetProperty("cast")), AimRange = root.GetProperty("aimRange").GetDouble() };
+        { Shot = new(Positive(root.GetProperty("shot"), "draw"), ReadTiming(root.GetProperty("shot").GetProperty("release"))), Combatant = DaggerfallCombatantTuning.Read(root.GetProperty("combatant")), Stamina = DaggerfallStaminaTuning.Read(root.GetProperty("stamina")), Strike = DaggerfallStrikeTuning.Read(root.GetProperty("strike")), Feel = DaggerfallStrikeFeelTuning.Read(root.GetProperty("feel")), Cast = ReadTiming(root.GetProperty("cast")), AimRange = root.GetProperty("aimRange").GetDouble() };
     }
 
     private static Dictionary<string, DaggerfallAttackPath> ReadPaths(JsonElement value)

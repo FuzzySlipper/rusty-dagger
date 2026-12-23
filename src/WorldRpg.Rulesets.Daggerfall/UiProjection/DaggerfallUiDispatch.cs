@@ -195,6 +195,7 @@ internal sealed class DaggerfallUiDispatch(DaggerfallCharacterState character, b
             case DaggerfallUiActionKind.ControlsInteriorExtrudeCutoff:
             case DaggerfallUiActionKind.ControlsInteriorExtrudeDistance:
             case DaggerfallUiActionKind.ControlsModesty:
+            case DaggerfallUiActionKind.ControlsCameraMotion:
             case DaggerfallUiActionKind.ControlsRebind:
             case DaggerfallUiActionKind.ControlsRebindButton:
             case DaggerfallUiActionKind.ControlsVolume:

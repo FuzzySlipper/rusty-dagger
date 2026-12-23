@@ -42,6 +42,9 @@ internal sealed class DaggerfallHeldViewmodel : IDisposable
     private readonly bool retro;
     private readonly IEngineContext engine;
     private readonly FirstPersonArms arms;
+    // What moves the arms off their clip: the mount's level turn about the eye, and a blow's jolt.
+    private Vector3 level;
+    private Vector3 jolt;
     // The arms' model for sampling where a clip puts the off hand, which the arms don't publish.
     private readonly RenderResource armsPose;
     private readonly RenderResource? model;
@@ -229,7 +232,15 @@ internal sealed class DaggerfallHeldViewmodel : IDisposable
     internal void Level(Quaternion turn)
     {
         arms.CarryTurn = turn;
-        arms.Carry = Vector3.Transform(art.Document.Arms.Shoulder, turn) - art.Document.Arms.Shoulder;
+        level = Vector3.Transform(art.Document.Arms.Shoulder, turn) - art.Document.Arms.Shoulder;
+        arms.Carry = level + jolt;
+    }
+
+    /// <summary>Moves the arms and what they hold from their clip by <paramref name="move"/>, in camera space.</summary>
+    internal void Jolt(Vector3 move)
+    {
+        jolt = move;
+        arms.Carry = level + jolt;
     }
 
     /// <summary>Whether the family has a clip for a classic strike action.</summary>

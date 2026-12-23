@@ -43,8 +43,10 @@ public sealed class DaggerfallControlsProjectionTests
         settings.SetVolume("music", .35F);
         settings.SetUiScale(1.25F);
         settings.SetModesty(true);
+        settings.SetCameraMotion(.75F);
         Dictionary<string, object?> controls = Published(settings);
         Assert.True(Assert.IsType<bool>(controls["modesty"]));
+        Assert.Equal((.75d, .25d), (Number(controls, "cameraMotion"), Number(controls, "cameraMotionStep")));
 
         Dictionary<string, object?> relief = Row(controls, "surfaceRelief");
         Assert.False(Assert.IsType<bool>(relief["extrude"]));

@@ -187,6 +187,21 @@ public sealed class DaggerfallControlSettings
     public bool Modesty { get; private set; } = DefaultModesty;
     public const bool DefaultModesty = false;
     public void SetModesty(bool covered) => Modesty = covered;
+
+    /// <summary>
+    /// How much swings and blows move the drawn view, from 0 (not at all) to 1 in steps of <see cref="CameraMotionStep"/>.
+    /// It never touches the aim. A comfort preference, persisted with the controls.
+    /// </summary>
+    public float CameraMotion { get; private set; } = 1;
+    public const float CameraMotionStep = .25f;
+
+    public void SetCameraMotion(float share)
+    {
+        if (!float.IsFinite(share) || share < 0 || share > 1 || MathF.Abs(share / CameraMotionStep - MathF.Round(share / CameraMotionStep)) > 1e-3f)
+            throw new ArgumentOutOfRangeException(nameof(share), share, $"Camera motion is 0 to 1 in steps of {CameraMotionStep:0.##}.");
+        CameraMotion = MathF.Round(share / CameraMotionStep) * CameraMotionStep;
+    }
+
     /// <summary>Whether the vertical look device axis is inverted.</summary>
     public bool InvertVertical { get; private set; } = DaggerfallInput.Look.InvertVertical;
 
@@ -363,6 +378,7 @@ public sealed class DaggerfallControlSettings
         SetLook(preferences.LookSensitivity, preferences.InvertVertical);
         ActionDrivenTime = preferences.ActionDrivenTime;
         SetModesty(preferences.Modesty);
+        SetCameraMotion(preferences.CameraMotion);
         SetUiScale(preferences.UiScale);
         GroundCover = preferences.GroundCover;
         SetClutterDistance(preferences.ClutterDistance);
@@ -446,7 +462,7 @@ public sealed class DaggerfallControlSettings
     /// <summary>Serializes the bindings for the settings holder.</summary>
     public string Serialize() => JsonSerializer.Serialize(new DaggerfallControlPreferences(_bindings, LookSensitivity, InvertVertical, ActionDrivenTime, UiScale, _controller, _volumes, GroundCover, ClutterDistance,
         LampShadows.Lamps.ToString().ToLowerInvariant(), LampShadows.SectorShare, LampShadows.Outdoors, SurfaceRelief, ReliefDistance,
-        InteriorExtrude, InteriorExtrudeDepth, InteriorExtrudeCutoff, InteriorExtrudeDistance, ExteriorExtrude, Modesty), DaggerfallControlSettingsJsonContext.Default.DaggerfallControlPreferences);
+        InteriorExtrude, InteriorExtrudeDepth, InteriorExtrudeCutoff, InteriorExtrudeDistance, ExteriorExtrude, Modesty, CameraMotion), DaggerfallControlSettingsJsonContext.Default.DaggerfallControlPreferences);
 
     /// <summary>Parses a complete persisted binding set after validating every action and control.</summary>
     public static DaggerfallControlSettings Parse(string json)
@@ -629,7 +645,8 @@ internal sealed record DaggerfallControlPreferences(
     float InteriorExtrudeCutoff = DaggerfallControlSettings.DefaultInteriorExtrudeCutoff,
     float InteriorExtrudeDistance = DaggerfallControlSettings.DefaultInteriorExtrudeDistance,
     bool ExteriorExtrude = DaggerfallControlSettings.DefaultExteriorExtrude,
-    bool Modesty = DaggerfallControlSettings.DefaultModesty);
+    bool Modesty = DaggerfallControlSettings.DefaultModesty,
+    float CameraMotion = 1);
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(DaggerfallControlPreferences))]

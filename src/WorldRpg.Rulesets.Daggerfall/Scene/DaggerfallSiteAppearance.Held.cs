@@ -201,6 +201,9 @@ internal sealed partial class DaggerfallSiteAppearance
         held.Hold();
     }
 
+    /// <summary>Knocks the held arms this far from their clip, in camera space.</summary>
+    internal void JoltHeld(Vector3 move) => held?.Jolt(move);
+
     // The world seconds this update admitted, on which the arms' clips and the mount's gaits play.
     private void StepHeld(ProductUpdateFacts update)
     {

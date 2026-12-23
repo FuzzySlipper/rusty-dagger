@@ -6082,6 +6082,21 @@ test('the modesty toggle on the Game tab shows the published choice and asks for
   } finally { f.dispose(); }
 });
 
+test('camera motion on the Game tab shows its share as a percentage and asks for each step', () => {
+  const f = fixture();
+  try {
+    f.publish({ controls: { diagnostic: '', bindings: [], cameraMotion: 1, cameraMotionStep: 0.25 } });
+    f.root.querySelector('[data-action="settings"]').click();
+    const row = () => f.root.querySelector('[data-settings-panel="game"] [data-setting="camera-motion"]');
+    assert.equal(row().querySelector('output').textContent, '100%');
+    row().querySelector('[data-stepper="down"]').click();
+    assert.deepEqual(f.actions.at(-1), { action: 'controls-camera-motion', scale: 0.75 });
+    f.publish({ controls: { diagnostic: '', bindings: [], cameraMotion: 0, cameraMotionStep: 0.25 } });
+    assert.equal(row().querySelector('output').textContent, '0%');
+    assert.equal(row().querySelector('[data-stepper="down"]').disabled, true);
+  } finally { f.dispose(); }
+});
+
 test('settings offer no choice of art: classic art is a developer comparison, not a player setting', () => {
   const f = fixture();
   try {

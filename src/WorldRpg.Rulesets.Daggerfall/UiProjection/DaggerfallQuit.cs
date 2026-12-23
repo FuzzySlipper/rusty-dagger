@@ -41,7 +41,7 @@ internal sealed class DaggerfallQuit(PresentationState presentation)
         DaggerfallUiActionKind.ControlsSurfaceRelief, DaggerfallUiActionKind.ControlsReliefDistance,
         DaggerfallUiActionKind.ControlsInteriorExtrude, DaggerfallUiActionKind.ControlsInteriorExtrudeDepth,
         DaggerfallUiActionKind.ControlsInteriorExtrudeCutoff, DaggerfallUiActionKind.ControlsInteriorExtrudeDistance,
-        DaggerfallUiActionKind.ControlsModesty,
+        DaggerfallUiActionKind.ControlsModesty, DaggerfallUiActionKind.ControlsCameraMotion,
     ];
 
     private bool _available;

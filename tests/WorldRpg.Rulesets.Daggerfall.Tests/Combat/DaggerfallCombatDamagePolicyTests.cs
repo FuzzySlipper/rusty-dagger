@@ -716,7 +716,7 @@ public sealed class DaggerfallCombatDamagePolicyTests
         kick.Script(body: 0, deflect: null, damage: DaggerfallAttackTuning.Default.KickDamage, afterDamage: 1);
         _ = kick.Run(new AttackRequest(DaggerfallActorIdentity.PlayerEntityId, 2, 1, 1, .125d, Delayed: false), out IReadOnlyList<IProductFact> shoved);
 
-        Assert.True(Assert.Single(shoved.OfType<ActorStruckFact>()).Heavy);
+        Assert.Equal(DaggerfallAttackIds.Kick, Assert.Single(shoved.OfType<ActorStruckFact>()).Attack);
         Assert.True(kick.Reactions.Holds(2));
     }
 

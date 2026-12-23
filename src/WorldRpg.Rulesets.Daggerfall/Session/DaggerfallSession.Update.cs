@@ -518,7 +518,8 @@ internal sealed partial class DaggerfallSession
             ReconcileTriggers(_exterior.CharacterEnvironment(State.PlayerControl.Motion), simulationStep, actionGraph);   // Session: the triggers' list
         if (player.Movement is not null && player.Alive && _sites.ActivateLocationAtPlayer())    // Interiors: the crossing
             ReconcileTriggers(_exterior.CharacterEnvironment(State.PlayerControl.Motion), simulationStep, null);   // Session: the triggers' list
-        StrikeFeel.Settle(update.DeltaSeconds);                                                   // Combat
+        StrikeFeel.Step(update.DeltaSeconds);                                                     // Combat
+        _appearance.JoltHeld(StrikeFeel.Arms);                                                    // Scene
         _camera.Update(State.PlayerControl, _appearance.MountEyeLift(_tuning.Camera.EyeHeight)); // Character
 
         // An unloaded location has already destroyed its own actors (roster UnloadSite), so the
@@ -1789,7 +1790,7 @@ internal sealed partial class DaggerfallSession
         if (fact is ActorDamagedFact { ActorId: DaggerfallActorIdentity.PlayerEntityId, ActualHealthLost: > 0 } hurt)
             _appearance.ReactPlayerHurt(hurt, State.Character.Race.Id, State.Character.Identity.Gender == DaggerfallCharacterGender.Female,
                 State.Actors.Player.Stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Health.Value)).Maximum.Value);   // Scene
-        if (fact is ActorStruckFact struck) StrikeFeel.Feel(struck);                              // Combat
+        FeelBlow(fact);                                                                           // Combat: the blow's list, below
         if (fact is DamageAppliedFact { SourceActorId: DaggerfallActorIdentity.PlayerEntityId } dealt)
             RationConvoys.Struck(dealt.TargetActorId);                                            // Society: who the player hurt in a convoy fight (#11181)
         if (fact is AttackHitFact hit)
@@ -1818,6 +1819,23 @@ internal sealed partial class DaggerfallSession
         _appearance.UpdateRightHandEquipment(State.Equipment.Read(), State.WeaponDrawn);         // Scene
         DaggerfallSiteAppearance.ReactAcross(_sites.Appearances, _appearance, fact, State.Actors);   // Scene
         _outcomes.React(fact);                                                                    // UiProjection
+    }
+
+    /// <summary>The blow's list: what a fight's facts do to the drawn view, the arms and world time.</summary>
+    private void FeelBlow(IProductFact fact)
+    {
+        const long player = DaggerfallActorIdentity.PlayerEntityId;
+        double Health() => State.Actors.Player.Stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Health.Value)).Maximum.Value;
+        switch (fact)
+        {
+            case PlayerAttackMotionFact motion: StrikeFeel.Begin(motion); break;
+            case PlayerCastMotionFact cast: StrikeFeel.Begin(cast); break;
+            case PlayerAttackRestFact: StrikeFeel.Rest(); break;
+            case ActorStruckFact struck: StrikeFeel.Landed(struck); break;
+            case AttackNegatedFact { AttackerId: player, EnemyAttack: false } or AttackRejectedFact { Reason: AttackRejection.InsufficientWeaponMaterial }: StrikeFeel.Turned(); break;
+            case AttackNegatedFact { TargetId: player } turned: StrikeFeel.Taken(turned.AttackerId, 0d, Health()); break;
+            case AttackHitFact { TargetId: player } hit when hit.AttackerId != player: StrikeFeel.Taken(hit.AttackerId, hit.ActualHealthLost, Health()); break;
+        }
     }
 
     /// <summary>Delivers the facts appended so far, each to <see cref="React"/>; reentrant appends wait for the next delivery.</summary>

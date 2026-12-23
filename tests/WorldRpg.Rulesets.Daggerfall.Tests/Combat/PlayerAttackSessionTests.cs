@@ -811,8 +811,47 @@ public sealed class PlayerAttackSessionTests
         }
 
         Assert.True(health.Current < 1000);
-        Assert.Equal(DaggerfallTuning.Defaults.Attacks.Strike.HitStopSteps, stopped);
+        Assert.Equal(DaggerfallTuning.Defaults.Attacks.Feel.For("fastA", "long-blade").HitStopSteps, stopped);
         Assert.False(session.StrikeFeel.HitStopped);
+    }
+
+    /// <summary>The same real blows with the view moving fully and not at all: what the swing swept and what it did are identical.</summary>
+    [Fact]
+    public void Camera_motion_changes_neither_what_a_swing_meets_nor_what_it_does()
+    {
+        (List<(Vector3 From, Vector3 To)> Rays, double Damage) Fought(int motion)
+        {
+            List<string> releases = [];
+            (DaggerfallSession session, AppearanceFake _, PerceptionFake _) = VisibleEnemySession(releases, distance: 5d);
+            using DaggerfallSession disposable = session;
+            ulong step = 1;
+            session.Update(new ProductUpdate(OuterUpdate(step++), [Input(InputEventKind.DirectDigital) with
+            {
+                ValueKind = InputValueKind.ProductPayload, PayloadContract = "dagger.ui.action.v1"u8.ToArray(),
+                PayloadData = System.Text.Encoding.UTF8.GetBytes($"{{\"action\":\"controls-camera-motion\",\"scale\":{motion}}}"),
+            }]));
+            Assert.Equal(motion, DaggerfallControlSettings.Parse(session.CapturePlayerPreferences()).CameraMotion);
+            session.State.WeaponDrawn = true;
+            session.Touches(HoldActor(1));
+            session.State.Kit.Rules.RegisterAction(session.DefinitionsByActor[1].ActionId!, new TheBlowItself());
+            Track health = session.State.Actors.Get(HoldActor(1)).Stats.GetTrack(TrackId.Parse("health"));
+            health.Maximum.BaseValue = 1000;
+            health.SetCurrent(1000);
+            List<(Vector3, Vector3)> rays = [];
+            for (int swing = 0; swing < 3; swing++)
+            {
+                session.Update(new ProductUpdate(OuterUpdate(step++), AttackTap));
+                RunSeconds(session, ref step, .5d);
+                rays.AddRange(session.PlayerAttack.LastSwing!.Rays.Select(ray => (ray.From, ray.To)));
+            }
+            return (rays, 1000 - health.Current);
+        }
+        var moving = Fought(1);
+        var still = Fought(0);
+        Assert.True(moving.Damage > 0d);
+        Assert.NotEmpty(moving.Rays);
+        Assert.Equal(still.Damage, moving.Damage);
+        Assert.Equal(still.Rays, moving.Rays);
     }
 
     /// <summary>A real click or a real hold of one blow on the enemy: what it took off the enemy and the player's stamina.</summary>

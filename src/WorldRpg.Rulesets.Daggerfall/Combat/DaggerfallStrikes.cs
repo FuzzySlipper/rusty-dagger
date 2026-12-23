@@ -29,7 +29,7 @@ internal sealed class DaggerfallStrikes(DaggerfallStrikeTuning tuning, ActorsSta
                 reactions.Begin(target, Away(victim) * (float)reaction.Push, reaction.HoldSeconds, (float)tuning.PushDeceleration, modeOf(target));
             if (reaction.HoldSeconds > 0d) activities.Hold(target, reaction.HoldSeconds);
         }
-        facts.Append(new ActorStruckFact(target, reaction, DaggerfallStrikeTuning.Heavy(attack), request.Generation, request.SimulationStep));
+        facts.Append(new ActorStruckFact(target, reaction, attack, request.Generation, request.SimulationStep));
     }
 
     private Vector3 Away(ActorState victim)

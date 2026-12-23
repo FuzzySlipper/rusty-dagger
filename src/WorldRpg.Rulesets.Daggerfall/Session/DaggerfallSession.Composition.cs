@@ -515,7 +515,9 @@ internal sealed partial class DaggerfallSession
                 actor => actors.TryGet(actor, out ActorState target) && target.Actor.TryGet<ActorHarmPolicy>(out ActorHarmPolicy? harm) && harm.IsLawProtectedCivilian,
                 (attacker, target) => definitions.CreatureFactions.AreAllies(EffectiveActorTeam(attacker), EffectiveActorTeam(target)),
                 actor => authored.GetValueOrDefault(actor)?.Capabilities.Body);                    // Combat: a body strikes from its front
-            StrikeFeel = new DaggerfallStrikeFeel(_tuning.Attacks.Strike, _camera, () => _engine.GameplayTime.Read().Rate);
+            StrikeFeel = new DaggerfallStrikeFeel(_tuning.Attacks, _camera, assembled.PlayerControl, () => _engine.GameplayTime.Read().Rate,
+                () => (_combat!.PlayerWeaponSkill(), _combat.PlayerWeaponTemplate()), () => _guard.Raised,
+                actor => actors.TryGet(actor, out ActorState stood) ? stood.Pose.Position.ToVector() : null, () => _controls!.Settings.CameraMotion);
             _notice = new DaggerfallStationedNotice(_tuning.Notice, (from, direction, most) =>
                 _spatial.CastRay(from, direction, most, _exterior.CharacterEnvironment(assembled.PlayerControl.Motion)) is { Present: true } wall
                     ? wall.StartSolid ? 0F : (float)wall.Distance : most);                    // Actors: which way open floor runs, through Scene's collision

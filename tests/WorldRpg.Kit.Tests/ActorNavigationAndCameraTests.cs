@@ -455,20 +455,31 @@ public sealed class ActorNavigationAndCameraTests
     }
 
     [Fact]
-    public void Camera_punch_turns_the_view_without_moving_the_aim_and_settles_back()
+    public void Camera_lean_turns_and_rolls_the_view_without_moving_the_aim()
     {
         CameraDouble camera = CameraDouble.Create();
         PlayerControlState player = new(new WorldPoint(1f, 2f, 3f), 0f, 0f);
         using FirstPersonCameraSystem system = new(camera.Service, player, new FirstPersonCameraTuning(1.5f, 75d, .1d, 100d));
 
-        system.Punch(-2d, 1d);
+        system.Lean = new ViewLean(-2d, 1d, 0d);
         system.Update(player);
         Assert.Equal((-2d, 1d), (camera.LastDescriptor.Pose.PitchDegrees, camera.LastDescriptor.Pose.YawDegrees));
         Assert.Equal((0f, 0f), (player.PitchRadians, player.YawRadians));
 
-        system.SettlePunch(10d, 14d);
+        Assert.Equal(CameraBasisMode.Derived, camera.LastDescriptor.BasisMode);
+
+        // Tipped a quarter turn clockwise, the view's up points right and its forward stays put.
+        system.Lean = new ViewLean(0d, 0d, 90d);
         system.Update(player);
-        Assert.Equal(0d, camera.LastDescriptor.Pose.PitchDegrees, 6);
+        Assert.Equal(CameraBasisMode.Explicit, camera.LastDescriptor.BasisMode);
+        Assert.True(Vector3.Distance(-Vector3.UnitZ, camera.LastDescriptor.Basis.Forward) < 1e-5f);
+        Assert.True(Vector3.Distance(Vector3.UnitX, camera.LastDescriptor.Basis.Up) < 1e-5f);
+        Assert.True(Vector3.Distance(-Vector3.UnitY, camera.LastDescriptor.Basis.Right) < 1e-5f);
+        Assert.Equal((0f, 0f), (player.PitchRadians, player.YawRadians));
+
+        system.Lean = default;
+        system.Update(player);
+        Assert.Equal((CameraBasisMode.Derived, 0d), (camera.LastDescriptor.BasisMode, camera.LastDescriptor.Pose.PitchDegrees));
     }
 
     [Fact]

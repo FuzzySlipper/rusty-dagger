@@ -410,6 +410,7 @@ public sealed class DaggerfallUiActionTests
         [DaggerfallUiActionKind.InputClaimed] = "\"item\":\"attack\",\"key\":\"developer tools\"",
         [DaggerfallUiActionKind.ControlsExteriorExtrude] = "\"enabled\":false",
         [DaggerfallUiActionKind.ControlsModesty] = "\"enabled\":true",
+        [DaggerfallUiActionKind.ControlsCameraMotion] = "\"scale\":0.5",
         [DaggerfallUiActionKind.ExpeditionSide] = "\"mode\":\"defend\"",
         [DaggerfallUiActionKind.RetainerGive] = "\"revision\":\"1\",\"item\":\"stack:gold-piece\",\"amount\":5",
         [DaggerfallUiActionKind.RetainerTake] = "\"revision\":\"1\",\"item\":\"unique:1002\"",

@@ -39,8 +39,6 @@ public sealed class FirstPersonCameraSystem : IDisposable
     private readonly FirstPersonCameraTuning _tuning;
     private double _farPlane;
     private bool _disposed;
-    private double _punchPitchDegrees;
-    private double _punchYawDegrees;
 
     public FirstPersonCameraSystem(
         ICameraViewService cameraView,
@@ -89,20 +87,8 @@ public sealed class FirstPersonCameraSystem : IDisposable
         if (!_disposed) _cameraView.SetActiveCamera(_camera);
     }
 
-    /// <summary>Knocks the view by these angles, on top of the look. The player's aim never moves.</summary>
-    public void Punch(double pitchDegrees, double yawDegrees)
-    {
-        _punchPitchDegrees += pitchDegrees;
-        _punchYawDegrees += yawDegrees;
-    }
-
-    /// <summary>Lets a punch ease back at <paramref name="ratePerSecond"/>, over admitted time.</summary>
-    public void SettlePunch(double seconds, double ratePerSecond)
-    {
-        double remaining = Math.Exp(-ratePerSecond * seconds);
-        _punchPitchDegrees *= remaining;
-        _punchYawDegrees *= remaining;
-    }
+    /// <summary>How far the drawn view leans off the look from the next update on. The player's aim never moves.</summary>
+    public ViewLean Lean { get; set; }
 
     /// <summary>The derived eye point submitted to the Engine camera descriptor.</summary>
     public WorldPoint Viewpoint => ViewpointFor(_player);
@@ -131,13 +117,16 @@ public sealed class FirstPersonCameraSystem : IDisposable
     private CameraDescriptor Descriptor(PlayerControlState player, float eyeHeightOffset = 0f)
     {
         WorldPoint viewpoint = ViewpointFor(player, eyeHeightOffset);
+        CameraPose pose = new(
+            viewpoint.ToVector(),
+            player.PitchRadians * RadiansToDegrees + Lean.PitchDegrees,
+            player.YawRadians * RadiansToDegrees + Lean.YawDegrees);
+        // A pose has no roll of its own, so a rolled view states its axes.
+        bool rolled = Lean.RollDegrees != 0d;
         return new CameraDescriptor(
-            new CameraPose(
-                viewpoint.ToVector(),
-                player.PitchRadians * RadiansToDegrees + _punchPitchDegrees,
-                player.YawRadians * RadiansToDegrees + _punchYawDegrees),
-            CameraBasisMode.Derived,
-            default,
+            pose,
+            rolled ? CameraBasisMode.Explicit : CameraBasisMode.Derived,
+            rolled ? Rolled(pose, Lean.RollDegrees) : default,
             new CameraProjection(
                 CameraProjectionKind.Perspective,
                 _tuning.FieldOfViewYDegrees,
@@ -145,6 +134,17 @@ public sealed class FirstPersonCameraSystem : IDisposable
                 _tuning.NearPlane,
                 _farPlane),
             FullViewport);
+    }
+
+    private static CameraBasis Rolled(CameraPose pose, double rollDegrees)
+    {
+        (float sinYaw, float cosYaw) = MathF.SinCos(float.DegreesToRadians((float)pose.YawDegrees));
+        (float sinPitch, float cosPitch) = MathF.SinCos(float.DegreesToRadians((float)pose.PitchDegrees));
+        (float sinRoll, float cosRoll) = MathF.SinCos(float.DegreesToRadians((float)rollDegrees));
+        Vector3 forward = new(sinYaw * cosPitch, sinPitch, -cosYaw * cosPitch);
+        Vector3 right = new(cosYaw, 0f, sinYaw);
+        Vector3 up = Vector3.Cross(right, forward);
+        return new CameraBasis(forward, right * cosRoll - up * sinRoll, up * cosRoll + right * sinRoll);
     }
 
     private WorldPoint ViewpointFor(PlayerControlState player, float eyeHeightOffset = 0f)
