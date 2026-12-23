@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Run a commit's heavy checks on the build workers through the router (`den-tool build run`), from den-agents.
 
-    scripts/route.py ruleset [REF]           the ruleset suite in parts, one worker each, joined into one result
-    scripts/route.py ruleset --whole [REF]   the ruleset suite on one worker
+    scripts/route.py ruleset [REF]           the ruleset suite in parts, one after another, joined into one result
+    scripts/route.py ruleset --whole [REF]   the ruleset suite unsplit
     scripts/route.py import-suite [REF]      the import suite
     scripts/route.py verify [REF]            scripts/verify.sh --import --play
     scripts/route.py data [REF]              imports the commit on a worker and publishes its data to the store under its
@@ -16,7 +16,7 @@ REF defaults to HEAD and may be any commit in den-agents' repository, pushed or 
 in it. The lanes are scripts/lane.sh; the router's config (--config, DEN_BUILD_CONFIG_PATH, else the installed one)
 names them. The test lanes take the data of the commit's importer revision from the store and refuse when it has
 none: route `data` for that commit first. It first says what each worker is doing. The router prefers quiet workers.
-A part waits until a worker frees (--wait MINUTES gives up). A long lane (verify, --whole, import-suite) leaves
+A run holds one worker at a time: each part waits until a worker frees (--wait MINUTES gives up). A long lane (verify, --whole, import-suite) leaves
 the last worker the router can use to split runs unless --take-last. Long lanes wait for each other's admission so they leave
 it too. `data` is not a long lane: the commit's suites wait on it. Stopping the command stops
 its lanes. Each lane's log is written under local/build/route/, and the command exits 0 only when every part passed.
@@ -32,7 +32,7 @@ crew board rusty-dagger, naming the first commit that failed and the last that p
 time: another that finds it does nothing. Each round's states (waiting, running, passed, failed, did not start and
 why, superseded) are lines in the shared checkout's local/build/route/main-rounds.jsonl, which main-status reads.
 """
-import argparse, datetime, fcntl, json, os, pathlib, queue, re, signal, subprocess, sys, threading, time
+import argparse, datetime, fcntl, json, os, pathlib, queue, re, signal, subprocess, sys, time
 
 REPO = 'rusty-dagger'
 # The den-tool runs in flight; stopping this command stops them, and den-tool then stops the lane on its worker.
@@ -131,8 +131,8 @@ def route(lane, commit, options, run):
     if not hosts:
         sys.exit(f'route: {options.config} enables no worker {options.host}')
     # One long lane (verify, the whole ruleset suite, import-suite) never takes the last free worker, so that a split
-    # run, eleven minutes on three workers, can always start; --take-last allows it. The commit's suites wait on the
-    # data lane, so it takes the last free worker too.
+    # run, whose parts are about ten minutes each, can always start; --take-last allows it. The commit's suites wait on
+    # the data lane, so it takes the last free worker too.
     long = parts == [lane] and lane != 'data' and not re.fullmatch(r'ruleset-\d+', lane)
 
     print(f'route: {", ".join(parts)} at {commit} over {", ".join(hosts)}; logs in {run}', flush=True)
@@ -144,7 +144,7 @@ def route(lane, commit, options, run):
     pending = queue.Queue()
     for part in parts:
         pending.put(part)
-    results, lock = {}, threading.Lock()
+    results = {}
     began = time.monotonic()
     checkout = re.compile(rf'^den-build: /.* at {commit}$', re.MULTILINE)
 
@@ -169,13 +169,11 @@ def route(lane, commit, options, run):
                 children.discard(child)
         return code, log.read_text(errors='replace')
 
-    def worker():
+    # The parts run one after another, so that a run never holds more than one worker.
+    def work():
         waited_since, said = None, None
-        while len(results) < len(parts):
-            try:
-                part = pending.get(timeout=1)
-            except queue.Empty:
-                continue
+        while not pending.empty():
+            part = pending.get()
             log = run / f'{part}.log'
             start, reason, gate = time.monotonic(), None, None
             try:
@@ -190,10 +188,9 @@ def route(lane, commit, options, run):
                     if not started:
                         reason = text.strip().splitlines()[-1] if text.strip() else f'exit {code}'
             except Exception as error:
-                # Record a result for the part this dispatcher took from the queue.
-                with lock:
-                    results[part] = ('worker unknown', 1, 0.0, log, f'lane: route.py stopped: {error!r}')
-                raise
+                # A result for this part, so that the others still run and the report is still sent.
+                results[part] = ('worker unknown', 1, 0.0, log, f'lane: route.py stopped: {error!r}')
+                continue
             finally:
                 if gate:
                     gate.close()
@@ -201,12 +198,10 @@ def route(lane, commit, options, run):
                 pending.put(part)
                 waited_since = waited_since or time.monotonic()
                 if options.wait is not None and time.monotonic() - waited_since >= options.wait * 60:
-                    with lock:
-                        print(f'route: {part} gave up waiting: {reason}', flush=True)
+                    print(f'route: {part} gave up waiting: {reason}', flush=True)
                     return
                 if reason != said:
-                    with lock:
-                        print(f'route: {part} is waiting ({reason}); trying again', flush=True)
+                    print(f'route: {part} is waiting ({reason}); trying again', flush=True)
                 # Split runs get the first chance at a freed worker.
                 time.sleep(60 if long else 20)
                 continue
@@ -215,16 +210,10 @@ def route(lane, commit, options, run):
             host = selected[-1] if selected else options.host or 'worker unknown'
             minutes = (time.monotonic() - start) / 60
             waited_since, said = None, None
-            with lock:
-                results[part] = (host, code, minutes, log, text)
-                print(f'route: {part} {"passed" if code == 0 else "FAILED"} on {host} in {minutes:.1f} min: {log}',
-                      flush=True)
+            results[part] = (host, code, minutes, log, text)
+            print(f'route: {part} {"passed" if code == 0 else "FAILED"} on {host} in {minutes:.1f} min: {log}', flush=True)
 
-    threads = [threading.Thread(target=worker, daemon=True) for _ in range(min(len(parts), len(hosts)))]
-    for thread in threads:
-        thread.start()
-    for thread in threads:
-        thread.join()
+    work()
 
     failed, report, partitions = False, [], set()
     for part in parts:

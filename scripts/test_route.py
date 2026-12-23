@@ -146,6 +146,31 @@ class AdmissionTest(unittest.TestCase):
         self.send(workers, 'ruleset', host='den-m5', wait=None)
         self.assertEqual(sorted(workers.started), [('ruleset-1', 'den-m5'), ('ruleset-2', 'den-m5'), ('ruleset-3', 'den-m5')])
 
+    def test_a_split_run_holds_one_worker_at_a_time(self):
+        workers, most = Workers(), []
+        launch = workers.launch
+
+        def counted(argv, output):
+            job = launch(argv, output)
+            most.append(len(workers.state()['work']))
+            return job
+        workers.launch = counted
+        self.assertTrue(self.send(workers, 'ruleset', wait=None))
+        self.assertEqual([lane for lane, _ in workers.started], ['ruleset-1', 'ruleset-2', 'ruleset-3'])
+        self.assertEqual(most, [1, 1, 1])
+
+    def test_a_part_that_breaks_the_dispatcher_fails_and_the_others_still_run(self):
+        workers = Workers()
+        launch = workers.launch
+
+        def broken_first(argv, output):
+            if 'ruleset-1' in argv:
+                raise OSError('no den-tool')
+            return launch(argv, output)
+        workers.launch = broken_first
+        self.assertFalse(self.send(workers, 'ruleset', wait=None))
+        self.assertEqual([lane for lane, _ in workers.started], ['ruleset-2', 'ruleset-3'])
+
     def test_unpinned_data_uses_the_router_order_with_comfy_as_a_fallback(self):
         hosts = [{key: value for key, value in host.items() if key != 'max_gpu_percent'} for host in HOSTS]
         config = json.loads(self.config.read_text())

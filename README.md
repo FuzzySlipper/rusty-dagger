@@ -351,7 +351,7 @@ den-agents, for a commit (`HEAD` by default, pushed or not; uncommitted changes
 are not in it):
 
 ```bash
-scripts/route.py ruleset --notify ADDRESS --task N   # the ruleset suite in parts across the workers
+scripts/route.py ruleset --notify ADDRESS --task N   # the ruleset suite in parts, one worker at a time
 scripts/route.py import-suite                        # the import suite, waiting for it; `verify` is verify.sh --import --play
 ```
 
