@@ -1,0 +1,33 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "fpp_sns_blockshieldstop",
+ "name": "FPP_sns_BlockShieldStop",
+ "heldItem": "120",
+ "description": "Shield brought across the body, the weapon cocked beside it: let down",
+ "fps": 60,
+ "duration": 0.35,
+ "loop": false,
+ "stance": "relaxed",
+ "layers": [
+  {
+   "weaponIk": "R",
+   "curve": "eased",
+   "mode": "set",
+   "leadWith": "cuttingEdge",
+   "elbowDrop": 0.5,
+   "label": "Shield brought across the body, the weapon cocked beside it",
+   "keys": [
+    {"t": 0, "pos": [37.0, -25.0, 0.46], "aim": [10, 60], "edgeDir": [-0.4, 0, 0.9], "forearm": [0.3, -0.75, -0.6], "ease": "inOut"},
+    {"t": 0.35, "idle": true, "ease": "inOut"}
+   ]
+  }
+ ],
+ "shield": {
+  "item": 110,
+  "keys": [
+   {"t": 0, "at": [-0.2, -0.13, 0.38], "face": [0.12, 0.05, 1], "top": [0.1, 1, -0.05], "forearm": [-0.4, -0.75, -0.5], "ease": "inOut"},
+   {"t": 0.35, "at": [-0.3, -0.42, 0.36], "face": [-0.1, 0.1, 1], "top": [0.1, 1, 0], "forearm": [-0.4, -0.75, -0.5], "ease": "inOut"}
+  ]
+ }
+}

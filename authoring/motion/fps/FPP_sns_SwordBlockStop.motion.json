@@ -1,0 +1,26 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "fpp_sns_swordblockstop",
+ "name": "FPP_sns_SwordBlockStop",
+ "heldItem": "120",
+ "description": "One-handed parry, the blade set across the body: let down",
+ "fps": 60,
+ "duration": 0.35,
+ "loop": false,
+ "stance": "relaxed",
+ "layers": [
+  {
+   "weaponIk": "R",
+   "curve": "eased",
+   "mode": "set",
+   "leadWith": "cuttingEdge",
+   "elbowDrop": 0.5,
+   "label": "One-handed parry, the blade set across the body",
+   "keys": [
+    {"t": 0, "pos": [27.0, -17.0, 0.4], "aim": [-74, 24], "edgeDir": [0.2, 0.8, 0.6], "forearm": [0.5, -0.75, -0.45], "ease": "inOut"},
+    {"t": 0.35, "idle": true, "ease": "inOut"}
+   ]
+  }
+ ]
+}

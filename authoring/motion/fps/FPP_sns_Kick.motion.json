@@ -1,0 +1,45 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "fpp_sns_kick",
+ "name": "FPP_sns_Kick",
+ "heldItem": "120",
+ "description": "Front kick, driven straight up the middle and left out there, the weapon swung aside",
+ "fps": 60,
+ "duration": 0.77,
+ "loop": false,
+ "stance": "relaxed",
+ "marks": {
+  "start": 0,
+  "strike": 0.25,
+  "recover": 0.37,
+  "end": 0.77
+ },
+ "layers": [
+  {
+   "weaponIk": "R",
+   "curve": "eased",
+   "mode": "set",
+   "leadWith": "cuttingEdge",
+   "elbowDrop": 0.5,
+   "label": "Front kick, driven straight up the middle and left out there, the weapon swung aside",
+   "keys": [
+    {"t": 0, "idle": true, "ease": "inOut"},
+    {"t": 0.2, "pos": [43, -27, 0.46], "aim": [20, 54], "edgeDir": [-0.4, 0, 0.9], "forearm": [0.3, -0.7, -0.65], "ease": "out"},
+    {"t": 0.47, "pos": [44, -28, 0.46], "aim": [23, 52], "edgeDir": [-0.4, 0, 0.9], "forearm": [0.3, -0.7, -0.65], "ease": "inOut"},
+    {"t": 0.77, "idle": true, "ease": "inOut"}
+   ]
+  }
+ ],
+ "leg": {
+  "keys": [
+   {"t": 0, "idle": true, "ease": "inOut"},
+   {"t": 0.13, "hip": [0.09, -0.5, 0.02], "foot": [0.07, -0.52, 0.4], "ankle": -5, "ease": "in"},
+   {"t": 0.25, "hip": [0.11, -0.52, 0.08], "foot": [0.05, -0.09, 0.78], "ankle": -8, "ease": "in"},
+   {"t": 0.3, "hip": [0.11, -0.51, 0.1], "foot": [0.045, -0.07, 0.81], "ankle": -4, "ease": "out"},
+   {"t": 0.47, "hip": [0.11, -0.52, 0.08], "foot": [0.05, -0.1, 0.78], "ankle": -6, "ease": "inOut"},
+   {"t": 0.6, "hip": [0.09, -0.5, 0.02], "foot": [0.07, -0.52, 0.42], "ankle": -5, "ease": "inOut"},
+   {"t": 0.77, "idle": true, "ease": "out"}
+  ]
+ }
+}

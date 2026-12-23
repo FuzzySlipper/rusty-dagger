@@ -178,3 +178,40 @@ def resized(source, out, size, about):
         image["bufferView"] = builder.view(blob[start:start + view["byteLength"]])
     doc["bufferViews"], doc["accessors"] = builder.views, builder.accessors
     write(out, doc, builder.blob)
+
+
+def carrying(source, out, model, joint, at, turn, size):
+    """Writes a GLB whose joint carries another GLB's meshes, as the game seats a shield on a hand."""
+    doc, blob = read(source)
+    other, data = read(model)
+    builder = Builder()
+    builder.blob, builder.views, builder.accessors = bytearray(blob), doc["bufferViews"], doc["accessors"]
+    lists = {k: len(doc.setdefault(k, [])) for k in ("samplers", "images", "textures", "materials", "meshes", "nodes")}
+    for image in other.get("images", []):
+        view = other["bufferViews"][image["bufferView"]]
+        start = view.get("byteOffset", 0)
+        doc["images"].append({**image, "bufferView": builder.view(data[start:start + view["byteLength"]])})
+    doc["samplers"] += other.get("samplers", [])
+    doc["textures"] += [{k: v + lists[{"source": "images", "sampler": "samplers"}[k]] for k, v in t.items() if k in ("source", "sampler")} for t in other.get("textures", [])]
+    for material in other.get("materials", []):
+        for holder in (material, material.get("pbrMetallicRoughness", {})):
+            for key, value in holder.items():
+                if key.endswith("Texture"):
+                    value["index"] += lists["textures"]
+        doc["materials"].append(material)
+    copied = {}
+
+    def copy(index):
+        if index not in copied:
+            copied[index] = builder.add(values(other, data, index), other["accessors"][index]["type"], bounds="min" in other["accessors"][index])
+        return copied[index]
+
+    for mesh in other["meshes"]:
+        doc["meshes"].append({"primitives": [{"attributes": {k: copy(v) for k, v in p["attributes"].items()}, "indices": copy(p["indices"]),
+                                              **({"material": p["material"] + lists["materials"]} if "material" in p else {})} for p in mesh["primitives"]]})
+    seat = {"name": "carried", "translation": list(at), "rotation": quaternion_of(turn).tolist(), "scale": [size] * 3,
+            "children": list(range(lists["nodes"] + 1, lists["nodes"] + 1 + len(other["meshes"])))}
+    doc["nodes"] += [seat, *({"mesh": lists["meshes"] + i} for i in range(len(other["meshes"])))]
+    hand = next(n for n in doc["nodes"] if n.get("name") == joint)
+    hand["children"] = [*hand.get("children", []), lists["nodes"]]
+    write(out, {k: v for k, v in doc.items() if v != []}, builder.blob)

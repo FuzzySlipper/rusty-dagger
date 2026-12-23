@@ -1,0 +1,39 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "fpp_sns_blockshieldidle",
+ "name": "FPP_sns_BlockShieldIdle",
+ "heldItem": "120",
+ "description": "Shield brought across the body, the weapon cocked beside it: held, breathing",
+ "fps": 60,
+ "duration": 4.6,
+ "loop": true,
+ "stance": "relaxed",
+ "layers": [
+  {
+   "weaponIk": "R",
+   "curve": "eased",
+   "mode": "set",
+   "leadWith": "cuttingEdge",
+   "elbowDrop": 0.5,
+   "label": "Shield brought across the body, the weapon cocked beside it",
+   "keys": [
+    {"t": 0, "pos": [37.0, -25.0, 0.46], "aim": [10, 60], "edgeDir": [-0.4, 0, 0.9], "forearm": [0.3, -0.75, -0.6], "ease": "inOut"},
+    {"t": 1.29, "pos": [37.3, -24.6, 0.46], "aim": [11, 61], "edgeDir": [-0.4, 0, 0.9], "forearm": [0.3, -0.75, -0.6], "ease": "inOut"},
+    {"t": 2.76, "pos": [36.76, -25.32, 0.46], "aim": [9.2, 59.2], "edgeDir": [-0.4, 0, 0.9], "forearm": [0.3, -0.75, -0.6], "ease": "inOut"},
+    {"t": 3.77, "pos": [37.12, -24.84, 0.46], "aim": [10.4, 60.4], "edgeDir": [-0.4, 0, 0.9], "forearm": [0.3, -0.75, -0.6], "ease": "inOut"},
+    {"t": 4.6, "pos": [37.0, -25.0, 0.46], "aim": [10, 60], "edgeDir": [-0.4, 0, 0.9], "forearm": [0.3, -0.75, -0.6], "ease": "inOut"}
+   ]
+  }
+ ],
+ "shield": {
+  "item": 110,
+  "keys": [
+   {"t": 0, "at": [-0.2, -0.13, 0.38], "face": [0.12, 0.05, 1], "top": [0.1, 1, -0.05], "forearm": [-0.4, -0.75, -0.5], "ease": "inOut"},
+   {"t": 1.29, "at": [-0.2, -0.126, 0.38], "face": [0.12, 0.05, 1], "top": [0.1, 1, -0.05], "forearm": [-0.4, -0.75, -0.5], "ease": "inOut"},
+   {"t": 2.76, "at": [-0.2, -0.1332, 0.38], "face": [0.12, 0.05, 1], "top": [0.1, 1, -0.05], "forearm": [-0.4, -0.75, -0.5], "ease": "inOut"},
+   {"t": 3.77, "at": [-0.2, -0.12840000000000001, 0.38], "face": [0.12, 0.05, 1], "top": [0.1, 1, -0.05], "forearm": [-0.4, -0.75, -0.5], "ease": "inOut"},
+   {"t": 4.6, "at": [-0.2, -0.13, 0.38], "face": [0.12, 0.05, 1], "top": [0.1, 1, -0.05], "forearm": [-0.4, -0.75, -0.5], "ease": "inOut"}
+  ]
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "fpp_dag_kick",
+ "name": "FPP_Dag_Kick",
+ "heldItem": "113",
+ "description": "Front kick, driven straight up the middle and left out there, the weapon swung aside",
+ "fps": 60,
+ "duration": 0.77,
+ "loop": false,
+ "stance": "relaxed",
+ "marks": {
+  "start": 0,
+  "strike": 0.25,
+  "recover": 0.37,
+  "end": 0.77
+ },
+ "layers": [
+  {
+   "weaponIk": "R",
+   "curve": "eased",
+   "mode": "set",
+   "leadWith": "cuttingEdge",
+   "elbowDrop": 0.5,
+   "label": "Front kick, driven straight up the middle and left out there, the weapon swung aside",
+   "keys": [
+    {"t": 0, "idle": true, "ease": "inOut"},
+    {"t": 0.2, "pos": [48, -12, 0.3], "aim": [-14, -26], "edgeDir": [-0.25, 0.9, 0.3], "forearm": [0.35, -0.9, -0.3], "ease": "out"},
+    {"t": 0.47, "pos": [49, -13, 0.3], "aim": [-13, -27], "edgeDir": [-0.25, 0.9, 0.3], "forearm": [0.35, -0.9, -0.3], "ease": "inOut"},
+    {"t": 0.77, "idle": true, "ease": "inOut"}
+   ]
+  }
+ ],
+ "leg": {
+  "from": "FPP_sns_Kick"
+ }
+}

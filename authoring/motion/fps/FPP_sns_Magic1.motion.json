@@ -1,0 +1,45 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "fpp_sns_magic1",
+ "name": "FPP_sns_Magic1",
+ "heldItem": "120",
+ "description": "The left hand gathers the spell, then throws it off an open palm",
+ "fps": 60,
+ "duration": 0.62,
+ "loop": false,
+ "stance": "relaxed",
+ "marks": {
+  "start": 0,
+  "strike": 0.3,
+  "recover": 0.32,
+  "end": 0.62
+ },
+ "layers": [
+  {
+   "weaponIk": "R",
+   "curve": "eased",
+   "mode": "set",
+   "leadWith": "cuttingEdge",
+   "elbowDrop": 0.5,
+   "label": "The left hand gathers the spell, then throws it off an open palm",
+   "keys": [
+    {"t": 0, "idle": true, "ease": "inOut"},
+    {"t": 0.21, "pos": [37, -33, 0.46], "aim": [-4, 54], "edgeDir": [-0.5, 0, 0.85], "forearm": [0.25, -0.6, -0.76], "ease": "inOut"},
+    {"t": 0.3, "pos": [38, -35, 0.44], "aim": [0, 50], "edgeDir": [-0.5, 0, 0.85], "forearm": [0.25, -0.6, -0.76], "ease": "in"},
+    {"t": 0.45, "pos": [37.6, -34.6, 0.44], "aim": [-1, 50], "edgeDir": [-0.5, 0, 0.85], "forearm": [0.25, -0.6, -0.76], "ease": "inOut"},
+    {"t": 0.62, "idle": true, "ease": "inOut"}
+   ]
+  }
+ ],
+ "offHand": {
+  "keys": [
+   {"t": 0, "idle": true, "ease": "inOut"},
+   {"t": 0.12, "at": [-0.19, -0.2, 0.3], "fingers": [0.45, 0.3, 0.85], "palm": [0.15, 1, -0.25], "forearm": [-0.35, -0.65, -0.68], "curl": 0.4, "ease": "out"},
+   {"t": 0.21, "at": [-0.18, -0.18, 0.26], "fingers": [0.35, 0.55, 0.75], "palm": [0.15, 0.8, 0.3], "forearm": [-0.35, -0.65, -0.68], "curl": 0.45, "ease": "inOut"},
+   {"t": 0.3, "at": [-0.08, -0.08, 0.48], "fingers": [0.12, 0.95, 0.12], "palm": [0.08, -0.1, 1], "forearm": [-0.35, -0.6, -0.72], "curl": 0.15, "ease": "in"},
+   {"t": 0.45, "at": [-0.085, -0.09, 0.47], "fingers": [0.14, 0.93, 0.16], "palm": [0.08, -0.1, 1], "forearm": [-0.35, -0.6, -0.72], "curl": 0.2, "ease": "out"},
+   {"t": 0.62, "idle": true, "ease": "inOut"}
+  ]
+ }
+}

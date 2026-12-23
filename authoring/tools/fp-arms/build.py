@@ -798,8 +798,13 @@ def guard_stems(guard):
     return [guard[part]["clip"] for part in ("raise", "hold", "lower")] if guard else []
 
 
-stems = [rig_clip, *guard_stems(shield["guard"]), *(stem for family in families.values() for stem in (
-    family["idle"]["clip"], family["powerHold"]["clip"], *guard_stems(family.get("guard")), *(clip["clip"] for clip in family["strikes"].values())))]
+def bought(stem):
+    """Whether the pack has a clip, or it is made here. The rest are the lab's alone (lab.py), and lab.py refuses a build that lacks one."""
+    return stem in BOW_CLIPS or stem == RIDE_CLIP or any(sources.rglob(f"{stem.removesuffix(MIRRORED)}.fbx"))
+
+
+stems = [stem for stem in [rig_clip, *guard_stems(shield["guard"]), *(stem for family in families.values() for stem in (
+    family["idle"]["clip"], family["powerHold"]["clip"], *guard_stems(family.get("guard")), *(clip["clip"] for clip in family["strikes"].values())))] if bought(stem)]
 rig = pack_rig()
 # Each clip's frames, by its stem: every bone's pose against its rest.
 baked = {}
@@ -807,7 +812,7 @@ samples = {stem: bake(rig, stem) for stem in dict.fromkeys(stems) if stem not in
 samples |= {stem: bow_clip(rig, samples[rig_clip][0], stem) for stem in stems if stem in BOW_CLIPS}
 samples[RIDE_CLIP] = ride_clip(rig, samples[rig_clip][0], RIDE_CLIP)
 for guard in (shield["guard"], *(family.get("guard") for family in families.values())):
-    if guard and mend(rig, guard["hold"]["clip"], guard["raise"]["clip"]):
+    if guard and guard["hold"]["clip"] in samples and mend(rig, guard["hold"]["clip"], guard["raise"]["clip"]):
         print("mended", guard["hold"]["clip"])
 write_clips(rig, out / "clips.glb")
 
@@ -821,6 +826,8 @@ for name, family in families.items():
     look = axes @ LOOK_IN_BONE
     strikes = {}
     for action, clip in family["strikes"].items():
+        if clip["clip"] not in samples:
+            continue
         # A cast is the left hand's, and a punch its fist's: the hit is the hand thrown forward, not a blade.
         cast = action == "cast"
         fist = "hand_l" if cast or clip["clip"].endswith(MIRRORED) else "hand_r" if family.get("class") == "hand-to-hand" else None
@@ -845,6 +852,6 @@ raised = samples[shield["guard"]["hold"]["clip"]][0]
 carried = raised["hand_l"].inverted() @ raised["weapon_l"]
 measure["shieldSeat"] = {"at": rounded(carried.translation), "turn": rounded(carried.to_euler("XYZ"))}
 measure["guardSeconds"] = {stem: round((len(samples[stem]) - 1) / 60, 4) for stem in dict.fromkeys(
-    [*guard_stems(shield["guard"]), *(stem for family in families.values() for stem in guard_stems(family.get("guard")))])}
+    [*guard_stems(shield["guard"]), *(stem for family in families.values() for stem in guard_stems(family.get("guard")))]) if stem in samples}
 (out / "measure.json").write_text(json.dumps(measure, indent=1))
 print("BUILT", out)

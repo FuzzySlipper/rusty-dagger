@@ -1,0 +1,28 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "fpp_halb_blockstart",
+ "name": "FPP_Halb_BlockStart",
+ "heldItem": "115",
+ "description": "Staff held out across the body in both hands: brought up",
+ "fps": 60,
+ "duration": 0.3,
+ "loop": false,
+ "stance": "relaxed",
+ "layers": [
+  {
+   "weaponIk": "R",
+   "curve": "eased",
+   "mode": "set",
+   "leadWith": "cuttingEdge",
+   "elbowDrop": 0.5,
+   "lockOffHand": true,
+   "label": "Staff held out across the body in both hands",
+   "keys": [
+    {"t": 0, "idle": true, "ease": "inOut"},
+    {"t": 0.2, "pos": [24, -10, 0.53], "aim": [82, 17], "edgeDir": [0, 0.25, 1], "forearm": [0.4, -0.75, -0.5], "offForearm": [-0.3, -0.75, -0.55], "ease": "out"},
+    {"t": 0.3, "pos": [24.0, -13.0, 0.5], "aim": [82, 16], "edgeDir": [0, 0.25, 1], "forearm": [0.4, -0.75, -0.5], "offForearm": [-0.3, -0.75, -0.55], "ease": "inOut"}
+   ]
+  }
+ ]
+}

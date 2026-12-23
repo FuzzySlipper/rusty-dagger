@@ -1,0 +1,30 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "unarmed_cast",
+ "name": "Unarmed_Cast",
+ "family": "unarmed",
+ "description": "The left hand gathers the spell, then throws it off an open palm",
+ "fps": 60,
+ "duration": 0.62,
+ "loop": false,
+ "stance": "relaxed",
+ "marks": {
+  "start": 0,
+  "strike": 0.3,
+  "recover": 0.32,
+  "end": 0.62
+ },
+ "layers": [],
+ "offHand": {
+  "from": "FPP_sns_Magic1"
+ },
+ "mainHand": {
+  "keys": [
+   {"t": 0, "idle": true, "ease": "inOut"},
+   {"t": 0.21, "at": [0.3, -0.27, 0.32], "fingers": [-0.3, 0.7, 0.65], "palm": [-0.9, -0.1, -0.4], "forearm": [0.35, -0.75, -0.55], "curl": [2, 1.45, 1.45, 1.4, 1.4], "ease": "inOut"},
+   {"t": 0.45, "at": [0.31, -0.28, 0.31], "fingers": [-0.3, 0.7, 0.65], "palm": [-0.9, -0.1, -0.4], "forearm": [0.35, -0.75, -0.55], "curl": [2, 1.45, 1.45, 1.4, 1.4], "ease": "inOut"},
+   {"t": 0.62, "idle": true, "ease": "inOut"}
+  ]
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "unarmed_guardraise",
+ "name": "Unarmed_GuardRaise",
+ "family": "unarmed",
+ "description": "Bare fists drawn up in front, forearms covering: brought up",
+ "fps": 60,
+ "duration": 0.3,
+ "loop": false,
+ "stance": "relaxed",
+ "layers": [],
+ "mainHand": {
+  "keys": [
+   {"t": 0, "idle": true, "ease": "inOut"},
+   {"t": 0.3, "at": [0.12, -0.15, 0.28], "fingers": [-0.3, 0.75, 0.6], "palm": [-0.85, -0.1, -0.45], "forearm": [0.35, -0.85, -0.4], "curl": [2, 1.45, 1.45, 1.4, 1.4], "ease": "out"}
+  ]
+ },
+ "offHand": {
+  "keys": [
+   {"t": 0, "idle": true, "ease": "inOut"},
+   {"t": 0.3, "at": [-0.1, -0.11, 0.33], "fingers": [0.3, 0.75, 0.6], "palm": [0.85, -0.1, -0.45], "forearm": [-0.35, -0.85, -0.4], "curl": [2, 1.45, 1.45, 1.4, 1.4], "ease": "out"}
+  ]
+ }
+}

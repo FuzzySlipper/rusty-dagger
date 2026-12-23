@@ -1,0 +1,22 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "reins_cast",
+ "name": "Reins_Cast",
+ "family": "reins",
+ "description": "The left hand gathers the spell, then throws it off an open palm",
+ "fps": 60,
+ "duration": 0.62,
+ "loop": false,
+ "stance": "relaxed",
+ "marks": {
+  "start": 0,
+  "strike": 0.3,
+  "recover": 0.32,
+  "end": 0.62
+ },
+ "layers": [],
+ "offHand": {
+  "from": "FPP_sns_Magic1"
+ }
+}

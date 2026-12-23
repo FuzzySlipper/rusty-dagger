@@ -11,7 +11,9 @@ What it holds to:
   - a weapon with a guard is held up against it, as a sword is, not down by its pommel;
   - no clip made in the lab bends a wrist past its range (the definition's `rig.wrist`), or the game would turn the hand
     back, weapon and all, and draw another swing than the one that was made;
-  - a clip starts where the idle leaves the hands, and a held guard starts where raising it ends;
+  - a clip starts where the idle leaves the hands, and a held guard starts where raising it ends and is let down from there;
+  - a kick lands with the foot straight and stays out, a spell leaves an open palm facing ahead, and no clip of ours shows
+    where an arm or leg is cut off;
   - nothing Git tracks holds the bought art or anything drawn from it.
 
 `KNOWN` lists faults in the bought clips that are waiting to be redone. A fault there is reported and does not fail; one
@@ -40,7 +42,10 @@ BENT = 3  # Degrees the Engine may turn a hand back.
 HANDOVER = .06  # Metres a hand may be from the idle when a strike starts: the game blends over a tenth of a second.
 FRESH = ("arms.py", "build.py", "paint.py", "glb.py", "build.sh")
 # (check, clip): bought clips known to be wrong, waiting for a redo in the lab.
-KNOWN = {("guard", "FPP_Dag_BlockLoop"): "the pack's loop holds the dagger elsewhere than its raise ends, so the guard drifts as it settles"}
+KNOWN = {}
+STRAIGHT = 20  # Degrees a kicking leg or its foot may point aside as it lands.
+KICK_HELD = .1  # Seconds a kick stays out after it lands, within a tenth of its reach.
+OPEN = .7  # How squarely a spell's palm faces ahead as it leaves: the cosine.
 # Seconds a middling attack takes to its strike, to its recovery, and to its end: the game stretches each part of a clip to its weapon's own.
 PLAYED = (0, .22, .35, .65)
 CUT = .08  # Seconds a cut may take there.
@@ -51,25 +56,6 @@ def view(points):
     """Points [right, up, forward] from the eye as places on the screen: -1 to 1 each way, NaN behind it."""
     ahead = np.where(points[..., 2] > .05, points[..., 2], np.nan)
     return np.stack([points[..., 0] / ahead / SEEN / (16 / 9), points[..., 1] / ahead / SEEN], axis=-1)
-
-
-def clips_named(held):
-    """Every clip the definition plays, by where it says so."""
-    found = {}
-
-    def walk(node, path):
-        if isinstance(node, dict):
-            if isinstance(node.get("clip"), str):
-                found.setdefault(node["clip"], path)
-            for key, value in node.items():
-                walk(value, f"{path}.{key}" if path else key)
-        elif isinstance(node, list):
-            for i, value in enumerate(node):
-                walk(value, f"{path}[{i}]")
-
-    # A mount's gaits are its own model's clips.
-    walk({k: v for k, v in held.items() if k != "mount"}, "")
-    return found
 
 
 def grips(held, arms, faults):
@@ -127,8 +113,10 @@ def wrists(held, arms, named, faults):
         print(f"bought clips the game bends back into the wrist's range: {', '.join(bought)}")
 
 
-def handovers(held, arms, faults):
+def handovers(held, arms, named, faults):
     """Clips meet where one hands over to the next."""
+    ours = lab.specs()
+
     def apart(a, at_a, b, at_b, hands):
         one, two = arms.world(a, [at_a]), arms.world(b, [at_b])
         return max(np.linalg.norm(one[f"hand_{h}"][0, :3, 3] - two[f"hand_{h}"][0, :3, 3]) for h in hands) * lab.larger()
@@ -147,11 +135,54 @@ def handovers(held, arms, faults):
             gap = apart(draw["clip"], arms.length(draw["clip"]), loose["clip"], loose["marks"]["start"] * arms.length(loose["clip"]), both)
             if gap > HANDOVER:
                 faults.append(("power", loose["clip"], f"{name}'s power blow starts {gap * 100:.0f} cm from its wind-up"))
+    for family, strike in ((n, f["strikes"][a]) for n, f in held["families"].items() for a in ("kick", "cast") if a in f.get("strikes", {})):
+        idle, clip = held["families"][family]["idle"]["clip"], strike["clip"]
+        # Claws and bows borrow; whoever's idle a clip was made on is the first to name it.
+        if clip in ours and named[clip].startswith(f"families.{family}."):
+            for end in (0, arms.length(clip)):
+                if (gap := apart(idle, 0, clip, end, "rl" if held["families"][family].get("twoHanded") else "r")) > HANDOVER:
+                    faults.append(("start", clip, f"{'starts' if end == 0 else 'ends'} {gap * 100:.0f} cm from the {family} idle"))
     for name, guard in [*((n, f["guard"]) for n, f in held["families"].items() if "guard" in f), ("shield", held["shield"]["guard"])]:
         if guard and all(k in guard for k in ("raise", "hold")):
             gap = apart(guard["raise"]["clip"], arms.length(guard["raise"]["clip"]), guard["hold"]["clip"], 0, "l" if name == "shield" else "r")
             if gap > HANDOVER:
                 faults.append(("guard", guard["hold"]["clip"], f"{name}'s guard is held {gap * 100:.0f} cm from where raising it ends"))
+            if (gap := apart(guard["hold"]["clip"], 0, guard["lower"]["clip"], 0, "l" if name == "shield" else "r")) > HANDOVER:
+                faults.append(("lower", guard["lower"]["clip"], f"{name}'s guard is let down from {gap * 100:.0f} cm away from where it is held"))
+
+
+def kicks_and_casts(held, arms, faults):
+    """A kick lands straight and stays out; a spell leaves an open palm; and no limb's cut end comes into view."""
+    eye, ours = np.array(json.loads(lab.CONTEXT.read_text())["camera"]["eyeAnchorM"]), lab.specs()
+    strikes = {s["clip"]: (a, s["marks"]) for f in held["families"].values() for a, s in f.get("strikes", {}).items() if a in ("kick", "cast")}
+    for clip in sorted(ours):
+        times = np.arange(round(arms.length(clip) * 60) + 1) / 60
+        world = arms.world(clip, times)
+        at = lambda joint: (world[joint][:, :3, 3] - eye) * np.array([-1, 1, 1])
+        action, marks = strikes.get(clip, (None, None))
+        for upper, lower, down in (("upperarm_r", "lowerarm_r", .12), ("upperarm_l", "lowerarm_l", .12), ("thigh_r", "calf_r", .3)):
+            cut = view(at(upper) + (at(lower) - at(upper)) * down)
+            if (shown := np.nan_to_num(np.abs(cut), nan=9).max(axis=1) < 1).any():
+                faults.append(("severed", clip, f"shows the cut end of {upper} at {times[shown.argmax()]:.2f} s"))
+        if not action:
+            continue
+        hit = int(round(marks["strike"] * arms.length(clip) * 60))
+        if action == "kick":
+            aside = max(np.degrees(np.arctan2(abs(way[0]), np.hypot(way[1], way[2]))) for way in (at("ball_r")[hit] - at("foot_r")[hit], at("foot_r")[hit] - at("thigh_r")[hit]))
+            reach = at("foot_r")[:, 2]
+            out = (reach[hit:] > reach.max() * .9).cumprod().sum() / 60
+            if aside > STRAIGHT:
+                faults.append(("kick", clip, f"lands with the leg or foot {aside:.0f}° aside"))
+            if out < KICK_HELD:
+                faults.append(("kick", clip, f"stays out {out:.2f} s after it lands"))
+            if not (np.abs(view(at("ball_r")[hit])) < 1).all():
+                faults.append(("kick", clip, "lands out of view"))
+        else:
+            frame = lab.hand_frame(*(world[f"{n}_l"][:, :3, 3] for n in ("hand", "index_01", "middle_01", "pinky_01")), "l")
+            if (ahead := -frame[hit, 2, 2]) < OPEN:
+                faults.append(("cast", clip, f"throws with the palm {np.degrees(np.arccos(np.clip(ahead, -1, 1))):.0f}° from facing ahead"))
+            if not (np.abs(view(at("middle_01_l")[hit])) < 1).all():
+                faults.append(("cast", clip, "throws out of view"))
 
 
 def strikes(held, arms):
@@ -206,7 +237,7 @@ def main():
         raise SystemExit("no arms to check: run authoring/tools/fp-arms/build.sh")
     held = lab.definition()
     lab.setup()
-    named = clips_named(held)
+    named = lab.clips_played(held)
     for name in lab.SETS:
         missing = [c for c in named if c not in glb.Clips(lab.ARMS / f"arms-{name}.glb").clips]
         faults += [("missing", c, f"{named[c]} names it, and arms-{name} hasn't got it") for c in missing]
@@ -224,7 +255,8 @@ def main():
     if not any(kind == "missing" for kind, _, _ in faults):
         grips(held, arms, faults)
         at_guards(held, arms, faults)
-        handovers(held, arms, faults)
+        handovers(held, arms, named, faults)
+        kicks_and_casts(held, arms, faults)
         wrists(held, arms, named, faults)
         if args.strikes:
             strikes(held, arms)

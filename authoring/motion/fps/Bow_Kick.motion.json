@@ -1,0 +1,22 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "bow_kick",
+ "name": "Bow_Kick",
+ "family": "bow",
+ "description": "Front kick, driven straight up the middle and left out there",
+ "fps": 60,
+ "duration": 0.77,
+ "loop": false,
+ "stance": "relaxed",
+ "marks": {
+  "start": 0,
+  "strike": 0.25,
+  "recover": 0.37,
+  "end": 0.77
+ },
+ "layers": [],
+ "leg": {
+  "from": "FPP_sns_Kick"
+ }
+}

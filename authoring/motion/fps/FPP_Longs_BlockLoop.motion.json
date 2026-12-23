@@ -1,0 +1,30 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "fpp_longs_blockloop",
+ "name": "FPP_Longs_BlockLoop",
+ "heldItem": "122",
+ "description": "Two-handed parry, the sword set across from the left hip to over the right shoulder: held, breathing",
+ "fps": 60,
+ "duration": 4.4,
+ "loop": true,
+ "stance": "relaxed",
+ "layers": [
+  {
+   "weaponIk": "R",
+   "curve": "eased",
+   "mode": "set",
+   "leadWith": "cuttingEdge",
+   "elbowDrop": 0.5,
+   "lockOffHand": true,
+   "label": "Two-handed parry, the sword set across from the left hip to over the right shoulder",
+   "keys": [
+    {"t": 0, "pos": [-4.0, -24.0, 0.4], "aim": [62, 38], "edgeDir": [-0.45, 0.6, 0.65], "forearm": [0.5, -0.65, -0.55], "offForearm": [-0.5, -0.65, -0.55], "ease": "inOut"},
+    {"t": 1.23, "pos": [-3.6, -23.5, 0.4], "aim": [63, 39], "edgeDir": [-0.45, 0.6, 0.65], "forearm": [0.5, -0.65, -0.55], "offForearm": [-0.5, -0.65, -0.55], "ease": "inOut"},
+    {"t": 2.64, "pos": [-4.32, -24.4, 0.4], "aim": [61.2, 37.2], "edgeDir": [-0.45, 0.6, 0.65], "forearm": [0.5, -0.65, -0.55], "offForearm": [-0.5, -0.65, -0.55], "ease": "inOut"},
+    {"t": 3.61, "pos": [-3.84, -23.8, 0.4], "aim": [62.4, 38.4], "edgeDir": [-0.45, 0.6, 0.65], "forearm": [0.5, -0.65, -0.55], "offForearm": [-0.5, -0.65, -0.55], "ease": "inOut"},
+    {"t": 4.4, "pos": [-4.0, -24.0, 0.4], "aim": [62, 38], "edgeDir": [-0.45, 0.6, 0.65], "forearm": [0.5, -0.65, -0.55], "offForearm": [-0.5, -0.65, -0.55], "ease": "inOut"}
+   ]
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "fpp_halb_magic",
+ "name": "FPP_Halb_Magic",
+ "heldItem": "115",
+ "description": "The left hand gathers the spell, then throws it off an open palm",
+ "fps": 60,
+ "duration": 0.62,
+ "loop": false,
+ "stance": "relaxed",
+ "marks": {
+  "start": 0,
+  "strike": 0.3,
+  "recover": 0.32,
+  "end": 0.62
+ },
+ "layers": [
+  {
+   "weaponIk": "R",
+   "curve": "eased",
+   "mode": "set",
+   "leadWith": "cuttingEdge",
+   "elbowDrop": 0.5,
+   "lockOffHand": true,
+   "label": "The left hand gathers the spell, then throws it off an open palm",
+   "keys": [
+    {"t": 0, "idle": true, "ease": "inOut"},
+    {"t": 0.21, "pos": [38, -34, 0.38], "aim": [24, 70], "edgeDir": [0, 0.25, 1], "forearm": [0.3, -0.65, -0.7], "ease": "inOut"},
+    {"t": 0.45, "pos": [39, -35, 0.38], "aim": [26, 69], "edgeDir": [0, 0.25, 1], "forearm": [0.3, -0.65, -0.7], "ease": "inOut"},
+    {"t": 0.62, "idle": true, "ease": "inOut"}
+   ]
+  }
+ ],
+ "offHand": {
+  "from": "FPP_sns_Magic1"
+ }
+}

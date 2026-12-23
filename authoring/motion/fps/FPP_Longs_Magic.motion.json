@@ -1,0 +1,39 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "fpp_longs_magic",
+ "name": "FPP_Longs_Magic",
+ "heldItem": "122",
+ "description": "The left hand gathers the spell, then throws it off an open palm",
+ "fps": 60,
+ "duration": 0.62,
+ "loop": false,
+ "stance": "relaxed",
+ "marks": {
+  "start": 0,
+  "strike": 0.3,
+  "recover": 0.32,
+  "end": 0.62
+ },
+ "layers": [
+  {
+   "weaponIk": "R",
+   "curve": "eased",
+   "mode": "set",
+   "leadWith": "cuttingEdge",
+   "elbowDrop": 0.5,
+   "lockOffHand": true,
+   "label": "The left hand gathers the spell, then throws it off an open palm",
+   "keys": [
+    {"t": 0, "idle": true, "ease": "inOut"},
+    {"t": 0.21, "pos": [28, -37, 0.48], "aim": [-4, 52], "edgeDir": [-0.5, 0, 0.85], "forearm": [0.3, -0.6, -0.74], "ease": "inOut"},
+    {"t": 0.3, "pos": [31, -39, 0.46], "aim": [2, 47], "edgeDir": [-0.5, 0, 0.85], "forearm": [0.3, -0.6, -0.74], "ease": "in"},
+    {"t": 0.45, "pos": [30.5, -39, 0.46], "aim": [1, 46], "edgeDir": [-0.5, 0, 0.85], "forearm": [0.3, -0.6, -0.74], "ease": "inOut"},
+    {"t": 0.62, "idle": true, "ease": "inOut"}
+   ]
+  }
+ ],
+ "offHand": {
+  "from": "FPP_sns_Magic1"
+ }
+}

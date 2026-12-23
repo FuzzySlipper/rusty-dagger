@@ -1,0 +1,38 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "fpp_halb_kick",
+ "name": "FPP_Halb_Kick",
+ "heldItem": "115",
+ "description": "Front kick, driven straight up the middle and left out there, the weapon swung aside",
+ "fps": 60,
+ "duration": 0.77,
+ "loop": false,
+ "stance": "relaxed",
+ "marks": {
+  "start": 0,
+  "strike": 0.25,
+  "recover": 0.37,
+  "end": 0.77
+ },
+ "layers": [
+  {
+   "weaponIk": "R",
+   "curve": "eased",
+   "mode": "set",
+   "leadWith": "cuttingEdge",
+   "elbowDrop": 0.5,
+   "lockOffHand": true,
+   "label": "Front kick, driven straight up the middle and left out there, the weapon swung aside",
+   "keys": [
+    {"t": 0, "idle": true, "ease": "inOut"},
+    {"t": 0.2, "pos": [40, -20, 0.42], "aim": [40, 66], "edgeDir": [0, 0.25, 1], "forearm": [0.35, -0.75, -0.55], "offForearm": [-0.1, -0.8, -0.6], "ease": "out"},
+    {"t": 0.47, "pos": [41, -21, 0.42], "aim": [42, 64], "edgeDir": [0, 0.25, 1], "forearm": [0.35, -0.75, -0.55], "offForearm": [-0.1, -0.8, -0.6], "ease": "inOut"},
+    {"t": 0.77, "idle": true, "ease": "inOut"}
+   ]
+  }
+ ],
+ "leg": {
+  "from": "FPP_sns_Kick"
+ }
+}
