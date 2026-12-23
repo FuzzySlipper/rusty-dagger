@@ -70,7 +70,8 @@ fn image_effect(pixel: ImagePixel) -> vec4<f32> {
     }
 
     // Subtle far-depth chromatic tint into the shadow hue (only over world geometry, warm-protected).
-    if curve_param.z > 0.0 && !pixel.sky {
+    // The distance is the world's, so a held weapon in front of it keeps its own colour.
+    if curve_param.z > 0.0 && !pixel.sky && !pixel.viewmodel {
         let far_w = (1.0 - smoothstep(1.0 / FAR_TINT_END, 1.0 / FAR_TINT_START, 1.0 / pixel.distance)) * (1.0 - warmth * 0.70);
         let far_luma = max(dot(sh_param.rgb, LUMA_WEIGHTS), 0.16);
         let far_hue = sh_param.rgb / far_luma;
