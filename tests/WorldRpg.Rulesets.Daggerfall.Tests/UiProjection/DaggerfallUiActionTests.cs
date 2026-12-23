@@ -271,6 +271,15 @@ public sealed class DaggerfallUiActionTests
     public void The_expedition_map_opens_takes_points_speeds_and_modes_and_asks_for_the_atlas_tiles_it_shows(string json, bool accepted) =>
         Assert.Equal(accepted, DaggerfallUiAction.Parse(Encoding.UTF8.GetBytes(json)) is not null);
 
+    [Theory]
+    [InlineData("{\"action\":\"controls-volume\",\"item\":\"music\",\"scale\":0}")]
+    [InlineData("{\"action\":\"controls-camera-motion\",\"scale\":0}")]
+    public void A_setting_can_be_turned_down_to_nothing(string json)
+    {
+        Assert.Equal(0f, DaggerfallUiAction.Parse(Encoding.UTF8.GetBytes(json))?.Scale);
+        Assert.Null(DaggerfallUiAction.Parse(Encoding.UTF8.GetBytes(json.Replace("\"scale\":0", "\"scale\":-1", StringComparison.Ordinal))));
+    }
+
     [Fact]
     public void Every_action_kind_declares_one_wire_name_and_its_admitted_phases()
     {

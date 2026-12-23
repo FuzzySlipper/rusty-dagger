@@ -411,9 +411,10 @@ internal static class DaggerfallUiAction
                     if (!property.Value.TryGetSingle(out float number) || !float.IsFinite(number) || number <= 0) return null;
                     sensitivity = number; continue;
                 }
+                // Zero is a choice for some (a silent sound, a still camera); each setting's owner holds its own range.
                 if (property.Name == "scale")
                 {
-                    if (!property.Value.TryGetSingle(out float number) || !float.IsFinite(number) || number <= 0) return null;
+                    if (!property.Value.TryGetSingle(out float number) || !float.IsFinite(number) || number < 0) return null;
                     scale = number; continue;
                 }
                 if (property.Name == "enabled")
