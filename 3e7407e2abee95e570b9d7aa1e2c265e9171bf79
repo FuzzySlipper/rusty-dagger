@@ -1,0 +1,4 @@
+scripts/verify.sh --import --play, by hand in parts on den-lore-mini (Ubuntu 26.04 container), 2026-12-24
+Passed: Architecture 12, Import 542, Rulesets.Daggerfall 5211 (8 skipped), Kit 386, Host 59, Politics 171, UI 198
+play-smoke passed: mode Playing
+logs: den NAS evidence/rusty-dagger/12340-full-run-den-lore-mini
