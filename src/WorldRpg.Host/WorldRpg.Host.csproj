@@ -19,6 +19,9 @@
          takes six). Without a budget every lamp of a dungeon would cast, about 2 GiB of shadow maps. The player's
          Shadow budget video option overrides it. -->
     <RustyEngineProductSceneShadows>enabled</RustyEngineProductSceneShadows>
+    <!-- The sun turns in steps, so its shadows stay in squares fixed in the world and only what changed is redrawn;
+         disabled goes back to cascades that follow the camera (#12340). -->
+    <RustyEngineProductSteadySunShadows>enabled</RustyEngineProductSteadySunShadows>
     <RustyEngineProductShadowBudget>32</RustyEngineProductShadowBudget>
     <!-- Turns on the Engine's occlusion culling of hidden opaque parts and splats; disabled is the off switch. -->
     <RustyEngineProductOcclusionCulling>enabled</RustyEngineProductOcclusionCulling>
