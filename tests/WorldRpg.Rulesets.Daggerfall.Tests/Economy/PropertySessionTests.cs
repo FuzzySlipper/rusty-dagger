@@ -324,7 +324,7 @@ public sealed class PropertySessionTests
         Assert.False(f.Session.State.Transport.OnShip);
         Assert.Equal(f.Land.ProfileKey, f.Session.Sites.ActiveProfile);
         f.Submit(new { action = "property-put", key = "ship/small", item = "stack:missing", revision = "1", amount = 1 });
-        Assert.Empty(f.Session.Holdings.Storage.MaterializedKeys);
+        Assert.False(f.Session.State.Property.TryGetStorageContainer(new("ship/small"), out _));
     }
 
     [Fact]

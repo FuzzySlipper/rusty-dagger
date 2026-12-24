@@ -615,7 +615,7 @@ internal sealed partial class DaggerfallSession
             DaggerfallRegionalBankState bank = new(currency, inventory, itemInstances, saved?.Bank);
             DaggerfallLoanState loans = new(saved?.Loans);
             DaggerfallPropertyState property = new(tuning.Property, saved?.Property);
-            DaggerfallPropertyStorage propertyStorage = new(containers, itemInstances, definitions, _actorIdentities, property, playerEntity, questItemExits);
+            DaggerfallPropertyStorage propertyStorage = new(assembled.ItemContainers, _actorIdentities, property, playerEntity, questItemExits);
             if (saved?.Property is { } savedProperty) propertyStorage.Restore(savedProperty);
             DaggerfallCrimeState crime = new(saved?.Crime, () => racialOverrides.Current?.SuppressCrime == true);
             WorldConditions = new DaggerfallWorldConditions();
@@ -1761,7 +1761,7 @@ internal sealed partial class DaggerfallSession
                 State.ItemInstances, State.Inventory, State.PlayerControl, State.Quests.ItemClicked, PropertyLoot.Open, PropertyLoot.ObserveTake,
                 Presentation);
             RetainerExchange = new DaggerfallRetainerExchange(
-                State.Actors, State.ActorInventories, State.Containers, State.Inventory, State.Equipment,
+                State.Actors, State.ActorInventories, State.ItemContainers, State.Inventory, State.Equipment,
                 State.ItemInstances, questItemExits, State.Encumbrance, definitions, PartyHire, () => _dialogue);
             EconomyPanels = new DaggerfallEconomyPanels(Banking, State.Bank, MerchantTrade, RoomRental, State.Tavern, State.SkillTraining, Holdings,
                 State.Inventory, State.Wagon, _inventoryUi, definitions, () => _dialogue, CurrentInteriorBuilding, TransportAccess, RequestPanel,

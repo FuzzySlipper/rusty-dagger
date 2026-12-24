@@ -197,19 +197,14 @@ public sealed class DaggerfallPropertyTests
 
         DaggerfallItemDefinition gold = fixture.Definitions.RequireItem(new DaggerfallItemId("gold-piece"));
         InventoryStackId goldStack = InventoryStackId.Parse("property.gold");
-        fixture.Containers.Seed(propertyOwner,
-            [new InventoryContainerSeed(new InventoryItemId(gold.Id.Value), 17, Stack: goldStack)]);
-        fixture.Instances.RegisterDefaultStack(itemOwner,
-            new InventoryStack(goldStack, ItemDefinitionId.Parse(gold.Id.Value), 17), gold);
+        fixture.Containers.Add(propertyOwner, [new(DaggerfallItemInstanceMetadata.Default(gold, itemOwner), goldStack, 17)]);
 
         DaggerfallItemDefinition unique = fixture.Definitions.Items.Values
             .Concat(fixture.Definitions.TemplateItems.Values)
             .First(definition => DaggerfallActorFactory.ToManagedItem(definition).Kind == ItemKind.Unique);
         const ulong uniqueId = 9001;
-        fixture.Containers.Seed(propertyOwner,
-            [new InventoryContainerSeed(new InventoryItemId(unique.Id.Value),
-                UniqueItem: new DurableIdentityReference(DurableIdentityKind.Item, uniqueId))]);
-        fixture.Instances.RegisterDefaultUnique(uniqueId, unique, itemOwner);
+        fixture.Containers.Add(propertyOwner, [new(DaggerfallItemInstanceMetadata.Default(unique, itemOwner),
+            new DurableIdentityReference(DurableIdentityKind.Item, uniqueId))]);
 
         DaggerfallPropertySave saved = state.Capture(storage.Capture);
         DaggerfallPropertyStorageSave storageSave = Assert.Single(saved.Storage);
@@ -246,26 +241,21 @@ public sealed class DaggerfallPropertyTests
 
         DaggerfallItemDefinition gold = fixture.Definitions.RequireItem(new DaggerfallItemId("gold-piece"));
         InventoryStackId playerStack = InventoryStackId.Parse("player.gold");
-        fixture.Containers.Seed(fixture.Player,
-            [new InventoryContainerSeed(new InventoryItemId(gold.Id.Value), 17, Stack: playerStack)]);
-        fixture.Instances.RegisterDefaultStack(DaggerfallItemOwner.Player,
-            new InventoryStack(playerStack, ItemDefinitionId.Parse(gold.Id.Value), 17), gold);
+        fixture.Containers.Add(fixture.Player, [new(DaggerfallItemInstanceMetadata.Default(gold, DaggerfallItemOwner.Player), playerStack, 17)]);
 
-        InventoryContainerTransferReceipt toProperty = storage.TransferTo(offer.StorageKey,
+        storage.TransferTo(offer.StorageKey,
             new(new InventoryItemId(gold.Id.Value), 17, Stack: playerStack), fixture.Store.Revision);
         InventoryStackId propertyStack = Assert.Single(storage.Read(offer.StorageKey).Stacks).Id;
         Assert.Equal(DaggerfallItemOwner.Property(propertyId),
             fixture.Instances.RequireStack(DaggerfallItemOwner.Property(propertyId), propertyStack).Owner);
-        Assert.Equal(playerStack, toProperty.Stacks.Single().SourceStack);
+        Assert.Empty(fixture.Containers.Read(fixture.Player).Stacks);
 
-        InventoryContainerTransferReceipt toPlayer = storage.TransferFrom(offer.StorageKey,
+        storage.TransferFrom(offer.StorageKey,
             new(new InventoryItemId(gold.Id.Value), 17, Stack: propertyStack), fixture.Store.Revision);
         Assert.Empty(storage.Read(offer.StorageKey).Stacks);
-        Assert.Equal(17UL, Assert.Single(fixture.Containers.Read(fixture.Player).Stacks).Quantity);
-        Assert.Equal(DaggerfallItemOwner.Player,
-            fixture.Instances.RequireStack(DaggerfallItemOwner.Player,
-                toPlayer.Stacks.Single().DestinationStack).Owner);
-        Assert.Equal(17UL, fixture.Containers.Read(fixture.Player).Stacks.Single().Quantity);
+        InventoryStack returned = Assert.Single(fixture.Containers.Read(fixture.Player).Stacks);
+        Assert.Equal(17UL, returned.Quantity);
+        Assert.Equal(DaggerfallItemOwner.Player, fixture.Instances.RequireStack(DaggerfallItemOwner.Player, returned.Id).Owner);
     }
 
     private static DaggerfallItemOwner PropertyOwner(long id) => DaggerfallItemOwner.Property(id);
@@ -309,7 +299,7 @@ public sealed class DaggerfallPropertyTests
         internal EntityDirectory Entities { get; } = new();
         internal InventoryStore Store { get; } = new();
         internal EntityId Player { get; }
-        internal MechanicsInventoryContainerCoordinator Containers { get; }
+        internal DaggerfallContainers Containers { get; }
         internal DaggerfallItemInstances Instances { get; } = new();
         internal DurableIdentityAllocator Identities { get; }
         private readonly IReadOnlyDictionary<InventoryItemId, ItemDefinition> _items;
@@ -323,14 +313,14 @@ public sealed class DaggerfallPropertyTests
                 new EntityTypeId("test.player"));
             Store.RegisterInventory(new InventoryState(Player));
             Entities.Store.Add(Player, new InventoryComponent(Store, Player));
-            Containers = new MechanicsInventoryContainerCoordinator(Store, Entities, _items);
+            Containers = new(Store, Entities, _items, Instances);
             Identities = restoredIdentities is null
                 ? new DurableIdentityAllocator(DurableIdentityKind.Container, 100)
                 : DurableIdentityAllocator.Restore(restoredIdentities);
         }
 
         internal DaggerfallPropertyStorage CreateStorage(DaggerfallPropertyState state) =>
-            new(Containers, Instances, Definitions, Identities, state, Player, QuestItemDropsFake.Exits(Instances));
+            new(Containers, Identities, state, Player, QuestItemDropsFake.Exits(Instances));
 
         public void Dispose() => Entities.Dispose();
     }

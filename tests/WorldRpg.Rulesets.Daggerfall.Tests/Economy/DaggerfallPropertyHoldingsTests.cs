@@ -192,7 +192,7 @@ public sealed class DaggerfallPropertyHoldingsTests
             Sites.AdmitBuildingNames(RandomMinimum.Create(), Fixture.Definitions, DaggerfallBlocksContent.Read(TestContentFiles.ReadCopy(
                 Path.Combine(TestData.RepositoryRoot, "content/worldrpg/payloads/daggerfall.blocks.json"))));
             Profile = DaggerfallWorldProfileIds.Exterior(Site.Id);
-            DaggerfallPropertyStorage storage = new(Fixture.Containers, Fixture.Instances, Fixture.Definitions,
+            DaggerfallPropertyStorage storage = new(Fixture.ItemContainers,
                 new DurableIdentityAllocator(DurableIdentityKind.Container, 100), Property, Fixture.PlayerEntity, QuestItemDropsFake.Exits(Fixture.Instances));
             Owner = new(Property, storage, new DaggerfallRegionalBankState(Fixture.Currency, Fixture.Inventory, Fixture.Instances),
                 Fixture.Currency, new DaggerfallTransportPolicy(DaggerfallTuning.Defaults.Transport),

@@ -224,7 +224,7 @@ internal class DaggerfallContainer(EntityId owner, string? arrivals = null) : Co
 }
 
 /// <summary>The player's pack where what the player can carry counts. An overloaded player takes nothing, not even what weighs nothing.</summary>
-internal sealed class DaggerfallPack(EntityId owner, DaggerfallEncumbrancePolicy encumbrance) : DaggerfallContainer(owner)
+internal sealed class DaggerfallPack(EntityId owner, DaggerfallEncumbrancePolicy encumbrance, string? arrivals = null) : DaggerfallContainer(owner, arrivals)
 {
     public override bool Takes(ItemDefinition item) => encumbrance.Read().CanCarry;
 

@@ -138,6 +138,17 @@ public sealed class RetainerItemExchangeTests
         Assert.Equal(playerStackTotalBefore + 2UL, playerStackTotalAfter);
         Assert.Equal(2UL, session.State.ActorInventories.InventoryFor(companionId)!.Read().Stacks
             .Single(s => s.Definition.Value == stackDef.Id.Value).Quantity);
+
+        // 6. More gold than anyone can carry stays with the retainer, and the player is told why.
+        InventoryStackId hoard = InventoryStackId.Parse("retainer-test-hoard");
+        DaggerfallItemOwner retainerOwner = DaggerfallItemOwner.Actor(companionId);
+        Assert.True(session.State.Actors.TryGet(companionId, out ActorState companion));
+        session.State.ItemContainers.Add(companion.Actor.Entity, [new(DaggerfallItemInstanceMetadata.Default(
+            TestPayload.Definitions.RequireItem(new("gold-piece")), retainerOwner) with { Stolen = true }, hoard, 1_000_000UL)]);
+        retainer = session.ActivationPanel.View.Dialogue!.Retainer!;
+        SendUiAction(session, new { action = "retainer-take", revision = retainer.Revision, item = $"stack:{hoard.Value}" });
+        Assert.Equal("You cannot carry any more.", session.ActivationPanel.View.Dialogue!.Retainer!.Result);
+        Assert.Equal(1_000_000UL, session.State.ActorInventories.InventoryFor(companionId)!.Read().Stacks.Single(s => s.Id == hoard).Quantity);
     }
 
     [Fact]

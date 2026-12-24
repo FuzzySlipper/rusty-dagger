@@ -1,6 +1,7 @@
 using System.Globalization;
 using Rusty.Engine.Entities;
 using Rusty.Engine.Mechanics;
+using RustyWorlds.Containers;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Inventory;
 using WorldRpg.Kit.World;
@@ -48,9 +49,8 @@ internal sealed record DaggerfallRetainerView(
 
 /// <summary>
 /// Canonical item transfer and equipment management with hired retainers (companions and wagon drivers).
-/// Every transfer routes through Kit's <see cref="MechanicsInventoryContainerCoordinator"/> and
-/// <see cref="DaggerfallItemInstances"/>, and every equip/unequip routes through Kit's
-/// <see cref="MechanicsEquipmentCoordinator"/> over the retainer's live Engine components.
+/// Every transfer is one <see cref="DaggerfallContainerEdit"/> between two packs, and every equip/unequip routes through
+/// Kit's <see cref="MechanicsEquipmentCoordinator"/> over the retainer's live Engine components.
 /// </summary>
 internal sealed class DaggerfallRetainerExchange
 {
@@ -61,7 +61,7 @@ internal sealed class DaggerfallRetainerExchange
 
     private readonly ActorsState _actors;
     private readonly DaggerfallActorInventories _actorInventories;
-    private readonly MechanicsInventoryContainerCoordinator _containers;
+    private readonly DaggerfallContainers _containers;
     private readonly MechanicsInventoryCoordinator _playerInventory;
     private readonly MechanicsEquipmentCoordinator _playerEquipment;
     private readonly DaggerfallItemInstances _itemInstances;
@@ -78,7 +78,7 @@ internal sealed class DaggerfallRetainerExchange
     internal DaggerfallRetainerExchange(
         ActorsState actors,
         DaggerfallActorInventories actorInventories,
-        MechanicsInventoryContainerCoordinator containers,
+        DaggerfallContainers containers,
         MechanicsInventoryCoordinator playerInventory,
         MechanicsEquipmentCoordinator playerEquipment,
         DaggerfallItemInstances itemInstances,
@@ -161,13 +161,10 @@ internal sealed class DaggerfallRetainerExchange
         try
         {
             _exits.RequireMayLeave(selection, _containers.Entities);
-            DaggerfallItemOwner retainerOwner = DaggerfallItemOwner.Actor(npc.DurableId);
-            InventoryContainerSelection prepared = PrepareStackTransfer(
-                selection, DaggerfallItemOwner.Player, retainerOwner, retainerLive!.Actor.Entity,
-                $"daggerfall.actor.{npc.DurableId}");
-            InventoryContainerTransferReceipt receipt = _containers.Transfer(_actors.Player.Actor.Entity, retainerLive.Actor.Entity, prepared);
-            _itemInstances.ApplyTransfer(receipt, _containers.Read(_actors.Player.Actor.Entity), _containers.Entities,
-                DaggerfallItemOwner.Player, retainerOwner);
+            using DaggerfallContainerEdit edit = _containers.Edit();
+            edit.Move(new DaggerfallContainer(_actors.Player.Actor.Entity),
+                new DaggerfallContainer(retainerLive!.Actor.Entity, $"daggerfall.actor.{npc.DurableId}"), selection);
+            if (!edit.Publish()) return Record("That item cannot be given right now.");
             string name = npc.DisplayName ?? npc.Role;
             return Record(selection.Quantity > 1
                 ? $"Gave {selection.Quantity} × {label} to {name}."
@@ -204,21 +201,14 @@ internal sealed class DaggerfallRetainerExchange
             && retainerEquip.Read().Assignments.Any(a => a.Item.EntityId == uniqueEntity))
             return Record(UnequipRetainerBeforeTaking);
 
-        DaggerfallItemOwner retainerOwner = DaggerfallItemOwner.Actor(npc.DurableId);
-        DaggerfallItemDefinition def = _definitions.RequireItem(new DaggerfallItemId(selection.Item.Value));
-        DaggerfallItemInstanceMetadata? meta = ResolveMetadata(selection, retainerOwner);
-        if (!_encumbrance.CanCarry(def, selection.Quantity, meta))
-            return Record(EncumbranceRefusal);
-
-        string label = DescribeLabel(selection, retainerOwner);
+        string label = DescribeLabel(selection, DaggerfallItemOwner.Actor(npc.DurableId));
         try
         {
-            InventoryContainerSelection prepared = PrepareStackTransfer(
-                selection, retainerOwner, DaggerfallItemOwner.Player, _actors.Player.Actor.Entity,
-                $"daggerfall.player.retainer.{npc.DurableId}");
-            InventoryContainerTransferReceipt receipt = _containers.Transfer(retainerLive!.Actor.Entity, _actors.Player.Actor.Entity, prepared);
-            _itemInstances.ApplyTransfer(receipt, _containers.Read(retainerLive.Actor.Entity), _containers.Entities,
-                retainerOwner, DaggerfallItemOwner.Player);
+            using DaggerfallContainerEdit edit = _containers.Edit();
+            edit.Move(new DaggerfallContainer(retainerLive!.Actor.Entity),
+                new DaggerfallPack(_actors.Player.Actor.Entity, _encumbrance, $"daggerfall.player.retainer.{npc.DurableId}"), selection);
+            if (!edit.Publish())
+                return Record(edit.Refusal is ContainerStop.Limit or ContainerStop.NotTaken ? EncumbranceRefusal : "That item cannot be taken right now.");
             string name = npc.DisplayName ?? npc.Role;
             return Record(selection.Quantity > 1
                 ? $"Took {selection.Quantity} × {label} from {name}."
@@ -464,32 +454,6 @@ internal sealed class DaggerfallRetainerExchange
             .Where(slot => DaggerfallEquipmentPolicy.IsCompatible(_definitions, definition, slot))
             .OrderBy(slot => slot, StringComparer.Ordinal),
     ];
-
-    private InventoryContainerSelection PrepareStackTransfer(
-        InventoryContainerSelection selection,
-        DaggerfallItemOwner sourceOwner,
-        DaggerfallItemOwner destinationOwner,
-        EntityId destinationEntity,
-        string stackPrefix)
-    {
-        if (selection.UniqueEntityId is not null)
-            return selection;
-        InventoryStackId sourceStack = selection.Stack
-            ?? throw new ArgumentException("A fungible retainer transfer requires a stack identity.", nameof(selection));
-        InventoryView destinationView = _containers.Read(destinationEntity);
-        DaggerfallItemInstanceMetadata sourceMeta = _itemInstances.RequireStack(sourceOwner, sourceStack);
-        InventoryStackId? compatible = destinationView.Stacks
-            .OrderBy(stack => stack.Id.Value, StringComparer.Ordinal)
-            .Where(stack => StringComparer.Ordinal.Equals(stack.Definition.Value, selection.Item.Value)
-                && TryReadStackMetadata(destinationOwner, stack.Id) is { } destMeta
-                && sourceMeta.IsStackCompatibleWith(destMeta))
-            .Select(stack => stack.Id)
-            .FirstOrDefault();
-        InventoryStackId target = selection.DestinationStack ?? compatible
-            ?? InventoryStackId.Parse($"{stackPrefix}.{sourceStack.Value}");
-        _itemInstances.EnsureTransferCompatible(sourceOwner, destinationOwner, sourceStack, target);
-        return selection with { DestinationStack = target };
-    }
 
     private DaggerfallItemInstanceMetadata? ResolveMetadata(InventoryContainerSelection selection, DaggerfallItemOwner owner)
     {
