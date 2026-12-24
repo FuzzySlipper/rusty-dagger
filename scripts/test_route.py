@@ -215,6 +215,36 @@ class HeldTest(unittest.TestCase):
             self.assertEqual(route.git('for-each-ref'), '')
 
 
+class RefusalTest(unittest.TestCase):
+    """A session may send a whole suite to the workers, but not wait for one unless Patch asked."""
+
+    def ask(self, *arguments):
+        def routed(lane, *rest):
+            self.routed.append(lane)
+            return True, ''
+        self.routed, said = [], io.StringIO()
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(route, 'routes', pathlib.Path(folder)), \
+                mock.patch.object(route, 'route', routed), mock.patch.object(route, 'git', lambda *a, **k: ''), \
+                mock.patch.object(route.signal, 'signal'), mock.patch.object(route.subprocess, 'Popen') as sent, \
+                mock.patch.dict(route.os.environ), mock.patch.object(route.sys, 'argv', ['route.py', *arguments]), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(said):
+            for name in ('ROUTE_COMMIT', 'ROUTE_RUN'):
+                route.os.environ.pop(name, None)
+            return route.main(), self.routed, sent.called, said.getvalue()
+
+    def test_waiting_for_a_suite_is_refused_and_says_how_to_send_it(self):
+        for lane in ('ruleset', 'import-suite', 'verify', 'ruleset-1'):
+            status, routed, sent, said = self.ask(lane)
+            self.assertEqual((status, routed, sent), (2, [], False), lane)
+            self.assertIn('--notify', said)
+
+    def test_a_sent_suite_a_data_import_and_one_patch_asked_for_run(self):
+        self.assertEqual(self.ask('ruleset', '--notify', 's/x')[:3], (0, [], True))
+        self.assertEqual(self.ask('verify', '--task', '1')[:3], (0, [], True))
+        self.assertEqual(self.ask('data')[:3], (0, ['data'], False))
+        self.assertEqual(self.ask('ruleset', '--patch-asked')[:3], (0, ['ruleset'], False))
+
+
 class RoundTest(unittest.TestCase):
     """A round of main: it waits for two free workers, checks whatever is newest then, and says what it did."""
 

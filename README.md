@@ -352,8 +352,12 @@ are not in it):
 
 ```bash
 scripts/route.py ruleset --notify ADDRESS --task N   # the ruleset suite in parts, one worker at a time
-scripts/route.py import-suite                        # the import suite, waiting for it; `verify` is verify.sh --import --play
+scripts/route.py import-suite --notify ADDRESS --task N   # the import suite; `verify` is verify.sh --import --play
 ```
+
+`route.py` refuses to wait for a suite, and on our network `verify.sh` refuses to
+run outside a worker's checkout, unless `--patch-asked` says Patch asked for that
+run.
 
 With `--notify` (your crew address, given at your session's start) or `--task`
 it returns at once, and the result, with each part's log and the tests that

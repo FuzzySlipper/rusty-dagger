@@ -9,6 +9,7 @@
                                              importer revision (nothing to do when the store holds it already)
     ... --notify ADDRESS --task N            send and leave: return at once; the result goes to that crew address
                                              (yours is in your session's start) and as a line on Den task N
+    ... --patch-asked                        wait for a suite here, which is refused otherwise: only when Patch asked
     scripts/route.py main                    one round of main's own check (below)
     scripts/route.py main-status             the latest round's outcome, and whether main is overdue for one
 
@@ -475,6 +476,7 @@ def main():
     parser.add_argument('--take-last', action='store_true', help='let a long lane take the last free worker')
     parser.add_argument('--notify', metavar='ADDRESS', help='send and leave; the result goes to this crew address')
     parser.add_argument('--task', type=int, help='send and leave; the result goes on this Den task as a line')
+    parser.add_argument('--patch-asked', action='store_true', help='wait for a suite here; only when Patch asked for it')
     options = parser.parse_args()
     for number in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
         signal.signal(number, lambda received, frame: (
@@ -483,6 +485,11 @@ def main():
         return main_round(options)
     if options.lane == 'main-status':
         return main_status()
+    # Every lane but `data` is a whole suite. A sent run (ROUTE_RUN) is the one nobody waits for.
+    if options.lane != 'data' and not (options.notify or options.task or options.patch_asked or os.environ.get('ROUTE_RUN')):
+        print(f'route: refusing to wait for {options.lane}: a task lands on its focused checks. Send it with --notify '
+              'ADDRESS or --task N, or pass --patch-asked when Patch asked for this run.', file=sys.stderr)
+        return 2
 
     commit = os.environ.get('ROUTE_COMMIT') or git('rev-parse', '--verify', options.ref + '^{commit}')
     if not os.environ.get('ROUTE_COMMIT') and options.ref == 'HEAD' and git('status', '--porcelain', '--untracked-files=no'):

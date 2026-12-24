@@ -7,23 +7,26 @@ aot=false
 play=false
 record=false
 import=false
+patch_asked=false
 for argument in "$@"; do
   case "$argument" in
     --aot) aot=true ;;
     --play) play=true ;;
     --record) record=true ;;
     --import) import=true ;;
+    --patch-asked) patch_asked=true ;;
     -h|--help)
-      echo "usage: scripts/verify.sh [--aot] [--play] [--record] [--import]"
+      echo "usage: scripts/verify.sh [--aot] [--play] [--record] [--import] [--patch-asked]"
       echo "  no arguments  pinned pair install, restore, build, UI tests, every test project, CoreCLR staging"
       echo "  --aot         also run the NativeAOT fidelity publish"
       echo "  --play        also start the product on its runtime and press Begin until it reaches ordinary play"
       echo "  --record      on success, attach the run's summary to HEAD as a git note (refs/notes/verify) and push it"
       echo "  --import      run the import suite even when nothing it runs changed since its last green run here"
+      echo "  --patch-asked run it on a machine of our network, which is refused otherwise: only when Patch asked"
       exit 0
       ;;
     *)
-      echo "Unknown argument: $argument (supported: --aot, --play, --record, --import)" >&2
+      echo "Unknown argument: $argument (supported: --aot, --play, --record, --import, --patch-asked)" >&2
       exit 2
       ;;
   esac
@@ -31,6 +34,13 @@ done
 
 repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$repo_root"
+
+# On our network (den-tool is there) the whole verify belongs to the build workers' own checkouts, not to a session's.
+if [[ "$patch_asked" == false && $(git config --local --get den-build.managed || true) != true ]] && command -v den-tool >/dev/null; then
+  echo "verify: refusing to run every suite here: a task lands on its focused checks. Send it to a worker with" >&2
+  echo "verify: scripts/route.py verify --notify ADDRESS --task N, or pass --patch-asked when Patch asked for this run." >&2
+  exit 2
+fi
 
 # The corpus suites skip, with a stated reason, when their data is absent, so a green run means different
 # things with and without them. Say up front whether this run has it.
