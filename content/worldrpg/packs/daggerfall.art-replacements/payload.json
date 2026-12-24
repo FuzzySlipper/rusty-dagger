@@ -176858,8 +176858,8 @@
      "bodies": {
       "hybrid": {
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-457.hybrid.glb",
-       "byteLength": 11920524,
-       "sha256": "22c94b60275c1a502ddfe01a0184a1da4ea8b710fe10a6cf8a5d126336475e38"
+       "byteLength": 12379096,
+       "sha256": "6a9ac8357e181710cbd4fcc78e0e5289ac09581bbda8daeaf7ceb9d48d6cf36f"
       }
      },
      "clips": {
@@ -176880,8 +176880,8 @@
       },
       "run": {
        "path": "splat-finals/npc-457/run.glb",
-       "byteLength": 167824,
-       "sha256": "fe27656d94f6729eccbefc005a1c67ea026e9eb69a8ecec6bf12cecce54a5e53"
+       "byteLength": 467832,
+       "sha256": "5e08099350f777864c6d10a6469da674e4225ff2c8c95f952f947879c4ebeda8"
       },
       "hurt": {
        "path": "splat-finals/npc-457/hurt.glb",
@@ -176927,8 +176927,8 @@
       },
       "attack-bow": {
        "path": "splat-finals/npc-457/attack-bow.glb",
-       "byteLength": 281036,
-       "sha256": "c16fe7cbd1fab4dedf0dc903f6c6b29ea6ff560f88481d3ca96a4a20f9562792"
+       "byteLength": 74528,
+       "sha256": "a2c906b6bceace657d595bb837ae6f321f261d7e52d15ccf039fe17516104300"
       }
      },
      "fits": {
@@ -176940,7 +176940,7 @@
       "run": {
        "k": 1,
        "A": 0,
-       "speed": 5.021
+       "speed": 2.8312
       }
      },
      "palette": [
@@ -178700,8 +178700,8 @@
      "bodies": {
       "hybrid": {
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-459.hybrid.glb",
-       "byteLength": 13903624,
-       "sha256": "69de6d2ce38e6749e128b428aa701a0ed9e4c51d7aab8d0e0d86e227b7d865a6"
+       "byteLength": 14362348,
+       "sha256": "b86e41898256a6a0f80b350fd641293a059a8fcd61a94f8b8d899d74506e74f2"
       }
      },
      "clips": {
@@ -178722,8 +178722,8 @@
       },
       "run": {
        "path": "splat-finals/npc-459/run.glb",
-       "byteLength": 162952,
-       "sha256": "bc3cba17a76875a27310335109761e60d9f3cc7332934153b9814fb948b5c4bb"
+       "byteLength": 468812,
+       "sha256": "b94a13fe5c47e44153157c4c0a353d46d6ff37bf40bd7b35d18a8e1c77578bcd"
       },
       "hurt": {
        "path": "splat-finals/npc-459/hurt.glb",
@@ -178769,8 +178769,8 @@
       },
       "attack-bow": {
        "path": "splat-finals/npc-459/attack-bow.glb",
-       "byteLength": 282012,
-       "sha256": "e075f7c4506ef4c6ac7c4055308a4b33f827c612449a70363d83110562a659f8"
+       "byteLength": 75504,
+       "sha256": "1279a02c1aaefe69d0c2a0745bc57d30a0321a7b8b8935542731155d46bd94bb"
       }
      },
      "fits": {
@@ -178782,7 +178782,7 @@
       "run": {
        "k": 1,
        "A": 0,
-       "speed": 4.8826
+       "speed": 2.8183
       }
      },
      "palette": [
@@ -179195,8 +179195,8 @@
      "bodies": {
       "hybrid": {
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-460.hybrid.glb",
-       "byteLength": 12504440,
-       "sha256": "8eaf21991857fff632d2f2158e15794a2ec9f2702b96dd035e69952509076a0e"
+       "byteLength": 12963012,
+       "sha256": "cefa25072d9642a563b32e57553a13497edcb68133ba535055cad2f35007bb0f"
       }
      },
      "clips": {
@@ -179217,8 +179217,8 @@
       },
       "run": {
        "path": "splat-finals/npc-460/run.glb",
-       "byteLength": 167800,
-       "sha256": "7b4a1b26cea8053f49fa854577a7eabef672abdf974685d8fb91e7606bfca230"
+       "byteLength": 467808,
+       "sha256": "421c27c24a72d6f92298384929b7dd093b85de6be6f6eba63b3e46ce9a92005e"
       },
       "hurt": {
        "path": "splat-finals/npc-460/hurt.glb",
@@ -179264,8 +179264,8 @@
       },
       "attack-bow": {
        "path": "splat-finals/npc-460/attack-bow.glb",
-       "byteLength": 281008,
-       "sha256": "5fa3ab0927a08d1a853851a9a82f94b46b72df0298c69e058f3e684d0de3be80"
+       "byteLength": 74500,
+       "sha256": "d3e30f9cfcfc017d3d77aae3ec5503502235298ed04751c393700b830076a7c2"
       }
      },
      "fits": {
@@ -179277,7 +179277,7 @@
       "run": {
        "k": 1,
        "A": 0,
-       "speed": 4.7246
+       "speed": 3.2398
       }
      },
      "palette": [
@@ -182246,8 +182246,8 @@
      "bodies": {
       "hybrid": {
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-466.hybrid.glb",
-       "byteLength": 12051864,
-       "sha256": "8e8a12e81fb0b3e22b746bc14cf69e4d4c4eba98d16927a972a8f3345d9e838b"
+       "byteLength": 12510436,
+       "sha256": "4245f86d061903c1c569b1a3dabc0c20d1a59a261dbe44e75911ef1f2c82be1b"
       }
      },
      "clips": {
@@ -182268,8 +182268,8 @@
       },
       "run": {
        "path": "splat-finals/npc-466/run.glb",
-       "byteLength": 167704,
-       "sha256": "a640609a444d4266f88c66da179481fee341cb844cdb82c1aea6003aa4ff2ba5"
+       "byteLength": 467712,
+       "sha256": "12969e6e9e07cb34f673835fe2a5044c45575e19cf34c5919c22c86c642c5f1e"
       },
       "hurt": {
        "path": "splat-finals/npc-466/hurt.glb",
@@ -182315,8 +182315,8 @@
       },
       "attack-bow": {
        "path": "splat-finals/npc-466/attack-bow.glb",
-       "byteLength": 280912,
-       "sha256": "1bd0a162b7ffbc1bc8e20de41ca60f5fe8c96dda6de180c4a0ee90ea1a2c4c18"
+       "byteLength": 74404,
+       "sha256": "70632ac9487d81ac150eacb9a5d3137dfbd1ee8ffcf5c2fb2caed85f1eb67085"
       }
      },
      "fits": {
@@ -182328,7 +182328,7 @@
       "run": {
        "k": 1,
        "A": 0,
-       "speed": 4.7125
+       "speed": 3.0796
       }
      },
      "palette": [
@@ -184749,8 +184749,8 @@
      "bodies": {
       "hybrid": {
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-469.hybrid.glb",
-       "byteLength": 12972916,
-       "sha256": "d29dd12f0afdc6c70397b68061388b705d636103a124375c52357f03c29e1d48"
+       "byteLength": 13431568,
+       "sha256": "0eab89e34e86a67b5faf88cc8218e9770e8a78a9bddbdb9766ad23a3735cbdef"
       }
      },
      "clips": {
@@ -184771,8 +184771,8 @@
       },
       "run": {
        "path": "splat-finals/npc-469/run.glb",
-       "byteLength": 167796,
-       "sha256": "968d6631cf86c3f6c0c042df569a710421af0440f74f7650db84ef5a71b95ab1"
+       "byteLength": 467804,
+       "sha256": "a6bb076a119a972400e2cba1ac0d48073bfd5d358872a06696770af49443eb0d"
       },
       "hurt": {
        "path": "splat-finals/npc-469/hurt.glb",
@@ -184818,8 +184818,8 @@
       },
       "attack-bow": {
        "path": "splat-finals/npc-469/attack-bow.glb",
-       "byteLength": 281004,
-       "sha256": "aa559e69277038f505c5b05310e655c938c2439f57674eb8facc06e1fbf9b6b9"
+       "byteLength": 74496,
+       "sha256": "342d4de03e0747aad6381fb434e3babfea54876b63cd18217b5555375b9771bf"
       }
      },
      "fits": {
@@ -184831,7 +184831,7 @@
       "run": {
        "k": 1,
        "A": 0,
-       "speed": 4.467
+       "speed": 3.0178
       }
      },
      "palette": [
@@ -185256,8 +185256,8 @@
      "bodies": {
       "hybrid": {
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-470.hybrid.glb",
-       "byteLength": 13001928,
-       "sha256": "c59f5a1536326db00581cdb51508666d0c04eb52ca5890ce755d25a3abb8c30d"
+       "byteLength": 13460640,
+       "sha256": "14be775b5fcc7e9714cdeeca865d77f95ed86b3de17732091494a265f2ac3562"
       }
      },
      "clips": {
@@ -185278,8 +185278,8 @@
       },
       "run": {
        "path": "splat-finals/npc-470/run.glb",
-       "byteLength": 355312,
-       "sha256": "7065a950f49abb0da43ab101e6249ed2ad00b17dd9aad6103d8b024c68eb5039"
+       "byteLength": 467732,
+       "sha256": "cbe5fe87dffe04b20afd7cf26eacaf0d9b444673ab218d922a0a0ab51fd3c868"
       },
       "hurt": {
        "path": "splat-finals/npc-470/hurt.glb",
@@ -185325,8 +185325,8 @@
       },
       "attack-bow": {
        "path": "splat-finals/npc-470/attack-bow.glb",
-       "byteLength": 280936,
-       "sha256": "2ebb4ddafdadb4dcbfaf874841d9fdbb8a071dac4f9fa4658f7b680f720e45b7"
+       "byteLength": 74428,
+       "sha256": "abe0c0af1372bca3f9c31efaacdac5ab9280b5c55c0df1916f82454b0a526d6e"
       }
      },
      "fits": {
@@ -185338,7 +185338,7 @@
       "run": {
        "k": 1,
        "A": 0,
-       "speed": 5.064
+       "speed": 3.2382
       }
      },
      "palette": [
