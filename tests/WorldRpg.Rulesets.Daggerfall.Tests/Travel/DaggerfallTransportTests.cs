@@ -226,7 +226,7 @@ public sealed class DaggerfallTransportTests
     }
 
     [Fact]
-    public void A_stack_that_no_longer_matches_goes_into_the_wagon_beside_the_one_it_left()
+    public void A_stack_that_no_longer_matches_stays_apart_into_the_wagon_and_back_out()
     {
         using Fixture fixture = new();
         fixture.AddCart(30);
@@ -243,6 +243,12 @@ public sealed class DaggerfallTransportTests
         Assert.Equal([(false, 5UL), (true, 5UL)], wagon.Read()!.Stacks
             .Select(stack => (fixture.Instances.RequireStack(DaggerfallItemOwner.Wagon(100), stack.Id).Stolen, stack.Quantity)).Order());
         Assert.Empty(fixture.ReadPlayer().Stacks);
+
+        foreach (InventoryStack stack in wagon.Read()!.Stacks)
+            wagon.TransferFromWagon([new(new InventoryItemId("gold-piece"), stack.Quantity, Stack: stack.Id)], new(), fixture.Store.Revision);
+        Assert.Equal([(false, 5UL), (true, 5UL)], fixture.ReadPlayer().Stacks
+            .Select(stack => (fixture.Instances.RequireStack(DaggerfallItemOwner.Player, stack.Id).Stolen, stack.Quantity)).Order());
+        Assert.Empty(wagon.Read()!.Stacks);
     }
 
     [Fact]

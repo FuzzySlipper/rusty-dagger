@@ -236,11 +236,8 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
             DungeonText = _dungeonText.Capture(),
             Encounters = encounters.Capture(),
             Notebook = _notebook.Capture(),
-            QuestCustody = State.QuestItems.Custody.OrderBy(value => value.Id).Select(value =>
-            {
-                var (stacks, uniques) = CaptureContents(State.Containers.Read(value.Owner), DaggerfallItemOwner.Quest(value.Id));
-                return new DaggerfallQuestCustodySave(value.InstanceId, value.Id, new(stacks, uniques, []));
-            }).ToArray(),
+            QuestCustody = State.QuestItems.Custody.OrderBy(value => value.Id)
+                .Select(value => new DaggerfallQuestCustodySave(value.InstanceId, value.Id, State.ItemContainers.Capture(value.Owner))).ToArray(),
             GroundContainers = _groundContainers.Capture(),
         });
     }

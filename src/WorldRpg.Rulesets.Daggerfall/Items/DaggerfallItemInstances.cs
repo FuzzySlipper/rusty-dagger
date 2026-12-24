@@ -159,16 +159,13 @@ internal sealed class DaggerfallItemInstances
 {
     internal event Action<DaggerfallStackChange>? StackChanged;
 
-    /// <summary>Completes admission from a detached site's saved owner after Engine publication.</summary>
-    internal void AdmitRetainedStack(DaggerfallItemOwner source, DaggerfallItemOwner destination, InventoryStackId id, DaggerfallItemInstanceMetadata metadata)
-    {
-        if (ContainsStack(destination, id))
-        {
-            if (!RequireStack(destination, id).IsStackCompatibleWith(metadata)) throw new InvalidOperationException("Retained stack admission would combine distinct item meanings.");
-        }
-        else RegisterStack(destination, id, metadata with { Owner = destination });
-        StackChanged?.Invoke(new(source, id, destination, id));
-    }
+    /// <summary>Reports a stack that came back from what an unloaded site keeps, under the id it had there.</summary>
+    internal void CameBack(DaggerfallItemOwner source, DaggerfallItemOwner destination, InventoryStackId stack) =>
+        StackChanged?.Invoke(new(source, stack, destination, stack));
+
+    /// <summary>Reports a unique item that came back from what an unloaded site keeps to another owner.</summary>
+    internal void CameBack(ulong itemId) => SourceUnavailable?.Invoke(itemId, DaggerfallItemSourceChange.Moved);
+
     /// <summary>A unique item stopped being usable where it was: it broke, changed owner or was destroyed.</summary>
     internal event Action<ulong, DaggerfallItemSourceChange>? SourceUnavailable;
     internal IEnumerable<KeyValuePair<ulong, DaggerfallItemInstanceMetadata>> UniqueItems =>
@@ -337,13 +334,6 @@ internal sealed class DaggerfallItemInstances
         if (previous.Owner != metadata.Owner) SourceUnavailable?.Invoke(itemId, DaggerfallItemSourceChange.Moved);
     }
 
-    /// <summary>Rejoins retained meaning before applying the canonical source-owner change.</summary>
-    internal void AdmitRetainedUnique(ulong itemId, DaggerfallItemInstanceMetadata metadata, DaggerfallItemOwner destination)
-    {
-        RegisterUnique(itemId, metadata);
-        MoveUnique(itemId, destination);
-    }
-
     /// <summary>
     /// Records what a completed Engine container transfer means for item meaning: each moved stack's
     /// metadata follows it (a source stack the transfer emptied is retired) and each moved unique item
@@ -387,18 +377,19 @@ internal sealed class DaggerfallItemInstances
     }
 
     /// <summary>Reports a move that has happened: each stack's to whatever is bound to it, and each unique item takes its new owner.</summary>
-    internal void Moved(ContainerMove move, DaggerfallItemOwner source, DaggerfallItemOwner destination, EntityDirectory entities)
+    /// <param name="byQuest">Whether a quest moved its own items, which <see cref="Transferred"/> doesn't tell of.</param>
+    internal void Moved(ContainerMove move, DaggerfallItemOwner source, DaggerfallItemOwner destination, EntityDirectory entities, bool byQuest)
     {
         foreach (StackMove stack in move.Stacks)
         {
             StackChanged?.Invoke(new(source, stack.From, destination, stack.To, SourceRetired: !ContainsStack(source, stack.From)));
-            Transferred?.Invoke(RequireStack(destination, stack.To), source, destination);
+            if (!byQuest) Transferred?.Invoke(RequireStack(destination, stack.To), source, destination);
         }
         foreach (Rusty.Engine.Mechanics.UniqueInventoryItem item in move.UniqueItems)
         {
             ulong identity = entities.IdentityOf(item.Entity).Value;
             MoveUnique(identity, destination);
-            Transferred?.Invoke(RequireUnique(identity), source, destination);
+            if (!byQuest) Transferred?.Invoke(RequireUnique(identity), source, destination);
         }
     }
 

@@ -24,9 +24,6 @@ internal sealed class DaggerfallQuestItemPlacement(DaggerfallQuestInstances ques
         internal DaggerfallItemInstanceMetadata Metadata => Unique is { } unique
             ? DaggerfallItemInstanceMetadata.Restore(unique.ItemId, unique.Metadata)
             : DaggerfallItemInstanceMetadata.Restore(Stack!.ItemId, Stack.Metadata);
-        internal InventoryContainerSeed Seed => Unique is { } unique
-            ? new(new(unique.ItemId), UniqueItem: new(DurableIdentityKind.Item, unique.EntityId), CapacityCosts: DaggerfallEncumbrancePolicy.CapacityOverride(unique.Metadata.WeightClassicUnits))
-            : new(new(Stack!.ItemId), Stack.Quantity, Stack: InventoryStackId.Parse(Stack.StackId));
     }
 
     private static HashSet<string> RemovedEffectInstances(DaggerfallSiteRuntimeDelta delta, long actorId, IReadOnlySet<ulong> items) =>
@@ -102,16 +99,20 @@ internal sealed class DaggerfallQuestItemPlacement(DaggerfallQuestInstances ques
                 Stacks = value.Stacks.Where(item => !stackIds.Contains((DaggerfallItemOwner.Corpse(value.ActorId), item.StackId))).ToArray(),
             }).ToArray(),
         });
-        var seeds = retained.Where(value => value.Unique is not null).Select(value => value.Seed)
-            .Concat(retained.Where(value => value.Stack is not null).GroupBy(value => value.Stack!.StackId)
-                .Select(group => group.First().Seed with { Quantity = group.Aggregate(0UL, (sum, item) => checked(sum + item.Stack!.Quantity)) })).ToArray();
+        DaggerfallNewItem[] returning =
+        [
+            .. retained.Where(value => value.Unique is not null).Select(value => new DaggerfallNewItem(value.Metadata with { HeldCast = null },
+                new DurableIdentityReference(DurableIdentityKind.Item, value.Unique!.EntityId))),
+            .. retained.Where(value => value.Stack is not null).GroupBy(value => value.Stack!.StackId).Select(group => new DaggerfallNewItem(group.First().Metadata,
+                InventoryStackId.Parse(group.Key), group.Aggregate(0UL, (sum, item) => checked(sum + item.Stack!.Quantity)))),
+        ];
         return admit(owners.Distinct().ToArray(), destination =>
         {
-            questItems.MoveBoundItem(binding, destination, seeds, stackIds);
+            questItems.MoveBoundItem(binding, destination, returning, stackIds);
             foreach (var item in retained)
             {
-                if (item.Unique is { } unique) itemInstances.AdmitRetainedUnique(unique.EntityId, item.Metadata, destination);
-                else itemInstances.AdmitRetainedStack(item.Owner, destination, InventoryStackId.Parse(item.Stack!.StackId), item.Metadata);
+                if (item.Unique is { } unique) itemInstances.CameBack(unique.EntityId);
+                else itemInstances.CameBack(item.Owner, destination, InventoryStackId.Parse(item.Stack!.StackId));
             }
             foreach (var delta in changed) replaceDelta(delta.Key, delta.Value);
             groundContainers.RemoveRetainedContents(uniqueIds, stackIds);

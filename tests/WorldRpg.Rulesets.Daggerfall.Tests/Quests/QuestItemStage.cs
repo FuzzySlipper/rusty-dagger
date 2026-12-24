@@ -36,13 +36,10 @@ internal sealed class QuestItemStage : IDisposable
             .ToDictionary(slot => new WorldRpg.Kit.Inventory.EquipmentSlotId(slot.Id.Value), DaggerfallActorFactory.ToManagedSlot);
         MechanicsInventoryCoordinator inventory = new(pack, Actors.Entities, items);
         MechanicsEquipmentCoordinator equipment = new(pack, worn, Actors.Entities, items, slots);
-        Containers = new(Store, Actors.Entities, items);
         ItemContainers = new(Store, Actors.Entities, items, Instances);
         Quests = new(Definitions, RandomMinimum.Create());
-        QuestItems = new(Quests, Actors.Entities, Store, Containers, equipment, Instances, _ => true, () => { }, Identities, UniqueItems,
+        QuestItems = new(Quests, ItemContainers, equipment, Instances, _ => true, () => { }, Identities, UniqueItems,
             owner => owner == DaggerfallItemOwner.Player ? PlayerEntity : throw new InvalidOperationException($"No owner {owner} in this stage."),
-            _ => throw new InvalidOperationException("No unique item is destroyed in this stage."),
-            (_, _) => throw new InvalidOperationException("No stack is consumed in this stage."),
             new DaggerfallEquipmentMoves(inventory, equipment, Definitions, itemInstances: Instances));
         Quests.BindItems(QuestItems);
         Site = Definitions.Locations.Records.First(site => site.Exterior is not null);
@@ -53,7 +50,6 @@ internal sealed class QuestItemStage : IDisposable
     internal ActorsState Actors { get; } = new();
     internal EntityId PlayerEntity { get; }
     internal InventoryStore Store { get; } = new();
-    internal MechanicsInventoryContainerCoordinator Containers { get; }
     internal DaggerfallContainers ItemContainers { get; }
     internal DaggerfallItemInstances Instances { get; } = new();
     internal DurableIdentityAllocator Identities { get; } = new(DurableIdentityKind.Container, 100);

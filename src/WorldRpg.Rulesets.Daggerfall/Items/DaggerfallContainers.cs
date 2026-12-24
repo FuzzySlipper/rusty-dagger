@@ -56,7 +56,8 @@ internal sealed class DaggerfallContainers(InventoryStore store, EntityDirectory
     }
 
     /// <summary>Starts a change to any number of holders, all of them registered. Nothing happens until it is published.</summary>
-    internal DaggerfallContainerEdit Edit() => new(_containers.Edit(), store, entities, items, instances);
+    /// <param name="byQuest">Whether a quest moves its own items, which it isn't told of as the player's doing.</param>
+    internal DaggerfallContainerEdit Edit(bool byQuest = false) => new(_containers.Edit(), store, entities, items, instances, byQuest);
 
     /// <summary>Puts new items in one holder, all of them or, when it throws, none.</summary>
     internal void Add(EntityId owner, IEnumerable<DaggerfallNewItem> added)
@@ -85,7 +86,7 @@ internal sealed class DaggerfallContainers(InventoryStore store, EntityDirectory
 /// identities, and word to the quests and held effects once it has happened. A move goes whole or refuses the edit.
 /// </summary>
 internal sealed class DaggerfallContainerEdit(ContainerEdit edit, InventoryStore store, EntityDirectory entities,
-    IReadOnlyDictionary<InventoryItemId, ItemDefinition> items, DaggerfallItemInstances instances) : IDisposable
+    IReadOnlyDictionary<InventoryItemId, ItemDefinition> items, DaggerfallItemInstances instances, bool byQuest) : IDisposable
 {
     private readonly List<(ContainerMove Move, DaggerfallItemOwner From, DaggerfallItemOwner To)> _moves = [];
     private readonly List<(DaggerfallItemOwner Owner, DaggerfallNewItem Item)> _added = [];
@@ -116,6 +117,13 @@ internal sealed class DaggerfallContainerEdit(ContainerEdit edit, InventoryStore
         foreach (EntityId item in worn!.Assignments.Select(assignment => assignment.Item).Distinct().ToArray()) edit.Inventory.Unequip(wearer, item);
     }
 
+    /// <summary>Takes one item off a wearer who has it on, so that it can move or end in this edit.</summary>
+    internal void TakeOff(EntityId wearer, EntityId item)
+    {
+        if (Refusal == ContainerStop.None && store.TryGetEquipment(wearer, out EquipmentState? worn) && worn!.Assignments.Any(assignment => assignment.Item == item))
+            edit.Inventory.Unequip(wearer, item);
+    }
+
     /// <summary>
     /// Puts a new item in a holder. Do this after the moves of the same edit: a new stack has no details yet for an
     /// arriving one to be compared with.
@@ -137,7 +145,7 @@ internal sealed class DaggerfallContainerEdit(ContainerEdit edit, InventoryStore
         else
         {
             bool held = edit.Inventory.View(owner).Stacks.Any(stack => stack.Id == item.Stack);
-            if (held && !(join && instances.RequireStack(holder, item.Stack!).IsStackCompatibleWith(item.Metadata)))
+            if (held && !(join && Details(holder, item.Stack!).IsStackCompatibleWith(item.Metadata)))
                 throw new InvalidOperationException($"Item stack '{item.Stack!.Value}' is already placed for {holder.Scope} {holder.Id}.");
             edit.Inventory.Grant(owner, definition, item.Stack!, item.Quantity);
             if (!held) _added.Add((holder, item));
@@ -212,7 +220,7 @@ internal sealed class DaggerfallContainerEdit(ContainerEdit edit, InventoryStore
             if (item.Unique is { } identity) instances.RegisterUnique(identity.Value, item.Metadata);
             else instances.RegisterStack(owner, item.Stack!, item.Metadata);
         }
-        foreach ((ContainerMove move, DaggerfallItemOwner from, DaggerfallItemOwner to) in _moves) instances.Moved(move, from, to, entities);
+        foreach ((ContainerMove move, DaggerfallItemOwner from, DaggerfallItemOwner to) in _moves) instances.Moved(move, from, to, entities, byQuest);
         foreach ((DaggerfallItemOwner owner, InventoryStackId stack) in _ended) instances.Ended(owner, stack);
         foreach (DurableIdentityReference item in _destroyed)
         {
@@ -228,6 +236,15 @@ internal sealed class DaggerfallContainerEdit(ContainerEdit edit, InventoryStore
         if (_published) return;
         foreach ((_, DaggerfallNewItem item) in _added)
             if (item.Unique is { } identity) entities.Destroy(identity);
+    }
+
+    /// <summary>What a stack is. One that arrived in this edit still has its details where it came from.</summary>
+    private DaggerfallItemInstanceMetadata Details(DaggerfallItemOwner holder, InventoryStackId stack)
+    {
+        foreach ((ContainerMove move, DaggerfallItemOwner from, DaggerfallItemOwner to) in Enumerable.Reverse(_moves))
+            if (to == holder && move.Stacks.Any(moved => moved.To == stack))
+                (holder, stack) = (from, move.Stacks.First(moved => moved.To == stack).From);
+        return instances.RequireStack(holder, stack);
     }
 
     private InventoryStackId[] Stacks(Container holder) => [.. edit.Inventory.View(holder.Owner).Stacks.Select(stack => stack.Id)];

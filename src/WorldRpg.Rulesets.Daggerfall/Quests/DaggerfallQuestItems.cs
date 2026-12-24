@@ -10,10 +10,9 @@ internal sealed record DaggerfallQuestCustodySave(string InstanceId, long Id, Da
 internal sealed record DaggerfallQuestCustody(string InstanceId, long Id, EntityId Owner);
 
 /// <summary>Retains taken quest items in actual Engine inventories for identity-preserving reoffers.</summary>
-internal sealed class DaggerfallQuestItems(DaggerfallQuestInstances quests, EntityDirectory entities, InventoryStore inventoryStore,
-    MechanicsInventoryContainerCoordinator containers, MechanicsEquipmentCoordinator equipmentCoordinator, DaggerfallItemInstances itemInstances,
-    Func<ulong, bool> receiveGold, Action refreshHeldPowers, DurableIdentityAllocator identities,
-    DaggerfallUniqueItemAllocator uniqueItems, Func<DaggerfallItemOwner, EntityId> ownerEntity, Action<ulong> destroyUnique, Action<DaggerfallItemOwner, InventoryStackId> consumeStack, DaggerfallEquipmentMoves equipmentMoves)
+internal sealed class DaggerfallQuestItems(DaggerfallQuestInstances quests, DaggerfallContainers containers, MechanicsEquipmentCoordinator equipmentCoordinator,
+    DaggerfallItemInstances itemInstances, Func<ulong, bool> receiveGold, Action refreshHeldPowers, DurableIdentityAllocator identities,
+    DaggerfallUniqueItemAllocator uniqueItems, Func<DaggerfallItemOwner, EntityId> ownerEntity, DaggerfallEquipmentMoves equipmentMoves)
 {
     private readonly Dictionary<string, DaggerfallQuestCustody> _custody = new(StringComparer.Ordinal);
     internal IEnumerable<DaggerfallQuestCustody> Custody => _custody.Values;
@@ -46,23 +45,21 @@ internal sealed class DaggerfallQuestItems(DaggerfallQuestInstances quests, Enti
             ? stacks.Where(value => value.Metadata.ItemId == resource.SelectedItem!.Item.Value).OrderBy(value => value.Stack.Value, StringComparer.Ordinal).Take(1).ToArray()
             : stacks.Where(value => resource.Binding.Stacks.FirstOrDefault() is { } primary
                 && primary.Owner.Scope == value.Owner.Scope && primary.Owner.Id == value.Owner.Id && primary.StackId == value.Stack.Value).Take(1).ToArray();
-        try { Move(primaryUnique, primaryStack, DaggerfallItemOwner.Quest(custody.Id), unique.Except(primaryUnique).ToArray(), stacks.Except(primaryStack).ToArray()); }
-        catch (MechanicsException)
+        if (!Move(primaryUnique, primaryStack, DaggerfallItemOwner.Quest(custody.Id), unique.Except(primaryUnique), stacks.Except(primaryStack)))
         {
-            if (newOwner && containers.Read(custody.Owner) is { Stacks.Count: 0, UniqueItems.Count: 0 }) RetireCustody(custody);
+            if (newOwner)
+            {
+                containers.Destroy(Identity(custody));
+                Forget(custody);
+            }
             return DaggerfallQuestItemResult.Unavailable;
-        }
-        catch
-        {
-            if (newOwner && containers.Read(custody.Owner) is { Stacks.Count: 0, UniqueItems.Count: 0 }) RetireCustody(custody);
-            throw;
         }
         if (primaryUnique.Length == 1)
             SetResource(instance, resource with { Binding = DaggerfallQuestResourceBinding.UniqueItem(primaryUnique[0].Key), SelectedItem = resource.SelectedItem! with { Metadata = primaryUnique[0].Value with { Owner = DaggerfallItemOwner.Player, HeldCast = null } } });
         else if (primaryStack.Length == 1)
         {
             var prototype = primaryStack[0];
-            ulong quantity = containers.Read(custody.Owner).Stacks.Single(value => value.Id == prototype.Stack).Quantity;
+            ulong quantity = Held(DaggerfallItemOwner.Quest(custody.Id), prototype.Stack).Quantity;
             var updated = instance.Resources.Single(value => value.Symbol == symbol);
             SetResource(instance, updated with { Binding = resource.Binding.Kind == DaggerfallQuestResourceBindingKind.Pending ? DaggerfallQuestResourceBinding.Stack(new("quest", custody.Id), prototype.Stack.Value) : updated.Binding, SelectedItem = resource.SelectedItem! with { Quantity = quantity, Metadata = prototype.Metadata with { Owner = DaggerfallItemOwner.Player, HeldCast = null } } });
         }
@@ -87,8 +84,7 @@ internal sealed class DaggerfallQuestItems(DaggerfallQuestInstances quests, Enti
         {
             var item = itemInstances.RequireUnique(id);
             if (item.Owner == DaggerfallItemOwner.Player) return DaggerfallQuestItemResult.AlreadyCarried;
-            Move([new(id, item)], [], DaggerfallItemOwner.Player);
-            return DaggerfallQuestItemResult.Changed;
+            return Move([new(id, item)], [], DaggerfallItemOwner.Player) ? DaggerfallQuestItemResult.Changed : DaggerfallQuestItemResult.Unavailable;
         }
         if (resource.Binding.Stacks.Length > 0)
         {
@@ -96,8 +92,7 @@ internal sealed class DaggerfallQuestItems(DaggerfallQuestInstances quests, Enti
                 .Where(value => value.Owner != DaggerfallItemOwner.Player)
                 .Select(value => (value.Owner, value.Stack, Metadata: itemInstances.RequireStack(value.Owner, value.Stack))).ToArray();
             if (stacks.Length == 0) return DaggerfallQuestItemResult.AlreadyCarried;
-            Move([], stacks, DaggerfallItemOwner.Player);
-            return DaggerfallQuestItemResult.Changed;
+            return Move([], stacks, DaggerfallItemOwner.Player) ? DaggerfallQuestItemResult.Changed : DaggerfallQuestItemResult.Unavailable;
         }
         if (resource.Binding.Kind != DaggerfallQuestResourceBindingKind.Pending)
             return DaggerfallQuestItemResult.Unavailable; // Consumption is not a new virtual resource.
@@ -121,8 +116,7 @@ internal sealed class DaggerfallQuestItems(DaggerfallQuestInstances quests, Enti
         {
             var owner = new DaggerfallItemOwner(stack.Owner.Scope, stack.Owner.Id);
             var stackId = InventoryStackId.Parse(stack.StackId);
-            return selected with { Metadata = itemInstances.RequireStack(owner, stackId),
-                Quantity = containers.Read(ownerEntity(owner)).Stacks.Single(value => value.Id == stackId).Quantity };
+            return selected with { Metadata = itemInstances.RequireStack(owner, stackId), Quantity = Held(owner, stackId).Quantity };
         }
         throw new NotSupportedException("A consumed quest Item has no queueable prototype.");
     }
@@ -131,19 +125,14 @@ internal sealed class DaggerfallQuestItems(DaggerfallQuestInstances quests, Enti
     {
         InventoryStackId? stack = created.Stackable ? InventoryStackId.Parse(stackIdentity) : null;
         DurableIdentityReference? identity = created.Stackable ? null : uniqueItems.AllocateReference();
-        var metadata = (created.Metadata with { Owner = owner }).Validate();
-        if (stack is not null && itemInstances.ContainsStack(owner, stack)) throw new InvalidOperationException("Quest item stack identity already exists.");
         var binding = stack is not null ? DaggerfallQuestResourceBinding.Stack(new(owner.Scope, owner.Id), stack.Value)
             : DaggerfallQuestResourceBinding.UniqueItem(identity!.Value.Value);
-        try { containers.Seed(ownerEntity(owner), [new(created.Item, created.Quantity, identity, stack,
-            CapacityCosts: created.Stackable ? null : DaggerfallEncumbrancePolicy.CapacityOverride(metadata.WeightClassicUnits))]); }
+        try { containers.Add(ownerEntity(owner), [stack is not null ? new(created.Metadata, stack, created.Quantity) : new(created.Metadata, identity!.Value)]); }
         catch
         {
             if (identity is { } issued) uniqueItems.Remove(issued);
             throw;
         }
-        if (stack is not null) itemInstances.RegisterStack(owner, stack, metadata);
-        else itemInstances.RegisterUnique(identity!.Value.Value, metadata);
         return binding;
     }
 
@@ -180,145 +169,106 @@ internal sealed class DaggerfallQuestItems(DaggerfallQuestInstances quests, Enti
     {
         if (_custody.TryGetValue(instanceId, out var current)) return current;
         var identity = identities.Allocate(DurableIdentityKind.Container);
-        EntityId owner;
-        try
-        {
-            owner = containers.Entities.Create(identity, DaggerfallItemContainers.QuestCustody);
-            containers.RegisterOwner(owner);
-        }
-        catch
-        {
-            if (containers.Entities.TryResolve(identity, out var failed))
-            {
-                if (inventoryStore.TryGetInventory(failed, out _))
-                {
-                    using var edit = inventoryStore.Prepare();
-                    edit.RetireOwner(failed);
-                    edit.Publish();
-                }
-                containers.Entities.Destroy(identity);
-            }
-            identities.Remove(identity);
-            throw;
-        }
-        var custody = new DaggerfallQuestCustody(instanceId, checked((long)identity.Value), owner);
+        var custody = new DaggerfallQuestCustody(instanceId, checked((long)identity.Value), containers.Create(identity, DaggerfallItemContainers.QuestCustody));
         _custody.Add(instanceId, custody);
         return custody;
     }
 
-    private void Move(KeyValuePair<ulong, DaggerfallItemInstanceMetadata>[] unique,
-        (DaggerfallItemOwner Owner, InventoryStackId Stack, DaggerfallItemInstanceMetadata Metadata)[] stacks, DaggerfallItemOwner destination,
-        KeyValuePair<ulong, DaggerfallItemInstanceMetadata>[]? discardedUnique = null,
-        (DaggerfallItemOwner Owner, InventoryStackId Stack, DaggerfallItemInstanceMetadata Metadata)[]? discardedStacks = null,
-        InventoryContainerSeed[]? retainedSeeds = null)
+    private EntityId Entity(ulong uniqueItem) => containers.Entities.Resolve(new(DurableIdentityKind.Item, uniqueItem));
+    private InventoryStack Held(DaggerfallItemOwner owner, InventoryStackId stack) => containers.Read(ownerEntity(owner)).Stacks.Single(value => value.Id == stack);
+
+    /// <summary>
+    /// Moves, discards and brings back a quest's items in one edit, which takes off what is worn. False, and nothing
+    /// changes, when any part can't happen.
+    /// </summary>
+    /// <param name="returning">Items that come back from what an unloaded site keeps.</param>
+    private bool Move(IReadOnlyList<KeyValuePair<ulong, DaggerfallItemInstanceMetadata>> unique,
+        IReadOnlyList<(DaggerfallItemOwner Owner, InventoryStackId Stack, DaggerfallItemInstanceMetadata Metadata)> stacks, DaggerfallItemOwner destination,
+        IEnumerable<KeyValuePair<ulong, DaggerfallItemInstanceMetadata>>? discardedUnique = null,
+        IEnumerable<(DaggerfallItemOwner Owner, InventoryStackId Stack, DaggerfallItemInstanceMetadata Metadata)>? discardedStacks = null,
+        IEnumerable<DaggerfallNewItem>? returning = null)
     {
-        discardedUnique ??= [];
-        discardedStacks ??= [];
-        EntityId target = ownerEntity(destination);
+        DaggerfallContainer target = new(ownerEntity(destination));
         var equipmentBefore = equipmentCoordinator.Read();
-        var removed = equipmentBefore.Assignments.Select(value => value.Item).DistinctBy(value => value.EntityId)
-            .Where(value => unique.Concat(discardedUnique).Any(item => item.Value.Owner == DaggerfallItemOwner.Player
-                && entities.Resolve(new(DurableIdentityKind.Item, item.Key)).Value == value.EntityId)).ToArray();
-        var quantities = stacks.Select(value => containers.Read(ownerEntity(value.Owner)).Stacks.Single(stack => stack.Id == value.Stack).Quantity).ToArray();
-        foreach (var stack in stacks) itemInstances.EnsureTransferCompatible(stack.Owner, destination, stack.Stack, stack.Stack);
-        // Equipment removal and every selected copy transfer publish together. A failure
-        // leaves the player's inventory/equipment and metadata untouched.
-        void Apply(InventoryEdit edit)
+        HashSet<ulong> leaving = [.. unique.Concat(discardedUnique ?? []).Where(item => item.Value.Owner == DaggerfallItemOwner.Player).Select(item => Entity(item.Key).Value)];
+        var removed = equipmentBefore.Assignments.Select(value => value.Item).DistinctBy(value => value.EntityId).Where(value => leaving.Contains(value.EntityId)).ToArray();
+        List<DurableIdentityReference> ended = [];
+        using DaggerfallContainerEdit edit = containers.Edit(byQuest: true);
+        foreach (var item in unique)
         {
-            foreach (var item in unique)
-            {
-                EntityId entity = entities.Resolve(new(DurableIdentityKind.Item, item.Key));
-                EntityId source = ownerEntity(item.Value.Owner);
-                if (inventoryStore.TryGetEquipment(source, out var equipment) && equipment!.Assignments.Any(value => value.Item == entity))
-                    edit.Unequip(source, entity);
-                edit.TransferUnique(entity, source, target);
-            }
-            for (int index = 0; index < stacks.Length; index++)
-                edit.TransferFungible(ownerEntity(stacks[index].Owner), target, stacks[index].Stack, stacks[index].Stack, quantities[index]);
-            foreach (var item in discardedUnique)
-            {
-                var entity = entities.Resolve(new(DurableIdentityKind.Item, item.Key));
-                var source = ownerEntity(item.Value.Owner);
-                if (inventoryStore.TryGetEquipment(source, out var equipment) && equipment!.Assignments.Any(value => value.Item == entity)) edit.Unequip(source, entity);
-                edit.DestroyUnique(entity);
-            }
-            foreach (var stack in discardedStacks)
-                edit.Consume(ownerEntity(stack.Owner), stack.Stack, containers.Read(ownerEntity(stack.Owner)).Stacks.Single(value => value.Id == stack.Stack).Quantity);
+            EntityId source = ownerEntity(item.Value.Owner);
+            edit.TakeOff(source, Entity(item.Key));
+            edit.MoveUnique(new DaggerfallContainer(source), target, Entity(item.Key));
         }
-        if (retainedSeeds is { Length: > 0 }) containers.Seed(target, retainedSeeds, Apply);
-        else
+        foreach (var stack in stacks)
+            edit.MoveStack(new DaggerfallContainer(ownerEntity(stack.Owner)), target, stack.Stack, Held(stack.Owner, stack.Stack).Quantity, onto: stack.Stack);
+        foreach (var item in discardedUnique ?? [])
         {
-            using var edit = inventoryStore.Prepare();
-            Apply(edit);
-            edit.Publish();
+            edit.TakeOff(ownerEntity(item.Value.Owner), Entity(item.Key));
+            ended.Add(edit.Destroy(Entity(item.Key)));
         }
-        foreach (var item in unique) itemInstances.MoveUnique(item.Key, destination);
-        foreach (var stack in stacks) itemInstances.TransferStack(stack.Owner, destination, stack.Stack, stack.Stack, true);
-        foreach (var item in discardedUnique)
+        foreach (var stack in discardedStacks ?? [])
         {
-            itemInstances.RemoveUnique(item.Key);
-            var identity = new DurableIdentityReference(DurableIdentityKind.Item, item.Key);
-            entities.Destroy(identity);
-            uniqueItems.Remove(identity);
+            InventoryStack held = Held(stack.Owner, stack.Stack);
+            edit.UseStack(ownerEntity(stack.Owner), held, held.Quantity);
         }
-        foreach (var stack in discardedStacks) itemInstances.RemoveStack(stack.Owner, stack.Stack);
+        foreach (DaggerfallNewItem item in returning ?? []) edit.Add(target.Owner, item, join: true);
+        if (!edit.Publish()) return false;
+        foreach (DurableIdentityReference item in ended) uniqueItems.Remove(item);
         equipmentMoves.NotifyRemoved(equipmentBefore, removed);
         refreshHeldPowers();
+        return true;
     }
 
+    /// <summary>
+    /// Ends what a quest kept. What it made permanent is a real item and goes to the player; the rest is destroyed.
+    /// </summary>
     internal void RemoveCustody(string instanceId)
     {
         if (!_custody.TryGetValue(instanceId, out var custody)) return;
         var owner = DaggerfallItemOwner.Quest(custody.Id);
-        // Permanent prototypes remain real items. Return retained rewards to the
-        // player before retiring their temporary quest owner.
         var permanentUnique = itemInstances.UniqueItems.Where(value => value.Value.Owner == owner && value.Value.QuestId is null).ToArray();
         var permanentStacks = itemInstances.StackItems.Where(value => value.Owner == owner && value.Metadata.QuestId is null).ToArray();
-        if (permanentUnique.Length != 0 || permanentStacks.Length != 0) Move(permanentUnique, permanentStacks, DaggerfallItemOwner.Player);
-        foreach (var item in itemInstances.UniqueItems.Where(value => value.Value.Owner == owner).ToArray()) destroyUnique(item.Key);
-        foreach (var stack in itemInstances.StackItems.Where(value => value.Owner == owner).ToArray()) consumeStack(owner, stack.Stack);
-        RetireCustody(custody);
+        if ((permanentUnique.Length != 0 || permanentStacks.Length != 0) && !Move(permanentUnique, permanentStacks, DaggerfallItemOwner.Player))
+            throw new InvalidOperationException($"What quest '{instanceId}' leaves the player could not be handed over.");
+        using DaggerfallContainerEdit edit = containers.Edit(byQuest: true);
+        var ended = edit.Retire(new DaggerfallContainer(custody.Owner), ended: true);
+        if (!edit.Publish()) throw new InvalidOperationException($"What quest '{instanceId}' kept could not be removed: {edit.Refusal}.");
+        foreach (DurableIdentityReference item in ended) uniqueItems.Remove(item);
+        containers.Entities.Destroy(Identity(custody));
+        Forget(custody);
     }
 
     /// <summary>Moves a live bound item into its admitted world owner without reminting it.</summary>
-    internal void MoveBoundItem(DaggerfallQuestResourceBinding binding, DaggerfallItemOwner destination, InventoryContainerSeed[]? retainedSeeds = null,
-        IReadOnlySet<(DaggerfallItemOwner Owner, string StackId)>? retainedStacks = null)
+    /// <param name="returning">The part of it that comes back from what unloaded sites keep.</param>
+    /// <param name="returningStacks">Which of its stacks those are, by the owners they had.</param>
+    internal void MoveBoundItem(DaggerfallQuestResourceBinding binding, DaggerfallItemOwner destination, IReadOnlyList<DaggerfallNewItem> returning,
+        IReadOnlySet<(DaggerfallItemOwner Owner, string StackId)> returningStacks)
     {
-        retainedSeeds ??= [];
-        var unique = binding.UniqueItemIds.Where(id => !retainedSeeds.Any(seed => seed.UniqueItem?.Value == id))
+        var unique = binding.UniqueItemIds.Where(id => !returning.Any(item => item.Unique?.Value == id))
             .Select(id => new KeyValuePair<ulong, DaggerfallItemInstanceMetadata>(id, itemInstances.RequireUnique(id))).ToArray();
         var stacks = binding.Stacks.Select(value => (Owner: new DaggerfallItemOwner(value.Owner.Scope, value.Owner.Id), Stack: InventoryStackId.Parse(value.StackId)))
-            .Where(value => retainedStacks?.Contains((value.Owner, value.Stack.Value)) != true)
+            .Where(value => !returningStacks.Contains((value.Owner, value.Stack.Value)))
             .Select(value => (value.Owner, value.Stack, Metadata: itemInstances.RequireStack(value.Owner, value.Stack))).ToArray();
-        if (unique.Length == 0 && stacks.Length == 0 && retainedSeeds.Length == 0) throw new NotSupportedException("A consumed quest item has no physical owner to place again.");
-        Move(unique, stacks, destination, retainedSeeds: retainedSeeds);
+        if (unique.Length == 0 && stacks.Length == 0 && returning.Count == 0) throw new NotSupportedException("A consumed quest item has no physical owner to place again.");
+        if (!Move(unique, stacks, destination, returning: returning)) throw new InvalidOperationException($"A quest item could not go to {destination.Scope} {destination.Id}.");
     }
 
-    private void RetireCustody(DaggerfallQuestCustody custody)
+    private static DurableIdentityReference Identity(DaggerfallQuestCustody custody) => new(DurableIdentityKind.Container, checked((ulong)custody.Id));
+
+    private void Forget(DaggerfallQuestCustody custody)
     {
-        using (var edit = inventoryStore.Prepare())
-        {
-            edit.RetireOwner(custody.Owner);
-            edit.Publish();
-        }
         _custody.Remove(custody.InstanceId);
-        var identity = new DurableIdentityReference(DurableIdentityKind.Container, checked((ulong)custody.Id));
-        entities.Destroy(identity);
-        identities.Remove(identity);
+        identities.Remove(Identity(custody));
     }
 
     internal void Restore(IEnumerable<DaggerfallQuestCustodySave> saved)
     {
         foreach (var value in saved)
         {
-            var owner = containers.Entities.Create(new(DurableIdentityKind.Container, checked((ulong)value.Id)), DaggerfallItemContainers.QuestCustody);
-            containers.RegisterOwner(owner);
+            var owner = containers.Create(new(DurableIdentityKind.Container, checked((ulong)value.Id)), DaggerfallItemContainers.QuestCustody);
+            containers.Add(owner, DaggerfallNewItem.Of(value.Inventory.Stacks, value.Inventory.UniqueItems));
             _custody.Add(value.InstanceId, new(value.InstanceId, value.Id, owner));
-            var seeds = value.Inventory.Stacks.Select(stack => new InventoryContainerSeed(new(stack.ItemId), stack.Quantity, Stack: InventoryStackId.Parse(stack.StackId)))
-                .Concat(value.Inventory.UniqueItems.Select(item => new InventoryContainerSeed(new(item.ItemId), UniqueItem: new(DurableIdentityKind.Item, item.EntityId), CapacityCosts: DaggerfallEncumbrancePolicy.CapacityOverride(item.Metadata.WeightClassicUnits)))).ToArray();
-            if (seeds.Length > 0) containers.Seed(owner, seeds);
-            foreach (var stack in value.Inventory.Stacks) itemInstances.RegisterStack(DaggerfallItemOwner.Quest(value.Id), InventoryStackId.Parse(stack.StackId), DaggerfallItemInstanceMetadata.Restore(stack.ItemId, stack.Metadata));
-            foreach (var item in value.Inventory.UniqueItems) itemInstances.RegisterUnique(item.EntityId, DaggerfallItemInstanceMetadata.Restore(item.ItemId, item.Metadata));
         }
     }
 }

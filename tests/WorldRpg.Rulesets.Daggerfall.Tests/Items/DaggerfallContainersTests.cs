@@ -105,6 +105,52 @@ public sealed class DaggerfallContainersTests
     }
 
     [Fact]
+    public void A_quest_is_not_told_that_it_moved_its_own_item()
+    {
+        using ItemHoldersFixture f = new();
+        EntityId kept = f.Container(DaggerfallItemContainers.QuestCustody, 9);
+        InventoryStackId gold = f.Gold(DaggerfallItemOwner.Player, f.Player, "gold", 5, "quest.1");
+        int changed = 0;
+        f.Instances.StackChanged += _ => changed++;
+        f.Instances.Transferred += (_, _, _) => Assert.Fail("The quest was told of its own move.");
+
+        using DaggerfallContainerEdit edit = f.Containers.Edit(byQuest: true);
+        edit.MoveStack(new DaggerfallContainer(f.Player), new DaggerfallContainer(kept), gold, 5);
+        Assert.True(edit.Publish());
+
+        // What is bound to the stack still follows it.
+        Assert.Equal(1, changed);
+        Assert.Equal("quest.1", f.Instances.RequireStack(DaggerfallItemOwner.Quest(9), gold).QuestId);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_new_stack_joins_one_that_arrived_in_the_same_edit_only_when_they_are_alike(bool stolen)
+    {
+        using ItemHoldersFixture f = new();
+        EntityId wagon = f.Container(DaggerfallItemContainers.Wagon, 3), ground = f.Container(DaggerfallItemContainers.Ground, 7);
+        InventoryStackId gold = f.Gold(DaggerfallItemOwner.Player, f.Player, "gold", 5);
+        DaggerfallNewItem more = f.NewGold("gold", 2);
+        more = more with { Metadata = more.Metadata with { Stolen = stolen } };
+
+        using (DaggerfallContainerEdit edit = f.Containers.Edit())
+        {
+            edit.MoveStack(new DaggerfallContainer(f.Player), new DaggerfallContainer(wagon), gold, 5);
+            edit.MoveStack(new DaggerfallContainer(wagon), new DaggerfallContainer(ground), gold, 5);
+            if (stolen) Assert.Throws<InvalidOperationException>(() => edit.Add(ground, more, join: true));
+            else
+            {
+                edit.Add(ground, more, join: true);
+                Assert.True(edit.Publish());
+            }
+        }
+
+        Assert.Equal(stolen ? 0UL : 7UL, f.Containers.Read(ground).Stacks.SingleOrDefault().Quantity);
+        Assert.Equal(stolen ? 5UL : 0UL, f.Inventory.Read().Stacks.SingleOrDefault().Quantity);
+    }
+
+    [Fact]
     public void A_retired_holder_reports_the_stacks_that_end_and_not_those_an_unloaded_site_keeps()
     {
         using ItemHoldersFixture f = new();
