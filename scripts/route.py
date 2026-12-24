@@ -32,11 +32,13 @@ crew board rusty-dagger, naming the first commit that failed and the last that p
 time: another that finds it does nothing. Each round's states (waiting, running, passed, failed, did not start and
 why, superseded) are lines in the shared checkout's local/build/route/main-rounds.jsonl, which main-status reads.
 """
-import argparse, datetime, fcntl, json, os, pathlib, queue, re, signal, subprocess, sys, time
+import argparse, contextlib, datetime, fcntl, json, os, pathlib, queue, re, signal, subprocess, sys, time
 
 REPO = 'rusty-dagger'
 # The den-tool runs in flight; stopping this command stops them, and den-tool then stops the lane on its worker.
 children = set()
+# The refs that keep the commits of the runs in flight fetchable (held).
+holds = set()
 BOARD = 'rusty-dagger'
 root = pathlib.Path(__file__).resolve().parent.parent
 routes = root / 'local/build/route'
@@ -49,6 +51,8 @@ WORKER_LINE = re.compile(r'^den-tool build: \S+ at [0-9a-f]{40} on (\S+) \(\d+ j
 # lane's setup) fit the timer unit's two-hour TimeoutStartSec; the next round, half an hour later, waits again.
 ROUND_WAIT_MINUTES = 60
 POLL_SECONDS = 60
+# Git's own words for a commit den-agents will not hand over: no wait changes that.
+REFUSED = re.compile(r'^(?:error|fatal): .*(?:unadvertised object|not our ref).*$', re.MULTILINE)
 # main-status calls main overdue once a commit has gone this long without a recorded round: one landing just after a
 # round started waits for it (45 minutes), for the next tick (30), for a worker (60) and for its own verify (45).
 OVERDUE_MINUTES = 180
@@ -109,6 +113,24 @@ def admission():
     gate = (pathlib.Path(common) / 'route-admission.lock').open('a')
     fcntl.flock(gate, fcntl.LOCK_EX)
     return gate
+
+
+def release():
+    while holds:
+        git('update-ref', '-d', holds.pop(), check=False)
+
+
+@contextlib.contextmanager
+def held(commit, run):
+    """Keeps a ref on the commit while its run lasts. A worker that fetches over ssh is given only what a ref points
+    at, so without it a commit behind its branch's tip, or on no branch, never reaches that worker."""
+    ref = f'refs/route/{run.name}'
+    git('update-ref', ref, commit)
+    holds.add(ref)
+    try:
+        yield
+    finally:
+        release()
 
 
 def launch(argv, output):
@@ -185,6 +207,11 @@ def route(lane, commit, options, run):
                 if not reason:
                     code, text = attempt(part, log, gate)
                     started = checkout.search(text)
+                    if not started and (refused := REFUSED.search(text)):
+                        results[part] = ('worker unknown', 1, 0.0, log,
+                                         f'lane: route.py stopped: the worker cannot fetch {commit}: {refused[0]}')
+                        print(f'route: {part} FAILED: the worker cannot fetch {commit}: {refused[0]}', flush=True)
+                        continue
                     if not started:
                         reason = text.strip().splitlines()[-1] if text.strip() else f'exit {code}'
             except Exception as error:
@@ -213,7 +240,8 @@ def route(lane, commit, options, run):
             results[part] = (host, code, minutes, log, text)
             print(f'route: {part} {"passed" if code == 0 else "FAILED"} on {host} in {minutes:.1f} min: {log}', flush=True)
 
-    work()
+    with held(commit, run):
+        work()
 
     failed, report, partitions = False, [], set()
     for part in parts:
@@ -450,7 +478,7 @@ def main():
     options = parser.parse_args()
     for number in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
         signal.signal(number, lambda received, frame: (
-            [child.terminate() for child in list(children)], os._exit(128 + received)))
+            [child.terminate() for child in list(children)], release(), os._exit(128 + received)))
     if options.lane == 'main':
         return main_round(options)
     if options.lane == 'main-status':

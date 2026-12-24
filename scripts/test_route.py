@@ -2,7 +2,8 @@
 
     python3 -m unittest discover -s scripts -p 'test_*.py'
 """
-import contextlib, fcntl, io, itertools, json, pathlib, tempfile, threading, time, types, unittest
+import contextlib, fcntl, io, itertools, json, pathlib, subprocess, tempfile, threading, time, types, unittest
+from unittest import mock
 
 import route
 
@@ -82,6 +83,8 @@ class Workers:
 
 class AdmissionTest(unittest.TestCase):
     def setUp(self):
+        # COMMIT is in no repository, so nothing can hold it.
+        self.enterContext(mock.patch.object(route, 'held', lambda commit, run: contextlib.nullcontext()))
         # Once for the test: sends in threads would each swap sys.stdout and restore it out of order.
         self.enterContext(contextlib.redirect_stdout(io.StringIO()))
         self.scratch = pathlib.Path(self.enterContext(tempfile.TemporaryDirectory()))
@@ -171,6 +174,20 @@ class AdmissionTest(unittest.TestCase):
         self.assertFalse(self.send(workers, 'ruleset', wait=None))
         self.assertEqual([lane for lane, _ in workers.started], ['ruleset-2', 'ruleset-3'])
 
+    def test_a_commit_the_worker_cannot_fetch_fails_instead_of_waiting(self):
+        launched = []
+
+        def refused(argv, output):
+            launched.append(argv[argv.index('--lane') + 1])
+            output.write(f'den-tool build: rusty-dagger/x at {COMMIT} on den-nimo (8 jobs)\n'
+                         f'error: Server does not allow request for unadvertised object {COMMIT}\n')
+            output.flush()
+            return Job(lambda: 1, lambda: 1)
+        workers = Workers()
+        workers.launch = refused
+        self.assertFalse(self.send(workers, 'ruleset', wait=None))
+        self.assertEqual(launched, ['ruleset-1', 'ruleset-2', 'ruleset-3'])
+
     def test_unpinned_data_uses_the_router_order_with_comfy_as_a_fallback(self):
         hosts = [{key: value for key, value in host.items() if key != 'max_gpu_percent'} for host in HOSTS]
         config = json.loads(self.config.read_text())
@@ -187,11 +204,23 @@ class AdmissionTest(unittest.TestCase):
 
 
 
+class HeldTest(unittest.TestCase):
+    def test_a_commit_on_no_branch_has_a_ref_only_while_its_run_lasts(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(route, 'root', pathlib.Path(folder)):
+            subprocess.run(['git', 'init', '-q', folder], check=True)
+            tree = route.git('write-tree')
+            commit = route.git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit-tree', tree, '-m', 'x')
+            with route.held(commit, pathlib.Path('ruleset-x')):
+                self.assertEqual(route.git('for-each-ref', '--format=%(objectname)'), commit)
+            self.assertEqual(route.git('for-each-ref'), '')
+
+
 class RoundTest(unittest.TestCase):
     """A round of main: it waits for two free workers, checks whatever is newest then, and says what it did."""
 
     def setUp(self):
         self.enterContext(contextlib.redirect_stdout(io.StringIO()))
+        self.enterContext(mock.patch.object(route, 'held', lambda commit, run: contextlib.nullcontext()))
         self.scratch = pathlib.Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.config = self.scratch / 'config.json'
         self.config.write_text(json.dumps({'hosts': HOSTS, 'repositories': {
