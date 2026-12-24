@@ -1862,7 +1862,7 @@ internal sealed partial class DaggerfallSession
                 ActorLook,
                 id => Population.Seed(id), () => DrawnArt is not null, warnPeople);   // Developer
             _enemySplats = new DaggerfallEnemySplatSwitch(composition.ArtReplacements?.SplatEnemies, composition.Animations,
-                () => _engine.Animation, () => _engine.Content, _tuning.SplatPeople, () => DrawnArt is not null, warnPeople,
+                () => _engine.Animation, () => _engine.Content, _tuning.SplatPeople, _tuning.EnemyBehavior.ChaseSpeedUnitsPerSecond, () => DrawnArt is not null, warnPeople,
                 new SplatFalls(() => _engine.Dynamics, () => _spatial.Session, _tuning.DeathFalls.Ragdoll,
                     _tuning.DeathFalls.StepsPerSecond, _tuning.DeathFalls.LongestFallSeconds, warnPeople),
                 actor => State.Actors.TryGet(actor, out ActorState? body) && body.Actor.Has<DaggerfallRestedBody>(), _tuning.HitReactions,

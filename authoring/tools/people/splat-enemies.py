@@ -64,7 +64,7 @@ CHARACTERS = ROOT / 'local/art/generated/people/dagger-characters'
 LINKS = ROOT / 'authoring/cms/links.json'
 MIXAMO = Path('/data/assets/splat-characters/pinoc-clips/mixamo')
 # Each shared clip pack fitted here, by its name in the section: the source it was cut from, and whether its k is the leg
-# ratio (a clip that stands) rather than the least planted-toe drift (one that steps). The combat clips, and a spectre's
+# ratio (a clip that stands, and the run) rather than the least planted-toe drift (one that steps). The combat clips, and a spectre's
 # hover and drift: Studio's Mesh2Motion Levitate Idle and Levitate Entrance on the X Bot (retarget-to-xbot.mjs), feet off
 # the ground, so they fit as standing (Patch 2026-12-09, #11505: "some spooky animations instead of a combat pose").
 COMBAT = {
@@ -73,8 +73,9 @@ COMBAT = {
     # mid-fight (Patch on the orc and barbarian, rusty-dagger #11379).
     'combat-idle': ('combat-1h/sword-and-shield-guard.glb', True),
     'mage-idle': ('library/fighting-stance-idle.glb', True),
-    'run': ('library/running.glb', False),
-    'run-sword': ('combat-1h/sword-and-shield-run.glb', False),
+    # By the legs: its planted toes creep over the ground, so the least drift is no guide to its k (it ran to the end of the
+    # search on five bodies, #12343).
+    'run': ('library/running.glb', True),
     'attack-sword': ('combat-1h/sword-and-shield-slash.glb', False),
     'attack-sword-2': ('combat-1h/sword-and-shield-attack.glb', False),
     'attack-melee': ('staff-468/staff-strike-2.glb', True),
@@ -91,8 +92,9 @@ COMBAT = {
 HOVER = ('ghost-idle', 'ghost-drift')
 # The classic scenery archive the domestic animals' flats are in.
 ANIMAL_ARCHIVE = 201
-# The clips that travel, whose fit states the speed they move at.
-MOVES = ('walk', 'gentle', 'run', 'run-sword')
+# The clips that travel, whose fit states the speed they move at: a borrowed one's as it was fitted, one fitted here by its
+# planted feet (stride.py), which stops the run on a clip that travels backwards.
+MOVES = ('walk', 'gentle', 'run')
 # The shared clips the section borrows from splat-people.py's packs.
 BORROWED = ('walk', 'gentle', 'idle')
 # An own-rig creature's clips in ready.json, by the name the game plays each by; a perching flyer (rusty-dagger #11353) also
@@ -182,8 +184,9 @@ def own_clip(source, name, out, body):
     people.write_glb(out, gltf, binary)
 
 
-def combat_fits(character, body):
-    """The pelvis fit of every combat clip to BODY, fitted by Studio's clip fit in the CHARACTER folder."""
+def combat_fits(character, body, travels):
+    """The pelvis fit of every combat clip to BODY, fitted by Studio's clip fit in the CHARACTER folder, and the speed of those
+    in travels (each one's own, on its own legs) on BODY's."""
     specs = [f'{name}={MIXAMO / source}' + (':leg' if leg else '') for name, (source, leg) in COMBAT.items()]
     with tempfile.TemporaryDirectory() as scratch:
         out = Path(scratch) / 'fit.json'
@@ -191,7 +194,9 @@ def combat_fits(character, body):
                              capture_output=True, text=True)
         if run.returncode or not out.exists():
             raise SystemExit(f'{body.name}: the combat fit failed\n{run.stderr[-1500:]}')
-        return json.loads(out.read_text())['clips']
+        fits = json.loads(out.read_text())['clips']
+    return {name: {'k': fit['k'], 'A': fit['A']} | ({'speed': round(fit['k'] * travels[name], 6)} if name in travels else {})
+            for name, fit in fits.items()}
 
 
 def fit_entry(name, fit):
@@ -215,6 +220,7 @@ def main():
     payload_path = PACK / 'payload.json'
     payload = json.loads(payload_path.read_text())
     section = payload['artReplacements']['splatEnemies']
+    travels = {name: people.clip_travel(MIXAMO / COMBAT[name][0]) for name in MOVES if name in COMBAT}
     extra = people.mixamo_joints(ready.values(), args.characters)
     rusty = hybrids.pinned_rusty()
     MEDIA.mkdir(parents=True, exist_ok=True)
@@ -298,7 +304,7 @@ def main():
             own = json.loads(source.with_name(f'{pipeline}-clip-fit.json').read_text())['clips']
             skirt = people.skirt(source)
             fits = {name_: fit_entry(name_, own[name_]) for name_ in BORROWED if name_ in own and (skirt or name_ != 'gentle')}
-            character['fits'] = fits | {name_: fit_entry(name_, fit) for name_, fit in combat_fits(args.characters / pipeline, source).items()}
+            character['fits'] = fits | combat_fits(args.characters / pipeline, source, travels)
             for name_ in HOVER:
                 character['fits'][name_]['A'] = character['fits']['combat-idle']['A']
             for key, stated in (('rest', rests), ('move', moves)):

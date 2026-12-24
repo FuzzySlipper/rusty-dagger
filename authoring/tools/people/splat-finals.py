@@ -22,8 +22,8 @@ number its flats and NpcReferenceMerges.json the numbers merged into another. Th
 
 Clips are exported from the core by the name the game plays each by (CLIPS, or a clip the core already names so) into
 animations.rpak, with the speed a walk or run travels measured from its planted feet. A final is left out, and the reason
-said, when it has no skeleton or no idle, when its body's joints are not its core's, when it does not stand on y = 0, or when
-the Engine refuses it; whoever it would draw keeps what draws them today. A strike clip states where it coils and makes contact
+said, when it has no skeleton or no idle, when its walk or run travels backwards, when its body's joints are not its core's,
+when it does not stand on y = 0, or when the Engine refuses it; whoever it would draw keeps what draws them today. A strike clip states where it coils and makes contact
 (strike_marks.py), and each body the boxes it is hit by (splat_hit_body.py).
 
 The GLBs are art and never live in Git: commit the payload, then publish with `scripts/data-sync.sh ship art` and
@@ -45,10 +45,10 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
-from scipy.spatial.transform import Rotation
 
 import splat_hit_body as hit_body
 import strike_marks as strikes
+import stride
 
 ROOT = Path(__file__).resolve().parents[3]
 PACK = ROOT / 'content/worldrpg/packs/daggerfall.art-replacements'
@@ -62,11 +62,11 @@ ATTACKS = ('attack-sword', 'attack-sword-2', 'attack-melee', 'attack-melee-2', '
 # What each sort of figure plays, of the clips its core has.
 WALKER = ('idle', 'walk')
 STANDING = ('idle', 'look')
-FIGHTER = ('idle', 'combat-idle', 'mage-idle', 'walk', 'run', 'run-sword', 'look', 'hurt', 'death', *ATTACKS)
-TRAVELS = ('walk', 'run', 'run-sword')
-# The joints that touch the ground, which a stride is measured by, and how near its lowest one counts as planted.
+FIGHTER = ('idle', 'combat-idle', 'mage-idle', 'walk', 'run', 'look', 'hurt', 'death', *ATTACKS)
+TRAVELS = ('walk', 'run')
+# The joints that touch the ground, which a stride is measured by (stride.py), and the one that carries the body.
 FEET = ('ball_l', 'ball_r')
-PLANTED = 0.015
+HIPS = 'pelvis'
 # How far off the floor a body may stand, and off its core's joints its own may lie, in metres.
 FLOOR = 0.03
 RIG = 1e-5
@@ -113,42 +113,6 @@ def rig(gltf, accessor):
     return {gltf['nodes'][node]['name']: np.r_[gltf['nodes'][node].get('translation', [0, 0, 0]),
                                                gltf['nodes'][node].get('rotation', [0, 0, 0, 1]), binds[index]]
             for index, node in enumerate(skin['joints'])}
-
-
-def travel(gltf, accessor, animation):
-    """The metres a second a move walked in place travels: how fast its planted feet slide back under it."""
-    nodes = gltf['nodes']
-    parent = {child: index for index, node in enumerate(nodes) for child in node.get('children', [])}
-    named = {node.get('name'): index for index, node in enumerate(nodes)}
-    seconds = max(accessor(s['input'])[-1, 0] for s in animation['samplers'])
-    times = np.arange(0, seconds, 1 / 120)
-    keyed = {}
-    for channel in animation['channels']:
-        sampler = animation['samplers'][channel['sampler']]
-        at, values = accessor(sampler['input'])[:, 0], accessor(sampler['output'])
-        if channel['target']['path'] == 'rotation':
-            values = values * np.where(np.cumprod(np.r_[1, np.sign((values[1:] * values[:-1]).sum(1))]) < 0, -1, 1)[:, None]
-        keyed[channel['target']['node'], channel['target']['path']] = np.stack([np.interp(times, at, v) for v in values.T], axis=1)
-    worlds = {}
-
-    def world(node):
-        """The node's turns and places over the clip."""
-        if node not in worlds:
-            turn = keyed.get((node, 'rotation'), np.tile(nodes[node].get('rotation', [0, 0, 0, 1]), (len(times), 1)))
-            place = keyed.get((node, 'translation'), np.tile(nodes[node].get('translation', [0, 0, 0]), (len(times), 1)))
-            turn = Rotation.from_quat(turn)
-            if node in parent:
-                above, origin = world(parent[node])
-                turn, place = above * turn, above.apply(place) + origin
-            worlds[node] = turn, place
-        return worlds[node]
-
-    speeds = []
-    for foot in FEET:
-        path = world(named[foot])[1]
-        planted = path[:, 1] < path[:, 1].min() + PLANTED
-        speeds.append(-np.median(np.gradient(path[:, 2], times)[planted]))
-    return round(float(np.mean(speeds)), 4)
 
 
 def palette(gltf, binary):
@@ -209,6 +173,12 @@ def publish(folder, art, references_, rusty, scratch):
         raise LeftOut('a townsperson walks, and it has no walk')
     if fights and not {'attack-sword', 'attack-melee'} & set(plays):
         raise LeftOut('a fighter strikes, and it has no attack-sword or attack-melee')
+    speeds = {}
+    for name in set(plays) & set(TRAVELS):
+        try:
+            speeds[name] = round(stride.travel(made, made_accessor, clips[plays[name]], FEET, HIPS), 4)
+        except stride.Backwards as reason:
+            raise LeftOut(f'its {name} ({plays[name]}) runs the wrong way: {reason}') from reason
 
     body = packed(manifest.resolve(), scratch)
     gltf, accessor = hit_body.read_glb(body)
@@ -231,8 +201,8 @@ def publish(folder, art, references_, rusty, scratch):
         pack.parent.mkdir(parents=True, exist_ok=True)
         people.clip_pack(core, name, pack, {}, clip)
         packs[name] = people.entry(pack, people.ANIMATIONS) | ({'strike': strikes.marks(pack.read_bytes())} if name in strikes.STRIKES else {})
-        if name in TRAVELS:
-            fits[name] = {'k': 1, 'A': 0, 'speed': travel(made, made_accessor, clips[clip])}
+        if name in speeds:
+            fits[name] = {'k': 1, 'A': 0, 'speed': speeds[name]}
         elif walker:
             fits[name] = {'k': 1, 'A': 0}
 

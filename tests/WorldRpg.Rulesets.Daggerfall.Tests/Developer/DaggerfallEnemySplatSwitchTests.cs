@@ -46,7 +46,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
         // and core, the variants a developer compares it with) and the core combat clip fits. The billboard cards are a
         // comparison variant a refit need not rebuild (npc-467, 2026-12-02).
         string[] requiredVariants = ["gaussians", "core", "hybrid"];
-        string[] requiredClips = ["combat-idle", "mage-idle", "run", "run-sword", "attack-sword", "attack-sword-2", "attack-melee", "attack-melee-2", "attack-cast", "attack-bow", "hurt", "death"];
+        string[] requiredClips = ["combat-idle", "mage-idle", "run", "attack-sword", "attack-sword-2", "attack-melee", "attack-melee-2", "attack-cast", "attack-bow", "hurt", "death"];
         foreach ((string id, DaggerfallSplatEnemy enemy) in humans)
         {
             Assert.All(requiredVariants, variant => Assert.True(enemy.Bodies.ContainsKey(variant), $"{id} missing variant {variant}"));
@@ -109,7 +109,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
         // and an idle keeps its sway (#11354).
         float k = enemies.Characters["creature-016"].Fits["attack-sword-2"].Scale;
         Assert.Equal(new Vector3(0F, k, 0F), animation.Fits.First(fit => fit.Clip == "attack-sword-2").Scale);
-        Assert.Equal(0F, animation.Fits.First(fit => fit.Clip == "run-sword").Scale.Z);
+        Assert.Equal(0F, animation.Fits.First(fit => fit.Clip == "run").Scale.Z);
         Assert.NotEqual(0F, animation.Fits.First(fit => fit.Clip == "combat-idle").Scale.Z);
 
         Assert.NotNull(sw.Show(400, 40, 16, null, null, Doing(ActorActivityKind.Strike, 1), false, null, null));
@@ -304,7 +304,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
         animation.Clips = [new("idle", "idle", 8F, true, 1), new("look", "look", 10F, false, 2), new("cast", "cast", 4F, true, 3)];
         bool modest = true;
         using DaggerfallEnemySplatSwitch sw = new(enemies, Shipped(enemies), () => animation.Service, () => new ContentFake([]),
-            DaggerfallSplatPeopleTuning.Default, () => true, _ => { }, modest: () => modest);
+            DaggerfallSplatPeopleTuning.Default, 3F, () => true, _ => { }, modest: () => modest);
         void Draw(ActorActivityKind kind, uint sequence)
         {
             Assert.NotNull(sw.Show(700, 70, null, "Female", "npc-123", Doing(kind, sequence), false, null, null));
@@ -363,7 +363,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
         animation.Joints = Skirted(enemies);
         DaggerfallSplatSpectralTuning ghostly = DaggerfallSplatPeopleTuning.Default.Spectral!;
         using DaggerfallEnemySplatSwitch sw = new(enemies, Shipped(enemies), () => animation.Service, () => new ContentFake([]),
-            DaggerfallSplatPeopleTuning.Default, () => true, _ => { }, spectral: mobile => mobile == 43);
+            DaggerfallSplatPeopleTuning.Default, 3F, () => true, _ => { }, spectral: mobile => mobile == 43);
 
         Assert.NotNull(sw.Show(300, 30, 43, null, "npc-075", Doing(ActorActivityKind.Idle, 0), false, null, null));
         SplatAppearanceRequest spectre = animation.Splats[^1];
@@ -398,7 +398,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
         animation.Joints = Skirted(enemies);
         DaggerfallSplatPeopleTuning tuning = DaggerfallSplatPeopleTuning.Default with { Light = new(new(.6F, .15F), new(.75F, .12F), new(1F, .1F)) };
         using DaggerfallEnemySplatSwitch sw = new(enemies, Shipped(enemies), () => animation.Service, () => new ContentFake([]),
-            tuning, () => true, _ => { }, spectral: mobile => mobile == 43);
+            tuning, 3F, () => true, _ => { }, spectral: mobile => mobile == 43);
         Assert.NotNull(sw.Show(300, 30, 43, null, "npc-075", Doing(ActorActivityKind.Idle, 0), false, null, null));
         Appearance spectre = animation.Splats[^1].Appearance;
         Assert.NotNull(sw.Show(301, 31, 135, "Male", null, Doing(ActorActivityKind.Idle, 0), false, null, null));
@@ -538,6 +538,28 @@ public sealed class DaggerfallEnemySplatSwitchTests
         Assert.Same(rat, sw.Show(300, 30, 0, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null)?.Appearance);
     }
 
+    /// <summary>A fighter runs in the shared run at the pace that keeps its planted feet on the ground: its chase over how far
+    /// the clip carries legs like its own, at the size it draws at (#12343).</summary>
+    [Theory]
+    [InlineData(7, null)]
+    [InlineData(16, null)]
+    [InlineData(146, "Male")]
+    public void A_fighter_runs_at_the_pace_that_holds_its_feet_to_the_ground(int mobile, string? gender)
+    {
+        DaggerfallSplatEnemies enemies = Art().SplatEnemies!;
+        DaggerfallSplatEnemy enemy = enemies.Characters[enemies.Resolve(mobile, gender)!];
+        AnimationRecorder animation = AnimationRecorder.Create();
+        animation.Clips = Clips(enemies);
+        using DaggerfallEnemySplatSwitch sw = Switch(enemies, animation);
+
+        Assert.NotNull(sw.Show(400, 40, mobile, gender, null, Doing(ActorActivityKind.Move, 0), false, null, null));
+        sw.Publishing();
+        sw.Settle();
+
+        Assert.Equal("run", animation.Playbacks[^1].Clip);
+        Assert.Equal(3F, animation.Playbacks[^1].Speed * enemy.Fits["run"].Speed!.Value * enemy.Scale, 3);
+    }
+
     /// <summary>
     /// A fitted body binds its clips under ids, not names: enemies.splat-clip plays the id it binds the named clip under,
     /// keeps the idle of one without that clip, and refuses a name no clip has, so the Engine never hears an unbound clip
@@ -555,9 +577,9 @@ public sealed class DaggerfallEnemySplatSwitchTests
         Assert.True(sw.EnemiesSplatClip("attack-bow").Succeeded);
         Step(ActorActivityKind.Idle);
         Assert.Equal(("fit/attack-bow", AnimationLoopMode.Once), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
-        Assert.True(sw.EnemiesSplatClip("run-sword").Succeeded);
+        Assert.True(sw.EnemiesSplatClip("run").Succeeded);
         Step(ActorActivityKind.Idle);
-        Assert.Equal(("fit/run-sword", AnimationLoopMode.Repeat), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
+        Assert.Equal(("fit/run", AnimationLoopMode.Repeat), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
         Assert.True(sw.EnemiesSplatClip("attack-cast").Succeeded);
         Step(ActorActivityKind.Idle);
         Assert.Equal(("fit/combat-idle", AnimationLoopMode.Repeat), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
@@ -579,12 +601,12 @@ public sealed class DaggerfallEnemySplatSwitchTests
         animation.Clips = Clips(enemies);
         using DaggerfallEnemySplatSwitch sw = Switch(enemies, animation);
 
-        // Melee warrior (npc-466) starts in combat-idle, transitions through run-sword, attack-sword / attack-sword-2, bow, cast, hurt, death.
+        // Melee warrior (npc-466) starts in combat-idle, transitions through run, attack-sword / attack-sword-2, bow, cast, hurt, death.
         Step(200, 10, 135, ActorActivityKind.Idle, 0, false);
         Assert.Equal(("combat-idle", AnimationLoopMode.Repeat), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
 
         Step(200, 10, 135, ActorActivityKind.Move, 0, false);
-        Assert.Equal(("run-sword", AnimationLoopMode.Repeat), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
+        Assert.Equal(("run", AnimationLoopMode.Repeat), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
 
         Step(200, 10, 135, ActorActivityKind.Strike, 1, false);
         Assert.Equal(("attack-sword-2", AnimationLoopMode.Once), (animation.Playbacks[^1].Clip, animation.Playbacks[^1].LoopMode));
@@ -740,7 +762,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
         animation.Joints = [.. bones.Select((bone, at) => new AnimationJointInfo(bone, at == 0 ? uint.MaxValue : 0))];
         List<string> warnings = [];
         using DaggerfallEnemySplatSwitch sw = new(enemies, Shipped(enemies), () => animation.Service, () => new ContentFake([]),
-            DaggerfallSplatPeopleTuning.Default, () => true, warnings.Add);
+            DaggerfallSplatPeopleTuning.Default, 3F, () => true, warnings.Add);
 
         Assert.NotNull(sw.Show(300, 30, 3, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
         sw.Publishing();
@@ -791,7 +813,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
         animation.Joints = Skirted(enemies);
         List<string> warnings = [];
         using DaggerfallEnemySplatSwitch sw = new(enemies, Shipped(enemies), () => animation.Service, () => new ContentFake([]),
-            DaggerfallSplatPeopleTuning.Default, () => true, warnings.Add);
+            DaggerfallSplatPeopleTuning.Default, 3F, () => true, warnings.Add);
         ulong drawn = 1000;
         foreach ((string path, DaggerfallActorId[] foes) in paths)
         {
@@ -819,7 +841,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
         animation.Unopenable.Add(bear.Bodies["hybrid"].Path);
         List<string> warnings = [];
         using DaggerfallEnemySplatSwitch sw = new(enemies, Shipped(enemies), () => animation.Service, () => new ContentFake([]),
-            DaggerfallSplatPeopleTuning.Default, () => true, warnings.Add);
+            DaggerfallSplatPeopleTuning.Default, 3F, () => true, warnings.Add);
 
         // The art this machine has lacks the bear's hybrid body, so it draws its gaussians, said once.
         Assert.NotNull(sw.Show(800, 80, 4, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
@@ -843,7 +865,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
 
     private static DaggerfallEnemySplatSwitch Switch(DaggerfallSplatEnemies enemies, AnimationRecorder animation) =>
         new(enemies, Shipped(enemies), () => animation.Service, () => new ContentFake([]),
-            DaggerfallSplatPeopleTuning.Default, () => true, _ => { });
+            DaggerfallSplatPeopleTuning.Default, 3F, () => true, _ => { });
 
     internal static DaggerfallAnimations Shipped(DaggerfallSplatEnemies enemies)
     {

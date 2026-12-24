@@ -60,6 +60,7 @@ import numpy as np
 
 import hand_wrist
 import splat_hit_body as hit_body
+import stride
 
 ROOT = Path(__file__).resolve().parents[3]
 PACK = ROOT / 'content/worldrpg/packs/daggerfall.art-replacements'
@@ -165,6 +166,15 @@ def clip_pack(source, name, out, extra, clip=None):
         'accessors': accessors, 'bufferViews': views, 'buffers': [{'byteLength': len(data)}],
     }
     write_glb(out, pack, bytes(data))
+
+
+def clip_travel(source):
+    """The metres a second the Mixamo export's one clip travels on its own skeleton (stride.py); a backwards one stops the run."""
+    gltf, accessor = hit_body.read_glb(source)
+    try:
+        return stride.travel(gltf, accessor, gltf['animations'][0], ('mixamorig:LeftToeBase', 'mixamorig:RightToeBase'), 'mixamorig:Hips')
+    except stride.Backwards as reason:
+        raise SystemExit(f'{source}: {reason}') from reason
 
 
 def palette(body):
@@ -358,6 +368,8 @@ def main():
     (ANIMATIONS / CLIP_FOLDER).mkdir(parents=True)
     clips = {}
     for name, file in PACKS.items():
+        if name in WALKS + SKIRT_WALKS:
+            clip_travel(args.clips / file)
         clip_pack(args.clips / file, name, ANIMATIONS / CLIP_FOLDER / f'{name}.glb', extra)
         clips[name] = entry(ANIMATIONS / CLIP_FOLDER / f'{name}.glb', ANIMATIONS)
     # An entry this does not write (the 381 bench) stays as it is, and a character keeps the hybrid body splat-hybrids.py gave it.

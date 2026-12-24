@@ -29,6 +29,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
     Func<IAnimationService> animation,
     Func<IContentService> content,
     DaggerfallSplatPeopleTuning tuning,
+    float chaseSpeed,
     Func<bool> refreshed,
     Action<string> warn,
     SplatFalls? falls = null,
@@ -394,11 +395,12 @@ internal sealed class DaggerfallEnemySplatSwitch(
             string rest = openedBody.Clips.TryGetValue(enemy.Rest ?? "idle", out string? idle) ? idle : openedBody.Clips["walk"];
             bool isCaster = enemy.Role is "caster" or "staff";
             string idleClip = enemy.Rest is not null ? rest : Clip(isCaster ? "mage-idle" : "combat-idle", rest);
-            string moveKey = enemy.Move ?? (enemy.Skirt is not null ? "walk" : (!isCaster && openedBody.Clips.ContainsKey("run-sword") ? "run-sword" : "run"));
+            string moveKey = enemy.Move ?? (enemy.Skirt is not null ? "walk" : "run");
             if (!openedBody.Clips.ContainsKey(moveKey)) moveKey = "walk";
             string moveClip = Clip(moveKey, rest);
+            // Its feet hold the ground at the speed it chases at, at the size it draws at.
             float moveRate = enemy.Fits.TryGetValue(moveKey, out DaggerfallSplatClipFit? mfit) && mfit.Speed is > 0
-                ? Math.Clamp(2.2F / mfit.Speed.Value, .8F, 1.4F)
+                ? Math.Clamp(chaseSpeed / (mfit.Speed.Value * enemy.Scale), .6F, 1.6F)
                 : 1F;
             string attackClip = Clip(isCaster ? "attack-melee" : "attack-sword", Clip("attack-melee", idleClip));
             string altAttackClip = Clip(isCaster ? "attack-melee-2" : "attack-sword-2", attackClip);

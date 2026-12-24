@@ -562,7 +562,7 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
         if (!string.IsNullOrEmpty(OverrideClip))
         {
             if (figure.Clips is null || !figure.Clips.TryGetValue(OverrideClip, out string? forced)) return (figure.IdleClip, true, 1F, 1);
-            bool loopOverride = OverrideClip is "idle" or "combat-idle" or "mage-idle" or "walk" or "gentle" or "run" or "run-sword";
+            bool loopOverride = OverrideClip is "idle" or "combat-idle" or "mage-idle" or "walk" or "gentle" or "run";
             return (forced, loopOverride, forced == figure.MoveClip ? figure.MoveRate : 1F, 1);
         }
         if (defeated || activity.Kind == ActorActivityKind.Dead) return (figure.DeathClip, false, 1.1F, 1);
