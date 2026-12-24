@@ -610,11 +610,11 @@ internal sealed partial class DaggerfallSession
                 () => _heldEnchantments.CarryMultiplier);
             // A new game wears its loadout now; a restore refreshes once, after its equipment is restored.
             if (restore is null) _heldEnchantments.Refresh();
-            DaggerfallCurrencyService currency = new(definitions, inventory, itemInstances, encumbrance, _uniqueItems, assembled.ItemContainers, saved?.Currency);
+            DaggerfallCurrencyService currency = new(definitions, inventory, itemInstances, encumbrance, _uniqueItems, assembled.Containers, saved?.Currency);
             DaggerfallRegionalBankState bank = new(currency, inventory, itemInstances, saved?.Bank);
             DaggerfallLoanState loans = new(saved?.Loans);
             DaggerfallPropertyState property = new(tuning.Property, saved?.Property);
-            DaggerfallPropertyStorage propertyStorage = new(assembled.ItemContainers, _actorIdentities, property, playerEntity, questItemExits);
+            DaggerfallPropertyStorage propertyStorage = new(assembled.Containers, _actorIdentities, property, playerEntity, questItemExits);
             if (saved?.Property is { } savedProperty) propertyStorage.Restore(savedProperty);
             DaggerfallCrimeState crime = new(saved?.Crime, () => racialOverrides.Current?.SuppressCrime == true);
             WorldConditions = new DaggerfallWorldConditions();
@@ -688,7 +688,7 @@ internal sealed partial class DaggerfallSession
             DaggerfallTradeQuoteService tradeQuotes = new(definitions, new DaggerfallItemValuation(definitions), regionalPrices,
                 regionalConditionFactors: conditionPrices.DescribeGoodsAdjustments);
             DaggerfallMerchantService merchants = new(definitions, _random, npcs, social, playerStats, character, progression,
-                inventory, assembled.ItemContainers, itemInstances, _uniqueItems, _actorIdentities, currency, services, concreteGuildServices, tradeQuotes,
+                inventory, assembled.Containers, itemInstances, _uniqueItems, _actorIdentities, currency, services, concreteGuildServices, tradeQuotes,
                 regionalPrices, _itemCondition, skillUses, crime, questItemExits, () => _time.Calendar,
                 () => _dialogue?.CurrentNpc()?.Site,
                 saved?.Merchants, () => Crimes.QueryWitnesses(),
@@ -696,7 +696,7 @@ internal sealed partial class DaggerfallSession
                 conditionPrices.MagicService,
                 conditionPrices.QuoteMagicService);
             DaggerfallTransportPolicy transport = new(tuning.Transport);
-            DaggerfallWagonStorage wagon = new(assembled.ItemContainers, definitions,
+            DaggerfallWagonStorage wagon = new(assembled.Containers, definitions,
                 playerEntity, _actorIdentities, tuning.Transport, questItemExits);
             DaggerfallSwimmingPolicy swimming = new(tuning.Swimming);
             State = new DaggerfallState(
@@ -809,7 +809,7 @@ internal sealed partial class DaggerfallSession
                 State.Inventory, State.ItemInstances, _itemEnchanting, ItemSouls.Gems, _uniqueItems, () => _time.Calendar,
                 conditionPrices.MagicService, conditionPrices.QuoteMagicService);
             _potionMaker = new DaggerfallPotionMaking(definitions, State.Npcs, State.ConcreteGuildServices, State.Inventory,
-                State.ItemContainers, State.Wagon, State.ItemInstances, _random, () => _time.Calendar);
+                State.Containers, State.Wagon, State.ItemInstances, _random, () => _time.Calendar);
             SpellSales = new DaggerfallSpellSales(definitions, State.Npcs, State.ConcreteGuildServices, State.Services,
                 State.Character, State.Inventory, State.Actors.Player.Stats,
                 key => Casting.AvailableSpellCost(State.Actors.Player.DurableId, key), () => _time.Calendar,
@@ -897,7 +897,7 @@ internal sealed partial class DaggerfallSession
             _corpseLoot = new DaggerfallCorpseLootModule(
                 engine.Perception,
                 _spatial,
-                State.ItemContainers,
+                State.Containers,
                 State.ItemInstances,
                 playerEntity,
                 State.Actors,
@@ -915,9 +915,9 @@ internal sealed partial class DaggerfallSession
                 () => _time.Calendar.SecondNumber);
             _itemOwnership = new DaggerfallItemOwnership(State.Actors, State.InventoryStore, actor => _corpseLoot.Corpses[actor].Owner);
             _itemLifetime = new DaggerfallItemLifetime(State.Actors.Entities, State.InventoryStore, State.ItemInstances, _uniqueItems, _itemOwnership);
-            _groundContainers = new DaggerfallGroundContainers(State.ItemContainers, State.ItemInstances, new DaggerfallPack(playerEntity, State.Encumbrance), _actorIdentities, activeProfile, questItemExits);
+            _groundContainers = new DaggerfallGroundContainers(State.Containers, State.ItemInstances, new DaggerfallPack(playerEntity, State.Encumbrance), _actorIdentities, activeProfile, questItemExits);
             LooseItems = new DaggerfallLooseItems(engine.Dynamics, _tuning.LooseItems);
-            Detectors = new DaggerfallDetectors(State.Effects, actors, State.ItemContainers, _tuning.Detection.MaximumDistance,
+            Detectors = new DaggerfallDetectors(State.Effects, actors, State.Containers, _tuning.Detection.MaximumDistance,
                 () => assembled.PlayerControl.Position, npcs.IsGameplayActive, id => DefinitionsByActor.TryGetValue(id, out var definition) ? definition : null,
                 () => _groundContainers.All.Values.Select(ground => (ground.Id, ground.Owner, ground.Position))
                     .Concat(_corpseLoot.Corpses.Values.Where(value => value.IsRegistered && value.IsInteractable)
@@ -958,7 +958,7 @@ internal sealed partial class DaggerfallSession
                 NoticeBoard, CourierDispatches, _notebook, NoticeBounties, () => _site.ActiveSite, () => _time.Calendar.MinuteNumber, Presentation);
             quests.BindNotebook(_notebook.AddQuestNote);
             quests.BindItemCleanup(RemoveCarriedQuestItems);
-            State.QuestItems = new(State.Quests, State.ItemContainers, State.Equipment, State.ItemInstances,
+            State.QuestItems = new(State.Quests, State.Containers, State.Equipment, State.ItemInstances,
                 State.Currency.ReceiveGold, State.HeldEnchantments.Refresh, _actorIdentities, _uniqueItems, _itemOwnership.Entity, _equipmentMoves);
             State.Quests.BindItems(State.QuestItems);
             State.Quests.BindPlacementNpcs(State.Npcs);
@@ -1095,7 +1095,7 @@ internal sealed partial class DaggerfallSession
             _persistence = new(State, _corpseLoot, _groundContainers, _equipmentMoves, _notebook, _uniqueItems, _camera, _time, _site, State.Effects, () => _doors, _locomotion, _climbing, State.Swimming, DungeonText, propertyStorage.Capture, () => Expedition.Capture() with { PendingTransientClashes = OverlandParties.CapturePendingTransientClashes() }, authored, () => Casting.NextSequence);
             _persistence.EquipCountdown = () => _combat.EquipCountdown;
             if (saved is not null) _combat.EquipCountdown = saved.EquipCountdown;
-            _roster = new DaggerfallActorRoster(actors, State.ActorInventories, State.Character, State.ItemContainers, State.Effects, State.InventoryStore,
+            _roster = new DaggerfallActorRoster(actors, State.ActorInventories, State.Character, State.Containers, State.Effects, State.InventoryStore,
                 State.ItemInstances, State.Npcs, definitions, _random, assembled.Mechanics, _actorIdentities, _uniqueItems,
                 authored, saved?.ActiveDynamicActors(inputs.ProfileKey) ?? [], _grounding, () => _sites.Projection.Inputs, () => _sites.Projection.Appearance,
                 _lootUi.CloseActor, _corpseLoot, State.ActorLedger, _persistence.RestoreDetachedActorState);
@@ -1104,7 +1104,7 @@ internal sealed partial class DaggerfallSession
             Crimes = new DaggerfallCrimes(State.Crime, State.Actors, State.Npcs, State.PlayerControl, _site, _roster.Definitions, definitions,
                 State.SkillUses, State.RacialOverrides, _random, engine.Perception, () => _spatial.Session,
                 calendar: () => _time.Calendar,
-                grantGold: gold => assembled.ItemContainers.Add(playerEntity, [gold]),
+                grantGold: gold => assembled.Containers.Add(playerEntity, [gold]),
                 provoke: target =>
                 {
                     if (_enemyBehavior.IsPacified(target)) _enemyBehavior.MakeActiveEnemiesHostile();
@@ -1760,7 +1760,7 @@ internal sealed partial class DaggerfallSession
                 State.ItemInstances, State.Inventory, State.PlayerControl, State.Quests.ItemClicked, PropertyLoot.Open, PropertyLoot.ObserveTake,
                 Presentation);
             RetainerExchange = new DaggerfallRetainerExchange(
-                State.Actors, State.ActorInventories, State.ItemContainers, State.Inventory, State.Equipment,
+                State.Actors, State.ActorInventories, State.Containers, State.Inventory, State.Equipment,
                 State.ItemInstances, questItemExits, State.Encumbrance, definitions, PartyHire, () => _dialogue);
             EconomyPanels = new DaggerfallEconomyPanels(Banking, State.Bank, MerchantTrade, RoomRental, State.Tavern, State.SkillTraining, Holdings,
                 State.Inventory, State.Wagon, _inventoryUi, definitions, () => _dialogue, CurrentInteriorBuilding, TransportAccess, RequestPanel,

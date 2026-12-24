@@ -202,7 +202,7 @@ public sealed class DaggerfallTransportTests
         Assert.Equal(100, wagon.Id);
 
         InventoryStackId wagonStack = Assert.Single(wagon.Read()!.Stacks).Id;
-        wagon.TransferFromWagon([new(new InventoryItemId("gold-piece"), 4, Stack: wagonStack)], new(), fixture.Store.Revision);
+        wagon.TransferFromWagon(new(new InventoryItemId("gold-piece"), 4, Stack: wagonStack), new(), fixture.Store.Revision);
 
         Assert.Equal(10UL, fixture.ReadPlayer().Stacks.Single(stack => stack.Id == gold).Quantity);
         Assert.Empty(wagon.Read()!.Stacks);
@@ -245,7 +245,7 @@ public sealed class DaggerfallTransportTests
         Assert.Empty(fixture.ReadPlayer().Stacks);
 
         foreach (InventoryStack stack in wagon.Read()!.Stacks)
-            wagon.TransferFromWagon([new(new InventoryItemId("gold-piece"), stack.Quantity, Stack: stack.Id)], new(), fixture.Store.Revision);
+            wagon.TransferFromWagon(new(new InventoryItemId("gold-piece"), stack.Quantity, Stack: stack.Id), new(), fixture.Store.Revision);
         Assert.Equal([(false, 5UL), (true, 5UL)], fixture.ReadPlayer().Stacks
             .Select(stack => (fixture.Instances.RequireStack(DaggerfallItemOwner.Player, stack.Id).Stolen, stack.Quantity)).Order());
         Assert.Empty(wagon.Read()!.Stacks);
@@ -305,7 +305,7 @@ public sealed class DaggerfallTransportTests
         Assert.Equal(DaggerfallItemOwner.Wagon(100), reloadedFixture.Instances.RequireUnique(51).Owner);
 
         Rusty.Engine.Mechanics.UniqueInventoryItem wagonItem = Assert.Single(wagon.Read()!.UniqueItems);
-        wagon.TransferFromWagon([new(new InventoryItemId("iron-dagger"), 1, UniqueEntityId: wagonItem.Entity.Value)],
+        wagon.TransferFromWagon(new(new InventoryItemId("iron-dagger"), 1, UniqueEntityId: wagonItem.Entity.Value),
             new(), fixture.Store.Revision);
         Assert.Equal(DaggerfallItemOwner.Player, fixture.Instances.RequireUnique(51).Owner);
     }

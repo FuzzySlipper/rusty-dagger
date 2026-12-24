@@ -49,8 +49,7 @@ public sealed class LootSessionTests
         AimActivationAt(session, HoldActor(1));
         CorpseContainer corpse = session.Corpses[HoldActor(1)];
         Assert.True(corpse.IsRegistered);
-        session.State.Containers.Seed(corpse.Owner, [new InventoryContainerSeed(new InventoryItemId("gold-piece"), 5, Stack: InventoryStackId.Parse("test.loot.2807"))]);
-        RegisterCorpseStack(session, definitions, HoldActor(1), "test.loot.2807");
+        session.State.Containers.Add(corpse.Owner, [TestContainers.Gold("test.loot.2807", 5)]);
         perception.Receipt = Receipt(new PerceptionPair(1, (ulong)HoldActor(1), 1d, 1d, PerceptionPairKind.Visible, 1d));
         ulong before = session.State.Inventory.Read().StoreRevision;
         void Ui(string json, ulong step)
@@ -376,9 +375,7 @@ public sealed class LootSessionTests
             session.Strike(new ExplicitMeleeRequest(1, HoldActor(1), 1, 1, .125));
             AimActivationAt(session, HoldActor(1));
             CorpseContainer corpse = session.Corpses[HoldActor(1)];
-            session.State.Containers.Seed(corpse.Owner, [new InventoryContainerSeed(new InventoryItemId("gold-piece"), 5, Stack: InventoryStackId.Parse("test.loot.4691"))]);
-            session.State.ItemInstances.RegisterStack(DaggerfallItemOwner.Corpse(HoldActor(1)), InventoryStackId.Parse("test.loot.4691"),
-                new DaggerfallItemInstanceMetadata("gold-piece", "none", 0, 1, 1, true, false, null, null, null, DaggerfallItemOwner.Corpse(HoldActor(1))).Validate());
+            session.State.Containers.Add(corpse.Owner, [TestContainers.Gold("test.loot.4691", 5)]);
             perception.Receipt = Receipt(new PerceptionPair(1, (ulong)HoldActor(1), 2.25d, .5d, PerceptionPairKind.Visible, 1d));
 
             // Opening loot through the product puts the product into the modal the session asked for.
@@ -430,8 +427,7 @@ public sealed class LootSessionTests
         AimActivationAt(session, HoldActor(1));
         CorpseContainer corpse = session.Corpses[HoldActor(1)];
         Assert.True(corpse.IsRegistered);
-        session.State.Containers.Seed(corpse.Owner, [new InventoryContainerSeed(new InventoryItemId("gold-piece"), 5, Stack: InventoryStackId.Parse("test.loot.4740"))]);
-        RegisterCorpseStack(session, definitions, HoldActor(1), "test.loot.4740");
+        session.State.Containers.Add(corpse.Owner, [TestContainers.Gold("test.loot.4740", 5)]);
         perception.Receipt = Receipt(new PerceptionPair(1, (ulong)HoldActor(1), 2.25d, .5d, PerceptionPairKind.Visible, 1d));
 
         static ulong PlayerGold(DaggerfallSession session) => session.State.Inventory.Read().Stacks
@@ -517,8 +513,7 @@ public sealed class LootSessionTests
         AimActivationAt(session, HoldActor(1));
         CorpseContainer corpse = session.Corpses[HoldActor(1)];
         InventoryStackId corpseCoins = InventoryStackId.Parse("test.encumbrance.corpse");
-        session.State.Containers.Seed(corpse.Owner, [new InventoryContainerSeed(new InventoryItemId("gold-piece"), 1, Stack: corpseCoins)]);
-        RegisterCorpseStack(session, definitions, HoldActor(1), corpseCoins.Value);
+        session.State.Containers.Add(corpse.Owner, [TestContainers.Gold(corpseCoins.Value, 1)]);
         InventoryStackId playerCoins = InventoryStackId.Parse("test.encumbrance.player");
         session.State.Inventory.Grant(new(new InventoryItemId("gold-piece"), playerCoins, checked((ulong)session.State.Encumbrance.Read().MaximumClassicUnits)));
         session.State.ItemInstances.RegisterDefaultStack(DaggerfallItemOwner.Player, session.State.Inventory.Read().Stacks.Single(stack => stack.Id == playerCoins), definitions.RequireItem(new DaggerfallItemId("gold-piece")));
@@ -564,11 +559,7 @@ public sealed class LootSessionTests
         session.Strike(new ExplicitMeleeRequest(1, HoldActor(1), 1, 1, .125));
         AimActivationAt(session, HoldActor(1));
         CorpseContainer corpse = session.Corpses[HoldActor(1)];
-        session.State.Containers.Seed(corpse.Owner, [
-            new InventoryContainerSeed(new InventoryItemId("gold-piece"), 5, Stack: InventoryStackId.Parse("test.all.a")),
-            new InventoryContainerSeed(new InventoryItemId("gold-piece"), 7, Stack: InventoryStackId.Parse("test.all.b"))]);
-        RegisterCorpseStack(session, definitions, HoldActor(1), "test.all.a");
-        RegisterCorpseStack(session, definitions, HoldActor(1), "test.all.b");
+        session.State.Containers.Add(corpse.Owner, [TestContainers.Gold("test.all.a", 5), TestContainers.Gold("test.all.b", 7)]);
         if (atCapacity)
         {
             InventoryStackId playerCoins = InventoryStackId.Parse("test.all.player");
@@ -784,15 +775,11 @@ public sealed class LootSessionTests
                 "UselessItems1", "test.loot.4903.potion", DaggerfallItemOwner.Corpse(HoldActor(1)), TemplateIndex: 83, PotionRecipeKey: 221871));
             DaggerfallCreatedItem recipe = itemFactory.Create(new DaggerfallItemCreateRequest(
                 "MiscItems", "test.loot.4904.recipe", DaggerfallItemOwner.Corpse(HoldActor(1)), TemplateIndex: 278, PotionRecipeKey: 221871));
-            original.State.Containers.Seed(thief.Owner, [
-                new InventoryContainerSeed(new InventoryItemId("gold-piece"), 5, Stack: InventoryStackId.Parse("test.loot.4902")),
-                new InventoryContainerSeed(potion.Item, potion.Quantity, Stack: InventoryStackId.Parse("test.loot.4903")),
-                new InventoryContainerSeed(recipe.Item, UniqueItem: new(DurableIdentityKind.Item, 5002)),
-                new InventoryContainerSeed(new InventoryItemId("iron-dagger"), 1, new(DurableIdentityKind.Item, 5001))]);
-            RegisterCorpseStack(original, definitions, HoldActor(1), "test.loot.4902");
-            original.State.ItemInstances.RegisterStack(DaggerfallItemOwner.Corpse(HoldActor(1)), InventoryStackId.Parse("test.loot.4903"), potion.Metadata);
-            original.State.ItemInstances.RegisterUnique(5002, recipe.Metadata);
-            original.State.ItemInstances.RegisterDefaultUnique(5001, definitions.Items[new DaggerfallItemId("iron-dagger")], DaggerfallItemOwner.Corpse(HoldActor(1)));
+            original.State.Containers.Add(thief.Owner, [
+                TestContainers.Gold("test.loot.4902", 5),
+                new(potion.Metadata, InventoryStackId.Parse("test.loot.4903"), potion.Quantity),
+                new(recipe.Metadata, new DurableIdentityReference(DurableIdentityKind.Item, 5002)),
+                new(DaggerfallItemInstanceMetadata.Default(definitions.Items[new DaggerfallItemId("iron-dagger")], DaggerfallItemOwner.Player), new DurableIdentityReference(DurableIdentityKind.Item, 5001))]);
             // The giant-bat carries no loot table, so its corpse stays unregistered and empty.
             // It is tougher than the thief: repeat the explicit swing until the death lands.
             original.State.Actors.Get(HoldActor(35)).Stats.GetTrack(TrackId.Parse("health")).SetCurrent(1, clamp: true);

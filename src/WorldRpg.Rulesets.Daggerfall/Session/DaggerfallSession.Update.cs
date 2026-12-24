@@ -1644,7 +1644,7 @@ internal sealed partial class DaggerfallSession
                         && origin.Origin.Kind is ActorOriginKind.SeededSlot or ActorOriginKind.CastIndividual;
                 return DaggerfallCorpseRest.Body(actor.DurableId,
                     actor.Actor.TryGet<DaggerfallBodyDeath>(out DaggerfallBodyDeath? death) && death is not null ? death.WorldSecond : 0, corpse.HasRegisteredInventory,
-                    () => State.ItemContainers.Read(corpse.Owner), State.Quests.BindsActor(actor.DurableId) || !retirable);
+                    () => State.Containers.Read(corpse.Owner), State.Quests.BindsActor(actor.DurableId) || !retirable);
             })];
         foreach ((long actorId, DaggerfallBodyRest rest) in DaggerfallCorpseRest.PastLimit(characters, _tuning.Corpses.CharacterLimit))
         {

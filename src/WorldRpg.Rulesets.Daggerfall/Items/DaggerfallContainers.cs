@@ -106,7 +106,7 @@ internal sealed class DaggerfallContainerEdit(ContainerEdit edit, InventoryStore
     internal ContainerMove MoveAll(Container from, Container to) => Follow(edit.MoveAll(from, to, WhenFull.RefuseAll), from, to);
 
     /// <summary>Moves what the player chose from a list of one holder's items.</summary>
-    internal ContainerMove Move(Container from, Container to, InventoryContainerSelection selection) => selection.UniqueEntityId is ulong unique
+    internal ContainerMove Move(Container from, Container to, DaggerfallContainerSelection selection) => selection.UniqueEntityId is ulong unique
         ? MoveUnique(from, to, new EntityId(unique))
         : MoveStack(from, to, selection.Stack!, selection.Quantity, selection.DestinationStack);
 

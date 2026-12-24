@@ -37,7 +37,7 @@ internal sealed class DaggerfallPropertyStorage(DaggerfallContainers containers,
     }
 
     /// <summary>Stores what the player chose, whole. Throws, and nothing changes, when it can't go in.</summary>
-    internal void TransferTo(DaggerfallPropertyStorageKey key, InventoryContainerSelection selection, ulong expectedWorldRevision)
+    internal void TransferTo(DaggerfallPropertyStorageKey key, DaggerfallContainerSelection selection, ulong expectedWorldRevision)
     {
         ArgumentNullException.ThrowIfNull(selection);
         exits.RequireMayLeave(selection, containers.Entities);
@@ -46,14 +46,14 @@ internal sealed class DaggerfallPropertyStorage(DaggerfallContainers containers,
     }
 
     /// <summary>Takes what the player chose into the pack, whole. Throws, and nothing changes, when it can't go.</summary>
-    internal void TransferFrom(DaggerfallPropertyStorageKey key, InventoryContainerSelection selection, ulong expectedWorldRevision)
+    internal void TransferFrom(DaggerfallPropertyStorageKey key, DaggerfallContainerSelection selection, ulong expectedWorldRevision)
     {
         ArgumentNullException.ThrowIfNull(selection);
         Binding storage = Bind(key);
         Move(new DaggerfallContainer(storage.Owner), new DaggerfallContainer(player, Arrivals(storage)), selection, expectedWorldRevision);
     }
 
-    private void Move(DaggerfallContainer from, DaggerfallContainer to, InventoryContainerSelection selection, ulong expectedWorldRevision)
+    private void Move(DaggerfallContainer from, DaggerfallContainer to, DaggerfallContainerSelection selection, ulong expectedWorldRevision)
     {
         if (containers.Read(from.Owner).StoreRevision != expectedWorldRevision)
             throw new InvalidOperationException("Inventory changed. Choose the item again.");

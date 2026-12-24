@@ -105,7 +105,7 @@ public sealed class DaggerfallServiceTransactionsTests
 
         DaggerfallServiceOutcome Trade(string id, EntityId from, EntityId to, ulong quantity, bool playerPays) => f.Services.CommitTransfer(
             f.Services.Quote(f.Request(id), f.MemberOnly, new(25), playerPays: playerPays).Quote!, new DaggerfallContainer(from), new DaggerfallContainer(to),
-            new InventoryContainerSelection(new(arrow.Id.Value), quantity, Stack: arrows), playerPays);
+            new DaggerfallContainerSelection(new(arrow.Id.Value), quantity, Stack: arrows), playerPays);
         ulong Arrows(EntityId holder) => f.Containers.Read(holder).Stacks.SingleOrDefault(stack => stack.Id == arrows).Quantity;
 
         Assert.False(Trade("too-many", shop, player, 11, playerPays: true).Accepted);

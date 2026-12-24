@@ -150,7 +150,7 @@ internal sealed class DaggerfallRetainerExchange
         InventoryView retainerInv = retainerInvCoord.Read();
         if (!string.Equals(revision, RevisionOf(playerInv, retainerInv), StringComparison.Ordinal)
             || string.IsNullOrWhiteSpace(itemKey)
-            || !DaggerfallContainerSelection.TryParse(playerInv, itemKey, amount, out InventoryContainerSelection? selection))
+            || !DaggerfallContainerSelection.TryParse(playerInv, itemKey, amount, out DaggerfallContainerSelection? selection))
             return Record("Inventory changed. Choose the item again.");
 
         if (selection!.UniqueEntityId is ulong uniqueEntity
@@ -193,7 +193,7 @@ internal sealed class DaggerfallRetainerExchange
         InventoryView retainerInv = retainerInvCoord.Read();
         if (!string.Equals(revision, RevisionOf(playerInv, retainerInv), StringComparison.Ordinal)
             || string.IsNullOrWhiteSpace(itemKey)
-            || !DaggerfallContainerSelection.TryParse(retainerInv, itemKey, amount, out InventoryContainerSelection? selection))
+            || !DaggerfallContainerSelection.TryParse(retainerInv, itemKey, amount, out DaggerfallContainerSelection? selection))
             return Record("Inventory changed. Choose the item again.");
 
         MechanicsEquipmentCoordinator retainerEquip = _actorInventories.EquipmentFor(npc.DurableId);
@@ -233,7 +233,7 @@ internal sealed class DaggerfallRetainerExchange
         InventoryView retainerInv = retainerInvCoord.Read();
         if (!string.Equals(revision, RevisionOf(playerInv, retainerInv), StringComparison.Ordinal)
             || string.IsNullOrWhiteSpace(itemKey)
-            || !DaggerfallContainerSelection.TryParse(retainerInv, itemKey, 1, out InventoryContainerSelection? selection)
+            || !DaggerfallContainerSelection.TryParse(retainerInv, itemKey, 1, out DaggerfallContainerSelection? selection)
             || selection!.UniqueEntityId is not ulong uniqueEntity)
             return Record("Inventory changed. Choose the item again.");
 
@@ -296,7 +296,7 @@ internal sealed class DaggerfallRetainerExchange
         InventoryView retainerInv = retainerInvCoord.Read();
         if (!string.Equals(revision, RevisionOf(playerInv, retainerInv), StringComparison.Ordinal)
             || string.IsNullOrWhiteSpace(itemKey)
-            || !DaggerfallContainerSelection.TryParse(retainerInv, itemKey, 1, out InventoryContainerSelection? selection)
+            || !DaggerfallContainerSelection.TryParse(retainerInv, itemKey, 1, out DaggerfallContainerSelection? selection)
             || selection!.UniqueEntityId is not ulong uniqueEntity)
             return Record("Inventory changed. Choose the item again.");
 
@@ -455,7 +455,7 @@ internal sealed class DaggerfallRetainerExchange
             .OrderBy(slot => slot, StringComparer.Ordinal),
     ];
 
-    private DaggerfallItemInstanceMetadata? ResolveMetadata(InventoryContainerSelection selection, DaggerfallItemOwner owner)
+    private DaggerfallItemInstanceMetadata? ResolveMetadata(DaggerfallContainerSelection selection, DaggerfallItemOwner owner)
     {
         if (selection.UniqueEntityId is ulong entity)
             return TryReadUniqueMetadata(new EntityId(entity));
@@ -475,7 +475,7 @@ internal sealed class DaggerfallRetainerExchange
         return _itemInstances.ContainsUnique(identity.Value) ? _itemInstances.RequireUnique(identity.Value) : null;
     }
 
-    private string DescribeLabel(InventoryContainerSelection selection, DaggerfallItemOwner owner)
+    private string DescribeLabel(DaggerfallContainerSelection selection, DaggerfallItemOwner owner)
     {
         DaggerfallItemDefinition def = _definitions.RequireItem(new DaggerfallItemId(selection.Item.Value));
         return DaggerfallItemNames.Label(_definitions, def, ResolveMetadata(selection, owner));

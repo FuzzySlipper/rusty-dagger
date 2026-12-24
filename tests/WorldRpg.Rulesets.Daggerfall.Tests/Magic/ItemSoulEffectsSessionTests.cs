@@ -59,9 +59,8 @@ public sealed class ItemSoulEffectsSessionTests
         Create(s, "transfer"); s.CreateItemChoice.Choose("transfer", "weapon-113");
         var item = Assert.Single(s.State.ItemInstances.UniqueItems, item => item.Value.Conjuration is not null);
         var live = s.State.Inventory.Read().UniqueItems.Single(value => s.State.Inventory.GetDurableItemId(value.Entity).Value == item.Key);
-        s.State.Containers.Transfer(s.State.Actors.Player.Actor.Entity, s.State.Actors.Get(f.Enemy).Actor.Entity,
+        s.State.Containers.Move(s.State.Actors.Player.Actor.Entity, s.State.Actors.Get(f.Enemy).Actor.Entity,
             new(new(live.Definition.Value), 1, UniqueEntityId: live.Entity.Value));
-        s.State.ItemInstances.MoveUnique(item.Key, DaggerfallItemOwner.Actor(f.Enemy));
         var profiles = new DaggerfallSiteProfiles([f.Inputs, f.Castle]); s.AdmitSiteProfiles(profiles);
         Assert.True(s.TryTransitionTo(f.Castle.ProfileKey)); s.AdvanceElapsedTime(10 * 60);
         using var restored = f.Restore(profiles);

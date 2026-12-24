@@ -60,16 +60,16 @@ public sealed class DaggerfallExteriorWorldTests
         DurableIdentityAllocator identities = new(DurableIdentityKind.Actor, 10_000);
         DaggerfallUniqueItemAllocator uniqueItems = new(DaggerfallUniqueItemAllocator.DefaultFirstEntityId,
             authored: DaggerfallActorFactory.AdmittedAuthoredEntityIds(inputs, assembled.PlayerDefinition.Loadout));
-        DaggerfallCorpseLootModule corpses = new(engine.Context.Perception, spatial, assembled.ItemContainers, assembled.ItemInstances,
+        DaggerfallCorpseLootModule corpses = new(engine.Context.Perception, spatial, assembled.Containers, assembled.ItemInstances,
             actors.Player.Actor.Entity, actors, assembled.Definitions, definitions, random, uniqueItems, actors.Player.Progression,
             tuning.LootInteraction, assembled.Character);
         Site site = new(inputs.ProfileKey);
-        DaggerfallActorRoster roster = new(actors, assembled.ActorInventories, assembled.Character, assembled.ItemContainers, effects,
+        DaggerfallActorRoster roster = new(actors, assembled.ActorInventories, assembled.Character, assembled.Containers, effects,
             assembled.InventoryStore, assembled.ItemInstances, assembled.Npcs, definitions, random, assembled.Mechanics, identities, uniqueItems,
             assembled.Definitions, [],
             new DaggerfallActorGrounding(spatialFake.Service, spatial, tuning.EnemyBehavior.SpawnGroundProbeLift, tuning.EnemyBehavior.SpawnGroundProbeDistance),
             () => inputs, () => throw new InvalidOperationException("No appearance is read here."), _ => { }, corpses);
-        DaggerfallGroundContainers ground = new(assembled.ItemContainers, assembled.ItemInstances, new DaggerfallContainer(actors.Player.Actor.Entity),
+        DaggerfallGroundContainers ground = new(assembled.Containers, assembled.ItemInstances, new DaggerfallContainer(actors.Player.Actor.Entity),
             new DurableIdentityAllocator(DurableIdentityKind.Container, 100), inputs.ProfileKey, QuestItemDropsFake.Exits(assembled.ItemInstances));
         Host host = new();
 

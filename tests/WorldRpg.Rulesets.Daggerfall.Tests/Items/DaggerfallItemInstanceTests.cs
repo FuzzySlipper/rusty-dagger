@@ -51,37 +51,14 @@ public sealed class DaggerfallItemInstanceTests
     [Fact]
     public void Transfer_and_restore_retain_every_metadata_field_and_stable_owner()
     {
-        InventoryStore store = new();
-        EntityDirectory entities = new();
-        EntityId sourceOwner = Owner(entities, 10);
-        EntityId destinationOwner = Owner(entities, 20);
-        store.RegisterInventory(new InventoryState(sourceOwner));
-        store.RegisterInventory(new InventoryState(destinationOwner));
-        InventoryComponent sourceInventory = new(store, sourceOwner);
-        InventoryComponent destinationInventory = new(store, destinationOwner);
         InventoryStackId source = Stack("source");
         InventoryStackId destination = Stack("destination");
-        sourceInventory.Grant(Fungible("template-277"), source, 3);
-
         DaggerfallItemInstances instances = new();
         DaggerfallItemInstanceMetadata metadata = Metadata("template-277", DaggerfallItemOwner.Corpse(10), material: "none", variant: 3,
             condition: 7, maximumCondition: 11, identified: false, stolen: true, quest: "mq-9", symbol: "relic", enchantment: "soul-trap") with { BookId = 59 };
         instances.RegisterStack(DaggerfallItemOwner.Corpse(10), source, metadata);
 
-        destinationInventory.Grant(Fungible("template-277"), destination, 1);
-        instances.RegisterStack(DaggerfallItemOwner.Player, destination,
-            Metadata("template-277", DaggerfallItemOwner.Player, material: "iron", variant: 3,
-                condition: 7, maximumCondition: 11, identified: false, stolen: true, quest: "mq-9", symbol: "relic", enchantment: "soul-trap"));
-        Assert.Throws<InvalidOperationException>(() => instances.EnsureTransferCompatible(
-            DaggerfallItemOwner.Corpse(10), DaggerfallItemOwner.Player, source, destination));
-        Assert.Equal(3UL, Assert.Single(sourceInventory.View().Stacks).Quantity);
-        Assert.Equal(1UL, Assert.Single(destinationInventory.View().Stacks).Quantity);
-
-        instances.ReplaceStack(DaggerfallItemOwner.Player, destination, metadata with { Owner = DaggerfallItemOwner.Player });
-        instances.EnsureTransferCompatible(DaggerfallItemOwner.Corpse(10), DaggerfallItemOwner.Player, source, destination);
-
-        sourceInventory.TransferFungible(destinationOwner, source, destination, 2);
-        instances.TransferStack(DaggerfallItemOwner.Corpse(10), DaggerfallItemOwner.Player, source, destination, sourceWasExhausted: false);
+        instances.Carry([((DaggerfallItemOwner.Corpse(10), source), (DaggerfallItemOwner.Player, destination))], []);
         DaggerfallItemInstanceMetadata moved = instances.RequireStack(DaggerfallItemOwner.Player, destination);
         Assert.Equal(metadata with { Owner = DaggerfallItemOwner.Player }, moved);
 

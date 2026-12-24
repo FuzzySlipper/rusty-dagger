@@ -119,7 +119,7 @@ internal sealed class DaggerfallLootActions(DaggerfallLootPresentation loot, Dag
     }
 
     /// <summary>The item a loot selection takes, so the quest that owns it hears it was taken.</summary>
-    private DaggerfallItemInstanceMetadata? QuestItem(DaggerfallItemOwner owner, InventoryContainerSelection selection)
+    private DaggerfallItemInstanceMetadata? QuestItem(DaggerfallItemOwner owner, DaggerfallContainerSelection selection)
     {
         if (selection.UniqueEntityId is { } entity)
             return instances.RequireUnique(inventory.GetDurableItemId(new(entity)).Value);

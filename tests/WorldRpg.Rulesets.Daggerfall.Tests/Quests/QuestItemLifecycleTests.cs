@@ -283,8 +283,7 @@ public sealed class QuestItemLifecycleTests
         state.Quests.GrantItem("items", "gift");
         var prototype = Item(state).SelectedItem!;
         ulong maximum = f.Composition.Definitions.RequireItem(new(prototype.Item.Value)).MaximumQuantity;
-        state.Containers.Seed(custody.Owner, [new(prototype.Item, maximum, Stack: primary)]);
-        state.ItemInstances.RegisterStack(DaggerfallItemOwner.Quest(custody.Id), primary, prototype.Metadata);
+        state.Containers.Add(custody.Owner, [new(prototype.Metadata, primary, maximum)]);
         var before = state.Inventory.Read();
         Assert.Equal(DaggerfallQuestItemResult.Unavailable, state.Quests.TakeItem("items", "gift"));
         Assert.Equal(before.Stacks, state.Inventory.Read().Stacks);
@@ -365,9 +364,8 @@ public sealed class QuestItemLifecycleTests
         f.Update();
         // A quest item leaves the pack only as its quest allows, so it is handed to the NPC directly here.
         var entity = state.Actors.Entities.Resolve(new(DurableIdentityKind.Item, id));
-        state.Containers.Transfer(state.Actors.Player.Actor.Entity, state.Actors.Get(f.Enemy).Actor.Entity,
+        state.Containers.Move(state.Actors.Player.Actor.Entity, state.Actors.Get(f.Enemy).Actor.Entity,
             new(new(state.Inventory.Read().UniqueItems.Single(item => item.Entity == entity).Definition.Value), 1, UniqueEntityId: entity.Value));
-        state.ItemInstances.MoveUnique(id, DaggerfallItemOwner.Actor(f.Enemy));
         var held = state.ItemInstances.RequireUnique(id).Owner;
         Assert.Equal("actor", held.Scope);
         state.Quests.Complete("items", "done");

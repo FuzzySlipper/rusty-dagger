@@ -35,7 +35,7 @@ internal sealed class DaggerfallQuestItemExits(DaggerfallItemInstances instances
         item.QuestId is null || quests.MayLeave(item) ? null : Refused;
 
     /// <summary>Refuses a selection from the player's pack that may not leave it, before anything moves.</summary>
-    internal void RequireMayLeave(InventoryContainerSelection selection, EntityDirectory entities)
+    internal void RequireMayLeave(DaggerfallContainerSelection selection, EntityDirectory entities)
     {
         DaggerfallItemInstanceMetadata item = selection.UniqueEntityId is ulong unique
             ? instances.RequireUnique(entities.IdentityOf(new EntityId(unique)).Value)

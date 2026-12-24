@@ -4,14 +4,16 @@ using WorldRpg.Kit.Inventory;
 
 namespace WorldRpg.Rulesets.Daggerfall;
 
-/// <summary>
-/// Reads an inventory panel's item key (<c>unique:ENTITY</c> or <c>stack:ID</c>) and amount as a selection of what
-/// the source container holds, for a transfer between containers such as the wagon or a property's storage.
-/// </summary>
-internal static class DaggerfallContainerSelection
+/// <summary>What someone chose to move from one holder to another: an amount of one stack, or one unique item.</summary>
+internal sealed record DaggerfallContainerSelection(InventoryItemId Item, ulong Quantity, InventoryStackId? Stack = null,
+    InventoryStackId? DestinationStack = null, ulong? UniqueEntityId = null)
 {
+    /// <summary>
+    /// Reads an inventory panel's item key (<c>unique:ENTITY</c> or <c>stack:ID</c>) and amount as a selection of what
+    /// the source container holds, for a transfer between containers such as the wagon or a property's storage.
+    /// </summary>
     internal static bool TryParse(InventoryView source, string key, ulong? amount,
-        out InventoryContainerSelection? selection)
+        out DaggerfallContainerSelection? selection)
     {
         selection = null;
         if (key.StartsWith("unique:", StringComparison.Ordinal)

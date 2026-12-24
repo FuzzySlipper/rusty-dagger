@@ -200,15 +200,6 @@ internal static class TestSessions
         catch { spatial.Dispose(); throw; }
     }
 
-    internal static void RegisterCorpseStack(DaggerfallSession session, DaggerfallDefinitions definitions, long actorId, string stackId)
-    {
-        CorpseContainer corpse = session.Corpses[actorId];
-        InventoryStackId id = InventoryStackId.Parse(stackId);
-        InventoryStack stack = session.State.Containers.Read(corpse.Owner).Stacks.Single(value => value.Id == id);
-        session.State.ItemInstances.RegisterDefaultStack(DaggerfallItemOwner.Corpse(actorId), stack,
-            definitions.Items[new DaggerfallItemId(stack.Definition.Value)]);
-    }
-
     internal static NormalizedActorSprite SpriteFor(DaggerfallSiteProfile inputs, string actorId) => inputs.ActorSprites.First(pair => inputs.Project.Actors[pair.Key].ActorId.Value == actorId).Value;
 
     /// <summary>

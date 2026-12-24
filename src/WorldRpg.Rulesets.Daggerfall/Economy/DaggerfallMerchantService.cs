@@ -350,7 +350,7 @@ internal sealed class DaggerfallMerchantService
         Binding binding = Ensure(context);
         if (!RevisionMatches(binding, revision)) return Refused("Stale");
         DaggerfallItemOwner merchantOwner = DaggerfallItemOwner.Merchant(binding.MerchantContainerId);
-        if (!TrySelection(merchantOwner, itemKey, quantity, out InventoryContainerSelection selection, out DaggerfallTradeLine line))
+        if (!TrySelection(merchantOwner, itemKey, quantity, out DaggerfallContainerSelection selection, out DaggerfallTradeLine line))
             return Refused("ItemUnavailable");
         if (line.Definition.Id.Value == "template-274" && guildService is not null
             && ConcreteGuildProvider(context with { Provider = context.Provider with { Service = "buy-soulgems" } }, DaggerfallConcreteGuildService.BuySoulgems) is not { CanUse: true })
@@ -379,7 +379,7 @@ internal sealed class DaggerfallMerchantService
     {
         Binding binding = Ensure(context);
         if (!RevisionMatches(binding, revision)) return Refused("Stale");
-        if (!TrySelection(DaggerfallItemOwner.Player, itemKey, quantity, out InventoryContainerSelection selection, out DaggerfallTradeLine line))
+        if (!TrySelection(DaggerfallItemOwner.Player, itemKey, quantity, out DaggerfallContainerSelection selection, out DaggerfallTradeLine line))
             return Refused("ItemUnavailable");
         if (_exits.Refusal(line.Metadata) is not null) return Refused("QuestItem");
         if (!CanSellToProvider(binding.Context, line.Metadata)) return Refused("ItemNotAccepted");
@@ -410,7 +410,7 @@ internal sealed class DaggerfallMerchantService
     {
         Binding binding = Ensure(context);
         if (!RevisionMatches(binding, revision)) return Refused("Stale");
-        if (!TrySelection(DaggerfallItemOwner.Player, itemKey, 1, out InventoryContainerSelection selection, out DaggerfallTradeLine line)
+        if (!TrySelection(DaggerfallItemOwner.Player, itemKey, 1, out DaggerfallContainerSelection selection, out DaggerfallTradeLine line)
             || selection.UniqueEntityId is not ulong itemEntity || line.Metadata.MaximumCondition == 0)
             return Refused("ItemUnavailable");
         if (_exits.Refusal(line.Metadata) is not null) return Refused("QuestItem");
@@ -469,7 +469,7 @@ internal sealed class DaggerfallMerchantService
     {
         Binding binding = Ensure(context);
         if (!RevisionMatches(binding, revision)) return Refused("Stale");
-        if (!TrySelection(DaggerfallItemOwner.Player, itemKey, 1, out InventoryContainerSelection selection, out DaggerfallTradeLine line))
+        if (!TrySelection(DaggerfallItemOwner.Player, itemKey, 1, out DaggerfallContainerSelection selection, out DaggerfallTradeLine line))
             return Refused("ItemUnavailable");
         if (selection.UniqueEntityId is not ulong itemEntity || !line.Metadata.HasEnchantment || line.Metadata.Identified)
             return Refused("AlreadyIdentified");
@@ -496,7 +496,7 @@ internal sealed class DaggerfallMerchantService
         Binding binding = Ensure(context);
         if (!RevisionMatches(binding, revision)) return Refused("Stale");
         DaggerfallItemOwner merchantOwner = DaggerfallItemOwner.Merchant(binding.MerchantContainerId);
-        if (!TrySelection(merchantOwner, itemKey, quantity, out InventoryContainerSelection selection, out DaggerfallTradeLine line))
+        if (!TrySelection(merchantOwner, itemKey, quantity, out DaggerfallContainerSelection selection, out DaggerfallTradeLine line))
             return Refused("ItemUnavailable");
         // DaggerfallTradeWindow only attempts a theft when the current buy-mode cost is
         // positive.  Recompute that quote for the selected quantity before consuming the
@@ -808,7 +808,7 @@ internal sealed class DaggerfallMerchantService
     }
 
     private bool TrySelection(DaggerfallItemOwner owner, string itemKey, ulong quantity,
-        out InventoryContainerSelection selection, out DaggerfallTradeLine line)
+        out DaggerfallContainerSelection selection, out DaggerfallTradeLine line)
     {
         selection = null!;
         line = null!;
@@ -877,7 +877,7 @@ internal sealed class DaggerfallMerchantService
         }
     }
 
-    private void RetireGeneratedSelection(Binding binding, InventoryContainerSelection selection)
+    private void RetireGeneratedSelection(Binding binding, DaggerfallContainerSelection selection)
     {
         if (selection.UniqueEntityId is ulong entity)
         {

@@ -14,7 +14,7 @@ public sealed class ItemOwnershipSessionTests
         Assert.Equal(DaggerfallItemOwner.Player, s.State.ItemInstances.RequireUnique(id).Owner);
 
         // Only the Engine moves it; no transfer owner stamps the new owner.
-        s.State.Containers.Transfer(s.State.Actors.Player.Actor.Entity, wagon.Owner, new(item.Definition, 1, UniqueEntityId: item.EntityId));
+        s.State.InventoryStore.TransferUnique(new(item.EntityId), s.State.Actors.Player.Actor.Entity, wagon.Owner);
 
         Assert.Equal(DaggerfallItemOwner.Wagon(wagon.Id), s.State.ItemInstances.RequireUnique(id).Owner);
         Assert.Contains(s.State.ItemInstances.UniqueItems, entry => entry.Key == id && entry.Value.Owner == DaggerfallItemOwner.Wagon(wagon.Id));
@@ -34,7 +34,7 @@ public sealed class ItemOwnershipSessionTests
 
         // Only the Engine unequips and moves it; no owner stamps the move.
         s.State.Equipment.Unequip(f.Item);
-        s.State.Containers.Transfer(s.State.Actors.Player.Actor.Entity, wagon.Owner, new(f.Item.Definition, 1, UniqueEntityId: f.Item.EntityId));
+        s.State.InventoryStore.TransferUnique(new(f.Item.EntityId), s.State.Actors.Player.Actor.Entity, wagon.Owner);
 
         var moved = s.State.ItemInstances.RequireUnique(f.Source);
         Assert.Equal((DaggerfallItemOwner.Wagon(wagon.Id), (DaggerfallHeldCastState?)null), (moved.Owner, moved.HeldCast));

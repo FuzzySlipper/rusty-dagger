@@ -185,8 +185,7 @@ public sealed class QuestWorldAdmissionTests
         var groundInventory = state.Containers.Read(groundEntity);
         Assert.True(groundInventory.Stacks.Single(value => value.Id == source).Quantity > 2);
         var taken = Rusty.Engine.Mechanics.InventoryStackId.Parse("quest.taken");
-        state.Containers.Transfer(groundEntity, state.Actors.Player.Actor.Entity, new(selected.SelectedItem!.Item, 2, source, taken));
-        state.ItemInstances.TransferStack(groundOwner, DaggerfallItemOwner.Player, source, taken, sourceWasExhausted: false);
+        state.Containers.Move(groundEntity, state.Actors.Player.Actor.Entity, new(selected.SelectedItem!.Item, 2, source, taken));
         Assert.Equal(2, Binding().Stacks.Length);
         using (var moved = fixture.Restore())
             Assert.Equal(Binding().Stacks, moved.State.Quests.Capture().Instances.Single().Resources.Single(value => value.Symbol == selected.Symbol).Binding.Stacks);
@@ -227,8 +226,7 @@ public sealed class QuestWorldAdmissionTests
         ulong id = state.Quests.Capture().Instances.Single().Resources.Single(value => value.Symbol == resource.Symbol).Binding.UniqueItemIds.Single();
         var metadata = state.ItemInstances.RequireUnique(id);
         var ground = state.Actors.Entities.Resolve(new(WorldRpg.Kit.World.DurableIdentityKind.Container, checked((ulong)metadata.Owner.Id)));
-        state.Containers.Transfer(ground, state.Actors.Player.Actor.Entity, new(resource.SelectedItem!.Item, 1, UniqueEntityId: state.Actors.Entities.Resolve(new(WorldRpg.Kit.World.DurableIdentityKind.Item, id)).Value));
-        state.ItemInstances.MoveUnique(id, DaggerfallItemOwner.Player);
+        state.Containers.Move(ground, state.Actors.Player.Actor.Entity, new(resource.SelectedItem!.Item, 1, UniqueEntityId: state.Actors.Entities.Resolve(new(WorldRpg.Kit.World.DurableIdentityKind.Item, id)).Value));
         using (var moved = fixture.Restore())
         {
             Assert.Equal(DaggerfallItemOwner.Player, moved.State.ItemInstances.RequireUnique(id).Owner);
@@ -268,8 +266,7 @@ public sealed class QuestWorldAdmissionTests
         var destination = Rusty.Engine.Mechanics.InventoryStackId.Parse("quest.actor-held");
         long actorId = HoldActor(1);
         ulong quantity = state.Containers.Read(groundEntity).Stacks.Single(value => value.Id == source).Quantity;
-        state.Containers.Transfer(groundEntity, state.Actors.Get(actorId).Actor.Entity, new(resource.SelectedItem!.Item, quantity, source, destination));
-        state.ItemInstances.TransferStack(sourceOwner, DaggerfallItemOwner.Actor(actorId), source, destination, sourceWasExhausted: true);
+        state.Containers.Move(groundEntity, state.Actors.Get(actorId).Actor.Entity, new(resource.SelectedItem!.Item, quantity, source, destination));
         var profiles = new DaggerfallSiteProfiles([fixture.Inputs, fixture.Castle]);
         session.AdmitSiteProfiles(profiles);
         Assert.True(session.TryTransitionTo(fixture.Castle.ProfileKey));
@@ -322,8 +319,7 @@ public sealed class QuestWorldAdmissionTests
         var sourceStack = Rusty.Engine.Mechanics.InventoryStackId.Parse(stack.StackId);
         var carried = Rusty.Engine.Mechanics.InventoryStackId.Parse("relocated.quest-stack");
         ulong quantity = state.Containers.Read(owner).Stacks.Single(value => value.Id == sourceStack).Quantity;
-        state.Containers.Transfer(owner, actor.Actor.Entity, new(item.SelectedItem!.Item, quantity, sourceStack, carried));
-        state.ItemInstances.TransferStack(source, DaggerfallItemOwner.Actor(id), sourceStack, carried, sourceWasExhausted: true);
+        state.Containers.Move(owner, actor.Actor.Entity, new(item.SelectedItem!.Item, quantity, sourceStack, carried));
         state.Quests.RequestPlacement(started.InstanceId, "relocate", foe.Symbol, "destination");
         Assert.True(session.TryTransitionTo(castle.ProfileKey));
         Assert.False(state.Actors.TryGet(id, out _));
@@ -434,19 +430,16 @@ public sealed class QuestWorldAdmissionTests
             var source = new DaggerfallItemOwner(stack.Owner.Scope, stack.Owner.Id);
             var ground = state.Actors.Entities.Resolve(new(WorldRpg.Kit.World.DurableIdentityKind.Container, checked((ulong)source.Id)));
             var sourceStack = Rusty.Engine.Mechanics.InventoryStackId.Parse(stack.StackId);
-            state.Containers.Transfer(ground, state.Actors.Player.Actor.Entity, new(item.SelectedItem!.Item, 2, sourceStack, carriedStack));
-            state.ItemInstances.TransferStack(source, DaggerfallItemOwner.Player, sourceStack, carriedStack, sourceWasExhausted: false);
-            state.Containers.Transfer(ground, state.Actors.Get(actorId).Actor.Entity, new(item.SelectedItem.Item, 3, sourceStack, actorStack));
-            state.ItemInstances.TransferStack(source, DaggerfallItemOwner.Actor(actorId), sourceStack, actorStack, sourceWasExhausted: false);
+            state.Containers.Move(ground, state.Actors.Player.Actor.Entity, new(item.SelectedItem!.Item, 2, sourceStack, carriedStack));
+            state.Containers.Move(ground, state.Actors.Get(actorId).Actor.Entity, new(item.SelectedItem.Item, 3, sourceStack, actorStack));
         }
         else
         {
             carriedUnique = physical.UniqueItemIds.Single();
             var metadata = state.ItemInstances.RequireUnique(carriedUnique);
             var ground = state.Actors.Entities.Resolve(new(WorldRpg.Kit.World.DurableIdentityKind.Container, checked((ulong)metadata.Owner.Id)));
-            state.Containers.Transfer(ground, state.Actors.Player.Actor.Entity, new(item.SelectedItem!.Item, 1,
+            state.Containers.Move(ground, state.Actors.Player.Actor.Entity, new(item.SelectedItem!.Item, 1,
                 UniqueEntityId: state.Actors.Entities.Resolve(new(WorldRpg.Kit.World.DurableIdentityKind.Item, carriedUnique)).Value));
-            state.ItemInstances.MoveUnique(carriedUnique, DaggerfallItemOwner.Player);
         }
         state.Quests.RequestPlacement(started.InstanceId, "pending-at-end", foe.Symbol, "location");
         if (ending == "complete") state.Quests.Complete(started.InstanceId, "done");
@@ -508,9 +501,8 @@ public sealed class QuestWorldAdmissionTests
         ulong left = placed.Resources.Single(value => value.Symbol == resources[1].Symbol).Binding.UniqueItemIds.Single();
         var owner = state.ItemInstances.RequireUnique(carried).Owner;
         var ground = state.Actors.Entities.Resolve(new(WorldRpg.Kit.World.DurableIdentityKind.Container, checked((ulong)owner.Id)));
-        state.Containers.Transfer(ground, state.Actors.Player.Actor.Entity, new(first.SelectedItem!.Item, 1,
+        state.Containers.Move(ground, state.Actors.Player.Actor.Entity, new(first.SelectedItem!.Item, 1,
             UniqueEntityId: state.Actors.Entities.Resolve(new(WorldRpg.Kit.World.DurableIdentityKind.Item, carried)).Value));
-        state.ItemInstances.MoveUnique(carried, DaggerfallItemOwner.Player);
         state.Quests.MakeItemPermanent(started.InstanceId, first.Symbol);
         state.Quests.Complete(started.InstanceId, "reward retained");
         Assert.Null(state.ItemInstances.RequireUnique(carried).QuestId);
@@ -543,9 +535,8 @@ public sealed class QuestWorldAdmissionTests
             .Resources.Single(value => value.Symbol == resource.Symbol).Binding.UniqueItemIds.Single();
         var owner = state.ItemInstances.RequireUnique(id).Owner;
         var ground = state.Actors.Entities.Resolve(new(WorldRpg.Kit.World.DurableIdentityKind.Container, checked((ulong)owner.Id)));
-        state.Containers.Transfer(ground, state.Actors.Player.Actor.Entity, new(resource.SelectedItem!.Item, 1,
+        state.Containers.Move(ground, state.Actors.Player.Actor.Entity, new(resource.SelectedItem!.Item, 1,
             UniqueEntityId: state.Actors.Entities.Resolve(new(WorldRpg.Kit.World.DurableIdentityKind.Item, id)).Value));
-        state.ItemInstances.MoveUnique(id, DaggerfallItemOwner.Player);
         using var restored = fixture.Restore();
         Assert.Equal("a-child", restored.State.Quests.Capture().Instances[0].InstanceId);
         restored.State.Quests.Complete("z-parent", "parent ended");

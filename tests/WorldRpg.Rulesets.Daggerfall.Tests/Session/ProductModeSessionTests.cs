@@ -412,8 +412,7 @@ public sealed class ProductModeSessionTests
         AimActivationAt(session, HoldActor(1));
         CorpseContainer corpse = session.Corpses[HoldActor(1)];
         Assert.True(corpse.IsRegistered);
-        session.State.Containers.Seed(corpse.Owner, [new InventoryContainerSeed(new InventoryItemId("gold-piece"), 5, Stack: InventoryStackId.Parse("test.loot.4534"))]);
-        RegisterCorpseStack(session, definitions, HoldActor(1), "test.loot.4534");
+        session.State.Containers.Add(corpse.Owner, [TestContainers.Gold("test.loot.4534", 5)]);
         // The pair the passing attack test uses, so the melee assertions below can actually fire.
         perception.Receipt = Receipt(new PerceptionPair(1, (ulong)HoldActor(1), 2.25d, .5d, PerceptionPairKind.Visible, 1d));
         void Ui(string json, ulong step)

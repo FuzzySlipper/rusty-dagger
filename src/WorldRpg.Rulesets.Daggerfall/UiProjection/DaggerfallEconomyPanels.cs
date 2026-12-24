@@ -198,7 +198,7 @@ internal sealed class DaggerfallEconomyPanels(DaggerfallBanking banking, Daggerf
         bool put = action.Kind == DaggerfallUiActionKind.PropertyPut;
         InventoryView source = put ? inventory.Read() : holdings.Storage.Read(key);
         if (!ulong.TryParse(action.Revision, out ulong revision) || source.StoreRevision != revision
-            || action.Item is null || !DaggerfallContainerSelection.TryParse(source, action.Item, action.Amount, out InventoryContainerSelection? selection))
+            || action.Item is null || !DaggerfallContainerSelection.TryParse(source, action.Item, action.Amount, out DaggerfallContainerSelection? selection))
         { presentation.SetOutcome("Inventory changed. Choose the item again."); return; }
         if (put && inventoryUi.Read().Items.Any(item => item.Key == action.Item && item.EquippedSlots.Length > 0))
         { presentation.SetOutcome(UnequipBeforeStoring); return; }

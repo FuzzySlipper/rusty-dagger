@@ -468,7 +468,7 @@ internal sealed record CorpseContainer(long ActorId, EntityId Owner, ulong Origi
 
 /// <summary>One validated take request: the selection and revision a take applies, if it commits.</summary>
 internal sealed record PendingCorpseLoot(long ActorId, CorpseLootComponent Corpse, IReadOnlyList<LootAwardedFact> Facts, bool IsEmpty,
-    InventoryContainerSelection? Selection = null, ulong? ExpectedWorldRevision = null);
+    DaggerfallContainerSelection? Selection = null, ulong? ExpectedWorldRevision = null);
 
 internal enum CorpseLootCommitResult { Committed, Rejected }
 internal sealed record CorpseLootCommitEvidence(long ActorId, bool Committed, string? Rejection);

@@ -30,7 +30,7 @@ internal sealed class GuildMakerFixture : IDisposable
     internal DaggerfallSocialState Social { get; }
     internal MechanicsInventoryCoordinator Inventory { get; }
     internal MechanicsEquipmentCoordinator Equipment { get; }
-    internal DaggerfallContainers ItemContainers { get; }
+    internal DaggerfallContainers Containers { get; }
     internal DaggerfallWagonStorage Wagon { get; }
     internal DaggerfallCurrencyService Currency { get; }
     internal DaggerfallServiceTransactions Services { get; }
@@ -56,8 +56,8 @@ internal sealed class GuildMakerFixture : IDisposable
         Entities.Store.Add(player, worn);
         Inventory = new(pack, Entities, items);
         Equipment = new(pack, worn, Entities, items, slots);
-        ItemContainers = new(world, Entities, items, Instances);
-        Wagon = new(ItemContainers, Definitions, player, new DurableIdentityAllocator(DurableIdentityKind.Container, 1),
+        Containers = new(world, Entities, items, Instances);
+        Wagon = new(Containers, Definitions, player, new DurableIdentityAllocator(DurableIdentityKind.Container, 1),
             DaggerfallTuning.Defaults.Transport, QuestItemDropsFake.Exits(Instances));
 
         DaggerfallActorDefinition actor = Definitions.RequireActor(new DaggerfallActorId("player"));
@@ -65,7 +65,7 @@ internal sealed class GuildMakerFixture : IDisposable
             DaggerfallPlayerVitals.Initial(actor.Stats, Definitions.Catalogs.RequireCareer("class00")));
         Character = new DaggerfallCharacterState(Definitions, stats, actor);
         Social = new(Definitions.Factions);
-        Currency = new(Definitions, Inventory, Instances, new DaggerfallEncumbrancePolicy(Inventory, stats), UniqueItems, ItemContainers);
+        Currency = new(Definitions, Inventory, Instances, new DaggerfallEncumbrancePolicy(Inventory, stats), UniqueItems, Containers);
         Services = new(Npcs, Social, Inventory, Instances, Currency, UniqueItems, () => Calendar, () => _site);
         GuildServices = new(new DaggerfallGuildMembershipPolicy(Social, _ => 100, DaggerfallConcreteGuildCatalog.AllMembershipPolicies),
             Npcs, Services.ProviderAvailable);
@@ -76,7 +76,7 @@ internal sealed class GuildMakerFixture : IDisposable
     internal DaggerfallItemMaker ItemMaker() => new(Definitions, Npcs, GuildServices, Services, Inventory, Instances, Enchanting,
         new DaggerfallSoulGems(Inventory, Instances, Definitions.Magic, UniqueItems), UniqueItems, () => Calendar);
 
-    internal DaggerfallPotionMaking PotionMaker() => new(Definitions, Npcs, GuildServices, Inventory, ItemContainers, Wagon, Instances,
+    internal DaggerfallPotionMaking PotionMaker() => new(Definitions, Npcs, GuildServices, Inventory, Containers, Wagon, Instances,
         _random, () => Calendar);
 
     internal DaggerfallSpellSales SpellSales(Func<string, int?> castingCost) => new(Definitions, Npcs, GuildServices, Services,
@@ -91,7 +91,7 @@ internal sealed class GuildMakerFixture : IDisposable
         DaggerfallRegionalPriceState prices = new(Definitions.Factions, _random, Calendar.DayNumber);
         DaggerfallEquipmentMoves moves = new(Inventory, Equipment, Definitions, itemInstances: Instances);
         Kit.Progression.ProgressionState progression = new();
-        return new(Definitions, _random, Npcs, Social, Stats, Character, progression, Inventory, ItemContainers, Instances, UniqueItems,
+        return new(Definitions, _random, Npcs, Social, Stats, Character, progression, Inventory, Containers, Instances, UniqueItems,
             new DurableIdentityAllocator(DurableIdentityKind.Container, 100), Currency, Services, GuildServices,
             new DaggerfallTradeQuoteService(Definitions, new DaggerfallItemValuation(Definitions), prices), prices,
             new DaggerfallItemConditionService(Definitions, Instances, moves),
@@ -164,7 +164,7 @@ internal sealed class GuildMakerFixture : IDisposable
         string key = $"ingredient.{owner.Scope}.{template}";
         DaggerfallCreatedItem item = new DaggerfallItemFactory(Definitions, _random)
             .Create(new(definition.Groups[0], key, owner, Quantity: 1, TemplateIndex: template));
-        ItemContainers.Add(inWagon ? Wagon.Current!.Owner : Inventory.Component.Owner, [new(item.Metadata, InventoryStackId.Parse(key), 1)]);
+        Containers.Add(inWagon ? Wagon.Current!.Owner : Inventory.Component.Owner, [new(item.Metadata, InventoryStackId.Parse(key), 1)]);
     }
 
     public void Dispose() => Entities.Dispose();

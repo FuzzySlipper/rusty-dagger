@@ -80,7 +80,7 @@ public sealed class DaggerfallPropertyHoldingsTests
         bool owned = false;
         DaggerfallWorldProfileKey interior = DaggerfallWorldProfileIds.Interior(h.Site.Id, shop.Id);
         DaggerfallPropertyContainerPlacement chest = new("chest", new WorldPoint(1, 0, 1), [], [new WorldPoint(2, 0, 1), new WorldPoint(9, 0, 1)]);
-        DaggerfallGroundContainers containers = new(h.Fixture.ItemContainers, h.Fixture.Instances, new DaggerfallContainer(h.Fixture.PlayerEntity),
+        DaggerfallGroundContainers containers = new(h.Fixture.Containers, h.Fixture.Instances, new DaggerfallContainer(h.Fixture.PlayerEntity),
             new DurableIdentityAllocator(DurableIdentityKind.Container, 500), interior, QuestItemDropsFake.Exits(h.Fixture.Instances));
         PlayerControlState player = new(new WorldPoint(3, 0, 1), 0f, 0f);
         DaggerfallPropertyLoot loot = new(containers, h.Fixture.Definitions, RandomMinimum.Create(), h.Fixture.UniqueItems,
@@ -101,9 +101,9 @@ public sealed class DaggerfallPropertyHoldingsTests
 
         InventoryStackId stack = InventoryStackId.Parse("chest.gold");
         DaggerfallItemDefinition gold = h.Fixture.Definitions.RequireItem(new DaggerfallItemId("gold-piece"));
-        h.Fixture.ItemContainers.Add(placed.Owner, [new(DaggerfallItemInstanceMetadata.Default(gold, DaggerfallItemOwner.Ground(placed.Id)), stack, 3)]);
-        Assert.True(DaggerfallContainerSelection.TryParse(containers.Read(placed.Id)!, $"stack:{stack.Value}", 3, out InventoryContainerSelection? selection));
-        ContainerMove taken = containers.Take(placed.Id, selection!, h.Fixture.ItemContainers.Read(h.Fixture.PlayerEntity).StoreRevision);
+        h.Fixture.Containers.Add(placed.Owner, [new(DaggerfallItemInstanceMetadata.Default(gold, DaggerfallItemOwner.Ground(placed.Id)), stack, 3)]);
+        Assert.True(DaggerfallContainerSelection.TryParse(containers.Read(placed.Id)!, $"stack:{stack.Value}", 3, out DaggerfallContainerSelection? selection));
+        ContainerMove taken = containers.Take(placed.Id, selection!, h.Fixture.Containers.Read(h.Fixture.PlayerEntity).StoreRevision);
         long attempts = society.Crime.OperationCount;
         loot.ObserveTake(placed, taken, "gold-piece", 3);
         long recorded = society.Crime.OperationCount;
@@ -150,7 +150,7 @@ public sealed class DaggerfallPropertyHoldingsTests
         DaggerfallInteriorBuilding standing = new(shop.Id.BlockX, shop.Id.BlockY, shop.Source.Id, shop.Source.BuildingType, 0);
         DaggerfallWorldProfileKey interior = DaggerfallWorldProfileIds.Interior(h.Site.Id, shop.Id);
         DaggerfallPropertyContainerPlacement furniture = new("furniture", new WorldPoint(1, 0, 1), [group], [new WorldPoint(2, 0, 1)]);
-        DaggerfallGroundContainers containers = new(h.Fixture.ItemContainers, h.Fixture.Instances, new DaggerfallContainer(h.Fixture.PlayerEntity),
+        DaggerfallGroundContainers containers = new(h.Fixture.Containers, h.Fixture.Instances, new DaggerfallContainer(h.Fixture.PlayerEntity),
             new DurableIdentityAllocator(DurableIdentityKind.Container, 500), interior, QuestItemDropsFake.Exits(h.Fixture.Instances));
         DaggerfallPropertyLoot loot = new(containers, h.Fixture.Definitions, RandomMinimum.Create(), h.Fixture.UniqueItems,
             society.Crimes, society.Crime, h.Fixture.Instances, society.Actors, new(), society.Character, society.SkillUses,
@@ -160,10 +160,10 @@ public sealed class DaggerfallPropertyHoldingsTests
         DaggerfallGroundContainer placed = Assert.Single(containers.All.Values);
 
         Assert.Equal(true, loot.Open(placed.Id));
-        var contents = h.Fixture.ItemContainers.Read(placed.Owner);
+        var contents = h.Fixture.Containers.Read(placed.Owner);
         DaggerfallItemInstanceMetadata[] goods = [
             .. contents.Stacks.Select(stack => h.Fixture.Instances.RequireStack(DaggerfallItemOwner.Ground(placed.Id), stack.Id)),
-            .. contents.UniqueItems.Select(item => h.Fixture.Instances.RequireUnique(h.Fixture.ItemContainers.Entities.IdentityOf(item.Entity).Value))];
+            .. contents.UniqueItems.Select(item => h.Fixture.Instances.RequireUnique(h.Fixture.Containers.Entities.IdentityOf(item.Entity).Value))];
         Assert.NotEmpty(goods);
         string race = society.Character.Identity.RaceId;
         string gender = society.Character.Identity.Gender.ToString().ToLowerInvariant();
@@ -192,7 +192,7 @@ public sealed class DaggerfallPropertyHoldingsTests
             Sites.AdmitBuildingNames(RandomMinimum.Create(), Fixture.Definitions, DaggerfallBlocksContent.Read(TestContentFiles.ReadCopy(
                 Path.Combine(TestData.RepositoryRoot, "content/worldrpg/payloads/daggerfall.blocks.json"))));
             Profile = DaggerfallWorldProfileIds.Exterior(Site.Id);
-            DaggerfallPropertyStorage storage = new(Fixture.ItemContainers,
+            DaggerfallPropertyStorage storage = new(Fixture.Containers,
                 new DurableIdentityAllocator(DurableIdentityKind.Container, 100), Property, Fixture.PlayerEntity, QuestItemDropsFake.Exits(Fixture.Instances));
             Owner = new(Property, storage, new DaggerfallRegionalBankState(Fixture.Currency, Fixture.Inventory, Fixture.Instances),
                 Fixture.Currency, new DaggerfallTransportPolicy(DaggerfallTuning.Defaults.Transport),

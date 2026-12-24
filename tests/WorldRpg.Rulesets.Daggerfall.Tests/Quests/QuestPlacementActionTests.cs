@@ -174,15 +174,13 @@ public sealed class QuestPlacementActionTests
             var id = Rusty.Engine.Mechanics.InventoryStackId.Parse(resource.Binding.Stacks.Single().StackId);
             originalQuantity = state.Inventory.Read().Stacks.Single(value => value.Id == id).Quantity;
             ulong quantity = mixed ? originalQuantity - 1 : originalQuantity;
-            state.Containers.Transfer(state.Actors.Player.Actor.Entity, actorOwner, new(resource.SelectedItem!.Item, quantity, Stack: id, DestinationStack: id));
-            state.ItemInstances.TransferStack(DaggerfallItemOwner.Player, itemOwner, id, id, !mixed);
+            state.Containers.Move(state.Actors.Player.Actor.Entity, actorOwner, new(resource.SelectedItem!.Item, quantity, Stack: id, DestinationStack: id));
         }
         else
         {
             ulong id = resource.Binding.UniqueItemIds.Single();
             var entity = state.Actors.Entities.Resolve(new(WorldRpg.Kit.World.DurableIdentityKind.Item, id));
-            state.Containers.Transfer(state.Actors.Player.Actor.Entity, actorOwner, new(resource.SelectedItem!.Item, 1, UniqueEntityId: entity.Value));
-            state.ItemInstances.MoveUnique(id, itemOwner);
+            state.Containers.Move(state.Actors.Player.Actor.Entity, actorOwner, new(resource.SelectedItem!.Item, 1, UniqueEntityId: entity.Value));
         }
         f.Update();
         Assert.True(f.Session.TryTransitionTo(castle.ProfileKey));
@@ -291,9 +289,8 @@ public sealed class QuestPlacementActionTests
             SelectedItem = resource.SelectedItem! with { Item = new(f.Item.Definition.Value), Metadata = metadata }
         });
         var actor = state.Actors.Get(f.Enemy);
-        state.Containers.Transfer(state.Actors.Player.Actor.Entity, actor.Actor.Entity,
+        state.Containers.Move(state.Actors.Player.Actor.Entity, actor.Actor.Entity,
             new(f.Item.Definition, 1, UniqueEntityId: f.Item.EntityId));
-        state.ItemInstances.MoveUnique(f.Source, DaggerfallItemOwner.Actor(f.Enemy));
         var equipment = state.ActorInventories.EquipmentFor(f.Enemy);
         foreach (var item in equipment.Read().Assignments.Select(value => value.Item).Distinct()) equipment.Unequip(item);
         var definition = definitions.RequireItem(new(f.Item.Definition.Value));
@@ -343,8 +340,7 @@ public sealed class QuestPlacementActionTests
             SelectedItem = resource.SelectedItem! with { Item = new(item.Definition.Value), Metadata = metadata }
         });
         var actor = state.Actors.Get(f.Enemy).Actor.Entity;
-        state.Containers.Transfer(state.Actors.Player.Actor.Entity, actor, new(item.Definition, 1, UniqueEntityId: item.EntityId));
-        state.ItemInstances.MoveUnique(id, DaggerfallItemOwner.Actor(f.Enemy));
+        state.Containers.Move(state.Actors.Player.Actor.Entity, actor, new(item.Definition, 1, UniqueEntityId: item.EntityId));
         Assert.True(f.Session.TryTransitionTo(castle.ProfileKey));
         using var inactive = f.Restore(profiles);
         inactive.Update(new ProductUpdate(OuterUpdate(1), []));

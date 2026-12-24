@@ -201,9 +201,8 @@ public sealed class AzurasStarSessionTests
     {
         var entity = s.State.Actors.Entities.Resolve(new(DurableIdentityKind.Item, item));
         var metadata = s.State.ItemInstances.RequireUnique(item);
-        s.State.Containers.Transfer(s.State.Actors.Get(from).Actor.Entity, s.State.Actors.Get(to).Actor.Entity,
+        s.State.Containers.Move(s.State.Actors.Get(from).Actor.Entity, s.State.Actors.Get(to).Actor.Entity,
             new(new(metadata.ItemId), 1, UniqueEntityId: entity.Value));
-        s.State.ItemInstances.MoveUnique(item, to == 1 ? DaggerfallItemOwner.Player : DaggerfallItemOwner.Actor(to));
     }
     private static void Kill(SanguineRoseSessionTests.Fixture f, long target, long attacker = 1, ulong step = 10000)
     {

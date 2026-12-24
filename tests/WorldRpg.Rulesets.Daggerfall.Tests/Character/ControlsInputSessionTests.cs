@@ -648,8 +648,7 @@ public sealed class ControlsInputSessionTests
         session.Strike(new ExplicitMeleeRequest(1, HoldActor(1), 1, 1, .125));
         AimActivationAt(session, HoldActor(1));
         CorpseContainer corpse = session.Corpses[HoldActor(1)];
-        session.State.Containers.Seed(corpse.Owner, [new InventoryContainerSeed(new InventoryItemId("gold-piece"), 5, Stack: InventoryStackId.Parse("test.loot.3486"))]);
-        RegisterCorpseStack(session, definitions, HoldActor(1), "test.loot.3486");
+        session.State.Containers.Add(corpse.Owner, [TestContainers.Gold("test.loot.3486", 5)]);
         perception.Receipt = Receipt(new PerceptionPair(1, (ulong)HoldActor(1), 2.25d, .5d, PerceptionPairKind.Visible, 1d));
         return session;
     }

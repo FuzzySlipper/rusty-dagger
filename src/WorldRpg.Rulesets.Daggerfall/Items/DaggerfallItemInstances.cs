@@ -267,33 +267,6 @@ internal sealed class DaggerfallItemInstances
         StackChanged?.Invoke(new(owner, source, owner, destination));
     }
 
-    /// <summary>Checks whether an Engine transfer may merge into its selected destination.</summary>
-    internal void EnsureTransferCompatible(DaggerfallItemOwner sourceOwner, DaggerfallItemOwner destinationOwner,
-        InventoryStackId source, InventoryStackId destination)
-    {
-        DaggerfallItemInstanceMetadata sourceMetadata = RequireStack(sourceOwner, source);
-        if (_stacks.TryGetValue((destinationOwner.Validate(), destination.Value), out DaggerfallItemInstanceMetadata? destinationMetadata)
-            && !sourceMetadata.IsStackCompatibleWith(destinationMetadata))
-            throw new InvalidOperationException("Only Daggerfall-compatible item instances may transfer into an existing stack.");
-    }
-
-    /// <summary>Moves or copies metadata after its corresponding Engine transfer has committed.</summary>
-    internal void TransferStack(DaggerfallItemOwner sourceOwner, DaggerfallItemOwner destinationOwner,
-        InventoryStackId source, InventoryStackId destination, bool sourceWasExhausted)
-    {
-        EnsureTransferCompatible(sourceOwner, destinationOwner, source, destination);
-        DaggerfallItemInstanceMetadata sourceMetadata = RequireStack(sourceOwner, source);
-        if (!_stacks.ContainsKey((destinationOwner.Validate(), destination.Value)))
-            RegisterStack(destinationOwner, destination, sourceMetadata);
-
-        if (sourceWasExhausted)
-        {
-            _stacks.Remove((sourceOwner.Validate(), source.Value));
-            _revision++;
-        }
-        StackChanged?.Invoke(new(sourceOwner, source, destinationOwner, destination, sourceWasExhausted));
-    }
-
     internal void RegisterUnique(ulong itemId, DaggerfallItemInstanceMetadata metadata)
     {
         if (itemId == 0) throw new ArgumentOutOfRangeException(nameof(itemId));
@@ -332,33 +305,6 @@ internal sealed class DaggerfallItemInstances
         // A replacement read through the Engine's answer can carry a holder the stamp never saw; it is
         // that move's report.
         if (previous.Owner != metadata.Owner) SourceUnavailable?.Invoke(itemId, DaggerfallItemSourceChange.Moved);
-    }
-
-    /// <summary>
-    /// Records what a completed Engine container transfer means for item meaning: each moved stack's
-    /// metadata follows it (a source stack the transfer emptied is retired) and each moved unique item
-    /// takes the destination owner. Every container transfer between durable owners comes through here.
-    /// </summary>
-    internal void ApplyTransfer(InventoryContainerTransferReceipt transfer, InventoryView sourceAfter, EntityDirectory entities,
-        DaggerfallItemOwner source, DaggerfallItemOwner destination)
-    {
-        ArgumentNullException.ThrowIfNull(transfer);
-        ArgumentNullException.ThrowIfNull(sourceAfter);
-        ArgumentNullException.ThrowIfNull(entities);
-        foreach (InventoryContainerStackTransfer stack in transfer.Stacks)
-        {
-            TransferStack(source, destination, stack.SourceStack, stack.DestinationStack,
-                !sourceAfter.Stacks.Any(value => value.Id == stack.SourceStack));
-            Transferred?.Invoke(RequireStack(destination, stack.DestinationStack), source, destination);
-        }
-        foreach (InventoryContainerUniqueTransfer unique in transfer.UniqueItems)
-        {
-            DurableIdentityReference identity = entities.IdentityOf(new EntityId(unique.EntityId));
-            if (identity.Kind != DurableIdentityKind.Item)
-                throw new InvalidOperationException($"Transferred entity {unique.EntityId} is not a durable item.");
-            MoveUnique(identity.Value, destination);
-            Transferred?.Invoke(RequireUnique(identity.Value), source, destination);
-        }
     }
 
     /// <summary>

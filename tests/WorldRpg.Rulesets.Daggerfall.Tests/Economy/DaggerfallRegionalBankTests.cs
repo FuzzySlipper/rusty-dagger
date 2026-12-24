@@ -185,18 +185,9 @@ public sealed class DaggerfallRegionalBankTests
         fixture.SeedWagonGold(wagon, second, 40);
 
         Assert.Equal(DaggerfallBankTransactionResult.WagonUnavailable, bank.DepositGold(5, 121, wagon, new DaggerfallTransportAccessContext()).Result);
-        AssertUntouched();
-        // The first stack could go, but not one more than the second holds.
-        Assert.Throws<InvalidOperationException>(() => wagon.TransferFromWagon(
-            [new(new("gold-piece"), 30, Stack: first), new(new("gold-piece"), 41, Stack: second)], new(), fixture.Inventory.Read().StoreRevision));
-        AssertUntouched();
-
-        void AssertUntouched()
-        {
-            Assert.Equal(50UL, currency.Read().Gold);
-            Assert.Equal([30UL, 40UL], wagon.Read()!.Stacks.OrderBy(stack => stack.Id.Value, StringComparer.Ordinal).Select(stack => stack.Quantity));
-            Assert.Equal(0UL, bank.BalanceForRegion(5));
-        }
+        Assert.Equal(50UL, currency.Read().Gold);
+        Assert.Equal([30UL, 40UL], wagon.Read()!.Stacks.OrderBy(stack => stack.Id.Value, StringComparer.Ordinal).Select(stack => stack.Quantity));
+        Assert.Equal(0UL, bank.BalanceForRegion(5));
     }
 
     [Fact]

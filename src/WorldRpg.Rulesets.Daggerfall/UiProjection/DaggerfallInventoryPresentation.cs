@@ -530,7 +530,7 @@ internal sealed class DaggerfallInventoryPresentation
         InventoryItemPresentation? row = action.Item is null ? null : current.Items.SingleOrDefault(item => item.Key == action.Item);
         if (row is null) { Message = "That item is no longer in your inventory."; return; }
         ulong quantity = action.Amount ?? 1;
-        InventoryContainerSelection selection;
+        DaggerfallContainerSelection selection;
         if (TryParseUnique(row, out UniqueInventoryItem unique))
         {
             if (quantity != 1) { Message = "A unique item can only be dropped once."; return; }

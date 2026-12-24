@@ -99,8 +99,7 @@ public sealed class PotionMakingSessionTests
         {
             var item=factory.Create(new("MiscItems","paper."+owner.Scope,owner,TemplateIndex:278,PotionRecipeKey:4975678));
             var identity=s.UniqueItemAllocator.AllocateReference();
-            s.State.Containers.Seed(owner==DaggerfallItemOwner.Player?s.State.Inventory.Component.Owner:wagon.Owner,[new(item.Item,UniqueItem:identity)]);
-            s.State.ItemInstances.RegisterUnique(identity.Value,item.Metadata);
+            s.State.Containers.Add(owner==DaggerfallItemOwner.Player?s.State.Inventory.Component.Owner:wagon.Owner,[new(item.Metadata,identity)]);
         }
         var recipe=Assert.Single(s.PotionMaker.ReadRecipes());Assert.False(recipe.Available);
         foreach(int template in recipe.Ingredients) Ingredient(f,template);
@@ -119,7 +118,6 @@ public sealed class PotionMakingSessionTests
         var s=f.Session;var owner=wagon is long id?DaggerfallItemOwner.Wagon(id):DaggerfallItemOwner.Player;
         var definition=TestPayload.Definitions.ItemTemplateCatalog.Templates[template];var key=$"ingredient.{owner.Scope}.{template}";
         var item=new DaggerfallItemFactory(TestPayload.Definitions,f.Engine.Context.Random).Create(new(definition.Groups[0],key,owner,Quantity:1,TemplateIndex:template));
-        var stack=InventoryStackId.Parse(key);s.State.Containers.Seed(wagon is null?s.State.Inventory.Component.Owner:s.State.Wagon.Current!.Owner,[new(item.Item,1,Stack:stack)]);
-        s.State.ItemInstances.RegisterStack(owner,stack,item.Metadata);
+        var stack=InventoryStackId.Parse(key);s.State.Containers.Add(wagon is null?s.State.Inventory.Component.Owner:s.State.Wagon.Current!.Owner,[new(item.Metadata,stack,1)]);
     }
 }

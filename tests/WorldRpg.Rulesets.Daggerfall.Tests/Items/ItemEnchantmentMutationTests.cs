@@ -25,14 +25,12 @@ public sealed class ItemEnchantmentMutationTests
         Assert.Equal(1, s.State.ItemInstances.RequireUnique(id).CurrentCondition);
         Assert.Throws<InvalidOperationException>(() => s.ItemEnchanting.Enchant(item, $"enchantment.{type}.-1"));
         var target = s.State.Actors.Get(f.Enemy).Actor.Entity;
-        s.State.Containers.Transfer(s.State.Actors.Player.Actor.Entity, target, new(item.Definition, 1, UniqueEntityId: item.EntityId));
-        s.State.ItemInstances.MoveUnique(id, DaggerfallItemOwner.Actor(f.Enemy));
+        s.State.Containers.Move(s.State.Actors.Player.Actor.Entity, target, new(item.Definition, 1, UniqueEntityId: item.EntityId));
         Assert.Equal(before - (long)original, s.State.Encumbrance.Read().CurrentClassicUnits);
         using var restored = f.Restore();
         var actor = restored.State.Actors.Get(f.Enemy).Actor.Entity;
         var row = restored.State.Containers.Read(actor).UniqueItems.Single(value => restored.State.Actors.Entities.IdentityOf(value.Entity).Value == id);
-        restored.State.Containers.Transfer(actor, restored.State.Actors.Player.Actor.Entity, new(item.Definition, 1, UniqueEntityId: row.Entity.Value));
-        restored.State.ItemInstances.MoveUnique(id, DaggerfallItemOwner.Player);
+        restored.State.Containers.Move(actor, restored.State.Actors.Player.Actor.Entity, new(item.Definition, 1, UniqueEntityId: row.Entity.Value));
         Assert.Equal(before - (long)original + (long)expected, restored.State.Encumbrance.Read().CurrentClassicUnits);
         Assert.Equal(expected, restored.State.ItemInstances.RequireUnique(id).WeightClassicUnits);
     }

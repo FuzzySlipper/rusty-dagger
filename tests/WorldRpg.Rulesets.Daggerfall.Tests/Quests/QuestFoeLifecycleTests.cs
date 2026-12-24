@@ -208,15 +208,13 @@ public sealed class QuestFoeLifecycleTests
         {
             var id = InventoryStackId.Parse(item.Binding.Stacks.Single().StackId);
             ulong quantity = state.Inventory.Read().Stacks.Single(value => value.Id == id).Quantity;
-            state.Containers.Transfer(state.Actors.Player.Actor.Entity, owner, new(item.SelectedItem!.Item, quantity, Stack: id, DestinationStack: id));
-            state.ItemInstances.TransferStack(DaggerfallItemOwner.Player, DaggerfallItemOwner.Actor(actorId), id, id, true);
+            state.Containers.Move(state.Actors.Player.Actor.Entity, owner, new(item.SelectedItem!.Item, quantity, Stack: id, DestinationStack: id));
         }
         else
         {
             ulong id = item.Binding.UniqueItemIds.Single();
             var entity = state.Actors.Entities.Resolve(new(DurableIdentityKind.Item, id));
-            state.Containers.Transfer(state.Actors.Player.Actor.Entity, owner, new(item.SelectedItem!.Item, 1, UniqueEntityId: entity.Value));
-            state.ItemInstances.MoveUnique(id, DaggerfallItemOwner.Actor(actorId));
+            state.Containers.Move(state.Actors.Player.Actor.Entity, owner, new(item.SelectedItem!.Item, 1, UniqueEntityId: entity.Value));
         }
         if (offSite) Assert.True(f.Session.TryTransitionTo(f.Castle.ProfileKey));
         var save = state.Quests.Capture();

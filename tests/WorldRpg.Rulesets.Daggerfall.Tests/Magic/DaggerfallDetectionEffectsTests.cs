@@ -89,7 +89,7 @@ public sealed class DaggerfallDetectionEffectsTests
         var save = DaggerfallSavePayload.Read(s.CaptureSave()); var ground = Assert.Single(save.GroundContainers, value => value.Id.ToString(System.Globalization.CultureInfo.InvariantCulture) == contact.Id);
         var owner = s.State.Containers.Entities.Resolve(new(WorldRpg.Kit.World.DurableIdentityKind.Container, checked((ulong)ground.Id)));
         var contents = s.State.Containers.Read(owner);
-        s.State.Containers.Transfer(owner, s.State.Actors.Player.Actor.Entity, new(new WorldRpg.Kit.Inventory.InventoryItemId(stack.Definition.Value), 1, contents.Stacks.Single().Id));
+        s.State.Containers.Move(owner, s.State.Actors.Player.Actor.Entity, new(new WorldRpg.Kit.Inventory.InventoryItemId(stack.Definition.Value), 1, contents.Stacks.Single().Id));
         Assert.Empty(Assert.Single(s.Detectors.Read()).Contacts);
     }
     [Fact]
@@ -110,10 +110,10 @@ public sealed class DaggerfallDetectionEffectsTests
         using var restored = f.Restore(s.CaptureSave());
         Assert.Equal(contact.Id, Assert.Single(Assert.Single(restored.Detectors.Read()).Contacts).Id);
         foreach (var stack in inventory.Stacks)
-            s.State.Containers.Transfer(corpse.Owner, s.State.Actors.Player.Actor.Entity,
+            s.State.Containers.Move(corpse.Owner, s.State.Actors.Player.Actor.Entity,
                 new(new WorldRpg.Kit.Inventory.InventoryItemId(stack.Definition.Value), stack.Quantity, stack.Id));
         foreach (var item in inventory.UniqueItems)
-            s.State.Containers.Transfer(corpse.Owner, s.State.Actors.Player.Actor.Entity,
+            s.State.Containers.Move(corpse.Owner, s.State.Actors.Player.Actor.Entity,
                 new(new WorldRpg.Kit.Inventory.InventoryItemId(item.Definition.Value), 1, UniqueEntityId: item.Entity.Value));
         Assert.Empty(Assert.Single(s.Detectors.Read()).Contacts);
     }

@@ -85,7 +85,7 @@ public sealed class DaggerfallMagicOwnersTests
         using MagicCastFixture f = new();
         DaggerfallEffectLifecycle effects = new(f.Actors, new DaggerfallEffectCatalog(DaggerfallDetectionEffects.Definitions()));
         WorldPoint? player = new WorldPoint(0f, 0f, 0f);
-        DaggerfallDetectors detectors = new(effects, f.Actors, f.Items.ItemContainers, 20d, () => player, _ => true,
+        DaggerfallDetectors detectors = new(effects, f.Actors, f.Items.Containers, 20d, () => player, _ => true,
             id => id == MagicCastFixture.Monster ? f.MonsterDefinition : null, () => [],
             (origin, positions, radius) => positions.Where(pair => Vector3.Distance(pair.Value.ToVector(), origin.ToVector()) <= radius)
                 .ToDictionary(pair => pair.Key, pair => (double)Vector3.Distance(pair.Value.ToVector(), origin.ToVector())));

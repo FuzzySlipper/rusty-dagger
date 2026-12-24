@@ -143,7 +143,7 @@ public sealed class RetainerItemExchangeTests
         InventoryStackId hoard = InventoryStackId.Parse("retainer-test-hoard");
         DaggerfallItemOwner retainerOwner = DaggerfallItemOwner.Actor(companionId);
         Assert.True(session.State.Actors.TryGet(companionId, out ActorState companion));
-        session.State.ItemContainers.Add(companion.Actor.Entity, [new(DaggerfallItemInstanceMetadata.Default(
+        session.State.Containers.Add(companion.Actor.Entity, [new(DaggerfallItemInstanceMetadata.Default(
             TestPayload.Definitions.RequireItem(new("gold-piece")), retainerOwner) with { Stolen = true }, hoard, 1_000_000UL)]);
         retainer = session.ActivationPanel.View.Dialogue!.Retainer!;
         SendUiAction(session, new { action = "retainer-take", revision = retainer.Revision, item = $"stack:{hoard.Value}" });

@@ -133,7 +133,7 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
         {
             // A corpse wears nothing: what was worn is taken off as the body fills, so its save holds contents only.
             (DaggerfallStackSave[] stacks, DaggerfallUniqueSave[] uniques) = corpse.IsRegistered
-                ? CaptureContents(State.ItemContainers.Read(corpse.Owner), DaggerfallItemOwner.Corpse(corpse.ActorId))
+                ? CaptureContents(State.Containers.Read(corpse.Owner), DaggerfallItemOwner.Corpse(corpse.ActorId))
                 : ([], []);
             return new DaggerfallCorpseSave(
                 corpse.ActorId,
@@ -237,7 +237,7 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
             Encounters = encounters.Capture(),
             Notebook = _notebook.Capture(),
             QuestCustody = State.QuestItems.Custody.OrderBy(value => value.Id)
-                .Select(value => new DaggerfallQuestCustodySave(value.InstanceId, value.Id, State.ItemContainers.Capture(value.Owner))).ToArray(),
+                .Select(value => new DaggerfallQuestCustodySave(value.InstanceId, value.Id, State.Containers.Capture(value.Owner))).ToArray(),
             GroundContainers = _groundContainers.Capture(),
         });
     }
@@ -1069,7 +1069,7 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
         return _corpseLoot.Corpses.Values.Where(corpse => selected.Contains(corpse.ActorId)).OrderBy(corpse => corpse.ActorId).Select(corpse =>
         {
             (DaggerfallStackSave[] stacks, DaggerfallUniqueSave[] uniques) = corpse.IsRegistered
-                ? CaptureContents(State.ItemContainers.Read(corpse.Owner), DaggerfallItemOwner.Corpse(corpse.ActorId))
+                ? CaptureContents(State.Containers.Read(corpse.Owner), DaggerfallItemOwner.Corpse(corpse.ActorId))
                 : ([], []);
             // A body leaving with its area rests as a body container: coming back shows the container, not the character (#11351).
             return new DaggerfallCorpseSave(corpse.ActorId, corpse.ContainerIdentity.Value, corpse.OriginatingSequence,

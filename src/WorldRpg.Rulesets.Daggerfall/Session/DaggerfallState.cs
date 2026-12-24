@@ -87,9 +87,8 @@ internal sealed class DaggerfallState(
     /// <summary>The poisons the session's actors carry, and the damage a completed one still holds.</summary>
     internal DaggerfallPoisonRuntime Poisons { get; } = poisons;
     internal MechanicsEquipmentCoordinator Equipment { get; } = assembled.Equipment;
-    internal MechanicsInventoryContainerCoordinator Containers { get; } = assembled.Containers;
     /// <summary>Everything that holds items, and the edits that move items between holders.</summary>
-    internal DaggerfallContainers ItemContainers { get; } = assembled.ItemContainers;
+    internal DaggerfallContainers Containers { get; } = assembled.Containers;
     /// <summary>The one managed inventory store every actor inventory and equipment registers in.</summary>
     internal InventoryStore InventoryStore { get; } = assembled.InventoryStore;
     /// <summary>Inventory and equipment coordinators over any live actor, against the admitted item catalog.</summary>

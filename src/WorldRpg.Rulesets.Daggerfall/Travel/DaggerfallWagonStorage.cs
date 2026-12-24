@@ -72,7 +72,7 @@ internal sealed class DaggerfallWagonStorage
     }
 
     /// <summary>Stores what the player chose, whole. Throws, and nothing changes, when the wagon can't take it.</summary>
-    internal void TransferToWagon(InventoryContainerSelection selection, DaggerfallTransportAccessContext context, ulong expectedWorldRevision)
+    internal void TransferToWagon(DaggerfallContainerSelection selection, DaggerfallTransportAccessContext context, ulong expectedWorldRevision)
     {
         ArgumentNullException.ThrowIfNull(selection);
         EnsureAccessible(context, expectedWorldRevision);
@@ -86,15 +86,14 @@ internal sealed class DaggerfallWagonStorage
         throw new InvalidOperationException($"The wagon cannot store that: {edit.Refusal}.");
     }
 
-    /// <summary>Takes what the player chose into the pack, all of it. Throws, and nothing changes, when any part can't go.</summary>
-    internal void TransferFromWagon(IEnumerable<InventoryContainerSelection> selections, DaggerfallTransportAccessContext context, ulong expectedWorldRevision)
+    /// <summary>Takes what the player chose into the pack, whole. Throws, and nothing changes, when it can't go.</summary>
+    internal void TransferFromWagon(DaggerfallContainerSelection selection, DaggerfallTransportAccessContext context, ulong expectedWorldRevision)
     {
-        ArgumentNullException.ThrowIfNull(selections);
+        ArgumentNullException.ThrowIfNull(selection);
         DaggerfallWagon wagon = _wagon ?? throw new InvalidOperationException("The wagon has no materialized storage.");
         EnsureAccessible(context, expectedWorldRevision);
-        DaggerfallContainer hold = new(wagon.Owner), pack = new(_player, Arrivals(wagon));
         using DaggerfallContainerEdit edit = _containers.Edit();
-        foreach (InventoryContainerSelection selection in selections) edit.Move(hold, pack, selection);
+        edit.Move(new DaggerfallContainer(wagon.Owner), new DaggerfallContainer(_player, Arrivals(wagon)), selection);
         if (!edit.Publish()) throw new InvalidOperationException($"That cannot be taken from the wagon: {edit.Refusal}.");
     }
 

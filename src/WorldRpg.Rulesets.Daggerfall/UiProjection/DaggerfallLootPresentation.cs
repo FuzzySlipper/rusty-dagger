@@ -9,7 +9,7 @@ using WorldRpg.Rulesets.Daggerfall.Modules.Loot;
 namespace WorldRpg.Rulesets.Daggerfall.Presentation;
 
 internal sealed record LootPresentation(string Container, string Revision, string Title, InventoryItemPresentation[] Items, bool Empty, string Message);
-internal sealed record PendingGroundLoot(long Id, InventoryContainerSelection Selection, ulong ExpectedWorldRevision, string Definition, ulong Quantity);
+internal sealed record PendingGroundLoot(long Id, DaggerfallContainerSelection Selection, ulong ExpectedWorldRevision, string Definition, ulong Quantity);
 
 /// <summary>One explicitly opened corpse. Contents and transfers remain Engine inventory facts.</summary>
 internal sealed class DaggerfallLootPresentation(DaggerfallCorpseLootModule loot, DaggerfallInventoryPresentation items, DaggerfallGroundContainers? ground = null,
@@ -122,7 +122,7 @@ internal sealed class DaggerfallLootPresentation(DaggerfallCorpseLootModule loot
         if (item is null) { Message = "That item is no longer in this container."; return null; }
         InventoryView contents = ground.Read(id)!;
         ulong quantity = action.Amount ?? 1;
-        InventoryContainerSelection selection;
+        DaggerfallContainerSelection selection;
         if (item.Key.StartsWith("unique:", StringComparison.Ordinal))
         {
             if (quantity != 1) { Message = "A unique item can only be taken once."; return null; }
@@ -165,7 +165,7 @@ internal sealed class DaggerfallLootPresentation(DaggerfallCorpseLootModule loot
             ? null
             : loot.ResolveTakeDestination(_actor!.Value, stack,
                 InventoryStackId.Parse($"daggerfall.loot.take.{_actor}.{_opening}.{stack.Value}"));
-        InventoryContainerSelection selection = new(new InventoryItemId(item.Definition), quantity, Stack: stack,
+        DaggerfallContainerSelection selection = new(new InventoryItemId(item.Definition), quantity, Stack: stack,
             DestinationStack: destination, UniqueEntityId: unique);
         return prepared with
         {

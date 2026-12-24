@@ -141,7 +141,7 @@ internal sealed class DaggerfallGroundContainers
     private static DurableIdentityReference Identity(long id) => new(DurableIdentityKind.Container, checked((ulong)id));
 
     /// <summary>Moves a current player selection into a new, positioned world pile.</summary>
-    internal DaggerfallGroundContainer Drop(InventoryContainerSelection selection, WorldPoint position, ulong expectedWorldRevision)
+    internal DaggerfallGroundContainer Drop(DaggerfallContainerSelection selection, WorldPoint position, ulong expectedWorldRevision)
     {
         ArgumentNullException.ThrowIfNull(selection);
         if (!float.IsFinite(position.X) || !float.IsFinite(position.Y) || !float.IsFinite(position.Z))
@@ -366,7 +366,7 @@ internal sealed class DaggerfallGroundContainers
     /// Moves what the player chose from a pile or furniture into the pack, whole or not at all: the answer's stop says why
     /// not, such as the weight the player can carry. A loose pile left empty goes.
     /// </summary>
-    internal ContainerMove Take(long id, InventoryContainerSelection selection, ulong expectedWorldRevision)
+    internal ContainerMove Take(long id, DaggerfallContainerSelection selection, ulong expectedWorldRevision)
     {
         if (!TryGet(id, out DaggerfallGroundContainer? container))
             throw new InvalidOperationException("That container is no longer available.");
@@ -419,7 +419,7 @@ internal sealed class DaggerfallGroundContainers
         _ground.Add(value.Id, new DaggerfallGroundContainer(value.Profile.Require(), value.Id, owner, new WorldPoint(value.X, value.Y, value.Z), value.PropertyPlacement, value.StockedDay, value.TreasurePlacement));
     }
 
-    private InventoryView ValidatePlayerSelection(InventoryContainerSelection selection)
+    private InventoryView ValidatePlayerSelection(DaggerfallContainerSelection selection)
     {
         InventoryView current = _containers.Read(_pack.Owner);
         if (selection.UniqueEntityId is ulong unique)

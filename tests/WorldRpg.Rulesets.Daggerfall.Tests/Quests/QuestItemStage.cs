@@ -36,21 +36,21 @@ internal sealed class QuestItemStage : IDisposable
             .ToDictionary(slot => new WorldRpg.Kit.Inventory.EquipmentSlotId(slot.Id.Value), DaggerfallActorFactory.ToManagedSlot);
         MechanicsInventoryCoordinator inventory = new(pack, Actors.Entities, items);
         MechanicsEquipmentCoordinator equipment = new(pack, worn, Actors.Entities, items, slots);
-        ItemContainers = new(Store, Actors.Entities, items, Instances);
+        Containers = new(Store, Actors.Entities, items, Instances);
         Quests = new(Definitions, RandomMinimum.Create());
-        QuestItems = new(Quests, ItemContainers, equipment, Instances, _ => true, () => { }, Identities, UniqueItems,
+        QuestItems = new(Quests, Containers, equipment, Instances, _ => true, () => { }, Identities, UniqueItems,
             owner => owner == DaggerfallItemOwner.Player ? PlayerEntity : throw new InvalidOperationException($"No owner {owner} in this stage."),
             new DaggerfallEquipmentMoves(inventory, equipment, Definitions, itemInstances: Instances));
         Quests.BindItems(QuestItems);
         Site = Definitions.Locations.Records.First(site => site.Exterior is not null);
-        Ground = new(ItemContainers, Instances, new DaggerfallContainer(PlayerEntity), Identities, DaggerfallWorldProfileIds.Exterior(Site.Id), QuestItemDropsFake.Exits(Instances));
+        Ground = new(Containers, Instances, new DaggerfallContainer(PlayerEntity), Identities, DaggerfallWorldProfileIds.Exterior(Site.Id), QuestItemDropsFake.Exits(Instances));
     }
 
     internal DaggerfallDefinitions Definitions { get; } = QuestWorldAdmissionTests.Definitions();
     internal ActorsState Actors { get; } = new();
     internal EntityId PlayerEntity { get; }
     internal InventoryStore Store { get; } = new();
-    internal DaggerfallContainers ItemContainers { get; }
+    internal DaggerfallContainers Containers { get; }
     internal DaggerfallItemInstances Instances { get; } = new();
     internal DurableIdentityAllocator Identities { get; } = new(DurableIdentityKind.Container, 100);
     internal DaggerfallUniqueItemAllocator UniqueItems { get; } = new(DaggerfallUniqueItemAllocator.DefaultFirstEntityId);

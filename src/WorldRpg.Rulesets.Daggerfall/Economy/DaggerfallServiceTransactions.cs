@@ -228,7 +228,7 @@ internal sealed class DaggerfallServiceTransactions
     /// <summary>Hands an item over between the player and a provider for gold, in one edit.</summary>
     /// <param name="playerPays">Whether the player pays the price or gets it.</param>
     internal DaggerfallServiceOutcome CommitTransfer(DaggerfallServiceQuote quote, Container from, Container to,
-        InventoryContainerSelection selection, bool playerPays)
+        DaggerfallContainerSelection selection, bool playerPays)
     {
         DaggerfallServiceDenial denial = Readmit(quote);
         if (denial == DaggerfallServiceDenial.None && quote.Grants.Count != 0) denial = DaggerfallServiceDenial.GrantUnavailable;

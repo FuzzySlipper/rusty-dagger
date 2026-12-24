@@ -61,8 +61,7 @@ public sealed class ItemCastTriggerSessionTests
         Assert.NotEqual(playerCost, wearerCost);
 
         var wearer = s.State.Actors.Get(f.Enemy).Actor.Entity;
-        s.State.Containers.Transfer(s.State.Actors.Player.Actor.Entity, wearer, new(f.Item.Definition, 1, UniqueEntityId: f.Item.EntityId));
-        s.State.ItemInstances.MoveUnique(f.Source, DaggerfallItemOwner.Actor(f.Enemy));
+        s.State.Containers.Move(s.State.Actors.Player.Actor.Entity, wearer, new(f.Item.Definition, 1, UniqueEntityId: f.Item.EntityId));
         var definition = TestPayload.Definitions.RequireItem(new DaggerfallItemId(f.Item.Definition.Value));
         var slot = TestPayload.Definitions.EquipmentSlots.Values.First(value => value.AllowedClassifications.Intersect(definition.Equipment!.Classifications).Any());
         var wearerEquipment = s.State.ActorInventories.EquipmentFor(f.Enemy);

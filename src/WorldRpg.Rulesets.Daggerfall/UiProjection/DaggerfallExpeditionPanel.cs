@@ -288,7 +288,7 @@ internal sealed class DaggerfallExpeditionPanel(DaggerfallExpedition expedition,
         }
         bool put = action.Kind == DaggerfallUiActionKind.WagonPut;
         InventoryView? source = put ? inventory.Read() : wagon.Read();
-        if (source is null || action.Item is null || !DaggerfallContainerSelection.TryParse(source, action.Item, action.Amount, out InventoryContainerSelection? selection))
+        if (source is null || action.Item is null || !DaggerfallContainerSelection.TryParse(source, action.Item, action.Amount, out DaggerfallContainerSelection? selection))
         {
             presentation.SetOutcome("That item is no longer available for wagon transfer.");
             return;
@@ -298,7 +298,7 @@ internal sealed class DaggerfallExpeditionPanel(DaggerfallExpedition expedition,
             if (put)
                 wagon.TransferToWagon(selection!, transportAccess(), inventory.Read().StoreRevision);
             else
-                wagon.TransferFromWagon([selection!], transportAccess(), inventory.Read().StoreRevision);
+                wagon.TransferFromWagon(selection!, transportAccess(), inventory.Read().StoreRevision);
             presentation.SetOutcome(put ? "Item stored in wagon." : "Item taken from wagon.");
         }
         catch (DaggerfallItemExitRefusedException refused) { presentation.SetOutcome(refused.Message); }

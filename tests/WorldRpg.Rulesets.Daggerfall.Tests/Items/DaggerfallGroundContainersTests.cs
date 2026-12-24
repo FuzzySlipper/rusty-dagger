@@ -227,7 +227,7 @@ public sealed class DaggerfallGroundContainersTests
     {
         using GuildMakerFixture f = new();
         DurableIdentityAllocator identities = new(DurableIdentityKind.Container, 100);
-        DaggerfallGroundContainers ground = new(f.ItemContainers, f.Instances, new DaggerfallContainer(f.PlayerEntity), identities,
+        DaggerfallGroundContainers ground = new(f.Containers, f.Instances, new DaggerfallContainer(f.PlayerEntity), identities,
             Profile(DaggerfallWorldProfileKind.Interior, "charing-interior"), QuestItemDropsFake.Exits(f.Instances));
         DaggerfallPropertyContainerPlacement rack = new("rack", new WorldPoint(1, 0, 1), ["Weapons"], []);
         DaggerfallItemFactory factory = new(f.Definitions, RandomMinimum.Create());
@@ -236,7 +236,7 @@ public sealed class DaggerfallGroundContainersTests
             DaggerfallGroundContainer placed = ground.EnsureProperty(rack, day, false, factory, f.UniqueItems, draw, 1, "breton", "male");
             return Held(placed);
         }
-        ulong[] Held(DaggerfallGroundContainer placed) => [.. f.ItemContainers.Read(placed.Owner).UniqueItems.Select(item => f.Entities.IdentityOf(item.Entity).Value)];
+        ulong[] Held(DaggerfallGroundContainer placed) => [.. f.Containers.Read(placed.Owner).UniqueItems.Select(item => f.Entities.IdentityOf(item.Entity).Value)];
         int Never(string key, int minimum, int maximum) => key.Contains(":continue:") ? maximum : minimum;
 
         ulong first = Assert.Single(Stock(5, Never));
