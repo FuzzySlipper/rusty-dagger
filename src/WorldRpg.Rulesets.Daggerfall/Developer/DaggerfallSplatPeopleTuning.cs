@@ -13,8 +13,9 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <paramref name="ShadowCaster"/>: an ellipsoid a joint, their own Gaussians (their silhouette), or nothing. A walker
 /// drawn in a long skirt walks a skirt walk: <paramref name="SkirtsSlow"/> walks it at that clip's own pace, slower
 /// than the other walkers ("slow"), and otherwise plays the clip faster to keep the walkers' pace ("clip"). Each walker's
-/// clips play, and it walks, at a rate up to <paramref name="GaitJitter"/> either side of 1, by its seed. A walker drawn as
-/// a character with eyes blinks as <paramref name="Blinks"/> says, on its own seeded clock. Each light's diffuse reaches
+/// clips play, and it walks, at a rate up to <paramref name="GaitJitter"/> either side of 1, by its seed; everyone else
+/// rests at such a rate, by their actor. A walker drawn as a character with eyes blinks as <paramref name="Blinks"/> says, on
+/// its own seeded clock. Each light's diffuse reaches
 /// <paramref name="DiffuseWrap"/> past the terminator, so a torch beside a painted face shades it softly instead of
 /// cutting it in half with black. A character with a hybrid body (its splats over a skinned base mesh that fills what
 /// they leave open and casts the shadow) draws it as <paramref name="Hybrid"/> says. These looks are the gsplat enemies'

@@ -132,7 +132,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
     private EnemySplatCrowd Crowd()
     {
         if (crowd is not null) return crowd;
-        crowd = new(animation, falls, standing) { Hits = hits };
+        crowd = new(animation, falls, standing) { Hits = hits, RestJitter = tuning.GaitJitter };
         foreach ((long actor, SplatLay lay) in lays) crowd.Lie(actor, lay);
         lays.Clear();
         return crowd;

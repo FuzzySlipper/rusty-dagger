@@ -2,6 +2,7 @@ using System.Numerics;
 using Rusty.Engine;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Combat;
+using WorldRpg.Kit.World;
 
 namespace WorldRpg.Kit.Presentation;
 
@@ -161,6 +162,12 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
     /// </summary>
     public SplatHitTuning? Hits { get; init; }
 
+    /// <summary>
+    /// How far either side of 1 each figure's rest clip plays, drawn from its actor: figures at rest together keep apart, so
+    /// a blink in the clip never falls in step.
+    /// </summary>
+    public float RestJitter { get; init; }
+
     /// <summary>How many enemies the last settled snapshot drew as splats.</summary>
     public int Count => shown.Count;
 
@@ -209,6 +216,7 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
         entry.WantedSpeed = speed;
         entry.WantedSequence = seq;
         entry.WantedStrike = Strike(figure, wantedClip, activity, defeated);
+        entry.Rests = loop && wantedClip == figure.IdleClip && activity.Kind != ActorActivityKind.Move;
         return new(figure.Appearance, figure.Scale);
     }
 
@@ -285,10 +293,12 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
             }
             bool fades = entry.PlayedClip is not null;
             float fade = fades ? (entry.WantedLoop ? entry.Figure.CrossfadeSeconds : MathF.Min(entry.Figure.CrossfadeSeconds, .12F)) : 0F;
-            float phase = entry.WantedLoop && !fades ? (float)((entry.Instance.Handle.Value * 2654435761UL % 10000UL) / 10000.0) : 0F;
+            // A rest starts at its actor's own point and pace, as does any loop first shown; other clips start where they begin.
+            float phase = entry.WantedLoop && (entry.Rests || !fades) ? Draw(entry.Actor, "phase") % 10000 / 10000F : 0F;
+            float rate = entry.Rests ? 1F + RestJitter * (Draw(entry.Actor, "rate") % 10001 / 5000F - 1F) : 1F;
             Engine.SetPlayback(new(entry.Instance, AnimationPlaybackKind.Play, entry.WantedClip,
                 entry.WantedLoop ? AnimationLoopMode.Repeat : AnimationLoopMode.Once,
-                entry.WantedStrike is { } strike ? strike.Speed(0) : entry.WantedSpeed, 1F, !fades || !entry.WantedLoop, fade, fades, phase));
+                entry.WantedStrike is { } strike ? strike.Speed(0) : entry.WantedSpeed * rate, 1F, !fades || !entry.WantedLoop, fade, fades, phase));
             entry.PlayedClip = entry.WantedClip;
             entry.PlayedLoop = entry.WantedLoop;
             entry.PlayedSequence = entry.WantedSequence;
@@ -540,6 +550,9 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
     /// <summary>The collision group the dead fall in: they meet the site and one another, nothing else.</summary>
     private const uint DeadGroup = 1u << 4;
 
+    /// <summary>A number drawn from <paramref name="actor"/> for <paramref name="what"/>, the same in every run.</summary>
+    private static ulong Draw(long actor, string what) => StableHash.Mixed($"splat-rest/{what}/{actor}");
+
     /// <summary>
     /// The clip an activity plays: a rest loops, and a one-shot plays once for each of its sequences, until its activity
     /// returns to the rest and the rest's clip fades in.
@@ -739,6 +752,8 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
         internal float WantedSpeed { get; set; } = 1F;
         internal uint WantedSequence { get; set; }
         internal StrikePlayback? WantedStrike { get; set; }
+        /// <summary>Whether its wanted clip is its rest, looping while it stays where it is.</summary>
+        internal bool Rests { get; set; }
         /// <summary>The strike its clip plays to, how long it has played, and the beat it plays now; none when it plays no strike.</summary>
         internal StrikePlayback? Strike { get; set; }
         internal double StrikeSeconds { get; set; }

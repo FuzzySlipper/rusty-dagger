@@ -38,6 +38,40 @@ public sealed class EnemySplatCrowdTests
     }
 
     /// <summary>
+    /// People resting side by side (#12170: their idles blink) each rest from their own point in the clip and at their own
+    /// pace, the same in every run and again after they have moved; their other clips play as they are.
+    /// </summary>
+    [Fact]
+    public void Figures_at_rest_together_keep_their_own_point_and_pace_and_other_clips_play_as_they_are()
+    {
+        List<AnimationPlaybackRequest> Played(float jitter)
+        {
+            Recorder engine = Recorder.Create();
+            using EnemySplatCrowd crowd = new(() => engine.Service) { RestJitter = jitter };
+            EnemySplatFigure figure = new("npc-191", new Appearance(new AppearanceHandle(1), static () => { }),
+                "idle", "walk", "attack", "attack", "cast", "bow", "hurt", "death", .25F, 1.5F);
+            foreach (ActorActivityKind kind in new[] { ActorActivityKind.Idle, ActorActivityKind.Move, ActorActivityKind.Idle })
+            {
+                for (ulong id = 1; id <= 20; id++) crowd.Show(id, 1000 + (long)id, figure, new ActorActivity(kind, 0, 1, 0, 0, 0), defeated: false);
+                crowd.Publishing();
+                crowd.Settle();
+            }
+            return engine.Requests;
+        }
+
+        List<AnimationPlaybackRequest> plays = Played(.06F);
+        AnimationPlaybackRequest[] first = [.. plays.Take(20)], moves = [.. plays.Skip(20).Take(20)], again = [.. plays.Skip(40)];
+
+        Assert.Equal(20, first.Select(play => play.NormalizedTime).Distinct().Count());
+        Assert.Equal(20, first.Select(play => play.Speed).Distinct().Count());
+        Assert.All(first, play => Assert.InRange(play.Speed, .94F, 1.06F));
+        Assert.All(moves, play => Assert.Equal(("walk", 1.5F, 0F), (play.Clip, play.Speed, play.NormalizedTime)));
+        Assert.Equal(first.Select(play => (play.Speed, play.NormalizedTime)), again.Select(play => (play.Speed, play.NormalizedTime)));
+        Assert.Equal(first.Select(play => (play.Speed, play.NormalizedTime)), Played(.06F).Take(20).Select(play => (play.Speed, play.NormalizedTime)));
+        Assert.All(Played(0F).Take(20), play => Assert.Equal(1F, play.Speed));
+    }
+
+    /// <summary>
     /// A revealing figure (#11396: npc-123's groups 2 and 3) is covered from the snapshot that first shows it while the crowd
     /// is modest, bared and covered again at the next snapshot as the setting changes, covered once more when it draws as a
     /// new instance, and told nothing while nothing changes; a figure with nothing to cover is never tinted.
