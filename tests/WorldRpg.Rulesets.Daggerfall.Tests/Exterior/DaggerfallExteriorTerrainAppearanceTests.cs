@@ -317,6 +317,7 @@ public sealed class DaggerfallExteriorTerrainAppearanceTests
             });
         }
 
+        public MeshResource CreateFoliageMesh(FoliageMeshRequest request) => throw new NotSupportedException();
         public Appearance CreateMeshAppearance(MeshResource resource) => CreateAppearance();
         public MeshPartition PartitionMesh(MeshPartitionRequest request) => throw new NotSupportedException();
         public MeshPartitionReadout ReadMeshPartition(MeshPartition partition) => throw new NotSupportedException();

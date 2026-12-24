@@ -82,7 +82,7 @@ internal class DynamicsRecorder : DispatchProxy
             return new DynamicsBodyFact(new DynamicsBodyReference(body.Handle.Value),
                 new DynamicsReadout(made.Transform, Vector3.Zero, Vector3.Zero, made.Properties.Sleeping, default, 0, default, default));
         })];
-        return new DynamicsStepAndReadResult(facts, (ulong)StepReads.Count, (uint)facts.Length, 0);
+        return new DynamicsStepAndReadResult(facts, (ulong)StepReads.Count, (uint)facts.Length, 0, default);
     }
 
     private DynamicsStepReceipt Step(DynamicsStepRequest request)

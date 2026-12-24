@@ -59,6 +59,7 @@ internal sealed class EngineGraphicsOutsideUpdate(IGraphicsService engine) : IGr
     public Material ReplaceMaterial(MaterialUpdateRequest arg0) => _engine.ReplaceMaterial(arg0);
     public Appearance CreatePrimitive(PrimitiveAppearanceRequest arg0) { CreatedResources++; return _engine.CreatePrimitive(arg0); }
     public MeshResource CreateMeshResource(MeshResourceCreateRequest arg0) { CreatedResources++; return _engine.CreateMeshResource(arg0); }
+    public MeshResource CreateFoliageMesh(FoliageMeshRequest arg0) { CreatedResources++; return _engine.CreateFoliageMesh(arg0); }
     public Appearance CreateMeshAppearance(MeshResource arg0) { CreatedResources++; return _engine.CreateMeshAppearance(arg0); }
     public MeshPartition PartitionMesh(MeshPartitionRequest arg0) => _engine.PartitionMesh(arg0);
     public MeshPartitionReadout ReadMeshPartition(MeshPartition arg0) => _engine.ReadMeshPartition(arg0);

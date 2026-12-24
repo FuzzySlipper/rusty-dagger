@@ -118,6 +118,7 @@ internal sealed class AppearanceFake(List<string> releases) : IGraphicsService
         MeshRequests.Add(request);
         return new(new MeshResourceHandle(nextHandle++), () => releases.Add("mesh"));
     }
+    public MeshResource CreateFoliageMesh(FoliageMeshRequest request) => throw new NotSupportedException();
     public Appearance CreateMeshAppearance(MeshResource resource) => CreateAppearance();
     public MeshPartition PartitionMesh(MeshPartitionRequest request) => throw new NotSupportedException();
     public MeshPartitionReadout ReadMeshPartition(MeshPartition partition) => throw new NotSupportedException();
