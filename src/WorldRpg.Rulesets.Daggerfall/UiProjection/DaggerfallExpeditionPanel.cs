@@ -296,9 +296,9 @@ internal sealed class DaggerfallExpeditionPanel(DaggerfallExpedition expedition,
         try
         {
             if (put)
-                _ = wagon.TransferToWagon(selection!, transportAccess(), inventory.Read().StoreRevision);
+                wagon.TransferToWagon(selection!, transportAccess(), inventory.Read().StoreRevision);
             else
-                _ = wagon.TransferFromWagon(selection!, transportAccess(), inventory.Read().StoreRevision);
+                wagon.TransferFromWagon([selection!], transportAccess(), inventory.Read().StoreRevision);
             presentation.SetOutcome(put ? "Item stored in wagon." : "Item taken from wagon.");
         }
         catch (DaggerfallItemExitRefusedException refused) { presentation.SetOutcome(refused.Message); }

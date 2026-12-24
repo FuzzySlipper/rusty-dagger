@@ -697,7 +697,7 @@ internal sealed partial class DaggerfallSession
                 conditionPrices.MagicService,
                 conditionPrices.QuoteMagicService);
             DaggerfallTransportPolicy transport = new(tuning.Transport);
-            DaggerfallWagonStorage wagon = new(containers, itemInstances, definitions,
+            DaggerfallWagonStorage wagon = new(assembled.ItemContainers, definitions,
                 playerEntity, _actorIdentities, tuning.Transport, questItemExits);
             DaggerfallSwimmingPolicy swimming = new(tuning.Swimming);
             State = new DaggerfallState(
@@ -810,7 +810,7 @@ internal sealed partial class DaggerfallSession
                 State.Inventory, State.ItemInstances, _itemEnchanting, ItemSouls.Gems, _uniqueItems, () => _time.Calendar,
                 conditionPrices.MagicService, conditionPrices.QuoteMagicService);
             _potionMaker = new DaggerfallPotionMaking(definitions, State.Npcs, State.ConcreteGuildServices, State.Inventory,
-                State.Containers, State.Wagon, State.ItemInstances, _random, () => _time.Calendar);
+                State.ItemContainers, State.Wagon, State.ItemInstances, _random, () => _time.Calendar);
             SpellSales = new DaggerfallSpellSales(definitions, State.Npcs, State.ConcreteGuildServices, State.Services,
                 State.Character, State.Inventory, State.Actors.Player.Stats,
                 key => Casting.AvailableSpellCost(State.Actors.Player.DurableId, key), () => _time.Calendar,

@@ -21,14 +21,22 @@ internal sealed record DaggerfallPotionMakerView(string Revision, string Provide
 /// </summary>
 internal sealed class DaggerfallPotionMaking(DaggerfallDefinitions definitions, DaggerfallNpcRegistry npcs,
     DaggerfallConcreteGuildServiceRuntime guildServices, MechanicsInventoryCoordinator inventory,
-    MechanicsInventoryContainerCoordinator containers, DaggerfallWagonStorage wagon, DaggerfallItemInstances instances,
+    DaggerfallContainers containers, DaggerfallWagonStorage wagon, DaggerfallItemInstances instances,
     IRandomService random, Func<DaggerfallCalendar> calendar)
 {
     /// <summary>How many ingredients one mix takes, as the classic potion maker allows.</summary>
     internal const int MinimumIngredients = 1;
     internal const int MaximumIngredients = 8;
 
-    private sealed record Ingredient(EntityId Owner, DaggerfallItemOwner MetadataOwner, InventoryStack Stack, int Template);
+    private sealed record Ingredient(Larder From, InventoryStack Stack, int Template);
+
+    /// <summary>A pack or wagon as something to brew from: it gives up only ingredients, and no enchanted ones.</summary>
+    private sealed class Larder(EntityId owner, DaggerfallItemOwner itemOwner, DaggerfallPotionMaking maker) : DaggerfallContainer(owner)
+    {
+        public override IEnumerable<InventoryStack> EmptyOrder(InventoryView contents) => contents.Stacks
+            .Where(stack => maker.Template(stack.Definition) is { IsIngredient: true } && !maker.Metadata(itemOwner, stack.Id).HasEnchantment)
+            .OrderBy(stack => stack.Id.Value, StringComparer.Ordinal);
+    }
 
     internal bool CanUse(DaggerfallServiceProvider provider)
     {
@@ -41,17 +49,18 @@ internal sealed class DaggerfallPotionMaking(DaggerfallDefinitions definitions, 
             checked((int)calendar().DayNumber), new(provider)).CanUse;
     }
 
-    private IEnumerable<(EntityId Entity, DaggerfallItemOwner Owner)> Owners()
+    private DaggerfallItemTemplateDefinition? Template(ItemDefinitionId item) => definitions.RequireItem(new(item.Value)).Template;
+
+    private DaggerfallItemInstanceMetadata Metadata(DaggerfallItemOwner owner, InventoryStackId stack) => instances.RequireStack(owner, stack);
+
+    private IEnumerable<Larder> Larders()
     {
-        yield return (inventory.Component.Owner, DaggerfallItemOwner.Player);
-        if (wagon.Current is { } current) yield return (current.Owner, DaggerfallItemOwner.Wagon(current.Id));
+        yield return new(inventory.Component.Owner, DaggerfallItemOwner.Player, this);
+        if (wagon.Current is { } current) yield return new(current.Owner, DaggerfallItemOwner.Wagon(current.Id), this);
     }
 
-    private IEnumerable<Ingredient> Ingredients() => Owners().SelectMany(owner => containers.Read(owner.Entity).Stacks
-        .Where(stack => definitions.RequireItem(new(stack.Definition.Value)).Template is { IsIngredient: true }
-            && !instances.RequireStack(owner.Owner, stack.Id).HasEnchantment)
-        .OrderBy(stack => stack.Id.Value, StringComparer.Ordinal)
-        .Select(stack => new Ingredient(owner.Entity, owner.Owner, stack, definitions.RequireItem(new(stack.Definition.Value)).Template!.Index)));
+    private IEnumerable<Ingredient> Ingredients() => Larders().SelectMany(larder => larder.EmptyOrder(containers.Read(larder.Owner))
+        .Select(stack => new Ingredient(larder, stack, Template(stack.Definition)!.Index)));
 
     internal DaggerfallPotionIngredientView[] ReadIngredients() => [.. Ingredients().GroupBy(value => value.Template)
         .Select(group => new DaggerfallPotionIngredientView(group.Key, definitions.ItemTemplateCatalog.Templates[group.Key].Name,
@@ -61,11 +70,11 @@ internal sealed class DaggerfallPotionMaking(DaggerfallDefinitions definitions, 
     internal DaggerfallPotionRecipeView[] ReadRecipes()
     {
         var keys = new HashSet<int>();
-        foreach (var owner in Owners())
-            foreach (var item in containers.Read(owner.Entity).UniqueItems)
+        foreach (var larder in Larders())
+            foreach (var item in containers.Read(larder.Owner).UniqueItems)
             {
-                var metadata = instances.RequireUnique(containers.GetDurableItemId(item.Entity).Value);
-                if (definitions.RequireItem(new(item.Definition.Value)).Template?.Index == 278 && metadata.PotionRecipeKey is int recipe) keys.Add(recipe);
+                var metadata = instances.RequireUnique(containers.Entities.IdentityOf(item.Entity).Value);
+                if (Template(item.Definition)?.Index == 278 && metadata.PotionRecipeKey is int recipe) keys.Add(recipe);
             }
         var available = ReadIngredients().ToDictionary(value => value.Template, value => value.Quantity);
         return [.. keys.Select(key => definitions.Magic.PotionRecipes[key]).OrderBy(recipe => recipe.Name, StringComparer.Ordinal)
@@ -78,56 +87,44 @@ internal sealed class DaggerfallPotionMaking(DaggerfallDefinitions definitions, 
     {
         if (!CanUse(provider)) return new(false, "ProviderUnavailable");
         if (selected is null || selected.Length < MinimumIngredients || selected.Length > MaximumIngredients) return new(false, "InvalidIngredients");
-        var ingredients = Ingredients().ToArray();
-        List<(Ingredient Ingredient, ulong Quantity)> consumed = [];
+        Ingredient[] ingredients = [.. Ingredients()];
+        // An unsuccessful mixture still uses the ingredients, as in the source maker.
+        using DaggerfallContainerEdit edit = containers.Edit();
         foreach (var group in selected.GroupBy(value => value))
         {
             ulong remaining = (ulong)group.Count();
-            foreach (var ingredient in ingredients.Where(value => value.Template == group.Key))
+            foreach (Ingredient ingredient in ingredients.Where(value => value.Template == group.Key))
             {
                 ulong quantity = Math.Min(remaining, ingredient.Stack.Quantity);
-                if (quantity > 0) consumed.Add((ingredient, quantity));
+                if (quantity == 0) break;
+                edit.Use(ingredient.From, ingredient.Stack.Definition, quantity);
                 remaining -= quantity;
-                if (remaining == 0) break;
             }
             if (remaining != 0) return new(false, "InsufficientIngredients");
         }
         var recipe = definitions.Magic.PotionRecipes.Values.SingleOrDefault(value => value.Match(selected).Matches);
-        void Consume(InventoryEdit candidate)
-        {
-            foreach (var (ingredient, quantity) in consumed) candidate.Consume(ingredient.Owner, ingredient.Stack.Id, quantity);
-        }
         try
         {
-            if (recipe is null)
-            {
-                // An unsuccessful mixture still uses the ingredients, as in the source maker.
-                using var candidate = inventory.Component.Store.Prepare();
-                Consume(candidate); candidate.Publish();
-            }
-            else
-            {
-                // The donor adds a brewed potion to an existing stack of the same recipe
-                // (ItemCollection.AddItem / FindExistingStack); a recipe's own stack holds new ones.
-                InventoryStackId stack = InventoryStackId.Parse($"daggerfall.potion.made.{recipe.Key}");
-                var factory = new DaggerfallItemFactory(definitions, random);
-                var item = factory.Create(new("UselessItems1", stack.Value, DaggerfallItemOwner.Player, Quantity: 1, TemplateIndex: 83, PotionRecipeKey: recipe.Key));
-                InventoryStackId? existing = containers.Read(inventory.Component.Owner).Stacks
-                    .Where(value => value.Definition.Value == item.Item.Value
-                        && instances.ContainsStack(DaggerfallItemOwner.Player, value.Id)
-                        && instances.RequireStack(DaggerfallItemOwner.Player, value.Id) is { HasEnchantment: false } metadata
-                        && metadata.PotionRecipeKey == recipe.Key)
-                    .Select(value => (InventoryStackId?)value.Id).FirstOrDefault();
-                containers.Seed(inventory.Component.Owner, [new(item.Item, 1, Stack: existing ?? stack)], Consume);
-                if (existing is null && !instances.ContainsStack(DaggerfallItemOwner.Player, stack))
-                    instances.RegisterStack(DaggerfallItemOwner.Player, stack, item.Metadata);
-            }
+            if (recipe is not null) edit.Add(inventory.Component.Owner, Brew(recipe), join: true);
+            if (!edit.Publish()) throw new InvalidOperationException($"The mixture could not be made: {edit.Refusal}.");
         }
         catch (MechanicsException failure) when (failure.Reason == MechanicsRefusal.Capacity)
         { return new(false, "Capacity"); }
-        foreach (var (ingredient, _) in consumed)
-            if (!containers.Read(ingredient.Owner).Stacks.Any(value => value.Id == ingredient.Stack.Id))
-                instances.RemoveStack(ingredient.MetadataOwner, ingredient.Stack.Id);
         return new(true, recipe is null ? "MixtureFailed" : "PotionMade", recipe?.Key);
+    }
+
+    /// <summary>
+    /// One potion of a recipe. The donor adds it to an existing stack of the same recipe (ItemCollection.AddItem /
+    /// FindExistingStack); a recipe's own stack holds new ones.
+    /// </summary>
+    private DaggerfallNewItem Brew(DaggerfallPotionRecipeDefinition recipe)
+    {
+        InventoryStackId own = InventoryStackId.Parse($"daggerfall.potion.made.{recipe.Key}");
+        DaggerfallCreatedItem potion = new DaggerfallItemFactory(definitions, random)
+            .Create(new("UselessItems1", own.Value, DaggerfallItemOwner.Player, Quantity: 1, TemplateIndex: 83, PotionRecipeKey: recipe.Key));
+        foreach (InventoryStack stack in containers.Read(inventory.Component.Owner).Stacks.Where(stack => stack.Definition.Value == potion.Item.Value))
+            if (Metadata(DaggerfallItemOwner.Player, stack.Id) is { HasEnchantment: false } held && held.PotionRecipeKey == recipe.Key)
+                return new(held, stack.Id, 1);
+        return new(potion.Metadata, own, 1);
     }
 }

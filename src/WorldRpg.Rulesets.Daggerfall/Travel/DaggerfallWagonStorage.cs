@@ -23,29 +23,22 @@ internal sealed record DaggerfallWagonSave(long Id, DaggerfallInventorySave Inve
     }
 }
 
-/// <summary>
-/// Daggerfall wagon policy over Kit's shared container lifecycle. The wagon has no product-side
-/// contents mirror: Engine inventory owns quantities and containment, while item instances retain
-/// Daggerfall metadata under the durable wagon owner.
-/// </summary>
+/// <summary>The player's wagon: when it can be reached, what it refuses, and the items that go into and out of it.</summary>
 internal sealed class DaggerfallWagonStorage
 {
-    private readonly MechanicsInventoryContainerCoordinator _containers;
+    private readonly DaggerfallContainers _containers;
     private readonly DaggerfallQuestItemExits _exits;
-    private readonly DaggerfallItemInstances _instances;
     private readonly DaggerfallDefinitions _definitions;
     private readonly EntityId _player;
     private readonly DurableIdentityAllocator _identities;
     private readonly DaggerfallTransportTuning _tuning;
     private DaggerfallWagon? _wagon;
 
-    internal DaggerfallWagonStorage(MechanicsInventoryContainerCoordinator containers, DaggerfallItemInstances instances,
-        DaggerfallDefinitions definitions, EntityId player, DurableIdentityAllocator identities,
-        DaggerfallTransportTuning tuning, DaggerfallQuestItemExits exits)
+    internal DaggerfallWagonStorage(DaggerfallContainers containers, DaggerfallDefinitions definitions, EntityId player,
+        DurableIdentityAllocator identities, DaggerfallTransportTuning tuning, DaggerfallQuestItemExits exits)
     {
         _exits = exits ?? throw new ArgumentNullException(nameof(exits));
         _containers = containers ?? throw new ArgumentNullException(nameof(containers));
-        _instances = instances ?? throw new ArgumentNullException(nameof(instances));
         _definitions = definitions ?? throw new ArgumentNullException(nameof(definitions));
         if (player.Value == 0) throw new ArgumentOutOfRangeException(nameof(player));
         _player = player;
@@ -57,39 +50,16 @@ internal sealed class DaggerfallWagonStorage
     internal long? Id => _wagon?.Id;
     internal bool Exists => _wagon is not null;
     internal DaggerfallTransportTuning Tuning => _tuning;
-    internal long CurrentWeightClassicUnits => _wagon is DaggerfallWagon wagon
-        ? WeightClassicUnits(_containers.Read(wagon.Owner))
+    internal long CurrentWeightClassicUnits => Read() is { } contents
+        ? contents.Capacity.Where(value => value.Metric == DaggerfallEncumbrancePolicy.ClassicWeightMetric).Sum(value => checked((long)value.Used))
         : 0;
 
-    /// <summary>Materializes the persistent owner when a cart first needs remote storage.</summary>
+    /// <summary>Makes the wagon's storage when a cart first needs it.</summary>
     internal DaggerfallWagon EnsureCreated()
     {
         if (_wagon is not null) return _wagon;
         DurableIdentityReference identity = _identities.Allocate(DurableIdentityKind.Container);
-        long id;
-        try
-        {
-            id = checked((long)identity.Value);
-        }
-        catch (OverflowException exception)
-        {
-            _identities.Remove(identity);
-            throw new InvalidOperationException("A wagon identity cannot fit the Daggerfall durable identity range.", exception);
-        }
-
-        EntityId owner = _containers.Entities.Create(identity, DaggerfallItemContainers.Wagon);
-        try
-        {
-            _containers.RegisterOwner(owner);
-            _wagon = new DaggerfallWagon(id, owner);
-            return _wagon;
-        }
-        catch
-        {
-            _containers.Entities.Destroy(identity);
-            _identities.Remove(identity);
-            throw;
-        }
+        return _wagon = new DaggerfallWagon(checked((long)identity.Value), _containers.Create(identity, DaggerfallItemContainers.Wagon));
     }
 
     internal InventoryView? Read() => _wagon is DaggerfallWagon wagon ? _containers.Read(wagon.Owner) : null;
@@ -101,194 +71,57 @@ internal sealed class DaggerfallWagonStorage
         return context.WagonAllowed(HasCart(player), _tuning.WagonAccessRange);
     }
 
-    internal InventoryContainerTransferReceipt TransferToWagon(InventoryContainerSelection selection,
-        DaggerfallTransportAccessContext context, ulong expectedWorldRevision)
+    /// <summary>Stores what the player chose, whole. Throws, and nothing changes, when the wagon can't take it.</summary>
+    internal void TransferToWagon(InventoryContainerSelection selection, DaggerfallTransportAccessContext context, ulong expectedWorldRevision)
     {
         ArgumentNullException.ThrowIfNull(selection);
-        InventoryView playerBefore = _containers.Read(_player);
-        EnsureAccessible(playerBefore, context);
-        if (playerBefore.StoreRevision != expectedWorldRevision)
-            throw new InvalidOperationException("Inventory changed. Choose the item again.");
-        DaggerfallItemDefinition definition = RequireSelectionDefinition(selection, playerBefore);
-        if (IsTransportation(definition))
-            throw new InvalidOperationException("Transportation items cannot be stored in the wagon.");
-        EnsureUniqueMetadata(selection, DaggerfallItemOwner.Player);
+        EnsureAccessible(context, expectedWorldRevision);
         _exits.RequireMayLeave(selection, _containers.Entities);
-        EnsureWagonCapacity(selection, definition);
+        bool isNew = !Exists;
         DaggerfallWagon wagon = EnsureCreated();
-        InventoryContainerSelection transferSelection = PrepareTransferSelection(selection, DaggerfallItemOwner.Wagon(wagon.Id), wagon.Owner);
-        InventoryContainerTransferReceipt transfer = _containers.Transfer(_player, wagon.Owner, transferSelection);
-        SyncToWagon(transfer, wagon.Id);
-        return transfer;
+        using DaggerfallContainerEdit edit = _containers.Edit();
+        edit.Move(new DaggerfallContainer(_player), new Hold(wagon, this), selection);
+        if (edit.Publish()) return;
+        if (isNew) Discard(wagon);
+        throw new InvalidOperationException($"The wagon cannot store that: {edit.Refusal}.");
     }
 
-    internal InventoryContainerTransferReceipt TransferFromWagon(InventoryContainerSelection selection,
-        DaggerfallTransportAccessContext context, ulong expectedWorldRevision)
+    /// <summary>Takes what the player chose into the pack, all of it. Throws, and nothing changes, when any part can't go.</summary>
+    internal void TransferFromWagon(IEnumerable<InventoryContainerSelection> selections, DaggerfallTransportAccessContext context, ulong expectedWorldRevision)
     {
-        ArgumentNullException.ThrowIfNull(selection);
+        ArgumentNullException.ThrowIfNull(selections);
         DaggerfallWagon wagon = _wagon ?? throw new InvalidOperationException("The wagon has no materialized storage.");
-        InventoryView playerBefore = _containers.Read(_player);
-        EnsureAccessible(playerBefore, context);
-        InventoryView wagonBefore = _containers.Read(wagon.Owner);
-        if (playerBefore.StoreRevision != expectedWorldRevision)
-            throw new InvalidOperationException("Inventory changed. Choose the item again.");
-        _ = RequireSelectionDefinition(selection, wagonBefore);
-        EnsureUniqueMetadata(selection, DaggerfallItemOwner.Wagon(wagon.Id));
-        InventoryContainerSelection transferSelection = PrepareTransferSelection(selection, DaggerfallItemOwner.Player, _player);
-        InventoryContainerTransferReceipt transfer = _containers.Transfer(wagon.Owner, _player, transferSelection);
-        SyncFromWagon(transfer, wagon.Id);
-        return transfer;
+        EnsureAccessible(context, expectedWorldRevision);
+        DaggerfallContainer hold = new(wagon.Owner), pack = new(_player, Arrivals(wagon));
+        using DaggerfallContainerEdit edit = _containers.Edit();
+        foreach (InventoryContainerSelection selection in selections) edit.Move(hold, pack, selection);
+        if (!edit.Publish()) throw new InvalidOperationException($"That cannot be taken from the wagon: {edit.Refusal}.");
     }
 
-    internal DaggerfallWagonSave? Capture()
-    {
-        if (_wagon is not DaggerfallWagon wagon) return null;
-        (DaggerfallStackSave[] stacks, DaggerfallUniqueSave[] uniques) = CaptureContents(_containers.Read(wagon.Owner), DaggerfallItemOwner.Wagon(wagon.Id));
-        return new DaggerfallWagonSave(wagon.Id, new DaggerfallInventorySave(stacks, uniques, [])).Validate();
-    }
+    internal DaggerfallWagonSave? Capture() => _wagon is DaggerfallWagon wagon
+        ? new DaggerfallWagonSave(wagon.Id, _containers.Capture(wagon.Owner)).Validate() : null;
 
-    /// <summary>Rebuilds the Engine owner and metadata from one current-schema save section.</summary>
+    /// <summary>Rebuilds the wagon and what it holds from a save.</summary>
     internal void Restore(DaggerfallWagonSave saved)
     {
         ArgumentNullException.ThrowIfNull(saved);
         saved.Validate();
         if (_wagon is not null) throw new InvalidOperationException("Wagon storage is already materialized.");
-        DurableIdentityReference identity = new(DurableIdentityKind.Container, checked((ulong)saved.Id));
+        DurableIdentityReference identity = Identity(saved.Id);
         if (_identities.Classify(identity) != DurableIdentityClassification.Live)
             throw new ArgumentException($"Saved wagon {saved.Id} is not live in the persisted identity ledger.", nameof(saved));
-        DaggerfallItemOwner itemOwner = DaggerfallItemOwner.Wagon(saved.Id);
-        InventoryStackId[] savedStacks = saved.Inventory.Stacks.Select(stack => InventoryStackId.Parse(stack.StackId)).ToArray();
-        ulong[] savedUniqueItems = saved.Inventory.UniqueItems.Select(unique => unique.EntityId).ToArray();
-        if (savedStacks.Any(stack => _instances.ContainsStack(itemOwner, stack))
-            || savedUniqueItems.Any(_instances.ContainsUnique))
-            throw new InvalidOperationException($"Wagon {saved.Id} item metadata is already materialized.");
-        EntityId owner = _containers.Entities.Create(identity, DaggerfallItemContainers.Wagon);
-        bool seeded = false;
+        EntityId owner = _containers.Create(identity, DaggerfallItemContainers.Wagon);
         try
         {
-            _containers.RegisterOwner(owner);
-            if (saved.Inventory.Stacks.Length != 0 || saved.Inventory.UniqueItems.Length != 0)
-            {
-                InventoryContainerSeed[] seeds = saved.Inventory.Stacks
-                    .Select(stack => new InventoryContainerSeed(new InventoryItemId(stack.ItemId), stack.Quantity,
-                        Stack: InventoryStackId.Parse(stack.StackId)))
-                    .Concat(saved.Inventory.UniqueItems.Select(unique => new InventoryContainerSeed(
-                        new InventoryItemId(unique.ItemId), UniqueItem: new DurableIdentityReference(DurableIdentityKind.Item, unique.EntityId), CapacityCosts: DaggerfallEncumbrancePolicy.CapacityOverride(unique.Metadata.WeightClassicUnits))))
-                    .ToArray();
-                _containers.Seed(owner, seeds);
-                seeded = true;
-            }
-            RegisterMetadata(saved);
-            _wagon = new DaggerfallWagon(saved.Id, owner);
+            _containers.Add(owner, DaggerfallNewItem.Of(saved.Inventory.Stacks, saved.Inventory.UniqueItems));
         }
         catch
         {
-            foreach (InventoryStackId stack in savedStacks)
-                if (_instances.ContainsStack(itemOwner, stack)) _instances.RemoveStack(itemOwner, stack);
-            foreach (ulong unique in savedUniqueItems)
-                if (_instances.ContainsUnique(unique)) _instances.RemoveUnique(unique);
-            if (seeded)
-                foreach (ulong unique in savedUniqueItems)
-                    _containers.Entities.Destroy(new DurableIdentityReference(DurableIdentityKind.Item, unique));
-            _containers.Entities.Destroy(identity);
+            _containers.Destroy(identity);
             throw;
         }
+        _wagon = new DaggerfallWagon(saved.Id, owner);
     }
-
-    private void EnsureAccessible(InventoryView player, DaggerfallTransportAccessContext context)
-    {
-        if (!CanAccess(player, context))
-            throw new InvalidOperationException("The wagon is unavailable here. A cart and a reachable dungeon exit are required.");
-    }
-
-    private DaggerfallItemDefinition RequireSelectionDefinition(InventoryContainerSelection selection, InventoryView owner)
-    {
-        if (!_definitions.TryResolveItem(new DaggerfallItemId(selection.Item.Value), out DaggerfallItemDefinition definition))
-            throw new InvalidOperationException($"Daggerfall does not define item '{selection.Item.Value}'.");
-        if (selection.UniqueEntityId is ulong unique)
-        {
-            if (selection.Quantity != 1 || !owner.UniqueItems.Any(item => item.Entity.Value == unique && item.Definition.Value == selection.Item.Value))
-                throw new InvalidOperationException("That unique item is no longer in this inventory.");
-        }
-        else if (selection.Stack is not InventoryStackId stack
-            || !owner.Stacks.Any(item => item.Id == stack && item.Definition.Value == selection.Item.Value && item.Quantity >= selection.Quantity))
-            throw new InvalidOperationException("That stack is no longer in this inventory with the requested quantity.");
-        return definition;
-    }
-
-    private void EnsureWagonCapacity(InventoryContainerSelection selection, DaggerfallItemDefinition definition)
-    {
-        long currentWeight = _wagon is DaggerfallWagon current
-            ? WeightClassicUnits(_containers.Read(current.Owner))
-            : 0;
-        DaggerfallItemInstanceMetadata? metadata = selection.UniqueEntityId is ulong entity
-            ? _instances.RequireUnique(_containers.Entities.IdentityOf(new EntityId(entity)).Value) : null;
-        long requestedWeight = checked((long)DaggerfallEncumbrancePolicy.ClassicWeightCost(definition, metadata) * checked((long)selection.Quantity));
-        if (requestedWeight < 0 || currentWeight > _tuning.WagonCapacityClassicUnits - requestedWeight)
-            throw new InvalidOperationException("The wagon cannot hold that much weight.");
-    }
-
-    private void EnsureUniqueMetadata(InventoryContainerSelection selection, DaggerfallItemOwner expectedOwner)
-    {
-        if (selection.UniqueEntityId is not ulong runtimeEntityId) return;
-        ulong durableItemId = DurableItemId(runtimeEntityId);
-        if (_instances.RequireUnique(durableItemId).Owner != expectedOwner)
-            throw new InvalidOperationException("That unique item is not owned by the selected container.");
-    }
-
-    private InventoryContainerSelection PrepareTransferSelection(InventoryContainerSelection selection,
-        DaggerfallItemOwner destinationOwner, EntityId destination)
-    {
-        if (selection.UniqueEntityId is not null) return selection;
-        InventoryStackId source = selection.Stack ?? throw new ArgumentException("A wagon transfer requires a stack identity.", nameof(selection));
-        DaggerfallItemOwner sourceOwner = destinationOwner == DaggerfallItemOwner.Wagon(_wagon?.Id ?? 0)
-            ? DaggerfallItemOwner.Player
-            : DaggerfallItemOwner.Wagon(_wagon?.Id ?? throw new InvalidOperationException("The wagon is not materialized."));
-        InventoryView destinationView = _containers.Read(destination);
-        InventoryStackId? compatible = destinationView.Stacks
-            .OrderBy(stack => stack.Id.Value, StringComparer.Ordinal)
-            .Where(stack => _instances.RequireStack(destinationOwner, stack.Id) is DaggerfallItemInstanceMetadata metadata
-                && _instances.RequireStack(sourceOwner, source).IsStackCompatibleWith(metadata))
-            .Select(stack => stack.Id)
-            .FirstOrDefault();
-        InventoryStackId target = selection.DestinationStack ?? compatible
-            ?? InventoryStackId.Parse($"daggerfall.wagon.{_wagon?.Id ?? 0}.{source.Value}");
-        _instances.EnsureTransferCompatible(sourceOwner, destinationOwner, source, target);
-        return selection with { DestinationStack = target };
-    }
-
-    private void SyncToWagon(InventoryContainerTransferReceipt transfer, long wagonId) =>
-        _instances.ApplyTransfer(transfer, _containers.Read(_player), _containers.Entities, DaggerfallItemOwner.Player, DaggerfallItemOwner.Wagon(wagonId));
-
-    private void SyncFromWagon(InventoryContainerTransferReceipt transfer, long wagonId)
-    {
-        DaggerfallWagon wagon = _wagon ?? throw new InvalidOperationException("The wagon is not materialized.");
-        _instances.ApplyTransfer(transfer, _containers.Read(wagon.Owner), _containers.Entities, DaggerfallItemOwner.Wagon(wagonId), DaggerfallItemOwner.Player);
-    }
-
-    private void RegisterMetadata(DaggerfallWagonSave saved)
-    {
-        DaggerfallItemOwner owner = DaggerfallItemOwner.Wagon(saved.Id);
-        foreach (DaggerfallStackSave stack in saved.Inventory.Stacks)
-        {
-            DaggerfallItemInstanceMetadata metadata = DaggerfallItemInstanceMetadata.Restore(stack.ItemId, stack.Metadata);
-            if (metadata.Owner != owner)
-                throw new ArgumentException($"Saved wagon stack '{stack.StackId}' has the wrong item owner.", nameof(saved));
-            _instances.RegisterStack(owner, InventoryStackId.Parse(stack.StackId), metadata);
-        }
-        foreach (DaggerfallUniqueSave unique in saved.Inventory.UniqueItems)
-        {
-            DaggerfallItemInstanceMetadata metadata = DaggerfallItemInstanceMetadata.Restore(unique.ItemId, unique.Metadata);
-            if (metadata.Owner != owner)
-                throw new ArgumentException($"Saved wagon item '{unique.EntityId}' has the wrong item owner.", nameof(saved));
-            _instances.RegisterUnique(unique.EntityId, metadata);
-        }
-    }
-
-    private static long WeightClassicUnits(InventoryView inventory) =>
-        inventory.Capacity.Where(value => value.Metric == DaggerfallEncumbrancePolicy.ClassicWeightMetric).Sum(value => checked((long)value.Used));
-
-    private static bool HasCart(InventoryView inventory) => inventory.UniqueItems.Any(item => item.Definition.Value == DaggerfallTransportPolicy.CartItemId);
 
     /// <summary>The item definitions the player carries that the wagon refuses to store.</summary>
     internal IReadOnlyList<string> RefusedDefinitions(InventoryView player)
@@ -297,37 +130,42 @@ internal sealed class DaggerfallWagonStorage
         return player.Stacks.Select(stack => stack.Definition.Value)
             .Concat(player.UniqueItems.Select(item => item.Definition.Value))
             .Distinct(StringComparer.Ordinal)
-            .Where(id => IsTransportation(_definitions.RequireItem(new DaggerfallItemId(id))))
+            .Where(IsTransportation)
             .Order(StringComparer.Ordinal)
             .ToArray();
     }
 
-    private static bool IsTransportation(DaggerfallItemDefinition definition) =>
-        definition.Template?.Groups.Contains("Transportation", StringComparer.Ordinal) == true;
-
-    private (DaggerfallStackSave[] Stacks, DaggerfallUniqueSave[] UniqueItems) CaptureContents(InventoryView inventory, DaggerfallItemOwner owner)
+    private void EnsureAccessible(DaggerfallTransportAccessContext context, ulong expectedWorldRevision)
     {
-        DaggerfallStackSave[] stacks = inventory.Stacks.OrderBy(stack => stack.Id.Value, StringComparer.Ordinal)
-            .Select(stack => new DaggerfallStackSave(stack.Id.Value, stack.Definition.Value, stack.Quantity,
-                _instances.RequireStack(owner, stack.Id).Capture()))
-            .ToArray();
-        DaggerfallUniqueSave[] uniques = inventory.UniqueItems
-            .Select(item =>
-            {
-                ulong durableItemId = DurableItemId(item.Entity.Value);
-                return new DaggerfallUniqueSave(item.Definition.Value, durableItemId,
-                    _instances.RequireUnique(durableItemId).Capture());
-            })
-            .OrderBy(item => item.EntityId)
-            .ToArray();
-        return (stacks, uniques);
+        InventoryView player = _containers.Read(_player);
+        if (!CanAccess(player, context))
+            throw new InvalidOperationException("The wagon is unavailable here. A cart and a reachable dungeon exit are required.");
+        if (player.StoreRevision != expectedWorldRevision)
+            throw new InvalidOperationException("Inventory changed. Choose the item again.");
     }
 
-    private ulong DurableItemId(ulong runtimeEntityId)
+    private void Discard(DaggerfallWagon wagon)
     {
-        DurableIdentityReference identity = _containers.Entities.IdentityOf(new EntityId(runtimeEntityId));
-        if (identity.Kind != DurableIdentityKind.Item)
-            throw new InvalidOperationException($"Inventory entity {runtimeEntityId} does not carry a durable item identity.");
-        return identity.Value;
+        _containers.Destroy(Identity(wagon.Id));
+        _identities.Remove(Identity(wagon.Id));
+        _wagon = null;
+    }
+
+    private bool IsTransportation(string item) =>
+        _definitions.RequireItem(new DaggerfallItemId(item)).Template?.Groups.Contains("Transportation", StringComparer.Ordinal) == true;
+
+    private static bool HasCart(InventoryView inventory) => inventory.UniqueItems.Any(item => item.Definition.Value == DaggerfallTransportPolicy.CartItemId);
+
+    private static DurableIdentityReference Identity(long id) => new(DurableIdentityKind.Container, checked((ulong)id));
+
+    private static string Arrivals(DaggerfallWagon wagon) => $"daggerfall.wagon.{wagon.Id}";
+
+    /// <summary>The wagon as something to fill: no horse, cart or ship, and only so much weight.</summary>
+    private sealed class Hold(DaggerfallWagon wagon, DaggerfallWagonStorage storage) : DaggerfallContainer(wagon.Owner, Arrivals(wagon))
+    {
+        public override bool Takes(ItemDefinition item) => !storage.IsTransportation(item.Id.Value);
+
+        public override ulong? Limit(CapacityMetricId measure) => measure == DaggerfallEncumbrancePolicy.ClassicWeightMetric
+            ? checked((ulong)storage._tuning.WagonCapacityClassicUnits) : null;
     }
 }

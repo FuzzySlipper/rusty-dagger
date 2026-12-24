@@ -210,7 +210,6 @@ internal sealed class DaggerfallInventoryPresentation
             DaggerfallBankTransactionResult.CurrencyMovementRejected => "The gold or letter of credit could not be taken from your pack.",
             DaggerfallBankTransactionResult.WagonUnavailable => "The wagon is unavailable here or does not hold enough gold.",
             DaggerfallBankTransactionResult.InvalidWagonGoldOwnership => "The gold in your wagon cannot be deposited; no balance was changed.",
-            DaggerfallBankTransactionResult.WagonTransferPartiallyApplied => $"Moved {outcome.AmountMoved} gold from the wagon into your pack; the bank deposit did not complete.",
             DaggerfallBankTransactionResult.NoLettersOfCredit => "You have no letters of credit to deposit.",
             DaggerfallBankTransactionResult.InvalidLetterOwnership or DaggerfallBankTransactionResult.InvalidLetterMetadata
                 => "The bank cannot accept one of your letters of credit.",

@@ -48,7 +48,6 @@ internal enum DaggerfallBankTransactionResult
     CurrencyMovementRejected,
     WagonUnavailable,
     InvalidWagonGoldOwnership,
-    WagonTransferPartiallyApplied,
     NoLettersOfCredit,
     InvalidLetterOwnership,
     InvalidLetterMetadata,

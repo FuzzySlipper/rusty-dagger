@@ -27,9 +27,33 @@ internal sealed class DaggerfallContainers(InventoryStore store, EntityDirectory
         entities.Store.Add(owner, new InventoryComponent(store, owner));
     }
 
+    /// <summary>Makes a live, empty holder under an identity that is already issued.</summary>
+    internal EntityId Create(DurableIdentityReference identity, EntityTypeId kind)
+    {
+        EntityId owner = entities.Create(identity, kind);
+        Register(owner);
+        return owner;
+    }
+
+    /// <summary>Takes an empty holder out of play; its identity stays issued. Throws for one that still holds something.</summary>
+    internal void Destroy(DurableIdentityReference identity)
+    {
+        using DaggerfallContainerEdit edit = Edit();
+        edit.Remove(new DaggerfallContainer(entities.Resolve(identity)));
+        if (!edit.Publish()) throw new InvalidOperationException($"Container {identity.Value} could not be removed: {edit.Refusal}.");
+        entities.Destroy(identity);
+    }
+
     internal EntityDirectory Entities => entities;
 
     internal InventoryView Read(EntityId owner) => store.View(owner);
+
+    /// <summary>What a save keeps of a holder's items, which <see cref="DaggerfallNewItem.Of"/> reads back.</summary>
+    internal DaggerfallInventorySave Capture(EntityId owner)
+    {
+        var (stacks, uniqueItems) = DaggerfallInventorySaveBoundary.CaptureContents(Read(owner), DaggerfallItemOwnership.Of(entities, owner), instances, entities);
+        return new(stacks, uniqueItems, []);
+    }
 
     /// <summary>Starts a change to any number of holders, all of them registered. Nothing happens until it is published.</summary>
     internal DaggerfallContainerEdit Edit() => new(_containers.Edit(), store, entities, items, instances);
@@ -95,7 +119,8 @@ internal sealed class DaggerfallContainerEdit(ContainerEdit edit, InventoryStore
     /// Puts a new item in a holder. Do this after the moves of the same edit: a new stack has no details yet for an
     /// arriving one to be compared with.
     /// </summary>
-    internal void Add(EntityId owner, DaggerfallNewItem item)
+    /// <param name="join">Whether a stack the holder already has under that id takes this one in. It throws when the two differ.</param>
+    internal void Add(EntityId owner, DaggerfallNewItem item, bool join = false)
     {
         ItemDefinition definition = items[new InventoryItemId(item.Metadata.ItemId)];
         DaggerfallItemOwner holder = DaggerfallItemOwnership.Of(entities, owner);
@@ -109,11 +134,21 @@ internal sealed class DaggerfallContainerEdit(ContainerEdit edit, InventoryStore
         }
         else
         {
-            if (edit.Inventory.View(owner).Stacks.Any(stack => stack.Id == item.Stack))
+            bool held = edit.Inventory.View(owner).Stacks.Any(stack => stack.Id == item.Stack);
+            if (held && !(join && instances.RequireStack(holder, item.Stack!).IsStackCompatibleWith(item.Metadata)))
                 throw new InvalidOperationException($"Item stack '{item.Stack!.Value}' is already placed for {holder.Scope} {holder.Id}.");
             edit.Inventory.Grant(owner, definition, item.Stack!, item.Quantity);
-            _added.Add((holder, item));
+            if (!held) _added.Add((holder, item));
         }
+    }
+
+    /// <summary>Uses up a number of one kind of item, in the order the holder gives them up. Refuses the edit when it has fewer.</summary>
+    internal void Use(Container from, ItemDefinitionId item, ulong quantity)
+    {
+        InventoryStackId[] before = Stacks(from);
+        if (!edit.Use(from, item, quantity)) return;
+        DaggerfallItemOwner owner = DaggerfallItemOwnership.Of(entities, from.Owner);
+        _ended.AddRange(before.Except(Stacks(from)).Select(stack => (owner, stack)));
     }
 
     /// <summary>Destroys everything a holder has. The caller retires the unique items returned once the edit is published.</summary>
@@ -123,7 +158,7 @@ internal sealed class DaggerfallContainerEdit(ContainerEdit edit, InventoryStore
         if (ended)
         {
             DaggerfallItemOwner owner = DaggerfallItemOwnership.Of(entities, holder.Owner);
-            _ended.AddRange(edit.Inventory.View(holder.Owner).Stacks.Select(stack => (owner, stack.Id)));
+            _ended.AddRange(Stacks(holder).Select(stack => (owner, stack)));
         }
         return [.. edit.Empty(holder).Select(entities.IdentityOf)];
     }
@@ -162,6 +197,8 @@ internal sealed class DaggerfallContainerEdit(ContainerEdit edit, InventoryStore
             if (item.Unique is { } identity) entities.Destroy(identity);
     }
 
+    private InventoryStackId[] Stacks(Container holder) => [.. edit.Inventory.View(holder.Owner).Stacks.Select(stack => stack.Id)];
+
     private ContainerMove Follow(ContainerMove move, Container from, Container to)
     {
         if (move.Moved > 0) _moves.Add((move, DaggerfallItemOwnership.Of(entities, from.Owner), DaggerfallItemOwnership.Of(entities, to.Owner)));
@@ -169,14 +206,21 @@ internal sealed class DaggerfallContainerEdit(ContainerEdit edit, InventoryStore
     }
 }
 
-/// <summary>
-/// A holder of items with no limit of its own. A stack that is given no stack to join arrives under its own id, or not
-/// at all when the holder already has that id.
-/// </summary>
-internal class DaggerfallContainer(EntityId owner) : Container(owner)
+/// <summary>A holder of items with no limit of its own.</summary>
+/// <param name="arrivals">
+/// What the ids of arriving stacks begin with. A stack then joins the first one like it, by id, and gets such an id of its
+/// own when there is none. Without this it arrives under the id it has, or not at all when the holder already has that id.
+/// </param>
+internal class DaggerfallContainer(EntityId owner, string? arrivals = null) : Container(owner)
 {
-    public override IEnumerable<InventoryStackId> FillOrder(InventoryView contents, InventoryStack arriving) =>
-        contents.Stacks.Any(stack => stack.Id == arriving.Id) ? [] : [arriving.Id];
+    public override IEnumerable<InventoryStackId> FillOrder(InventoryView contents, InventoryStack arriving)
+    {
+        if (arrivals is null) return contents.Stacks.Any(stack => stack.Id == arriving.Id) ? [] : [arriving.Id];
+        string id = $"{arrivals}.{arriving.Id.Value}", free = id;
+        for (int copy = 2; contents.Stacks.Any(stack => stack.Id.Value == free); copy++) free = $"{id}.{copy}";
+        return [.. contents.Stacks.Where(stack => stack.Definition == arriving.Definition).Select(stack => stack.Id)
+            .OrderBy(stack => stack.Value, StringComparer.Ordinal), InventoryStackId.Parse(free)];
+    }
 }
 
 /// <summary>The player's pack where what the player can carry counts. An overloaded player takes nothing, not even what weighs nothing.</summary>

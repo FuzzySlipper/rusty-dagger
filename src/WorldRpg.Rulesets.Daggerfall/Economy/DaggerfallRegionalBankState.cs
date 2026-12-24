@@ -105,9 +105,9 @@ internal sealed class DaggerfallRegionalBankState
         {
             if (wagon is null && accessContext is null)
                 return Outcome(DaggerfallBankTransactionKind.DepositGold, DaggerfallBankTransactionResult.CurrencyMovementRejected, null, region, amount);
-            DaggerfallBankTransactionResult wagonResult = TransferWagonGold(wagon, accessContext, value - carriedGold, out ulong moved);
+            DaggerfallBankTransactionResult wagonResult = TransferWagonGold(wagon, accessContext, value - carriedGold);
             if (wagonResult != DaggerfallBankTransactionResult.Applied)
-                return Outcome(DaggerfallBankTransactionKind.DepositGold, wagonResult, null, region, amount, moved);
+                return Outcome(DaggerfallBankTransactionKind.DepositGold, wagonResult, null, region, amount);
         }
         if (!_currency.DepositGold(value))
             return Outcome(DaggerfallBankTransactionKind.DepositGold, DaggerfallBankTransactionResult.CurrencyMovementRejected, null, region, amount);
@@ -259,10 +259,10 @@ internal sealed class DaggerfallRegionalBankState
         return total == 0 ? DaggerfallBankTransactionResult.InvalidLetterMetadata : DaggerfallBankTransactionResult.Applied;
     }
 
+    /// <summary>Moves gold from the wagon into the pack, all that is required or none.</summary>
     private DaggerfallBankTransactionResult TransferWagonGold(DaggerfallWagonStorage? wagon,
-        DaggerfallTransportAccessContext? accessContext, ulong required, out ulong moved)
+        DaggerfallTransportAccessContext? accessContext, ulong required)
     {
-        moved = 0;
         if (wagon is null || accessContext is not DaggerfallTransportAccessContext context || wagon.Current is not DaggerfallWagon owner)
             return DaggerfallBankTransactionResult.WagonUnavailable;
 
@@ -273,7 +273,6 @@ internal sealed class DaggerfallRegionalBankState
 
         DaggerfallItemOwner itemOwner = DaggerfallItemOwner.Wagon(owner.Id);
         List<InventoryContainerSelection> selected = [];
-        HashSet<string> reservedDestinationIds = [];
         ulong remaining = required;
         foreach (InventoryStack stack in wagonView.Stacks.OrderBy(value => value.Id.Value, StringComparer.Ordinal))
         {
@@ -288,43 +287,19 @@ internal sealed class DaggerfallRegionalBankState
                 return DaggerfallBankTransactionResult.InvalidWagonGoldOwnership;
 
             ulong transfer = Math.Min(remaining, stack.Quantity);
-            InventoryStackId destination = NewPlayerStackId(owner.Id, playerView.StoreRevision, reservedDestinationIds);
-            selected.Add(new InventoryContainerSelection(new InventoryItemId(stack.Definition.Value), transfer,
-                Stack: stack.Id, DestinationStack: destination));
+            selected.Add(new InventoryContainerSelection(new InventoryItemId(stack.Definition.Value), transfer, Stack: stack.Id));
             remaining -= transfer;
         }
         if (remaining != 0) return DaggerfallBankTransactionResult.WagonUnavailable;
 
-        foreach (InventoryContainerSelection selection in selected)
+        try
         {
-            try
-            {
-                wagon.TransferFromWagon(selection, context, _inventory.Read().StoreRevision);
-                moved = checked(moved + selection.Quantity);
-            }
-            catch (Exception error) when (error is MechanicsException or InvalidOperationException or ArgumentException)
-            {
-                return moved == 0
-                    ? DaggerfallBankTransactionResult.WagonUnavailable
-                    : DaggerfallBankTransactionResult.WagonTransferPartiallyApplied;
-            }
+            wagon.TransferFromWagon(selected, context, playerView.StoreRevision);
+            return DaggerfallBankTransactionResult.Applied;
         }
-
-        return DaggerfallBankTransactionResult.Applied;
-    }
-
-    private InventoryStackId NewPlayerStackId(long wagonId, ulong inventoryRevision, ISet<string> reserved)
-    {
-        HashSet<string> occupied = _inventory.Read().Stacks.Select(stack => stack.Id.Value).ToHashSet(StringComparer.Ordinal);
-        for (int suffix = 0; ; suffix++)
+        catch (Exception error) when (error is MechanicsException or InvalidOperationException or ArgumentException)
         {
-            InventoryStackId candidate = InventoryStackId.Parse($"daggerfall.bank.wagon.{wagonId}.{inventoryRevision}.{suffix}");
-            if (!occupied.Contains(candidate.Value) && !reserved.Contains(candidate.Value)
-                && !_instances.ContainsStack(DaggerfallItemOwner.Player, candidate))
-            {
-                reserved.Add(candidate.Value);
-                return candidate;
-            }
+            return DaggerfallBankTransactionResult.WagonUnavailable;
         }
     }
 

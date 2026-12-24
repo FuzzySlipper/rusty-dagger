@@ -59,7 +59,7 @@ internal sealed class GuildMakerFixture : IDisposable
         Equipment = new(pack, worn, Entities, items, slots);
         Containers = new(world, Entities, items);
         ItemContainers = new(world, Entities, items, Instances);
-        Wagon = new(Containers, Instances, Definitions, player, new DurableIdentityAllocator(DurableIdentityKind.Container, 1),
+        Wagon = new(ItemContainers, Definitions, player, new DurableIdentityAllocator(DurableIdentityKind.Container, 1),
             DaggerfallTuning.Defaults.Transport, QuestItemDropsFake.Exits(Instances));
 
         DaggerfallActorDefinition actor = Definitions.RequireActor(new DaggerfallActorId("player"));
@@ -78,7 +78,7 @@ internal sealed class GuildMakerFixture : IDisposable
     internal DaggerfallItemMaker ItemMaker() => new(Definitions, Npcs, GuildServices, Services, Inventory, Instances, Enchanting,
         new DaggerfallSoulGems(Inventory, Instances, Definitions.Magic, UniqueItems), UniqueItems, () => Calendar);
 
-    internal DaggerfallPotionMaking PotionMaker() => new(Definitions, Npcs, GuildServices, Inventory, Containers, Wagon, Instances,
+    internal DaggerfallPotionMaking PotionMaker() => new(Definitions, Npcs, GuildServices, Inventory, ItemContainers, Wagon, Instances,
         _random, () => Calendar);
 
     internal DaggerfallSpellSales SpellSales(Func<string, int?> castingCost) => new(Definitions, Npcs, GuildServices, Services,
@@ -166,9 +166,7 @@ internal sealed class GuildMakerFixture : IDisposable
         string key = $"ingredient.{owner.Scope}.{template}";
         DaggerfallCreatedItem item = new DaggerfallItemFactory(Definitions, _random)
             .Create(new(definition.Groups[0], key, owner, Quantity: 1, TemplateIndex: template));
-        InventoryStackId stack = InventoryStackId.Parse(key);
-        Containers.Seed(inWagon ? Wagon.Current!.Owner : Inventory.Component.Owner, [new(item.Item, 1, Stack: stack)]);
-        Instances.RegisterStack(owner, stack, item.Metadata);
+        ItemContainers.Add(inWagon ? Wagon.Current!.Owner : Inventory.Component.Owner, [new(item.Metadata, InventoryStackId.Parse(key), 1)]);
     }
 
     public void Dispose() => Entities.Dispose();

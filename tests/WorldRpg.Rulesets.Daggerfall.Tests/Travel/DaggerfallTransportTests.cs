@@ -192,17 +192,17 @@ public sealed class DaggerfallTransportTests
         InventoryStackId gold = fixture.AddGold(40, 10);
         DaggerfallWagonStorage wagon = fixture.CreateWagonStorage();
 
-        InventoryContainerTransferReceipt toWagon = wagon.TransferToWagon(
+        wagon.TransferToWagon(
             new(new InventoryItemId("gold-piece"), 4, Stack: gold), new(), fixture.Store.Revision);
 
         Assert.Equal(6UL, fixture.ReadPlayer().Stacks.Single(stack => stack.Id == gold).Quantity);
         Assert.Equal(4UL, Assert.Single(wagon.Read()!.Stacks).Quantity);
         Assert.Equal(DaggerfallItemOwner.Wagon(100), fixture.Instances.RequireStack(DaggerfallItemOwner.Wagon(100),
-            toWagon.Stacks.Single().DestinationStack).Owner);
+            Assert.Single(wagon.Read()!.Stacks).Id).Owner);
         Assert.Equal(100, wagon.Id);
 
         InventoryStackId wagonStack = Assert.Single(wagon.Read()!.Stacks).Id;
-        _ = wagon.TransferFromWagon(new(new InventoryItemId("gold-piece"), 4, Stack: wagonStack), new(), fixture.Store.Revision);
+        wagon.TransferFromWagon([new(new InventoryItemId("gold-piece"), 4, Stack: wagonStack)], new(), fixture.Store.Revision);
 
         Assert.Equal(10UL, fixture.ReadPlayer().Stacks.Single(stack => stack.Id == gold).Quantity);
         Assert.Empty(wagon.Read()!.Stacks);
@@ -226,6 +226,26 @@ public sealed class DaggerfallTransportTests
     }
 
     [Fact]
+    public void A_stack_that_no_longer_matches_goes_into_the_wagon_beside_the_one_it_left()
+    {
+        using Fixture fixture = new();
+        fixture.AddCart(30);
+        InventoryStackId gold = fixture.AddGold(40, 10);
+        DaggerfallWagonStorage wagon = fixture.CreateWagonStorage();
+        wagon.TransferToWagon(new(new InventoryItemId("gold-piece"), 4, Stack: gold), new(), fixture.Store.Revision);
+        wagon.TransferToWagon(new(new InventoryItemId("gold-piece"), 1, Stack: gold), new(), fixture.Store.Revision);
+        Assert.Equal(5UL, Assert.Single(wagon.Read()!.Stacks).Quantity);
+
+        fixture.Instances.ReplaceStack(DaggerfallItemOwner.Player, gold, fixture.Instances.RequireStack(DaggerfallItemOwner.Player, gold) with { Stolen = true });
+        wagon.TransferToWagon(new(new InventoryItemId("gold-piece"), 2, Stack: gold), new(), fixture.Store.Revision);
+        wagon.TransferToWagon(new(new InventoryItemId("gold-piece"), 3, Stack: gold), new(), fixture.Store.Revision);
+
+        Assert.Equal([(false, 5UL), (true, 5UL)], wagon.Read()!.Stacks
+            .Select(stack => (fixture.Instances.RequireStack(DaggerfallItemOwner.Wagon(100), stack.Id).Stolen, stack.Quantity)).Order());
+        Assert.Empty(fixture.ReadPlayer().Stacks);
+    }
+
+    [Fact]
     public void Wagon_capacity_and_save_restore_preserve_contents()
     {
         using Fixture fixture = new();
@@ -239,7 +259,7 @@ public sealed class DaggerfallTransportTests
 
         fixture.DestroyStack(gold);
         InventoryStackId retained = fixture.AddGold(42, 40);
-        _ = wagon.TransferToWagon(new(new InventoryItemId("gold-piece"), 40, Stack: retained), new(), fixture.Store.Revision);
+        wagon.TransferToWagon(new(new InventoryItemId("gold-piece"), 40, Stack: retained), new(), fixture.Store.Revision);
         DaggerfallWagonSave saved = wagon.Capture()!;
         DurableIdentityState identities = fixture.Identities.CaptureState();
 
@@ -247,10 +267,10 @@ public sealed class DaggerfallTransportTests
         DaggerfallWagonStorage restored = restoredFixture.CreateWagonStorage();
         restored.Restore(saved);
 
-        Assert.Equal(100, restored.Id);
+        Assert.Equal(saved.Id, restored.Id);
         Assert.Equal(40UL, Assert.Single(restored.Read()!.Stacks).Quantity);
-        Assert.Equal(DaggerfallItemOwner.Wagon(100), restoredFixture.Instances.RequireStack(
-            DaggerfallItemOwner.Wagon(100), Assert.Single(restored.Read()!.Stacks).Id).Owner);
+        Assert.Equal(DaggerfallItemOwner.Wagon(saved.Id), restoredFixture.Instances.RequireStack(
+            DaggerfallItemOwner.Wagon(saved.Id), Assert.Single(restored.Read()!.Stacks).Id).Owner);
     }
 
     [Fact]
@@ -263,7 +283,7 @@ public sealed class DaggerfallTransportTests
         Rusty.Engine.Mechanics.UniqueInventoryItem playerItem = fixture.ReadPlayer().UniqueItems.Single(item => item.Definition.Value == "iron-dagger");
 
         Assert.NotEqual(51UL, playerItem.Entity.Value);
-        _ = wagon.TransferToWagon(new(new InventoryItemId("iron-dagger"), 1, UniqueEntityId: playerItem.Entity.Value),
+        wagon.TransferToWagon(new(new InventoryItemId("iron-dagger"), 1, UniqueEntityId: playerItem.Entity.Value),
             new(), fixture.Store.Revision);
 
         Assert.Equal(DaggerfallItemOwner.Wagon(100), fixture.Instances.RequireUnique(51).Owner);
@@ -279,7 +299,7 @@ public sealed class DaggerfallTransportTests
         Assert.Equal(DaggerfallItemOwner.Wagon(100), reloadedFixture.Instances.RequireUnique(51).Owner);
 
         Rusty.Engine.Mechanics.UniqueInventoryItem wagonItem = Assert.Single(wagon.Read()!.UniqueItems);
-        _ = wagon.TransferFromWagon(new(new InventoryItemId("iron-dagger"), 1, UniqueEntityId: wagonItem.Entity.Value),
+        wagon.TransferFromWagon([new(new InventoryItemId("iron-dagger"), 1, UniqueEntityId: wagonItem.Entity.Value)],
             new(), fixture.Store.Revision);
         Assert.Equal(DaggerfallItemOwner.Player, fixture.Instances.RequireUnique(51).Owner);
     }
@@ -306,7 +326,7 @@ public sealed class DaggerfallTransportTests
         internal readonly EntityDirectory Entities = new();
         internal readonly InventoryStore Store = new();
         internal readonly EntityId Player;
-        internal readonly MechanicsInventoryContainerCoordinator Containers;
+        internal readonly DaggerfallContainers Containers;
         internal readonly MechanicsInventoryCoordinator Inventory;
         internal readonly DaggerfallItemInstances Instances = new();
         internal readonly DurableIdentityAllocator Identities;
@@ -322,7 +342,7 @@ public sealed class DaggerfallTransportTests
             InventoryComponent component = new(Store, Player);
             Entities.Store.Add(Player, component);
             Inventory = new(component, Entities, _items);
-            Containers = new(Store, Entities, _items);
+            Containers = new(Store, Entities, _items, Instances);
             Identities = restoredIdentities is null
                 ? new DurableIdentityAllocator(DurableIdentityKind.Container, 100)
                 : DurableIdentityAllocator.Restore(restoredIdentities);
@@ -347,12 +367,12 @@ public sealed class DaggerfallTransportTests
 
         internal void DestroyStack(InventoryStackId stack) => Store.Consume(Player, stack, Store.Read(Player).Stacks.Single(value => value.Id == stack).Quantity);
 
-        internal DaggerfallWagonStorage CreateWagonStorage() => new(Containers, Instances, Definitions, Player, Identities, DaggerfallTuning.Defaults.Transport, QuestItemDropsFake.Exits(Instances));
+        internal DaggerfallWagonStorage CreateWagonStorage() => new(Containers, Definitions, Player, Identities, DaggerfallTuning.Defaults.Transport, QuestItemDropsFake.Exits(Instances));
 
         private void AddUniqueItem(ulong id, string definition)
         {
-            Containers.Seed(Player, [new InventoryContainerSeed(new InventoryItemId(definition), UniqueItem: new DurableIdentityReference(DurableIdentityKind.Item, id))]);
-            Instances.RegisterDefaultUnique(id, Definitions.RequireItem(new DaggerfallItemId(definition)), DaggerfallItemOwner.Player);
+            Containers.Add(Player, [new(DaggerfallItemInstanceMetadata.Default(Definitions.RequireItem(new DaggerfallItemId(definition)), DaggerfallItemOwner.Player),
+                new DurableIdentityReference(DurableIdentityKind.Item, id))]);
         }
 
         public void Dispose() => Entities.Dispose();

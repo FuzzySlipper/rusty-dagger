@@ -172,6 +172,34 @@ public sealed class DaggerfallRegionalBankTests
     }
 
     [Fact]
+    public void A_deposit_the_wagon_cannot_cover_whole_moves_no_gold_at_all()
+    {
+        using Fixture fixture = new();
+        fixture.AddCart();
+        fixture.GrantGold(50);
+        DaggerfallCurrencyService currency = fixture.Currency();
+        DaggerfallRegionalBankState bank = fixture.Bank(currency);
+        DaggerfallWagonStorage wagon = fixture.CreateWagon();
+        InventoryStackId first = InventoryStackId.Parse("wagon.gold.first"), second = InventoryStackId.Parse("wagon.gold.second");
+        fixture.SeedWagonGold(wagon, first, 30);
+        fixture.SeedWagonGold(wagon, second, 40);
+
+        Assert.Equal(DaggerfallBankTransactionResult.WagonUnavailable, bank.DepositGold(5, 121, wagon, new DaggerfallTransportAccessContext()).Result);
+        AssertUntouched();
+        // The first stack could go, but not one more than the second holds.
+        Assert.Throws<InvalidOperationException>(() => wagon.TransferFromWagon(
+            [new(new("gold-piece"), 30, Stack: first), new(new("gold-piece"), 41, Stack: second)], new(), fixture.Inventory.Read().StoreRevision));
+        AssertUntouched();
+
+        void AssertUntouched()
+        {
+            Assert.Equal(50UL, currency.Read().Gold);
+            Assert.Equal([30UL, 40UL], wagon.Read()!.Stacks.OrderBy(stack => stack.Id.Value, StringComparer.Ordinal).Select(stack => stack.Quantity));
+            Assert.Equal(0UL, bank.BalanceForRegion(5));
+        }
+    }
+
+    [Fact]
     public void Account_limit_and_malformed_or_mismatched_restores_refuse_before_currency_changes()
     {
         using Fixture fixture = new();
@@ -347,7 +375,7 @@ public sealed class DaggerfallRegionalBankTests
         private readonly DaggerfallDefinitions _definitions;
 
         internal MechanicsInventoryCoordinator Inventory { get; }
-        internal MechanicsInventoryContainerCoordinator Containers { get; }
+        internal DaggerfallContainers Containers { get; }
         internal EntityId Player { get; }
         internal DaggerfallItemInstances Instances { get; } = new();
         internal DaggerfallUniqueItemAllocator Unique => _unique;
@@ -363,7 +391,7 @@ public sealed class DaggerfallRegionalBankTests
             InventoryComponent component = new(_store, Player);
             _entities.Store.Add(Player, component);
             Inventory = new(component, _entities, items);
-            Containers = new(_store, _entities, items);
+            Containers = new(_store, _entities, items, Instances);
             _stats.AddStat(StatId.Parse(DaggerfallMechanicsIds.Strength.Value), new Stat(700_000_000, 0, 700_000_000,
                 quantum: 1, rounding: MidpointRounding.ToZero, integerRounding: MidpointRounding.ToZero));
             _encumbrance = new(Inventory, _stats);
@@ -380,7 +408,7 @@ public sealed class DaggerfallRegionalBankTests
 
         internal DaggerfallWagonStorage CreateWagon()
         {
-            DaggerfallWagonStorage wagon = new(Containers, Instances, _definitions, Player, _containerIdentities, DaggerfallTuning.Defaults.Transport, QuestItemDropsFake.Exits(Instances));
+            DaggerfallWagonStorage wagon = new(Containers, _definitions, Player, _containerIdentities, DaggerfallTuning.Defaults.Transport, QuestItemDropsFake.Exits(Instances));
             _ = wagon.EnsureCreated();
             return wagon;
         }
@@ -396,10 +424,8 @@ public sealed class DaggerfallRegionalBankTests
         internal void SeedWagonGold(DaggerfallWagonStorage wagon, InventoryStackId stack, ulong quantity)
         {
             DaggerfallWagon owner = wagon.Current ?? throw new InvalidOperationException("Test wagon was not created.");
-            Containers.Seed(owner.Owner, [new InventoryContainerSeed(new InventoryItemId("gold-piece"), quantity, Stack: stack)]);
             DaggerfallItemDefinition gold = _definitions.RequireItem(new DaggerfallItemId("gold-piece"));
-            Instances.RegisterStack(DaggerfallItemOwner.Wagon(owner.Id), stack,
-                DaggerfallItemInstanceMetadata.Default(gold, DaggerfallItemOwner.Wagon(owner.Id)));
+            Containers.Add(owner.Owner, [new(DaggerfallItemInstanceMetadata.Default(gold, DaggerfallItemOwner.Wagon(owner.Id)), stack, quantity)]);
         }
 
         internal DaggerfallBankAccountSave[] Accounts(params (int Region, ulong Gold)[] populated)
