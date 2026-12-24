@@ -70,14 +70,22 @@ internal sealed class DaggerfallContainers(InventoryStore store, EntityDirectory
     /// <summary>What Daggerfall knows about a stack, under the durable owner its container stands for.</summary>
     private sealed class StackDetails(EntityDirectory entities, DaggerfallItemInstances instances) : IItemDetails
     {
-        public bool CanJoin(StackPlace moving, StackPlace onto) =>
-            instances.RequireStack(Owner(moving), moving.Stack).IsStackCompatibleWith(instances.RequireStack(Owner(onto), onto.Stack));
+        public bool CanJoin(DetailsSource moving, DetailsSource onto) => Of(moving).IsStackCompatibleWith(Of(onto));
 
-        public void Carry(IReadOnlyList<(StackPlace From, StackPlace To)> made, IReadOnlyCollection<StackPlace> gone) => instances.Carry(
-            [.. made.Select(stack => ((Owner(stack.From), stack.From.Stack), (Owner(stack.To), stack.To.Stack)))],
-            [.. gone.Select(stack => (Owner(stack), stack.Stack))]);
+        public void Carry(IReadOnlyList<(DetailsSource From, StackPlace To)> made, IReadOnlyCollection<StackPlace> gone) => instances.Carry(
+            [.. made.Select(stack => (Held(Existing(stack.From)), Held(stack.To)))], [.. gone.Select(Held)]);
 
-        private DaggerfallItemOwner Owner(StackPlace stack) => DaggerfallItemOwnership.Of(entities, stack.Owner);
+        private DaggerfallItemInstanceMetadata Of(DetailsSource source)
+        {
+            (DaggerfallItemOwner owner, InventoryStackId stack) = Held(Existing(source));
+            return instances.RequireStack(owner, stack);
+        }
+
+        private (DaggerfallItemOwner Owner, InventoryStackId Stack) Held(StackPlace stack) => (DaggerfallItemOwnership.Of(entities, stack.Owner), stack.Stack);
+
+        /// <summary>The stack the details come from. New items never come this way: <see cref="DaggerfallContainerEdit.Add"/> puts them in.</summary>
+        private static StackPlace Existing(DetailsSource source) =>
+            source.Stack ?? throw new InvalidOperationException("New items go in through DaggerfallContainerEdit.Add, which registers their details.");
     }
 }
 
@@ -159,14 +167,21 @@ internal sealed class DaggerfallContainerEdit(ContainerEdit edit, InventoryStore
     }
 
     /// <summary>Uses up some of one stack. Refuses the edit when it holds fewer.</summary>
-    internal void UseStack(EntityId holder, InventoryStack stack, ulong quantity) => Use(new OneStack(holder, stack.Id), stack.Definition, quantity);
+    internal void UseStack(EntityId holder, InventoryStack stack, ulong quantity)
+    {
+        DaggerfallContainer from = new(holder);
+        Use(from, () => edit.UseStack(from, stack.Id, quantity));
+    }
 
     /// <summary>Uses up a number of one kind of item, in the order the holder gives them up. Refuses the edit when it has fewer.</summary>
-    internal void Use(Container from, ItemDefinitionId item, ulong quantity)
+    internal void Use(Container from, ItemDefinitionId item, ulong quantity) => Use(from, () => edit.Use(from, item, quantity));
+
+    /// <summary>Uses something up, and notes which stacks ended with it.</summary>
+    private void Use(Container from, Func<bool> use)
     {
         if (Refusal != ContainerStop.None) return;
         InventoryStackId[] before = Stacks(from);
-        if (!edit.Use(from, item, quantity)) return;
+        if (!use()) return;
         DaggerfallItemOwner owner = DaggerfallItemOwnership.Of(entities, from.Owner);
         _ended.AddRange(before.Except(Stacks(from)).Select(stack => (owner, stack)));
     }
@@ -253,12 +268,6 @@ internal sealed class DaggerfallContainerEdit(ContainerEdit edit, InventoryStore
     {
         if (move.Moved > 0) _moves.Add((move, DaggerfallItemOwnership.Of(entities, from.Owner), DaggerfallItemOwnership.Of(entities, to.Owner)));
         return move;
-    }
-
-    /// <summary>A holder that gives up only one of its stacks.</summary>
-    private sealed class OneStack(EntityId owner, InventoryStackId stack) : Container(owner)
-    {
-        public override IEnumerable<InventoryStack> EmptyOrder(InventoryView contents) => contents.Stacks.Where(held => held.Id == stack);
     }
 }
 
