@@ -134,7 +134,7 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
             // Corpses never carry equipment: anything worn stays on the actor's own inventory
             // section, so the corpse save shares the stack/unique contents mapping only.
             (DaggerfallStackSave[] stacks, DaggerfallUniqueSave[] uniques) = corpse.IsRegistered
-                ? CaptureContents(State.Containers.Read(corpse.Owner), DaggerfallItemOwner.Corpse(corpse.ActorId))
+                ? CaptureContents(State.ItemContainers.Read(corpse.Owner), DaggerfallItemOwner.Corpse(corpse.ActorId))
                 : ([], []);
             return new DaggerfallCorpseSave(
                 corpse.ActorId,
@@ -1073,7 +1073,7 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
         return _corpseLoot.Corpses.Values.Where(corpse => selected.Contains(corpse.ActorId)).OrderBy(corpse => corpse.ActorId).Select(corpse =>
         {
             (DaggerfallStackSave[] stacks, DaggerfallUniqueSave[] uniques) = corpse.IsRegistered
-                ? CaptureContents(State.Containers.Read(corpse.Owner), DaggerfallItemOwner.Corpse(corpse.ActorId))
+                ? CaptureContents(State.ItemContainers.Read(corpse.Owner), DaggerfallItemOwner.Corpse(corpse.ActorId))
                 : ([], []);
             // A body leaving with its area rests as a body container: coming back shows the container, not the character (#11351).
             return new DaggerfallCorpseSave(corpse.ActorId, corpse.ContainerIdentity.Value, corpse.OriginatingSequence,

@@ -28,13 +28,14 @@ public sealed class DaggerfallLootPopulationTests
 
         DaggerfallLootPopulationResult generated = population.Generate(request);
 
-        Assert.NotEmpty(generated.Seeds);
+        Assert.NotEmpty(generated.Items);
         Assert.True(probe.Draws > 0);
         DaggerfallLootResult loot = Assert.IsType<DaggerfallLootResult>(generated.Loot);
         Assert.Contains(loot.Drops, drop => drop.SourceCategory == "books");
         Assert.Contains(loot.Drops, drop => drop.SourceCategory == "magic");
-        Assert.Contains(generated.Generated, seed => seed.Seed.Stack is not null && seed.Metadata is null); // gold keeps the canonical default metadata path.
-        Assert.Contains(generated.Generated, seed => seed.Seed.Stack is not null && seed.Metadata is not null);
+        Assert.All(generated.Items, item => Assert.True(item.Stack is null != item.Unique is null));
+        Assert.Contains(generated.Items, item => item.Stack is not null && item.Metadata.ItemId == "gold-piece");
+        Assert.Contains(generated.Items, item => item.Unique is not null && item.Metadata.HasEnchantment);
     }
 
     [Fact]
@@ -55,12 +56,12 @@ public sealed class DaggerfallLootPopulationTests
 
         DaggerfallLootPopulationResult generated = population.Generate(Request("L") with { DungeonType = 12 });
 
-        GeneratedLootSeed map = generated.Generated.Last(seed => seed.Seed.Item.Value == "template-287");
-        GeneratedLootSeed potion = generated.Generated.Last(seed => seed.Seed.Item.Value == "template-83");
-        GeneratedLootSeed recipe = generated.Generated.Last(seed => seed.Seed.Item.Value == "template-278");
-        Assert.Null(map.Metadata?.PotionRecipeKey);
-        Assert.Equal(221871, potion.Metadata?.PotionRecipeKey);
-        Assert.Equal(221871, recipe.Metadata?.PotionRecipeKey);
+        DaggerfallNewItem map = generated.Items.Last(item => item.Metadata.ItemId == "template-287");
+        DaggerfallNewItem potion = generated.Items.Last(item => item.Metadata.ItemId == "template-83");
+        DaggerfallNewItem recipe = generated.Items.Last(item => item.Metadata.ItemId == "template-278");
+        Assert.Null(map.Metadata.PotionRecipeKey);
+        Assert.Equal(221871, potion.Metadata.PotionRecipeKey);
+        Assert.Equal(221871, recipe.Metadata.PotionRecipeKey);
     }
 
     [Fact]
@@ -83,11 +84,11 @@ public sealed class DaggerfallLootPopulationTests
         Assert.Equal([1, 3, 2], generated.EnemyExtras.Select(extra => extra.Chance));
         Assert.All(generated.EnemyExtras, extra => Assert.True(extra.Success));
         // The chances follow the table's drops, in the donor's map, potion, recipe order.
-        Assert.Equal(["template-287", "template-83", "template-278"], generated.Generated.TakeLast(3).Select(seed => seed.Seed.Item.Value));
-        GeneratedLootSeed potion = generated.Generated.Single(seed => seed.Seed.Item.Value == "template-83");
-        GeneratedLootSeed recipe = generated.Generated.Single(seed => seed.Seed.Item.Value == "template-278");
-        Assert.Equal(5017404, potion.Metadata?.PotionRecipeKey);
-        Assert.Equal(2031019196, recipe.Metadata?.PotionRecipeKey);
+        Assert.Equal(["template-287", "template-83", "template-278"], generated.Items.TakeLast(3).Select(item => item.Metadata.ItemId));
+        DaggerfallNewItem potion = generated.Items.Single(item => item.Metadata.ItemId == "template-83");
+        DaggerfallNewItem recipe = generated.Items.Single(item => item.Metadata.ItemId == "template-278");
+        Assert.Equal(5017404, potion.Metadata.PotionRecipeKey);
+        Assert.Equal(2031019196, recipe.Metadata.PotionRecipeKey);
 
         // A roll at the chance misses: Dice100.SuccessRoll is a 0-99 roll strictly below it.
         rolls.Values["corpse.loot.enemy.map"] = 1;
@@ -95,7 +96,7 @@ public sealed class DaggerfallLootPopulationTests
         rolls.Values["corpse.loot.enemy.potion-recipe"] = 2;
         DaggerfallLootPopulationResult missed = population.Generate(CorpseRequest("T", mapChance: 1));
         Assert.All(missed.EnemyExtras, extra => Assert.False(extra.Success));
-        Assert.DoesNotContain(missed.Generated, seed => seed.Seed.Item.Value is "template-287" or "template-83" or "template-278");
+        Assert.DoesNotContain(missed.Items, item => item.Metadata.ItemId is "template-287" or "template-83" or "template-278");
     }
 
     [Fact]
@@ -111,12 +112,12 @@ public sealed class DaggerfallLootPopulationTests
         Assert.Null(generated.Loot);
         DaggerfallLootExtraRoll map = Assert.Single(generated.EnemyExtras);
         Assert.Equal(("map", 2, true), (map.Kind, map.Chance, map.Success));
-        Assert.Equal("template-287", Assert.Single(generated.Generated).Seed.Item.Value);
+        Assert.Equal("template-287", Assert.Single(generated.Items).Metadata.ItemId);
         // The empty key gates the potion and recipe chances away entirely: neither is drawn.
         Assert.Equal(["corpse.loot.enemy.map"], rolls.Drawn);
 
         // A keyless enemy with no map chance generates nothing at all.
-        Assert.Empty(population.Generate(CorpseRequest(null, mapChance: 0)).Generated);
+        Assert.Empty(population.Generate(CorpseRequest(null, mapChance: 0)).Items);
     }
 
     [Fact]

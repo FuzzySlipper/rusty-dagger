@@ -27,7 +27,6 @@ using WorldRpg.Kit.Ai;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Kit.Facts;
 using WorldRpg.Kit.Inventory;
-using WorldRpg.Kit.Loot;
 using WorldRpg.Kit.Presentation;
 using WorldRpg.Kit.Progression;
 using WorldRpg.Kit.World;

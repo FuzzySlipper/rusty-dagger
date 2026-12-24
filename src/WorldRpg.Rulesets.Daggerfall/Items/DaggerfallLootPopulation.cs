@@ -8,10 +8,10 @@ using WorldRpg.Rulesets.Daggerfall.Policies;
 namespace WorldRpg.Rulesets.Daggerfall.Modules.Loot;
 
 /// <summary>
-/// Ruleset-owned conversion from a selected Daggerfall loot table to Engine
-/// inventory seeds. Container components and Engine inventory contents remain
-/// the one authority for whether a source was already populated or emptied;
-/// this class only shares Daggerfall selection and item-instance construction.
+/// Ruleset-owned conversion from a selected Daggerfall loot table to new items.
+/// Container components and Engine inventory contents remain the one authority
+/// for whether a source was already populated or emptied; this class only shares
+/// Daggerfall selection and item-instance construction.
 /// </summary>
 internal sealed class DaggerfallLootPopulation
 {
@@ -29,7 +29,7 @@ internal sealed class DaggerfallLootPopulation
     }
 
     /// <summary>
-    /// Produces seeds for a source the caller has established as new. The caller
+    /// Produces the items of a source the caller has established as new. The caller
     /// must use its existing durable container/component lifecycle to make this
     /// result live exactly once; reopening and restore read that Engine owner
     /// instead of calling this method again.
@@ -54,48 +54,26 @@ internal sealed class DaggerfallLootPopulation
         DaggerfallEnemyLootExtrasResult? enemy = request.EnemyMapChance is int mapChance
             ? DaggerfallLootPolicy.GenerateEnemyExtras(_catalog.Magic, mapChance, request.TableKey is not null, draw)
             : null;
-        List<GeneratedLootSeed> seeds = [];
+        List<DaggerfallNewItem> items = [];
         IEnumerable<DaggerfallLootDrop> drops = (loot?.Drops ?? []).Concat(enemy?.Drops ?? []);
         foreach ((DaggerfallLootDrop drop, int ordinal) in drops.Select((drop, ordinal) => (drop, ordinal)))
-            AddSeed(request, drop, ordinal, seeds);
+            items.Add(Item(request, drop, ordinal));
 
-        return new(request.Id, request.Owner, dungeon?.TableKey ?? request.TableKey, loot, enemy?.Extras ?? [], seeds);
+        return new(request.Id, request.Owner, dungeon?.TableKey ?? request.TableKey, loot, enemy?.Extras ?? [], items);
     }
 
-    /// <summary>Registers the product meaning of seeds after their source created the Engine container.</summary>
-    internal void RegisterGeneratedMetadata(DaggerfallLootPopulationResult result, DaggerfallItemInstances instances)
-    {
-        ArgumentNullException.ThrowIfNull(result);
-        ArgumentNullException.ThrowIfNull(instances);
-        foreach (GeneratedLootSeed generated in result.Generated)
-        {
-            InventoryContainerSeed seed = generated.Seed;
-            DaggerfallItemDefinition definition = _catalog.RequireItem(new DaggerfallItemId(seed.Item.Value));
-            if (seed.Stack is InventoryStackId stack)
-            {
-                if (generated.Metadata is { } metadata) instances.RegisterStack(result.Owner, stack, metadata);
-                else instances.RegisterDefaultStack(result.Owner, new InventoryStack(stack, ItemDefinitionId.Parse(seed.Item.Value), seed.Quantity), definition);
-            }
-            else if (seed.UniqueItem is DurableIdentityReference unique)
-            {
-                if (generated.Metadata is { } metadata) instances.RegisterUnique(unique.Value, metadata);
-                else instances.RegisterDefaultUnique(unique.Value, definition, result.Owner);
-            }
-        }
-    }
-
-    private void AddSeed(DaggerfallLootPopulationRequest request, DaggerfallLootDrop drop, int ordinal, List<GeneratedLootSeed> seeds)
+    private DaggerfallNewItem Item(DaggerfallLootPopulationRequest request, DaggerfallLootDrop drop, int ordinal)
     {
         if (_catalog.Magic.MagicItems.ContainsKey(drop.ItemId))
         {
             DaggerfallCreatedItem createdMagic = _items.Create(new DaggerfallItemCreateRequest(
                 "Magic", $"loot.{request.Id.Scope}.{request.Id.Value}.{request.Sequence}.{ordinal}.magic", request.Owner,
                 Level: request.PlayerLevel, Race: request.Race, Gender: request.Gender, MagicItemKey: drop.ItemId));
-            seeds.Add(new GeneratedLootSeed(new InventoryContainerSeed(createdMagic.Item, UniqueItem: _uniqueItems.AllocateReference()), createdMagic.Metadata));
-            return;
+            return new(createdMagic.Metadata, _uniqueItems.AllocateReference());
         }
 
         DaggerfallItemDefinition item = _catalog.RequireItem(new DaggerfallItemId(drop.ItemId));
+        InventoryStackId stack = DaggerfallInventoryStackIds.ForLoot((long)request.Id.Value, request.Sequence, ordinal);
         if (item.Template is DaggerfallItemTemplateDefinition template)
         {
             bool appearance = DaggerfallItemFactory.TakesAppearance(template);
@@ -104,23 +82,11 @@ internal sealed class DaggerfallLootPopulation
                 TemplateIndex: template.Index, Level: request.PlayerLevel,
                 Race: appearance ? request.Race : null, Gender: appearance ? request.Gender : null,
                 PotionRecipeKey: drop.PotionRecipeKey));
-            if (created.Stackable)
-            {
-                InventoryStackId stack = DaggerfallInventoryStackIds.ForLoot((long)request.Id.Value, request.Sequence, ordinal);
-                seeds.Add(new GeneratedLootSeed(new InventoryContainerSeed(created.Item, created.Quantity, Stack: stack), created.Metadata));
-            }
-            else
-                seeds.Add(new GeneratedLootSeed(new InventoryContainerSeed(created.Item, UniqueItem: _uniqueItems.AllocateReference()), created.Metadata));
-            return;
+            return created.Stackable ? new(created.Metadata, stack, created.Quantity) : new(created.Metadata, _uniqueItems.AllocateReference());
         }
 
-        if (item.IsFungible)
-        {
-            seeds.Add(new GeneratedLootSeed(new InventoryContainerSeed(new InventoryItemId(drop.ItemId), checked((ulong)drop.Quantity),
-                Stack: DaggerfallInventoryStackIds.ForLoot((long)request.Id.Value, request.Sequence, ordinal)), null));
-            return;
-        }
-        seeds.Add(new GeneratedLootSeed(new InventoryContainerSeed(new InventoryItemId(drop.ItemId), UniqueItem: _uniqueItems.AllocateReference()), null));
+        DaggerfallItemInstanceMetadata authored = DaggerfallItemInstanceMetadata.Default(item, request.Owner);
+        return item.IsFungible ? new(authored, stack, checked((ulong)drop.Quantity)) : new(authored, _uniqueItems.AllocateReference());
     }
 }
 
@@ -171,7 +137,7 @@ internal sealed record DaggerfallLootPopulationRequest(
 }
 
 /// <summary>
-/// One source's retained inventory seeds, the table receipt that selected them (none for a keyless
+/// One source's new items, the table receipt that selected them (none for a keyless
 /// enemy) and any enemy map/potion/recipe rolls.
 /// </summary>
 internal sealed record DaggerfallLootPopulationResult(
@@ -180,7 +146,4 @@ internal sealed record DaggerfallLootPopulationResult(
     string? TableKey,
     DaggerfallLootResult? Loot,
     IReadOnlyList<DaggerfallLootExtraRoll> EnemyExtras,
-    IReadOnlyList<GeneratedLootSeed> Generated)
-{
-    internal IReadOnlyList<InventoryContainerSeed> Seeds => Generated.Select(value => value.Seed).ToArray();
-}
+    IReadOnlyList<DaggerfallNewItem> Items);

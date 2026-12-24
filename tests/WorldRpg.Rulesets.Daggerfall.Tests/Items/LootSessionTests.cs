@@ -94,10 +94,10 @@ public sealed class LootSessionTests
         using ActorsState actors = ActorsWithNpc(HoldActor(1), DefeatedMechanics(), new WorldPoint(0f, 0f, 1f));
         InventoryStore world = new();
         EntityId playerOwner = actors.Player.Actor.Entity;
-        MechanicsInventoryContainerCoordinator containers = new(world, actors.Entities, items);
-        containers.RegisterOwner(playerOwner);
-        using SpatialMovementSystem movement = new(spatial.Service, content, null, DaggerfallTuning.Defaults.Spatial);
         DaggerfallItemInstances itemInstances = new();
+        DaggerfallContainers containers = new(world, actors.Entities, items, itemInstances);
+        containers.Register(playerOwner);
+        using SpatialMovementSystem movement = new(spatial.Service, content, null, DaggerfallTuning.Defaults.Spatial);
         DaggerfallCorpseLootModule loot = new(
             perception.Service, movement, containers, itemInstances, playerOwner, actors,
             new Dictionary<long, DaggerfallActorDefinition> { [HoldActor(1)] = definitions.RequireActor(new DaggerfallActorId("thief")) },
@@ -132,9 +132,8 @@ public sealed class LootSessionTests
         // An ordinary generated corpse can hold mixed contents. Ensure the selected stack
         // has several units so this exercise distinguishes taking one from taking all.
         InventoryStackId testStack = InventoryStackId.Parse("test.loot.2882");
-        containers.Seed(loot.Corpses[HoldActor(1)].Owner, [new InventoryContainerSeed(new InventoryItemId("gold-piece"), 5, Stack: testStack)]);
-        itemInstances.RegisterDefaultStack(DaggerfallItemOwner.Corpse(HoldActor(1)),
-            containers.Read(loot.Corpses[HoldActor(1)].Owner).Stacks.Single(stack => stack.Id == testStack), definitions.Items[new DaggerfallItemId("gold-piece")]);
+        containers.Add(loot.Corpses[HoldActor(1)].Owner, [new(DaggerfallItemInstanceMetadata.Default(
+            definitions.Items[new DaggerfallItemId("gold-piece")], DaggerfallItemOwner.Corpse(HoldActor(1))), testStack, 5)]);
         ulong beforeOpen = world.Revision;
         Assert.Null(panel.Open(player, ForwardLook()));
         LootPresentation opened = Assert.IsType<LootPresentation>(panel.Read());
@@ -200,11 +199,12 @@ public sealed class LootSessionTests
         using ActorsState actors = ActorsWithNpc(HoldActor(1), DefeatedMechanics(), new WorldPoint(0f, 0f, 1f));
         InventoryStore world = new();
         EntityId playerOwner = actors.Player.Actor.Entity;
-        MechanicsInventoryContainerCoordinator containers = new(world, actors.Entities, items);
-        containers.RegisterOwner(playerOwner);
+        DaggerfallItemInstances itemInstances = new();
+        DaggerfallContainers containers = new(world, actors.Entities, items, itemInstances);
+        containers.Register(playerOwner);
         using SpatialMovementSystem movement = new(spatial.Service, content, null, DaggerfallTuning.Defaults.Spatial);
         DaggerfallCorpseLootModule loot = new(
-            perception.Service, movement, containers, new DaggerfallItemInstances(), playerOwner, actors,
+            perception.Service, movement, containers, itemInstances, playerOwner, actors,
             new Dictionary<long, DaggerfallActorDefinition> { [HoldActor(1)] = definitions.RequireActor(new DaggerfallActorId("rat")) },
             definitions, RandomMinimum.Create(), new DaggerfallUniqueItemAllocator(1_000), new ProgressionState(), DaggerfallTuning.Defaults.LootInteraction,
             CharacterForLoot(definitions));
@@ -242,13 +242,14 @@ public sealed class LootSessionTests
         using ActorsState actors = ActorsWithNpc(HoldActor(1), DefeatedMechanics(), new WorldPoint(0f, 0f, 1f));
         InventoryStore world = new();
         EntityId playerOwner = actors.Player.Actor.Entity;
-        MechanicsInventoryContainerCoordinator containers = new(world, actors.Entities, items);
-        containers.RegisterOwner(playerOwner);
+        DaggerfallItemInstances itemInstances = new();
+        DaggerfallContainers containers = new(world, actors.Entities, items, itemInstances);
+        containers.Register(playerOwner);
         using SpatialMovementSystem movement = new(spatial.Service, content, null, DaggerfallTuning.Defaults.Spatial);
         // The body fell 6 m from where its actor died (from a flyer's height, or down a stair), far past reach of there.
         WorldPoint lies = new(0f, .3f, 7f);
         DaggerfallCorpseLootModule loot = new(
-            perception.Service, movement, containers, new DaggerfallItemInstances(), playerOwner, actors,
+            perception.Service, movement, containers, itemInstances, playerOwner, actors,
             new Dictionary<long, DaggerfallActorDefinition> { [HoldActor(1)] = definitions.RequireActor(new DaggerfallActorId("thief")) },
             definitions, null, RandomMinimum.Create(), new DaggerfallUniqueItemAllocator(1_000), new ProgressionState(), DaggerfallTuning.Defaults.LootInteraction,
             CharacterForLoot(definitions), lies: actor => actor.DurableId == HoldActor(1) ? lies : actor.Position);
@@ -281,12 +282,12 @@ public sealed class LootSessionTests
             item => new ItemDefinition(ItemDefinitionId.Parse(item.Id.Value), item.IsFungible ? ItemKind.Fungible : ItemKind.Unique, item.MaximumQuantity));
         using ActorsState actors = ActorsWithNpc(HoldActor(1), DefeatedMechanics(), new WorldPoint(0f, 0f, 1f));
         InventoryStore world = new();
-        MechanicsInventoryContainerCoordinator containers = new(world, actors.Entities, items);
-        containers.RegisterOwner(actors.Player.Actor.Entity);
+        DaggerfallItemInstances itemInstances = new();
+        DaggerfallContainers containers = new(world, actors.Entities, items, itemInstances);
+        containers.Register(actors.Player.Actor.Entity);
         using SpatialMovementSystem movement = new(spatial.Service, content, null, DaggerfallTuning.Defaults.Spatial);
         DaggerfallActorDefinition actor = definitions.RequireActor(new DaggerfallActorId(actorId));
         KeyedRandomFake random = KeyedRandomFake.Create(0);
-        DaggerfallItemInstances itemInstances = new();
         DaggerfallCorpseLootModule loot = new(
             PerceptionFake.Create().Service, movement, containers, itemInstances, actors.Player.Actor.Entity, actors,
             new Dictionary<long, DaggerfallActorDefinition> { [HoldActor(1)] = actor },

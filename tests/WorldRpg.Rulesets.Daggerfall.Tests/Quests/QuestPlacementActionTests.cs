@@ -1,8 +1,8 @@
 using WorldRpg.Kit.Inventory;
 using WorldRpg.Kit.World;
 using WorldRpg.Kit.Combat;
-using WorldRpg.Kit.Loot;
 using WorldRpg.Rulesets.Daggerfall.Content;
+using WorldRpg.Rulesets.Daggerfall.Modules.Loot;
 using WorldRpg.Rulesets.Daggerfall.World;
 using Xunit;
 using Rusty.Engine;

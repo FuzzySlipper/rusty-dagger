@@ -13,7 +13,10 @@ public sealed class ArchitectureLawTests
     {
         AssertProjectReferences("Daggerfall.Import", []);
         AssertProjectReferences("WorldRpg.Kit", []);
-        AssertProjectReferences("WorldRpg.Rulesets.Daggerfall", ["WorldRpg.Kit", "WorldRpg.Politics"]);
+        // Rusty Worlds comes as a package; the project is for a build against a local checkout of it, and never without one.
+        AssertProjectReferences("WorldRpg.Rulesets.Daggerfall", ["RustyWorlds.Presentation", "WorldRpg.Kit", "WorldRpg.Politics"]);
+        Assert.Equal("'$(WorldsSource)' != ''", XDocument.Load(ProjectFile("WorldRpg.Rulesets.Daggerfall")).Descendants("ProjectReference")
+            .Single(reference => ((string?)reference.Attribute("Include"))!.Contains("RustyWorlds", StringComparison.Ordinal)).Attribute("Condition")?.Value);
         AssertProjectReferences("WorldRpg.Host", ["WorldRpg.Kit", "WorldRpg.Rulesets.Daggerfall"]);
 
         foreach (string project in ActiveRuntimeProjects()) AssertPackageReference(project, "Rusty.Engine");

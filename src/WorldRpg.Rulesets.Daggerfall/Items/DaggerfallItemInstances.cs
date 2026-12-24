@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Rusty.Engine.Entities;
 using WorldRpg.Kit.World;
 using Rusty.Engine.Mechanics;
+using RustyWorlds.Containers;
 using WorldRpg.Kit.Inventory;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Policies;
@@ -369,6 +370,40 @@ internal sealed class DaggerfallItemInstances
             Transferred?.Invoke(RequireUnique(identity.Value), source, destination);
         }
     }
+
+    /// <summary>
+    /// Gives each new stack the details of the stack it comes from, and forgets the used-up ones, for an edit that is about
+    /// to happen. It tells nobody: <see cref="Moved"/> and <see cref="Ended"/> do, once it has.
+    /// </summary>
+    internal void Carry(IReadOnlyList<((DaggerfallItemOwner Owner, InventoryStackId Stack) From, (DaggerfallItemOwner Owner, InventoryStackId Stack) To)> made,
+        IReadOnlyList<(DaggerfallItemOwner Owner, InventoryStackId Stack)> gone)
+    {
+        if (made.Count == 0 && gone.Count == 0) return;
+        // Read them all first: a stack that is used up may also be where another's details come from.
+        var arriving = made.Select(stack => (stack.To, Metadata: MetadataFor(stack.To.Owner, RequireStack(stack.From.Owner, stack.From.Stack)))).ToArray();
+        foreach (var (owner, stack) in gone) _stacks.Remove((owner, stack.Value));
+        foreach (var ((owner, stack), metadata) in arriving) _stacks[(owner, stack.Value)] = metadata;
+        _revision++;
+    }
+
+    /// <summary>Reports a move that has happened: each stack's to whatever is bound to it, and each unique item takes its new owner.</summary>
+    internal void Moved(ContainerMove move, DaggerfallItemOwner source, DaggerfallItemOwner destination, EntityDirectory entities)
+    {
+        foreach (StackMove stack in move.Stacks)
+        {
+            StackChanged?.Invoke(new(source, stack.From, destination, stack.To, SourceRetired: !ContainsStack(source, stack.From)));
+            Transferred?.Invoke(RequireStack(destination, stack.To), source, destination);
+        }
+        foreach (Rusty.Engine.Mechanics.UniqueInventoryItem item in move.UniqueItems)
+        {
+            ulong identity = entities.IdentityOf(item.Entity).Value;
+            MoveUnique(identity, destination);
+            Transferred?.Invoke(RequireUnique(identity), source, destination);
+        }
+    }
+
+    /// <summary>Reports a stack that ended where it was, whose details are already forgotten.</summary>
+    internal void Ended(DaggerfallItemOwner owner, InventoryStackId stack) => StackChanged?.Invoke(new(owner, stack));
 
     /// <summary>An item a container transfer moved, with the owner it left and the owner it reached.</summary>
     internal event Action<DaggerfallItemInstanceMetadata, DaggerfallItemOwner, DaggerfallItemOwner>? Transferred;

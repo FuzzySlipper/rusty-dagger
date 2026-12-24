@@ -1,8 +1,6 @@
 using Rusty.Engine.Entities;
 using Rusty.Engine.Mechanics;
 using WorldRpg.Kit.Actors;
-using WorldRpg.Kit.Inventory;
-using WorldRpg.Kit.Loot;
 using WorldRpg.Kit.World;
 using WorldRpg.Rulesets.Daggerfall.Content;
 
@@ -14,6 +12,7 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// </summary>
 internal static class DaggerfallItemContainers
 {
+    internal static readonly EntityTypeId Corpse = new("daggerfall.corpse");
     internal static readonly EntityTypeId Ground = new("daggerfall.ground-container");
     internal static readonly EntityTypeId Wagon = new("daggerfall.wagon-container");
     internal static readonly EntityTypeId Property = new("daggerfall.property-container");
@@ -22,11 +21,14 @@ internal static class DaggerfallItemContainers
     internal static readonly EntityTypeId QuestCustody = new("daggerfall.quest-custody");
 }
 
+/// <summary>On a corpse's container: the actor whose body it is, which its items belong to.</summary>
+internal sealed record DaggerfallCorpseOf(long ActorId);
+
 /// <summary>
-/// Who holds an item, both ways: the live inventory a durable owner stands for, and the durable owner a resident
-/// unique item's container stands for. Every Daggerfall container is created with its owner's type and an
-/// identity whose value is the owner's id; a corpse's container is the one its actor's corpse component names,
-/// which <paramref name="corpseContainer"/> reads for a corpse's actor id.
+/// Who holds an item, both ways: the live inventory a durable owner stands for, and the durable owner a container
+/// stands for. Every Daggerfall container is created with its owner's type and an identity whose value is the owner's
+/// id. A corpse's items belong to its actor instead, which its container names in <see cref="DaggerfallCorpseOf"/>;
+/// <paramref name="corpseContainer"/> reads the container for a corpse's actor id.
 /// </summary>
 internal sealed class DaggerfallItemOwnership(ActorsState actors, InventoryStore store, Func<long, EntityId> corpseContainer)
 {
@@ -44,33 +46,29 @@ internal sealed class DaggerfallItemOwnership(ActorsState actors, InventoryStore
     /// Who holds a resident unique item, read from the Engine: the item's container, then the durable owner that
     /// container stands for. An item no live container holds answers nothing, and its stored owner stands.
     /// </summary>
-    internal DaggerfallItemOwner? ResidentOwner(ulong itemId)
+    internal DaggerfallItemOwner? ResidentOwner(ulong itemId) =>
+        actors.Entities.TryResolve(new DurableIdentityReference(DurableIdentityKind.Item, itemId), out EntityId item)
+            && store.TryGetContainer(item, out EntityId container) ? Find(actors.Entities, container) : null;
+
+    /// <summary>The durable owner a live container stands for.</summary>
+    internal static DaggerfallItemOwner Of(EntityDirectory entities, EntityId container) => Find(entities, container)
+        ?? throw new InvalidOperationException($"Entity {container.Value} stands for no Daggerfall item owner.");
+
+    private static DaggerfallItemOwner? Find(EntityDirectory entities, EntityId container)
     {
-        EntityDirectory entities = actors.Entities;
-        if (!entities.TryResolve(new DurableIdentityReference(DurableIdentityKind.Item, itemId), out EntityId item)
-            || !store.TryGetContainer(item, out EntityId container)
-            || !entities.Store.TryGet(container, out DurableEntityIdentity? held))
-            return null;
-        DurableIdentityReference identity = held.Identity;
-        if (identity.Kind == DurableIdentityKind.Actor)
-        {
-            long actorId = checked((long)identity.Value);
-            return actorId == DaggerfallActorIdentity.PlayerEntityId ? DaggerfallItemOwner.Player : DaggerfallItemOwner.Actor(actorId);
-        }
-        if (identity.Kind != DurableIdentityKind.Container) return null;
-        long id = checked((long)identity.Value);
-        string? type = entities.Store.GetTypeId(container).Value;
-        if (type == DaggerfallItemContainers.Ground.Value) return DaggerfallItemOwner.Ground(id);
-        if (type == DaggerfallItemContainers.Wagon.Value) return DaggerfallItemOwner.Wagon(id);
-        if (type == DaggerfallItemContainers.Property.Value) return DaggerfallItemOwner.Property(id);
-        if (type == DaggerfallItemContainers.Merchant.Value) return DaggerfallItemOwner.Merchant(id);
-        if (type == DaggerfallItemContainers.RepairCustody.Value) return DaggerfallItemOwner.RepairCustody(id);
-        if (type == DaggerfallItemContainers.QuestCustody.Value) return DaggerfallItemOwner.Quest(id);
-        foreach (ActorState actor in actors.All)
-        {
-            if (actor.Actor.TryGet<CorpseLootComponent>(out CorpseLootComponent? corpse) && corpse is not null && corpse.Owner == container)
-                return DaggerfallItemOwner.Corpse(actor.DurableId);
-        }
+        if (!entities.Store.TryGet(container, out DurableEntityIdentity? held)) return null;
+        long id = checked((long)held.Identity.Value);
+        if (held.Identity.Kind == DurableIdentityKind.Actor)
+            return id == DaggerfallActorIdentity.PlayerEntityId ? DaggerfallItemOwner.Player : DaggerfallItemOwner.Actor(id);
+        if (held.Identity.Kind != DurableIdentityKind.Container) return null;
+        EntityTypeId type = entities.Store.GetTypeId(container);
+        if (type == DaggerfallItemContainers.Corpse) return DaggerfallItemOwner.Corpse(entities.Store.Get<DaggerfallCorpseOf>(container).ActorId);
+        if (type == DaggerfallItemContainers.Ground) return DaggerfallItemOwner.Ground(id);
+        if (type == DaggerfallItemContainers.Wagon) return DaggerfallItemOwner.Wagon(id);
+        if (type == DaggerfallItemContainers.Property) return DaggerfallItemOwner.Property(id);
+        if (type == DaggerfallItemContainers.Merchant) return DaggerfallItemOwner.Merchant(id);
+        if (type == DaggerfallItemContainers.RepairCustody) return DaggerfallItemOwner.RepairCustody(id);
+        if (type == DaggerfallItemContainers.QuestCustody) return DaggerfallItemOwner.Quest(id);
         return null;
     }
 }

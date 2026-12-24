@@ -6,7 +6,6 @@ using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Ai;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Kit.Inventory;
-using WorldRpg.Kit.Loot;
 using WorldRpg.Kit.World;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Modules.Combat;
@@ -40,7 +39,7 @@ internal sealed class DaggerfallActorRoster
     private readonly ActorsState _actors;
     private readonly DaggerfallActorInventories _actorInventories;
     private readonly DaggerfallCharacterState _character;
-    private readonly MechanicsInventoryContainerCoordinator _containers;
+    private readonly DaggerfallContainers _containers;
     private readonly DaggerfallEffectLifecycle _effects;
     private readonly InventoryStore _inventoryStore;
     private readonly DaggerfallItemInstances _itemInstances;
@@ -80,7 +79,7 @@ internal sealed class DaggerfallActorRoster
     /// <param name="appearance">The active site's appearance.</param>
     /// <param name="closeLoot">Closes an open loot window on an actor that leaves.</param>
     internal DaggerfallActorRoster(ActorsState actors, DaggerfallActorInventories actorInventories, DaggerfallCharacterState character,
-        MechanicsInventoryContainerCoordinator containers, DaggerfallEffectLifecycle effects, InventoryStore inventoryStore,
+        DaggerfallContainers containers, DaggerfallEffectLifecycle effects, InventoryStore inventoryStore,
         DaggerfallItemInstances itemInstances, DaggerfallNpcRegistry npcs, DaggerfallDefinitions definitions, IRandomService random,
         DaggerfallMechanicsState mechanics, DurableIdentityAllocator identities, DaggerfallUniqueItemAllocator uniqueItems,
         Dictionary<long, DaggerfallActorDefinition> definitionsByActor,
@@ -2419,8 +2418,6 @@ internal sealed class DaggerfallActorRoster
         // Authored and spawned placements share the same appearance owner. A cell unload must
         // retire both kinds so no sprite/animation wrapper outlives its admitted location.
         (siteAppearance ?? Appearance).RetireActor(actor.DurableId);
-        _itemInstances.RemoveOwner(DaggerfallItemOwner.Actor(actor.DurableId), retireBindings: false);
-        _itemInstances.RemoveOwner(DaggerfallItemOwner.Corpse(actor.DurableId), retireBindings: false);
         _corpseLoot.Unload(actor.DurableId);
         _actors.Entities.Destroy(ActorsState.Identity(actor.DurableId));
     }
@@ -2546,16 +2543,10 @@ internal sealed class DaggerfallActorRoster
     /// <summary>Releases live Engine item entities while preserving their durable identities for an inactive-site restore.</summary>
     private void DestroySiteOwnedUniqueItems(ActorState actor)
     {
-        List<ulong> identities = [];
-        if (_actorInventories.InventoryFor(actor.DurableId) is { } inventory)
-            identities.AddRange(inventory.Read().UniqueItems.Select(item => _actors.Entities.IdentityOf(item.Entity).Value));
-        if (_corpseLoot.Corpses.TryGetValue(actor.DurableId, out CorpseContainer? corpse) && corpse.IsRegistered)
-            identities.AddRange(_containers.Read(corpse.Owner).UniqueItems.Select(item => _actors.Entities.IdentityOf(item.Entity).Value));
-        RetireInventoryOwners(actor);
-        foreach (ulong itemId in identities.Distinct())
+        foreach (DurableIdentityReference item in RetireInventoryOwners(actor, itemsEnd: false))
         {
-            _itemInstances.RemoveUnique(itemId);
-            _actors.Entities.Destroy(new DurableIdentityReference(DurableIdentityKind.Item, itemId));
+            _itemInstances.RemoveUnique(item.Value);
+            _actors.Entities.Destroy(item);
         }
     }
 
@@ -2663,57 +2654,37 @@ internal sealed class DaggerfallActorRoster
     /// <summary>
     /// Empties the retiring actor's inventory, equipment and corpse container and retires those owners
     /// from the shared inventory store in one edit, so the store keeps no registration for an actor that
-    /// no longer exists. The store retires only an empty owner, so every assignment, unique item and
-    /// stack goes through its own call first; the item identities and metadata are retired separately.
+    /// no longer exists. Returns the unique items they held, whose identities the caller retires.
     /// </summary>
-    private void RetireInventoryOwners(ActorState actor)
+    /// <param name="itemsEnd">Whether the items end with the actor, or stay in what its unloaded site keeps.</param>
+    private IReadOnlyList<DurableIdentityReference> RetireInventoryOwners(ActorState actor, bool itemsEnd)
     {
-        InventoryStore store = _inventoryStore;
-        List<EntityId> owners = [actor.Actor.Entity];
-        if (actor.Actor.TryGet<CorpseLootComponent>(out CorpseLootComponent? corpse) && corpse is { HasRegisteredInventory: true })
-            owners.Add(corpse.Owner);
-        using InventoryEdit edit = store.Prepare();
-        foreach (EntityId owner in owners)
+        List<DurableIdentityReference> unique = [];
+        using DaggerfallContainerEdit edit = _containers.Edit();
+        if (actor.Actor.Has<InventoryComponent>())
         {
-            if (!store.TryGetInventory(owner, out _)) continue;
-            if (store.TryGetEquipment(owner, out EquipmentState? equipment) && equipment is not null)
-                foreach (Rusty.Engine.Mechanics.EquipmentAssignment assignment in equipment.Assignments.DistinctBy(assignment => assignment.Item))
-                    edit.Unequip(owner, assignment.Item);
-            InventoryView view = store.View(owner);
-            foreach (Rusty.Engine.Mechanics.UniqueInventoryItem item in view.UniqueItems) edit.DestroyUnique(item.Entity);
-            foreach (InventoryStack stack in view.Stacks) edit.Consume(owner, stack.Id, stack.Quantity);
-            edit.RetireOwner(owner);
+            edit.TakeOffAll(actor.Actor.Entity);
+            unique.AddRange(edit.Retire(new DaggerfallContainer(actor.Actor.Entity), itemsEnd));
         }
-        edit.Publish();
+        if (actor.Actor.TryGet<CorpseLootComponent>(out CorpseLootComponent? corpse) && corpse.HasRegisteredInventory)
+            unique.AddRange(edit.Retire(new DaggerfallContainer(corpse.Owner), itemsEnd));
+        if (!edit.Publish()) throw new InvalidOperationException($"The items of actor {actor.DurableId} could not be retired: {edit.Refusal}.");
+        return unique;
     }
 
     /// <summary>
-    /// Destroys the unique items one retiring actor owns — carried, equipped, and corpse-seeded —
-    /// and tombstones their identities so the save never reissues them. Fungible stacks and their instance metadata retire with the actor.
+    /// Destroys the items one retiring actor owns — carried, equipped, and in its corpse — and tombstones
+    /// the unique ones' identities so the save never reissues them.
     /// </summary>
     private void DestroyOwnedItems(long durableId)
     {
         if (!_actors.TryGet(durableId, out ActorState? actor)) return;
-        HashSet<ulong> owned = [];
-        if (_actorInventories.InventoryFor(durableId) is { } inventory)
-            foreach (var item in inventory.Read().UniqueItems)
-                owned.Add(_actors.Entities.IdentityOf(item.Entity).Value);
-        // Equipment carries runtime item references; metadata and the allocator use durable identities.
-        foreach (var assignment in _actorInventories.EquipmentFor(durableId).Read().Assignments)
-            owned.Add(_actors.Entities.IdentityOf(new EntityId(assignment.Item.EntityId)).Value);
-        if (actor.Actor.TryGet<CorpseLootComponent>(out CorpseLootComponent? corpse) && corpse is not null && corpse.HasRegisteredInventory)
-            foreach (var item in _containers.Read(corpse.Owner).UniqueItems)
-                owned.Add(_actors.Entities.IdentityOf(item.Entity).Value);
-        RetireInventoryOwners(actor);
-        _itemInstances.RemoveOwner(DaggerfallItemOwner.Actor(durableId));
-        _itemInstances.RemoveOwner(DaggerfallItemOwner.Corpse(durableId));
-        foreach (ulong itemId in owned)
+        foreach (DurableIdentityReference item in RetireInventoryOwners(actor, itemsEnd: true))
         {
-            _itemInstances.RemoveUnique(itemId);
-            _ = _effects.CancelItemReferences(itemId);
-            DurableIdentityReference reference = new(DurableIdentityKind.Item, itemId);
-            _actors.Entities.Destroy(reference);
-            _uniqueItems.Remove(reference);
+            _itemInstances.RemoveUnique(item.Value);
+            _ = _effects.CancelItemReferences(item.Value);
+            _actors.Entities.Destroy(item);
+            _uniqueItems.Remove(item);
         }
     }
 }

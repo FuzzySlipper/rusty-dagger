@@ -2,11 +2,11 @@ using System.Numerics;
 using Rusty.Engine;
 using Rusty.Engine.Entities;
 using Rusty.Engine.Mechanics;
+using RustyWorlds.Containers;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Kit.Facts;
 using WorldRpg.Kit.Inventory;
-using WorldRpg.Kit.Loot;
 using WorldRpg.Kit.Progression;
 using WorldRpg.Kit.World;
 using WorldRpg.Rulesets.Daggerfall.Content;
@@ -27,7 +27,7 @@ internal sealed class DaggerfallCorpseLootModule
 {
     private readonly IPerceptionService _perception;
     private readonly SpatialMovementSystem _spatial;
-    private readonly MechanicsInventoryContainerCoordinator _containers;
+    private readonly DaggerfallContainers _containers;
     private readonly DaggerfallItemInstances _itemInstances;
     private readonly EntityId _playerOwner;
     private readonly ActorsState _actors;
@@ -51,7 +51,6 @@ internal sealed class DaggerfallCorpseLootModule
     private const float CorpseSightLift = .25F;
     private readonly DaggerfallCharacterState _character;
     private readonly DaggerfallLootPopulation _population;
-    private readonly CorpseLootCoordinator _corpseLoot;
     // A corpse container is a durable product object even though its Engine
     // owner is recreated whenever its actor is materialized again.
     private readonly DaggerfallCorpseIdentityLedger _identityLedger;
@@ -59,7 +58,7 @@ internal sealed class DaggerfallCorpseLootModule
     internal DaggerfallCorpseLootModule(
         IPerceptionService perception,
         SpatialMovementSystem spatial,
-        MechanicsInventoryContainerCoordinator containers,
+        DaggerfallContainers containers,
         DaggerfallItemInstances itemInstances,
         EntityId playerOwner,
         ActorsState actors,
@@ -94,14 +93,13 @@ internal sealed class DaggerfallCorpseLootModule
         _tuning = (tuning ?? throw new ArgumentNullException(nameof(tuning))).Validate();
         _character = character ?? throw new ArgumentNullException(nameof(character));
         _population = new DaggerfallLootPopulation(_catalog, random, _uniqueItems);
-        _corpseLoot = new CorpseLootCoordinator(_actors.Entities, _containers);
         _identityLedger = new DaggerfallCorpseIdentityLedger(identities);
     }
 
     // Focused module tests can exercise corpse ownership with no player inventory/stat fixture.
     // Session composition always supplies the live capacity policy above.
     internal DaggerfallCorpseLootModule(
-        IPerceptionService perception, SpatialMovementSystem spatial, MechanicsInventoryContainerCoordinator containers,
+        IPerceptionService perception, SpatialMovementSystem spatial, DaggerfallContainers containers,
         DaggerfallItemInstances itemInstances, EntityId playerOwner, ActorsState actors,
         IReadOnlyDictionary<long, DaggerfallActorDefinition> definitions, DaggerfallDefinitions catalog,
         IRandomService random, DaggerfallUniqueItemAllocator uniqueItems, ProgressionState progression,
@@ -139,23 +137,21 @@ internal sealed class DaggerfallCorpseLootModule
             if (actor.Actor.TryGet<CorpseLootComponent>(out _))
                 throw new InvalidOperationException("Corpse state can only be restored into a fresh session.");
             DurableIdentityReference identity = RestoreContainerIdentity(value.ActorId, savedIdentities);
-            CorpseLootComponent corpse = _corpseLoot.Restore(
-                identity,
-                CorpseType,
-                value.OriginatingSequence,
-                value.IsRegistered,
-                value.IsInteractable,
-                RestoreSeeds(value));
-            actor.Actor.Add(corpse);
+            CorpseLootComponent corpse = NewCorpse(actor, identity, value.OriginatingSequence);
+            corpse.IsInteractable = value.IsInteractable;
+            if (value.IsRegistered)
+            {
+                Register(corpse);
+                _containers.Add(corpse.Owner, DaggerfallNewItem.Of(value.Stacks, value.UniqueItems));
+            }
             actor.Actor.Add(new DaggerfallBodyDeath(value.Died));
-            RegisterRestoredMetadata(value);
         }
     }
 
     /// <summary>
-    /// Creates and seeds a corpse-owned Engine inventory exactly once after
-    /// actor mechanics has applied a death. Repeated death notifications keep
-    /// the same actor-attached component and never duplicate its contents.
+    /// Creates and fills a corpse exactly once after actor mechanics has applied a death: with what the actor had, taken
+    /// off it in the same edit, and with its generated loot. Repeated death notifications keep the same actor-attached
+    /// component and never duplicate its contents.
     /// </summary>
     internal void Create(ActorDiedFact fact)
     {
@@ -170,13 +166,13 @@ internal sealed class DaggerfallCorpseLootModule
 
         DurableIdentityReference corpseIdentity = _identityLedger.Allocate(fact.ActorId, _actors.Entities);
 
-        // A corpse is a distinct container, even when the actor already has a quiver.
+        DaggerfallLootPopulationResult? generated;
         try
         {
             // An actor with a mobile is the donor's EnemyEntity, which rolls its mobile's map chance
             // whether or not the mobile names a loot table; potion and recipe chances follow the key.
             int? mapChance = actor.MobileId is int mobileId ? RequireMobile(actor, mobileId).MapChance : null;
-            DaggerfallLootPopulationResult? generated = actor.LootTableKey is not null || mapChance is not null
+            generated = actor.LootTableKey is not null || mapChance is not null
                 ? _population.Generate(new DaggerfallLootPopulationRequest(
                     new DaggerfallLootPopulationId("corpse", checked((ulong)fact.ActorId)),
                     DaggerfallItemOwner.Corpse(fact.ActorId),
@@ -188,54 +184,63 @@ internal sealed class DaggerfallCorpseLootModule
                     _character.Identity.Gender == DaggerfallCharacterGender.Male ? "male" : "female",
                     EnemyMapChance: mapChance))
                 : null;
-            // Donor RemoveLootContainer disables interaction but preserves the
-            // corpse marker. Even an empty generated corpse is targetable once so
-            // the player receives a truthful semantic result.
-            state.Actor.Add(_corpseLoot.Create(corpseIdentity, CorpseType, fact.OriginatingSequence, generated?.Seeds ?? []));
-            state.Actor.Add(new DaggerfallBodyDeath(_worldSecond()));
-            if (generated is not null)
-                _population.RegisterGeneratedMetadata(generated, _itemInstances);
         }
         catch
         {
-            // Allocation is committed before the Engine container is created. A
-            // failed materialization is still a real retirement from the durable
-            // identity perspective; never let its number be handed out again.
+            // The identity is already allocated, and nothing will ever hold it: never let its number be handed out again.
             _identityLedger.Abort(corpseIdentity, fact.ActorId);
             throw;
         }
-        // Real carried items (including quest gifts) outlive their actor in its corpse.
-        if (!state.Actor.TryGet<InventoryComponent>(out _)) return;
-        var carried = _containers.Read(state.Actor.Entity);
-        if (carried.Stacks.Count == 0 && carried.UniqueItems.Count == 0) return;
-        var source = DaggerfallItemOwner.Actor(fact.ActorId);
-        var destination = DaggerfallItemOwner.Corpse(fact.ActorId);
-        foreach (var stack in carried.Stacks) _itemInstances.EnsureTransferCompatible(source, destination, stack.Id, stack.Id);
-        CorpseLootComponent corpse = state.Actor.Get<CorpseLootComponent>();
-        ReceiveInto(corpse, owner =>
-        {
-            var store = _actors.Entities.Store.Get<InventoryComponent>(state.Actor.Entity).Store;
-            var equipped = store.TryGetEquipment(state.Actor.Entity, out var equipment) ? equipment!.Assignments.ToArray() : [];
-            var transfer = _containers.TransferAll(state.Actor.Entity, owner, prepareTransfer: edit =>
-            {
-                foreach (var item in equipped.Select(value => value.Item).Distinct()) edit.Unequip(state.Actor.Entity, item);
-            });
-            _itemInstances.ApplyTransfer(transfer, _containers.Read(state.Actor.Entity), _actors.Entities, source, destination);
-        });
-    }
+        // Donor RemoveLootContainer disables interaction but preserves the
+        // corpse marker. Even an empty generated corpse is targetable once so
+        // the player receives a truthful semantic result.
+        CorpseLootComponent corpse = NewCorpse(state, corpseIdentity, fact.OriginatingSequence);
+        corpse.IsInteractable = true;
+        state.Actor.Add(new DaggerfallBodyDeath(_worldSecond()));
 
-    internal void ReceiveItems(long actorId, Action admit) =>
-        ReceiveInto(_actors.Get(actorId).Actor.Get<CorpseLootComponent>(), _ => admit());
+        // Real carried items (including quest gifts) outlive their actor in its corpse.
+        bool carries = state.Actor.TryGet<InventoryComponent>(out InventoryComponent? carried) && !IsEmpty(carried.View());
+        if (!carries && generated is not { Items.Count: > 0 }) return;
+        Register(corpse);
+        using DaggerfallContainerEdit edit = _containers.Edit();
+        if (carries)
+        {
+            edit.TakeOffAll(state.Actor.Entity);
+            edit.MoveAll(new DaggerfallContainer(state.Actor.Entity), new DaggerfallContainer(corpse.Owner));
+        }
+        foreach (DaggerfallNewItem item in generated?.Items ?? []) edit.Add(corpse.Owner, item);
+        if (!edit.Publish()) throw new InvalidOperationException($"What actor {fact.ActorId} had could not go into its corpse: {edit.Refusal}.");
+    }
 
     /// <summary>
     /// Admits items into a corpse. Like the donor's loot container, a corpse that holds anything is
     /// offered for interaction again, and one left empty is not.
     /// </summary>
-    private void ReceiveInto(CorpseLootComponent corpse, Action<EntityId> admit)
+    internal void ReceiveItems(long actorId, Action admit)
     {
-        InventoryView contents = _corpseLoot.Receive(corpse, admit);
-        corpse.IsInteractable = contents.Stacks.Count > 0 || contents.UniqueItems.Count > 0;
+        CorpseLootComponent corpse = _actors.Get(actorId).Actor.Get<CorpseLootComponent>();
+        if (!corpse.HasRegisteredInventory) Register(corpse);
+        admit();
+        corpse.IsInteractable = !IsEmpty(_containers.Read(corpse.Owner));
     }
+
+    /// <summary>Gives a defeated actor its corpse container, which gets an inventory only once it has something to hold.</summary>
+    private CorpseLootComponent NewCorpse(ActorState actor, DurableIdentityReference identity, ulong originatingSequence)
+    {
+        EntityId container = _actors.Entities.Create(identity, DaggerfallItemContainers.Corpse);
+        _actors.Entities.Store.Add(container, new DaggerfallCorpseOf(actor.DurableId));
+        CorpseLootComponent corpse = new(container, originatingSequence);
+        actor.Actor.Add(corpse);
+        return corpse;
+    }
+
+    private void Register(CorpseLootComponent corpse)
+    {
+        _containers.Register(corpse.Owner);
+        corpse.HasRegisteredInventory = true;
+    }
+
+    private static bool IsEmpty(InventoryView contents) => contents.Stacks.Count == 0 && contents.UniqueItems.Count == 0;
 
     /// <summary>Reads Engine visibility and prepares, but does not publish, an explicit loot action.</summary>
     internal PendingCorpseLoot? PrepareLoot(PlayerControlState player, LookReceipt look, long? targetActorId = null)
@@ -292,7 +297,7 @@ internal sealed class DaggerfallCorpseLootModule
             return new PendingCorpseLoot(actorId, corpse, [], IsEmpty: true);
 
         // All fallible fact shaping happens before the later Engine publish.
-        InventoryView contents = _corpseLoot.Read(corpse)!;
+        InventoryView contents = _containers.Read(corpse.Owner);
         LootAwardedFact[] facts = contents.Stacks
             .OrderBy(stack => stack.Definition.Value, StringComparer.Ordinal)
             .Select(stack => new LootAwardedFact(actorId, stack.Definition.Value, stack.Quantity, corpse.OriginatingSequence))
@@ -334,7 +339,7 @@ internal sealed class DaggerfallCorpseLootModule
         if (!corpse.HasRegisteredInventory)
             return new PendingCorpseLoot(actorId, corpse, [], IsEmpty: true);
 
-        InventoryView contents = _corpseLoot.Read(corpse)!;
+        InventoryView contents = _containers.Read(corpse.Owner);
         LootAwardedFact[] facts = contents.Stacks
             .OrderBy(stack => stack.Definition.Value, StringComparer.Ordinal)
             .Select(stack => new LootAwardedFact(actorId, stack.Definition.Value, stack.Quantity, corpse.OriginatingSequence))
@@ -348,9 +353,9 @@ internal sealed class DaggerfallCorpseLootModule
     }
 
     /// <summary>
-    /// Applies one validated take request during the admitted update: the Engine transfer commits
-    /// first, and only then do its completed-change facts append. A Mechanics admission rejection
-    /// leaves this corpse untouched for a later explicit retry; programming errors still escape.
+    /// Applies one validated take request during the admitted update: the move commits first, and only
+    /// then do its completed-change facts append. A refused move leaves this corpse untouched for a
+    /// later explicit retry; programming errors still escape.
     /// </summary>
     internal CorpseLootCommitResult TryCommitLoot(PendingCorpseLoot pending, FactBuffer<IProductFact> facts)
     {
@@ -369,38 +374,27 @@ internal sealed class DaggerfallCorpseLootModule
         if (pending.IsEmpty)
         {
             // Donor RemoveLootContainer: a searched corpse that is left empty stops being interactable.
-            current.IsInteractable = !_corpseLoot.TransferAll(current, _playerOwner).IsEmpty;
+            current.IsInteractable = false;
             facts.Append(new CorpseSearchedEmptyFact(pending.ActorId));
             LastCommit = new CorpseLootCommitEvidence(pending.ActorId, true, null);
             return CorpseLootCommitResult.Committed;
         }
-        try
-        {
-            if (_encumbrance is not null && pending.Selection is { } requested
-                && !_encumbrance.CanCarry(_catalog.RequireItem(new DaggerfallItemId(requested.Item.Value)), requested.Quantity,
-                    requested.UniqueEntityId is ulong entity ? _itemInstances.RequireUnique(_containers.Entities.IdentityOf(new EntityId(entity)).Value) : null))
-            {
-                LastCommit = new CorpseLootCommitEvidence(pending.ActorId, false, "You cannot carry any more.");
-                return CorpseLootCommitResult.Rejected;
-            }
+        DaggerfallContainer body = new(current.Owner);
+        using DaggerfallContainerEdit edit = _containers.Edit();
+        // One chosen item counts against what the player can carry; a whole corpse taken at once does not.
+        ContainerMove taken = pending.Selection is { } selection
+            ? edit.Move(body, _encumbrance is null ? new DaggerfallContainer(_playerOwner) : new DaggerfallPack(_playerOwner, _encumbrance), selection)
+            : edit.MoveAll(body, new DaggerfallContainer(_playerOwner));
+        string? refusal = taken.Stop is ContainerStop.Limit or ContainerStop.NotTaken ? "You cannot carry any more."
             // The player chose from an earlier view; refuse the selection if the store moved since.
-            if (pending.ExpectedWorldRevision is { } expected && _corpseLoot.Read(current)?.StoreRevision != expected)
-                throw new InvalidOperationException("Inventory changed. Choose the item again.");
-            if (pending.Selection is { Stack: InventoryStackId source, DestinationStack: InventoryStackId destination })
-                _itemInstances.EnsureTransferCompatible(DaggerfallItemOwner.Corpse(pending.ActorId), DaggerfallItemOwner.Player, source, destination);
-            // The transfer commits first. All code after it is deterministic local bookkeeping and
-            // completed-change facts, which is why a rejection appends nothing.
-            CorpseLootTransferResult transfer = pending.Selection is { } selection
-                ? _corpseLoot.Transfer(current, _playerOwner, selection)
-                : _corpseLoot.TransferAll(current, _playerOwner);
-            current.IsInteractable = !transfer.IsEmpty;
-            SyncTransferredMetadata(pending.ActorId, current, transfer.Transfer);
-        }
-        catch (Exception rejection) when (rejection is MechanicsException or InvalidOperationException)
+            : pending.ExpectedWorldRevision is { } expected && _containers.Read(current.Owner).StoreRevision != expected ? "Inventory changed. Choose the item again."
+            : edit.Publish() ? null : $"The loot could not be moved: {edit.Refusal}.";
+        if (refusal is not null)
         {
-            LastCommit = new CorpseLootCommitEvidence(pending.ActorId, false, rejection.Message);
+            LastCommit = new CorpseLootCommitEvidence(pending.ActorId, false, refusal);
             return CorpseLootCommitResult.Rejected;
         }
+        current.IsInteractable = !IsEmpty(_containers.Read(current.Owner));
         bool emptied = !current.IsInteractable;
         foreach (LootAwardedFact fact in pending.Facts) facts.Append(fact);
         if (emptied) facts.Append(new CorpseLootedFact(pending.ActorId));
@@ -410,7 +404,7 @@ internal sealed class DaggerfallCorpseLootModule
 
     internal InventoryView? ReadContents(long actorId) =>
         _actors.TryGet(actorId, out ActorState actor) && actor.Actor.TryGet<CorpseLootComponent>(out CorpseLootComponent? corpse) && corpse is not null
-            ? _corpseLoot.Read(corpse) : null;
+            && corpse.HasRegisteredInventory ? _containers.Read(corpse.Owner) : null;
 
     internal string ContainerName(long actorId) => _definitions[actorId].Id.Value;
 
@@ -425,8 +419,6 @@ internal sealed class DaggerfallCorpseLootModule
             .Select(candidate => candidate.Stack)
             .FirstOrDefault() ?? freshDestination;
     }
-
-    private static readonly EntityTypeId CorpseType = new("daggerfall.corpse");
 
     // Content admission already rejects an actor naming a mobile the catalog lacks; reaching this
     // throw means the corpse would silently lose its donor map chance.
@@ -457,30 +449,17 @@ internal sealed class DaggerfallCorpseLootModule
     private DurableIdentityReference RestoreContainerIdentity(long actorId,
         IReadOnlyDictionary<long, DurableIdentityReference>? savedIdentities)
         => _identityLedger.Restore(actorId, savedIdentities, _actors.Entities);
+}
 
-    private static IReadOnlyList<InventoryContainerSeed> RestoreSeeds(DaggerfallCorpseSave value) => value.Stacks
-        .Select(stack => new InventoryContainerSeed(new InventoryItemId(stack.ItemId), stack.Quantity, Stack: InventoryStackId.Parse(stack.StackId)))
-        .Concat(value.UniqueItems.Select(unique => new InventoryContainerSeed(
-            new InventoryItemId(unique.ItemId),
-            UniqueItem: new DurableIdentityReference(DurableIdentityKind.Item, unique.EntityId), CapacityCosts: DaggerfallEncumbrancePolicy.CapacityOverride(unique.Metadata.WeightClassicUnits))))
-        .ToArray();
-
-    private void RegisterRestoredMetadata(DaggerfallCorpseSave corpse)
-    {
-        DaggerfallItemOwner owner = DaggerfallItemOwner.Corpse(corpse.ActorId);
-        foreach (DaggerfallStackSave stack in corpse.Stacks)
-            _itemInstances.RegisterStack(owner, InventoryStackId.Parse(stack.StackId), DaggerfallItemInstanceMetadata.Restore(stack.ItemId, stack.Metadata));
-        foreach (DaggerfallUniqueSave unique in corpse.UniqueItems)
-            _itemInstances.RegisterUnique(unique.EntityId, DaggerfallItemInstanceMetadata.Restore(unique.ItemId, unique.Metadata));
-    }
-
-    private void SyncTransferredMetadata(long corpseActorId, CorpseLootComponent corpse, InventoryContainerTransferReceipt? transfer)
-    {
-        if (transfer is null) return;
-        _itemInstances.ApplyTransfer(transfer, _corpseLoot.Read(corpse)!, _actors.Entities,
-            DaggerfallItemOwner.Corpse(corpseActorId), DaggerfallItemOwner.Player);
-    }
-
+/// <summary>Entity-local link from a defeated actor to its corpse container.</summary>
+internal sealed class CorpseLootComponent(EntityId owner, ulong originatingSequence)
+{
+    internal EntityId Owner { get; } = owner;
+    internal ulong OriginatingSequence { get; } = originatingSequence;
+    /// <summary>Whether the container has an inventory, which it gets once it has something to hold and then keeps.</summary>
+    internal bool HasRegisteredInventory { get; set; }
+    /// <summary>Whether the corpse is still offered for interaction.</summary>
+    internal bool IsInteractable { get; set; }
 }
 
 /// <summary>Ruleset-owned durable mapping from a defeated actor to its Engine inventory owner.</summary>
@@ -496,7 +475,6 @@ internal sealed record CorpseLootCommitEvidence(long ActorId, bool Committed, st
 
 /// <summary>Copied Engine visibility receipt and the deterministic corpse choice for one explicit interaction.</summary>
 internal sealed record CorpseLootEvidence(PerceptionQueryRequest Request, PerceptionReadoutResult Receipt, long? SelectedActorId);
-internal sealed record GeneratedLootSeed(InventoryContainerSeed Seed, DaggerfallItemInstanceMetadata? Metadata);
 
 /// <summary>
 /// Durable actor-to-corpse ownership.  Runtime Engine entities are deliberately

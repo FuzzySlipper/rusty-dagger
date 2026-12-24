@@ -28,7 +28,6 @@ using WorldRpg.Kit.Ai;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Kit.Facts;
 using WorldRpg.Kit.Inventory;
-using WorldRpg.Kit.Loot;
 using WorldRpg.Kit.Presentation;
 using WorldRpg.Kit.Progression;
 using WorldRpg.Kit.World;
@@ -899,7 +898,7 @@ internal sealed partial class DaggerfallSession
             _corpseLoot = new DaggerfallCorpseLootModule(
                 engine.Perception,
                 _spatial,
-                containers,
+                State.ItemContainers,
                 State.ItemInstances,
                 playerEntity,
                 State.Actors,
@@ -1097,7 +1096,7 @@ internal sealed partial class DaggerfallSession
             _persistence = new(State, _corpseLoot, _groundContainers, _equipmentMoves, _notebook, _uniqueItems, _camera, _time, _site, State.Effects, () => _doors, _locomotion, _climbing, State.Swimming, DungeonText, propertyStorage.Capture, () => Expedition.Capture() with { PendingTransientClashes = OverlandParties.CapturePendingTransientClashes() }, authored, () => Casting.NextSequence);
             _persistence.EquipCountdown = () => _combat.EquipCountdown;
             if (saved is not null) _combat.EquipCountdown = saved.EquipCountdown;
-            _roster = new DaggerfallActorRoster(actors, State.ActorInventories, State.Character, State.Containers, State.Effects, State.InventoryStore,
+            _roster = new DaggerfallActorRoster(actors, State.ActorInventories, State.Character, State.ItemContainers, State.Effects, State.InventoryStore,
                 State.ItemInstances, State.Npcs, definitions, _random, assembled.Mechanics, _actorIdentities, _uniqueItems,
                 authored, saved?.ActiveDynamicActors(inputs.ProfileKey) ?? [], _grounding, () => _sites.Projection.Inputs, () => _sites.Projection.Appearance,
                 _lootUi.CloseActor, _corpseLoot, State.ActorLedger, _persistence.RestoreDetachedActorState);

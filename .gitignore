@@ -9,6 +9,8 @@ __pycache__/
 src/ui/generated/
 # The pair's UI declarations, which each UI build copies here so its tsconfig names them without a version.
 src/ui/engine-types/
+# Worlds' TypeScript, which each UI build copies here from its package.
+src/ui/worlds/
 **/bin/
 **/obj/
 

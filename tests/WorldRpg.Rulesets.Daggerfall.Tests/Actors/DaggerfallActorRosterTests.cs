@@ -208,7 +208,7 @@ public sealed class DaggerfallActorRosterTests
                 .ToDictionary(value => new InventoryItemId(value.Id.Value), DaggerfallActorFactory.ToManagedItem);
             Dictionary<WorldRpg.Kit.Inventory.EquipmentSlotId, EquipmentSlotDefinition> slots = Definitions.EquipmentSlots.Values
                 .ToDictionary(slot => new WorldRpg.Kit.Inventory.EquipmentSlotId(slot.Id.Value), DaggerfallActorFactory.ToManagedSlot);
-            MechanicsInventoryContainerCoordinator containers = new(Store, Actors.Entities, items);
+            DaggerfallContainers containers = new(Store, Actors.Entities, items, Instances);
             Identities = DurableIdentityAllocator.Restore(new DurableIdentityState(
             [
                 new KindAllocatorState(DurableIdentityKind.Actor, DaggerfallActorRoster.DynamicFirstIdentity, [DaggerfallActorIdentity.PlayerEntityId], []),

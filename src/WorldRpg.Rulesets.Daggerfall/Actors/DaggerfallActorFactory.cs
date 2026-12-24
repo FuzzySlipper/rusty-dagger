@@ -36,6 +36,7 @@ internal sealed record DaggerfallActorAssembly(
     MechanicsInventoryCoordinator Inventory,
     MechanicsEquipmentCoordinator Equipment,
     MechanicsInventoryContainerCoordinator Containers,
+    DaggerfallContainers ItemContainers,
     DaggerfallActorInventories ActorInventories,
     DaggerfallItemInstances ItemInstances,
     DaggerfallNpcRegistry Npcs,
@@ -112,6 +113,7 @@ internal static class DaggerfallActorFactory
             MechanicsInventoryContainerCoordinator containers = new(inventoryStore, actors.Entities, itemDefinitions);
             MechanicsEquipmentCoordinator equipmentCoordinator = new(player.Inventory, player.Equipment, actors.Entities, itemDefinitions, equipmentSlots);
             DaggerfallItemInstances itemInstances = new();
+            DaggerfallContainers itemContainers = new(inventoryStore, actors.Entities, itemDefinitions, itemInstances);
             foreach ((DaggerfallLoadoutEntry entry, int ordinal) in playerDefinition.Loadout
                 .Where(entry => saved is null && definitions.Items[entry.ItemId].IsFungible)
                 .Select((entry, ordinal) => (entry, ordinal)))
@@ -233,7 +235,7 @@ internal static class DaggerfallActorFactory
                     : new(inputs.Project.PlayerPosition, inputs.InitialLook.YawRadians, inputs.InitialLook.PitchRadians);
             return new(
                 control,
-                actors, inventoryStore, inventory, equipmentCoordinator, containers,
+                actors, inventoryStore, inventory, equipmentCoordinator, containers, itemContainers,
                 new DaggerfallActorInventories(actors, itemDefinitions, equipmentSlots),
                 itemInstances, npcs, actorLedger, character,
                 authored, playerDefinition, mechanics);

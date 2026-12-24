@@ -3,9 +3,9 @@ using Rusty.Engine.Mechanics;
 using WorldRpg.Kit;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Kit.Combat;
-using WorldRpg.Kit.Loot;
 using WorldRpg.Kit.World;
 using WorldRpg.Rulesets.Daggerfall.Content;
+using WorldRpg.Rulesets.Daggerfall.Modules.Loot;
 using Xunit;
 
 namespace WorldRpg.Rulesets.Daggerfall.Tests;

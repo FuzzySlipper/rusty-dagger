@@ -22,7 +22,7 @@ public sealed class DaggerfallItemLifetimeTests
         Assert.Empty(f.Equipment.Read().Assignments);
         Assert.Empty(f.Inventory.Read().UniqueItems);
         Assert.False(f.Instances.ContainsUnique(id));
-        Assert.False(f.Containers.Entities.TryResolve(new DurableIdentityReference(DurableIdentityKind.Item, id), out _));
+        Assert.False(f.Entities.TryResolve(new DurableIdentityReference(DurableIdentityKind.Item, id), out _));
         Assert.Contains(id, f.UniqueItems.RemovedEntityIds);
     }
 
@@ -64,8 +64,7 @@ public sealed class DaggerfallItemLifetimeTests
         var (_, carried) = f.Weapon("quest-1");
         var (_, otherQuest) = f.Weapon("quest-2");
         var (stowedItem, stowed) = f.Weapon("quest-1");
-        f.Containers.Transfer(f.Player, wagon, new(stowedItem.Definition, 1, UniqueEntityId: stowedItem.EntityId));
-        f.Instances.ReplaceUnique(stowed, f.Instances.RequireUnique(stowed) with { Owner = DaggerfallItemOwner.Wagon(3) });
+        f.Move(stowedItem, f.Player, wagon);
         InventoryStackId questGold = f.Gold(DaggerfallItemOwner.Player, f.Player, "quest.gold", 5, "quest-1");
         InventoryStackId ownGold = f.Gold(DaggerfallItemOwner.Player, f.Player, "own.gold", 7);
 

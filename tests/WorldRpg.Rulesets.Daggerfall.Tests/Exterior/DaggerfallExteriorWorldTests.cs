@@ -60,11 +60,11 @@ public sealed class DaggerfallExteriorWorldTests
         DurableIdentityAllocator identities = new(DurableIdentityKind.Actor, 10_000);
         DaggerfallUniqueItemAllocator uniqueItems = new(DaggerfallUniqueItemAllocator.DefaultFirstEntityId,
             authored: DaggerfallActorFactory.AdmittedAuthoredEntityIds(inputs, assembled.PlayerDefinition.Loadout));
-        DaggerfallCorpseLootModule corpses = new(engine.Context.Perception, spatial, assembled.Containers, assembled.ItemInstances,
+        DaggerfallCorpseLootModule corpses = new(engine.Context.Perception, spatial, assembled.ItemContainers, assembled.ItemInstances,
             actors.Player.Actor.Entity, actors, assembled.Definitions, definitions, random, uniqueItems, actors.Player.Progression,
             tuning.LootInteraction, assembled.Character);
         Site site = new(inputs.ProfileKey);
-        DaggerfallActorRoster roster = new(actors, assembled.ActorInventories, assembled.Character, assembled.Containers, effects,
+        DaggerfallActorRoster roster = new(actors, assembled.ActorInventories, assembled.Character, assembled.ItemContainers, effects,
             assembled.InventoryStore, assembled.ItemInstances, assembled.Npcs, definitions, random, assembled.Mechanics, identities, uniqueItems,
             assembled.Definitions, [],
             new DaggerfallActorGrounding(spatialFake.Service, spatial, tuning.EnemyBehavior.SpawnGroundProbeLift, tuning.EnemyBehavior.SpawnGroundProbeDistance),

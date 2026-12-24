@@ -239,8 +239,13 @@ internal sealed class DaggerfallGroundContainers
             var generated = population.Generate(new(new("world-treasure", identity.Value), DaggerfallItemOwner.Ground(id),
                 Policies.DaggerfallDungeonLootTables.DungeonTableKey(dungeonType), level, 1, 1, race, gender,
                 DungeonType: dungeonType));
-            if (generated.Seeds.Count > 0) _containers.Seed(owner, generated.Seeds);
-            population.RegisterGeneratedMetadata(generated, _instances);
+            if (generated.Items.Count > 0)
+                _containers.Seed(owner, generated.Items.Select(item => new InventoryContainerSeed(new(item.Metadata.ItemId), item.Quantity, item.Unique, item.Stack)));
+            foreach (DaggerfallNewItem item in generated.Items)
+            {
+                if (item.Stack is { } stack) _instances.RegisterStack(DaggerfallItemOwner.Ground(id), stack, item.Metadata);
+                else _instances.RegisterUnique(item.Unique!.Value.Value, item.Metadata);
+            }
             _ground.Add(id, container);
             return container;
         }
