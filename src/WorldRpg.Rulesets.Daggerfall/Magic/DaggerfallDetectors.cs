@@ -3,7 +3,6 @@ using System.Text.Json;
 using Rusty.Engine.Entities;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Controls;
-using WorldRpg.Kit.Inventory;
 using WorldRpg.Rulesets.Daggerfall.Content;
 
 namespace WorldRpg.Rulesets.Daggerfall;
@@ -17,7 +16,7 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <param name="definitionOf">A site actor's definition, when it has one.</param>
 /// <param name="treasure">The ground piles, then the corpses that can be searched: each container's id, owner and position.</param>
 /// <param name="nearbyContacts">The candidates within a radius of a point (strictly, when exclusive), with their distances.</param>
-internal sealed class DaggerfallDetectors(DaggerfallEffectLifecycle effects, ActorsState actors, MechanicsInventoryContainerCoordinator containers,
+internal sealed class DaggerfallDetectors(DaggerfallEffectLifecycle effects, ActorsState actors, DaggerfallContainers containers,
     double maximumDistance, Func<WorldPoint?> playerPosition, Func<long, bool> gameplayActive, Func<long, DaggerfallActorDefinition?> definitionOf,
     Func<IEnumerable<(long Id, EntityId Owner, WorldPoint Position)>> treasure,
     Func<WorldPoint, IEnumerable<KeyValuePair<long, WorldPoint>>, double, Dictionary<long, double>> nearbyContacts,

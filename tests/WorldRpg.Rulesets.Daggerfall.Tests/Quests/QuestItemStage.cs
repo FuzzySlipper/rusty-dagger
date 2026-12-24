@@ -37,6 +37,7 @@ internal sealed class QuestItemStage : IDisposable
         MechanicsInventoryCoordinator inventory = new(pack, Actors.Entities, items);
         MechanicsEquipmentCoordinator equipment = new(pack, worn, Actors.Entities, items, slots);
         Containers = new(Store, Actors.Entities, items);
+        ItemContainers = new(Store, Actors.Entities, items, Instances);
         Quests = new(Definitions, RandomMinimum.Create());
         QuestItems = new(Quests, Actors.Entities, Store, Containers, equipment, Instances, _ => true, () => { }, Identities, UniqueItems,
             owner => owner == DaggerfallItemOwner.Player ? PlayerEntity : throw new InvalidOperationException($"No owner {owner} in this stage."),
@@ -45,7 +46,7 @@ internal sealed class QuestItemStage : IDisposable
             new DaggerfallEquipmentMoves(inventory, equipment, Definitions, itemInstances: Instances));
         Quests.BindItems(QuestItems);
         Site = Definitions.Locations.Records.First(site => site.Exterior is not null);
-        Ground = new(Containers, Instances, PlayerEntity, Identities, DaggerfallWorldProfileIds.Exterior(Site.Id), QuestItemDropsFake.Exits(Instances));
+        Ground = new(ItemContainers, Instances, new DaggerfallContainer(PlayerEntity), Identities, DaggerfallWorldProfileIds.Exterior(Site.Id), QuestItemDropsFake.Exits(Instances));
     }
 
     internal DaggerfallDefinitions Definitions { get; } = QuestWorldAdmissionTests.Definitions();
@@ -53,6 +54,7 @@ internal sealed class QuestItemStage : IDisposable
     internal EntityId PlayerEntity { get; }
     internal InventoryStore Store { get; } = new();
     internal MechanicsInventoryContainerCoordinator Containers { get; }
+    internal DaggerfallContainers ItemContainers { get; }
     internal DaggerfallItemInstances Instances { get; } = new();
     internal DurableIdentityAllocator Identities { get; } = new(DurableIdentityKind.Container, 100);
     internal DaggerfallUniqueItemAllocator UniqueItems { get; } = new(DaggerfallUniqueItemAllocator.DefaultFirstEntityId);

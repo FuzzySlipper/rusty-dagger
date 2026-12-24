@@ -1,9 +1,9 @@
 using System.Globalization;
+using RustyWorlds.Containers;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Kit.Facts;
 using WorldRpg.Kit.Inventory;
 using WorldRpg.Kit.Presentation;
-using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Facts;
 using WorldRpg.Rulesets.Daggerfall.Modules.Interaction;
 using WorldRpg.Rulesets.Daggerfall.Modules.Loot;
@@ -19,10 +19,10 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <param name="stockContainer">Economy: stocks a property container as it opens; whether it is private, or null when it is gone.</param>
 /// <param name="observePropertyTake">Economy: what is taken from a property container is theft of its goods.</param>
 internal sealed class DaggerfallLootActions(DaggerfallLootPresentation loot, DaggerfallCorpseLootModule corpseLoot,
-    DaggerfallGroundContainers ground, FactBuffer<IProductFact> facts, DaggerfallEncumbrancePolicy encumbrance,
-    DaggerfallDefinitions definitions, DaggerfallItemInstances instances, MechanicsInventoryCoordinator inventory,
+    DaggerfallGroundContainers ground, FactBuffer<IProductFact> facts,
+    DaggerfallItemInstances instances, MechanicsInventoryCoordinator inventory,
     PlayerControlState player, Func<DaggerfallItemInstanceMetadata, bool> questItemTaken,
-    Func<long, bool?> stockContainer, Action<DaggerfallGroundContainer, InventoryContainerTransferReceipt, string, ulong> observePropertyTake,
+    Func<long, bool?> stockContainer, Action<DaggerfallGroundContainer, ContainerMove, string, ulong> observePropertyTake,
     PresentationState presentation)
 {
     /// <summary>
@@ -61,21 +61,18 @@ internal sealed class DaggerfallLootActions(DaggerfallLootPresentation loot, Dag
     {
         if (loot.PrepareGroundTake(action) is { } groundTake)
         {
-            if (!encumbrance.CanCarry(definitions.RequireItem(new DaggerfallItemId(groundTake.Definition)), groundTake.Quantity,
-                groundTake.Selection.UniqueEntityId is ulong entity ? instances.RequireUnique(inventory.GetDurableItemId(new(entity)).Value) : null))
-            {
-                loot.CompleteGround(false, "You cannot carry any more.");
-                if (report) presentation.SetOutcome(loot.Message);
-                return;
-            }
             try
             {
                 ground.TryGet(groundTake.Id, out var source);
                 var questItem = QuestItem(DaggerfallItemOwner.Ground(groundTake.Id), groundTake.Selection);
-                var transfer = ground.Take(groundTake.Id, groundTake.Selection, groundTake.ExpectedWorldRevision);
-                if (questItem is not null) questItemTaken(questItem);
-                observePropertyTake(source, transfer, groundTake.Definition, groundTake.Quantity);
-                loot.CompleteGround(true);
+                ContainerMove taken = ground.Take(groundTake.Id, groundTake.Selection, groundTake.ExpectedWorldRevision);
+                if (taken.Stop == ContainerStop.None)
+                {
+                    if (questItem is not null) questItemTaken(questItem);
+                    observePropertyTake(source, taken, groundTake.Definition, groundTake.Quantity);
+                    loot.CompleteGround(true);
+                }
+                else loot.CompleteGround(false, taken.Stop is ContainerStop.Limit or ContainerStop.NotTaken ? "You cannot carry any more." : "That item cannot be taken.");
             }
             catch (Exception rejection) when (rejection is InvalidOperationException or ArgumentException)
             {

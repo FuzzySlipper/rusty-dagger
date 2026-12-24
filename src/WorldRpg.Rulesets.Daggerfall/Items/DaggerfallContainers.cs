@@ -27,6 +27,8 @@ internal sealed class DaggerfallContainers(InventoryStore store, EntityDirectory
         entities.Store.Add(owner, new InventoryComponent(store, owner));
     }
 
+    internal EntityDirectory Entities => entities;
+
     internal InventoryView Read(EntityId owner) => store.View(owner);
 
     /// <summary>Starts a change to any number of holders, all of them registered. Nothing happens until it is published.</summary>
@@ -114,19 +116,25 @@ internal sealed class DaggerfallContainerEdit(ContainerEdit edit, InventoryStore
         }
     }
 
-    /// <summary>
-    /// Destroys everything a holder has and takes its inventory out of the store. The caller retires the unique items
-    /// returned once the edit is published.
-    /// </summary>
+    /// <summary>Destroys everything a holder has. The caller retires the unique items returned once the edit is published.</summary>
     /// <param name="ended">Whether the items end here, which their quests are told of, or live on in what an unloaded site keeps.</param>
-    internal IReadOnlyList<DurableIdentityReference> Retire(Container holder, bool ended)
+    internal IReadOnlyList<DurableIdentityReference> Empty(Container holder, bool ended)
     {
         if (ended)
         {
             DaggerfallItemOwner owner = DaggerfallItemOwnership.Of(entities, holder.Owner);
             _ended.AddRange(edit.Inventory.View(holder.Owner).Stacks.Select(stack => (owner, stack.Id)));
         }
-        DurableIdentityReference[] unique = [.. edit.Empty(holder).Select(entities.IdentityOf)];
+        return [.. edit.Empty(holder).Select(entities.IdentityOf)];
+    }
+
+    /// <summary>Takes an empty holder's inventory out of the store. One that still holds something refuses the edit.</summary>
+    internal void Remove(Container holder) => edit.Remove(holder);
+
+    /// <summary>Destroys everything a holder has, as <see cref="Empty"/> does, and takes its inventory out of the store.</summary>
+    internal IReadOnlyList<DurableIdentityReference> Retire(Container holder, bool ended)
+    {
+        IReadOnlyList<DurableIdentityReference> unique = Empty(holder, ended);
         edit.Remove(holder);
         return unique;
     }

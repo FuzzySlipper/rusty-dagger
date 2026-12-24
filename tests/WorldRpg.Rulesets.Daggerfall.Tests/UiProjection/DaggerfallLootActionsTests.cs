@@ -30,6 +30,7 @@ public sealed class DaggerfallLootActionsTests : IDisposable
     private readonly DaggerfallLootPresentation _loot;
     private readonly DaggerfallLootActions _actions;
     private readonly long _pile;
+    private readonly DaggerfallEncumbrancePolicy _encumbrance;
     private bool? _stock = false;
 
     public DaggerfallLootActionsTests()
@@ -54,15 +55,16 @@ public sealed class DaggerfallLootActionsTests : IDisposable
         instances.RegisterDefaultStack(DaggerfallItemOwner.Player, _inventory.Read().Stacks.Single(stack => stack.Id == Gold),
             definitions.RequireItem(new DaggerfallItemId("gold-piece")));
         DaggerfallWorldProfileKey profile = new DaggerfallWorldProfileKey(new DaggerfallSiteId(1, 2), DaggerfallWorldProfileKind.Exterior, "loot-exterior").Validate();
-        _ground = new(new MechanicsInventoryContainerCoordinator(store, _entities, items), instances, player,
+        DaggerfallActorDefinition playerDefinition = definitions.RequireActor(new DaggerfallActorId("player"));
+        StatsComponent stats = new DaggerfallMechanicsState().CreateStats(playerDefinition,
+            DaggerfallPlayerVitals.Initial(playerDefinition.Stats, definitions.Catalogs.RequireCareer("class00")));
+        _encumbrance = new(_inventory, stats);
+        _ground = new(new DaggerfallContainers(store, _entities, items, instances), instances, new DaggerfallPack(player, _encumbrance),
             new DurableIdentityAllocator(DurableIdentityKind.Container, 100), profile, QuestItemDropsFake.Exits(instances));
         _pile = _ground.Drop(new(new InventoryItemId("gold-piece"), 4, Gold), new WorldPoint(4, 0, 8), store.Revision).Id;
         DaggerfallInventoryPresentation inventoryUi = new(new DaggerfallEquipmentMoves(_inventory, equipment, definitions), definitions, new Dictionary<string, string>());
         _loot = new(null!, inventoryUi, _ground);
-        DaggerfallActorDefinition playerDefinition = definitions.RequireActor(new DaggerfallActorId("player"));
-        StatsComponent stats = new DaggerfallMechanicsState().CreateStats(playerDefinition,
-            DaggerfallPlayerVitals.Initial(playerDefinition.Stats, definitions.Catalogs.RequireCareer("class00")));
-        _actions = new(_loot, null!, _ground, new FactBuffer<IProductFact>(), new DaggerfallEncumbrancePolicy(_inventory, stats), definitions,
+        _actions = new(_loot, null!, _ground, new FactBuffer<IProductFact>(),
             instances, _inventory, new PlayerControlState(null, 0f, 0f),
             _ => true, _ => _stock, (_, _, definition, quantity) => _observed.Add((definition, quantity)), _presentation);
     }
@@ -81,6 +83,27 @@ public sealed class DaggerfallLootActionsTests : IDisposable
         Assert.Equal(3UL, _inventory.Read().Stacks.Single(stack => stack.Id == Gold).Quantity);
         Assert.Equal([("gold-piece", 2UL)], _observed);
         Assert.Equal(_loot.Message, _presentation.LastOutcome);
+    }
+
+    [Fact]
+    public void What_is_too_heavy_to_carry_stays_in_the_pile_and_the_player_is_told()
+    {
+        // A gold piece is the smallest weight there is: leave room for one more.
+        _inventory.Grant(new InventoryGrant(new InventoryItemId("gold-piece"), Gold, checked((ulong)_encumbrance.Read().RemainingClassicUnits - 1)));
+        ulong carried = _inventory.Read().Stacks.Single(stack => stack.Id == Gold).Quantity;
+        _actions.OpenGround(_pile);
+        LootPresentation shown = Assert.IsType<LootPresentation>(_loot.Read());
+        DaggerfallPlayerUiAction take = new("loot-take", shown.Revision, Assert.Single(shown.Items).Key, Container: shown.Container, Amount: 2);
+
+        _actions.Take(take);
+        Assert.Equal("Cannot take that item. You cannot carry any more.", _presentation.LastOutcome);
+        Assert.Equal(carried, _inventory.Read().Stacks.Single(stack => stack.Id == Gold).Quantity);
+        Assert.Equal(4UL, Assert.Single(_ground.Read(_pile)!.Stacks).Quantity);
+        Assert.Empty(_observed);
+
+        _actions.Take(take with { Revision = Assert.IsType<LootPresentation>(_loot.Read()).Revision, Amount = 1 });
+        Assert.Equal(carried + 1, _inventory.Read().Stacks.Single(stack => stack.Id == Gold).Quantity);
+        Assert.Equal([("gold-piece", 1UL)], _observed);
     }
 
     [Fact]

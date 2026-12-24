@@ -153,10 +153,9 @@ public sealed class QuestWorldAdmissionTests
                 maximumQuantity: stackable ? ulong.MaxValue : 1));
             created = created with { Metadata = created.Metadata with { CurrentCondition = -1 } };
         }
-        var coordinator = new WorldRpg.Kit.Inventory.MechanicsInventoryContainerCoordinator(state.InventoryStore,
-            state.Actors.Entities, itemDefinitions);
+        var coordinator = new DaggerfallContainers(state.InventoryStore, state.Actors.Entities, itemDefinitions, state.ItemInstances);
         var ground = new WorldRpg.Rulesets.Daggerfall.Modules.Loot.DaggerfallGroundContainers(coordinator, state.ItemInstances,
-            state.Actors.Player.Actor.Entity, identities, fixture.Inputs.ProfileKey, QuestItemDropsFake.Exits(state.ItemInstances));
+            new DaggerfallContainer(state.Actors.Player.Actor.Entity), identities, fixture.Inputs.ProfileKey, QuestItemDropsFake.Exits(state.ItemInstances));
         var before = state.InventoryStore.View(state.Actors.Player.Actor.Entity);
         Assert.ThrowsAny<Exception>(() => ground.CreateQuestItem(created, default, unique));
         Assert.Empty(ground.Capture());

@@ -131,8 +131,7 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
         DaggerfallInventorySave inventorySave = CaptureInventory(State.Inventory, State.Equipment, DaggerfallItemOwner.Player);
         DaggerfallCorpseSave[] corpses = _corpseLoot.Corpses.Values.OrderBy(corpse => corpse.ActorId).Select(corpse =>
         {
-            // Corpses never carry equipment: anything worn stays on the actor's own inventory
-            // section, so the corpse save shares the stack/unique contents mapping only.
+            // A corpse wears nothing: what was worn is taken off as the body fills, so its save holds contents only.
             (DaggerfallStackSave[] stacks, DaggerfallUniqueSave[] uniques) = corpse.IsRegistered
                 ? CaptureContents(State.ItemContainers.Read(corpse.Owner), DaggerfallItemOwner.Corpse(corpse.ActorId))
                 : ([], []);

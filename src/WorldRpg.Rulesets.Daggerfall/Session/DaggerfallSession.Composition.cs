@@ -916,9 +916,9 @@ internal sealed partial class DaggerfallSession
                 () => _time.Calendar.SecondNumber);
             _itemOwnership = new DaggerfallItemOwnership(State.Actors, State.InventoryStore, actor => _corpseLoot.Corpses[actor].Owner);
             _itemLifetime = new DaggerfallItemLifetime(State.Actors.Entities, State.InventoryStore, State.ItemInstances, _uniqueItems, _itemOwnership);
-            _groundContainers = new DaggerfallGroundContainers(containers, State.ItemInstances, playerEntity, _actorIdentities, activeProfile, questItemExits);
+            _groundContainers = new DaggerfallGroundContainers(State.ItemContainers, State.ItemInstances, new DaggerfallPack(playerEntity, State.Encumbrance), _actorIdentities, activeProfile, questItemExits);
             LooseItems = new DaggerfallLooseItems(engine.Dynamics, _tuning.LooseItems);
-            Detectors = new DaggerfallDetectors(State.Effects, actors, containers, _tuning.Detection.MaximumDistance,
+            Detectors = new DaggerfallDetectors(State.Effects, actors, State.ItemContainers, _tuning.Detection.MaximumDistance,
                 () => assembled.PlayerControl.Position, npcs.IsGameplayActive, id => DefinitionsByActor.TryGetValue(id, out var definition) ? definition : null,
                 () => _groundContainers.All.Values.Select(ground => (ground.Id, ground.Owner, ground.Position))
                     .Concat(_corpseLoot.Corpses.Values.Where(value => value.IsRegistered && value.IsInteractable)
@@ -1757,7 +1757,7 @@ internal sealed partial class DaggerfallSession
                 () => _sites.ActiveProfile, point => _exterior.ExteriorSitePosition(point), Presentation);
             DaggerfallCharacterActions characterActions = _characterActions = new(_creation, State.Character, State.LevelUps, _controls, definitions.NewGame.QuickEntry,
                 () => _mode == ProductMode.Title && !_newGameInitialized, Presentation);
-            _lootActions = new DaggerfallLootActions(_lootUi, _corpseLoot, _groundContainers, _facts, State.Encumbrance, definitions,
+            _lootActions = new DaggerfallLootActions(_lootUi, _corpseLoot, _groundContainers, _facts,
                 State.ItemInstances, State.Inventory, State.PlayerControl, State.Quests.ItemClicked, PropertyLoot.Open, PropertyLoot.ObserveTake,
                 Presentation);
             RetainerExchange = new DaggerfallRetainerExchange(

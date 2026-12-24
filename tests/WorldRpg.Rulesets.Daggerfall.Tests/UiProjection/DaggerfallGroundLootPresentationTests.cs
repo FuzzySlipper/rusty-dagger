@@ -38,7 +38,7 @@ public sealed class DaggerfallGroundLootPresentationTests
         instances.RegisterDefaultStack(DaggerfallItemOwner.Player, inventory.Read().Stacks.Single(stack => stack.Id == gold),
             definitions.RequireItem(new DaggerfallItemId("gold-piece")));
         DaggerfallWorldProfileKey profile = new DaggerfallWorldProfileKey(new DaggerfallSiteId(1, 2), DaggerfallWorldProfileKind.Exterior, "charing-exterior").Validate();
-        DaggerfallGroundContainers ground = new(new MechanicsInventoryContainerCoordinator(store, entities, items), instances, player,
+        DaggerfallGroundContainers ground = new(new DaggerfallContainers(store, entities, items, instances), instances, new DaggerfallContainer(player),
             new DurableIdentityAllocator(DurableIdentityKind.Container, 100), profile, QuestItemDropsFake.Exits(instances));
         DaggerfallGroundContainer pile = ground.Drop(new(new InventoryItemId("gold-piece"), 4, gold), new WorldPoint(4, 0, 8), store.Revision);
         DaggerfallInventoryPresentation inventoryPresentation = new(new DaggerfallEquipmentMoves(inventory, equipment, definitions), definitions, new Dictionary<string, string>());

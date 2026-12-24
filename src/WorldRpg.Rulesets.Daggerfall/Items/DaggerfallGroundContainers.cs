@@ -1,5 +1,6 @@
 using Rusty.Engine.Entities;
 using Rusty.Engine.Mechanics;
+using RustyWorlds.Containers;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Kit.Inventory;
 using WorldRpg.Kit.World;
@@ -8,21 +9,22 @@ using WorldRpg.Rulesets.Daggerfall.World;
 
 namespace WorldRpg.Rulesets.Daggerfall.Modules.Loot;
 
-/// <summary>
-/// Daggerfall policy for ground piles. Kit's container coordinator owns every transfer; this owner
-/// supplies the durable container identity, position, and Daggerfall metadata move after commit.
-/// </summary>
 /// <summary>Where a created item went: its owner and its stack, or its unique id.</summary>
 internal sealed record DaggerfallPlacedItem(DaggerfallItemOwner Owner, InventoryStackId? Stack, ulong? UniqueId);
 
+/// <summary>
+/// The ground's piles and the furniture that holds things: each one's durable identity and position, whether it is
+/// loaded, and what goes into and out of it.
+/// </summary>
 internal sealed class DaggerfallGroundContainers
 {
     /// <summary>The first durable identity a ground pile's container takes.</summary>
     internal const ulong FirstIdentity = 2_000_000_000_000UL;
+    private const long NeverStocked = -1;
 
-    private readonly MechanicsInventoryContainerCoordinator _containers;
+    private readonly DaggerfallContainers _containers;
     private readonly DaggerfallItemInstances _instances;
-    private readonly EntityId _player;
+    private readonly DaggerfallContainer _pack;
     private readonly DurableIdentityAllocator _identities;
     private readonly DaggerfallQuestItemExits _exits;
     private readonly Dictionary<long, DaggerfallGroundContainer> _ground = [];
@@ -30,13 +32,13 @@ internal sealed class DaggerfallGroundContainers
     private DaggerfallWorldProfileKey _activeProfile;
     private Func<WorldPoint, bool>? _resident;
 
-    internal DaggerfallGroundContainers(MechanicsInventoryContainerCoordinator containers, DaggerfallItemInstances instances,
-        EntityId player, DurableIdentityAllocator identities, DaggerfallWorldProfileKey activeProfile, DaggerfallQuestItemExits exits)
+    /// <param name="pack">What the player carries, with what limits it when something is taken.</param>
+    internal DaggerfallGroundContainers(DaggerfallContainers containers, DaggerfallItemInstances instances,
+        DaggerfallContainer pack, DurableIdentityAllocator identities, DaggerfallWorldProfileKey activeProfile, DaggerfallQuestItemExits exits)
     {
         _containers = containers ?? throw new ArgumentNullException(nameof(containers));
         _instances = instances ?? throw new ArgumentNullException(nameof(instances));
-        if (player.Value == 0) throw new ArgumentOutOfRangeException(nameof(player));
-        _player = player;
+        _pack = pack ?? throw new ArgumentNullException(nameof(pack));
         _identities = identities ?? throw new ArgumentNullException(nameof(identities));
         _activeProfile = activeProfile.Validate();
         _exits = exits ?? throw new ArgumentNullException(nameof(exits));
@@ -132,23 +134,36 @@ internal sealed class DaggerfallGroundContainers
     private void Unload(DaggerfallGroundContainer container)
     {
         DaggerfallGroundContainerSave saved = Capture(container);
-        InventoryView contents = _containers.Read(container.Owner);
-        using (var edit = _containers.Entities.Store.Get<InventoryComponent>(container.Owner).Store.Prepare())
-        {
-            foreach (var stack in contents.Stacks) edit.Consume(container.Owner, stack.Id, stack.Quantity);
-            foreach (var item in contents.UniqueItems) edit.DestroyUnique(item.Entity);
-            edit.RetireOwner(container.Owner);
-            edit.Publish();
-        }
+        using DaggerfallContainerEdit edit = _containers.Edit();
+        IReadOnlyList<DurableIdentityReference> unique = edit.Retire(new DaggerfallContainer(container.Owner), ended: false);
+        if (!edit.Publish()) throw new InvalidOperationException($"Ground container {container.Id} could not be unloaded: {edit.Refusal}.");
         _unloaded.Add(container.Id, saved);
         _ground.Remove(container.Id);
-        _instances.RemoveOwner(DaggerfallItemOwner.Ground(container.Id), retireBindings: false);
-        foreach (var item in saved.Inventory.UniqueItems)
+        foreach (DurableIdentityReference item in unique)
         {
-            _instances.RemoveUnique(item.EntityId);
-            _containers.Entities.Destroy(new(DurableIdentityKind.Item, item.EntityId));
+            _instances.RemoveUnique(item.Value);
+            _containers.Entities.Destroy(item);
         }
-        _containers.Entities.Destroy(new(DurableIdentityKind.Container, checked((ulong)container.Id)));
+        _containers.Entities.Destroy(Identity(container.Id));
+    }
+
+    private static DurableIdentityReference Identity(long id) => new(DurableIdentityKind.Container, checked((ulong)id));
+
+    /// <summary>Makes a live, empty container under an identity that is already issued.</summary>
+    private EntityId CreateContainer(DurableIdentityReference identity)
+    {
+        EntityId owner = _containers.Entities.Create(identity, DaggerfallItemContainers.Ground);
+        _containers.Register(owner);
+        return owner;
+    }
+
+    /// <summary>Takes an empty container out of play; its identity stays issued.</summary>
+    private void DestroyContainer(DurableIdentityReference identity)
+    {
+        using DaggerfallContainerEdit edit = _containers.Edit();
+        edit.Remove(new DaggerfallContainer(_containers.Entities.Resolve(identity)));
+        if (!edit.Publish()) throw new InvalidOperationException($"Ground container {identity.Value} could not be removed: {edit.Refusal}.");
+        _containers.Entities.Destroy(identity);
     }
 
     /// <summary>Moves a current player selection into a new, positioned world pile.</summary>
@@ -163,31 +178,19 @@ internal sealed class DaggerfallGroundContainers
             throw new InvalidOperationException("Inventory changed. Choose the item again.");
         _exits.RequireMayLeave(selection, _containers.Entities);
         DurableIdentityReference identity = _identities.Allocate(DurableIdentityKind.Container);
-        InventoryContainerSelection transferSelection = selection;
         if (selection.Stack is InventoryStackId source && selection.DestinationStack is null
             && playerBefore.Stacks.Single(stack => stack.Id == source).Quantity > selection.Quantity)
+            selection = selection with { DestinationStack = InventoryStackId.Parse($"daggerfall.ground.drop.{identity.Value}.{source.Value}") };
+        EntityId owner = CreateContainer(identity);
+        using DaggerfallContainerEdit edit = _containers.Edit();
+        edit.Move(_pack, new DaggerfallContainer(owner), selection);
+        if (!edit.Publish())
         {
-            transferSelection = selection with
-            {
-                DestinationStack = InventoryStackId.Parse($"daggerfall.ground.drop.{identity.Value}.{source.Value}"),
-            };
+            DestroyContainer(identity);
+            _identities.Remove(identity);
+            throw new InvalidOperationException($"The item could not be dropped: {edit.Refusal}.");
         }
-        EntityId owner = _containers.Entities.Create(identity, DaggerfallItemContainers.Ground);
-        try
-        {
-            _containers.RegisterOwner(owner);
-            // The caller's expected revision was checked before allocation.
-            InventoryContainerTransferReceipt transfer = _containers.Transfer(_player, owner, transferSelection);
-            SyncFromPlayer(transfer, identity.Value);
-            return _ground.AddAndReturn(checked((long)identity.Value), new DaggerfallGroundContainer(_activeProfile, checked((long)identity.Value), owner, position));
-        }
-        catch
-        {
-            // No inventory mutation has committed when this path is reached before Transfer publishes.
-            // A committed transfer has no fallible bookkeeping after SyncFromPlayer.
-            _containers.Entities.Destroy(identity);
-            throw;
-        }
+        return _ground.AddAndReturn(checked((long)identity.Value), new DaggerfallGroundContainer(_activeProfile, checked((long)identity.Value), owner, position));
     }
 
     internal bool TryGet(long id, out DaggerfallGroundContainer container) => _ground.TryGetValue(id, out container!)
@@ -231,30 +234,20 @@ internal sealed class DaggerfallGroundContainers
         if (prior is not null) return prior;
         var identity = _identities.Allocate(DurableIdentityKind.Container);
         long id = checked((long)identity.Value);
-        var owner = _containers.Entities.Create(identity, DaggerfallItemContainers.Ground);
-        _containers.RegisterOwner(owner);
-        var container = new DaggerfallGroundContainer(_activeProfile, id, owner, position, TreasurePlacement: placement.Id);
+        EntityId owner = CreateContainer(identity);
         try
         {
-            var generated = population.Generate(new(new("world-treasure", identity.Value), DaggerfallItemOwner.Ground(id),
+            _containers.Add(owner, population.Generate(new(new("world-treasure", identity.Value), DaggerfallItemOwner.Ground(id),
                 Policies.DaggerfallDungeonLootTables.DungeonTableKey(dungeonType), level, 1, 1, race, gender,
-                DungeonType: dungeonType));
-            if (generated.Items.Count > 0)
-                _containers.Seed(owner, generated.Items.Select(item => new InventoryContainerSeed(new(item.Metadata.ItemId), item.Quantity, item.Unique, item.Stack)));
-            foreach (DaggerfallNewItem item in generated.Items)
-            {
-                if (item.Stack is { } stack) _instances.RegisterStack(DaggerfallItemOwner.Ground(id), stack, item.Metadata);
-                else _instances.RegisterUnique(item.Unique!.Value.Value, item.Metadata);
-            }
-            _ground.Add(id, container);
-            return container;
+                DungeonType: dungeonType)).Items);
         }
         catch
         {
-            _containers.Entities.Destroy(identity);
+            DestroyContainer(identity);
             _identities.Remove(identity);
             throw;
         }
+        return _ground.AddAndReturn(id, new DaggerfallGroundContainer(_activeProfile, id, owner, position, TreasurePlacement: placement.Id));
     }
 
     /// <summary>Materializes source furniture through the same durable container and item owners as ground loot.</summary>
@@ -266,120 +259,70 @@ internal sealed class DaggerfallGroundContainers
         if (container is not null && (playerOwned || container.StockedDay >= day)) return container;
         if (container is null)
         {
-            var identity = _identities.Allocate(DurableIdentityKind.Container);
-            var entity = _containers.Entities.Create(identity, DaggerfallItemContainers.Ground);
-            _containers.RegisterOwner(entity);
-            container = new(_activeProfile, checked((long)identity.Value), entity, placement.Position, placement.Id, day);
-            _ground.Add(container.Id, container);
+            DurableIdentityReference identity = _identities.Allocate(DurableIdentityKind.Container);
+            container = _ground.AddAndReturn(checked((long)identity.Value),
+                new DaggerfallGroundContainer(_activeProfile, checked((long)identity.Value), CreateContainer(identity), placement.Position, placement.Id, NeverStocked));
         }
-        else
+        // Source restocking replaces old generated furniture contents once per game day, in one edit.
+        using DaggerfallContainerEdit edit = _containers.Edit();
+        IReadOnlyList<DurableIdentityReference> replaced = edit.Empty(new DaggerfallContainer(container.Owner), ended: true);
+        if (!playerOwned && placement.ItemGroups.Length != 0)
+            foreach (DaggerfallNewItem item in Stock(container.Id, placement, day, factory, uniqueItems, draw, level, race, gender))
+                edit.Add(container.Owner, item);
+        if (!edit.Publish()) throw new InvalidOperationException($"Property container '{placement.Id}' could not be stocked: {edit.Refusal}.");
+        foreach (DurableIdentityReference item in replaced)
         {
-            // Source restocking replaces old generated furniture contents once per game day.
-            var contents = _containers.Read(container.Owner);
-            using var edit = _containers.Entities.Store.Get<InventoryComponent>(container.Owner).Store.Prepare();
-            foreach (var stack in contents.Stacks) edit.Consume(container.Owner, stack.Id, stack.Quantity);
-            foreach (var item in contents.UniqueItems) edit.DestroyUnique(item.Entity);
-            edit.Publish();
-            foreach (var stack in contents.Stacks) _instances.RemoveStack(DaggerfallItemOwner.Ground(container.Id), stack.Id);
-            foreach (var item in contents.UniqueItems)
-            {
-                var identity = _containers.Entities.IdentityOf(item.Entity);
-                _instances.RemoveUnique(identity.Value);
-                _containers.Entities.Destroy(identity);
-                uniqueItems.Remove(identity);
-            }
+            _instances.RemoveUnique(item.Value);
+            _containers.Entities.Destroy(item);
+            uniqueItems.Remove(item);
         }
-        container = container with { StockedDay = day };
-        _ground[container.Id] = container;
-        if (playerOwned || placement.ItemGroups.Length == 0) return container;
+        return _ground[container.Id] = container with { StockedDay = day };
+    }
+
+    /// <summary>What a source container holds on one day: things of one of its groups, each further one less likely.</summary>
+    private IEnumerable<DaggerfallNewItem> Stock(long id, DaggerfallPropertyContainerPlacement placement, long day, DaggerfallItemFactory factory,
+        DaggerfallUniqueItemAllocator uniqueItems, Func<string, int, int, int> draw, int level, string race, string gender)
+    {
         string key = $"property:{_activeProfile.LogicalId}:{placement.Id}:{day}";
-        string group = placement.ItemGroups[draw(key + ":group", 0, placement.ItemGroups.Length - 1)];
-        group = DaggerfallItemFactory.PlayerGroup(group, gender);
+        string group = DaggerfallItemFactory.PlayerGroup(placement.ItemGroups[draw(key + ":group", 0, placement.ItemGroups.Length - 1)], gender);
         // StockHouseContainer gives the player's race and gender only to the clothing, armor and magic items it draws.
         bool appearance = DaggerfallItemFactory.TakesAppearance(group);
-        List<InventoryContainerSeed> seeds = [];
-        List<(DaggerfallCreatedItem Item, InventoryStackId? Stack, DurableIdentityReference? Unique)> items = [];
         int continuation = 100;
         int ordinal = 0;
         do
         {
-            string itemKey = $"{key}:{ordinal}";
-            var item = factory.Create(new(group, itemKey, DaggerfallItemOwner.Ground(container.Id), Level: level,
+            DaggerfallCreatedItem item = factory.Create(new(group, $"{key}:{ordinal}", DaggerfallItemOwner.Ground(id), Level: level,
                 Race: appearance ? race : null, Gender: appearance ? gender : null));
-            InventoryStackId? stack = item.Stackable ? InventoryStackId.Parse($"daggerfall.property.{container.Id}.{day}.{ordinal}") : null;
-            DurableIdentityReference? unique = item.Stackable ? null : uniqueItems.AllocateReference();
-            seeds.Add(new(item.Item, item.Quantity, Stack: stack, UniqueItem: unique));
-            items.Add((item, stack, unique));
+            yield return item.Stackable
+                ? new(item.Metadata, InventoryStackId.Parse($"daggerfall.property.{id}.{day}.{ordinal}"), item.Quantity)
+                : new(item.Metadata, uniqueItems.AllocateReference());
             ordinal++;
             continuation >>= 1;
         } while (draw(key + $":continue:{ordinal}", 0, 99) <= continuation);
-        _containers.Seed(container.Owner, seeds);
-        foreach (var (item, stack, unique) in items)
-        {
-            if (stack is not null) _instances.RegisterStack(item.Metadata.Owner, stack, item.Metadata);
-            else _instances.RegisterUnique(unique!.Value.Value, item.Metadata);
-        }
-        return container;
     }
 
     /// <summary>Creates a selected quest item directly in the actual ground inventory owner, and answers where it is.</summary>
     internal DaggerfallPlacedItem CreateQuestItem(DaggerfallCreatedItem created, WorldPoint position,
         DaggerfallUniqueItemAllocator uniqueItems)
     {
-        var containerIdentity = _identities.Allocate(DurableIdentityKind.Container);
-        long id = checked((long)containerIdentity.Value);
-        var metadata = created.Metadata with { Owner = DaggerfallItemOwner.Ground(id) };
+        DurableIdentityReference identity = _identities.Allocate(DurableIdentityKind.Container);
+        long id = checked((long)identity.Value);
         InventoryStackId? stack = created.Stackable ? InventoryStackId.Parse($"daggerfall.quest.ground.{id}") : null;
-        DurableIdentityReference? unique = null;
-        bool seeded = false;
+        DurableIdentityReference? unique = created.Stackable ? null : uniqueItems.AllocateReference();
+        EntityId owner = CreateContainer(identity);
         try
         {
-            var owner = _containers.Entities.Create(containerIdentity, DaggerfallItemContainers.Ground);
-            _containers.RegisterOwner(owner);
-            unique = created.Stackable ? null : uniqueItems.AllocateReference();
-            _containers.Seed(owner, [new(created.Item, created.Quantity, Stack: stack, UniqueItem: unique)]);
-            seeded = true;
-            DaggerfallPlacedItem placed;
-            if (stack is not null)
-            {
-                _instances.RegisterStack(metadata.Owner, stack, metadata);
-                placed = new(metadata.Owner, stack, null);
-            }
-            else
-            {
-                _instances.RegisterUnique(unique!.Value.Value, metadata);
-                placed = new(metadata.Owner, null, unique.Value.Value);
-            }
-            _ground.Add(id, new(_activeProfile, id, owner, position));
-            return placed;
+            _containers.Add(owner, [stack is not null ? new(created.Metadata, stack, created.Quantity) : new(created.Metadata, unique!.Value)]);
         }
         catch
         {
-            // Seed cleans its own unpublished candidate; after publication retire contents
-            // through the same Engine store before releasing their product identities.
-            if (seeded && _containers.Entities.TryResolve(containerIdentity, out var owner))
-            {
-                var inventory = _containers.Entities.Store.Get<InventoryComponent>(owner);
-                if (unique is { } item && _containers.Entities.TryResolve(item, out var entity))
-                {
-                    using var edit = inventory.Store.Prepare();
-                    edit.DestroyUnique(entity);
-                    edit.Publish();
-                    _containers.Entities.Destroy(item);
-                }
-                else if (stack is not null)
-                    inventory.Consume(stack, created.Quantity);
-            }
-            if (stack is not null && _instances.ContainsStack(metadata.Owner, stack)) _instances.RemoveStack(metadata.Owner, stack);
-            if (unique is { } identity)
-            {
-                if (_instances.ContainsUnique(identity.Value)) _instances.RemoveUnique(identity.Value);
-                uniqueItems.Remove(identity);
-            }
-            _containers.Entities.Destroy(containerIdentity);
-            _identities.Remove(containerIdentity);
+            if (unique is { } item) uniqueItems.Remove(item);
+            DestroyContainer(identity);
+            _identities.Remove(identity);
             throw;
         }
+        _ground.Add(id, new(_activeProfile, id, owner, position));
+        return new(DaggerfallItemOwner.Ground(id), stack, unique?.Value);
     }
 
     /// <summary>
@@ -397,10 +340,9 @@ internal sealed class DaggerfallGroundContainers
         }
         var identity = _identities.Allocate(DurableIdentityKind.Container);
         long id = checked((long)identity.Value);
+        EntityId owner = CreateContainer(identity);
         try
         {
-            var owner = _containers.Entities.Create(identity, DaggerfallItemContainers.Ground);
-            _containers.RegisterOwner(owner);
             transfer(DaggerfallItemOwner.Ground(id));
             _ground.Add(id, new(_activeProfile, id, owner, position));
             foreach (long source in owners.Where(value => value.Scope == "ground").Select(value => value.Id).Distinct())
@@ -409,21 +351,7 @@ internal sealed class DaggerfallGroundContainers
         }
         catch
         {
-            if (_containers.Entities.TryResolve(identity, out var owner))
-            {
-                // RegisterOwner registers the inventory before attaching its component.
-                // A failed attachment still needs its native owner retired.
-                var store = _containers.Entities.Store;
-                var inventoryStore = store.TryGet<InventoryComponent>(owner, out var inventory) ? inventory.Store
-                    : store.Get<InventoryComponent>(_player).Store;
-                if (inventoryStore.TryGetInventory(owner, out _))
-                {
-                    using var edit = inventoryStore.Prepare();
-                    edit.RetireOwner(owner);
-                    edit.Publish();
-                }
-                _containers.Entities.Destroy(identity);
-            }
+            DestroyContainer(identity);
             _identities.Remove(identity);
             throw;
         }
@@ -458,25 +386,27 @@ internal sealed class DaggerfallGroundContainers
     {
         DaggerfallItemInstanceMetadata metadata = _instances.RequireStack(DaggerfallItemOwner.Ground(id), source);
         if (_ground[id].PropertyPlacement is not null)
-            return InventoryStackId.Parse($"{freshDestination.Value}.{_containers.Read(_player).StoreRevision}");
-        return _containers.Read(_player).Stacks.OrderBy(stack => stack.Id.Value, StringComparer.Ordinal)
+            return InventoryStackId.Parse($"{freshDestination.Value}.{_containers.Read(_pack.Owner).StoreRevision}");
+        return _containers.Read(_pack.Owner).Stacks.OrderBy(stack => stack.Id.Value, StringComparer.Ordinal)
             .Select(stack => (stack.Id, Metadata: _instances.RequireStack(DaggerfallItemOwner.Player, stack.Id)))
             .Where(candidate => metadata.IsStackCompatibleWith(candidate.Metadata))
             .Select(candidate => candidate.Id).FirstOrDefault() ?? freshDestination;
     }
 
-    internal InventoryContainerTransferReceipt Take(long id, InventoryContainerSelection selection, ulong expectedWorldRevision)
+    /// <summary>
+    /// Moves what the player chose from a pile or furniture into the pack, whole or not at all: the answer's stop says why
+    /// not, such as the weight the player can carry. A loose pile left empty goes.
+    /// </summary>
+    internal ContainerMove Take(long id, InventoryContainerSelection selection, ulong expectedWorldRevision)
     {
         if (!TryGet(id, out DaggerfallGroundContainer? container))
             throw new InvalidOperationException("That container is no longer available.");
-        if (_containers.Read(_player).StoreRevision != expectedWorldRevision)
+        if (_containers.Read(_pack.Owner).StoreRevision != expectedWorldRevision)
             throw new InvalidOperationException("Inventory changed. Choose the item again.");
-        if (selection.Stack is InventoryStackId source && selection.DestinationStack is InventoryStackId destination)
-            _instances.EnsureTransferCompatible(DaggerfallItemOwner.Ground(id), DaggerfallItemOwner.Player, source, destination);
-        InventoryContainerTransferReceipt transfer = _containers.Transfer(container.Owner, _player, selection);
-        SyncToPlayer(transfer, id);
-        RetireEmptyPile(id);
-        return transfer;
+        using DaggerfallContainerEdit edit = _containers.Edit();
+        ContainerMove taken = edit.Move(new DaggerfallContainer(container.Owner), _pack, selection);
+        if (edit.Publish()) RetireEmptyPile(id);
+        return taken;
     }
 
     private void RetireEmptyPile(long id)
@@ -485,12 +415,9 @@ internal sealed class DaggerfallGroundContainers
         InventoryView remaining = _containers.Read(container.Owner);
         if (container.PropertyPlacement is null && container.TreasurePlacement is null && remaining.Stacks.Count == 0 && remaining.UniqueItems.Count == 0)
         {
-            using var edit = _containers.Entities.Store.Get<InventoryComponent>(container.Owner).Store.Prepare();
-            edit.RetireOwner(container.Owner);
-            edit.Publish();
             _ground.Remove(id);
-            _containers.Entities.Destroy(new DurableIdentityReference(DurableIdentityKind.Container, checked((ulong)id)));
-            _identities.Remove(new DurableIdentityReference(DurableIdentityKind.Container, checked((ulong)id)));
+            DestroyContainer(Identity(id));
+            _identities.Remove(Identity(id));
         }
     }
 
@@ -510,54 +437,22 @@ internal sealed class DaggerfallGroundContainers
 
     private void Materialize(DaggerfallGroundContainerSave value)
     {
-        DurableIdentityReference identity = new(DurableIdentityKind.Container, checked((ulong)value.Id));
-        EntityId owner = _containers.Entities.Create(identity, DaggerfallItemContainers.Ground);
-        bool seeded = false;
+        EntityId owner = CreateContainer(Identity(value.Id));
         try
         {
-            _containers.RegisterOwner(owner);
-            if (value.Inventory.Stacks.Length != 0 || value.Inventory.UniqueItems.Length != 0)
-            {
-                InventoryContainerSeed[] seeds = value.Inventory.Stacks
-                    .Select(stack => new InventoryContainerSeed(new InventoryItemId(stack.ItemId), stack.Quantity, Stack: InventoryStackId.Parse(stack.StackId)))
-                    .Concat(value.Inventory.UniqueItems.Select(unique => new InventoryContainerSeed(
-                        new InventoryItemId(unique.ItemId), UniqueItem: new DurableIdentityReference(DurableIdentityKind.Item, unique.EntityId), CapacityCosts: DaggerfallEncumbrancePolicy.CapacityOverride(unique.Metadata.WeightClassicUnits))))
-                    .ToArray();
-                _containers.Seed(owner, seeds);
-                seeded = true;
-                RegisterMetadata(value);
-            }
-            _ground.Add(value.Id, new DaggerfallGroundContainer(value.Profile.Require(), value.Id, owner, new WorldPoint(value.X, value.Y, value.Z), value.PropertyPlacement, value.StockedDay, value.TreasurePlacement));
+            _containers.Add(owner, DaggerfallNewItem.Of(value.Inventory.Stacks, value.Inventory.UniqueItems));
         }
         catch
         {
-            var store = _containers.Entities.Store.Get<InventoryComponent>(_player).Store;
-            if (store.TryGetInventory(owner, out _))
-            {
-                InventoryView contents = store.Read(owner);
-                using var edit = store.Prepare();
-                foreach (var stack in contents.Stacks) edit.Consume(owner, stack.Id, stack.Quantity);
-                foreach (var item in contents.UniqueItems) edit.DestroyUnique(item.Entity);
-                edit.RetireOwner(owner);
-                edit.Publish();
-            }
-            if (seeded)
-            {
-                _instances.RemoveOwner(DaggerfallItemOwner.Ground(value.Id), retireBindings: false);
-                foreach (var item in value.Inventory.UniqueItems)
-                {
-                    _instances.RemoveUnique(item.EntityId);
-                    _containers.Entities.Destroy(new(DurableIdentityKind.Item, item.EntityId));
-                }
-            }
-            _containers.Entities.Destroy(identity);
+            DestroyContainer(Identity(value.Id));
             throw;
         }
+        _ground.Add(value.Id, new DaggerfallGroundContainer(value.Profile.Require(), value.Id, owner, new WorldPoint(value.X, value.Y, value.Z), value.PropertyPlacement, value.StockedDay, value.TreasurePlacement));
     }
 
     private InventoryView ValidatePlayerSelection(InventoryContainerSelection selection)
     {
-        InventoryView current = _containers.Read(_player);
+        InventoryView current = _containers.Read(_pack.Owner);
         if (selection.UniqueEntityId is ulong unique)
         {
             if (!current.UniqueItems.Any(item => item.Entity.Value == unique && item.Definition.Value == selection.Item.Value))
@@ -567,23 +462,6 @@ internal sealed class DaggerfallGroundContainers
         if (selection.Stack is not InventoryStackId stack || !current.Stacks.Any(item => item.Id == stack && item.Definition.Value == selection.Item.Value && item.Quantity >= selection.Quantity))
             throw new InvalidOperationException("That stack is no longer in your inventory with the requested quantity.");
         return current;
-    }
-
-    private void SyncFromPlayer(InventoryContainerTransferReceipt transfer, ulong groundId) =>
-        _instances.ApplyTransfer(transfer, _containers.Read(_player), _containers.Entities,
-            DaggerfallItemOwner.Player, DaggerfallItemOwner.Ground(checked((long)groundId)));
-
-    private void SyncToPlayer(InventoryContainerTransferReceipt transfer, long groundId) =>
-        _instances.ApplyTransfer(transfer, _containers.Read(_ground[groundId].Owner), _containers.Entities,
-            DaggerfallItemOwner.Ground(groundId), DaggerfallItemOwner.Player);
-
-    private void RegisterMetadata(DaggerfallGroundContainerSave value)
-    {
-        DaggerfallItemOwner owner = DaggerfallItemOwner.Ground(value.Id);
-        foreach (DaggerfallStackSave stack in value.Inventory.Stacks)
-            _instances.RegisterStack(owner, InventoryStackId.Parse(stack.StackId), DaggerfallItemInstanceMetadata.Restore(stack.ItemId, stack.Metadata));
-        foreach (DaggerfallUniqueSave unique in value.Inventory.UniqueItems)
-            _instances.RegisterUnique(unique.EntityId, DaggerfallItemInstanceMetadata.Restore(unique.ItemId, unique.Metadata));
     }
 }
 

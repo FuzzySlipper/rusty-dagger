@@ -1,8 +1,8 @@
 using Rusty.Engine;
 using Rusty.Engine.Mechanics;
+using RustyWorlds.Containers;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Controls;
-using WorldRpg.Kit.Inventory;
 using WorldRpg.Kit.Progression;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Crime;
@@ -77,23 +77,22 @@ internal sealed class DaggerfallPropertyLoot(
     /// building the player does not own the goods are stolen, the theft is rolled against the shop's quality and the
     /// player's pickpocketing, recorded with its witnesses and reported, and an unnoticed theft practises pickpocketing.
     /// </summary>
-    internal void ObserveTake(DaggerfallGroundContainer source, InventoryContainerTransferReceipt transfer, string definition, ulong quantity)
+    internal void ObserveTake(DaggerfallGroundContainer source, ContainerMove taken, string definition, ulong quantity)
     {
         if (source.PropertyPlacement is null || building() is not { } interior || owned(interior)) return;
-        foreach (var stack in transfer.Stacks)
-            instances.ReplaceStack(DaggerfallItemOwner.Player, stack.DestinationStack,
-                instances.RequireStack(DaggerfallItemOwner.Player, stack.DestinationStack) with { Stolen = true });
-        foreach (var item in transfer.UniqueItems)
+        foreach (StackMove stack in taken.Stacks)
+            instances.ReplaceStack(DaggerfallItemOwner.Player, stack.To, instances.RequireStack(DaggerfallItemOwner.Player, stack.To) with { Stolen = true });
+        foreach (var item in taken.UniqueItems)
         {
-            ulong id = actors.Entities.IdentityOf(new(item.EntityId)).Value;
+            ulong id = actors.Entities.IdentityOf(item.Entity).Value;
             instances.ReplaceUnique(id, instances.RequireUnique(id) with { Stolen = true });
         }
-        var taken = definitions.RequireItem(new(definition));
+        var goods = definitions.RequireItem(new(definition));
         DaggerfallWorldProfileKey profile = activeProfile();
         int quality = site.RequireBuildingSource(profile.Site, new(interior.BlockX, interior.BlockY, interior.Building.Index)).Quality;
         int skill = actors.Player.Stats.GetStat(StatId.Parse("pickpocket")).ValueInt;
         int chance = DaggerfallCrimePolicy.CalculateShopliftingChance(skill, quality,
-            DaggerfallCrimePolicy.TheftWeight(taken) * quantity, 1);
+            DaggerfallCrimePolicy.TheftWeight(goods) * quantity, 1);
         string operation = $"property:{crime.OperationCount + 1}";
         bool caught = crimes.Roll(operation, "noticed", 0, 99) < chance;
         var witnesses = crimes.QueryWitnesses();

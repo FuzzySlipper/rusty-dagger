@@ -31,6 +31,7 @@ internal sealed class GuildMakerFixture : IDisposable
     internal MechanicsInventoryCoordinator Inventory { get; }
     internal MechanicsEquipmentCoordinator Equipment { get; }
     internal MechanicsInventoryContainerCoordinator Containers { get; }
+    internal DaggerfallContainers ItemContainers { get; }
     internal DaggerfallWagonStorage Wagon { get; }
     internal DaggerfallCurrencyService Currency { get; }
     internal DaggerfallServiceTransactions Services { get; }
@@ -57,6 +58,7 @@ internal sealed class GuildMakerFixture : IDisposable
         Inventory = new(pack, Entities, items);
         Equipment = new(pack, worn, Entities, items, slots);
         Containers = new(world, Entities, items);
+        ItemContainers = new(world, Entities, items, Instances);
         Wagon = new(Containers, Instances, Definitions, player, new DurableIdentityAllocator(DurableIdentityKind.Container, 1),
             DaggerfallTuning.Defaults.Transport, QuestItemDropsFake.Exits(Instances));
 

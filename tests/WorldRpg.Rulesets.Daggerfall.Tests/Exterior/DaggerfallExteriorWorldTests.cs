@@ -69,7 +69,7 @@ public sealed class DaggerfallExteriorWorldTests
             assembled.Definitions, [],
             new DaggerfallActorGrounding(spatialFake.Service, spatial, tuning.EnemyBehavior.SpawnGroundProbeLift, tuning.EnemyBehavior.SpawnGroundProbeDistance),
             () => inputs, () => throw new InvalidOperationException("No appearance is read here."), _ => { }, corpses);
-        DaggerfallGroundContainers ground = new(assembled.Containers, assembled.ItemInstances, actors.Player.Actor.Entity,
+        DaggerfallGroundContainers ground = new(assembled.ItemContainers, assembled.ItemInstances, new DaggerfallContainer(actors.Player.Actor.Entity),
             new DurableIdentityAllocator(DurableIdentityKind.Container, 100), inputs.ProfileKey, QuestItemDropsFake.Exits(assembled.ItemInstances));
         Host host = new();
 

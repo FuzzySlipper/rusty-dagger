@@ -1,5 +1,6 @@
 using Rusty.Engine.Entities;
 using Rusty.Engine.Mechanics;
+using RustyWorlds.Containers;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Kit.Inventory;
 using WorldRpg.Kit.World;
@@ -79,7 +80,7 @@ public sealed class DaggerfallPropertyHoldingsTests
         bool owned = false;
         DaggerfallWorldProfileKey interior = DaggerfallWorldProfileIds.Interior(h.Site.Id, shop.Id);
         DaggerfallPropertyContainerPlacement chest = new("chest", new WorldPoint(1, 0, 1), [], [new WorldPoint(2, 0, 1), new WorldPoint(9, 0, 1)]);
-        DaggerfallGroundContainers containers = new(h.Fixture.Containers, h.Fixture.Instances, h.Fixture.PlayerEntity,
+        DaggerfallGroundContainers containers = new(h.Fixture.ItemContainers, h.Fixture.Instances, new DaggerfallContainer(h.Fixture.PlayerEntity),
             new DurableIdentityAllocator(DurableIdentityKind.Container, 500), interior, QuestItemDropsFake.Exits(h.Fixture.Instances));
         PlayerControlState player = new(new WorldPoint(3, 0, 1), 0f, 0f);
         DaggerfallPropertyLoot loot = new(containers, h.Fixture.Definitions, RandomMinimum.Create(), h.Fixture.UniqueItems,
@@ -99,17 +100,15 @@ public sealed class DaggerfallPropertyHoldingsTests
         standing = new(shop.Id.BlockX, shop.Id.BlockY, shop.Source.Id, shop.Source.BuildingType, 0);
 
         InventoryStackId stack = InventoryStackId.Parse("chest.gold");
-        h.Fixture.Containers.Seed(placed.Owner, [new InventoryContainerSeed(new InventoryItemId("gold-piece"), 3, Stack: stack)]);
         DaggerfallItemDefinition gold = h.Fixture.Definitions.RequireItem(new DaggerfallItemId("gold-piece"));
-        h.Fixture.Instances.RegisterStack(DaggerfallItemOwner.Ground(placed.Id), stack,
-            DaggerfallItemInstanceMetadata.Default(gold, DaggerfallItemOwner.Ground(placed.Id)));
+        h.Fixture.ItemContainers.Add(placed.Owner, [new(DaggerfallItemInstanceMetadata.Default(gold, DaggerfallItemOwner.Ground(placed.Id)), stack, 3)]);
         Assert.True(DaggerfallContainerSelection.TryParse(containers.Read(placed.Id)!, $"stack:{stack.Value}", 3, out InventoryContainerSelection? selection));
-        InventoryContainerTransferReceipt taken = containers.Take(placed.Id, selection!, h.Fixture.Containers.Read(h.Fixture.PlayerEntity).StoreRevision);
+        ContainerMove taken = containers.Take(placed.Id, selection!, h.Fixture.Containers.Read(h.Fixture.PlayerEntity).StoreRevision);
         long attempts = society.Crime.OperationCount;
         loot.ObserveTake(placed, taken, "gold-piece", 3);
         long recorded = society.Crime.OperationCount;
         Assert.True(recorded > attempts);
-        Assert.All(taken.Stacks, value => Assert.True(h.Fixture.Instances.RequireStack(DaggerfallItemOwner.Player, value.DestinationStack).Stolen));
+        Assert.All(taken.Stacks, value => Assert.True(h.Fixture.Instances.RequireStack(DaggerfallItemOwner.Player, value.To).Stolen));
 
         owned = true;
         loot.ObserveTake(placed, taken, "gold-piece", 3);
@@ -151,7 +150,7 @@ public sealed class DaggerfallPropertyHoldingsTests
         DaggerfallInteriorBuilding standing = new(shop.Id.BlockX, shop.Id.BlockY, shop.Source.Id, shop.Source.BuildingType, 0);
         DaggerfallWorldProfileKey interior = DaggerfallWorldProfileIds.Interior(h.Site.Id, shop.Id);
         DaggerfallPropertyContainerPlacement furniture = new("furniture", new WorldPoint(1, 0, 1), [group], [new WorldPoint(2, 0, 1)]);
-        DaggerfallGroundContainers containers = new(h.Fixture.Containers, h.Fixture.Instances, h.Fixture.PlayerEntity,
+        DaggerfallGroundContainers containers = new(h.Fixture.ItemContainers, h.Fixture.Instances, new DaggerfallContainer(h.Fixture.PlayerEntity),
             new DurableIdentityAllocator(DurableIdentityKind.Container, 500), interior, QuestItemDropsFake.Exits(h.Fixture.Instances));
         DaggerfallPropertyLoot loot = new(containers, h.Fixture.Definitions, RandomMinimum.Create(), h.Fixture.UniqueItems,
             society.Crimes, society.Crime, h.Fixture.Instances, society.Actors, new(), society.Character, society.SkillUses,
