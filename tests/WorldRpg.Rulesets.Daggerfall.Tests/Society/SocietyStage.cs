@@ -38,7 +38,7 @@ internal sealed class SocietyStage : IDisposable
         Npcs.Identities = new DurableIdentityAllocator(DurableIdentityKind.Actor, 100);
         Social = new DaggerfallSocialState(Definitions.Factions);
         Random = KeyedRandomFake.Create(roll);
-        Crimes = new DaggerfallCrimes(Crime, Actors, Npcs, Player, Sites, ActorDefinitions, Definitions, ItemInstances, SkillUses,
+        Crimes = new DaggerfallCrimes(Crime, Actors, Npcs, Player, Sites, ActorDefinitions, Definitions, SkillUses,
             Overrides, Random.Service, Perception.Service, () => new SpatialSession(new SpatialSessionHandle(1), static () => { }),
             () => Calendar, Granted.Add, Provoked.Add);
         _ = CombatCollaborators.Targeting(Actors, ActorDefinitions, out _spatial, out SpatialFake spatial);
@@ -96,7 +96,7 @@ internal sealed class SocietyStage : IDisposable
     internal long PassLimit { get; set; } = long.MaxValue;
     internal List<long> Passed { get; } = [];
     internal List<long> Hostile { get; } = [];
-    internal List<InventoryAtomicGrant> Granted { get; } = [];
+    internal List<DaggerfallNewItem> Granted { get; } = [];
     internal List<long> Provoked { get; } = [];
     internal DaggerfallNpcSite NpcSite => new(Site.Id.Region, Site.Name, string.Empty);
 

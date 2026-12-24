@@ -131,15 +131,10 @@ internal sealed class DaggerfallGroundContainers
     {
         DaggerfallGroundContainerSave saved = Capture(container);
         using DaggerfallContainerEdit edit = _containers.Edit();
-        IReadOnlyList<DurableIdentityReference> unique = edit.Retire(new DaggerfallContainer(container.Owner), ended: false);
+        _ = edit.Retire(new DaggerfallContainer(container.Owner), ended: false);
         if (!edit.Publish()) throw new InvalidOperationException($"Ground container {container.Id} could not be unloaded: {edit.Refusal}.");
         _unloaded.Add(container.Id, saved);
         _ground.Remove(container.Id);
-        foreach (DurableIdentityReference item in unique)
-        {
-            _instances.RemoveUnique(item.Value);
-            _containers.Entities.Destroy(item);
-        }
         _containers.Entities.Destroy(Identity(container.Id));
     }
 
@@ -249,12 +244,7 @@ internal sealed class DaggerfallGroundContainers
             foreach (DaggerfallNewItem item in Stock(container.Id, placement, day, factory, uniqueItems, draw, level, race, gender))
                 edit.Add(container.Owner, item);
         if (!edit.Publish()) throw new InvalidOperationException($"Property container '{placement.Id}' could not be stocked: {edit.Refusal}.");
-        foreach (DurableIdentityReference item in replaced)
-        {
-            _instances.RemoveUnique(item.Value);
-            _containers.Entities.Destroy(item);
-            uniqueItems.Remove(item);
-        }
+        foreach (DurableIdentityReference item in replaced) uniqueItems.Remove(item);
         return _ground[container.Id] = container with { StockedDay = day };
     }
 

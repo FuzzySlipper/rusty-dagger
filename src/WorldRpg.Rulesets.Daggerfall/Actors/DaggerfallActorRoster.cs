@@ -2543,11 +2543,7 @@ internal sealed class DaggerfallActorRoster
     /// <summary>Releases live Engine item entities while preserving their durable identities for an inactive-site restore.</summary>
     private void DestroySiteOwnedUniqueItems(ActorState actor)
     {
-        foreach (DurableIdentityReference item in RetireInventoryOwners(actor, itemsEnd: false))
-        {
-            _itemInstances.RemoveUnique(item.Value);
-            _actors.Entities.Destroy(item);
-        }
+        _ = RetireInventoryOwners(actor, itemsEnd: false);
     }
 
     private DaggerfallVitalValues SpawnVitals(DaggerfallActorDefinition definition, int level, long durableId, double healthScale = 1d)
@@ -2654,7 +2650,7 @@ internal sealed class DaggerfallActorRoster
     /// <summary>
     /// Empties the retiring actor's inventory, equipment and corpse container and retires those owners
     /// from the shared inventory store in one edit, so the store keeps no registration for an actor that
-    /// no longer exists. Returns the unique items they held, whose identities the caller retires.
+    /// no longer exists. Returns the unique items they held, whose identities the caller retires when the items end.
     /// </summary>
     /// <param name="itemsEnd">Whether the items end with the actor, or stay in what its unloaded site keeps.</param>
     private IReadOnlyList<DurableIdentityReference> RetireInventoryOwners(ActorState actor, bool itemsEnd)
@@ -2681,9 +2677,7 @@ internal sealed class DaggerfallActorRoster
         if (!_actors.TryGet(durableId, out ActorState? actor)) return;
         foreach (DurableIdentityReference item in RetireInventoryOwners(actor, itemsEnd: true))
         {
-            _itemInstances.RemoveUnique(item.Value);
             _ = _effects.CancelItemReferences(item.Value);
-            _actors.Entities.Destroy(item);
             _uniqueItems.Remove(item);
         }
     }

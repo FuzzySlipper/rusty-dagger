@@ -82,10 +82,7 @@ internal sealed class DaggerfallRegionalBankState
     internal DaggerfallBankTransactionOutcome DepositGold(int region, long amount)
         => DepositGold(region, amount, null, null);
 
-    /// <summary>
-    /// Deposits carried gold first, then pulls any shortfall from the accessible wagon through
-    /// its existing owner before the currency service consumes the player's gold.
-    /// </summary>
+    /// <summary>Deposits carried gold first, then for any shortfall the gold in the wagon when that is accessible: the whole amount or none.</summary>
     internal DaggerfallBankTransactionOutcome DepositGold(int region, long amount, DaggerfallWagonStorage? wagon,
         DaggerfallTransportAccessContext? accessContext)
     {
@@ -100,16 +97,11 @@ internal sealed class DaggerfallRegionalBankState
         if (!CanIncrease(_balances[region], value))
             return Outcome(DaggerfallBankTransactionKind.DepositGold, DaggerfallBankTransactionResult.AccountBalanceLimit, null, region, amount);
 
-        ulong carriedGold = _currency.Read().Gold;
-        if (carriedGold < value)
-        {
-            if (wagon is null && accessContext is null)
-                return Outcome(DaggerfallBankTransactionKind.DepositGold, DaggerfallBankTransactionResult.CurrencyMovementRejected, null, region, amount);
-            DaggerfallBankTransactionResult wagonResult = TransferWagonGold(wagon, accessContext, value - carriedGold);
-            if (wagonResult != DaggerfallBankTransactionResult.Applied)
-                return Outcome(DaggerfallBankTransactionKind.DepositGold, wagonResult, null, region, amount);
-        }
-        if (!_currency.DepositGold(value))
+        bool wagonNeeded = _currency.Read().Gold < value;
+        if (wagonNeeded && DepositableGold(wagon, accessContext) < value)
+            return Outcome(DaggerfallBankTransactionKind.DepositGold, wagon is null && accessContext is null
+                ? DaggerfallBankTransactionResult.CurrencyMovementRejected : DaggerfallBankTransactionResult.WagonUnavailable, null, region, amount);
+        if (!_currency.DepositGold(value, wagonNeeded ? wagon!.Current!.Owner : null))
             return Outcome(DaggerfallBankTransactionKind.DepositGold, DaggerfallBankTransactionResult.CurrencyMovementRejected, null, region, amount);
 
         _balances[region] += value;
@@ -126,9 +118,7 @@ internal sealed class DaggerfallRegionalBankState
         ulong carried = _currency.Read().Gold;
         if (wagon is null || accessContext is not DaggerfallTransportAccessContext context
             || !wagon.CanAccess(_inventory.Read(), context) || wagon.Read() is not InventoryView stored) return carried;
-        ulong wagonGold = stored.Stacks.Where(stack => IsGoldDefinition(stack.Definition.Value))
-            .Aggregate(0UL, (total, stack) => total > ulong.MaxValue - stack.Quantity ? ulong.MaxValue : total + stack.Quantity);
-        return carried > ulong.MaxValue - wagonGold ? ulong.MaxValue : carried + wagonGold;
+        return checked(carried + _currency.GoldIn(stored));
     }
 
     internal DaggerfallBankTransactionOutcome WithdrawGold(int region, long amount)
@@ -258,52 +248,6 @@ internal sealed class DaggerfallRegionalBankState
 
         return total == 0 ? DaggerfallBankTransactionResult.InvalidLetterMetadata : DaggerfallBankTransactionResult.Applied;
     }
-
-    /// <summary>Moves gold from the wagon into the pack, all that is required or none.</summary>
-    private DaggerfallBankTransactionResult TransferWagonGold(DaggerfallWagonStorage? wagon,
-        DaggerfallTransportAccessContext? accessContext, ulong required)
-    {
-        if (wagon is null || accessContext is not DaggerfallTransportAccessContext context || wagon.Current is not DaggerfallWagon owner)
-            return DaggerfallBankTransactionResult.WagonUnavailable;
-
-        InventoryView playerView = _inventory.Read();
-        if (!wagon.CanAccess(playerView, context)) return DaggerfallBankTransactionResult.WagonUnavailable;
-        InventoryView? wagonView = wagon.Read();
-        if (wagonView is null) return DaggerfallBankTransactionResult.WagonUnavailable;
-
-        DaggerfallItemOwner itemOwner = DaggerfallItemOwner.Wagon(owner.Id);
-        List<InventoryContainerSelection> selected = [];
-        ulong remaining = required;
-        foreach (InventoryStack stack in wagonView.Stacks.OrderBy(value => value.Id.Value, StringComparer.Ordinal))
-        {
-            if (remaining == 0) break;
-            if (!IsGoldDefinition(stack.Definition.Value)) continue;
-            DaggerfallItemInstanceMetadata metadata;
-            try { metadata = _instances.RequireStack(itemOwner, stack.Id); }
-            catch (InvalidOperationException) { return DaggerfallBankTransactionResult.InvalidWagonGoldOwnership; }
-            if (metadata.Owner != itemOwner)
-                return DaggerfallBankTransactionResult.InvalidWagonGoldOwnership;
-            if (!string.Equals(metadata.ItemId, stack.Definition.Value, StringComparison.Ordinal))
-                return DaggerfallBankTransactionResult.InvalidWagonGoldOwnership;
-
-            ulong transfer = Math.Min(remaining, stack.Quantity);
-            selected.Add(new InventoryContainerSelection(new InventoryItemId(stack.Definition.Value), transfer, Stack: stack.Id));
-            remaining -= transfer;
-        }
-        if (remaining != 0) return DaggerfallBankTransactionResult.WagonUnavailable;
-
-        try
-        {
-            wagon.TransferFromWagon(selected, context, playerView.StoreRevision);
-            return DaggerfallBankTransactionResult.Applied;
-        }
-        catch (Exception error) when (error is MechanicsException or InvalidOperationException or ArgumentException)
-        {
-            return DaggerfallBankTransactionResult.WagonUnavailable;
-        }
-    }
-
-    private static bool IsGoldDefinition(string itemId) => itemId is "gold-piece" or "template-276";
 
     private bool LedgerMatches()
     {

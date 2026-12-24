@@ -30,7 +30,6 @@ internal sealed class GuildMakerFixture : IDisposable
     internal DaggerfallSocialState Social { get; }
     internal MechanicsInventoryCoordinator Inventory { get; }
     internal MechanicsEquipmentCoordinator Equipment { get; }
-    internal MechanicsInventoryContainerCoordinator Containers { get; }
     internal DaggerfallContainers ItemContainers { get; }
     internal DaggerfallWagonStorage Wagon { get; }
     internal DaggerfallCurrencyService Currency { get; }
@@ -57,7 +56,6 @@ internal sealed class GuildMakerFixture : IDisposable
         Entities.Store.Add(player, worn);
         Inventory = new(pack, Entities, items);
         Equipment = new(pack, worn, Entities, items, slots);
-        Containers = new(world, Entities, items);
         ItemContainers = new(world, Entities, items, Instances);
         Wagon = new(ItemContainers, Definitions, player, new DurableIdentityAllocator(DurableIdentityKind.Container, 1),
             DaggerfallTuning.Defaults.Transport, QuestItemDropsFake.Exits(Instances));
@@ -67,7 +65,7 @@ internal sealed class GuildMakerFixture : IDisposable
             DaggerfallPlayerVitals.Initial(actor.Stats, Definitions.Catalogs.RequireCareer("class00")));
         Character = new DaggerfallCharacterState(Definitions, stats, actor);
         Social = new(Definitions.Factions);
-        Currency = new(Definitions, Inventory, Instances, new DaggerfallEncumbrancePolicy(Inventory, stats), UniqueItems);
+        Currency = new(Definitions, Inventory, Instances, new DaggerfallEncumbrancePolicy(Inventory, stats), UniqueItems, ItemContainers);
         Services = new(Npcs, Social, Inventory, Instances, Currency, UniqueItems, () => Calendar, () => _site);
         GuildServices = new(new DaggerfallGuildMembershipPolicy(Social, _ => 100, DaggerfallConcreteGuildCatalog.AllMembershipPolicies),
             Npcs, Services.ProviderAvailable);
@@ -93,7 +91,7 @@ internal sealed class GuildMakerFixture : IDisposable
         DaggerfallRegionalPriceState prices = new(Definitions.Factions, _random, Calendar.DayNumber);
         DaggerfallEquipmentMoves moves = new(Inventory, Equipment, Definitions, itemInstances: Instances);
         Kit.Progression.ProgressionState progression = new();
-        return new(Definitions, _random, Npcs, Social, Stats, Character, progression, Inventory, Containers, Instances, UniqueItems,
+        return new(Definitions, _random, Npcs, Social, Stats, Character, progression, Inventory, ItemContainers, Instances, UniqueItems,
             new DurableIdentityAllocator(DurableIdentityKind.Container, 100), Currency, Services, GuildServices,
             new DaggerfallTradeQuoteService(Definitions, new DaggerfallItemValuation(Definitions), prices), prices,
             new DaggerfallItemConditionService(Definitions, Instances, moves),

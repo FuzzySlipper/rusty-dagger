@@ -51,7 +51,7 @@ public sealed class ItemMakerSessionTests
     public void Invalid_power_conflicts_missing_funds_and_changed_provider_leave_items_and_souls_untouched()
     {
         using var f=new SanguineRoseSessionTests.Fixture();var s=f.Session;var provider=Provider(s);var (_,id)=ItemEnchantmentMutationTests.Weapon(f);
-        s.State.Currency.TrySpendGold(s.State.Currency.Read().Gold,[]);var original=s.State.ItemInstances.RequireUnique(id);ulong soul=ItemEnchantmentMutationTests.Gem(f,18);
+        s.State.Currency.TrySpendGold(s.State.Currency.Read().Gold);var original=s.State.ItemInstances.RequireUnique(id);ulong soul=ItemEnchantmentMutationTests.Gem(f,18);
         s.ItemMaker.SetDraft(new("unique:"+id,"Ghost",["enchantment.15.18"]));var quote=s.ItemMaker.Quote(provider)!;
         Assert.Equal("InsufficientFunds",s.ItemMaker.Buy(provider,quote.Key,(ulong)quote.Gold,true).Outcome);
         Assert.Equal(original,s.State.ItemInstances.RequireUnique(id));Assert.True(s.State.ItemInstances.ContainsUnique(soul));
@@ -81,7 +81,7 @@ public sealed class ItemMakerSessionTests
     public void Source_allows_a_free_disadvantage_only_item_and_does_not_charge_or_reapply_it()
     {
         using var f=new SanguineRoseSessionTests.Fixture();var s=f.Session;var provider=Provider(s);var (_,id)=ItemEnchantmentMutationTests.Weapon(f);
-        s.State.Currency.TrySpendGold(s.State.Currency.Read().Gold,[]);s.ItemMaker.SetDraft(new("unique:"+id,"Heavy blade",["enchantment.23.-1"]));
+        s.State.Currency.TrySpendGold(s.State.Currency.Read().Gold);s.ItemMaker.SetDraft(new("unique:"+id,"Heavy blade",["enchantment.23.-1"]));
         var quote=s.ItemMaker.Quote(provider)!;Assert.True(quote.Eligible,quote.Reason);Assert.Equal(0,quote.Gold);Assert.True(quote.Power<0);
         var result=s.ItemMaker.Buy(provider,quote.Key,0,true);Assert.True(result.Accepted,result.Outcome);Assert.Equal(0UL,s.State.Currency.Read().Gold);
         Assert.NotNull(s.State.ItemInstances.RequireUnique(id).MadeEnchantment);Assert.Equal("DraftChanged",s.ItemMaker.Buy(provider,quote.Key,0,true).Outcome);

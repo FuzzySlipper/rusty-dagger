@@ -176,7 +176,7 @@ public sealed class DaggerfallLodgingTests
         int day = checked((int)DaggerfallCalendar.Start.DayNumber);
         session.State.Social.JoinGuild(guild.FactionId, day);
         for (int rank = 0; rank < 4; rank++) session.State.Social.PromoteGuild(guild.FactionId, day);
-        Assert.True(session.State.Currency.TrySpendGold(session.State.Currency.Read().Gold, []));
+        Assert.True(session.State.Currency.TrySpendGold(session.State.Currency.Read().Gold));
         Assert.Equal(0UL, session.State.Currency.Read().Gold);
         Assert.Equal(0UL, session.RoomRental.View!.Price);
         fixture.Book(session.RoomRental.View!);
@@ -191,7 +191,7 @@ public sealed class DaggerfallLodgingTests
     {
         using Fixture fixture = new();
         var session = fixture.Session;
-        Assert.True(session.State.Currency.TrySpendGold(session.State.Currency.Read().Gold, []));
+        Assert.True(session.State.Currency.TrySpendGold(session.State.Currency.Read().Gold));
         Assert.True(session.State.Currency.TryCreditAccount(101));
         Assert.True(session.State.Currency.WithdrawLetter(100));
         var quote = session.RoomRental.View!;

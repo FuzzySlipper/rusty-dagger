@@ -27,14 +27,13 @@ internal sealed class DaggerfallCrimes(
     DaggerfallSiteContext site,
     IReadOnlyDictionary<long, DaggerfallActorDefinition> actorDefinitions,
     DaggerfallDefinitions definitions,
-    DaggerfallItemInstances itemInstances,
     DaggerfallSkillUseReactions skillUses,
     DaggerfallRacialOverrides racialOverrides,
     IRandomService random,
     IPerceptionService perception,
     Func<SpatialSession> spatial,
     Func<DaggerfallCalendar> calendar,
-    Action<InventoryAtomicGrant> grantGold,
+    Action<DaggerfallNewItem> grantGold,
     Action<long> provoke,
     DaggerfallActorLedger? actorLedger = null)
 {
@@ -227,9 +226,7 @@ internal sealed class DaggerfallCrimes(
             // purse. A distinct canonical stack preserves stolen provenance beside clean money.
             try
             {
-                grantGold(new InventoryAtomicGrant(new InventoryItemId(definition.Id.Value), gold, Stack: stack));
-                itemInstances.RegisterStack(DaggerfallItemOwner.Player, stack,
-                    DaggerfallItemInstanceMetadata.Default(definition, DaggerfallItemOwner.Player) with { Stolen = true });
+                grantGold(new(DaggerfallItemInstanceMetadata.Default(definition, DaggerfallItemOwner.Player) with { Stolen = true }, stack, gold));
             }
             catch (MechanicsException failure) when (failure.Reason == MechanicsRefusal.Capacity)
             {

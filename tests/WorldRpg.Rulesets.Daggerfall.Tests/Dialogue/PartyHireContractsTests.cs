@@ -31,7 +31,7 @@ public sealed class PartyHireContractsTests
     {
         ulong gold = session.State.Currency.Read().Gold;
         if (gold > 0)
-            Assert.True(session.State.Currency.TrySpendGold(gold, []));
+            Assert.True(session.State.Currency.TrySpendGold(gold));
     }
 
     private static void GrantPotion(DaggerfallSession session, int recipeKey)

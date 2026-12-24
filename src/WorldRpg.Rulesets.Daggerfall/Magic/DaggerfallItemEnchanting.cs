@@ -95,10 +95,10 @@ internal sealed class DaggerfallItemEnchanting(
         EnchantMadeCore(item, made, null, capacityAlreadyApplied: true)!;
 
     internal DaggerfallItemConditionResult? TryEnchantMade(UniqueInventoryItem item, DaggerfallMadeEnchantment made,
-        Func<Action<InventoryEdit>, bool> publish) => EnchantMadeCore(item, made, publish);
+        Func<Action<DaggerfallContainerEdit>, bool> publish) => EnchantMadeCore(item, made, publish);
 
     private DaggerfallItemConditionResult? EnchantMadeCore(UniqueInventoryItem item, DaggerfallMadeEnchantment made,
-        Func<Action<InventoryEdit>, bool>? publish, bool capacityAlreadyApplied = false)
+        Func<Action<DaggerfallContainerEdit>, bool>? publish, bool capacityAlreadyApplied = false)
     {
         (ulong id, var metadata) = conditions.RequirePlayerItem(item);
         if (metadata.HasEnchantment) throw new InvalidOperationException("This item is already enchanted.");
@@ -116,8 +116,7 @@ internal sealed class DaggerfallItemEnchanting(
         {
             if (!publish(candidate =>
             {
-                if (weight != metadata.WeightClassicUnits)
-                    candidate.SetCapacityCosts(new(item.EntityId), DaggerfallEncumbrancePolicy.CapacityOverride(weight));
+                if (weight != metadata.WeightClassicUnits) candidate.SetWeight(new(item.EntityId), weight);
             })) return null;
         }
         else if (!capacityAlreadyApplied && weight != metadata.WeightClassicUnits)

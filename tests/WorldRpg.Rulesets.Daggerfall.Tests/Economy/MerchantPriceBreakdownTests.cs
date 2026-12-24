@@ -157,7 +157,7 @@ public sealed class MerchantPriceBreakdownTests
         Kit.Progression.ProgressionState progression = new();
         DaggerfallMerchantService merchants = new(
             fixture.Definitions, RandomMinimum.Create(), fixture.Npcs, fixture.Social, fixture.Stats, fixture.Character,
-            progression, fixture.Inventory, fixture.Containers, fixture.Instances, fixture.UniqueItems,
+            progression, fixture.Inventory, fixture.ItemContainers, fixture.Instances, fixture.UniqueItems,
             new DurableIdentityAllocator(DurableIdentityKind.Container, 200), fixture.Currency, fixture.Services,
             fixture.GuildServices,
             new DaggerfallTradeQuoteService(fixture.Definitions, new DaggerfallItemValuation(fixture.Definitions), regionalPrices,

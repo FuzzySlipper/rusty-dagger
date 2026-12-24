@@ -32,21 +32,20 @@ internal sealed class DaggerfallCurrencyService
     private readonly DaggerfallItemInstances _instances;
     private readonly DaggerfallEncumbrancePolicy _encumbrance;
     private readonly DaggerfallUniqueItemAllocator _unique;
-    private readonly MechanicsInventoryContainerCoordinator? _containers;
+    private readonly DaggerfallContainers _containers;
     private ulong _accountGold;
     private ulong _nextGoldStack = 1;
 
     internal DaggerfallCurrencyService(DaggerfallDefinitions definitions, MechanicsInventoryCoordinator inventory,
         DaggerfallItemInstances instances, DaggerfallEncumbrancePolicy encumbrance, DaggerfallUniqueItemAllocator unique,
-        MechanicsInventoryContainerCoordinator? containers,
-        DaggerfallCurrencySave? restored = null)
+        DaggerfallContainers containers, DaggerfallCurrencySave? restored = null)
     {
         _definitions = definitions ?? throw new ArgumentNullException(nameof(definitions));
         _inventory = inventory ?? throw new ArgumentNullException(nameof(inventory));
         _instances = instances ?? throw new ArgumentNullException(nameof(instances));
         _encumbrance = encumbrance ?? throw new ArgumentNullException(nameof(encumbrance));
         _unique = unique ?? throw new ArgumentNullException(nameof(unique));
-        _containers = containers;
+        _containers = containers ?? throw new ArgumentNullException(nameof(containers));
         if (restored is { } save)
         {
             save.Validate();
@@ -55,25 +54,19 @@ internal sealed class DaggerfallCurrencyService
         }
     }
 
-    // Kept for the small service fixtures that exercise carried currency without a second
-    // container owner. Provider transfers always use the composed overload above.
-    internal DaggerfallCurrencyService(DaggerfallDefinitions definitions, MechanicsInventoryCoordinator inventory,
-        DaggerfallItemInstances instances, DaggerfallEncumbrancePolicy encumbrance, DaggerfallUniqueItemAllocator unique,
-        DaggerfallCurrencySave? restored = null)
-        : this(definitions, inventory, instances, encumbrance, unique, containers: null!, restored)
-    {
-    }
+    private EntityId Player => _inventory.Component.Owner;
 
     internal DaggerfallCurrencyTotals Read()
     {
-        ulong gold = 0;
+        InventoryView carried = _inventory.Read();
         ulong letters = 0;
-        foreach (InventoryStack stack in _inventory.Read().Stacks)
-            if (IsGold(stack)) gold = checked(gold + stack.Quantity);
-        foreach (Rusty.Engine.Mechanics.UniqueInventoryItem item in _inventory.Read().UniqueItems)
+        foreach (Rusty.Engine.Mechanics.UniqueInventoryItem item in carried.UniqueItems)
             if (item.Definition.Value == LetterItem) letters = checked(letters + LetterValue(item));
-        return new(gold, letters, _accountGold);
+        return new(GoldIn(carried), letters, _accountGold);
     }
+
+    /// <summary>The coins a holder has.</summary>
+    internal ulong GoldIn(InventoryView contents) => Gold(contents).Aggregate(0UL, (total, stack) => checked(total + stack.Quantity));
 
     internal DaggerfallCurrencySave Capture() => new(_accountGold, _nextGoldStack);
 
@@ -94,99 +87,31 @@ internal sealed class DaggerfallCurrencyService
     }
 
     /// <summary>
-    /// Pays carried gold and admits any immediate service grants through one Engine inventory
-    /// candidate.  The service owner has already decided pricing and meaning; this owner selects
-    /// only the actual coin stacks and retires their metadata after a successful publication.
+    /// Pays carried gold, and does what it pays for in the same edit. False when the player carries too little. Throws when
+    /// what it pays for is refused. Either way nothing changes.
     /// </summary>
-    internal bool TrySpendGold(ulong amount, IEnumerable<InventoryAtomicGrant> grants, Action<InventoryEdit>? additionalChanges = null)
+    internal bool TrySpendGold(ulong amount, Action<DaggerfallContainerEdit>? purchase = null)
     {
-        ArgumentNullException.ThrowIfNull(grants);
-        InventoryAtomicGrant[] awards = grants.Select(grant => grant.Validate()).ToArray();
-        List<InventoryConsume> spends = [];
-        ulong remaining = amount;
-        foreach (InventoryStack stack in _inventory.Read().Stacks.Where(IsGold).OrderBy(stack => stack.Id.Value, StringComparer.Ordinal))
-        {
-            ulong spent = Math.Min(remaining, stack.Quantity);
-            if (spent != 0) spends.Add(new InventoryConsume(stack.Id, spent));
-            remaining -= spent;
-            if (remaining == 0) break;
-        }
-        if (remaining != 0) return false;
-        if (spends.Count == 0 && awards.Length == 0 && additionalChanges is null) return true;
-
-        _inventory.CommitAtomic(spends, awards, additionalChanges: additionalChanges);
-        foreach (InventoryConsume spent in spends)
-        {
-            InventoryStack? current = _inventory.Read().Stacks.SingleOrDefault(stack => stack.Id == spent.Stack);
-            if (current is not { Quantity: > 0 } && _instances.ContainsStack(DaggerfallItemOwner.Player, spent.Stack))
-                _instances.RemoveStack(DaggerfallItemOwner.Player, spent.Stack);
-        }
+        if (amount == 0 && purchase is null) return true;
+        using DaggerfallContainerEdit edit = _containers.Edit();
+        if (SpendGold(edit, Player, amount) != 0) return false;
+        purchase?.Invoke(edit);
+        if (!edit.Publish()) throw new InvalidOperationException($"What the gold pays for was refused: {edit.Refusal}.");
         return true;
     }
 
     /// <summary>
-    /// Joins a carried-gold payment to a selected container transfer in one Engine inventory
-    /// candidate. The caller supplies the already-admitted source and destination owners; this
-    /// owner only chooses the canonical gold stacks and removes exhausted stack metadata after the
-    /// publication succeeds.
+    /// Gives the player gold, and takes what it pays for in the same edit. Throws, and nothing changes, when that is refused.
+    /// False when the save has no number left for another stack of coins.
     /// </summary>
-    internal bool TrySpendGoldAndTransfer(ulong amount, EntityId source, EntityId destination,
-        InventoryContainerSelection selection, out InventoryContainerTransferReceipt? receipt)
+    internal bool TryReceiveGold(ulong amount, Action<DaggerfallContainerEdit>? sale = null)
     {
-        ArgumentNullException.ThrowIfNull(selection);
-        receipt = null;
-        if (_containers is null) return false;
-        List<InventoryConsume>? spends = PrepareGoldSpends(amount);
-        if (spends is null) return false;
-        try
-        {
-            receipt = _containers.Transfer(source, destination, selection, candidate =>
-            {
-                foreach (InventoryConsume spend in spends) candidate.Consume(_inventory.Component.Owner, spend.Stack, spend.Quantity);
-            });
-        }
-        catch (Exception error) when (error is MechanicsException or InvalidOperationException or ArgumentException)
-        {
-            return false;
-        }
-        RetireExhaustedGold(spends);
-        return true;
-    }
-
-    /// <summary>Joins a provider-to-player transfer to the matching gold grant candidate.</summary>
-    internal bool TryReceiveGoldAndTransfer(ulong amount, EntityId source, EntityId destination,
-        InventoryContainerSelection selection, out InventoryContainerTransferReceipt? receipt)
-    {
-        ArgumentNullException.ThrowIfNull(selection);
-        receipt = null;
-        if (_containers is null) return false;
-        if (amount == 0)
-        {
-            try { receipt = _containers.Transfer(source, destination, selection); }
-            catch (Exception error) when (error is MechanicsException or InvalidOperationException or ArgumentException) { return false; }
-            return true;
-        }
-        GoldGrantPlan? plan = PrepareGoldGrant(amount);
-        if (plan is null) return false;
-        if (plan.Grants.Any(grant => grant.NewStack && _instances.ContainsStack(DaggerfallItemOwner.Player, grant.Stack)))
-            return false;
-        try
-        {
-            receipt = _containers.Transfer(source, destination, selection, candidate =>
-            {
-                foreach (GoldGrant grant in plan.Grants)
-                    _containers.Grant(candidate, _inventory.Component.Owner,
-                        new InventoryItemId(grant.Definition.Id.Value), grant.Stack, grant.Quantity);
-            });
-        }
-        catch (Exception error) when (error is MechanicsException or InvalidOperationException or ArgumentException)
-        {
-            return false;
-        }
-        foreach (GoldGrant grant in plan.Grants.Where(grant => grant.NewStack))
-            _instances.RegisterStack(DaggerfallItemOwner.Player, grant.Stack,
-                DaggerfallItemInstanceMetadata.Default(grant.Definition, DaggerfallItemOwner.Player));
-        _nextGoldStack = plan.NextSequence;
+        if (PrepareGoldGrant(amount) is not { } coins) return false;
+        using DaggerfallContainerEdit edit = _containers.Edit();
+        sale?.Invoke(edit);
+        foreach (DaggerfallNewItem stack in coins.Stacks) edit.Add(Player, stack, join: true);
+        if (!edit.Publish()) throw new InvalidOperationException($"What the gold pays for was refused: {edit.Refusal}.");
+        _nextGoldStack = coins.NextSequence;
         return true;
     }
 
@@ -199,7 +124,7 @@ internal sealed class DaggerfallCurrencyService
         if (amount == 0 || minimumGold > amount) return false;
         DaggerfallCurrencyTotals funds = Read();
         if (funds.Gold < minimumGold) return false;
-        if (funds.Gold >= amount) return TrySpendGold(amount, []);
+        if (funds.Gold >= amount) return TrySpendGold(amount);
         if (funds.LettersOfCredit < amount - funds.Gold) return false;
 
         ulong remaining = amount - minimumGold;
@@ -211,8 +136,8 @@ internal sealed class DaggerfallCurrencyService
             .ToArray();
         if (letters.Any(letter => letter.Metadata.Owner != DaggerfallItemOwner.Player
             || letter.Metadata.CreditValue is not > 0)) return false;
-        List<WorldRpg.Kit.Inventory.UniqueInventoryItem> retired = [];
-        List<ulong> retiredIds = [];
+        using DaggerfallContainerEdit edit = _containers.Edit();
+        List<DurableIdentityReference> spent = [];
         (ulong Id, DaggerfallItemInstanceMetadata Metadata)? partial = null;
         foreach (var (item, id, metadata) in letters)
         {
@@ -225,60 +150,34 @@ internal sealed class DaggerfallCurrencyService
             }
             else
             {
-                retired.Add(new WorldRpg.Kit.Inventory.UniqueInventoryItem(item.Entity.Value, new InventoryItemId(LetterItem)));
-                retiredIds.Add(id);
+                spent.Add(edit.Destroy(item.Entity));
                 remaining -= value;
             }
         }
-        remaining = checked(remaining + minimumGold);
-        List<InventoryConsume> coins = [];
-        foreach (InventoryStack stack in _inventory.Read().Stacks.Where(IsGold).OrderBy(stack => stack.Id.Value, StringComparer.Ordinal))
-        {
-            if (remaining == 0) break;
-            ulong spent = Math.Min(remaining, stack.Quantity);
-            if (spent > 0) coins.Add(new InventoryConsume(stack.Id, spent));
-            remaining -= spent;
-        }
-        if (remaining != 0) return false;
-        if (retired.Count > 0 || coins.Count > 0)
-            _inventory.CommitAtomic(coins, [], retired);
-        foreach (ulong id in retiredIds)
-        {
-            _instances.RemoveUnique(id);
-            _unique.Remove(new DurableIdentityReference(DurableIdentityKind.Item, id));
-        }
+        if (SpendGold(edit, Player, checked(remaining + minimumGold)) != 0 || !edit.Publish()) return false;
+        foreach (DurableIdentityReference letter in spent) _unique.Remove(letter);
         if (partial is { } adjusted) _instances.ReplaceUnique(adjusted.Id, adjusted.Metadata);
-        foreach (InventoryConsume spent in coins)
-        {
-            InventoryStack? current = _inventory.Read().Stacks.SingleOrDefault(stack => stack.Id == spent.Stack);
-            if (current is not { Quantity: > 0 } && _instances.ContainsStack(DaggerfallItemOwner.Player, spent.Stack))
-                _instances.RemoveStack(DaggerfallItemOwner.Player, spent.Stack);
-        }
         return true;
     }
 
-    internal bool ReceiveGold(ulong amount)
-    {
-        GoldGrantPlan? plan = PrepareGoldGrant(amount);
-        if (amount == 0 || plan is null) return false;
-        GrantGold(amount, plan);
-        return true;
-    }
+    internal bool ReceiveGold(ulong amount) => amount != 0 && TryReceiveGold(amount);
 
-    internal bool DepositGold(ulong amount)
+    /// <summary>Puts gold in the account in one edit: what the player carries first, then the wagon's when one is given.</summary>
+    internal bool DepositGold(ulong amount, EntityId? wagon = null)
     {
-        if (amount == 0 || Read().Gold < amount || ulong.MaxValue - _accountGold < amount) return false;
-        ConsumeGold(amount);
+        if (amount == 0 || ulong.MaxValue - _accountGold < amount) return false;
+        using DaggerfallContainerEdit edit = _containers.Edit();
+        ulong missing = SpendGold(edit, Player, amount);
+        if (wagon is { } hold) missing = SpendGold(edit, hold, missing);
+        if (missing != 0 || !edit.Publish()) return false;
         _accountGold = checked(_accountGold + amount);
         return true;
     }
 
     internal bool WithdrawGold(ulong amount)
     {
-        if (amount == 0 || _accountGold < amount || !_encumbrance.CanCarry(_definitions.RequireItem(new DaggerfallItemId(GoldItem)), amount)) return false;
-        GoldGrantPlan? plan = PrepareGoldGrant(amount);
-        if (plan is null) return false;
-        GrantGold(amount, plan);
+        if (_accountGold < amount || !_encumbrance.CanCarry(_definitions.RequireItem(new DaggerfallItemId(GoldItem)), amount)
+            || !ReceiveGold(amount)) return false;
         _accountGold -= amount;
         return true;
     }
@@ -292,14 +191,10 @@ internal sealed class DaggerfallCurrencyService
         if (letters.Length == 0) return false;
         ulong value = checked(letters.Aggregate(0UL, (total, letter) => checked(total + letter.Value)));
         if (value == 0 || ulong.MaxValue - _accountGold < value) return false;
-        foreach ((Rusty.Engine.Mechanics.UniqueInventoryItem item, _) in letters)
-        {
-            DurableIdentityReference identity = _inventory.GetDurableItemId(item.Entity);
-            _inventory.Destroy(new WorldRpg.Kit.Inventory.UniqueInventoryItem(item.Entity.Value, new InventoryItemId(LetterItem)));
-            _inventory.Entities.Destroy(identity);
-            _instances.RemoveUnique(identity.Value);
-            _unique.Remove(identity);
-        }
+        using DaggerfallContainerEdit edit = _containers.Edit();
+        DurableIdentityReference[] redeemed = [.. letters.Select(letter => edit.Destroy(letter.Item.Entity))];
+        if (!edit.Publish()) return false;
+        foreach (DurableIdentityReference letter in redeemed) _unique.Remove(letter);
         _accountGold = checked(_accountGold + value);
         return true;
     }
@@ -313,40 +208,26 @@ internal sealed class DaggerfallCurrencyService
         DaggerfallItemDefinition letter = _definitions.RequireItem(new DaggerfallItemId(LetterItem));
         if (_accountGold < debit || !_encumbrance.CanCarry(letter, 1)) return false;
         DurableIdentityReference identity = _unique.AllocateReference();
-        // Shape and validate all product meaning before the Engine publish. The newly allocated
-        // identity cannot collide with existing metadata, so registration after a successful
-        // GrantAtomic has no fallible cleanup branch that could orphan an Engine item.
-        DaggerfallItemInstanceMetadata metadata = DaggerfallItemInstanceMetadata.Default(letter, DaggerfallItemOwner.Player, amount);
-        _inventory.GrantAtomic([new InventoryAtomicGrant(new InventoryItemId(LetterItem), UniqueItem: identity)]);
-        _instances.RegisterUnique(identity.Value, metadata);
+        _containers.Add(Player, [new DaggerfallNewItem(DaggerfallItemInstanceMetadata.Default(letter, DaggerfallItemOwner.Player, amount), identity)]);
         _accountGold -= debit;
         return true;
     }
 
-    private void ConsumeGold(ulong amount)
+    /// <summary>Uses up a holder's coins, in the order of its stacks' ids, and returns how many more were wanted.</summary>
+    private ulong SpendGold(DaggerfallContainerEdit edit, EntityId holder, ulong amount)
     {
-        ulong remaining = amount;
-        foreach (InventoryStack stack in _inventory.Read().Stacks.Where(IsGold).OrderBy(stack => stack.Id.Value, StringComparer.Ordinal))
+        foreach (InventoryStack stack in Gold(_containers.Read(holder)))
         {
-            ulong spent = Math.Min(remaining, stack.Quantity);
-            InventoryMutationReceipt receipt = _inventory.Consume(new InventoryConsume(stack.Id, spent));
-            if (receipt.AfterQuantity == 0) _instances.RemoveStack(DaggerfallItemOwner.Player, stack.Id);
-            remaining -= spent;
-            if (remaining == 0) return;
+            if (amount == 0) break;
+            ulong spent = Math.Min(amount, stack.Quantity);
+            edit.UseStack(holder, stack, spent);
+            amount -= spent;
         }
-        throw new InvalidOperationException("Gold disappeared before its account deposit completed.");
+        return amount;
     }
 
-    private void GrantGold(ulong amount, GoldGrantPlan plan)
-    {
-        foreach (GoldGrant grant in plan.Grants)
-        {
-            _inventory.Grant(new InventoryGrant(new InventoryItemId(grant.Definition.Id.Value), grant.Stack, grant.Quantity));
-            if (grant.NewStack)
-                _instances.RegisterStack(DaggerfallItemOwner.Player, grant.Stack, DaggerfallItemInstanceMetadata.Default(grant.Definition, DaggerfallItemOwner.Player));
-        }
-        _nextGoldStack = plan.NextSequence;
-    }
+    private IEnumerable<InventoryStack> Gold(InventoryView contents) =>
+        contents.Stacks.Where(IsGold).OrderBy(stack => stack.Id.Value, StringComparer.Ordinal);
 
     private bool IsGold(InventoryStack stack) => DaggerfallEncumbrancePolicy.IsGold(Definition(stack));
     private DaggerfallItemDefinition Definition(InventoryStack stack) => _definitions.RequireItem(new DaggerfallItemId(stack.Definition.Value));
@@ -357,51 +238,24 @@ internal sealed class DaggerfallCurrencyService
             ?? throw new InvalidOperationException($"Letter of credit '{identity}' has no redeemable amount.");
     }
 
-    /// <summary>Finds every new stack identifier before changing either the account or inventory.</summary>
-    private List<InventoryConsume>? PrepareGoldSpends(ulong amount)
+    /// <summary>
+    /// The coins to add for an amount: on top of the stacks the player has while they take more, then in new ones. Null when
+    /// there is no number left for a new stack.
+    /// </summary>
+    private (IReadOnlyList<DaggerfallNewItem> Stacks, ulong NextSequence)? PrepareGoldGrant(ulong amount)
     {
-        List<InventoryConsume> spends = [];
-        if (amount == 0) return spends;
-        ulong remaining = amount;
-        foreach (InventoryStack stack in _inventory.Read().Stacks.Where(IsGold).OrderBy(stack => stack.Id.Value, StringComparer.Ordinal))
+        InventoryStack[] held = [.. Gold(_inventory.Read())];
+        List<DaggerfallNewItem> coins = [];
+        ulong remaining = amount, next = _nextGoldStack;
+        foreach (InventoryStack stack in held)
         {
-            ulong spent = Math.Min(remaining, stack.Quantity);
-            if (spent != 0) spends.Add(new InventoryConsume(stack.Id, spent));
-            remaining -= spent;
-            if (remaining == 0) return spends;
-        }
-        return null;
-    }
-
-    private void RetireExhaustedGold(IEnumerable<InventoryConsume> spends)
-    {
-        foreach (InventoryConsume spent in spends)
-        {
-            InventoryStack? current = _inventory.Read().Stacks.SingleOrDefault(stack => stack.Id == spent.Stack);
-            if (current is not { Quantity: > 0 } && _instances.ContainsStack(DaggerfallItemOwner.Player, spent.Stack))
-                _instances.RemoveStack(DaggerfallItemOwner.Player, spent.Stack);
-        }
-    }
-
-    private GoldGrantPlan? PrepareGoldGrant(ulong amount)
-    {
-        ulong remaining = amount;
-        DaggerfallItemDefinition? first = null;
-        List<GoldGrant> grants = [];
-        foreach (InventoryStack stack in _inventory.Read().Stacks.Where(IsGold).OrderBy(value => value.Id.Value, StringComparer.Ordinal))
-        {
-            DaggerfallItemDefinition definition = Definition(stack);
-            first ??= definition;
-            ulong grant = Math.Min(remaining, definition.MaximumQuantity - stack.Quantity);
-            if (grant != 0) grants.Add(new(stack.Id, definition, grant, NewStack: false));
-            remaining -= grant;
-            if (remaining == 0) return new GoldGrantPlan(grants, _nextGoldStack, first);
+            ulong more = Math.Min(remaining, Definition(stack).MaximumQuantity - stack.Quantity);
+            if (more != 0) coins.Add(new(_instances.RequireStack(DaggerfallItemOwner.Player, stack.Id), stack.Id, more));
+            remaining -= more;
         }
 
-        DaggerfallItemDefinition gold = first ?? _definitions.RequireItem(new DaggerfallItemId(GoldTemplateItem));
-        ulong maximum = gold.MaximumQuantity;
+        DaggerfallItemDefinition gold = held.Length != 0 ? Definition(held[0]) : _definitions.RequireItem(new DaggerfallItemId(GoldTemplateItem));
         HashSet<string> existing = _inventory.Read().Stacks.Select(stack => stack.Id.Value).ToHashSet(StringComparer.Ordinal);
-        ulong next = _nextGoldStack;
         while (remaining != 0)
         {
             // Keep a positive representable successor in the save state. If a collision advances
@@ -410,13 +264,10 @@ internal sealed class DaggerfallCurrencyService
             InventoryStackId candidate = InventoryStackId.Parse($"daggerfall.currency.gold.{next}");
             next++;
             if (!existing.Add(candidate.Value)) continue;
-            ulong grant = Math.Min(remaining, maximum);
-            grants.Add(new(candidate, gold, grant, NewStack: true));
-            remaining -= grant;
+            ulong stacked = Math.Min(remaining, gold.MaximumQuantity);
+            coins.Add(new(DaggerfallItemInstanceMetadata.Default(gold, DaggerfallItemOwner.Player), candidate, stacked));
+            remaining -= stacked;
         }
-        return new GoldGrantPlan(grants, next, gold);
+        return (coins, next);
     }
-
-    private sealed record GoldGrant(InventoryStackId Stack, DaggerfallItemDefinition Definition, ulong Quantity, bool NewStack);
-    private sealed record GoldGrantPlan(IReadOnlyList<GoldGrant> Grants, ulong NextSequence, DaggerfallItemDefinition? NewStackDefinition);
 }

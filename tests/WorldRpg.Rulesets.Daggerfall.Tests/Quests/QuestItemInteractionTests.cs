@@ -75,7 +75,7 @@ public sealed class QuestItemInteractionTests
             taskBlocks: [["_paid_ task:"], ["_unpaid_ task:"]]);
         using var f = new SanguineRoseSessionTests.Fixture(definitions: definitions);
         var currency = f.Session.State.Currency;
-        Assert.True(currency.TrySpendGold(currency.Read().Gold, []));
+        Assert.True(currency.TrySpendGold(currency.Read().Gold));
         Assert.True(currency.ReceiveGold(enough ? 10UL : 9UL));
         Start(f, definitions); Advance(f.Session);
         Assert.Equal(enough ? 0UL : 9UL, currency.Read().Gold);
@@ -198,7 +198,7 @@ public sealed class QuestItemInteractionTests
             taskBlocks: [["_paid_ task:"], ["_unpaid_ task:"]]);
         using var f = new SanguineRoseSessionTests.Fixture(definitions: definitions);
         var currency = f.Session.State.Currency;
-        Assert.True(currency.TrySpendGold(currency.Read().Gold, []));
+        Assert.True(currency.TrySpendGold(currency.Read().Gold));
         Assert.True(currency.ReceiveGold(3));
         Assert.True(currency.TryCreditAccount(101));
         Assert.True(currency.WithdrawLetter(100));

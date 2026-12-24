@@ -52,7 +52,7 @@ internal sealed class DaggerfallLoanSettlementAdapter
     {
         ArgumentNullException.ThrowIfNull(currency);
         return new(creditAccount, debitAccount,
-            amount => currency.TrySpendGold(amount, Array.Empty<InventoryAtomicGrant>()),
+            amount => currency.TrySpendGold(amount),
             currency.TrySpendCarried);
     }
 

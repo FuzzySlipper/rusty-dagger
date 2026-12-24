@@ -103,7 +103,7 @@ public sealed class DaggerfallPropertyHoldingsTests
         DaggerfallItemDefinition gold = h.Fixture.Definitions.RequireItem(new DaggerfallItemId("gold-piece"));
         h.Fixture.ItemContainers.Add(placed.Owner, [new(DaggerfallItemInstanceMetadata.Default(gold, DaggerfallItemOwner.Ground(placed.Id)), stack, 3)]);
         Assert.True(DaggerfallContainerSelection.TryParse(containers.Read(placed.Id)!, $"stack:{stack.Value}", 3, out InventoryContainerSelection? selection));
-        ContainerMove taken = containers.Take(placed.Id, selection!, h.Fixture.Containers.Read(h.Fixture.PlayerEntity).StoreRevision);
+        ContainerMove taken = containers.Take(placed.Id, selection!, h.Fixture.ItemContainers.Read(h.Fixture.PlayerEntity).StoreRevision);
         long attempts = society.Crime.OperationCount;
         loot.ObserveTake(placed, taken, "gold-piece", 3);
         long recorded = society.Crime.OperationCount;
@@ -160,10 +160,10 @@ public sealed class DaggerfallPropertyHoldingsTests
         DaggerfallGroundContainer placed = Assert.Single(containers.All.Values);
 
         Assert.Equal(true, loot.Open(placed.Id));
-        var contents = h.Fixture.Containers.Read(placed.Owner);
+        var contents = h.Fixture.ItemContainers.Read(placed.Owner);
         DaggerfallItemInstanceMetadata[] goods = [
             .. contents.Stacks.Select(stack => h.Fixture.Instances.RequireStack(DaggerfallItemOwner.Ground(placed.Id), stack.Id)),
-            .. contents.UniqueItems.Select(item => h.Fixture.Instances.RequireUnique(h.Fixture.Containers.Entities.IdentityOf(item.Entity).Value))];
+            .. contents.UniqueItems.Select(item => h.Fixture.Instances.RequireUnique(h.Fixture.ItemContainers.Entities.IdentityOf(item.Entity).Value))];
         Assert.NotEmpty(goods);
         string race = society.Character.Identity.RaceId;
         string gender = society.Character.Identity.Gender.ToString().ToLowerInvariant();

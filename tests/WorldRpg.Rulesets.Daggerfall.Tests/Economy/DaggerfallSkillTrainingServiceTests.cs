@@ -286,7 +286,7 @@ public sealed class DaggerfallSkillTrainingServiceTests
             _entities.Store.Add(owner, component);
             Inventory = new(component, _entities, items);
             _encumbrance = new(Inventory, Stats);
-            Currency = new(Definitions, Inventory, Instances, _encumbrance, _unique);
+            Currency = new(Definitions, Inventory, Instances, _encumbrance, _unique, new DaggerfallContainers(store, _entities, items, Instances));
             Transactions = new(Npcs, Social, Inventory, Instances, Currency, _unique, () => Calendar, () => _site);
             if (grantGold) GrantGold(1_000);
             TrainingService = CreateTrainingService(TrainingState);

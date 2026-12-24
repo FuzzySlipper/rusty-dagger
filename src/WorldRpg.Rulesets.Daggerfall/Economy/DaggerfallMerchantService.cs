@@ -1,6 +1,7 @@
 using Rusty.Engine;
 using Rusty.Engine.Entities;
 using Rusty.Engine.Mechanics;
+using RustyWorlds.Containers;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Inventory;
 using WorldRpg.Kit.Progression;
@@ -171,7 +172,7 @@ internal sealed record DaggerfallMerchantSave(
 }
 
 /// <summary>
-/// Daggerfall's merchant provider owner. Inventory remains in the Engine-backed Kit containers;
+/// Daggerfall's merchant provider owner. Inventory remains in the Engine-backed containers;
 /// this service owns only stock policy, quote callers, provider custody, and item meaning changes.
 /// </summary>
 internal sealed class DaggerfallMerchantService
@@ -212,7 +213,7 @@ internal sealed class DaggerfallMerchantService
     private readonly DaggerfallCharacterState _character;
     private readonly ProgressionState _progression;
     private readonly MechanicsInventoryCoordinator _inventory;
-    private readonly MechanicsInventoryContainerCoordinator _containers;
+    private readonly DaggerfallContainers _containers;
     private readonly DaggerfallItemInstances _instances;
     private readonly DaggerfallUniqueItemAllocator _uniqueItems;
     private readonly DurableIdentityAllocator _identities;
@@ -257,7 +258,7 @@ internal sealed class DaggerfallMerchantService
         DaggerfallCharacterState character,
         ProgressionState progression,
         MechanicsInventoryCoordinator inventory,
-        MechanicsInventoryContainerCoordinator containers,
+        DaggerfallContainers containers,
         DaggerfallItemInstances instances,
         DaggerfallUniqueItemAllocator uniqueItems,
         DurableIdentityAllocator identities,
@@ -366,10 +367,8 @@ internal sealed class DaggerfallMerchantService
         }
         DaggerfallServiceQuoteResult quote = _services.Quote(request, eligibility, new(checked((ulong)Math.Max(0, trade.Total))));
         if (quote.Quote is null) return Refused(quote.Outcome.Denial.ToString());
-        InventoryContainerSelection prepared = PrepareDestination(selection, merchantOwner, DaggerfallItemOwner.Player,
-            _inventory.Read().Stacks, binding);
-        DaggerfallServiceOutcome payment = _services.CommitTransfer(quote.Quote, binding.MerchantOwner, _inventory.Component.Owner,
-            prepared, DaggerfallItemOwner.Merchant(binding.MerchantContainerId), DaggerfallItemOwner.Player, playerPays: true);
+        DaggerfallServiceOutcome payment = _services.CommitTransfer(quote.Quote, new DaggerfallContainer(binding.MerchantOwner),
+            Purchases(binding, "daggerfall.player.purchase", joins: true), selection, playerPays: true);
         if (!payment.Accepted) return Refused(payment.Denial.ToString());
         RetireGeneratedSelection(binding, selection);
         RecordTradeSkill();
@@ -388,7 +387,7 @@ internal sealed class DaggerfallMerchantService
         if (trade is null) return Refused("QuoteUnavailable");
         if (!confirmed && trade.Total >= LargeTradeGold) return Refused("ConfirmationRequired");
         DaggerfallServiceItemReference item = line.Metadata.Owner == DaggerfallItemOwner.Player && selection.UniqueEntityId is ulong uniqueEntity
-            ? new(_containers.GetDurableItemId(new EntityId(uniqueEntity)).Value, line.Definition.Id.Value, line.Metadata.CurrentCondition)
+            ? new(_containers.Entities.IdentityOf(new EntityId(uniqueEntity)).Value, line.Definition.Id.Value, line.Metadata.CurrentCondition)
             : new(0, line.Definition.Id.Value, line.Metadata.CurrentCondition, selection.Stack!.Value, quantity);
         DaggerfallServiceRequest request = new(RequestId(binding, "sell", itemKey, revision), binding.Context.Provider, item);
         DaggerfallServiceEligibility eligibility = binding.Context.IsRoadCaravan ? RoadCaravanEligibility : OpenEligibility;
@@ -400,9 +399,8 @@ internal sealed class DaggerfallMerchantService
         }
         DaggerfallServiceQuoteResult quote = _services.Quote(request, eligibility, new(checked((ulong)Math.Max(0, trade.Total))), playerPays: false);
         if (quote.Quote is null) return Refused(quote.Outcome.Denial.ToString());
-        InventoryContainerSelection prepared = PrepareSaleDestination(selection, binding);
-        DaggerfallServiceOutcome payment = _services.CommitTransfer(quote.Quote, _inventory.Component.Owner, binding.MerchantOwner,
-            prepared, DaggerfallItemOwner.Player, DaggerfallItemOwner.Merchant(binding.MerchantContainerId), playerPays: false);
+        DaggerfallServiceOutcome payment = _services.CommitTransfer(quote.Quote, new DaggerfallContainer(_inventory.Component.Owner),
+            new Arrivals(this, binding.MerchantOwner, $"daggerfall.merchant.{binding.MerchantContainerId}.acquired", joins: false), selection, playerPays: false);
         if (!payment.Accepted) return Refused(payment.Denial.ToString());
         RecordTradeSkill();
         return new(true, "Sold", payment.PaidGold);
@@ -416,7 +414,7 @@ internal sealed class DaggerfallMerchantService
             || selection.UniqueEntityId is not ulong itemEntity || line.Metadata.MaximumCondition == 0)
             return Refused("ItemUnavailable");
         if (_exits.Refusal(line.Metadata) is not null) return Refused("QuestItem");
-        ulong itemId = _containers.GetDurableItemId(new EntityId(itemEntity)).Value;
+        ulong itemId = _containers.Entities.IdentityOf(new EntityId(itemEntity)).Value;
         if (line.Metadata.CurrentCondition == line.Metadata.MaximumCondition) return Refused("AlreadyRepaired");
         DaggerfallConcreteGuildServiceRuntimeDecision? guild = ConcreteGuildProvider(context, DaggerfallConcreteGuildService.Repair);
         // Generic Armorer, GeneralStore, and WeaponSmith providers use this same transaction
@@ -433,9 +431,8 @@ internal sealed class DaggerfallMerchantService
         DaggerfallServiceQueuedWork work = new(requestId, binding.Context.Provider.Service, binding.Context.Provider, due);
         DaggerfallServiceQuoteResult quote = _services.Quote(request, OpenEligibility, new(checked((ulong)Math.Max(0, cost))), queuedWork: work);
         if (quote.Quote is null) return Refused(quote.Outcome.Denial.ToString());
-        InventoryContainerSelection transfer = selection;
-        DaggerfallServiceOutcome accepted = _services.CommitTransfer(quote.Quote, _inventory.Component.Owner, binding.CustodyOwner,
-            transfer, DaggerfallItemOwner.Player, DaggerfallItemOwner.RepairCustody(binding.CustodyContainerId), playerPays: true);
+        DaggerfallServiceOutcome accepted = _services.CommitTransfer(quote.Quote, new DaggerfallContainer(_inventory.Component.Owner),
+            new DaggerfallContainer(binding.CustodyOwner), selection, playerPays: true);
         if (!accepted.Accepted) return Refused(accepted.Denial.ToString());
         binding.Repairs[requestId] = new(requestId, itemId, line.Definition.Id.Value, due, accepted.PaidGold);
         RecordTradeSkill();
@@ -456,12 +453,12 @@ internal sealed class DaggerfallMerchantService
         DaggerfallItemInstanceMetadata metadata = _instances.RequireUnique(order.DurableItemId);
         if (metadata.Owner != DaggerfallItemOwner.RepairCustody(binding.CustodyContainerId)) return Refused("RepairUnavailable");
         _ = _conditions.Repair(order.DurableItemId, metadata.Owner);
-        EntityId itemEntity;
-        try { itemEntity = _containers.Entities.Resolve(new(DurableIdentityKind.Item, order.DurableItemId)); }
-        catch (KeyNotFoundException) { return Refused("RepairUnavailable"); }
-        InventoryContainerSelection selection = new(new(order.Definition), 1, UniqueEntityId: itemEntity.Value);
-        InventoryContainerTransferReceipt transfer = _containers.Transfer(binding.CustodyOwner, _inventory.Component.Owner, selection);
-        SyncTransfer(transfer, DaggerfallItemOwner.RepairCustody(binding.CustodyContainerId), DaggerfallItemOwner.Player);
+        using (DaggerfallContainerEdit edit = _containers.Edit())
+        {
+            edit.MoveUnique(new DaggerfallContainer(binding.CustodyOwner), new DaggerfallContainer(_inventory.Component.Owner),
+                _containers.Entities.Resolve(new(DurableIdentityKind.Item, order.DurableItemId)));
+            if (!edit.Publish()) return Refused("RepairUnavailable");
+        }
         DaggerfallServiceOutcome completed = _services.CompletePending(requestId);
         if (!completed.Accepted) return Refused(completed.Denial.ToString());
         binding.Repairs.Remove(requestId);
@@ -476,7 +473,7 @@ internal sealed class DaggerfallMerchantService
             return Refused("ItemUnavailable");
         if (selection.UniqueEntityId is not ulong itemEntity || !line.Metadata.HasEnchantment || line.Metadata.Identified)
             return Refused("AlreadyIdentified");
-        ulong itemId = _containers.GetDurableItemId(new EntityId(itemEntity)).Value;
+        ulong itemId = _containers.Entities.IdentityOf(new EntityId(itemEntity)).Value;
         DaggerfallConcreteGuildServiceRuntimeDecision? guild = ConcreteGuildProvider(context, DaggerfallConcreteGuildService.Identify);
         if (guild is null) return Refused("ProviderUnavailable");
         if (guild is { CanUse: false }) return Refused(GuildRefusal(guild));
@@ -539,20 +536,19 @@ internal sealed class DaggerfallMerchantService
                 minute, DaggerfallCrimeTargetKind.Other, reportingWitnesses, DaggerfallCrimeGuildCredit.None, Reported: true));
             return Refused("Caught");
         }
-        InventoryContainerSelection transfer = PrepareDestination(selection, merchantOwner, DaggerfallItemOwner.Player,
-            _inventory.Read().Stacks, binding, allowCompatible: false, destinationPrefix: "daggerfall.player.stolen");
-        InventoryContainerTransferReceipt receipt;
-        try { receipt = _containers.Transfer(binding.MerchantOwner, _inventory.Component.Owner, transfer); }
-        catch (MechanicsException failure) when (failure.Reason == MechanicsRefusal.Capacity)
+        using (DaggerfallContainerEdit edit = _containers.Edit())
         {
-            _crime.RecordAttempt(new(operation, DaggerfallCrimeAction.Shoplifting, DaggerfallActorIdentity.PlayerEntityId,
-                binding.MerchantContainerId, binding.Context.Provider.Site.Region, minute,
-                DaggerfallCrimeAttemptOutcome.Failed, witnesses));
-            return Refused("Capacity");
+            ContainerMove stolen = edit.Move(new DaggerfallContainer(binding.MerchantOwner), Purchases(binding, "daggerfall.player.stolen", joins: false), selection);
+            if (!edit.Publish())
+            {
+                _crime.RecordAttempt(new(operation, DaggerfallCrimeAction.Shoplifting, DaggerfallActorIdentity.PlayerEntityId,
+                    binding.MerchantContainerId, binding.Context.Provider.Site.Region, minute,
+                    DaggerfallCrimeAttemptOutcome.Failed, witnesses));
+                return Refused("Capacity");
+            }
+            MarkStolen(stolen);
         }
-        SyncTransfer(receipt, DaggerfallItemOwner.Merchant(binding.MerchantContainerId), DaggerfallItemOwner.Player);
         RetireGeneratedSelection(binding, selection);
-        MarkStolen(transfer, quantity);
         _crime.RecordAttempt(new(operation, DaggerfallCrimeAction.Shoplifting, DaggerfallActorIdentity.PlayerEntityId,
             binding.MerchantContainerId, binding.Context.Provider.Site.Region, minute,
             DaggerfallCrimeAttemptOutcome.PropertyTransferred, witnesses));
@@ -742,7 +738,7 @@ internal sealed class DaggerfallMerchantService
         }
         foreach (EngineUniqueInventoryItem item in inventory.UniqueItems.OrderBy(value => value.Entity.Value))
         {
-            ulong id = _containers.GetDurableItemId(item.Entity).Value;
+            ulong id = _containers.Entities.IdentityOf(item.Entity).Value;
             DaggerfallItemInstanceMetadata metadata = _instances.RequireUnique(id);
             DaggerfallItemDefinition definition = _definitions.RequireItem(new DaggerfallItemId(item.Definition.Value));
             DaggerfallTradeQuote? tradeQuote = Quote(binding, buying ? DaggerfallTradeSide.BuyFromMerchant : DaggerfallTradeSide.SellToMerchant,
@@ -850,68 +846,42 @@ internal sealed class DaggerfallMerchantService
         return true;
     }
 
-    private InventoryContainerSelection PrepareSaleDestination(InventoryContainerSelection selection, Binding binding)
-    {
-        if (selection.UniqueEntityId is not null) return selection;
-        InventoryStackId source = selection.Stack!;
-        InventoryStackId destination = NewDestinationStack(
-            DaggerfallItemOwner.Merchant(binding.MerchantContainerId),
-            _containers.Read(binding.MerchantOwner).Stacks,
-            $"daggerfall.merchant.{binding.MerchantContainerId}.acquired");
-        _instances.EnsureTransferCompatible(DaggerfallItemOwner.Player, DaggerfallItemOwner.Merchant(binding.MerchantContainerId), source, destination);
-        return selection with { DestinationStack = destination };
-    }
+    /// <summary>The player's pack as this shop's goods arrive in it.</summary>
+    private Arrivals Purchases(Binding binding, string prefix, bool joins) =>
+        new(this, _inventory.Component.Owner, $"{prefix}.{binding.MerchantContainerId}", joins);
 
-    private InventoryContainerSelection PrepareDestination(InventoryContainerSelection selection, DaggerfallItemOwner sourceOwner,
-        DaggerfallItemOwner destinationOwner, IReadOnlyList<InventoryStack> destinationStacks, Binding binding,
-        bool allowCompatible = true, string destinationPrefix = "daggerfall.player.purchase")
+    /// <summary>Where a trade's goods arrive. A stack's new id counts up, as lists show stacks in the order of their ids.</summary>
+    /// <param name="joins">Whether a stack goes to the first one like it, when there is one.</param>
+    private sealed class Arrivals(DaggerfallMerchantService merchants, EntityId owner, string prefix, bool joins) : DaggerfallContainer(owner)
     {
-        if (selection.UniqueEntityId is not null) return selection;
-        DaggerfallItemInstanceMetadata sourceMetadata = _instances.RequireStack(sourceOwner, selection.Stack!);
-        InventoryStackId? compatible = allowCompatible
-            ? destinationStacks.OrderBy(value => value.Id.Value, StringComparer.Ordinal)
-                .Where(value => _instances.ContainsStack(destinationOwner, value.Id)
-                    && sourceMetadata.IsStackCompatibleWith(_instances.RequireStack(destinationOwner, value.Id)))
-                .Select(value => value.Id).FirstOrDefault()
-            : null;
-        InventoryStackId destination = compatible ?? NewDestinationStack(destinationOwner, destinationStacks,
-            $"{destinationPrefix}.{binding.MerchantContainerId}");
-        _instances.EnsureTransferCompatible(sourceOwner, destinationOwner, selection.Stack!, destination);
-        return selection with { DestinationStack = destination };
-    }
-
-    private InventoryStackId NewDestinationStack(DaggerfallItemOwner owner, IReadOnlyList<InventoryStack> destinationStacks, string prefix)
-    {
-        HashSet<string> existing = destinationStacks.Select(value => value.Id.Value).ToHashSet(StringComparer.Ordinal);
-        InventoryStackId candidate;
-        do
+        public override IEnumerable<InventoryStackId> FillOrder(InventoryView contents, InventoryStack arriving)
         {
-            candidate = InventoryStackId.Parse($"{prefix}.{checked(++_nextRequest)}");
+            if (joins)
+                foreach (InventoryStack held in contents.Stacks.Where(held => held.Definition == arriving.Definition).OrderBy(held => held.Id.Value, StringComparer.Ordinal))
+                    yield return held.Id;
+            InventoryStackId next;
+            do next = InventoryStackId.Parse($"{prefix}.{checked(++merchants._nextRequest)}");
+            while (contents.Stacks.Any(held => held.Id == next));
+            yield return next;
         }
-        while (existing.Contains(candidate.Value) || _instances.ContainsStack(owner, candidate));
-        return candidate;
     }
 
-    private void SyncTransfer(InventoryContainerTransferReceipt transfer, DaggerfallItemOwner sourceOwner, DaggerfallItemOwner destinationOwner) =>
-        _instances.ApplyTransfer(transfer, _containers.Read(transfer.SourceBefore.Owner), _containers.Entities, sourceOwner, destinationOwner);
-
-    private void MarkStolen(InventoryContainerSelection selection, ulong quantity)
+    private void MarkStolen(ContainerMove taken)
     {
-        if (selection.UniqueEntityId is ulong entity)
-        {
-            ulong id = _containers.GetDurableItemId(new EntityId(entity)).Value;
-            _instances.ReplaceUnique(id, _instances.RequireUnique(id) with { Stolen = true });
-            return;
-        }
         DaggerfallItemOwner player = DaggerfallItemOwner.Player;
-        _instances.ReplaceStack(player, selection.DestinationStack!, _instances.RequireStack(player, selection.DestinationStack!) with { Stolen = true });
+        foreach (StackMove stack in taken.Stacks) _instances.ReplaceStack(player, stack.To, _instances.RequireStack(player, stack.To) with { Stolen = true });
+        foreach (EngineUniqueInventoryItem item in taken.UniqueItems)
+        {
+            ulong id = _containers.Entities.IdentityOf(item.Entity).Value;
+            _instances.ReplaceUnique(id, _instances.RequireUnique(id) with { Stolen = true });
+        }
     }
 
     private void RetireGeneratedSelection(Binding binding, InventoryContainerSelection selection)
     {
         if (selection.UniqueEntityId is ulong entity)
         {
-            ulong unique = _containers.GetDurableItemId(new EntityId(entity)).Value;
+            ulong unique = _containers.Entities.IdentityOf(new EntityId(entity)).Value;
             binding.GeneratedUniqueItems.Remove(unique);
             return;
         }
@@ -947,39 +917,22 @@ internal sealed class DaggerfallMerchantService
     {
         long merchantId = saved?.MerchantContainerId ?? checked((long)_identities.Allocate(DurableIdentityKind.Container).Value);
         long custodyId = saved?.CustodyContainerId ?? checked((long)_identities.Allocate(DurableIdentityKind.Container).Value);
-        EntityId merchant = _containers.Entities.Create(new(DurableIdentityKind.Container, checked((ulong)merchantId)), DaggerfallItemContainers.Merchant);
-        EntityId custody = _containers.Entities.Create(new(DurableIdentityKind.Container, checked((ulong)custodyId)), DaggerfallItemContainers.RepairCustody);
-        try
+        return new()
         {
-            _containers.RegisterOwner(merchant);
-            _containers.RegisterOwner(custody);
-            return new()
-            {
-                Context = context,
-                MerchantContainerId = merchantId,
-                CustodyContainerId = custodyId,
-                MerchantOwner = merchant,
-                CustodyOwner = custody,
-                StockedDay = saved?.StockedDay ?? 0,
-            };
-        }
-        catch
-        {
-            if (_containers.Entities.Store.IsAlive(merchant)) _containers.Entities.Destroy(new(DurableIdentityKind.Container, checked((ulong)merchantId)));
-            if (_containers.Entities.Store.IsAlive(custody)) _containers.Entities.Destroy(new(DurableIdentityKind.Container, checked((ulong)custodyId)));
-            if (saved is null)
-            {
-                _identities.Remove(new(DurableIdentityKind.Container, checked((ulong)merchantId)));
-                _identities.Remove(new(DurableIdentityKind.Container, checked((ulong)custodyId)));
-            }
-            throw;
-        }
+            Context = context,
+            MerchantContainerId = merchantId,
+            CustodyContainerId = custodyId,
+            MerchantOwner = _containers.Create(ContainerIdentity(merchantId), DaggerfallItemContainers.Merchant),
+            CustodyOwner = _containers.Create(ContainerIdentity(custodyId), DaggerfallItemContainers.RepairCustody),
+            StockedDay = saved?.StockedDay ?? 0,
+        };
     }
+
+    private static DurableIdentityReference ContainerIdentity(long id) => new(DurableIdentityKind.Container, checked((ulong)id));
 
     private void GenerateStock(Binding binding)
     {
-        List<InventoryContainerSeed> seeds = [];
-        List<(InventoryContainerSeed Seed, DaggerfallItemInstanceMetadata Metadata, string? Stack, ulong? Unique)> generated = [];
+        List<DaggerfallNewItem> stock = [];
         string stockKey = $"{binding.Context.Key}:{_calendar().DayNumber}";
         if (binding.Context.Provider.Service == "buy-potions") stockKey += $":{binding.PotionStockRoll}";
         if (binding.Context.Provider.Service == "buy-potions")
@@ -990,7 +943,7 @@ internal sealed class DaggerfallMerchantService
                 int recipe = _definitions.Magic.ChoosePotionRecipe((low, high) => checked((int)_random.DrawKeyed(new KeyedRngRequest(RandomSeed, RandomScope, key + ":recipe", low, high)).Value));
                 ulong quantity = checked((ulong)_random.DrawKeyed(new KeyedRngRequest(RandomSeed, RandomScope, key + ":quantity", 1, 4)).Value);
                 var item = CreateItem(binding, "UselessItems1", 83, key, recipe) with { Quantity = quantity };
-                AddGenerated(binding, item, seeds, generated, $"potion:{index}");
+                AddGenerated(binding, item, stock, $"potion:{index}");
             }
         }
         else if (binding.Context.Provider.Service is "buy-magic-items" or "buy-soulgems")
@@ -1001,9 +954,9 @@ internal sealed class DaggerfallMerchantService
                 for (int index = 0; index < count; index++)
                 {
                     var item = CreateItem(binding, "Magic", null, $"{stockKey}:magic:{index}");
-                    AddGenerated(binding, item with { Metadata = item.Metadata with { Identified = true } }, seeds, generated, $"magic:{index}");
+                    AddGenerated(binding, item with { Metadata = item.Metadata with { Identified = true } }, stock, $"magic:{index}");
                 }
-                AddGenerated(binding, CreateItem(binding, "MiscItems", 132, stockKey + ":spellbook"), seeds, generated, "spellbook");
+                AddGenerated(binding, CreateItem(binding, "MiscItems", 132, stockKey + ":spellbook"), stock, "spellbook");
             }
             if (binding.Context.Provider.Service == "buy-soulgems"
                 || DaggerfallConcreteGuildCatalog.All.Any(guild => guild.TryGetService(DaggerfallConcreteGuildService.BuySoulgems, out var service)
@@ -1015,7 +968,7 @@ internal sealed class DaggerfallMerchantService
                     string key = $"{stockKey}:soul:{index}";
                     var item = CreateItem(binding, "MiscItems", 274, key);
                     int? soul = Roll(key + ":filled", 25) ? souls[checked((int)_random.DrawKeyed(new KeyedRngRequest(RandomSeed, RandomScope, key + ":mobile", 0, souls.Length - 1)).Value)] : null;
-                    AddGenerated(binding, item with { Metadata = item.Metadata with { CapturedSoulMobileId = soul } }, seeds, generated, $"soul:{index}");
+                    AddGenerated(binding, item with { Metadata = item.Metadata with { CapturedSoulMobileId = soul } }, stock, $"soul:{index}");
                 }
             }
         }
@@ -1033,7 +986,7 @@ internal sealed class DaggerfallMerchantService
                     {
                         DaggerfallCreatedItem item = CreateItem(binding, "Magic", null,
                             $"{stockKey}:MagicItems:0");
-                        AddGenerated(binding, item, seeds, generated, "magic:0");
+                        AddGenerated(binding, item, stock, "magic:0");
                     }
                     continue;
                 }
@@ -1045,7 +998,7 @@ internal sealed class DaggerfallMerchantService
                     for (int index = 0; index <= qualityMod; index++)
                     {
                         DaggerfallCreatedItem book = CreateItem(binding, category, null, $"{stockKey}:{category}:{index}");
-                        AddGenerated(binding, book, seeds, generated, $"{category}:{index}");
+                        AddGenerated(binding, book, stock, $"{category}:{index}");
                     }
                     continue;
                 }
@@ -1059,38 +1012,26 @@ internal sealed class DaggerfallMerchantService
                     if (!Roll($"{stockKey}:{category}:{template.Index}", stockChance)) continue;
                     DaggerfallCreatedItem item = CreateItem(binding, actualCategory, template.Index,
                         $"{stockKey}:{category}:{template.Index}");
-                    AddGenerated(binding, item, seeds, generated, $"{category}:{template.Index}");
+                    AddGenerated(binding, item, stock, $"{category}:{template.Index}");
                 }
             }
         }
         if (binding.Context.Provider.Service != "buy-potions" && binding.Context.BuildingType == 9)
         {
-            AddGenerated(binding, CreateItem(binding, "Transportation", 94, stockKey + ":horse"), seeds, generated, "horse");
-            AddGenerated(binding, CreateItem(binding, "Transportation", 93, stockKey + ":cart"), seeds, generated, "cart");
+            AddGenerated(binding, CreateItem(binding, "Transportation", 94, stockKey + ":horse"), stock, "horse");
+            AddGenerated(binding, CreateItem(binding, "Transportation", 93, stockKey + ":cart"), stock, "cart");
         }
         if (binding.Context.Provider.Service != "buy-potions" && binding.Context.BuildingType == 0 && Roll(stockKey + ":potion-recipe", 25))
         {
             int recipe = _definitions.Magic.ChoosePotionRecipe((low, high) =>
                 checked((int)_random.DrawKeyed(new KeyedRngRequest(RandomSeed, RandomScope, stockKey + ":potion-recipe:key", low, high)).Value));
             DaggerfallCreatedItem recipeItem = CreateItem(binding, "MiscItems", 4, stockKey + ":potion-recipe:item", recipe);
-            AddGenerated(binding, recipeItem, seeds, generated, "potion-recipe");
+            AddGenerated(binding, recipeItem, stock, "potion-recipe");
         }
-        if (seeds.Count == 0) return;
-        _containers.Seed(binding.MerchantOwner, seeds);
-        foreach ((InventoryContainerSeed seed, DaggerfallItemInstanceMetadata metadata, string? stack, ulong? unique) in generated)
-        {
-            if (stack is not null)
-            {
-                InventoryStackId id = InventoryStackId.Parse(stack);
-                _instances.RegisterStack(DaggerfallItemOwner.Merchant(binding.MerchantContainerId), id, metadata);
-                binding.GeneratedStacks.Add(stack);
-            }
-            else
-            {
-                _instances.RegisterUnique(unique!.Value, metadata);
-                binding.GeneratedUniqueItems.Add(unique.Value);
-            }
-        }
+        _containers.Add(binding.MerchantOwner, stock);
+        foreach (DaggerfallNewItem item in stock)
+            if (item.Unique is { } unique) binding.GeneratedUniqueItems.Add(unique.Value);
+            else binding.GeneratedStacks.Add(item.Stack!.Value);
     }
 
     private DaggerfallCreatedItem CreateItem(Binding binding, string category, int? template, string key, int? recipe = null,
@@ -1102,24 +1043,9 @@ internal sealed class DaggerfallMerchantService
             Gender: DaggerfallItemFactory.TakesAppearance(category) ? _character.Identity.Gender.ToString().ToLowerInvariant() : null,
             PotionRecipeKey: recipe, MagicItemKey: magicKey));
 
-    private void AddGenerated(Binding binding, DaggerfallCreatedItem item,
-        List<InventoryContainerSeed> seeds,
-        List<(InventoryContainerSeed Seed, DaggerfallItemInstanceMetadata Metadata, string? Stack, ulong? Unique)> generated,
-        string key)
-    {
-        if (item.Stackable)
-        {
-            InventoryStackId stack = InventoryStackId.Parse($"daggerfall.merchant.{binding.MerchantContainerId}.stock.{key.Replace(':', '.')}");
-            InventoryContainerSeed seed = new(item.Item, item.Quantity, Stack: stack);
-            seeds.Add(seed); generated.Add((seed, item.Metadata with { Owner = DaggerfallItemOwner.Merchant(binding.MerchantContainerId) }, stack.Value, null));
-        }
-        else
-        {
-            DurableIdentityReference identity = _uniqueItems.AllocateReference();
-            InventoryContainerSeed seed = new(item.Item, UniqueItem: identity);
-            seeds.Add(seed); generated.Add((seed, item.Metadata with { Owner = DaggerfallItemOwner.Merchant(binding.MerchantContainerId) }, null, identity.Value));
-        }
-    }
+    private void AddGenerated(Binding binding, DaggerfallCreatedItem item, List<DaggerfallNewItem> stock, string key) => stock.Add(item.Stackable
+        ? new(item.Metadata, InventoryStackId.Parse($"daggerfall.merchant.{binding.MerchantContainerId}.stock.{key.Replace(':', '.')}"), item.Quantity)
+        : new(item.Metadata, _uniqueItems.AllocateReference()));
 
     private void Restock(Binding binding)
     {
@@ -1131,32 +1057,13 @@ internal sealed class DaggerfallMerchantService
     private void RetireGenerated(Binding binding)
     {
         InventoryView contents = _containers.Read(binding.MerchantOwner);
-        List<InventoryStackId> retiredStacks = [];
-        HashSet<ulong> retired = [];
-        using (InventoryEdit edit = _containers.Entities.Store.Get<InventoryComponent>(binding.MerchantOwner).Store.Prepare())
-        {
-            foreach (InventoryStack stack in contents.Stacks.Where(value => binding.GeneratedStacks.Contains(value.Id.Value)))
-            {
-                edit.Consume(binding.MerchantOwner, stack.Id, stack.Quantity);
-                retiredStacks.Add(stack.Id);
-            }
-            foreach (EngineUniqueInventoryItem item in contents.UniqueItems)
-            {
-                ulong id = _containers.GetDurableItemId(item.Entity).Value;
-                if (!binding.GeneratedUniqueItems.Contains(id)) continue;
-                edit.DestroyUnique(item.Entity);
-                retired.Add(id);
-            }
-            if (contents.Stacks.Any(value => binding.GeneratedStacks.Contains(value.Id.Value)) || retired.Count > 0) edit.Publish();
-        }
-        foreach (InventoryStackId stack in retiredStacks)
-            _instances.RemoveStack(DaggerfallItemOwner.Merchant(binding.MerchantContainerId), stack);
-        foreach (ulong id in retired)
-        {
-            _instances.RemoveUnique(id);
-            _containers.Entities.Destroy(new(DurableIdentityKind.Item, id));
-            _uniqueItems.Remove(new(DurableIdentityKind.Item, id));
-        }
+        using DaggerfallContainerEdit edit = _containers.Edit();
+        foreach (InventoryStack stack in contents.Stacks.Where(stack => binding.GeneratedStacks.Contains(stack.Id.Value)))
+            edit.UseStack(binding.MerchantOwner, stack, stack.Quantity);
+        DurableIdentityReference[] retired = [.. contents.UniqueItems.Select(item => item.Entity)
+            .Where(item => binding.GeneratedUniqueItems.Contains(_containers.Entities.IdentityOf(item).Value)).Select(edit.Destroy)];
+        if (!edit.Publish()) throw new InvalidOperationException($"The stock of '{binding.Context.Key}' could not be replaced: {edit.Refusal}.");
+        foreach (DurableIdentityReference item in retired) _uniqueItems.Remove(item);
         binding.GeneratedStacks.Clear();
         binding.GeneratedUniqueItems.Clear();
     }
@@ -1165,69 +1072,30 @@ internal sealed class DaggerfallMerchantService
     {
         save.Validate();
         if (_bindings.ContainsKey(save.Key)) throw new InvalidOperationException($"Merchant '{save.Key}' appears more than once.");
-        DurableIdentityReference merchantIdentity = new(DurableIdentityKind.Container, checked((ulong)save.MerchantContainerId));
-        DurableIdentityReference custodyIdentity = new(DurableIdentityKind.Container, checked((ulong)save.CustodyContainerId));
-        if (_identities.Classify(merchantIdentity) != DurableIdentityClassification.Live || _identities.Classify(custodyIdentity) != DurableIdentityClassification.Live)
+        if (_identities.Classify(ContainerIdentity(save.MerchantContainerId)) != DurableIdentityClassification.Live
+            || _identities.Classify(ContainerIdentity(save.CustodyContainerId)) != DurableIdentityClassification.Live)
             throw new ArgumentException($"Saved merchant '{save.Key}' names a container identity that is not live.", nameof(save));
         DaggerfallNpc providerNpc = _npcs.Require(save.ProviderNpcId);
         DaggerfallMerchantProviderContext context = new(new(save.ProviderNpcId,
             new(save.ProviderRegion, save.ProviderLocation, save.ProviderBuilding, providerNpc.Site.ProfileId), save.Service), save.Quality,
             save.BuildingType, save.BlockX, save.BlockY, save.BuildingIndex);
         Binding binding = CreateEmpty(context, save);
-        try
-        {
-            InventoryContainerSeed[] seeds = save.Inventory.Stacks.Select(value => new InventoryContainerSeed(new(value.ItemId), value.Quantity,
-                    Stack: InventoryStackId.Parse(value.StackId)))
-                .Concat(save.Inventory.UniqueItems.Select(value => new InventoryContainerSeed(new(value.ItemId), UniqueItem: new(DurableIdentityKind.Item, value.EntityId), CapacityCosts: DaggerfallEncumbrancePolicy.CapacityOverride(value.Metadata.WeightClassicUnits))))
-                .ToArray();
-            if (seeds.Length != 0) _containers.Seed(binding.MerchantOwner, seeds);
-            InventoryContainerSeed[] custody = save.Custody.Stacks.Select(value => new InventoryContainerSeed(new(value.ItemId), value.Quantity,
-                    Stack: InventoryStackId.Parse(value.StackId)))
-                .Concat(save.Custody.UniqueItems.Select(value => new InventoryContainerSeed(new(value.ItemId), UniqueItem: new(DurableIdentityKind.Item, value.EntityId), CapacityCosts: DaggerfallEncumbrancePolicy.CapacityOverride(value.Metadata.WeightClassicUnits))))
-                .ToArray();
-            if (custody.Length != 0) _containers.Seed(binding.CustodyOwner, custody);
-            RegisterSavedMetadata(save.Inventory, DaggerfallItemOwner.Merchant(binding.MerchantContainerId));
-            RegisterSavedMetadata(save.Custody, DaggerfallItemOwner.RepairCustody(binding.CustodyContainerId));
-            binding.StockedDay = save.StockedDay;
-            binding.GeneratedStacks.UnionWith(save.GeneratedStacks);
-            binding.GeneratedUniqueItems.UnionWith(save.GeneratedUniqueItems);
-            foreach (DaggerfallMerchantRepairSave order in save.Repairs) binding.Repairs.Add(order.RequestId, order);
-            _bindings.Add(save.Key, binding);
-        }
-        catch
-        {
-            _containers.Entities.Destroy(merchantIdentity);
-            _containers.Entities.Destroy(custodyIdentity);
-            throw;
-        }
-    }
-
-    private void RegisterSavedMetadata(DaggerfallInventorySave save, DaggerfallItemOwner owner)
-    {
-        foreach (DaggerfallStackSave stack in save.Stacks)
-        {
-            DaggerfallItemInstanceMetadata metadata = DaggerfallItemInstanceMetadata.Restore(stack.ItemId, stack.Metadata);
-            if (metadata.Owner != owner) throw new ArgumentException($"Saved merchant stack '{stack.StackId}' has the wrong owner.", nameof(save));
-            _instances.RegisterStack(owner, InventoryStackId.Parse(stack.StackId), metadata);
-        }
-        foreach (DaggerfallUniqueSave item in save.UniqueItems)
-        {
-            DaggerfallItemInstanceMetadata metadata = DaggerfallItemInstanceMetadata.Restore(item.ItemId, item.Metadata);
-            if (metadata.Owner != owner) throw new ArgumentException($"Saved merchant item '{item.EntityId}' has the wrong owner.", nameof(save));
-            _instances.RegisterUnique(item.EntityId, metadata);
-        }
+        _containers.Add(binding.MerchantOwner, DaggerfallNewItem.Of(save.Inventory.Stacks, save.Inventory.UniqueItems));
+        _containers.Add(binding.CustodyOwner, DaggerfallNewItem.Of(save.Custody.Stacks, save.Custody.UniqueItems));
+        binding.GeneratedStacks.UnionWith(save.GeneratedStacks);
+        binding.GeneratedUniqueItems.UnionWith(save.GeneratedUniqueItems);
+        foreach (DaggerfallMerchantRepairSave order in save.Repairs) binding.Repairs.Add(order.RequestId, order);
+        _bindings.Add(save.Key, binding);
     }
 
     private DaggerfallMerchantSave Capture(Binding binding)
     {
-        DaggerfallItemOwner merchantOwner = DaggerfallItemOwner.Merchant(binding.MerchantContainerId);
-        DaggerfallItemOwner custodyOwner = DaggerfallItemOwner.RepairCustody(binding.CustodyContainerId);
         string service = PersistedProviderService(binding);
         return new(binding.Context.Key, binding.Context.Provider.NpcId, binding.Context.Provider.Site.Region,
             binding.Context.Provider.Site.Location, binding.Context.Provider.Site.Building, service,
             binding.Context.BuildingType, binding.Context.BlockX, binding.Context.BlockY, binding.Context.BuildingIndex,
             binding.Context.Quality, binding.MerchantContainerId, binding.CustodyContainerId, binding.StockedDay,
-            CaptureContents(binding.MerchantOwner, merchantOwner), CaptureContents(binding.CustodyOwner, custodyOwner),
+            _containers.Capture(binding.MerchantOwner), _containers.Capture(binding.CustodyOwner),
             [.. binding.GeneratedStacks.Order(StringComparer.Ordinal)], [.. binding.GeneratedUniqueItems.Order()],
             [.. binding.Repairs.Values.OrderBy(value => value.RequestId, StringComparer.Ordinal)]);
     }
@@ -1249,13 +1117,6 @@ internal sealed class DaggerfallMerchantService
         if (!StringComparer.Ordinal.Equals(service, "repair"))
             throw new InvalidOperationException($"Merchant '{binding.Context.Key}' has repair work with an invalid provider service.");
         return service;
-    }
-
-    private DaggerfallInventorySave CaptureContents(EntityId owner, DaggerfallItemOwner itemOwner)
-    {
-        (DaggerfallStackSave[] stacks, DaggerfallUniqueSave[] uniques) = DaggerfallInventorySaveBoundary.CaptureContents(
-            _containers.Read(owner), itemOwner, _instances, _containers.Entities);
-        return new(stacks, uniques, []);
     }
 
     private bool RevisionMatches(Binding binding, string revision)
@@ -1295,45 +1156,18 @@ internal sealed class DaggerfallMerchantService
         {
             Binding binding = _bindings[key];
             _bindings.Remove(key);
-            ClearAndDestroyContainer(binding.MerchantOwner, binding.MerchantContainerId, DaggerfallItemOwner.Merchant(binding.MerchantContainerId));
-            ClearAndDestroyContainer(binding.CustodyOwner, binding.CustodyContainerId, DaggerfallItemOwner.RepairCustody(binding.CustodyContainerId));
+            using DaggerfallContainerEdit edit = _containers.Edit();
+            DurableIdentityReference[] items = [.. edit.Retire(new DaggerfallContainer(binding.MerchantOwner), ended: true),
+                .. edit.Retire(new DaggerfallContainer(binding.CustodyOwner), ended: true)];
+            if (!edit.Publish()) throw new InvalidOperationException($"The stock of '{key}' could not be retired: {edit.Refusal}.");
+            foreach (DurableIdentityReference item in items) _uniqueItems.Remove(item);
+            foreach (DurableIdentityReference container in new[] { ContainerIdentity(binding.MerchantContainerId), ContainerIdentity(binding.CustodyContainerId) })
+            {
+                _containers.Entities.Destroy(container);
+                _identities.Remove(container);
+            }
         }
         return true;
-    }
-
-    private void ClearAndDestroyContainer(EntityId ownerEntity, long containerId, DaggerfallItemOwner itemOwner)
-    {
-        if (_containers.Entities.Store.IsAlive(ownerEntity))
-        {
-            InventoryView contents = _containers.Read(ownerEntity);
-            List<InventoryStackId> stackIds = [.. contents.Stacks.Select(s => s.Id)];
-            List<ulong> uniqueIds = [];
-            using (InventoryEdit edit = _containers.Entities.Store.Get<InventoryComponent>(ownerEntity).Store.Prepare())
-            {
-                foreach (InventoryStack stack in contents.Stacks)
-                    edit.Consume(ownerEntity, stack.Id, stack.Quantity);
-                foreach (EngineUniqueInventoryItem item in contents.UniqueItems)
-                {
-                    uniqueIds.Add(_containers.GetDurableItemId(item.Entity).Value);
-                    edit.DestroyUnique(item.Entity);
-                }
-                if (stackIds.Count > 0 || uniqueIds.Count > 0) edit.Publish();
-            }
-            foreach (InventoryStackId stackId in stackIds)
-                _instances.RemoveStack(itemOwner, stackId);
-            foreach (ulong uniqueId in uniqueIds)
-            {
-                _instances.RemoveUnique(uniqueId);
-                DurableIdentityReference uniqueRef = new(DurableIdentityKind.Item, uniqueId);
-                if (_containers.Entities.TryResolve(uniqueRef, out _))
-                    _containers.Entities.Destroy(uniqueRef);
-                _uniqueItems.Remove(uniqueRef);
-            }
-        }
-        DurableIdentityReference containerRef = new(DurableIdentityKind.Container, checked((ulong)containerId));
-        if (_containers.Entities.TryResolve(containerRef, out _))
-            _containers.Entities.Destroy(containerRef);
-        _identities.Remove(containerRef);
     }
 
     private bool Roll(string key, int chance)

@@ -31,7 +31,7 @@ public sealed class DaggerfallEncumbranceCurrencyTests
     {
         using Fixture fixture = new(strength: 100);
         DaggerfallCurrencyService currency = new(fixture.Definitions, fixture.Inventory, fixture.Instances, fixture.Load,
-            fixture.Unique, new DaggerfallCurrencySave(200, 1));
+            fixture.Unique, fixture.Containers, new DaggerfallCurrencySave(200, 1));
 
         Assert.True(currency.WithdrawGold(100));
         Assert.Equal(100UL, currency.Read().Gold);
@@ -61,7 +61,7 @@ public sealed class DaggerfallEncumbranceCurrencyTests
     {
         using Fixture fixture = new(strength: 100);
         DaggerfallCurrencyService currency = new(fixture.Definitions, fixture.Inventory, fixture.Instances, fixture.Load,
-            fixture.Unique, new DaggerfallCurrencySave(400, 1));
+            fixture.Unique, fixture.Containers, new DaggerfallCurrencySave(400, 1));
         Assert.True(currency.WithdrawLetter(100));
         Assert.True(currency.WithdrawLetter(200));
         fixture.Inventory.Grant(new(new("gold-piece"), InventoryStackId.Parse("travel.coins"), 20));
@@ -85,7 +85,7 @@ public sealed class DaggerfallEncumbranceCurrencyTests
         using Fixture fixture = new(strength: 1);
         fixture.Inventory.Grant(new(new("gold-piece"), InventoryStackId.Parse("capacity.coins"), 400));
         DaggerfallCurrencyService currency = new(fixture.Definitions, fixture.Inventory, fixture.Instances, fixture.Load,
-            fixture.Unique, new DaggerfallCurrencySave(200, 1));
+            fixture.Unique, fixture.Containers, new DaggerfallCurrencySave(200, 1));
 
         Assert.False(currency.WithdrawLetter(100));
         Assert.Equal(200UL, currency.Read().AccountGold);
@@ -99,7 +99,7 @@ public sealed class DaggerfallEncumbranceCurrencyTests
         using Fixture fixture = new(strength: 100);
         fixture.Inventory.Grant(new(new("template-276"), InventoryStackId.Parse("template.coins"), 25));
         DaggerfallCurrencyService fullAccount = new(fixture.Definitions, fixture.Inventory, fixture.Instances, fixture.Load,
-            fixture.Unique, new DaggerfallCurrencySave(ulong.MaxValue, 1));
+            fixture.Unique, fixture.Containers, new DaggerfallCurrencySave(ulong.MaxValue, 1));
 
         Assert.Equal(25UL, fullAccount.Read().Gold);
         Assert.False(fullAccount.DepositGold(25));
@@ -107,7 +107,7 @@ public sealed class DaggerfallEncumbranceCurrencyTests
         Assert.Equal(ulong.MaxValue, fullAccount.Read().AccountGold);
 
         DaggerfallCurrencyService letterIssuer = new(fixture.Definitions, fixture.Inventory, fixture.Instances, fixture.Load,
-            fixture.Unique, new DaggerfallCurrencySave(200, 2));
+            fixture.Unique, fixture.Containers, new DaggerfallCurrencySave(200, 2));
         Assert.True(letterIssuer.WithdrawLetter(100));
         Rusty.Engine.Mechanics.UniqueInventoryItem letter = Assert.Single(fixture.Inventory.Read().UniqueItems);
         ulong identity = fixture.Inventory.GetDurableItemId(letter.Entity).Value;
@@ -125,7 +125,7 @@ public sealed class DaggerfallEncumbranceCurrencyTests
         DaggerfallItemDefinition templateGold = fixture.Definitions.RequireItem(new DaggerfallItemId("template-276"));
         fixture.Inventory.Grant(new(new("template-276"), InventoryStackId.Parse("full.coins"), templateGold.MaximumQuantity));
         DaggerfallCurrencyService currency = new(fixture.Definitions, fixture.Inventory, fixture.Instances, fixture.Load,
-            fixture.Unique, new DaggerfallCurrencySave(1, 1));
+            fixture.Unique, fixture.Containers, new DaggerfallCurrencySave(1, 1));
 
         Assert.True(currency.WithdrawGold(1));
         Assert.Equal(templateGold.MaximumQuantity, fixture.Inventory.Read().Stacks.Single(stack => stack.Id.Value == "full.coins").Quantity);
@@ -142,7 +142,7 @@ public sealed class DaggerfallEncumbranceCurrencyTests
         InventoryStackId occupied = InventoryStackId.Parse($"daggerfall.currency.gold.{ulong.MaxValue - 1}");
         fixture.Inventory.Grant(new(new("template-276"), occupied, gold.MaximumQuantity));
         DaggerfallCurrencyService currency = new(fixture.Definitions, fixture.Inventory, fixture.Instances, fixture.Load,
-            fixture.Unique, new DaggerfallCurrencySave(1, ulong.MaxValue - 1));
+            fixture.Unique, fixture.Containers, new DaggerfallCurrencySave(1, ulong.MaxValue - 1));
 
         Assert.False(currency.WithdrawGold(1));
         Assert.Equal(1UL, currency.Read().AccountGold);
@@ -191,6 +191,7 @@ public sealed class DaggerfallEncumbranceCurrencyTests
         internal readonly DaggerfallItemInstances Instances = new();
         internal readonly DaggerfallUniqueItemAllocator Unique = new(1_000);
         internal readonly DaggerfallEncumbrancePolicy Load;
+        internal readonly DaggerfallContainers Containers;
 
         internal Fixture(int strength, int maximumStrength = 10_000)
         {
@@ -203,6 +204,7 @@ public sealed class DaggerfallEncumbranceCurrencyTests
             InventoryComponent component = new(store, owner);
             Entities.Store.Add(owner, component);
             Inventory = new(component, Entities, items);
+            Containers = new(store, Entities, items, Instances);
             StatsComponent stats = new();
             stats.AddStat(StatId.Parse(DaggerfallMechanicsIds.Strength.Value), new Stat(strength, 0, maximumStrength, quantum: 1,
                 rounding: MidpointRounding.ToZero, integerRounding: MidpointRounding.ToZero));

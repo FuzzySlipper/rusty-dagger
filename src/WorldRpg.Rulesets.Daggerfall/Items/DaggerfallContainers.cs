@@ -90,6 +90,7 @@ internal sealed class DaggerfallContainerEdit(ContainerEdit edit, InventoryStore
     private readonly List<(ContainerMove Move, DaggerfallItemOwner From, DaggerfallItemOwner To)> _moves = [];
     private readonly List<(DaggerfallItemOwner Owner, DaggerfallNewItem Item)> _added = [];
     private readonly List<(DaggerfallItemOwner Owner, InventoryStackId Stack)> _ended = [];
+    private readonly List<DurableIdentityReference> _destroyed = [];
     private bool _published;
 
     /// <summary>Why this edit won't publish, or None while it will.</summary>
@@ -111,7 +112,7 @@ internal sealed class DaggerfallContainerEdit(ContainerEdit edit, InventoryStore
     /// <summary>Takes off everything a wearer has on, so that it can move or end in this edit.</summary>
     internal void TakeOffAll(EntityId wearer)
     {
-        if (!store.TryGetEquipment(wearer, out EquipmentState? worn)) return;
+        if (Refusal != ContainerStop.None || !store.TryGetEquipment(wearer, out EquipmentState? worn)) return;
         foreach (EntityId item in worn!.Assignments.Select(assignment => assignment.Item).Distinct().ToArray()) edit.Inventory.Unequip(wearer, item);
     }
 
@@ -122,6 +123,7 @@ internal sealed class DaggerfallContainerEdit(ContainerEdit edit, InventoryStore
     /// <param name="join">Whether a stack the holder already has under that id takes this one in. It throws when the two differ.</param>
     internal void Add(EntityId owner, DaggerfallNewItem item, bool join = false)
     {
+        if (Refusal != ContainerStop.None) return;
         ItemDefinition definition = items[new InventoryItemId(item.Metadata.ItemId)];
         DaggerfallItemOwner holder = DaggerfallItemOwnership.Of(entities, owner);
         item = item with { Metadata = (item.Metadata with { Owner = holder }).Validate() };
@@ -142,25 +144,51 @@ internal sealed class DaggerfallContainerEdit(ContainerEdit edit, InventoryStore
         }
     }
 
+    /// <summary>Gives a unique item a weight of its own, or with null its definition's.</summary>
+    internal void SetWeight(EntityId item, ulong? classicUnits)
+    {
+        if (Refusal == ContainerStop.None) edit.Inventory.SetCapacityCosts(item, DaggerfallEncumbrancePolicy.CapacityOverride(classicUnits));
+    }
+
+    /// <summary>Uses up some of one stack. Refuses the edit when it holds fewer.</summary>
+    internal void UseStack(EntityId holder, InventoryStack stack, ulong quantity) => Use(new OneStack(holder, stack.Id), stack.Definition, quantity);
+
     /// <summary>Uses up a number of one kind of item, in the order the holder gives them up. Refuses the edit when it has fewer.</summary>
     internal void Use(Container from, ItemDefinitionId item, ulong quantity)
     {
+        if (Refusal != ContainerStop.None) return;
         InventoryStackId[] before = Stacks(from);
         if (!edit.Use(from, item, quantity)) return;
         DaggerfallItemOwner owner = DaggerfallItemOwnership.Of(entities, from.Owner);
         _ended.AddRange(before.Except(Stacks(from)).Select(stack => (owner, stack)));
     }
 
-    /// <summary>Destroys everything a holder has. The caller retires the unique items returned once the edit is published.</summary>
+    /// <summary>Destroys one unique item. Its durable identity stays issued until the caller retires it.</summary>
+    internal DurableIdentityReference Destroy(EntityId item)
+    {
+        DurableIdentityReference identity = entities.IdentityOf(item);
+        if (Refusal != ContainerStop.None) return identity;
+        edit.Inventory.DestroyUnique(item);
+        _destroyed.Add(identity);
+        return identity;
+    }
+
+    /// <summary>
+    /// Destroys everything a holder has. Returns the unique items, whose durable identities stay issued: when they really
+    /// end, the caller retires those too.
+    /// </summary>
     /// <param name="ended">Whether the items end here, which their quests are told of, or live on in what an unloaded site keeps.</param>
     internal IReadOnlyList<DurableIdentityReference> Empty(Container holder, bool ended)
     {
+        if (Refusal != ContainerStop.None) return [];
         if (ended)
         {
             DaggerfallItemOwner owner = DaggerfallItemOwnership.Of(entities, holder.Owner);
             _ended.AddRange(Stacks(holder).Select(stack => (owner, stack)));
         }
-        return [.. edit.Empty(holder).Select(entities.IdentityOf)];
+        DurableIdentityReference[] unique = [.. edit.Empty(holder).Select(entities.IdentityOf)];
+        _destroyed.AddRange(unique);
+        return unique;
     }
 
     /// <summary>Takes an empty holder's inventory out of the store. One that still holds something refuses the edit.</summary>
@@ -186,6 +214,11 @@ internal sealed class DaggerfallContainerEdit(ContainerEdit edit, InventoryStore
         }
         foreach ((ContainerMove move, DaggerfallItemOwner from, DaggerfallItemOwner to) in _moves) instances.Moved(move, from, to, entities);
         foreach ((DaggerfallItemOwner owner, InventoryStackId stack) in _ended) instances.Ended(owner, stack);
+        foreach (DurableIdentityReference item in _destroyed)
+        {
+            instances.RemoveUnique(item.Value);
+            entities.Destroy(item);
+        }
         return true;
     }
 
@@ -203,6 +236,12 @@ internal sealed class DaggerfallContainerEdit(ContainerEdit edit, InventoryStore
     {
         if (move.Moved > 0) _moves.Add((move, DaggerfallItemOwnership.Of(entities, from.Owner), DaggerfallItemOwnership.Of(entities, to.Owner)));
         return move;
+    }
+
+    /// <summary>A holder that gives up only one of its stacks.</summary>
+    private sealed class OneStack(EntityId owner, InventoryStackId stack) : Container(owner)
+    {
+        public override IEnumerable<InventoryStack> EmptyOrder(InventoryView contents) => contents.Stacks.Where(held => held.Id == stack);
     }
 }
 

@@ -140,7 +140,7 @@ public sealed class DaggerfallMerchantSessionTests
         Assert.True(session.State.ItemInstances.RequireStack(DaggerfallItemOwner.Player, stolenStack.Id).Stolen);
 
         ulong gold = session.State.Currency.Read().Gold;
-        Assert.True(session.State.Currency.TrySpendGold(gold, []));
+        Assert.True(session.State.Currency.TrySpendGold(gold));
         DaggerfallMerchantView beforeFailedBuy = session.State.Merchants.Read(context);
         ulong stockBeforeFailedBuy = beforeFailedBuy.Stock.Single(item => item.Key == acquired.Key).Quantity;
         DaggerfallMerchantResult failedBuy = session.State.Merchants.Buy(context, beforeFailedBuy.Revision, acquired.Key, 1);

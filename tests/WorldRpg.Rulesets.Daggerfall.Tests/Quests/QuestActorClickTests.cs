@@ -78,7 +78,7 @@ public sealed class QuestActorClickTests
         using var restored = f.Restore();
         restored.State.Quests.ActorClicked(id); restored.State.Quests.Advance(restored.State.Variables, DaggerfallCalendar.Start);
         Assert.Equal(initial - 20, restored.State.Currency.Read().Gold);
-        Assert.True(restored.State.Currency.TrySpendGold(restored.State.Currency.Read().Gold, []));
+        Assert.True(restored.State.Currency.TrySpendGold(restored.State.Currency.Read().Gold));
         restored.State.Quests.ActorClicked(id); restored.State.Quests.Advance(restored.State.Variables, DaggerfallCalendar.Start);
         Assert.Equal(0UL, restored.State.Currency.Read().Gold);
         Assert.True(Task(restored, "poor").IsSet); Assert.False(Task(restored, "paid").IsSet);

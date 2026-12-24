@@ -75,7 +75,7 @@ public sealed class PotionMakingSessionTests
         Assert.True(view.CanBuy); Assert.False(view.CanSell); Assert.False(view.CanShoplift);
         Assert.Equal(6, view.Stock.Count); Assert.All(view.Stock, row => {Assert.StartsWith("Potion of ", row.Label);Assert.InRange(row.Quantity, 1UL, 4UL);});
         var offer = view.Stock[0];
-        s.State.Currency.TrySpendGold(s.State.Currency.Read().Gold, []); view=s.State.Merchants.Read(context);
+        s.State.Currency.TrySpendGold(s.State.Currency.Read().Gold); view=s.State.Merchants.Read(context);
         Assert.Equal("InsufficientFunds", s.State.Merchants.Buy(context, view.Revision, offer.Key, 1).Outcome);
         Assert.Equal(offer.Quantity, s.State.Merchants.Read(context).Stock.Single(row=>row.Key==offer.Key).Quantity);
         var factory = new DaggerfallItemFactory(TestPayload.Definitions, f.Engine.Context.Random);

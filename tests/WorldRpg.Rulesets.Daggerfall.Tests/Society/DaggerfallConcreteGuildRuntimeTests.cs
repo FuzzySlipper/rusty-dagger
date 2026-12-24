@@ -289,7 +289,8 @@ public sealed class DaggerfallConcreteGuildRuntimeTests
             _entities.Store.Add(owner, component);
             _inventory = new(component, _entities, items);
             DaggerfallEncumbrancePolicy encumbrance = new(_inventory, stats);
-            DaggerfallCurrencyService currency = new(definitions, _inventory, _instances, encumbrance, _unique);
+            DaggerfallCurrencyService currency = new(definitions, _inventory, _instances, encumbrance, _unique,
+                new DaggerfallContainers(store, _entities, items, _instances));
             Services = new(Npcs, Social, _inventory, _instances, currency, _unique,
                 () => DaggerfallCalendar.Start, () => CurrentSite);
         }

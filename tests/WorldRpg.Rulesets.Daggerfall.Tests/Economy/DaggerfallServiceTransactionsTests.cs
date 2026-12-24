@@ -16,10 +16,9 @@ public sealed class DaggerfallServiceTransactionsTests
         using Fixture f = new();
         var definition = f.Definitions.RequireItem(new DaggerfallItemId("iron-longsword"));
         var identity = f.Unique.AllocateReference();
-        var grant = new DaggerfallServiceGrant(new(new(definition.Id.Value), UniqueItem: identity),
-            DaggerfallItemInstanceMetadata.Default(definition, DaggerfallItemOwner.Player));
+        var grant = new DaggerfallNewItem(DaggerfallItemInstanceMetadata.Default(definition, DaggerfallItemOwner.Player), identity);
         var quote = f.Services.Quote(f.Request("paid-mutation"), f.MemberOnly, new(25), [grant]).Quote!;
-        var refused = f.Services.Commit(quote, candidate => candidate.Consume(f.Inventory.Component.Owner, InventoryStackId.Parse("coins"), 100));
+        var refused = f.Services.Commit(quote, edit => edit.UseStack(f.Inventory.Component.Owner, f.Inventory.Read().Stacks.Single(), 100));
         Assert.Equal(DaggerfallServiceDenial.GrantUnavailable, refused.Denial);
         Assert.Equal(100UL, f.Currency.Read().Gold);
         Assert.False(f.Instances.ContainsUnique(identity.Value));
@@ -77,8 +76,7 @@ public sealed class DaggerfallServiceTransactionsTests
         // A service stack grant must use a definition that the Engine admits as fungible.
         // Template 287 is a unique map; template 277 is the stackable book template.
         DaggerfallItemDefinition award = f.Definitions.RequireItem(new DaggerfallItemId("template-277"));
-        DaggerfallServiceGrant grant = new(new InventoryAtomicGrant(new InventoryItemId(award.Id.Value), 2, Stack: stack),
-            DaggerfallItemInstanceMetadata.Default(award, DaggerfallItemOwner.Player));
+        DaggerfallNewItem grant = new(DaggerfallItemInstanceMetadata.Default(award, DaggerfallItemOwner.Player), stack, 2);
         DaggerfallServiceQueuedWork work = new(request.Id, request.Provider.Service, request.Provider, 360);
 
         DaggerfallServiceQuote quote = Assert.IsType<DaggerfallServiceQuote>(f.Services.Quote(request, f.MemberOnly, new(25), [grant], work).Quote);
@@ -97,13 +95,36 @@ public sealed class DaggerfallServiceTransactionsTests
     }
 
     [Fact]
+    public void Goods_that_cannot_be_handed_over_leave_the_gold_and_the_goods_where_they_are()
+    {
+        using Fixture f = new();
+        DaggerfallItemDefinition arrow = f.Definitions.RequireItem(new DaggerfallItemId("arrow"));
+        InventoryStackId arrows = InventoryStackId.Parse("arrows");
+        EntityId shop = f.Containers.Create(new(DurableIdentityKind.Container, 7), DaggerfallItemContainers.Merchant), player = f.Inventory.Component.Owner;
+        f.Containers.Add(shop, [new(DaggerfallItemInstanceMetadata.Default(arrow, DaggerfallItemOwner.Player), arrows, 10)]);
+
+        DaggerfallServiceOutcome Trade(string id, EntityId from, EntityId to, ulong quantity, bool playerPays) => f.Services.CommitTransfer(
+            f.Services.Quote(f.Request(id), f.MemberOnly, new(25), playerPays: playerPays).Quote!, new DaggerfallContainer(from), new DaggerfallContainer(to),
+            new InventoryContainerSelection(new(arrow.Id.Value), quantity, Stack: arrows), playerPays);
+        ulong Arrows(EntityId holder) => f.Containers.Read(holder).Stacks.SingleOrDefault(stack => stack.Id == arrows).Quantity;
+
+        Assert.False(Trade("too-many", shop, player, 11, playerPays: true).Accepted);
+        Assert.Equal((100UL, 10UL, 0UL), (f.Currency.Read().Gold, Arrows(shop), Arrows(player)));
+        Assert.True(Trade("bought", shop, player, 10, playerPays: true).Accepted);
+        Assert.Equal((75UL, 0UL, 10UL), (f.Currency.Read().Gold, Arrows(shop), Arrows(player)));
+        Assert.False(Trade("too-many-sold", player, shop, 11, playerPays: false).Accepted);
+        Assert.Equal((75UL, 0UL, 10UL), (f.Currency.Read().Gold, Arrows(shop), Arrows(player)));
+        Assert.True(Trade("sold", player, shop, 4, playerPays: false).Accepted);
+        Assert.Equal((100UL, 4UL, 6UL), (f.Currency.Read().Gold, Arrows(shop), Arrows(player)));
+    }
+
+    [Fact]
     public void Commit_admits_only_allocator_issued_unique_grants_and_preserves_their_restorable_ledger_identity()
     {
         using Fixture f = new();
         DaggerfallItemDefinition sword = f.Definitions.RequireItem(new DaggerfallItemId("iron-longsword"));
         DurableIdentityReference granted = f.Unique.AllocateReference();
-        DaggerfallServiceGrant grant = new(new InventoryAtomicGrant(new InventoryItemId(sword.Id.Value), UniqueItem: granted),
-            DaggerfallItemInstanceMetadata.Default(sword, DaggerfallItemOwner.Player));
+        DaggerfallNewItem grant = new(DaggerfallItemInstanceMetadata.Default(sword, DaggerfallItemOwner.Player), granted);
 
         DaggerfallServiceQuote quote = Assert.IsType<DaggerfallServiceQuote>(f.Services.Quote(
             f.Request("unique-award"), f.MemberOnly, new(10), [grant]).Quote);
@@ -115,10 +136,7 @@ public sealed class DaggerfallServiceTransactionsTests
         DaggerfallUniqueItemAllocator restoredLedger = DaggerfallUniqueItemAllocator.Restore(f.Unique.CaptureState());
         DaggerfallServiceTransactions restored = new(f.Npcs, f.Social, f.Inventory, f.Instances, f.Currency, restoredLedger,
             () => f.Calendar, () => f.CurrentSite);
-        DaggerfallServiceGrant forged = grant with
-        {
-            Grant = new InventoryAtomicGrant(new InventoryItemId(sword.Id.Value), UniqueItem: new(DurableIdentityKind.Item, granted.Value + 100)),
-        };
+        DaggerfallNewItem forged = new(grant.Metadata, new DurableIdentityReference(DurableIdentityKind.Item, granted.Value + 100));
         Assert.Equal(DaggerfallServiceDenial.GrantUnavailable,
             restored.Quote(f.Request("forged-unique"), f.MemberOnly, new(1), [forged]).Outcome.Denial);
     }
@@ -156,6 +174,7 @@ public sealed class DaggerfallServiceTransactionsTests
         internal readonly DaggerfallItemInstances Instances = new();
         internal readonly DaggerfallUniqueItemAllocator Unique = new(1_000);
         internal readonly DaggerfallEncumbrancePolicy Load;
+        internal readonly DaggerfallContainers Containers;
         internal readonly DaggerfallCurrencyService Currency;
         internal readonly DaggerfallSocialState Social;
         internal readonly DaggerfallNpcRegistry Npcs = new();
@@ -181,7 +200,8 @@ public sealed class DaggerfallServiceTransactionsTests
             stats.AddStat(StatId.Parse(DaggerfallMechanicsIds.Strength.Value), new Stat(100, 0, 100, quantum: 1,
                 rounding: MidpointRounding.ToZero, integerRounding: MidpointRounding.ToZero));
             Load = new(Inventory, stats);
-            Currency = new(Definitions, Inventory, Instances, Load, Unique);
+            Containers = new(store, Entities, items, Instances);
+            Currency = new(Definitions, Inventory, Instances, Load, Unique, Containers);
             Social = new(Definitions.Factions);
             _ = Social.JoinGuild(15, 0);
             _ = Social.PromoteGuild(15, 1);
@@ -201,7 +221,9 @@ public sealed class DaggerfallServiceTransactionsTests
         {
             DaggerfallItemDefinition gold = Definitions.RequireItem(new DaggerfallItemId("template-276"));
             InventoryStackId stack = InventoryStackId.Parse("coins");
-            Inventory.Grant(new InventoryGrant(new InventoryItemId(gold.Id.Value), stack, amount));
+            using DaggerfallContainerEdit edit = Containers.Edit();
+            edit.Add(Inventory.Component.Owner, new(DaggerfallItemInstanceMetadata.Default(gold, DaggerfallItemOwner.Player), stack, amount), join: true);
+            edit.Publish();
         }
 
         public void Dispose() => Entities.Dispose();

@@ -232,7 +232,7 @@ public sealed class RoadGuardCombatTests
 
         // Accrue 1 unpaid day, then settle via Check terms / Pay wages!
         ulong gold = session.State.Currency.Read().Gold;
-        if (gold > 0) Assert.True(session.State.Currency.TrySpendGold(gold, []));
+        if (gold > 0) Assert.True(session.State.Currency.TrySpendGold(gold));
         session.AdvanceElapsedTime(24 * 3600);
         Assert.True(session.PartyHire.TryGetContract(guardNpc.DurableId, out ActorPartyContractDiff unpaidContract));
         Assert.Equal(1, unpaidContract.UnpaidDays);

@@ -254,7 +254,7 @@ public sealed class SourceBackedServiceSessionTests
 
         ulong carriedGold = session.State.Currency.Read().Gold;
         Assert.True(carriedGold > 0);
-        Assert.True(session.State.Currency.TrySpendGold(carriedGold, []));
+        Assert.True(session.State.Currency.TrySpendGold(carriedGold));
         DaggerfallMerchantItemView unaffordable = afterSell.Stock.First(value => value.CanBuy && value.UnitPrice > 0);
         DaggerfallMerchantView noFunds = Assert.IsType<DaggerfallMerchantView>(session.ActivationPanel.View.Dialogue!.Merchant);
         SubmitUi(session, 9, $"{{\"action\":\"merchant-buy\",\"revision\":\"{Escape(noFunds.Revision)}\",\"item\":\"{Escape(unaffordable.Key)}\",\"amount\":1,\"confirm\":true}}");

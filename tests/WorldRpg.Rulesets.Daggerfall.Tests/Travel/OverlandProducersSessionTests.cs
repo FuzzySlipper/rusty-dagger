@@ -50,7 +50,7 @@ public sealed class OverlandProducersSessionTests
         // Spend any starting kit gold so we verify broke hiring fails cleanly without mutating party or ledger.
         ulong startingGold = session.State.Currency.Read().Gold;
         if (startingGold > 0)
-            Assert.True(session.State.Currency.TrySpendGold(startingGold, []));
+            Assert.True(session.State.Currency.TrySpendGold(startingGold));
         Assert.Equal(0UL, session.State.Currency.Read().Gold);
 
         DaggerfallDialogueView? openFirst = TalkTo(session, firstId);

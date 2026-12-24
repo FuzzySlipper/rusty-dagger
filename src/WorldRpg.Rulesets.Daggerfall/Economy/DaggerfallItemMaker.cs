@@ -153,13 +153,14 @@ internal sealed class DaggerfallItemMaker(DaggerfallDefinitions definitions, Dag
             var metadata = selected.Metadata with { ItemId = definition.Id.Value };
             var identity = identities.AllocateReference();
             var weight = DaggerfallEnchantmentConstruction.EnchantedWeight(definitions, metadata, made);
-            var grant = new DaggerfallServiceGrant(new(new(definition.Id.Value), UniqueItem: identity,
-                CapacityCosts: DaggerfallEncumbrancePolicy.CapacityOverride(weight)), metadata);
-            var quoted = services.Quote(request, eligibility, new(price), [grant]);
+            var quoted = services.Quote(request, eligibility, new(price), [new DaggerfallNewItem(metadata, identity)]);
             if (quoted.Quote is null) { identities.Remove(identity); return new(false, quoted.Outcome.Denial.ToString()); }
-            paid = services.Commit(quoted.Quote, edit => edit.Consume(inventory.Component.Owner, selected.Stack!, 1));
+            paid = services.Commit(quoted.Quote, edit =>
+            {
+                edit.UseStack(inventory.Component.Owner, selected.Stack!.Value, 1);
+                edit.SetWeight(inventory.Entities.Resolve(identity), weight);
+            });
             if (!paid.Accepted) { identities.Remove(identity); return new(false, paid.Denial.ToString()); }
-            if (!inventory.Read().Stacks.Any(value => value.Id == selected.Stack)) instances.RemoveStack(DaggerfallItemOwner.Player, selected.Stack!);
             var entity = inventory.Entities.Resolve(identity);
             // Definition, soul, weight, and settings were admitted before the paid candidate;
             // the canonical mutation now performs its source callbacks and equipment notification.
@@ -170,7 +171,7 @@ internal sealed class DaggerfallItemMaker(DaggerfallDefinitions definitions, Dag
         return new(true, "Enchanted", itemId, paid.PaidGold);
     }
 
-    private sealed record SelectedItem(DaggerfallItemInstanceMetadata Metadata, KitItem? Unique, InventoryStackId? Stack, ulong? Id);
+    private sealed record SelectedItem(DaggerfallItemInstanceMetadata Metadata, KitItem? Unique, InventoryStack? Stack, ulong? Id);
     private SelectedItem? Selection(string key)
     {
         if (key.StartsWith("unique:", StringComparison.Ordinal) && ulong.TryParse(key[7..], out ulong id))
@@ -181,7 +182,7 @@ internal sealed class DaggerfallItemMaker(DaggerfallDefinitions definitions, Dag
         if (key.StartsWith("stack:", StringComparison.Ordinal))
         {
             var stack = inventory.Read().Stacks.FirstOrDefault(value => value.Id.Value == key[6..]);
-            if (stack.Quantity > 0) return new(instances.RequireStack(DaggerfallItemOwner.Player, stack.Id), null, stack.Id, null);
+            if (stack.Quantity > 0) return new(instances.RequireStack(DaggerfallItemOwner.Player, stack.Id), null, stack, null);
         }
         return null;
     }

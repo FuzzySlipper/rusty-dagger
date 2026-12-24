@@ -66,7 +66,7 @@ public sealed class DaedricSummoningTests
         using var f=new SanguineRoseSessionTests.Fixture(prepareComposition:Composition,random:random);var provider=Provider(f.Session,419); var control=(SummonRandom)(object)random;
         var summoning=new DaggerfallDaedricSummoning(TestPayload.Definitions,f.Session.State.Npcs,f.Session.State.ConcreteGuildServices,f.Session.State.Services,f.Session.State.Social,random,Selection(),()=>DaggerfallCalendar.Start,()=> (false,false),()=>f.Inputs.ProfileKey,result=>Prepare(f,result));
         var quote=summoning.Quote(provider);
-        f.Session.State.Currency.TrySpendGold(f.Session.State.Currency.Read().Gold,[]);
+        f.Session.State.Currency.TrySpendGold(f.Session.State.Currency.Read().Gold);
         Assert.Equal("ConfirmationRequired",summoning.Summon(provider,quote.Key,quote.Gold,false));
         Assert.Equal("QuoteChanged",summoning.Summon(provider,quote.Key,quote.Gold+1,true));
         Assert.Equal("InsufficientFunds",summoning.Summon(provider,quote.Key,quote.Gold,true));Assert.Null(summoning.Last);

@@ -335,7 +335,7 @@ public sealed class IntroductionsAndVouchingTests
             // Spend down below the 25-gold companion deposit so an unvouched hire is refused for lack of deposit.
             ulong startingGold = session.State.Currency.Read().Gold;
             if (startingGold > 5UL)
-                Assert.True(session.State.Currency.TrySpendGold(startingGold - 5UL, []));
+                Assert.True(session.State.Currency.TrySpendGold(startingGold - 5UL));
             ulong goldBefore = session.State.Currency.Read().Gold;
             Assert.True(goldBefore < DaggerfallPartyHireService.CompanionHireFee);
             DaggerfallPartyHireResult deniedNoGold = session.PartyHire.Resolve(hireable, DaggerfallDialogueTopic.HireCompanion);

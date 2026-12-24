@@ -161,7 +161,6 @@ internal sealed partial class DaggerfallSession
             ProgressionState progression = actors.Player.Progression;
             MechanicsInventoryCoordinator inventory = assembled.Inventory;
             MechanicsEquipmentCoordinator equipmentCoordinator = assembled.Equipment;
-            MechanicsInventoryContainerCoordinator containers = assembled.Containers;
             Presentation = new PresentationState("Ready", DaggerfallOutcomePresentation.MessageLifetimeSeconds,
                 DaggerfallOutcomePresentation.MaximumMessages, DaggerfallOutcomePresentation.SubsequentMessageLifetimeSeconds);
             _deathScreen = new DaggerfallDeathScreen(Presentation, ReportPlayerDefeatOutcome, tuning.DeathScreen);
@@ -611,7 +610,7 @@ internal sealed partial class DaggerfallSession
                 () => _heldEnchantments.CarryMultiplier);
             // A new game wears its loadout now; a restore refreshes once, after its equipment is restored.
             if (restore is null) _heldEnchantments.Refresh();
-            DaggerfallCurrencyService currency = new(definitions, inventory, itemInstances, encumbrance, _uniqueItems, containers, saved?.Currency);
+            DaggerfallCurrencyService currency = new(definitions, inventory, itemInstances, encumbrance, _uniqueItems, assembled.ItemContainers, saved?.Currency);
             DaggerfallRegionalBankState bank = new(currency, inventory, itemInstances, saved?.Bank);
             DaggerfallLoanState loans = new(saved?.Loans);
             DaggerfallPropertyState property = new(tuning.Property, saved?.Property);
@@ -669,7 +668,7 @@ internal sealed partial class DaggerfallSession
                 hasUsableVouchFor: id => Introductions?.HasUsableVouch(id, _site.ActiveSite) == true,
                 watchAgainstPlayer: site => OfficeAllegiance?.Watch(site) == DaggerfallOfficeStanding.Enemy);
             DaggerfallServiceTransactions services = new(npcs, social, inventory, itemInstances,
-                currency, _uniqueItems, containers, playerEntity, () => _time.Calendar, () => _site.ActiveSite is { } active
+                currency, _uniqueItems, () => _time.Calendar, () => _site.ActiveSite is { } active
                     ? new DaggerfallNpcSite(active.Id.Region, active.Name, string.Empty, _sites.ActiveProfile.LogicalId)
                     : null, saved?.Services);
             services.BindServiceScrutinyPolicy(npc => Scrutiny.EvaluateServiceScrutiny(npc).Denial);
@@ -689,7 +688,7 @@ internal sealed partial class DaggerfallSession
             DaggerfallTradeQuoteService tradeQuotes = new(definitions, new DaggerfallItemValuation(definitions), regionalPrices,
                 regionalConditionFactors: conditionPrices.DescribeGoodsAdjustments);
             DaggerfallMerchantService merchants = new(definitions, _random, npcs, social, playerStats, character, progression,
-                inventory, containers, itemInstances, _uniqueItems, _actorIdentities, currency, services, concreteGuildServices, tradeQuotes,
+                inventory, assembled.ItemContainers, itemInstances, _uniqueItems, _actorIdentities, currency, services, concreteGuildServices, tradeQuotes,
                 regionalPrices, _itemCondition, skillUses, crime, questItemExits, () => _time.Calendar,
                 () => _dialogue?.CurrentNpc()?.Site,
                 saved?.Merchants, () => Crimes.QueryWitnesses(),
@@ -964,14 +963,14 @@ internal sealed partial class DaggerfallSession
             State.Quests.BindItems(State.QuestItems);
             State.Quests.BindPlacementNpcs(State.Npcs);
             State.Npcs.BindQuestPresence(State.Quests.IsNpcUnavailable);
-            State.Quests.BindItemInteractions((amount, goldOnly) => goldOnly ? State.Currency.TrySpendGold(amount, []) : State.Currency.TrySpendCarried(amount),
+            State.Quests.BindItemInteractions((amount, goldOnly) => goldOnly ? State.Currency.TrySpendGold(amount) : State.Currency.TrySpendCarried(amount),
                 (instance, symbol, recipient, operation, queued) => _questItemPlacement.Give(instance, symbol, recipient, operation, queued));
             _equipmentMoves.Changed += change =>
             {
                 if (change.Equipped is { } item)
                     State.Quests.UseItem(State.ItemInstances.RequireUnique(State.Inventory.GetDurableItemId(new(item.EntityId)).Value));
             };
-            State.Quests.BindClickGold(amount => State.Currency.TrySpendGold(amount, []));
+            State.Quests.BindClickGold(amount => State.Currency.TrySpendGold(amount));
             State.Quests.BindSocial(State.Social, State.Crime, () => _site.Region);
             State.Quests.BindOfficeOfferEligibility(CanOfferOfficeQuest);
             State.Quests.BindOfficeActions(action =>
@@ -1103,9 +1102,9 @@ internal sealed partial class DaggerfallSession
             _roster.ActorRetired += State.Quests.ObserveFoeRemoval;
             OfficeLedger.OfficeChanged += _roster.ObserveOfficeChanged;
             Crimes = new DaggerfallCrimes(State.Crime, State.Actors, State.Npcs, State.PlayerControl, _site, _roster.Definitions, definitions,
-                State.ItemInstances, State.SkillUses, State.RacialOverrides, _random, engine.Perception, () => _spatial.Session,
+                State.SkillUses, State.RacialOverrides, _random, engine.Perception, () => _spatial.Session,
                 calendar: () => _time.Calendar,
-                grantGold: grant => State.Currency.TrySpendGold(0, [grant]),
+                grantGold: gold => assembled.ItemContainers.Add(playerEntity, [gold]),
                 provoke: target =>
                 {
                     if (_enemyBehavior.IsPacified(target)) _enemyBehavior.MakeActiveEnemiesHostile();
@@ -1208,7 +1207,7 @@ internal sealed partial class DaggerfallSession
                 questNames,
                 () => _worldSocialSeed,
                 () => State.Currency.Read().Gold,
-                cost => State.Currency.TrySpendGold(cost, []),
+                cost => State.Currency.TrySpendGold(cost),
                 () => checked((int)_time.Calendar.DayNumber),
                 () => _time.Calendar.MinuteNumber,
                 seconds => _ = AdvanceElapsedTime(seconds, idleFatigue: false));
@@ -1302,7 +1301,7 @@ internal sealed partial class DaggerfallSession
                 () => _sites.Projection.Inputs, CurrentInteriorBuilding,
                 () => State.Transport.HasCart(State.Inventory.Read()),
                 () => State.Currency.Read().Gold,
-                amount => State.Currency.TrySpendGold(amount, []),
+                amount => State.Currency.TrySpendGold(amount),
                 id => State.Quests.IsNpcMuted(id) || State.Quests.IsEscortWithParty(id),
                 hasDepositWaiver: Introductions.HasDepositWaiverVouch,
                 hireFee: conditionPrices.HireFee,
@@ -2027,7 +2026,7 @@ internal sealed partial class DaggerfallSession
             restoreExile: (npc, exile) => DaggerfallExileDialogue.EvaluateAndRestore(
                 npc, exile, OfficeLedger, State.Social, State.Crime, _definitions,
                 () => State.Currency.Read().Gold,
-                cost => State.Currency.TrySpendGold(cost, []),
+                cost => State.Currency.TrySpendGold(cost),
                 (actorId, delta) => Introductions.AdjustActorDisposition(actorId, delta),
                 State.Character.Identity.Name,
                 checked((int)_time.Calendar.DayNumber),

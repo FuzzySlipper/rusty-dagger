@@ -74,7 +74,7 @@ public sealed class OfficeDepositionExileAndRestorationTests
         // 4. Attempting restoration with neither standing nor gold is refused cleanly.
         ulong currentGold = reloadedBeforeVisit.State.Currency.Read().Gold;
         if (currentGold > 0)
-            Assert.True(reloadedBeforeVisit.State.Currency.TrySpendGold(currentGold, []));
+            Assert.True(reloadedBeforeVisit.State.Currency.TrySpendGold(currentGold));
         DaggerfallActivationOutcome refused = reloadedBeforeVisit.Dialogue.Ask(view.Revision, "restore-exile", null, null);
         Assert.False(refused.Applied);
         Assert.Contains("500 gold", refused.Message, StringComparison.OrdinalIgnoreCase);

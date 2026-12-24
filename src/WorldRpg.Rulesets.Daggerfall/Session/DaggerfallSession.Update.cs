@@ -1023,7 +1023,7 @@ internal sealed partial class DaggerfallSession
         var sentence = Law.FitSentence(response);                                                 // Society
         if (sentence.Outcome == DaggerfallCourtOutcome.Convicted)
         {
-            State.Currency.TrySpendGold(checked((ulong)sentence.Fine), []);                       // Economy
+            State.Currency.TrySpendGold(checked((ulong)sentence.Fine));                           // Economy
             ConfiscateStolenProperty();                                                           // Items, Magic
         }
         response = Law.Imprison(response, sentence);                                              // Society

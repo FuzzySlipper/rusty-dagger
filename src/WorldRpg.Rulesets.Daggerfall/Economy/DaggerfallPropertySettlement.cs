@@ -55,7 +55,7 @@ internal sealed class DaggerfallPropertyBankSettlementAdapter : IDaggerfallPrope
         if (accountDebit != 0 && !_bank.TryDebitAccount(request.Region, accountDebit))
             return DaggerfallPropertyPaymentResult.Refused(DaggerfallPropertyPaymentDenial.Rejected);
 
-        if (carriedDebit == 0 || _currency.TrySpendGold(carriedDebit, Array.Empty<InventoryAtomicGrant>()))
+        if (carriedDebit == 0 || _currency.TrySpendGold(carriedDebit))
             return DaggerfallPropertyPaymentResult.Accepted();
 
         if (accountDebit != 0 && !_bank.TryCreditAccount(request.Region, accountDebit))

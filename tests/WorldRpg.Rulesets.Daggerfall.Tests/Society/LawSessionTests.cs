@@ -268,7 +268,7 @@ public sealed class LawSessionTests
         ulong id = s.State.Inventory.GetDurableItemId(stolen.Entity).Value;
         s.State.ItemInstances.ReplaceUnique(id, s.State.ItemInstances.RequireUnique(id) with {Stolen = true});
         ulong gold = s.State.Currency.Read().Gold;
-        s.State.Currency.TrySpendGold(gold, []);
+        s.State.Currency.TrySpendGold(gold);
         f.Guard(); f.Charge(); f.Step(); f.Choose("yield");
         var response = s.State.Crime.LegalResponses.Single();
         s.State.Crime.SetResponse(response with {Penalty = new(160, 4, false)});
@@ -292,7 +292,7 @@ public sealed class LawSessionTests
         var carried = s.State.Inventory.Read().UniqueItems.First();
         ulong id = s.State.Inventory.GetDurableItemId(carried.Entity).Value;
         s.State.ItemInstances.ReplaceUnique(id, s.State.ItemInstances.RequireUnique(id) with {Stolen = true, QuestId = "law.test", QuestItemSymbol = "gift"});
-        s.State.Currency.TrySpendGold(s.State.Currency.Read().Gold, []);
+        s.State.Currency.TrySpendGold(s.State.Currency.Read().Gold);
         f.Guard(); f.Charge(); f.Step(); f.Choose("yield");
         var response = s.State.Crime.LegalResponses.Single();
         s.State.Crime.SetResponse(response with {Penalty = new(160, 4, false)});
@@ -310,7 +310,7 @@ public sealed class LawSessionTests
         // A starting-kit item: authored ids sit below the first one the session issues.
         Assert.InRange(id, 1UL, DaggerfallUniqueItemAllocator.DefaultFirstEntityId - 1);
         s.State.ItemInstances.ReplaceUnique(id, s.State.ItemInstances.RequireUnique(id) with {Stolen = true});
-        s.State.Currency.TrySpendGold(s.State.Currency.Read().Gold, []);
+        s.State.Currency.TrySpendGold(s.State.Currency.Read().Gold);
         f.Guard(); f.Charge(); f.Step(); f.Choose("yield");
         var response = s.State.Crime.LegalResponses.Single();
         s.State.Crime.SetResponse(response with {Penalty = new(160, 4, false)});

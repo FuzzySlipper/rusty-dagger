@@ -28,7 +28,8 @@ internal sealed class GuildStage : IDisposable
         _entities.Store.Add(owner, component);
         Inventory = new(component, _entities, items);
         DaggerfallCurrencyService currency = new(definitions, Inventory, Society.ItemInstances,
-            new DaggerfallEncumbrancePolicy(Inventory, Society.Actors.Player.Stats), _unique);
+            new DaggerfallEncumbrancePolicy(Inventory, Society.Actors.Player.Stats), _unique,
+            new DaggerfallContainers(store, _entities, items, Society.ItemInstances));
         DaggerfallServiceTransactions transactions = new(Society.Npcs, Society.Social, Inventory, Society.ItemInstances, currency, _unique,
             () => DaggerfallCalendar.Start, () => Society.NpcSite);
         DaggerfallGuildMembershipPolicy policy = new(Society.Social, Society.SkillUses.PermanentSkillValue, DaggerfallConcreteGuildCatalog.AllMembershipPolicies);

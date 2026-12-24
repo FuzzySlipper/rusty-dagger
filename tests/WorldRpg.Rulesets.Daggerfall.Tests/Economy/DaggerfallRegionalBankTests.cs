@@ -398,7 +398,7 @@ public sealed class DaggerfallRegionalBankTests
         }
 
         internal DaggerfallCurrencyService Currency(ulong accountGold = 0) => new(
-            _definitions, Inventory, Instances, _encumbrance, _unique, new DaggerfallCurrencySave(accountGold, 1));
+            _definitions, Inventory, Instances, _encumbrance, _unique, Containers, new DaggerfallCurrencySave(accountGold, 1));
 
         internal DaggerfallRegionalBankState Bank(DaggerfallCurrencyService currency, DaggerfallRegionalBankSave? restored = null) =>
             new(currency, Inventory, Instances, restored);
