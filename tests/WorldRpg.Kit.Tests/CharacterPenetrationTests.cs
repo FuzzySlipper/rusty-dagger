@@ -97,18 +97,18 @@ public sealed class CharacterPenetrationTests
             using ActorsState actors = new();
             actors.CreatePlayer(1, new EntityTypeId("player"), new StatsComponent(), "health");
             ActorState actor = actors.CreateActor(42, new EntityTypeId("test"), new StatsComponent(), new ActorPose(new WorldPoint(0, 0, 0), 0), "health");
-            ActorNavigationCoordinator navigation = new(spatial, system.Session, actors.Store, system.CurrentController, _ => environment);
+            ActorMotor motor = new(spatial, system.Session, system.CurrentController, _ => environment);
 
             if (thrown)
-                Assert.Null(navigation.Motor.Throw(actor, new Vector3(1, 0, 0), ActorNavigationMode.Ground, 1f / 60f));
+                Assert.Null(motor.Throw(actor, new Vector3(1, 0, 0), ActorNavigationMode.Ground, 1f / 60f));
             else
-                Assert.Equal(NavigationPathOutcome.StartBlocked, navigation.Evaluate(actor,
+                Assert.Equal(NavigationPathOutcome.StartBlocked, motor.Step(actor,
                     new ActorNavigationRequest(new WorldPoint(0, 0, 1), .1f, 1, ActorNavigationMode.Flying)).Outcome);
 
             Vector3 feet = actor.Position.ToVector();
             Assert.InRange(new Vector2(feet.X, feet.Z).Length(), .5f, 1f);
             Assert.False(Overlaps(system, feet + Vector3.UnitY * StandingCentre, environment));
-            Assert.Equal(NavigationPathOutcome.Reached, navigation.Evaluate(actor,
+            Assert.Equal(NavigationPathOutcome.Reached, motor.Step(actor,
                 new ActorNavigationRequest(new WorldPoint(feet.X, feet.Y, feet.Z + 1), .1f, 1, ActorNavigationMode.Flying)).Outcome);
         });
     }

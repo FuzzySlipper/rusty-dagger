@@ -6,6 +6,8 @@ using Rusty.Engine;
 using Rusty.Engine.Entities;
 using Rusty.Engine.Mechanics;
 using Rusty.Engine.Testing;
+using RustyWorlds.Between;
+using RustyWorlds.Walking;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Rulesets.Daggerfall.Content;
@@ -213,10 +215,9 @@ public sealed class DaggerfallFloraFieldTests
                 foreach ((Vector3 at, long id) in new[] { (treeAt, 42L), (rockAt, 43L) })
                 {
                     ActorState walker = Walker(actors, id, at + new Vector3(0, 0, 6));
-                    ActorNavigationCoordinator straight = new(engine.Spatial, movement!.Session, actors.Store, movement.CurrentController,
-                        _ => CharacterStepEnvironment.Empty, () => [Composition]);
+                    ActorSteps straight = Steps(engine, movement!, actors, () => [Composition]);
                     for (int step = 0; step < 200; step++)
-                        straight.Evaluate(walker, new ActorNavigationRequest(WorldPoint.From(at - new Vector3(0, 0, 6)), .25F, 4096));
+                        straight.Step(walker, new ActorNavigationRequest(WorldPoint.From(at - new Vector3(0, 0, 6)), .25F, 4096), (ulong)step);
                     Assert.True(walker.Position.Z > at.Z + .4F, $"The walker passed through what stands at {at} to {walker.Position}.");
                 }
                 wild = new(engine.Spatial, movement!, WildTuning);
@@ -235,18 +236,17 @@ public sealed class DaggerfallFloraFieldTests
                 actors.CreatePlayer(1, new EntityTypeId("player"), new StatsComponent(), "health");
                 Vector3 goal = treeAt - new Vector3(0, 0, 6);
                 ActorState walker = Walker(actors, 44, treeAt + new Vector3(0, 0, 6));
-                ActorNavigationCoordinator navigation = new(engine.Spatial, movement!.Session, actors.Store, movement.CurrentController,
-                    _ => CharacterStepEnvironment.Empty, () => wild.Grids(Composition));
+                ActorSteps steps = Steps(engine, movement!, actors, () => wild.Grids(Composition));
+                ActorStep last = default;
                 float widest = 0;
                 for (int step = 0; step < 400 && Vector2.Distance(new(walker.Position.X, walker.Position.Z), new(goal.X, goal.Z)) > .6F; step++)
                 {
-                    navigation.Evaluate(walker, new ActorNavigationRequest(WorldPoint.From(goal), .25F, 4096));
+                    last = steps.Step(walker, new ActorNavigationRequest(WorldPoint.From(goal), .25F, 4096), (ulong)step);
                     if (MathF.Abs(walker.Position.Z - treeAt.Z) < 1) widest = MathF.Max(widest, MathF.Abs(walker.Position.X - treeAt.X));
                 }
                 Assert.True(Vector2.Distance(new(walker.Position.X, walker.Position.Z), new(goal.X, goal.Z)) <= .6F, $"The walker stopped at {walker.Position}.");
                 Assert.True(widest > .48F, $"The walker passed the tree no wider than {widest} m from its axis, inside its trunk.");
-                Assert.True(navigation.TryRoute(walker.Actor.Entity, out ulong? grid));
-                Assert.Equal(DaggerfallWildNavigation.GridId, grid);
+                Assert.Equal(DaggerfallWildNavigation.GridId, last.Grid);
             });
         }
         finally
@@ -265,8 +265,17 @@ public sealed class DaggerfallFloraFieldTests
     /// <summary>The wild grid 16 m about the player in 1 m cells.</summary>
     private static readonly DaggerfallDerivedNavigationTuning WildTuning = new(16F, 1F, 4F, 60d, 8F);
 
-    private static ActorState Walker(ActorsState actors, long id, Vector3 at) =>
-        actors.CreateActor(id, new EntityTypeId("test"), new StatsComponent(), new ActorPose(WorldPoint.From(at), 0), "health");
+    /// <summary>What takes a lone walker's steps on the grids given.</summary>
+    private static ActorSteps Steps(IEngineContext engine, SpatialMovementSystem movement, ActorsState actors, Func<IReadOnlyList<ulong>> grids, Action<Vector3>? offEveryGrid = null) => new(
+        new Wayfinder(new WalkGround(new Barriers(engine.Spatial, movement.Session)), new WalkRules()), new ActorCrowd(() => actors.All, _ => new BodySize(movement.CurrentController.Shape.Radius, 1.8F)),
+        new ActorMotor(engine.Spatial, movement.Session, movement.CurrentController, _ => CharacterStepEnvironment.Empty), grids, offEveryGrid);
+
+    private static ActorState Walker(ActorsState actors, long id, Vector3 at)
+    {
+        ActorState walker = actors.CreateActor(id, new EntityTypeId("test"), new StatsComponent(), new ActorPose(WorldPoint.From(at), 0), "health");
+        walker.Stats.AddTrack(TrackId.Parse("health"), new Track(new Stat(100), 100));
+        return walker;
+    }
 
     private static readonly string Content = Path.Combine(TestData.RepositoryRoot, "content");
 

@@ -62,11 +62,11 @@ public sealed class ActorNavigationAndCameraTests
         spatial.Receipt = Receipt(NavigationPathOutcome.Reached, new Vector3(3f, 2f, 1f));
         using ActorsState actors = CreateActors(new ActorPose(new WorldPoint(1f, 2f, 3f), 0f));
         ActorState actor = actors.Get(42);
-        ActorNavigationCoordinator navigation = new(spatial.Service, session);
+        ActorSteps steps = Steps(spatial, session, actors);
         ActorNavigationRequest request = new(new WorldPoint(8f, 9f, 10f), 2.5f, 17);
 
-        navigation.Evaluate(actor, request);
-        navigation.Evaluate(actor, request);
+        steps.Step(actor, request, 1);
+        steps.Step(actor, request, 2);
 
         Assert.Equal(2, spatial.Requests.Count);
         foreach (NavigationStepRequest submitted in spatial.Requests)
@@ -89,7 +89,7 @@ public sealed class ActorNavigationAndCameraTests
         using ActorsState actors = CreateActors(new ActorPose(new WorldPoint(0f, 1f, 0f), 1f));
         ActorState actor = actors.Get(42);
 
-        new ActorNavigationCoordinator(spatial.Service, session).Evaluate(actor, new ActorNavigationRequest(new WorldPoint(20f, 1f, -30f), 1f, 32));
+        Steps(spatial, session, actors).Step(actor, new ActorNavigationRequest(new WorldPoint(20f, 1f, -30f), 1f, 32), 1);
 
         Assert.Equal(new WorldPoint(2f, 1f, -3f), actor.Position);
         Assert.Equal(MathF.Atan2(2f, 3f), actor.HeadingYawRadians);
@@ -99,16 +99,12 @@ public sealed class ActorNavigationAndCameraTests
     [InlineData(NavigationPathOutcome.NoPath)]
     [InlineData(NavigationPathOutcome.BudgetExhausted)]
     [InlineData(NavigationPathOutcome.InvalidQueryBudget)]
-    [InlineData(NavigationPathOutcome.StartNotWalkable)]
     [InlineData(NavigationPathOutcome.GoalNotWalkable)]
-    [InlineData(NavigationPathOutcome.StartNotTraversable)]
     [InlineData(NavigationPathOutcome.GoalNotTraversable)]
     [InlineData(NavigationPathOutcome.InvalidAgentVolume)]
     [InlineData(NavigationPathOutcome.InvalidStep)]
     [InlineData(NavigationPathOutcome.NonFinitePosition)]
-    [InlineData(NavigationPathOutcome.ProjectionUnavailable)]
     [InlineData(NavigationPathOutcome.InvalidAgentHeight)]
-    [InlineData(NavigationPathOutcome.StartBlocked)]
     [InlineData(NavigationPathOutcome.GoalBlocked)]
     [InlineData(NavigationPathOutcome.CostOverflow)]
     public void Nonreached_navigation_outcomes_leave_actor_pose_immutable(NavigationPathOutcome outcome)
@@ -120,7 +116,7 @@ public sealed class ActorNavigationAndCameraTests
         using ActorsState actors = CreateActors(before);
         ActorState actor = actors.Get(42);
 
-        new ActorNavigationCoordinator(spatial.Service, session).Evaluate(actor, new ActorNavigationRequest(new WorldPoint(4f, 5f, 6f), 1f, 8));
+        Steps(spatial, session, actors).Step(actor, new ActorNavigationRequest(new WorldPoint(4f, 5f, 6f), 1f, 8), 1);
 
         Assert.Equal(before.Position, actor.Pose.Position);
         Assert.Equal(before.HeadingYawRadians, actor.Pose.HeadingYawRadians, precision: 5);
@@ -135,7 +131,7 @@ public sealed class ActorNavigationAndCameraTests
         using ActorsState actors = CreateActors(new ActorPose(new WorldPoint(2f, 1f, -4f), -.75f));
         ActorState actor = actors.Get(42);
 
-        new ActorNavigationCoordinator(spatial.Service, session).Evaluate(actor, new ActorNavigationRequest(new WorldPoint(2f, 9f, -4f), 1f, 8));
+        Steps(spatial, session, actors).Step(actor, new ActorNavigationRequest(new WorldPoint(2f, 9f, -4f), 1f, 8), 1);
 
         Assert.Equal(new WorldPoint(2f, 9f, -4f), actor.Position);
         Assert.Equal(-.75f, actor.HeadingYawRadians, precision: 5);
@@ -151,15 +147,14 @@ public sealed class ActorNavigationAndCameraTests
         ActorState actor = actors.Get(42);
         CharacterWaterVolume water = new(1, new Vector3(-4f, -4f, -4f), new Vector3(4f, 4f, 4f));
         spatial.TriggerRows.Add(SpatialMovementSystem.ProjectWaterCollider(water));
-        ActorNavigationCoordinator navigation = new(
+        ActorMotor motor = new(
             spatial.Service,
             session,
-            actors.Store,
             default,
             _ => new CharacterStepEnvironment(default, ReadOnlyMemory<CharacterObstacle>.Empty,
                 ReadOnlyMemory<CharacterMeshInstance>.Empty, new[] { water }));
 
-        NavigationStepResult receipt = navigation.Evaluate(actor,
+        ActorStep receipt = motor.Step(actor,
             new ActorNavigationRequest(new WorldPoint(0f, 1f, 0f), 1f, 8, ActorNavigationMode.Swimming, .1f));
 
         Assert.Equal(NavigationPathOutcome.Reached, receipt.Outcome);
@@ -180,22 +175,22 @@ public sealed class ActorNavigationAndCameraTests
         ActorState actor = actors.Get(42);
         CharacterWaterVolume reconciled = new(1, new Vector3(-4f, -4f, -4f), new Vector3(4f, 4f, 4f));
         CharacterWaterVolume unregistered = new(2, new Vector3(-8f, -8f, -8f), new Vector3(8f, 8f, 8f));
-        ActorNavigationCoordinator navigation = new(spatial.Service, session, actors.Store, default,
+        ActorMotor motor = new(spatial.Service, session, default,
             _ => new CharacterStepEnvironment(default, ReadOnlyMemory<CharacterObstacle>.Empty,
                 ReadOnlyMemory<CharacterMeshInstance>.Empty, new[] { unregistered }));
         ActorNavigationRequest swim = new(new WorldPoint(0f, 1f, 0f), 1f, 8, ActorNavigationMode.Swimming, .1f);
 
         // A volume the environment offers but the Engine holds no trigger row for is not water.
-        Assert.Equal(NavigationPathOutcome.ProjectionUnavailable, navigation.Evaluate(actor, swim).Outcome);
+        Assert.Equal(NavigationPathOutcome.ProjectionUnavailable, motor.Step(actor, swim).Outcome);
         Assert.Empty(spatial.CharacterRequests);
 
         // A trigger row the environment does not offer is not this actor's water either.
         spatial.TriggerRows.Add(SpatialMovementSystem.ProjectWaterCollider(reconciled));
-        Assert.Equal(NavigationPathOutcome.ProjectionUnavailable, navigation.Evaluate(actor, swim).Outcome);
+        Assert.Equal(NavigationPathOutcome.ProjectionUnavailable, motor.Step(actor, swim).Outcome);
 
         // An offered volume with a current row is, and its containment is the Engine's rule.
         spatial.TriggerRows.Add(SpatialMovementSystem.ProjectWaterCollider(unregistered));
-        Assert.Equal(NavigationPathOutcome.Reached, navigation.Evaluate(actor, swim).Outcome);
+        Assert.Equal(NavigationPathOutcome.Reached, motor.Step(actor, swim).Outcome);
         Assert.Equal(CharacterMovementMode.Swimming, Assert.Single(spatial.CharacterRequests).Command.Movement.Mode);
     }
 
@@ -212,14 +207,9 @@ public sealed class ActorNavigationAndCameraTests
         float rawPlanarDistance = MathF.Sqrt((direction.X * direction.X) + (direction.Z * direction.Z));
         Assert.True(rawPlanarDistance > 1f);
 
-        ActorNavigationCoordinator navigation = new(
-            spatial.Service,
-            session,
-            actors.Store,
-            default,
-            _ => CharacterStepEnvironment.Empty);
+        ActorMotor motor = new(spatial.Service, session, default, _ => CharacterStepEnvironment.Empty);
 
-        navigation.Evaluate(actor, new ActorNavigationRequest(
+        motor.Step(actor, new ActorNavigationRequest(
             WorldPoint.From(delta), 1f, 8, ActorNavigationMode.Flying, .1f));
 
         CharacterStepRequest request = Assert.Single(spatial.CharacterRequests);
@@ -233,7 +223,6 @@ public sealed class ActorNavigationAndCameraTests
         SpatialDouble spatial = SpatialDouble.Create();
         using ActorsState actors = CreateActors(new ActorPose(new WorldPoint(1f, 2f, 3f), 0f));
         ActorState actor = actors.Get(42);
-        actor.Stats.AddTrack(TrackId.Parse("health"), new Track(new Stat(100), 100));
         actor.Actor.Add(new WanderMemoryComponent());
         ActorWanderCoordinator wander = new(Steps(spatial, session, actors));
         WanderPolicy policy = new(.5f, 2.5f, 0f, 8, 2, ActorNavigationMode.Ground);
@@ -264,7 +253,6 @@ public sealed class ActorNavigationAndCameraTests
         SpatialDouble spatial = SpatialDouble.Create();
         using ActorsState actors = CreateActors(new ActorPose(new WorldPoint(0f, 0f, 0f), 0f));
         ActorState actor = actors.Get(42);
-        actor.Stats.AddTrack(TrackId.Parse("health"), new Track(new Stat(100), 100));
         actor.Actor.Add(new WanderMemoryComponent());
         ActorWanderCoordinator wander = new(Steps(spatial, session, actors));
         WanderPolicy policy = new(.5f, 2.5f, 0f, 8, 2, ActorNavigationMode.Ground);
@@ -305,7 +293,6 @@ public sealed class ActorNavigationAndCameraTests
         SpatialDouble spatial = SpatialDouble.Create();
         using ActorsState actors = CreateActors(new ActorPose(new WorldPoint(0f, 0f, 0f), 0f));
         ActorState actor = actors.Get(42);
-        actor.Stats.AddTrack(TrackId.Parse("health"), new Track(new Stat(100), 100));
         actor.Actor.Add(new WanderMemoryComponent());
         ActorWanderCoordinator wander = new(Steps(spatial, session, actors));
         WanderPolicy policy = new(1.3f, 2.5f, 0f, 8, 2, ActorNavigationMode.Ground);
@@ -339,7 +326,6 @@ public sealed class ActorNavigationAndCameraTests
         // Facing -z, with its way straight behind it along +z.
         using ActorsState actors = CreateActors(new ActorPose(new WorldPoint(0f, 0f, 0f), 0f));
         ActorState actor = actors.Get(42);
-        actor.Stats.AddTrack(TrackId.Parse("health"), new Track(new Stat(100), 100));
         actor.Actor.Add(new WanderMemoryComponent());
         ActorWanderCoordinator wander = new(Steps(spatial, session, actors));
         WanderPolicy policy = new(.5f, 2.5f, 0f, 8, 2, ActorNavigationMode.Ground, TurnRadiansPerSecond: MathF.PI);
@@ -379,7 +365,6 @@ public sealed class ActorNavigationAndCameraTests
         // Facing +x, along its way.
         using ActorsState actors = CreateActors(new ActorPose(new WorldPoint(0f, 0f, 0f), MathF.PI / 2f));
         ActorState actor = actors.Get(42);
-        actor.Stats.AddTrack(TrackId.Parse("health"), new Track(new Stat(100), 100));
         actor.Actor.Add(new WanderMemoryComponent());
         ActorWanderCoordinator wander = new(Steps(spatial, session, actors));
         WanderPolicy policy = new(1f, 2.5f, 0f, 8, 2, ActorNavigationMode.Ground, EaseSeconds: .4f);
@@ -651,7 +636,7 @@ public sealed class ActorNavigationAndCameraTests
     {
         ActorsState actors = new();
         actors.CreatePlayer(1, new EntityTypeId("player"), new StatsComponent(), "health");
-        actors.CreateActor(42, new EntityTypeId("test"), new StatsComponent(), pose, "health");
+        actors.CreateActor(42, new EntityTypeId("test"), new StatsComponent(), pose, "health").Stats.AddTrack(TrackId.Parse("health"), new Track(new Stat(100), 100));
         return actors;
     }
 

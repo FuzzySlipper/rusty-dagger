@@ -3,6 +3,8 @@ using Rusty.Engine;
 using Rusty.Engine.Entities;
 using Rusty.Engine.Mechanics;
 using Rusty.Engine.Testing;
+using RustyWorlds.Between;
+using RustyWorlds.Walking;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Rulesets.Daggerfall.Content;
@@ -204,14 +206,14 @@ public sealed class DaggerfallWildNavigationTests
             using ActorsState actors = new();
             actors.CreatePlayer(1, new EntityTypeId("player"), new StatsComponent(), "health");
             ActorState walker = actors.CreateActor(42, new EntityTypeId("test"), new StatsComponent(), new ActorPose(new WorldPoint(15, 0, 0), 0), "health");
+            walker.Stats.AddTrack(TrackId.Parse("health"), new Track(new Stat(100), 100));
             WorldPoint player = new(9, 0, 0);
             DaggerfallWildNavigation wild = null!;
-            ActorNavigationCoordinator navigation = null!;
+            ActorSteps steps = null!;
             host.Call(engine =>
             {
                 wild = new(engine.Spatial, movement!, Tuning);
-                navigation = new(engine.Spatial, movement!.Session, actors.Store, movement.CurrentController,
-                    _ => CharacterStepEnvironment.Empty, () => wild.Grids(Composition), wild.WalkerOffEveryGrid);
+                steps = Steps(engine, movement!, actors, () => wild.Grids(Composition), wild.WalkerOffEveryGrid);
             });
             float widest = 0;
             for (int update = 0; update < 400 && Vector3.Distance(walker.Position.ToVector() with { Y = 0 }, player.ToVector()) > .6F; update++)
@@ -220,7 +222,7 @@ public sealed class DaggerfallWildNavigationTests
                 host.Call(engine =>
                 {
                     wild.Update(player, outdoors: true, 1d / 60, Composition);
-                    _ = navigation.Evaluate(walker, new ActorNavigationRequest(player, .25F, 4096));
+                    _ = steps.Step(walker, new ActorNavigationRequest(player, .25F, 4096), (ulong)update);
                 });
                 widest = MathF.Max(widest, MathF.Abs(walker.Position.Z));
             }
@@ -246,7 +248,7 @@ public sealed class DaggerfallWildNavigationTests
         {
             WorldPoint player = new(9, 0, 0);
             DaggerfallWildNavigation wild = null!;
-            ActorNavigationCoordinator navigation = null!;
+            ActorSteps steps = null!;
             using ActorsState actors = new();
             actors.CreatePlayer(1, new EntityTypeId("player"), new StatsComponent(), "health");
             host.Call(engine =>
@@ -257,8 +259,7 @@ public sealed class DaggerfallWildNavigationTests
                     new Vector3(-10, -2, -10), new Vector3(10, 4, 10),
                     engine.Spatial.DefaultCollisionNavigationConfig() with { GridId = Composition, CellSize = 1, Character = movement.CurrentController }));
                 wild = new(engine.Spatial, movement, Tuning);
-                navigation = new(engine.Spatial, movement.Session, actors.Store, movement.CurrentController,
-                    _ => CharacterStepEnvironment.Empty, () => wild.Grids(Composition), wild.WalkerOffEveryGrid);
+                steps = Steps(engine, movement, actors, () => wild.Grids(Composition), wild.WalkerOffEveryGrid);
                 wild.Update(player, outdoors: true, 1d / 60, Composition);
                 wild.WalkerOffEveryGrid(new Vector3(11, 0, 6));
                 wild.Update(player, outdoors: true, 1d / 60, Composition);
@@ -278,6 +279,7 @@ public sealed class DaggerfallWildNavigationTests
                 new(4, 8, 11), new(4, 11, 7), new(5, 6, 10), new(5, 10, 9),
             ]));
             ActorState walker = actors.CreateActor(42, new EntityTypeId("test"), new StatsComponent(), new ActorPose(new WorldPoint(15.5F, 0, 0), 0), "health");
+            walker.Stats.AddTrack(TrackId.Parse("health"), new Track(new Stat(100), 100));
             float widest = 0;
             // Each update stands for a second, so the refresh comes round within the run.
             for (int update = 0; update < 400 && Vector3.Distance(walker.Position.ToVector() with { Y = 0 }, player.ToVector()) > .6F; update++)
@@ -286,7 +288,7 @@ public sealed class DaggerfallWildNavigationTests
                 host.Call(engine =>
                 {
                     wild.Update(player, outdoors: true, 1, Composition);
-                    _ = navigation.Evaluate(walker, new ActorNavigationRequest(player, .25F, 4096));
+                    _ = steps.Step(walker, new ActorNavigationRequest(player, .25F, 4096), (ulong)update);
                 });
                 widest = MathF.Max(widest, MathF.Abs(walker.Position.Z));
             }
@@ -366,4 +368,9 @@ public sealed class DaggerfallWildNavigationTests
         }
         Assert.False(wild().Pending, "The wild grid never installed.");
     }
+
+    /// <summary>What takes a lone walker's steps on the grids given.</summary>
+    private static ActorSteps Steps(IEngineContext engine, SpatialMovementSystem movement, ActorsState actors, Func<IReadOnlyList<ulong>> grids, Action<Vector3>? offEveryGrid = null) => new(
+        new Wayfinder(new WalkGround(new Barriers(engine.Spatial, movement.Session)), new WalkRules()), new ActorCrowd(() => actors.All, _ => new BodySize(movement.CurrentController.Shape.Radius, 1.8F)),
+        new ActorMotor(engine.Spatial, movement.Session, movement.CurrentController, _ => CharacterStepEnvironment.Empty), grids, offEveryGrid);
 }

@@ -160,9 +160,7 @@ internal sealed partial class DaggerfallSession : ISaveableGameSession, IModeAwa
     internal DaggerfallWildNavigation WildNavigation { get; } = null!;
     /// <summary>The indoor grid walkers path on in a dungeon or a building, derived from collision, with shut doors refused.</summary>
     internal DaggerfallIndoorNavigation IndoorNavigation { get; } = null!;
-    /// <summary>Every walker's navigation step: the indoor grid, the location's grid, the wild grid, then a straight walk.</summary>
-    internal ActorNavigationCoordinator Navigation { get; } = null!;
-    /// <summary>What takes the steps of townspeople, gate officers and companions.</summary>
+    /// <summary>What takes everyone's steps: by the indoor grid, the location's grid, the wild grid, then straight.</summary>
     internal ActorSteps Steps { get; } = null!;
 
     /// <summary>Where entering through an exterior door lands inside its building.</summary>
