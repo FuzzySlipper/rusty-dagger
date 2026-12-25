@@ -75,6 +75,9 @@ public sealed class WanderMemoryComponent
     /// </summary>
     public IReadOnlyList<WorldPoint>? Route { get; private set; }
 
+    /// <summary>Whether it goes straight to its route's points, whatever its grids say (<see cref="ActorNavigationRequest.Straight"/>).</summary>
+    public bool Straight { get; private set; }
+
     /// <summary>The share of the wander policy's speed the actor walks at: 1 unless something chose its own pace for it.</summary>
     public float Pace { get; private set; } = 1f;
 
@@ -85,13 +88,17 @@ public sealed class WanderMemoryComponent
         Pace = pace;
     }
 
-    /// <summary>Follows <paramref name="route"/> from its first point, the actor's next waypoint chosen afresh.</summary>
-    public void Stage(IReadOnlyList<WorldPoint> route)
+    /// <summary>
+    /// Follows <paramref name="route"/> from its first point, the actor's next waypoint chosen afresh; straight to each point if
+    /// <paramref name="straight"/>.
+    /// </summary>
+    public void Stage(IReadOnlyList<WorldPoint> route, bool straight = false)
     {
         ArgumentNullException.ThrowIfNull(route);
         if (route.Count == 0) throw new ArgumentException("A staged route has at least one point.", nameof(route));
         foreach (WorldPoint point in route) point.Validate();
         Route = [.. route];
+        Straight = straight;
         WaypointIndex = 0;
         IdleRemainingSeconds = 0f;
         if (State != WanderState.Unloaded) TransitionTo(WanderState.Idle);
@@ -102,6 +109,7 @@ public sealed class WanderMemoryComponent
     public void Unstage()
     {
         Route = null;
+        Straight = false;
         if (State != WanderState.Unloaded) TransitionTo(WanderState.Idle);
     }
 
@@ -269,7 +277,7 @@ public sealed class ActorWanderCoordinator
             length,
             policy.NavigationMaximumVisited,
             policy.NavigationMode,
-            deltaSeconds), simulationStep);
+            deltaSeconds) { Straight = memory.Straight }, simulationStep);
 
         // The step faces the actor the way it went: that is its course, and its facing turns toward it. One with no way that
         // still gets nearer faces that way at once, and one that only waits keeps its facing.

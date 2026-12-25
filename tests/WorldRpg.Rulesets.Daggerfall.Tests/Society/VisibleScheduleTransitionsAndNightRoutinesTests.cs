@@ -556,6 +556,7 @@ public sealed class VisibleScheduleTransitionsAndNightRoutinesTests
             return new(navPath, navPath.Select(_ => new NavigationPathEdge(NavigationEdgeKind.Walk)).ToArray(),
                 NavigationPathOutcome.Reached, next, navPath[1], NavigationEdgeKind.Walk, step, 1, 2, 1, 1, false, default, default);
         };
+        BodiesGo(spatial, () => true);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         DaggerfallSessionComposition composition = new(definitions, exterior, DaggerfallTuning.Defaults) { Profiles = profiles };
 
@@ -660,6 +661,7 @@ public sealed class VisibleScheduleTransitionsAndNightRoutinesTests
             return new(navPath, navPath.Select(_ => new NavigationPathEdge(NavigationEdgeKind.Walk)).ToArray(),
                 NavigationPathOutcome.Reached, next, navPath[1], NavigationEdgeKind.Walk, step, 1, 2, 1, 1, false, default, default);
         };
+        BodiesGo(spatial, () => !blockNavigation);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         DaggerfallSessionComposition composition = new(definitions, exterior, DaggerfallTuning.Defaults) { Profiles = profiles };
 
@@ -732,6 +734,13 @@ public sealed class VisibleScheduleTransitionsAndNightRoutinesTests
         Assert.True(signedOutward <= -DaggerfallSourcePopulation.DoorCrossingThresholdMeters,
             $"Expected unblocked walker to cross past the door plane before hiding, got signedOutward={signedOutward:F3}.");
     }
+
+    /// <summary>Has a body told to walk go where it heads, as one does through an open doorway, unless something stops it.</summary>
+    private static void BodiesGo(SpatialFake spatial, Func<bool> free) => spatial.StepResult = (request, result) =>
+    {
+        Vector3 went = free() ? ActorHeading.Forward(request.Command.HeadingYawRadians) * (request.Command.PlanarIntent.Y * request.Config.Ground.ForwardSpeed * request.Command.StepSeconds) : Vector3.Zero;
+        return result with { Transform = new Transform(request.Position + went, Quaternion.Identity, Vector3.One), Displacement = went };
+    };
 
     private static void MoveTowardStagedGoal(ActorState actor, WorldRpg.Kit.Ai.WanderPolicy _, ulong __, float dt)
     {

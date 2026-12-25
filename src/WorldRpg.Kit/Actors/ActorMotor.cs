@@ -16,7 +16,7 @@ public sealed class ActorMotor(ISpatialService spatial, SpatialSession session, 
     Func<ActorState, CharacterStepEnvironment>? environment = null, Func<ActorState, CharacterShapeConfig?>? shapes = null)
 {
     /// <summary>How far a body told to go further shifts and still counts as standing where it was, in metres.</summary>
-    private const float HardlyMoved = .0003f;
+    private const float HardlyMoved = .00031622776f;
 
     private readonly ISpatialService _spatial = spatial ?? throw new ArgumentNullException(nameof(spatial));
     private readonly SpatialSession _session = session ?? throw new ArgumentNullException(nameof(session));
@@ -106,6 +106,9 @@ public sealed class ActorMotor(ISpatialService spatial, SpatialSession session, 
             request.StepSeconds,
             checked(motion.LastCommandSequence + 1));
         CharacterControllerConfig controller = ControllerFor(actor);
+        // On foot the Engine takes a body's speed from its controller, which is the player's. One sent straight keeps its own pace.
+        if (request is { Straight: true, Mode: ActorNavigationMode.Ground })
+            controller = controller with { Ground = controller.Ground with { ForwardSpeed = speed, Acceleration = MathF.Max(controller.Ground.Acceleration, acceleration) } };
         Vector3 centerOffset = CenterOffset(controller, motion);
         CharacterStepReceipt accepted;
         try

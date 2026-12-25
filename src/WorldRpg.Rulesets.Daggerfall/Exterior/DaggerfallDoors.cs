@@ -317,10 +317,11 @@ internal sealed class DaggerfallDoorRuntime : IDisposable
         return true;
     }
 
-    /// <summary>Whether the door a resident would open here still stands open for them, and shuts by itself.</summary>
-    internal bool OpenForResident(WorldPoint position, Content.DaggerfallSiteBuildingId? building = null) =>
-        ResidentDoor(position, building) is { } door && (door.Motion == DaggerfallDoorMotion.Closing
-            || door.Motion != DaggerfallDoorMotion.Closed && door.ResidentCloseDelaySeconds > 0F);
+    /// <summary>How the door a resident would open here stands; shut where there is none.</summary>
+    internal DaggerfallResidentDoorway ResidentDoorway(WorldPoint position, Content.DaggerfallSiteBuildingId? building = null) =>
+        ResidentDoor(position, building) is not { Motion: not DaggerfallDoorMotion.Closed } door ? DaggerfallResidentDoorway.Shut
+        : door.Motion == DaggerfallDoorMotion.Closing || door.ResidentCloseDelaySeconds > 0F ? DaggerfallResidentDoorway.ShutsBehindThem
+        : DaggerfallResidentDoorway.Open;
 
     /// <summary>The door a resident means at a place: the nearest of their building's, or the nearest at all.</summary>
     private Door? ResidentDoor(WorldPoint position, Content.DaggerfallSiteBuildingId? building)

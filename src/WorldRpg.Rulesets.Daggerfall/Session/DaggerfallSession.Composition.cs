@@ -1364,7 +1364,8 @@ internal sealed partial class DaggerfallSession
                 resolveGuardAppearance: GuardPosts.ResolvePlacementAppearance,
                 wayTo: (from, to) => WildNavigation.WayTo(from, to),
                 ownShare: id => _random.DrawKeyed(new KeyedRngRequest(0, "daggerfall.shut-in", id.ToString(System.Globalization.CultureInfo.InvariantCulture), 0, 1000)).Value / 1000F,
-                residentDoorOpen: (pos, building) => _sites?.Projection?.Doors.OpenForResident(pos, building) == true);
+                residentDoorway: (pos, building) => _sites?.Projection?.Doors.ResidentDoorway(pos, building) ?? DaggerfallResidentDoorway.Shut,
+                today: () => _time.Calendar.DayNumber);
             State.Quests.BindEscortOverlay((actorId, media, order) =>
             {
                 if (media is not null)

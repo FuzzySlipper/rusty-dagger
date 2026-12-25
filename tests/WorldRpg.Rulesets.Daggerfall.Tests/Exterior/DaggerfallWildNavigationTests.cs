@@ -6,6 +6,7 @@ using Rusty.Engine.Testing;
 using RustyWorlds.Between;
 using RustyWorlds.Walking;
 using WorldRpg.Kit.Actors;
+using WorldRpg.Kit.Ai;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.World;
@@ -448,12 +449,79 @@ public sealed class DaggerfallWildNavigationTests
         }
 
         WayOut Way(WorldPoint from) => host.Call(_ => DaggerfallSourcePopulation.WayToDoorstep((at, to) => wild!.WayTo(at, to), from, doorstep, -Vector3.UnitZ));
+    }
 
-        static void Wall(IEngineContext engine, SpatialMovementSystem movement, ulong mesh, Vector3 from, Vector3 to)
+    /// <summary>
+    /// An open doorway with a low sill under an ordinary lintel, as a house in Gothway Garden has: the Engine's grid leads
+    /// nobody over the sill (rusty-engine #12770). Someone right behind it who is told to go straight comes out, and walks on
+    /// by the grid from there.
+    /// </summary>
+    [Fact]
+    public void Someone_behind_a_doorway_with_a_sill_comes_out_straight_on_at_their_own_pace_and_walks_on_by_the_grid()
+    {
+        using EngineTestHost host = EngineTestHost.Create(new EngineTestHostOptions());
+        SpatialMovementSystem? movement = null;
+        DaggerfallWildNavigation? wild = null;
+        using ActorsState actors = new();
+        WorldPoint behind = new(.8F, 0, .85F), street = new(.8F, 0, -3.15F), further = new(4.5F, 0, -5.5F);
+        try
         {
-            Vector3 up = new(0, 3, 0);
-            Mesh(engine, movement, mesh, [from, to, to + up, from + up], [new(0, 1, 2), new(0, 2, 3), new(2, 1, 0), new(3, 2, 0)]);
+            host.Call(engine =>
+            {
+                movement = new(engine.Spatial, engine.Content, null, DaggerfallTuning.Defaults.Spatial);
+                Ground(engine, movement, 1);
+                Wall(engine, movement, 13, new(.2F, 0, 0), new(1.4F, 0, 0), .05F);
+                Wall(engine, movement, 15, new(.2F, 2.2F, 0), new(1.4F, 2.2F, 0), .8F);
+                Wall(engine, movement, 3, new(-5, 0, 0), new(.2F, 0, 0));
+                Wall(engine, movement, 5, new(1.4F, 0, 0), new(5, 0, 0));
+                Wall(engine, movement, 7, new(-5, 0, 0), new(-5, 0, 7.6F));
+                Wall(engine, movement, 9, new(5, 0, 0), new(5, 0, 7.6F));
+                Wall(engine, movement, 11, new(-5, 0, 7.6F), new(5, 0, 7.6F));
+                wild = new(engine.Spatial, movement, Tuning, new ShutDoors(new Doors()));
+                wild.Update(new WorldPoint(0, 0, 0), outdoors: true, 1d / 60, Composition);
+            });
+            Installed(host, () => wild!, new WorldPoint(0, 0, 0));
+            host.Call(engine =>
+            {
+                Assert.False(wild!.WayTo(behind, street).Open);
+                ActorSteps steps = Steps(engine, movement!, actors, () => [DaggerfallWildNavigation.GridId], _ => Assert.Fail("Nobody asks for a grid on the way straight out."));
+                ActorWanderCoordinator wander = new(steps);
+                ActorState person = actors.CreateActor(7, new EntityTypeId("civilian"), TestSessions.HealthyMechanics(), new ActorPose(behind, 0F), "health");
+                WanderMemoryComponent memory = new();
+                ulong step = 0;
+                void Walk(float seconds)
+                {
+                    for (int left = (int)(seconds * 60F); left > 0; left--) wander.Update(person, memory, new WanderPolicy(1.3F, 2.5F, 2.5F, 4096, EaseSeconds: .4F), ++step, 1F / 60F);
+                }
+                memory.Stage([street]);
+                Walk(6F);
+                Assert.True(person.Position.Z > 0F, $"By the grid they came out, to {person.Position}: this proves nothing now, and nobody needs to be sent straight any more.");
+
+                person.ApplyPose(new ActorPose(behind, 0F));
+                memory.Stage([street], straight: true);
+                Walk(2F);
+                // 1.3 m a second, easing off from a stand: nobody runs out of their house.
+                Assert.InRange(behind.HorizontalDistanceTo(person.Position), 2F, 2.6F);
+                Walk(2F);
+                Assert.True(person.Position.HorizontalDistanceTo(street) < DaggerfallSourcePopulation.EmergeArrivalMeters, $"They stand at {person.Position}.");
+
+                memory.Unstage();
+                Assert.False(memory.Straight);
+                memory.Stage([further]);
+                Walk(6F);
+                Assert.True(person.Position.HorizontalDistanceTo(further) < .5F, $"They stand at {person.Position}.");
+            });
         }
+        finally
+        {
+            host.Call(_ => movement?.Dispose());
+        }
+    }
+
+    private static void Wall(IEngineContext engine, SpatialMovementSystem movement, ulong mesh, Vector3 from, Vector3 to, float high = 3F)
+    {
+        Vector3 up = new(0, high, 0);
+        Mesh(engine, movement, mesh, [from, to, to + up, from + up], [new(0, 1, 2), new(0, 2, 3), new(2, 1, 0), new(3, 2, 0)]);
     }
 
     /// <summary>The doors outdoors, none unless some are given.</summary>
@@ -482,6 +550,6 @@ public sealed class DaggerfallWildNavigationTests
 
     /// <summary>What takes a lone walker's steps on the grids given.</summary>
     private static ActorSteps Steps(IEngineContext engine, SpatialMovementSystem movement, ActorsState actors, Func<IReadOnlyList<ulong>> grids, Action<Vector3>? offEveryGrid = null) => new(
-        new Wayfinder(new WalkGround(new Barriers(engine.Spatial, movement.Session)), new WalkRules()), new ActorCrowd(() => actors.All, _ => new BodySize(movement.CurrentController.Shape.Radius, 1.8F)),
+        new Wayfinder(new WalkGround(new Barriers(engine.Spatial, movement.Session)), new WalkRules()), new ActorCrowd(actors.Live, _ => new BodySize(movement.CurrentController.Shape.Radius, 1.8F)),
         new ActorMotor(engine.Spatial, movement.Session, movement.CurrentController, _ => CharacterStepEnvironment.Empty), grids, offEveryGrid);
 }
