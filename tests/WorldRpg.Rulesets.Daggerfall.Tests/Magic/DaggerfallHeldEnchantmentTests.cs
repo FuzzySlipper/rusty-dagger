@@ -252,10 +252,11 @@ public sealed class DaggerfallHeldEnchantmentTests
     {
         // The donor reads daytime while the player is not inside anything, so a building is darkness by
         // day exactly as a dungeon is.
-        Assert.True(DaggerfallHeldEnchantments.InSunlight(isDay: true, DaggerfallWorldProfileKind.Exterior));
-        Assert.False(DaggerfallHeldEnchantments.InSunlight(isDay: false, DaggerfallWorldProfileKind.Exterior));
-        Assert.False(DaggerfallHeldEnchantments.InSunlight(isDay: true, DaggerfallWorldProfileKind.Interior));
-        Assert.False(DaggerfallHeldEnchantments.InSunlight(isDay: true, DaggerfallWorldProfileKind.Dungeon));
+        Assert.True(DaggerfallHeldEnchantments.InSunlight(isDay: true, DaggerfallWorldProfileKind.Exterior, inPrison: false));
+        Assert.False(DaggerfallHeldEnchantments.InSunlight(isDay: false, DaggerfallWorldProfileKind.Exterior, inPrison: false));
+        Assert.False(DaggerfallHeldEnchantments.InSunlight(isDay: true, DaggerfallWorldProfileKind.Interior, inPrison: false));
+        Assert.False(DaggerfallHeldEnchantments.InSunlight(isDay: true, DaggerfallWorldProfileKind.Dungeon, inPrison: false));
+        Assert.False(DaggerfallHeldEnchantments.InSunlight(isDay: true, DaggerfallWorldProfileKind.Exterior, inPrison: true));
     }
 
     [Fact]

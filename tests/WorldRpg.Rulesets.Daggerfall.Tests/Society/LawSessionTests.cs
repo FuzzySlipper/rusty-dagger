@@ -342,6 +342,36 @@ public sealed class LawSessionTests
         Assert.Null(s.Law.View);
     }
 
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, false)]
+    public void Who_the_sun_harms_is_safe_from_it_in_court_and_prison_and_released_outdoors_by_day(bool vampire, bool acquit)
+    {
+        using var f = new Fixture(acquit, exteriorCourt: true); var s = f.Session;
+        // Court is held at ten in the morning, so the release, whole days and four hours later, comes by day.
+        s.AdvanceElapsedTime((86400 + 10 * 3600 - Seconds(s) % 86400) % 86400);
+        if (!vampire) CareerPassiveSessionTests.SetCareer(s, [], [new("damage", "sunlight")]);
+        f.Guard(); f.Charge(); f.Step(); f.Choose("yield");
+        Assert.Equal(f.Outside!.ProfileKey, DaggerfallSavePayload.Read(s.CaptureSave()).Site.ActiveProfile!.Require());
+        var health = s.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health"));
+        Assert.Equal(1, health.Current);
+        if (vampire) Assert.True(s.State.RacialOverrides.Select(DaggerfallRacialKind.Vampire, "vampire", Seconds(s) / 60, vampireClan: 153));
+        if (!acquit) s.State.Crime.SetResponse(s.State.Crime.LegalResponses.Single() with { Penalty = new(0, 4, false) });
+
+        f.Choose(acquit ? "etiquette" : "guilty"); f.Choose("accept");
+        if (!acquit) f.Choose("continue");
+
+        Assert.False(s.State.Actors.Player.IsDefeated);
+        Assert.Null(s.Law.View);
+        Assert.Equal(14, Seconds(s) % 86400 / 3600);
+        Assert.Equal(health.Maximum.Value, health.Current);
+
+        // Out of the cell, the same sun harms again.
+        s.AdvanceElapsedTime(8 * 60);
+        Assert.True(health.Current < health.Maximum.Value);
+    }
+
     private static long Seconds(DaggerfallSession session)
     {
         var c = DaggerfallSavePayload.Read(session.CaptureSave()).Calendar;

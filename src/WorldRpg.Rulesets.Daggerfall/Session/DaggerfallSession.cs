@@ -1177,8 +1177,8 @@ internal sealed partial class DaggerfallSession : ISaveableGameSession, IModeAwa
     DaggerfallInfectionConsumption IDaggerfallTransformationConsumer.Consume(DaggerfallInfectionTransition transition) =>
         transition.Kind == DaggerfallInfectionKind.Vampire ? BecomeVampire(transition) : _lycanthropy.Become(transition);
 
-    /// <summary>Whether the player stands in sunlight (Magic's rule), from the calendar and the active profile.</summary>
-    private bool InSunlight() => DaggerfallHeldEnchantments.InSunlight(_time.Calendar.IsDay, _activeProfileKey.Kind);
+    /// <summary>Whether the player stands in sunlight (Magic's rule), from the calendar, the active profile and prison.</summary>
+    private bool InSunlight() => DaggerfallHeldEnchantments.InSunlight(_time.Calendar.IsDay, _activeProfileKey.Kind, State.Crime.InPrison);
 
     /// <summary>
     /// Whether the player stands in a holy place. The donor requires an interior whose admitted

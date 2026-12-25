@@ -38,6 +38,8 @@ internal sealed partial class DaggerfallCrimeState
     private readonly Dictionary<int, DaggerfallLegalResponseSave> _responses = [];
     private readonly HashSet<int> _banishedRegions = [];
     internal IReadOnlyCollection<DaggerfallLegalResponseSave> LegalResponses => _responses.Values;
+    /// <summary>Whether the player is serving a judgment: from its acceptance, an acquittal's hours in court included, to the release.</summary>
+    internal bool InPrison => _responses.Values.Any(response => response.Phase == DaggerfallLegalPhase.Prison);
     internal IReadOnlySet<int> BanishedRegions => _banishedRegions;
     internal DaggerfallLegalResponseSave? Response(int region) => _responses.GetValueOrDefault(region);
     internal IReadOnlyList<DaggerfallCrimeIncidentSave> PendingCharges(int region) => Incidents.Where(incident =>

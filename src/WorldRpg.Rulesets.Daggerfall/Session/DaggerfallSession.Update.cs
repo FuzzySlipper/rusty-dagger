@@ -397,7 +397,7 @@ internal sealed partial class DaggerfallSession
             vampire: State.RacialOverrides.Current?.IsVampire == true, InHolyPlace,
             dark: !calendar.IsDay || (!Expedition.Open && _activeProfileKey.Kind == DaggerfallWorldProfileKind.Dungeon),
             // On the expedition map the party is under the sky wherever the body was left, unless it lodges indoors.
-            sunlight: calendar.IsDay && (Expedition.Open ? Expedition.UnderSky : _activeProfileKey.Kind == DaggerfallWorldProfileKind.Exterior),
+            sunlight: Expedition.Open ? calendar.IsDay && Expedition.UnderSky : InSunlight(),
             swimming: State.Swimming.IsSwimming);                                                 // Character
         var player = State.Actors.Player;
         for (long round = 0; round < rounds.Count && !player.IsDefeated; round++)
