@@ -71,6 +71,37 @@ public sealed class DaggerfallPropertyHoldingsTests
     }
 
     [Fact]
+    public void A_stolen_stack_stays_apart_from_a_clean_one_into_the_houses_storage_and_back_out()
+    {
+        using Holdings h = new();
+        InventoryItemId arrows = new("template-131");
+        DaggerfallItemDefinition arrow = h.Fixture.Definitions.RequireItem(new DaggerfallItemId(arrows.Value));
+        InventoryStackId stack = InventoryStackId.Parse("pack.arrows");
+        h.Fixture.Containers.Add(h.Fixture.PlayerEntity, [new(DaggerfallItemInstanceMetadata.Default(arrow, DaggerfallItemOwner.Player), stack, 10)]);
+        DaggerfallHouseOffer offer = h.Owner.HouseOffers()[0];
+        Assert.True(h.Property.AwardHouse(offer).Applied);
+        DaggerfallPropertyStorageKey house = offer.StorageKey;
+        Assert.Empty(h.Storage.Read(house).Stacks);
+        ulong Revision() => h.Fixture.Containers.Read(h.Fixture.PlayerEntity).StoreRevision;
+        (bool, ulong)[] Held(InventoryView holder, DaggerfallItemOwner owner) => [.. holder.Stacks.Where(held => held.Definition.Value == arrows.Value)
+            .Select(held => (h.Fixture.Instances.RequireStack(owner, held.Id).Stolen, held.Quantity)).Order()];
+
+        h.Storage.TransferTo(house, new(arrows, 4, Stack: stack), Revision());
+        h.Storage.TransferTo(house, new(arrows, 1, Stack: stack), Revision());
+        h.Fixture.Instances.ReplaceStack(DaggerfallItemOwner.Player, stack, h.Fixture.Instances.RequireStack(DaggerfallItemOwner.Player, stack) with { Stolen = true });
+        h.Storage.TransferTo(house, new(arrows, 2, Stack: stack), Revision());
+        h.Storage.TransferTo(house, new(arrows, 3, Stack: stack), Revision());
+
+        Assert.Equal([(false, 5UL), (true, 5UL)], Held(h.Storage.Read(house), h.Storage.DaggerfallItemOwnerFor(house)));
+        Assert.Empty(Held(h.Fixture.Containers.Read(h.Fixture.PlayerEntity), DaggerfallItemOwner.Player));
+
+        foreach (InventoryStack held in h.Storage.Read(house).Stacks)
+            h.Storage.TransferFrom(house, new(arrows, held.Quantity, Stack: held.Id), Revision());
+        Assert.Equal([(false, 5UL), (true, 5UL)], Held(h.Fixture.Containers.Read(h.Fixture.PlayerEntity), DaggerfallItemOwner.Player));
+        Assert.Empty(h.Storage.Read(house).Stacks);
+    }
+
+    [Fact]
     public void A_property_container_opens_private_outside_the_players_own_building_and_taking_from_it_is_a_reported_theft()
     {
         using Holdings h = new();
@@ -180,6 +211,7 @@ public sealed class DaggerfallPropertyHoldingsTests
         internal PlayerControlState Player { get; } = new(new WorldPoint(0, 0, 0), 0f, 0f);
         internal DaggerfallWorldProfileKey Profile { get; set; }
         internal DaggerfallInteriorBuilding? Standing { get; set; }
+        internal DaggerfallPropertyStorage Storage { get; }
         internal DaggerfallPropertyHoldings Owner { get; }
 
         internal Holdings()
@@ -192,9 +224,9 @@ public sealed class DaggerfallPropertyHoldingsTests
             Sites.AdmitBuildingNames(RandomMinimum.Create(), Fixture.Definitions, DaggerfallBlocksContent.Read(TestContentFiles.ReadCopy(
                 Path.Combine(TestData.RepositoryRoot, "content/worldrpg/payloads/daggerfall.blocks.json"))));
             Profile = DaggerfallWorldProfileIds.Exterior(Site.Id);
-            DaggerfallPropertyStorage storage = new(Fixture.Containers,
+            Storage = new(Fixture.Containers,
                 new DurableIdentityAllocator(DurableIdentityKind.Container, 100), Property, Fixture.PlayerEntity, QuestItemDropsFake.Exits(Fixture.Instances));
-            Owner = new(Property, storage, new DaggerfallRegionalBankState(Fixture.Currency, Fixture.Inventory, Fixture.Instances),
+            Owner = new(Property, Storage, new DaggerfallRegionalBankState(Fixture.Currency, Fixture.Inventory, Fixture.Instances),
                 Fixture.Currency, new DaggerfallTransportPolicy(DaggerfallTuning.Defaults.Transport),
                 new DaggerfallKnightlyOrderClaimRuntime(Fixture.GuildServices, new DaggerfallKnightlyOrderClaimState(), RandomMinimum.Create()),
                 Sites, RandomMinimum.Create(), Player, () => Fixture.Calendar, () => Profile, () => null, () => Standing,
