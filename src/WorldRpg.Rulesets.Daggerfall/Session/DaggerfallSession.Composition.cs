@@ -490,7 +490,7 @@ internal sealed partial class DaggerfallSession
             _condition.Stamina.Refresh(actors.Player.Stats);
             _touch = new DaggerfallContactTouch(new(_contact, _spatial, () => _sites?.Exterior.CharacterEnvironment(assembled.PlayerControl.Motion)), _tuning.Contact);
             WildNavigation = new DaggerfallWildNavigation(engine.Spatial, _spatial, tuning.WildNavigation);
-            IndoorNavigation = new DaggerfallIndoorNavigation(engine.Spatial, _spatial, tuning.IndoorNavigation, () => _sites.Projection.Doors);
+            IndoorNavigation = new DaggerfallIndoorNavigation(engine.Spatial, _spatial, tuning.IndoorNavigation, new DaggerfallWalkDoors(() => _sites.Projection.Doors));
             ActorNavigationCoordinator navigation = new(engine.Spatial, _spatial.Session, actors.Store, _spatial.CurrentController,
                 actor => _exterior.CharacterEnvironment(actor.Actor.Store.Get(actor.Actor.Entity, EngineComponentTypes.CharacterMotion)),
                 () => IndoorNavigation.Grids(WildNavigation.Grids(_sites.Projection.Inputs.Geometry.NavigationGridId)), WildNavigation.WalkerOffEveryGrid,

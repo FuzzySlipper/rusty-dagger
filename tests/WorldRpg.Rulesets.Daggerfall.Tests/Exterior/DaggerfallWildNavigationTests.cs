@@ -300,6 +300,45 @@ public sealed class DaggerfallWildNavigationTests
         }
     }
 
+    [Fact]
+    public void The_grid_stays_when_the_worlds_origin_moves_and_no_column_is_derived_again()
+    {
+        using EngineTestHost host = EngineTestHost.Create(new EngineTestHostOptions());
+        SpatialMovementSystem? movement = null;
+        DaggerfallWildNavigation? wild = null;
+        try
+        {
+            host.Call(engine =>
+            {
+                movement = new(engine.Spatial, engine.Content, null, DaggerfallTuning.Defaults.Spatial);
+                Ground(engine, movement, 1);
+                wild = new(engine.Spatial, movement, Tuning);
+                wild.Update(new WorldPoint(20, 0, 0), outdoors: true, 1d / 60, Composition);
+            });
+            Installed(host, () => wild!, new WorldPoint(20, 0, 0));
+            host.Call(engine =>
+            {
+                Vector3 by;
+                using (WorldOriginPrepared prepared = engine.WorldOrigin.Prepare(new(movement!.Session, 20, 0, -7, ReadOnlyMemory<WorldOriginEntityRow>.Empty)))
+                    by = engine.WorldOrigin.Commit(new(prepared)).LocalDelta;
+                Assert.Equal(new Vector3(-20, 0, 7), by);
+                ulong cells = wild!.Installed!.Value.WalkableCellCount;
+                wild.MoveOrigin(by);
+                Assert.Equal((false, cells, 0UL), (wild.Pending, wild.Installed!.Value.WalkableCellCount, wild.Installed.Value.DerivedColumnCount));
+                Assert.Equal(new Vector3(0, 0, 7), wild.Centre);
+                // The player stands where the grid was derived, so it is not asked for again.
+                wild.Update(new WorldPoint(0, 0, 7), outdoors: true, 1d / 60, Composition);
+                Assert.Equal((false, 1), (wild.Pending, wild.Derivations));
+                Assert.Equal(NavigationPathOutcome.Reached, engine.Spatial.EvaluateNavigationStep(new NavigationStepRequest(movement.Session,
+                    new Vector3(-3, 0, 4), new Vector3(3, 0, 10), 1F, 4096, DaggerfallWildNavigation.GridId)).Outcome);
+            });
+        }
+        finally
+        {
+            host.Call(_ => movement?.Dispose());
+        }
+    }
+
     /// <summary>One more mesh among the session's static collision.</summary>
     private static void Mesh(IEngineContext engine, SpatialMovementSystem movement, ulong mesh, Vector3[] vertices, Triangle[] triangles) =>
         _ = engine.Spatial.ApplyCollisionResidency(new CollisionResidencyRequest(movement.Session,

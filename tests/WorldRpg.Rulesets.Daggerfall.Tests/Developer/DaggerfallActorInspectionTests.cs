@@ -247,7 +247,7 @@ public sealed class DaggerfallActorInspectionTests : IDisposable
         _perception.Receipt = Receipt(new PerceptionPair((ulong)_enemy, 1, 12, 1, PerceptionPairKind.Occluded, 1));
         _spatial.NavigationRequests.Clear();
         // Pursuit says once that the target is lost, then idles; it never searches or moves. The indoor grid still asks
-        // whether the player's sound carries to it (#11460) and samples the hold's doorways as it installs, from the doors.
+        // whether the player's sound carries to it (#11460).
         Assert.Equal(EnemyBehaviorState.TargetLost, Step().State);
         Assert.Equal(EnemyBehaviorState.Idle, Step().State);
         Vector3 standing = _session.State.Actors.Get(_enemy).Position.ToVector();

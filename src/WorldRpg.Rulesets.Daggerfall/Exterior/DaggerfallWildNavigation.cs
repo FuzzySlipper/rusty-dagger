@@ -1,5 +1,4 @@
 using System.Numerics;
-using System.Text.Json;
 using Rusty.Engine;
 using WorldRpg.Kit.Controls;
 
@@ -9,40 +8,33 @@ namespace WorldRpg.Rulesets.Daggerfall.World;
 /// The wild grid: navigation the Engine derives from live collision (the streamed ground's heightfield, rocks, trees and
 /// buildings alike) in a box about the player outdoors, so a walker past a location's own navigation paths around what
 /// stands in its way. It stands beside the location's composed grid on its own id (rusty-engine #10942): a walker's step
-/// tries the location's grid first and this one after (<see cref="Grids"/>). It is derived on Engine workers off the
-/// update, again once the player has gone far enough from the box's middle, or after a while once collision has
-/// changed since (the ground streams in behind the player), and cleared indoors. While the player stands on the
-/// location's own grid, which carries the walkers about it there, one is derived only when a walker near the player
-/// stands off every grid the walkers have (<see cref="WalkerOffEveryGrid"/>).
+/// tries the location's grid first and this one after (<see cref="Grids"/>). It is derived again once the player has gone
+/// far enough from the box's middle, or after a while once collision has changed since (the ground streams in behind the
+/// player), and cleared indoors. While the player stands on the location's own grid, which carries the walkers about it
+/// there, one is derived only when a walker near the player stands off every grid the walkers have
+/// (<see cref="WalkerOffEveryGrid"/>).
 /// </summary>
 internal sealed class DaggerfallWildNavigation(ISpatialService spatial, SpatialMovementSystem movement, DaggerfallDerivedNavigationTuning tuning)
 {
     /// <summary>The wild grid's id, beside a location's composed grid on its own.</summary>
     internal const ulong GridId = 2;
 
-    /// <summary>How far past a standing body's centre a point may lie above the floor and still stand on the grid, in metres.</summary>
-    private const double CentreMargin = .25;
-
-    private Vector3? _centre;
-    private double _sinceSeconds;
-    private bool _pending;
-    private bool _published;
+    private readonly DaggerfallDerivedGrid _derived = new(spatial, movement, GridId, tuning);
     private bool _onComposition;
-    private ulong _collisionRevision;
     private Vector3? _player, _wanted;
     private readonly ulong[] _both = new ulong[2], _composition = new ulong[1];
 
-    /// <summary>The receipt of the derivation the grid holds now, with its cost; null before the first is installed.</summary>
-    internal CollisionNavigationReplaceReceipt? Installed { get; private set; }
+    /// <inheritdoc cref="DaggerfallDerivedGrid.Installed"/>
+    internal CollisionNavigationReplaceReceipt? Installed => _derived.Installed;
 
     /// <summary>How many derivations were asked for since the player went outdoors.</summary>
-    internal int Derivations { get; private set; }
+    internal int Derivations => _derived.Derivations;
 
     /// <summary>Whether a derivation is running or waiting to install.</summary>
-    internal bool Pending => _pending;
+    internal bool Pending => _derived.Grid.Pending;
 
-    /// <summary>Where the box the grid covers is centred, in the session's frame, or null when there is none.</summary>
-    internal Vector3? Centre => _centre;
+    /// <inheritdoc cref="DaggerfallDerivedGrid.Centre"/>
+    internal Vector3? Centre => _derived.Centre;
 
     internal DaggerfallDerivedNavigationTuning Tuning => tuning;
 
@@ -54,7 +46,7 @@ internal sealed class DaggerfallWildNavigation(ISpatialService spatial, SpatialM
     {
         _both[0] = _composition[0] = composition;
         _both[1] = GridId;
-        return _published ? _both : _composition;
+        return _derived.Grid.Usable ? _both : _composition;
     }
 
     /// <summary>
@@ -72,51 +64,32 @@ internal sealed class DaggerfallWildNavigation(ISpatialService spatial, SpatialM
             Clear();
             return;
         }
-        if (_pending)
-        {
-            CollisionNavigationReadout readout = spatial.ReadCollisionNavigation(new CollisionNavigationReadRequest(movement.Session, GridId));
-            if (readout.Pending) return;
-            _pending = false;
-            if (!readout.Refused)
-            {
-                Installed = readout.Installed;
-                _published = true;
-            }
-        }
+        _derived.Grid.Update();
+        if (Pending) return;
         Vector3 at = feet.ToVector();
         _player = at;
         Vector3? wanted = _wanted;
         _wanted = null;
-        _sinceSeconds += seconds;
         if (_onComposition && !OnComposition(at, composition))
         {
             _onComposition = false;
-            Derive(at);
+            _derived.Derive(at);
             return;
         }
-        bool stale = Stale();
+        bool stale = _derived.Stale(seconds);
         if (!_onComposition)
         {
-            bool moved = _centre is not { } centre || Vector2.Distance(new(at.X, at.Z), new(centre.X, centre.Z)) >= tuning.MoveDistance;
-            if (!moved && !stale) return;
+            if (!_derived.Left(at) && !stale) return;
             if (!OnComposition(at, composition))
             {
-                Derive(at);
+                _derived.Derive(at);
                 return;
             }
             _onComposition = true;
         }
         // On the location's grid: derived for a walker no grid takes beyond the box there is, and the one there is
         // refreshed as collision changes, as outside.
-        if ((wanted is { } walker && !Covers(walker)) || (_published && stale)) Derive(at);
-    }
-
-    /// <summary>Whether the refresh is due and collision has streamed in or out since the last derivation.</summary>
-    private bool Stale()
-    {
-        if (_sinceSeconds < tuning.RefreshSeconds) return false;
-        _sinceSeconds = 0;
-        return CollisionRevision != _collisionRevision;
+        if ((wanted is { } walker && !Covers(walker)) || (_derived.Grid.Usable && stale)) _derived.Derive(at);
     }
 
     /// <summary>
@@ -129,50 +102,29 @@ internal sealed class DaggerfallWildNavigation(ISpatialService spatial, SpatialM
     }
 
     /// <summary>Whether the box the grid has, or is being derived over, reaches a point (a cell in from its edge).</summary>
-    private bool Covers(Vector3 point) => (_published || _pending) && _centre is { } centre
+    private bool Covers(Vector3 point) => (_derived.Grid.Usable || Pending) && Centre is { } centre
         && MathF.Abs(point.X - centre.X) < tuning.Radius - tuning.CellSize && MathF.Abs(point.Z - centre.Z) < tuning.Radius - tuning.CellSize;
-
-    private ulong CollisionRevision => spatial.ReadProjection(new(movement.Session)).CollisionRevision;
 
     /// <summary>Whether the player stands on the location's own grid.</summary>
     private bool OnComposition(Vector3 feet, ulong composition) => spatial.EvaluateNavigationStep(new NavigationStepRequest(movement.Session,
         feet, feet, 1F, 1, composition)).Outcome is not (NavigationPathOutcome.StartNotWalkable or NavigationPathOutcome.GoalNotWalkable
         or NavigationPathOutcome.ProjectionUnavailable);
 
-    private void Derive(Vector3 feet)
+    /// <summary>
+    /// The world's origin has moved, so the same ground, and everyone on it, lies this much further on. It moves by whole
+    /// metres, which are whole cells here, so the Engine keeps every column it has and the grid is there at once.
+    /// </summary>
+    internal void MoveOrigin(Vector3 by)
     {
-        // The vertical range snaps to whole reaches, so a box that follows the player keeps it while it walks level.
-        float floor = MathF.Floor(feet.Y / tuning.VerticalReach) * tuning.VerticalReach;
-        Vector3 min = new(feet.X - tuning.Radius, floor - tuning.VerticalReach, feet.Z - tuning.Radius);
-        Vector3 max = new(feet.X + tuning.Radius, floor + 2 * tuning.VerticalReach, feet.Z + tuning.Radius);
-        CharacterControllerConfig character = movement.CurrentController;
-        CollisionNavigationConfig config = spatial.DefaultCollisionNavigationConfig() with
-        {
-            GridId = GridId,
-            CellSize = tuning.CellSize,
-            MaximumCells = tuning.Cells,
-            Character = character,
-            // Open ground is crossed on the diagonal too, not in a staircase of straight steps.
-            DiagonalNeighbors = true,
-            // A walker chases the player's centre, half its standing body above its feet: that point stands on the grid.
-            SnapAbove = character.Shape.StandingHeight * .5 + character.Shape.ContactSkin + CentreMargin,
-        };
-        _ = spatial.ReplaceCollisionNavigation(new CollisionNavigationReplaceRequest(movement.Session, min, max, config, Deferred: true));
-        _pending = true;
-        _collisionRevision = CollisionRevision;
-        _centre = feet;
-        _sinceSeconds = 0;
-        Derivations++;
+        _player += by;
+        _wanted += by;
+        _derived.MoveOrigin(by);
     }
 
     private void Clear()
     {
-        if (_published || _pending) spatial.ClearNavigation(new NavigationClearRequest(movement.Session, GridId));
-        _published = _pending = _onComposition = false;
+        _onComposition = false;
         _player = _wanted = null;
-        _centre = null;
-        _sinceSeconds = 0;
-        Installed = null;
-        Derivations = 0;
+        _derived.Clear();
     }
 }

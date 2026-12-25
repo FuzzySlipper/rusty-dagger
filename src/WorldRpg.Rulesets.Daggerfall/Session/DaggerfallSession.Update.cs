@@ -1958,6 +1958,7 @@ internal sealed partial class DaggerfallSession
         Casting.Rebase(delta);                                                                    // Magic
         _encounters.RebasePending(_activeProfileKey.LogicalId, delta);                            // Actors
         Population.RebaseTransient(delta);                                                        // Actors
+        WildNavigation.MoveOrigin(delta);                                                         // Exterior: the wild grid
         _enemyBehavior.RebaseDrift(delta);                                                        // Actors: the spectres' rings
         _dialogue?.Rebase(delta);                                                                 // Dialogue
         // Projected quest people keep their placement in the Engine Transform, which the origin

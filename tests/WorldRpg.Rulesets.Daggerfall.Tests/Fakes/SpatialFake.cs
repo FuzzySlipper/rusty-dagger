@@ -187,6 +187,7 @@ internal class SpatialFake : DispatchProxy
         nameof(ISpatialService.DefaultCollisionNavigationConfig) => default(CollisionNavigationConfig) with { GridId = 1, CellSize = 1, ChunkSize = 16, MaximumCells = 65_536 },
         nameof(ISpatialService.ReplaceCollisionNavigation) => DeriveCollisionNavigation((CollisionNavigationReplaceRequest)arguments![0]!),
         nameof(ISpatialService.ReadCollisionNavigation) => new CollisionNavigationReadout(false, false, default),
+        nameof(ISpatialService.ExplainCollisionNavigationColumn) => default(CollisionNavigationColumnResult),
         nameof(ISpatialService.ClearNavigation) => ClearNavigation((NavigationClearRequest)arguments![0]!),
         nameof(ISpatialService.ReplaceNavigationTraversal) => ReplaceTraversal(((NavigationTraversalReplaceRequest)arguments![0]!).GridId,
             ((NavigationTraversalReplaceRequest)arguments![0]!).Cells.ToArray()),
