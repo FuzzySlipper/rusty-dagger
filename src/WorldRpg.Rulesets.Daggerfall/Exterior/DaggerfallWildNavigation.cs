@@ -22,6 +22,9 @@ internal sealed class DaggerfallWildNavigation(ISpatialService spatial, SpatialM
     /// <summary>The wild grid's id, beside a location's composed grid on its own.</summary>
     internal const ulong GridId = 2;
 
+    /// <summary>How many cells are looked through for a way out of somewhere (<see cref="ShortOf"/>): more than any house holds.</summary>
+    private const uint ShortOfCells = 8192;
+
     private readonly DaggerfallDerivedGrid _derived = new(spatial, movement, GridId, tuning, doors);
     private bool _onComposition;
     private Vector3? _player, _wanted;
@@ -110,6 +113,20 @@ internal sealed class DaggerfallWildNavigation(ISpatialService spatial, SpatialM
     /// <summary>Whether the box the grid has, or is being derived over, reaches a point (a cell in from its edge).</summary>
     private bool Covers(Vector3 point) => (_derived.Grid.Usable || Pending) && Centre is { } centre
         && MathF.Abs(point.X - centre.X) < tuning.Radius - tuning.CellSize && MathF.Abs(point.Z - centre.Z) < tuning.Radius - tuning.CellSize;
+
+    /// <summary>
+    /// How near someone on foot gets to a place that neither grid has a way to for them. None when there is a way, and when it
+    /// can't be told: no wild grid is there, one is being derived, or it holds either end's ground not at all.
+    /// </summary>
+    internal WorldPoint? ShortOf(WorldPoint from, WorldPoint to, ulong composition)
+    {
+        if (!_derived.Grid.Usable || Pending || Way(composition).Outcome == NavigationPathOutcome.Reached) return null;
+        NavigationWaypointReadout way = Way(GridId);
+        return way.Outcome == NavigationPathOutcome.NoPath && way.NearestPresent ? WorldPoint.From(way.Nearest) : null;
+
+        NavigationWaypointReadout Way(ulong grid) => spatial.EvaluateNavigationWaypoint(new NavigationStepRequest(movement.Session,
+            from.ToVector(), to.ToVector(), 1F, ShortOfCells, grid));
+    }
 
     /// <summary>Whether the player stands on the location's own grid.</summary>
     private bool OnComposition(Vector3 feet, ulong composition) => spatial.EvaluateNavigationStep(new NavigationStepRequest(movement.Session,

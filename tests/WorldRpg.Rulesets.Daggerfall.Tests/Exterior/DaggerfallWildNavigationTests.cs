@@ -395,6 +395,54 @@ public sealed class DaggerfallWildNavigationTests
         });
     }
 
+    [Fact]
+    public void Someone_in_a_shut_house_gets_as_near_the_street_as_its_door_and_has_a_way_once_it_opens()
+    {
+        using EngineTestHost host = EngineTestHost.Create(new EngineTestHostOptions());
+        SpatialMovementSystem? movement = null;
+        DaggerfallWildNavigation? wild = null;
+        Doors doors = new(new Door(5, new Vector3(-1.1F, 0, -.05F), new Vector3(1.1F, 2.2F, .05F), Shut: true));
+        WorldPoint inside = new(2.5F, 0, 5.5F), street = new(.5F, 0, -3.5F), beside = new(1.5F, 0, -1.5F);
+        try
+        {
+            host.Call(engine =>
+            {
+                movement = new(engine.Spatial, engine.Content, null, DaggerfallTuning.Defaults.Spatial);
+                Ground(engine, movement, 1);
+                // A house 10 m wide and 8 m deep, its door in the middle of the wall toward the street.
+                Wall(engine, movement, 3, new(-5, 0, 0), new(-1.1F, 0, 0));
+                Wall(engine, movement, 5, new(1.1F, 0, 0), new(5, 0, 0));
+                Wall(engine, movement, 7, new(-5, 0, 0), new(-5, 0, 8));
+                Wall(engine, movement, 9, new(5, 0, 0), new(5, 0, 8));
+                Wall(engine, movement, 11, new(-5, 0, 8), new(5, 0, 8));
+                wild = new(engine.Spatial, movement, Tuning, new ShutDoors(doors));
+                wild.Update(new WorldPoint(0, 0, 0), outdoors: true, 1d / 60, Composition);
+                // Nothing is known while the grid is being derived.
+                Assert.True(wild.Pending);
+                Assert.Null(wild.ShortOf(inside, street, Composition));
+            });
+            Installed(host, () => wild!, new WorldPoint(0, 0, 0));
+            WorldPoint? nearest = host.Call(_ => wild!.ShortOf(inside, street, Composition));
+            Assert.NotNull(nearest);
+            Assert.True(nearest.Value.Z > 0F);
+            Assert.InRange(nearest.Value.HorizontalDistanceTo(new WorldPoint(0, 0, 0)), 0F, DaggerfallSourcePopulation.ShutInGroundMeters);
+            Assert.Null(host.Call(_ => wild!.ShortOf(beside, street, Composition)));
+            doors.Open();
+            host.Call(_ => wild!.Update(new WorldPoint(0, 0, 0), outdoors: true, 1d / 60, Composition));
+            Assert.Null(host.Call(_ => wild!.ShortOf(inside, street, Composition)));
+        }
+        finally
+        {
+            host.Call(_ => movement?.Dispose());
+        }
+
+        static void Wall(IEngineContext engine, SpatialMovementSystem movement, ulong mesh, Vector3 from, Vector3 to)
+        {
+            Vector3 up = new(0, 3, 0);
+            Mesh(engine, movement, mesh, [from, to, to + up, from + up], [new(0, 1, 2), new(0, 2, 3), new(2, 1, 0), new(3, 2, 0)]);
+        }
+    }
+
     /// <summary>The doors outdoors, none unless some are given.</summary>
     private sealed class Doors(params Door[] all) : IDoors
     {

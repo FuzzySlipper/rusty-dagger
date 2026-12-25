@@ -1361,7 +1361,9 @@ internal sealed partial class DaggerfallSession
                 resolveShelterBuilding: ResolveScheduledShelterBuildingForWalker,
                 resolveHomeBuilding: ResolveHomeResidenceForWalker,
                 openResidentDoor: (pos, building) => _sites?.Projection?.Doors.TryOpenForResident(pos, building) == true,
-                resolveGuardAppearance: GuardPosts.ResolvePlacementAppearance);
+                resolveGuardAppearance: GuardPosts.ResolvePlacementAppearance,
+                shortOf: (from, to) => WildNavigation.ShortOf(from, to, _sites.Projection.Inputs.Geometry.NavigationGridId),
+                ownShare: id => _random.DrawKeyed(new KeyedRngRequest(0, "daggerfall.shut-in", id.ToString(System.Globalization.CultureInfo.InvariantCulture), 0, 1000)).Value / 1000F);
             State.Quests.BindEscortOverlay((actorId, media, order) =>
             {
                 if (media is not null)
