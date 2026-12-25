@@ -80,7 +80,7 @@ internal sealed class DaggerfallEnemySenses(ActorsState actors, PlayerControlSta
         string? language = DaggerfallFormulaPolicy.LanguageSkillFor(definition);
         int languageValue = language is null ? 0 : playerStats.GetStat(StatId.Parse(language)).ValueInt;
 
-        Vector3 velocity = player.Motion.ControlledVelocity + player.Motion.ExternalVelocity;
+        Vector3 velocity = player.Motion.ControlledVelocity + player.Motion.Given();
         double horizontalSpeed = Math.Sqrt((velocity.X * velocity.X) + (velocity.Z * velocity.Z));
         float walkSpeed = locomotion.WalkSpeed(playerStats.GetStat(StatId.Parse(DaggerfallMechanicsIds.Speed.Value)).ValueInt);
         bool movingLessThanHalfSpeed = horizontalSpeed < walkSpeed * .5d;

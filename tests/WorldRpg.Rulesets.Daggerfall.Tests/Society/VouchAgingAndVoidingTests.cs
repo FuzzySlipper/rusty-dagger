@@ -363,5 +363,6 @@ public sealed class VouchAgingAndVoidingTests
         public RngValue NextU64(Rng rng) => _fallback.NextU64(rng);
         public RngValue NextBoundedU32(ScopedRngBoundedRequest request) => _fallback.NextBoundedU32(request);
         public RngValue NextBool(Rng rng) => _fallback.NextBool(rng);
+        public RngValue NewSeed() => _fallback.NewSeed();
     }
 }

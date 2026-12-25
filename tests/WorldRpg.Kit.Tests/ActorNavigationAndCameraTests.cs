@@ -503,6 +503,28 @@ public sealed class ActorNavigationAndCameraTests
         Assert.Equal(Vector3.Zero, actors.Store.Get(actors.Get(42).Actor.Entity, EngineComponentTypes.CharacterMotion).ExternalVelocity);
     }
 
+    [Theory]
+    [InlineData(false, 0f)]
+    [InlineData(true, 3f)]
+    public void A_throw_takes_the_place_of_the_speed_of_a_lift_the_actor_left_and_leaves_alone_the_one_it_stands_on(bool onLift, float kept)
+    {
+        using SpatialSession session = new(new SpatialSessionHandle(12), () => { });
+        (ActorReactions reactions, SpatialDouble spatial, ActorsState actors) = Thrown(session);
+        using ActorsState disposable = actors;
+        CharacterMotion Motion() => actors.Store.Get(actors.Get(42).Actor.Entity, EngineComponentTypes.CharacterMotion);
+        actors.Store.Set(actors.Get(42).Actor.Entity, EngineComponentTypes.CharacterMotion,
+            Motion() with { SupportPointVelocity = new Vector3(3f, 0f, 0f), SupportEntityPresent = onLift, SupportEntity = onLift ? 7UL : 0UL });
+
+        reactions.Begin(42, new Vector3(4f, 0f, 0f), .1d, 40f, ActorNavigationMode.Ground);
+        reactions.Step(actors, .1f, _ => { });
+        CharacterMotion thrown = Assert.Single(spatial.CharacterRequests).Motion;
+        Assert.Equal((new Vector3(4f, 0f, 0f), new Vector3(kept, 0f, 0f)), (thrown.ExternalVelocity, thrown.SupportPointVelocity));
+        reactions.Step(actors, .1f, _ => { });
+
+        Assert.False(reactions.Holds(42));
+        Assert.Equal((Vector3.Zero, Vector3.Zero, new Vector3(kept, 0f, 0f)), (Motion().ControlledVelocity, Motion().ExternalVelocity, Motion().SupportPointVelocity));
+    }
+
     [Fact]
     public void A_wall_stops_a_throw_dead()
     {

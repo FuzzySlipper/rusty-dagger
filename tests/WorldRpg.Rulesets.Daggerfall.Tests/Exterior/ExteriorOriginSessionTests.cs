@@ -288,6 +288,7 @@ public sealed class ExteriorOriginSessionTests(Xunit.Abstractions.ITestOutputHel
             Assert.NotEqual(Vector3.Zero, delta);
             Assert.Equal(playerPosition.ToVector() + delta, session.State.PlayerControl.Position!.Value.ToVector());
             Assert.Equal(actorPosition.ToVector() + delta, session.State.Actors.Get(actorId).Position.ToVector());
+            Assert.Equal(engine.OriginCommits.Select(moved => moved.LocalDelta), engine.Particles.Shifted);
             // The Engine EntityOriginRebaser moved the questor ActorState's Transform and the
             // actor's stored character motion in the same commit; no global position outlives it.
             Assert.Equal(npcBeforeRebase.ToVector() + delta,

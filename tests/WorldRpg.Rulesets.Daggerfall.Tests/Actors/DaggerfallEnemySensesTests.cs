@@ -1,3 +1,4 @@
+using Rusty.Engine;
 using Rusty.Engine.Entities;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Controls;
@@ -103,6 +104,22 @@ public sealed class DaggerfallEnemySensesTests
         Assert.Throws<InvalidOperationException>(() => stage.Senses.PerceptionContext(404, DaggerfallActorIdentity.PlayerEntityId));
         // Stealth, language and the illusions are the player's: for any other target the Engine's sight stands.
         Assert.Null(stage.Senses.PerceptionContext(Foe, 404));
+    }
+
+    [Fact]
+    public void Stealth_counts_the_speed_a_player_brings_from_a_lift_it_left_and_not_the_lift_it_stands_on()
+    {
+        using Stage stage = new();
+        bool Slow(CharacterMotion motion)
+        {
+            stage.Player.Motion = motion;
+            return stage.Senses.PerceptionContext(Foe, DaggerfallActorIdentity.PlayerEntityId)!.Value.TargetMovingLessThanHalfSpeed;
+        }
+        CharacterMotion lift = default(CharacterMotion) with { SupportPointVelocity = new(20f, 0f, 0f) };
+        Assert.True(Slow(default));
+        Assert.False(Slow(lift));
+        Assert.True(Slow(lift with { SupportEntityPresent = true, SupportEntity = 7 }));
+        Assert.False(Slow(default(CharacterMotion) with { ExternalVelocity = new(20f, 0f, 0f) }));
     }
 
     [Fact]

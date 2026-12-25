@@ -1535,7 +1535,7 @@ internal sealed partial class DaggerfallSession
             // Ground adhesion retains downward controller velocity while standing. Only planar
             // momentum needs settling here; airborne gravity is covered by falling above.
             || falling || new Vector2(motion.ControlledVelocity.X, motion.ControlledVelocity.Z).LengthSquared() > .0001f
-            || motion.ExternalVelocity.LengthSquared() > .0001f;
+            || motion.Given().LengthSquared() > .0001f;
         bool action = _playerTime.WorldActionPending || _input.HasPendingActions || _guard.WantsTime || PlayerAttack.Clock.Busy || !_combat.PlayerWeaponReady
             || State.Actors.Player.Attack.ReadyAtStep > facts.SimulationStep
             || _combat.HasPlayerRangedFlight
@@ -1953,6 +1953,7 @@ internal sealed partial class DaggerfallSession
     {
         LooseItems.LetGo();                                                                       // Items: their piles moved with the origin
         _enemySplats?.LetGoFalls();                                                               // Developer: falling dead are laid as they are
+        _engine.Presentation.ShiftParticles(delta);                                               // Scene: sparks and wisps in the air
         _combat.RebaseRangedFlight(delta);                                                        // Combat
         Casting.Rebase(delta);                                                                    // Magic
         _encounters.RebasePending(_activeProfileKey.LogicalId, delta);                            // Actors

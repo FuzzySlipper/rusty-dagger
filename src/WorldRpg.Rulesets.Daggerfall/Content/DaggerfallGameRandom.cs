@@ -36,5 +36,6 @@ internal sealed class DaggerfallGameRandom(IRandomService engine, ulong seed) : 
     public RngValue NextU64(Rng stream) => engine.NextU64(stream);
     public RngValue NextBoundedU32(ScopedRngBoundedRequest request) => engine.NextBoundedU32(request);
     public RngValue NextBool(Rng stream) => engine.NextBool(stream);
+    RngValue IRandomService.NewSeed() => engine.NewSeed();
     public Lcg15Receipt DrawLcg15(Lcg15Request request) => engine.DrawLcg15(request);
 }

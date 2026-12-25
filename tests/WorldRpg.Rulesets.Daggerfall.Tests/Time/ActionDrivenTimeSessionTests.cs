@@ -47,6 +47,22 @@ public sealed class ActionDrivenTimeSessionTests
     }
 
     [Fact]
+    public void Speed_brought_from_a_lift_that_was_left_keeps_time_running_and_riding_one_does_not()
+    {
+        using Fixture f = new();
+        f.Step();
+        f.Observe(Ui("""{"action":"action-driven-time","enabled":true}"""));
+        Assert.True(f.Session.PlayerTimeHeld);
+        CharacterMotion left = f.Session.State.PlayerControl.Motion with { SupportPointVelocity = new(2f, 0f, 0f) };
+        f.Session.State.PlayerControl.Motion = left;
+        f.Observe();
+        Assert.False(f.Session.PlayerTimeHeld);
+        f.Session.State.PlayerControl.Motion = left with { SupportEntityPresent = true, SupportEntity = 7 };
+        f.Observe();
+        Assert.True(f.Session.PlayerTimeHeld);
+    }
+
+    [Fact]
     public void Movement_and_attack_wake_time_and_stop_after_release_or_action_completion()
     {
         using Fixture f = new();

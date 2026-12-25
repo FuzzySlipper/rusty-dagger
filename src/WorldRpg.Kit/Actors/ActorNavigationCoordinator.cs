@@ -626,7 +626,7 @@ public sealed class ActorNavigationCoordinator
             throw new InvalidOperationException("A thrown actor requires an admitted environment provider.");
         CharacterStepEnvironment environment = _environmentProvider(actor);
         ActorPose before = actor.Pose;
-        CharacterMotion motion = actor.Actor.Store.Get(actor.Actor.Entity, EngineComponentTypes.CharacterMotion) with { ExternalVelocity = velocity };
+        CharacterMotion motion = actor.Actor.Store.Get(actor.Actor.Entity, EngineComponentTypes.CharacterMotion).WithGiven(velocity);
         CharacterMovementRequest movement = mode == ActorNavigationMode.Flying
             ? new(CharacterMovementMode.Flying, 0f, 1f, 1f, Drag: 0f, Minimum: Vector3.Zero, Maximum: Vector3.Zero, GravityScale: 0f, Buoyancy: 0f, ClimbReach: 0f)
             : default;
@@ -657,7 +657,7 @@ public sealed class ActorNavigationCoordinator
     {
         ArgumentNullException.ThrowIfNull(actor);
         CharacterMotion motion = actor.Actor.Store.Get(actor.Actor.Entity, EngineComponentTypes.CharacterMotion);
-        actor.Actor.Store.Set(actor.Actor.Entity, EngineComponentTypes.CharacterMotion, motion with { ExternalVelocity = Vector3.Zero, ControlledVelocity = Vector3.Zero });
+        actor.Actor.Store.Set(actor.Actor.Entity, EngineComponentTypes.CharacterMotion, motion.WithGiven(Vector3.Zero) with { ControlledVelocity = Vector3.Zero });
     }
 
     /// <summary>The controller an actor steps under: the shared one, in the capsule of its own body where it has one.</summary>
