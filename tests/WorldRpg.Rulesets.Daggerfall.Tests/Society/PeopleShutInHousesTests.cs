@@ -58,6 +58,24 @@ public sealed class PeopleShutInHousesTests
     }
 
     [Fact]
+    public void A_gate_officer_shut_in_comes_through_the_door_before_they_go_to_their_post()
+    {
+        using Street street = new(shutIn: 1, metresOut: -1F, post: 9F);
+        long officer = street.Person(0);
+        street.StepUntil(() => street.Population.IsEmerging(officer));
+        // The town is looked over again and again while they are on their way out.
+        street.StepUntil(() =>
+        {
+            street.Population.Reconcile(immediate: false);
+            return !street.Population.IsEmerging(officer);
+        });
+        Assert.True(street.Outward(officer) > DaggerfallSourcePopulation.EmergeArrivalMeters);
+        Assert.Equal(1, street.Opened);
+        street.StepUntil(() => street.Outward(officer) > 8.9F);
+        Assert.Equal(1, street.Opened);
+    }
+
+    [Fact]
     public void Two_shut_in_do_not_come_out_together()
     {
         using Street street = new(shutIn: 2);
@@ -224,9 +242,10 @@ public sealed class PeopleShutInHousesTests
         private readonly CivilianStage _stage;
         private readonly Vector3 _plane, _outward;
         private readonly PlayerControlState _player;
+        private readonly bool _walled;
         private ulong _step;
 
-        internal Street(int shutIn, bool knows = true, float metresOut = -4F, (float Outward, float Aside)? nearest = null, float closedBehind = 0F)
+        internal Street(int shutIn, bool knows = true, float metresOut = -4F, (float Outward, float Aside)? nearest = null, float closedBehind = 0F, float? post = null)
         {
             DaggerfallSiteRecord town = TestPayload.Definitions.Locations.Records.Single(site => site.Id == Charing && site.Exterior is not null);
             Door = Assembled(DaggerfallWorldProfileIds.Exterior(Charing)).Doors
@@ -237,6 +256,10 @@ public sealed class PeopleShutInHousesTests
             Vector3 aside = new(_outward.Z, 0F, -_outward.X);
             DaggerfallPopulationPlacement[] people = [.. Enumerable.Range(0, shutIn).Select(index =>
                 new DaggerfallPopulationPlacement($"population/shut-in/{index:000}", WorldPoint.From(_plane + (_outward * metresOut) + (aside * index)), 210, 4, 0, 0, (ushort)(2003 + index)))];
+            _walled = post is not null;
+            // A gate officer's place is their post. The first of them is one, and stands in the house all the same.
+            if (post is { } far)
+                people[0] = people[0] with { Position = WorldPoint.From(_plane + (_outward * far)), IsGuard = true, GuardPost = DaggerfallGuardPostKind.WalledCityGateOfficer };
             _stage = new CivilianStage(town, people);
             DaggerfallSiteProfile profile = new(_stage.Profile.Project, _stage.Profile.Geometry, _stage.Profile.WorldAppearance, _stage.Profile.InitialLook,
                 _stage.Profile.Materials, _stage.Profile.ActorSprites, _stage.Profile.MobileSprites, _stage.Profile.Audio, _stage.Profile.ClassicPresentation,
@@ -257,6 +280,7 @@ public sealed class PeopleShutInHousesTests
                     : new(false, WorldPoint.From(_plane + (_outward * (nearest?.Outward ?? -1F)) + (aside * (nearest?.Aside ?? 1.3F)))),
                 ownShare: id => id == Person(0) ? .25F : .75F, residentDoorway: (at, building) => Doors.ResidentDoorway(at, building), today: () => Today);
             Population.ReconcileImmediate();
+            if (post is not null) Actor(Person(0)).ApplyPose(new ActorPose(WorldPoint.From(_plane + (_outward * metresOut)), 0F));
         }
 
         internal bool Outdoors { get; set; } = true;
@@ -304,9 +328,11 @@ public sealed class PeopleShutInHousesTests
             throw new Xunit.Sdk.XunitException("It never came about.");
         }
 
-        private static void Walk(ActorState actor, WorldRpg.Kit.Ai.WanderPolicy policy, ulong step, float seconds)
+        private void Walk(ActorState actor, WorldRpg.Kit.Ai.WanderPolicy policy, ulong step, float seconds)
         {
             if (actor.Wander.Route is not { Count: > 0 } route) return;
+            // The house has walls: nobody walks out of it to a post but through the door.
+            if (_walled && !actor.Wander.Straight && OutwardOf(actor.Position) < 0F) return;
             Vector3 way = (route[0].ToVector() - actor.Position.ToVector()) with { Y = 0F };
             if (way.Length() < .001F) return;
             actor.ApplyPose(new ActorPose(WorldPoint.From(actor.Position.ToVector() + (Vector3.Normalize(way) * MathF.Min(way.Length(), 3F * seconds))), ActorHeading.Yaw(way)));

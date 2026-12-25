@@ -437,7 +437,8 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
             {
                 if (placement.IsGuard)
                     ApplyGuardPlacementAppearance(materializedActor, look, guardAppearance);
-                if (!emergedFromDoor && placement.GuardPost == DaggerfallGuardPostKind.WalledCityGateOfficer)
+                // One on the way out of a house goes to their post once they are through its door.
+                if (!emergedFromDoor && !_emergingWalkers.ContainsKey(npcId) && placement.GuardPost == DaggerfallGuardPostKind.WalledCityGateOfficer)
                     EnsureGatePostRoute(materializedActor, placement);
             }
 
