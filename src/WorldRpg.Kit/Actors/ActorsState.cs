@@ -42,6 +42,29 @@ public sealed class ActorsState : IDisposable
         Store.Register(EngineComponentTypes.Transform);
         Store.Register(EngineComponentTypes.CharacterMotion);
     }
+
+    private readonly List<ActorState> _made = [], _live = [];
+
+    /// <summary>
+    /// Every actor but the player that is alive and active now, in the order they were made, for what asks every step:
+    /// nothing is allocated. The list is the same one each time, and holds until the next call.
+    /// </summary>
+    public IReadOnlyList<ActorState> Live()
+    {
+        _live.Clear();
+        int kept = 0;
+        for (int i = 0; i < _made.Count; i++)
+        {
+            ActorState actor = _made[i];
+            if (!Store.IsAlive(actor.Actor.Entity)) continue;
+            _made[kept++] = actor;
+            if (Store.GetLifecycle(actor.Actor.Entity) == EntityLifecycle.Active) _live.Add(actor);
+        }
+        _made.RemoveRange(kept, _made.Count - kept);
+        return _live;
+    }
+
+    /// <summary>Every actor but the player that is alive and active now, each time in a list and with views of its own.</summary>
     public IEnumerable<ActorState> All => Store.Query<ActorBody>()
         .Where(entry => entry.Entity != Player?.Actor.Entity)
         .Select(entry => new ActorState(new Actor(Store, entry.Entity)));
@@ -62,7 +85,9 @@ public sealed class ActorsState : IDisposable
         actor.Add(new ActorBody());
         Store.Set(actor.Entity, EngineComponentTypes.Transform, ActorTransform.FromPose(pose, Vector3.One));
         Store.Set(actor.Entity, EngineComponentTypes.CharacterMotion, InitialCharacterMotion());
-        return new ActorState(actor);
+        ActorState made = new(actor);
+        _made.Add(made);
+        return made;
     }
 
     private static CharacterMotion InitialCharacterMotion() => default(CharacterMotion) with

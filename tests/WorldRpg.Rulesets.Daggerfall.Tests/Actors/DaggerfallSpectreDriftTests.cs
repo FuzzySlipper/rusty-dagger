@@ -37,8 +37,18 @@ public sealed class DaggerfallSpectreDriftTests
             return receipt with { Transform = receipt.Transform with { Translation = request.Position + gone }, Displacement = gone, Motion = request.Motion };
         };
         DaggerfallSpectreDriftTuning tuning = DaggerfallSpectreDriftTuning.Default;
-        ActorSteps steps = new(new Wayfinder(new WalkGround(new Barriers(fake.Service, spatial.Session)), new WalkRules()),
-            new ActorCrowd(() => actors.All, _ => new BodySize(.3F, 1.8F)),
+        // Rusty Worlds is asked for each step, and can hold one back.
+        bool held = false;
+        List<Vector3> asked = [];
+        ActorSteps steps = new(new Wayfinder(new WalkGround(new Barriers(fake.Service, spatial.Session)), new WalkRules
+            {
+                MayStep = (_, to) =>
+                {
+                    asked.Add(to);
+                    return !held;
+                },
+            }),
+            new ActorCrowd(actors.Live, _ => new BodySize(.3F, 1.8F)),
             new ActorMotor(fake.Service, spatial.Session, spatial.CurrentController, _ => CharacterStepEnvironment.Empty), () => []);
         DaggerfallSpectreDrift drift = new(steps, tuning, id => id == Spectre);
         Assert.True(drift.Drifts(Spectre));
@@ -77,6 +87,15 @@ public sealed class DaggerfallSpectreDriftTests
             drift.Step(actor, ActorNavigationMode.Flying, 1, step, 1F / 60F);
             Assert.InRange(Vector3.Distance(actor.Position.ToVector(), home + delta), 0F, 2F * tuning.RadiusMetres + tuning.HeightMetres + .01F);
         }
+
+        // Every step it took was one Worlds let it take: where it is told to stay, it stays.
+        Assert.True(asked.Count > 60 * 10, $"Rusty Worlds was asked for {asked.Count} steps.");
+        held = true;
+        int before = asked.Count;
+        Vector3 stood = actor.Position.ToVector();
+        for (ulong step = 60 * 50 + 1; step <= 60 * 60; step++) drift.Step(actor, ActorNavigationMode.Flying, 1, step, 1F / 60F);
+        Assert.True(asked.Count > before);
+        Assert.Equal(stood, actor.Position.ToVector());
     }
 
     [Fact]

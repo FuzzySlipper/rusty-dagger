@@ -499,7 +499,7 @@ internal sealed partial class DaggerfallSession
                 actor => _exterior.CharacterEnvironment(actor.Actor.Store.Get(actor.Actor.Entity, EngineComponentTypes.CharacterMotion)),
                 actor => BodyCapsule(authored.GetValueOrDefault(actor.DurableId)));                    // Actors: a small body walks in its own capsule
             _reactions = new ActorReactions(motor);
-            ActorCrowd crowd = new(() => actors.All, actor => WalkBody(authored.GetValueOrDefault(actor.DurableId)));
+            ActorCrowd crowd = new(actors.Live, actor => WalkBody(authored.GetValueOrDefault(actor.DurableId)));
             WalkGround walkGround = new(new Barriers(engine.Spatial, _spatial.Session, shut));
             // One off its grid that didn't walk there, or after someone who is off it, makes for the nearest ground the grid covers
             // on its own side of every wall. It walks there: nobody is ever set down.

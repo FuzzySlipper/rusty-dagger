@@ -7,9 +7,9 @@ namespace WorldRpg.Kit.Actors;
 /// The live actors as Rusty Worlds' walking reads them. Who is among them is gathered once a step; where each one stands is
 /// read when it is asked, so one that has moved this step counts where it is now.
 /// </summary>
-/// <param name="actors">The live actors.</param>
+/// <param name="actors">The live actors (<see cref="ActorsState.Live"/>).</param>
 /// <param name="body">The room an actor's body takes.</param>
-public sealed class ActorCrowd(Func<IEnumerable<ActorState>> actors, Func<ActorState, BodySize> body) : IReadOnlyList<Walker>
+public sealed class ActorCrowd(Func<IReadOnlyList<ActorState>> actors, Func<ActorState, BodySize> body) : IReadOnlyList<Walker>
 {
     private readonly List<(ActorState Actor, BodySize Body)> _about = [];
     private readonly List<ulong> _gone = [];
@@ -32,8 +32,10 @@ public sealed class ActorCrowd(Func<IEnumerable<ActorState>> actors, Func<ActorS
         (_known, _before) = (_before, _known);
         _known.Clear();
         _about.Clear();
-        foreach (ActorState actor in actors())
+        IReadOnlyList<ActorState> live = actors();
+        for (int i = 0; i < live.Count; i++)
         {
+            ActorState actor = live[i];
             _about.Add((actor, body(actor)));
             _known.Add(Id(actor));
         }

@@ -6,8 +6,8 @@ using WorldRpg.Kit.Controls;
 namespace WorldRpg.Kit.Actors;
 
 /// <summary>
-/// Takes actors' steps. On foot Rusty Worlds' <see cref="Wayfinder"/> says where each one goes: along its grids, past shut
-/// doors and around the others. One it sends straight, off every grid, and one that flies, swims or walks on water, goes as
+/// Takes actors' steps. Rusty Worlds' <see cref="Wayfinder"/> says where each one goes: on foot along its grids, past shut
+/// doors and around the others. One it sends straight, off every grid or because it flies, swims or walks on water, goes as
 /// a body that collides (<see cref="ActorMotor"/>).
 /// </summary>
 /// <param name="ways">What finds each step on foot.</param>
@@ -38,7 +38,8 @@ public sealed class ActorSteps(Wayfinder ways, ActorCrowd crowd, ActorMotor moto
     public Walker About(ActorState actor, ulong simulationStep, bool toSomeone)
     {
         if (footing is not null) footing.ToSomeone = toSomeone;
-        foreach (ulong gone in crowd.Gather(simulationStep)) ways.Forget(gone);
+        IReadOnlyList<ulong> gone = crowd.Gather(simulationStep);
+        for (int i = 0; i < gone.Count; i++) ways.Forget(gone[i]);
         return crowd.Of(actor);
     }
 
@@ -48,10 +49,9 @@ public sealed class ActorSteps(Wayfinder ways, ActorCrowd crowd, ActorMotor moto
     {
         ArgumentNullException.ThrowIfNull(actor);
         request.Validate();
-        if (request.Mode != ActorNavigationMode.Ground) return motor.Step(actor, request);
-
+        // One in the air or in water has no grids: it is told to go straight on, and its body makes for the goal itself.
         return Take(actor, request, ways.Step(About(actor, simulationStep, request.ToSomeone), new WalkRequest(request.Target.ToVector(), request.MaximumStepUnits,
-            request.StepSeconds, grids(), request.MaximumVisited, simulationStep)));
+            request.StepSeconds, Grids(request.Mode), request.MaximumVisited, simulationStep)), straightToGoal: request.Mode != ActorNavigationMode.Ground);
     }
 
     /// <summary>

@@ -23,7 +23,7 @@ public sealed class ActorStepsTests
         using ActorsState actors = new();
         actors.CreatePlayer(1, new EntityTypeId("player"), Living(), "health");
         ActorState first = Actor(actors, 42, Vector3.Zero), second = Actor(actors, 43, Vector3.UnitX);
-        ActorCrowd crowd = new(() => actors.All, _ => new BodySize(.4f, 1.8f));
+        ActorCrowd crowd = new(actors.Live, _ => new BodySize(.4f, 1.8f));
         Assert.Empty(crowd.Gather(1));
         Assert.Equal([42UL, 43UL], crowd.Select(walker => walker.Id).Order());
 
@@ -41,6 +41,84 @@ public sealed class ActorStepsTests
         // The dead are out of the way.
         first.Stats.GetTrack(TrackId.Parse("health")).SetCurrent(0, clamp: true);
         Assert.True(crowd.Of(first).Down);
+    }
+
+    /// <summary>Spread out they walk 10 m and back in rows; in a crowd they all make for one spot and hold each other up.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_hundred_that_walk_alone_allocate_nothing_a_step(bool crowded)
+    {
+        using EngineTestHost host = EngineTestHost.Create(new EngineTestHostOptions());
+        host.Call(engine =>
+        {
+            using SpatialMovementSystem system = new(engine.Spatial, engine.Content, null, new SpatialTuning(.5d, 8, 8, 1, new CharacterControllerTuning()));
+            Vector3[] vertices = [new(-30, 0, -30), new(-30, 0, 30), new(30, 0, 30), new(30, 0, -30)];
+            _ = engine.Spatial.ApplyCollisionResidency(new CollisionResidencyRequest(system.Session, new[] { new StaticMeshAsset(1, 0, 4, 0, 2) }, vertices,
+                new Triangle[] { new(0, 1, 2), new(0, 2, 3) }, new[] { new StaticMeshInstance(2, 1, new Transform(Vector3.Zero, Quaternion.Identity, Vector3.One)) },
+                ReadOnlyMemory<ulong>.Empty, ReadOnlyMemory<ulong>.Empty));
+            WalkGrid grid = new(engine.Spatial, system.Session,
+                engine.Spatial.DefaultCollisionNavigationConfig() with { GridId = Grid, CellSize = .5f, Character = system.CurrentController });
+            grid.Derive(new Vector3(-24, -2, -24), new Vector3(24, 4, 24), deferred: false);
+            grid.Update();
+            using ActorsState actors = new();
+            actors.CreatePlayer(1, new EntityTypeId("player"), Living(), "health");
+            Vector3[] from = [.. Enumerable.Range(0, 100).Select(at => new Vector3((at % 10 - 4.5f) * 3f, 0f, (at / 10 - 4.5f) * 3f))];
+            ActorState[] walkers = [.. from.Select((at, index) => Actor(actors, 10 + index, at))];
+            ActorCrowd crowd = new(actors.Live, _ => new BodySize(.4f, 1.8f));
+            ulong[] grids = [Grid];
+            ActorSteps steps = new(new Wayfinder(new WalkGround(new Barriers(engine.Spatial, system.Session)), new WalkRules { KeepApart = new BodiesApart(crowd, new()) }), crowd,
+                new ActorMotor(engine.Spatial, system.Session, system.CurrentController, _ => CharacterStepEnvironment.Empty), () => grids);
+            ulong now = 0;
+            void Step()
+            {
+                now++;
+                for (int index = 0; index < walkers.Length; index++)
+                {
+                    Vector3 goal = crowded ? Vector3.Zero : from[index] + new Vector3(0f, 0f, now / 200 % 2 == 0 ? -8f : 0f);
+                    steps.Step(walkers[index], new(WorldPoint.From(goal), .03f, 4096), now);
+                }
+            }
+            // Until every list has grown to its size, and every method is compiled for good.
+            for (int warm = 0; warm < 420; warm++) Step();
+            long most = 0, before = GC.GetAllocatedBytesForCurrentThread();
+            long measuring = GC.GetAllocatedBytesForCurrentThread() - before;
+            for (int step = 0; step < 100; step++)
+            {
+                before = GC.GetAllocatedBytesForCurrentThread();
+                Step();
+                most = Math.Max(most, GC.GetAllocatedBytesForCurrentThread() - before - measuring);
+            }
+            Assert.Equal(0, most);
+            Assert.Contains(walkers, walker => Vector3.Distance(walker.Position.ToVector(), from[walker.DurableId - 10]) > 1f);
+        });
+    }
+
+    /// <summary>What looks every step gets the same actors as what looks once, without those that have left or are switched off.</summary>
+    [Fact]
+    public void The_live_actors_are_those_alive_and_active_but_the_player()
+    {
+        using ActorsState actors = new();
+        ActorState early = Actor(actors, 41, Vector3.Zero);
+        actors.CreatePlayer(1, new EntityTypeId("player"), Living(), "health");
+        ActorState second = Actor(actors, 42, Vector3.Zero);
+        Actor(actors, 43, Vector3.Zero);
+        void Same(params long[] expected)
+        {
+            Assert.Equal(expected, actors.Live().Select(actor => actor.DurableId));
+            Assert.Equal(expected, actors.All.Select(actor => actor.DurableId).Order());
+        }
+        Same(41, 42, 43);
+        actors.Store.SetLifecycle(second.Actor.Entity, EntityLifecycle.Disabled);
+        Same(41, 43);
+        actors.Entities.Destroy(ActorsState.Identity(41));
+        Same(43);
+        actors.Store.SetLifecycle(second.Actor.Entity, EntityLifecycle.Active);
+        Same(42, 43);
+        // One that comes back under the same number is another actor.
+        Actor(actors, 41, Vector3.UnitX);
+        Assert.Equal([42, 43, 41], actors.Live().Select(actor => actor.DurableId));
+        Assert.NotEqual(early.Actor.Entity, actors.Get(41).Actor.Entity);
     }
 
     [Fact]
@@ -203,7 +281,7 @@ public sealed class ActorStepsTests
             using ActorsState actors = new();
             actors.CreatePlayer(1, new EntityTypeId("player"), Living(), "health");
             ActorState actor = Actor(actors, 42, Vector3.Zero);
-            ActorCrowd crowd = new(() => actors.All, _ => new BodySize(.4f, 1.8f));
+            ActorCrowd crowd = new(actors.Live, _ => new BodySize(.4f, 1.8f));
             WalkGround ground = new(new Barriers(engine.Spatial, system.Session));
             Footing nearest = new(ground, [grid], new(Rings: 6, Level: 1f), within: 0f, againAfter: 0, accepts: static (on, _, place) => on.Covers(place));
             // Unless ground is wanted for a walker too, one off the grid goes straight, and only a goal gets ground beside it.

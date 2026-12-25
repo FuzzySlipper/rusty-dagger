@@ -267,7 +267,7 @@ public sealed class DaggerfallFloraFieldTests
 
     /// <summary>What takes a lone walker's steps on the grids given.</summary>
     private static ActorSteps Steps(IEngineContext engine, SpatialMovementSystem movement, ActorsState actors, Func<IReadOnlyList<ulong>> grids, Action<Vector3>? offEveryGrid = null) => new(
-        new Wayfinder(new WalkGround(new Barriers(engine.Spatial, movement.Session)), new WalkRules()), new ActorCrowd(() => actors.All, _ => new BodySize(movement.CurrentController.Shape.Radius, 1.8F)),
+        new Wayfinder(new WalkGround(new Barriers(engine.Spatial, movement.Session)), new WalkRules()), new ActorCrowd(actors.Live, _ => new BodySize(movement.CurrentController.Shape.Radius, 1.8F)),
         new ActorMotor(engine.Spatial, movement.Session, movement.CurrentController, _ => CharacterStepEnvironment.Empty), grids, offEveryGrid);
 
     private static ActorState Walker(ActorsState actors, long id, Vector3 at)
