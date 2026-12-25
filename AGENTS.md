@@ -124,8 +124,11 @@ use one.
   explicit contributor override only.
 - Move the Engine pin only with `rusty update`, in a worktree, and commit it
   with the code that needs it in the same turn. An uncommitted pin in the shared
-  checkout blocks everyone's next pull. On `worlds` the pin moves only together
-  with Rusty Wandering and Rusty Worlds.
+  checkout blocks everyone's next pull.
+- Rusty Worlds runs ahead, on newer Engine pairs too. Dagger stays on its pair
+  and catches up at points its lead chooses, such as before a big switch. In
+  between it may take a newer Rusty Worlds release made for the pair it is on. A
+  mend needed while behind comes as a small release for that pair.
 
 ## Game files and assets
 
