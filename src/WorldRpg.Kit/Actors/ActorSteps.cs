@@ -15,7 +15,9 @@ namespace WorldRpg.Kit.Actors;
 /// <param name="motor">What moves the bodies of those that go straight.</param>
 /// <param name="grids">The navigation grids a walker's step tries, in order.</param>
 /// <param name="offEveryGrid">Told where a walker stands when no grid has its feet.</param>
-public sealed class ActorSteps(Wayfinder ways, ActorCrowd crowd, ActorMotor motor, Func<IReadOnlyList<ulong>> grids, Action<Vector3>? offEveryGrid = null)
+/// <param name="footing">The footing among the walking's rules, told before each step whether the walker goes to someone.</param>
+public sealed class ActorSteps(Wayfinder ways, ActorCrowd crowd, ActorMotor motor, Func<IReadOnlyList<ulong>> grids, Action<Vector3>? offEveryGrid = null,
+    FootingForSomeone? footing = null)
 {
     /// <summary>How far above and below the way out of a closed cell its floor is looked for, in metres.</summary>
     private const float FloorAbove = .5f, FloorBelow = 1f;
@@ -29,9 +31,13 @@ public sealed class ActorSteps(Wayfinder ways, ActorCrowd crowd, ActorMotor moto
     /// <summary>The grids one that moves in a medium walks on: none but on foot.</summary>
     public IReadOnlyList<ulong> Grids(ActorNavigationMode mode) => mode == ActorNavigationMode.Ground ? grids() : [];
 
-    /// <summary>An actor as a walker on a step, everyone about gathered for it first.</summary>
-    public Walker About(ActorState actor, ulong simulationStep)
+    /// <summary>
+    /// An actor as a walker whose step is found next, everyone about gathered for it first.
+    /// </summary>
+    /// <param name="toSomeone">Whether it goes to someone rather than to a spot (<see cref="ActorNavigationRequest.ToSomeone"/>).</param>
+    public Walker About(ActorState actor, ulong simulationStep, bool toSomeone)
     {
+        if (footing is not null) footing.ToSomeone = toSomeone;
         foreach (ulong gone in crowd.Gather(simulationStep)) ways.Forget(gone);
         return crowd.Of(actor);
     }
@@ -44,7 +50,7 @@ public sealed class ActorSteps(Wayfinder ways, ActorCrowd crowd, ActorMotor moto
         request.Validate();
         if (request.Mode != ActorNavigationMode.Ground) return motor.Step(actor, request);
 
-        return Take(actor, request, ways.Step(About(actor, simulationStep), new WalkRequest(request.Target.ToVector(), request.MaximumStepUnits,
+        return Take(actor, request, ways.Step(About(actor, simulationStep, request.ToSomeone), new WalkRequest(request.Target.ToVector(), request.MaximumStepUnits,
             request.StepSeconds, grids(), request.MaximumVisited, simulationStep)));
     }
 

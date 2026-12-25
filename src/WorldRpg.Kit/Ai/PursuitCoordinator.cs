@@ -277,13 +277,15 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
         reach = policy.AttackReach ?? reach;
         bool observed = policy.TargetObserved ?? visible;
 
+        Worlds.PursuitOrder order = Order(policy, reach);
         Worlds.PursuitStep came = _pursuit.Step(
-            _steps.About(actor, simulationStep),
+            // Running away, backing off or circling, it makes for a spot, and needs to hear that there is no way there.
+            _steps.About(actor, simulationStep, toSomeone: order.Move is Worlds.PursuitMove.Chase or Worlds.PursuitMove.Hold),
             ref memory.Walked,
             // How far its strike has to go, measured along the sight line as an attack's reach is.
             new Worlds.Quarry(checked((ulong)target.DurableId), target.Position.ToVector(), _bodyRadius(target.DurableId), observed, visible,
                 visible ? (float)pair.Distance : Vector3.Distance(eye, seen)),
-            Order(policy, reach),
+            order,
             new Worlds.Gait(checked(tuning.ChaseSpeedUnitsPerSecond * deltaSeconds * policy.SpeedMultiplier), deltaSeconds,
                 _steps.Grids(policy.NavigationMode), tuning.NavigationMaximumVisited, simulationStep)
             {

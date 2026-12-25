@@ -13,14 +13,16 @@ namespace WorldRpg.Rulesets.Daggerfall.World;
 /// far enough from the box's middle, or after a while once collision has changed since (the ground streams in behind the
 /// player), and cleared indoors. While the player stands on the location's own grid, which carries the walkers about it
 /// there, one is derived only when a walker near the player stands off every grid the walkers have
-/// (<see cref="WalkerOffEveryGrid"/>).
+/// (<see cref="WalkerOffEveryGrid"/>). A shut house door blocks its cells here as one does indoors
+/// (<see cref="DaggerfallIndoorNavigation"/>), or a route would lead people through its leaf.
 /// </summary>
-internal sealed class DaggerfallWildNavigation(ISpatialService spatial, SpatialMovementSystem movement, DaggerfallDerivedNavigationTuning tuning)
+internal sealed class DaggerfallWildNavigation(ISpatialService spatial, SpatialMovementSystem movement, DaggerfallDerivedNavigationTuning tuning,
+    ShutDoors doors)
 {
     /// <summary>The wild grid's id, beside a location's composed grid on its own.</summary>
     internal const ulong GridId = 2;
 
-    private readonly DaggerfallDerivedGrid _derived = new(spatial, movement, GridId, tuning);
+    private readonly DaggerfallDerivedGrid _derived = new(spatial, movement, GridId, tuning, doors);
     private bool _onComposition;
     private Vector3? _player, _wanted;
     private readonly ulong[] _both = new ulong[2], _composition = new ulong[1];

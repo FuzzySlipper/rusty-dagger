@@ -6,6 +6,7 @@ using Rusty.Engine.Testing;
 using RustyWorlds.Between;
 using RustyWorlds.Walking;
 using WorldRpg.Kit.Actors;
+using WorldRpg.Kit.Ai;
 using WorldRpg.Kit.Controls;
 using Xunit;
 
@@ -78,14 +79,63 @@ public sealed class ActorStepsTests
         }, closed: true);
     }
 
-    /// <summary>A walker in the middle of an open floor whose grid ends at x = 8, or with the cells about the walker closed.</summary>
-    private static void Run(Action<ActorSteps, ActorState, List<Vector3>> test, bool closed = false)
+    [Fact]
+    public void Only_one_that_goes_to_someone_gets_ground_beside_a_goal_nobody_can_stand_on()
+    {
+        Run((steps, actor, _) =>
+        {
+            // The goal lies on a table, .95 m over the floor.
+            ActorNavigationRequest table = new(new WorldPoint(2f, .95f, 0f), .1f, 4096);
+            ActorStep step = steps.Step(actor, table, 1);
+            Assert.Equal((NavigationPathOutcome.GoalNotWalkable, Vector3.Zero), (step.Outcome, actor.Position.ToVector()));
+
+            for (ulong at = 2; at < 40; at++) step = steps.Step(actor, table with { ToSomeone = true }, at);
+            Assert.Equal(NavigationPathOutcome.Reached, step.Outcome);
+            Assert.InRange(actor.Position.X, 1.5f, 2.5f);
+            Assert.InRange(actor.Position.Y, -.01f, .01f);
+        });
+    }
+
+    [Fact]
+    public void One_that_wanders_turns_elsewhere_from_a_waypoint_nobody_can_stand_on()
+    {
+        Run((steps, actor, _) =>
+        {
+            actor.ApplyPose(new ActorPose(new WorldPoint(6.5f, 0f, 0f), 0f));
+            ActorWanderCoordinator wander = new(steps);
+            WanderMemoryComponent memory = new();
+            WanderPolicy policy = new(2f, 2.5f, .1f, 4096);
+            HashSet<WanderState> states = [];
+            for (ulong at = 1; at < 1200; at++) states.Add(wander.Update(actor, memory, policy, at, 1f / 60f).Current);
+            Assert.Contains(WanderState.Blocked, states);
+            Assert.True(memory.WaypointIndex >= 3, $"It reached {memory.WaypointIndex} waypoints and stands at {actor.Position}, {memory.State}.");
+        }, floor: 8f);
+    }
+
+    [Fact]
+    public void One_that_eases_off_in_steps_too_short_to_show_keeps_its_waypoint()
+    {
+        Run((steps, actor, _) =>
+        {
+            ActorWanderCoordinator wander = new(steps);
+            WanderMemoryComponent memory = new();
+            WanderPolicy policy = new(1f, 2.5f, .1f, 4096, EaseSeconds: 2f);
+            for (ulong at = 1; at < 60; at++) Assert.NotEqual(WanderState.Blocked, wander.Update(actor, memory, policy, at, 1f / 60f).Current);
+            Assert.True(actor.Position.ToVector().Length() > .1f, $"It stands at {actor.Position}.");
+        });
+    }
+
+    /// <summary>
+    /// A walker in the middle of an open floor whose grid ends at x = 8, or with the cells about the walker closed. The floor
+    /// goes on past the grid unless it is said to end sooner.
+    /// </summary>
+    private static void Run(Action<ActorSteps, ActorState, List<Vector3>> test, bool closed = false, float floor = 20f)
     {
         using EngineTestHost host = EngineTestHost.Create(new EngineTestHostOptions());
         host.Call(engine =>
         {
             using SpatialMovementSystem system = new(engine.Spatial, engine.Content, null, new SpatialTuning(.5d, 8, 8, 1, new CharacterControllerTuning()));
-            Vector3[] vertices = [new(-20, 0, -20), new(-20, 0, 20), new(20, 0, 20), new(20, 0, -20)];
+            Vector3[] vertices = [new(-20, 0, -20), new(-20, 0, 20), new(floor, 0, 20), new(floor, 0, -20)];
             _ = engine.Spatial.ApplyCollisionResidency(new CollisionResidencyRequest(system.Session, new[] { new StaticMeshAsset(1, 0, 4, 0, 2) }, vertices,
                 new Triangle[] { new(0, 1, 2), new(0, 2, 3) }, new[] { new StaticMeshInstance(2, 1, new Transform(Vector3.Zero, Quaternion.Identity, Vector3.One)) },
                 ReadOnlyMemory<ulong>.Empty, ReadOnlyMemory<ulong>.Empty));
@@ -98,10 +148,19 @@ public sealed class ActorStepsTests
             ActorState actor = Actor(actors, 42, Vector3.Zero);
             ActorCrowd crowd = new(() => actors.All, _ => new BodySize(.4f, 1.8f));
             WalkGround ground = new(new Barriers(engine.Spatial, system.Session));
+            // A walker off the grid goes straight here, so only a goal gets ground beside it.
+            FootingForSomeone footing = new(new GoalsOnly(new Footing(ground, [grid], new(Rings: 6, Level: 1f), within: 0f, againAfter: 0)));
             List<Vector3> off = [];
-            test(new ActorSteps(new Wayfinder(ground, new WalkRules { KeepApart = new BodiesApart(crowd, new()) }), crowd,
-                new ActorMotor(engine.Spatial, system.Session, system.CurrentController, _ => CharacterStepEnvironment.Empty), () => [Grid], off.Add), actor, off);
+            test(new ActorSteps(new Wayfinder(ground, new WalkRules { KeepApart = new BodiesApart(crowd, new()), Footing = footing }), crowd,
+                new ActorMotor(engine.Spatial, system.Session, system.CurrentController, _ => CharacterStepEnvironment.Empty), () => [Grid], off.Add, footing), actor, off);
         });
+    }
+
+    private sealed class GoalsOnly(IFooting footing) : IFooting
+    {
+        public Vector3? StandIn(in FootingAsk ask) => ask.For == FootingFor.Goal ? footing.StandIn(ask) : null;
+        public bool SetDown(in Walker walker, Vector3 floor, Vector3 at, ulong step) => footing.SetDown(walker, floor, at, step);
+        public void Forget(ulong walker) => footing.Forget(walker);
     }
 
     /// <summary>Closes every cell within half a metre of the middle.</summary>

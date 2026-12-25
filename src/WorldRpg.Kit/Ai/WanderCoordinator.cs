@@ -204,6 +204,12 @@ public sealed class ActorWanderCoordinator
     /// <summary>How near its target an actor has reached it, in metres.</summary>
     private const float ReachedDistance = .2f;
 
+    /// <summary>
+    /// The Engine rounds a route's points to a millimetre: a step no longer than this, such as the first of one easing off,
+    /// may come out as none at all.
+    /// </summary>
+    private const float Rounded = .002f;
+
     private readonly ActorSteps _steps;
 
     public ActorWanderCoordinator(ActorSteps steps) =>
@@ -257,23 +263,28 @@ public sealed class ActorWanderCoordinator
             return new(previous, memory.State, memory.Target, null);
         }
 
+        float length = checked(speed * stride * deltaSeconds);
         ActorStep navigation = _steps.Step(actor, new ActorNavigationRequest(
             target,
-            checked(speed * stride * deltaSeconds),
+            length,
             policy.NavigationMaximumVisited,
             policy.NavigationMode,
             deltaSeconds), simulationStep);
 
-        // The step faces the actor the way it went: that is its course, and its facing turns toward it. One that waits for a
-        // way keeps its facing.
+        // The step faces the actor the way it went: that is its course, and its facing turns toward it. One with no way that
+        // still gets nearer faces that way at once, and one that only waits keeps its facing.
         ActorPose stepped = actor.Pose;
         bool reached = navigation.Outcome == NavigationPathOutcome.Reached,
             went = stepped.Position.X != before.Position.X || stepped.Position.Z != before.Position.Z;
+        // Beside a shut door its way can end short of its target. One held up by others still has a way to go.
+        bool ended = reached && !went && length > Rounded && Vector3.Distance(navigation.NextWaypoint, before.Position.ToVector()) <= Rounded
+            && Vector3.Distance(before.Position.ToVector(), target.ToVector()) > ReachedDistance;
         if (went) course = stepped.HeadingYawRadians;
-        actor.ApplyPose(new ActorPose(stepped.Position, went || reached
-            ? ActorHeading.Turn(before.HeadingYawRadians, course, policy.TurnRadiansPerSecond * deltaSeconds) : before.HeadingYawRadians));
+        actor.ApplyPose(new ActorPose(stepped.Position, reached
+            ? ActorHeading.Turn(before.HeadingYawRadians, course, policy.TurnRadiansPerSecond * deltaSeconds)
+            : went ? stepped.HeadingYawRadians : before.HeadingYawRadians));
 
-        if (reached)
+        if (reached && !ended)
         {
             memory.Walk(stride, course);
             memory.RecordNavigationSuccess();

@@ -40,7 +40,7 @@ public sealed class DaggerfallWildNavigationTests
                     new[] { new StaticMeshAsset(1, 0, 4, 0, 2) }, floor, new Triangle[] { new(0, 1, 2), new(0, 2, 3) },
                     new[] { new StaticMeshInstance(2, 1, new Transform(Vector3.Zero, Quaternion.Identity, Vector3.One)) },
                     ReadOnlyMemory<ulong>.Empty, ReadOnlyMemory<ulong>.Empty));
-                wild = new(engine.Spatial, movement, Tuning);
+                wild = new(engine.Spatial, movement, Tuning, new ShutDoors(new Doors()));
                 // A location's composed grid stays first; until the wild grid installs it is the only one.
                 wild.Update(new WorldPoint(0, 0, 0), outdoors: true, 1d / 60, Composition);
                 Assert.True(wild.Pending);
@@ -101,7 +101,7 @@ public sealed class DaggerfallWildNavigationTests
                 movement = TestSessions.SpatialOf(engine, hold, DaggerfallTuning.Defaults.Spatial);
                 composed = Assert.Single(engine.Spatial.ReadNavigationGrids(new NavigationGridsRequest(movement.Session)).ToArray());
                 Assert.Equal(hold.Geometry.NavigationGridId, composed.GridId);
-                wild = new(engine.Spatial, movement, Tuning);
+                wild = new(engine.Spatial, movement, Tuning, new ShutDoors(new Doors()));
                 wild.Update(new WorldPoint(0, 0, 0), outdoors: true, 1d / 60, composed.GridId);
                 Assert.True(wild.Pending);
             });
@@ -141,7 +141,7 @@ public sealed class DaggerfallWildNavigationTests
                 _ = engine.Spatial.ReplaceCollisionNavigation(new CollisionNavigationReplaceRequest(movement.Session,
                     new Vector3(-10, -2, -10), new Vector3(10, 4, 10),
                     engine.Spatial.DefaultCollisionNavigationConfig() with { GridId = Composition, CellSize = 1, Character = movement.CurrentController }));
-                wild = new(engine.Spatial, movement, Tuning);
+                wild = new(engine.Spatial, movement, Tuning, new ShutDoors(new Doors()));
                 for (int update = 0; update < 3; update++) wild.Update(new WorldPoint(0, 0, 0), outdoors: true, 61, Composition);
                 Assert.Equal(0, wild.Derivations);
                 Assert.Equal([Composition], wild.Grids(Composition));
@@ -212,7 +212,7 @@ public sealed class DaggerfallWildNavigationTests
             ActorSteps steps = null!;
             host.Call(engine =>
             {
-                wild = new(engine.Spatial, movement!, Tuning);
+                wild = new(engine.Spatial, movement!, Tuning, new ShutDoors(new Doors()));
                 steps = Steps(engine, movement!, actors, () => wild.Grids(Composition), wild.WalkerOffEveryGrid);
             });
             float widest = 0;
@@ -258,7 +258,7 @@ public sealed class DaggerfallWildNavigationTests
                 _ = engine.Spatial.ReplaceCollisionNavigation(new CollisionNavigationReplaceRequest(movement.Session,
                     new Vector3(-10, -2, -10), new Vector3(10, 4, 10),
                     engine.Spatial.DefaultCollisionNavigationConfig() with { GridId = Composition, CellSize = 1, Character = movement.CurrentController }));
-                wild = new(engine.Spatial, movement, Tuning);
+                wild = new(engine.Spatial, movement, Tuning, new ShutDoors(new Doors()));
                 steps = Steps(engine, movement, actors, () => wild.Grids(Composition), wild.WalkerOffEveryGrid);
                 wild.Update(player, outdoors: true, 1d / 60, Composition);
                 wild.WalkerOffEveryGrid(new Vector3(11, 0, 6));
@@ -314,7 +314,7 @@ public sealed class DaggerfallWildNavigationTests
             {
                 movement = new(engine.Spatial, engine.Content, null, DaggerfallTuning.Defaults.Spatial);
                 Ground(engine, movement, 1);
-                wild = new(engine.Spatial, movement, Tuning);
+                wild = new(engine.Spatial, movement, Tuning, new ShutDoors(new Doors()));
                 wild.Update(new WorldPoint(20, 0, 0), outdoors: true, 1d / 60, Composition);
             });
             Installed(host, () => wild!, new WorldPoint(20, 0, 0));
@@ -356,6 +356,56 @@ public sealed class DaggerfallWildNavigationTests
             new[] { new StaticMeshAsset(mesh, 0, 4, 0, 2) }, floor, new Triangle[] { new(0, 1, 2), new(0, 2, 3) },
             new[] { new StaticMeshInstance(mesh + 1, mesh, new Transform(Vector3.Zero, Quaternion.Identity, Vector3.One)) },
             ReadOnlyMemory<ulong>.Empty, ReadOnlyMemory<ulong>.Empty));
+    }
+
+    [Fact]
+    public void A_route_goes_round_a_house_door_while_it_is_shut_and_through_it_once_it_opens()
+    {
+        using EngineTestHost host = EngineTestHost.Create(new EngineTestHostOptions());
+        SpatialMovementSystem? movement = null;
+        DaggerfallWildNavigation? wild = null;
+        Doors doors = new(new Door(5, new Vector3(-1.1F, 0, -.05F), new Vector3(1.1F, 2.2F, .05F), Shut: true));
+        try
+        {
+            host.Call(engine =>
+            {
+                movement = new(engine.Spatial, engine.Content, null, DaggerfallTuning.Defaults.Spatial);
+                Ground(engine, movement, 1);
+                wild = new(engine.Spatial, movement, Tuning, new ShutDoors(doors));
+                wild.Update(new WorldPoint(0, 0, 0), outdoors: true, 1d / 60, Composition);
+            });
+            Installed(host, () => wild!, new WorldPoint(0, 0, 0));
+            Assert.True(Aside() > 1F);
+            doors.Open();
+            host.Call(_ => wild!.Update(new WorldPoint(0, 0, 0), outdoors: true, 1d / 60, Composition));
+            Assert.True(Aside() < 1F);
+        }
+        finally
+        {
+            host.Call(_ => movement?.Dispose());
+        }
+
+        // How far aside the way straight across the door goes, in metres.
+        float Aside() => host.Call(engine =>
+        {
+            NavigationStepResult route = engine.Spatial.EvaluateNavigationStep(new NavigationStepRequest(movement!.Session,
+                new Vector3(.5F, 0, 3.5F), new Vector3(.5F, 0, -3.5F), 1F, 4096, DaggerfallWildNavigation.GridId));
+            Assert.Equal(NavigationPathOutcome.Reached, route.Outcome);
+            return route.Path.ToArray().Max(cell => MathF.Abs(((cell.X + .5F) * Tuning.CellSize) - .5F));
+        });
+    }
+
+    /// <summary>The doors outdoors, none unless some are given.</summary>
+    private sealed class Doors(params Door[] all) : IDoors
+    {
+        public ulong Revision { get; private set; } = 1;
+        public IReadOnlyList<Door> All { get; private set; } = all;
+
+        internal void Open()
+        {
+            All = [.. All.Select(door => door with { Shut = false })];
+            Revision++;
+        }
     }
 
     /// <summary>Updates call by call until the derivation running off the update has installed.</summary>

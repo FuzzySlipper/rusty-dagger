@@ -19,6 +19,12 @@ public readonly record struct ActorNavigationRequest(
     ActorNavigationMode Mode = ActorNavigationMode.Ground,
     float StepSeconds = 1f / 60f)
 {
+    /// <summary>
+    /// Whether it goes to someone, who may stand where nobody can walk: it then makes for the nearest ground beside them. To a
+    /// spot like that there is no way.
+    /// </summary>
+    public bool ToSomeone { get; init; }
+
     public ActorNavigationRequest Validate()
     {
         Target.Validate();

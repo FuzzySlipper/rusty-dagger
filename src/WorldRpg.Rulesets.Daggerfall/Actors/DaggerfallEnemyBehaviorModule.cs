@@ -528,7 +528,7 @@ internal sealed class DaggerfallEnemyBehaviorModule
                             maxStep,
                             _pursuitTuning.NavigationMaximumVisited,
                             _movementPolicy(actor.DurableId).NavigationMode,
-                            deltaSeconds), simulationStep);
+                            deltaSeconds) { ToSomeone = true }, simulationStep);
 
                     // Open closed RDB/building doors along the follow path through the canonical door owner (#11109).
                     if (navStep.Outcome != NavigationPathOutcome.Reached

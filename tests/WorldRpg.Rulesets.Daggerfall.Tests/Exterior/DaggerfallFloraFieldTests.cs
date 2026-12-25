@@ -220,7 +220,7 @@ public sealed class DaggerfallFloraFieldTests
                         straight.Step(walker, new ActorNavigationRequest(WorldPoint.From(at - new Vector3(0, 0, 6)), .25F, 4096), (ulong)step);
                     Assert.True(walker.Position.Z > at.Z + .4F, $"The walker passed through what stands at {at} to {walker.Position}.");
                 }
-                wild = new(engine.Spatial, movement!, WildTuning);
+                wild = new(engine.Spatial, movement!, WildTuning, new ShutDoors(new NoDoors()));
                 wild.Update(WorldPoint.From(treeAt), outdoors: true, 1d / 60, Composition);
             });
             for (int call = 0; call < 400 && wild!.Pending; call++)
@@ -373,5 +373,11 @@ public sealed class DaggerfallFloraFieldTests
                 [302] = new(1, 1, 2, 3, true, false), [303] = new(4, 4, 5, 6, false, false), [402] = new(7, 8, 9, 10, false, true),
             }),
         };
+    }
+
+    private sealed class NoDoors : IDoors
+    {
+        public ulong Revision => 1;
+        public IReadOnlyList<Door> All => [];
     }
 }
