@@ -96,6 +96,63 @@ public sealed class ActorStepsTests
         });
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void One_that_its_own_way_takes_off_the_grid_goes_on_down_a_steep_ramp_or_up_it(bool down)
+    {
+        Run((steps, actor, off) =>
+        {
+            Vector3 high = new(-6f, 3.6f, .1f), low = new(6f, -3.6f, .1f), goal = down ? low : high;
+            actor.ApplyPose(new ActorPose(WorldPoint.From(down ? high : low), 0f));
+            for (ulong at = 1; at < 400 && Vector3.Distance(actor.Position.ToVector(), goal) > .3f; at++) steps.Step(actor, new(WorldPoint.From(goal), .1f, 4096), at);
+            Assert.True(Vector3.Distance(actor.Position.ToVector(), goal) <= .3f, $"It stands at {actor.Position}.");
+            if (down) Assert.NotEmpty(off);
+        }, fall: .6f, starts: true);
+    }
+
+    [Fact]
+    public void One_put_down_off_the_grid_walks_to_the_nearest_ground_first()
+    {
+        Run((steps, actor, _) =>
+        {
+            ActorNavigationRequest away = new(new WorldPoint(14f, 0f, 0f), .1f, 4096);
+            steps.Step(actor, away, 1);
+            actor.ApplyPose(new ActorPose(new WorldPoint(9.5f, 0f, 0f), 0f));
+            for (ulong at = 2; at < 16; at++) steps.Step(actor, away, at);
+            Assert.InRange(actor.Position.X, 7.5f, 9f);
+        }, starts: true);
+    }
+
+    [Fact]
+    public void Ground_is_looked_for_beside_one_that_has_long_been_off_the_grid_or_was_moved_there()
+    {
+        ActorFooting footing = new(new Ahead());
+        FootingAsk Ask(float x) => new(Grid, new Walker(5, new(x, 0f, 0f), 0f, new BodySize(.4f, 1.8f), false), new(x, 0f, 0f), Vector3.UnitX * 9f, FootingFor.Start);
+        Assert.NotNull(footing.StandIn(Ask(0f)));
+        footing.Ended(5, new(1f, 0f, 0f), onGrid: true);
+        Assert.Null(footing.StandIn(Ask(1f)));
+        footing.MoveOrigin(Vector3.UnitX);
+        Assert.Null(footing.StandIn(Ask(2f)));
+
+        // Thrown a metre on, it looks for ground until a grid has held it again.
+        Assert.NotNull(footing.StandIn(Ask(3f)));
+        footing.Ended(5, new(3.1f, 0f, 0f), onGrid: false);
+        Assert.NotNull(footing.StandIn(Ask(3.1f)));
+
+        footing.Ended(5, new(0f, 0f, 0f), onGrid: true);
+        int steps = 0;
+        for (; footing.StandIn(Ask(steps * .1f)) is null; steps++) footing.Ended(5, new((steps + 1) * .1f, 0f, 0f), onGrid: false);
+        Assert.InRange(steps, 60, 240);
+    }
+
+    private sealed class Ahead : IFooting
+    {
+        public Vector3? StandIn(in FootingAsk ask) => ask.Near + Vector3.UnitX;
+        public bool SetDown(in Walker walker, Vector3 floor, Vector3 at, ulong step) => false;
+        public void Forget(ulong walker) { }
+    }
+
     [Fact]
     public void One_that_wanders_turns_elsewhere_from_a_waypoint_nobody_can_stand_on()
     {
@@ -127,29 +184,30 @@ public sealed class ActorStepsTests
 
     /// <summary>
     /// A walker in the middle of an open floor whose grid ends at x = 8, or with the cells about the walker closed. The floor
-    /// goes on past the grid unless it is said to end sooner.
+    /// goes on past the grid unless it is said to end sooner, and falls so many metres for each metre toward +x.
     /// </summary>
-    private static void Run(Action<ActorSteps, ActorState, List<Vector3>> test, bool closed = false, float floor = 20f)
+    private static void Run(Action<ActorSteps, ActorState, List<Vector3>> test, bool closed = false, float floor = 20f, float fall = 0f, bool starts = false)
     {
         using EngineTestHost host = EngineTestHost.Create(new EngineTestHostOptions());
         host.Call(engine =>
         {
             using SpatialMovementSystem system = new(engine.Spatial, engine.Content, null, new SpatialTuning(.5d, 8, 8, 1, new CharacterControllerTuning()));
-            Vector3[] vertices = [new(-20, 0, -20), new(-20, 0, 20), new(floor, 0, 20), new(floor, 0, -20)];
+            Vector3[] vertices = [new(-20, 20 * fall, -20), new(-20, 20 * fall, 20), new(floor, -floor * fall, 20), new(floor, -floor * fall, -20)];
             _ = engine.Spatial.ApplyCollisionResidency(new CollisionResidencyRequest(system.Session, new[] { new StaticMeshAsset(1, 0, 4, 0, 2) }, vertices,
                 new Triangle[] { new(0, 1, 2), new(0, 2, 3) }, new[] { new StaticMeshInstance(2, 1, new Transform(Vector3.Zero, Quaternion.Identity, Vector3.One)) },
                 ReadOnlyMemory<ulong>.Empty, ReadOnlyMemory<ulong>.Empty));
             WalkGrid grid = new(engine.Spatial, system.Session,
                 engine.Spatial.DefaultCollisionNavigationConfig() with { GridId = Grid, CellSize = .5f, Character = system.CurrentController }, closed ? [new ClosedMiddle()] : []);
-            grid.Derive(new Vector3(-8, -2, -8), new Vector3(8, 4, 8), deferred: false);
+            grid.Derive(new Vector3(-8, -2 - 8 * fall, -8), new Vector3(8, 4 + 8 * fall, 8), deferred: false);
             grid.Update();
             using ActorsState actors = new();
             actors.CreatePlayer(1, new EntityTypeId("player"), Living(), "health");
             ActorState actor = Actor(actors, 42, Vector3.Zero);
             ActorCrowd crowd = new(() => actors.All, _ => new BodySize(.4f, 1.8f));
             WalkGround ground = new(new Barriers(engine.Spatial, system.Session));
-            // A walker off the grid goes straight here, so only a goal gets ground beside it.
-            FootingForSomeone footing = new(new GoalsOnly(new Footing(ground, [grid], new(Rings: 6, Level: 1f), within: 0f, againAfter: 0)));
+            Footing nearest = new(ground, [grid], new(Rings: 6, Level: 1f), within: 0f, againAfter: 0, accepts: static (on, _, place) => on.Covers(place));
+            // Unless ground is wanted for a walker too, one off the grid goes straight, and only a goal gets ground beside it.
+            ActorFooting footing = new(starts ? nearest : new GoalsOnly(nearest));
             List<Vector3> off = [];
             test(new ActorSteps(new Wayfinder(ground, new WalkRules { KeepApart = new BodiesApart(crowd, new()), Footing = footing }), crowd,
                 new ActorMotor(engine.Spatial, system.Session, system.CurrentController, _ => CharacterStepEnvironment.Empty), () => [Grid], off.Add, footing), actor, off);
