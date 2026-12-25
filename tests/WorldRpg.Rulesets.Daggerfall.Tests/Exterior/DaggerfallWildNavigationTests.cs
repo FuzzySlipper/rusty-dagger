@@ -395,46 +395,59 @@ public sealed class DaggerfallWildNavigationTests
         });
     }
 
-    [Fact]
-    public void Someone_in_a_shut_house_gets_as_near_the_street_as_its_door_and_has_a_way_once_it_opens()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Someone_in_a_shut_house_gets_as_near_its_doorstep_as_its_door_and_has_a_way_once_it_opens(bool wing)
     {
         using EngineTestHost host = EngineTestHost.Create(new EngineTestHostOptions());
         SpatialMovementSystem? movement = null;
         DaggerfallWildNavigation? wild = null;
         Doors doors = new(new Door(5, new Vector3(-1.1F, 0, -.05F), new Vector3(1.1F, 2.2F, .05F), Shut: true));
-        WorldPoint inside = new(2.5F, 0, 5.5F), street = new(.5F, 0, -3.5F), beside = new(1.5F, 0, -1.5F);
+        WorldPoint inside = new(2.5F, 0, 5.5F), doorstep = new(.5F, 0, -.75F), beside = new(1.5F, 0, -1.5F);
         try
         {
             host.Call(engine =>
             {
                 movement = new(engine.Spatial, engine.Content, null, DaggerfallTuning.Defaults.Spatial);
                 Ground(engine, movement, 1);
-                // A house 10 m wide and 8 m deep, its door in the middle of the wall toward the street.
+                // A house 10 m wide and 7.6 m deep, its door in the middle of the wall toward the street.
                 Wall(engine, movement, 3, new(-5, 0, 0), new(-1.1F, 0, 0));
-                Wall(engine, movement, 5, new(1.1F, 0, 0), new(5, 0, 0));
-                Wall(engine, movement, 7, new(-5, 0, 0), new(-5, 0, 8));
-                Wall(engine, movement, 9, new(5, 0, 0), new(5, 0, 8));
-                Wall(engine, movement, 11, new(-5, 0, 8), new(5, 0, 8));
+                Wall(engine, movement, 5, new(1.1F, 0, 0), new(wing ? 3 : 5, 0, 0));
+                Wall(engine, movement, 7, new(-5, 0, 0), new(-5, 0, 7.6F));
+                Wall(engine, movement, 11, new(-5, 0, 7.6F), new(5, 0, 7.6F));
+                if (wing)
+                {
+                    // Its other wing comes forward past the door, two metres off to the side, open to the rest of the house.
+                    Wall(engine, movement, 9, new(3, 0, 0), new(3, 0, -6));
+                    Wall(engine, movement, 13, new(3, 0, -6), new(5, 0, -6));
+                    Wall(engine, movement, 15, new(5, 0, -6), new(5, 0, 7.6F));
+                }
+                else Wall(engine, movement, 9, new(5, 0, 0), new(5, 0, 7.6F));
                 wild = new(engine.Spatial, movement, Tuning, new ShutDoors(doors));
                 wild.Update(new WorldPoint(0, 0, 0), outdoors: true, 1d / 60, Composition);
                 // Nothing is known while the grid is being derived.
                 Assert.True(wild.Pending);
-                Assert.Null(wild.ShortOf(inside, street, Composition));
+                Assert.Equal(default, wild.WayTo(inside, doorstep));
             });
             Installed(host, () => wild!, new WorldPoint(0, 0, 0));
-            WorldPoint? nearest = host.Call(_ => wild!.ShortOf(inside, street, Composition));
+            WorldPoint? nearest = Way(inside).Nearest;
             Assert.NotNull(nearest);
             Assert.True(nearest.Value.Z > 0F);
             Assert.InRange(nearest.Value.HorizontalDistanceTo(new WorldPoint(0, 0, 0)), 0F, DaggerfallSourcePopulation.ShutInGroundMeters);
-            Assert.Null(host.Call(_ => wild!.ShortOf(beside, street, Composition)));
+            Assert.True(Way(beside).Open);
+            // One against the house's wall outdoors is counted on a cell within it: nothing is known of them.
+            Assert.Equal(default, Way(new(0, 0, 7.9F)));
             doors.Open();
             host.Call(_ => wild!.Update(new WorldPoint(0, 0, 0), outdoors: true, 1d / 60, Composition));
-            Assert.Null(host.Call(_ => wild!.ShortOf(inside, street, Composition)));
+            Assert.True(Way(inside).Open);
         }
         finally
         {
             host.Call(_ => movement?.Dispose());
         }
+
+        WayOut Way(WorldPoint from) => host.Call(_ => DaggerfallSourcePopulation.WayToDoorstep((at, to) => wild!.WayTo(at, to), from, doorstep, -Vector3.UnitZ));
 
         static void Wall(IEngineContext engine, SpatialMovementSystem movement, ulong mesh, Vector3 from, Vector3 to)
         {

@@ -1,5 +1,6 @@
 using System.Numerics;
 using Rusty.Engine;
+using RustyWorlds.Between;
 using RustyWorlds.Walking;
 using WorldRpg.Kit.Controls;
 
@@ -22,12 +23,16 @@ internal sealed class DaggerfallWildNavigation(ISpatialService spatial, SpatialM
     /// <summary>The wild grid's id, beside a location's composed grid on its own.</summary>
     internal const ulong GridId = 2;
 
-    /// <summary>How many cells are looked through for a way out of somewhere (<see cref="ShortOf"/>): more than any house holds.</summary>
-    private const uint ShortOfCells = 8192;
+    /// <summary>How many cells are looked through for a way out of somewhere (<see cref="WayTo"/>): more than any house holds.</summary>
+    private const uint WayOutCells = 8192;
+
+    /// <summary>The body a wall stands in the way of (<see cref="WayTo"/>).</summary>
+    private static readonly BodySize Person = new(.3F, 1.8F);
 
     private readonly DaggerfallDerivedGrid _derived = new(spatial, movement, GridId, tuning, doors);
     private bool _onComposition;
     private Vector3? _player, _wanted;
+    private WalkGround? _ground;
     private readonly ulong[] _both = new ulong[2], _composition = new ulong[1];
 
     /// <summary>The grid itself, for ground near someone who stands off it.</summary>
@@ -115,17 +120,22 @@ internal sealed class DaggerfallWildNavigation(ISpatialService spatial, SpatialM
         && MathF.Abs(point.X - centre.X) < tuning.Radius - tuning.CellSize && MathF.Abs(point.Z - centre.Z) < tuning.Radius - tuning.CellSize;
 
     /// <summary>
-    /// How near someone on foot gets to a place that neither grid has a way to for them. None when there is a way, and when it
-    /// can't be told: no wild grid is there, one is being derived, or it holds either end's ground not at all.
+    /// Whether someone on foot has a way to a place, and how near they get when they have none. It goes by the wild grid alone,
+    /// which is made from the walls themselves: a town's own grid leads through some of its houses' walls. Neither is said when
+    /// it can't be told: no wild grid is there, one is being derived, it holds either end's ground not at all, or they stand
+    /// against a wall and the cell they are counted on lies across it.
     /// </summary>
-    internal WorldPoint? ShortOf(WorldPoint from, WorldPoint to, ulong composition)
+    internal WayOut WayTo(WorldPoint from, WorldPoint to)
     {
-        if (!_derived.Grid.Usable || Pending || Way(composition).Outcome == NavigationPathOutcome.Reached) return null;
-        NavigationWaypointReadout way = Way(GridId);
-        return way.Outcome == NavigationPathOutcome.NoPath && way.NearestPresent ? WorldPoint.From(way.Nearest) : null;
-
-        NavigationWaypointReadout Way(ulong grid) => spatial.EvaluateNavigationWaypoint(new NavigationStepRequest(movement.Session,
-            from.ToVector(), to.ToVector(), 1F, ShortOfCells, grid));
+        if (!_derived.Grid.Usable || Pending) return default;
+        Vector3 at = from.ToVector();
+        _ground ??= new WalkGround(new Barriers(spatial, movement.Session, doors));
+        NavigationWaypointReadout way = _ground.Ask(GridId, at, to.ToVector(), 1F, WayOutCells);
+        if (way.Outcome == NavigationPathOutcome.Reached) return new(true, null);
+        if (way.Outcome != NavigationPathOutcome.NoPath || !way.NearestPresent) return default;
+        NavigationWaypointReadout nearer = _ground.Ask(GridId, at, way.Nearest, 1F, WayOutCells);
+        return nearer.Outcome == NavigationPathOutcome.Reached && !_ground.Walled(Person, at, nearer.NextWaypoint)
+            ? new(false, WorldPoint.From(way.Nearest)) : default;
     }
 
     /// <summary>Whether the player stands on the location's own grid.</summary>

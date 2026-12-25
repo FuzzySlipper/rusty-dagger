@@ -302,7 +302,29 @@ internal sealed class DaggerfallDoorRuntime : IDisposable
     /// </summary>
     internal bool TryOpenForResident(WorldPoint position, Content.DaggerfallSiteBuildingId? building = null, float autoCloseSeconds = 2.0f)
     {
-        if (_disposed || _suspended) return false;
+        if (_disposed || _suspended || ResidentDoor(position, building) is not { } chosen) return false;
+        float holdSeconds = MathF.Max(0.5F, autoCloseSeconds);
+        if (chosen.Motion is DaggerfallDoorMotion.Open or DaggerfallDoorMotion.Opening)
+        {
+            if (chosen.ResidentCloseDelaySeconds > 0F)
+                chosen.ResidentCloseDelaySeconds = MathF.Max(chosen.ResidentCloseDelaySeconds, holdSeconds);
+            return true;
+        }
+        chosen.Motion = DaggerfallDoorMotion.Opening;
+        chosen.ResidentCloseDelaySeconds = holdSeconds;
+        Apply(chosen);
+        SoundRequested?.Invoke(chosen.Definition, DaggerfallDoorOperationKind.Open);
+        return true;
+    }
+
+    /// <summary>Whether the door a resident would open here still stands open for them, and shuts by itself.</summary>
+    internal bool OpenForResident(WorldPoint position, Content.DaggerfallSiteBuildingId? building = null) =>
+        ResidentDoor(position, building) is { } door && (door.Motion == DaggerfallDoorMotion.Closing
+            || door.Motion != DaggerfallDoorMotion.Closed && door.ResidentCloseDelaySeconds > 0F);
+
+    /// <summary>The door a resident means at a place: the nearest of their building's, or the nearest at all.</summary>
+    private Door? ResidentDoor(WorldPoint position, Content.DaggerfallSiteBuildingId? building)
+    {
         const float reach = 3.5F;
         Door? chosen = null;
         float bestDistSq = float.MaxValue;
@@ -325,19 +347,7 @@ internal sealed class DaggerfallDoorRuntime : IDisposable
                 chosenMatchesBuilding = matchesBuilding;
             }
         }
-        if (chosen is null) return false;
-        float holdSeconds = MathF.Max(0.5F, autoCloseSeconds);
-        if (chosen.Motion is DaggerfallDoorMotion.Open or DaggerfallDoorMotion.Opening)
-        {
-            if (chosen.ResidentCloseDelaySeconds > 0F)
-                chosen.ResidentCloseDelaySeconds = MathF.Max(chosen.ResidentCloseDelaySeconds, holdSeconds);
-            return true;
-        }
-        chosen.Motion = DaggerfallDoorMotion.Opening;
-        chosen.ResidentCloseDelaySeconds = holdSeconds;
-        Apply(chosen);
-        SoundRequested?.Invoke(chosen.Definition, DaggerfallDoorOperationKind.Open);
-        return true;
+        return chosen;
     }
 
     /// <summary>

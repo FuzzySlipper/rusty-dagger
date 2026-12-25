@@ -27,8 +27,9 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <param name="held">Whether a reaction holds an actor in place.</param>
 /// <param name="wander">Steps one admitted civilian's wander (the enemy behaviour module's).</param>
 /// <param name="report">Says, once a site, that its townsfolk stay away because its climate gives them no race.</param>
-/// <param name="shortOf">How near someone gets to a place they have no way to; none when they have one, or nothing is known yet.</param>
+/// <param name="wayTo">Whether someone has a way to a place, and how near they get without one.</param>
 /// <param name="ownShare">A share of a time, from 0 to 1, that is a person's own and the same whenever it is asked for.</param>
+/// <param name="residentDoorOpen">Whether the door someone came out of still stands open behind them.</param>
 internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, ActorsState actors, PlayerControlState player,
     DaggerfallDefinitions definitions, DaggerfallCivilianWanderTuning tuning, DaggerfallCivilians civilians,
     Func<DaggerfallSiteProfile> profile, Func<DaggerfallWorldProfileKey> activeProfile, Func<DaggerfallSiteAppearance> appearance,
@@ -42,7 +43,8 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
     Func<DaggerfallSiteId, string?, string, DaggerfallSiteBuildingId?>? resolveHomeBuilding = null,
     Func<WorldPoint, DaggerfallSiteBuildingId?, bool>? openResidentDoor = null,
     Func<DaggerfallSiteRecord, DaggerfallPopulationPlacement, DaggerfallGuardAppearanceOverride?>? resolveGuardAppearance = null,
-    Func<WorldPoint, WorldPoint, WorldPoint?>? shortOf = null, Func<long, float>? ownShare = null)
+    Func<WorldPoint, WorldPoint, WayOut>? wayTo = null, Func<long, float>? ownShare = null,
+    Func<WorldPoint, DaggerfallSiteBuildingId?, bool>? residentDoorOpen = null)
 {
     private readonly DaggerfallActorLedger _actorLedger = actorLedger ?? new DaggerfallActorLedger();
     private readonly Func<long, bool> _isWithParty = isWithParty ?? (_ => false);
@@ -51,6 +53,7 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
     private readonly Func<DaggerfallSiteId, long, DaggerfallSiteBuildingId?>? _resolveShelterBuilding = resolveShelterBuilding;
     private readonly Func<DaggerfallSiteId, string?, string, DaggerfallSiteBuildingId?>? _resolveHomeBuilding = resolveHomeBuilding;
     private readonly Func<WorldPoint, DaggerfallSiteBuildingId?, bool>? _openResidentDoor = openResidentDoor;
+    private readonly Func<WorldPoint, DaggerfallSiteBuildingId?, bool>? _residentDoorOpen = residentDoorOpen;
     private readonly Func<DaggerfallSiteRecord, DaggerfallPopulationPlacement, DaggerfallGuardAppearanceOverride?>? _resolveGuardAppearance = resolveGuardAppearance;
     private const float GateOfficerPostToleranceMeters = 0.05F;
     private const float GateOfficerFacingRadiusMeters = 0.35F;
@@ -95,6 +98,8 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
     internal const int ShutInDoors = 3;
     /// <summary>How far from a shut door the nearest ground behind it may lie, in metres.</summary>
     internal const float ShutInGroundMeters = 2.5F;
+    /// <summary>How far past the doorstep the street is asked for next where the doorstep tells nothing, in metres.</summary>
+    internal const float ShutInAskedMeters = .75F;
 
     private readonly record struct RetireDoorPlan(
         WorldPoint ApproachLocal,
@@ -132,8 +137,9 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
         }
     }
 
-    private sealed class EmergingWalkerState(WorldPoint stepOutLocal, DaggerfallSiteBuildingId? sourceBuilding)
+    private sealed class EmergingWalkerState(WorldPoint doorLocal, WorldPoint stepOutLocal, DaggerfallSiteBuildingId? sourceBuilding)
     {
+        internal WorldPoint DoorLocal { get; } = doorLocal;
         internal WorldPoint StepOutLocal { get; set; } = stepOutLocal;
         internal DaggerfallSiteBuildingId? SourceBuilding { get; } = sourceBuilding;
         internal float ElapsedSeconds { get; set; }
@@ -475,10 +481,11 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
             actor.Wander.MarkLoaded();
             if (held(actor.DurableId)) continue;
             if (!_retiringWalkers.ContainsKey(actor.DurableId) && !_emergingWalkers.ContainsKey(actor.DurableId)
-                && LooksWhetherShutIn(actor.DurableId, deltaSeconds) && ShutInBehind(activeSiteProfile, actor.Position) is { } ownDoor)
+                && LooksWhetherShutIn(actor.DurableId, deltaSeconds) && ShutInBehind(activeSiteProfile, actor.Position) is var (ownDoor, ground))
             {
+                // Nobody sees into a house from the street, so they are at its door at once.
                 WorldPoint stepOut = ComputeStepOut(ownDoor.ApproachLocal, ownDoor.OutwardNormal, ownDoor.ApproachLocal);
-                actor.ApplyPose(new ActorPose(ownDoor.ApproachLocal, YawToward(ownDoor.ApproachLocal, stepOut)));
+                actor.ApplyPose(new ActorPose(ground, YawToward(ground, stepOut)));
                 Emerge(actor, ownDoor.ApproachLocal, stepOut, ownDoor.TargetBuilding);
             }
             WanderPolicy stepPolicy = WanderPolicy;
@@ -563,7 +570,7 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
                 {
                     // Visible walker has not reached a doorway yet: replan instead of disappearing in plain sight.
                     retireState.ElapsedSeconds = 0f;
-                    if (ShutInBehind(activeSiteProfile, actor.Position) is { } indoors)
+                    if (ShutInBehind(activeSiteProfile, actor.Position) is var (indoors, _))
                     {
                         _retiringWalkers.Remove(actor.DurableId);
                         actor.Wander.Unstage();
@@ -588,7 +595,8 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
                 emergeState.ElapsedSeconds += Math.Max(0f, deltaSeconds);
                 bool reachedStreet = actor.Position.HorizontalDistanceTo(emergeState.StepOutLocal) <= EmergeArrivalMeters;
                 bool timedOut = emergeState.ElapsedSeconds >= EmergeTimeoutSeconds;
-                if (reachedStreet || timedOut)
+                // They wait for the door to shut: their next way could lead back in.
+                if (timedOut || reachedStreet && _residentDoorOpen?.Invoke(emergeState.DoorLocal, emergeState.SourceBuilding) != true)
                 {
                     _emergingWalkers.Remove(actor.DurableId);
                     actor.Wander.Unstage();
@@ -623,7 +631,7 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
             return;
         }
 
-        if (ShutInBehind(active, actor.Position) is { } indoors)
+        if (ShutInBehind(active, actor.Position) is var (indoors, _))
         {
             AtHome(npc, indoors);
             return;
@@ -636,11 +644,11 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
         actor.Wander.Stage([plan.ApproachLocal]);
     }
 
-    /// <summary>Has a walker who stands in a doorway open its door and step out onto the street.</summary>
+    /// <summary>Has a walker who stands at a door open it and step out onto the street.</summary>
     private void Emerge(ActorState actor, WorldPoint doorLocal, WorldPoint stepOutLocal, DaggerfallSiteBuildingId? building)
     {
         _ = _openResidentDoor?.Invoke(doorLocal, building);
-        _emergingWalkers[actor.DurableId] = new EmergingWalkerState(stepOutLocal, building);
+        _emergingWalkers[actor.DurableId] = new EmergingWalkerState(doorLocal, stepOutLocal, building);
         actor.Wander.Stage([stepOutLocal]);
     }
 
@@ -655,7 +663,7 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
     /// <summary>Whether the time has come for a walker to look whether they are shut in (<see cref="ShutInLookSeconds"/>).</summary>
     private bool LooksWhetherShutIn(long actorId, float deltaSeconds)
     {
-        if (shortOf is null) return false;
+        if (wayTo is null) return false;
         float left = (_shutInLooks.TryGetValue(actorId, out float waiting) ? waiting : ShutInLookSeconds * (ownShare?.Invoke(actorId) ?? 0F)) - deltaSeconds;
         bool due = left <= 0F;
         _shutInLooks[actorId] = due ? ShutInLookSeconds : left;
@@ -663,13 +671,14 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
     }
 
     /// <summary>
-    /// The shut house door someone stands behind with no way out; none when there is a way, or nothing is known yet. It goes
+    /// The shut house door someone stands behind with no way out, and the ground behind it; none when there is a way, or nothing is known yet. It goes
     /// by where they stand, however they got there: a town's block maps put people on clear ground, some of it inside its
     /// houses, and a door can shut behind anyone.
     /// </summary>
-    private RetireDoorPlan? ShutInBehind(DaggerfallSiteProfile active, WorldPoint standing)
+    private (RetireDoorPlan Door, WorldPoint Ground)? ShutInBehind(DaggerfallSiteProfile active, WorldPoint standing)
     {
-        if (shortOf is null) return null;
+        if (wayTo is null) return null;
+        (RetireDoorPlan Door, WorldPoint Ground)? behind = null;
         foreach (RetireDoorPlan door in active.Doors
             .Where(door => door.ExteriorBuilding is not null && door.Kind != DaggerfallDoorKind.Special)
             .Select(door =>
@@ -681,12 +690,26 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
             .OrderBy(door => standing.HorizontalDistanceTo(door.DoorPlaneLocal))
             .Take(ShutInDoors))
         {
-            if (shortOf(standing, ComputeStepOut(door.ApproachLocal, door.OutwardNormal, standing)) is not { } nearest) continue;
+            WayOut way = WayToDoorstep(wayTo, standing, door.ApproachLocal, door.OutwardNormal);
+            // With a way to any doorstep they are outdoors, and a doorstep nobody can walk to is not theirs.
+            if (way.Open) return null;
+            if (behind is not null || way.Nearest is not { } nearest) continue;
             // Someone in the house gets as near the street as the ground behind its door.
             Vector3 off = new(nearest.X - door.DoorPlaneLocal.X, 0f, nearest.Z - door.DoorPlaneLocal.Z);
-            if (Vector3.Dot(off, door.OutwardNormal) < 0F && off.Length() <= ShutInGroundMeters) return door;
+            if (Vector3.Dot(off, door.OutwardNormal) < 0F && off.Length() <= ShutInGroundMeters) behind = (door, nearest);
         }
-        return null;
+        return behind;
+    }
+
+    /// <summary>
+    /// Whether someone has a way to a doorstep, and how near they get without one. The ground nearest a spot further out may lie
+    /// in another wing of the house, but the doorstep itself can lie in the door's own closed cells, and then tells nothing.
+    /// </summary>
+    internal static WayOut WayToDoorstep(Func<WorldPoint, WorldPoint, WayOut> wayTo, WorldPoint standing, WorldPoint doorstep, Vector3 outward)
+    {
+        foreach (float further in (ReadOnlySpan<float>)[0F, ShutInAskedMeters, EmergeStepOutMeters])
+            if (wayTo(standing, WorldPoint.From(doorstep.ToVector() + (outward * further))) is { } way && (way.Open || way.Nearest is not null)) return way;
+        return default;
     }
 
     private void CancelRetirement(long actorId)
@@ -1259,3 +1282,6 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
             ? "guard"
             : "civilian";
 }
+
+/// <summary>Whether someone has a way to a place, or how near they get to it without one; neither while nothing is known.</summary>
+internal readonly record struct WayOut(bool Open, WorldPoint? Nearest);

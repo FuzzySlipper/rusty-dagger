@@ -28,12 +28,15 @@ public sealed class PeopleShutInHousesTests
         int opened = street.StepUntil(() => street.Doors.Read(street.Door.Id).Motion != DaggerfallDoorMotion.Closed);
         Assert.InRange(opened * Seconds, 0F, DaggerfallSourcePopulation.ShutInLookSeconds);
         Assert.True(street.Population.IsEmerging(person));
+        // They come through the door: nobody appears before it.
+        Assert.True(street.Outward(person) < 0F);
 
         street.StepUntil(() => !street.Population.IsEmerging(person));
+        // The door is shut again behind them before they choose where to go next, so they don't go straight back in.
+        Assert.Equal(DaggerfallDoorMotion.Closed, street.Doors.Read(street.Door.Id).Motion);
         Assert.True(street.Outward(person) > DaggerfallSourcePopulation.EmergeArrivalMeters);
         Assert.Null(street.Actor(person).Wander.Route);
         Assert.Equal(DaggerfallNpcPresence.Active, street.Npcs.Require(person).Presence);
-        street.StepUntil(() => street.Doors.Read(street.Door.Id).Motion == DaggerfallDoorMotion.Closed);
     }
 
     [Fact]
@@ -114,9 +117,9 @@ public sealed class PeopleShutInHousesTests
                 () => true, () => false, _ => false, Walk, _ => { },
                 isPlacementScheduledOutdoors: (_, _, _, _) => Outdoors,
                 openResidentDoor: (at, building) => Doors.TryOpenForResident(at, building, autoCloseSeconds: 1F),
-                shortOf: (from, _) => !knows || Vector3.Dot(from.ToVector() - _plane, _outward) > 0F && nearest is null ? null
-                    : WorldPoint.From(_plane + (_outward * (nearest?.Outward ?? -1F)) + (aside * (nearest?.Aside ?? 0F))),
-                ownShare: id => id == Person(0) ? .25F : .75F);
+                wayTo: (from, _) => !knows ? default : Vector3.Dot(from.ToVector() - _plane, _outward) > 0F && nearest is null ? new(true, null)
+                    : new(false, WorldPoint.From(_plane + (_outward * (nearest?.Outward ?? -1F)) + (aside * (nearest?.Aside ?? 0F)))),
+                ownShare: id => id == Person(0) ? .25F : .75F, residentDoorOpen: (at, building) => Doors.OpenForResident(at, building));
             Population.ReconcileImmediate();
         }
 
