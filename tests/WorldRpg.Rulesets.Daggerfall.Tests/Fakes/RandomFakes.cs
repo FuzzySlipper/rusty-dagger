@@ -61,6 +61,26 @@ internal class SessionRandom : QuestPlaceRandomMinimum
             ? new KeyedRngReceipt(request.Maximum) : base.Invoke(method, arguments);
 }
 
+/// <summary>
+/// Every keyed draw a fixed hash of its whole request, the game's seed in it: rolls spread over their range, alike in every
+/// run of one seed and different in another's.
+/// </summary>
+internal class SeededRandom : RandomMinimum
+{
+    internal new static IRandomService Create() => DispatchProxy.Create<IRandomService, SeededRandom>();
+    protected override object? Invoke(MethodInfo? method, object?[]? arguments)
+    {
+        if (method?.Name != nameof(IRandomService.DrawKeyed) || arguments![0] is not KeyedRngRequest request) return base.Invoke(method, arguments);
+        ulong hash = 14695981039346656037UL;
+        foreach (char value in request.ToString()) hash = unchecked((hash ^ value) * 1099511628211UL);
+        // Without this the lowest bits only count the odd characters, and a two-way roll would alternate from step to step.
+        hash = unchecked((hash ^ (hash >> 30)) * 0xBF58476D1CE4E5B9UL);
+        hash = unchecked((hash ^ (hash >> 27)) * 0x94D049BB133111EBUL);
+        hash ^= hash >> 31;
+        return new KeyedRngReceipt(request.Minimum + (long)(hash % (ulong)((long)request.Maximum - request.Minimum + 1)));
+    }
+}
+
 internal class KeyedRandomFake : DispatchProxy
 {
     internal IRandomService Service { get; private set; } = null!;

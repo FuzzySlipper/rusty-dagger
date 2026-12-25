@@ -78,12 +78,14 @@ internal sealed class AssembledWorld
     /// world origin services of <paramref name="engine"/>, whose host admits <paramref name="files"/> from
     /// <see cref="AssembledWorldRun.EngineContent"/>.
     /// </summary>
-    internal AssembledWorldRun Start(IEngineContext engine, IReadOnlyDictionary<string, ReadOnlyMemory<byte>> files) =>
-        LeaveHold(new(this, engine, files));
+    /// <param name="seed">The game's seed, for rolls spread by it (<see cref="SeededRandom"/>); null for the highest of every roll.</param>
+    internal AssembledWorldRun Start(IEngineContext engine, IReadOnlyDictionary<string, ReadOnlyMemory<byte>> files, ulong? seed = null) =>
+        LeaveHold(new(this, engine, files, seed: seed));
 
     /// <summary>A new game over the real Engine services of <paramref name="engine"/>, still in Privateer's Hold.</summary>
-    internal AssembledWorldRun StartInHold(IEngineContext engine, IReadOnlyDictionary<string, ReadOnlyMemory<byte>> files) =>
-        new(this, engine, files);
+    /// <param name="seed">The game's seed, for rolls spread by it (<see cref="SeededRandom"/>); null for the highest of every roll.</param>
+    internal AssembledWorldRun StartInHold(IEngineContext engine, IReadOnlyDictionary<string, ReadOnlyMemory<byte>> files, ulong? seed = null) =>
+        new(this, engine, files, seed: seed);
 
     private AssembledWorldRun LeaveHold(AssembledWorldRun run)
     {
@@ -105,8 +107,10 @@ internal sealed class AssembledWorld
         new(this, save, destination, building, variant: variant);
 
     /// <summary>A save restored over the real Engine services of <paramref name="engine"/>, as loading it in the running product does.</summary>
-    internal AssembledWorldRun Restore(IEngineContext engine, IReadOnlyDictionary<string, ReadOnlyMemory<byte>> files, RulesetSavePayload save) =>
-        new(this, engine, files, save);
+    /// <param name="seed">The seed the saved game was started with, whose rolls go on; null for the highest of every roll.</param>
+    internal AssembledWorldRun Restore(IEngineContext engine, IReadOnlyDictionary<string, ReadOnlyMemory<byte>> files, RulesetSavePayload save,
+        ulong? seed = null) =>
+        new(this, engine, files, save, seed);
 
     /// <summary>Every assembled exterior an exterior window centred on <paramref name="site"/> streams, a step across its map pixel's edge included.</summary>
     internal IEnumerable<DaggerfallSiteProfile> NearbyExteriors(DaggerfallSiteId site)
@@ -162,19 +166,19 @@ internal sealed class AssembledWorldRun : IDisposable
 
     /// <summary>A new game over a real Engine's content, spatial, graphics and world origin; only perception stays scripted.</summary>
     internal AssembledWorldRun(AssembledWorld world, IEngineContext real, IReadOnlyDictionary<string, ReadOnlyMemory<byte>> files,
-        RulesetSavePayload? save = null)
+        RulesetSavePayload? save = null, ulong? seed = null)
     {
         _world = world;
         Graphics = new EngineGraphicsOutsideUpdate(real.Graphics);
         EngineContextFake engine = EngineContextFake.Create(real.Content, real.Spatial, Graphics, _perception.Service,
-            random: LodgingRandom.Create(), worldOrigin: real.WorldOrigin);
+            random: seed is null ? LodgingRandom.Create() : SeededRandom.Create(), worldOrigin: real.WorldOrigin);
         engine.UseAuthoredContent(real.AuthoredContent);
         // The sky's part of the data container is served over the Engine's own content, so its graphics opens live references.
         ProductContent sky = new(new[] { new ProductContentFile(System.Text.Encoding.UTF8.GetBytes(DaggerfallSkyMedia.ManifestPath),
                 files[DaggerfallSkyMedia.ManifestPath]) },
             EngineBundleContent.Create(real.Content, DaggerfallData.DataContainerName, DaggerfallSkyMedia.LogicalRoot, files));
         DaggerfallSessionComposition composition = new(world.Definitions, world.Source, DaggerfallTuning.Defaults, world.Identity)
-            { Profiles = world.Profiles, Sky = DaggerfallSkyMedia.Read(TestSessions.Data(sky)), Blocks = world.Blocks };
+            { Profiles = world.Profiles, Sky = DaggerfallSkyMedia.Read(TestSessions.Data(sky)), Blocks = world.Blocks, GameSeed = seed ?? 0 };
         Session = save is null ? DaggerfallSession.StartNew(engine.Context, composition) : DaggerfallSession.Restore(engine.Context, composition, save);
         Engine = engine;
     }
