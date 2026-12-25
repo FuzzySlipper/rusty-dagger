@@ -1053,6 +1053,8 @@ internal sealed partial class DaggerfallSession
                 RetireDetachedActor(id);                                                              // Session
             }
         }
+        // Out of the cell the light counts again, so magic that needs it refills to its whole maximum.
+        RefreshPassiveMagery();                                                                   // Character
         foreach (string id in new[] { "health", "fatigue", "stamina", "magicka" })
         {
             var track = State.Actors.Player.Stats.GetTrack(TrackId.Parse(id)); track.SetCurrent(track.Maximum.Value);   // Character

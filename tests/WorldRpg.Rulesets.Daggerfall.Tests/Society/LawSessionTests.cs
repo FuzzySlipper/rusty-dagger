@@ -345,12 +345,12 @@ public sealed class LawSessionTests
     [Theory]
     [InlineData(true, true)]
     [InlineData(true, false)]
+    [InlineData(false, true)]
     [InlineData(false, false)]
     public void Who_the_sun_harms_is_safe_from_it_in_court_and_prison_and_released_outdoors_by_day(bool vampire, bool acquit)
     {
         using var f = new Fixture(acquit, exteriorCourt: true); var s = f.Session;
-        // Court is held at ten in the morning, so the release, whole days and four hours later, comes by day.
-        s.AdvanceElapsedTime((86400 + 10 * 3600 - Seconds(s) % 86400) % 86400);
+        CourtByMorning(s);
         if (!vampire) CareerPassiveSessionTests.SetCareer(s, [], [new("damage", "sunlight")]);
         f.Guard(); f.Charge(); f.Step(); f.Choose("yield");
         Assert.Equal(f.Outside!.ProfileKey, DaggerfallSavePayload.Read(s.CaptureSave()).Site.ActiveProfile!.Require());
@@ -371,6 +371,25 @@ public sealed class LawSessionTests
         s.AdvanceElapsedTime(8 * 60);
         Assert.True(health.Current < health.Maximum.Value);
     }
+
+    [Theory]
+    [InlineData("unable")]
+    [InlineData("reduced")]
+    public void Magic_that_needs_light_is_whole_when_the_court_releases_the_player_into_daylight(string variant)
+    {
+        using var f = new Fixture(acquit: true, exteriorCourt: true); var s = f.Session;
+        CourtByMorning(s);
+        CareerPassiveSessionTests.SetCareer(s, [], [new("light-powered-magery", variant)]);
+        var magicka = s.State.Actors.Player.Stats.GetTrack(TrackId.Parse("magicka")); magicka.Maximum.BaseValue = 100;
+        f.Guard(); f.Charge(); f.Step(); f.Choose("yield"); f.Choose("etiquette"); f.Choose("accept");
+        Assert.Null(s.Law.View);
+        Assert.Equal(100, magicka.Maximum.Value);
+        Assert.Equal(100, magicka.Current);
+    }
+
+    /// <summary>Court held at ten in the morning releases by day, whole days and four hours later.</summary>
+    private static void CourtByMorning(DaggerfallSession session) =>
+        session.AdvanceElapsedTime((86400 + 10 * 3600 - Seconds(session) % 86400) % 86400);
 
     private static long Seconds(DaggerfallSession session)
     {
