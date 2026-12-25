@@ -20,6 +20,22 @@ public sealed class ActorSteps(Wayfinder ways, ActorCrowd crowd, ActorMotor moto
     /// <summary>How far above and below the way out of a closed cell its floor is looked for, in metres.</summary>
     private const float FloorAbove = .5f, FloorBelow = 1f;
 
+    /// <summary>What finds each step on foot.</summary>
+    public Wayfinder Ways => ways;
+
+    /// <summary>What moves the bodies of those that go straight.</summary>
+    public ActorMotor Motor => motor;
+
+    /// <summary>The grids one that moves in a medium walks on: none but on foot.</summary>
+    public IReadOnlyList<ulong> Grids(ActorNavigationMode mode) => mode == ActorNavigationMode.Ground ? grids() : [];
+
+    /// <summary>An actor as a walker on a step, everyone about gathered for it first.</summary>
+    public Walker About(ActorState actor, ulong simulationStep)
+    {
+        foreach (ulong gone in crowd.Gather(simulationStep)) ways.Forget(gone);
+        return crowd.Of(actor);
+    }
+
     /// <summary>One step of an actor toward its goal.</summary>
     /// <param name="simulationStep">The session's count of steps.</param>
     public ActorStep Step(ActorState actor, ActorNavigationRequest request, ulong simulationStep)
@@ -28,20 +44,27 @@ public sealed class ActorSteps(Wayfinder ways, ActorCrowd crowd, ActorMotor moto
         request.Validate();
         if (request.Mode != ActorNavigationMode.Ground) return motor.Step(actor, request);
 
-        foreach (ulong gone in crowd.Gather(simulationStep)) ways.Forget(gone);
-        Walker walker = crowd.Of(actor);
-        Vector3 goal = request.Target.ToVector();
-        WalkStep walk = ways.Step(walker, new WalkRequest(goal, request.MaximumStepUnits, request.StepSeconds, grids(), request.MaximumVisited, simulationStep));
+        return Take(actor, request, ways.Step(About(actor, simulationStep), new WalkRequest(request.Target.ToVector(), request.MaximumStepUnits,
+            request.StepSeconds, grids(), request.MaximumVisited, simulationStep)));
+    }
+
+    /// <summary>
+    /// Moves an actor's body by a step found for it. One that waits because there is no way keeps the way it faces.
+    /// </summary>
+    /// <param name="straightToGoal">Whether one that goes straight makes for its goal itself rather than for the step's point.</param>
+    public ActorStep Take(ActorState actor, ActorNavigationRequest request, in WalkStep walk, bool straightToGoal = false)
+    {
+        Vector3 before = actor.Position.ToVector();
         if (walk.Kind == WalkKind.Straight)
         {
-            offEveryGrid?.Invoke(walker.Feet);
-            return motor.Step(actor, request, walk.Feet);
+            if (request.Mode == ActorNavigationMode.Ground) offEveryGrid?.Invoke(before);
+            return motor.Step(actor, request, straightToGoal ? null : walk.Feet);
         }
         Vector3 feet = walk.Feet;
         // The way out runs straight for the goal, over or under the floor between where that lies higher or lower.
-        if (walk.Kind == WalkKind.WayOut) feet.Y = ways.Ground.FloorUnder(feet with { Y = walker.Feet.Y }, FloorAbove, FloorBelow) ?? walker.Feet.Y;
-        actor.ApplyPose(new ActorPose(WorldPoint.From(feet), walk.Yaw));
-        return new(walk.Route, goal, walk.Waypoint ?? feet, walk.Grid);
+        if (walk.Kind == WalkKind.WayOut) feet.Y = ways.Ground.FloorUnder(feet with { Y = before.Y }, FloorAbove, FloorBelow) ?? before.Y;
+        if (walk.Kind != WalkKind.Stay || walk.Joined) actor.ApplyPose(new ActorPose(WorldPoint.From(feet), walk.Yaw));
+        return new(walk.Route, request.Target.ToVector(), walk.Waypoint ?? feet, walk.Grid);
     }
 
     /// <summary>The world's origin has moved, and everyone with it. The grids have to have moved already.</summary>

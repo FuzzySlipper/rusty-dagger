@@ -6,6 +6,7 @@ using WorldRpg.Kit.Controls;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Modules.Combat;
 using WorldRpg.Rulesets.Daggerfall.Policies;
+using Worlds = RustyWorlds.Walking;
 
 namespace WorldRpg.Rulesets.Daggerfall.Modules.Behavior;
 
@@ -308,7 +309,7 @@ internal sealed class DaggerfallScoredEnemyTactic : IDaggerfallEnemyTactic
         memory.FleeAttempt = 0;
         memory.FleeSecondsLeft = _tuning.Flee.Seconds;
         memory.FleeStarted = false;
-        memory.FleeDestination = PursuitFlee.Destination(seen.Actor.Position, seen.Target.Position, _tuning.Flee.Distance, 0);
+        memory.FleeDestination = WorldPoint.From(Worlds.Fleeing.Refuge(seen.Actor.Position.ToVector(), seen.Target.Position.ToVector(), _tuning.Flee.Distance, 0));
         return FleeTo(memory, movement, seen, gates);
     }
 
@@ -321,10 +322,10 @@ internal sealed class DaggerfallScoredEnemyTactic : IDaggerfallEnemyTactic
         PursuitPolicy movement, List<DaggerfallDecisionGate>? gates)
     {
         memory.FleeSecondsLeft -= seen.DeltaSeconds;
-        if (memory.FleeStarted && seen.Actor.Pursuit.NavigationFailures > 0 && ++memory.FleeAttempt < PursuitFlee.Directions)
-            memory.FleeDestination = PursuitFlee.Destination(seen.Actor.Position, seen.Target.Position, _tuning.Flee.Distance, memory.FleeAttempt);
+        if (memory.FleeStarted && seen.Actor.Pursuit.NavigationFailures > 0 && ++memory.FleeAttempt < Worlds.Fleeing.Ways)
+            memory.FleeDestination = WorldPoint.From(Worlds.Fleeing.Refuge(seen.Actor.Position.ToVector(), seen.Target.Position.ToVector(), _tuning.Flee.Distance, memory.FleeAttempt));
         memory.FleeStarted = true;
-        if (memory.FleeAttempt >= PursuitFlee.Directions)
+        if (memory.FleeAttempt >= Worlds.Fleeing.Ways)
         {
             memory.FleeingFrom = null;
             memory.Fled++;

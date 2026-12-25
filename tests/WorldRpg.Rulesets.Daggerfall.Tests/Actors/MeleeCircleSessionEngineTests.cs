@@ -2,6 +2,7 @@ using System.Numerics;
 using Rusty.Engine;
 using Rusty.Engine.Mechanics;
 using Rusty.Engine.Testing;
+using RustyWorlds.Walking;
 using WorldRpg.Kit;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Ai;
@@ -42,7 +43,7 @@ public sealed class MeleeCircleSessionEngineTests(ITestOutputHelper output)
         try
         {
             DaggerfallSession session = run.Session;
-            long player = host.Call(_ => session.State.Actors.Player.DurableId);
+            ulong player = host.Call(_ => (ulong)session.State.Actors.Player.DurableId);
             long[] pack = host.Call(_ =>
             {
                 session.State.PlayerControl.MoveTo(OpenFloor);
@@ -51,12 +52,13 @@ public sealed class MeleeCircleSessionEngineTests(ITestOutputHelper output)
                 health.Maximum.BaseValue = 1_000_000;
                 health.SetCurrent(health.Maximum.Value, clamp: true);
                 // The hold's own population waits far off, so only the pack fights the player.
-                foreach (ActorState other in session.State.Actors.All.Where(actor => actor.DurableId != player))
+                foreach (ActorState other in session.State.Actors.All.Where(actor => actor.DurableId != (long)player))
                     other.ApplyPose(new(WorldPoint.From(OpenFloor + new Vector3(0, 0, 400)), 0));
+                // Five round the player and two behind them, all in the room: its south wall is 3 m from the player.
                 return Enumerable.Range(0, 7).Select(index =>
                 {
-                    float angle = index * MathF.Tau / 7;
-                    Vector3 at = OpenFloor + new Vector3(MathF.Cos(angle), 0, MathF.Sin(angle)) * 4F;
+                    float angle = (index < 5 ? index : index - 4.5F) * MathF.Tau / 7;
+                    Vector3 at = OpenFloor + new Vector3(MathF.Cos(angle), 0, MathF.Sin(angle)) * (index < 5 ? 4F : 6F);
                     long id = session.SpawnActor("orc", new ActorPose(WorldPoint.From(at), ActorHeading.Yaw(OpenFloor - at)));
                     session.EnemyBehavior.MakeHostile(id);
                     session.EnemyBehavior.Provoke(id, session.Calendar.MinuteNumber);
@@ -75,7 +77,7 @@ public sealed class MeleeCircleSessionEngineTests(ITestOutputHelper output)
             host.Call(_ =>
             {
                 Vector3 at = session.State.PlayerControl.Position!.Value.ToVector();
-                IReadOnlyCollection<long> holders = circle.HoldersOf(player), waiting = circle.WaitingFor(player);
+                long[] holders = [.. circle.HoldersOf(player).Select(id => (long)id)], waiting = [.. circle.WaitingFor(player).Select(id => (long)id)];
                 foreach (long id in pack)
                 {
                     ActorState orc = session.State.Actors.Get(id);
@@ -86,8 +88,8 @@ public sealed class MeleeCircleSessionEngineTests(ITestOutputHelper output)
                 // An orc is almost a metre either side of its feet, and its strike is measured from its body's front: four
                 // fit round the player there, and their bodies keep apart.
                 Assert.True(most <= 4, $"{most} held slots where four orcs fit.");
-                Assert.Equal(4, holders.Count);
-                Assert.Equal(3, waiting.Count);
+                Assert.Equal(4, holders.Length);
+                Assert.Equal(3, waiting.Length);
                 Vector3[] striking = [.. holders.Select(id => session.State.Actors.Get(id).Position.ToVector())];
                 for (int first = 0; first < striking.Length; first++)
                     for (int second = first + 1; second < striking.Length; second++)
@@ -134,14 +136,14 @@ public sealed class MeleeCircleSessionEngineTests(ITestOutputHelper output)
         try
         {
             DaggerfallSession session = run.Session;
-            long player = host.Call(_ => session.State.Actors.Player.DurableId);
+            ulong player = host.Call(_ => (ulong)session.State.Actors.Player.DurableId);
             long id = host.Call(_ =>
             {
                 session.State.PlayerControl.MoveTo(OpenFloor);
                 var health = session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health"));
                 health.Maximum.BaseValue = 1_000_000;
                 health.SetCurrent(health.Maximum.Value, clamp: true);
-                foreach (ActorState other in session.State.Actors.All.Where(actor => actor.DurableId != player))
+                foreach (ActorState other in session.State.Actors.All.Where(actor => actor.DurableId != (long)player))
                     other.ApplyPose(new(WorldPoint.From(OpenFloor + new Vector3(0, 0, 400)), 0));
                 Vector3 at = OpenFloor + new Vector3(4F, 0, 0);
                 long spawned = session.SpawnActor(foe, new ActorPose(WorldPoint.From(at), ActorHeading.Yaw(OpenFloor - at)));
@@ -157,7 +159,7 @@ public sealed class MeleeCircleSessionEngineTests(ITestOutputHelper output)
                 host.Call(_ => run.Step());
                 host.Call(_ =>
                 {
-                    held |= circle.HoldersOf(player).Contains(id);
+                    held |= circle.HoldersOf(player).Contains((ulong)id);
                     struck |= session.EnemyBehavior.LastEvidence[id].State == EnemyBehaviorState.Attack;
                 });
             }

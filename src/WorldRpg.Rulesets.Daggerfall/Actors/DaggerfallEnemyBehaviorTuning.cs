@@ -1,5 +1,5 @@
 using System.Text.Json;
-using WorldRpg.Kit.Ai;
+using RustyWorlds.Walking;
 
 namespace WorldRpg.Rulesets.Daggerfall;
 

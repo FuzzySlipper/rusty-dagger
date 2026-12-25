@@ -4,6 +4,7 @@ using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Combat;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Kit.Facts;
+using Worlds = RustyWorlds.Walking;
 
 namespace WorldRpg.Kit.Ai;
 
@@ -60,8 +61,8 @@ public readonly record struct PursuitPolicy(
     /// <summary>Whether a hovering flyer has landed: while it waits it holds its own floor instead of its hover height.</summary>
     public bool Perched { get; init; }
     /// <summary>
-    /// Whether this is a melee attacker that takes a slot in its target's <see cref="MeleeCircle"/> to close in and
-    /// strike (#11470); ranged attackers and casters don't.
+    /// Whether this is a melee attacker that takes its turn among those striking its target up close (#11470); ranged
+    /// attackers and casters don't.
     /// </summary>
     public bool MeleeSlot { get; init; }
 
@@ -86,87 +87,45 @@ public readonly record struct PursuitPolicy(
 
 
 /// <summary>
-/// Where a <see cref="PursuitState.Flee"/> runs: a point at a distance from the actor, directly away from the threat
-/// on the ground plane, turned further aside on each later attempt (45 degrees either way, then 90, then 135) for a
-/// ruleset whose earlier destination the Engine's navigation could not walk.
+/// Entity-local memory for one actor's current pursuit decision: what it does, in Dagger's own words, over what Rusty Worlds'
+/// pursuit remembers of its target.
 /// </summary>
-public static class PursuitFlee
-{
-    private static readonly float[] TurnDegrees = [0f, 45f, -45f, 90f, -90f, 135f, -135f];
-
-    /// <summary>How many distinct directions there are to try before none is left.</summary>
-    public static int Directions => TurnDegrees.Length;
-
-    public static WorldPoint Destination(WorldPoint from, WorldPoint threat, float distance, int attempt)
-    {
-        from.Validate();
-        threat.Validate();
-        if (!float.IsFinite(distance) || distance <= 0f) throw new ArgumentOutOfRangeException(nameof(distance));
-        if (attempt < 0 || attempt >= TurnDegrees.Length) throw new ArgumentOutOfRangeException(nameof(attempt));
-        Vector3 away = from.ToVector() - threat.ToVector();
-        away.Y = 0f;
-        // Standing on the threat gives no away; any direction serves, so take the same one every time.
-        away = away.LengthSquared() > .0001f ? Vector3.Normalize(away) : Vector3.UnitZ;
-        float turn = TurnDegrees[attempt] * MathF.PI / 180f;
-        (float sin, float cos) = MathF.SinCos(turn);
-        Vector3 turned = new(away.X * cos - away.Z * sin, 0f, away.X * sin + away.Z * cos);
-        return WorldPoint.From(from.ToVector() + turned * distance);
-    }
-}
-
-/// <summary>Entity-local memory for one actor's current pursuit decision.</summary>
 public sealed class PursuitMemoryComponent
 {
-    public PursuitState State { get; private set; } = PursuitState.Idle;
-    /// <summary>Consecutive Engine navigation failures for the current target.</summary>
-    public uint NavigationFailures { get; private set; }
+    private Worlds.PursuitMemory _walked;
 
+    public PursuitState State { get; private set; } = PursuitState.Idle;
+
+    /// <summary>How many steps running nothing has joined it to where it is going, or its body hasn't got on.</summary>
+    public uint NavigationFailures => _walked.Failures;
+
+    /// <summary>Where it last noticed its target; null while it remembers none.</summary>
+    public WorldPoint? LastKnownPosition => _walked.Target is null ? null : WorldPoint.From(_walked.LastSeen);
+
+    /// <summary>Where it looks for a target it no longer notices.</summary>
+    internal WorldPoint Looking => WorldPoint.From(_walked.LastSeen + _walked.Heading * _walked.Searched);
+
+    /// <summary>What Rusty Worlds' pursuit keeps up to date in its step.</summary>
+    internal ref Worlds.PursuitMemory Walked => ref _walked;
+
+    /// <summary>Has the actor do something its pursuit didn't come to, or records what it came to.</summary>
     public PursuitState TransitionTo(PursuitState next)
     {
         PursuitState previous = State;
         State = next;
-        if (next is PursuitState.Idle or PursuitState.Attack or PursuitState.TargetLost or PursuitState.Unloaded or PursuitState.Dead)
-            NavigationFailures = 0;
+        // Going idle by itself, it has not lost anyone.
+        _walked = _walked with
+        {
+            State = next == PursuitState.Idle ? Worlds.PursuitState.Idle : next == PursuitState.Chase ? Worlds.PursuitState.Chase : _walked.State,
+            Failures = next is PursuitState.Idle or PursuitState.Attack or PursuitState.TargetLost or PursuitState.Unloaded or PursuitState.Dead ? 0 : _walked.Failures,
+        };
         return previous;
     }
 
-    public WorldPoint? LastKnownPosition { get; private set; }
-    private Vector3 _lastDirection;
-    private long? _target;
-    private float _searchDistance;
+    public void ForgetTarget() => _walked = _walked with { Target = null, LastSeen = default, Heading = default, Searched = 0f };
 
-    internal void Observe(long target, WorldPoint position)
-    {
-        if (_target != target) ForgetTarget();
-        if (LastKnownPosition is { } prior)
-        {
-            Vector3 difference = position.ToVector() - prior.ToVector();
-            _lastDirection = difference.LengthSquared() > .0001f ? Vector3.Normalize(difference) : Vector3.Zero;
-        }
-        _target = target;
-        LastKnownPosition = position;
-        _searchDistance = 0;
-    }
-
-    internal WorldPoint? Search(long target, WorldPoint position, double reach, PursuitPolicy policy)
-    {
-        if (_target != target || LastKnownPosition is not { } known) return null;
-        var destination = WorldPoint.From(known.ToVector() + _lastDirection * _searchDistance);
-        Vector3 difference = position.ToVector() - destination.ToVector();
-        if (policy.NavigationMode is ActorNavigationMode.Ground or ActorNavigationMode.WaterWalking) difference.Y = 0;
-        if (difference.Length() <= reach)
-        {
-            if (_lastDirection == Vector3.Zero || _searchDistance >= policy.SearchDistance) { ForgetTarget(); return null; }
-            _searchDistance = Math.Min(policy.SearchDistance, _searchDistance + policy.SearchStep);
-            destination = WorldPoint.From(known.ToVector() + _lastDirection * _searchDistance);
-        }
-        return destination;
-    }
-
-    public void ForgetTarget() { _target = null; LastKnownPosition = null; _lastDirection = default; _searchDistance = 0; }
-
-    internal uint RecordNavigationFailure() => ++NavigationFailures;
-    internal void RecordNavigationSuccess() => NavigationFailures = 0;
+    /// <summary>The world's origin has moved, and what the actor remembers of places with it.</summary>
+    public void MoveOrigin(Vector3 by) => _walked = _walked.MoveOrigin(by);
 }
 
 /// <summary>One target supplied by a ruleset's target-selection policy.</summary>
@@ -212,74 +171,64 @@ public sealed record PursuitEvidence(
     PursuitState Previous,
     PursuitState Current,
     PerceptionReadoutResult? Visibility,
-    NavigationStepResult? Navigation)
+    ActorStep? Navigation)
 {
     public bool AttackEligible { get; init; }
-    /// <summary>Its turn in its target's melee circle, when it took part in one this update.</summary>
-    public MeleeTurn? MeleeTurn { get; init; }
+    /// <summary>Its turn among those striking its target up close, when it took part in that this update.</summary>
+    public Worlds.MeleeTurn? MeleeTurn { get; init; }
 }
 
 /// <summary>The current observation given to the explicitly composed maneuver policy.</summary>
 public readonly record struct PursuitObservation(bool Visible, double Distance, double? Reach);
 
 /// <summary>
-/// Coordinates the reusable pursuit loop: Engine visibility, a state decision,
-/// optional Engine navigation, and a named attack capability. Rulesets choose
-/// targets, tuning, and the meaning they publish from a transition.
+/// One actor's pursuit, in the order it goes: Engine visibility, the ruleset's decision over what was seen, then Rusty Worlds'
+/// <see cref="Worlds.Pursuit"/>, which says what that comes to and where the actor steps, and a named attack capability.
+/// Rulesets choose targets, tuning, and the meaning they publish from a transition. One that flies or swims goes straight,
+/// at its hover or at its target's own height.
 /// </summary>
 public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
 {
     private readonly IPerceptionService _perception;
     private readonly SpatialMovementSystem _spatial;
-    private readonly ActorNavigationCoordinator _navigation;
+    private readonly ActorSteps _steps;
     private readonly IAttackCapabilities<TFact> _attacks;
     private readonly IActorSight _sight;
     private readonly Func<ReadOnlyMemory<SpatialEntityCollider>> _occluders;
-    private readonly MeleeCircle? _circle;
+    private readonly Worlds.IMeleeTurns? _turns;
+    private readonly Worlds.Pursuit _pursuit;
     private readonly Func<long, float> _bodyRadius;
 
     /// <param name="sight">Where the pursuer looks from and the target is looked at; the poses themselves by default.</param>
     /// <param name="occluders">
     /// What blocks sight beside the scene's own collision, such as a shut door the scene does not hold; nothing by default.
     /// </param>
-    /// <param name="circle">The melee circle a <see cref="PursuitPolicy.MeleeSlot"/> attacker takes its turn in; none, no turns.</param>
-    /// <param name="bodyRadius">How far a body reaches about its feet, by durable id, for the circle; none, the character capsule's.</param>
+    /// <param name="turns">Who of the <see cref="PursuitPolicy.MeleeSlot"/> attackers closes in and strikes, and where the rest wait; none, no turns.</param>
+    /// <param name="bodyRadius">How far a target's body reaches about its feet, by durable id; none, the character capsule's.</param>
     public PursuitCoordinator(
         IPerceptionService perception,
         SpatialMovementSystem spatial,
-        ActorNavigationCoordinator navigation,
+        ActorSteps steps,
         IAttackCapabilities<TFact> attacks,
         IActorSight? sight = null,
         Func<ReadOnlyMemory<SpatialEntityCollider>>? occluders = null,
-        MeleeCircle? circle = null,
+        Worlds.IMeleeTurns? turns = null,
         Func<long, float>? bodyRadius = null)
     {
-        _circle = circle;
+        _turns = turns;
         _bodyRadius = bodyRadius ?? (_ => spatial.CurrentController.Shape.Radius);
         _sight = sight ?? PoseSight.Instance;
         _occluders = occluders ?? (() => ReadOnlyMemory<SpatialEntityCollider>.Empty);
         _perception = perception ?? throw new ArgumentNullException(nameof(perception));
         _spatial = spatial ?? throw new ArgumentNullException(nameof(spatial));
-        _navigation = navigation ?? throw new ArgumentNullException(nameof(navigation));
+        _steps = steps ?? throw new ArgumentNullException(nameof(steps));
         _attacks = attacks ?? throw new ArgumentNullException(nameof(attacks));
+        _pursuit = new Worlds.Pursuit(steps.Ways, turns);
     }
-
-    public PursuitEvidence Update(
-        ActorState actor,
-        PursuitMemoryComponent memory,
-        PursuitTarget target,
-        PursuitTuning tuning,
-        PursuitPerceptionOptions perceptionOptions,
-        ulong generation,
-        ulong simulationStep,
-        float deltaSeconds,
-        FactBuffer<TFact> facts,
-        bool admitAttack = true)
-        => Update(actor, memory, target, tuning, perceptionOptions, generation, simulationStep, deltaSeconds, facts, new PursuitPolicy(), admitAttack);
 
     /// <summary>
     /// Runs one policy-selected pursuit update. Visibility, path admission, and pose movement remain
-    /// Engine-backed; this method only chooses the ruleset's next intent from their receipts.
+    /// Engine-backed; the ruleset's policy only chooses the intent.
     /// </summary>
     public PursuitEvidence Update(
         ActorState actor,
@@ -304,164 +253,147 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
         policy.Validate();
         if (!float.IsFinite(deltaSeconds) || deltaSeconds < 0f) throw new ArgumentOutOfRangeException(nameof(deltaSeconds));
 
-        PerceptionReadoutResult? visibility = null;
-        NavigationStepResult? navigation = null;
-        PursuitState desired;
-        bool attackEligible = false;
-        MeleeTurn? turn = null;
-        if (actor.IsDefeated)
+        // A target can leave the admitted site while its durable identity is still known.  Keep that distinction visible to
+        // the owning policy instead of chasing a stale pose.
+        if (actor.IsDefeated || !target.IsLoaded)
         {
-            desired = PursuitState.Dead;
+            PursuitState gone = actor.IsDefeated ? PursuitState.Dead : PursuitState.Unloaded;
+            _turns?.Release(checked((ulong)actor.DurableId));
+            PursuitState before = memory.TransitionTo(gone);
+            memory.ForgetTarget();
+            _attacks.InterruptPendingAttack(actor.DurableId, generation);
+            return new(before, gone, null, null);
         }
-        else if (!target.IsLoaded)
+
+        (Vector3 eye, Vector3 seen) = _sight.Line(actor.DurableId, actor.Position, target.DurableId, target.Position);
+        PerceptionReadoutResult visibility = QueryVisibility(actor, target, eye, seen, tuning, perceptionOptions);
+        PerceptionPair[] pairs = [.. visibility.Pairs.ToArray()
+            .Where(value => value.Observer == checked((ulong)actor.DurableId) && value.Target == checked((ulong)target.DurableId))
+            .OrderBy(value => value.Distance)];
+        PerceptionPair pair = pairs.FirstOrDefault();
+        bool visible = pairs.Length == 1 && pair.Kind == PerceptionPairKind.Visible;
+        double? reach = _attacks.ReachOf(actor.DurableId);
+        if (selectPolicy is not null) policy = selectPolicy(new(visible, pair.Distance, reach)).Validate();
+        reach = policy.AttackReach ?? reach;
+        bool observed = policy.TargetObserved ?? visible;
+
+        Worlds.PursuitStep came = _pursuit.Step(
+            _steps.About(actor, simulationStep),
+            ref memory.Walked,
+            // How far its strike has to go, measured along the sight line as an attack's reach is.
+            new Worlds.Quarry(checked((ulong)target.DurableId), target.Position.ToVector(), _bodyRadius(target.DurableId), observed, visible,
+                visible ? (float)pair.Distance : Vector3.Distance(eye, seen)),
+            Order(policy, reach),
+            new Worlds.Gait(checked(tuning.ChaseSpeedUnitsPerSecond * deltaSeconds * policy.SpeedMultiplier), deltaSeconds,
+                _steps.Grids(policy.NavigationMode), tuning.NavigationMaximumVisited, simulationStep)
+            {
+                Height = Height(actor, memory, target, policy, observed),
+            });
+        PursuitState desired = came.State switch
         {
-            // A target can leave the admitted site while its durable identity is still known.  Keep
-            // that distinction visible to the owning policy instead of chasing a stale pose.
-            desired = PursuitState.Unloaded;
-        }
-        else
-        {
-            visibility = QueryVisibility(actor, target, tuning, perceptionOptions);
-            PerceptionPair[] pairs = visibility.Value.Pairs.ToArray()
-                .Where(value => value.Observer == checked((ulong)actor.DurableId) && value.Target == checked((ulong)target.DurableId))
-                .OrderBy(value => value.Distance)
-                .ToArray();
-            PerceptionPair pair = pairs.FirstOrDefault();
-            bool visible = pairs.Length == 1 && pair.Kind == PerceptionPairKind.Visible;
-            double? reach = _attacks.ReachOf(actor.DurableId);
-            if (selectPolicy is not null) policy = selectPolicy(new(visible, pair.Distance, reach)).Validate();
-            reach = policy.AttackReach ?? reach;
-            bool observed = policy.TargetObserved ?? visible;
-            if (observed) memory.Observe(target.DurableId, target.Position);
-            WorldPoint? search = !observed && policy.SearchLastKnownPosition && reach is not null
-                ? memory.Search(target.DurableId, actor.Position, reach.Value, policy) : null;
-            if (!observed && !policy.SearchLastKnownPosition) memory.ForgetTarget();
-            bool fleeing = policy.Maneuver == PursuitState.Flee;
-            attackEligible = !fleeing && policy.AllowAttack && observed && visible && reach is not null && pair.Distance <= reach;
-            // A flee runs to its destination whether or not the target is in sight or within any attack's reach.
-            desired = fleeing ? PursuitState.Flee
-                : reach is null ? PursuitState.Idle
-                : !observed ? search is not null ? PursuitState.Search
-                    : policy.EmitTargetLost && memory.State is not PursuitState.Idle and not PursuitState.TargetLost ? PursuitState.TargetLost : PursuitState.Idle
-                : policy.Maneuver == PursuitState.Retreat && policy.CanRetreat ? PursuitState.Retreat
-                : policy.Maneuver == PursuitState.Strafe && policy.CanStrafe ? PursuitState.Strafe
-                : attackEligible ? PursuitState.Attack : policy.Maneuver == PursuitState.Idle ? PursuitState.Idle : PursuitState.Chase;
-            // A melee attacker near its target takes its turn in the target's circle: without a slot it neither closes in
-            // nor strikes, but keeps to its place on the waiting ring, standing there facing the fight once it arrives.
-            WorldPoint? waitPlace = null, slotPlace = null;
-            if (_circle is not null && policy.MeleeSlot && observed && reach is double meleeReach
-                && desired is PursuitState.Chase or PursuitState.Attack or PursuitState.Strafe or PursuitState.Retreat)
-            {
-                // The slot stands where the strike, measured along the sight line as the attack's reach is, is within reach.
-                (Vector3 eye, Vector3 seen) = _sight.Line(actor.DurableId, actor.Position, target.DurableId, target.Position);
-                float measuredShort = Planar(target.Position.ToVector() - actor.Position.ToVector()) - Vector3.Distance(eye, seen);
-                turn = _circle.Claim(new(actor.DurableId, actor.Position.ToVector(), _bodyRadius(actor.DurableId)),
-                    new(target.DurableId, target.Position.ToVector(), _bodyRadius(target.DurableId)), meleeReach,
-                    visible && pair.Distance <= meleeReach, simulationStep, deltaSeconds, measuredShort);
-                // A holder closes in on its own slot, around the others, rather than straight for the target behind them.
-                if (turn is { Kind: MeleeTurnKind.Slot } slot) slotPlace = WorldPoint.From(slot.Point);
-                else if (turn is { Kind: MeleeTurnKind.Wait } wait)
-                {
-                    attackEligible = false;
-                    if (wait.Standing) desired = PursuitState.Wait;
-                    else
-                    {
-                        desired = PursuitState.Chase;
-                        waitPlace = WorldPoint.From(wait.Point);
-                    }
-                }
-            }
-            // A hovering flyer's goal rides its hover height above the floor under where it heads.
-            bool hovers = policy.NavigationMode == ActorNavigationMode.Flying && policy.HoverHeight > 0f;
-            if (desired is PursuitState.Chase or PursuitState.Search or PursuitState.Retreat or PursuitState.Strafe or PursuitState.Flee)
-            {
-                WorldPoint destination = fleeing ? policy.Destination!.Value : waitPlace ?? slotPlace ?? search ?? target.Position;
-                if (hovers && FloorUnder(destination) is float floor) destination = destination with { Y = floor + policy.HoverHeight };
-                // Backing off or circling keeps the actor's own height, a hovering flyer's the height it holds.
-                float keptHeight = hovers ? destination.Y : actor.Position.Y;
-                WorldPoint navigationTarget = policy.NavigationMode is ActorNavigationMode.Ground or ActorNavigationMode.WaterWalking
-                    ? new WorldPoint(destination.X, fleeing ? actor.Position.Y : GoalHeight(actor.Position, destination), destination.Z) : destination;
-                if (desired == PursuitState.Retreat)
-                {
-                    Vector3 away = actor.Position.ToVector() - target.Position.ToVector();
-                    away.Y = 0f;
-                    if (away.LengthSquared() > .0001f)
-                    {
-                        away = Vector3.Normalize(away) * policy.RetreatDistance;
-                        navigationTarget = WorldPoint.From(actor.Position.ToVector() + away) with { Y = keptHeight };
-                    }
-                }
-                else if (desired == PursuitState.Strafe)
-                {
-                    Vector3 toward = target.Position.ToVector() - actor.Position.ToVector();
-                    toward.Y = 0f;
-                    if (toward.LengthSquared() > .0001f)
-                    {
-                        toward = Vector3.Normalize(toward);
-                        Vector3 side = new Vector3(-toward.Z, 0f, toward.X) * policy.StrafeDistance * policy.StrafeDirection;
-                        Vector3 radius = actor.Position.ToVector() - target.Position.ToVector();
-                        radius.Y = 0;
-                        Vector3 next = target.Position.ToVector() + Vector3.Normalize(radius + side) * radius.Length();
-                        navigationTarget = new(next.X, keptHeight, next.Z);
-                    }
-                }
-                Vector3 before = actor.Position.ToVector();
-                float stride = checked(tuning.ChaseSpeedUnitsPerSecond * deltaSeconds * policy.SpeedMultiplier);
-                navigation = _navigation.Evaluate(actor, new ActorNavigationRequest(
-                    navigationTarget,
-                    stride,
-                    tuning.NavigationMaximumVisited,
-                    policy.NavigationMode,
-                    deltaSeconds));
-                // A waiter that comes no nearer its place, queued behind others, waits where it stood, facing the fight,
-                // rather than be slid about by the bodies in its way.
-                if (waitPlace is { } place && Planar(before - place.ToVector()) - Planar(actor.Position.ToVector() - place.ToVector()) < stride * QueuedShare)
-                {
-                    desired = PursuitState.Wait;
-                    actor.ApplyPose(new(WorldPoint.From(before), ActorHeading.Yaw(target.Position.ToVector() - before)));
-                }
-                if (navigation.Value.Outcome == NavigationPathOutcome.Reached)
-                {
-                    memory.RecordNavigationSuccess();
-                    if (desired is PursuitState.Retreat or PursuitState.Strafe)
-                        actor.ApplyPose(new(actor.Position, ActorHeading.Yaw(target.Position.ToVector() - actor.Position.ToVector())));
-                }
-                else if (memory.RecordNavigationFailure() >= policy.BlockedFailures)
-                {
-                    // The first failed probe is a normal transient collision/door observation.  A
-                    // repeated failure becomes an explicit blocked state while retaining Engine's
-                    // receipt for diagnostics and leaving the actor pose untouched.
-                    desired = PursuitState.Blocked;
-                }
-            }
-            else if (desired is PursuitState.Attack or PursuitState.Idle)
-            {
-                navigation = HoldHeight(actor, tuning, policy, desired, deltaSeconds);
-            }
-            else if (desired == PursuitState.Wait)
-            {
-                actor.ApplyPose(new(actor.Position, ActorHeading.Yaw(target.Position.ToVector() - actor.Position.ToVector())));
-            }
-        }
-        if (turn is null) _circle?.Release(actor.DurableId);
+            Worlds.PursuitState.Chase => PursuitState.Chase,
+            Worlds.PursuitState.Retreat => PursuitState.Retreat,
+            Worlds.PursuitState.Strafe => PursuitState.Strafe,
+            Worlds.PursuitState.Flee => PursuitState.Flee,
+            Worlds.PursuitState.Strike => PursuitState.Attack,
+            Worlds.PursuitState.Wait => PursuitState.Wait,
+            Worlds.PursuitState.Search => PursuitState.Search,
+            Worlds.PursuitState.Lost => policy.EmitTargetLost ? PursuitState.TargetLost : PursuitState.Idle,
+            Worlds.PursuitState.Blocked => PursuitState.Blocked,
+            _ => PursuitState.Idle,
+        };
+        ActorStep? navigation = Walk(actor, memory, target, tuning, policy, observed, desired, came.Walk, deltaSeconds);
 
         PursuitState previous = memory.TransitionTo(desired);
-        if (desired is PursuitState.Dead or PursuitState.Unloaded) memory.ForgetTarget();
-        if (attackEligible)
-        {
-            if (admitAttack)
-                _attacks.TryBeginEnemyAttack(actor.DurableId, target.DurableId, generation, simulationStep, deltaSeconds, facts);
-        }
-        else
+        if (!came.StrikeDue)
             _attacks.InterruptPendingAttack(actor.DurableId, generation);
-        return new PursuitEvidence(previous, desired, visibility, navigation) { AttackEligible = attackEligible, MeleeTurn = turn };
+        else if (admitAttack)
+            _attacks.TryBeginEnemyAttack(actor.DurableId, target.DurableId, generation, simulationStep, deltaSeconds, facts);
+        return new PursuitEvidence(previous, desired, visibility, navigation) { AttackEligible = came.StrikeDue, MeleeTurn = came.Turn };
+    }
+
+    /// <summary>What the ruleset's policy asks of the pursuit.</summary>
+    private static Worlds.PursuitOrder Order(PursuitPolicy policy, double? reach)
+    {
+        Worlds.PursuitMove move = policy.Maneuver switch
+        {
+            PursuitState.Flee => Worlds.PursuitMove.Flee,
+            PursuitState.Retreat when policy.CanRetreat => Worlds.PursuitMove.Retreat,
+            PursuitState.Strafe when policy.CanStrafe => Worlds.PursuitMove.Strafe,
+            PursuitState.Idle => Worlds.PursuitMove.Hold,
+            _ => Worlds.PursuitMove.Chase,
+        };
+        Worlds.PursuitOrder order = new(move, (float?)reach)
+        {
+            MayStrike = policy.AllowAttack,
+            TakesTurn = policy.MeleeSlot,
+            Side = policy.StrafeDirection,
+            Refuge = policy.Destination?.ToVector() ?? default,
+            Search = policy.SearchLastKnownPosition ? new(policy.SearchDistance, policy.SearchStep) : null,
+            BlockedAfter = policy.BlockedFailures,
+        };
+        return move switch
+        {
+            Worlds.PursuitMove.Retreat => order with { Aside = policy.RetreatDistance },
+            Worlds.PursuitMove.Strafe => order with { Aside = policy.StrafeDistance },
+            _ => order,
+        };
+    }
+
+    /// <summary>Moves the actor's body as its pursuit says, and says how that went; null when it only stands.</summary>
+    private ActorStep? Walk(ActorState actor, PursuitMemoryComponent memory, PursuitTarget target, PursuitTuning tuning, PursuitPolicy policy,
+        bool observed, PursuitState desired, Worlds.WalkStep walk, float deltaSeconds)
+    {
+        bool flies = Flies(policy), stands = desired is PursuitState.Idle or PursuitState.Attack or PursuitState.Wait or PursuitState.TargetLost;
+        // A flyer or swimmer that stands only sees to its height.
+        if (flies && stands)
+            return desired is PursuitState.Idle or PursuitState.Attack ? HoldHeight(actor, tuning, policy, desired, deltaSeconds) : null;
+
+        float facing = actor.HeadingYawRadians;
+        ActorStep? went = null;
+        if (!stands || walk.Kind != Worlds.WalkKind.Stay || walk.Waypoint is not null)
+        {
+            bool aside = observed && policy.Maneuver is PursuitState.Retreat or PursuitState.Strafe;
+            // One on foot that backs off or circles goes no further than this step.
+            WorldPoint goal = aside && !flies ? WorldPoint.From(walk.Feet) : Goal(memory, target, policy, observed);
+            if (Hovers(policy) && FloorUnder(goal) is float floor) goal = goal with { Y = floor + policy.HoverHeight };
+            went = _steps.Take(actor, new ActorNavigationRequest(goal, checked(tuning.ChaseSpeedUnitsPerSecond * deltaSeconds * policy.SpeedMultiplier),
+                tuning.NavigationMaximumVisited, policy.NavigationMode, deltaSeconds), walk, straightToGoal: flies && !aside);
+            // One that went as a body faces the way it went.
+            if (walk.Kind == Worlds.WalkKind.Straight && went is { Outcome: NavigationPathOutcome.Reached } && desired is PursuitState.Retreat or PursuitState.Strafe)
+                actor.ApplyPose(new(actor.Position, ActorHeading.Yaw(target.Position.ToVector() - actor.Position.ToVector())));
+        }
+        // A blow goes the way the actor faced as it came within reach: it doesn't turn after a target that steps aside.
+        if (desired == PursuitState.Attack && actor.HeadingYawRadians != facing) actor.ApplyPose(new(actor.Position, facing));
+        else if (desired == PursuitState.Wait) actor.ApplyPose(new(actor.Position, walk.Yaw));
+        return went;
+    }
+
+    /// <summary>What the actor makes for when it goes anywhere but aside: its refuge, its target, or where it looks for them.</summary>
+    private static WorldPoint Goal(PursuitMemoryComponent memory, PursuitTarget target, PursuitPolicy policy, bool observed) =>
+        policy.Maneuver == PursuitState.Flee ? policy.Destination!.Value : observed || memory.LastKnownPosition is null ? target.Position : memory.Looking;
+
+    private static bool Flies(PursuitPolicy policy) => policy.NavigationMode is ActorNavigationMode.Flying or ActorNavigationMode.Swimming;
+
+    private static bool Hovers(PursuitPolicy policy) => policy.NavigationMode == ActorNavigationMode.Flying && policy.HoverHeight > 0f;
+
+    /// <summary>
+    /// The height over the floor a flyer or swimmer goes at, for Rusty Worlds' pursuit: its hover, or how high its goal is.
+    /// Backing off or circling, it keeps its own.
+    /// </summary>
+    private float? Height(ActorState actor, PursuitMemoryComponent memory, PursuitTarget target, PursuitPolicy policy, bool observed)
+    {
+        if (!Flies(policy)) return null;
+        if (Hovers(policy)) return policy.HoverHeight;
+        WorldPoint at = policy.Maneuver is PursuitState.Retreat or PursuitState.Strafe ? actor.Position : Goal(memory, target, policy, observed);
+        return FloorUnder(at) is float floor ? MathF.Max(0f, at.Y - floor) : 0f;
     }
 
     /// <summary>
     /// Holds a hovering flyer that pursues no one (its ruleset gave it no target) at its height over its own floor, or on
     /// the floor perched, as it would hold while it waits with one; nothing for any other actor.
     /// </summary>
-    public NavigationStepResult? Hold(ActorState actor, PursuitTuning tuning, PursuitPolicy policy, float deltaSeconds)
+    public ActorStep? Hold(ActorState actor, PursuitTuning tuning, PursuitPolicy policy, float deltaSeconds)
     {
         ArgumentNullException.ThrowIfNull(actor);
         tuning.Validate();
@@ -473,11 +405,11 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
     /// A hovering flyer waits and strikes at its height over its own floor: one placed on the floor, or that came within
     /// reach low, climbs or sinks to it in place; a perched one waiting sinks to the floor itself. Null when it is there.
     /// </summary>
-    private NavigationStepResult? HoldHeight(ActorState actor, PursuitTuning tuning, PursuitPolicy policy, PursuitState desired, float deltaSeconds)
+    private ActorStep? HoldHeight(ActorState actor, PursuitTuning tuning, PursuitPolicy policy, PursuitState desired, float deltaSeconds)
     {
-        if (policy.NavigationMode != ActorNavigationMode.Flying || policy.HoverHeight <= 0f || FloorUnder(actor.Position) is not float floor)
+        if (!Hovers(policy) || FloorUnder(actor.Position) is not float floor)
             return null;
-        float held = Held(policy, desired);
+        float held = policy.Perched && desired == PursuitState.Idle ? 0f : policy.HoverHeight;
         // Landed, it stands on its floor as a walker does: flight stops short of the floor by the controller's clearance.
         if (held == 0f && actor.Position.Y - floor is >= 0f and <= PerchSettle)
         {
@@ -486,7 +418,7 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
         }
         if (MathF.Abs(floor + held - actor.Position.Y) <= HoverSlack)
             return null;
-        return _navigation.Evaluate(actor, new ActorNavigationRequest(
+        return _steps.Motor.Step(actor, new ActorNavigationRequest(
             actor.Position with { Y = floor + held },
             checked(tuning.ChaseSpeedUnitsPerSecond * deltaSeconds * policy.SpeedMultiplier),
             tuning.NavigationMaximumVisited,
@@ -494,53 +426,28 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
             deltaSeconds));
     }
 
-    /// <summary>The height over its own floor a hovering flyer holds while it waits or strikes: none while it waits perched.</summary>
-    private static float Held(PursuitPolicy policy, PursuitState desired) =>
-        policy.Perched && desired == PursuitState.Idle ? 0f : policy.HoverHeight;
-
-    private static float Planar(Vector3 way) => new Vector2(way.X, way.Z).Length();
-
-    /// <summary>The least share of its step a waiter must come nearer its place to count as on its way rather than queued.</summary>
-    private const float QueuedShare = .25f;
-
     /// <summary>How far above its floor a perched flyer settles onto it rather than flying down.</summary>
     private const float PerchSettle = .25f;
 
     /// <summary>How far a waiting or striking flyer may sit off its hover height before it climbs or sinks back to it.</summary>
     private const float HoverSlack = .1f;
 
-    /// <summary>How far above a ground goal its floor is looked for, and how far below.</summary>
-    private const float GoalFloorLift = .25f, GoalFloorSearch = 16f;
-
-    /// <summary>
-    /// The height a ground walker's goal is asked at: the floor a short ray finds under the destination. A goal at the
-    /// walker's own height lies under that floor when the target stands even a little uphill, or far above it downhill,
-    /// and stands on no walkable cell either way, so the walker would be blocked. With no floor within reach below the
-    /// destination, the walker's own height.
-    /// </summary>
-    private float GoalHeight(WorldPoint actor, WorldPoint destination) => FloorUnder(destination) ?? actor.Y;
+    /// <summary>How far above a point its floor is looked for, and how far below.</summary>
+    private const float FloorLift = .25f, FloorSearch = 16f;
 
     /// <summary>The floor a short ray finds under a point, or null with none within reach below it.</summary>
     private float? FloorUnder(WorldPoint point)
     {
-        SpatialHit floor = _spatial.CastRay(point.ToVector() + (Vector3.UnitY * GoalFloorLift), -Vector3.UnitY, GoalFloorLift + GoalFloorSearch);
+        SpatialHit floor = _spatial.CastRay(point.ToVector() + (Vector3.UnitY * FloorLift), -Vector3.UnitY, FloorLift + FloorSearch);
         return floor.Present ? floor.Point.Y : null;
     }
 
-    private PerceptionReadoutResult QueryVisibility(
-        ActorState actor,
-        PursuitTarget target,
-        PursuitTuning tuning,
-        PursuitPerceptionOptions options)
-    {
-        Vector3 forward = ActorHeading.Forward(actor.HeadingYawRadians);
-        (Vector3 eye, Vector3 seen) = _sight.Line(actor.DurableId, actor.Position, target.DurableId, target.Position);
-        return _perception.QueryVisibility(new PerceptionQueryRequest(
+    private PerceptionReadoutResult QueryVisibility(ActorState actor, PursuitTarget target, Vector3 eye, Vector3 seen, PursuitTuning tuning,
+        PursuitPerceptionOptions options) => _perception.QueryVisibility(new PerceptionQueryRequest(
             _spatial.Session,
-            new PerceptionObserver[] { new(checked((ulong)actor.DurableId), eye, forward, tuning.DetectionDistance, tuning.MinimumFacingCosine, 1d) },
+            new PerceptionObserver[] { new(checked((ulong)actor.DurableId), eye, ActorHeading.Forward(actor.HeadingYawRadians), tuning.DetectionDistance, tuning.MinimumFacingCosine, 1d) },
             new PerceptionTarget[] { new(checked((ulong)target.DurableId), seen) },
             _occluders(),
             options.Cursor,
             options.PageSize));
-    }
 }

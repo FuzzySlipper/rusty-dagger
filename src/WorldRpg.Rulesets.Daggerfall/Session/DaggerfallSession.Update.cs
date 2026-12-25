@@ -1960,7 +1960,7 @@ internal sealed partial class DaggerfallSession
         Population.RebaseTransient(delta);                                                        // Actors
         WildNavigation.MoveOrigin(delta);                                                         // Exterior: the wild grid
         Steps.MoveOrigin(delta);                                                                  // Actors: the ways found on it
-        _enemyBehavior.RebaseDrift(delta);                                                        // Actors: the spectres' rings
+        _enemyBehavior.Rebase(delta);                                                             // Actors: what enemies remember of places
         _dialogue?.Rebase(delta);                                                                 // Dialogue
         // Projected quest people keep their placement in the Engine Transform, which the origin
         // commit's EntityOriginRebaser already moved.

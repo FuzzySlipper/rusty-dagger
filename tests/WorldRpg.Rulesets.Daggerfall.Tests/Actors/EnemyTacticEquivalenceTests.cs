@@ -149,6 +149,7 @@ public sealed class EnemyTacticEquivalenceTests
             ? new SpatialHit { Present = true, Kind = SpatialHitKind.Entity, Entity = game.State.Actors.Get(warrior).Actor.Entity.Value }
             : default;
 
+        Dictionary<long, WorldPoint> stands = fighters.Values.ToDictionary(id => id, id => game.State.Actors.Get(id).Position);
         HashSet<(DaggerfallDecisionRecord, int)> seen = [];
         for (int index = 0; index < Steps; index++, step++)
         {
@@ -158,11 +159,12 @@ public sealed class EnemyTacticEquivalenceTests
             Vector3 at = centre + new Vector3((float)(Math.Cos(angle) * radius), 0, (float)(Math.Sin(angle) * radius));
             game.State.PlayerControl.MoveTo(at);
             game.State.PlayerControl.YawRadians = ActorHeading.Yaw(centre - at);
-            // Each fighter turns to the player where it stands, as its controller would.
+            // Each fighter turns to the player where it stands, as its controller would. None gets anywhere, whatever step it
+            // takes, so every decision is over the same places and only the deciding is compared.
             foreach (long id in fighters.Values)
             {
                 ActorState fighter = game.State.Actors.Get(id);
-                if (!fighter.IsDefeated) fighter.ApplyPose(new(fighter.Position, ActorHeading.Yaw(at - fighter.Position.ToVector())));
+                if (!fighter.IsDefeated) fighter.ApplyPose(new(stands[id], ActorHeading.Yaw(at - stands[id].ToVector())));
             }
             product.Update(new ProductUpdate(OuterUpdate(step), []));
             foreach (DaggerfallDecisionRecord record in game.EnemyBehavior.Trace.Recent)

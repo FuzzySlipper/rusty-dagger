@@ -11,6 +11,7 @@ using WorldRpg.Rulesets.Daggerfall.Modules;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Policies;
 using Rusty.Engine.Mechanics;
+using Worlds = RustyWorlds.Walking;
 
 namespace WorldRpg.Rulesets.Daggerfall.Modules.Behavior;
 
@@ -28,11 +29,10 @@ internal sealed class DaggerfallEnemyBehaviorModule
     private readonly Func<long, PursuitTarget?> _selectTarget;
     private readonly Func<long, bool> _questRestrained;
     private readonly ActorsState _actors;
-    private readonly ActorNavigationCoordinator _navigation;
     private readonly ActorSteps _steps;
     private readonly PursuitCoordinator<IProductFact> _pursuit;
     /// <summary>The melee circle every melee target keeps, which melee enemies take turns in (#11470).</summary>
-    internal MeleeCircle MeleeCircle { get; }
+    internal Worlds.MeleeCircle MeleeCircle { get; }
     private readonly Func<long, long, DaggerfallEnemyPerceptionContext?> _contextProvider;
     private readonly Action<DaggerfallSkillUse> _recordSkillUse;
     /// <summary>
@@ -69,7 +69,6 @@ internal sealed class DaggerfallEnemyBehaviorModule
     internal DaggerfallEnemyBehaviorModule(
         IPerceptionService perception,
         SpatialMovementSystem spatial,
-        ActorNavigationCoordinator navigation,
         ActorSteps steps,
         ActorsState actors,
         IAttackCapabilities<IProductFact> combat,
@@ -112,12 +111,15 @@ internal sealed class DaggerfallEnemyBehaviorModule
         _pursuitTuning = new PursuitTuning(detectionDistance, minimumFacingCosine, admitted.ChaseSpeedUnitsPerSecond, admitted.NavigationMaximumVisited).Validate();
         _perceptionOptions = new PursuitPerceptionOptions(DaggerfallPerceptionPaging.FirstPairCursor, DaggerfallPerceptionPaging.CompleteQueryPageSize).Validate();
         // Melee attackers take turns in their target's circle; a slot stands where the grid lets a body strike from.
-        MeleeCircle = new MeleeCircle(admitted.MeleeCircle, (target, place, radius) =>
-            navigation.Reaches(target.Feet, place, radius, _actors.Entities.Resolve(ActorsState.Identity(target.Id))));
-        _pursuit = new PursuitCoordinator<IProductFact>(new DaggerfallEnemyPerceptionService(perception, Filter), spatial, navigation, combat, sight, occluders,
+        MeleeCircle = new Worlds.MeleeCircle(admitted.MeleeCircle, (target, place, radius) =>
+        {
+            CharacterShapeConfig capsule = spatial.CurrentController.Shape;
+            return steps.Ways.Reaches(target.Feet, place, new(radius, capsule.StandingHeight) { WalksIn = capsule.Radius < radius ? capsule.Radius : null },
+                steps.Grids(ActorNavigationMode.Ground));
+        });
+        _pursuit = new PursuitCoordinator<IProductFact>(new DaggerfallEnemyPerceptionService(perception, Filter), spatial, steps, combat, sight, occluders,
             MeleeCircle, bodyRadius);
         _wander = new ActorWanderCoordinator(steps);
-        _navigation = navigation;
         _steps = steps;
     }
 
@@ -371,8 +373,12 @@ internal sealed class DaggerfallEnemyBehaviorModule
         }
     }
 
-    /// <summary>Moves the spectres' drifting rings with the world's origin.</summary>
-    internal void RebaseDrift(Vector3 delta) => _drift?.Rebase(delta);
+    /// <summary>Moves the spectres' drifting rings, and where each enemy last saw its target, with the world's origin.</summary>
+    internal void Rebase(Vector3 delta)
+    {
+        _drift?.Rebase(delta);
+        foreach (ActorState actor in _actors.All) actor.Pursuit.MoveOrigin(delta);
+    }
 
     /// <summary>Clears remembered detection and pacification when a site leaves the live world.</summary>
     internal void ClearPerceptionMemory()
@@ -616,9 +622,7 @@ internal sealed class DaggerfallEnemyBehaviorModule
         {
             Transitioned(actor, previous, current, generation, simulationStep, facts);
         }
-        ActorStep? step = pursuit.Navigation is not { } receipt ? null
-            : new(receipt.Outcome, target.Value.Position.ToVector(), receipt.NextWaypoint, _navigation.TryRoute(actor.Actor.Entity, out ulong? grid) ? grid : null);
-        EnemyBehaviorEvidence came = new(actor.DurableId, current, pursuit.Visibility, step) { Target = target };
+        EnemyBehaviorEvidence came = new(actor.DurableId, current, pursuit.Visibility, pursuit.Navigation) { Target = target };
         // A walker off every grid walks straight for its target: the trace says so.
         if (came.Route == EnemyBehaviorEvidence.StraightLine && NavigationMode(actor.DurableId) == ActorNavigationMode.Ground) _gates?.Add(new("navigation", "route", DaggerfallGateOutcome.Chose, "straight-line:off-every-grid"));
         evidence.Add(actor.DurableId, came);
@@ -659,7 +663,7 @@ internal sealed class DaggerfallEnemyBehaviorModule
             _gates?.Add(new("attack", "physical", DaggerfallGateOutcome.Refused, "not-chosen"));
         else if (!pursuit.AttackEligible)
             _gates?.Add(new("attack", "physical", DaggerfallGateOutcome.Refused,
-                pursuit.MeleeTurn is { Kind: MeleeTurnKind.Wait } ? "waiting-for-a-slot" : IneligibleReason(), MotorValues()));
+                pursuit.MeleeTurn is { Kind: Worlds.MeleeTurnKind.Wait } ? "waiting-for-a-slot" : IneligibleReason(), MotorValues()));
         else if (actionAlreadyAdmitted)
             _gates?.Add(new("attack", "physical", DaggerfallGateOutcome.Refused, "action-taken-this-update"));
         else if (grounded)

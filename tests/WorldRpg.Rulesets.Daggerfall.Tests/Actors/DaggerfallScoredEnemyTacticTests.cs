@@ -175,7 +175,7 @@ public sealed class DaggerfallScoredEnemyTacticTests : IDisposable
         Assert.False(flight.Policy.AllowAttack);
         Assert.Equal(new DaggerfallEnemyActionChoice(null, false), flight.Choice);
         WorldPoint destination = flight.Policy.Destination!.Value;
-        Assert.Equal(PursuitFlee.Destination(_actor.Position, new(0, 0, 2), Tuning.Flee.Distance, 0), destination);
+        Assert.Equal(WorldPoint.From(RustyWorlds.Walking.Fleeing.Refuge(_actor.Position.ToVector(), new(0, 0, 2), Tuning.Flee.Distance, 0)), destination);
 
         // Committed: health alone does not end it, and the scoring is not asked again while it runs.
         var running = Step(tactic, 4d, health: 1d);

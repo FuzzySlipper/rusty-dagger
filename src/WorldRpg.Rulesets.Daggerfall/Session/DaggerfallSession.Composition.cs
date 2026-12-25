@@ -562,7 +562,6 @@ internal sealed partial class DaggerfallSession
             _enemyBehavior = new DaggerfallEnemyBehaviorModule(
                 engine.Perception,
                 _spatial,
-                navigation,
                 Steps,
                 actors,
                 kit.Attacks,

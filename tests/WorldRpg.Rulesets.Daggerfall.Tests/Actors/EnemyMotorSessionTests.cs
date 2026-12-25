@@ -15,7 +15,7 @@ public sealed class EnemyMotorSessionTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void Admitted_session_selects_retreat_or_strafe_and_sends_the_direction_to_navigation(bool strafe)
+    public void Admitted_session_selects_retreat_or_strafe_and_goes_that_way(bool strafe)
     {
         using var fixture = new Fixture(strafe);
         var session = fixture.Session;
@@ -26,12 +26,11 @@ public sealed class EnemyMotorSessionTests
         session.State.WeaponDrawn = true;
         actor.Actor.Get<DaggerfallEnemyPerceptionMemory>().SetForcedHostile(true);
         fixture.Perception.Receipt = Receipt(new PerceptionPair((ulong)HoldActor(40), 1, 2, 1, PerceptionPairKind.Visible, 1));
-        fixture.Spatial.NavigationRequests.Clear();
         session.Update(new ProductUpdate(OuterUpdate(1), []));
         Assert.Equal(strafe ? EnemyBehaviorState.Strafe : EnemyBehaviorState.Retreat, session.EnemyBehavior.LastEvidence[HoldActor(40)].State);
-        var request = fixture.Spatial.NavigationRequests.First(value => value.From == new Vector3(0, 0, -2));
-        if (strafe) Assert.NotEqual(0, request.Target.X);
-        else Assert.True(request.Target.Z < -2);
+        WorldPoint now = actor.Position;
+        if (strafe) Assert.NotEqual(0, now.X);
+        else Assert.True(now.Z < -2, $"It stands at {now}.");
     }
 
     [Fact]

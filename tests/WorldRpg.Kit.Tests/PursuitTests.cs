@@ -4,6 +4,8 @@ using Rusty.Engine;
 using Rusty.Engine.Entities;
 using Rusty.Engine.Mechanics;
 using Rusty.Engine.Testing;
+using RustyWorlds.Between;
+using RustyWorlds.Walking;
 using WorldRpg.Kit.Ai;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Combat;
@@ -12,9 +14,14 @@ using WorldRpg.Kit.Facts;
 using WorldRpg.Kit.Inventory;
 using WorldRpg.Kit.World;
 using Xunit;
+using PursuitState = WorldRpg.Kit.Ai.PursuitState;
 
 namespace WorldRpg.Kit.Tests;
 
+/// <summary>
+/// What a pursuit is in Dagger: the order of sight, the ruleset's decision and Rusty Worlds' step, its own words for what
+/// that comes to, and how its flyers and strikers move. Rusty Worlds tests the pursuing itself.
+/// </summary>
 public sealed class PursuitTests
 {
     [Theory]
@@ -32,7 +39,7 @@ public sealed class PursuitTests
             new SpatialContentArtifact("spatial/test", new ContentSha256(1, 2, 3, 4), 1), new SpatialTuning(.5, 8, 8, 1));
         var action = new RecordingAttacks(1.5);
         var pursuit = new PursuitCoordinator<TestFact>(perception.Service, movement,
-            new ActorNavigationCoordinator(spatial.Service, movement.Session), action);
+            Steps(spatial, movement, actors), action);
         var evidence = pursuit.Update(actor, new PursuitMemoryComponent(), new(1, new(0, 0, 8)),
             new(64, 0, 2, 8), new(0, 8), 1, 1, .1f, new FactBuffer<TestFact>(),
             new PursuitPolicy(ActorNavigationMode.Ground), selectPolicy: _ => new PursuitPolicy(ActorNavigationMode.Ground) { AttackReach = selectedReach });
@@ -63,7 +70,7 @@ public sealed class PursuitTests
             new SpatialContentArtifact("spatial/test", new ContentSha256(1, 2, 3, 4), 1), new SpatialTuning(.5, 8, 8, 1));
         RecordingAttacks attacks = new(1.5d);
         PursuitCoordinator<TestFact> pursuit = new(perception.Service, movement,
-            new ActorNavigationCoordinator(spatial.Service, movement.Session), attacks);
+            Steps(spatial, movement, actors), attacks);
         PursuitMemoryComponent memory = new();
         memory.TransitionTo(PursuitState.Chase);
 
@@ -90,7 +97,7 @@ public sealed class PursuitTests
         using SpatialMovementSystem movement = new(spatial.Service, ContentDouble.Create().Service,
             new SpatialContentArtifact("spatial/test", new ContentSha256(1, 2, 3, 4), 1), new SpatialTuning(.5, 8, 8, 1));
         var pursuit = new PursuitCoordinator<TestFact>(perception.Service, movement,
-            new ActorNavigationCoordinator(spatial.Service, movement.Session), new RecordingAttacks(1.5d));
+            Steps(spatial, movement, actors), new RecordingAttacks(1.5d));
         var evidence = pursuit.Update(actor, new PursuitMemoryComponent(), new(1, new(0, 0, 2)),
             new(64, 0, 2, 8), new(0, 8), 1, 1, .1f, new FactBuffer<TestFact>(),
             new PursuitPolicy(CanRetreat: true, RetreatDistance: 2.5f));
@@ -129,8 +136,7 @@ public sealed class PursuitTests
             var perception = PerceptionDouble.Create();
             perception.Pairs = new[] { new PerceptionPair(42, 1, 20d, 1d, PerceptionPairKind.Visible, 20d) };
             var pursuit = new PursuitCoordinator<TestFact>(perception.Service, movement,
-                new ActorNavigationCoordinator(engine.Spatial, movement.Session, actors.Store, movement.CurrentController,
-                    _ => CharacterStepEnvironment.Empty, () => [grid]), new RecordingAttacks(1.5d));
+                Steps(engine.Spatial, movement, actors, grid), new RecordingAttacks(1.5d));
             PursuitMemoryComponent memory = new();
             for (ulong step = 1; step <= 400 && Vector2.Distance(new(actor.Position.X, actor.Position.Z), new(target.X, target.Z)) > 2f; step++)
             {
@@ -153,7 +159,7 @@ public sealed class PursuitTests
         using SpatialMovementSystem movement = new(spatial.Service, ContentDouble.Create().Service,
             new SpatialContentArtifact("spatial/test", new ContentSha256(1, 2, 3, 4), 1), new SpatialTuning(.5, 8, 8, 1));
         var pursuit = new PursuitCoordinator<TestFact>(perception.Service, movement,
-            new ActorNavigationCoordinator(spatial.Service, movement.Session), new RecordingAttacks(1.5));
+            Steps(spatial, movement, actors), new RecordingAttacks(1.5));
         var memory = new PursuitMemoryComponent();
         var policy = new PursuitPolicy(EmitTargetLost: true) { SearchLastKnownPosition = true, SearchDistance = 10, SearchStep = 1, BlockedFailures = 100 };
         PursuitEvidence Update(WorldPoint position, bool visible, ulong step)
@@ -194,8 +200,8 @@ public sealed class PursuitTests
             new SpatialContentArtifact("spatial/test", new ContentSha256(1, 2, 3, 4), 1), new SpatialTuning(.5, 8, 8, 1));
         var attacks = new RecordingAttacks(1.5);
         var pursuit = new PursuitCoordinator<TestFact>(perception.Service, movement,
-            new ActorNavigationCoordinator(spatial.Service, movement.Session), attacks);
-        WorldPoint away = PursuitFlee.Destination(actor.Position, new(0, 1, 1), 12f, 0);
+            Steps(spatial, movement, actors), attacks);
+        WorldPoint away = WorldPoint.From(Fleeing.Refuge(actor.Position.ToVector(), new(0, 1, 1), 12f, 0));
 
         // The target stands within reach; a flee still runs, and for a target out of sight it neither searches nor idles.
         var evidence = pursuit.Update(actor, new PursuitMemoryComponent(), new(1, new(0, 1, 1)), new(64, -1, 2, 8), new(0, 8), 1, 1, .1f, new(),
@@ -204,14 +210,15 @@ public sealed class PursuitTests
         Assert.Equal(PursuitState.Flee, evidence.Current);
         Assert.False(evidence.AttackEligible);
         Assert.Empty(attacks.Attacks);
-        // Ground navigation keeps the actor's own height, as every other ground goal does.
+        // Over no floor a walker's goal is at its own height.
         Assert.Equal(new Vector3(0, 1, -12), spatial.NavigationRequests.Single().Target);
     }
 
     /// <summary>
     /// A hovering flyer (#11348) chases a goal its hover height above the floor under its target, whether the target's
     /// position is its feet or its body's middle (the player's), backs off at that height, and climbs to it in place while
-    /// it waits or strikes from the floor; at its height it strikes without moving.
+    /// it waits or strikes from the floor; at its height it strikes without moving. Each step here is long enough to end
+    /// where it leads.
     /// </summary>
     [Fact]
     public void A_hovering_flyer_pursues_and_strikes_at_its_height_above_the_target()
@@ -225,57 +232,107 @@ public sealed class PursuitTests
         using SpatialMovementSystem movement = new(spatial.Service, ContentDouble.Create().Service,
             new SpatialContentArtifact("spatial/test", new ContentSha256(1, 2, 3, 4), 1), new SpatialTuning(.5, 8, 8, 1));
         var attacks = new RecordingAttacks(1.5);
-        var pursuit = new PursuitCoordinator<TestFact>(perception.Service, movement,
-            new ActorNavigationCoordinator(spatial.Service, movement.Session), attacks);
+        var pursuit = new PursuitCoordinator<TestFact>(perception.Service, movement, Steps(spatial, movement, actors), attacks);
+        PursuitTuning tuning = new(64, 0, 200, 8);
         var flyer = new PursuitPolicy(ActorNavigationMode.Flying, CanRetreat: true, RetreatDistance: 2f) { HoverHeight = 1.2f, BlockedFailures = 100 };
-        PursuitEvidence Update(WorldPoint target, double distance, PursuitPolicy policy)
+        PursuitState Update(WorldPoint target, double distance, PursuitPolicy policy, float from = 0f)
         {
+            actor.ApplyPose(new(new(0, from, 0), 0));
             perception.Pairs = new PerceptionPair[] { new(42, 1, distance, 1, PerceptionPairKind.Visible, distance) };
-            return pursuit.Update(actor, new PursuitMemoryComponent(), new(1, target), new(64, 0, 2, 8), new(0, 8), 1, 1, .1f, new(), policy);
+            return pursuit.Update(actor, new PursuitMemoryComponent(), new(1, target), tuning, new(0, 8), 1, 1, .1f, new(), policy).Current;
         }
+        void Stands(float x, float y, float z) => Assert.True(Vector3.Distance(new(x, y, z), actor.Position.ToVector()) < 1e-4f, $"It is at {actor.Position}, not {x}, {y}, {z}.");
 
-        Assert.Equal(PursuitState.Chase, Update(new(0, 0, 8), 8, flyer).Current);
-        Assert.Equal(new Vector3(0, 1.2f, 8), spatial.NavigationRequests.Last().Target);
-        Assert.Equal(PursuitState.Chase, Update(new(0, .9f, 8), 8, flyer).Current);
-        Assert.Equal(new Vector3(0, 1.2f, 8), spatial.NavigationRequests.Last().Target);
-        Assert.Equal(PursuitState.Idle, Update(new(0, 0, 8), 8, flyer with { Maneuver = PursuitState.Idle }).Current);
-        Assert.Equal(new Vector3(0, 1.2f, 0), spatial.NavigationRequests.Last().Target);
-        Assert.Equal(PursuitState.Retreat, Update(new(0, 0, 8), 8, flyer with { Maneuver = PursuitState.Retreat }).Current);
-        Assert.Equal(new Vector3(0, 1.2f, -2), spatial.NavigationRequests.Last().Target);
+        Assert.Equal(PursuitState.Chase, Update(new(0, 0, 8), 8, flyer));
+        Stands(0, 1.2f, 8);
+        Assert.Equal(PursuitState.Chase, Update(new(0, .9f, 8), 8, flyer));
+        Stands(0, 1.2f, 8);
+        Assert.Equal(PursuitState.Idle, Update(new(0, 0, 8), 8, flyer with { Maneuver = PursuitState.Idle }));
+        Stands(0, 1.2f, 0);
+        Assert.Equal(PursuitState.Retreat, Update(new(0, 0, 8), 8, flyer with { Maneuver = PursuitState.Retreat }));
+        Stands(0, 1.2f, -2);
+        Assert.Equal(MathF.PI, MathF.Abs(actor.HeadingYawRadians), 3); // It backs off facing its target.
 
-        Assert.Equal(PursuitState.Attack, Update(new(0, 0, 1), 1, flyer).Current);
-        Assert.Equal(new Vector3(0, 1.2f, 0), spatial.NavigationRequests.Last().Target);
-        actor.ApplyPose(new(new(0, 1.2f, 0), 0));
-        int asked = spatial.NavigationRequests.Count;
-        Assert.Equal(PursuitState.Attack, Update(new(0, 0, 1), 1, flyer).Current);
-        Assert.Equal(asked, spatial.NavigationRequests.Count);
+        Assert.Equal(PursuitState.Attack, Update(new(0, 0, 1), 1, flyer));
+        Stands(0, 1.2f, 0);
+        int moved = spatial.BodySteps;
+        Assert.Equal(PursuitState.Attack, Update(new(0, 0, 1), 1, flyer, from: 1.2f));
+        Assert.Equal(moved, spatial.BodySteps);
         Assert.Equal(2, attacks.Attacks.Count);
 
         // Perched (#11353), it waits on its floor; striking, it still climbs to its hover.
-        actor.ApplyPose(new(new(0, 1.2f, 0), 0));
-        Assert.Equal(PursuitState.Idle, Update(new(0, 0, 8), 8, flyer with { Maneuver = PursuitState.Idle, Perched = true }).Current);
-        Assert.Equal(new Vector3(0, 0, 0), spatial.NavigationRequests.Last().Target);
-        actor.ApplyPose(new(new(0, 0, 0), 0));
-        Assert.Equal(PursuitState.Attack, Update(new(0, 0, 1), 1, flyer with { Perched = true }).Current);
-        Assert.Equal(new Vector3(0, 1.2f, 0), spatial.NavigationRequests.Last().Target);
+        Assert.Equal(PursuitState.Idle, Update(new(0, 0, 8), 8, flyer with { Maneuver = PursuitState.Idle, Perched = true }, from: 1.2f));
+        Stands(0, 0, 0);
+        Assert.Equal(PursuitState.Attack, Update(new(0, 0, 1), 1, flyer with { Perched = true }));
+        Stands(0, 1.2f, 0);
 
         // With no one to pursue it still holds its height, or rests on its floor perched.
         actor.ApplyPose(new(new(0, 0, 0), 0));
-        int before = spatial.NavigationRequests.Count;
-        pursuit.Hold(actor, new(64, 0, 2, 8), flyer, .1f);
-        Assert.Equal(new Vector3(0, 1.2f, 0), spatial.NavigationRequests.Last().Target);
-        Assert.Null(pursuit.Hold(actor, new(64, 0, 2, 8), flyer with { Perched = true }, .1f));
+        moved = spatial.BodySteps;
+        Assert.NotNull(pursuit.Hold(actor, tuning, flyer, .1f));
+        Stands(0, 1.2f, 0);
+        actor.ApplyPose(new(new(0, 0, 0), 0));
+        Assert.Null(pursuit.Hold(actor, tuning, flyer with { Perched = true }, .1f));
         // Landed just short of its floor, as flight leaves it, it stands on the floor itself.
         actor.ApplyPose(new(new(0, .09f, 0), 0));
-        Assert.Null(pursuit.Hold(actor, new(64, 0, 2, 8), flyer with { Perched = true }, .1f));
+        Assert.Null(pursuit.Hold(actor, tuning, flyer with { Perched = true }, .1f));
         Assert.Equal(0f, actor.Position.Y);
-        Assert.Null(pursuit.Hold(actor, new(64, 0, 2, 8), new PursuitPolicy(ActorNavigationMode.Ground), .1f));
-        Assert.Equal(before + 1, spatial.NavigationRequests.Count);
+        Assert.Null(pursuit.Hold(actor, tuning, new PursuitPolicy(ActorNavigationMode.Ground), .1f));
+        Assert.Equal(moved + 1, spatial.BodySteps);
 
-        // A flyer with no hover height still flies at its target's own height.
-        Assert.Equal(PursuitState.Chase, Update(new(0, .9f, 8), 8, flyer with { HoverHeight = 0f }).Current);
-        Assert.Equal(new Vector3(0, .9f, 8), spatial.NavigationRequests.Last().Target);
+        // A flyer with no hover height still flies at its target's own height, over a floor or over none, and backs off at its own.
+        PursuitPolicy ghost = flyer with { HoverHeight = 0f };
+        foreach (float? floor in new float?[] { 0f, null })
+        {
+            spatial.Floor = floor;
+            Assert.Equal(PursuitState.Chase, Update(new(0, .9f, 8), 8, ghost));
+            Stands(0, .9f, 8);
+            Assert.Equal(PursuitState.Retreat, Update(new(0, .9f, 8), 8, ghost with { Maneuver = PursuitState.Retreat }, from: 2.5f));
+            Stands(0, 2.5f, -2);
+        }
+        Assert.Empty(spatial.NavigationRequests);
         Assert.Throws<ArgumentOutOfRangeException>(() => (flyer with { HoverHeight = -1f }).Validate());
+    }
+
+    [Fact]
+    public void A_blow_goes_the_way_the_attacker_faced_as_it_came_within_reach()
+    {
+        using ActorsState actors = new();
+        actors.CreatePlayer(1, new("player"), Stats(), "health");
+        var actor = actors.CreateActor(42, new("enemy"), Stats(), new(new(0, 0, 0), .5f), "health");
+        var perception = PerceptionDouble.Create();
+        perception.Pairs = new PerceptionPair[] { new(42, 1, 1, 1, PerceptionPairKind.Visible, 1) };
+        var spatial = SpatialDouble.Create();
+        using SpatialMovementSystem movement = new(spatial.Service, ContentDouble.Create().Service,
+            new SpatialContentArtifact("spatial/test", new ContentSha256(1, 2, 3, 4), 1), new SpatialTuning(.5, 8, 8, 1));
+        var pursuit = new PursuitCoordinator<TestFact>(perception.Service, movement, Steps(spatial, movement, actors), new RecordingAttacks(1.5));
+
+        // The target steps aside, still in reach: the attacker doesn't turn after it.
+        foreach (WorldPoint at in new WorldPoint[] { new(0, 0, -1), new(1, 0, 0) })
+            Assert.Equal(PursuitState.Attack, pursuit.Update(actor, actor.Actor.Has<PursuitMemoryComponent>() ? actor.Pursuit : new(), new(1, at), new(64, -1, 2, 8), new(0, 8),
+                1, 1, .1f, new(), new PursuitPolicy(ActorNavigationMode.Ground)).Current);
+        Assert.Equal(new ActorPose(new(0, 0, 0), .5f), actor.Pose);
+    }
+
+    [Fact]
+    public void Where_a_target_was_last_seen_moves_with_the_worlds_origin_and_is_forgotten_with_it()
+    {
+        using ActorsState actors = new();
+        actors.CreatePlayer(1, new("player"), Stats(), "health");
+        var actor = actors.CreateActor(42, new("enemy"), Stats(), new(new(0, 0, 0), 0), "health");
+        var perception = PerceptionDouble.Create();
+        perception.Pairs = new PerceptionPair[] { new(42, 1, 10, 1, PerceptionPairKind.Visible, 1) };
+        var spatial = SpatialDouble.Create();
+        using SpatialMovementSystem movement = new(spatial.Service, ContentDouble.Create().Service,
+            new SpatialContentArtifact("spatial/test", new ContentSha256(1, 2, 3, 4), 1), new SpatialTuning(.5, 8, 8, 1));
+        var pursuit = new PursuitCoordinator<TestFact>(perception.Service, movement, Steps(spatial, movement, actors), new RecordingAttacks(1.5));
+        PursuitMemoryComponent memory = new();
+        pursuit.Update(actor, memory, new(1, new(5, 0, 0)), new(64, -1, 2, 8), new(0, 8), 1, 1, .1f, new(), new PursuitPolicy(ActorNavigationMode.Ground));
+        memory.MoveOrigin(new(-128, 0, 64));
+        Assert.Equal(new WorldPoint(-123, 0, 64), memory.LastKnownPosition);
+        memory.ForgetTarget();
+        memory.MoveOrigin(new(-128, 0, 64));
+        Assert.Null(memory.LastKnownPosition);
     }
 
     [Fact]
@@ -285,33 +342,12 @@ public sealed class PursuitTests
         new PursuitPolicy(ActorNavigationMode.Ground) { Maneuver = PursuitState.Flee, Destination = new(1, 0, 1) }.Validate();
     }
 
-    [Fact]
-    public void Flee_destinations_run_straight_away_then_turn_further_aside_each_attempt()
-    {
-        WorldPoint from = new(0, 2, 0), threat = new(0, 0, 4);
-        Vector3[] seen = Enumerable.Range(0, PursuitFlee.Directions)
-            .Select(attempt => PursuitFlee.Destination(from, threat, 10f, attempt).ToVector()).ToArray();
+    /// <summary>What takes the actors' steps over the double, on its one grid.</summary>
+    private static ActorSteps Steps(SpatialDouble spatial, SpatialMovementSystem movement, ActorsState actors) => Steps(spatial.Service, movement, actors, 1);
 
-        Assert.Equal(7, seen.Length);
-        AssertNear(new(0, 2, -10), seen[0]);
-        // Each pair turns the same angle either side of straight away, at the same distance, and keeps the height.
-        foreach ((int left, int right, float degrees) in new[] { (1, 2, 45f), (3, 4, 90f), (5, 6, 135f) })
-        {
-            float expected = MathF.Cos(degrees * MathF.PI / 180f);
-            foreach (Vector3 point in new[] { seen[left], seen[right] })
-            {
-                Assert.Equal(10f, Vector3.Distance(from.ToVector(), point), 3);
-                Assert.Equal(2f, point.Y);
-                Assert.Equal(expected, Vector3.Dot(Vector3.Normalize(point - from.ToVector()), -Vector3.UnitZ), 3);
-            }
-            Assert.Equal(-seen[left].X, seen[right].X, 3);
-        }
-        Assert.Throws<ArgumentOutOfRangeException>(() => PursuitFlee.Destination(from, threat, 10f, PursuitFlee.Directions));
-        // Standing on the threat still gives a direction, the same one every time.
-        Assert.Equal(PursuitFlee.Destination(from, from, 3f, 0), PursuitFlee.Destination(from, from, 3f, 0));
-
-        static void AssertNear(Vector3 expected, Vector3 actual) => Assert.True(Vector3.Distance(expected, actual) < 1e-3f, $"{actual} is not {expected}");
-    }
+    private static ActorSteps Steps(ISpatialService spatial, SpatialMovementSystem movement, ActorsState actors, ulong grid) => new(
+        new Wayfinder(new WalkGround(new Barriers(spatial, movement.Session)), new WalkRules()), new ActorCrowd(() => actors.All, _ => new BodySize(.3f, 1.8f)),
+        new ActorMotor(spatial, movement.Session, movement.CurrentController, _ => CharacterStepEnvironment.Empty), () => [grid]);
 
     private static StatsComponent Stats()
     {
@@ -375,6 +411,8 @@ public sealed class PursuitTests
     {
         internal ISpatialService Service { get; private set; } = null!;
         internal List<NavigationStepRequest> NavigationRequests { get; } = [];
+        /// <summary>How many steps bodies have taken under the character controller.</summary>
+        internal int BodySteps { get; private set; }
         /// <summary>The height of a floor under every point, or null for none anywhere.</summary>
         internal float? Floor { get; set; }
         internal static SpatialDouble Create()
@@ -390,7 +428,8 @@ public sealed class PursuitTests
             nameof(ISpatialService.ValidateCharacterControllerConfig) => null,
             nameof(ISpatialService.CreateSession) => new SpatialSession(new SpatialSessionHandle(1), static () => { }),
             nameof(ISpatialService.ReplaceContentArtifact) => new SpatialContentArtifactReplaceReceipt(),
-            nameof(ISpatialService.EvaluateNavigationStep) => Evaluate((NavigationStepRequest)arguments![0]!),
+            nameof(ISpatialService.EvaluateNavigationWaypoint) => Evaluate((NavigationStepRequest)arguments![0]!),
+            nameof(ISpatialService.ProposeCharacterStep) => Move((CharacterStepRequest)arguments![0]!),
             // No floor anywhere unless one is set: a ground goal keeps the walker's height.
             nameof(ISpatialService.CastRay) => Floor is float floor ? FloorHit((SpatialRaycastRequest)arguments![0]!, floor) : default(SpatialHit),
             _ => throw new NotSupportedException(method?.Name),
@@ -399,10 +438,20 @@ public sealed class PursuitTests
         private static SpatialHit FloorHit(SpatialRaycastRequest request, float floor) => new(true, SpatialHitKind.StaticMesh, 0, 1, 1, 0, 0, 0,
             default, request.Origin with { Y = floor }, Vector3.UnitY, request.Origin.Y - floor, 0d, 0d, false, true);
 
-        private NavigationStepResult Evaluate(NavigationStepRequest request)
+        private NavigationWaypointReadout Evaluate(NavigationStepRequest request)
         {
             NavigationRequests.Add(request);
             return default;
+        }
+
+        /// <summary>A body that nothing stands in the way of goes as far as it was told, up or down as well.</summary>
+        private CharacterStepReceipt Move(CharacterStepRequest request)
+        {
+            BodySteps++;
+            CharacterControllerCommand command = request.Command;
+            Vector3 way = new Vector3(MathF.Sin(command.HeadingYawRadians), 0f, -MathF.Cos(command.HeadingYawRadians)) * command.PlanarIntent.Y
+                + Vector3.UnitY * command.Movement.VerticalIntent, gone = way * command.Movement.Speed * command.StepSeconds;
+            return default(CharacterStepReceipt) with { Transform = new(request.Position + gone, Quaternion.Identity, Vector3.One), Displacement = gone, Motion = request.Motion };
         }
     }
 }
