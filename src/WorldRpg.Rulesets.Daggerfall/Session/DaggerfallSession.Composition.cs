@@ -756,7 +756,7 @@ internal sealed partial class DaggerfallSession
                 inventorySuppressed: () => State.RacialOverrides.Current?.SuppressInventory == true,
                 calendar: () => _time.Calendar,
                 provider: () => _sites.BankProvider,
-                open: provider => _sites.BankProvider = provider);
+                hold: provider => _sites.BankProvider = provider);
             MerchantTrade = new DaggerfallMerchantTrade(State.Merchants, _site,
                 currentNpc: revision => _dialogue?.CurrentNpc(revision),
                 building: CurrentInteriorBuilding,
@@ -1020,7 +1020,8 @@ internal sealed partial class DaggerfallSession
                 levelUpOpen: () => State.LevelUps.Pending is not null,
                 bankOpen: () => Banking.ActiveRegion is not null, dispelOpen: () => DispelChoice.Pending is not null, identifyOpen: () => IdentifyChoice.Open, teleportOpen: () => TeleportChoice.Pending is not null, createItemOpen: () => CreateItemChoice.Pending is not null, legalOpen: () => Law.ModalOpen,
                 tutorialOpen: () => _tutorial.Shown, expeditionOpen: () => Expedition.Open, worldMapOpen: () => _travelPanel?.WorldMapOpen == true,
-                noticeBoardOpen: () => NoticeBoardPanel.IsOpen);
+                noticeBoardOpen: () => NoticeBoardPanel.IsOpen,
+                closeBank: () => Banking.Close());
             itemInstances.StackChanged += State.Quests.ObserveStackChange;
             itemInstances.Transferred += questItemExits.Moved;
             // Only a held bundle lives as long as its item is worn and whole. A used or striking item's

@@ -16,7 +16,7 @@ internal enum DaggerfallInteractionScreen
     CharacterCreation,
     /// <summary>A pending level-up allocation on the character sheet.</summary>
     LevelUp,
-    /// <summary>A banking service opened at a live provider.</summary>
+    /// <summary>A banking service opened at a live provider. Its page is in the game menu and closes with it.</summary>
     Bank,
     Dispel,
     Teleport,
@@ -56,7 +56,8 @@ internal sealed class DaggerfallOpenInteractions(
     Func<bool> dialogueOpen,
     Func<bool> characterCreationOpen,
     Func<bool> levelUpOpen,
-    Func<bool> bankOpen, Func<bool>? dispelOpen = null, Func<bool>? identifyOpen = null, Func<bool>? teleportOpen = null, Func<bool>? createItemOpen = null, Func<bool>? legalOpen = null, Func<bool>? tutorialOpen = null, Func<bool>? expeditionOpen = null, Func<bool>? worldMapOpen = null, Func<bool>? noticeBoardOpen = null)
+    Func<bool> bankOpen, Func<bool>? dispelOpen = null, Func<bool>? identifyOpen = null, Func<bool>? teleportOpen = null, Func<bool>? createItemOpen = null, Func<bool>? legalOpen = null, Func<bool>? tutorialOpen = null, Func<bool>? expeditionOpen = null, Func<bool>? worldMapOpen = null, Func<bool>? noticeBoardOpen = null,
+    Action? closeBank = null)
 {
     /// <summary>Admitted world seconds a panel request stands before the DOM is assumed not to need it.</summary>
     private const double PanelRequestLifetimeSeconds = 1d;
@@ -75,11 +76,13 @@ internal sealed class DaggerfallOpenInteractions(
     /// <summary>
     /// Records what the DOM reported about its game menu. The menu opening is also the DOM acting on
     /// a pad's panel request, so a standing request is spent: it cannot age while the world is held.
+    /// The menu closing, however it was closed, closes the bank, whose page it held.
     /// </summary>
     internal void SetMenuOpen(bool open)
     {
         _menuOpen = open;
         if (open) _panelRequest = null;
+        else closeBank?.Invoke();
     }
 
     /// <summary>Whether one screen is open now.</summary>

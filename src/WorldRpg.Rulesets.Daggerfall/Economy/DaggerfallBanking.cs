@@ -9,12 +9,12 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// The bank counter: opening the bank for a live provider, whether the person the player talks to offers it, the
 /// region the open bank serves, loans issued and repaid there, and the loans' daily reminders and defaults. The
 /// regional accounts and letters of credit are the bank state's; the open provider is held where the player stands
-/// (the site crossing clears it), read and set through <paramref name="provider"/> and <paramref name="open"/>.
+/// (the site crossing clears it), read and set through <paramref name="provider"/> and <paramref name="hold"/>.
 /// </summary>
 /// <param name="regionName">The region's name, for a loan's reminder or default.</param>
 /// <param name="inventorySuppressed">Whether a racial override keeps the player from the inventory, and so from the bank.</param>
 /// <param name="provider">The bank provider the player opened, while the site holds it.</param>
-/// <param name="open">Holds an opened bank provider where the player stands.</param>
+/// <param name="hold">Holds the opened bank provider where the player stands, or none.</param>
 internal sealed class DaggerfallBanking(
     DaggerfallRegionalBankState bank,
     DaggerfallCurrencyService currency,
@@ -27,7 +27,7 @@ internal sealed class DaggerfallBanking(
     Func<bool> inventorySuppressed,
     Func<DaggerfallCalendar> calendar,
     Func<DaggerfallServiceProvider?> provider,
-    Action<DaggerfallServiceProvider> open)
+    Action<DaggerfallServiceProvider?> hold)
 {
     private const string Service = "banking";
     internal const string Unavailable = "A bank service is not available here.";
@@ -41,9 +41,12 @@ internal sealed class DaggerfallBanking(
             || !string.Equals(requested.Service, Service, StringComparison.Ordinal)
             || services.ProviderAvailable(requested) != DaggerfallServiceDenial.None)
             return false;
-        open(requested);
+        hold(requested);
         return true;
     }
+
+    /// <summary>Closes the bank: the player has left its page.</summary>
+    internal void Close() => hold(null);
 
     /// <summary>Opens banking with the person the player talks to.</summary>
     internal bool TryOpenWith(DaggerfallNpc? npc) => npc is not null && TryOpen(new DaggerfallServiceProvider(npc.DurableId, npc.Site, Service));

@@ -164,7 +164,7 @@ internal sealed class DaggerfallSiteCrossing : IDaggerfallExteriorSite
     /// <summary>Inactive sites' detached actor, door, effect and motion state, by profile.</summary>
     internal IReadOnlyDictionary<DaggerfallWorldProfileKey, DaggerfallSiteRuntimeDelta> Deltas => _deltas;
 
-    /// <summary>The live banking provider the player opened at this site; any site change closes it.</summary>
+    /// <summary>The live banking provider the player opened at this site; leaving the bank's page or the site closes it.</summary>
     internal DaggerfallServiceProvider? BankProvider { get; set; }
 
     internal DaggerfallSiteProfiles RequireProfiles() =>

@@ -51,6 +51,21 @@ public sealed class DaggerfallOpenInteractionsTests
     }
 
     [Fact]
+    public void Closing_the_game_menu_closes_the_bank_whose_page_it_held()
+    {
+        bool bank = true;
+        DaggerfallOpenInteractions open = new(() => null, () => "loot", () => false, () => false, () => false, () => false, () => bank,
+            closeBank: () => bank = false);
+
+        open.SetMenuOpen(true);
+        Assert.True(open.IsOpen(DaggerfallInteractionScreen.Bank));
+
+        open.SetMenuOpen(false);
+        Assert.False(open.IsOpen(DaggerfallInteractionScreen.Bank));
+        Assert.Equal(ProductMode.Playing, open.ModeRequest(ProductMode.Modal, playerDefeated: false));
+    }
+
+    [Fact]
     public void A_suppressed_inventory_refuses_its_panel_and_leaves_other_requests_alone()
     {
         DaggerfallOpenInteractions open = new(() => null, () => "loot", () => false, () => false, () => false, () => false, () => false);

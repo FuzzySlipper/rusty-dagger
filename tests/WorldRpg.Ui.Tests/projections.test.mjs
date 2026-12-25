@@ -619,6 +619,37 @@ test('the quick-load key in play asks over the game menu, which holds the world,
   } finally { f.dispose(); }
 });
 
+// The ruleset closes the bank on this report, so every way out of its page has to end in one.
+for (const [way, leave] of Object.entries({
+  'Escape': f => f.pressEscape(),
+  'the inventory key': () => {
+    document.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyI', key: 'i', bubbles: true, cancelable: true }));
+    document.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyI', key: 'i', bubbles: true, cancelable: true }));
+  },
+  "the controller's Back, twice": f => { f.pad('button-1'); f.pad('button-1'); },
+  'Back to menu and Return to game': f => {
+    f.root.querySelector('.dagger-menu [data-action="back"]').click();
+    f.root.querySelector('.dagger-menu [data-action="resume"]').click();
+  },
+  'another panel and Escape': (f, bank) => { f.publish({ ...bank, panelRequest: { panel: 'character', revision: '2' } }); f.pressEscape(); },
+})) test(`leaving the bank's page by ${way} reports the menu closed`, () => {
+  const f = fixture();
+  try {
+    const bank = {
+      mode: 'modal',
+      controls: { diagnostic: '', bindings: [{ id: 'inventory', category: 'interface', label: 'Inventory', keys: ['KeyI'], fixed: false, buttons: [8] }] },
+      inventory: { gridCapacity: 80, revision: '11:1', message: '', equipmentChange: null, slots: [], items: [], categories: [],
+        bank: { currentRegion: 17, currentRegionName: 'Daggerfall', currentBalance: '500', maximumNewLoan: '1000', loan: null, accounts: [], actions: [] } },
+    };
+    f.publish({ ...bank, panelRequest: { panel: 'inventory', revision: '1' } });
+    f.root.querySelector('[data-inventory-tab="bank"]').click();
+    assert.equal(f.root.querySelector('.dagger-bank').hidden, false);
+    leave(f, bank);
+    assert.equal(f.root.querySelector('.dagger-menu').open, false);
+    assert.deepEqual(f.actions.filter(action => action.action === 'menu'), [{ action: 'menu', open: true }, { action: 'menu', open: false }]);
+  } finally { f.dispose(); }
+});
+
 test('quick save and quick load send the product actions over the Host quick-save slot', () => {
   const f = fixture();
   try {

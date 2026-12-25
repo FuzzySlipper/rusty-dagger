@@ -68,6 +68,38 @@ public sealed class SourceBackedGuildBankSessionTests
         Assert.Equal(carriedBeforePurchase - carriedDebit, restored.State.Currency.Read().Gold);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Leaving_the_banks_page_closes_the_bank_and_play_goes_on(bool pageReplaced)
+    {
+        using SourceBackedGuildBankSessionFixture fixture = SourceBackedGuildBankSessionFixture.Create();
+        using DaggerfallSession session = fixture.Start(fixture.BankProfile);
+        DaggerfallNpc teller = SourceNpc(session, faction: 510, service: "banking");
+        for (ulong step = 1; step <= 11; step += 10)
+        {
+            OpenSourceNpc(session, teller);
+            Submit(session, step, new { action = "bank-open", revision = session.ActivationPanel.View.Dialogue!.Revision });
+            Submit(session, step + 1, new { action = "menu", open = true });
+            session.ApplyProductMode(ProductMode.Modal);
+            AddGold(session, 100);
+            Submit(session, step + 2, new { action = "currency-deposit-gold", amount = 100 });
+            Assert.True(session.EconomyPanels.ReadPropertyPresentation().BankAvailable);
+            Assert.Null(session.PendingModeRequest);
+
+            if (pageReplaced) session.PublishInitial();
+            else Submit(session, step + 3, new { action = "menu", open = false });
+            Assert.Equal(ProductMode.Playing, session.PendingModeRequest);
+            session.ApplyProductMode(ProductMode.Playing);
+            Assert.False(session.EconomyPanels.ReadPropertyPresentation().BankAvailable);
+            // The teller serves again when asked again; the page alone does not bring the bank back.
+            Submit(session, step + 4, new { action = "menu", open = true });
+            Assert.False(session.EconomyPanels.ReadPropertyPresentation().BankAvailable);
+            Submit(session, step + 5, new { action = "menu", open = false });
+        }
+        Assert.Equal(200UL, session.State.Bank.BalanceForRegion(fixture.BankProfile.Site!.Value.Region));
+    }
+
     [Fact]
     public void Source_knightly_order_providers_grant_rank_armor_once_and_persist_the_claim()
     {
