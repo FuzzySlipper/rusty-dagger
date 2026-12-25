@@ -1,3 +1,5 @@
+using RustyWorlds.Between;
+using RustyWorlds.Walking;
 using WorldRpg.Kit.Combat;
 using WorldRpg.Kit.Targeting;
 using Rusty.Engine;
@@ -490,15 +492,28 @@ internal sealed partial class DaggerfallSession
             _condition.Stamina.Refresh(actors.Player.Stats);
             _touch = new DaggerfallContactTouch(new(_contact, _spatial, () => _sites?.Exterior.CharacterEnvironment(assembled.PlayerControl.Motion)), _tuning.Contact);
             WildNavigation = new DaggerfallWildNavigation(engine.Spatial, _spatial, tuning.WildNavigation);
-            IndoorNavigation = new DaggerfallIndoorNavigation(engine.Spatial, _spatial, tuning.IndoorNavigation, new DaggerfallWalkDoors(() => _sites.Projection.Doors));
+            ShutDoors shut = new(new DaggerfallWalkDoors(() => _sites.Projection.Doors));
+            IndoorNavigation = new DaggerfallIndoorNavigation(engine.Spatial, _spatial, tuning.IndoorNavigation, shut);
+            IReadOnlyList<ulong> Grids() => IndoorNavigation.Grids(WildNavigation.Grids(_sites.Projection.Inputs.Geometry.NavigationGridId));
             ActorNavigationCoordinator navigation = new(engine.Spatial, _spatial.Session, actors.Store, _spatial.CurrentController,
                 actor => _exterior.CharacterEnvironment(actor.Actor.Store.Get(actor.Actor.Entity, EngineComponentTypes.CharacterMotion)),
-                () => IndoorNavigation.Grids(WildNavigation.Grids(_sites.Projection.Inputs.Geometry.NavigationGridId)), WildNavigation.WalkerOffEveryGrid,
+                Grids, WildNavigation.WalkerOffEveryGrid,
                 actor => BodyCapsule(authored.GetValueOrDefault(actor.DurableId)),                     // Actors: a small body walks in its own capsule
                 () => actors.All,                                                                      // Actors: walkers keep their bodies apart
                 actor => BodyRadius(authored.GetValueOrDefault(actor.DurableId)));                     // Actors: as wide as each authored body
             Navigation = navigation;
-            _reactions = new ActorReactions(navigation);
+            _reactions = new ActorReactions(navigation.Motor);
+            ActorCrowd crowd = new(() => actors.All, actor => WalkBody(authored.GetValueOrDefault(actor.DurableId)));
+            WalkGround walkGround = new(new Barriers(engine.Spatial, _spatial.Session, shut));
+            Steps = new ActorSteps(new Wayfinder(walkGround, new WalkRules
+            {
+                KeepApart = new BodiesApart(crowd, new()),                                            // Actors: walkers keep their bodies apart
+                // One off its grid, or after someone who is, makes for the nearest ground on its own side of every wall. It
+                // walks there: nobody is ever set down.
+                Footing = new Footing(walkGround, [WildNavigation.Grid, IndoorNavigation.Grid], new(Rings: 6, Level: 1F), within: 0F, againAfter: 0),
+                // One nothing joins to its goal asks again after 8 steps, then 16, up to about a second.
+                Backoff = new(First: 8, Most: 64),
+            }), crowd, navigation.Motor, Grids, WildNavigation.WalkerOffEveryGrid);
             Traps = new DaggerfallTraps(_tuning.Hazards, actors, _reactions, () => assembled.PlayerControl.Position,
                 () => _sites.Projection.Inputs.DungeonActions, point => _sites.Interiors.ActionTriggers.ContactActionsAt(point),
                 () => actors.Player.Progression.Level, _combatResolution, _random, damage => AppendDamage(damage, DaggerfallDamageCause.Hazard, 0));
@@ -548,6 +563,7 @@ internal sealed partial class DaggerfallSession
                 engine.Perception,
                 _spatial,
                 navigation,
+                Steps,
                 actors,
                 kit.Attacks,
                 tuning.EnemyBehavior,
@@ -568,7 +584,7 @@ internal sealed partial class DaggerfallSession
                 openBlockedDoor: actor => _doors.TryOpenForEnemy(actor.Position), questRestrained: id => QuestFoes.Restrained(id), attackAtDistance: _combat.EnemyAttackAtDistance,
                 gameMinute: () => _time.Calendar.MinuteNumber, sight: sight, perches: perches, occluders: () => _doors.ShutOccluders(),
                 bodyRadius: id => BodyRadius(authored.GetValueOrDefault(id)),                      // Actors: each melee body's room in the circle
-                drift: new DaggerfallSpectreDrift(navigation, tuning.SpectreDrift, id => authored.TryGetValue(id, out DaggerfallActorDefinition? drifter)
+                drift: new DaggerfallSpectreDrift(Steps, tuning.SpectreDrift, id => authored.TryGetValue(id, out DaggerfallActorDefinition? drifter)
                     && drifter.Capabilities.Movement == ActorMovementMedium.Spectral && drifter.DefaultHarm == ActorHarmPolicyKind.Protected));
             HashSet<ulong> authoredEntityIds = DaggerfallActorFactory.AdmittedAuthoredEntityIds(inputs, playerDefinition.Loadout);
             if (restore is null)
@@ -2280,6 +2296,17 @@ internal sealed partial class DaggerfallSession
     /// <summary>How far an actor's body reaches about its feet across the floor: its authored body's, else the shared capsule's.</summary>
     private float BodyRadius(DaggerfallActorDefinition? actor) => actor?.Capabilities.Body is { } body
         ? MathF.Min(body.HalfWidth, body.HalfDepth) : _spatial.CurrentController.Shape.Radius;
+
+    /// <summary>
+    /// An actor's body as Rusty Worlds' walking knows it: others keep clear of all of the authored body, walls and doorways stop
+    /// the capsule it walks in, and it is as tall as that capsule, so a giant isn't stopped at every lintel.
+    /// </summary>
+    private BodySize WalkBody(DaggerfallActorDefinition? actor)
+    {
+        CharacterShapeConfig capsule = BodyCapsule(actor) ?? _spatial.CurrentController.Shape;
+        float radius = BodyRadius(actor);
+        return new(radius, capsule.StandingHeight) { WalksIn = capsule.Radius < radius ? capsule.Radius : null };
+    }
 
     private CharacterShapeConfig? BodyCapsule(DaggerfallActorDefinition? actor) =>
         DaggerfallActorCapsule.For(actor?.Capabilities.Body, _spatial.CurrentController.Shape);

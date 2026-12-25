@@ -12,7 +12,7 @@ public readonly record struct ActorThrowLanding(long ActorId, float Distance);
 /// The ruleset decides who reacts and how hard; while an actor is held here its own movement waits.
 /// A reaction lasts moments, so it isn't saved.
 /// </summary>
-public sealed class ActorReactions(ActorNavigationCoordinator navigation)
+public sealed class ActorReactions(ActorMotor motor)
 {
     private sealed class Reaction(Vector3 velocity, double seconds, float deceleration, ActorNavigationMode mode)
     {
@@ -52,7 +52,7 @@ public sealed class ActorReactions(ActorNavigationCoordinator navigation)
             reaction.Seconds -= seconds;
             if (reaction.Velocity != Vector3.Zero || Airborne(actor, reaction)) Carry(actor, reaction, seconds, landed);
             if (reaction.Seconds > 0d || reaction.Velocity != Vector3.Zero || Airborne(actor, reaction)) continue;
-            navigation.Settle(actor);
+            motor.Settle(actor);
             _active.Remove(id);
         }
     }
@@ -64,7 +64,7 @@ public sealed class ActorReactions(ActorNavigationCoordinator navigation)
     {
         float y = actor.Pose.Position.Y;
         reaction.PeakY = Math.Max(reaction.PeakY ?? y, y);
-        CharacterStepReceipt? step = navigation.Throw(actor, reaction.Velocity, reaction.Mode, seconds);
+        CharacterStepReceipt? step = motor.Throw(actor, reaction.Velocity, reaction.Mode, seconds);
         float speed = reaction.Velocity.Length();
         if (step is not { } accepted || accepted.Displacement.LengthSquared() < 1e-7f && accepted.BlockFlags != CharacterBlockFlags.None)
         {

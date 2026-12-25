@@ -1,0 +1,52 @@
+using System.Numerics;
+using Rusty.Engine;
+using RustyWorlds.Walking;
+using WorldRpg.Kit.Controls;
+
+namespace WorldRpg.Kit.Actors;
+
+/// <summary>
+/// Takes actors' steps. On foot Rusty Worlds' <see cref="Wayfinder"/> says where each one goes: along its grids, past shut
+/// doors and around the others. One it sends straight, off every grid, and one that flies, swims or walks on water, goes as
+/// a body that collides (<see cref="ActorMotor"/>).
+/// </summary>
+/// <param name="ways">What finds each step on foot.</param>
+/// <param name="crowd">The live actors, whom its rule for keeping apart reads too.</param>
+/// <param name="motor">What moves the bodies of those that go straight.</param>
+/// <param name="grids">The navigation grids a walker's step tries, in order.</param>
+/// <param name="offEveryGrid">Told where a walker stands when no grid has its feet.</param>
+public sealed class ActorSteps(Wayfinder ways, ActorCrowd crowd, ActorMotor motor, Func<IReadOnlyList<ulong>> grids, Action<Vector3>? offEveryGrid = null)
+{
+    /// <summary>How far above and below the way out of a closed cell its floor is looked for, in metres.</summary>
+    private const float FloorAbove = .5f, FloorBelow = 1f;
+
+    /// <summary>One step of an actor toward its goal.</summary>
+    /// <param name="simulationStep">The session's count of steps.</param>
+    public ActorStep Step(ActorState actor, ActorNavigationRequest request, ulong simulationStep)
+    {
+        ArgumentNullException.ThrowIfNull(actor);
+        request.Validate();
+        if (request.Mode != ActorNavigationMode.Ground) return motor.Step(actor, request);
+
+        foreach (ulong gone in crowd.Gather(simulationStep)) ways.Forget(gone);
+        Walker walker = crowd.Of(actor);
+        Vector3 goal = request.Target.ToVector();
+        WalkStep walk = ways.Step(walker, new WalkRequest(goal, request.MaximumStepUnits, request.StepSeconds, grids(), request.MaximumVisited, simulationStep));
+        if (walk.Kind == WalkKind.Straight)
+        {
+            offEveryGrid?.Invoke(walker.Feet);
+            return motor.Step(actor, request, walk.Feet);
+        }
+        Vector3 feet = walk.Feet;
+        // The way out runs straight for the goal, over or under the floor between where that lies higher or lower.
+        if (walk.Kind == WalkKind.WayOut) feet.Y = ways.Ground.FloorUnder(feet with { Y = walker.Feet.Y }, FloorAbove, FloorBelow) ?? walker.Feet.Y;
+        actor.ApplyPose(new ActorPose(WorldPoint.From(feet), walk.Yaw));
+        return new(walk.Route, goal, walk.Waypoint ?? feet, walk.Grid);
+    }
+
+    /// <summary>The world's origin has moved, and everyone with it. The grids have to have moved already.</summary>
+    public void MoveOrigin(Vector3 by) => ways.MoveOrigin(by);
+
+    /// <summary>Forgets every way found: the ground it was found on has gone.</summary>
+    public void ForgetPlaces() => ways.ForgetPlaces();
+}

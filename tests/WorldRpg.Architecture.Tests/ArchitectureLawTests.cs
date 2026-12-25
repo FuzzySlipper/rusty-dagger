@@ -12,11 +12,12 @@ public sealed class ArchitectureLawTests
     public void Project_references_follow_the_worldrpg_dependency_graph()
     {
         AssertProjectReferences("Daggerfall.Import", []);
-        AssertProjectReferences("WorldRpg.Kit", []);
         // Rusty Worlds comes as a package; the project is for a build against a local checkout of it, and never without one.
+        AssertProjectReferences("WorldRpg.Kit", ["RustyWorlds"]);
         AssertProjectReferences("WorldRpg.Rulesets.Daggerfall", ["RustyWorlds.Presentation", "WorldRpg.Kit", "WorldRpg.Politics"]);
-        Assert.Equal("'$(WorldsSource)' != ''", XDocument.Load(ProjectFile("WorldRpg.Rulesets.Daggerfall")).Descendants("ProjectReference")
-            .Single(reference => ((string?)reference.Attribute("Include"))!.Contains("RustyWorlds", StringComparison.Ordinal)).Attribute("Condition")?.Value);
+        foreach (string project in new[] { "WorldRpg.Kit", "WorldRpg.Rulesets.Daggerfall" })
+            Assert.Equal("'$(WorldsSource)' != ''", XDocument.Load(ProjectFile(project)).Descendants("ProjectReference")
+                .Single(reference => ((string?)reference.Attribute("Include"))!.Contains("RustyWorlds", StringComparison.Ordinal)).Attribute("Condition")?.Value);
         AssertProjectReferences("WorldRpg.Host", ["WorldRpg.Kit", "WorldRpg.Rulesets.Daggerfall"]);
 
         foreach (string project in ActiveRuntimeProjects()) AssertPackageReference(project, "Rusty.Engine");
@@ -35,6 +36,15 @@ public sealed class ArchitectureLawTests
             Assert.True(File.Exists(props), $"{folder} has no Directory.Build.props of its own and inherits the Engine pair requirement");
             Assert.Empty(XDocument.Load(props).Descendants("Import"));
         }
+    }
+
+    [Fact]
+    public void The_kit_uses_nothing_of_rusty_worlds_presentation()
+    {
+        // The package brings both of its libraries to whoever refers to it, so the compiler wouldn't say.
+        foreach (string file in Directory.GetFiles(Path.Combine(RepositoryRoot, "src", "WorldRpg.Kit"), "*.cs", SearchOption.AllDirectories)
+            .Where(file => !file.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj")))
+            Assert.DoesNotContain("RustyWorlds.Presentation", File.ReadAllText(file), StringComparison.Ordinal);
     }
 
     [Fact]

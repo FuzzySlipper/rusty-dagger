@@ -1959,6 +1959,7 @@ internal sealed partial class DaggerfallSession
         _encounters.RebasePending(_activeProfileKey.LogicalId, delta);                            // Actors
         Population.RebaseTransient(delta);                                                        // Actors
         WildNavigation.MoveOrigin(delta);                                                         // Exterior: the wild grid
+        Steps.MoveOrigin(delta);                                                                  // Actors: the ways found on it
         _enemyBehavior.RebaseDrift(delta);                                                        // Actors: the spectres' rings
         _dialogue?.Rebase(delta);                                                                 // Dialogue
         // Projected quest people keep their placement in the Engine Transform, which the origin
@@ -1969,6 +1970,7 @@ internal sealed partial class DaggerfallSession
     /// <summary>What entering a site resets and tells its owners.</summary>
     void IDaggerfallSiteTransitionHost.EnteredSite()
     {
+        Steps.ForgetPlaces();                                                                     // Actors: the ways found on the last site's grids
         Casting.ClearTransient();                                                                 // Magic
         _enemyMagic.Clear();                                                                      // Actors
         _enemyBehavior.ClearEnemyMagic();                                                         // Actors

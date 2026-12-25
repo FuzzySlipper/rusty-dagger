@@ -28,7 +28,7 @@ public sealed class DaggerfallHazardsTests
             Actors.CreatePlayer(DaggerfallActorIdentity.PlayerEntityId, new EntityTypeId("player"), TestSessions.HealthyMechanics(), "health", DaggerfallActorFactory.PlayerCapabilities);
             Actors.CreateActor(Thrown, new EntityTypeId("test"), TestSessions.HealthyMechanics(), new ActorPose(WorldPoint.From(body), 0f), "health", DaggerfallActorFactory.NonPlayerCapabilities);
             _ = CombatCollaborators.Targeting(Actors, new Dictionary<long, DaggerfallActorDefinition>(), out SpatialMovementSystem spatial, out SpatialFake fake);
-            Reactions = new ActorReactions(new ActorNavigationCoordinator(fake.Service, spatial.Session));
+            Reactions = new ActorReactions(new ActorMotor(fake.Service, spatial.Session));
             Hazards = new DaggerfallHazards(DaggerfallHazardTuning.Default, Actors, Reactions, () => WorldPoint.From(player), point => point, () => inputs,
                 new DaggerfallVitalityConsequences(new CombatResolution()), Presentation, Harm.Add, () => Forgotten++,
                 (actor, at) => Sprung.Add((actor.DurableId, at)));

@@ -30,6 +30,9 @@ internal sealed class DaggerfallNavigationOverlay(ISpatialService engine, Spatia
     /// <summary>How far either side of a door the grid is asked to carry a walker through it, in metres.</summary>
     private const float DoorReach = 1.2F;
 
+    /// <summary>The most cells a path drawn here may look through.</summary>
+    private const uint PathVisited = 8192;
+
     private readonly List<OverlayItem> _cells = [];
     private (Vector3 Feet, int Doors, ulong Navigation)? _read;
 
@@ -149,7 +152,8 @@ internal sealed class DaggerfallNavigationOverlay(ISpatialService engine, Spatia
     }
 
     /// <summary>
-    /// The path each enemy near the player last stepped along, through its cells' middles at their floors. The Engine
+    /// The path each enemy near the player has before it on the grid it last stepped by, through its cells' middles at their
+    /// floors. A step says only where it goes next, so the whole path is asked for here. The Engine
     /// names a path's cells, not where they stand: the next waypoint it gave places the grid's columns, and a short ray
     /// from a step above the cell before finds each one's floor.
     /// </summary>
@@ -157,9 +161,11 @@ internal sealed class DaggerfallNavigationOverlay(ISpatialService engine, Spatia
     {
         foreach ((long id, EnemyBehaviorEvidence evidence) in enemyBehavior.LastEvidence)
         {
-            if (evidence.Navigation is not { } step || step.Path.IsEmpty || !actors.TryGet(id, out ActorState? actor) || actor.IsDefeated) continue;
+            if (evidence.Navigation is not { Grid: ulong grid } last || !actors.TryGet(id, out ActorState? actor) || actor.IsDefeated) continue;
             Vector3 at = actor.Position.ToVector();
             if (Vector2.Distance(new(at.X, at.Z), new(feet.X, feet.Z)) > Radius) continue;
+            NavigationStepResult step = engine.EvaluateNavigationStep(new NavigationStepRequest(spatial.Session, at, last.Goal, size, PathVisited, grid));
+            if (step.Path.IsEmpty) continue;
             PlanarNavCell[] path = step.Path.ToArray();
             (double nextX, double nextZ) = PlaytestRouteTurn.Centre(step.NextPathCell, size);
             Vector2 offset = new(step.NextWaypoint.X - (float)nextX, step.NextWaypoint.Z - (float)nextZ);
@@ -174,7 +180,7 @@ internal sealed class DaggerfallNavigationOverlay(ISpatialService engine, Spatia
                 previous = centre;
             }
             items.Add(OverlayItem.Marker(OverlayPlace.World, step.NextWaypoint + lift, .2F, Ink.Query, onTop: true));
-            items.Add(OverlayItem.Label(OverlayPlace.World, at + Vector3.UnitY * .6F, $"{step.Outcome} · {path.Length} cells · {evidence.Route ?? "no step"}",
+            items.Add(OverlayItem.Label(OverlayPlace.World, at + Vector3.UnitY * .6F, $"{last.Outcome} · {path.Length} cells · {evidence.Route}",
                 Ink.Query, onTop: true));
         }
     }

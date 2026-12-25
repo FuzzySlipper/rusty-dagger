@@ -12,12 +12,12 @@ namespace WorldRpg.Rulesets.Daggerfall.World;
 /// floors alone, so two rooms whose floors meet under a thin wall are neighbouring cells, and a walker posed along that
 /// link passes through the wall; the Engine checks each link of a derived grid with the walker's body. The composed grid
 /// still carries a walker outside the box. Shut doors are not collision the Engine derives from: while one stands shut its
-/// cells are blocked (<see cref="RustyWorlds.Walking.ShutDoors"/>), so no walker's route passes it and no sound reaches
+/// cells are blocked (<see cref="ShutDoors"/>), so no walker's route passes it and no sound reaches
 /// through it (<see cref="SoundReaches"/>). The grid is derived again once the player has gone far enough from the box's
 /// middle, or after a while once collision has changed since, and cleared outdoors.
 /// </summary>
 internal sealed class DaggerfallIndoorNavigation(ISpatialService spatial, SpatialMovementSystem movement, DaggerfallDerivedNavigationTuning tuning,
-    IDoors doors)
+    ShutDoors doors)
 {
     /// <summary>The indoor grid's id, beside the site's composed grid and the wild grid.</summary>
     internal const ulong GridId = 3;
@@ -25,8 +25,11 @@ internal sealed class DaggerfallIndoorNavigation(ISpatialService spatial, Spatia
     /// <summary>The most cells a sound route may visit: every cell within a stealth check's reach of the listener.</summary>
     internal const uint SoundVisited = 8192;
 
-    private readonly DaggerfallDerivedGrid _derived = new(spatial, movement, GridId, tuning, new ShutDoors(doors));
+    private readonly DaggerfallDerivedGrid _derived = new(spatial, movement, GridId, tuning, doors);
     private readonly List<ulong> _grids = [];
+
+    /// <summary>The grid itself, for ground near someone who stands off it.</summary>
+    internal WalkGrid Grid => _derived.Grid;
 
     /// <inheritdoc cref="DaggerfallDerivedGrid.Installed"/>
     internal CollisionNavigationReplaceReceipt? Installed => _derived.Installed;

@@ -162,6 +162,8 @@ internal sealed partial class DaggerfallSession : ISaveableGameSession, IModeAwa
     internal DaggerfallIndoorNavigation IndoorNavigation { get; } = null!;
     /// <summary>Every walker's navigation step: the indoor grid, the location's grid, the wild grid, then a straight walk.</summary>
     internal ActorNavigationCoordinator Navigation { get; } = null!;
+    /// <summary>What takes the steps of townspeople, gate officers and companions.</summary>
+    internal ActorSteps Steps { get; } = null!;
 
     /// <summary>Where entering through an exterior door lands inside its building.</summary>
     private DaggerfallSiteAnchor BuildingLanding(DaggerfallSiteProfile inside, DaggerfallRdbDoorId door) =>

@@ -100,7 +100,7 @@ public sealed class CharacterPenetrationTests
             ActorNavigationCoordinator navigation = new(spatial, system.Session, actors.Store, system.CurrentController, _ => environment);
 
             if (thrown)
-                Assert.Null(navigation.Throw(actor, new Vector3(1, 0, 0), ActorNavigationMode.Ground, 1f / 60f));
+                Assert.Null(navigation.Motor.Throw(actor, new Vector3(1, 0, 0), ActorNavigationMode.Ground, 1f / 60f));
             else
                 Assert.Equal(NavigationPathOutcome.StartBlocked, navigation.Evaluate(actor,
                     new ActorNavigationRequest(new WorldPoint(0, 0, 1), .1f, 1, ActorNavigationMode.Flying)).Outcome);

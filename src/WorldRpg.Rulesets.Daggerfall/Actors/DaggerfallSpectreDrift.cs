@@ -11,8 +11,7 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// How a protected spectre drifts: at <paramref name="SpeedUnitsPerSecond"/>, round <paramref name="Points"/> points on a ring
 /// <paramref name="RadiusMetres"/> about where it was first seen and <paramref name="HeightMetres"/> above it (flight stops short
 /// of the floor, so a ring on it is never reached), lingering <paramref name="LingerSeconds"/> at each, turning
-/// at most <paramref name="TurnDegreesPerSecond"/> and easing off and to a stop over <paramref name="EaseSeconds"/>. Its first
-/// eased steps must still move it: the character step reads a shift under about 0.3 mm as no move.
+/// at most <paramref name="TurnDegreesPerSecond"/> and easing off and to a stop over <paramref name="EaseSeconds"/>.
 /// </summary>
 internal sealed record DaggerfallSpectreDriftTuning(float SpeedUnitsPerSecond, float RadiusMetres, float HeightMetres, int Points, float LingerSeconds,
     uint NavigationMaximumVisited, float TurnDegreesPerSecond, float EaseSeconds)
@@ -49,11 +48,11 @@ internal sealed record DaggerfallSpectreDriftTuning(float SpeedUnitsPerSecond, f
 /// each point. Its activity rests moving while it drifts and idle while it lingers, so its body plays its drift and its hover.
 /// The ring is where it was first seen this visit, kept for as long as it stays in the live world.
 /// </summary>
-internal sealed class DaggerfallSpectreDrift(ActorNavigationCoordinator navigation, DaggerfallSpectreDriftTuning tuning, Func<long, bool> drifts)
+internal sealed class DaggerfallSpectreDrift(ActorSteps steps, DaggerfallSpectreDriftTuning tuning, Func<long, bool> drifts)
 {
     /// <summary>Steps that may fail in a row before it lingers as blocked: its first, slowest steps as it sets off may not register.</summary>
     private const uint Failures = 6;
-    private readonly ActorWanderCoordinator _wander = new(navigation);
+    private readonly ActorWanderCoordinator _wander = new(steps);
     private readonly Dictionary<long, WanderMemoryComponent> _drifting = [];
 
     /// <summary>Whether the actor drifts: a protected spectre, as the session says.</summary>

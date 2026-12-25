@@ -635,6 +635,8 @@ public sealed class VisibleScheduleTransitionsAndNightRoutinesTests
         DaggerfallSiteProfiles profiles = new([exterior]);
 
         bool blockNavigation = false;
+        WorldPoint finalDoorPlane = default;
+        Vector3 finalOutward = Vector3.Zero;
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, exterior);
@@ -646,10 +648,15 @@ public sealed class VisibleScheduleTransitionsAndNightRoutinesTests
             {
                 return new(navPath, ReadOnlyMemory<NavigationPathEdge>.Empty, NavigationPathOutcome.NoPath, request.From, navPath[0], NavigationEdgeKind.Walk, 0f, 1, 1, 0, 0, false, default, default);
             }
-            Vector3 delta = request.Target - request.From;
+            // No house stands here to go round, but a way to the front of a door comes round to it from the side, never through its shut leaf from behind.
+            Vector3 target = request.Target;
+            float InFront(Vector3 point) => Vector3.Dot((point - finalDoorPlane.ToVector()) with { Y = 0F }, finalOutward);
+            if (InFront(target) > 0F && InFront(request.From) < .5F)
+                target = finalDoorPlane.ToVector() + finalOutward * 1.5F + new Vector3(-finalOutward.Z, 0F, finalOutward.X) * 3F;
+            Vector3 delta = target - request.From;
             float dist = delta.Length();
             float step = MathF.Min(dist, request.MaxStepUnits);
-            Vector3 next = dist > 1e-4f ? request.From + ((delta / dist) * step) : request.Target;
+            Vector3 next = dist > 1e-4f ? request.From + ((delta / dist) * step) : target;
             return new(navPath, navPath.Select(_ => new NavigationPathEdge(NavigationEdgeKind.Walk)).ToArray(),
                 NavigationPathOutcome.Reached, next, navPath[1], NavigationEdgeKind.Walk, step, 1, 2, 1, 1, false, default, default);
         };
@@ -703,8 +710,6 @@ public sealed class VisibleScheduleTransitionsAndNightRoutinesTests
 
         // Unblock navigation: walker completes the crossing (or alternate doorway crossing) and hides only past the door plane.
         blockNavigation = false;
-        WorldPoint finalDoorPlane = default;
-        Vector3 finalOutward = Vector3.Zero;
         for (int i = 0; i < 360 && session.State.Npcs.Require(walker.DurableId).Presence == DaggerfallNpcPresence.Active; i++)
         {
             if (session.Population.TryGetRetiringDoorGeometry(walker.DurableId, out WorldPoint plane, out Vector3 normal))

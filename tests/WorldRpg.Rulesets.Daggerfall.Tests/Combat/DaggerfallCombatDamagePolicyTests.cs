@@ -861,7 +861,7 @@ public sealed class DaggerfallCombatDamagePolicyTests
                 targetUnaware: Unaware.Contains, alertTarget: id => { Alerted.Add(id); Unaware.Remove(id); }, playerRush: () => Rush,
                 contact: Contact = CombatCollaborators.Contact(_actors, _spatial, () => _playerPosition),
                 strikes: new DaggerfallStrikes(DaggerfallStrikeTuning.Default, _actors,
-                    Reactions = new ActorReactions(new ActorNavigationCoordinator(spatialFake.Service, _spatial.Session)),
+                    Reactions = new ActorReactions(new ActorMotor(spatialFake.Service, _spatial.Session)),
                     new DaggerfallActorActivities(DaggerfallActivityTuning.Default, _actors, _random, _ => null, _ => DaggerfallStrikeRhythm.Person),
                     () => _playerPosition, _ => null, _ => ActorNavigationMode.Ground),
                 strikePose: actor => CombatCollaborators.StrikePose(_actors, actor, _playerPosition) is { } pose && actor == 2

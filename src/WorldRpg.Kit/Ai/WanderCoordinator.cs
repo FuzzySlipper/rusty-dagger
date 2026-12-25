@@ -185,11 +185,11 @@ public sealed record WanderEvidence(
     WanderState Previous,
     WanderState Current,
     WorldPoint? Target,
-    NavigationStepResult? Navigation);
+    ActorStep? Navigation);
 
 /// <summary>
-/// Chooses bounded ordinary waypoints and delegates every movement decision to Engine navigation.
-/// This coordinator never probes, grids, or invents a local detour when Engine rejects a step.
+/// Chooses bounded ordinary waypoints and leaves every step toward them to <see cref="ActorSteps"/>. It never probes, or
+/// invents a detour when there is no way.
 /// </summary>
 public sealed class ActorWanderCoordinator
 {
@@ -204,10 +204,10 @@ public sealed class ActorWanderCoordinator
     /// <summary>How near its target an actor has reached it, in metres.</summary>
     private const float ReachedDistance = .2f;
 
-    private readonly ActorNavigationCoordinator _navigation;
+    private readonly ActorSteps _steps;
 
-    public ActorWanderCoordinator(ActorNavigationCoordinator navigation) =>
-        _navigation = navigation ?? throw new ArgumentNullException(nameof(navigation));
+    public ActorWanderCoordinator(ActorSteps steps) =>
+        _steps = steps ?? throw new ArgumentNullException(nameof(steps));
 
     public WanderEvidence Update(ActorState actor, WanderMemoryComponent memory, WanderPolicy policy,
         ulong simulationStep, float deltaSeconds)
@@ -257,22 +257,25 @@ public sealed class ActorWanderCoordinator
             return new(previous, memory.State, memory.Target, null);
         }
 
-        NavigationStepResult navigation = _navigation.Evaluate(actor, new ActorNavigationRequest(
+        ActorStep navigation = _steps.Step(actor, new ActorNavigationRequest(
             target,
             checked(speed * stride * deltaSeconds),
             policy.NavigationMaximumVisited,
             policy.NavigationMode,
-            deltaSeconds));
+            deltaSeconds), simulationStep);
 
-        if (navigation.Outcome == NavigationPathOutcome.Reached)
+        // The step faces the actor the way it went: that is its course, and its facing turns toward it. One that waits for a
+        // way keeps its facing.
+        ActorPose stepped = actor.Pose;
+        bool reached = navigation.Outcome == NavigationPathOutcome.Reached,
+            went = stepped.Position.X != before.Position.X || stepped.Position.Z != before.Position.Z;
+        if (went) course = stepped.HeadingYawRadians;
+        actor.ApplyPose(new ActorPose(stepped.Position, went || reached
+            ? ActorHeading.Turn(before.HeadingYawRadians, course, policy.TurnRadiansPerSecond * deltaSeconds) : before.HeadingYawRadians));
+
+        if (reached)
         {
-            // Navigation faces the actor the way it stepped: that is its course, and its facing turns toward it.
-            ActorPose stepped = actor.Pose;
-            Vector3 step = stepped.Position.ToVector() - before.Position.ToVector();
-            if (step.X != 0f || step.Z != 0f) course = stepped.HeadingYawRadians;
             memory.Walk(stride, course);
-            actor.ApplyPose(new ActorPose(stepped.Position,
-                ActorHeading.Turn(before.HeadingYawRadians, course, policy.TurnRadiansPerSecond * deltaSeconds)));
             memory.RecordNavigationSuccess();
             if (Vector3.Distance(actor.Position.ToVector(), target.ToVector()) <= ReachedDistance)
                 memory.CompleteWaypoint(policy.IdleDurationSeconds);

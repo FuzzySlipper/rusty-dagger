@@ -344,6 +344,25 @@ public sealed class DaggerfallDoorRuntimeTests
         Assert.Empty(doors.Near(new WorldPoint(20, 0, -4), 2));
     }
 
+    [Fact]
+    public void An_enemy_opens_a_door_from_anywhere_along_its_leaf()
+    {
+        using EntityDirectory store = new();
+        using DaggerfallDoorRuntime doors = new(store, Random(1), [Door()], "test");
+        DaggerfallDoorView door = doors.Read(Door().Id);
+        (Vector3 min, Vector3 max) = door.ClosedBounds;
+        Vector3 hinge = door.Pose.Translation;
+        // The corner of the leaf that is farthest from its hinge, and a place a little short of an enemy's reach beyond it.
+        Vector3 edge = new(MathF.Abs(min.X - hinge.X) > MathF.Abs(max.X - hinge.X) ? min.X : max.X, hinge.Y,
+            MathF.Abs(min.Z - hinge.Z) > MathF.Abs(max.Z - hinge.Z) ? min.Z : max.Z);
+        Vector3 beyond = Vector3.Normalize((edge - hinge) with { Y = 0F });
+        Assert.True(Vector3.Distance(edge + beyond * 1.7F, hinge) > 1.75F);
+        Assert.False(doors.TryOpenForEnemy(WorldPoint.From(edge + beyond * 1.8F)));
+        Assert.Equal(DaggerfallDoorMotion.Closed, doors.Read(door.Id).Motion);
+        Assert.True(doors.TryOpenForEnemy(WorldPoint.From(edge + beyond * 1.7F)));
+        Assert.Equal(DaggerfallDoorMotion.Opening, doors.Read(door.Id).Motion);
+    }
+
     private static DaggerfallRdbDoorDefinition Door(int startingLock = 0) => new(
         new DaggerfallRdbDoorId("S0000007.RDB", 1, 1, 3), new Vector3(2, 0, -4), Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathF.PI / 2F),
         new Vector3(-.5F, 0, -.1F), new Vector3(.5F, 2, .1F), DaggerfallDoorKind.Normal, startingLock);

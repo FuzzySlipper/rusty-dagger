@@ -29,6 +29,7 @@ internal sealed class DaggerfallEnemyBehaviorModule
     private readonly Func<long, bool> _questRestrained;
     private readonly ActorsState _actors;
     private readonly ActorNavigationCoordinator _navigation;
+    private readonly ActorSteps _steps;
     private readonly PursuitCoordinator<IProductFact> _pursuit;
     /// <summary>The melee circle every melee target keeps, which melee enemies take turns in (#11470).</summary>
     internal MeleeCircle MeleeCircle { get; }
@@ -69,6 +70,7 @@ internal sealed class DaggerfallEnemyBehaviorModule
         IPerceptionService perception,
         SpatialMovementSystem spatial,
         ActorNavigationCoordinator navigation,
+        ActorSteps steps,
         ActorsState actors,
         IAttackCapabilities<IProductFact> combat,
         DaggerfallEnemyBehaviorTuning tuning,
@@ -114,8 +116,9 @@ internal sealed class DaggerfallEnemyBehaviorModule
             navigation.Reaches(target.Feet, place, radius, _actors.Entities.Resolve(ActorsState.Identity(target.Id))));
         _pursuit = new PursuitCoordinator<IProductFact>(new DaggerfallEnemyPerceptionService(perception, Filter), spatial, navigation, combat, sight, occluders,
             MeleeCircle, bodyRadius);
-        _wander = new ActorWanderCoordinator(navigation);
+        _wander = new ActorWanderCoordinator(steps);
         _navigation = navigation;
+        _steps = steps;
     }
 
     internal IReadOnlyDictionary<long, EnemyBehaviorEvidence> LastEvidence { get; private set; } = new Dictionary<long, EnemyBehaviorEvidence>();
@@ -484,14 +487,14 @@ internal sealed class DaggerfallEnemyBehaviorModule
                         : ActorHeading.Forward(actor.HeadingYawRadians);
                     WorldPoint yieldGoal = WorldPoint.From(actor.Position.ToVector() + away * 1.5f);
                     float yieldStep = MathF.Min(_pursuitTuning.ChaseSpeedUnitsPerSecond * deltaSeconds, 0.75f);
-                    NavigationStepResult yieldNav = _navigation.Evaluate(
+                    ActorStep yieldNav = _steps.Step(
                         actor,
                         new ActorNavigationRequest(
                             yieldGoal,
                             yieldStep,
                             _pursuitTuning.NavigationMaximumVisited,
                             _movementPolicy(actor.DurableId).NavigationMode,
-                            deltaSeconds));
+                            deltaSeconds), simulationStep);
                     _followBlockedTicks.Remove(actor.DurableId);
                     PursuitState prevYield = actor.Pursuit.TransitionTo(PursuitState.Chase);
                     _combat.InterruptPendingAttack(actor.DurableId, generation);
@@ -512,14 +515,14 @@ internal sealed class DaggerfallEnemyBehaviorModule
                     float maxStep = MathF.Min(
                         _pursuitTuning.ChaseSpeedUnitsPerSecond * deltaSeconds,
                         MathF.Max(0.05f, MathF.Max(horizontalDistance - AllyFollowStopDistance, 0.25f)));
-                    NavigationStepResult navStep = _navigation.Evaluate(
+                    ActorStep navStep = _steps.Step(
                         actor,
                         new ActorNavigationRequest(
                             playerPosition,
                             maxStep,
                             _pursuitTuning.NavigationMaximumVisited,
                             _movementPolicy(actor.DurableId).NavigationMode,
-                            deltaSeconds));
+                            deltaSeconds), simulationStep);
 
                     // Open closed RDB/building doors along the follow path through the canonical door owner (#11109).
                     if (navStep.Outcome != NavigationPathOutcome.Reached
@@ -613,11 +616,12 @@ internal sealed class DaggerfallEnemyBehaviorModule
         {
             Transitioned(actor, previous, current, generation, simulationStep, facts);
         }
-        string? route = pursuit.Navigation is null || !_navigation.TryRoute(actor.Actor.Entity, out ulong? grid) ? null
-            : grid is ulong id ? $"grid:{id}" : "straight-line";
+        ActorStep? step = pursuit.Navigation is not { } receipt ? null
+            : new(receipt.Outcome, target.Value.Position.ToVector(), receipt.NextWaypoint, _navigation.TryRoute(actor.Actor.Entity, out ulong? grid) ? grid : null);
+        EnemyBehaviorEvidence came = new(actor.DurableId, current, pursuit.Visibility, step) { Target = target };
         // A walker off every grid walks straight for its target: the trace says so.
-        if (route == "straight-line") _gates?.Add(new("navigation", "route", DaggerfallGateOutcome.Chose, "straight-line:off-every-grid"));
-        evidence.Add(actor.DurableId, new EnemyBehaviorEvidence(actor.DurableId, current, pursuit.Visibility, pursuit.Navigation) { Target = target, Route = route });
+        if (came.Route == EnemyBehaviorEvidence.StraightLine && NavigationMode(actor.DurableId) == ActorNavigationMode.Ground) _gates?.Add(new("navigation", "route", DaggerfallGateOutcome.Chose, "straight-line:off-every-grid"));
+        evidence.Add(actor.DurableId, came);
         double targetRateOfApproach = 0d;
         PerceptionPair? observed = pursuit.Visibility?.Pairs.ToArray()
             .Where(pair => pair.Observer == checked((ulong)actor.DurableId)
@@ -905,11 +909,14 @@ internal sealed class DaggerfallEnemyBehaviorModule
 }
 
 /// <summary>Copied Engine receipts used to explain one enemy's most recent ruleset decision.</summary>
-internal sealed record EnemyBehaviorEvidence(long ActorId, EnemyBehaviorState State, PerceptionReadoutResult? Visibility, NavigationStepResult? Navigation)
+internal sealed record EnemyBehaviorEvidence(long ActorId, EnemyBehaviorState State, PerceptionReadoutResult? Visibility, ActorStep? Navigation)
 {
     /// <summary>Who the creature pursued in this decision: the player, an ally's foe, or none.</summary>
     internal PursuitTarget? Target { get; init; }
 
-    /// <summary>How its step went: <c>grid:N</c> by navigation grid N, <c>straight-line</c> off every grid, or null with no step.</summary>
-    internal string? Route { get; init; }
+    /// <summary>What <see cref="Route"/> says of one that goes by no grid.</summary>
+    internal const string StraightLine = "straight-line";
+
+    /// <summary>How its step went: <c>grid:N</c> by navigation grid N, <c>straight-line</c> by none, or null with no step.</summary>
+    internal string? Route => Navigation is not { } step ? null : step.Grid is ulong grid ? $"grid:{grid}" : StraightLine;
 }

@@ -1,5 +1,6 @@
 using System.Numerics;
 using Rusty.Engine;
+using RustyWorlds.Walking;
 using WorldRpg.Kit.Controls;
 
 namespace WorldRpg.Rulesets.Daggerfall.World;
@@ -23,6 +24,9 @@ internal sealed class DaggerfallWildNavigation(ISpatialService spatial, SpatialM
     private bool _onComposition;
     private Vector3? _player, _wanted;
     private readonly ulong[] _both = new ulong[2], _composition = new ulong[1];
+
+    /// <summary>The grid itself, for ground near someone who stands off it.</summary>
+    internal WalkGrid Grid => _derived.Grid;
 
     /// <inheritdoc cref="DaggerfallDerivedGrid.Installed"/>
     internal CollisionNavigationReplaceReceipt? Installed => _derived.Installed;

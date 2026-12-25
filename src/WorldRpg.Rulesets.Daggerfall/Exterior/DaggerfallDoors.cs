@@ -342,8 +342,8 @@ internal sealed class DaggerfallDoorRuntime : IDisposable
 
     /// <summary>
     /// Routes a blocked enemy's donor door action through the active canonical door owner. The
-    /// behavior layer supplies the source CanOpenDoors fact; this method only selects a nearby
-    /// normalized door and opens or bashes it.
+    /// behavior layer supplies the source CanOpenDoors fact; this method only selects the nearest
+    /// normalized door whose leaf is within reach, wherever along it the enemy stands, and opens or bashes it.
     /// </summary>
     internal bool TryOpenForEnemy(WorldPoint position)
     {
@@ -351,13 +351,9 @@ internal sealed class DaggerfallDoorRuntime : IDisposable
         DaggerfallDoorView[] nearby = [.. All
             .Where(door => door.Kind == DaggerfallDoorKind.Normal && door.Motion == DaggerfallDoorMotion.Closed)
             .Where(door => MathF.Abs(door.Pose.Translation.Y - position.Y) <= 2.5F)
-            .Where(door =>
-            {
-                float dx = door.Pose.Translation.X - position.X;
-                float dz = door.Pose.Translation.Z - position.Z;
-                return (dx * dx) + (dz * dz) <= reach * reach;
-            })
-            .OrderBy(door => door.Id.SourceKey, StringComparer.Ordinal)
+            .Where(door => ToLeaf(door) <= reach * reach)
+            .OrderBy(ToLeaf)
+            .ThenBy(door => door.Id.SourceKey, StringComparer.Ordinal)
             .ThenBy(door => door.Id.BlockX)
             .ThenBy(door => door.Id.BlockZ)
             .ThenBy(door => door.Id.ModelIndex)];
@@ -370,6 +366,14 @@ internal sealed class DaggerfallDoorRuntime : IDisposable
                 return true;
         }
         return false;
+
+        // How far off the shut leaf is across the floor, squared.
+        float ToLeaf(DaggerfallDoorView door)
+        {
+            (Vector3 min, Vector3 max) = door.ClosedBounds;
+            float dx = Math.Clamp(position.X, min.X, max.X) - position.X, dz = Math.Clamp(position.Z, min.Z, max.Z) - position.Z;
+            return (dx * dx) + (dz * dz);
+        }
     }
 
     internal DaggerfallDoorOperationResult Open(DaggerfallRdbDoorId id, DaggerfallDoorOperationSource source)

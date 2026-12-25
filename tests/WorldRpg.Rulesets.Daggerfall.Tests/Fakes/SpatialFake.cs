@@ -181,6 +181,7 @@ internal class SpatialFake : DispatchProxy
         // Navigation is not under test here: an honest no-path receipt leaves the
         // actor's pose intact instead of reporting a bogus waypoint.
         nameof(ISpatialService.EvaluateNavigationStep) => Navigate((NavigationStepRequest)arguments![0]!),
+        nameof(ISpatialService.EvaluateNavigationWaypoint) => Waypoint(Navigate((NavigationStepRequest)arguments![0]!)),
         nameof(ISpatialService.ReadNavigationGrids) => new ReadOnlyMemory<NavigationGridInfo>(NavigationGrids),
         // The wild grid outdoors and the indoor grid: their derivations are recorded and stand installed at once; nothing
         // routes on them here.
@@ -194,6 +195,17 @@ internal class SpatialFake : DispatchProxy
         nameof(ISpatialService.ClearNavigationTraversal) => ReplaceTraversal(((NavigationTraversalClearRequest)arguments![0]!).GridId, []),
         nameof(ISpatialService.CaptureCharacterContinuation) => Capture((CharacterContinuationCaptureRequest)arguments![0]!),
         _ => throw new NotSupportedException(method?.Name),
+    };
+
+    /// <summary>The same answer as the Engine gives one that asks only for the next waypoint.</summary>
+    internal static NavigationWaypointReadout Waypoint(NavigationStepResult step) => default(NavigationWaypointReadout) with
+    {
+        Outcome = step.Outcome,
+        NextWaypoint = step.NextWaypoint,
+        NextPathCell = step.NextPathCell,
+        PathCells = (uint)step.Path.Length,
+        NearestPresent = step.NearestPresent,
+        Nearest = step.Nearest,
     };
 
     private static NavigationStepResult NoRoute(NavigationStepRequest request) => new(

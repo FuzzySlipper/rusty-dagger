@@ -3,6 +3,8 @@ using System.Reflection;
 using Rusty.Engine;
 using Rusty.Engine.Entities;
 using Rusty.Engine.Mechanics;
+using RustyWorlds.Between;
+using RustyWorlds.Walking;
 using WorldRpg.Kit.Ai;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Controls;
@@ -233,8 +235,8 @@ public sealed class ActorNavigationAndCameraTests
         ActorState actor = actors.Get(42);
         actor.Stats.AddTrack(TrackId.Parse("health"), new Track(new Stat(100), 100));
         actor.Actor.Add(new WanderMemoryComponent());
-        ActorWanderCoordinator wander = new(new ActorNavigationCoordinator(spatial.Service, session));
-        WanderPolicy policy = new(.5f, 2.5f, 0f, 8, 2, ActorNavigationMode.Swimming);
+        ActorWanderCoordinator wander = new(Steps(spatial, session, actors));
+        WanderPolicy policy = new(.5f, 2.5f, 0f, 8, 2, ActorNavigationMode.Ground);
 
         spatial.Receipt = Receipt(NavigationPathOutcome.Reached, new Vector3(-1.5f, 2f, 3f));
         WanderEvidence reached = wander.Update(actor, actor.Wander, policy, 1, .1f);
@@ -264,8 +266,8 @@ public sealed class ActorNavigationAndCameraTests
         ActorState actor = actors.Get(42);
         actor.Stats.AddTrack(TrackId.Parse("health"), new Track(new Stat(100), 100));
         actor.Actor.Add(new WanderMemoryComponent());
-        ActorWanderCoordinator wander = new(new ActorNavigationCoordinator(spatial.Service, session));
-        WanderPolicy policy = new(.5f, 2.5f, 0f, 8, 2, ActorNavigationMode.Swimming);
+        ActorWanderCoordinator wander = new(Steps(spatial, session, actors));
+        WanderPolicy policy = new(.5f, 2.5f, 0f, 8, 2, ActorNavigationMode.Ground);
         WorldPoint a = new(0f, 0f, 0f), b = new(4f, 0f, 0f);
 
         // Two points: from the first to the second and back, never its own waypoints.
@@ -305,8 +307,8 @@ public sealed class ActorNavigationAndCameraTests
         ActorState actor = actors.Get(42);
         actor.Stats.AddTrack(TrackId.Parse("health"), new Track(new Stat(100), 100));
         actor.Actor.Add(new WanderMemoryComponent());
-        ActorWanderCoordinator wander = new(new ActorNavigationCoordinator(spatial.Service, session));
-        WanderPolicy policy = new(1.3f, 2.5f, 0f, 8, 2, ActorNavigationMode.Swimming);
+        ActorWanderCoordinator wander = new(Steps(spatial, session, actors));
+        WanderPolicy policy = new(1.3f, 2.5f, 0f, 8, 2, ActorNavigationMode.Ground);
         actor.Wander.Stage([new WorldPoint(4f, 0f, 0f)]);
         spatial.Receipt = Receipt(NavigationPathOutcome.Reached, new Vector3(.1f, 0f, 0f));
 
@@ -339,8 +341,8 @@ public sealed class ActorNavigationAndCameraTests
         ActorState actor = actors.Get(42);
         actor.Stats.AddTrack(TrackId.Parse("health"), new Track(new Stat(100), 100));
         actor.Actor.Add(new WanderMemoryComponent());
-        ActorWanderCoordinator wander = new(new ActorNavigationCoordinator(spatial.Service, session));
-        WanderPolicy policy = new(.5f, 2.5f, 0f, 8, 2, ActorNavigationMode.Swimming, TurnRadiansPerSecond: MathF.PI);
+        ActorWanderCoordinator wander = new(Steps(spatial, session, actors));
+        WanderPolicy policy = new(.5f, 2.5f, 0f, 8, 2, ActorNavigationMode.Ground, TurnRadiansPerSecond: MathF.PI);
         actor.Wander.Stage([new WorldPoint(0f, 0f, 4f)]);
 
         // A quarter turn short of it is still facing away: it turns on the spot, not stepping.
@@ -379,8 +381,8 @@ public sealed class ActorNavigationAndCameraTests
         ActorState actor = actors.Get(42);
         actor.Stats.AddTrack(TrackId.Parse("health"), new Track(new Stat(100), 100));
         actor.Actor.Add(new WanderMemoryComponent());
-        ActorWanderCoordinator wander = new(new ActorNavigationCoordinator(spatial.Service, session));
-        WanderPolicy policy = new(1f, 2.5f, 0f, 8, 2, ActorNavigationMode.Swimming, EaseSeconds: .4f);
+        ActorWanderCoordinator wander = new(Steps(spatial, session, actors));
+        WanderPolicy policy = new(1f, 2.5f, 0f, 8, 2, ActorNavigationMode.Ground, EaseSeconds: .4f);
         actor.Wander.Stage([new WorldPoint(4f, 0f, 0f)]);
 
         float[] strides = new float[5];
@@ -623,9 +625,9 @@ public sealed class ActorNavigationAndCameraTests
         ActorsState actors = new();
         actors.CreatePlayer(1, new EntityTypeId("player"), Living(), "health");
         actors.CreateActor(42, new EntityTypeId("test"), Living(), new ActorPose(new WorldPoint(0f, 0f, 0f), 0f), "health");
-        ActorNavigationCoordinator navigation = new(spatial.Service, session, actors.Store, default,
+        ActorMotor motor = new(spatial.Service, session, default,
             _ => new CharacterStepEnvironment(default, ReadOnlyMemory<CharacterObstacle>.Empty, ReadOnlyMemory<CharacterMeshInstance>.Empty, ReadOnlyMemory<CharacterWaterVolume>.Empty));
-        return (new ActorReactions(navigation), spatial, actors);
+        return (new ActorReactions(motor), spatial, actors);
     }
 
     private static StatsComponent Living()
@@ -636,6 +638,11 @@ public sealed class ActorNavigationAndCameraTests
         stats.AddTrack(TrackId.Parse("health"), new Track(maximum, 10d, 0d));
         return stats;
     }
+
+    /// <summary>What takes a lone walker's steps on the grid the double answers for.</summary>
+    private static ActorSteps Steps(SpatialDouble spatial, SpatialSession session, ActorsState actors) => new(
+        new Wayfinder(new WalkGround(new Barriers(spatial.Service, session)), new WalkRules()),
+        new ActorCrowd(() => actors.All, _ => new BodySize(.3f, 1.8f)), new ActorMotor(spatial.Service, session), () => [1UL]);
 
     private static NavigationStepResult Receipt(NavigationPathOutcome outcome, Vector3 waypoint) => new(
         ReadOnlyMemory<PlanarNavCell>.Empty, ReadOnlyMemory<NavigationPathEdge>.Empty, outcome, waypoint, default, default, 0f, 0, 0, 0, 0, false, default, default);
@@ -675,6 +682,12 @@ public sealed class ActorNavigationAndCameraTests
             {
                 Requests.Add((NavigationStepRequest)arguments![0]!);
                 return Receipt;
+            }
+
+            if (method?.Name == nameof(ISpatialService.EvaluateNavigationWaypoint))
+            {
+                Requests.Add((NavigationStepRequest)arguments![0]!);
+                return default(NavigationWaypointReadout) with { Outcome = Receipt.Outcome, NextWaypoint = Receipt.NextWaypoint };
             }
 
             if (method?.Name == nameof(ISpatialService.ProposeCharacterStep))
