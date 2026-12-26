@@ -133,6 +133,8 @@
     "rangeScale": 1,
     "intensity": 3,
     "decay": 1.4,
+    "outdoorIntensity": 20,
+    "outdoorDecay": 1,
     "color": [1.0, 0.72, 0.42],
     "castsShadow": false
   },

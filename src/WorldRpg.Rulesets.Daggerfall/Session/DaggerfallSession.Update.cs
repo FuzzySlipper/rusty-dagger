@@ -674,7 +674,8 @@ internal sealed partial class DaggerfallSession
         _sites.Projection.Lighting.UpdateMagicCandle(candlePosition, _tuning.NormalLight);       // Scene
         _appearance.UpdateMagicCandle(candlePosition);                                            // Scene
         _sites.Projection.Lighting.UpdateCarriedLight(!State.Actors.Player.IsDefeated && State.PlayerControl.Position is { } bearer
-            ? CarriedLight.Flame(bearer.ToVector(), State.PlayerControl.YawRadians) : null);      // Scene, Items' torch, lantern or candle
+            ? CarriedLight.Flame(bearer.ToVector(), State.PlayerControl.YawRadians,
+                _sites.Projection.Inputs.ProfileKind == DaggerfallWorldProfileKind.Exterior) : null);   // Scene, Items' torch, lantern or candle
         if (State.PlayerControl.Position is { } shadowFeet)
         {
             _sites.Projection.Lighting.UpdateShadowSector(shadowFeet.ToVector(), _controls.Settings.LampShadows);   // Scene: the lamps near the player cast

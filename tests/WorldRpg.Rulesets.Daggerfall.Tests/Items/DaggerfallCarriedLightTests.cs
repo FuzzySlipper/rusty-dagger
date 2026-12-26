@@ -140,6 +140,18 @@ public sealed class DaggerfallCarriedLightTests
         Assert.True(new Vector2(north.X, north.Z).Length() < DaggerfallTuning.Defaults.Spatial.CharacterController!.Radius);
     }
 
+    [Fact]
+    public void The_open_air_takes_its_own_brightness_and_falloff()
+    {
+        using Fixture f = new();
+        f.Add(101, Torch, 50);
+        f.Use(101);
+        DaggerfallCarriedFlame inside = f.Light.Flame(Vector3.Zero, 0)!.Value;
+        DaggerfallCarriedFlame outside = f.Light.Flame(Vector3.Zero, 0, outside: true)!.Value;
+        Assert.Equal((Tuning.Intensity, Tuning.Decay), (inside.Intensity, inside.Decay));
+        Assert.Equal((Tuning.OutdoorIntensity, Tuning.OutdoorDecay), (outside.Intensity, outside.Decay));
+    }
+
     private sealed class Fixture : IDisposable
     {
         private readonly EntityDirectory entities = new();

@@ -87,15 +87,16 @@ internal sealed class DaggerfallCarriedLight
         if (Template(left).Index != DaggerfallLightSources.Lantern) destroy(burning.Id);
     }
 
-    /// <summary>The flame of the lit item, held at the side of a player standing at <paramref name="body"/>, or null when none burns.</summary>
-    internal DaggerfallCarriedFlame? Flame(Vector3 body, float yawRadians)
+    /// <summary>The flame of the lit item, held at the side of a player standing at <paramref name="body"/>, or null when none burns. <paramref name="outside"/>, the open air takes a stronger one to light the ground as well.</summary>
+    internal DaggerfallCarriedFlame? Flame(Vector3 body, float yawRadians, bool outside = false)
     {
         if (Lit is not { } burning) return null;
         Vector3 forward = ActorHeading.Forward(yawRadians);
         Vector3 right = Vector3.Cross(forward, Vector3.UnitY);
         bool guttering = burning.Metadata.CurrentCondition < tuning.GutterBelow;
         return new(body + (right * tuning.Right) + (Vector3.UnitY * tuning.Up) + (forward * tuning.Forward), tuning.Color,
-            tuning.Intensity * (guttering ? tuning.GutterLevel : 1f), Template(burning.Metadata).CapacityOrTarget * tuning.RangeScale, tuning.Decay,
+            (outside ? tuning.OutdoorIntensity : tuning.Intensity) * (guttering ? tuning.GutterLevel : 1f), Template(burning.Metadata).CapacityOrTarget * tuning.RangeScale,
+            outside ? tuning.OutdoorDecay : tuning.Decay,
             guttering ? tuning.GutterFlicker : null, tuning.CastsShadow);
     }
 
@@ -124,11 +125,14 @@ internal static class DaggerfallLightSources
 /// <param name="GutterLevel">A guttering flame's share of its full brightness.</param>
 /// <param name="GutterFlicker">The share a guttering flame rises and falls by; otherwise it flickers as the lamps do.</param>
 /// <param name="Right">Where the flame is held, in metres to the right of the body's middle (negative is left), above it and ahead of it. Within the body's radius a wall never swallows it.</param>
+/// <param name="OutdoorIntensity">Its brightness in the open air, where the night is drawn darker than a room and a common strength hardly shows.</param>
+/// <param name="OutdoorDecay">How its light falls off in the open air.</param>
 internal sealed record DaggerfallCarriedLightTuning(double SecondsPerUnit, int GutterBelow, float GutterLevel, float GutterFlicker,
-    float Right, float Up, float Forward, float RangeScale, float Intensity, float Decay, Vector3 Color, bool CastsShadow)
+    float Right, float Up, float Forward, float RangeScale, float Intensity, float Decay, float OutdoorIntensity, float OutdoorDecay,
+    Vector3 Color, bool CastsShadow)
 {
     internal static DaggerfallCarriedLightTuning Default { get; } =
-        new(20d, 3, .68f, .25f, -.18f, .3f, .12f, 1f, 3f, 1.4f, new(1f, .72f, .42f), false);
+        new(20d, 3, .68f, .25f, -.18f, .3f, .12f, 1f, 3f, 1.4f, 20f, 1f, new(1f, .72f, .42f), false);
 
     internal DaggerfallCarriedLightTuning Validate()
     {
@@ -139,6 +143,7 @@ internal sealed record DaggerfallCarriedLightTuning(double SecondsPerUnit, int G
         if (!float.IsFinite(Right) || !float.IsFinite(Up) || !float.IsFinite(Forward))
             throw new ArgumentException("A carried light is held at a finite place.");
         if (!float.IsFinite(RangeScale) || RangeScale <= 0 || !float.IsFinite(Intensity) || Intensity <= 0 || !float.IsFinite(Decay) || Decay < 0
+            || !float.IsFinite(OutdoorIntensity) || OutdoorIntensity <= 0 || !float.IsFinite(OutdoorDecay) || OutdoorDecay < 0
             || !float.IsFinite(Color.X + Color.Y + Color.Z) || Color.X < 0 || Color.Y < 0 || Color.Z < 0)
             throw new ArgumentException("A carried light has a positive reach and brightness, a falloff of 0 or more and a colour.");
         return this;
@@ -151,6 +156,7 @@ internal sealed record DaggerfallCarriedLightTuning(double SecondsPerUnit, int G
             section.GetProperty("gutterLevel").GetSingle(), section.GetProperty("gutterFlicker").GetSingle(),
             section.GetProperty("right").GetSingle(), section.GetProperty("up").GetSingle(), section.GetProperty("forward").GetSingle(),
             section.GetProperty("rangeScale").GetSingle(), section.GetProperty("intensity").GetSingle(), section.GetProperty("decay").GetSingle(),
+            section.GetProperty("outdoorIntensity").GetSingle(), section.GetProperty("outdoorDecay").GetSingle(),
             new(color[0].GetSingle(), color[1].GetSingle(), color[2].GetSingle()), section.GetProperty("castsShadow").GetBoolean()).Validate();
     }
 }

@@ -2144,6 +2144,39 @@ test('an inventory action bar closes with its panel, so navigation belongs to wh
   } finally { f.dispose(); }
 });
 
+test('the pack shows which light burns, names its use and counts its condition as fuel', () => {
+  const f = fixture();
+  try {
+    const row = (key, overrides) => ({ key, definition: key, label: key, quantity: '1', weight: 1, value: 1, details: '', icon: null,
+      condition: { current: 40, maximum: 50, percentage: 80, broken: false }, identified: true, gridSlot: 0, equippedSlots: [], compatibleSlots: [],
+      canUse: true, ...overrides });
+    const spent = { current: 0, maximum: 100, percentage: 0, broken: true };
+    f.publish({ inventory: { gridCapacity: 80, revision: '9:1', message: '', equipmentChange: null, slots: [], items: [
+      row('torch', { lit: true }), row('candle', { lit: false, gridSlot: 1 }), row('lantern', { lit: false, gridSlot: 2, condition: spent }),
+      row('potion', { lit: null, gridSlot: 3 })] } });
+    document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true, cancelable: true }));
+    f.root.querySelector('.dagger-menu-home [data-action="inventory"]').click();
+    const read = key => {
+      const element = f.root.querySelector(`[data-inventory-item="${key}"]`);
+      element.focus();
+      const tip = f.root.querySelector('.dagger-inventory-tip').textContent;
+      f.pad('button-2');
+      const use = Array.from(f.root.querySelectorAll('.dagger-inventory-actions-bar button')).map(button => button.textContent);
+      f.pad('button-1');
+      return { lit: element.classList.contains('is-lit'), said: element.getAttribute('aria-label').endsWith(', lit'), tip, use };
+    };
+    const torch = read('torch');
+    assert.deepEqual([torch.lit, torch.said, torch.use.includes('Put out')], [true, true, true]);
+    assert.match(torch.tip, /Lit.*Fuel 40 \/ 50/);
+    const candle = read('candle');
+    assert.deepEqual([candle.lit, candle.said, candle.use.includes('Light')], [false, false, true]);
+    assert.match(read('lantern').tip, /Nothing left to burn/);
+    const potion = read('potion');
+    assert.equal(potion.use.includes('Use'), true);
+    assert.match(potion.tip, /Condition 40 \/ 50/);
+  } finally { f.dispose(); }
+});
+
 test('a book page sets its heading apart and the page the words begin on opens with a drop cap', () => {
   const f = fixture();
   try {
