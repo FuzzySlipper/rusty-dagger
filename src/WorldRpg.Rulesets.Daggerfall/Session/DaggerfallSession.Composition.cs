@@ -2067,7 +2067,7 @@ internal sealed partial class DaggerfallSession
             shopContinuity: ShopContinuity);
         _dialogue.SynchronizeWorldState();
         return new DaggerfallPersonActivationOwner(_dialogue, State.Actors, Crimes.IsPickpocketTarget, Crimes.Pickpocket, Law.IsGuard, SurrenderToGuard, id => State.Npcs.IsGameplayActive(id) && State.Quests.IsClickableActor(id),
-            id => State.RacialOverrides.Current?.SuppressTalk != true && State.Quests.ActorClicked(id), _sight.PersonHeight,
+            id => State.RacialOverrides.Current?.SuppressTalk != true && State.Quests.ActorClicked(id), _sight.PersonHeight, FaceSpeaker,
             id => DaggerfallActorDisplayName.For(id, State.Npcs, DefinitionsByActor, _definitions.Mobiles, _definitions.ActorCatalog));
     }
 
