@@ -349,6 +349,13 @@ public sealed class DungeonRetainersTests
         session.EnemyBehavior.Pacify(dormantSkeletonId);
         Assert.True(session.PartyHire.Resolve(session.State.Npcs.Require(knightNpc.DurableId), DaggerfallDialogueTopic.PartyFollow).Accepted);
 
+        // It carries its last blow through before it comes along (#12878).
+        for (int waited = 0; knight.Activity.At(1, step).Kind == ActorActivityKind.Strike; waited++)
+        {
+            Assert.InRange(waited, 0, 60);
+            session.Update(new ProductUpdate(OuterUpdate(++step), []));
+        }
+
         // 2. Closed RDB door opening during Follow when Engine navigation reports NoPath!
         DaggerfallDoorView closedDoor = session.Sites.Projection.Doors.All.First(d =>
             d.Kind == DaggerfallDoorKind.Normal && d.Motion == DaggerfallDoorMotion.Closed && !d.IsLocked);

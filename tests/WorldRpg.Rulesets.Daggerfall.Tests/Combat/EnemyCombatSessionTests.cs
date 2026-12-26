@@ -406,7 +406,7 @@ public sealed class EnemyCombatSessionTests
         Assert.Equal(rest, DaggerfallEnemyBehaviorModule.RestFor(Enum.Parse<EnemyBehaviorState>(state)));
 
     [Fact]
-    public void An_enemy_that_loses_reach_before_the_damage_frame_cancels_its_swing()
+    public void An_enemy_whose_target_leaves_its_reach_in_its_swing_carries_it_through_misses_and_then_gives_chase()
     {
         List<string> releases = [];
         EngineContextFake engine = null!;
@@ -416,15 +416,20 @@ public sealed class EnemyCombatSessionTests
         session.Touches(DaggerfallActorIdentity.PlayerEntityId);
         session.Update(new ProductUpdate(OuterUpdate(1), []));
 
-        // Still visible, but beyond the authored reach: the behaviour chases instead
-        // of attacking, which cancels the swing already in flight.
+        // Still visible, but beyond the authored reach, where its swing meets nobody.
+        session.Touches();
         perception.Receipt = Receipt(new PerceptionPair((ulong)HoldActor(1), 1, 5d, 1d, PerceptionPairKind.Visible, 5d));
         session.Update(new ProductUpdate(OuterUpdate(2), []));
-        Assert.Equal(EnemyBehaviorState.Chase, session.EnemyBehavior.LastEvidence[HoldActor(1)].State);
+        Assert.Equal(EnemyBehaviorState.Attack, session.EnemyBehavior.LastEvidence[HoldActor(1)].State);
+        Assert.NotNull(session.State.Actors.Get(HoldActor(1)).Attack.Pending);
         RunWindUp(session, 3, 1);
 
         Assert.Equal(healthBefore, PlayerHealth(session));
         Assert.DoesNotContain(engine.EmittedAudio, cue => cue.SignalId.Split('.').Last().StartsWith("hit", StringComparison.Ordinal));
+        ulong after = WindUpEnd(1);
+        for (int step = 0; step < 120 && session.EnemyBehavior.LastEvidence[HoldActor(1)].State == EnemyBehaviorState.Attack; step++)
+            session.Update(new ProductUpdate(OuterUpdate(++after), []));
+        Assert.Equal(EnemyBehaviorState.Chase, session.EnemyBehavior.LastEvidence[HoldActor(1)].State);
     }
 
     [Fact]

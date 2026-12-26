@@ -1,3 +1,4 @@
+using System.Numerics;
 using Rusty.Engine;
 using Rusty.Engine.Mechanics;
 using WorldRpg.Kit.Actors;
@@ -285,6 +286,32 @@ public sealed class ContactGuardSessionTests
         session.Update(new ProductUpdate(OuterUpdate(WindUpEnd(1, rhythm)), []));
         Assert.True(session.PlayerGuardRaised);
         Assert.Null(session.State.Actors.Get(HoldActor(1)).Attack.Pending);
+    }
+
+    /// <summary>A creature carries a blow through once it has begun it, unless it dies or is thrown off its feet in it (#12878).</summary>
+    [Theory]
+    [InlineData("nothing", true)]
+    [InlineData("thrown", false)]
+    [InlineData("killed", false)]
+    public void A_creatures_blow_lands_unless_it_is_thrown_or_killed_in_it(string what, bool lands)
+    {
+        (DaggerfallSession session, _, _) = VisibleEnemySession([]);
+        using DaggerfallSession disposable = session;
+        session.Touches(DaggerfallActorIdentity.PlayerEntityId);
+        double before = session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health")).Current;
+        ActorState creature = session.State.Actors.Get(HoldActor(1));
+        ulong due = WindUpEnd(1, session.DefinitionsByActor[creature.DurableId].Capabilities.StrikeRhythm);
+
+        session.Update(new ProductUpdate(OuterUpdate(1), []));
+        Assert.NotNull(creature.Attack.Pending);
+        for (ulong step = 2; step <= due; step++)
+        {
+            if (step == 5 && what == "thrown") session.Reactions.Begin(creature.DurableId, Vector3.Zero, 2d, 1F, ActorNavigationMode.Ground);
+            if (step == 5 && what == "killed") creature.Stats.GetTrack(TrackId.Parse("health")).SetCurrent(0, clamp: true);
+            session.Update(new ProductUpdate(OuterUpdate(step), []));
+            Assert.Equal(step < due && (lands || step < 5), creature.Attack.Pending is not null);
+        }
+        Assert.Equal(lands, session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health")).Current < before);
     }
 
     [Fact]

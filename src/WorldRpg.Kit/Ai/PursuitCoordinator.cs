@@ -328,6 +328,10 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
         reach = policy.AttackReach ?? reach;
         bool observed = policy.TargetObserved ?? visible;
 
+        // A blow once begun is carried through on the spot, wherever its target goes. The pursuit is still asked, or the
+        // striker would lose its turn, but it goes nowhere, and what it finds in the blow counts neither as lost nor blocked.
+        bool blow = InBlow(actor, generation, simulationStep);
+        (Worlds.PursuitState stateBefore, uint failuresBefore) = (memory.Walked.State, memory.Walked.Failures);
         Worlds.PursuitOrder order = Order(policy, reach);
         Worlds.PursuitStep came = _pursuit.Step(
             // Running away, backing off or circling, it makes for a spot, and needs to hear that there is no way there.
@@ -342,7 +346,8 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
             {
                 Height = Height(actor, memory, target, policy, observed),
             });
-        PursuitState desired = came.State switch
+        if (blow) memory.Walked = memory.Walked with { State = stateBefore, Failures = failuresBefore, Stood = null };
+        PursuitState desired = blow ? PursuitState.Attack : came.State switch
         {
             Worlds.PursuitState.Chase => PursuitState.Chase,
             Worlds.PursuitState.Retreat => PursuitState.Retreat,
@@ -356,37 +361,39 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
             _ => PursuitState.Idle,
         };
         (float facing, float turning, float wasOff) = (actor.HeadingYawRadians, MathF.Abs(memory.TurnRate), memory.Off);
-        ActorStep? navigation = Walk(actor, memory, target, tuning, policy, observed, desired, came.Walk, deltaSeconds);
-        // Whoever strikes, circles, backs off or waits faces its target. Everyone else turns to the way their step went, and
-        // has no blow under way: it is broken off below.
-        float turned = came.StrikeDue || desired is PursuitState.Strafe or PursuitState.Retreat or PursuitState.Wait
-            ? Turned(facing)
+        ActorStep? navigation = !blow ? Walk(actor, memory, target, tuning, policy, observed, desired, came.Walk, deltaSeconds)
+            : Flies(policy) ? HoldHeight(actor, tuning, policy, desired, deltaSeconds) : null;
+        // A blow, shot or cast goes the way it began, however either of the two moves, so one who steps aside in it is missed.
+        // Before and after it whoever strikes, circles, backs off or waits turns to its target, and everyone else to the way
+        // their step went.
+        float turned = InMotion(actor, generation, simulationStep) ? Held(facing)
+            : came.StrikeDue || desired is PursuitState.Strafe or PursuitState.Retreat or PursuitState.Wait ? Turned(facing)
             : ActorHeading.Ease(facing, actor.HeadingYawRadians, ref memory.TurnRate, tuning.WalkTurning.RadiansPerSecond, tuning.WalkTurning.EaseSeconds, deltaSeconds);
         if (actor.HeadingYawRadians != turned) actor.ApplyPose(new(actor.Position, turned));
         // One still turning to its target finishes that first, or a creature that strikes without a pause would never get round
-        // to it. One whose target runs round it, so that it turns no faster and gains nothing, strikes as it stands.
-        float off = memory.Off = Off(actor.HeadingYawRadians);
-        bool turns = off > Faced && (MathF.Abs(memory.TurnRate) > turning + Steady || off < wasOff - Steady);
+        // to it; one that was turning the other way as it walked has that to stop first. One whose target runs round it, so
+        // that it turns no faster and gains nothing, strikes as it stands.
+        float aside = Aside(actor.HeadingYawRadians), off = memory.Off = MathF.Abs(aside);
+        bool turns = off > Faced && (memory.TurnRate * aside < 0f || MathF.Abs(memory.TurnRate) > turning + Steady || off < wasOff - Steady);
         bool aimed = off <= tuning.StrikeTurning.MostOffRadians && !turns;
 
         PursuitState previous = memory.TransitionTo(desired);
-        if (!came.StrikeDue)
+        if (!came.StrikeDue && !blow)
             _attacks.InterruptPendingAttack(actor.DurableId, generation);
         else if (admitAttack && aimed)
             _attacks.TryBeginEnemyAttack(actor.DurableId, target.DurableId, generation, simulationStep, deltaSeconds, facts);
         return new PursuitEvidence(previous, desired, visibility, navigation) { AttackEligible = came.StrikeDue, Aimed = aimed, MeleeTurn = came.Turn };
 
-        // A blow goes the way its striker faced as it began, however either of them moves, so one who steps aside in it is
-        // missed. Between two blows it turns to its target.
-        float Turned(float from)
+        float Turned(float from) => Way(actor.Position.ToVector(), target.Position) is float to
+            ? ActorHeading.Ease(from, to, ref memory.TurnRate, tuning.StrikeTurning.RadiansPerSecond, tuning.StrikeTurning.EaseSeconds, deltaSeconds) : Held(from);
+
+        float Held(float from)
         {
-            if (!Striking(actor, generation, simulationStep) && Way(actor.Position.ToVector(), target.Position) is float to)
-                return ActorHeading.Ease(from, to, ref memory.TurnRate, tuning.StrikeTurning.RadiansPerSecond, tuning.StrikeTurning.EaseSeconds, deltaSeconds);
             memory.TurnRate = 0f;
             return from;
         }
 
-        float Off(float yaw) => Way(actor.Position.ToVector(), target.Position) is float to ? MathF.Abs(ActorHeading.Between(yaw, to)) : 0f;
+        float Aside(float yaw) => Way(actor.Position.ToVector(), target.Position) is float to ? ActorHeading.Between(yaw, to) : 0f;
 
         // None on top of a place, where every way is as good.
         static float? Way(Vector3 from, WorldPoint to)
@@ -396,8 +403,12 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
         }
     }
 
+    /// <summary>Whether an actor is in a blow it strikes with its body or what it holds, which it carries through where it stands: from its warning until its motion has played out.</summary>
+    public static bool InBlow(ActorState actor, ulong generation, ulong step) => InMotion(actor, generation, step)
+        && actor.Activity.At(generation, step).Kind is not (ActorActivityKind.Shoot or ActorActivityKind.Cast);
+
     /// <summary>Whether an actor is in a blow, shot or cast: from its warning until its motion has played out.</summary>
-    private static bool Striking(ActorState actor, ulong generation, ulong step) => actor.Attack.Pending is { } pending && pending.Request.Generation == generation
+    private static bool InMotion(ActorState actor, ulong generation, ulong step) => actor.Attack.Pending is { } pending && pending.Request.Generation == generation
         || actor.Activity.At(generation, step).Kind is ActorActivityKind.Strike or ActorActivityKind.Shoot or ActorActivityKind.Cast;
 
     /// <summary>

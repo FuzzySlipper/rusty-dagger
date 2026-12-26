@@ -4,6 +4,7 @@ using Rusty.Engine;
 using Rusty.Engine.Entities;
 using Rusty.Engine.Mechanics;
 using WorldRpg.Kit;
+using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Kit.Inventory;
 using WorldRpg.Kit.Presentation;
@@ -271,6 +272,9 @@ internal sealed class AssembledWorldRun : IDisposable
         if (Loading?.Advance() == true) return;
         Session.Update(new ProductUpdate(OuterUpdate(++_step), []));
     }
+
+    /// <summary>What an actor is doing at the last step.</summary>
+    internal ActorActivity Doing(ActorState actor) => actor.Activity.At(OuterUpdate(_step).Generation, _step);
 
     /// <summary>One update that admits no simulation step, as held time gives: the session publishes and plays nothing.</summary>
     internal void Hold() => Session.Update(new ProductUpdate(OuterUpdate(_step) with { AdmittedStepCount = 0 }, []));

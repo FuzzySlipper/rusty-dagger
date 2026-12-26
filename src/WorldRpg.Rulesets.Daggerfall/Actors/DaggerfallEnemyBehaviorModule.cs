@@ -508,7 +508,8 @@ internal sealed class DaggerfallEnemyBehaviorModule
         PursuitTarget? target = SelectTarget(actor.DurableId, playerPosition);
         if (target is null)
         {
-            if (!actor.IsDefeated && _shouldFollowPlayer?.Invoke(actor.DurableId) == true)
+            // One whose foe fell to its blow finishes that before it comes along.
+            if (!actor.IsDefeated && !PursuitCoordinator<IProductFact>.InBlow(actor, generation, simulationStep) && _shouldFollowPlayer?.Invoke(actor.DurableId) == true)
             {
                 Vector3 delta = playerPosition.ToVector() - actor.Position.ToVector();
                 float horizontalDistance = MathF.Sqrt((delta.X * delta.X) + (delta.Z * delta.Z));

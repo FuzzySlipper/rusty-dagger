@@ -443,19 +443,23 @@ public sealed class PursuitTests
             var perception = PerceptionDouble.Create();
             perception.Pairs = new PerceptionPair[] { new(42, 1, 1, 1, PerceptionPairKind.Visible, 1) };
             _distance = distance => perception.Pairs = new PerceptionPair[] { new(42, 1, distance, 1, PerceptionPairKind.Visible, 1) };
-            var spatial = SpatialDouble.Create();
+            var spatial = _spatial = SpatialDouble.Create();
             (spatial.Floor, spatial.LeadsOn) = (0f, true);
             _movement = new(spatial.Service, ContentDouble.Create().Service, new SpatialContentArtifact("spatial/test", new ContentSha256(1, 2, 3, 4), 1), new SpatialTuning(.5, 8, 8, 1));
-            _pursuit = new(perception.Service, _movement, Steps(spatial, _movement, _actors), new RecordingAttacks(2.5));
+            _pursuit = new(perception.Service, _movement, Steps(spatial, _movement, _actors), Attacks);
         }
 
         private readonly Action<double> _distance;
+        private readonly SpatialDouble _spatial;
         internal ActorState Actor { get; }
+        internal RecordingAttacks Attacks { get; } = new(2.5);
+        internal ulong Step => _step;
+        internal bool NoWay { set => _spatial.NoWay = value; }
 
-        internal PursuitEvidence Update(WorldPoint target)
+        internal PursuitEvidence Update(WorldPoint target, PursuitPolicy? policy = null)
         {
             _distance(Vector3.Distance(target.ToVector(), Actor.Position.ToVector()));
-            return _pursuit.Update(Actor, _memory, new(1, target), new(64, -1, 2, 8, Turning, Walking), new(0, 8), 1, ++_step, 1f / 60f, new(), new PursuitPolicy(ActorNavigationMode.Ground));
+            return _pursuit.Update(Actor, _memory, new(1, target), new(64, -1, 2, 8, Turning, Walking), new(0, 8), 1, ++_step, 1f / 60f, new(), policy ?? new PursuitPolicy(ActorNavigationMode.Ground));
         }
 
         public void Dispose()
@@ -465,51 +469,101 @@ public sealed class PursuitTests
         }
     }
 
+    /// <summary>
+    /// A blow once begun is carried through where its striker stands, whatever it would do next and wherever its target has
+    /// gone. Then it walks on (#12878). Its heading stays the one it began with (#12778).
+    /// </summary>
     [Theory]
-    [InlineData(PursuitState.Strafe, ActorNavigationMode.Ground)]
-    [InlineData(PursuitState.Strafe, ActorNavigationMode.Flying)]
-    [InlineData(PursuitState.Retreat, ActorNavigationMode.Ground)]
-    [InlineData(PursuitState.Retreat, ActorNavigationMode.Flying)]
-    public void One_that_strikes_as_it_circles_or_backs_off_keeps_its_heading_and_goes_on_moving(PursuitState maneuver, ActorNavigationMode mode)
+    [InlineData(PursuitState.Chase, ActorNavigationMode.Ground, false)]
+    [InlineData(PursuitState.Chase, ActorNavigationMode.Flying, false)]
+    [InlineData(PursuitState.Strafe, ActorNavigationMode.Ground, false)]
+    [InlineData(PursuitState.Strafe, ActorNavigationMode.Flying, false)]
+    [InlineData(PursuitState.Retreat, ActorNavigationMode.Ground, false)]
+    [InlineData(PursuitState.Retreat, ActorNavigationMode.Flying, false)]
+    [InlineData(PursuitState.Flee, ActorNavigationMode.Ground, false)]
+    // Nothing leads on, so it would be blocked.
+    [InlineData(PursuitState.Chase, ActorNavigationMode.Ground, true)]
+    public void One_in_a_blow_carries_it_through_on_the_spot_and_then_walks_on(PursuitState next, ActorNavigationMode mode, bool noWay)
     {
-        using ActorsState actors = new();
-        actors.CreatePlayer(1, new("player"), Stats(), "health");
-        var actor = actors.CreateActor(42, new("enemy"), Stats(), new(new(0, 0, 0), 0f), "health", ActorCapabilities.Attacks);
-        var perception = PerceptionDouble.Create();
-        perception.Pairs = new PerceptionPair[] { new(42, 1, 1, 1, PerceptionPairKind.Visible, 1) };
-        var spatial = SpatialDouble.Create();
-        (spatial.Floor, spatial.LeadsOn) = (0f, true);
-        using SpatialMovementSystem movement = new(spatial.Service, ContentDouble.Create().Service,
-            new SpatialContentArtifact("spatial/test", new ContentSha256(1, 2, 3, 4), 1), new SpatialTuning(.5, 8, 8, 1));
-        var pursuit = new PursuitCoordinator<TestFact>(perception.Service, movement, Steps(spatial, movement, actors), new RecordingAttacks(1.5));
-        PursuitMemoryComponent memory = new();
-        ulong step = 0;
-        PursuitEvidence Update(WorldPoint target) => pursuit.Update(actor, memory, new(1, target), new(64, -1, 2, 8, Turning, Walking), new(0, 8), 1, ++step, 1f / 60f, new(),
-            new PursuitPolicy(mode, CanRetreat: true, CanStrafe: true, RetreatDistance: 1f, StrafeDistance: 1f) { Maneuver = maneuver });
-
-        // Its blow begins at a target straight ahead, which steps aside in it.
-        WorldPoint ahead = new(0, 0, -3), aside = new(3, 0, 0);
-        Update(ahead);
-        actor.Activity.Start(ActorActivityKind.Strike, 1, step + 1, 30);
-        (WorldPoint before, float began) = (actor.Position, actor.HeadingYawRadians);
+        using Striker striker = new();
+        ActorState actor = striker.Actor;
+        WorldPoint ahead = new(0, 0, -2), gone = new(6, 0, -2);
+        PursuitPolicy policy = new(mode, CanRetreat: true, CanStrafe: true, RetreatDistance: 1f, StrafeDistance: 1f) { Maneuver = next, Destination = new(0, 0, 9) };
+        Assert.True(striker.Update(ahead).Aimed);
+        actor.Activity.Start(ActorActivityKind.Strike, 1, striker.Step + 1, 30);
+        striker.NoWay = noWay;
+        (int interrupted, WorldPoint stood, float began) = (striker.Attacks.Interrupted, actor.Position, actor.HeadingYawRadians);
         for (int i = 0; i < 30; i++)
         {
-            PursuitEvidence came = Update(aside);
-            Assert.Equal((maneuver, true), (came.Current, came.AttackEligible));
-            // It turns neither after its target nor to make up for its own steps.
+            Assert.Equal(PursuitState.Attack, striker.Update(gone, policy).Current);
+            Assert.Equal((stood, began), (actor.Position, actor.HeadingYawRadians));
+        }
+        Assert.Equal(interrupted, striker.Attacks.Interrupted);
+
+        PursuitState after = PursuitState.Attack;
+        for (int i = 0; i < 20; i++) after = striker.Update(gone, policy).Current;
+        Assert.Equal(noWay ? PursuitState.Blocked : next, after);
+        if (!noWay) Assert.NotEqual(stood, actor.Position);
+    }
+
+    /// <summary>One that shoots or casts may walk in it, and keeps the heading it began with all the same.</summary>
+    [Theory]
+    [InlineData(ActorActivityKind.Shoot)]
+    [InlineData(ActorActivityKind.Cast)]
+    public void One_that_walks_in_its_shot_or_cast_keeps_its_heading(ActorActivityKind kind)
+    {
+        using Striker striker = new();
+        ActorState actor = striker.Actor;
+        striker.Update(new(0, 0, -2));
+        actor.Activity.Start(kind, 1, striker.Step + 1, 30);
+        (WorldPoint stood, float began) = (actor.Position, actor.HeadingYawRadians);
+        for (int i = 0; i < 30; i++)
+        {
+            Assert.Equal(PursuitState.Chase, striker.Update(new(6, 0, 0)).Current);
             Assert.Equal(began, actor.HeadingYawRadians);
         }
-        Assert.NotEqual(before, actor.Position);
+        Assert.NotEqual(stood, actor.Position);
+        for (int i = 0; i < 10; i++) striker.Update(new(6, 0, 0));
+        Assert.NotEqual(began, actor.HeadingYawRadians);
+    }
 
-        // Its blow over, it turns to its target again, no faster than it may.
-        float faced = actor.HeadingYawRadians;
-        for (int i = 0; i < 90; i++)
+    /// <summary>One that stops in the middle of a fast turn turns to its target at a striker's pace from the first step (#12845).</summary>
+    [Fact]
+    public void One_that_turned_fast_as_it_walked_turns_no_faster_than_a_striker_once_it_stands()
+    {
+        using Striker striker = new();
+        float before = 0f, fastest = 0f;
+        for (int i = 0; i < 12; i++)
         {
-            Update(aside);
-            Assert.InRange(MathF.Abs(ActorHeading.Between(faced, actor.HeadingYawRadians)), 0f, Turning.RadiansPerSecond / 60f * 1.001f);
-            faced = actor.HeadingYawRadians;
+            Assert.Equal(PursuitState.Chase, striker.Update(new(40, 0, 0)).Current);
+            fastest = MathF.Max(fastest, striker.Actor.HeadingYawRadians - before);
+            before = striker.Actor.HeadingYawRadians;
         }
-        Assert.InRange(MathF.Abs(ActorHeading.Between(faced, ActorHeading.Yaw(aside.ToVector() - actor.Position.ToVector()))), 0f, .1f);
+        Assert.True(fastest > Turning.RadiansPerSecond / 60f * 1.2f, $"It turned {fastest} at most.");
+        WorldPoint near = WorldPoint.From(striker.Actor.Position.ToVector() + new Vector3(2, 0, 0));
+        for (int i = 0; i < 40; i++)
+        {
+            Assert.Equal(PursuitState.Attack, striker.Update(near).Current);
+            Assert.InRange(MathF.Abs(striker.Actor.HeadingYawRadians - before), 0f, Turning.RadiansPerSecond / 60f * 1.001f);
+            before = striker.Actor.HeadingYawRadians;
+        }
+        Assert.Equal(MathF.PI / 2f, before, 2);
+    }
+
+    /// <summary>One that comes within reach as it swings the other way brakes and turns back before it strikes: its target stands still, and it hits them (#12845).</summary>
+    [Fact]
+    public void One_that_was_turning_away_as_it_came_within_reach_turns_to_its_target_before_it_strikes()
+    {
+        using Striker striker = new();
+        // Round to the right at speed, and then its target to its left, a step out of its reach and in it.
+        for (int i = 0; i < 9; i++) striker.Update(new(40, 0, 0));
+        float to = striker.Actor.HeadingYawRadians - (15f * MathF.PI / 180f);
+        WorldPoint near = WorldPoint.From(striker.Actor.Position.ToVector() + (ActorHeading.Forward(to) * 2.52f));
+        Assert.Equal(PursuitState.Chase, striker.Update(near).Current);
+        int waited = 0;
+        while (!striker.Update(near).Aimed) Assert.InRange(++waited, 1, 60);
+        Assert.InRange(waited, 5, 60);
+        Assert.Equal(to, striker.Actor.HeadingYawRadians, .15f);
     }
 
     /// <summary>
@@ -615,7 +669,8 @@ public sealed class PursuitTests
             Attacks.Add((attacker, target));
             return true;
         }
-        public void InterruptPendingAttack(long attacker, ulong generation) { }
+        internal int Interrupted { get; private set; }
+        public void InterruptPendingAttack(long attacker, ulong generation) => Interrupted++;
     }
 
     private class PerceptionDouble : DispatchProxy
@@ -664,6 +719,8 @@ public sealed class PursuitTests
         internal Func<SpatialRaycastRequest, bool>? Walls { get; set; }
         /// <summary>Whether every route leads straight on to its goal; otherwise its next point is the origin.</summary>
         internal bool LeadsOn { get; set; }
+        /// <summary>Whether nothing joins any two places.</summary>
+        internal bool NoWay { get; set; }
         internal static SpatialDouble Create()
         {
             ISpatialService service = DispatchProxy.Create<ISpatialService, SpatialDouble>();
@@ -692,7 +749,7 @@ public sealed class PursuitTests
         private NavigationWaypointReadout Evaluate(NavigationStepRequest request)
         {
             NavigationRequests.Add(request);
-            return default(NavigationWaypointReadout) with { Start = request.From, NextWaypoint = LeadsOn ? request.Target : default };
+            return default(NavigationWaypointReadout) with { Outcome = NoWay ? NavigationPathOutcome.NoPath : NavigationPathOutcome.Reached, Start = request.From, NextWaypoint = LeadsOn ? request.Target : default };
         }
 
         /// <summary>A body that nothing stands in the way of goes as far as it was told, up or down as well.</summary>

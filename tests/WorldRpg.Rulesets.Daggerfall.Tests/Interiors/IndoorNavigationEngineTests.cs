@@ -286,6 +286,64 @@ public sealed class IndoorNavigationEngineTests(ITestOutputHelper output)
         });
     }
 
+    /// <summary>
+    /// A player who steps back as an orc begins its blow is missed: it carries the blow through where it stands and only then
+    /// comes on (#12878). One who does so again and again gets no blow and doesn't hold it up: it comes on between any two,
+    /// and once they stand it hits them.
+    /// </summary>
+    [Fact]
+    public void An_orc_whose_player_steps_out_of_its_blows_finishes_each_on_the_spot_and_comes_on()
+    {
+        const float PlayerSpeed = 4F / 60F;
+        Run((host, run, _) =>
+        {
+            DaggerfallSession session = run.Session;
+            Vector3 player = session.State.PlayerControl.Position!.Value.ToVector();
+            ActorState orc = host.Call(_ => Beside(session, new(player.X + 2.15F, 12.8F, player.Z), "orc"));
+            var health = session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health"));
+            double unhurt = health.Current;
+            List<string> wrong = [];
+            int blows = 0, inBlow = 0, over = 0;
+            (WorldPoint Stood, float Faced) began = default;
+            bool struck = false;
+            for (int step = 0; step < 1800; step++)
+            {
+                host.Call(_ =>
+                {
+                    HoldOthers(session, orc.DurableId);
+                    // Out of reach while it strikes and back into it once it has, no faster than a player walks.
+                    float off = session.State.PlayerControl.Position!.Value.HorizontalDistanceTo(orc.Position);
+                    float goes = struck ? MathF.Min(PlayerSpeed, 4F - off) : -MathF.Min(PlayerSpeed, off - 2.1F);
+                    session.State.PlayerControl.MoveTo(session.State.PlayerControl.Position!.Value.ToVector() - (Vector3.UnitX * goes));
+                    run.Step();
+                });
+                bool strikes = run.Doing(orc).Kind == ActorActivityKind.Strike;
+                if (strikes && !struck) (began, blows, inBlow) = ((orc.Position, orc.HeadingYawRadians), blows + 1, 0);
+                if (strikes)
+                {
+                    inBlow++;
+                    if ((orc.Position, orc.HeadingYawRadians) != began) wrong.Add($"moved in blow {blows}, {inBlow} steps in");
+                }
+                else if (struck) over = step;
+                // Its way on: half a second after a blow it is under way, unless its next one has begun.
+                else if (blows > 0 && step == over + 30 && orc.Position.HorizontalDistanceTo(began.Stood) < .3F) wrong.Add($"stood {step - over} steps after blow {blows}");
+                struck = strikes;
+            }
+            string[] became = [.. Blows(session).Select(blow => blow.Became)];
+            float cameOn = player.X + 2.15F - orc.Position.X;
+            output.WriteLine($"{blows} blows ({string.Join(", ", became)}), {cameOn:0.0} m on, {unhurt - health.Current} health lost; {string.Join("; ", wrong.Take(5))}");
+            Assert.True(wrong.Count == 0, string.Join("; ", wrong.Take(5)));
+            Assert.True(blows >= 5, $"It struck {blows} times: this proves nothing.");
+            Assert.Equal(unhurt, health.Current);
+            Assert.All(became, one => Assert.Equal("whiffed", one));
+            Assert.InRange(cameOn, 1.5F, 20F);
+
+            for (int step = 0; step < 300 && health.Current == unhurt; step++)
+                host.Call(_ => { HoldOthers(session, orc.DurableId); run.Step(); });
+            Assert.True(health.Current < unhurt, "The player stood, and it didn't hit them.");
+        });
+    }
+
     /// <summary>A creature that is after the player, at a place, and followed by the decision trace.</summary>
     private static ActorState Beside(DaggerfallSession session, Vector3 place, string kind = "rat")
     {
