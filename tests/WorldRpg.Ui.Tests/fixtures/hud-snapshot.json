@@ -1773,6 +1773,7 @@
         },
         "identified": true,
         "enchanted": false,
+        "lit": null,
         "gridSlot": 0,
         "equippedSlots": [],
         "compatibleSlots": [],
@@ -1808,6 +1809,7 @@
         },
         "identified": true,
         "enchanted": false,
+        "lit": null,
         "gridSlot": null,
         "equippedSlots": [
           "right-hand"
@@ -1854,6 +1856,7 @@
         },
         "identified": true,
         "enchanted": false,
+        "lit": null,
         "gridSlot": 1,
         "equippedSlots": [],
         "compatibleSlots": [
@@ -1909,6 +1912,7 @@
         },
         "identified": true,
         "enchanted": false,
+        "lit": null,
         "gridSlot": null,
         "equippedSlots": [
           "chest-armor"
