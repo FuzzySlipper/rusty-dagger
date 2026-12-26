@@ -84,13 +84,6 @@ public sealed class ActorActivityComponent
         _action = new(kind, ++_sequence, generation, step, Math.Max(1UL, steps), variant) { Beats = beats };
     }
 
-    /// <summary>Lengthens a one-shot of <paramref name="kind"/> begun on <paramref name="step"/> to at least <paramref name="steps"/>; nothing when none was.</summary>
-    public void Extend(ActorActivityKind kind, ulong generation, ulong step, ulong steps)
-    {
-        if (_action is { } action && action.Kind == kind && action.Generation == generation && action.StartedStep == step)
-            _action = action with { Steps = Math.Max(action.Steps, steps) };
-    }
-
     /// <summary>The actor has died: whatever it was doing ends, and it rests dead.</summary>
     public void Die(ulong generation, ulong step)
     {

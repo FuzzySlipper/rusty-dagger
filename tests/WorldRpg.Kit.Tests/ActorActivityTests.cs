@@ -47,14 +47,9 @@ public sealed class ActorActivityTests
         uint first = activity.At(1, 5).Sequence;
         activity.Start(ActorActivityKind.Flinch, 1, 5, 6);
         Assert.Equal((first, 6UL), (activity.At(1, 5).Sequence, activity.At(1, 5).Steps));
-        activity.Extend(ActorActivityKind.Flinch, 1, 5, 9);
-        Assert.Equal(9UL, activity.At(1, 5).Steps);
 
         activity.Start(ActorActivityKind.Flinch, 1, 7, 2);
         Assert.NotEqual(first, activity.At(1, 7).Sequence);
-        // Extending a one-shot that didn't begin on that step changes nothing.
-        activity.Extend(ActorActivityKind.Flinch, 1, 8, 20);
-        Assert.Equal(2UL, activity.At(1, 7).Steps);
     }
 
     [Fact]

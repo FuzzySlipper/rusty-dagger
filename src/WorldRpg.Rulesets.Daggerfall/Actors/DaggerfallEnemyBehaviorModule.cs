@@ -678,6 +678,10 @@ internal sealed class DaggerfallEnemyBehaviorModule
         else if (!_combat.IsReady(actor.DurableId, generation, simulationStep))
             _gates?.Add(new("attack", "physical", DaggerfallGateOutcome.Refused, actor.Attack.Pending is null ? "recovering" : "swinging",
                 new DaggerfallGateValue("readyAtStep", actor.Attack.ReadyAtStep), new DaggerfallGateValue("step", simulationStep)));
+        // Its last strike, shot or cast plays out first, however soon the cooldown ends: its motion is how a watcher reads it.
+        else if (actor.Activity.At(generation, simulationStep) is { Kind: ActorActivityKind.Strike or ActorActivityKind.Shoot or ActorActivityKind.Cast } motion)
+            _gates?.Add(new("attack", "physical", DaggerfallGateOutcome.Refused, "finishing-its-motion",
+                new DaggerfallGateValue("endsAtStep", motion.StartedStep + motion.Steps), new DaggerfallGateValue("step", simulationStep)));
         else if (_combat.TryBeginEnemyAttack(actor.DurableId, target.Value.DurableId, generation, simulationStep, deltaSeconds, facts, choice.Attack))
         {
             _gates?.Add(new("attack", "physical", DaggerfallGateOutcome.Passed, "began", MotorValues()));
