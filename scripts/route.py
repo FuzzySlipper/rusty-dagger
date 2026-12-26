@@ -72,6 +72,14 @@ def resources():
         return {}
 
 
+def since(entry, now):
+    """How long checked-in work has run. Work still queued has no start time yet."""
+    if not (started := entry.get('started_at')):
+        return 'queued'
+    began = datetime.datetime.fromisoformat(started[:26].rstrip('Z') + '+00:00')
+    return f'for {int((now - began).total_seconds() // 60)} min'
+
+
 def workers_now(hosts, state):
     """For each configured worker: why den-tool build would not take a job there now (None when it would), by the
     router's own host check, and what it is running."""
@@ -82,9 +90,8 @@ def workers_now(hosts, state):
     for host in hosts:
         name, sample, limit = host['id'], samples.get(host['id']), host.get('max_gpu_percent')
         mine = [entry for entry in work if entry.get('host') == name]
-        doing = [f'{entry["title"]}{f" ({note})" if (note := entry.get("note", "").replace("Commit ", "")[:12]) else ""} for '
-                 f'{int((now - datetime.datetime.fromisoformat(entry["started_at"][:26].rstrip("Z") + "+00:00")).total_seconds() // 60)} min'
-                 for entry in mine]
+        doing = [f'{entry["title"]}{f" ({note})" if (note := (entry.get("note") or "").replace("Commit ", "")[:12]) else ""} '
+                 f'{since(entry, now)}' for entry in mine]
         apps = [app['name'] for app in (sample or {}).get('apps', []) if app.get('online') and not app.get('stale')
                 and ((app.get('running') or 0) > 0 or (app.get('queued') or 0) > 0)]
         use = [gpu['utilization_percent'] for gpu in (sample or {}).get('telemetry', {}).get('gpus', [])
