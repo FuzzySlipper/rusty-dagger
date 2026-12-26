@@ -54,6 +54,7 @@ public sealed class NamiraSessionTests
         restored.State.Kit.Rules.RegisterAction(definitions.RequireActor(inputs.Project.Actors[enemy].ActorId).ActionId!, new CertainStrike());
         perception.Receipt = Receipt(new PerceptionPair(checked((ulong)enemy), 1, 1d, 1d, PerceptionPairKind.Visible, 1d));
         restored.Touches(DaggerfallActorIdentity.PlayerEntityId);
+        restored.FacesPlayer(enemy);
         restored.Update(new ProductUpdate(OuterUpdate(1), []));
         RunWindUp(restored, 2, 1);
         Assert.True(restored.State.Actors.Get(enemy).IsDefeated, $"Enemy {enemy}, behavior {restored.EnemyBehavior.LastEvidence[enemy].State}, condition {restored.State.ItemInstances.RequireUnique(durable).CurrentCondition}, outcome {restored.Presentation.LastOutcome}");

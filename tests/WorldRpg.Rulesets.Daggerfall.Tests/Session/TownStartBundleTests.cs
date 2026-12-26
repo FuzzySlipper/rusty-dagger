@@ -122,7 +122,10 @@ public sealed class TownStartBundleTests
         var greeting = game.DungeonText.Projection!;
         game.Update(new ProductUpdate(OuterUpdate(3), [Ui(System.Text.Json.JsonSerializer.Serialize(new
             { action = "dungeon-text-close", item = greeting.ActionId, revision = greeting.Revision.ToString() }))]));
-        FinishLoading(product, 4);
+        // The door swings before the loading screen covers it.
+        ulong step = 4;
+        for (; step < 64 && product.Loading is null; step++) product.Update(new ProductUpdate(OuterUpdate(step), []));
+        FinishLoading(product, step);
         Assert.Equal(DaggerfallWorldProfileIds.Interior(exterior.ProfileKey.Site, GeneralStore), game.Sites.ActiveProfile);
         Assert.Empty(game.State.Crime.Incidents);
 
