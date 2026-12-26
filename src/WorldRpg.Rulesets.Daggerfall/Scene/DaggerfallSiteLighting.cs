@@ -42,6 +42,9 @@ internal sealed class DaggerfallSiteLighting : IDisposable
     private Light? _magicCandle;
     private LightRequest? _magicCandleRequest;
     private readonly ulong _magicCandleId;
+    private Light? _carried;
+    private LightRequest? _carriedRequest;
+    private readonly ulong _carriedId;
     private Light? _ambient;
     private readonly ulong _ambientId;
     private Light? _hemisphere;
@@ -85,11 +88,12 @@ internal sealed class DaggerfallSiteLighting : IDisposable
         _ambientId = LogicalLightId(inputs.ProfileKey.LogicalId, instance, "ambient");
         _hemisphereId = LogicalLightId(inputs.ProfileKey.LogicalId, instance, "hemisphere");
         _magicCandleId = LogicalLightId(inputs.ProfileKey.LogicalId, instance, "magic-candle");
+        _carriedId = LogicalLightId(inputs.ProfileKey.LogicalId, instance, "carried");
         _sunId = LogicalLightId(inputs.ProfileKey.LogicalId, instance, "sun");
         _ambientLevel = AmbientLevel(sky);
 
         List<Light> created = [];
-        HashSet<ulong> lightIds = [_ambientId, _hemisphereId, _sunId, _magicCandleId];
+        HashSet<ulong> lightIds = [_ambientId, _hemisphereId, _sunId, _magicCandleId, _carriedId];
         try
         {
             foreach (DaggerfallSiteLight light in inputs.Lights)
@@ -355,7 +359,7 @@ internal sealed class DaggerfallSiteLighting : IDisposable
         }
     }
 
-    /// <summary>What this site's lamps, glowing mobiles, flying spells and magic candle give <paramref name="at"/>, by the renderer's own falloff.</summary>
+    /// <summary>What this site's lamps, glowing mobiles, flying spells, magic candle and the player's carried light give <paramref name="at"/>, by the renderer's own falloff.</summary>
     internal Vector3 LampLight(Vector3 at)
     {
         Vector3 light = Vector3.Zero;
@@ -363,6 +367,7 @@ internal sealed class DaggerfallSiteLighting : IDisposable
         foreach ((_, LightRequest request) in _mobileLights.Values) light += Reaching(request.Descriptor, at);
         foreach ((_, LightRequest request) in _spellLights.Values) light += Reaching(request.Descriptor, at);
         if (_magicCandleRequest is { } candle) light += Reaching(candle.Descriptor, at);
+        if (_carriedRequest is { } carried) light += Reaching(carried.Descriptor, at);
         return light;
     }
 
@@ -391,6 +396,27 @@ internal sealed class DaggerfallSiteLighting : IDisposable
         _magicCandleRequest = request;
     }
 
+    /// <summary>
+    /// Shines the light the player carries, or none. Its flame steps with the lamps', so while the player stands still it
+    /// asks the Engine for no more than the flicker does.
+    /// </summary>
+    internal void UpdateCarriedLight(DaggerfallCarriedFlame? flame)
+    {
+        if (_disposed || _suspended) return;
+        if (flame is not { } value)
+        {
+            if (_carried is { } ended) { _lights.Remove(ended); ended.Dispose(); _carried = null; _carriedRequest = null; }
+            return;
+        }
+        float level = Flickering(value.Flicker ?? _tuning.LampFlicker, _tuning.LampFlickerRate, 0f, Math.Max(_flickered, 0));
+        LightRequest request = new(_carriedId, false, 0, new LightDescriptor(LightKind.Point, value.Color, value.Intensity * level, true,
+            value.Position, Vector3.Zero, true, value.Range, value.Decay, 0f, 0f,
+            value.CastsShadow ? LightShadowIntent.Requested : LightShadowIntent.Disabled) { ShadowResolution = _tuning.LampShadowResolution });
+        if (request == _carriedRequest) return;
+        if (_carried is null) { _carried = _graphics.CreateLight(request); _lights.Add(_carried); }
+        else _graphics.UpdateLight(new(_carried, request));
+        _carriedRequest = request;
+    }
 
     internal void UpdateMobileLights(IEnumerable<WorldRpg.Kit.Actors.ActorState> actors,
         IReadOnlyDictionary<long, DaggerfallActorDefinition> definitions, DaggerfallMobileCatalogSet mobiles)
@@ -615,6 +641,8 @@ internal sealed class DaggerfallSiteLighting : IDisposable
             _points.Clear();
             _magicCandle = null;
             _magicCandleRequest = null;
+            _carried = null;
+            _carriedRequest = null;
             _suspended = true;
         }
 

@@ -40,13 +40,13 @@ internal sealed class DaggerfallInventoryUseService(
     Func<int, DaggerfallInventoryUseResult>? usePotion = null,
     Func<DaggerfallItemInstanceMetadata, DaggerfallInventoryUseResult?>? useQuestItem = null,
     Func<DaggerfallItemInstanceMetadata, bool>? isAzurasStar = null,
-    Func<DaggerfallMagicEnchantmentDefinition, bool>? castsOnUse = null)
+    Func<DaggerfallMagicEnchantmentDefinition, bool>? castsOnUse = null,
+    DaggerfallCarriedLight? carriedLight = null)
 {
     private const int FirstDrugTemplate = 78;
     private const int LastDrugTemplate = 81;
     private const int MapTemplate = 287;
     private const int OilTemplate = 252;
-    private const int LanternTemplate = 248;
 
     internal DaggerfallInventoryUseResult Use(string key, ulong expectedWorldRevision)
     {
@@ -65,7 +65,7 @@ internal sealed class DaggerfallInventoryUseService(
 
     /// <summary>
     /// Whether the item has a use at all, by the same routes <see cref="Use"/> takes: a usable
-    /// enchantment, a book, a potion, a drug, a map, lamp oil, or a quest item whose quest observes
+    /// enchantment, a book, a potion, a drug, a map, a light, lamp oil, or a quest item whose quest observes
     /// its use. A use that can still be refused by the moment (a full lantern, a discovered region)
     /// is still a use; its refusal is the result's to state.
     /// </summary>
@@ -73,6 +73,7 @@ internal sealed class DaggerfallInventoryUseService(
     {
         ArgumentNullException.ThrowIfNull(metadata);
         if (metadata.QuestId is not null && useQuestItem is not null) return true;
+        if (DaggerfallLightSources.Contains(Template(itemId))) return true;
         if (metadata.HasEnchantment)
         {
             if (isAzurasStar?.Invoke(metadata) == true) return true;
@@ -161,8 +162,11 @@ internal sealed class DaggerfallInventoryUseService(
             if (definitions.Magic.TryEnchantments(metadata, out var spellPayloads) && spellPayloads.Any(effect => castsOnUse?.Invoke(effect) == true))
                 return unique is { } spellSource && useItemSpell is not null ? useItemSpell(spellSource)
                     : new(false, "Item casting requires an available unique source.");
-            return new(false, "This enchantment has no use effect.");
+            if (!DaggerfallLightSources.Contains(Template(itemId))) return new(false, "This enchantment has no use effect.");
         }
+        if (DaggerfallLightSources.Contains(Template(itemId)))
+            return unique is { } light && carriedLight is not null ? carriedLight.Use(inventory.GetDurableItemId(new(light.EntityId)).Value)
+                : new(false, "Lighting this is not available yet.");
         if (metadata.BookId is int bookId)
         {
             if (notebook is null) return new(false, "Reading this book is not available yet.", DaggerfallInventoryUseReceiver.BookReading);
@@ -200,9 +204,11 @@ internal sealed class DaggerfallInventoryUseService(
     {
         if (condition is null) return new(false, "Lantern refuelling is not available yet.");
         Rusty.Engine.Mechanics.UniqueInventoryItem? found = current.UniqueItems
-            .Where(item => Template(item.Definition.Value) == LanternTemplate)
-            .OrderBy(item => item.Entity.Value)
-            .Select(item => (Rusty.Engine.Mechanics.UniqueInventoryItem?)item)
+            .Where(item => Template(item.Definition.Value) == DaggerfallLightSources.Lantern)
+            .Select(item => (Item: item, Metadata: instances.RequireUnique(inventory.GetDurableItemId(item.Entity).Value)))
+            .OrderBy(item => item.Metadata.CurrentCondition == item.Metadata.MaximumCondition).ThenByDescending(item => item.Metadata.Lit)
+            .ThenBy(item => item.Item.Entity.Value)
+            .Select(item => (Rusty.Engine.Mechanics.UniqueInventoryItem?)item.Item)
             .FirstOrDefault();
         if (found is not { } lantern) return new(false, "You need a lantern to use this oil.");
         DaggerfallItemConditionResult result = condition.Refuel(

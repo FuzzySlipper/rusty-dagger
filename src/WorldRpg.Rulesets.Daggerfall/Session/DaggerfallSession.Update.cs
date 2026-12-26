@@ -493,6 +493,7 @@ internal sealed partial class DaggerfallSession
             actionGraph.Advance(update.DeltaSeconds);                                             // Interiors
         DaggerfallMolagBalEffects.Reconcile(State.Effects, _artifacts.MolagBalEquipped);          // Magic
         _combat.AdvanceEquipment(update.DeltaSeconds);                                            // Combat
+        CarriedLight.Burn(update.DeltaSeconds);                                                   // Items
         State.Kit.AttackExecution.ObserveTimeline(generation, simulationStep);                    // Combat
 
         // The player's movement, with the doors, gates, triggers and terrain it meets at the point it meets them.
@@ -672,6 +673,8 @@ internal sealed partial class DaggerfallSession
         _sites.Projection.Lighting.UpdateSpellLights(spellFlights);                              // Scene
         _sites.Projection.Lighting.UpdateMagicCandle(candlePosition, _tuning.NormalLight);       // Scene
         _appearance.UpdateMagicCandle(candlePosition);                                            // Scene
+        _sites.Projection.Lighting.UpdateCarriedLight(!State.Actors.Player.IsDefeated && State.PlayerControl.Position is { } bearer
+            ? CarriedLight.Flame(bearer.ToVector(), State.PlayerControl.YawRadians) : null);      // Scene, Items' torch, lantern or candle
         if (State.PlayerControl.Position is { } shadowFeet)
         {
             _sites.Projection.Lighting.UpdateShadowSector(shadowFeet.ToVector(), _controls.Settings.LampShadows);   // Scene: the lamps near the player cast

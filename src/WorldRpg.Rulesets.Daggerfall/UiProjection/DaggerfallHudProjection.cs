@@ -1107,6 +1107,7 @@ internal sealed class DaggerfallHudProjection(IUiService ui, IReadOnlyList<Dagge
             ("maximum", builder.Number(condition.Maximum)), ("percentage", builder.Number(condition.Percentage)),
             ("broken", builder.Boolean(condition.Broken)), ("low", builder.Boolean(condition.Low))) : builder.Null()),
         ("identified", builder.Boolean(item.Identified)), ("enchanted", builder.Boolean(item.Enchanted)),
+        ("lit", item.Lit is bool lit ? builder.Boolean(lit) : builder.Null()),
         ("gridSlot", item.GridSlot is int slot ? builder.Number(slot) : builder.Null()),
         ("equippedSlots", builder.Array(item.EquippedSlots.Select(builder.String).ToArray())),
         ("compatibleSlots", builder.Array(item.CompatibleSlots.Select(builder.String).ToArray())),

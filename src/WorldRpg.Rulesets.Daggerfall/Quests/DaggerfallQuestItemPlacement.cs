@@ -101,7 +101,7 @@ internal sealed class DaggerfallQuestItemPlacement(DaggerfallQuestInstances ques
         });
         DaggerfallNewItem[] returning =
         [
-            .. retained.Where(value => value.Unique is not null).Select(value => new DaggerfallNewItem(value.Metadata with { HeldCast = null },
+            .. retained.Where(value => value.Unique is not null).Select(value => new DaggerfallNewItem(value.Metadata with { HeldCast = null, Lit = false },
                 new DurableIdentityReference(DurableIdentityKind.Item, value.Unique!.EntityId))),
             .. retained.Where(value => value.Stack is not null).GroupBy(value => value.Stack!.StackId).Select(group => new DaggerfallNewItem(group.First().Metadata,
                 InventoryStackId.Parse(group.Key), group.Aggregate(0UL, (sum, item) => checked(sum + item.Stack!.Quantity)))),

@@ -134,6 +134,7 @@ internal sealed partial class DaggerfallSession : ISaveableGameSession, IModeAwa
     private readonly DaggerfallPotionMaking _potionMaker;
     private readonly DaggerfallItemOwnership _itemOwnership;
     private readonly DaggerfallItemLifetime _itemLifetime;
+    internal DaggerfallCarriedLight CarriedLight { get; }
     private readonly DaggerfallInventoryPresentation _inventoryUi;
     private readonly DaggerfallLootPresentation _lootUi;
     private readonly DaggerfallCharacterPresentation _characterUi;

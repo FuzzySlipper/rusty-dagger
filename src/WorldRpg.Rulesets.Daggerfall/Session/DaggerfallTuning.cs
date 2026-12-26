@@ -39,6 +39,7 @@ internal sealed record DaggerfallTuning(
     internal DaggerfallPoliticsTuning Politics { get; init; } = DaggerfallPoliticsTuning.Default;
     internal DaggerfallConditionPriceTuning ConditionPrices { get; init; } = DaggerfallConditionPriceTuning.Default;
     internal DaggerfallNormalLightTuning NormalLight { get; init; } = new(1.4f, .25f, 15f, 1f);
+    internal DaggerfallCarriedLightTuning CarriedLight { get; init; } = DaggerfallCarriedLightTuning.Default;
     internal DaggerfallVampirismTuning Vampirism { get; init; } = DaggerfallVampirismTuning.Classic;
     internal DaggerfallLycanthropyTuning Lycanthropy { get; init; } = DaggerfallLycanthropyTuning.Classic;
     internal DaggerfallStrikeEnchantmentTuning StrikeEnchantments { get; init; } = new(5, 2.25d);
@@ -165,6 +166,7 @@ internal sealed record DaggerfallTuning(
             Politics = DaggerfallPoliticsTuning.Read(root.GetProperty("politics")),
             ConditionPrices = DaggerfallConditionPriceTuning.Read(root.GetProperty("conditionPrices")),
             NormalLight = DaggerfallNormalLightTuning.Read(root.GetProperty("normalLight")),
+            CarriedLight = DaggerfallCarriedLightTuning.Read(root.GetProperty("carriedLight")),
             Vampirism = DaggerfallVampirismTuning.Read(root.GetProperty("vampirism")),
             Lycanthropy = DaggerfallLycanthropyTuning.Read(root.GetProperty("lycanthropy")),
             Detection = DaggerfallDetectionTuning.Read(root.GetProperty("detection")),

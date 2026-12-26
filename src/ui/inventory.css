@@ -103,6 +103,8 @@
 .dagger-inventory.is-dragging, .dagger-inventory.is-dragging * { cursor: grabbing; }
 .dagger-inventory .is-filtered-out { filter: grayscale(1); opacity: .3; }
 .dagger-inventory .is-broken img { filter: sepia(1) hue-rotate(-30deg) saturate(3) brightness(.8); }
+/* A lit torch, lantern or candle glows in its slot, as the donor colours the slot's background. */
+.dagger-inventory .is-lit { box-shadow: inset 0 0 .9rem .25rem rgb(255 168 64 / .85); }
 .dagger-inventory .is-unidentified::before { color: #c8b8ff; content: "?"; font: 700 .7rem var(--font-label); left: .3rem; position: absolute; text-shadow: 1px 1px #000; top: .2rem; }
 /* While an item is held or dragged, each slot shows whether it takes it; the one under the pointer stands out. */
 .dagger-inventory.is-holding .is-drop-invalid { opacity: .45; }

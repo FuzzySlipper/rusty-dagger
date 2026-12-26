@@ -36,6 +36,7 @@ internal sealed record DaggerfallInventorySave(DaggerfallStackSave[] Stacks, Dag
             if (unique is null || string.IsNullOrWhiteSpace(unique.ItemId) || unique.EntityId == 0 || !items.Add(unique.EntityId))
                 throw new ArgumentException("Unique inventory entries must be valid and distinct.");
             else _ = DaggerfallItemInstanceMetadata.Restore(unique.ItemId, unique.Metadata);
+        if (UniqueItems.Count(unique => unique.Metadata.Lit) > 1) throw new ArgumentException("The player carries one lit light at most.");
         HashSet<string> slots = [];
         foreach (DaggerfallEquipmentSave equipment in Equipment)
             if (equipment is null || string.IsNullOrWhiteSpace(equipment.SlotId) || !slots.Add(equipment.SlotId) || !items.Contains(equipment.ItemEntityId))
@@ -68,7 +69,7 @@ internal sealed record DaggerfallItemMetadataSave(
     int? PotionRecipeKey = null,
     ulong? CreditValue = null,
     int? PoisonVariant = null, DaggerfallHeldCastState? HeldCast = null, long HealthLeechLastUsedMinute = 0, int? CapturedSoulMobileId = null, DaggerfallConjuredItem? Conjuration = null,
-    DaggerfallMadeEnchantment? MadeEnchantment = null, ulong? WeightClassicUnits = null, bool BoundSoulReleased = false, bool BoundSoulReleasePending = false);
+    DaggerfallMadeEnchantment? MadeEnchantment = null, ulong? WeightClassicUnits = null, bool BoundSoulReleased = false, bool BoundSoulReleasePending = false, bool Lit = false);
 
 internal sealed record DaggerfallEquipmentSave(string SlotId, ulong ItemEntityId);
 
