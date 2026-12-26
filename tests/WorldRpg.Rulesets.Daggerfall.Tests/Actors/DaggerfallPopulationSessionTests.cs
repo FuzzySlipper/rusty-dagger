@@ -2,6 +2,7 @@ using System.Numerics;
 using System.Text.Json;
 using Daggerfall.Import.Normalized;
 using Rusty.Engine;
+using Rusty.Engine.Entities;
 using Rusty.Engine.Mechanics;
 using WorldRpg.Kit;
 using WorldRpg.Kit.Actors;
@@ -54,6 +55,34 @@ public sealed class DaggerfallPopulationSessionTests
         Assert.Equal(new Vector2(.5F, .5F), billboard.Pivot);
         Assert.Equal(new Vector2(.5F, 0F), fixture.Appearance.SpriteRequests.Last(request => request.Size == billboard.Size).Pivot);
         Assert.Equal(actor.Position.ToVector() + Vector3.UnitY * (billboard.Size.Y * .5F), session.State.Kit.Targeting.AimPoint(actor));
+    }
+
+    /// <summary>Someone who has gone in stands hidden behind their door, right where the next one to go in is heading.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Walkers_keep_clear_of_people_but_not_of_those_who_have_gone_in(bool gone)
+    {
+        using ResidentPopulationFixture fixture = ResidentPopulationFixture.Create();
+        DaggerfallSession session = fixture.Session;
+        session.AdvanceElapsedTime(8 * 60 * 60);
+        DaggerfallNpc sourceNpc = Assert.Single(session.State.Npcs.All,
+            npc => npc.StableKey == "population/source/0/0" && npc.Profile == fixture.Source.ProfileKey);
+        Vector3 stands = session.State.Actors.Get(sourceNpc.DurableId).Position.ToVector(), goal = stands + new Vector3(0F, 0F, 2F);
+        if (gone) session.State.Npcs.SetPresence(sourceNpc.DurableId, DaggerfallNpcPresence.Hidden);
+        PlanarNavCell[] path = [new(0, 0, 0), new(0, 0, 1)];
+        session.Spatial().NavigationResult = request => new(path, new NavigationPathEdge[] { new(NavigationEdgeKind.Walk), new(NavigationEdgeKind.Walk) },
+            NavigationPathOutcome.Reached, request.Target, path[1], NavigationEdgeKind.Walk, 0, 1, 2, 1, 1, false, default, default, default);
+        ActorState walker = session.State.Actors.CreateActor(990_001, new EntityTypeId("civilian"), HealthyMechanics(),
+            new ActorPose(WorldPoint.From(stands - new Vector3(0F, 0F, 2F)), 0F), "health");
+        float nearest = float.MaxValue;
+        for (ulong step = 1; step <= 300; step++)
+        {
+            session.Steps.Step(walker, new(WorldPoint.From(goal), 1.3F / 60F, 4096), step);
+            nearest = MathF.Min(nearest, Vector3.Distance(walker.Position.ToVector(), stands));
+        }
+        if (gone) Assert.InRange(nearest, 0F, .1F);
+        else Assert.InRange(nearest, .3F, 2F);
     }
 
     [Fact]

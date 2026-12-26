@@ -103,6 +103,8 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
     internal const float ShutInAskedMeters = .75F;
     /// <summary>How far behind a shut door the grid may tell nothing of someone, for the door closes the cells about it, in metres.</summary>
     internal const float ShutInLeafMeters = 1.5F;
+    /// <summary>How near the player stops someone who crosses their own doorway toward them, in metres: two bodies and a hand's breadth.</summary>
+    internal const float DoorwayRoomMeters = .6F;
     /// <summary>How much higher or lower someone stands who is on another floor, in metres.</summary>
     internal const float DoorwayHeightMeters = 1.8F;
 
@@ -548,7 +550,7 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
                 EnsureGatePostRoute(actor, gatePlacement);
                 stepPolicy = GateOfficerWanderPolicy;
             }
-            wander(actor, stepPolicy, simulationStep, deltaSeconds);
+            if (!PlayerInDoorway(actor)) wander(actor, stepPolicy, simulationStep, deltaSeconds);
             if (actor.Actor.TryGet<ActorOriginComponent>(out ActorOriginComponent? originComp)
                 && !originComp.IsRelocated)
             {
@@ -687,6 +689,19 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
     {
         _ = _openResidentDoor?.Invoke(retiring.DoorPlaneLocal, retiring.TargetBuilding);
         actor.Wander.Stage([retiring.InsideDoorLocal]);
+    }
+
+    /// <summary>
+    /// Whether the player is right ahead of someone who crosses their own doorway, who then stands: walkers keep clear of each
+    /// other, but not of the player.
+    /// </summary>
+    private bool PlayerInDoorway(ActorState actor)
+    {
+        if (!IsCrossingDoor(actor.DurableId) && !(_emergingWalkers.TryGetValue(actor.DurableId, out EmergingWalkerState? emerging) && emerging.Leg != EmergingLeg.Street)) return false;
+        if (player.Position is not { } standing || actor.Wander.Route is not [var goal]) return false;
+        Vector3 off = standing.ToVector() - actor.Position.ToVector(), way = goal.ToVector() - actor.Position.ToVector();
+        return MathF.Abs(off.Y) < DoorwayHeightMeters && (off.X * way.X) + (off.Z * way.Z) > 0F
+            && (off.X * off.X) + (off.Z * off.Z) < DoorwayRoomMeters * DoorwayRoomMeters;
     }
 
     /// <summary>Whether someone has given up on their own door for today.</summary>

@@ -12,7 +12,8 @@ namespace WorldRpg.Rulesets.Daggerfall.Tests;
 /// <summary>
 /// People who stand inside a shut house with no way out, as those do whom a town's block maps put on clear ground inside one:
 /// they open its door and come out, each at a time of their own, and at dusk they are home where they are. The tests say who
-/// is shut in; that a grid finds it out is tested with the grid (<see cref="DaggerfallWildNavigationTests"/>).
+/// is shut in; that a grid finds it out is tested with the grid (<see cref="DaggerfallWildNavigationTests"/>). In the
+/// doorway they give way to the player.
 /// </summary>
 public sealed class PeopleShutInHousesTests
 {
@@ -128,11 +129,27 @@ public sealed class PeopleShutInHousesTests
     }
 
     [Fact]
+    public void Someone_going_in_waits_for_the_player_in_the_doorway()
+    {
+        using Street street = new(shutIn: 1, metresOut: 4F);
+        long person = street.Person(0);
+        street.Outdoors = false;
+        street.Population.Reconcile(immediate: false);
+        street.StepUntil(() => street.Population.IsCrossingDoor(person));
+        street.PlayerStands(-.1F);
+        street.Step(50);
+        Assert.Equal(DaggerfallNpcPresence.Active, street.Npcs.Require(person).Presence);
+        Assert.True(street.Outward(person) > .3F);
+        street.PlayerStands(14F);
+        street.StepUntil(() => street.Npcs.Require(person).Presence == DaggerfallNpcPresence.Hidden);
+    }
+
+    [Fact]
     public void Someone_who_cannot_get_out_goes_back_in_and_leaves_the_door_alone_till_the_next_day()
     {
         using Street street = Blocked(out long person);
         // Not on that day, though the way is clear again.
-        street.Barred = null;
+        street.PlayerStands(14F);
         street.Step(3000);
         Assert.Equal(1, street.Opened);
         street.Today++;
@@ -146,7 +163,7 @@ public sealed class PeopleShutInHousesTests
     public void Someone_who_could_not_get_out_tries_again_on_the_next_visit_to_the_town()
     {
         using Street street = Blocked(out long person);
-        street.Barred = null;
+        street.PlayerStands(14F);
         street.Loaded = false;
         street.Step(1);
         street.Loaded = true;
@@ -155,14 +172,21 @@ public sealed class PeopleShutInHousesTests
         Assert.True(street.Outward(person) > DaggerfallSourcePopulation.EmergeArrivalMeters);
     }
 
-    /// <summary>Someone who opened their door, found no way through it, and went back in.</summary>
+    /// <summary>Someone who opened their door, found the player in it, and went back in.</summary>
     private static Street Blocked(out long shutIn)
     {
         Street street = new(shutIn: 1);
         long person = shutIn = street.Person(0);
-        street.Barred = -.3F;
+        street.PlayerStands(.3F);
         street.StepUntil(() => street.Population.IsEmerging(person));
-        int took = street.StepUntil(() => !street.Population.IsEmerging(person));
+        float furthest = float.MinValue;
+        int took = street.StepUntil(() =>
+        {
+            furthest = MathF.Max(furthest, street.Outward(person));
+            return !street.Population.IsEmerging(person);
+        });
+        // They never came nearer the player than two bodies' room.
+        Assert.InRange(furthest, -.7F, 0F);
         // They try for as long as the door stands open, and no longer than the time allowed.
         Assert.InRange(took * Seconds, 1F, DaggerfallSourcePopulation.EmergeTimeoutSeconds + 1F);
         Assert.True(street.Outward(person) < -.3F);
@@ -244,9 +268,6 @@ public sealed class PeopleShutInHousesTests
         internal bool Loaded { get; set; } = true;
         internal long Today { get; set; } = 7;
 
-        /// <summary>How far before the house nobody gets any farther out of it, in metres; none, and all do.</summary>
-        internal float? Barred { get; set; }
-
         /// <summary>How often a shut door was opened.</summary>
         internal int Opened { get; private set; }
 
@@ -295,9 +316,7 @@ public sealed class PeopleShutInHousesTests
             if (_walled && !Population.IsEmerging(actor.DurableId) && OutwardOf(actor.Position) < 0F) return;
             Vector3 way = (route[0].ToVector() - actor.Position.ToVector()) with { Y = 0F };
             if (way.Length() < .001F) return;
-            WorldPoint next = WorldPoint.From(actor.Position.ToVector() + (Vector3.Normalize(way) * MathF.Min(way.Length(), 3F * seconds)));
-            if (Barred is { } bar && OutwardOf(next) > bar && OutwardOf(next) > OutwardOf(actor.Position)) return;
-            actor.ApplyPose(new ActorPose(next, ActorHeading.Yaw(way)));
+            actor.ApplyPose(new ActorPose(WorldPoint.From(actor.Position.ToVector() + (Vector3.Normalize(way) * MathF.Min(way.Length(), 3F * seconds))), ActorHeading.Yaw(way)));
         }
 
         public void Dispose()
