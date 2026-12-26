@@ -1713,7 +1713,7 @@ internal sealed partial class DaggerfallSession
                 questSubjects: State.Quests.DialogueSubjects,
                 questClaimsBuilding: State.Quests.ClaimsBuilding,
                 questContacts: State.Quests.QuestContacts);
-            Entrance = new DaggerfallBuildingEntrance(_site, definitions, _time, _buildingGreeting, CurrentTextContext,
+            Entrance = new DaggerfallBuildingEntrance(_site, definitions, _time, tuning.HouseDoors, _buildingGreeting, CurrentTextContext,
                 hallStanding: (faction, region) => State.GuildMembership.HallStanding(faction, _time.Calendar, region),
                 ownsHouse: (site, building) => State.Property.OwnsHouse(new(site, building.Source.Id, building.Id.BlockX, building.Id.BlockY)),
                 ownsShip: () => State.Property.OwnsShip,
@@ -2271,7 +2271,7 @@ internal sealed partial class DaggerfallSession
                 door = new DaggerfallDoorActivationOwner(_doors, DungeonActions.TriggerDoor, ForceLock, id => _doorSpells.Activate(_doors, id),
                     (door, force) => EnterExteriorBuilding(door, force, skipGreeting: false),
                     door => Entrance.Door(_doors, door, _activeProfileKey.Site), door => Entrance.Name(_doors, door, _activeProfileKey.Site),
-                    Locks.DescribeDifficulty, door => Entrance.Discover(_doors, door, _activeProfileKey.Site)),
+                    Locks.DescribeDifficulty, door => Entrance.Discover(_doors, door, _activeProfileKey.Site), door => Entrance.IsOpening(door)),
                 new DaggerfallPortalActivationOwner(_sites.Projection.Portals,
                     logicalProfile => (_sites.Profiles ?? throw new InvalidOperationException("Site profiles have not been admitted."))
                         .RequireLogicalKey(logicalProfile),

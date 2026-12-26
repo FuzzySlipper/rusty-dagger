@@ -3,6 +3,7 @@ using Rusty.Engine;
 using Rusty.Engine.Interaction;
 using Rusty.Engine.Mechanics;
 using WorldRpg.Kit;
+using WorldRpg.Kit.Presentation;
 using WorldRpg.Kit.Targeting;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Crime;
@@ -260,6 +261,94 @@ public sealed class ExteriorBuildingDoorSessionTests
         Assert.Equal(f.InteriorOf(Residence), f.Session.Sites.ActiveProfile);
     }
 
+    /// <summary>
+    /// The loading screen covers the street, so the player's own door is seen to swing first (#12769): the entry waits out
+    /// of doors while it does, using the door again does not start it over, and it stands shut when the player is back.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void The_players_door_is_seen_to_swing_before_the_loading_screen_covers_it_and_shuts_behind_them(bool picked)
+    {
+        using Fixture f = new(loadingScreen: true);
+        DaggerfallSession session = f.Session;
+        if (picked)
+        {
+            session.State.Actors.Player.Stats.GetStat(StatId.Parse(DaggerfallSkills.Lockpicking)).BaseValue = 100;
+            session.Crouch(); f.Interact(Residence);
+        }
+        else { f.AdvanceToHour(6); f.Interact(Residence); f.ContinueGreeting(); }
+
+        List<float> swung = [];
+        for (int step = 0; step < 300 && !f.Loading!.IsLoading; step++)
+        {
+            Assert.Equal(f.Exterior.ProfileKey, session.Sites.ActiveProfile);
+            swung.Add(Assert.Single(session.Sites.Projection.Doors.Ajar, door => door.Id == f.DoorOf(Residence)).Progress);
+            if (step == 10) f.Interact(Residence);
+            else f.Step();
+            // The greeting was read once; pressing on asks for no second one.
+            Assert.Null(session.DungeonText.Projection);
+        }
+        Assert.True(f.Loading!.IsLoading);
+        Assert.True(swung.Distinct().Count() > 10, string.Join(", ", swung));
+        Assert.Equal(swung.Order(), swung);
+        Assert.InRange(swung[^1], DaggerfallTuning.Defaults.HouseDoors.SwungToEnter - .05F, DaggerfallTuning.Defaults.HouseDoors.SwungToEnter + .05F);
+
+        for (int step = 0; step < 8 && f.Loading.IsLoading; step++) f.Step();
+        Assert.Equal(f.InteriorOf(Residence), session.Sites.ActiveProfile);
+        Assert.Equal(picked ? 1 : 0, session.State.Crime.Incidents.Count(i => i.Crime == DaggerfallCrimeKind.BreakingAndEntering));
+
+        Assert.True(session.TryTransitionTo(f.Exterior.ProfileKey));
+        for (int step = 0; step < 300; step++) f.Step();
+        Assert.DoesNotContain(session.Sites.Projection.Doors.Ajar, door => door.Id == f.DoorOf(Residence));
+    }
+
+    /// <summary>
+    /// Until the leaf has swung the player is wholly out of doors: a save holds them there with the door shut, the game menu
+    /// holds the door and the entry with the rest of the world, and a player who dies on the step does not go in.
+    /// </summary>
+    [Fact]
+    public void An_interrupted_entry_leaves_the_player_out_of_doors()
+    {
+        using Fixture f = new(loadingScreen: true);
+        DaggerfallSession session = f.Session;
+        f.AdvanceToHour(6); f.Interact(Residence); f.ContinueGreeting(); f.Step();
+        float Swung() => session.Sites.Projection.Doors.Read(f.DoorOf(Residence)).Progress;
+
+        using (DaggerfallSession restored = f.Restore(session.CaptureSave()))
+        {
+            Assert.Equal(f.Exterior.ProfileKey, restored.Sites.ActiveProfile);
+            Assert.Equal(DaggerfallDoorMotion.Closed, restored.Sites.Projection.Doors.Read(f.DoorOf(Residence)).Motion);
+        }
+
+        f.Send("{\"action\":\"menu\",\"open\":true}");
+        float held = Swung();
+        for (int step = 0; step < 100; step++) f.Step();
+        Assert.Equal(held, Swung());
+        Assert.False(f.Loading!.IsLoading);
+        f.Send("{\"action\":\"menu\",\"open\":false}");
+        f.Step(); f.Step();
+        Assert.True(Swung() > held);
+
+        session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health")).SetCurrent(0);
+        for (int step = 0; step < 100; step++) f.Step();
+        Assert.False(f.Loading.IsLoading);
+        Assert.Equal(f.Exterior.ProfileKey, session.Sites.ActiveProfile);
+    }
+
+    /// <summary>A player taken away while their door still swings does not go in by it, and it shuts.</summary>
+    [Fact]
+    public void An_entry_is_dropped_when_the_player_is_taken_from_the_opening_door()
+    {
+        using Fixture f = new(loadingScreen: true);
+        f.AdvanceToHour(6); f.Interact(Residence); f.ContinueGreeting(); f.Step();
+        f.Session.State.PlayerControl.MoveTo(f.Session.State.PlayerControl.Position!.Value.ToVector() + (20F * Vector3.UnitZ));
+        for (int step = 0; step < 400; step++) f.Step();
+        Assert.False(f.Loading!.IsLoading);
+        Assert.Equal(f.Exterior.ProfileKey, f.Session.Sites.ActiveProfile);
+        Assert.DoesNotContain(f.Session.Sites.Projection.Doors.Ajar, door => door.Id == f.DoorOf(Residence));
+    }
+
     [Fact]
     public void Failed_pick_is_remembered_per_building_after_daytime_entry_exit_and_save()
     {
@@ -312,6 +401,7 @@ public sealed class ExteriorBuildingDoorSessionTests
     {
         internal DaggerfallSiteProfile Exterior { get; } = Profiles.Value.Exterior;
         internal DaggerfallSession Session { get; }
+        internal LoadingScreen? Loading { get; }
         private readonly DaggerfallSessionComposition _composition;
         private SpatialFake _spatial = null!;
         private PerceptionFake _perception = null!;
@@ -319,8 +409,9 @@ public sealed class ExteriorBuildingDoorSessionTests
         private ulong _step;
         private readonly IRandomService _random;
 
-        internal Fixture(DaggerfallDefinitions? definitions = null, IRandomService? random = null)
+        internal Fixture(DaggerfallDefinitions? definitions = null, IRandomService? random = null, bool loadingScreen = false)
         {
+            Loading = loadingScreen ? new LoadingScreen(() => Session?.PublishLoading()) : null;
             foreach (DaggerfallSiteBuildingId building in new[] { Residence, GeneralStore, MagesGuild })
             {
                 DaggerfallRdbDoorDefinition door = Exterior.Doors.First(value => value.ExteriorBuilding == building);
@@ -332,6 +423,7 @@ public sealed class ExteriorBuildingDoorSessionTests
                 Profiles = new DaggerfallSiteProfiles([Exterior, .. Profiles.Value.Interiors]),
                 // The block catalog admits the classic building names the use prompt and door labels show.
                 Blocks = Blocks.Value,
+                Loading = Loading,
             };
             Session = DaggerfallSession.StartNew(Engine().Context, _composition);
         }
@@ -375,6 +467,14 @@ public sealed class ExteriorBuildingDoorSessionTests
             Session.AdvanceElapsedTime(seconds);
             Assert.Equal(hour, DaggerfallSavePayload.Read(Session.CaptureSave()).Calendar.Hour);
         }
+
+        /// <summary>One update with nothing pressed, which staged work takes instead of the session as the host gives it.</summary>
+        internal void Step()
+        {
+            if (Loading?.Advance() != true) Session.Update(new ProductUpdate(OuterUpdate(++_step), []));
+        }
+
+        internal void Send(string action) => Session.Update(new ProductUpdate(OuterUpdate(++_step), [Ui(action)]));
 
         internal void Turn(float pixels) => Session.Update(new ProductUpdate(OuterUpdate(++_step), [Input(InputEventKind.PointerDelta, x: pixels, y: 0)]));
 

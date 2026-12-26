@@ -14,6 +14,7 @@ internal sealed class DaggerfallDoorActivationOwner : IDaggerfallDoorActivationO
     private readonly Func<DaggerfallRdbDoorId, string?> _buildingName;
     private readonly Func<DaggerfallDoorView, string> _lockDifficulty;
     private readonly Action<DaggerfallRdbDoorId> _discoverBuilding;
+    private readonly Func<DaggerfallRdbDoorId, bool> _goingIn;
 
     internal DaggerfallDoorActivationOwner(
         DaggerfallDoorRuntime doors,
@@ -24,8 +25,10 @@ internal sealed class DaggerfallDoorActivationOwner : IDaggerfallDoorActivationO
         Func<DaggerfallRdbDoorId, DaggerfallBuildingDoor?> buildingDoor,
         Func<DaggerfallRdbDoorId, string?> buildingName,
         Func<DaggerfallDoorView, string> lockDifficulty,
-        Action<DaggerfallRdbDoorId> discoverBuilding)
+        Action<DaggerfallRdbDoorId> discoverBuilding,
+        Func<DaggerfallRdbDoorId, bool> goingIn)
     {
+        _goingIn = goingIn;
         _lockDifficulty = lockDifficulty;
         _discoverBuilding = discoverBuilding;
         _buildingDoor = buildingDoor ?? throw new ArgumentNullException(nameof(buildingDoor));
@@ -111,6 +114,7 @@ internal sealed class DaggerfallDoorActivationOwner : IDaggerfallDoorActivationO
     // Pick is asked for by every crouched use, and taken only on a locked door; a bash is always one.
     private DaggerfallActivationOutcome Activate(DaggerfallRdbDoorId id, DaggerfallDoorForce? force)
     {
+        if (_goingIn(id)) return new(true, "The door swings open.");
         // A building's entrance is as its building's entry rule says at this moment (PlayerActivate
         // judges BuildingIsUnlocked on every click), not as an earlier visit left it.
         DaggerfallBuildingDoor? building = _buildingDoor(id);

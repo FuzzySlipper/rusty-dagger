@@ -75,6 +75,7 @@ internal sealed record DaggerfallTuning(
     internal DaggerfallNoticeTuning Notice { get; init; } = DaggerfallNoticeTuning.Default;
     internal DaggerfallAttackTuning Attacks { get; init; } = DaggerfallAttackTuning.Default;
     internal DaggerfallHazardTuning Hazards { get; init; } = DaggerfallHazardTuning.Default;
+    internal DaggerfallHouseDoorTuning HouseDoors { get; init; } = DaggerfallHouseDoorTuning.Default;
     internal DaggerfallRestTuning Rest { get; init; } = DaggerfallRestTuning.Default;
     internal DaggerfallExpeditionTuning Expedition { get; init; } = DaggerfallExpeditionTuning.Default;
     internal DaggerfallSocialTuning Social { get; init; } = DaggerfallSocialTuning.Default;
@@ -201,6 +202,7 @@ internal sealed record DaggerfallTuning(
             Notice = DaggerfallNoticeTuning.Read(root.GetProperty("notice")),
             Attacks = DaggerfallAttackTuning.Read(root.GetProperty("attacks")),
             Hazards = DaggerfallHazardTuning.Read(root.GetProperty("hazards")),
+            HouseDoors = DaggerfallHouseDoorTuning.Read(root.GetProperty("houseDoors")),
             Rest = DaggerfallRestTuning.Read(root.GetProperty("rest")),
             Expedition = DaggerfallExpeditionTuning.Read(root.GetProperty("expedition")),
             Social = root.TryGetProperty("social", out JsonElement social)

@@ -58,7 +58,7 @@ public sealed class DaggerfallActivationTests
 
     private static DaggerfallDoorActivationOwner Door(DaggerfallDungeonActionsTests.Stage stage) => new(stage.Doors, _ => { },
         (_, _) => throw new InvalidOperationException("No lock is forced here."), _ => null, (_, _) => null, _ => null, _ => null,
-        _ => "lock", _ => { });
+        _ => "lock", _ => { }, _ => false);
 
     private sealed class NoCorpses : IDaggerfallCorpseActivationOwner
     {

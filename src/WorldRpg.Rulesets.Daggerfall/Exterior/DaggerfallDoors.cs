@@ -84,6 +84,8 @@ internal readonly record struct DaggerfallDoorView(
 internal sealed class DaggerfallDoorRuntime : IDisposable
 {
     private const int DungeonActionLockValue = 16;
+    /// <summary>How long a door opened by someone going through stands open before it shuts behind them.</summary>
+    private const float ResidentHoldSeconds = 2F;
     // The legacy no-input bash entry point had no actor strength.  This is the neutral value for
     // DaggerfallFormulaPolicy.DamageModifier, preserving its prior 20 - lock chance for interiors.
     private const int LegacyNeutralBashStrength = 50;
@@ -265,6 +267,8 @@ internal sealed class DaggerfallDoorRuntime : IDisposable
 
     /// <summary>Returns the interaction surface carried by the admitted door definition.</summary>
     internal DaggerfallLockInteractionSurface InteractionSurface(DaggerfallRdbDoorId id) => Require(id).Definition.LockSurface;
+    /// <summary>Whether this door is drawn swinging: a house's is, a city gate's is swapped whole.</summary>
+    internal bool HasLeaf(DaggerfallRdbDoorId id) => Require(id).Definition.Face is not null;
     internal WorldRpg.Rulesets.Daggerfall.Content.DaggerfallSiteBuildingId? ExteriorBuildingOf(DaggerfallRdbDoorId id)
         => Require(id).Definition.ExteriorBuilding;
 
@@ -280,8 +284,8 @@ internal sealed class DaggerfallDoorRuntime : IDisposable
     }
 
     /// <summary>
-    /// Sets a building entrance to what its building's entry rule says now. A building's entrance is
-    /// a closed doorway the player walks through, not a door left swung open, and its lock is the
+    /// Sets a building entrance to what its building's entry rule says now. A locked entrance stands
+    /// shut; an unlocked one keeps the swing it has, so a door a resident holds open does not jump. Its lock is the
     /// building's (by type, hour and standing), never the RMB model's own lock value. Building pick
     /// memory is owned by the site context and is shared by every entrance to that building.
     /// </summary>
@@ -296,10 +300,21 @@ internal sealed class DaggerfallDoorRuntime : IDisposable
         door.FailedLockpickingSkill = null; // Building attempts belong to the site, shared by all its doors.
         door.IsLocked = locked;
         door.LockValue = lockValue;
-        door.Motion = DaggerfallDoorMotion.Closed;
-        door.Progress = 0F;
-        door.ResidentCloseDelaySeconds = 0F;
+        if (locked)
+        {
+            door.Motion = DaggerfallDoorMotion.Closed;
+            door.Progress = 0F;
+            door.ResidentCloseDelaySeconds = 0F;
+        }
         Apply(door);
+    }
+
+    /// <summary>Has a building's open or opening entrance shut again behind whoever goes in by it, as a resident's does.</summary>
+    internal void ShutBehind(DaggerfallRdbDoorId id)
+    {
+        Door door = Require(id);
+        if (door.Motion is DaggerfallDoorMotion.Open or DaggerfallDoorMotion.Opening)
+            door.ResidentCloseDelaySeconds = MathF.Max(door.ResidentCloseDelaySeconds, ResidentHoldSeconds);
     }
 
     private DurableIdentityReference ReferenceFor(DaggerfallRdbDoorId id) =>
@@ -310,7 +325,7 @@ internal sealed class DaggerfallDoorRuntime : IDisposable
     /// schedule transition (#11139). Residents use their own key so a locked exterior door visibly swings
     /// open and then closes back behind them without permanently unlocking the building for the player.
     /// </summary>
-    internal bool TryOpenForResident(WorldPoint position, Content.DaggerfallSiteBuildingId? building = null, float autoCloseSeconds = 2.0f)
+    internal bool TryOpenForResident(WorldPoint position, Content.DaggerfallSiteBuildingId? building = null, float autoCloseSeconds = ResidentHoldSeconds)
     {
         if (_disposed || _suspended || ResidentDoor(position, building) is not { } chosen) return false;
         float holdSeconds = MathF.Max(0.5F, autoCloseSeconds);

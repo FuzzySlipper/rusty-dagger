@@ -1,4 +1,5 @@
 using WorldRpg.Kit.World;
+using WorldRpg.Kit.Controls;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Modules.Interaction;
 using WorldRpg.Rulesets.Daggerfall.Presentation;
@@ -30,6 +31,7 @@ internal sealed record DaggerfallBuildingEntryPlan(
 /// ship, a quest's claim and the guild hall's standing), its discovery, the greeting a shop or hall gives, and what
 /// entering it comes to. Entering itself and the crime it may be are the session's <c>EnterExteriorBuilding</c> list.
 /// </summary>
+/// <param name="tuning">How far a house's door swings before the player goes in by it.</param>
 /// <param name="greeting">The greeting owner, built once for the session's life.</param>
 /// <param name="textContext">What the greeting's text names.</param>
 /// <param name="hallStanding">Whether the player belongs to a faction's guild and may enter its hall at any hour, in a region (Society).</param>
@@ -41,6 +43,7 @@ internal sealed class DaggerfallBuildingEntrance(
     DaggerfallSiteContext site,
     DaggerfallDefinitions definitions,
     DaggerfallWorldTime time,
+    DaggerfallHouseDoorTuning tuning,
     DaggerfallBuildingGreeting greeting,
     Func<DaggerfallTextContext> textContext,
     Func<int, int, (bool Member, bool HallAnytime)> hallStanding,
@@ -82,6 +85,40 @@ internal sealed class DaggerfallBuildingEntrance(
             return new(new DaggerfallActivationOutcome(true, "Read the greeting before entering."), greeting);
         bool trespass = !owned && closed && interior.BuildingType is >= 0 and <= 23;
         return new(null, Destination: destination, Inside: inside, Crime: !owned && (forced || trespass) ? (owner, region) : null);
+    }
+
+    // A player taken this far from the door meanwhile (an arrest, a teleport) is no longer going in.
+    private const float LeftBehindMeters = 8F;
+    private (DaggerfallRdbDoorId Door, DaggerfallDoorForce? Force)? _opening;
+
+    /// <summary>Holds an accepted entry while its door is still to be seen swinging open; false when it has swung far enough, or draws no leaf.</summary>
+    internal bool HoldWhileOpening(DaggerfallDoorRuntime doors, DaggerfallRdbDoorId door, DaggerfallDoorForce? force)
+    {
+        if (!doors.HasLeaf(door) || doors.Read(door).Progress >= tuning.SwungToEnter) return false;
+        _opening = (door, force);
+        return true;
+    }
+
+    /// <summary>Whether the player is already going in by this door, which using it again must not start over.</summary>
+    internal bool IsOpening(DaggerfallRdbDoorId door) => _opening?.Door == door;
+
+    /// <summary>The entry held for its door, once that has swung far enough; dropped if the door shuts or the player is taken away.</summary>
+    internal (DaggerfallRdbDoorId Door, DaggerfallDoorForce? Force)? TakeOpened(DaggerfallDoorRuntime doors, WorldPoint player)
+    {
+        if (_opening is not { } held) return null;
+        DaggerfallDoorView door = doors.Read(held.Door);
+        bool leaves = door.Motion is not (DaggerfallDoorMotion.Opening or DaggerfallDoorMotion.Open)
+            || player.HorizontalDistanceTo(WorldPoint.From(door.Pose.Translation)) > LeftBehindMeters;
+        if (!leaves && door.Progress < tuning.SwungToEnter) return null;
+        _opening = null;
+        return leaves ? null : held;
+    }
+
+    /// <summary>Drops what the entrance holds without entering, as the site unloads.</summary>
+    internal void Release()
+    {
+        _opening = null;
+        greeting.Release();
     }
 
     /// <summary>The entry a read greeting held, now released to go ahead; null when none was held.</summary>

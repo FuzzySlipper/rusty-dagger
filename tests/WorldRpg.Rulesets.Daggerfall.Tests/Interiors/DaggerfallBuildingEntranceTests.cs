@@ -62,7 +62,7 @@ public sealed class DaggerfallBuildingEntranceTests
     private static DaggerfallBuildingEntrance Entrance(SocietyStage stage,
         Func<int, int, (bool Member, bool HallAnytime)>? hallStanding = null,
         Func<DaggerfallSiteId, DaggerfallSiteBuildingSource, bool>? ownsHouse = null) =>
-        new(stage.Sites, stage.Definitions, new DaggerfallWorldTime(DaggerfallCalendar.Start, 0d, 12d),
+        new(stage.Sites, stage.Definitions, new DaggerfallWorldTime(DaggerfallCalendar.Start, 0d, 12d), DaggerfallTuning.Defaults.HouseDoors,
             new DaggerfallBuildingGreeting(stage.Definitions, RandomMinimum.Create()), () => DaggerfallTextContext.Empty,
             hallStanding ?? ((_, _) => (false, false)), ownsHouse ?? ((_, _) => false), () => false, _ => false, (_, _) => false);
 

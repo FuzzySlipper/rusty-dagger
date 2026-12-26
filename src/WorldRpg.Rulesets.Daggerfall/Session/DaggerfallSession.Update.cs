@@ -594,6 +594,7 @@ internal sealed partial class DaggerfallSession
         // An enemy hit on the player already in flight holds the step's own acts for the update's impact boundary.
         if (_actTiming.PerformNow(DaggerfallPlayerActs.Read(update)) is { } acts) ApplyPlayerActs(acts);   // Character, then the acts' list below
         else _appearance.UpdateRightHandEquipment(State.Equipment.Read(), State.WeaponDrawn);    // Scene
+        EnterOpenedDoor();                                                                        // Session: the held entry, below
         PlayerAttack.Step(update.DeltaSeconds, generation, simulationStep);                       // Combat
         // The guard follows the step's acts, so a swing begun this step keeps the guard down.
         PlayerAttack.StepGuard(update.DeltaSeconds, generation, simulationStep);                  // Combat
@@ -834,7 +835,7 @@ internal sealed partial class DaggerfallSession
     /// <summary>
     /// Walking in by an exterior building's door: the entrance plans it (a refusal, the greeting read first, or the
     /// interior and whether entering is a crime), the crime's witnesses are asked before the player goes in, the
-    /// building is entered (on the loading screen when slow work is staged) and only an accepted entry reports the
+    /// building is entered (on the loading screen when slow work is staged, once the door has been seen to open) and only an accepted entry reports the
     /// break-in or trespass. Null for a door that enters no building.
     /// </summary>
     private DaggerfallActivationOutcome? EnterExteriorBuilding(DaggerfallRdbDoorId door, DaggerfallDoorForce? force, bool skipGreeting)
@@ -843,6 +844,9 @@ internal sealed partial class DaggerfallSession
         if (Entrance.Plan(_doors, door, force, skipGreeting, _activeProfileKey, profiles) is not { } plan) return null;   // Interiors
         if (plan.Greeting is { } greeting) DungeonText.Greet(greeting);                          // Text
         if (plan.Outcome is { } said) return said;
+        _doors.ShutBehind(door);                                                                  // Exterior
+        // The loading screen would cover the door, so the player goes in once it has swung (EnterOpenedDoor).
+        if (StagesSlowWork && Entrance.HoldWhileOpening(_doors, door, force)) return new(true, "The door swings open.");   // Interiors
         var witnesses = plan.Crime is not null ? Crimes.QueryWitnesses() : DaggerfallCrimeWitnessEvidence.NotQueried;   // Society
         // Capture live witness classifications (city watch, guards, family, guild, disposition) BEFORE TryEnterBuilding
         // unloads the exterior scene's actors and actor definitions.
@@ -872,6 +876,14 @@ internal sealed partial class DaggerfallSession
         var held = Entrance.TakeHeldEntry();                                                      // Interiors
         DungeonText.CloseGreeting();                                                              // Text
         if (held is { } entry && EnterExteriorBuilding(entry.Door, entry.Force, skipGreeting: true) is { } result)
+            Presentation.SetOutcome(result.Message);                                              // UiProjection
+    }
+
+    /// <summary>The door the player is going in by has swung open: the entry it held goes ahead.</summary>
+    private void EnterOpenedDoor()
+    {
+        if (StagesSlowWork && State.PlayerControl.Position is { } player && Entrance.TakeOpened(_doors, player) is { } entry
+            && EnterExteriorBuilding(entry.Door, entry.Force, skipGreeting: true) is { } result)   // Interiors
             Presentation.SetOutcome(result.Message);                                              // UiProjection
     }
 
@@ -2030,7 +2042,7 @@ internal sealed partial class DaggerfallSession
         source.DeactivateWaterTriggers(_latestSimulationStep ?? 0UL);                             // Exterior
         if (_latestUpdateGeneration is ulong swinging) PlayerAttack.Retire(swinging, "site changed"); // Combat
         _combat.ClearRangedFlight();                                                              // Combat
-        _buildingGreeting.Release();                                                              // Interiors
+        Entrance.Release();                                                                       // Interiors
         DungeonText.CancelOnUnload();                                                             // Text
         // The destination is committed; restored item lifetimes settle before any presentation.
         ExpireConjuredItems();                                                                    // Session: the conjured items' list, below

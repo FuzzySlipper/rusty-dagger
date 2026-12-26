@@ -29,7 +29,7 @@ public sealed class DaggerfallActivationContributionsTests
         List<DaggerfallDoorForce> forced = [];
         DaggerfallDoorActivationOwner owner = new(doors, triggered.Add,
             (_, force) => { forced.Add(force); return new(false, "The lock resists your pick."); },
-            _ => null, (_, _) => null, _ => null, _ => null, _ => "A hard lock.", _ => { });
+            _ => null, (_, _) => null, _ => null, _ => null, _ => "A hard lock.", _ => { }, _ => false);
         DaggerfallActivationTarget target = Assert.Single(owner.DoorTargets());
         Assert.Equal(DaggerfallActivationTargetKind.Door, target.Kind);
         Assert.Null(target.Label);
@@ -51,7 +51,7 @@ public sealed class DaggerfallActivationContributionsTests
         using DaggerfallDoorRuntime open = new(openEntities, RandomMinimum.Create(), [new DaggerfallRdbDoorDefinition(openId, new Vector3(2, 0, -4),
             Quaternion.Identity, new Vector3(-.5F, 0, -.1F), new Vector3(.5F, 2, .1F), DaggerfallDoorKind.Normal)], "dungeon");
         DaggerfallDoorActivationOwner unlocked = new(open, triggered.Add, (_, _) => throw new InvalidOperationException("Nothing is forced."),
-            _ => null, (_, _) => null, _ => null, _ => null, _ => "No lock.", _ => { });
+            _ => null, (_, _) => null, _ => null, _ => null, _ => "No lock.", _ => { }, _ => false);
         DaggerfallActivationTarget door = Assert.Single(unlocked.DoorTargets());
         // Crouched, use on a door with no lock to pick does the ordinary thing.
         Assert.Equal(new DaggerfallUsePrompt("Open"), unlocked.PromptAction(new(false, door)));

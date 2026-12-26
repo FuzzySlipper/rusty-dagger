@@ -787,6 +787,9 @@
     "maximumDistance": 2.25,
     "minimumFacingCosine": 0.5
   },
+  "houseDoors": {
+    "swungToEnter": 0.3
+  },
   "time": {
     "gameSecondsPerRealSecond": 12.0
   },
