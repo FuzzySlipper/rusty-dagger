@@ -61,6 +61,26 @@ public sealed class PeopleGoHomeEngineTests
     }
 
     /// <summary>
+    /// This house has a door to the street and others high above it, and over the ground one of those is nearer to where they
+    /// stand. Whoever lives there was sent to that one, and stood below it for 45 s (#12840). They come out at the street again too.
+    /// </summary>
+    [Fact]
+    public void Someone_goes_home_by_the_street_door_though_one_overhead_is_nearer()
+    {
+        DaggerfallSiteBuildingId house = new(2, 2, 0);
+        (float aside, float outward) = (11.5F, 36.8F);
+        using Town town = new(house, model: 0, playerOutward: 5F);
+        Assert.True(town.NearestDoorHeight(house, aside, outward) > 2F, "The nearest of its doors is not overhead.");
+        long resident = town.CallIn(aside, outward);
+        town.StepUntil(() => town.Presence(resident) == DaggerfallNpcPresence.Hidden, seconds: 60, "They didn't get in.");
+        Assert.InRange(town.Of(resident).Outward, -1F, .55F);
+
+        town.Weather(DaggerfallWeatherKind.Sunny);
+        town.StepUntil(() => town.Presence(resident) == DaggerfallNpcPresence.Active && !town.Session.Population.IsEmerging(resident), seconds: 15, "They didn't come out.");
+        Assert.InRange(town.Height(resident), -1F, 1F);
+    }
+
+    /// <summary>
     /// The leaf is thin, and still nobody walks through it, from the street or from right behind it: at a walk, in the
     /// fastest lunge the tuning gives a creature, or at almost three times that.
     /// </summary>
@@ -148,6 +168,18 @@ public sealed class PeopleGoHomeEngineTests
             Vector3 off = Session.State.Actors.Get(person).Position.ToVector() - Sill;
             return (Vector3.Dot(off, Outward), Vector3.Dot(off, Aside));
         });
+
+        /// <summary>How far above this door's sill someone stands, in metres.</summary>
+        internal float Height(long person) => _host.Call(_ => Session.State.Actors.Get(person).Position.Y - Sill.Y);
+
+        /// <summary>How far above this door's sill that door of a house lies which is nearest to a spot over the ground.</summary>
+        internal float NearestDoorHeight(DaggerfallSiteBuildingId building, float aside, float outward)
+        {
+            Vector3 spot = _door.Position + (Outward * outward) + (Aside * aside);
+            DaggerfallRdbDoorDefinition nearest = Shared.Value.Profiles.Require(Key).Doors.Where(door => door.ExteriorBuilding == building)
+                .MinBy(door => ((door.Position - spot) with { Y = 0F }).Length())!;
+            return nearest.Position.Y + nearest.BoundsMin.Y - _door.Position.Y - _door.BoundsMin.Y;
+        }
 
         internal DaggerfallNpcPresence Presence(long person) => _host.Call(_ => Session.State.Npcs.Require(person).Presence);
 

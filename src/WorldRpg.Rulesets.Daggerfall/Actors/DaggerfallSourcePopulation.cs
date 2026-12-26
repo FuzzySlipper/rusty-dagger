@@ -111,6 +111,8 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
     internal const float ShutInLeafMeters = 1.5F;
     /// <summary>How near the player stops someone who crosses their own doorway toward them, in metres: two bodies and a hand's breadth.</summary>
     internal const float DoorwayRoomMeters = .6F;
+    /// <summary>How many of the nearest doors are asked about for one that someone can walk to.</summary>
+    internal const int WalkableDoors = 8;
     /// <summary>How much higher or lower someone stands who is on another floor, in metres.</summary>
     internal const float DoorwayHeightMeters = 1.8F;
 
@@ -121,6 +123,9 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
         Vector3 OutwardNormal,
         DaggerfallSiteBuildingId? TargetBuilding,
         bool HasDoorTarget);
+
+    /// <summary>A door of the town as someone in the street comes to it.</summary>
+    private readonly record struct StreetDoor(WorldPoint ApproachLocal, WorldPoint DoorPlaneLocal, Vector3 OutwardNormal, DaggerfallSiteBuildingId? Building);
 
     private sealed class RetiringWalkerState(RetireDoorPlan plan)
     {
@@ -922,64 +927,18 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
     {
         WorldPoint? playerPos = player.Position;
 
-        // 1. Prefer the exact exterior building doorway assigned by #11104 DaggerfallScheduleShelterResolver.
-        DaggerfallSiteBuildingId? assigned = _resolveShelterBuilding?.Invoke(siteId, actorId);
-        if (assigned is { } assignedBuilding
-            && TryFindDoorForBuilding(active, siteId, assignedBuilding, actorLocal, out WorldPoint assignedApproachLocal, out WorldPoint assignedPlaneLocal, out Vector3 assignedOutward)
-            && actorLocal.HorizontalDistanceTo(assignedApproachLocal) <= RetireDoorSearchRangeMeters)
-        {
-            return BuildDoorPlan(assignedApproachLocal, assignedPlaneLocal, assignedOutward, actorLocal, assignedBuilding);
-        }
+        // 1. Prefer a doorway of the exact exterior building assigned by #11104 DaggerfallScheduleShelterResolver.
+        StreetDoor[] own = _resolveShelterBuilding?.Invoke(siteId, actorId) is { } assigned
+            ? [.. DoorsOf(active, siteId, assigned).Where(InRange)] : [];
+        if (NearestWalkable(own, actorLocal) is { } home) return Plan(home);
 
-        // 2. Next prefer the nearest exterior building entrance door in active.Doors.
-        RetireDoorPlan? bestPlan = null;
-        float bestDoorDist = float.MaxValue;
-        foreach (DaggerfallRdbDoorDefinition door in active.Doors)
-        {
-            if (door.ExteriorBuilding is not { } buildingId || door.Kind == DaggerfallDoorKind.Special)
-                continue;
-            (WorldPoint approachLocal, WorldPoint planeLocal, Vector3 outward) = ExteriorDoorGeometryLocal(door);
-            float actorDist = actorLocal.HorizontalDistanceTo(approachLocal);
-            if (actorDist > RetireDoorSearchRangeMeters)
-                continue;
-            if (playerPos is WorldPoint p)
-            {
-                float playerToActor = actorLocal.HorizontalDistanceTo(p);
-                float playerToDoor = approachLocal.HorizontalDistanceTo(p);
-                if (playerToDoor + 1f < playerToActor && playerToDoor < 3.5f)
-                    continue;
-            }
-            if (actorDist < bestDoorDist)
-            {
-                bestDoorDist = actorDist;
-                bestPlan = BuildDoorPlan(approachLocal, planeLocal, outward, actorLocal, buildingId);
-            }
-        }
+        // 2. Next the nearest other one, leaving out those right by a player who is nearer to it than they are.
+        StreetDoor[] any = [.. StreetDoors(active).Where(InRange).Where(door => playerPos is not WorldPoint p
+            || door.ApproachLocal.HorizontalDistanceTo(p) is var toPlayer && (toPlayer >= 3.5f || toPlayer + 1f >= actorLocal.HorizontalDistanceTo(p)))];
+        if (NearestWalkable(any, actorLocal) is { } other) return Plan(other);
 
-        // 3. Also consider explicit doorway portals (used by synthetic profiles and transition portals).
-        foreach (DaggerfallSitePortal portal in active.Portals)
-        {
-            WorldPoint planeLocal = profileToLocal(portal.Position);
-            float actorDist = actorLocal.HorizontalDistanceTo(planeLocal);
-            if (actorDist > RetireDoorSearchRangeMeters)
-                continue;
-            if (playerPos is WorldPoint p)
-            {
-                float playerToActor = actorLocal.HorizontalDistanceTo(p);
-                float playerToDoor = planeLocal.HorizontalDistanceTo(p);
-                if (playerToDoor + 1f < playerToActor && playerToDoor < 3.5f)
-                    continue;
-            }
-            if (actorDist < bestDoorDist)
-            {
-                bestDoorDist = actorDist;
-                Vector3 outward = portal.Normal is Vector3 n ? HorizontalNormal(n) : Vector3.Zero;
-                bestPlan = BuildDoorPlan(planeLocal, planeLocal, outward, actorLocal, TryParsePortalBuilding(portal));
-            }
-        }
-
-        if (bestPlan is { } chosenPlan)
-            return chosenPlan;
+        // 3. Someone closed off from every door makes for the nearest, and tries others from there.
+        if ((Nearest(own, actorLocal) ?? Nearest(any, actorLocal)) is { } nearest) return Plan(nearest);
 
         // 4. Fallback: move away from the player until clear of visible transition range.
         Vector3 away = playerPos is WorldPoint standing
@@ -996,6 +955,9 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
             actorLocal.Y,
             actorLocal.Z + away.Z * RetireFallbackAwayMeters);
         return new RetireDoorPlan(fallback, fallback, fallback, Vector3.Zero, TargetBuilding: null, HasDoorTarget: false);
+
+        bool InRange(StreetDoor door) => actorLocal.HorizontalDistanceTo(door.ApproachLocal) <= RetireDoorSearchRangeMeters;
+        RetireDoorPlan Plan(StreetDoor door) => BuildDoorPlan(door.ApproachLocal, door.DoorPlaneLocal, door.OutwardNormal, actorLocal, door.Building);
     }
 
     private RetireDoorPlan? TrySelectAlternateRetireDoorPlan(
@@ -1004,47 +966,63 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
         WorldPoint blockedDoorPlaneLocal,
         DaggerfallSiteBuildingId? blockedBuilding)
     {
-        RetireDoorPlan? bestPlan = null;
-        float bestDoorDist = float.MaxValue;
+        StreetDoor[] others = [.. StreetDoors(active).Where(door => (blockedBuilding is null || door.Building != blockedBuilding)
+            && door.DoorPlaneLocal.HorizontalDistanceTo(blockedDoorPlaneLocal) >= 1.5f
+            && actorLocal.HorizontalDistanceTo(door.ApproachLocal) <= RetireDoorSearchRangeMeters)];
+        return (NearestWalkable(others, actorLocal) ?? Nearest(others, actorLocal)) is { } door
+            ? BuildDoorPlan(door.ApproachLocal, door.DoorPlaneLocal, door.OutwardNormal, actorLocal, door.Building) : null;
+    }
+
+    /// <summary>Every door of a town's houses, and the explicit doorway portals that synthetic profiles and transition portals have.</summary>
+    private IEnumerable<StreetDoor> StreetDoors(DaggerfallSiteProfile active) =>
+        HouseDoors(active).Concat(active.Portals.Select(portal => PortalDoor(portal, TryParsePortalBuilding(portal))));
+
+    private IEnumerable<StreetDoor> HouseDoors(DaggerfallSiteProfile active)
+    {
         foreach (DaggerfallRdbDoorDefinition door in active.Doors)
         {
-            if (door.ExteriorBuilding is not { } buildingId || door.Kind == DaggerfallDoorKind.Special)
-                continue;
-            if (blockedBuilding is { } blocked && buildingId == blocked)
-                continue;
-            (WorldPoint approachLocal, WorldPoint planeLocal, Vector3 outward) = ExteriorDoorGeometryLocal(door);
-            if (planeLocal.HorizontalDistanceTo(blockedDoorPlaneLocal) < 1.5f)
-                continue;
-            float actorDist = actorLocal.HorizontalDistanceTo(approachLocal);
-            if (actorDist > RetireDoorSearchRangeMeters)
-                continue;
-            if (actorDist < bestDoorDist)
-            {
-                bestDoorDist = actorDist;
-                bestPlan = BuildDoorPlan(approachLocal, planeLocal, outward, actorLocal, buildingId);
-            }
+            if (door.ExteriorBuilding is not { } building || door.Kind == DaggerfallDoorKind.Special) continue;
+            (WorldPoint approach, WorldPoint plane, Vector3 outward) = ExteriorDoorGeometryLocal(door);
+            yield return new(approach, plane, outward, building);
         }
+    }
 
-        foreach (DaggerfallSitePortal portal in active.Portals)
+    /// <summary>The doors of one house, or its portals where it has no door.</summary>
+    private StreetDoor[] DoorsOf(DaggerfallSiteProfile active, DaggerfallSiteId siteId, DaggerfallSiteBuildingId building)
+    {
+        StreetDoor[] doors = [.. HouseDoors(active).Where(door => door.Building == building)];
+        if (doors.Length > 0) return doors;
+        string interior = DaggerfallWorldProfileIds.Interior(siteId, building).LogicalId;
+        return [.. active.Portals.Where(portal => StringComparer.Ordinal.Equals(portal.DestinationLogicalProfile, interior)).Select(portal => PortalDoor(portal, building))];
+    }
+
+    private StreetDoor PortalDoor(DaggerfallSitePortal portal, DaggerfallSiteBuildingId? building)
+    {
+        WorldPoint plane = profileToLocal(portal.Position);
+        return new(plane, plane, portal.Normal is Vector3 normal ? HorizontalNormal(normal) : Vector3.Zero, building);
+    }
+
+    /// <summary>Doors by how near they are, with the height between: one overhead is not near.</summary>
+    private static IEnumerable<StreetDoor> ByDistance(StreetDoor[] doors, WorldPoint from) =>
+        doors.OrderBy(door => Vector3.DistanceSquared(from.ToVector(), door.ApproachLocal.ToVector()));
+
+    private static StreetDoor? Nearest(StreetDoor[] doors, WorldPoint from) => doors.Length == 0 ? null : ByDistance(doors, from).First();
+
+    /// <summary>
+    /// The nearest door someone has a way to, or else the nearest where that can't be told. Some houses have a second door on
+    /// an upper floor, a rampart or a walled yard, which may well be the nearer one, and nobody gets to it from the street (#12840).
+    /// </summary>
+    private StreetDoor? NearestWalkable(StreetDoor[] doors, WorldPoint from)
+    {
+        if (wayTo is null) return Nearest(doors, from);
+        StreetDoor? untold = null;
+        foreach (StreetDoor door in ByDistance(doors, from).Take(WalkableDoors))
         {
-            WorldPoint planeLocal = profileToLocal(portal.Position);
-            if (planeLocal.HorizontalDistanceTo(blockedDoorPlaneLocal) < 1.5f)
-                continue;
-            DaggerfallSiteBuildingId? buildingId = TryParsePortalBuilding(portal);
-            if (blockedBuilding is { } blocked && buildingId is { } candidate && candidate == blocked)
-                continue;
-            float actorDist = actorLocal.HorizontalDistanceTo(planeLocal);
-            if (actorDist > RetireDoorSearchRangeMeters)
-                continue;
-            if (actorDist < bestDoorDist)
-            {
-                bestDoorDist = actorDist;
-                Vector3 outward = portal.Normal is Vector3 n ? HorizontalNormal(n) : Vector3.Zero;
-                bestPlan = BuildDoorPlan(planeLocal, planeLocal, outward, actorLocal, buildingId);
-            }
+            WayOut way = WayToDoorstep(wayTo, from, door.ApproachLocal, door.OutwardNormal);
+            if (way.Open) return door;
+            if (way.Nearest is null) untold ??= door;
         }
-
-        return bestPlan;
+        return untold;
     }
 
     private static RetireDoorPlan BuildDoorPlan(
@@ -1079,117 +1057,25 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
         stepOutLocal = default;
         buildingId = null;
 
-        WorldPoint streetAnchorLocal = profileToLocal(placement.Position);
+        // Whoever was seen to go in comes out by the same door.
+        WorldPoint streetAnchorLocal = profileToLocal(_wentInFrom.TryGetValue(actorId, out Vector3 street) ? WorldPoint.From(street) : placement.Position);
 
         // 1. Building this walker last sheltered in, or their deterministic #11104 family residence.
         DaggerfallSiteBuildingId? preferredBuilding = _lastShelterBuildingByActor.TryGetValue(actorId, out DaggerfallSiteBuildingId lastBuilding)
             ? lastBuilding
             : _resolveHomeBuilding?.Invoke(siteId, placement.FamilyId, placement.Id);
 
-        if (preferredBuilding is { } target
-            && TryFindDoorForBuilding(active, siteId, target, streetAnchorLocal, out WorldPoint foundDoor, out _, out Vector3 foundNormal))
-        {
-            doorLocal = foundDoor;
-            stepOutLocal = ComputeStepOut(foundDoor, foundNormal, streetAnchorLocal);
-            buildingId = target;
-            return true;
-        }
+        StreetDoor[] own = preferredBuilding is { } target ? DoorsOf(active, siteId, target) : [];
 
         // 2. Fallback: nearest exterior building door or doorway portal to the walker's street placement.
-        WorldPoint? bestDoor = null;
-        Vector3 bestNormal = Vector3.Zero;
-        DaggerfallSiteBuildingId? bestBuilding = null;
-        float bestDist = float.MaxValue;
-
-        foreach (DaggerfallRdbDoorDefinition door in active.Doors)
-        {
-            if (door.ExteriorBuilding is not { } bId || door.Kind == DaggerfallDoorKind.Special)
-                continue;
-            WorldPoint threshold = ExteriorDoorThresholdLocal(door);
-            float dist = streetAnchorLocal.HorizontalDistanceTo(threshold);
-            if (dist <= RetireDoorSearchRangeMeters && dist < bestDist)
-            {
-                bestDist = dist;
-                bestDoor = threshold;
-                bestNormal = HorizontalNormal(Vector3.Transform(Vector3.UnitZ, door.Rotation));
-                bestBuilding = bId;
-            }
-        }
-
-        foreach (DaggerfallSitePortal portal in active.Portals)
-        {
-            WorldPoint threshold = profileToLocal(portal.Position);
-            float dist = streetAnchorLocal.HorizontalDistanceTo(threshold);
-            if (dist <= RetireDoorSearchRangeMeters && dist < bestDist)
-            {
-                bestDist = dist;
-                bestDoor = threshold;
-                bestNormal = portal.Normal is Vector3 n ? HorizontalNormal(n) : Vector3.Zero;
-                bestBuilding = TryParsePortalBuilding(portal);
-            }
-        }
-
-        if (bestDoor is not WorldPoint chosen)
+        if (own.Length == 0) own = [.. StreetDoors(active).Where(door => streetAnchorLocal.HorizontalDistanceTo(door.ApproachLocal) <= RetireDoorSearchRangeMeters)];
+        if ((NearestWalkable(own, streetAnchorLocal) ?? Nearest(own, streetAnchorLocal)) is not { } chosen)
             return false;
 
-        doorLocal = chosen;
-        stepOutLocal = ComputeStepOut(chosen, bestNormal, streetAnchorLocal);
-        buildingId = bestBuilding;
+        doorLocal = chosen.ApproachLocal;
+        stepOutLocal = ComputeStepOut(chosen.ApproachLocal, chosen.OutwardNormal, streetAnchorLocal);
+        buildingId = chosen.Building;
         return true;
-    }
-
-    private bool TryFindDoorForBuilding(
-        DaggerfallSiteProfile active,
-        DaggerfallSiteId siteId,
-        DaggerfallSiteBuildingId building,
-        WorldPoint referenceLocal,
-        out WorldPoint approachLocal,
-        out WorldPoint doorPlaneLocal,
-        out Vector3 outwardNormal)
-    {
-        approachLocal = default;
-        doorPlaneLocal = default;
-        outwardNormal = Vector3.Zero;
-        float bestDist = float.MaxValue;
-        bool found = false;
-
-        foreach (DaggerfallRdbDoorDefinition door in active.Doors)
-        {
-            if (door.ExteriorBuilding != building || door.Kind == DaggerfallDoorKind.Special)
-                continue;
-            (WorldPoint threshold, WorldPoint plane, Vector3 normal) = ExteriorDoorGeometryLocal(door);
-            float dist = referenceLocal.HorizontalDistanceTo(threshold);
-            if (!found || dist < bestDist)
-            {
-                found = true;
-                bestDist = dist;
-                approachLocal = threshold;
-                doorPlaneLocal = plane;
-                outwardNormal = normal;
-            }
-        }
-
-        if (found)
-            return true;
-
-        string targetProfileId = DaggerfallWorldProfileIds.Interior(siteId, building).LogicalId;
-        foreach (DaggerfallSitePortal portal in active.Portals)
-        {
-            if (!StringComparer.Ordinal.Equals(portal.DestinationLogicalProfile, targetProfileId))
-                continue;
-            WorldPoint plane = profileToLocal(portal.Position);
-            float dist = referenceLocal.HorizontalDistanceTo(plane);
-            if (!found || dist < bestDist)
-            {
-                found = true;
-                bestDist = dist;
-                approachLocal = plane;
-                doorPlaneLocal = plane;
-                outwardNormal = portal.Normal is Vector3 n ? HorizontalNormal(n) : Vector3.Zero;
-            }
-        }
-
-        return found;
     }
 
     private (WorldPoint ApproachLocal, WorldPoint DoorPlaneLocal, Vector3 OutwardNormal) ExteriorDoorGeometryLocal(DaggerfallRdbDoorDefinition door)
@@ -1199,9 +1085,6 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
         Vector3 thresholdProfile = planeProfile + (normal * 0.75f);
         return (profileToLocal(WorldPoint.From(thresholdProfile)), profileToLocal(WorldPoint.From(planeProfile)), normal);
     }
-
-    private WorldPoint ExteriorDoorThresholdLocal(DaggerfallRdbDoorDefinition door) =>
-        ExteriorDoorGeometryLocal(door).ApproachLocal;
 
     private static WorldPoint ComputeStepOut(WorldPoint doorLocal, Vector3 outwardNormal, WorldPoint streetAnchorLocal)
     {
