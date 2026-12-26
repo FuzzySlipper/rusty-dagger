@@ -24,6 +24,9 @@ namespace WorldRpg.Kit.Tests;
 /// </summary>
 public sealed class PursuitTests
 {
+    /// <summary>Half a turn a second, reached in a quarter of one; a blow begins within 30 degrees.</summary>
+    private static readonly StrikeTurning Turning = new(MathF.PI, .25f, MathF.PI / 6f);
+
     [Theory]
     [InlineData(20, true)]
     [InlineData(2, false)]
@@ -31,7 +34,7 @@ public sealed class PursuitTests
     {
         using ActorsState actors = new();
         actors.CreatePlayer(1, new EntityTypeId("player"), Stats(), "health");
-        var actor = actors.CreateActor(42, new EntityTypeId("enemy"), Stats(), new ActorPose(new WorldPoint(0, 0, 0), 0), "health");
+        var actor = actors.CreateActor(42, new EntityTypeId("enemy"), Stats(), new ActorPose(new WorldPoint(0, 0, 0), 0), "health", ActorCapabilities.Attacks);
         var perception = PerceptionDouble.Create();
         perception.Pairs = new[] { new PerceptionPair(42, 1, 8, 1, PerceptionPairKind.Visible, 1) };
         var spatial = SpatialDouble.Create();
@@ -40,8 +43,8 @@ public sealed class PursuitTests
         var action = new RecordingAttacks(1.5);
         var pursuit = new PursuitCoordinator<TestFact>(perception.Service, movement,
             Steps(spatial, movement, actors), action);
-        var evidence = pursuit.Update(actor, new PursuitMemoryComponent(), new(1, new(0, 0, 8)),
-            new(64, 0, 2, 8), new(0, 8), 1, 1, .1f, new FactBuffer<TestFact>(),
+        var evidence = pursuit.Update(actor, new PursuitMemoryComponent(), new(1, new(0, 0, -8)),
+            new(64, 0, 2, 8, Turning), new(0, 8), 1, 1, .1f, new FactBuffer<TestFact>(),
             new PursuitPolicy(ActorNavigationMode.Ground), selectPolicy: _ => new PursuitPolicy(ActorNavigationMode.Ground) { AttackReach = selectedReach });
         Assert.Equal(attacks, evidence.AttackEligible);
         Assert.Equal(attacks ? PursuitState.Attack : PursuitState.Chase, evidence.Current);
@@ -63,7 +66,7 @@ public sealed class PursuitTests
     {
         using ActorsState actors = new();
         actors.CreatePlayer(1, new EntityTypeId("player"), Stats(), "health");
-        actors.CreateActor(42, new EntityTypeId("enemy"), Stats(), new ActorPose(new WorldPoint(2, 1, 2), 0), "health");
+        actors.CreateActor(42, new EntityTypeId("enemy"), Stats(), new ActorPose(new WorldPoint(2, 1, 2), 0), "health", ActorCapabilities.Attacks);
         PerceptionDouble perception = PerceptionDouble.Create();
         SpatialDouble spatial = SpatialDouble.Create();
         using SpatialMovementSystem movement = new(spatial.Service, ContentDouble.Create().Service,
@@ -76,7 +79,7 @@ public sealed class PursuitTests
 
         PursuitEvidence evidence = pursuit.Update(
             actors.Get(42), memory, new PursuitTarget(1, new WorldPoint(200, 50, 200), IsLoaded: false),
-            new(64, 0, 2, 8), new(0, 8), 1, 2, .1f, new FactBuffer<TestFact>(),
+            new(64, 0, 2, 8, Turning), new(0, 8), 1, 2, .1f, new FactBuffer<TestFact>(),
             new PursuitPolicy(ActorNavigationMode.Swimming, CanRetreat: true, CanStrafe: true, 1f, 1f, EmitTargetLost: true));
 
         Assert.Equal(PursuitState.Unloaded, evidence.Current);
@@ -90,7 +93,7 @@ public sealed class PursuitTests
     {
         using ActorsState actors = new();
         actors.CreatePlayer(1, new EntityTypeId("player"), Stats(), "health");
-        var actor = actors.CreateActor(42, new EntityTypeId("enemy"), Stats(), new ActorPose(new WorldPoint(0, 0, 0), 0), "health");
+        var actor = actors.CreateActor(42, new EntityTypeId("enemy"), Stats(), new ActorPose(new WorldPoint(0, 0, 0), 0), "health", ActorCapabilities.Attacks);
         var perception = PerceptionDouble.Create();
         perception.Pairs = new[] { new PerceptionPair(42, 1, 2d, 1d, PerceptionPairKind.Visible, 2d) };
         var spatial = SpatialDouble.Create();
@@ -99,7 +102,7 @@ public sealed class PursuitTests
         var pursuit = new PursuitCoordinator<TestFact>(perception.Service, movement,
             Steps(spatial, movement, actors), new RecordingAttacks(1.5d));
         var evidence = pursuit.Update(actor, new PursuitMemoryComponent(), new(1, new(0, 0, 2)),
-            new(64, 0, 2, 8), new(0, 8), 1, 1, .1f, new FactBuffer<TestFact>(),
+            new(64, 0, 2, 8, Turning), new(0, 8), 1, 1, .1f, new FactBuffer<TestFact>(),
             new PursuitPolicy(CanRetreat: true, RetreatDistance: 2.5f));
         Assert.Equal(PursuitState.Chase, evidence.Current);
     }
@@ -132,7 +135,7 @@ public sealed class PursuitTests
             using ActorsState actors = new();
             actors.CreatePlayer(1, new EntityTypeId("player"), Stats(), "health");
             (WorldPoint start, WorldPoint target) = uphill ? (new WorldPoint(0, 1, 10), new WorldPoint(0, 3, -10)) : (new WorldPoint(0, 3, -10), new WorldPoint(0, 1, 10));
-            ActorState actor = actors.CreateActor(42, new EntityTypeId("enemy"), Stats(), new ActorPose(start, 0), "health");
+            ActorState actor = actors.CreateActor(42, new EntityTypeId("enemy"), Stats(), new ActorPose(start, 0), "health", ActorCapabilities.Attacks);
             var perception = PerceptionDouble.Create();
             perception.Pairs = new[] { new PerceptionPair(42, 1, 20d, 1d, PerceptionPairKind.Visible, 20d) };
             var pursuit = new PursuitCoordinator<TestFact>(perception.Service, movement,
@@ -140,7 +143,7 @@ public sealed class PursuitTests
             PursuitMemoryComponent memory = new();
             for (ulong step = 1; step <= 400 && Vector2.Distance(new(actor.Position.X, actor.Position.Z), new(target.X, target.Z)) > 2f; step++)
             {
-                PursuitEvidence evidence = pursuit.Update(actor, memory, new(1, target), new(64, -1, 4, 8192), new(0, 8), 1, step, .1f,
+                PursuitEvidence evidence = pursuit.Update(actor, memory, new(1, target), new(64, -1, 4, 8192, Turning), new(0, 8), 1, step, .1f,
                     new FactBuffer<TestFact>(), new PursuitPolicy(EmitTargetLost: false));
                 Assert.True(evidence.Current != PursuitState.Blocked, $"Blocked at step {step}, at {actor.Position}: {evidence.Navigation?.Outcome}.");
             }
@@ -153,7 +156,7 @@ public sealed class PursuitTests
     {
         using ActorsState actors = new();
         actors.CreatePlayer(1, new("player"), Stats(), "health");
-        var actor = actors.CreateActor(42, new("enemy"), Stats(), new(new(0, 0, 0), 0), "health");
+        var actor = actors.CreateActor(42, new("enemy"), Stats(), new(new(0, 0, 0), 0), "health", ActorCapabilities.Attacks);
         var perception = PerceptionDouble.Create();
         var spatial = SpatialDouble.Create();
         using SpatialMovementSystem movement = new(spatial.Service, ContentDouble.Create().Service,
@@ -165,7 +168,7 @@ public sealed class PursuitTests
         PursuitEvidence Update(WorldPoint position, bool visible, ulong step)
         {
             perception.Pairs = new PerceptionPair[] { new(42, 1, 10, 1, visible ? PerceptionPairKind.Visible : PerceptionPairKind.Occluded, visible ? 1 : 0) };
-            return pursuit.Update(actor, memory, new(1, position), new(64, -1, 2, 8), new(0, 8), 1, step, .1f, new(), policy);
+            return pursuit.Update(actor, memory, new(1, position), new(64, -1, 2, 8, Turning), new(0, 8), 1, step, .1f, new(), policy);
         }
         Update(new(5, 0, 0), true, 1);
         Update(new(6, 0, 0), true, 2);
@@ -192,7 +195,7 @@ public sealed class PursuitTests
     {
         using ActorsState actors = new();
         actors.CreatePlayer(1, new("player"), Stats(), "health");
-        var actor = actors.CreateActor(42, new("enemy"), Stats(), new(new(0, 1, 0), 0), "health");
+        var actor = actors.CreateActor(42, new("enemy"), Stats(), new(new(0, 1, 0), 0), "health", ActorCapabilities.Attacks);
         var perception = PerceptionDouble.Create();
         perception.Pairs = new PerceptionPair[] { new(42, 1, 1, 1, visible ? PerceptionPairKind.Visible : PerceptionPairKind.Occluded, visible ? 1 : 0) };
         var spatial = SpatialDouble.Create();
@@ -204,7 +207,7 @@ public sealed class PursuitTests
         WorldPoint away = WorldPoint.From(Fleeing.Refuge(actor.Position.ToVector(), new(0, 1, 1), 12f, 0));
 
         // The target stands within reach; a flee still runs, and for a target out of sight it neither searches nor idles.
-        var evidence = pursuit.Update(actor, new PursuitMemoryComponent(), new(1, new(0, 1, 1)), new(64, -1, 2, 8), new(0, 8), 1, 1, .1f, new(),
+        var evidence = pursuit.Update(actor, new PursuitMemoryComponent(), new(1, new(0, 1, 1)), new(64, -1, 2, 8, Turning), new(0, 8), 1, 1, .1f, new(),
             new PursuitPolicy(EmitTargetLost: true), selectPolicy: _ => new PursuitPolicy(EmitTargetLost: true) { Maneuver = PursuitState.Flee, Destination = new(away.X, 9, away.Z) });
 
         Assert.Equal(PursuitState.Flee, evidence.Current);
@@ -225,7 +228,7 @@ public sealed class PursuitTests
     {
         using ActorsState actors = new();
         actors.CreatePlayer(1, new("player"), Stats(), "health");
-        var actor = actors.CreateActor(42, new("enemy"), Stats(), new(new(0, 0, 0), 0), "health");
+        var actor = actors.CreateActor(42, new("enemy"), Stats(), new(new(0, 0, 0), 0), "health", ActorCapabilities.Attacks);
         var perception = PerceptionDouble.Create();
         var spatial = SpatialDouble.Create();
         spatial.Floor = 0f;
@@ -233,7 +236,7 @@ public sealed class PursuitTests
             new SpatialContentArtifact("spatial/test", new ContentSha256(1, 2, 3, 4), 1), new SpatialTuning(.5, 8, 8, 1));
         var attacks = new RecordingAttacks(1.5);
         var pursuit = new PursuitCoordinator<TestFact>(perception.Service, movement, Steps(spatial, movement, actors), attacks);
-        PursuitTuning tuning = new(64, 0, 200, 8);
+        PursuitTuning tuning = new(64, 0, 200, 8, Turning);
         var flyer = new PursuitPolicy(ActorNavigationMode.Flying, CanRetreat: true, RetreatDistance: 2f) { HoverHeight = 1.2f, BlockedFailures = 100 };
         PursuitState Update(WorldPoint target, double distance, PursuitPolicy policy, float from = 0f)
         {
@@ -253,17 +256,17 @@ public sealed class PursuitTests
         Stands(0, 1.2f, -2);
         Assert.Equal(MathF.PI, MathF.Abs(actor.HeadingYawRadians), 3); // It backs off facing its target.
 
-        Assert.Equal(PursuitState.Attack, Update(new(0, 0, 1), 1, flyer));
+        Assert.Equal(PursuitState.Attack, Update(new(0, 0, -1), 1, flyer));
         Stands(0, 1.2f, 0);
         int moved = spatial.BodySteps;
-        Assert.Equal(PursuitState.Attack, Update(new(0, 0, 1), 1, flyer, from: 1.2f));
+        Assert.Equal(PursuitState.Attack, Update(new(0, 0, -1), 1, flyer, from: 1.2f));
         Assert.Equal(moved, spatial.BodySteps);
         Assert.Equal(2, attacks.Attacks.Count);
 
         // Perched (#11353), it waits on its floor; striking, it still climbs to its hover.
         Assert.Equal(PursuitState.Idle, Update(new(0, 0, 8), 8, flyer with { Maneuver = PursuitState.Idle, Perched = true }, from: 1.2f));
         Stands(0, 0, 0);
-        Assert.Equal(PursuitState.Attack, Update(new(0, 0, 1), 1, flyer with { Perched = true }));
+        Assert.Equal(PursuitState.Attack, Update(new(0, 0, -1), 1, flyer with { Perched = true }));
         Stands(0, 1.2f, 0);
 
         // With no one to pursue it still holds its height, or rests on its floor perched.
@@ -294,24 +297,66 @@ public sealed class PursuitTests
         Assert.Throws<ArgumentOutOfRangeException>(() => (flyer with { HoverHeight = -1f }).Validate());
     }
 
-    [Fact]
-    public void A_blow_goes_the_way_the_attacker_faced_as_it_came_within_reach()
+    [Theory]
+    [InlineData(ActorNavigationMode.Ground, 0f)]
+    [InlineData(ActorNavigationMode.Flying, 1.2f)]
+    public void One_that_strikes_turns_to_its_target_between_two_blows_and_never_in_one(ActorNavigationMode mode, float hover)
     {
+        const float Second = 60f;
         using ActorsState actors = new();
         actors.CreatePlayer(1, new("player"), Stats(), "health");
-        var actor = actors.CreateActor(42, new("enemy"), Stats(), new(new(0, 0, 0), .5f), "health");
+        var actor = actors.CreateActor(42, new("enemy"), Stats(), new(new(0, hover, 0), 0f), "health", ActorCapabilities.Attacks);
         var perception = PerceptionDouble.Create();
         perception.Pairs = new PerceptionPair[] { new(42, 1, 1, 1, PerceptionPairKind.Visible, 1) };
         var spatial = SpatialDouble.Create();
+        spatial.Floor = 0f;
         using SpatialMovementSystem movement = new(spatial.Service, ContentDouble.Create().Service,
             new SpatialContentArtifact("spatial/test", new ContentSha256(1, 2, 3, 4), 1), new SpatialTuning(.5, 8, 8, 1));
-        var pursuit = new PursuitCoordinator<TestFact>(perception.Service, movement, Steps(spatial, movement, actors), new RecordingAttacks(1.5));
+        var attacks = new RecordingAttacks(1.5);
+        var pursuit = new PursuitCoordinator<TestFact>(perception.Service, movement, Steps(spatial, movement, actors), attacks);
+        PursuitMemoryComponent memory = new();
+        ulong step = 0;
+        // The target stands a quarter turn to the right of where the attacker faces.
+        WorldPoint aside = new(1, 0, 0);
+        PursuitEvidence Update(WorldPoint target)
+        {
+            PursuitEvidence came = pursuit.Update(actor, memory, new(1, target), new(64, -1, 2, 8, Turning), new(0, 8), 1, ++step, 1f / Second, new(),
+                new PursuitPolicy(mode) { HoverHeight = hover });
+            Assert.Equal(PursuitState.Attack, came.Current);
+            Assert.True(came.AttackEligible);
+            return came;
+        }
 
-        // The target steps aside, still in reach: the attacker doesn't turn after it.
-        foreach (WorldPoint at in new WorldPoint[] { new(0, 0, -1), new(1, 0, 0) })
-            Assert.Equal(PursuitState.Attack, pursuit.Update(actor, actor.Actor.Has<PursuitMemoryComponent>() ? actor.Pursuit : new(), new(1, at), new(64, -1, 2, 8), new(0, 8),
-                1, 1, .1f, new(), new PursuitPolicy(ActorNavigationMode.Ground)).Current);
-        Assert.Equal(new ActorPose(new(0, 0, 0), .5f), actor.Pose);
+        // In a blow, its warning and its follow-through included, it keeps its heading and begins no other.
+        actor.Activity.Start(ActorActivityKind.Strike, 1, 1, 30);
+        for (int i = 0; i < 30; i++) Assert.False(Update(aside).Aimed);
+        Assert.Equal(0f, actor.HeadingYawRadians);
+        Assert.Empty(attacks.Attacks);
+
+        // After it, it turns there: slowly at first, never faster than it may, and with no blow until its target is before it.
+        float before = 0f, most = 0f, first = 0f;
+        for (int i = 0; i < 60; i++)
+        {
+            PursuitEvidence came = Update(aside);
+            float turned = actor.HeadingYawRadians - before, off = MathF.PI / 2f - actor.HeadingYawRadians;
+            if (i == 0) first = turned;
+            most = MathF.Max(most, turned);
+            before = actor.HeadingYawRadians;
+            Assert.Equal(off <= Turning.MostOffRadians, came.Aimed);
+            Assert.Equal(came.Aimed, attacks.Attacks.Count > 0);
+            Assert.True(off > -.001f, $"It turned {-off} past its target.");
+        }
+        Assert.InRange(first, .0001f, Turning.RadiansPerSecond / Second / 10f);
+        Assert.InRange(most, Turning.RadiansPerSecond / Second * .9f, Turning.RadiansPerSecond / Second * 1.0001f);
+        Assert.Equal(MathF.PI / 2f, actor.HeadingYawRadians, 2);
+
+        // The next blow goes that way, wherever its target steps in it.
+        float faced = actor.HeadingYawRadians;
+        actor.Activity.Start(ActorActivityKind.Strike, 1, step + 1, 30);
+        for (int i = 0; i < 30; i++) Update(new(0, 0, 1));
+        Assert.Equal(faced, actor.HeadingYawRadians);
+        Update(new(0, 0, 1));
+        Assert.NotEqual(faced, actor.HeadingYawRadians);
     }
 
     [Fact]
@@ -319,7 +364,7 @@ public sealed class PursuitTests
     {
         using ActorsState actors = new();
         actors.CreatePlayer(1, new("player"), Stats(), "health");
-        var actor = actors.CreateActor(42, new("enemy"), Stats(), new(new(0, 0, 0), 0), "health");
+        var actor = actors.CreateActor(42, new("enemy"), Stats(), new(new(0, 0, 0), 0), "health", ActorCapabilities.Attacks);
         var perception = PerceptionDouble.Create();
         perception.Pairs = new PerceptionPair[] { new(42, 1, 10, 1, PerceptionPairKind.Visible, 1) };
         var spatial = SpatialDouble.Create();
@@ -327,7 +372,7 @@ public sealed class PursuitTests
             new SpatialContentArtifact("spatial/test", new ContentSha256(1, 2, 3, 4), 1), new SpatialTuning(.5, 8, 8, 1));
         var pursuit = new PursuitCoordinator<TestFact>(perception.Service, movement, Steps(spatial, movement, actors), new RecordingAttacks(1.5));
         PursuitMemoryComponent memory = new();
-        pursuit.Update(actor, memory, new(1, new(5, 0, 0)), new(64, -1, 2, 8), new(0, 8), 1, 1, .1f, new(), new PursuitPolicy(ActorNavigationMode.Ground));
+        pursuit.Update(actor, memory, new(1, new(5, 0, 0)), new(64, -1, 2, 8, Turning), new(0, 8), 1, 1, .1f, new(), new PursuitPolicy(ActorNavigationMode.Ground));
         memory.MoveOrigin(new(-128, 0, 64));
         Assert.Equal(new WorldPoint(-123, 0, 64), memory.LastKnownPosition);
         memory.ForgetTarget();

@@ -27,4 +27,20 @@ public static class ActorHeading
         float turn = Between(from, to);
         return MathF.Abs(turn) <= maximumRadians ? to : from + MathF.CopySign(maximumRadians, turn);
     }
+
+    /// <summary>
+    /// The yaw <paramref name="from"/> turns to toward <paramref name="to"/> in a step, gathering way up to
+    /// <paramref name="radiansPerSecond"/> over <paramref name="easeSeconds"/> and losing it again so that it stops there.
+    /// </summary>
+    /// <param name="rate">How fast it turns, in radians a second, kept from step to step; it stands still at 0.</param>
+    public static float Ease(float from, float to, ref float rate, float radiansPerSecond, float easeSeconds, float deltaSeconds)
+    {
+        if (deltaSeconds <= 0f) return from;
+        float off = Between(from, to), far = MathF.Abs(off), gains = radiansPerSecond / easeSeconds;
+        // No faster than it can still stop from there, a step at a time.
+        float least = gains * deltaSeconds / 2f, stops = MathF.Sqrt((least * least) + (2f * gains * far)) - least;
+        float wants = MathF.CopySign(MathF.Min(MathF.Min(radiansPerSecond, stops), far / deltaSeconds), off);
+        rate += Math.Clamp(wants - rate, -gains * deltaSeconds, gains * deltaSeconds);
+        return from + (rate * deltaSeconds);
+    }
 }

@@ -108,7 +108,8 @@ internal sealed class DaggerfallEnemyBehaviorModule
         // perception policy then decides within it.
         double detectionDistance = Math.Max(admitted.DetectionDistance, DaggerfallPerceptionQueryDefaults.SightRadius);
         double minimumFacingCosine = DaggerfallPerceptionQueryDefaults.MinimumFacingCosine;
-        _pursuitTuning = new PursuitTuning(detectionDistance, minimumFacingCosine, admitted.ChaseSpeedUnitsPerSecond, admitted.NavigationMaximumVisited).Validate();
+        _pursuitTuning = new PursuitTuning(detectionDistance, minimumFacingCosine, admitted.ChaseSpeedUnitsPerSecond, admitted.NavigationMaximumVisited,
+            admitted.StrikeTurning).Validate();
         _perceptionOptions = new PursuitPerceptionOptions(DaggerfallPerceptionPaging.FirstPairCursor, DaggerfallPerceptionPaging.CompleteQueryPageSize).Validate();
         // Melee attackers take turns in their target's circle; a slot stands where the grid lets a body strike from.
         MeleeCircle = new Worlds.MeleeCircle(admitted.MeleeCircle, (target, place, radius) =>
@@ -711,6 +712,8 @@ internal sealed class DaggerfallEnemyBehaviorModule
         else if (actor.Activity.At(generation, simulationStep) is { Kind: ActorActivityKind.Strike or ActorActivityKind.Shoot or ActorActivityKind.Cast } motion)
             _gates?.Add(new("attack", "physical", DaggerfallGateOutcome.Refused, "finishing-its-motion",
                 new DaggerfallGateValue("endsAtStep", motion.StartedStep + motion.Steps), new DaggerfallGateValue("step", simulationStep)));
+        else if (!pursuit.Aimed)
+            _gates?.Add(new("attack", "physical", DaggerfallGateOutcome.Refused, "turning-to-its-target"));
         else if (_combat.TryBeginEnemyAttack(actor.DurableId, target.Value.DurableId, generation, simulationStep, deltaSeconds, facts, choice.Attack))
         {
             _gates?.Add(new("attack", "physical", DaggerfallGateOutcome.Passed, "began", MotorValues()));

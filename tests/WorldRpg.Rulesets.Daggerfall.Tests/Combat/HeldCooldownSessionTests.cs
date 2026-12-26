@@ -160,6 +160,7 @@ public sealed class HeldCooldownSessionTests
         double Health() => session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health")).Current;
         double before = Health();
         session.Touches(DaggerfallActorIdentity.PlayerEntityId);
+        session.FacesPlayer(HoldActor(1));
 
         // Decided on step 1, the blow is due when the Engine's count reaches the wind-up's end.
         Tick([]);

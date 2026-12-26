@@ -109,6 +109,7 @@ public sealed class EnemyCombatSessionTests
         using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, new(definitions, inputs, DaggerfallTuning.Defaults));
         double healthBefore = session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health")).Current;
         session.Touches(DaggerfallActorIdentity.PlayerEntityId);
+        session.FacesPlayer(HoldActor(1));
         // The swing is decided on the admitted step; its authored damage frame hands it to the
         // published wind-up, and the blow lands on the player's body when that ends.
         session.Update(new ProductUpdate(OuterUpdate(1), []));
@@ -165,6 +166,7 @@ public sealed class EnemyCombatSessionTests
             new PerceptionPair((ulong)HoldActor(1), 1, 1d, 1d, PerceptionPairKind.Visible, 1d),
             new PerceptionPair(1, checked((ulong)corpse), 1d, 1d, PerceptionPairKind.Visible, 1d));
         session.Touches(DaggerfallActorIdentity.PlayerEntityId);
+        session.FacesPlayer(HoldActor(1));
         session.Update(new ProductUpdate(OuterUpdate(1), []));
         for (ulong step = 2; step < WindUpEnd(1); step++) session.Update(new ProductUpdate(OuterUpdate(step), []));
         Assert.False(session.State.Actors.Player.IsDefeated);
@@ -357,6 +359,7 @@ public sealed class EnemyCombatSessionTests
         long batId = session.SpawnActor("giant-bat", new ActorPose(playerPosition with { Z = playerPosition.Z - 1f }, 0f));
         ActorState bat = session.State.Actors.Get(batId);
         session.Touches(DaggerfallActorIdentity.PlayerEntityId);
+        session.FacesPlayer(batId);
 
         // Unseen, it rests until it perches.
         ulong step = 0;
@@ -476,6 +479,7 @@ public sealed class EnemyCombatSessionTests
         using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, new(definitions, inputs, DaggerfallTuning.Defaults));
         double healthBefore = session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health")).Current;
         session.Touches(DaggerfallActorIdentity.PlayerEntityId);
+        session.FacesPlayer(HoldActor(1));
 
         // The update that decides the swing carries no damage: nothing has been struck
         // until the authored damage frame is reached.

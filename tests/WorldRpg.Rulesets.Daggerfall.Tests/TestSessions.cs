@@ -746,7 +746,16 @@ internal static class TestSessions
         AppearanceFake appearance = new(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, appearance, perception.Service, random: random);
         engineCreated?.Invoke(engine);
-        return (DaggerfallSession.StartNew(engine.Context, new(definitions, inputs, DaggerfallTuning.Defaults)), appearance, perception);
+        DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, new(definitions, inputs, DaggerfallTuning.Defaults));
+        session.FacesPlayer(HoldActor(1));
+        return (session, appearance, perception);
+    }
+
+    /// <summary>Turns an actor to the player, as one that begins a blow stands, whatever distance the scripted sight reports.</summary>
+    internal static void FacesPlayer(this DaggerfallSession session, long id)
+    {
+        ActorState actor = session.State.Actors.Get(id);
+        actor.ApplyPose(new(actor.Position, ActorHeading.Yaw(session.State.PlayerControl.Position!.Value.ToVector() - actor.Position.ToVector())));
     }
 
     /// <summary>The spatial fake a session was composed over, which answers its contact queries.</summary>

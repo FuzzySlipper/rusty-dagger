@@ -1,5 +1,6 @@
 using System.Text.Json;
 using RustyWorlds.Walking;
+using WorldRpg.Kit.Ai;
 
 namespace WorldRpg.Rulesets.Daggerfall;
 
@@ -25,6 +26,11 @@ internal sealed record DaggerfallEnemyBehaviorTuning(
     /// <summary>The melee circle each melee target keeps: how many slots, the room about them and the waiting ring (#11470).</summary>
     internal MeleeCircleTuning MeleeCircle { get; init; } = DefaultMeleeCircle;
 
+    /// <summary>How an attacker turns to its target between two blows, and how far aside it may stand for one to begin (#12778).</summary>
+    internal StrikeTurning StrikeTurning { get; init; } = DefaultStrikeTurning;
+
+    internal static StrikeTurning DefaultStrikeTurning { get; } = new(float.DegreesToRadians(150f), .25f, float.DegreesToRadians(35f));
+
     internal static MeleeCircleTuning DefaultMeleeCircle { get; } = new(4, .1f, .5f, 2f, .75f, 4f);
 
     internal DaggerfallEnemyBehaviorTuning Validate()
@@ -32,6 +38,7 @@ internal sealed record DaggerfallEnemyBehaviorTuning(
         Maneuvers.Validate();
         Tactics.Validate();
         MeleeCircle.Validate();
+        StrikeTurning.Validate();
         if (!double.IsFinite(DetectionDistance) || DetectionDistance <= 0d) throw new ArgumentOutOfRangeException(nameof(DetectionDistance));
         if (!float.IsFinite(ChaseSpeedUnitsPerSecond) || ChaseSpeedUnitsPerSecond <= 0f) throw new ArgumentOutOfRangeException(nameof(ChaseSpeedUnitsPerSecond));
         if (!float.IsFinite(SpawnGroundProbeLift) || SpawnGroundProbeLift < 0f) throw new ArgumentOutOfRangeException(nameof(SpawnGroundProbeLift));
@@ -67,8 +74,14 @@ internal sealed record DaggerfallEnemyBehaviorTuning(
                 maneuvers.GetProperty("searchStep").GetSingle()),
             Tactics = DaggerfallEnemyTacticTuning.Read(section.GetProperty("tactics")),
             MeleeCircle = ReadMeleeCircle(section.GetProperty("meleeCircle")),
+            StrikeTurning = ReadStrikeTurning(section.GetProperty("strikeTurning")),
         }.Validate();
     }
+
+    private static StrikeTurning ReadStrikeTurning(JsonElement turning) => new(
+        float.DegreesToRadians(turning.GetProperty("degreesPerSecond").GetSingle()),
+        turning.GetProperty("easeSeconds").GetSingle(),
+        float.DegreesToRadians(turning.GetProperty("mostOffDegrees").GetSingle()));
 
     private static MeleeCircleTuning ReadMeleeCircle(JsonElement circle) => new(
         circle.GetProperty("slots").GetInt32(),

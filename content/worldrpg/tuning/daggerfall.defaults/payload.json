@@ -720,6 +720,11 @@
       "keepPace": 0.75,
       "patienceSeconds": 4.0
     },
+    "strikeTurning": {
+      "degreesPerSecond": 150.0,
+      "easeSeconds": 0.25,
+      "mostOffDegrees": 35.0
+    },
     "maneuvers": {
       "retreatDistance": 2.5,
       "strafeDistance": 1.5,
