@@ -506,6 +506,8 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
             if (candidatePlacement.GuardPost == DaggerfallGuardPostKind.WalledCityGateOfficer)
                 (gatePlacementsByKey ??= new(StringComparer.Ordinal))[candidatePlacement.Id] = candidatePlacement;
         }
+        Func<WorldPoint, bool>? inAGatehouse = activeSiteProfile.CityGates.Count == 0 ? null
+            : place => localToProfile(place.ToVector()) is var spot && activeSiteProfile.CityGates.Any(gate => gate.Covers(spot, 0F));
         foreach (ActorState actor in actors.All.Where(actor => actor.Actor.Has<WanderMemoryComponent>()))
         {
             if (actor.Actor.TryGet<ActorHarmPolicy>(out ActorHarmPolicy? harm) && harm.IsCombatant)
@@ -554,7 +556,8 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
                 actor.ApplyPose(new ActorPose(behind, YawToward(behind, stepOut)));
                 Emerge(actor, ownDoor.ApproachLocal, stepOut, ownDoor.TargetBuilding, ground);
             }
-            WanderPolicy stepPolicy = WanderPolicy;
+            // An open gate leads anyone out who has somewhere to go; a stroll ends at it.
+            WanderPolicy stepPolicy = WanderPolicy with { TurnsBackFrom = inAGatehouse };
             if (populationNpc is not null
                 && gatePlacementsByKey is not null
                 && gatePlacementsByKey.TryGetValue(populationNpc.StableKey, out DaggerfallPopulationPlacement? gatePlacement)
@@ -562,7 +565,7 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
                 && !_emergingWalkers.ContainsKey(actor.DurableId))
             {
                 EnsureGatePostRoute(actor, gatePlacement);
-                stepPolicy = GateOfficerWanderPolicy;
+                stepPolicy = GateOfficerWanderPolicy with { TurnsBackFrom = inAGatehouse };
             }
             if (!PlayerInDoorway(actor)) wander(actor, stepPolicy, simulationStep, deltaSeconds);
             if (actor.Actor.TryGet<ActorOriginComponent>(out ActorOriginComponent? originComp)

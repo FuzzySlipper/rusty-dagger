@@ -288,6 +288,32 @@ public sealed class ActorNavigationAndCameraTests
     }
 
     [Fact]
+    public void A_stroll_turns_back_from_ground_the_policy_names_but_a_route_leads_onto_it()
+    {
+        using SpatialSession session = new(new SpatialSessionHandle(11), () => { });
+        SpatialDouble spatial = SpatialDouble.Create();
+        using ActorsState actors = CreateActors(new ActorPose(new WorldPoint(0f, 0f, 0f), 0f));
+        ActorState actor = actors.Get(42);
+        actor.Actor.Add(new WanderMemoryComponent());
+        ActorWanderCoordinator wander = new(Steps(spatial, session, actors));
+        WanderPolicy policy = new(50f, 2.5f, 0f, 8, 2, ActorNavigationMode.Ground, TurnsBackFrom: place => place.X > 1f);
+
+        spatial.Receipt = Receipt(NavigationPathOutcome.Reached, new Vector3(2f, 0f, 0f));
+        Assert.Equal(WanderState.Blocked, wander.Update(actor, actor.Wander, policy, 1, .1f).Current);
+        Assert.Equal(new WorldPoint(0f, 0f, 0f), actor.Position);
+
+        actor.Wander.Stage([new WorldPoint(2f, 0f, 0f)]);
+        _ = wander.Update(actor, actor.Wander, policy, 2, .1f);
+        Assert.Equal(new WorldPoint(2f, 0f, 0f), actor.Position);
+
+        // One already on such ground strolls on over it, and off it.
+        actor.Wander.Unstage();
+        spatial.Receipt = Receipt(NavigationPathOutcome.Reached, new Vector3(3f, 0f, 0f));
+        _ = wander.Update(actor, actor.Wander, policy, 3, .1f);
+        Assert.Equal(new WorldPoint(3f, 0f, 0f), actor.Position);
+    }
+
+    [Fact]
     public void A_wander_walks_at_its_own_pace_of_the_policy_speed()
     {
         using SpatialSession session = new(new SpatialSessionHandle(11), () => { });

@@ -21,7 +21,8 @@ public enum WanderState
 /// The Kit owns no movement numbers; the ruleset supplies speed, waypoint and idle values. A walker turns to face the
 /// way it walks at <paramref name="TurnRadiansPerSecond"/> at most (infinite: at once) and walks as fast as it faces that
 /// way: slower into a sharp turn, turning on the spot where the way lies behind it. It sets off and comes to a stop over
-/// <paramref name="EaseSeconds"/> (0: at full speed straight away).
+/// <paramref name="EaseSeconds"/> (0: at full speed straight away). One strolling on its own turns back from ground
+/// <paramref name="TurnsBackFrom"/> names, unless it stands on such ground already; a route set for it leads anywhere.
 /// </remarks>
 public readonly record struct WanderPolicy(
     float MovementSpeedUnitsPerSecond,
@@ -31,7 +32,8 @@ public readonly record struct WanderPolicy(
     uint MaximumFailures = 2,
     ActorNavigationMode NavigationMode = ActorNavigationMode.Ground,
     float TurnRadiansPerSecond = float.PositiveInfinity,
-    float EaseSeconds = 0f)
+    float EaseSeconds = 0f,
+    Func<WorldPoint, bool>? TurnsBackFrom = null)
 {
     public WanderPolicy Validate()
     {
@@ -274,6 +276,12 @@ public sealed class ActorWanderCoordinator
         // The step faces the actor the way it went: that is its course, and its facing turns toward it, with a way or without
         // one. One that only waits keeps its facing.
         ActorPose stepped = actor.Pose;
+        if (memory.Route is null && policy.TurnsBackFrom is { } turnsBack && turnsBack(stepped.Position) && !turnsBack(before.Position))
+        {
+            actor.ApplyPose(before);
+            memory.BeginBlockedRecovery(policy.IdleDurationSeconds);
+            return new(previous, memory.State, memory.Target, navigation);
+        }
         bool reached = navigation.Outcome == NavigationPathOutcome.Reached,
             went = stepped.Position.X != before.Position.X || stepped.Position.Z != before.Position.Z;
         // Beside a shut door its way can end short of its target. One held up by others still has a way to go.
