@@ -613,7 +613,7 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
                 {
                     retireState.CrossingDoor = true;
                     retireState.DoorCrossingSeconds = 0f;
-                    if (floorAt?.Invoke(retireState.InsideDoorLocal) == false)
+                    if (floorAt is not null && floorAt(actor.Position) && !floorAt(retireState.InsideDoorLocal))
                     {
                         // Some houses are hollow right behind the door, and nobody finds a way onto nothing (#12842).
                         retireState.InsideDoorLocal = retireState.DoorPlaneLocal;
