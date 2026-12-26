@@ -1,0 +1,191 @@
+using System.Numerics;
+using Rusty.Engine;
+using Rusty.Engine.Testing;
+using WorldRpg.Kit;
+using WorldRpg.Kit.Actors;
+using WorldRpg.Kit.Ai;
+using WorldRpg.Kit.Controls;
+using WorldRpg.Rulesets.Daggerfall.Content;
+using WorldRpg.Rulesets.Daggerfall.World;
+using Xunit;
+using static WorldRpg.Rulesets.Daggerfall.Tests.TestSessions;
+
+namespace WorldRpg.Rulesets.Daggerfall.Tests;
+
+/// <summary>
+/// Charing's people at one of its street doors, over the real Engine. Whoever came to this one from the south-east once stood
+/// beside it for good (#12831): the door's collider, as deep as it is wide, pushed them back off their own doorstep.
+/// </summary>
+[Collection(RealEnginePerformance.Name)]
+public sealed class PeopleGoHomeEngineTests
+{
+    private static readonly SharedFixture<AssembledWorld> Shared = new(() => new AssembledWorld());
+
+    [Fact]
+    public void Someone_called_in_by_a_storm_gets_through_their_door_from_either_side_and_comes_out_of_it_after()
+    {
+        using Town town = new();
+        long resident = town.CallIn(aside: -5F, outward: 3F);
+        town.StepUntil(() => town.Presence(resident) == DaggerfallNpcPresence.Hidden, seconds: 15, "They didn't get in from the south-east.");
+        Assert.InRange(town.Of(resident).Outward, -1F, .5F);
+
+        town.Weather(DaggerfallWeatherKind.Sunny);
+        town.StepUntil(() => town.Presence(resident) == DaggerfallNpcPresence.Active && !town.Session.Population.IsEmerging(resident), seconds: 15, "They didn't come out.");
+        Assert.InRange(town.Of(resident).Outward, 1F, 4F);
+
+        Assert.Equal(resident, town.CallIn(aside: 5F, outward: 3F, resident));
+        town.StepUntil(() => town.Presence(resident) == DaggerfallNpcPresence.Hidden, seconds: 15, "They didn't get in from the west.");
+        Assert.InRange(town.Of(resident).Outward, -1F, .5F);
+    }
+
+    /// <summary>
+    /// The leaf is thin, and still nobody walks through it, from the street or from right behind it: at a walk, in the
+    /// fastest lunge the tuning gives a creature, or at almost three times that.
+    /// </summary>
+    [Theory]
+    [InlineData("orc")]
+    [InlineData("rat")]
+    [InlineData(null)]
+    public void Nobody_walks_through_a_street_door_that_is_shut(string? creature)
+    {
+        using Town town = new();
+        long walker = creature is null ? town.Walkers()[0] : town.Spawn(creature);
+        foreach (float metresPerSecond in new[] { 1.3F, 4.8F, 14F })
+            foreach (float from in new[] { 3F, -.6F })
+            {
+                town.Place(walker, aside: .1F, outward: from);
+                WorldPoint goal = town.At(aside: 0F, outward: -MathF.Sign(from) * 2F);
+                for (int step = 0; step < 180; step++)
+                {
+                    (float Outward, float Aside) before = town.Of(walker);
+                    town.Do(() => town.Session.Steps.Step(town.Session.State.Actors.Get(walker),
+                        new ActorNavigationRequest(goal, metresPerSecond / 60F, 4096, ActorNavigationMode.Ground, 1F / 60F) { ToSomeone = true }, town.NextStep()));
+                    (float Outward, float Aside) after = town.Of(walker);
+                    if (MathF.Sign(before.Outward) == MathF.Sign(after.Outward)) continue;
+                    // Round the leaf is another matter; the wall there is not what this is about.
+                    float share = before.Outward / (before.Outward - after.Outward), aside = before.Aside + (share * (after.Aside - before.Aside));
+                    Assert.True(MathF.Abs(aside) > town.HalfWidth, $"At {metresPerSecond} m/s it went from {before} to {after}, through the shut door.");
+                }
+            }
+    }
+
+    /// <summary>Charing at noon with the player before the door, looking at it.</summary>
+    private sealed class Town : IDisposable
+    {
+        private static readonly DaggerfallWorldProfileKey Key = DaggerfallWorldProfileIds.Exterior(Charing);
+        private readonly EngineTestHost _host;
+        private readonly AssembledWorldRun _run;
+        private readonly DaggerfallRdbDoorDefinition _door;
+        private ulong _step = 1_000_000;
+
+        internal Town()
+        {
+            AssembledWorld world = Shared.Value;
+            Dictionary<string, ReadOnlyMemory<byte>> files = AssembledWorldRun.EngineContent(world, Charing);
+            _host = EngineTestHost.Create(new EngineTestHostOptions { Content = files });
+            _run = _host.Call(engine =>
+            {
+                AssembledWorldRun started = world.StartInHold(engine, files);
+                started.SeeThrough(engine.Perception);
+                return started;
+            });
+            _door = world.Profiles.Require(Key).Doors.Single(door => door.ExteriorBuilding == new DaggerfallSiteBuildingId(1, 3, 19) && door.Id.ModelIndex == 25);
+            Do(() => Assert.True(Session.TryTransitionTo(Key)));
+            Settle();
+            Do(() => _run.AdvanceToHour(12));
+            Weather(DaggerfallWeatherKind.Sunny);
+            for (int again = 0; again < 2; again++)
+            {
+                // The world's origin may move with the player, and the ground about the door comes after it.
+                Do(() =>
+                {
+                    Session.State.PlayerControl.MoveTo(At(aside: 0F, outward: 8F).ToVector() + new Vector3(0F, .6F, 0F));
+                    Session.State.PlayerControl.YawRadians = ActorHeading.Yaw(-Outward);
+                });
+                for (int step = 0; step < 90; step++) Step();
+            }
+        }
+
+        internal DaggerfallSession Session => _run.Session;
+        internal float HalfWidth => _door.BoundsMax.X;
+
+        private Vector3 Outward => Vector3.Normalize(Vector3.Transform(Vector3.UnitZ, _door.Rotation) with { Y = 0F });
+        private Vector3 Aside => new(Outward.Z, 0F, -Outward.X);
+        private Vector3 Sill => Session.Exterior.ExteriorProfileFrameTranslation(Key) + _door.Position + new Vector3(0F, _door.BoundsMin.Y, 0F);
+
+        internal WorldPoint At(float aside, float outward) => WorldPoint.From(Sill + (Outward * outward) + (Aside * aside));
+
+        internal void Do(Action act) => _host.Call(_ => act());
+        internal ulong NextStep() => ++_step;
+
+        /// <summary>How far before the door and how far to its side someone stands, in metres.</summary>
+        internal (float Outward, float Aside) Of(long person) => _host.Call(_ =>
+        {
+            Vector3 off = Session.State.Actors.Get(person).Position.ToVector() - Sill;
+            return (Vector3.Dot(off, Outward), Vector3.Dot(off, Aside));
+        });
+
+        internal DaggerfallNpcPresence Presence(long person) => _host.Call(_ => Session.State.Npcs.Require(person).Presence);
+
+        internal void Weather(DaggerfallWeatherKind kind) => Do(() =>
+        {
+            Session.LocalWeather.State.Force(kind);
+            Session.ResetScheduleWeatherBaseline();
+        });
+
+        internal long[] Walkers() => _host.Call(_ => Session.State.Actors.All.Where(actor => actor.Actor.Has<WanderMemoryComponent>()
+            && Session.State.Npcs.TryGet(actor.DurableId, out DaggerfallNpc? npc) && DaggerfallCivilians.IsSourcePopulation(npc!) && npc!.Role != "guard"
+            && npc.Presence == DaggerfallNpcPresence.Active).Select(actor => actor.DurableId).Order().ToArray());
+
+        internal long Spawn(string kind) => _host.Call(_ => Session.SpawnActor(kind, new ActorPose(At(0F, 3F), 0F)));
+
+        internal void Place(long person, float aside, float outward) =>
+            Do(() => Session.State.Actors.Get(person).ApplyPose(new ActorPose(At(aside, outward), ActorHeading.Yaw(-Outward))));
+
+        /// <summary>A storm calls everyone in from one spot. Whoever lives behind the door is let go on, and the others are sent off.</summary>
+        internal long CallIn(float aside, float outward, long? whom = null)
+        {
+            long[] people = whom is { } one ? [one] : Walkers();
+            foreach (long person in people) Place(person, aside, outward);
+            Weather(DaggerfallWeatherKind.Thunder);
+            return _host.Call(_ =>
+            {
+                Session.Population.Reconcile(immediate: false);
+                long resident = people.First(person => Session.Population.TryGetRetiringDoorGeometry(person, out WorldPoint door, out Vector3 _) && door.HorizontalDistanceTo(At(0F, 0F)) < .5F);
+                foreach (long other in people.Where(person => person != resident))
+                    Session.State.Actors.Get(other).ApplyPose(new ActorPose(WorldPoint.From(Sill + new Vector3(0F, 0F, 400F)), 0F));
+                return resident;
+            });
+        }
+
+        internal void StepUntil(Func<bool> done, int seconds, string otherwise)
+        {
+            for (int step = 0; step < seconds * 60; step++)
+            {
+                Step();
+                if (done()) return;
+            }
+            Assert.Fail(otherwise);
+        }
+
+        private void Step()
+        {
+            Do(_run.Step);
+            Settle();
+        }
+
+        /// <summary>Waits for the grids the Engine derives beside the step and for the ground, so each run takes them up at the same step.</summary>
+        private void Settle()
+        {
+            while (_host.Call(engine => new[] { DaggerfallWildNavigation.GridId, DaggerfallIndoorNavigation.GridId }
+                .Any(grid => engine.Spatial.ReadCollisionNavigation(new CollisionNavigationReadRequest(Session.Spatial.Session, grid)).Pending))) Thread.Sleep(1);
+            while (!_host.Call(_ => Session.AwaitArrivalGround().Done)) Thread.Sleep(2);
+        }
+
+        public void Dispose()
+        {
+            _host.Call(_ => _run.Dispose());
+            _host.Dispose();
+        }
+    }
+}

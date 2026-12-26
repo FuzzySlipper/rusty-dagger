@@ -70,6 +70,11 @@ internal readonly record struct DaggerfallDoorView(
     internal (Vector3 Min, Vector3 Max) Bounds { get; init; }
     /// <summary>The door's collider shut, in the site's frame, however far it stands open: the doorway it parts.</summary>
     internal (Vector3 Min, Vector3 Max) ClosedBounds { get; init; }
+    /// <summary>
+    /// The flat leaf of a building's street door, shut: its middle and size, and its turn about the vertical in radians, from
+    /// X toward Z. The source door is a plane in the wall, whose collider is as deep as it is wide. Null for any other door.
+    /// </summary>
+    internal (Vector3 Middle, float Width, float Height, float Turn)? StreetLeaf { get; init; }
 }
 
 /// <summary>
@@ -702,11 +707,15 @@ internal sealed class DaggerfallDoorRuntime : IDisposable
     {
         Transform pose = _store.Get(door.Entity, EngineComponentTypes.Transform);
         SpatialCollider collider = _store.Get(door.Entity, EngineComponentTypes.SpatialCollider);
+        (Vector3 min, Vector3 max) = Collider(DaggerfallDoorPose.Swung(door.Definition, 0F), door);
+        Vector3 across = Vector3.Transform(Vector3.UnitX, door.Definition.Rotation);
         return new(door.Definition.Id, door.Entity, pose, door.Motion, door.Progress, door.LockValue, collider.Enabled, door.Definition.Kind)
         {
             IsLocked = door.IsLocked,
             Bounds = (pose.Translation + collider.Min, pose.Translation + collider.Max),
-            ClosedBounds = Collider(DaggerfallDoorPose.Swung(door.Definition, 0F), door),
+            ClosedBounds = (min, max),
+            StreetLeaf = door.Definition.ExteriorBuilding is null ? null
+                : ((min + max) / 2F, door.Definition.BoundsMax.X - door.Definition.BoundsMin.X, max.Y - min.Y, MathF.Atan2(across.Z, across.X)),
         };
     }
 
