@@ -9,7 +9,8 @@ namespace WorldRpg.Kit.Actors;
 /// </summary>
 /// <param name="actors">The live actors (<see cref="ActorsState.Live"/>).</param>
 /// <param name="body">The room an actor's body takes.</param>
-public sealed class ActorCrowd(Func<IReadOnlyList<ActorState>> actors, Func<ActorState, BodySize> body) : IReadOnlyList<Walker>
+/// <param name="present">Whether an actor is out in the world, where others have to walk round them; everyone is without it.</param>
+public sealed class ActorCrowd(Func<IReadOnlyList<ActorState>> actors, Func<ActorState, BodySize> body, Func<ActorState, bool>? present = null) : IReadOnlyList<Walker>
 {
     private readonly List<(ActorState Actor, BodySize Body)> _about = [];
     private readonly List<ulong> _gone = [];
@@ -36,6 +37,7 @@ public sealed class ActorCrowd(Func<IReadOnlyList<ActorState>> actors, Func<Acto
         for (int i = 0; i < live.Count; i++)
         {
             ActorState actor = live[i];
+            if (present?.Invoke(actor) == false) continue;
             _about.Add((actor, body(actor)));
             _known.Add(Id(actor));
         }

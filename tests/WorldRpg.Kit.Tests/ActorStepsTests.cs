@@ -43,6 +43,26 @@ public sealed class ActorStepsTests
         Assert.True(crowd.Of(first).Down);
     }
 
+    /// <summary>One who has gone indoors still stands behind the door, where nobody has to walk round them.</summary>
+    [Fact]
+    public void Those_out_of_the_world_are_not_in_the_crowd()
+    {
+        using ActorsState actors = new();
+        actors.CreatePlayer(1, new EntityTypeId("player"), Living(), "health");
+        Actor(actors, 42, Vector3.Zero);
+        ActorState indoors = Actor(actors, 43, Vector3.UnitX);
+        bool hidden = false;
+        ActorCrowd crowd = new(actors.Live, _ => new BodySize(.4f, 1.8f), actor => !hidden || actor != indoors);
+        crowd.Gather(1);
+        Assert.Equal([42UL, 43UL], crowd.Select(walker => walker.Id).Order());
+        hidden = true;
+        Assert.Equal([43UL], crowd.Gather(2));
+        Assert.Equal([42UL], crowd.Select(walker => walker.Id));
+        hidden = false;
+        Assert.Empty(crowd.Gather(3));
+        Assert.Equal([42UL, 43UL], crowd.Select(walker => walker.Id).Order());
+    }
+
     /// <summary>Spread out they walk 10 m and back in rows; in a crowd they all make for one spot and hold each other up.</summary>
     [Theory]
     [InlineData(false)]
