@@ -59,7 +59,7 @@ public sealed class ActorNavigationAndCameraTests
     {
         using SpatialSession session = new(new SpatialSessionHandle(7), () => { });
         SpatialDouble spatial = SpatialDouble.Create();
-        spatial.Receipt = Receipt(NavigationPathOutcome.Reached, new Vector3(3f, 2f, 1f));
+        spatial.Receipt = Receipt(NavigationPathOutcome.Reached, new Vector3(3f, 2f, 3f));
         using ActorsState actors = CreateActors(new ActorPose(new WorldPoint(1f, 2f, 3f), 0f));
         ActorState actor = actors.Get(42);
         ActorSteps steps = Steps(spatial, session, actors);
@@ -73,11 +73,10 @@ public sealed class ActorNavigationAndCameraTests
         {
             Assert.Same(session, submitted.Session);
             Assert.Equal(request.Target.ToVector(), submitted.Target);
-            Assert.Equal(request.MaximumStepUnits, submitted.MaxStepUnits);
             Assert.Equal(request.MaximumVisited, submitted.MaxVisited);
         }
         Assert.Equal(new Vector3(1f, 2f, 3f), spatial.Requests[0].From);
-        Assert.Equal(new Vector3(3f, 2f, 1f), spatial.Requests[1].From);
+        Assert.Equal(new Vector3(3f, 2f, 3f), spatial.Requests[1].From);
     }
 
     [Fact]
@@ -89,7 +88,7 @@ public sealed class ActorNavigationAndCameraTests
         using ActorsState actors = CreateActors(new ActorPose(new WorldPoint(0f, 1f, 0f), 1f));
         ActorState actor = actors.Get(42);
 
-        Steps(spatial, session, actors).Step(actor, new ActorNavigationRequest(new WorldPoint(20f, 1f, -30f), 1f, 32), 1);
+        Steps(spatial, session, actors).Step(actor, new ActorNavigationRequest(new WorldPoint(20f, 1f, -30f), 4f, 32), 1);
 
         Assert.Equal(new WorldPoint(2f, 1f, -3f), actor.Position);
         Assert.Equal(MathF.Atan2(2f, 3f), actor.HeadingYawRadians);
@@ -131,7 +130,7 @@ public sealed class ActorNavigationAndCameraTests
         using ActorsState actors = CreateActors(new ActorPose(new WorldPoint(2f, 1f, -4f), -.75f));
         ActorState actor = actors.Get(42);
 
-        Steps(spatial, session, actors).Step(actor, new ActorNavigationRequest(new WorldPoint(2f, 9f, -4f), 1f, 8), 1);
+        Steps(spatial, session, actors).Step(actor, new ActorNavigationRequest(new WorldPoint(2f, 9f, -4f), 8f, 8), 1);
 
         Assert.Equal(new WorldPoint(2f, 9f, -4f), actor.Position);
         Assert.Equal(-.75f, actor.HeadingYawRadians, precision: 5);
@@ -225,7 +224,8 @@ public sealed class ActorNavigationAndCameraTests
         ActorState actor = actors.Get(42);
         actor.Actor.Add(new WanderMemoryComponent());
         ActorWanderCoordinator wander = new(Steps(spatial, session, actors));
-        WanderPolicy policy = new(.5f, 2.5f, 0f, 8, 2, ActorNavigationMode.Ground);
+        // So fast that one step brings it to any point here.
+        WanderPolicy policy = new(50f, 2.5f, 0f, 8, 2, ActorNavigationMode.Ground);
 
         spatial.Receipt = Receipt(NavigationPathOutcome.Reached, new Vector3(-1.5f, 2f, 3f));
         WanderEvidence reached = wander.Update(actor, actor.Wander, policy, 1, .1f);
@@ -255,7 +255,8 @@ public sealed class ActorNavigationAndCameraTests
         ActorState actor = actors.Get(42);
         actor.Actor.Add(new WanderMemoryComponent());
         ActorWanderCoordinator wander = new(Steps(spatial, session, actors));
-        WanderPolicy policy = new(.5f, 2.5f, 0f, 8, 2, ActorNavigationMode.Ground);
+        // So fast that one step brings it to any point here.
+        WanderPolicy policy = new(50f, 2.5f, 0f, 8, 2, ActorNavigationMode.Ground);
         WorldPoint a = new(0f, 0f, 0f), b = new(4f, 0f, 0f);
 
         // Two points: from the first to the second and back, never its own waypoints.
@@ -297,14 +298,14 @@ public sealed class ActorNavigationAndCameraTests
         ActorWanderCoordinator wander = new(Steps(spatial, session, actors));
         WanderPolicy policy = new(1.3f, 2.5f, 0f, 8, 2, ActorNavigationMode.Ground);
         actor.Wander.Stage([new WorldPoint(4f, 0f, 0f)]);
-        spatial.Receipt = Receipt(NavigationPathOutcome.Reached, new Vector3(.1f, 0f, 0f));
+        spatial.Receipt = Receipt(NavigationPathOutcome.Reached, new Vector3(4f, 0f, 0f));
 
         _ = wander.Update(actor, actor.Wander, policy, 1, .1f);
-        Assert.Equal(.13f, spatial.Requests[^1].MaxStepUnits, 5);
+        Assert.Equal(.13f, actor.Position.X, Millimetre);
         // A walker drawn in a long skirt goes at its gentle walk's own pace.
         actor.Wander.SetPace(1.15f / 1.3f);
         _ = wander.Update(actor, actor.Wander, policy, 2, .1f);
-        Assert.Equal(.115f, spatial.Requests[^1].MaxStepUnits, 5);
+        Assert.Equal(.13f + .115f, actor.Position.X, Millimetre);
         Assert.Throws<ArgumentOutOfRangeException>(() => actor.Wander.SetPace(0f));
     }
 
@@ -340,20 +341,20 @@ public sealed class ActorNavigationAndCameraTests
         Assert.Equal(new WorldPoint(0f, 0f, 0f), actor.Position);
 
         // Past the quarter turn it steps on as fast as it faces its way, still turning, never at once.
-        spatial.Receipt = Receipt(NavigationPathOutcome.Reached, new Vector3(0f, 0f, .1f));
+        spatial.Receipt = Receipt(NavigationPathOutcome.Reached, new Vector3(0f, 0f, 4f));
         Assert.Equal(WanderState.Moving, wander.Update(actor, actor.Wander, policy, 2, .3f).Current);
-        Assert.Equal(.5f * MathF.Cos(.4f * MathF.PI) * .3f, spatial.Requests[^1].MaxStepUnits, 5);
+        float gone = actor.Position.Z;
+        Assert.Equal(.5f * MathF.Cos(.4f * MathF.PI) * .3f, gone, Millimetre);
         Assert.Equal(.6f * MathF.PI, actor.HeadingYawRadians, 4);
         Assert.Equal(0f, ActorHeading.Between(actor.Wander.Course!.Value, MathF.PI), 4);
-        spatial.Receipt = Receipt(NavigationPathOutcome.Reached, new Vector3(0f, 0f, .3f));
         _ = wander.Update(actor, actor.Wander, policy, 3, .3f);
-        Assert.Equal(.5f * MathF.Cos(.1f * MathF.PI) * .3f, spatial.Requests[^1].MaxStepUnits, 5);
+        Assert.Equal(.5f * MathF.Cos(.1f * MathF.PI) * .3f, actor.Position.Z - gone, Millimetre);
+        gone = actor.Position.Z;
         Assert.Equal(.9f * MathF.PI, actor.HeadingYawRadians, 4);
 
         // Facing its way, it walks at full pace.
-        spatial.Receipt = Receipt(NavigationPathOutcome.Reached, new Vector3(0f, 0f, .45f));
         _ = wander.Update(actor, actor.Wander, policy, 4, .3f);
-        Assert.Equal(.15f, spatial.Requests[^1].MaxStepUnits, 5);
+        Assert.Equal(.15f, actor.Position.Z - gone, Millimetre);
         Assert.Equal(0f, ActorHeading.Between(actor.HeadingYawRadians, MathF.PI), 4);
     }
 
@@ -370,23 +371,24 @@ public sealed class ActorNavigationAndCameraTests
         WanderPolicy policy = new(1f, 2.5f, 0f, 8, 2, ActorNavigationMode.Ground, EaseSeconds: .4f);
         actor.Wander.Stage([new WorldPoint(4f, 0f, 0f)]);
 
+        spatial.Receipt = Receipt(NavigationPathOutcome.Reached, new Vector3(4f, 0f, 0f));
+
         float[] strides = new float[5];
+        float gone = 0f;
         for (int step = 0; step < strides.Length; step++)
         {
-            spatial.Receipt = Receipt(NavigationPathOutcome.Reached, new Vector3(.1f * (step + 1), 0f, 0f));
+            gone = actor.Position.X;
             _ = wander.Update(actor, actor.Wander, policy, (ulong)step, .1f);
             strides[step] = actor.Wander.Stride;
         }
         Assert.Equal([.25f, .5f, .75f, 1f, 1f], strides.Select(stride => MathF.Round(stride, 4)));
-        Assert.Equal(.1f, spatial.Requests[^1].MaxStepUnits, 5);
+        Assert.Equal(.1f, actor.Position.X - gone, Millimetre);
 
         // A tenth of a metre short of reaching its target (0.2 m from it) it has slowed to what stops it over the
         // ease (sqrt(2 * 0.1 / 0.4)), and on reaching it halts.
         actor.ApplyPose(new ActorPose(new WorldPoint(3.7f, 0f, 0f), MathF.PI / 2f));
-        spatial.Receipt = Receipt(NavigationPathOutcome.Reached, new Vector3(3.75f, 0f, 0f));
         Assert.Equal(WanderState.Moving, wander.Update(actor, actor.Wander, policy, 6, .1f).Current);
-        Assert.Equal(MathF.Sqrt(.5f) * .1f, spatial.Requests[^1].MaxStepUnits, 4);
-        spatial.Receipt = Receipt(NavigationPathOutcome.Reached, new Vector3(3.85f, 0f, 0f));
+        Assert.Equal(3.7f + MathF.Sqrt(.5f) * .1f, actor.Position.X, Millimetre);
         Assert.Equal(WanderState.Idle, wander.Update(actor, actor.Wander, policy, 7, .1f).Current);
         Assert.Equal(0f, actor.Wander.Stride);
         Assert.Null(actor.Wander.Course);
@@ -629,8 +631,11 @@ public sealed class ActorNavigationAndCameraTests
         new Wayfinder(new WalkGround(new Barriers(spatial.Service, session)), new WalkRules()),
         new ActorCrowd(actors.Live, _ => new BodySize(.3f, 1.8f)), new ActorMotor(spatial.Service, session), () => [1UL]);
 
+    /// <summary>A step along a grid is rounded to a millimetre.</summary>
+    private const float Millimetre = .001f;
+
     private static NavigationStepResult Receipt(NavigationPathOutcome outcome, Vector3 waypoint) => new(
-        ReadOnlyMemory<PlanarNavCell>.Empty, ReadOnlyMemory<NavigationPathEdge>.Empty, outcome, waypoint, default, default, 0f, 0, 0, 0, 0, false, default, default);
+        ReadOnlyMemory<PlanarNavCell>.Empty, ReadOnlyMemory<NavigationPathEdge>.Empty, outcome, waypoint, default, default, 0f, 0, 0, 0, 0, false, default, default, default);
 
     private static ActorsState CreateActors(ActorPose pose)
     {
@@ -665,15 +670,20 @@ public sealed class ActorNavigationAndCameraTests
         {
             if (method?.Name == nameof(ISpatialService.EvaluateNavigationStep))
             {
-                Requests.Add((NavigationStepRequest)arguments![0]!);
-                return Receipt;
+                NavigationStepRequest asked = (NavigationStepRequest)arguments![0]!;
+                Requests.Add(asked);
+                return Receipt with { Start = asked.From };
             }
 
             if (method?.Name == nameof(ISpatialService.EvaluateNavigationWaypoint))
             {
-                Requests.Add((NavigationStepRequest)arguments![0]!);
-                return default(NavigationWaypointReadout) with { Outcome = Receipt.Outcome, NextWaypoint = Receipt.NextWaypoint };
+                NavigationStepRequest asked = (NavigationStepRequest)arguments![0]!;
+                Requests.Add(asked);
+                return default(NavigationWaypointReadout) with { Outcome = Receipt.Outcome, NextWaypoint = Receipt.NextWaypoint, Start = asked.From };
             }
+
+            // Nothing stands in the way of a clear line.
+            if (method?.Name == nameof(ISpatialService.CastCapsule)) return default(SpatialHit);
 
             if (method?.Name == nameof(ISpatialService.ProposeCharacterStep))
             {

@@ -8,4 +8,8 @@ namespace WorldRpg.Kit.Actors;
 /// <param name="Goal">Where it was going.</param>
 /// <param name="NextWaypoint">Where its route goes next, before it makes room for others; for one with no route, where it stands now.</param>
 /// <param name="Grid">The navigation grid it went by; none, it went straight.</param>
-public readonly record struct ActorStep(NavigationPathOutcome Outcome, Vector3 Goal, Vector3 NextWaypoint, ulong? Grid);
+public readonly record struct ActorStep(NavigationPathOutcome Outcome, Vector3 Goal, Vector3 NextWaypoint, ulong? Grid)
+{
+    /// <summary>Whether it stands where it is this step, waiting for room or for a way, rather than going anywhere.</summary>
+    public bool Stands { get; init; }
+}

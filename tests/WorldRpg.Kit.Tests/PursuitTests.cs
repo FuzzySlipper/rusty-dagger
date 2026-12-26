@@ -430,6 +430,7 @@ public sealed class PursuitTests
             nameof(ISpatialService.ReplaceContentArtifact) => new SpatialContentArtifactReplaceReceipt(),
             nameof(ISpatialService.EvaluateNavigationWaypoint) => Evaluate((NavigationStepRequest)arguments![0]!),
             nameof(ISpatialService.ProposeCharacterStep) => Move((CharacterStepRequest)arguments![0]!),
+            nameof(ISpatialService.CastCapsule) => default(SpatialHit),   // Nothing stands in the way of a clear line.
             // No floor anywhere unless one is set: a ground goal keeps the walker's height.
             nameof(ISpatialService.CastRay) => Floor is float floor ? FloorHit((SpatialRaycastRequest)arguments![0]!, floor) : default(SpatialHit),
             _ => throw new NotSupportedException(method?.Name),
@@ -441,7 +442,7 @@ public sealed class PursuitTests
         private NavigationWaypointReadout Evaluate(NavigationStepRequest request)
         {
             NavigationRequests.Add(request);
-            return default;
+            return default(NavigationWaypointReadout) with { Start = request.From };
         }
 
         /// <summary>A body that nothing stands in the way of goes as far as it was told, up or down as well.</summary>

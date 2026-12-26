@@ -76,7 +76,7 @@ public sealed class RoadGuardCombatTests
                 default,
                 default,
                 dist,
-                1, 1, 1, 1, false, default, default);
+                1, 1, 1, 1, false, default, default, default);
         };
 
         internal ExteriorCombatFixture()

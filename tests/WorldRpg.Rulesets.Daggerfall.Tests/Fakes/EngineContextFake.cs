@@ -569,7 +569,7 @@ internal class EngineContextFake : DispatchProxy
         }
 
         private static RendererSettingsReadout Readout(RendererSettingsRequest settings) =>
-            new(settings, settings, default, default, default, default, default, default, default, default, default, default, default, default, default, default, default, default, default);
+            new(settings, settings, default, default, default, default, default, default, default, default, default, default, default, default, default, default, default, default, default, default);
     }
 
     private class DiagnosticsServiceFake : DispatchProxy

@@ -8,10 +8,10 @@ namespace WorldRpg.Rulesets.Daggerfall.World;
 /// <summary>
 /// A grid derived from live collision in a box about the player, as the wild grid (<see cref="DaggerfallWildNavigation"/>) and
 /// the indoor grid (<see cref="DaggerfallIndoorNavigation"/>) both are: where its box lies, when collision was last looked at,
-/// and how often it was derived. Rusty Worlds' <see cref="WalkGrid"/> holds the grid itself and is the only writer of its
-/// blocked cells. It is derived on Engine workers off the update; the grid there is answers until that is done.
+/// and how often it was derived. Rusty Worlds' <see cref="WalkGrid"/> holds the grid itself and is the only writer of what
+/// closes on it. It is derived on Engine workers off the update; the grid there is answers until that is done.
 /// </summary>
-/// <param name="parts">Everything that blocks cells on this grid.</param>
+/// <param name="parts">Everything that closes cells or the ways between them on this grid.</param>
 internal sealed class DaggerfallDerivedGrid(ISpatialService spatial, SpatialMovementSystem movement, ulong id, DaggerfallDerivedNavigationTuning tuning,
     params IGridCells[] parts)
 {
@@ -83,6 +83,8 @@ internal sealed class DaggerfallDerivedGrid(ISpatialService spatial, SpatialMove
             CellSize = tuning.CellSize,
             MaximumCells = tuning.Cells,
             Character = character,
+            // What a walker steps up it steps down again, or it would be stuck on every low platform and at the top of steep stairs.
+            MaximumDrop = character.Surface.MaximumStepHeight,
             // A room or open ground is crossed on the diagonal too, not in a staircase of straight steps.
             DiagonalNeighbors = true,
             // A walker chases the player's centre, half its standing body above its feet: that point stands on the grid.

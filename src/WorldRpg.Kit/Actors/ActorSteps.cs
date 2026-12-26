@@ -49,8 +49,8 @@ public sealed class ActorSteps(Wayfinder ways, ActorCrowd crowd, ActorMotor moto
     {
         ArgumentNullException.ThrowIfNull(actor);
         request.Validate();
-        // One in the air or in water has no grids, and one told to go straight is given none: its body makes for the goal itself.
-        bool straight = request.Straight || request.Mode != ActorNavigationMode.Ground;
+        // One in the air or in water has no grids: its body makes for the goal itself.
+        bool straight = request.Mode != ActorNavigationMode.Ground;
         return Take(actor, request, ways.Step(About(actor, simulationStep, request.ToSomeone), new WalkRequest(request.Target.ToVector(), request.MaximumStepUnits,
             request.StepSeconds, straight ? [] : grids(), request.MaximumVisited, simulationStep)), straightToGoal: straight);
     }
@@ -64,7 +64,7 @@ public sealed class ActorSteps(Wayfinder ways, ActorCrowd crowd, ActorMotor moto
         Vector3 before = actor.Position.ToVector();
         if (walk.Kind == WalkKind.Straight)
         {
-            if (request.Mode == ActorNavigationMode.Ground && !request.Straight) offEveryGrid?.Invoke(before);
+            if (request.Mode == ActorNavigationMode.Ground) offEveryGrid?.Invoke(before);
             ActorStep pushed = motor.Step(actor, request, straightToGoal ? null : walk.Feet);
             footing?.Ended((ulong)actor.DurableId, actor.Position.ToVector(), onGrid: false);
             return pushed;
@@ -74,7 +74,7 @@ public sealed class ActorSteps(Wayfinder ways, ActorCrowd crowd, ActorMotor moto
         if (walk.Kind == WalkKind.WayOut) feet.Y = ways.Ground.FloorUnder(feet with { Y = before.Y }, FloorAbove, FloorBelow) ?? before.Y;
         if (walk.Kind != WalkKind.Stay || walk.Joined) actor.ApplyPose(new ActorPose(WorldPoint.From(feet), walk.Yaw));
         footing?.Ended((ulong)actor.DurableId, actor.Position.ToVector(), onGrid: true);
-        return new(walk.Route, request.Target.ToVector(), walk.Waypoint ?? feet, walk.Grid);
+        return new(walk.Route, request.Target.ToVector(), walk.Waypoint ?? feet, walk.Grid) { Stands = walk.Kind == WalkKind.Stay };
     }
 
     /// <summary>The world's origin has moved, and everyone with it. The grids have to have moved already.</summary>

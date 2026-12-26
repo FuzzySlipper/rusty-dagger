@@ -376,24 +376,60 @@ public sealed class DaggerfallWildNavigationTests
                 wild.Update(new WorldPoint(0, 0, 0), outdoors: true, 1d / 60, Composition);
             });
             Installed(host, () => wild!, new WorldPoint(0, 0, 0));
-            Assert.True(Aside() > 1F);
+            Assert.InRange(Aside(), 1.1F + .3F, 3F);
             doors.Open();
             host.Call(_ => wild!.Update(new WorldPoint(0, 0, 0), outdoors: true, 1d / 60, Composition));
-            Assert.True(Aside() < 1F);
+            Assert.InRange(Aside(), 0F, 1.1F - .3F);
         }
         finally
         {
             host.Call(_ => movement?.Dispose());
         }
 
-        // How far aside the way straight across the door goes, in metres.
+        // How far from the middle of the door, 1.1 m to each side of it, the way across its line goes, in metres.
         float Aside() => host.Call(engine =>
         {
             NavigationStepResult route = engine.Spatial.EvaluateNavigationStep(new NavigationStepRequest(movement!.Session,
                 new Vector3(.5F, 0, 3.5F), new Vector3(.5F, 0, -3.5F), 1F, 4096, DaggerfallWildNavigation.GridId));
             Assert.Equal(NavigationPathOutcome.Reached, route.Outcome);
-            return route.Path.ToArray().Max(cell => MathF.Abs(((cell.X + .5F) * Tuning.CellSize) - .5F));
+            return route.Path.ToArray().Max(cell => MathF.Abs((cell.X + .5F) * Tuning.CellSize));
         });
+    }
+
+    /// <summary>A walker that follows someone onto a low platform follows them down again; one higher than its step it neither climbs nor drops from.</summary>
+    [Theory]
+    [InlineData(.6F, true)]
+    [InlineData(1F, false)]
+    public void What_a_walker_steps_up_it_steps_down_again(float high, bool goes)
+    {
+        using EngineTestHost host = EngineTestHost.Create(new EngineTestHostOptions());
+        SpatialMovementSystem? movement = null;
+        DaggerfallWildNavigation? wild = null;
+        Vector3 ground = new(.5F, 0, -4.5F), top = new(.5F, high, .5F);
+        try
+        {
+            host.Call(engine =>
+            {
+                movement = new(engine.Spatial, engine.Content, null, DaggerfallTuning.Defaults.Spatial);
+                Ground(engine, movement, 1);
+                Vector3[] corners = [new(-2, high, -2), new(2, high, -2), new(2, high, 2), new(-2, high, 2)];
+                Mesh(engine, movement, 3, corners, [new(0, 2, 1), new(0, 3, 2)]);
+                for (int side = 0; side < 4; side++)
+                    Wall(engine, movement, 5 + 2 * (ulong)side, corners[side] with { Y = 0 }, corners[(side + 1) % 4] with { Y = 0 }, high);
+                wild = new(engine.Spatial, movement, Tuning, new ShutDoors(new Doors()));
+                wild.Update(new WorldPoint(0, 0, 0), outdoors: true, 1d / 60, Composition);
+            });
+            Installed(host, () => wild!, new WorldPoint(0, 0, 0));
+            Assert.Equal(goes, Leads(ground, top));
+            Assert.Equal(goes, Leads(top, ground));
+        }
+        finally
+        {
+            host.Call(_ => movement?.Dispose());
+        }
+
+        bool Leads(Vector3 from, Vector3 to) => host.Call(engine => engine.Spatial.EvaluateNavigationStep(new NavigationStepRequest(movement!.Session,
+            from, to, 1F, 4096, DaggerfallWildNavigation.GridId)).Outcome == NavigationPathOutcome.Reached);
     }
 
     [Theory]
@@ -453,11 +489,10 @@ public sealed class DaggerfallWildNavigationTests
 
     /// <summary>
     /// An open doorway with a low sill under an ordinary lintel, as a house in Gothway Garden has: the Engine's grid leads
-    /// nobody over the sill (rusty-engine #12770). Someone right behind it who is told to go straight comes out, and walks on
-    /// by the grid from there.
+    /// over the sill (rusty-engine #12770), so someone right behind it comes out by it, and walks on from there.
     /// </summary>
     [Fact]
-    public void Someone_behind_a_doorway_with_a_sill_comes_out_straight_on_at_their_own_pace_and_walks_on_by_the_grid()
+    public void Someone_behind_a_doorway_with_a_sill_comes_out_by_the_grid_and_walks_on()
     {
         using EngineTestHost host = EngineTestHost.Create(new EngineTestHostOptions());
         SpatialMovementSystem? movement = null;
@@ -483,8 +518,8 @@ public sealed class DaggerfallWildNavigationTests
             Installed(host, () => wild!, new WorldPoint(0, 0, 0));
             host.Call(engine =>
             {
-                Assert.False(wild!.WayTo(behind, street).Open);
-                ActorSteps steps = Steps(engine, movement!, actors, () => [DaggerfallWildNavigation.GridId], _ => Assert.Fail("Nobody asks for a grid on the way straight out."));
+                Assert.True(wild!.WayTo(behind, street).Open);
+                ActorSteps steps = Steps(engine, movement!, actors, () => [DaggerfallWildNavigation.GridId], _ => Assert.Fail("They are on the grid all the way."));
                 ActorWanderCoordinator wander = new(steps);
                 ActorState person = actors.CreateActor(7, new EntityTypeId("civilian"), TestSessions.HealthyMechanics(), new ActorPose(behind, 0F), "health");
                 WanderMemoryComponent memory = new();
@@ -495,18 +530,8 @@ public sealed class DaggerfallWildNavigationTests
                 }
                 memory.Stage([street]);
                 Walk(6F);
-                Assert.True(person.Position.Z > 0F, $"By the grid they came out, to {person.Position}: this proves nothing now, and nobody needs to be sent straight any more.");
-
-                person.ApplyPose(new ActorPose(behind, 0F));
-                memory.Stage([street], straight: true);
-                Walk(2F);
-                // 1.3 m a second, easing off from a stand: nobody runs out of their house.
-                Assert.InRange(behind.HorizontalDistanceTo(person.Position), 2F, 2.6F);
-                Walk(2F);
                 Assert.True(person.Position.HorizontalDistanceTo(street) < DaggerfallSourcePopulation.EmergeArrivalMeters, $"They stand at {person.Position}.");
 
-                memory.Unstage();
-                Assert.False(memory.Straight);
                 memory.Stage([further]);
                 Walk(6F);
                 Assert.True(person.Position.HorizontalDistanceTo(further) < .5F, $"They stand at {person.Position}.");

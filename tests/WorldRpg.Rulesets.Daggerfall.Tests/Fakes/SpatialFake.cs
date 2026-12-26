@@ -12,7 +12,7 @@ internal class SpatialFake : DispatchProxy
     /// from a place to itself is reached and any other answers an honest no-path receipt.
     /// </summary>
     internal Func<NavigationStepRequest, NavigationStepResult> NavigationResult { get; set; } = NoRoute;
-    private NavigationStepResult Navigate(NavigationStepRequest request) { NavigationRequests.Add(request); return NavigationResult(request); }
+    private NavigationStepResult Navigate(NavigationStepRequest request) { NavigationRequests.Add(request); return NavigationResult(request) with { Start = request.From }; }
     /// <summary>The navigation grids the session reports holding; none by default.</summary>
     internal NavigationGridInfo[] NavigationGrids { get; set; } = [];
     internal Func<CharacterStepRequest, CharacterStepReceipt, CharacterStepReceipt>? StepResult { get; set; }
@@ -135,13 +135,6 @@ internal class SpatialFake : DispatchProxy
         CollisionNavigationRequests.Add(request);
         return default;
     }
-    /// <summary>Each grid's traversal overlay as last replaced: the cells the indoor grid refuses for shut doors. A clear empties it.</summary>
-    internal Dictionary<ulong, NavigationTraversalCell[]> NavigationTraversal { get; } = [];
-    private NavigationTraversalReplaceReceipt ReplaceTraversal(ulong grid, NavigationTraversalCell[] cells)
-    {
-        NavigationTraversal[grid] = cells;
-        return default;
-    }
     private object? ClearNavigation(NavigationClearRequest request)
     {
         ClearedNavigation.Add(request.GridId);
@@ -190,9 +183,9 @@ internal class SpatialFake : DispatchProxy
         nameof(ISpatialService.ReadCollisionNavigation) => new CollisionNavigationReadout(false, false, default),
         nameof(ISpatialService.ExplainCollisionNavigationColumn) => default(CollisionNavigationColumnResult),
         nameof(ISpatialService.ClearNavigation) => ClearNavigation((NavigationClearRequest)arguments![0]!),
-        nameof(ISpatialService.ReplaceNavigationTraversal) => ReplaceTraversal(((NavigationTraversalReplaceRequest)arguments![0]!).GridId,
-            ((NavigationTraversalReplaceRequest)arguments![0]!).Cells.ToArray()),
-        nameof(ISpatialService.ClearNavigationTraversal) => ReplaceTraversal(((NavigationTraversalClearRequest)arguments![0]!).GridId, []),
+        // Shut doors close nothing here, where nothing routes.
+        nameof(ISpatialService.ClearNavigationTraversal) => default(NavigationTraversalReplaceReceipt),
+        nameof(ISpatialService.SetNavigationAreas) => null,
         nameof(ISpatialService.CaptureCharacterContinuation) => Capture((CharacterContinuationCaptureRequest)arguments![0]!),
         _ => throw new NotSupportedException(method?.Name),
     };
@@ -206,11 +199,12 @@ internal class SpatialFake : DispatchProxy
         PathCells = (uint)step.Path.Length,
         NearestPresent = step.NearestPresent,
         Nearest = step.Nearest,
+        Start = step.Start,
     };
 
     private static NavigationStepResult NoRoute(NavigationStepRequest request) => new(
         ReadOnlyMemory<PlanarNavCell>.Empty, ReadOnlyMemory<NavigationPathEdge>.Empty,
-        request.From == request.Target ? NavigationPathOutcome.Reached : NavigationPathOutcome.NoPath, request.Target, default, default, 0f, 0, 0, 0, 0, false, default, default);
+        request.From == request.Target ? NavigationPathOutcome.Reached : NavigationPathOutcome.NoPath, request.Target, default, default, 0f, 0, 0, 0, 0, false, default, default, default);
 
     private object? RegisterTrigger(SpatialTriggerRegisterRequest request)
     {

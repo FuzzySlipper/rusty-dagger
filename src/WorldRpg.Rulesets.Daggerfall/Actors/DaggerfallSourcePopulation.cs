@@ -103,7 +103,7 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
     internal const float ShutInAskedMeters = .75F;
     /// <summary>How far behind a shut door the grid may tell nothing of someone, for the door closes the cells about it, in metres.</summary>
     internal const float ShutInLeafMeters = 1.5F;
-    /// <summary>How near someone ahead stops one who goes straight through a doorway, in metres: two bodies and a hand's breadth.</summary>
+    /// <summary>How near the player stops someone who crosses their own doorway toward them, in metres: two bodies and a hand's breadth.</summary>
     internal const float DoorwayRoomMeters = .6F;
     /// <summary>How much higher or lower someone stands who is on another floor, in metres.</summary>
     internal const float DoorwayHeightMeters = 1.8F;
@@ -172,7 +172,7 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
         }
     }
 
-    /// <summary>Where someone who comes out is: straight through the doorway, on to the street by the grid, or straight back in.</summary>
+    /// <summary>Where someone who comes out is: in the doorway, on the way to the street, or on the way back in.</summary>
     private enum EmergingLeg { Doorway, Street, Back }
 
     private readonly Dictionary<long, RetiringWalkerState> _retiringWalkers = [];
@@ -225,13 +225,13 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
             state.DoorPlaneLocal = WorldPoint.From(state.DoorPlaneLocal.ToVector() + delta);
             state.InsideDoorLocal = WorldPoint.From(state.InsideDoorLocal.ToVector() + delta);
             if (actors.TryGet(actorId, out ActorState? actor) && actor.Actor.Has<WanderMemoryComponent>())
-                actor.Wander.Stage([state.GoalLocal], actor.Wander.Straight);
+                actor.Wander.Stage([state.GoalLocal]);
         }
         foreach ((long actorId, EmergingWalkerState state) in _emergingWalkers)
         {
             state.Shift(delta);
             if (actors.TryGet(actorId, out ActorState? actor) && actor.Actor.Has<WanderMemoryComponent>())
-                actor.Wander.Stage([state.GoalLocal], actor.Wander.Straight);
+                actor.Wander.Stage([state.GoalLocal]);
         }
     }
 
@@ -534,8 +534,7 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
             if (!_retiringWalkers.ContainsKey(actor.DurableId) && !_emergingWalkers.ContainsKey(actor.DurableId) && !StaysIn(actor.DurableId)
                 && LooksWhetherShutIn(actor.DurableId, deltaSeconds) && ShutInBehind(activeSiteProfile, actor.Position) is var (ownDoor, ground))
             {
-                // Nobody sees into a house from the street, so they are right behind the middle of its door at once. From there
-                // they go straight out: the grid leads nobody over the sill some doorways have (rusty-engine #12770).
+                // Nobody sees into a house from the street, so they are right behind the middle of its door at once.
                 WorldPoint stepOut = ComputeStepOut(ownDoor.ApproachLocal, ownDoor.OutwardNormal, ownDoor.ApproachLocal),
                     behind = new(ownDoor.InsideDoorLocal.X, ground.Y, ownDoor.InsideDoorLocal.Z);
                 actor.ApplyPose(new ActorPose(behind, YawToward(behind, stepOut)));
@@ -551,7 +550,7 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
                 EnsureGatePostRoute(actor, gatePlacement);
                 stepPolicy = GateOfficerWanderPolicy;
             }
-            if (!HeldInDoorway(actor)) wander(actor, stepPolicy, simulationStep, deltaSeconds);
+            if (!PlayerInDoorway(actor)) wander(actor, stepPolicy, simulationStep, deltaSeconds);
             if (actor.Actor.TryGet<ActorOriginComponent>(out ActorOriginComponent? originComp)
                 && !originComp.IsRelocated)
             {
@@ -665,7 +664,7 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
                 // Someone stands in the way, or the door won't open or was shut on them. Trying again and again would only bang the door.
                 _stayingIn[actor.DurableId] = today?.Invoke() ?? 0L;
                 emerging.Go(EmergingLeg.Back);
-                actor.Wander.Stage([emerging.GoalLocal], straight: true);
+                actor.Wander.Stage([emerging.GoalLocal]);
                 break;
             case EmergingLeg.Back when timedOut || left <= DoorCrossingArrivalMeters:
                 // One who can't even get back would be left standing in the door.
@@ -685,38 +684,24 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
     private DaggerfallResidentDoorway Doorway(WorldPoint doorLocal, DaggerfallSiteBuildingId? building) =>
         _residentDoorway?.Invoke(doorLocal, building) ?? DaggerfallResidentDoorway.Open;
 
-    /// <summary>
-    /// Has a walker who stands before a door open it and go in: straight, as those who come out do, for the grid leads nobody
-    /// over the sill some doorways have. Where there is no door to open they go by the grid.
-    /// </summary>
+    /// <summary>Has a walker who stands before a door open it and go in.</summary>
     private void GoIn(ActorState actor, RetiringWalkerState retiring)
     {
-        bool opens = _openResidentDoor?.Invoke(retiring.DoorPlaneLocal, retiring.TargetBuilding) == true;
-        actor.Wander.Stage([retiring.InsideDoorLocal], straight: opens);
+        _ = _openResidentDoor?.Invoke(retiring.DoorPlaneLocal, retiring.TargetBuilding);
+        actor.Wander.Stage([retiring.InsideDoorLocal]);
     }
 
     /// <summary>
-    /// Whether one who goes straight through a doorway has to stand: somebody, or the player, is right ahead, or the door has
-    /// shut before them. Walls and door leaves stop their body by themselves, but other bodies don't.
+    /// Whether the player is right ahead of someone who crosses their own doorway, who then stands: walkers keep clear of each
+    /// other, but not of the player.
     /// </summary>
-    private bool HeldInDoorway(ActorState actor)
+    private bool PlayerInDoorway(ActorState actor)
     {
-        if (!actor.Wander.Straight || actor.Wander.Route is not [var goal]) return false;
-        if (_retiringWalkers.TryGetValue(actor.DurableId, out RetiringWalkerState? retiring)
-            && Doorway(retiring.DoorPlaneLocal, retiring.TargetBuilding) == DaggerfallResidentDoorway.Shut) return true;
-        if (player.Position is { } standing && Ahead(standing)) return true;
-        IReadOnlyList<ActorState> about = actors.Live();
-        for (int i = 0; i < about.Count; i++)
-            // Those who went in before them stand there still, but out of the world.
-            if (about[i].DurableId != actor.DurableId && Ahead(about[i].Position) && npcs.IsGameplayActive(about[i].DurableId)) return true;
-        return false;
-
-        bool Ahead(WorldPoint other)
-        {
-            Vector3 off = other.ToVector() - actor.Position.ToVector(), way = goal.ToVector() - actor.Position.ToVector();
-            return MathF.Abs(off.Y) < DoorwayHeightMeters && (off.X * way.X) + (off.Z * way.Z) > 0F
-                && (off.X * off.X) + (off.Z * off.Z) < DoorwayRoomMeters * DoorwayRoomMeters;
-        }
+        if (!IsCrossingDoor(actor.DurableId) && !(_emergingWalkers.TryGetValue(actor.DurableId, out EmergingWalkerState? emerging) && emerging.Leg != EmergingLeg.Street)) return false;
+        if (player.Position is not { } standing || actor.Wander.Route is not [var goal]) return false;
+        Vector3 off = standing.ToVector() - actor.Position.ToVector(), way = goal.ToVector() - actor.Position.ToVector();
+        return MathF.Abs(off.Y) < DoorwayHeightMeters && (off.X * way.X) + (off.Z * way.Z) > 0F
+            && (off.X * off.X) + (off.Z * off.Z) < DoorwayRoomMeters * DoorwayRoomMeters;
     }
 
     /// <summary>Whether someone has given up on their own door for today.</summary>
@@ -767,7 +752,7 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
         _ = _openResidentDoor?.Invoke(doorLocal, building);
         EmergingWalkerState emerging = new(doorLocal, stepOutLocal, building, behindLocal);
         _emergingWalkers[actor.DurableId] = emerging;
-        actor.Wander.Stage([emerging.GoalLocal], straight: behindLocal is not null);
+        actor.Wander.Stage([emerging.GoalLocal]);
     }
 
     /// <summary>Someone called indoors who already is, shut in: they are home where they stand, with no door opened and no walk.</summary>

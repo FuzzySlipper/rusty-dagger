@@ -106,9 +106,6 @@ public sealed class ActorMotor(ISpatialService spatial, SpatialSession session, 
             request.StepSeconds,
             checked(motion.LastCommandSequence + 1));
         CharacterControllerConfig controller = ControllerFor(actor);
-        // On foot the Engine takes a body's speed from its controller, which is the player's. One sent straight keeps its own pace.
-        if (request is { Straight: true, Mode: ActorNavigationMode.Ground })
-            controller = controller with { Ground = controller.Ground with { ForwardSpeed = speed, Acceleration = MathF.Max(controller.Ground.Acceleration, acceleration) } };
         Vector3 centerOffset = CenterOffset(controller, motion);
         CharacterStepReceipt accepted;
         try

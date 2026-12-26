@@ -25,12 +25,6 @@ public readonly record struct ActorNavigationRequest(
     /// </summary>
     public bool ToSomeone { get; init; }
 
-    /// <summary>
-    /// Whether one on foot goes straight on as a body that collides, whatever its grids say: for a way known to be clear that they
-    /// may not lead, such as through an open doorway.
-    /// </summary>
-    public bool Straight { get; init; }
-
     public ActorNavigationRequest Validate()
     {
         Target.Validate();

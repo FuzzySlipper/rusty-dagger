@@ -85,9 +85,12 @@ public sealed class ScoredEnemySessionTests
         Assert.Equal(DaggerfallTuning.Defaults.EnemyBehavior.Tactics.Flee.Distance, Vector2.Distance(new(goal.X, goal.Z), new(from.X, from.Z)), 1);
         Assert.True(Vector2.Distance(new(goal.X, goal.Z), new(player.X, player.Z)) > 15f);
 
-        // The fake's navigation walks it there in a step; arrived, it leaves the player alone though it still sees them.
-        DaggerfallDecisionRecord arrived = fixture.Decide(bear);
-        Assert.Contains(arrived.Gates, gate => gate is { Gate: "intent", Reason: "flee:arrived" });
+        // It runs there, nothing in its way; arrived, it leaves the player alone though it still sees them.
+        DaggerfallDecisionRecord running = fleeing;
+        for (int step = 0; step < 1800 && running.State == EnemyBehaviorState.Flee; step++) running = fixture.Decide(bear);
+        Assert.Contains(running.Gates, gate => gate is { Gate: "intent", Reason: "flee:arrived" });
+        Vector3 at = fixture.Session.State.Actors.Get(bear).Position.ToVector();
+        Assert.True(Vector2.Distance(new(goal.X, goal.Z), new(at.X, at.Z)) < 2F, $"It arrived at {at}, bound for {goal}.");
         for (int step = 0; step < 30; step++)
         {
             DaggerfallDecisionRecord alone = fixture.Decide(bear);
@@ -125,12 +128,12 @@ public sealed class ScoredEnemySessionTests
             AppearanceFake appearance = new(releases);
             EngineContextFake engine = EngineContextFake.Create(content, Spatial.Service, appearance, perception.Service);
             Session = DaggerfallSession.StartNew(engine.Context, new(TestPayload.Definitions, inputs, DaggerfallTuning.Defaults));
-            // The Engine sees every pair at its distance, and every walk arrives where it was going in one step.
+            // The Engine sees every pair at its distance, and every way leads straight to where it goes.
             perception.Responder = request => Receipt([.. request.Observers.ToArray().SelectMany(observer => request.Targets.ToArray().Select(target =>
                 new PerceptionPair(observer.Entity, target.Entity, Vector3.Distance(observer.Origin, target.Center), 1d, PerceptionPairKind.Visible, 1d)))]);
             PlanarNavCell[] path = [new(0, 0, 0), new(1, 0, 0)];
             Spatial.NavigationResult = request => new(path, path.Select(_ => new NavigationPathEdge(NavigationEdgeKind.Walk)).ToArray(),
-                NavigationPathOutcome.Reached, request.Target, path[1], NavigationEdgeKind.Walk, 0, 1, 2, 1, 1, false, default, default);
+                NavigationPathOutcome.Reached, request.Target, path[1], NavigationEdgeKind.Walk, 0, 1, 2, 1, 1, false, default, default, default);
             // The population authored for the dungeon waits far off, so only the spawned enemy decides near the player.
             Vector3 player = Session.State.PlayerControl.Position!.Value.ToVector();
             foreach (ActorState other in Session.State.Actors.All.Where(actor => actor.DurableId != Session.State.Actors.Player.DurableId))
