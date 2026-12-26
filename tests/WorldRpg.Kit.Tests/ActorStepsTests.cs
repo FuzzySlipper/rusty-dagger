@@ -58,7 +58,7 @@ public sealed class ActorStepsTests
                 new Triangle[] { new(0, 1, 2), new(0, 2, 3) }, new[] { new StaticMeshInstance(2, 1, new Transform(Vector3.Zero, Quaternion.Identity, Vector3.One)) },
                 ReadOnlyMemory<ulong>.Empty, ReadOnlyMemory<ulong>.Empty));
             WalkGrid grid = new(engine.Spatial, system.Session,
-                engine.Spatial.DefaultCollisionNavigationConfig() with { GridId = Grid, CellSize = .5f, Character = system.CurrentController });
+                engine.Spatial.DefaultCollisionNavigationConfig() with { GridId = Grid, CellSize = .5f, Character = system.CurrentController, MaximumDrop = system.CurrentController.Surface.MaximumStepHeight });
             grid.Derive(new Vector3(-24, -2, -24), new Vector3(24, 4, 24), deferred: false);
             grid.Update();
             using ActorsState actors = new();
@@ -275,7 +275,7 @@ public sealed class ActorStepsTests
                 new Triangle[] { new(0, 1, 2), new(0, 2, 3) }, new[] { new StaticMeshInstance(2, 1, new Transform(Vector3.Zero, Quaternion.Identity, Vector3.One)) },
                 ReadOnlyMemory<ulong>.Empty, ReadOnlyMemory<ulong>.Empty));
             WalkGrid grid = new(engine.Spatial, system.Session,
-                engine.Spatial.DefaultCollisionNavigationConfig() with { GridId = Grid, CellSize = .5f, Character = system.CurrentController }, closed ? [new ClosedMiddle()] : []);
+                engine.Spatial.DefaultCollisionNavigationConfig() with { GridId = Grid, CellSize = .5f, Character = system.CurrentController, MaximumDrop = system.CurrentController.Surface.MaximumStepHeight }, closed ? [new ClosedMiddle()] : []);
             grid.Derive(new Vector3(-8, -2 - 8 * fall, -8), new Vector3(8, 4 + 8 * fall, 8), deferred: false);
             grid.Update();
             using ActorsState actors = new();
