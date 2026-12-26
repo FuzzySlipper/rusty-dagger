@@ -3,6 +3,7 @@ using Rusty.Engine;
 using Rusty.Engine.Mechanics;
 using WorldRpg.Kit;
 using WorldRpg.Kit.Actors;
+using WorldRpg.Kit.Ai;
 using WorldRpg.Kit.Combat;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Rulesets.Daggerfall.Content;
@@ -454,9 +455,19 @@ internal sealed partial class DaggerfallSession
     private bool Stationed(DaggerfallNpc npc, out ActorState actor) =>
         State.Actors.TryGet(npc.DurableId, out actor!)
         && npc.Kind is DaggerfallNpcKind.Static or DaggerfallNpcKind.Questor && npc.Presence == DaggerfallNpcPresence.Active
-        && !(actor.Actor.TryGet<ActorHarmPolicy>(out ActorHarmPolicy? harm) && harm.IsCombatant)
+        && !Fights(actor)
         && !_enemyBehavior.Drifts(npc.DurableId)
         && !(actor.Actor.TryGet<ActorOverlayComponent>(out ActorOverlayComponent? overlay) && (overlay.IsSleeping || overlay.AwakenedByIntruder));
+
+    /// <summary>
+    /// Whether an actor who may fight has something to fight with, somebody to go after, or the player's side to keep. The
+    /// necromancers and summoners a few dungeons place as people may fight and have no attack: they stand and talk.
+    /// </summary>
+    private bool Fights(ActorState actor) =>
+        actor.Actor.TryGet<ActorHarmPolicy>(out ActorHarmPolicy? harm) && harm.IsCombatant
+        && (DefinitionsByActor.TryGetValue(actor.DurableId, out DaggerfallActorDefinition? definition) && definition.ActionId is not null
+            || actor.Pursuit.State != PursuitState.Idle
+            || actor.Actor.TryGet<FactionComponent>(out FactionComponent? faction) && faction.EffectiveTeam == "player-ally");
 
     /// <summary>Turns a stationed person to the player who has just spoken to them.</summary>
     internal void FaceSpeaker(long id)

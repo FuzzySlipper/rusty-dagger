@@ -5,6 +5,7 @@ using System.Text.Json.Nodes;
 using Rusty.Engine.Entities;
 using Rusty.Engine.Mechanics;
 using WorldRpg.Kit.Actors;
+using WorldRpg.Kit.Ai;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using Xunit;
 using static WorldRpg.Rulesets.Daggerfall.Tests.TestSessions;
@@ -147,9 +148,19 @@ public sealed class QuestNpcAdmissionTests
         for (int step = 0; step < 240; step++) fixture.Update();
         Assert.Equal(MathF.PI / 2F, questor.HeadingYawRadians, 1e-3F);
 
-        // One who fights, as a companion at the player's side does, turns by their own movement.
+        // One who may fight and has no attack, as a dungeon's necromancers, still turns to whoever speaks to them.
         questor.Actor.Get<ActorHarmPolicy>().Set(ActorHarmPolicyKind.Combatant);
         questor.ApplyPose(new ActorPose(questor.Position, 2F));
+        session.FaceSpeaker(id);
+        Assert.Equal(0F, questor.HeadingYawRadians, 1e-3F);
+
+        // One who goes after somebody, or a companion at the player's side, turns by their own movement.
+        questor.ApplyPose(new ActorPose(questor.Position, 2F));
+        questor.Pursuit.TransitionTo(PursuitState.Chase);
+        session.FaceSpeaker(id);
+        Assert.Equal(2F, questor.HeadingYawRadians, 1e-3F);
+        questor.Pursuit.TransitionTo(PursuitState.Idle);
+        questor.Actor.Get<FactionComponent>().SetTeamOverride("player-ally");
         session.FaceSpeaker(id);
         Assert.Equal(2F, questor.HeadingYawRadians, 1e-3F);
     }
