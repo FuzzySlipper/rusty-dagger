@@ -70,6 +70,16 @@
       "preset": "motion-fps",
       "uiModule": "studio-plugins/fps-lab.mjs",
       "slots": ["tab"]
+    },
+    {
+      "id": "web-play",
+      "label": "Play in Browser",
+      "tabLabel": "Play",
+      "icon": "🌐",
+      "preset": "rusty-web",
+      "pinToTopBar": true,
+      "slots": ["tab"],
+      "config": {}
     }
   ]
 }
