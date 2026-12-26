@@ -489,11 +489,10 @@ public sealed class DaggerfallWildNavigationTests
 
     /// <summary>
     /// An open doorway with a low sill under an ordinary lintel, as a house in Gothway Garden has: the Engine's grid leads
-    /// over the sill (rusty-engine #12770), so someone right behind it comes out by it. One told to go straight comes out too,
-    /// and walks on by the grid from there.
+    /// over the sill (rusty-engine #12770), so someone right behind it comes out by it, and walks on from there.
     /// </summary>
     [Fact]
-    public void Someone_behind_a_doorway_with_a_sill_comes_out_by_the_grid_or_straight_on_at_their_own_pace()
+    public void Someone_behind_a_doorway_with_a_sill_comes_out_by_the_grid_and_walks_on()
     {
         using EngineTestHost host = EngineTestHost.Create(new EngineTestHostOptions());
         SpatialMovementSystem? movement = null;
@@ -520,7 +519,7 @@ public sealed class DaggerfallWildNavigationTests
             host.Call(engine =>
             {
                 Assert.True(wild!.WayTo(behind, street).Open);
-                ActorSteps steps = Steps(engine, movement!, actors, () => [DaggerfallWildNavigation.GridId], _ => Assert.Fail("Nobody asks for a grid on the way straight out."));
+                ActorSteps steps = Steps(engine, movement!, actors, () => [DaggerfallWildNavigation.GridId], _ => Assert.Fail("They are on the grid all the way."));
                 ActorWanderCoordinator wander = new(steps);
                 ActorState person = actors.CreateActor(7, new EntityTypeId("civilian"), TestSessions.HealthyMechanics(), new ActorPose(behind, 0F), "health");
                 WanderMemoryComponent memory = new();
@@ -531,18 +530,8 @@ public sealed class DaggerfallWildNavigationTests
                 }
                 memory.Stage([street]);
                 Walk(6F);
-                Assert.True(person.Position.HorizontalDistanceTo(street) < DaggerfallSourcePopulation.EmergeArrivalMeters, $"By the grid they came to {person.Position}.");
-
-                person.ApplyPose(new ActorPose(behind, 0F));
-                memory.Stage([street], straight: true);
-                Walk(2F);
-                // 1.3 m a second, easing off from a stand: nobody runs out of their house.
-                Assert.InRange(behind.HorizontalDistanceTo(person.Position), 2F, 2.6F);
-                Walk(2F);
                 Assert.True(person.Position.HorizontalDistanceTo(street) < DaggerfallSourcePopulation.EmergeArrivalMeters, $"They stand at {person.Position}.");
 
-                memory.Unstage();
-                Assert.False(memory.Straight);
                 memory.Stage([further]);
                 Walk(6F);
                 Assert.True(person.Position.HorizontalDistanceTo(further) < .5F, $"They stand at {person.Position}.");

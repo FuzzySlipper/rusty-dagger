@@ -49,8 +49,8 @@ public sealed class ActorSteps(Wayfinder ways, ActorCrowd crowd, ActorMotor moto
     {
         ArgumentNullException.ThrowIfNull(actor);
         request.Validate();
-        // One in the air or in water has no grids, and one told to go straight is given none: its body makes for the goal itself.
-        bool straight = request.Straight || request.Mode != ActorNavigationMode.Ground;
+        // One in the air or in water has no grids: its body makes for the goal itself.
+        bool straight = request.Mode != ActorNavigationMode.Ground;
         return Take(actor, request, ways.Step(About(actor, simulationStep, request.ToSomeone), new WalkRequest(request.Target.ToVector(), request.MaximumStepUnits,
             request.StepSeconds, straight ? [] : grids(), request.MaximumVisited, simulationStep)), straightToGoal: straight);
     }
@@ -64,7 +64,7 @@ public sealed class ActorSteps(Wayfinder ways, ActorCrowd crowd, ActorMotor moto
         Vector3 before = actor.Position.ToVector();
         if (walk.Kind == WalkKind.Straight)
         {
-            if (request.Mode == ActorNavigationMode.Ground && !request.Straight) offEveryGrid?.Invoke(before);
+            if (request.Mode == ActorNavigationMode.Ground) offEveryGrid?.Invoke(before);
             ActorStep pushed = motor.Step(actor, request, straightToGoal ? null : walk.Feet);
             footing?.Ended((ulong)actor.DurableId, actor.Position.ToVector(), onGrid: false);
             return pushed;
