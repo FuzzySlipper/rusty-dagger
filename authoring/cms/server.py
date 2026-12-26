@@ -22,7 +22,7 @@ from blocks import WorldBlocksStore
 import catalog as catalog_module
 from catalog import CatalogStore
 from library import (
-    CMS, DEFAULT_MERGES, DEFAULT_NPCS, PLUGIN_MOUNT, REPO, Library, read_json,
+    CMS, DEFAULT_MERGES, DEFAULT_NPCS, PLUGIN_MOUNT, REPO, SPLAT_FINALS, Library, read_json,
 )
 import locations as locations_module
 from locations import LocationsStore
@@ -373,6 +373,8 @@ def main():
                         help="override the daggerfall.people content pack directory")
     parser.add_argument("--packs-root", type=Path, default=None,
                         help="override the content/worldrpg/packs directory for variant authoring")
+    parser.add_argument("--splat-finals", type=Path, default=SPLAT_FINALS,
+                        help="the finished splat bodies, a folder npc-NNN each")
     args = parser.parse_args()
     library = Library(
         args.npc_root.resolve(),
@@ -380,6 +382,7 @@ def main():
         repo=args.repo.resolve(),
         people_pack_root=args.people_pack.resolve() if args.people_pack else None,
         packs_dir=args.packs_root.resolve() if args.packs_root else None,
+        splat_finals=args.splat_finals,
     )
     workspace = Workspace(
         library,

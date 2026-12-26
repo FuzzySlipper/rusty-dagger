@@ -67,16 +67,19 @@ internal sealed class DaggerfallActorActivities(DaggerfallActivityTuning tuning,
     /// <summary>Whether a strike at <paramref name="target"/> has yet to reach its damage frame.</summary>
     internal bool HoldsStrikeAt(long target) => _strikes.Any(strike => strike.Notice.TargetId == target);
 
-    /// <summary>A hit that cost <paramref name="target"/> health: it flinches for its hurt frames.</summary>
-    internal void Flinch(long target) =>
-        Start(target, ActorActivityKind.Flinch, _clock.Generation, _clock.Step, Steps(FlinchSeconds(target), _clock.Seconds));
-
-    /// <summary>A blow holding <paramref name="target"/> for <paramref name="seconds"/>: the flinch it began this step lasts the hold.</summary>
-    internal void Hold(long target, double seconds)
+    /// <summary>
+    /// A hit that cost <paramref name="target"/> health: it flinches for its hurt frames. One in the middle of a strike or
+    /// a shot goes on with it, since its blow still lands and must be seen coming; only <see cref="Hold"/> ends that.
+    /// </summary>
+    internal void Flinch(long target)
     {
-        if (actors.TryGet(target, out ActorState actor))
-            actor.Activity.Extend(ActorActivityKind.Flinch, _clock.Generation, _clock.Step, Steps(seconds, _clock.Seconds));
+        if (actors.TryGet(target, out ActorState actor) && Now(actor).Kind is not (ActorActivityKind.Strike or ActorActivityKind.Shoot))
+            Hold(target, 0d);
     }
+
+    /// <summary>A blow that takes <paramref name="target"/> out of its own control ends what it was doing: it flinches for <paramref name="seconds"/>, its hurt frames at least.</summary>
+    internal void Hold(long target, double seconds) =>
+        Start(target, ActorActivityKind.Flinch, _clock.Generation, _clock.Step, Steps(Math.Max(FlinchSeconds(target), seconds), _clock.Seconds));
 
     /// <summary>A spell <paramref name="caster"/> released: it casts for the tuning's length.</summary>
     internal void Cast(long caster) =>

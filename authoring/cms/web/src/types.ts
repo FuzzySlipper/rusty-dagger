@@ -136,6 +136,14 @@ export interface PipelineFinalOutput {
   note: string | null;
 }
 
+/** A character Studio's splat viewer plays, with its bodies, the newest first. */
+export interface SplatCharacter {
+  id: string;
+  name: string;
+  stages: boolean;
+  bodies: { label: string; manifest: string }[];
+}
+
 export interface PipelineSummary {
   id: string;
   name: string;
@@ -207,6 +215,7 @@ export interface CatalogOverview {
   audio: GenericAssetRow[];
   categories: Record<string, AssetCategory>;
   pipelines: PipelineSummary[];
+  splats: SplatCharacter[];
   review: PendingStageReview[];
   conceptStages: ConceptStageSummary[];
   peoplePack?: PeoplePackCounts;

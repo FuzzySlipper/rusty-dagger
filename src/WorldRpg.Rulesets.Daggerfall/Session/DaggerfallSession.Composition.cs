@@ -552,7 +552,8 @@ internal sealed partial class DaggerfallSession
                 // Only the player's own controller reports a velocity; site actors step between poses.
                 actor => actor == actors.Player.DurableId ? assembled.PlayerControl.Motion.ControlledVelocity : Vector3.Zero,
                 new DaggerfallStrikes(_tuning.Attacks.Strike, actors, _reactions, _activities, () => assembled.PlayerControl.Position,
-                    id => DefinitionsByActor.TryGetValue(id, out DaggerfallActorDefinition? struck) ? struck.Weight : null, id => EnemyBehavior.NavigationMode(id)),
+                    id => DefinitionsByActor.TryGetValue(id, out DaggerfallActorDefinition? struck) ? struck.Weight : null, id => EnemyBehavior.NavigationMode(id),
+                    (id, generation) => _combat!.Execution.Interrupt(id, generation)),
                 StrikeAim.PassesThrough, _activities) { PlayerCurse = () => racialOverrides.Current };
             _equipmentMoves.Changed += _combat.EquipmentChanged;
             GameplayServices<IProductFact> kit = new(actors, _combat.Targeting, _combat.Attacks, _combat.Execution, _combat.Rules, inventory, equipmentCoordinator);
@@ -1012,6 +1013,8 @@ internal sealed partial class DaggerfallSession
             State.Quests.BindEnemyRelations(clear => QuestFoes.CommandAllEnemies(clear), id => actors.TryGet(id, out var actor) && !actor.IsDefeated);
             State.Quests.BindGuardSpawning((operation, immediate, elapsed, state) => _questGuards.Spawn(operation, immediate, elapsed, state));
             State.Quests.BindRewards((instance, symbol) => _questItemPlacement.OfferReward(instance, symbol), pile => _lootActions.PresentQuestReward(pile), tuning.QuestRewards);
+            CarriedLight = new DaggerfallCarriedLight(definitions, State.ItemInstances, _itemCondition, State.Actors.Entities, tuning.CarriedLight,
+                _itemLifetime.DestroyUnique, message => Presentation.SetOutcome(message));
             _inventoryUi.UseItemActions(new DaggerfallInventoryUseService(State.Inventory, definitions, State.ItemInstances, _uniqueItems, MapPosition.RevealFromMap, _itemCondition, _notebook,
                 useDrug: template => _poisoning.UseDrug(template) == DaggerfallPoisonAdmission.Admitted,
                 useOghma: () =>
@@ -1021,7 +1024,7 @@ internal sealed partial class DaggerfallSession
                     return true;
                 }, useSanguineRose: _artifacts.UseSanguineRose, useSkullCorruption: _artifacts.UseSkullCorruption, useItemSpell: item => _itemCastTriggers.Use(item),
                 useAzurasStar: item => ItemSouls.UseAzurasStar(State.Inventory.GetDurableItemId(new(item.EntityId)).Value), usePotion: key => Casting.UsePotion(actors.Player.DurableId, key), useQuestItem: State.Quests.UseItem,
-                isAzurasStar: metadata => DaggerfallSoulGems.IsStar(metadata, definitions.Magic), castsOnUse: DaggerfallItemCastTriggers.CastsOnUse));
+                isAzurasStar: metadata => DaggerfallSoulGems.IsStar(metadata, definitions.Magic), castsOnUse: DaggerfallItemCastTriggers.CastsOnUse, carriedLight: CarriedLight));
             _inventoryUi.BookOpened += _ => RequestPanel(DaggerfallPanel.Book);
             _lootUi = new DaggerfallLootPresentation(_corpseLoot, _inventoryUi, _groundContainers,
                 id => DaggerfallActorDisplayName.For(id, State.Npcs, DefinitionsByActor, definitions.Mobiles, definitions.ActorCatalog));
@@ -1343,7 +1346,7 @@ internal sealed partial class DaggerfallSession
                 () => State.Effects.Active.Any(e =>
                     e.Context.Target.Value == checked((ulong)DaggerfallActorIdentity.PlayerEntityId)
                     && e.Definition.Perception.Concealment != DaggerfallConcealment.None),
-                () => State.Effects.Active.Any(e => e.Definition.Key == DaggerfallIllusionEffects.LightKey),
+                () => CarriedLight.Burning || State.Effects.Active.Any(e => e.Definition.Key == DaggerfallIllusionEffects.LightKey),
                 message => Presentation.SetOutcome(message));
             Population = new DaggerfallSourcePopulation(State.Npcs, actors, State.PlayerControl, definitions, _tuning.CivilianWander, Civilians,
                 () => _sites.Projection.Inputs, () => _sites.ActiveProfile, () => _appearance, () => _exterior.ActiveLocationLoaded,
@@ -1938,6 +1941,7 @@ internal sealed partial class DaggerfallSession
                 _persistence.Restore(restore, _sites, _roster, _encounters, _heldEnchantments,
                     snapshot => DungeonText.Restore(snapshot, () => DungeonActions.ActiveActions, CurrentTextContext),
                     activeProfile => ReconcileInteriorScheduledVisitors(activeProfile, _appearance));
+            CarriedLight.Restore();
             foreach (var spell in definitions.Magic.Spells.Values.Where(spell => spell.IsCustom))
                 if (Casting.AvailableSpellCost(actors.Player.DurableId, spell.Key) is null)
                     throw new ArgumentException($"Custom spell '{spell.Key}' contains an unavailable compiled construction effect or combination.");
@@ -2068,7 +2072,7 @@ internal sealed partial class DaggerfallSession
             shopContinuity: ShopContinuity);
         _dialogue.SynchronizeWorldState();
         return new DaggerfallPersonActivationOwner(_dialogue, State.Actors, Crimes.IsPickpocketTarget, Crimes.Pickpocket, Law.IsGuard, SurrenderToGuard, id => State.Npcs.IsGameplayActive(id) && State.Quests.IsClickableActor(id),
-            id => State.RacialOverrides.Current?.SuppressTalk != true && State.Quests.ActorClicked(id), _sight.PersonHeight,
+            id => State.RacialOverrides.Current?.SuppressTalk != true && State.Quests.ActorClicked(id), _sight.PersonHeight, FaceSpeaker,
             id => DaggerfallActorDisplayName.For(id, State.Npcs, DefinitionsByActor, _definitions.Mobiles, _definitions.ActorCatalog));
     }
 

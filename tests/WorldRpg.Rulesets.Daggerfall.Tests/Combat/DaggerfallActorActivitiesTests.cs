@@ -149,6 +149,26 @@ public sealed class DaggerfallActorActivitiesTests
         Assert.Equal((ActorActivityKind.Cast, 60UL), (actors.Get(Enemy).Activity.At(1, 50).Kind, actors.Get(Enemy).Activity.At(1, 50).Steps));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_hit_leaves_a_strike_or_a_shot_in_sight_and_only_a_blow_that_holds_the_body_ends_it(bool ranged)
+    {
+        using ActorsState actors = ActorsWithNpc(Enemy, HealthyMechanics(), default);
+        DaggerfallActorActivities activities = Activities(actors, _ => null);
+        ActorActivityComponent activity = actors.Get(Enemy).Activity;
+        activities.Step(1, 10, Step);
+        activities.Strike(Swing(10), ranged);
+        ActorActivity strike = activity.At(1, 10);
+
+        activities.Step(1, 20, Step);
+        activities.Flinch(Enemy);
+        Assert.Equal(strike, activity.At(1, 20));
+
+        activities.Hold(Enemy, .8d);
+        Assert.Equal((ActorActivityKind.Flinch, 20UL, Steps(.8d)), (activity.At(1, 20).Kind, activity.At(1, 20).StartedStep, activity.At(1, 20).Steps));
+    }
+
     [Fact]
     public void Without_hurt_frames_a_flinch_lasts_the_tuned_flinch()
     {

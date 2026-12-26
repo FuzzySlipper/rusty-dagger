@@ -3,6 +3,7 @@ using Rusty.Engine;
 using Rusty.Engine.Mechanics;
 using WorldRpg.Kit;
 using WorldRpg.Kit.Actors;
+using WorldRpg.Kit.Ai;
 using WorldRpg.Kit.Combat;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Rulesets.Daggerfall.Content;
@@ -439,12 +440,40 @@ internal sealed partial class DaggerfallSession
         _itemCastTriggers.AdvanceRounds(minutes, synthetic: !ordinaryPlay && !resting, resting: resting, roundBefore: roundBefore);   // Magic
     }
 
-    /// <summary>The stationed people in the scene: the site's fixed people, its cast individuals among them, present in the world.</summary>
+    /// <summary>The stationed people in the scene, present in the world.</summary>
     private IEnumerable<ActorState> StationedActors()
     {
         foreach (DaggerfallNpc npc in State.Npcs.All)
-            if (npc.Kind == DaggerfallNpcKind.Static && npc.Presence == DaggerfallNpcPresence.Active && State.Actors.TryGet(npc.DurableId, out ActorState actor))
-                yield return actor;
+            if (Stationed(npc, out ActorState actor)) yield return actor;
+    }
+
+    /// <summary>
+    /// Whether a person stands at a place of their own, so that their facing is the notice's: a site's fixed person, a cast
+    /// individual or a quest's. Not a walking townsperson; not one who fights, a companion at the player's side among them; not a
+    /// spectre that drifts; and not one asleep or up and facing an intruder, whom the night routine turns.
+    /// </summary>
+    private bool Stationed(DaggerfallNpc npc, out ActorState actor) =>
+        State.Actors.TryGet(npc.DurableId, out actor!)
+        && npc.Kind is DaggerfallNpcKind.Static or DaggerfallNpcKind.Questor && npc.Presence == DaggerfallNpcPresence.Active
+        && !Fights(actor)
+        && !_enemyBehavior.Drifts(npc.DurableId)
+        && !(actor.Actor.TryGet<ActorOverlayComponent>(out ActorOverlayComponent? overlay) && (overlay.IsSleeping || overlay.AwakenedByIntruder));
+
+    /// <summary>
+    /// Whether an actor who may fight has something to fight with, somebody to go after, or the player's side to keep. The
+    /// necromancers and summoners a few dungeons place as people may fight and have no attack: they stand and talk.
+    /// </summary>
+    private bool Fights(ActorState actor) =>
+        actor.Actor.TryGet<ActorHarmPolicy>(out ActorHarmPolicy? harm) && harm.IsCombatant
+        && (DefinitionsByActor.TryGetValue(actor.DurableId, out DaggerfallActorDefinition? definition) && definition.ActionId is not null
+            || actor.Pursuit.State != PursuitState.Idle
+            || actor.Actor.TryGet<FactionComponent>(out FactionComponent? faction) && faction.EffectiveTeam == "player-ally");
+
+    /// <summary>Turns a stationed person to the player who has just spoken to them.</summary>
+    internal void FaceSpeaker(long id)
+    {
+        if (State.PlayerControl.Position is { } player && State.Npcs.TryGet(id, out DaggerfallNpc? npc) && Stationed(npc, out ActorState actor))
+            _notice.SpokenTo(actor, player.ToVector());
     }
 
     /// <summary>
@@ -464,6 +493,7 @@ internal sealed partial class DaggerfallSession
             actionGraph.Advance(update.DeltaSeconds);                                             // Interiors
         DaggerfallMolagBalEffects.Reconcile(State.Effects, _artifacts.MolagBalEquipped);          // Magic
         _combat.AdvanceEquipment(update.DeltaSeconds);                                            // Combat
+        CarriedLight.Burn(update.DeltaSeconds);                                                   // Items
         State.Kit.AttackExecution.ObserveTimeline(generation, simulationStep);                    // Combat
 
         // The player's movement, with the doors, gates, triggers and terrain it meets at the point it meets them.
@@ -545,7 +575,8 @@ internal sealed partial class DaggerfallSession
         IndoorNavigation.Update(State.PlayerControl.Position,
             _sites.Projection.Inputs.ProfileKind != DaggerfallWorldProfileKind.Exterior, update.DeltaSeconds);   // Interiors: the indoor grid, shut doors refused
         _enemyBehavior.Update(State.PlayerControl, generation, simulationStep, update.DeltaSeconds, _facts);   // Actors
-        _notice.Step(State.PlayerControl.Position?.ToVector(), StationedActors(), update.DeltaSeconds, generation, simulationStep);   // Actors: a stationed person looks round at the player come near
+        _notice.Step(State.PlayerControl.Position?.ToVector(), StationedActors(), _dialogue?.CurrentNpc()?.DurableId, update.DeltaSeconds,
+            generation, simulationStep);                                                          // Actors: a stationed person's facing, and its look round at the player come near
         // Enemy attack-start facts must reach presentation before the post-enemy actions below.
         // Strikes whose damage frame comes due on this step, immediate (no damage-frame) ones among
         // them, are resolved here so a lethal result also stops the remainder of this step; while a
@@ -642,6 +673,9 @@ internal sealed partial class DaggerfallSession
         _sites.Projection.Lighting.UpdateSpellLights(spellFlights);                              // Scene
         _sites.Projection.Lighting.UpdateMagicCandle(candlePosition, _tuning.NormalLight);       // Scene
         _appearance.UpdateMagicCandle(candlePosition);                                            // Scene
+        _sites.Projection.Lighting.UpdateCarriedLight(!State.Actors.Player.IsDefeated && State.PlayerControl.Position is { } bearer
+            ? CarriedLight.Flame(bearer.ToVector(), State.PlayerControl.YawRadians,
+                _sites.Projection.Inputs.ProfileKind == DaggerfallWorldProfileKind.Exterior) : null);   // Scene, Items' torch, lantern or candle
         if (State.PlayerControl.Position is { } shadowFeet)
         {
             _sites.Projection.Lighting.UpdateShadowSector(shadowFeet.ToVector(), _controls.Settings.LampShadows);   // Scene: the lamps near the player cast

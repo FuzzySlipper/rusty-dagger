@@ -2,6 +2,7 @@ using Rusty.Engine;
 using Rusty.Engine.Mechanics;
 using WorldRpg.Host;
 using WorldRpg.Kit;
+using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Combat;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Modules.Behavior;
@@ -110,6 +111,35 @@ public sealed class HeldCooldownSessionTests
             for (int i = 0; i < Held; i++) unforwarded();
             session.ApplyProductMode(ProductMode.Playing);
         });
+
+    /// <summary>An orc's cooldown is shorter than its strike, and its next blow waits for the strike's recovery all the same (#12808).</summary>
+    [Fact]
+    public void An_enemys_next_blow_begins_as_its_last_motion_ends_not_as_its_cooldown_does()
+    {
+        DaggerfallSiteProfile inputs = ReadInputs(TestData.RepositoryRoot);
+        List<string> releases = [];
+        ContentFake content = new(releases);
+        PopulateContent(content, inputs);
+        PerceptionFake perception = PerceptionFake.Create();
+        EngineContextFake engine = EngineContextFake.Create(content, SpatialFake.Create(releases).Service, new AppearanceFake(releases), perception.Service);
+        using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, new(TestPayload.Definitions, inputs, DaggerfallTuning.Defaults));
+        session.ApplyProductMode(ProductMode.Playing);
+        ActorState orc = session.State.Actors.Get(session.SpawnActor("orc", new(session.State.PlayerControl.Position!.Value, 0F)));
+        session.EnemyBehavior.MakeHostile(orc.DurableId);
+        perception.Receipt = Receipt(new PerceptionPair((ulong)orc.DurableId, 1, 1d, 1d, PerceptionPairKind.Visible, 1d));
+        EngineClock clock = new(engine.GameplayTime);
+
+        List<ActorActivity> strikes = [];
+        while (strikes.Count < 3 && clock.Next < 600)
+        {
+            session.Update(new ProductUpdate(clock.Facts(), []));
+            ActorActivity now = orc.Activity.At(1, clock.Next - 1);
+            if (now.Kind == ActorActivityKind.Strike && (strikes.Count == 0 || strikes[^1].Sequence != now.Sequence)) strikes.Add(now);
+        }
+
+        Assert.Equal(3, strikes.Count);
+        Assert.All(strikes.Zip(strikes.Skip(1)), pair => Assert.Equal(pair.First.StartedStep + pair.First.Steps, pair.Second.StartedStep));
+    }
 
     private static void WindUpAcrossAHold(Action<DaggerfallSession, Action<ProductInputEvent[]>, Action> hold)
     {

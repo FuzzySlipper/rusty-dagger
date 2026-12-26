@@ -720,6 +720,28 @@ public sealed class DaggerfallCombatDamagePolicyTests
         Assert.True(kick.Reactions.Holds(2));
     }
 
+    [Theory]
+    [InlineData("fastA", true)]
+    [InlineData(DaggerfallAttackIds.Kick, false)]
+    public void A_blow_that_throws_a_target_takes_its_own_strike_with_it_on_the_same_step_and_a_light_one_leaves_it(string attack, bool lands)
+    {
+        using DamagePolicyFixture fixture = new();
+        fixture.PlayerStrength(50);
+        AttackRequest strike = new(2, DaggerfallActorIdentity.PlayerEntityId, 1, 1, .125d, Delayed: true);
+        fixture.StartSwing(strike, out bool started);
+        Assert.True(started);
+
+        fixture.SelectPlayerAttack(attack);
+        fixture.Script(body: 0, deflect: attack == DaggerfallAttackIds.Kick ? null : 100, damage: attack == DaggerfallAttackIds.Kick ? 1 : 2, afterDamage: attack == DaggerfallAttackIds.Kick ? 100 : null);
+        _ = fixture.Run(new AttackRequest(DaggerfallActorIdentity.PlayerEntityId, 2, 1, 2, .125d, Delayed: false), out IReadOnlyList<IProductFact> blow);
+        Assert.Single(blow.OfType<ActorStruckFact>());
+        Assert.Equal(!lands, fixture.Reactions.Holds(2));
+
+        fixture.Touches(DaggerfallActorIdentity.PlayerEntityId);
+        fixture.Script(body: 0, deflect: null, damage: 1, afterDamage: 100);
+        Assert.Equal(lands, fixture.DeliverImpact(strike).OfType<DamageAppliedFact>().Any());
+    }
+
     [Fact]
     public void A_kick_is_a_blunt_hand_to_hand_blow_of_its_own_damage_and_cost_whatever_the_weapon()
     {
@@ -863,7 +885,7 @@ public sealed class DaggerfallCombatDamagePolicyTests
                 strikes: new DaggerfallStrikes(DaggerfallStrikeTuning.Default, _actors,
                     Reactions = new ActorReactions(new ActorMotor(spatialFake.Service, _spatial.Session)),
                     new DaggerfallActorActivities(DaggerfallActivityTuning.Default, _actors, _random, _ => null, _ => DaggerfallStrikeRhythm.Person),
-                    () => _playerPosition, _ => null, _ => ActorNavigationMode.Ground),
+                    () => _playerPosition, _ => null, _ => ActorNavigationMode.Ground, (id, generation) => _combat!.Execution.Interrupt(id, generation)),
                 strikePose: actor => CombatCollaborators.StrikePose(_actors, actor, _playerPosition) is { } pose && actor == 2
                     ? pose with { Front = EnemyFront } : CombatCollaborators.StrikePose(_actors, actor, _playerPosition),
                 actorVelocity: id => id == DaggerfallActorIdentity.PlayerEntityId ? PlayerVelocity : Vector3.Zero);

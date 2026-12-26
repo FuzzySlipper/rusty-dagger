@@ -61,7 +61,7 @@ internal sealed record DaggerfallItemInstanceMetadata(
     int? PotionRecipeKey = null,
     ulong? CreditValue = null,
     int? PoisonVariant = null, DaggerfallHeldCastState? HeldCast = null, long HealthLeechLastUsedMinute = 0, int? CapturedSoulMobileId = null, DaggerfallConjuredItem? Conjuration = null,
-    DaggerfallMadeEnchantment? MadeEnchantment = null, ulong? WeightClassicUnits = null, bool BoundSoulReleased = false, bool BoundSoulReleasePending = false)
+    DaggerfallMadeEnchantment? MadeEnchantment = null, ulong? WeightClassicUnits = null, bool BoundSoulReleased = false, bool BoundSoulReleasePending = false, bool Lit = false)
 {
     internal bool HasEnchantment => Enchantment is not null || MadeEnchantment is not null;
     internal DaggerfallItemInstanceMetadata Validate()
@@ -91,6 +91,7 @@ internal sealed record DaggerfallItemInstanceMetadata(
             || held.ActiveEffectInstances.Distinct().Count() != held.ActiveEffectInstances.Length))
             throw new ArgumentException("Held spell cadence requires a positive caster, nonnegative calendar/cadence, and enchantment.");
         if (CapturedSoulMobileId is < 0 or > 42) throw new ArgumentOutOfRangeException(nameof(CapturedSoulMobileId));
+        if (Lit && (Owner.Scope != "player" || CurrentCondition == 0)) throw new ArgumentException("Only an item the player carries, with something left to burn, is lit.");
         Conjuration?.Validate();
         if (MadeEnchantment is not null && Enchantment is not null)
             throw new ArgumentException("An item carries either a published enchantment or its made settings.");
@@ -136,14 +137,14 @@ internal sealed record DaggerfallItemInstanceMetadata(
 
     internal DaggerfallItemMetadataSave Capture() => new(Material, Variant, CurrentCondition, MaximumCondition,
         Identified, Stolen, QuestId, QuestItemSymbol, Enchantment, new DaggerfallItemOwnerSave(Owner.Scope, Owner.Id), Race, Gender, Dye, BookId, PotionRecipeKey, CreditValue,
-        PoisonVariant, HeldCast, HealthLeechLastUsedMinute, CapturedSoulMobileId, Conjuration, MadeEnchantment, WeightClassicUnits, BoundSoulReleased, BoundSoulReleasePending);
+        PoisonVariant, HeldCast, HealthLeechLastUsedMinute, CapturedSoulMobileId, Conjuration, MadeEnchantment, WeightClassicUnits, BoundSoulReleased, BoundSoulReleasePending, Lit);
 
     internal static DaggerfallItemInstanceMetadata Restore(string itemId, DaggerfallItemMetadataSave saved) =>
         new DaggerfallItemInstanceMetadata(itemId, saved.Material, saved.Variant, saved.CurrentCondition, saved.MaximumCondition,
             saved.Identified, saved.Stolen, saved.QuestId, saved.QuestItemSymbol, saved.Enchantment,
             new DaggerfallItemOwner(saved.Owner.Scope, saved.Owner.Id), saved.Race, saved.Gender, saved.Dye, saved.BookId, saved.PotionRecipeKey, saved.CreditValue,
             saved.PoisonVariant, saved.HeldCast, saved.HealthLeechLastUsedMinute, saved.CapturedSoulMobileId, saved.Conjuration,
-            saved.MadeEnchantment, saved.WeightClassicUnits, saved.BoundSoulReleased, saved.BoundSoulReleasePending).Validate();
+            saved.MadeEnchantment, saved.WeightClassicUnits, saved.BoundSoulReleased, saved.BoundSoulReleasePending, saved.Lit).Validate();
 }
 
 /// <summary>Completed canonical stack movement; quantities and containment remain in Engine.</summary>
@@ -183,9 +184,9 @@ internal sealed class DaggerfallItemInstances
         _residentOwner = residentOwner ?? throw new ArgumentNullException(nameof(residentOwner));
 
     // A held cast belongs to the wearer it was admitted for, so a holder the stamp has not caught up
-    // with presents the item without it, exactly as a stamped move clears it.
+    // with presents the item without it, exactly as a stamped move clears it. A lit item goes out the same way.
     private DaggerfallItemInstanceMetadata Resolve(ulong itemId, DaggerfallItemInstanceMetadata stored) =>
-        _residentOwner?.Invoke(itemId) is { } owner && owner != stored.Owner ? stored with { Owner = owner, HeldCast = null } : stored;
+        _residentOwner?.Invoke(itemId) is { } owner && owner != stored.Owner ? stored with { Owner = owner, HeldCast = null, Lit = false } : stored;
 
     /// <summary>
     /// Stamps every resident item whose holding container no longer matches its stamp, so a transfer
@@ -352,7 +353,7 @@ internal sealed class DaggerfallItemInstances
     internal void MoveUnique(ulong itemId, DaggerfallItemOwner owner)
     {
         var previous = StoredUnique(itemId);
-        _unique[itemId] = MetadataFor(owner, previous) with { HeldCast = previous.Owner == owner ? previous.HeldCast : null };
+        _unique[itemId] = MetadataFor(owner, previous) with { HeldCast = previous.Owner == owner ? previous.HeldCast : null, Lit = previous.Owner == owner && previous.Lit };
         _revision++;
         if (previous.Owner != owner) SourceUnavailable?.Invoke(itemId, DaggerfallItemSourceChange.Moved);
     }

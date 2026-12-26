@@ -20,6 +20,9 @@ internal sealed record InventoryItemPresentation(string Key, string Definition, 
     /// <summary>Whether the item is enchanted, so it shimmers with the magic glint wherever it is shown.</summary>
     internal bool Enchanted { get; init; }
 
+    /// <summary>Whether a torch, lantern or candle burns, or null for an item that gives no light. Its condition is its fuel.</summary>
+    internal bool? Lit { get; init; }
+
     /// <summary>
     /// Whether <see cref="InventoryItemPresentation.Details"/> is the donor's item information text. Its name, fighting
     /// figure, condition, worth and weight are this row's own fields too, so a screen that shows the fields shows
@@ -657,7 +660,8 @@ internal sealed class DaggerfallInventoryPresentation
             CanUseMagic: carried && metadata is not null && (metadata.HasEnchantment || metadata.PotionRecipeKey is not null)
                 && itemUse?.CanUse(itemId, metadata) == true,
             Category: Category(definition, metadata), Stackable: key.StartsWith("stack:", StringComparison.Ordinal), DropRefusal: dropRefusal,
-            Stats: Stats(definition, metadata)) { WeightKilograms = DaggerfallEncumbrancePolicy.UnitKilograms(definition, metadata), IconTint = iconTint, Enchanted = metadata?.HasEnchantment == true, DetailsStateFacts = detailsStateFacts, Notes = notes };
+            Stats: Stats(definition, metadata)) { WeightKilograms = DaggerfallEncumbrancePolicy.UnitKilograms(definition, metadata), IconTint = iconTint, Enchanted = metadata?.HasEnchantment == true,
+                Lit = metadata is not null && DaggerfallLightSources.Contains(definition.Template?.Index) ? metadata.Lit : null, DetailsStateFacts = detailsStateFacts, Notes = notes };
     }
 
     /// <summary>The durable meaning of one equipped item, or null before item meaning is composed.</summary>

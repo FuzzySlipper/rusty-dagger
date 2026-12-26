@@ -599,7 +599,7 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
         bool idleWanderOnly = !hasNonPoseDelta && originComp is not null
             && originComp.MatchesIdleWanderPose(currentPos, actor.HeadingYawRadians);
         // A stationed person's facing is the notice's, rebuilt from the player and the walls (#11376), so only where it stands is a change.
-        bool stationed = State.Npcs.TryGet(actor.DurableId, out DaggerfallNpc? stationedNpc) && stationedNpc.Kind == DaggerfallNpcKind.Static;
+        bool stationed = State.Npcs.TryGet(actor.DurableId, out DaggerfallNpc? stationedNpc) && stationedNpc.Kind is DaggerfallNpcKind.Static or DaggerfallNpcKind.Questor;
         ActorPoseOverride? pose = (!relocated && !actor.IsDefeated && originComp is not null
             && (isScheduledVisitor
                 || PoseEqual(currentPos, stationed ? originComp.BaselineHeading : actor.HeadingYawRadians, originComp.BaselinePose, originComp.BaselineHeading)

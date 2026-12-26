@@ -122,6 +122,22 @@
     "range": 15,
     "intensity": 1
   },
+  "carriedLight": {
+    "secondsPerUnit": 20,
+    "gutterBelow": 3,
+    "gutterLevel": 0.68,
+    "gutterFlicker": 0.25,
+    "right": -0.18,
+    "up": 0.3,
+    "forward": 0.12,
+    "rangeScale": 1,
+    "intensity": 3,
+    "decay": 1.4,
+    "outdoorIntensity": 20,
+    "outdoorDecay": 1,
+    "color": [1.0, 0.72, 0.42],
+    "castsShadow": false
+  },
   "vampirism": {
     "attributeBonus": 20,
     "skillBonus": 30,
@@ -379,7 +395,8 @@
     "metres": 4,
     "rearmMetres": 8,
     "seconds": 10,
-    "turnDegreesPerSecond": 540
+    "talkSeconds": 1.5,
+    "turnDegreesPerSecond": 180
   },
   "attacks": {
     "powerThresholdSeconds": 0.2,

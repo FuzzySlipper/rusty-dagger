@@ -3,6 +3,7 @@ using Rusty.Engine;
 using WorldRpg.Kit;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Controls;
+using WorldRpg.Kit.World;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Crime;
 using WorldRpg.Rulesets.Daggerfall.Modules.Interaction;
@@ -410,6 +411,22 @@ public sealed class VisibleScheduleTransitionsAndNightRoutinesTests
         Assert.False(session.HomeNightRoutine.LightsOut);
         Assert.False(session.HomeNightRoutine.IntruderDetected);
         Assert.False(session.Sites.Projection.Lighting.IsInteriorLightsOut);
+
+        // 5. The next night the same crouch goes unnoticed in the dark, and a lit torch wakes the household.
+        AdvanceToMinuteOfDay(session, 23 * 60);
+        ActorState nextSleeper = session.State.Actors.All.First(actor => actor.DurableId != DaggerfallActorIdentity.PlayerEntityId
+            && actor.Actor.TryGet<ActorOverlayComponent>(out ActorOverlayComponent? overlay) && overlay.IsSleeping);
+        session.State.PlayerControl.Restore(new WorldPoint(nextSleeper.Position.X + 6.0f, nextSleeper.Position.Y, nextSleeper.Position.Z),
+            session.State.PlayerControl.Motion with { Stance = CharacterStance.Crouched, ControlledVelocity = Vector3.Zero });
+        session.HomeNightRoutine.Step(residence, session.Sites.Projection.Lighting, session.Sites.Projection.Appearance, session.Calendar.Sky, 0.1f);
+        Assert.False(session.HomeNightRoutine.IntruderDetected);
+        DurableIdentityReference torch = session.UniqueItemAllocator.AllocateReference();
+        DaggerfallItemFactory items = new(definitions, engine.Context.Random);
+        items.Materialize(items.Create(new("UselessItems2", "night.torch", DaggerfallItemOwner.Player, TemplateIndex: 247)),
+            session.State.Inventory, session.State.ItemInstances, unique: torch);
+        Assert.True(session.CarriedLight.Use(torch.Value).Applied);
+        session.HomeNightRoutine.Step(residence, session.Sites.Projection.Lighting, session.Sites.Projection.Appearance, session.Calendar.Sky, 0.1f);
+        Assert.True(session.HomeNightRoutine.IntruderDetected);
     }
 
     [Fact]

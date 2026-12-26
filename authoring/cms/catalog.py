@@ -14,7 +14,7 @@ from base_pack import read_section as read_base_section
 from cache import FileCache, dir_stamp, file_stamp
 from library import ART_PACK_MOUNT, MODEL_CATEGORIES, art_pack_file, art_pack_url, asset_url, file_link, read_json
 from packs import PackStore
-from pipelines import REVIEW_STATES, character_index
+from pipelines import REVIEW_STATES, character_index, splat_bodies
 from router import NotFoundError
 
 CATEGORIES = {"npc": "people", "creature": "creatures", "nature": "nature", "prop": "props", "arch": "architecture",
@@ -248,6 +248,7 @@ class Catalog:
                            "subjects": [key for key, ids in self.by_subject.items()
                                         if row["id"] in ids or row["id"] in self.links.get(key, {}).get("pipelines", [])]}
                           for row in self.pipelines.values()],
+            "splats": splat_bodies(self.library, self.pipelines),
             "review": [{**stage, "pipeline": id, "character": row["name"]}
                        for id, row in self.pipelines.items() for stage in row["stages"] if stage["state"] in REVIEW_STATES],
         }

@@ -55,7 +55,7 @@ internal sealed class DaggerfallQuestItems(DaggerfallQuestInstances quests, Dagg
             return DaggerfallQuestItemResult.Unavailable;
         }
         if (primaryUnique.Length == 1)
-            SetResource(instance, resource with { Binding = DaggerfallQuestResourceBinding.UniqueItem(primaryUnique[0].Key), SelectedItem = resource.SelectedItem! with { Metadata = primaryUnique[0].Value with { Owner = DaggerfallItemOwner.Player, HeldCast = null } } });
+            SetResource(instance, resource with { Binding = DaggerfallQuestResourceBinding.UniqueItem(primaryUnique[0].Key), SelectedItem = resource.SelectedItem! with { Metadata = primaryUnique[0].Value with { Owner = DaggerfallItemOwner.Player, HeldCast = null, Lit = false } } });
         else if (primaryStack.Length == 1)
         {
             var prototype = primaryStack[0];

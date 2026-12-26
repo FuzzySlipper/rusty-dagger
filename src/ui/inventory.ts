@@ -107,6 +107,8 @@ export interface InventoryItem {
   readonly identified: boolean;
   /** Enchanted: the magic glint shimmers over it. */
   readonly enchanted?: boolean;
+  /** Whether a torch, lantern or candle burns, or null for an item that gives no light. Its condition is its fuel. */
+  readonly lit?: boolean | null;
   readonly gridSlot: number | null;
   readonly equippedSlots: readonly string[];
   readonly compatibleSlots: readonly string[];
@@ -675,6 +677,7 @@ export function mountInventory(
       equip.disabled = equipSlot(item) === null;
       unequip.disabled = freeGrid() === null;
       use.disabled = item.canUse !== true;
+      use.textContent = item.lit === true ? 'Put out' : item.lit === false ? 'Light' : 'Use';
       const count = Number(item.quantity);
       const partial = item.stackable === true && Number.isSafeInteger(count) && count > 1;
       quantity.element.hidden = !partial;
@@ -1006,6 +1009,7 @@ function itemTooltip(item: InventoryItem, slotLabel: (id: string) => string): HT
   const count = stackCount(item);
   fact('Weight', item.weightKilograms === undefined ? formatNumber(item.weight * count) : `${formatNumber(item.weightKilograms * count)} kg`);
   fact('Value', `${formatNumber(item.value * count)} gold`);
+  if (item.lit === true) fact('Light', 'Lit');
   if (item.equippedSlots.length > 0) fact('Worn', item.equippedSlots.map(slotLabel).join(', '));
   parts.push(facts);
   // Wear means something only where there is more than one step of it: a coin is not worn down.
@@ -1018,7 +1022,9 @@ function itemTooltip(item: InventoryItem, slotLabel: (id: string) => string): HT
     fill.style.width = `${Math.max(0, Math.min(100, item.condition.percentage))}%`;
     bar.append(fill);
     const text = document.createElement('span');
-    text.textContent = item.condition.broken ? 'Broken' : `Condition ${item.condition.current} / ${item.condition.maximum}`;
+    text.textContent = item.lit != null
+      ? item.condition.broken ? 'Nothing left to burn' : `Fuel ${item.condition.current} / ${item.condition.maximum}`
+      : item.condition.broken ? 'Broken' : `Condition ${item.condition.current} / ${item.condition.maximum}`;
     condition.classList.toggle('is-broken', item.condition.broken);
     condition.classList.toggle('is-low', item.condition.low === true);
     condition.append(bar, text);
@@ -1173,6 +1179,7 @@ function renderPlace(button: HTMLButtonElement, item: InventoryItem | undefined,
   button.classList.toggle('is-broken', item?.condition?.broken === true);
   button.classList.toggle('is-unidentified', item !== undefined && !item.identified);
   button.classList.toggle('has-glint', item?.enchanted === true);
+  button.classList.toggle('is-lit', item?.lit === true);
   if (item === undefined) {
     button.setAttribute('aria-label', `${placeLabel}, empty`);
     button.append(emptyMark());
@@ -1180,7 +1187,7 @@ function renderPlace(button: HTMLButtonElement, item: InventoryItem | undefined,
   }
   button.dataset.inventoryItem = item.key;
   if (item.category) button.dataset.category = item.category;
-  button.setAttribute('aria-label', `${placeLabel}, ${item.label}${item.stackable ? `, ${item.quantity}` : ''}`);
+  button.setAttribute('aria-label', `${placeLabel}, ${item.label}${item.stackable ? `, ${item.quantity}` : ''}${item.lit === true ? ', lit' : ''}`);
   if (image(item.icon) !== null) {
     // The icon is a published media identity; its bytes came from admitted content with the snapshot.
     const icon = document.createElement('img');

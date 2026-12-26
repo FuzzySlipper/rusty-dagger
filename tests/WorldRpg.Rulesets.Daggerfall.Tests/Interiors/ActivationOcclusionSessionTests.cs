@@ -136,6 +136,13 @@ public sealed class ActivationOcclusionSessionTests
         Assert.NotNull(behindTarget);
         Assert.Equal(checked((ulong)behindNpcId), behindTarget!.Value.QueryIdentity);
 
+        // Used, she answers without being turned: a walking townsperson's heading is their walk's (#12803).
+        ActorState behind = session.State.Actors.Get(behindNpcId);
+        behind.ApplyPose(new ActorPose(behind.Position, 1f));
+        Assert.True(session.Activation.Activate(turnAround, out _)!.Applied);
+        Assert.Equal(1f, behind.HeadingYawRadians);
+        session.Dialogue.Close();
+
         // Return Theodore directly behind the centaur and defeat the centaur -> his standing body no longer blocks talking.
         session.State.Actors.Get(npcId).ApplyPose(new ActorPose(WorldPoint.From(playerPos + forward * 2.1f), 0f));
         session.State.Actors.Get(centaurId).Stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Health.Value)).SetCurrent(0, clamp: true);

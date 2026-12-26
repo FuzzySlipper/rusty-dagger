@@ -237,6 +237,9 @@ internal sealed class DaggerfallEnemyBehaviorModule
     /// <summary>How an actor moves, which is how a blow throws it.</summary>
     internal ActorNavigationMode NavigationMode(long actorId) => _movementPolicy(actorId).NavigationMode;
 
+    /// <summary>Whether the actor is a protected spectre, which drifts about instead of standing.</summary>
+    internal bool Drifts(long actorId) => _drift?.Drifts(actorId) == true;
+
     internal bool IsPacified(long actorId) => _actors.TryGet(actorId, out ActorState actor) && !Overrides.IsHostile(actorId)
         && (Senses(actor).Pacified || _questRestrained(actorId));
 
@@ -426,7 +429,7 @@ internal sealed class DaggerfallEnemyBehaviorModule
                 _lastDecisions.Remove(actor.DurableId);
                 _lastSources.Remove(actor.DurableId);
                 // A protected spectre drifts about instead, unless something holds it still.
-                if (_drift?.Drifts(actor.DurableId) == true && !Overrides.Frozen && !_controlRestrictions(actor.DurableId).Movement
+                if (_drift is not null && Drifts(actor.DurableId) && !Overrides.Frozen && !_controlRestrictions(actor.DurableId).Movement
                     && _reactions?.Holds(actor.DurableId) != true)
                     _drift.Step(actor, _movementPolicy(actor.DurableId).NavigationMode, generation, simulationStep, deltaSeconds);
                 continue;
@@ -704,6 +707,10 @@ internal sealed class DaggerfallEnemyBehaviorModule
         else if (!_combat.IsReady(actor.DurableId, generation, simulationStep))
             _gates?.Add(new("attack", "physical", DaggerfallGateOutcome.Refused, actor.Attack.Pending is null ? "recovering" : "swinging",
                 new DaggerfallGateValue("readyAtStep", actor.Attack.ReadyAtStep), new DaggerfallGateValue("step", simulationStep)));
+        // Its last strike, shot or cast plays out first, however soon the cooldown ends: its motion is how a watcher reads it.
+        else if (actor.Activity.At(generation, simulationStep) is { Kind: ActorActivityKind.Strike or ActorActivityKind.Shoot or ActorActivityKind.Cast } motion)
+            _gates?.Add(new("attack", "physical", DaggerfallGateOutcome.Refused, "finishing-its-motion",
+                new DaggerfallGateValue("endsAtStep", motion.StartedStep + motion.Steps), new DaggerfallGateValue("step", simulationStep)));
         else if (_combat.TryBeginEnemyAttack(actor.DurableId, target.Value.DurableId, generation, simulationStep, deltaSeconds, facts, choice.Attack))
         {
             _gates?.Add(new("attack", "physical", DaggerfallGateOutcome.Passed, "began", MotorValues()));

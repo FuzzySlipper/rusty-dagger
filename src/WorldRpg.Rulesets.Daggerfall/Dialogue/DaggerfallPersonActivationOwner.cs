@@ -9,11 +9,12 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// surrenders, a crouched use on someone who can be robbed is a pickpocket attempt, and otherwise use talks. People are
 /// the dialogue's targets, the quests' bound people, the guards handling the case and, crouched, actors that can be robbed.
 /// </summary>
+/// <param name="spokenTo">Told of a person who answers the player, in a conversation, a passing word or a quest's click.</param>
 /// <param name="name">What the prompt calls a person the dialogue does not name (a guard, a creature that can be robbed).</param>
 internal sealed class DaggerfallPersonActivationOwner(DaggerfallDialogueService dialogue, ActorsState actors,
     Func<long, bool> eligible, Func<long, DaggerfallActivationOutcome> pickpocket,
     Func<long, bool> lawGuard, Func<long, DaggerfallActivationOutcome> surrender, Func<long, bool> questActor, Func<long, bool> questClick,
-    Func<long, double?> sightHeight, Func<long, string> name) : IDaggerfallNpcActivationOwner
+    Func<long, double?> sightHeight, Action<long> spokenTo, Func<long, string> name) : IDaggerfallNpcActivationOwner
 {
     public IEnumerable<DaggerfallActivationTarget> NpcTargets() => NpcTargets(covert: false);
     public IEnumerable<DaggerfallActivationTarget> NpcTargets(bool covert) => People(covert).Select(Sighted);
@@ -47,8 +48,15 @@ internal sealed class DaggerfallPersonActivationOwner(DaggerfallDialogueService 
         if (!(actors.TryGet(id, out var actor) && !actor.IsDefeated && actor.Actor.Entity == selection.Target.Entity)
             && !dialogue.IsCurrentNpcSelection(selection))
             return new(false, "That person is no longer available here.");
-        if (questClick(id)) return new(true, "You address them.");
+        if (questClick(id))
+        {
+            spokenTo(id);
+            return new(true, "You address them.");
+        }
         if (lawGuard(id)) return surrender(id);
-        return selection.Covert && eligible(id) ? pickpocket(id) : dialogue.ActivateNpc(selection);
+        if (selection.Covert && eligible(id)) return pickpocket(id);
+        DaggerfallActivationOutcome answered = dialogue.ActivateNpc(selection);
+        if (answered.Applied) spokenTo(id);
+        return answered;
     }
 }

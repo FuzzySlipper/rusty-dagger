@@ -100,7 +100,7 @@ internal sealed class DaggerfallItemConditionService(
             removed = removeBroken(item);
         }
         bool soulBreak = current == 0 && !metadata.BoundSoulReleased && definitions.Magic.TryEnchantments(metadata, out var payloads) && payloads.Any(value => value.Type == 15);
-        DaggerfallItemInstanceMetadata changed = metadata with { CurrentCondition = current, HeldCast = current == 0 ? null : metadata.HeldCast, BoundSoulReleasePending = soulBreak || metadata.BoundSoulReleasePending };
+        DaggerfallItemInstanceMetadata changed = metadata with { CurrentCondition = current, HeldCast = current == 0 ? null : metadata.HeldCast, Lit = current != 0 && metadata.Lit, BoundSoulReleasePending = soulBreak || metadata.BoundSoulReleasePending };
         instances.ReplaceUnique(durableItemId, changed);
         if (current != 0)
             return new(DaggerfallItemConditionOutcome.Damaged, durableItemId, changed, metadata.CurrentCondition);

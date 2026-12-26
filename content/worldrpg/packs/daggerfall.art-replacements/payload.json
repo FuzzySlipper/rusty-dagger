@@ -181734,490 +181734,544 @@
       }
      ],
      "bodies": {
-      "gaussians": {
-       "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-463.glb",
-       "byteLength": 1617436,
-       "sha256": "7045943bdb5a654a61aba7aea8ade21f54bb9fbc3c86c37a390d23675c0cb3cc"
-      },
-      "core": {
-       "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-463.core.glb",
-       "byteLength": 1710192,
-       "sha256": "642f142e44c1fab38fd7e037f86fa7d4cbdb870ade3c529a9599fb1325d78c75"
-      },
-      "cards": {
-       "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-463-cards.glb",
-       "byteLength": 4752884,
-       "sha256": "0d856528ef367aec4e88fbfb68fa7ed514df38a8753780f5967002b6c3aecb93"
-      },
-      "cards-core": {
-       "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-463-cards.core.glb",
-       "byteLength": 4845548,
-       "sha256": "7f99e4e5fa623d3392def7261593579107939230c4f73ea136c1e504ada129e2"
-      },
       "hybrid": {
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-463.hybrid.glb",
-       "byteLength": 13012628,
-       "sha256": "38114fa994acfd9c579c80479eb388092c07f0173048f7b978bf71845aa722b8"
+       "byteLength": 19274228,
+       "sha256": "c70ad81a3629b68993461d7a42c6e2f90f233431495531be8f49868c5c9edfac"
+      }
+     },
+     "clips": {
+      "idle": {
+       "path": "splat-finals/npc-463/idle.glb",
+       "byteLength": 964780,
+       "sha256": "3384480ef35c742f8b49f35d8851ece6c7884c22d81fd01073aece36cde1746a"
+      },
+      "combat-idle": {
+       "path": "splat-finals/npc-463/combat-idle.glb",
+       "byteLength": 465756,
+       "sha256": "53c645b07e29a37bde91e4bf4ab956f12a75498ae7060f7dcb54ff88777f805a"
+      },
+      "walk": {
+       "path": "splat-finals/npc-463/walk.glb",
+       "byteLength": 416996,
+       "sha256": "0e9e882cfa91b94cc59ead5cd5903422503c053c59c6a181edc841f8f3cb70a4"
+      },
+      "run": {
+       "path": "splat-finals/npc-463/run.glb",
+       "byteLength": 508520,
+       "sha256": "c5b4a2b6a2b11993177e2ba6421bd6af446f0e8ac61b7e89bc1ff832419e8046"
+      },
+      "hurt": {
+       "path": "splat-finals/npc-463/hurt.glb",
+       "byteLength": 141468,
+       "sha256": "ea1aa52af2c6edcaf002b25fb46e57a3dc60abb7291bcca78b579de1b515a339"
+      },
+      "death": {
+       "path": "splat-finals/npc-463/death.glb",
+       "byteLength": 74032,
+       "sha256": "b01aa73f5020b3701ea7c4e0c557dd17c68be47daf225735a34b1a392344a979"
+      },
+      "attack-sword": {
+       "path": "splat-finals/npc-463/attack-sword.glb",
+       "byteLength": 190760,
+       "sha256": "6d0fb6dafe23d9d7d197c0f8f72739e8ba85e1b7bd87fb13918e851b5199df0f",
+       "strike": {
+        "coil": 0.387,
+        "contact": 0.559
+       }
+      },
+      "attack-sword-2": {
+       "path": "splat-finals/npc-463/attack-sword-2.glb",
+       "byteLength": 161572,
+       "sha256": "32f093ce651513233f72a1eb01e18f0a72c987584f1484db7e46df19b9d43f96",
+       "strike": {
+        "coil": 0.296,
+        "contact": 0.428
+       }
+      },
+      "attack-melee": {
+       "path": "splat-finals/npc-463/attack-melee.glb",
+       "byteLength": 278124,
+       "sha256": "dca5dbb9a2f94c64f4c0d250a0610d98db2be5e130829462f5257e94627e7bdb",
+       "strike": {
+        "coil": 0.231,
+        "contact": 0.331
+       }
+      },
+      "attack-cast": {
+       "path": "splat-finals/npc-463/attack-cast.glb",
+       "byteLength": 261700,
+       "sha256": "e2dc8eda726dad57d8787f88ac084e418216aeb078c676c86e100770bded755c"
+      },
+      "attack-bow": {
+       "path": "splat-finals/npc-463/attack-bow.glb",
+       "byteLength": 79148,
+       "sha256": "cbfa75a339eb8fbced1d16ef7f13beaacb30c1e296055329fc0ac4a9ead6a39c"
       }
      },
      "fits": {
       "walk": {
-       "k": 0.7501,
-       "A": 0.1653,
-       "speed": 1.356236
-      },
-      "idle": {
-       "k": 0.8368,
-       "A": 0.0869
-      },
-      "combat-idle": {
-       "k": 0.8368,
-       "A": 0.0928
-      },
-      "mage-idle": {
-       "k": 0.8368,
-       "A": 0.0598
+       "k": 1,
+       "A": 0,
+       "speed": 1.5208
       },
       "run": {
-       "k": 0.8368,
-       "A": 0.0753,
-       "speed": 2.072706
-      },
-      "attack-sword": {
-       "k": 0.8035,
-       "A": 0.1214
-      },
-      "attack-sword-2": {
-       "k": 0.8096,
-       "A": 0.1104
-      },
-      "attack-melee": {
-       "k": 0.8368,
-       "A": 0.0607
-      },
-      "attack-melee-2": {
-       "k": 0.8368,
-       "A": 0.0727
-      },
-      "attack-cast": {
-       "k": 0.8368,
-       "A": 0.0732
-      },
-      "attack-bow": {
-       "k": 0.8368,
-       "A": 0.0784
-      },
-      "hurt": {
-       "k": 0.8368,
-       "A": -0.0275
-      },
-      "death": {
-       "k": 0.8368,
-       "A": -0.0209
-      },
-      "ghost-idle": {
-       "k": 0.8368,
-       "A": 0.0928
-      },
-      "ghost-drift": {
-       "k": 0.8368,
-       "A": 0.0928
+       "k": 1,
+       "A": 0,
+       "speed": 3.0075
       }
      },
      "palette": [
-      "#31322f",
-      "#59210d",
-      "#04032c",
-      "#460a02",
-      "#e5b290",
-      "#4c4831",
-      "#f5d9b6",
-      "#22231b",
-      "#2c0602",
-      "#020618",
-      "#7c593d",
-      "#4f5158",
-      "#959695",
-      "#124c5d",
-      "#1c0201",
-      "#0d272e",
-      "#01010f",
-      "#010261",
-      "#74726f",
-      "#cd916e",
-      "#487ea2",
-      "#f6f7f6",
-      "#131516",
-      "#100101",
-      "#952a08",
-      "#051305",
-      "#000008",
-      "#080101",
-      "#aa714e",
-      "#000000",
-      "#bac3d1",
-      "#6c3a28"
+      "#f8c8a4",
+      "#010101",
+      "#955c46",
+      "#b47456",
+      "#cd9373",
+      "#e5aa85",
+      "#c68b6b",
+      "#ce9e81",
+      "#543e26",
+      "#231e19",
+      "#a56a4e",
+      "#f2bf9b",
+      "#696d72",
+      "#7d523e",
+      "#100f10",
+      "#c4ae3a",
+      "#bbd3e4",
+      "#d99c77",
+      "#a4acb3",
+      "#efb893",
+      "#c2805f",
+      "#b48067",
+      "#6f3f2f",
+      "#535456",
+      "#ebb18b",
+      "#966713",
+      "#392a1f",
+      "#d5926b",
+      "#f2fafc",
+      "#d6ab8f",
+      "#35373c",
+      "#dea47f"
      ],
      "hitBody": [
       {
-       "joint": "mixamorig:Hips",
+       "joint": "pelvis",
        "centre": [
-        -0.0063,
-        0.0726,
-        0.0143
+        -0.0139,
+        0.0261,
+        0.0341
        ],
        "rotation": [
-        0.1599,
-        -0.6226,
-        0.7555,
-        0.1263
+        -0.7947,
+        0.2396,
+        0.1833,
+        0.5267
        ],
        "half": [
-        0.1401,
-        0.1269,
-        0.0685
+        0.1669,
+        0.1548,
+        0.1381
        ]
       },
       {
-       "joint": "mixamorig:Spine",
+       "joint": "spine_01",
        "centre": [
-        0.0088,
-        0.0827,
-        0.0377
+        -0.0105,
+        0.1657,
+        0.0521
        ],
        "rotation": [
-        -0.1071,
-        -0.7193,
-        -0.6734,
-        0.133
+        0.7332,
+        0.0002,
+        -0.0092,
+        0.6799
        ],
        "half": [
-        0.1046,
-        0.0888,
-        0.0378
+        0.1608,
+        0.1068,
+        0.0331
        ]
       },
       {
-       "joint": "mixamorig:Spine1",
+       "joint": "spine_03",
        "centre": [
-        -0.0122,
-        0.0666,
-        0.1166
+        0.0054,
+        0.0899,
+        0.0753
        ],
        "rotation": [
-        0.1182,
-        -0.0705,
-        0.0827,
-        0.987
+        0.3705,
+        0.6739,
+        0.2292,
+        0.5967
        ],
        "half": [
-        0.0961,
-        0.0576,
-        0.0311
+        0.1811,
+        0.1397,
+        0.1277
        ]
       },
       {
-       "joint": "mixamorig:Spine1",
+       "joint": "clavicle_l",
        "centre": [
-        -0.0152,
-        0.0521,
-        -0.061
+        -0.0317,
+        0.1204,
+        -0.0218
        ],
        "rotation": [
-        0.1441,
-        -0.9252,
-        0.34,
-        0.0874
+        -0.5583,
+        0.4306,
+        0.6637,
+        0.2498
        ],
        "half": [
-        0.0849,
-        0.0664,
-        0.0221
+        0.1056,
+        0.0886,
+        0.0639
        ]
       },
       {
-       "joint": "mixamorig:Head",
+       "joint": "upperarm_l",
+       "centre": [
+        0.0045,
+        0.12,
+        0.0122
+       ],
+       "rotation": [
+        0.489,
+        0.5385,
+        0.4156,
+        0.546
+       ],
+       "half": [
+        0.0858,
+        0.0462,
+        0.0402
+       ]
+      },
+      {
+       "joint": "lowerarm_l",
+       "centre": [
+        0.0056,
+        0.1167,
+        0.0182
+       ],
+       "rotation": [
+        -0.2375,
+        0.3879,
+        -0.6456,
+        0.6134
+       ],
+       "half": [
+        0.0878,
+        0.0481,
+        0.0426
+       ]
+      },
+      {
+       "joint": "hand_l",
+       "centre": [
+        0.0214,
+        0.1264,
+        0.0473
+       ],
+       "rotation": [
+        -0.334,
+        0.5784,
+        -0.5733,
+        0.4746
+       ],
+       "half": [
+        0.1066,
+        0.0502,
+        0.0313
+       ]
+      },
+      {
+       "joint": "clavicle_r",
+       "centre": [
+        0.0351,
+        0.1157,
+        -0.0189
+       ],
+       "rotation": [
+        0.1692,
+        -0.7417,
+        0.415,
+        0.499
+       ],
+       "half": [
+        0.1127,
+        0.0867,
+        0.0662
+       ]
+      },
+      {
+       "joint": "upperarm_r",
+       "centre": [
+        -0.0088,
+        0.1317,
+        0.0127
+       ],
+       "rotation": [
+        0.3874,
+        0.5216,
+        0.5289,
+        0.546
+       ],
+       "half": [
+        0.0865,
+        0.0465,
+        0.0373
+       ]
+      },
+      {
+       "joint": "lowerarm_r",
+       "centre": [
+        -0.0101,
+        0.1215,
+        0.0208
+       ],
+       "rotation": [
+        -0.6454,
+        0.6142,
+        -0.229,
+        0.3922
+       ],
+       "half": [
+        0.0809,
+        0.049,
+        0.0427
+       ]
+      },
+      {
+       "joint": "hand_r",
+       "centre": [
+        -0.0213,
+        0.1231,
+        0.0516
+       ],
+       "rotation": [
+        0.5653,
+        -0.3401,
+        -0.4698,
+        0.5865
+       ],
+       "half": [
+        0.1074,
+        0.0495,
+        0.0303
+       ]
+      },
+      {
+       "joint": "head",
        "centre": [
         0.0009,
-        0.1286,
-        0.0359
+        0.0894,
+        -0.0103
        ],
        "rotation": [
-        -0.3886,
-        0.6424,
-        -0.2648,
-        0.6052
-       ],
-       "half": [
-        0.1632,
-        0.1025,
-        0.0881
-       ]
-      },
-      {
-       "joint": "mixamorig:LeftShoulder",
-       "centre": [
-        -0.0243,
-        0.0748,
-        -0.0167
-       ],
-       "rotation": [
-        0.906,
-        0.1127,
-        -0.0211,
-        0.4074
+        -0.4861,
+        0.5436,
+        -0.4547,
+        0.5114
        ],
        "half": [
         0.1327,
-        0.0986,
-        0.0735
+        0.1068,
+        0.0836
        ]
       },
       {
-       "joint": "mixamorig:LeftArm",
+       "joint": "thigh_l",
        "centre": [
-        0.0129,
-        0.1303,
-        -0.0029
+        -0.0102,
+        0.2204,
+        -0.0056
        ],
        "rotation": [
-        -0.6213,
-        -0.4787,
-        0.5111,
-        0.3516
+        0.0292,
+        -0.19,
+        0.6016,
+        0.7753
        ],
        "half": [
-        0.1013,
-        0.0716,
-        0.0379
+        0.1895,
+        0.0975,
+        0.0745
        ]
       },
       {
-       "joint": "mixamorig:LeftForeArm",
+       "joint": "calf_l",
        "centre": [
-        0.0295,
-        0.1403,
-        -0.0271
+        0.0204,
+        0.1796,
+        0.0432
        ],
        "rotation": [
-        -0.7029,
-        -0.6735,
-        0.1627,
-        0.1605
+        -0.5275,
+        -0.5385,
+        0.4971,
+        0.4298
        ],
        "half": [
-        0.0895,
-        0.0351,
-        0.0306
+        0.1858,
+        0.0813,
+        0.0693
        ]
       },
       {
-       "joint": "mixamorig:LeftHand",
+       "joint": "foot_l",
        "centre": [
-        0.0338,
-        0.0628,
-        -0.0067
+        0.0131,
+        0.0357,
+        0.0321
        ],
        "rotation": [
-        0.3603,
-        0.0549,
-        0.7542,
-        0.5463
+        -0.2099,
+        0.0826,
+        0.6729,
+        0.7045
        ],
        "half": [
-        0.0598,
+        0.1002,
+        0.0501,
+        0.0479
+       ]
+      },
+      {
+       "joint": "ball_l",
+       "centre": [
+        0.0248,
+        0.0167,
+        -0.0174
+       ],
+       "rotation": [
+        -0.3147,
+        -0.9308,
+        -0.0426,
+        0.1809
+       ],
+       "half": [
+        0.0535,
+        0.0442,
+        0.0264
+       ]
+      },
+      {
+       "joint": "thigh_r",
+       "centre": [
+        0.0105,
+        0.2195,
+        -0.0059
+       ],
+       "rotation": [
+        -0.6028,
+        -0.7734,
+        -0.0368,
+        0.1928
+       ],
+       "half": [
+        0.1918,
+        0.0939,
+        0.0737
+       ]
+      },
+      {
+       "joint": "calf_r",
+       "centre": [
+        -0.0145,
+        0.1835,
+        0.0427
+       ],
+       "rotation": [
+        -0.5502,
+        0.5679,
+        -0.4655,
+        0.3975
+       ],
+       "half": [
+        0.1832,
+        0.0812,
+        0.0709
+       ]
+      },
+      {
+       "joint": "foot_r",
+       "centre": [
+        -0.0072,
+        0.0321,
+        0.0363
+       ],
+       "rotation": [
+        -0.3392,
+        0.0079,
+        -0.6555,
+        0.6747
+       ],
+       "half": [
+        0.0979,
+        0.0515,
+        0.0505
+       ]
+      },
+      {
+       "joint": "ball_r",
+       "centre": [
+        -0.0189,
+        0.0194,
+        -0.0197
+       ],
+       "rotation": [
+        -0.3342,
+        0.9103,
+        -0.1235,
+        0.2106
+       ],
+       "half": [
+        0.0518,
         0.0389,
-        0.0294
+        0.0249
        ]
       },
       {
-       "joint": "mixamorig:LeftUpLeg",
+       "joint": "spine_04",
        "centre": [
-        0.0094,
-        0.1034,
-        -0.0221
+        0.0402,
+        0.1294,
+        0.0561
        ],
        "rotation": [
-        -0.5726,
-        -0.4739,
-        0.4624,
-        0.4834
+        -0.5001,
+        0.1333,
+        0.1954,
+        0.833
        ],
        "half": [
-        0.2197,
-        0.1103,
-        0.0887
+        0.099,
+        0.0422,
+        0.015
        ]
       },
       {
-       "joint": "mixamorig:LeftLeg",
+       "joint": "spine_04",
        "centre": [
-        -0.0166,
-        0.2181,
-        -0.0375
+        0.0088,
+        0.1279,
+        -0.0961
        ],
        "rotation": [
-        0.5273,
-        0.4658,
-        0.5254,
-        0.4785
+        -0.9269,
+        0.0165,
+        -0.028,
+        0.3739
        ],
        "half": [
-        0.181,
-        0.0687,
-        0.0605
-       ]
-      },
-      {
-       "joint": "mixamorig:LeftFoot",
-       "centre": [
-        0.0113,
-        0.0952,
-        -0.0495
-       ],
-       "rotation": [
-        0.6923,
-        -0.5613,
-        -0.453,
-        0.0219
-       ],
-       "half": [
-        0.0989,
-        0.0604,
-        0.0489
-       ]
-      },
-      {
-       "joint": "mixamorig:RightShoulder",
-       "centre": [
-        0.0251,
-        0.0725,
-        -0.0222
-       ],
-       "rotation": [
-        0.0158,
-        0.3999,
-        0.9083,
-        0.1215
-       ],
-       "half": [
-        0.1217,
-        0.0919,
-        0.0674
-       ]
-      },
-      {
-       "joint": "mixamorig:RightArm",
-       "centre": [
-        -0.001,
-        0.1329,
-        0.0015
-       ],
-       "rotation": [
-        0.4872,
-        0.5774,
-        0.4101,
-        0.5109
-       ],
-       "half": [
-        0.1075,
-        0.0674,
-        0.036
-       ]
-      },
-      {
-       "joint": "mixamorig:RightForeArm",
-       "centre": [
-        -0.0275,
-        0.1427,
-        -0.0224
-       ],
-       "rotation": [
-        -0.0913,
-        0.0712,
-        -0.8154,
-        0.5672
-       ],
-       "half": [
-        0.0929,
-        0.0603,
-        0.0284
-       ]
-      },
-      {
-       "joint": "mixamorig:RightHand",
-       "centre": [
-        -0.0019,
-        0.0729,
-        0.0117
-       ],
-       "rotation": [
-        -0.1902,
-        0.2431,
-        -0.931,
-        0.195
-       ],
-       "half": [
-        0.1919,
-        0.0722,
-        0.0275
-       ]
-      },
-      {
-       "joint": "mixamorig:RightUpLeg",
-       "centre": [
-        -0.0142,
-        0.1143,
-        -0.0158
-       ],
-       "rotation": [
-        -0.435,
-        -0.4319,
-        0.6211,
-        0.4884
-       ],
-       "half": [
-        0.2223,
-        0.1165,
-        0.0804
-       ]
-      },
-      {
-       "joint": "mixamorig:RightLeg",
-       "centre": [
-        0.002,
-        0.225,
-        -0.0354
-       ],
-       "rotation": [
-        -0.4408,
-        -0.4629,
-        0.5427,
-        0.5448
-       ],
-       "half": [
-        0.1869,
-        0.0668,
-        0.063
-       ]
-      },
-      {
-       "joint": "mixamorig:RightFoot",
-       "centre": [
-        -0.0139,
-        0.0933,
-        -0.0541
-       ],
-       "rotation": [
-        0.6695,
-        -0.4172,
-        -0.5902,
-        0.1715
-       ],
-       "half": [
-        0.1018,
-        0.0635,
-        0.0459
+        0.0939,
+        0.0621,
+        0.0312
        ]
       }
      ]
@@ -185807,471 +185861,487 @@
       }
      ],
      "bodies": {
-      "gaussians": {
-       "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-471.glb",
-       "byteLength": 1807488,
-       "sha256": "dd394ef1d7c27405a3f48ef77fa01f7de27444d96f482ffad572ab49d8960b4f"
-      },
-      "core": {
-       "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-471.core.glb",
-       "byteLength": 1900140,
-       "sha256": "666da363ad3c97a9d6592abd1813dd0e12b63f7d42c338760e7ef539ccc7b591"
-      },
-      "cards": {
-       "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-471-cards.glb",
-       "byteLength": 4844680,
-       "sha256": "ec3366909e1a4a7820f748d8db993b3050178165d96aa2293c70895cf304aa8c"
-      },
-      "cards-core": {
-       "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-471-cards.core.glb",
-       "byteLength": 4937244,
-       "sha256": "860c49448c9c48f71c1a8b3252859c0c6c0840bf56875ed085da85ae29ebe2b6"
-      },
       "hybrid": {
        "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/npc-471.hybrid.glb",
-       "byteLength": 13330892,
-       "sha256": "2448f8293876c810579d131a4be5ef9d3632cb84b325244e94bc18e51a209758"
+       "byteLength": 16862092,
+       "sha256": "cd446407c8a9cabc5310ce477ae9f94219aa23aef7fabac68a9fd8aaa53fb2db"
+      }
+     },
+     "clips": {
+      "idle": {
+       "path": "splat-finals/npc-471/idle.glb",
+       "byteLength": 884684,
+       "sha256": "19d2a42c8d63316c0425accb0ff41f266240d9aaeaa4717b38b1b203c94f176f"
+      },
+      "combat-idle": {
+       "path": "splat-finals/npc-471/combat-idle.glb",
+       "byteLength": 415592,
+       "sha256": "afc12ac36e24ca232bc78ce7d6d00eca236b7e32d6c688ea61337746f2cc7f48"
+      },
+      "walk": {
+       "path": "splat-finals/npc-471/walk.glb",
+       "byteLength": 379308,
+       "sha256": "0f1518b9becaea051ae15eb3006303023793eaabd9807c618dd545985205423e"
+      },
+      "run": {
+       "path": "splat-finals/npc-471/run.glb",
+       "byteLength": 467972,
+       "sha256": "89cba31a3ee8d3afdb296520f8bb16e078185fe14aaf16246ca895e7c5cbdd9e"
+      },
+      "hurt": {
+       "path": "splat-finals/npc-471/hurt.glb",
+       "byteLength": 140584,
+       "sha256": "204dd0f3e9332693e77b7563acbc47a4e16fb16416fce01f92d92ecb129ebb4f"
+      },
+      "death": {
+       "path": "splat-finals/npc-471/death.glb",
+       "byteLength": 71508,
+       "sha256": "b2cc7acafbbdfb30a0a3ee516c2d8f32cefcdafc362eda9f06d15d78dc7a6646"
+      },
+      "attack-sword": {
+       "path": "splat-finals/npc-471/attack-sword.glb",
+       "byteLength": 186188,
+       "sha256": "b358d139bd35c08eec75b1febd4a1054d8c5a55500e60c6d0811f960f3367070",
+       "strike": {
+        "coil": 0.382,
+        "contact": 0.559
+       }
+      },
+      "attack-sword-2": {
+       "path": "splat-finals/npc-471/attack-sword-2.glb",
+       "byteLength": 157028,
+       "sha256": "443aadfed10b27fe4a81f90bd8ad3af69957566ea395af263f648c3eb17babcd",
+       "strike": {
+        "coil": 0.296,
+        "contact": 0.428
+       }
+      },
+      "attack-melee": {
+       "path": "splat-finals/npc-471/attack-melee.glb",
+       "byteLength": 273628,
+       "sha256": "e4b7baad460907790f32b1782c9d39e3c8f8c439c6eea7e4889bece6de5fc293",
+       "strike": {
+        "coil": 0.231,
+        "contact": 0.331
+       }
+      },
+      "attack-cast": {
+       "path": "splat-finals/npc-471/attack-cast.glb",
+       "byteLength": 257128,
+       "sha256": "5994d27e5614e864e173bf673dcc2a881d95e5b07a12221b61d81511750cbce7"
+      },
+      "attack-bow": {
+       "path": "splat-finals/npc-471/attack-bow.glb",
+       "byteLength": 74824,
+       "sha256": "486b7f1492a98fb1dd21d771d099df992c24f5fb44bbb29e344195f7a238da41"
       }
      },
      "fits": {
       "walk": {
-       "k": 0.7361,
-       "A": 0.1655,
-       "speed": 1.330998
-      },
-      "idle": {
-       "k": 0.8218,
-       "A": 0.0888
-      },
-      "combat-idle": {
-       "k": 0.8218,
-       "A": 0.0895
-      },
-      "mage-idle": {
-       "k": 0.8218,
-       "A": 0.0592
+       "k": 1,
+       "A": 0,
+       "speed": 1.5303
       },
       "run": {
-       "k": 0.8218,
-       "A": 0.0773,
-       "speed": 2.035552
-      },
-      "attack-sword": {
-       "k": 0.8308,
-       "A": 0.0807
-      },
-      "attack-sword-2": {
-       "k": 0.8355,
-       "A": 0.0786
-      },
-      "attack-melee": {
-       "k": 0.8218,
-       "A": 0.0622
-      },
-      "attack-melee-2": {
-       "k": 0.8218,
-       "A": 0.0752
-      },
-      "attack-cast": {
-       "k": 0.8218,
-       "A": 0.0794
-      },
-      "attack-bow": {
-       "k": 0.8218,
-       "A": 0.0787
-      },
-      "hurt": {
-       "k": 0.8218,
-       "A": -0.028
-      },
-      "death": {
-       "k": 0.8218,
-       "A": -0.0228
-      },
-      "ghost-idle": {
-       "k": 0.8218,
-       "A": 0.0895
-      },
-      "ghost-drift": {
-       "k": 0.8218,
-       "A": 0.0895
+       "k": 1,
+       "A": 0,
+       "speed": 3.035
       }
      },
      "palette": [
-      "#cb7b53",
-      "#f6f8f5",
-      "#71311d",
-      "#333f4a",
-      "#a55c41",
-      "#122938",
-      "#482d1c",
-      "#b1cdd8",
-      "#1f0204",
-      "#2e1a13",
-      "#02024e",
-      "#e89e73",
-      "#5b4332",
-      "#967961",
-      "#bb9b85",
-      "#044904",
-      "#340202",
-      "#4f5f69",
-      "#100101",
-      "#02021e",
-      "#041723",
-      "#01010e",
-      "#087089",
-      "#f2bc98",
-      "#85a0ab",
-      "#811304",
-      "#697d88",
-      "#775c42",
-      "#91452b",
-      "#520b04",
+      "#59481e",
+      "#6c6b6e",
+      "#ad5b27",
+      "#0e0402",
+      "#883913",
+      "#403d20",
+      "#a25f4c",
+      "#5e8c8f",
+      "#446162",
+      "#16393e",
+      "#5e2e1f",
+      "#f0da85",
+      "#512617",
+      "#050c13",
+      "#90a5a6",
+      "#5b513c",
+      "#5a2a1b",
+      "#682008",
+      "#643223",
+      "#275256",
+      "#da906f",
+      "#0a2029",
+      "#1e0a05",
+      "#c0ced1",
+      "#673727",
+      "#c5912e",
+      "#2f0f09",
+      "#292319",
       "#000000",
-      "#fae1bc"
+      "#844b30",
+      "#43150c",
+      "#e1b937"
      ],
      "hitBody": [
       {
-       "joint": "mixamorig:Hips",
+       "joint": "pelvis",
        "centre": [
-        -0.0104,
-        0.0644,
-        0.0199
+        0.0022,
+        0.0151,
+        0.0055
        ],
        "rotation": [
-        0.6746,
-        -0.0108,
-        0.0274,
-        0.7376
+        0.0066,
+        0.5599,
+        -0.8275,
+        0.042
        ],
        "half": [
-        0.1719,
-        0.1204,
-        0.0648
+        0.2069,
+        0.1531,
+        0.1365
        ]
       },
       {
-       "joint": "mixamorig:Spine",
+       "joint": "spine_01",
        "centre": [
-        0.0009,
-        0.0649,
-        0.0417
+        0.0002,
+        0.1646,
+        0.0473
        ],
        "rotation": [
-        -0.7585,
-        0.0303,
-        0.0439,
-        0.6495
+        0.7054,
+        -0.0119,
+        0.0257,
+        0.7083
        ],
        "half": [
-        0.1042,
-        0.0806,
-        0.041
+        0.1801,
+        0.1118,
+        0.0327
        ]
       },
       {
-       "joint": "mixamorig:Spine1",
+       "joint": "spine_03",
        "centre": [
-        0.0015,
-        0.0556,
-        0.0379
+        0.0006,
+        0.0987,
+        0.0451
        ],
        "rotation": [
-        0.4884,
-        -0.5027,
-        0.542,
-        0.4637
+        -0.2903,
+        -0.3786,
+        -0.5679,
+        0.6707
        ],
        "half": [
-        0.1193,
-        0.1028,
-        0.0573
+        0.1755,
+        0.1277,
+        0.1415
        ]
       },
       {
-       "joint": "mixamorig:Head",
+       "joint": "clavicle_l",
+       "centre": [
+        -0.046,
+        0.1247,
+        -0.0322
+       ],
+       "rotation": [
+        0.2518,
+        0.7392,
+        -0.349,
+        0.5181
+       ],
+       "half": [
+        0.1178,
+        0.0906,
+        0.0722
+       ]
+      },
+      {
+       "joint": "upperarm_l",
+       "centre": [
+        0.0001,
+        0.1428,
+        0.0029
+       ],
+       "rotation": [
+        -0.3566,
+        0.326,
+        -0.6461,
+        0.5908
+       ],
+       "half": [
+        0.1109,
+        0.0479,
+        0.0424
+       ]
+      },
+      {
+       "joint": "lowerarm_l",
+       "centre": [
+        0.0127,
+        0.148,
+        0.006
+       ],
+       "rotation": [
+        0.4889,
+        0.4136,
+        0.4977,
+        0.585
+       ],
+       "half": [
+        0.0981,
+        0.0498,
+        0.0438
+       ]
+      },
+      {
+       "joint": "hand_l",
+       "centre": [
+        0.0387,
+        0.1045,
+        0.0363
+       ],
+       "rotation": [
+        0.4731,
+        -0.5995,
+        -0.5347,
+        0.3619
+       ],
+       "half": [
+        0.0872,
+        0.0483,
+        0.0349
+       ]
+      },
+      {
+       "joint": "clavicle_r",
+       "centre": [
+        0.0524,
+        0.1199,
+        -0.0317
+       ],
+       "rotation": [
+        -0.4862,
+        -0.4244,
+        -0.7339,
+        0.2119
+       ],
+       "half": [
+        0.1278,
+        0.0895,
+        0.0737
+       ]
+      },
+      {
+       "joint": "upperarm_r",
+       "centre": [
+        0.0035,
+        0.1488,
+        0.0093
+       ],
+       "rotation": [
+        0.4782,
+        -0.4318,
+        -0.5497,
+        0.5317
+       ],
+       "half": [
+        0.1012,
+        0.049,
+        0.0393
+       ]
+      },
+      {
+       "joint": "lowerarm_r",
+       "centre": [
+        -0.0089,
+        0.1453,
+        0.01
+       ],
+       "rotation": [
+        0.5469,
+        0.5819,
+        0.4576,
+        0.3911
+       ],
+       "half": [
+        0.1049,
+        0.0483,
+        0.0443
+       ]
+      },
+      {
+       "joint": "hand_r",
+       "centre": [
+        -0.0344,
+        0.1024,
+        0.0348
+       ],
+       "rotation": [
+        0.544,
+        -0.3378,
+        -0.5053,
+        0.5785
+       ],
+       "half": [
+        0.0895,
+        0.0494,
+        0.0362
+       ]
+      },
+      {
+       "joint": "head",
+       "centre": [
+        -0.0004,
+        0.1099,
+        -0.0316
+       ],
+       "rotation": [
+        -0.6608,
+        0.2176,
+        -0.6799,
+        0.2318
+       ],
+       "half": [
+        0.1549,
+        0.1344,
+        0.1177
+       ]
+      },
+      {
+       "joint": "thigh_l",
        "centre": [
         -0.0242,
-        0.1163,
-        0.0378
+        0.2071,
+        -0.0113
        ],
        "rotation": [
-        0.1536,
-        -0.2203,
-        0.7759,
-        0.5708
+        0.3046,
+        -0.0426,
+        -0.7773,
+        0.5488
        ],
        "half": [
-        0.1636,
-        0.1197,
-        0.1118
+        0.1766,
+        0.1191,
+        0.086
        ]
       },
       {
-       "joint": "mixamorig:LeftShoulder",
+       "joint": "calf_l",
        "centre": [
-        -0.0351,
-        0.0868,
-        -0.0105
+        0.0225,
+        0.1869,
+        0.0592
        ],
        "rotation": [
-        0.919,
-        0.0649,
-        -0.0327,
-        0.3874
+        0.5702,
+        -0.5732,
+        -0.3875,
+        0.4429
        ],
        "half": [
-        0.1357,
-        0.0913,
-        0.0559
+        0.182,
+        0.0762,
+        0.0694
        ]
       },
       {
-       "joint": "mixamorig:LeftArm",
+       "joint": "foot_l",
        "centre": [
-        -0.0087,
-        0.1158,
-        -0.0163
+        0.0148,
+        0.0277,
+        0.0409
        ],
        "rotation": [
-        0.5105,
-        -0.6558,
-        -0.2967,
-        0.4704
+        -0.2554,
+        0.0563,
+        0.6829,
+        0.6821
        ],
        "half": [
-        0.087,
-        0.0501,
-        0.0359
+        0.1092,
+        0.0477,
+        0.0434
        ]
       },
       {
-       "joint": "mixamorig:LeftForeArm",
+       "joint": "thigh_r",
        "centre": [
-        0.0082,
-        0.1742,
-        -0.0335
+        0.0191,
+        0.2172,
+        -0.0107
        ],
        "rotation": [
-        0.2144,
-        0.2314,
-        0.6371,
-        0.7033
+        -0.5488,
+        -0.7779,
+        0.0441,
+        0.303
        ],
        "half": [
-        0.0847,
-        0.0364,
-        0.031
+        0.1788,
+        0.1172,
+        0.0839
        ]
       },
       {
-       "joint": "mixamorig:LeftHand",
+       "joint": "calf_r",
        "centre": [
-        0.0106,
-        0.0765,
-        -0.0098
+        -0.022,
+        0.1943,
+        0.0588
        ],
        "rotation": [
-        0.2907,
-        0.1479,
-        0.3365,
-        0.8834
+        -0.6007,
+        0.6113,
+        -0.3951,
+        0.3307
        ],
        "half": [
-        0.0519,
-        0.0465,
-        0.0316
+        0.182,
+        0.076,
+        0.0688
        ]
       },
       {
-       "joint": "mixamorig:LeftUpLeg",
+       "joint": "foot_r",
        "centre": [
-        -0.0009,
-        0.089,
-        0.0037
+        -0.0142,
+        0.0259,
+        0.042
        ],
        "rotation": [
-        0.433,
-        -0.6948,
-        -0.4341,
-        0.3759
+        -0.687,
+        -0.6493,
+        0.3257,
+        0.0199
        ],
        "half": [
-        0.2226,
-        0.1096,
-        0.0943
+        0.1075,
+        0.0479,
+        0.0465
        ]
       },
       {
-       "joint": "mixamorig:LeftLeg",
+       "joint": "spine_04",
        "centre": [
-        -0.0177,
-        0.2181,
-        -0.0355
+        0.0095,
+        0.1264,
+        -0.0365
        ],
        "rotation": [
-        -0.5695,
-        -0.5517,
-        0.4197,
-        0.4418
-       ],
-       "half": [
-        0.1772,
-        0.0688,
-        0.0596
-       ]
-      },
-      {
-       "joint": "mixamorig:LeftFoot",
-       "centre": [
-        -0.0025,
-        0.0916,
-        -0.0462
-       ],
-       "rotation": [
-        0.5989,
-        0.1974,
-        0.6451,
-        0.4314
-       ],
-       "half": [
-        0.0973,
-        0.0556,
-        0.0428
-       ]
-      },
-      {
-       "joint": "mixamorig:RightShoulder",
-       "centre": [
-        0.0369,
-        0.0825,
-        -0.0088
-       ],
-       "rotation": [
-        0.0883,
-        0.8986,
-        -0.4298,
-        0.0022
+        -0.5099,
+        0.4803,
+        0.4809,
+        0.5273
        ],
        "half": [
         0.1345,
-        0.0873,
-        0.0567
-       ]
-      },
-      {
-       "joint": "mixamorig:RightArm",
-       "centre": [
-        0.0008,
-        0.1214,
-        -0.0169
-       ],
-       "rotation": [
-        -0.5868,
-        0.5647,
-        -0.401,
-        0.4194
-       ],
-       "half": [
-        0.0975,
-        0.0371,
-        0.0321
-       ]
-      },
-      {
-       "joint": "mixamorig:RightForeArm",
-       "centre": [
-        -0.0045,
-        0.1349,
-        -0.0296
-       ],
-       "rotation": [
-        0.387,
-        0.3976,
-        0.6264,
-        0.5475
-       ],
-       "half": [
-        0.0941,
-        0.0369,
-        0.0359
-       ]
-      },
-      {
-       "joint": "mixamorig:RightHand",
-       "centre": [
-        0.0337,
-        0.0548,
-        0.0006
-       ],
-       "rotation": [
-        0.2719,
-        0.0454,
-        0.0568,
-        0.9596
-       ],
-       "half": [
-        0.156,
-        0.0979,
-        0.0387
-       ]
-      },
-      {
-       "joint": "mixamorig:RightUpLeg",
-       "centre": [
-        0.0003,
-        0.094,
-        0.0131
-       ],
-       "rotation": [
-        0.5607,
-        -0.4327,
-        -0.3846,
-        0.592
-       ],
-       "half": [
-        0.2342,
-        0.111,
-        0.0936
-       ]
-      },
-      {
-       "joint": "mixamorig:RightLeg",
-       "centre": [
-        0.0015,
-        0.2128,
-        -0.0342
-       ],
-       "rotation": [
-        -0.3307,
-        -0.3662,
-        0.6162,
-        0.6138
-       ],
-       "half": [
-        0.1787,
-        0.0668,
-        0.0626
-       ]
-      },
-      {
-       "joint": "mixamorig:RightFoot",
-       "centre": [
-        -0.0152,
-        0.0906,
-        -0.0451
-       ],
-       "rotation": [
-        -0.2921,
-        0.6062,
-        -0.3521,
-        0.6505
-       ],
-       "half": [
-        0.0938,
-        0.06,
-        0.0423
+        0.0851,
+        0.0413
        ]
       }
      ]
