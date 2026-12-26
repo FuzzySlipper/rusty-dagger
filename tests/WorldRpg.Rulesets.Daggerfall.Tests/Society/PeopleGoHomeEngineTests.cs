@@ -43,15 +43,20 @@ public sealed class PeopleGoHomeEngineTests
     /// stood before the open door for 4 s and left for another one (#12842).
     /// </summary>
     [Theory]
-    [InlineData(1F)]
-    [InlineData(-1F)]
-    public void Someone_goes_in_at_a_door_with_no_floor_behind_it(float aside)
+    [InlineData(1, 2, 0, 1, 1F)]
+    [InlineData(1, 2, 0, 1, -1F)]
+    // Up on terraces, where the town has no walkers' grid of its own, and the one about the player has no cell in the opening.
+    [InlineData(3, 4, 0, 0, 1F)]
+    [InlineData(3, 4, 0, 0, -1F)]
+    [InlineData(2, 2, 0, 1, .7F)]
+    [InlineData(2, 2, 0, 1, -.7F)]
+    public void Someone_goes_in_at_a_door_with_no_floor_behind_it(byte blockX, byte blockY, byte building, int model, float aside)
     {
-        using Town town = new(new(1, 2, 0), model: 1, playerOutward: 5F);
+        using Town town = new(new(blockX, blockY, building), model, playerOutward: 5F);
         long resident = town.CallIn(aside, outward: 3F);
         town.StepUntil(() => town.Presence(resident) == DaggerfallNpcPresence.Hidden, seconds: 8, "They didn't get in.");
         (float outward, float off) = town.Of(resident);
-        Assert.InRange(outward, -.5F, .45F);
+        Assert.InRange(outward, -.5F, .55F);
         Assert.InRange(MathF.Abs(off), 0F, town.HalfWidth);
     }
 

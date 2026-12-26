@@ -85,6 +85,8 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
     internal const float DoorCrossingArrivalMeters = 0.5F;
     /// <summary>How near the middle of its opening someone goes in at a door with no floor behind it: a little more than a wanderer stops short of its goal.</summary>
     internal const float FloorlessArrivalMeters = 0.25F;
+    /// <summary>How much nearer the street they go in where the opening itself is no ground to the walkers' grid, in metres.</summary>
+    internal const float FloorlessNearerMeters = 0.25F;
     internal const float DoorCrossingRetrySeconds = 2.0F;
     internal const int MaxDoorCrossingRetries = 2;
     internal const float EmergeStepOutMeters = 2.4F;
@@ -125,8 +127,8 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
         internal WorldPoint GoalLocal { get; set; } = plan.ApproachLocal;
         internal WorldPoint DoorPlaneLocal { get; set; } = plan.DoorPlaneLocal;
         internal WorldPoint InsideDoorLocal { get; set; } = plan.InsideDoorLocal;
-        /// <summary>How near <see cref="InsideDoorLocal"/> they have gone in.</summary>
-        internal float InsideArrivalMeters { get; set; } = DoorCrossingArrivalMeters;
+        /// <summary>Whether the door has no floor behind it, so they go in at its opening.</summary>
+        internal bool Floorless { get; set; }
         internal Vector3 OutwardNormal { get; set; } = plan.OutwardNormal;
         internal DaggerfallSiteBuildingId? TargetBuilding { get; set; } = plan.TargetBuilding;
         internal bool HasDoorTarget { get; set; } = plan.HasDoorTarget;
@@ -140,7 +142,7 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
             GoalLocal = plan.ApproachLocal;
             DoorPlaneLocal = plan.DoorPlaneLocal;
             InsideDoorLocal = plan.InsideDoorLocal;
-            InsideArrivalMeters = DoorCrossingArrivalMeters;
+            Floorless = false;
             OutwardNormal = plan.OutwardNormal;
             TargetBuilding = plan.TargetBuilding;
             HasDoorTarget = plan.HasDoorTarget;
@@ -577,7 +579,7 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
                     bool crossedPlane = retireState.OutwardNormal.LengthSquared() > 1e-4f
                         && signedOutward <= -DoorCrossingThresholdMeters
                         && lateral.Length() <= DoorCrossingLateralMaxMeters;
-                    bool reachedInside = actor.Position.HorizontalDistanceTo(retireState.InsideDoorLocal) <= retireState.InsideArrivalMeters;
+                    bool reachedInside = actor.Position.HorizontalDistanceTo(retireState.InsideDoorLocal) <= (retireState.Floorless ? FloorlessArrivalMeters : DoorCrossingArrivalMeters);
                     if (crossedPlane || reachedInside || outOfRange)
                     {
                         _wentInFrom[actor.DurableId] = localToProfile(retireState.DoorPlaneLocal.ToVector() + (retireState.OutwardNormal * EmergeStepOutMeters));
@@ -602,6 +604,8 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
                         }
                         else
                         {
+                            if (retireState.Floorless && retireState.CrossingRetryCount == 1)
+                                retireState.InsideDoorLocal = WorldPoint.From(retireState.InsideDoorLocal.ToVector() + (retireState.OutwardNormal * FloorlessNearerMeters));
                             GoIn(actor, retireState);
                         }
                     }
@@ -617,7 +621,7 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
                     {
                         // Some houses are hollow right behind the door, and nobody finds a way onto nothing (#12842).
                         retireState.InsideDoorLocal = retireState.DoorPlaneLocal;
-                        retireState.InsideArrivalMeters = FloorlessArrivalMeters;
+                        retireState.Floorless = true;
                     }
                     retireState.GoalLocal = retireState.InsideDoorLocal;
                     GoIn(actor, retireState);
