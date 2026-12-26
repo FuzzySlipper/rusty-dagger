@@ -1,4 +1,6 @@
 using WorldRpg.Rulesets.Daggerfall.Content;
+using WorldRpg.Rulesets.Daggerfall.World;
+using WorldRpg.Tests.Support;
 using Xunit;
 
 namespace WorldRpg.Rulesets.Daggerfall.Tests;
@@ -44,5 +46,43 @@ public sealed class DaggerfallExteriorPopulationTests
         DaggerfallSiteRecord site = TestPayload.Definitions.Locations.Records.First(site => site.Id.Region == 31 && site.Exterior is { Blocks.Count: > 0 });
 
         Assert.Empty(DaggerfallExteriorPopulation.Create(TestPayload.Definitions, site, AllClear(site)));
+    }
+
+    [Fact]
+    public void Everyone_stands_on_one_of_the_clear_cells_they_were_given()
+    {
+        DaggerfallSiteRecord town = Town(17, "Daggerfall");
+        // Clear ground at the near edge of each block only, so that turning its rows round shows.
+        HashSet<(int X, int Z)> clear = [.. AllClear(town).Where(cell => cell.Z % 64 < 20)];
+
+        IReadOnlyList<DaggerfallPopulationPlacement> placed = DaggerfallExteriorPopulation.Create(TestPayload.Definitions, town, clear);
+
+        Assert.NotEmpty(placed);
+        Assert.All(placed, placement => Assert.Contains(((int)MathF.Floor(placement.Position.X / 1.6F), (int)MathF.Floor(-placement.Position.Z / 1.6F)), clear));
+    }
+
+    /// <summary>
+    /// One in ten townspeople once started inside a house or a wall, since the rows of each block's clear ground were turned
+    /// round (#12890). In Charing one of them stood in the front wall of the palace and never got out.
+    /// </summary>
+    [Fact]
+    public void Everyone_in_Charing_starts_on_ground_its_navigation_walks()
+    {
+        AssembledWorld world = new();
+        DaggerfallSiteProfile town = world.Profiles.Require(DaggerfallWorldProfileIds.Exterior(TestSessions.Charing));
+        HashSet<(int X, int Z)> walked = [];
+        using (DaggerfallDataRoot blocks = world.WorldBlocks.Open())
+            foreach (DaggerfallSiteSpatialPart part in town.Geometry.Spatial)
+            {
+                EngineBinaryContent.SpatialArtifact artifact = EngineBinaryContent.ReadSpatial(blocks.ReadBytes(part.Path[(DaggerfallWorldBlocks.Root.Length + 1)..]).Span);
+                foreach (EngineBinaryContent.SpatialCell cell in artifact.Cells.Where(cell => cell.Walkable))
+                    walked.Add(Cell((cell.Column + part.ColumnOffset + .5) * artifact.Config[0], (cell.Row + part.RowOffset + .5) * artifact.Config[0]));
+            }
+
+        Assert.NotEmpty(town.Population);
+        Assert.All(town.Population, placement => Assert.Contains(Cell(placement.Position.X, placement.Position.Z), walked));
+
+        // The town's map has a cell to every 1.6 m.
+        static (int X, int Z) Cell(double x, double z) => ((int)Math.Floor(x / 1.6), (int)Math.Floor(z / 1.6));
     }
 }

@@ -58,15 +58,8 @@ internal static class DaggerfallExteriorPopulation
             .OrderBy(cell => cell.X).ThenBy(cell => cell.Z).ToArray();
         int count = Math.Min(Math.Clamp(blocks.Count / 16, 1, 4) * 24, cells.Length);
         string slug = LocationSlug(location.Name);
-        WorldPoint Position((int X, int Z) cell)
-        {
-            var block = blocks[(cell.X / automapSide, cell.Z / automapSide)];
-            int sourceX = cell.X - block.X * automapSide;
-            int sourceY = automapSide - 1 - (cell.Z - block.Y * automapSide);
-            float x = block.X * blockSide + (sourceX * automapSide + automapSide / 2) * (cellSize / automapSide);
-            float z = block.Y * blockSide + (sourceY * automapSide + automapSide / 2) * (cellSize / automapSide);
-            return new WorldPoint(x, 0f, -z);
-        }
+        // Cells are counted across the whole town, rows from its near edge towards -Z, as its navigation counts them.
+        static WorldPoint Position((int X, int Z) cell) => new((cell.X + .5f) * cellSize, 0f, -(cell.Z + .5f) * cellSize);
         WorldPoint[] positions = new WorldPoint[count];
         for (int index = 0; index < count; index++)
             positions[index] = Position(cells[(int)((long)index * cells.Length / count)]);
