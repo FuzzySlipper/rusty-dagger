@@ -1,6 +1,6 @@
 """Read character stage records and the confirmed runtime exports they refer to."""
 
-from library import STAGE_MOUNT, asset_url, file_link, read_json
+from library import FINALS_MOUNT, STAGE_MOUNT, asset_url, file_link, read_json
 
 STAGES = {
     "00-brief": "Brief", "01-concept": "Concept", "02-guide": "Scaffold", "03-clip": "Animation",
@@ -69,3 +69,21 @@ def final_output(library, pipeline_id, game, ready):
     return {"pipeline": pipeline_id, "name": ready.get("runtime_body") or "Approved game representation",
             "path": path if url else ready["playable"], "url": url or playable, "playable": playable,
             "note": ready.get("patch_said")}
+
+
+def splat_bodies(library, pipelines):
+    """Every character with a body Studio's splat viewer plays, newest body first: the finished one, then its stages' bake.
+
+    A finished body stands with its character's stages, `npc-393` with the stages `393`, or by itself where it has none.
+    """
+    rows = {id: {"id": id, "name": row["name"], "stages": True,
+                 "bodies": [{"label": "Earlier bake", "manifest": row["final"]["playable"]}]}
+            for id, row in pipelines.items() if row["final"] and row["final"]["playable"]}
+    for manifest in sorted(library.splat_finals.glob("npc-*/*.bbsplat.json")) if library.splat_finals else ():
+        final = manifest.parent.name
+        url = asset_url(FINALS_MOUNT, manifest.relative_to(library.splat_finals).as_posix())
+        id = next((id for id in (final, final.removeprefix("npc-")) if id in pipelines), final)
+        row = rows.setdefault(id, {"id": id, "stages": id in pipelines, "bodies": [],
+                                   "name": pipelines[id]["name"] if id in pipelines else read_json(manifest, {}).get("name") or final})
+        row["bodies"].insert(0, {"label": "Finished body", "manifest": url})
+    return [rows[id] for id in sorted(rows)]

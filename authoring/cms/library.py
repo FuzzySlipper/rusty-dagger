@@ -13,6 +13,9 @@ DEFAULT_NPCS = REPO / "local/art/reference/npc"
 DEFAULT_MERGES = REPO / "src/Daggerfall.Source.Tool/ReferenceExports/NpcReferenceMerges.json"
 CHARACTERS_PATH = "local/art/generated/people/dagger-characters"
 STAGE_MOUNT = "/generated/people/dagger-characters/"
+# The finished card-and-mesh bodies splat-finals.py packs for the game, a folder npc-NNN each.
+SPLAT_FINALS = Path("/mnt/den-nas-backup/data/rusty-dagger/assets/splat-people-finals")
+FINALS_MOUNT = "/media/splat-finals/"
 ART_PACK_MOUNT = "/media/art-pack/"
 # The plugin module Studio loads (`uiModule` in asset-studio.json), built by the server from web/.
 PLUGIN_MOUNT = "/plugin/"
@@ -43,6 +46,7 @@ class Library:
     arena2_dir: Path | None = None
     atlas_dir: Path | None = None
     maps_dir: Path | None = None
+    splat_finals: Path | None = None
 
     @property
     def atlas_root(self):
@@ -147,6 +151,7 @@ class Library:
             "/media/scenery/": self.scenery,
             "/media/surfaces/": self.surfaces,
             STAGE_MOUNT: self.characters,
+            **({FINALS_MOUNT: self.splat_finals} if self.splat_finals else {}),
             "/media/turnarounds/": self.turnarounds,
             "/media/world-geometry/": (self.world_shared / "geometry", self.world_classic_shared / "geometry"),
             "/media/world-materials/": (

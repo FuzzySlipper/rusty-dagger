@@ -1,5 +1,6 @@
 import json
 from collections import Counter
+from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -92,6 +93,23 @@ class CatalogTests(TestCase):
 
     def ids(self, category):
         return [row["id"] for row in self.overview()[category]]
+
+    def test_a_finished_splat_body_comes_before_its_stages_bake_and_stands_alone_without_stages(self):
+        finals = self.root / "finals"
+        self.library = replace(self.library, splat_finals=finals)
+        self.write(self.library.characters / "393/character.json",
+                   {"id": "393", "name": "Farmhand", "stages": {"09-game": {"state": "approved"}}})
+        self.write(self.library.characters / "393/bake/character.json", {})
+        self.write(self.library.characters / "ready.json", {"ready": [{"id": "393", "playable": "393/bake/character.json"}]})
+        self.write(finals / "npc-393/draped.bbsplat.json", {"name": "393 draped"})
+        self.write(finals / "npc-140/idle.bbsplat.json", {"name": "Bartender"})
+        self.assertEqual(self.overview()["splats"], [
+            {"id": "393", "name": "Farmhand", "stages": True, "bodies": [
+                {"label": "Finished body", "manifest": "/media/splat-finals/npc-393/draped.bbsplat.json"},
+                {"label": "Earlier bake", "manifest": "/generated/people/dagger-characters/393/bake/character.json"}]},
+            {"id": "npc-140", "name": "Bartender", "stages": False, "bodies": [
+                {"label": "Finished body", "manifest": "/media/splat-finals/npc-140/idle.bbsplat.json"}]}])
+        self.assertEqual(self.library.mounts["/media/splat-finals/"], finals)
 
     def test_every_listed_record_sits_in_the_category_its_id_names_once(self):
         overview = self.overview()

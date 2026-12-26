@@ -54,7 +54,9 @@ the files it draws there, and Studio's asset view shows this plugin's inspector 
 with the classic picture swiped against a refreshed one. Flora records set the sprite beside the mesh render, using the
 viewer elements the Studio page defines (`<as-image-compare>`, `<as-splat-viewer>`). The plugin gives Studio's mesh
 viewer its `.rstatmsh` loader ([studioMeshLoader.ts](web/src/viewer/studioMeshLoader.ts)), which textures each slot as the
-game does with refreshed art on. The splat pipelines, Patch's review
+game does with refreshed art on. **Splat characters** (`/splats`) plays every
+character's newest body: the finished ones from the finals store on the NAS (`--splat-finals`), else the character stages'
+bake. The splat pipelines, Patch's review
 batches and the feed are Studio's own tabs for the project.
 
 Ratings, marks and notes are Studio's: rate, mark and annotate an asset in Studio's catalog. A character's stages, their
