@@ -160,9 +160,8 @@ playback.
   classes covering the change and the Architecture tests. Whole suites and the
   full verify go to the build workers, sent and not waited for
   (`scripts/route.py ruleset|import-suite|verify --notify ADDRESS --task N`;
-  README, Verify), never to den-agents while a worker can take them; `worlds`
-  gets a full run by hand at milestones, and what a run finds becomes a fix or a
-  follow-up task.
+  README, Verify), never to den-agents while a worker can take them; `main` gets
+  its own full run, and what a run finds becomes a fix or a follow-up task.
   Imports run on a worker through `scripts/route.py data` (README, Game data).
   Window runs, UI tests and screenshots use at least 1920x1080, which is the
   minimum supported window.
@@ -183,8 +182,7 @@ playback.
 - **Code** should be clear and small: match surrounding style, name things for
   what they mean, and leave no dead branches, parallel paths or speculative
   abstraction.
-- **Git.** `main` is frozen at the tag `before-worlds` until Patch lifts the
-  freeze. Commit and push each turn's or task's work to the branch `worlds`,
-  never to `main`. Finished splat characters wait, and land on `main` when the
-  freeze lifts. This is a solo repository. Keep commits scoped and leave
-  unrelated dirty files alone.
+- **Git.** Commit and push each turn's or task's work directly to `main`. A big
+  switch, such as handing a mechanism to Rusty Worlds, gets a short branch, lands
+  on `main` when the game plays with it, and its branch is then deleted. This is
+  a solo repository. Keep commits scoped and leave unrelated dirty files alone.

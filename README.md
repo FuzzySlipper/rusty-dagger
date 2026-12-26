@@ -397,9 +397,6 @@ It exits 1 and says OVERDUE when a commit has gone three hours on `main` without
 a recorded round; the journal says why
 (`journalctl --user -u rusty-dagger-main-check.service`).
 
-While `main` is frozen (AGENTS.md, Git) the timer is disabled. When the freeze
-lifts: `systemctl --user enable --now rusty-dagger-main-check.timer`.
-
 A plain `dotnet build` does not stage the product. To stage only:
 
 ```bash
