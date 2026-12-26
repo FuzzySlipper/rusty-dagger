@@ -1,3 +1,5 @@
+using System.Numerics;
+using Rusty.Engine;
 using System.Text;
 using System.Text.Json.Nodes;
 using Rusty.Engine.Entities;
@@ -113,6 +115,43 @@ public sealed class QuestNpcAdmissionTests
         Assert.Single(inactive.State.Npcs.All, value => value.Kind == DaggerfallNpcKind.Questor);
         Assert.Single(inactive.State.Quests.Capture().Instances.Single().Placements);
         Assert.NotNull(inactive.State.Quests.Capture().Instances.Single().Placements.Single().Applied);
+    }
+
+    [Fact]
+    public void A_quest_person_faces_the_open_room_turns_to_the_player_who_uses_them_and_back_and_is_left_alone_once_they_fight()
+    {
+        using var fixture = new SanguineRoseSessionTests.Fixture(definitions: Definitions());
+        var session = fixture.Session;
+        // Walls a metre off all round but for open floor to the east.
+        fixture.Spatial.FloorHit = request => MathF.Abs(request.Direction.Y) > .1F || request.Direction.X > .99F ? default
+            : new SpatialHit(true, SpatialHitKind.StaticMesh, 0, 0, 0, 0, 0, 0, default, request.Origin + request.Direction, -request.Direction, 1d, 0d, 0d, false, true);
+        var started = session.State.Quests.Start(new("npc", "npc.txt", "npc", DaggerfallQuestLifecycle.Active, null, [], []));
+        fixture.Update();
+        fixture.Update();
+        Assert.True(session.State.Quests.TryGet(started.InstanceId, out var admitted));
+        long id = admitted!.Resources.Single().Binding.ActorIds.Single();
+        Assert.Equal(DaggerfallNpcKind.Questor, session.State.Npcs.Require(id).Kind);
+        ActorState questor = session.State.Actors.Get(id);
+        Assert.Equal(MathF.PI / 2F, questor.HeadingYawRadians, 1e-3F);
+
+        // The player, a metre and a half to the north, uses them: the conversation holds the world and they face the player.
+        session.State.PlayerControl.MoveTo(questor.Position.ToVector() - (Vector3.UnitZ * 1.5F));
+        fixture.Spatial.FloorHit = _ => default;
+        Assert.True(session.Activation.Activate(new(default, default, Quaternion.Identity, Vector3.UnitZ, -Vector3.UnitX, Vector3.UnitY), out string? refusal)?.Applied, refusal);
+        Assert.Equal(id, session.Dialogue.CurrentNpc()?.DurableId);
+        Assert.Equal(0F, questor.HeadingYawRadians, 1e-3F);
+
+        session.Dialogue.Close();
+        fixture.Update();
+        Assert.Equal(0F, questor.HeadingYawRadians, 1e-3F);
+        for (int step = 0; step < 240; step++) fixture.Update();
+        Assert.Equal(MathF.PI / 2F, questor.HeadingYawRadians, 1e-3F);
+
+        // One who fights, as a companion at the player's side does, turns by their own movement.
+        questor.Actor.Get<ActorHarmPolicy>().Set(ActorHarmPolicyKind.Combatant);
+        questor.ApplyPose(new ActorPose(questor.Position, 2F));
+        session.FaceSpeaker(id);
+        Assert.Equal(2F, questor.HeadingYawRadians, 1e-3F);
     }
 
     [Fact]

@@ -439,21 +439,30 @@ internal sealed partial class DaggerfallSession
         _itemCastTriggers.AdvanceRounds(minutes, synthetic: !ordinaryPlay && !resting, resting: resting, roundBefore: roundBefore);   // Magic
     }
 
-    /// <summary>
-    /// The stationed people in the scene: the site's fixed people, its cast individuals among them, present in the world. Those
-    /// asleep, or up and facing an intruder, are the night routine's to turn.
-    /// </summary>
+    /// <summary>The stationed people in the scene, present in the world.</summary>
     private IEnumerable<ActorState> StationedActors()
     {
         foreach (DaggerfallNpc npc in State.Npcs.All)
-            if (npc.Kind == DaggerfallNpcKind.Static && npc.Presence == DaggerfallNpcPresence.Active && State.Actors.TryGet(npc.DurableId, out ActorState actor)
-                && !(actor.Actor.TryGet<ActorOverlayComponent>(out ActorOverlayComponent? overlay) && (overlay.IsSleeping || overlay.AwakenedByIntruder)))
-                yield return actor;
+            if (Stationed(npc, out ActorState actor)) yield return actor;
     }
 
-    private void FaceSpeaker(long id)
+    /// <summary>
+    /// Whether a person stands at a place of their own, so that their facing is the notice's: a site's fixed person, a cast
+    /// individual or a quest's. Not a walking townsperson; not one who fights, a companion at the player's side among them; not a
+    /// spectre that drifts; and not one asleep or up and facing an intruder, whom the night routine turns.
+    /// </summary>
+    private bool Stationed(DaggerfallNpc npc, out ActorState actor) =>
+        State.Actors.TryGet(npc.DurableId, out actor!)
+        && npc.Kind is DaggerfallNpcKind.Static or DaggerfallNpcKind.Questor && npc.Presence == DaggerfallNpcPresence.Active
+        && !(actor.Actor.TryGet<ActorHarmPolicy>(out ActorHarmPolicy? harm) && harm.IsCombatant)
+        && !_enemyBehavior.Drifts(npc.DurableId)
+        && !(actor.Actor.TryGet<ActorOverlayComponent>(out ActorOverlayComponent? overlay) && (overlay.IsSleeping || overlay.AwakenedByIntruder));
+
+    /// <summary>Turns a stationed person to the player who has just spoken to them.</summary>
+    internal void FaceSpeaker(long id)
     {
-        if (State.PlayerControl.Position is { } player && State.Actors.TryGet(id, out ActorState actor)) _notice.SpokenTo(actor, player.ToVector());
+        if (State.PlayerControl.Position is { } player && State.Npcs.TryGet(id, out DaggerfallNpc? npc) && Stationed(npc, out ActorState actor))
+            _notice.SpokenTo(actor, player.ToVector());
     }
 
     /// <summary>

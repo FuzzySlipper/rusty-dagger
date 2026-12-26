@@ -237,6 +237,9 @@ internal sealed class DaggerfallEnemyBehaviorModule
     /// <summary>How an actor moves, which is how a blow throws it.</summary>
     internal ActorNavigationMode NavigationMode(long actorId) => _movementPolicy(actorId).NavigationMode;
 
+    /// <summary>Whether the actor is a protected spectre, which drifts about instead of standing.</summary>
+    internal bool Drifts(long actorId) => _drift?.Drifts(actorId) == true;
+
     internal bool IsPacified(long actorId) => _actors.TryGet(actorId, out ActorState actor) && !Overrides.IsHostile(actorId)
         && (Senses(actor).Pacified || _questRestrained(actorId));
 
@@ -417,7 +420,7 @@ internal sealed class DaggerfallEnemyBehaviorModule
                 _lastDecisions.Remove(actor.DurableId);
                 _lastSources.Remove(actor.DurableId);
                 // A protected spectre drifts about instead, unless something holds it still.
-                if (_drift?.Drifts(actor.DurableId) == true && !Overrides.Frozen && !_controlRestrictions(actor.DurableId).Movement
+                if (_drift is not null && Drifts(actor.DurableId) && !Overrides.Frozen && !_controlRestrictions(actor.DurableId).Movement
                     && _reactions?.Holds(actor.DurableId) != true)
                     _drift.Step(actor, _movementPolicy(actor.DurableId).NavigationMode, generation, simulationStep, deltaSeconds);
                 continue;

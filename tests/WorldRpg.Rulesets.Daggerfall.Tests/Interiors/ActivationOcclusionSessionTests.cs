@@ -136,11 +136,11 @@ public sealed class ActivationOcclusionSessionTests
         Assert.NotNull(behindTarget);
         Assert.Equal(checked((ulong)behindNpcId), behindTarget!.Value.QueryIdentity);
 
-        // Used, she turns to the player at once, before any step runs: the conversation holds the world (#12803).
+        // Used, she answers without being turned: a walking townsperson's heading is their walk's (#12803).
         ActorState behind = session.State.Actors.Get(behindNpcId);
         behind.ApplyPose(new ActorPose(behind.Position, 1f));
         Assert.True(session.Activation.Activate(turnAround, out _)!.Applied);
-        Assert.True(Vector3.Dot(ActorHeading.Forward(behind.HeadingYawRadians), forward) > .999f, $"She faces {behind.HeadingYawRadians}.");
+        Assert.Equal(1f, behind.HeadingYawRadians);
         session.Dialogue.Close();
 
         // Return Theodore directly behind the centaur and defeat the centaur -> his standing body no longer blocks talking.
