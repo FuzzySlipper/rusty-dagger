@@ -269,6 +269,7 @@ public sealed class DaggerfallExteriorTerrainAppearanceTests
         public TextureResourceInfo ReadTextureInfo(RenderResource resource) => throw new NotSupportedException();
         public void PublishChanges(AppearanceChangesRequest request) => throw new NotSupportedException();
         public void PublishOverlaySet(OverlaySetRequest request) => throw new NotSupportedException("This test double does not publish overlays.");
+        public void ShowOverlaySet(OverlaySetShowRequest request) => throw new NotSupportedException("This test double shows no overlays.");
         public ResourcePreparationReadout ReadResourcePreparation() => default;
         public RenderResourceInfo OpenResourceFromContent(RenderResourceContentRequest request)
         {

@@ -61,6 +61,21 @@ public sealed class ActionDrivenTimeSessionTests
     }
 
     [Fact]
+    public void Falling_keeps_time_running_and_hanging_wedged_between_steep_faces_does_not()
+    {
+        using Fixture f = new();
+        f.Step();
+        f.ActionDriven(true);
+        CharacterMotion falling = f.Session.State.PlayerControl.Motion with { Grounded = false };
+        f.Session.State.PlayerControl.Motion = falling;
+        f.Observe();
+        Assert.False(f.Session.PlayerTimeHeld);
+        f.Session.State.PlayerControl.Motion = falling with { Wedged = true };
+        f.Observe();
+        Assert.True(f.Session.PlayerTimeHeld);
+    }
+
+    [Fact]
     public void Movement_and_attack_wake_time_and_stop_after_release_or_action_completion()
     {
         using Fixture f = new();

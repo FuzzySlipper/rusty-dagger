@@ -58,7 +58,7 @@ public sealed class ActorReactions(ActorMotor motor)
     }
 
     private static bool Airborne(ActorState actor, Reaction reaction) => reaction.Falls && !reaction.Wedged
-        && !actor.Actor.Store.Get(actor.Actor.Entity, EngineComponentTypes.CharacterMotion).Grounded;
+        && actor.Actor.Store.Get(actor.Actor.Entity, EngineComponentTypes.CharacterMotion) is { Grounded: false, Wedged: false };
 
     private void Carry(ActorState actor, Reaction reaction, float seconds, Action<ActorThrowLanding> landed)
     {

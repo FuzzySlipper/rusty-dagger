@@ -1576,7 +1576,8 @@ internal sealed partial class DaggerfallSession
         CharacterMotion motion = State.PlayerControl.Motion;
         // Slowfall uses Engine vertical drive too, but it is still passive descent. Only
         // the ruleset's actual hover/support modes let an idle airborne player hold time.
-        bool falling = !motion.Grounded && !State.Effects.GrantsLevitation(DaggerfallActorIdentity.PlayerEntityId)
+        // Whoever is wedged between steep faces hangs there until they jump, so waiting is up to them.
+        bool falling = motion is { Grounded: false, Wedged: false } && !State.Effects.GrantsLevitation(DaggerfallActorIdentity.PlayerEntityId)
             && !State.Swimming.IsSwimming && !_climbing.IsAttached;
         // Ignore numerical controller residue smaller than a centimetre per second.
         bool movement = _input.ObservedPlanarIntent != Vector2.Zero || _locomotion.HasPendingJump

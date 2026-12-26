@@ -10,6 +10,7 @@ internal sealed class AppearanceFake(List<string> releases) : IGraphicsService
     /// <summary>The joints objects were bound to, in order.</summary>
     internal List<MeshJointAttachment> Attachments { get; } = [];
     public void PublishOverlaySet(OverlaySetRequest request) => OverlaySets.Add(request);
+    public void ShowOverlaySet(OverlaySetShowRequest request) { }
     /// <summary>Every overlay set published, in order; an empty one removes its set.</summary>
     internal List<OverlaySetRequest> OverlaySets { get; } = [];
     internal List<TerrainLayerMaterialRequest> TerrainLayerMaterialRequests { get; } = [];

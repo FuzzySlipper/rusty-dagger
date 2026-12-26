@@ -126,7 +126,7 @@ internal sealed class DaggerfallPlaytestState(Func<ProductMode> mode, ActorsStat
             { available = false; reason = refusal.ToString(); }
         }
         if (moving && available && !encumbrance.Read().CanMove) { available = false; reason = "encumbered"; }
-        if (id == "jump" && available && !player.Motion.Grounded) { available = false; reason = "not-grounded"; }
+        if (id == "jump" && available && player.Motion is { Grounded: false, Wedged: false }) { available = false; reason = "not-grounded"; }
         return new(id, key, duration, moving, available, reason, equipment);
     }
 

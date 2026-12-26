@@ -125,7 +125,7 @@ internal sealed class DaggerfallLocomotionPolicy
             _jumpInFlight = true;
             recordSkillUse(new DaggerfallSkillUse(DaggerfallMechanicsIds.Jumping.Value, DaggerfallSkillUseReason.Jumping, DaggerfallSkillUseOutcome.Accepted));
         }
-        if (accepted.Motion.Grounded) _jumpInFlight = false;
+        if (accepted.Motion.Grounded || accepted.Motion.Wedged) _jumpInFlight = false; // Either can be jumped from.
         return !before.Grounded && accepted.Motion.Grounded && before.PeakY > accepted.Transform.Translation.Y
             ? new DaggerfallLanding(before.PeakY - accepted.Transform.Translation.Y)
             : null;

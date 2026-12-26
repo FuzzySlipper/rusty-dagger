@@ -240,10 +240,11 @@ public sealed class ActorNavigationAndCameraTests
         Assert.Equal(WanderState.Blocked, blocked.Current);
         Assert.Equal(beforeBlocked, actor.Pose);
 
+        int asked = spatial.Requests.Count;
         actor.Wander.MarkUnloaded();
         WanderEvidence unloaded = wander.Update(actor, actor.Wander, policy, 4, .1f);
         Assert.Equal(WanderState.Unloaded, unloaded.Current);
-        Assert.Equal(3, spatial.Requests.Count);
+        Assert.Equal(asked, spatial.Requests.Count); // Nobody searches for one who isn't there.
     }
 
     [Fact]
@@ -632,6 +633,23 @@ public sealed class ActorNavigationAndCameraTests
         Assert.False(reactions.Holds(42));
     }
 
+    [Fact]
+    public void A_thrown_actor_that_ends_wedged_between_steep_faces_is_released()
+    {
+        using SpatialSession session = new(new SpatialSessionHandle(12), () => { });
+        (ActorReactions reactions, SpatialDouble spatial, ActorsState actors) = Thrown(session);
+        using ActorsState disposable = actors;
+        spatial.CharacterGrounded = false;
+
+        reactions.Begin(42, new Vector3(1f, 0f, 0f), .1d, 100f, ActorNavigationMode.Ground);
+        reactions.Step(actors, .1f, _ => { });
+        Assert.True(reactions.Holds(42)); // Still falling.
+        spatial.CharacterWedged = true;
+        reactions.Step(actors, .1f, _ => { });
+
+        Assert.False(reactions.Holds(42));
+    }
+
     private static (ActorReactions, SpatialDouble, ActorsState) Thrown(SpatialSession session)
     {
         SpatialDouble spatial = SpatialDouble.Create();
@@ -680,6 +698,7 @@ public sealed class ActorNavigationAndCameraTests
         internal Vector3 CharacterDisplacement { get; set; } = Vector3.UnitX;
         internal CharacterBlockFlags CharacterBlocks { get; set; } = CharacterBlockFlags.None;
         internal bool? CharacterGrounded { get; set; }
+        internal bool CharacterWedged { get; set; }
         internal bool Unresolved { get; set; }
         /// <summary>The trigger rows the Engine would hold from the product's last trigger reconcile.</summary>
         internal List<SpatialEntityCollider> TriggerRows { get; } = [];
@@ -723,6 +742,7 @@ public sealed class ActorNavigationAndCameraTests
                 {
                     LastCommandSequence = request.Command.Sequence,
                     Grounded = CharacterGrounded ?? request.Motion.Grounded,
+                    Wedged = CharacterWedged,
                 };
                 return default(CharacterStepReceipt) with
                 {

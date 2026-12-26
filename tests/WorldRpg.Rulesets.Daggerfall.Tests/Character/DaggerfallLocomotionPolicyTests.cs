@@ -197,6 +197,27 @@ public sealed class DaggerfallLocomotionPolicyTests
     }
 
     [Fact]
+    public void A_jump_that_ends_wedged_between_steep_faces_leaves_the_next_one_from_there_to_be_charged_too()
+    {
+        StatsComponent stats = Stats(speed: 50, running: 40, fatigue: 100);
+        DaggerfallLocomotionPolicy policy = new(DaggerfallLocomotionTuning.Classic);
+        DaggerfallLocomotionStep jump = Step(policy, [Key(KeyboardControl.Space, InputEdge.Pressed)], stats, canMove: true);
+        CharacterMotion wedged = default(CharacterMotion) with { Wedged = true };
+        CharacterStepReceipt airborne = default(CharacterStepReceipt) with
+        {
+            Displacement = new Vector3(0f, .1f, 0f),
+            Motion = default(CharacterMotion) with { ControlledVelocity = new Vector3(0f, 4f, 0f) },
+        };
+        List<DaggerfallSkillUse> uses = [];
+        policy.CompleteStep(jump, default, airborne, 1d, stats, uses.Add);
+        Assert.Null(policy.CompleteStep(default, airborne.Motion, default(CharacterStepReceipt) with { Motion = wedged }, 1d, stats, uses.Add));
+        policy.CompleteStep(jump, wedged, airborne, 1d, stats, uses.Add);
+
+        Assert.Equal(78d, stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Fatigue.Value)).Current);
+        Assert.Equal(2, uses.Count);
+    }
+
+    [Fact]
     public void A_gallop_tires_the_rider_as_a_run_does_and_trains_no_skill()
     {
         StatsComponent stats = Stats(speed: 50, running: 40, fatigue: 100);
