@@ -181,7 +181,7 @@ public sealed class WorldBlockNormalizer
 
         HashSet<(int X, int Z)> clear = [.. content.ClearOutdoorCells];
         (NormalizedBounds? blockBounds, DaggerfallWorldBlockSpatial? spatial, GeneratedSpatialArtifact? artifact) =
-            Spatial(key, geometry, cell => RmbBlockContent.IsClearOutdoorGroundCell(cell, navigation.CellSize, clear));
+            Spatial(key, geometry, cells => OutdoorGround(cells, clear, gates));
         DaggerfallWorldBlock block = new(key, DaggerfallWorldBlockKind.RmbExterior, content.SourceKey, Ordinal(content.SourceKey), null, blockBounds, spatial, models)
         {
             Variant = content.Variant,
@@ -445,13 +445,24 @@ public sealed class WorldBlockNormalizer
         return Convert.ToBase64String(bits);
     }
 
+    /// <summary>The derived cells people walk outdoors: the block's clear automap cells, and the ways through its gates.</summary>
+    private IEnumerable<NormalizedNavigationCell> OutdoorGround(IReadOnlyList<NormalizedNavigationCell> cells, IReadOnlySet<(int X, int Z)> clear,
+        IReadOnlyList<DaggerfallWorldBlockGate> gates)
+    {
+        NormalizedNavigationCell[] plane = [.. cells.Where(RmbBlockContent.IsOutdoorGroundPlane)];
+        HashSet<(int Column, int Row)> ground = [.. plane.Select(cell => (cell.Column, cell.Row))];
+        HashSet<(int Column, int Row)> walked = [.. ground.Where(cell => RmbBlockContent.IsClearOutdoorCell(cell.Column, cell.Row, navigation.CellSize, clear))];
+        RmbGateway.Open(gates, ground, walked, navigation);
+        return plane.Where(cell => walked.Contains((cell.Column, cell.Row)));
+    }
+
     /// <summary>
     /// The block's bounds and its collision/navigation artifact, derived from its static geometry with the
-    /// navigation config; an exterior admits only its clear outdoor ground. A block with no static
+    /// navigation config; an exterior admits only its clear outdoor ground and the ways through its gates. A block with no static
     /// geometry has no artifact.
     /// </summary>
     private (NormalizedBounds?, DaggerfallWorldBlockSpatial?, GeneratedSpatialArtifact?) Spatial(
-        string key, BlockGeometry geometry, Func<NormalizedNavigationCell, bool>? admitted)
+        string key, BlockGeometry geometry, Func<IReadOnlyList<NormalizedNavigationCell>, IEnumerable<NormalizedNavigationCell>>? admitted)
     {
         if (geometry.All.Count == 0) return (null, null, null);
         NormalizedBounds bounds = MeshGeometry.Bounds(geometry.All);
@@ -460,7 +471,7 @@ public sealed class WorldBlockNormalizer
         string staticMeshArtifactId = $"artifact/{Root}/{key}";
         NormalizedMesh[] staticMeshes = [geometry.Static.ToMesh($"mesh/{Root}/{key}/collision", staticMeshArtifactId)];
         NormalizedNavigationSurface surface = OfflineNavigationDeriver.Derive($"navigation/{Root}/{key}", artifactId, staticMeshes, navigation);
-        if (admitted is not null) surface = surface with { Cells = [.. surface.Cells.Where(admitted)] };
+        if (admitted is not null) surface = surface with { Cells = [.. admitted(surface.Cells)] };
         string relativePath = $"{key}{SpatialArtifactBinary.Extension}";
         GeneratedSpatialArtifact artifact = new(artifactId, relativePath,
             CollisionNavigationArtifact.Serialize(staticMeshArtifactId, bounds, staticMeshes, surface), []);

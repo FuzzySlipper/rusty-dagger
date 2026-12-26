@@ -471,16 +471,20 @@ internal sealed class RmbBlockContent
     }
 
     /// <summary>
-    /// Whether a derived navigation cell is clear outdoor ground. CityNavigation has one automap value per 64
-    /// raw-unit (1.6m) square; the derived cell centre is sampled against that exact source grid after the
-    /// normalized right-handed Z flip. The exterior profile admits the original ground plane only: roofs and
-    /// interior floors are collision geometry, not outdoor walkable ground.
+    /// Whether a derived navigation cell lies on the original ground plane. The exterior profile admits no other: roofs
+    /// and interior floors are collision geometry, not outdoor walkable ground.
     /// </summary>
-    public static bool IsClearOutdoorGroundCell(NormalizedNavigationCell cell, float cellSize, IReadOnlySet<(int X, int Z)> clearCells)
+    public static bool IsOutdoorGroundPlane(NormalizedNavigationCell cell) => MathF.Abs(cell.SupportHeight) <= 0.0001F;
+
+    /// <summary>
+    /// Whether a derived navigation cell's automap value is clear. CityNavigation has one automap value per 64
+    /// raw-unit (1.6m) square; the derived cell centre is sampled against that exact source grid after the
+    /// normalized right-handed Z flip.
+    /// </summary>
+    public static bool IsClearOutdoorCell(int column, int row, float cellSize, IReadOnlySet<(int X, int Z)> clearCells)
     {
-        if (MathF.Abs(cell.SupportHeight) > 0.0001F) return false;
-        int x = checked((int)MathF.Floor(((cell.Column + 0.5F) * cellSize) / AutomapCellMetres));
-        int z = checked((int)MathF.Floor((-((cell.Row + 0.5F) * cellSize)) / AutomapCellMetres));
+        int x = checked((int)MathF.Floor(((column + 0.5F) * cellSize) / AutomapCellMetres));
+        int z = checked((int)MathF.Floor((-((row + 0.5F) * cellSize)) / AutomapCellMetres));
         return clearCells.Contains((x, z));
     }
 

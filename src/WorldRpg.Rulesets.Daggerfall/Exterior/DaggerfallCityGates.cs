@@ -9,7 +9,9 @@ namespace WorldRpg.Rulesets.Daggerfall.World;
 /// <summary>
 /// A profile's city gates as Engine entities whose triangle collision is the current state's, published through
 /// the profile's SpatialSession. Both states' collision assets stay resident; a state change swaps which one the
-/// gate's instance places. The gates' state follows the session calendar and is not saved.
+/// gate's instance places. The town's own navigation grid has the ways through its gates as they stand open, so shut
+/// gates close them there too; the grids derived from collision follow it by themselves. The gates' state follows the
+/// session calendar and is not saved.
 /// </summary>
 internal sealed class DaggerfallCityGates : IDisposable
 {
@@ -25,6 +27,7 @@ internal sealed class DaggerfallCityGates : IDisposable
     private readonly EntityStore _store;
     private readonly ISpatialService _spatial;
     private readonly SpatialSession _session;
+    private readonly ulong _navigationGrid;
     private readonly string _profileId;
     private readonly Gate[] _gates;
     private readonly StaticMeshAsset[] _assets;
@@ -34,13 +37,14 @@ internal sealed class DaggerfallCityGates : IDisposable
     private bool _suspended;
     private bool _disposed;
 
-    internal DaggerfallCityGates(EntityDirectory entities, ISpatialService spatial, SpatialSession session, string profileId,
+    internal DaggerfallCityGates(EntityDirectory entities, ISpatialService spatial, SpatialSession session, ulong navigationGrid, string profileId,
         IEnumerable<DaggerfallCityGateDefinition> gates, bool open)
     {
         _entities = entities ?? throw new ArgumentNullException(nameof(entities));
         _store = entities.Store;
         _spatial = spatial ?? throw new ArgumentNullException(nameof(spatial));
         _session = session ?? throw new ArgumentNullException(nameof(session));
+        _navigationGrid = navigationGrid;
         ArgumentException.ThrowIfNullOrWhiteSpace(profileId);
         _profileId = profileId;
         Open = open;
@@ -85,6 +89,7 @@ internal sealed class DaggerfallCityGates : IDisposable
         if (_suspended || _gates.Length == 0) return;
         Apply(_assets, _vertices, _triangles, [.. _gates.Select(Instance)], [], []);
         _resident = true;
+        CloseWays();
     }
 
     /// <summary>Opens or closes every gate; a change swaps the collision each gate places.</summary>
@@ -97,6 +102,7 @@ internal sealed class DaggerfallCityGates : IDisposable
         foreach (Gate gate in _gates) SetCollider(gate);
         if (!_resident) return;
         Apply([], [], [], [.. _gates.Select(Instance)], [], removed);
+        CloseWays();
     }
 
     internal void Rebase(Vector3 delta)
@@ -108,7 +114,9 @@ internal sealed class DaggerfallCityGates : IDisposable
             if (gate.Entity.Value != 0) _store.Set(gate.Entity, EngineComponentTypes.Transform, gate.Pose);
         }
 
-        if (_resident) Apply([], [], [], [.. _gates.Select(Instance)], [], []);
+        if (!_resident) return;
+        Apply([], [], [], [.. _gates.Select(Instance)], [], []);
+        CloseWays();
     }
 
     /// <summary>The current gates' triangle instances, bound to their entities, for the one admitted character step.</summary>
@@ -161,6 +169,24 @@ internal sealed class DaggerfallCityGates : IDisposable
         ulong[] removedAssets, ulong[] removedInstances) =>
         _ = _spatial.ApplyCollisionResidency(new CollisionResidencyRequest(_session, assets, vertices, triangles, upserts, removedAssets, removedInstances));
 
+    /// <summary>Closes the ways through the gates on the town's grid while they are shut, and opens them otherwise.</summary>
+    private void CloseWays()
+    {
+        NavigationArea[] shut = Open ? [] : [.. _gates.Where(gate => gate.ShutLeaves is not null).Select(Leaves)];
+        _spatial.SetNavigationAreas(new NavigationAreasRequest(_session, shut, Open ? Ways() : default, _navigationGrid));
+    }
+
+    private ulong[] Ways() => [.. _gates.Where(gate => gate.ShutLeaves is not null).Select(gate => Id(InstancePrefix, gate.Definition.Id, open: false))];
+
+    /// <summary>The box a gate's shut leaves fill: upright, and turned about its own middle as the gate is.</summary>
+    private NavigationArea Leaves(Gate gate)
+    {
+        (Vector3 min, Vector3 max) = gate.ShutLeaves!.Value;
+        Vector3 middle = gate.Pose.Translation + Vector3.Transform((min + max) / 2F, gate.Pose.Rotation), half = (max - min) / 2F;
+        Vector3 facing = Vector3.Transform(Vector3.UnitZ, gate.Pose.Rotation);
+        return NavigationArea.Closed(Id(InstancePrefix, gate.Definition.Id, open: false), middle - half, middle + half) with { Turn = MathF.Atan2(facing.X, facing.Z) };
+    }
+
     private DaggerfallCityGateState State(Gate gate) => Open ? gate.Definition.Open : gate.Definition.Closed;
 
     private StaticMeshInstance Instance(Gate gate) =>
@@ -197,6 +223,7 @@ internal sealed class DaggerfallCityGates : IDisposable
     private void RemoveCollisionResidency()
     {
         if (!_resident) return;
+        _spatial.SetNavigationAreas(new NavigationAreasRequest(_session, default, Ways(), _navigationGrid));
         Apply([], [], [], [], [.. _assets.Select(asset => asset.Id)], [.. _gates.Select(gate => Id(InstancePrefix, gate.Definition.Id, Open))]);
         _resident = false;
     }
@@ -228,6 +255,7 @@ internal sealed class DaggerfallCityGates : IDisposable
     private sealed class Gate(DaggerfallCityGateDefinition definition, Transform pose)
     {
         internal DaggerfallCityGateDefinition Definition { get; } = definition;
+        internal (Vector3 Min, Vector3 Max)? ShutLeaves { get; } = definition.ShutLeaves();
         internal Transform Pose { get; set; } = pose;
         internal EntityId Entity { get; set; }
     }

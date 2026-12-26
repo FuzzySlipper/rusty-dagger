@@ -48,4 +48,17 @@ internal sealed record DaggerfallCityGateDefinition(string Id, Transform Pose, D
             local.X > state.LocalBoundsMin.X - room && local.X < state.LocalBoundsMax.X + room
             && local.Z > state.LocalBoundsMin.Z - room && local.Z < state.LocalBoundsMax.Z + room;
     }
+
+    /// <summary>What shutting it puts in the way, as a box in its own frame down to the ground; none when it moves nothing.</summary>
+    internal (Vector3 Min, Vector3 Max)? ShutLeaves()
+    {
+        HashSet<(Vector3, Vector3, Vector3)> open = [.. Open.CollisionTriangles.Select(triangle => Corners(Open, triangle))];
+        Vector3[] shut = [.. Closed.CollisionTriangles.Select(triangle => Corners(Closed, triangle)).Where(corners => !open.Contains(corners))
+            .SelectMany(corners => new[] { corners.A, corners.B, corners.C })];
+        if (shut.Length == 0) return null;
+        Vector3 min = shut.Aggregate(Vector3.Min);
+        return (min with { Y = MathF.Min(min.Y, Closed.LocalBoundsMin.Y) }, shut.Aggregate(Vector3.Max));
+        static (Vector3 A, Vector3 B, Vector3 C) Corners(DaggerfallCityGateState state, Triangle triangle) =>
+            (state.CollisionVertices[(int)triangle.A], state.CollisionVertices[(int)triangle.B], state.CollisionVertices[(int)triangle.C]);
+    }
 }

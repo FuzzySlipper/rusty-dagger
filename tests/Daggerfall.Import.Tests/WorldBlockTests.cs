@@ -368,6 +368,53 @@ public sealed class WorldBlockTests
         Assert.Contains(charing.Blocks, block => normalizer.RmbExterior(block.SourceName).Block.StartMarkers.Count != 0);
     }
 
+    /// <summary>
+    /// The automap marks a gatehouse as built on. A town's own grid once ended at its walls, so nobody could follow anyone
+    /// out of a walled town, though the leaves stood open (#12895).
+    /// </summary>
+    [CorpusFact("BLOCKS.BSA", "ARCH3D.BSA", "FACTION.TXT", "PAL.PAL")]
+    public void A_walkers_way_leads_through_every_city_gate_between_its_open_leaves()
+    {
+        DungeonLogicalSourceSet sources = Sources();
+        BsaArchive archive = BsaArchive.Parse(sources.Require("BLOCKS.BSA").Bytes.Span, "BLOCKS.BSA");
+        WorldBlockNormalizer normalizer = new(sources);
+        int gates = 0;
+        foreach (string name in archive.Records.Select(record => record.Name).OfType<string>().Where(name => name.StartsWith("WALLAA", StringComparison.Ordinal)))
+        {
+            WorldBlockNormalization wall = normalizer.RmbExterior(name);
+            if (wall.Block.Gates.Count == 0) continue;
+            EngineBinaryContent.SpatialArtifact artifact = EngineBinaryContent.ReadSpatial(wall.Spatial!.Bytes.ToArray());
+            float size = (float)artifact.Config[0];
+            HashSet<(int Column, int Row)> cells = [.. artifact.Cells.Select(cell => ((int)cell.Column, (int)cell.Row))];
+            foreach (DaggerfallWorldBlockGate gate in wall.Block.Gates)
+            {
+                gates++;
+                NormalizedBounds house = gate.Open.LocalBounds;
+                Dictionary<(int Column, int Row), System.Numerics.Vector3> inside = cells.ToDictionary(cell => cell, Local)
+                    .Where(cell => cell.Value.X > house.Minimum.X && cell.Value.X < house.Maximum.X && cell.Value.Z > house.Minimum.Z && cell.Value.Z < house.Maximum.Z)
+                    .ToDictionary();
+                // Every row across the way is as wide as the way is between the leaves, which stand open against its walls.
+                foreach (var row in inside.GroupBy(cell => MathF.Round(cell.Value.Z / size, 1)))
+                    Assert.True(row.Count() >= 9, $"{name}: {row.Count()} cells at {row.Key * size:F1} m.");
+                Assert.All(inside.Values, at => Assert.InRange(at.X, -7.85F, 1.475F));
+
+                HashSet<(int Column, int Row)> reached = [inside.MinBy(cell => cell.Value.Z).Key];
+                Queue<(int Column, int Row)> next = new(reached);
+                while (next.TryDequeue(out (int Column, int Row) at))
+                    foreach ((int Column, int Row) beside in new[] { (at.Column - 1, at.Row), (at.Column + 1, at.Row), (at.Column, at.Row - 1), (at.Column, at.Row + 1) })
+                        if (inside.ContainsKey(beside) && reached.Add(beside)) next.Enqueue(beside);
+                Assert.Equal(inside.Count, reached.Count);
+                Assert.InRange(inside.Values.Max(at => at.Z) - inside.Values.Min(at => at.Z), 8F, 9.6F);
+
+                System.Numerics.Vector3 Local((int Column, int Row) cell) => System.Numerics.Vector3.Transform(
+                    new System.Numerics.Vector3(((cell.Column + .5F) * size) - gate.Position.X, 0F, ((cell.Row + .5F) * size) - gate.Position.Z),
+                    System.Numerics.Quaternion.Conjugate(gate.Rotation.ToQuaternion()));
+            }
+        }
+
+        Assert.Equal(4, gates);
+    }
+
     private static float Distance(NormalizedVector3 first, NormalizedVector3 second) =>
         MathF.Sqrt(((first.X - second.X) * (first.X - second.X)) + ((first.Y - second.Y) * (first.Y - second.Y)) + ((first.Z - second.Z) * (first.Z - second.Z)));
 

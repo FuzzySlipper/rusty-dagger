@@ -99,7 +99,7 @@ internal sealed class DaggerfallSiteProjection : IDisposable
         {
             motion = new(actors, engine.Spatial, spatialMovement.Session, doors, inputs.ProfileKey.LogicalId,
                 inputs.DungeonActions, inputs.DungeonActionModels, restoredMotion, deferMotionCollisionAdmission);
-            gates = new(actors, engine.Spatial, spatialMovement.Session, inputs.ProfileKey.LogicalId, inputs.CityGates,
+            gates = new(actors, engine.Spatial, spatialMovement.Session, inputs.Geometry.NavigationGridId, inputs.ProfileKey.LogicalId, inputs.CityGates,
                 DaggerfallCityGates.OpenAt(calendar));
             if (!deferMotionCollisionAdmission) gates.ActivateCollisionResidency();
             DaggerfallDungeonMotionProjection placedMotion = motion;
