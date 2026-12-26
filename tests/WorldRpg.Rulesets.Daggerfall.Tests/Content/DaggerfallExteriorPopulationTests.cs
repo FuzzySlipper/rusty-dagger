@@ -1,3 +1,4 @@
+using WorldRpg.Kit.Controls;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.World;
 using WorldRpg.Tests.Support;
@@ -84,5 +85,30 @@ public sealed class DaggerfallExteriorPopulationTests
 
         // The town's map has a cell to every 1.6 m.
         static (int X, int Z) Cell(double x, double z) => ((int)Math.Floor(x / 1.6), (int)Math.Floor(z / 1.6));
+    }
+
+    /// <summary>
+    /// A city gate's leaves are not on the map the clear cells are read from: the officer posted at each gate once stood with
+    /// his back in the open leaf (#12890). His post is by the gate still, before the gatehouse on the town's side.
+    /// </summary>
+    [Theory]
+    [InlineData("Charing")]
+    [InlineData("Kirkcart Wood")]
+    [InlineData("Daggerfall")]
+    public void Nobody_is_posted_or_starts_in_a_gatehouse(string name)
+    {
+        AssembledWorld world = new();
+        DaggerfallSiteProfile town = world.Profiles.Require(DaggerfallWorldProfileIds.Exterior(Town(17, name).Id));
+
+        Assert.NotEmpty(town.CityGates);
+        Assert.All(town.Population, placement => Assert.False(town.CityGates.Any(gate => gate.Covers(placement.Position.ToVector(), .3F)), placement.Id));
+        DaggerfallPopulationPlacement[] officers = [.. town.Population.Where(placement => placement.GuardPost == DaggerfallGuardPostKind.WalledCityGateOfficer)];
+        Assert.Equal(town.CityGates.Count, officers.Length);
+        WorldPoint middle = new(officers.Average(officer => officer.GatePostAnchor!.Value.X), 0F, officers.Average(officer => officer.GatePostAnchor!.Value.Z));
+        Assert.All(officers, officer =>
+        {
+            Assert.InRange(officer.Position.HorizontalDistanceTo(officer.GatePostAnchor!.Value), 0F, 8F);
+            Assert.True(officer.Position.HorizontalDistanceTo(middle) < officer.GatePostAnchor!.Value.HorizontalDistanceTo(middle), officer.Id);
+        });
     }
 }

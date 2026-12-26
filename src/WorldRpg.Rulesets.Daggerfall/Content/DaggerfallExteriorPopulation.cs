@@ -39,14 +39,19 @@ internal static class DaggerfallExteriorPopulation
     /// </summary>
     internal const int CrackdownGuardSlots = 6;
 
+    /// <summary>The middle of a clear cell. Cells are counted across the whole town, rows from its near edge towards -Z, as its navigation counts them.</summary>
+    internal static WorldPoint Position((int X, int Z) cell)
+    {
+        const float cellSize = DaggerfallWorldGrid.HorizontalSize / 8f / 64f;
+        return new((cell.X + .5f) * cellSize, 0f, -(cell.Z + .5f) * cellSize);
+    }
+
     internal static IReadOnlyList<DaggerfallPopulationPlacement> Create(DaggerfallDefinitions definitions,
         DaggerfallSiteRecord location, IEnumerable<(int X, int Z)> clear, WorldPoint? gateAnchor = null,
         ulong worldSocialSeed = 0UL, DaggerfallGuardTierTuning? guardTiers = null,
         IReadOnlyList<WorldPoint>? gateAnchors = null)
     {
         const int automapSide = 64;
-        const float blockSide = DaggerfallWorldGrid.HorizontalSize / 8f;
-        const float cellSize = blockSide / automapSide;
         var factions = definitions.Factions.Factions.Values;
         // The people of the location's own region, as the donor's GetPeopleOfCurrentRegion finds them; a region with none
         // (the player's ships) has no wandering townsfolk, never another region's.
@@ -58,8 +63,6 @@ internal static class DaggerfallExteriorPopulation
             .OrderBy(cell => cell.X).ThenBy(cell => cell.Z).ToArray();
         int count = Math.Min(Math.Clamp(blocks.Count / 16, 1, 4) * 24, cells.Length);
         string slug = LocationSlug(location.Name);
-        // Cells are counted across the whole town, rows from its near edge towards -Z, as its navigation counts them.
-        static WorldPoint Position((int X, int Z) cell) => new((cell.X + .5f) * cellSize, 0f, -(cell.Z + .5f) * cellSize);
         WorldPoint[] positions = new WorldPoint[count];
         for (int index = 0; index < count; index++)
             positions[index] = Position(cells[(int)((long)index * cells.Length / count)]);
@@ -87,17 +90,18 @@ internal static class DaggerfallExteriorPopulation
         DaggerfallGuardTierProfile watchProfile = (guardTiers ?? DaggerfallGuardTierTuning.Default).ResolveProfile(location);
         HashSet<int> guardIndices = ResolvePatrolGuardIndices(count, watchProfile.BaselinePatrolGuards);
         // Proper walled cities (gateAnchors.Count > 0) post one liege-livery watch officer/knight at each gate,
-        // placed directly on the nearest walkable clear ground cell to that gate and retaining its gate anchor;
+        // placed directly on the nearest walkable clear ground cell to that gate, on the town's side of it, where they still
+        // have a way home once it shuts for the night, and retaining its gate anchor;
         // unwalled hamlets and villages keep purely local rank-and-file StreetWatch patrols.
         Dictionary<int, WorldPoint> gatePostAnchorByIndex = [];
         if (gateAnchors is { Count: > 0 } walledGates && count > 0)
         {
             HashSet<(int X, int Z)> claimedGateCells = [];
+            WorldPoint middle = Position(((int)(blocks.Keys.Average(block => block.X + .5) * automapSide), (int)(blocks.Keys.Average(block => block.Y + .5) * automapSide)));
             WorldPoint SnapToNearestClearCell(WorldPoint gatePoint)
             {
                 (int X, int Z) bestCell = cells[0];
-                WorldPoint bestPos = Position(bestCell);
-                float bestDistSq = float.MaxValue;
+                (bool OutsideTown, float DistSq) best = (true, float.MaxValue);
                 foreach ((int X, int Z) cell in cells)
                 {
                     if (claimedGateCells.Contains(cell))
@@ -105,16 +109,16 @@ internal static class DaggerfallExteriorPopulation
                     WorldPoint candidate = Position(cell);
                     float dx = candidate.X - gatePoint.X;
                     float dz = candidate.Z - gatePoint.Z;
-                    float distSq = dx * dx + dz * dz;
-                    if (distSq < bestDistSq)
+                    bool outsideTown = dx * (middle.X - gatePoint.X) + dz * (middle.Z - gatePoint.Z) < 0F;
+                    (bool, float) found = (outsideTown, dx * dx + dz * dz);
+                    if (found.CompareTo(best) < 0)
                     {
-                        bestDistSq = distSq;
+                        best = found;
                         bestCell = cell;
-                        bestPos = candidate;
                     }
                 }
                 claimedGateCells.Add(bestCell);
-                return bestPos;
+                return Position(bestCell);
             }
 
             // Slot 0 (WatchCaptainSlotId) is stationed at gate 0.

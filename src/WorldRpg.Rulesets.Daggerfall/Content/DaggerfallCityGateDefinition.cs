@@ -38,4 +38,14 @@ internal sealed record DaggerfallCityGateDefinition(string Id, Transform Pose, D
         Closed.Validate();
         return this;
     }
+
+    /// <summary>Whether <paramref name="ground"/>, a spot in the profile frame, lies in the gatehouse, where its leaves stand open and shut, or within <paramref name="room"/> metres of it.</summary>
+    internal bool Covers(Vector3 ground, float room)
+    {
+        Vector3 local = Vector3.Transform(ground - Pose.Translation, Quaternion.Conjugate(Pose.Rotation));
+        return Within(Open) || Within(Closed);
+        bool Within(DaggerfallCityGateState state) =>
+            local.X > state.LocalBoundsMin.X - room && local.X < state.LocalBoundsMax.X + room
+            && local.Z > state.LocalBoundsMin.Z - room && local.Z < state.LocalBoundsMax.Z + room;
+    }
 }

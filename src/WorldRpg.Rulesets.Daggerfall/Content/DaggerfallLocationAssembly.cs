@@ -36,6 +36,9 @@ internal sealed class DaggerfallLocationAssembly
 
     private const int AutomapSide = 64;
 
+    /// <summary>The room, in metres, someone's start or post keeps from a gatehouse: a body's radius and a little over.</summary>
+    private const float GatehouseRoom = .5F;
+
     /// <summary>Where a location receives the player through its start: the start marker, else the enter marker.</summary>
     internal const string StartAnchor = "start";
 
@@ -375,6 +378,8 @@ internal sealed class DaggerfallLocationAssembly
                             clear.Add(((block.X * AutomapSide) + (index % AutomapSide), (block.Y * AutomapSide) + (index / AutomapSide)));
             }
 
+            // The map a block's clear cells are read from does not know its gate's leaves; nobody is posted or sets out in a gatehouse.
+            clear.RemoveWhere(cell => _gates.Any(gate => gate.Covers(DaggerfallExteriorPopulation.Position(cell).ToVector(), GatehouseRoom)));
             Vector3? gateAnchor = _gates.Count > 0 ? _gates[0].Pose.Translation : _start;
             WorldPoint[]? gateAnchors = _gates.Count > 0
                 ? [.. _gates.Select(gate => new WorldPoint(gate.Pose.Translation.X, gate.Pose.Translation.Y, gate.Pose.Translation.Z))]
