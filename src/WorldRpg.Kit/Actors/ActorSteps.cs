@@ -74,7 +74,7 @@ public sealed class ActorSteps(Wayfinder ways, ActorCrowd crowd, ActorMotor moto
         if (walk.Kind == WalkKind.WayOut) feet.Y = ways.Ground.FloorUnder(feet with { Y = before.Y }, FloorAbove, FloorBelow) ?? before.Y;
         if (walk.Kind != WalkKind.Stay || walk.Joined) actor.ApplyPose(new ActorPose(WorldPoint.From(feet), walk.Yaw));
         footing?.Ended((ulong)actor.DurableId, actor.Position.ToVector(), onGrid: true);
-        return new(walk.Route, request.Target.ToVector(), walk.Waypoint ?? feet, walk.Grid);
+        return new(walk.Route, request.Target.ToVector(), walk.Waypoint ?? feet, walk.Grid) { Stands = walk.Kind == WalkKind.Stay };
     }
 
     /// <summary>The world's origin has moved, and everyone with it. The grids have to have moved already.</summary>

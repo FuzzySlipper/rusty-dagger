@@ -310,8 +310,12 @@ public sealed class EnemyCombatSessionTests
     public void A_strike_begun_at_the_end_of_a_chase_returns_the_fighter_to_its_idle()
     {
         List<string> releases = [];
-        (DaggerfallSession session, _, PerceptionFake perception) = VisibleEnemySession(releases, distance: 5d);
+        (DaggerfallSession session, _, PerceptionFake perception) = VisibleEnemySession(releases, out SpatialFake spatial, distance: 5d);
         using DaggerfallSession disposable = session;
+        // Its way to the player lies clear, so it runs.
+        PlanarNavCell[] path = [new(0, 0, 0), new(1, 0, 0)];
+        spatial.NavigationResult = request => new(path, new NavigationPathEdge[] { new(NavigationEdgeKind.Walk), new(NavigationEdgeKind.Walk) },
+            NavigationPathOutcome.Reached, request.Target, path[1], NavigationEdgeKind.Walk, 0, 1, 2, 1, 1, false, default, default, default);
         ActorState enemy = session.State.Actors.Get(HoldActor(1));
         session.Update(new ProductUpdate(OuterUpdate(1), []));
         Assert.Equal(EnemyBehaviorState.Chase, session.EnemyBehavior.LastEvidence[HoldActor(1)].State);

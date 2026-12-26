@@ -1,6 +1,8 @@
 using System.Numerics;
 using Rusty.Engine;
+using Rusty.Engine.Mechanics;
 using Rusty.Engine.Testing;
+using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Kit.World;
 using WorldRpg.Rulesets.Daggerfall.Content;
@@ -118,6 +120,63 @@ public sealed class IndoorNavigationEngineTests(ITestOutputHelper output)
                 }
             }
             output.WriteLine($"Rats after 900 steps: {session.State.Actors.Get(RatByTheDoor).Position}, {session.State.Actors.Get(RatInTheCorner).Position}.");
+        });
+    }
+
+    /// <summary>
+    /// Six rats want through the one door to the player, so some have to wait. One that waits is drawn standing, not walking on
+    /// the spot, and one that goes on is drawn walking from its first step.
+    /// </summary>
+    [Fact]
+    public void Rats_that_wait_at_the_door_are_drawn_standing_and_walk_as_soon_as_they_go_on()
+    {
+        Run((host, run, _) =>
+        {
+            DaggerfallSession session = run.Session;
+            long[] pack = host.Call(_ =>
+            {
+                var health = session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health"));
+                health.Maximum.BaseValue = 1_000_000;
+                health.SetCurrent(health.Maximum.Value, clamp: true);
+                long[] spawned = [.. new Vector3[] { new(30F, 12.8F, -4F), new(31F, 12.8F, -8F), new(34F, 12.8F, -6F), new(38F, 12.8F, -8F) }
+                    .Select(at => session.SpawnActor("rat", new ActorPose(WorldPoint.From(at), 0F)))];
+                long[] all = [RatByTheDoor, RatInTheCorner, .. spawned];
+                foreach (long rat in all)
+                {
+                    session.EnemyBehavior.MakeHostile(rat);
+                    session.EnemyBehavior.Provoke(rat, session.Calendar.MinuteNumber);
+                }
+                return all;
+            });
+            Open(host, run);
+
+            Dictionary<long, int> stood = pack.ToDictionary(rat => rat, _ => 0);
+            Dictionary<long, WorldPoint> before = pack.ToDictionary(rat => rat, rat => session.State.Actors.Get(rat).Position);
+            int moment = (int)MathF.Ceiling(DaggerfallEnemyBehaviorModule.StandSeconds * 60F), longest = 0;
+            for (int step = 0; step < 900; step++)
+            {
+                host.Call(_ => run.Step());
+                foreach (long rat in pack)
+                {
+                    ActorState actor = session.State.Actors.Get(rat);
+                    bool moved = actor.Position != before[rat];
+                    before[rat] = actor.Position;
+                    if (session.EnemyBehavior.LastEvidence[rat] is not { Navigation: { } went, State: var state }
+                        || DaggerfallEnemyBehaviorModule.RestFor(state) != ActorActivityKind.Move)
+                    {
+                        stood[rat] = 0;
+                        continue;
+                    }
+                    stood[rat] = went.Stands ? stood[rat] + 1 : 0;
+                    longest = Math.Max(longest, stood[rat]);
+                    // No strike or flinch belongs to generation 0, so this is the rest beneath them.
+                    ActorActivityKind drawn = actor.Activity.At(0, 0).Kind;
+                    if (moved) Assert.True(drawn == ActorActivityKind.Move, $"Rat {rat} walks at step {step}, drawn {drawn}.");
+                    if (stood[rat] > moment) Assert.True(drawn == ActorActivityKind.Idle, $"Rat {rat} has stood for {stood[rat]} steps at step {step}, drawn {drawn}.");
+                }
+            }
+            output.WriteLine($"The longest wait at the door: {longest} steps.");
+            Assert.True(longest > 60, $"Nobody waited longer than {longest} steps: this proves nothing.");
         });
     }
 
