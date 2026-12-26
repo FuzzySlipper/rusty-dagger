@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Numerics;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -776,10 +777,10 @@ internal static class TestSessions
         // Contact at the query's own origin, so a fixture's other geometry occludes nothing.
         session.Spatial().OverlapContactsResult = request => Touching(request.Start.Translation, entities);
         // A swing's level rays meet the first of them too; a ray straight up or down is a floor probe, which the
-        // fixture's own floor keeps answering.
+        // fixture's own floor keeps answering, and one that isn't given their bodies, as for a wall in the way, meets none.
         Func<SpatialRaycastRequest, SpatialHit> floor = session.Spatial().FloorHit;
         session.Spatial().FloorHit = request => MathF.Abs(request.Direction.Y) > .9f ? floor(request)
-            : entities.Length == 0 ? default
+            : !MemoryMarshal.ToEnumerable(request.Entities).Any(body => entities.Contains(body.Entity)) ? default
             : new SpatialHit(true, SpatialHitKind.Entity, entities[0], 0, 0, 0, 0, 0, default,
                 request.Origin + request.Direction * .5f, -request.Direction, .5d, 0d, 0d, false, true);
     }

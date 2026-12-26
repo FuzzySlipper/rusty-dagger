@@ -36,6 +36,18 @@ public sealed class EnemyMotorPolicyTests
         Assert.Equal(PursuitState.Chase, policy.Maneuver);
     }
 
+    /// <summary>In reach of its target with a wall before its middle, it can do nothing from where it stands (#12778).</summary>
+    [Theory]
+    [InlineData(true, 20, 51.2)]
+    [InlineData(false, 1, 2)]
+    public void One_with_a_wall_before_it_comes_on_instead_of_standing_to_shoot_or_strike(bool ranged, double distance, double reach)
+    {
+        var policy = DaggerfallEnemyMotorPolicy.Select(new(), new(CanRetreat: true, CanStrafe: true), DaggerfallPursuitManeuverTuning.Default with { EnhancedCombatAi = true },
+            new(1, 1, false, false, false), new(true, distance, reach) { Walled = true }, ranged, true, true, true, .1f,
+            (_, _, _) => throw new Exception("No random maneuver is needed."));
+        Assert.Equal(PursuitState.Chase, policy.Maneuver);
+    }
+
     [Fact]
     public void Retreat_uses_a_timed_level_biased_decision_and_half_speed()
     {

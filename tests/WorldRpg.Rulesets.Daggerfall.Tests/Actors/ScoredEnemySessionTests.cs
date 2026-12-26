@@ -145,6 +145,7 @@ public sealed class ScoredEnemySessionTests
         {
             Vector3 player = Session.State.PlayerControl.Position!.Value.ToVector();
             long id = Session.SpawnActor(actor, new ActorPose(WorldPoint.From(player - new Vector3(0, 0, metres)), 0f), level);
+            Session.FacesPlayer(id);
             Session.State.Actors.Get(id).Actor.Get<DaggerfallEnemyPerceptionMemory>().SetForcedHostile(true);
             Session.EnemyBehavior.Trace.Follow(id);
             return id;

@@ -36,7 +36,8 @@ internal static class DaggerfallEnemyMotorPolicy
             SearchDistance = tuning.SearchDistance, SearchStep = tuning.SearchStep };
         // EnemyMotor.DoRangedAttack: while the attack owner has a ranged shot for this distance and the
         // target is seen, the enemy stands and shoots, strafing at quarter speed when enhanced AI decides to.
-        if (rangedAttack && inSight && positionKnown)
+        // One with a wall before it can neither shoot nor strike from here, and comes on until it can.
+        if (rangedAttack && inSight && positionKnown && !observation.Walled)
         {
             if (tuning.EnhancedCombatAi && memory.StrafeTimer <= 0) StrafeDecision();
             bool strafing = memory.Strafe && memory.StrafeTimer > 0;
@@ -46,12 +47,12 @@ internal static class DaggerfallEnemyMotorPolicy
                 ? movement with { Maneuver = PursuitState.Strafe, SpeedMultiplier = .25f, StrafeDirection = memory.StrafeDirection }
                 : movement with { Maneuver = PursuitState.Idle };
         }
-        if (!tuning.EnhancedCombatAi || !inSight || context.TargetParalyzed || context.TargetBackTurned || context.TargetBowOrSheathed)
+        if (!tuning.EnhancedCombatAi || !inSight || observation.Walled || context.TargetParalyzed || context.TargetBackTurned || context.TargetBowOrSheathed)
         {
             memory.Advance = true;
             memory.Strafe = false;
             memory.AdvanceTimer = 0;
-            return Choose(PursuitState.Chase, !tuning.EnhancedCombatAi ? "classic" : !inSight ? "unseen" : context.TargetParalyzed ? "target-paralyzed"
+            return Choose(PursuitState.Chase, !tuning.EnhancedCombatAi ? "classic" : !inSight ? "unseen" : observation.Walled ? "walled" : context.TargetParalyzed ? "target-paralyzed"
                 : context.TargetBackTurned ? "target-back-turned" : "target-guard-open");
         }
         if (observation.Reach is not double reach)

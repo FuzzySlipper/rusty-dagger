@@ -1,5 +1,6 @@
 using Rusty.Engine.Debugging;
 using System.Numerics;
+using System.Runtime.InteropServices;
 using Rusty.Engine;
 using Rusty.Engine.Mechanics;
 using WorldRpg.Host;
@@ -178,8 +179,9 @@ public sealed class ContactRulesAcceptanceTests
         session.State.Actors.Get(archer).ApplyPose(new(new(0, 0, -8), MathF.PI));
         session.State.Actors.Get(archer).Actor.Get<Modules.Behavior.DaggerfallEnemyPerceptionMemory>().SetForcedHostile(true);
         ulong player = session.State.Actors.Player.Actor.Entity.Value;
-        // Every ray the line of fire and the arrow cast meets the player's body first.
-        spatial.FloorHit = request => new SpatialHit(true, SpatialHitKind.Entity, player, 0, 0, 0, 0, 0, default,
+        // Every ray the line of fire and the arrow cast meets the player's body first; one that asks for no body, as for a
+        // wall in the way, meets nothing.
+        spatial.FloorHit = request => !MemoryMarshal.ToEnumerable(request.Entities).Any(body => body.Entity == player) ? default : new SpatialHit(true, SpatialHitKind.Entity, player, 0, 0, 0, 0, 0, default,
             request.Origin + request.Direction * .2f, -request.Direction, .2d, 0d, 0d, false, true);
         double separation = TestPayload.Definitions.EnemyRanged.MinimumDistance + 2d;
         perception.Receipt = Receipt(new PerceptionPair((ulong)archer, 1, separation, 1d, PerceptionPairKind.Visible, 1d));

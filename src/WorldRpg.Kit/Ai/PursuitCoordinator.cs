@@ -111,6 +111,9 @@ public sealed class PursuitMemoryComponent
     /// <summary>How fast it turns to the target it strikes, in radians a second; it stands still at 0.</summary>
     internal float TurnRate;
 
+    /// <summary>Where its target stood as its last blow began, or stands while it is in none.</summary>
+    internal WorldPoint? StrikesAt;
+
     /// <summary>Has the actor do something its pursuit didn't come to, or records what it came to.</summary>
     public PursuitState TransitionTo(PursuitState next)
     {
@@ -204,7 +207,14 @@ public sealed record PursuitEvidence(
 }
 
 /// <summary>The current observation given to the explicitly composed maneuver policy.</summary>
-public readonly record struct PursuitObservation(bool Visible, double Distance, double? Reach);
+public readonly record struct PursuitObservation(bool Visible, double Distance, double? Reach)
+{
+    /// <summary>
+    /// Whether a wall or a shut door stands before the actor's middle, short of the front of its body it sees from: it knows
+    /// of its target, and can't strike them from here.
+    /// </summary>
+    public bool Walled { get; init; }
+}
 
 /// <summary>
 /// One actor's pursuit, in the order it goes: Engine visibility, the ruleset's decision over what was seen, then Rusty Worlds'
@@ -298,7 +308,8 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
         PerceptionPair pair = pairs.FirstOrDefault();
         bool visible = pairs.Length == 1 && pair.Kind == PerceptionPairKind.Visible;
         double? reach = _attacks.ReachOf(actor.DurableId);
-        if (selectPolicy is not null) policy = selectPolicy(new(visible, pair.Distance, reach)).Validate();
+        bool walled = visible && Walled(actor.Position.ToVector() with { Y = eye.Y }, eye, seen, _bodyRadius(target.DurableId));
+        if (selectPolicy is not null) policy = selectPolicy(new(visible, pair.Distance, reach) { Walled = walled }).Validate();
         reach = policy.AttackReach ?? reach;
         bool observed = policy.TargetObserved ?? visible;
 
@@ -308,7 +319,7 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
             _steps.About(actor, simulationStep, toSomeone: order.Move is Worlds.PursuitMove.Chase or Worlds.PursuitMove.Hold),
             ref memory.Walked,
             // How far its strike has to go, measured along the sight line as an attack's reach is.
-            new Worlds.Quarry(checked((ulong)target.DurableId), target.Position.ToVector(), _bodyRadius(target.DurableId), observed, visible,
+            new Worlds.Quarry(checked((ulong)target.DurableId), target.Position.ToVector(), _bodyRadius(target.DurableId), observed, visible && !walled,
                 visible ? (float)pair.Distance : Vector3.Distance(eye, seen)),
             order,
             new Worlds.Gait(checked(tuning.ChaseSpeedUnitsPerSecond * deltaSeconds * policy.SpeedMultiplier), deltaSeconds,
@@ -329,12 +340,17 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
             Worlds.PursuitState.Blocked => PursuitState.Blocked,
             _ => PursuitState.Idle,
         };
-        float facing = actor.HeadingYawRadians;
+        (float facing, Vector3 stood) = (actor.HeadingYawRadians, actor.Position.ToVector());
         ActorStep? navigation = Walk(actor, memory, target, tuning, policy, observed, desired, came.Walk, deltaSeconds);
-        float turned = desired == PursuitState.Attack ? Turned(facing) : actor.HeadingYawRadians;
-        if (desired != PursuitState.Attack) memory.TurnRate = 0f;
-        else if (actor.HeadingYawRadians != turned) actor.ApplyPose(new(actor.Position, turned));
-        bool aimed = Off(turned) <= tuning.StrikeTurning.MostOffRadians;
+        // Whoever strikes, circles, backs off or waits faces its target. Everyone else looks where they walk, and has no blow
+        // under way: it is broken off below.
+        if (came.StrikeDue || desired is PursuitState.Strafe or PursuitState.Retreat or PursuitState.Wait)
+        {
+            float turned = Turned(facing);
+            if (actor.HeadingYawRadians != turned) actor.ApplyPose(new(actor.Position, turned));
+        }
+        else memory.TurnRate = 0f;
+        bool aimed = Off(actor.HeadingYawRadians) <= tuning.StrikeTurning.MostOffRadians;
 
         PursuitState previous = memory.TransitionTo(desired);
         if (!came.StrikeDue)
@@ -343,22 +359,30 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
             _attacks.TryBeginEnemyAttack(actor.DurableId, target.DurableId, generation, simulationStep, deltaSeconds, facts);
         return new PursuitEvidence(previous, desired, visibility, navigation) { AttackEligible = came.StrikeDue, Aimed = aimed, MeleeTurn = came.Turn };
 
-        // A blow goes the way the actor faced as it began, so one whose target steps aside in it misses. Between two blows
-        // the actor turns to its target.
+        // A blow goes to where the target stood as it began, so one whose target steps aside in it misses. An actor that
+        // walks in its blow makes up for its own steps alone, or it would miss one who stands still. Between two blows it
+        // turns to its target.
         float Turned(float from)
         {
-            if (!Striking(actor, generation, simulationStep) && Toward() is float to)
+            if (Striking(actor, generation, simulationStep))
+            {
+                memory.TurnRate = 0f;
+                return memory.StrikesAt is { } place && Way(stood, place) is float was && Way(actor.Position.ToVector(), place) is float now
+                    ? from + ActorHeading.Between(was, now) : from;
+            }
+            memory.StrikesAt = target.Position;
+            if (Way(actor.Position.ToVector(), target.Position) is float to)
                 return ActorHeading.Ease(from, to, ref memory.TurnRate, tuning.StrikeTurning.RadiansPerSecond, tuning.StrikeTurning.EaseSeconds, deltaSeconds);
             memory.TurnRate = 0f;
             return from;
         }
 
-        float Off(float yaw) => Toward() is float to ? MathF.Abs(ActorHeading.Between(yaw, to)) : 0f;
+        float Off(float yaw) => Way(actor.Position.ToVector(), target.Position) is float to ? MathF.Abs(ActorHeading.Between(yaw, to)) : 0f;
 
-        // None on top of its target, where every way is as good.
-        float? Toward()
+        // None on top of a place, where every way is as good.
+        static float? Way(Vector3 from, WorldPoint to)
         {
-            Vector3 way = (target.Position.ToVector() - actor.Position.ToVector()) with { Y = 0f };
+            Vector3 way = (to.ToVector() - from) with { Y = 0f };
             return way.LengthSquared() > 1e-4f ? ActorHeading.Yaw(way) : null;
         }
     }
@@ -366,6 +390,33 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
     /// <summary>Whether an actor is in a blow, shot or cast: from its warning until its motion has played out.</summary>
     private static bool Striking(ActorState actor, ulong generation, ulong step) => actor.Attack.Pending is { } pending && pending.Request.Generation == generation
         || actor.Activity.At(generation, step).Kind is ActorActivityKind.Strike or ActorActivityKind.Shoot or ActorActivityKind.Cast;
+
+    /// <summary>
+    /// Whether a wall or a shut door stands before an actor's middle, short of the front of its body it sees from. Beside a
+    /// doorway its front may stick through the wall: it knows of its target, and its blow, which goes from its middle, would
+    /// meet the wall. A blow may land on either side of the target, so both must be free. It is looked for on the way to the
+    /// target and not level, or stairs before it would count.
+    /// </summary>
+    private bool Walled(Vector3 middle, Vector3 front, Vector3 seen, float breadth)
+    {
+        Vector2 across = new(seen.X - middle.X, seen.Z - middle.Z);
+        float ahead = new Vector2(front.X - middle.X, front.Z - middle.Z).Length(), whole = across.Length();
+        if (ahead <= LeastFront || whole <= ahead) return false;
+        // A body is a box, broader seen from its corner than from its side.
+        float half = breadth * (MathF.Abs(across.X) + MathF.Abs(across.Y)) / whole;
+        Vector3 aside = new Vector3(-across.Y, 0f, across.X) * (half / whole);
+        return Meets(seen + aside) || Meets(seen - aside);
+
+        bool Meets(Vector3 side)
+        {
+            Vector3 way = (side - middle) * (ahead / whole);
+            float far = way.Length();
+            return _spatial.CastRay(middle, way / far, far, _occluders()).Present;
+        }
+    }
+
+    /// <summary>A body that reaches no further than this before its middle has no wall between the two worth looking for, in metres.</summary>
+    private const float LeastFront = .1f;
 
     /// <summary>What the ruleset's policy asks of the pursuit.</summary>
     private static Worlds.PursuitOrder Order(PursuitPolicy policy, double? reach)
@@ -413,11 +464,7 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
             if (Hovers(policy) && FloorUnder(goal) is float floor) goal = goal with { Y = floor + policy.HoverHeight };
             went = _steps.Take(actor, new ActorNavigationRequest(goal, checked(tuning.ChaseSpeedUnitsPerSecond * deltaSeconds * policy.SpeedMultiplier),
                 tuning.NavigationMaximumVisited, policy.NavigationMode, deltaSeconds), walk, straightToGoal: flies && !aside);
-            // One that went as a body faces the way it went.
-            if (walk.Kind == Worlds.WalkKind.Straight && went is { Outcome: NavigationPathOutcome.Reached } && desired is PursuitState.Retreat or PursuitState.Strafe)
-                actor.ApplyPose(new(actor.Position, ActorHeading.Yaw(target.Position.ToVector() - actor.Position.ToVector())));
         }
-        if (desired == PursuitState.Wait) actor.ApplyPose(new(actor.Position, walk.Yaw));
         return went;
     }
 

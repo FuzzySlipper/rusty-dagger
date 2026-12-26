@@ -254,7 +254,7 @@ public sealed class PursuitTests
         Stands(0, 1.2f, 0);
         Assert.Equal(PursuitState.Retreat, Update(new(0, 0, 8), 8, flyer with { Maneuver = PursuitState.Retreat }));
         Stands(0, 1.2f, -2);
-        Assert.Equal(MathF.PI, MathF.Abs(actor.HeadingYawRadians), 3); // It backs off facing its target.
+        Assert.InRange(MathF.Abs(actor.HeadingYawRadians), .01f, Turning.RadiansPerSecond * .1f); // It turns to its target, behind it, as it backs off.
 
         Assert.Equal(PursuitState.Attack, Update(new(0, 0, -1), 1, flyer));
         Stands(0, 1.2f, 0);
@@ -359,6 +359,100 @@ public sealed class PursuitTests
         Assert.NotEqual(faced, actor.HeadingYawRadians);
     }
 
+    [Theory]
+    [InlineData(PursuitState.Strafe, ActorNavigationMode.Ground)]
+    [InlineData(PursuitState.Strafe, ActorNavigationMode.Flying)]
+    [InlineData(PursuitState.Retreat, ActorNavigationMode.Ground)]
+    [InlineData(PursuitState.Retreat, ActorNavigationMode.Flying)]
+    public void One_that_strikes_as_it_circles_or_backs_off_keeps_to_where_its_target_stood_and_goes_on_moving(PursuitState maneuver, ActorNavigationMode mode)
+    {
+        using ActorsState actors = new();
+        actors.CreatePlayer(1, new("player"), Stats(), "health");
+        var actor = actors.CreateActor(42, new("enemy"), Stats(), new(new(0, 0, 0), 0f), "health", ActorCapabilities.Attacks);
+        var perception = PerceptionDouble.Create();
+        perception.Pairs = new PerceptionPair[] { new(42, 1, 1, 1, PerceptionPairKind.Visible, 1) };
+        var spatial = SpatialDouble.Create();
+        (spatial.Floor, spatial.LeadsOn) = (0f, true);
+        using SpatialMovementSystem movement = new(spatial.Service, ContentDouble.Create().Service,
+            new SpatialContentArtifact("spatial/test", new ContentSha256(1, 2, 3, 4), 1), new SpatialTuning(.5, 8, 8, 1));
+        var pursuit = new PursuitCoordinator<TestFact>(perception.Service, movement, Steps(spatial, movement, actors), new RecordingAttacks(1.5));
+        PursuitMemoryComponent memory = new();
+        ulong step = 0;
+        PursuitEvidence Update(WorldPoint target) => pursuit.Update(actor, memory, new(1, target), new(64, -1, 2, 8, Turning), new(0, 8), 1, ++step, 1f / 60f, new(),
+            new PursuitPolicy(mode, CanRetreat: true, CanStrafe: true, RetreatDistance: 1f, StrafeDistance: 1f) { Maneuver = maneuver });
+
+        // Its blow begins at a target straight ahead, which steps aside in it.
+        WorldPoint ahead = new(0, 0, -3), aside = new(3, 0, 0);
+        Update(ahead);
+        actor.Activity.Start(ActorActivityKind.Strike, 1, step + 1, 30);
+        WorldPoint before = actor.Position;
+        for (int i = 0; i < 30; i++)
+        {
+            PursuitEvidence came = Update(aside);
+            Assert.Equal((maneuver, true), (came.Current, came.AttackEligible));
+            // It makes up for its own steps, and doesn't follow its target.
+            Assert.InRange(MathF.Abs(ActorHeading.Between(actor.HeadingYawRadians, ActorHeading.Yaw(ahead.ToVector() - actor.Position.ToVector()))), 0f, .02f);
+        }
+        Assert.NotEqual(before, actor.Position);
+
+        // Its blow over, it turns to its target again, no faster than it may.
+        float faced = actor.HeadingYawRadians;
+        for (int i = 0; i < 90; i++)
+        {
+            Update(aside);
+            Assert.InRange(MathF.Abs(ActorHeading.Between(faced, actor.HeadingYawRadians)), 0f, Turning.RadiansPerSecond / 60f * 1.001f);
+            faced = actor.HeadingYawRadians;
+        }
+        Assert.InRange(MathF.Abs(ActorHeading.Between(faced, ActorHeading.Yaw(aside.ToVector() - actor.Position.ToVector()))), 0f, .1f);
+    }
+
+    /// <summary>
+    /// A creature sees from the front of its body, which beside a doorway sticks through the wall. Its blow goes from its
+    /// middle: it strikes nobody from there, and it doesn't lose them either (#12778).
+    /// </summary>
+    [Fact]
+    public void One_with_a_wall_before_its_middle_knows_of_its_target_and_strikes_only_from_where_its_blow_can_go()
+    {
+        using ActorsState actors = new();
+        actors.CreatePlayer(1, new("player"), Stats(), "health");
+        var actor = actors.CreateActor(42, new("enemy"), Stats(), new(new(0, 0, 0), MathF.PI / 2f), "health", ActorCapabilities.Attacks);
+        var perception = PerceptionDouble.Create();
+        perception.Pairs = new PerceptionPair[] { new(42, 1, 1, 1, PerceptionPairKind.Visible, 1) };
+        var spatial = SpatialDouble.Create();
+        (spatial.Floor, spatial.LeadsOn) = (0f, true);
+        // A wall across x = 1, before the front of the creature's body and behind its middle.
+        spatial.Walls = ray => ray.Direction.X > .5f && ray.Origin.X < 1f && ray.Origin.X + ray.Direction.X * ray.MaxDistance > 1f;
+        using SpatialMovementSystem movement = new(spatial.Service, ContentDouble.Create().Service,
+            new SpatialContentArtifact("spatial/test", new ContentSha256(1, 2, 3, 4), 1), new SpatialTuning(.5, 8, 8, 1));
+        var attacks = new RecordingAttacks(1.5);
+        var pursuit = new PursuitCoordinator<TestFact>(perception.Service, movement, Steps(spatial, movement, actors), attacks, new FrontSight(1.5f));
+        PursuitMemoryComponent memory = new();
+        WorldPoint target = new(3, 0, 0);
+        PursuitEvidence Update(ulong step) => pursuit.Update(actor, memory, new(1, target), new(64, -1, 2, 8, Turning), new(0, 8), 1, step, .1f, new(),
+            new PursuitPolicy(ActorNavigationMode.Ground));
+
+        PursuitEvidence behind = Update(1);
+        Assert.Equal((PursuitState.Chase, false), (behind.Current, behind.AttackEligible));
+        Assert.Equal(target, memory.LastKnownPosition);
+        Assert.Empty(attacks.Attacks);
+
+        // The wall is no longer before its middle.
+        actor.ApplyPose(new(new(1.2f, 0, 0), MathF.PI / 2f));
+        PursuitEvidence through = Update(2);
+        Assert.Equal((PursuitState.Attack, true), (through.Current, through.AttackEligible));
+        Assert.Single(attacks.Attacks);
+    }
+
+    /// <summary>Sight from the front of a body, a metre up.</summary>
+    private sealed class FrontSight(float front) : IActorSight
+    {
+        public (Vector3 From, Vector3 To) Line(long observer, WorldPoint from, long target, WorldPoint to)
+        {
+            Vector3 start = from.ToVector(), end = to.ToVector();
+            return (start + Vector3.Normalize(end - start) * front + Vector3.UnitY, end + Vector3.UnitY);
+        }
+    }
+
     [Fact]
     public void Where_a_target_was_last_seen_moves_with_the_worlds_origin_and_is_forgotten_with_it()
     {
@@ -460,6 +554,10 @@ public sealed class PursuitTests
         internal int BodySteps { get; private set; }
         /// <summary>The height of a floor under every point, or null for none anywhere.</summary>
         internal float? Floor { get; set; }
+        /// <summary>Whether a wall stands in a ray's way; none, no wall anywhere.</summary>
+        internal Func<SpatialRaycastRequest, bool>? Walls { get; set; }
+        /// <summary>Whether every route leads straight on to its goal; otherwise its next point is the origin.</summary>
+        internal bool LeadsOn { get; set; }
         internal static SpatialDouble Create()
         {
             ISpatialService service = DispatchProxy.Create<ISpatialService, SpatialDouble>();
@@ -477,7 +575,8 @@ public sealed class PursuitTests
             nameof(ISpatialService.ProposeCharacterStep) => Move((CharacterStepRequest)arguments![0]!),
             nameof(ISpatialService.CastCapsule) => default(SpatialHit),   // Nothing stands in the way of a clear line.
             // No floor anywhere unless one is set: a ground goal keeps the walker's height.
-            nameof(ISpatialService.CastRay) => Floor is float floor ? FloorHit((SpatialRaycastRequest)arguments![0]!, floor) : default(SpatialHit),
+            nameof(ISpatialService.CastRay) when Walls?.Invoke((SpatialRaycastRequest)arguments![0]!) == true => default(SpatialHit) with { Present = true, Kind = SpatialHitKind.StaticMesh },
+            nameof(ISpatialService.CastRay) => Floor is float floor && ((SpatialRaycastRequest)arguments![0]!).Direction.Y < 0f ? FloorHit((SpatialRaycastRequest)arguments![0]!, floor) : default(SpatialHit),
             _ => throw new NotSupportedException(method?.Name),
         };
 
@@ -487,7 +586,7 @@ public sealed class PursuitTests
         private NavigationWaypointReadout Evaluate(NavigationStepRequest request)
         {
             NavigationRequests.Add(request);
-            return default(NavigationWaypointReadout) with { Start = request.From };
+            return default(NavigationWaypointReadout) with { Start = request.From, NextWaypoint = LeadsOn ? request.Target : default };
         }
 
         /// <summary>A body that nothing stands in the way of goes as far as it was told, up or down as well.</summary>

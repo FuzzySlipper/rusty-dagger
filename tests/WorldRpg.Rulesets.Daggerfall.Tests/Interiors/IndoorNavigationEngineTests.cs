@@ -181,6 +181,87 @@ public sealed class IndoorNavigationEngineTests(ITestOutputHelper output)
     }
 
     /// <summary>
+    /// Beside the open doorway a rat's front sticks through the wall and has the player in sight, and its blow, which goes
+    /// from its middle, meets the wall. It stood there and bit the wall for good (#12778).
+    /// </summary>
+    [Fact]
+    public void A_rat_beside_the_doorway_bites_nobody_through_its_wall_and_comes_to_where_it_can()
+    {
+        Run((host, run, _) =>
+        {
+            DaggerfallSession session = run.Session;
+            Open(host, run);
+            ActorState rat = host.Call(_ => Beside(session, new(26.046F, 12.8F, -8.722F)));
+            Vector3 player = session.State.PlayerControl.Position!.Value.ToVector();
+            Assert.True(CrossesWall(session.Spatial, rat.Position.ToVector(), player), "It isn't beside the doorway, so this proves nothing.");
+            string? became = null;
+            for (int step = 0; step < 1200 && became is null; step++)
+            {
+                host.Call(_ =>
+                {
+                    HoldOthers(session, rat.DurableId);
+                    run.Step();
+                });
+                became = Blows(session).FirstOrDefault().Became;
+                if (step > 60) Assert.True(session.EnemyBehavior.LastEvidence[rat.DurableId].State is not (EnemyBehaviorState.Search or EnemyBehaviorState.Idle), $"It lost the player at step {step}, from {rat.Position}.");
+            }
+            output.WriteLine($"Its first blow, from {rat.Position}: {became}.");
+            Assert.True(became is not (null or "whiffed"), $"Its first blow, from {rat.Position}: {became ?? "none"}.");
+        });
+    }
+
+    /// <summary>Held at spots half a centimetre apart past the edge of the doorway, a rat strikes from none its blow meets the wall from (#12778).</summary>
+    [Fact]
+    public void A_rat_at_the_edge_of_the_doorway_begins_no_blow_that_meets_the_wall()
+    {
+        Run((host, run, _) =>
+        {
+            DaggerfallSession session = run.Session;
+            Open(host, run);
+            ActorState rat = host.Call(_ => Beside(session, new(26.017F, 12.8F, -8.8F)));
+            Vector3 player = session.State.PlayerControl.Position!.Value.ToVector();
+            List<string> met = [];
+            int from = 0, held = 0;
+            for (int spot = 0; spot < 14; spot++)
+            {
+                float z = -8.89F - (.005F * spot);
+                Vector3 at = new(26.017F, 12.8F, z);
+                HashSet<ulong> before = [.. Blows(session).Select(blow => blow.Step)];
+                for (int step = 0; step < 140; step++)
+                    host.Call(_ =>
+                    {
+                        HoldOthers(session, rat.DurableId);
+                        rat.ApplyPose(new ActorPose(WorldPoint.From(at), ActorHeading.Yaw(player - at)));
+                        run.Step();
+                    });
+                string[] became = [.. Blows(session).Where(blow => !before.Contains(blow.Step)).Select(blow => blow.Became)];
+                output.WriteLine($"{z:0.000}: {(became.Length == 0 ? "no blow" : string.Join(", ", became))}");
+                if (became.Length == 0) held++; else from++;
+                if (became.Contains("whiffed")) met.Add($"{z:0.000}");
+            }
+            Assert.True(held > 0 && from > 0, $"It struck from {from} spots and held its blow at {held}: this proves nothing.");
+            Assert.True(met.Count == 0, $"Its blow met the wall from {string.Join(", ", met)}.");
+        });
+    }
+
+    /// <summary>A rat that is after the player, at a place, and followed by the decision trace.</summary>
+    private static ActorState Beside(DaggerfallSession session, Vector3 place)
+    {
+        var health = session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health"));
+        health.Maximum.BaseValue = 1_000_000;
+        health.SetCurrent(health.Maximum.Value, clamp: true);
+        ActorState rat = session.State.Actors.Get(session.SpawnActor("rat", new ActorPose(WorldPoint.From(place), MathF.PI * 1.25F)));
+        session.EnemyBehavior.MakeHostile(rat.DurableId);
+        session.EnemyBehavior.Provoke(rat.DurableId, session.Calendar.MinuteNumber);
+        session.EnemyBehavior.Trace.Follow(rat.DurableId);
+        return rat;
+    }
+
+    /// <summary>What became of the followed creature's latest blows, by the step each began: one that touched nobody whiffed.</summary>
+    private static IEnumerable<(ulong Step, string Became)> Blows(DaggerfallSession session) =>
+        session.EnemyBehavior.Trace.Recent.Where(record => record.Gates[0] is { Policy: "delivery", Gate: "strike" }).Select(record => (record.FirstStep, record.Gates[0].Reason));
+
+    /// <summary>
     /// The hold over the real Engine, its sight the Engine's own, the player west of the rats' door, and the indoor grid
     /// derived about the player.
     /// </summary>
@@ -242,6 +323,13 @@ public sealed class IndoorNavigationEngineTests(ITestOutputHelper output)
 
     private static NavigationStepResult Step(ISpatialService spatial, DaggerfallSession session, Vector3 start, Vector3 goal) =>
         spatial.EvaluateNavigationStep(new NavigationStepRequest(session.Spatial.Session, start, goal, 2F, 65_536, DaggerfallIndoorNavigation.GridId));
+
+    /// <summary>Holds everyone but the player and one creature in the rats' room, out of the player's sight, so that only that creature can hurt them.</summary>
+    private static void HoldOthers(DaggerfallSession session, long one)
+    {
+        foreach (ActorState other in session.State.Actors.Live())
+            if (other.DurableId != one && other.DurableId != session.State.Actors.Player.DurableId) other.ApplyPose(new ActorPose(WorldPoint.From(RatFloors[0]), 0F));
+    }
 
     /// <summary>Whether static collision stands between two floors at a rat's back or a standing body's chest.</summary>
     private static bool CrossesWall(SpatialMovementSystem spatial, Vector3 first, Vector3 second)
