@@ -2218,6 +2218,31 @@ test('the pack shows which light burns, names its use and counts its condition a
   } finally { f.dispose(); }
 });
 
+test('the controller lights and puts out a light from the pack, with one press each', () => {
+  const f = fixture();
+  try {
+    const publish = (revision, lit) => f.publish({ inventory: { gridCapacity: 80, revision, message: '', equipmentChange: null, slots: [], items: [
+      { key: 'unique:7', definition: 'torch', label: 'Torch', quantity: '1', weight: 1, value: 1, details: '', icon: null, identified: true, gridSlot: 0,
+        condition: { current: 40, maximum: 50, percentage: 80, broken: false }, equippedSlots: [], compatibleSlots: [], canUse: true, lit }] } });
+    publish('9:1', false);
+    document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true, cancelable: true }));
+    f.root.querySelector('.dagger-menu-home [data-action="inventory"]').click();
+    const press = said => {
+      f.root.querySelector('[data-inventory-item="unique:7"]').focus();
+      f.pad('button-2');
+      // Along the bar to the light's own button, as a player reaches it.
+      for (let step = 0; step < 8 && document.activeElement.textContent !== said; step++) f.pad('button-15');
+      assert.equal(document.activeElement.textContent, said);
+      const before = f.actions.length;
+      f.pad('button-0');
+      return f.actions.slice(before).filter(action => action.action === 'inventory-use');
+    };
+    assert.deepEqual(press('Light'), [{ action: 'inventory-use', revision: '9:1', item: 'unique:7' }]);
+    publish('9:2', true);
+    assert.deepEqual(press('Put out'), [{ action: 'inventory-use', revision: '9:2', item: 'unique:7' }]);
+  } finally { f.dispose(); }
+});
+
 test('a book page sets its heading apart and the page the words begin on opens with a drop cap', () => {
   const f = fixture();
   try {
