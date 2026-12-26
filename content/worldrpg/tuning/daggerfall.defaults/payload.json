@@ -136,7 +136,7 @@
     "outdoorIntensity": 20,
     "outdoorDecay": 1,
     "color": [1.0, 0.72, 0.42],
-    "castsShadow": false
+    "castsShadow": true
   },
   "vampirism": {
     "attributeBonus": 20,

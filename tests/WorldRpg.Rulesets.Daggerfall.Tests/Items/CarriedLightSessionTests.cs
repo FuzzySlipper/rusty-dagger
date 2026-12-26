@@ -22,7 +22,7 @@ public sealed class CarriedLightSessionTests
         Assert.Equal("You light the torch.", f.Message);
         LightRequest light = Assert.Single(f.Appearance.LightRequests.Skip(before));
         Assert.Equal(14f, light.Descriptor.Range);
-        Assert.Equal(LightShadowIntent.Disabled, light.Descriptor.ShadowIntent);
+        Assert.Equal(LightShadowIntent.Requested, light.Descriptor.ShadowIntent);
         Vector3 held = light.Descriptor.Position - f.Session.State.PlayerControl.Position!.Value.ToVector();
         Assert.True(new Vector2(held.X, held.Z).Length() < .25f);
 

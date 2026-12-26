@@ -132,7 +132,7 @@ internal sealed record DaggerfallCarriedLightTuning(double SecondsPerUnit, int G
     Vector3 Color, bool CastsShadow)
 {
     internal static DaggerfallCarriedLightTuning Default { get; } =
-        new(20d, 3, .68f, .25f, -.18f, .3f, .12f, 1f, 3f, 1.4f, 20f, 1f, new(1f, .72f, .42f), false);
+        new(20d, 3, .68f, .25f, -.18f, .3f, .12f, 1f, 3f, 1.4f, 20f, 1f, new(1f, .72f, .42f), true);
 
     internal DaggerfallCarriedLightTuning Validate()
     {
