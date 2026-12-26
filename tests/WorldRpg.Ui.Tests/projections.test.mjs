@@ -2614,6 +2614,58 @@ test('repeated notebook projections retain note drafts and the focused textarea'
   } finally { f.dispose(); }
 });
 
+test('a changed note keeps its text on the way to Save and after a refusal, and takes the text the game saved', () => {
+  const f = fixture();
+  try {
+    const publish = (revision, text) => f.publish({ notebook: { revision, book: null, notes: [{ id: 'note:1', text }] } });
+    publish('12', 'Published note.');
+    f.root.querySelector('[data-action="journal"]').click();
+    const row = f.root.querySelector('[data-testid="notebook-note-note:1"]');
+    const edit = row.querySelector('textarea');
+    const save = row.querySelector('button');
+    edit.focus();
+    edit.value = 'Changed note. ';
+    save.focus();
+    publish('13', 'Published note.');
+    assert.equal(edit.value, 'Changed note. ');
+    save.click();
+    assert.deepEqual(f.actions.at(-1), { action: 'notebook-edit', revision: '13', note: 'note:1', text: 'Changed note.' });
+    // Refused: the saved text is as before, and the change can be saved again.
+    publish('14', 'Published note.');
+    assert.equal(edit.value, 'Changed note. ');
+    save.click();
+    publish('15', 'Changed note.');
+    assert.equal(edit.value, 'Changed note.');
+  } finally { f.dispose(); }
+});
+
+test('a new note stays in its field until the game has taken it', () => {
+  const f = fixture();
+  try {
+    const kept = { id: 'note:1', text: 'Kept.' };
+    const publish = (revision, notes) => f.publish({ notebook: { revision, book: null, notes } });
+    publish('3', [kept]);
+    f.root.querySelector('[data-action="journal"]').click();
+    const input = f.root.querySelector('[aria-label="New notebook note"]');
+    const send = () => input.closest('form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+    input.value = 'New note.';
+    send();
+    // Refused: the notebook had changed, and the note is not in it.
+    publish('4', [kept]);
+    assert.equal(input.value, 'New note.');
+    send();
+    assert.deepEqual(f.actions.at(-1), { action: 'notebook-add', revision: '4', text: 'New note.' });
+    publish('5', [kept, { id: 'note:2', text: 'New note.' }]);
+    assert.equal(input.value, '');
+    // Words begun after sending stay when the sent note arrives.
+    input.value = 'Second.';
+    send();
+    input.value = 'Third, begun.';
+    publish('6', [kept, { id: 'note:2', text: 'New note.' }, { id: 'note:3', text: 'Second.' }]);
+    assert.equal(input.value, 'Third, begun.');
+  } finally { f.dispose(); }
+});
+
 test('mode screens follow projection and a mode without a backdrop hides both', () => {
   const f = fixture();
   try {

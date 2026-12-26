@@ -158,10 +158,10 @@ function renderNotes(notes: HTMLElement, value: NotebookProjection, claim: (acti
   add.onsubmit = event => {
     event.preventDefault();
     const text = input!.value.trim();
-    if (text) {
-      input!.value = '';
-      claim({ action: 'notebook-add', revision: value.revision, text });
-    }
+    if (!text) return;
+    // The game may refuse the note, so its text stays in the field until the note comes back in the list.
+    add!.dataset.sent = text;
+    claim({ action: 'notebook-add', revision: value.revision, text });
   };
 
   const existing = new Map<string, HTMLElement>();
@@ -184,6 +184,10 @@ function renderNotes(notes: HTMLElement, value: NotebookProjection, claim: (acti
       const down = document.createElement('button');
       down.type = 'button'; down.textContent = 'Move down';
       row.append(edit, save, remove, up, down);
+      if (note.text === add!.dataset.sent) {
+        if (input!.value.trim() === note.text) input!.value = '';
+        delete add!.dataset.sent;
+      }
     }
     retained.add(note.id);
     row.dataset.noteId = note.id;
@@ -191,7 +195,12 @@ function renderNotes(notes: HTMLElement, value: NotebookProjection, claim: (acti
     const edit = row.querySelector('textarea')!;
     edit.maxLength = 2048;
     edit.setAttribute('aria-label', `Notebook note ${index + 1}`);
-    if (document.activeElement !== edit) edit.value = note.text;
+    // Only a new saved text replaces what stands in the field: a changed note keeps its words while the
+    // player goes to Save, and after a refusal.
+    if (row.dataset.saved !== note.text) {
+      row.dataset.saved = note.text;
+      if (document.activeElement !== edit) edit.value = note.text;
+    }
     const buttons = row.querySelectorAll('button');
     const save = buttons[0];
     const remove = buttons[1];
