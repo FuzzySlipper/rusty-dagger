@@ -80,7 +80,7 @@ public sealed class ModelRemodelPresentationTests
                      "texture/87-0.png", "texture/87-0-frame-1.png", "texture/87-0-frame-2.png", "texture/87-0-frame-3.png" })
             content.Add(path, Hash);
         AppearanceFake graphics = new(releases);
-        DaggerfallLocationParts parts = new(() => 0, () => [], gatesOpen ?? (() => false), () => [(Gate, new EntityId(7), Gate.Open.Visual, GatePose)],
+        DaggerfallLocationParts parts = new(() => 0, () => [], () => [], gatesOpen ?? (() => false), () => [(Gate, new EntityId(7), Gate.Open.Visual, GatePose)],
             () => [(Lever, new EntityId(5))], (string action, out Transform pose) => { pose = leverPose(); return action == Lever.ActionId; });
         DaggerfallSiteAppearance presentation = new(content, graphics, Profile(), parts: parts);
         presentation.UseEffectArt(PresentationRecorder.Create().Service, AnimationRecorder.Create().Service,

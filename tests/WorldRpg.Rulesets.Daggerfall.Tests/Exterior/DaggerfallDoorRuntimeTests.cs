@@ -345,6 +345,24 @@ public sealed class DaggerfallDoorRuntimeTests
     }
 
     [Fact]
+    public void A_door_is_ajar_from_its_first_moment_opening_until_it_has_shut()
+    {
+        using EntityDirectory store = new();
+        using DaggerfallDoorRuntime doors = new(store, Random(1), [Door()], "test");
+        DaggerfallRdbDoorId id = Door().Id;
+        Assert.Empty(doors.Ajar);
+        doors.Open(id, DaggerfallDoorOperationSource.Player);
+        Assert.Equal((id, 0F), Assert.Single(doors.Ajar));
+        doors.Advance(1.5);
+        Assert.Equal((id, 1F), Assert.Single(doors.Ajar));
+        doors.Close(id, DaggerfallDoorOperationSource.Player);
+        doors.Advance(.75);
+        Assert.Equal((id, .5F), Assert.Single(doors.Ajar));
+        doors.Advance(.75);
+        Assert.Empty(doors.Ajar);
+    }
+
+    [Fact]
     public void An_enemy_opens_a_door_from_anywhere_along_its_leaf()
     {
         using EntityDirectory store = new();

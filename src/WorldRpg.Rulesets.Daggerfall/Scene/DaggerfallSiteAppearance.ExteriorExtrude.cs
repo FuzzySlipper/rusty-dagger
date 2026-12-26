@@ -33,7 +33,7 @@ internal sealed partial class DaggerfallSiteAppearance
     private readonly Dictionary<SurfaceMaterial, ExteriorExtrudeMaterial> exteriorExtrudeMaterials = [];
     private readonly Dictionary<ModelVisual, Appearance> exteriorExtrudeOverlays = [];
     private readonly Dictionary<string, Appearance> exteriorExtrudeRemodels = new(StringComparer.Ordinal);
-    private readonly List<(ModelVisual Model, Transform Pose, ulong Ordinal)> exteriorExtrudePlacements = [];
+    private readonly List<(ModelVisual Model, Transform Pose, int Index, ulong Ordinal)> exteriorExtrudePlacements = [];
     private readonly Dictionary<string, (Appearance? Open, Appearance? Closed, ulong Ordinal)> exteriorExtrudeGates = new(StringComparer.Ordinal);
 
     private sealed class ExteriorExtrudeMaterial(Material material, SurfaceMaterial surface)
@@ -83,11 +83,11 @@ internal sealed partial class DaggerfallSiteAppearance
         int season = SurfaceSeason;
         bool refreshed = surfacesRefreshed;
 
-        foreach ((ModelVisual model, Transform pose, int _) in world)
+        foreach ((ModelVisual model, Transform pose, int index) in world)
         {
             Appearance? overlay = GetOrCreateExteriorExtrudeOverlay(model, surfaceByMaterial, season, refreshed);
             if (overlay is null) continue;
-            exteriorExtrudePlacements.Add((model, pose, NextLocationVisualOrdinal()));
+            exteriorExtrudePlacements.Add((model, pose, index, NextLocationVisualOrdinal()));
         }
 
         foreach ((string gateId, (ModelVisual open, ModelVisual closed, ulong _)) in gateVisuals)
@@ -159,7 +159,7 @@ internal sealed partial class DaggerfallSiteAppearance
         foreach (DaggerfallRemodelTexture texture in remodel.Textures)
             bindings.Add(new MeshMaterialBinding(texture.MeshSlot, GetOrCreateExteriorExtrudeDiscardMaterial()));
 
-        appearance.UpdateStaticMeshMaterials(new StaticMeshMaterialUpdateRequest(created, bindings.ToArray()));
+        BindMesh(created, [.. bindings]);
         return created;
     }
 
@@ -190,7 +190,7 @@ internal sealed partial class DaggerfallSiteAppearance
                 : GetOrCreateExteriorExtrudeDiscardMaterial();
             classicBindings[i] = new MeshMaterialBinding(src.MeshSlot, mat);
         }
-        appearance.UpdateStaticMeshMaterials(new StaticMeshMaterialUpdateRequest(classicOverlay, classicBindings));
+        BindMesh(classicOverlay, classicBindings);
         return classicOverlay;
     }
 
@@ -293,12 +293,13 @@ internal sealed partial class DaggerfallSiteAppearance
         float cullRadiusSq = cullRadius * cullRadius;
         Vector3? viewpoint = exteriorExtrudeViewpoint;
 
-        foreach ((ModelVisual model, Transform pose, ulong ordinal) in exteriorExtrudePlacements)
+        foreach ((ModelVisual model, Transform pose, int index, ulong ordinal) in exteriorExtrudePlacements)
         {
             if (!exteriorExtrudeOverlays.TryGetValue(model, out Appearance? overlay)) continue;
             Transform worldPose = Compose(worldAppearance.Transform, pose);
             if (viewpoint is { } eye && Vector3.DistanceSquared(worldPose.Translation, eye) > cullRadiusSq)
                 continue;
+            if (openHouses.ContainsKey(index)) overlay = Doorless(overlay, model, refreshed: true);
             facts.Add(new AppearanceFact(DaggerfallPresentationObjectIds.LocationVisual(slot, ordinal), false, 0,
                 worldPose, overlay, worldAppearance.Visible, worldAppearance.Layer, ShadowCasting.None));
         }

@@ -449,6 +449,9 @@ internal static class TestSessions
     internal static void PopulateContent(ContentFake content, DaggerfallSiteProfile inputs)
     {
         foreach ((string path, ContentSha256 sha256) in PresentedArtifacts(inputs)) content.Add(path, sha256);
+        // A house whose door opens has its mesh read, for the part of its texture the door's face shows.
+        foreach (string path in inputs.Doors.Where(door => door.Face is not null).Select(door => inputs.Geometry.Meshes[door.Face!.Mesh].Path).Distinct(StringComparer.Ordinal))
+            content.Add(path, TestContentFiles.Read(Path.Combine(TestData.RepositoryRoot, "content", path)));
         // The session resolves the DOM's art by media identity through the published group inventory,
         // so this fake serves the real group: its generated inventory and every artifact it describes.
         foreach ((string path, byte[] bytes) in PublishedUiArt(TestData.RepositoryRoot)) content.Add(path, bytes);

@@ -161,6 +161,17 @@ public sealed class AssembledSiteProfileTests
         Assert.Equal("17/4/exterior", assembled.ProfileKey.LogicalId);
         Assert.NotEmpty(assembled.Doors);
         Assert.All(assembled.Doors, door => Assert.Equal(DaggerfallLockInteractionSurface.Exterior, door.LockSurface));
+        // Each building's door names the mesh that draws its face, in a slot of that mesh drawing a door texture. The doors in
+        // the towers of the four city gates are the gates' own models, and name none.
+        DaggerfallRdbDoorDefinition[] faceless = [.. assembled.Doors.Where(door => door.ExteriorBuilding is not null && door.Face is null)];
+        Assert.Equal(8, faceless.Length);
+        Assert.All(faceless, door => Assert.StartsWith("WALLAA", door.Id.ToString(), StringComparison.Ordinal));
+        Assert.All(assembled.Doors.Where(door => door.ExteriorBuilding is not null).Except(faceless), door =>
+        {
+            DaggerfallDoorFace face = Assert.IsType<DaggerfallDoorFace>(door.Face);
+            Assert.Contains(assembled.Geometry.Meshes[face.Mesh].Materials, binding => binding.WorldMaterialSlot == face.WorldMaterialSlot);
+            Assert.Matches("^material/texture-[0-4]?74-", assembled.Materials.Single(material => material.Slot == face.WorldMaterialSlot).MaterialResourceId);
+        });
         Assert.NotEmpty(assembled.Population);
         // The arrival is the first source start marker of the exterior's blocks.
         Assert.Equal(assembled.RequireAnchor(DaggerfallLocationAssembly.StartMarkerAnchor(0)).Position, assembled.RequireAnchor("start").Position);

@@ -89,7 +89,7 @@ internal sealed partial class DaggerfallSiteAppearance
             if (texture.Flipbook is { } book) flipbooks.Add(new RemodelFlipbook(material, request, book));
             bindings.Add(new MeshMaterialBinding(texture.MeshSlot, material));
         }
-        appearance.UpdateStaticMeshMaterials(new StaticMeshMaterialUpdateRequest(created, bindings.ToArray()));
+        BindMesh(created, [.. bindings]);
         return created;
     }
 
@@ -224,6 +224,13 @@ internal sealed partial class DaggerfallSiteAppearance
 
     /// <summary>The frame a flipbook shows at the held art's clock.</summary>
     private int FlipbookFrame(DaggerfallArtFlipbook book) => (int)(flipbookSeconds * book.FramesPerSecond % book.Frames);
+
+    /// <summary>Binds a model's mesh, keeping what it binds for a drawing of the model without its doors.</summary>
+    private void BindMesh(Appearance mesh, MeshMaterialBinding[] bindings)
+    {
+        appearance.UpdateStaticMeshMaterials(new StaticMeshMaterialUpdateRequest(mesh, bindings));
+        meshBindings[mesh] = bindings;
+    }
 
     /// <summary>What a placed model shows now: its remodel while refreshed art is drawn and it has one, else the classic.</summary>
     private Appearance DrawnModel(ModelVisual model, bool refreshed) => refreshed && model.Remodel is { } remodel ? remodel : ClassicModel(model);

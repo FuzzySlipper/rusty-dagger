@@ -221,6 +221,7 @@ internal sealed partial class DaggerfallSiteAppearance
         ApplyInteriorShells(season, surfacesRefreshed);
         ApplyInteriorExtrude(season, surfacesRefreshed);
         ApplyExteriorExtrude(season, surfacesRefreshed);
+        ApplyDoorways();
     }
 
     private int SurfaceSeason => materialSeason switch { DaggerfallExteriorSeason.Winter => 1, DaggerfallExteriorSeason.Rain => 2, _ => 0 };

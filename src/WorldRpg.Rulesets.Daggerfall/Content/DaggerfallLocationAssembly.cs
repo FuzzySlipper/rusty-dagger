@@ -292,6 +292,8 @@ internal sealed class DaggerfallLocationAssembly
         private readonly Dictionary<string, string> _winterTextures = new(StringComparer.Ordinal);
         private readonly Dictionary<string, string> _rainTextures = new(StringComparer.Ordinal);
         private readonly List<DaggerfallRdbDoorDefinition> _doors = [];
+        // The placed mesh and the texture an exterior door's face draws, until the profile slots are known.
+        private readonly Dictionary<DaggerfallRdbDoorId, (int Mesh, string Texture)> _doorFaces = [];
         private readonly List<DaggerfallDungeonActionModelDefinition> _actionModels = [];
         private readonly List<DaggerfallDungeonMapGeometry> _mapGeometry = [];
         private readonly JsonObject _world = new()
@@ -333,8 +335,11 @@ internal sealed class DaggerfallLocationAssembly
                 DaggerfallWorldBlockDocument document = blocks[Key(block)];
                 Vector3 origin = RmbBlockOrigin(block);
                 Place(document, $"block/{block.X}/{block.Y}", block.X * RmbBlockCells, -(block.Y * RmbBlockCells));
-                foreach (DaggerfallWorldBlockModel model in DrawnModels(key.Kind, document)) Draw(model, origin);
-                foreach (DaggerfallWorldBlockDoor door in document.Doors) ExteriorDoor(door, block, origin);
+                Dictionary<string, int> drawn = new(StringComparer.Ordinal);
+                foreach (DaggerfallWorldBlockModel model in DrawnModels(key.Kind, document))
+                    if (Draw(model, origin)) drawn[model.Id] = _placedMeshes.Count - 1;
+                foreach (DaggerfallWorldBlockDoor door in document.Doors)
+                    ExteriorDoor(door, block, origin, drawn.TryGetValue(door.ModelId, out int mesh) ? mesh : null);
                 foreach (DaggerfallWorldBlockTransitionDoor door in document.TransitionDoors)
                     DungeonEntrance(door, origin, id => PlaceId(id, block.X, block.Y));
                 foreach (DaggerfallWorldBlockGate gate in document.Gates) CityGate(gate, origin, id => PlaceId(id, block.X, block.Y));
@@ -931,7 +936,9 @@ internal sealed class DaggerfallLocationAssembly
                 StringComparer.Ordinal);
             DaggerfallRdbDoorDefinition[] doors = [.. _doors.Select(door => door.Visual is { } visual
                 ? door with { Visual = visual with { Materials = Bindings(Visual(visual)) } }
-                : door)];
+                : _doorFaces.TryGetValue(door.Id, out var face) && slots.TryGetValue(face.Texture, out uint slot)
+                    ? door with { Face = new DaggerfallDoorFace(face.Mesh, slot) }
+                    : door)];
             DaggerfallDungeonActionModelDefinition[] actionModels = [.. _actionModels.Select(model =>
                 model with { Visual = model.Visual with { Materials = Bindings(Visual(model.Visual)) } })];
             DaggerfallCityGateDefinition[] gates = [.. _gates.Select(gate => gate with
@@ -1285,19 +1292,20 @@ internal sealed class DaggerfallLocationAssembly
 
         /// <summary>
         /// Draws one static model: its mesh posed in the profile frame with the location's textures, tagged with its ARCH3D
-        /// id, which draws its remodel there while refreshed art is drawn. The map keeps the classic mesh.
+        /// id, which draws its remodel there while refreshed art is drawn. The map keeps the classic mesh. False where it has
+        /// no mesh to draw.
         /// </summary>
-        private void Draw(DaggerfallWorldBlockModel model, Vector3 origin, Func<string, string>? place = null)
+        private bool Draw(DaggerfallWorldBlockModel model, Vector3 origin, Func<string, string>? place = null)
         {
-            if (Mesh(model) is not { } mesh) return;
+            if (Mesh(model) is not { } mesh) return false;
             Vector3 position = origin + model.Position;
             _placedMeshes.Add((mesh.Path, mesh.Sha256, DaggerfallSiteGeometry.Pose(position, model.Rotation), Textures(mesh), model.ModelId));
             Remodel(model.ModelId);
-            if (key.Kind == DaggerfallWorldProfileKind.Exterior) return;
+            if (key.Kind == DaggerfallWorldProfileKind.Exterior) return true;
             if (model.Bounds is not { } bounds)
             {
                 diagnostics.Add($"Static block model '{model.Id}' states no map bounds.");
-                return;
+                return true;
             }
 
             try
@@ -1306,6 +1314,7 @@ internal sealed class DaggerfallLocationAssembly
                     [model.MeshArtifactId!], [.. model.SamplePoints.Select(point => point + origin)], null).Validate());
             }
             catch (ArgumentException exception) { diagnostics.Add($"Block model '{model.Id}' has invalid map facts: {exception.Message}"); }
+            return true;
         }
 
         /// <summary>
@@ -1387,7 +1396,7 @@ internal sealed class DaggerfallLocationAssembly
             return summer;
         }
 
-        private void ExteriorDoor(DaggerfallWorldBlockDoor door, DaggerfallSiteBlock block, Vector3 origin)
+        private void ExteriorDoor(DaggerfallWorldBlockDoor door, DaggerfallSiteBlock block, Vector3 origin, int? mesh)
         {
             string id = PlaceId(door.Id, block.X, block.Y);
             if (!DaggerfallSiteContent.TryDoorIdentity(id, out DaggerfallRdbDoorId identity))
@@ -1404,7 +1413,7 @@ internal sealed class DaggerfallLocationAssembly
 
             try
             {
-                // The building's mesh draws the door plane; an exterior door is entered, not swung.
+                // The building's mesh draws the door's face; the appearance draws a leaf in its place while the door is not shut.
                 _doors.Add(new DaggerfallRdbDoorDefinition(identity, origin + door.Position, door.Rotation, bounds.Minimum, bounds.Maximum,
                     door.Kind, door.StartingLockValue, Action: door.Action)
                 {
@@ -1413,6 +1422,8 @@ internal sealed class DaggerfallLocationAssembly
                 }.Validate());
             }
             catch (ArgumentException exception) { diagnostics.Add($"Exterior door '{id}' is invalid: {exception.Message}"); }
+            if (mesh is { } drawn && door.Texture is { } texture)
+                _doorFaces.TryAdd(identity, (drawn, Texture(string.Create(CultureInfo.InvariantCulture, $"material/texture-{texture.Archive}-{texture.Record}"))));
 
             // Coming out of the building without an entrance to return through lands in front of its first door,
             // on its threshold: the door's local +Z is its plane normal, which faces out.

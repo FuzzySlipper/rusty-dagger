@@ -104,7 +104,7 @@ internal sealed class DaggerfallSiteProjection : IDisposable
             if (!deferMotionCollisionAdmission) gates.ActivateCollisionResidency();
             DaggerfallDungeonMotionProjection placedMotion = motion;
             DaggerfallCityGates placedGates = gates;
-            DaggerfallLocationParts parts = new(() => doors.Revision, () => doors.All.Select(door => (door.Id, door.Pose)),
+            DaggerfallLocationParts parts = new(() => doors.Revision, () => doors.All.Select(door => (door.Id, door.Pose)), () => doors.Ajar,
                 () => placedGates.Open, () => placedGates.Visuals, () => placedMotion.Visuals, placedMotion.TryGetTransform);
             appearance = new(engine.Content, engine.Graphics, inputs, engine.Audio,
                 tuning.PresentationAudio, random, audioBundle, parts, sessionPresentation, definitions, tuning.Sprites, tuning.SiteLighting,

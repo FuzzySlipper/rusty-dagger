@@ -677,9 +677,15 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
         AppendBannerFacts(facts, slot);
         AppendTownDressingFacts(facts, slot);
         bool refreshed = drawRefreshedEffects();
+        ReadOpenHouses();
         foreach ((ModelVisual model, Transform pose, int index) in world)
+        {
+            Appearance drawn = DrawnModel(model, refreshed);
+            if (openHouses.ContainsKey(index)) drawn = Doorless(drawn, model, refreshed);
             facts.Add(new AppearanceFact(DaggerfallPresentationObjectIds.WorldMesh(slot, index), false, 0,
-                Compose(worldAppearance.Transform, pose), DrawnModel(model, refreshed), worldAppearance.Visible, worldAppearance.Layer));
+                Compose(worldAppearance.Transform, pose), drawn, worldAppearance.Visible, worldAppearance.Layer));
+        }
+        AppendHouseDoorFacts(facts, slot, refreshed);
         AppendInteriorShellFacts(facts, slot);
         AppendInteriorExtrudeFacts(facts, slot);
         AppendExteriorExtrudeFacts(facts, slot);
@@ -687,7 +693,7 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
         // A city has thousands of doors, nearly all of them still: their facts are read again only once one moves.
         int revision = parts.DoorRevision();
         if (doorFacts is not { } held || held.Revision != revision || held.Slot != slot)
-            doorFacts = held = (revision, slot, [.. parts.Doors().Where(door => doorVisuals.ContainsKey(door.Id)).Select(door =>
+            doorFacts = held = (revision, slot, doorVisuals.Count == 0 ? [] : [.. parts.Doors().Where(door => doorVisuals.ContainsKey(door.Id)).Select(door =>
                 new AppearanceFact(DaggerfallPresentationObjectIds.LocationVisual(slot, doorVisualOrdinals[door.Id]), false, 0,
                     door.Pose,
                     doorVisuals[door.Id], true, RenderLayer.Scene))]);
@@ -1096,8 +1102,8 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
         AdmitTownDressing(inputs);
         foreach (DaggerfallRdbDoorDefinition door in inputs.Doors)
         {
-            // An assembled exterior's door is a plane of its model's mesh, which draws it: the door is entered
-            // rather than swung, so it has no visual of its own.
+            // An assembled exterior's door is a face of its house's mesh, which draws it while it is shut; the house
+            // doors draw it while it swings.
             if (door.Visual is null && inputs.ProfileKind == DaggerfallWorldProfileKind.Exterior) continue;
             DaggerfallDoorVisual visual = door.Visual
                 ?? throw new InvalidOperationException($"Selected RDB door '{door.Id}' has no normalized visual.");
@@ -1130,11 +1136,10 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
         Appearance created = appearance.CreateStaticMesh(content, visual.Path, visual.Sha256, worldAppearance.Tint, admittingOffUpdate);
         try
         {
-            appearance.UpdateStaticMeshMaterials(new StaticMeshMaterialUpdateRequest(created, visual.Materials
+            BindMesh(created, [.. visual.Materials
                 .Select(binding => materialsBySlot.TryGetValue(binding.WorldMaterialSlot, out Material? material)
                     ? new MeshMaterialBinding(binding.MeshSlot, material)
-                    : throw new InvalidOperationException($"{owner} refers to missing world material slot {binding.WorldMaterialSlot}."))
-                .ToArray()));
+                    : throw new InvalidOperationException($"{owner} refers to missing world material slot {binding.WorldMaterialSlot}."))]);
             return created;
         }
         catch
@@ -1158,6 +1163,7 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
         retired.AddRange(TakeNoticeBoardResources());
         retired.AddRange(TakeBannerResources());
         TakeTownDressing();
+        TakeHouseDoorResources(retired);
         TakeInteriorShellResources(retired);
         TakeInteriorExtrudeResources(retired);
         TakeExteriorExtrudeResources(retired);

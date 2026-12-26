@@ -168,6 +168,11 @@ internal sealed class DaggerfallDoorRuntime : IDisposable
         ? []
         : Ordered.Where(door => point.HorizontalDistanceTo(WorldPoint.From(door.Definition.Position)) <= distance).Select(View);
 
+    /// <summary>The doors that do not stand shut, with how far each has swung (0 shut, 1 open), in the order of <see cref="All"/>.</summary>
+    internal IEnumerable<(DaggerfallRdbDoorId Id, float Progress)> Ajar => _suspended
+        ? []
+        : Ordered.Where(door => door.Motion != DaggerfallDoorMotion.Closed).Select(door => (door.Definition.Id, door.Progress));
+
     /// <summary>Whether a resident door is swinging open or shut.</summary>
     internal bool AnyMoving => !_suspended && _doors.Values.Any(door => door.Motion is DaggerfallDoorMotion.Opening or DaggerfallDoorMotion.Closing);
 

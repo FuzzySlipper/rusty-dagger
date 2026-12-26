@@ -49,6 +49,8 @@ internal sealed record DaggerfallWorldBlockDoor(string Id, string ModelId, Vecto
     internal DaggerfallDoorActionSource? Action { get; init; }
     internal (Vector3 Minimum, Vector3 Maximum)? CollisionBounds { get; init; }
     internal int? BuildingIndex { get; init; }
+    /// <summary>The source texture an exterior door's face carries, before the location's climate.</summary>
+    internal (int Archive, int Record)? Texture { get; init; }
 }
 
 /// <summary>Where a static transition door leads: out of a building, into a dungeon, or out of one.</summary>
@@ -535,6 +537,8 @@ internal sealed class DaggerfallWorldBlocks
             Action = action,
             CollisionBounds = OptionalBounds(value, "collisionBounds", name, diagnostics),
             BuildingIndex = DaggerfallBaseContent.OptionalInteger(value, "buildingIndex", diagnostics),
+            Texture = value.TryGetProperty("texture", out JsonElement texture) && texture.ValueKind != JsonValueKind.Null
+                ? (DaggerfallBaseContent.Integer(texture, "archive", diagnostics), DaggerfallBaseContent.Integer(texture, "record", diagnostics)) : null,
         };
 
         DaggerfallDoorKind Invalid(string unknown)

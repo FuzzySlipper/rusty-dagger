@@ -295,7 +295,7 @@ public sealed class SurfaceReliefPresentationTests
             new Dictionary<long, NormalizedActorSprite>(),
             profileKind: DaggerfallWorldProfileKind.Exterior) { CityGates = [nearGate, farGate] };
 
-        DaggerfallLocationParts parts = new(() => 0, () => [], () => open,
+        DaggerfallLocationParts parts = new(() => 0, () => [], () => [], () => open,
             () => [(nearGate, new Rusty.Engine.Entities.EntityId(7), nearGate.Open.Visual, nearPose),
                 (farGate, new Rusty.Engine.Entities.EntityId(8), farGate.Open.Visual, farPose)],
             () => [], (string _, out Transform pose) => { pose = default; return false; });

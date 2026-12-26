@@ -29,6 +29,12 @@ internal sealed record DaggerfallDoorVisual(string Path, ContentSha256 Sha256, I
     }
 }
 
+/// <summary>
+/// Where a house draws its door: the site mesh (its index in the profile's geometry) that holds the door's face, and the
+/// profile material slot the face draws. A mesh keeps its door faces in slots of their own, several doors to a slot.
+/// </summary>
+internal sealed record DaggerfallDoorFace(int Mesh, uint WorldMaterialSlot);
+
 /// <summary>Authoritative source-derived shape and policy inputs for one runtime RDB door.</summary>
 internal sealed record DaggerfallRdbDoorDefinition(
     DaggerfallRdbDoorId Id,
@@ -55,6 +61,8 @@ internal sealed record DaggerfallRdbDoorDefinition(
     /// source fact: activation sets its live lock from the building entry rule (<see cref="DaggerfallDoorRuntime.ApplyBuildingEntry"/>).
     /// </summary>
     internal WorldRpg.Rulesets.Daggerfall.Content.DaggerfallSiteBuildingId? ExteriorBuilding { get; init; }
+    /// <summary>The face of its house's mesh that draws this exterior door while it is shut; none for a city gate's, whose model is swapped whole.</summary>
+    internal DaggerfallDoorFace? Face { get; init; }
 
     internal DaggerfallRdbDoorDefinition Validate()
     {
