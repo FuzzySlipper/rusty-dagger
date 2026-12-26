@@ -695,6 +695,11 @@ dialog.dagger-quests:not([open]) { display: none; }
 .dagger-menu.has-settings > .dagger-menu-panel { display: flex; flex: 1; flex-direction: column; min-height: 0; }
 .dagger-options-root[hidden] { display: none; }
 .dagger-options-root .rusty-options { border: 0; }
+/* What is on, chosen or listening keeps the stone face and is marked as a chosen button is elsewhere. */
+.dagger-options-root .rusty-options :is(.rusty-options__toggle[aria-checked="true"], .rusty-options__tab[aria-selected="true"], .rusty-options__slot--listening) {
+  background: transparent; color: #fff3c9; outline: .125rem solid #f0c96a; outline-offset: -.3125rem;
+}
+.dagger-options-root .rusty-options .rusty-options__tab[aria-selected="true"] { box-shadow: inset 0 -.1875rem 0 #f0c96a; outline: 0; }
 
 /* Magic items: one row per usable item, its icon, name, charges and what it does. */
 .dagger-magic-item-list { display: grid; gap: .375rem; list-style: none; margin: 0; max-height: 60vh; overflow-y: auto; padding: 0; }
