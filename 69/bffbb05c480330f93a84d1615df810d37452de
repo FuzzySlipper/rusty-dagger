@@ -1,0 +1,14 @@
+scripts/route.py main: FAILED (product): scripts/verify.sh failed
+rusty-dagger verify at 69bffbb05c480330f93a84d1615df810d37452de FAILED in 32.0 min
+verify on den-nimo, 32.0 min, FAIL: /home/agent/dev/rusty-dagger/local/build/route/main-69bffbb05c48-20261226T033005/verify.log
+    lane: run 4866f5db3b9d237792dc1bfbd4da9cb7 of verify on den-nimo at 69bffbb05c480330f93a84d1615df810d37452de (0 s)
+    lane: tooling took 13 s, peak memory 45 MiB
+    skipped authoring/tools/paper-doll tests: local/art/reference/items is absent; run `dotnet run --project src/Daggerfall.Source.Tool -- export-items`
+    Passed!  - Failed:     0, Passed:    13, Skipped:     0, Total:    13, Duration: 326 ms - WorldRpg.Architecture.Tests.dll (net10.0)
+    Passed!  - Failed:     0, Passed:   542, Skipped:     0, Total:   542, Duration: 12 m 6 s - Daggerfall.Import.Tests.dll (net10.0)
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.NamiraSessionTests.Namira_restore_reflects_through_normal_corpse_creation_and_never_wears_the_ring(initial: 5) [6 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.NamiraSessionTests.Namira_restore_reflects_through_normal_corpse_creation_and_never_wears_the_ring(initial: 1500) [6 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.TownStartBundleTests.A_quick_started_town_game_begins_in_charing_and_walks_into_an_open_shop_with_a_merchant [18 s]
+    Failed!  - Failed:     3, Passed:  5276, Skipped:     8, Total:  5287, Duration: 16 m 26 s - WorldRpg.Rulesets.Daggerfall.Tests.dll (net10.0)
+    lane: verify took 1805 s, peak memory 18669 MiB
+    lane: verify failed (exit 1)
