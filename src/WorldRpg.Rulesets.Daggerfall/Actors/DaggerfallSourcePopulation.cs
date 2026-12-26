@@ -31,6 +31,7 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <param name="ownShare">A share of a time, from 0 to 1, that is a person's own and the same whenever it is asked for.</param>
 /// <param name="residentDoorway">How the door stands that someone goes through.</param>
 /// <param name="today">The number of the day it is.</param>
+/// <param name="floorAt">Whether there is a floor at a place, no more than a step above or below it.</param>
 internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, ActorsState actors, PlayerControlState player,
     DaggerfallDefinitions definitions, DaggerfallCivilianWanderTuning tuning, DaggerfallCivilians civilians,
     Func<DaggerfallSiteProfile> profile, Func<DaggerfallWorldProfileKey> activeProfile, Func<DaggerfallSiteAppearance> appearance,
@@ -45,7 +46,8 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
     Func<WorldPoint, DaggerfallSiteBuildingId?, bool>? openResidentDoor = null,
     Func<DaggerfallSiteRecord, DaggerfallPopulationPlacement, DaggerfallGuardAppearanceOverride?>? resolveGuardAppearance = null,
     Func<WorldPoint, WorldPoint, WayOut>? wayTo = null, Func<long, float>? ownShare = null,
-    Func<WorldPoint, DaggerfallSiteBuildingId?, DaggerfallResidentDoorway>? residentDoorway = null, Func<long>? today = null)
+    Func<WorldPoint, DaggerfallSiteBuildingId?, DaggerfallResidentDoorway>? residentDoorway = null, Func<long>? today = null,
+    Func<WorldPoint, bool>? floorAt = null)
 {
     private readonly DaggerfallActorLedger _actorLedger = actorLedger ?? new DaggerfallActorLedger();
     private readonly Func<long, bool> _isWithParty = isWithParty ?? (_ => false);
@@ -81,6 +83,8 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
     internal const float DoorCrossingThresholdMeters = 0.15F;
     internal const float DoorCrossingLateralMaxMeters = 1.1F;
     internal const float DoorCrossingArrivalMeters = 0.5F;
+    /// <summary>How near the middle of its opening someone goes in at a door with no floor behind it: a little more than a wanderer stops short of its goal.</summary>
+    internal const float FloorlessArrivalMeters = 0.25F;
     internal const float DoorCrossingRetrySeconds = 2.0F;
     internal const int MaxDoorCrossingRetries = 2;
     internal const float EmergeStepOutMeters = 2.4F;
@@ -121,6 +125,8 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
         internal WorldPoint GoalLocal { get; set; } = plan.ApproachLocal;
         internal WorldPoint DoorPlaneLocal { get; set; } = plan.DoorPlaneLocal;
         internal WorldPoint InsideDoorLocal { get; set; } = plan.InsideDoorLocal;
+        /// <summary>How near <see cref="InsideDoorLocal"/> they have gone in.</summary>
+        internal float InsideArrivalMeters { get; set; } = DoorCrossingArrivalMeters;
         internal Vector3 OutwardNormal { get; set; } = plan.OutwardNormal;
         internal DaggerfallSiteBuildingId? TargetBuilding { get; set; } = plan.TargetBuilding;
         internal bool HasDoorTarget { get; set; } = plan.HasDoorTarget;
@@ -134,6 +140,7 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
             GoalLocal = plan.ApproachLocal;
             DoorPlaneLocal = plan.DoorPlaneLocal;
             InsideDoorLocal = plan.InsideDoorLocal;
+            InsideArrivalMeters = DoorCrossingArrivalMeters;
             OutwardNormal = plan.OutwardNormal;
             TargetBuilding = plan.TargetBuilding;
             HasDoorTarget = plan.HasDoorTarget;
@@ -570,7 +577,7 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
                     bool crossedPlane = retireState.OutwardNormal.LengthSquared() > 1e-4f
                         && signedOutward <= -DoorCrossingThresholdMeters
                         && lateral.Length() <= DoorCrossingLateralMaxMeters;
-                    bool reachedInside = actor.Position.HorizontalDistanceTo(retireState.InsideDoorLocal) <= DoorCrossingArrivalMeters;
+                    bool reachedInside = actor.Position.HorizontalDistanceTo(retireState.InsideDoorLocal) <= retireState.InsideArrivalMeters;
                     if (crossedPlane || reachedInside || outOfRange)
                     {
                         _wentInFrom[actor.DurableId] = localToProfile(retireState.DoorPlaneLocal.ToVector() + (retireState.OutwardNormal * EmergeStepOutMeters));
@@ -606,6 +613,12 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
                 {
                     retireState.CrossingDoor = true;
                     retireState.DoorCrossingSeconds = 0f;
+                    if (floorAt?.Invoke(retireState.InsideDoorLocal) == false)
+                    {
+                        // Some houses are hollow right behind the door, and nobody finds a way onto nothing (#12842).
+                        retireState.InsideDoorLocal = retireState.DoorPlaneLocal;
+                        retireState.InsideArrivalMeters = FloorlessArrivalMeters;
+                    }
                     retireState.GoalLocal = retireState.InsideDoorLocal;
                     GoIn(actor, retireState);
                     continue;

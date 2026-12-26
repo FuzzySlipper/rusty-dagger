@@ -39,6 +39,23 @@ public sealed class PeopleGoHomeEngineTests
     }
 
     /// <summary>
+    /// The town has no floor behind this door, only its cellar's 3 m down, so no way leads inside. Whoever came to it once
+    /// stood before the open door for 4 s and left for another one (#12842).
+    /// </summary>
+    [Theory]
+    [InlineData(1F)]
+    [InlineData(-1F)]
+    public void Someone_goes_in_at_a_door_with_no_floor_behind_it(float aside)
+    {
+        using Town town = new(new(1, 2, 0), model: 1, playerOutward: 5F);
+        long resident = town.CallIn(aside, outward: 3F);
+        town.StepUntil(() => town.Presence(resident) == DaggerfallNpcPresence.Hidden, seconds: 8, "They didn't get in.");
+        (float outward, float off) = town.Of(resident);
+        Assert.InRange(outward, -.5F, .45F);
+        Assert.InRange(MathF.Abs(off), 0F, town.HalfWidth);
+    }
+
+    /// <summary>
     /// The leaf is thin, and still nobody walks through it, from the street or from right behind it: at a walk, in the
     /// fastest lunge the tuning gives a creature, or at almost three times that.
     /// </summary>
@@ -69,7 +86,7 @@ public sealed class PeopleGoHomeEngineTests
             }
     }
 
-    /// <summary>Charing at noon with the player before the door, looking at it.</summary>
+    /// <summary>Charing at noon with the player before one of its doors, looking at it.</summary>
     private sealed class Town : IDisposable
     {
         private static readonly DaggerfallWorldProfileKey Key = DaggerfallWorldProfileIds.Exterior(Charing);
@@ -78,7 +95,9 @@ public sealed class PeopleGoHomeEngineTests
         private readonly DaggerfallRdbDoorDefinition _door;
         private ulong _step = 1_000_000;
 
-        internal Town()
+        internal Town() : this(new(1, 3, 19), model: 25, playerOutward: 8F) { }
+
+        internal Town(DaggerfallSiteBuildingId building, int model, float playerOutward)
         {
             AssembledWorld world = Shared.Value;
             Dictionary<string, ReadOnlyMemory<byte>> files = AssembledWorldRun.EngineContent(world, Charing);
@@ -89,7 +108,7 @@ public sealed class PeopleGoHomeEngineTests
                 started.SeeThrough(engine.Perception);
                 return started;
             });
-            _door = world.Profiles.Require(Key).Doors.Single(door => door.ExteriorBuilding == new DaggerfallSiteBuildingId(1, 3, 19) && door.Id.ModelIndex == 25);
+            _door = world.Profiles.Require(Key).Doors.Single(door => door.ExteriorBuilding == building && door.Id.ModelIndex == model);
             Do(() => Assert.True(Session.TryTransitionTo(Key)));
             Settle();
             Do(() => _run.AdvanceToHour(12));
@@ -99,7 +118,7 @@ public sealed class PeopleGoHomeEngineTests
                 // The world's origin may move with the player, and the ground about the door comes after it.
                 Do(() =>
                 {
-                    Session.State.PlayerControl.MoveTo(At(aside: 0F, outward: 8F).ToVector() + new Vector3(0F, .6F, 0F));
+                    Session.State.PlayerControl.MoveTo(At(aside: 0F, outward: playerOutward).ToVector() + new Vector3(0F, .6F, 0F));
                     Session.State.PlayerControl.YawRadians = ActorHeading.Yaw(-Outward);
                 });
                 for (int step = 0; step < 90; step++) Step();

@@ -1370,7 +1370,9 @@ internal sealed partial class DaggerfallSession
                 wayTo: (from, to) => WildNavigation.WayTo(from, to),
                 ownShare: id => _random.DrawKeyed(new KeyedRngRequest(0, "daggerfall.shut-in", id.ToString(System.Globalization.CultureInfo.InvariantCulture), 0, 1000)).Value / 1000F,
                 residentDoorway: (pos, building) => _sites?.Projection?.Doors.ResidentDoorway(pos, building) ?? DaggerfallResidentDoorway.Shut,
-                today: () => _time.Calendar.DayNumber);
+                today: () => _time.Calendar.DayNumber,
+                floorAt: at => _spatial.CurrentController.Surface.MaximumStepHeight is var step
+                    && _spatial.CastRay(at.ToVector() + (Vector3.UnitY * step), -Vector3.UnitY, step * 2F).Present);
             State.Quests.BindEscortOverlay((actorId, media, order) =>
             {
                 if (media is not null)
