@@ -39,7 +39,7 @@ public sealed class ContactRulesAcceptanceTests
         DaggerfallSession game = RunningSession(product);
         // The contact owners are live: a held block raises the guard.
         game.State.WeaponDrawn = true;
-        product.Update(new ProductUpdate(OuterUpdate(1), [Input(InputEventKind.DirectDigital, x: 1f, phase: InputPhase.DirectUi, intent: "block")]));
+        product.Update(new ProductUpdate(OuterUpdate(1), [.. Tap("block")]));
         Assert.True(game.PlayerGuardRaised);
         game.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health")).SetCurrent(11);
 

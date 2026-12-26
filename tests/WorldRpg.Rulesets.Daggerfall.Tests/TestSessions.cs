@@ -11,6 +11,7 @@ using Rusty.Engine.Entities;
 using Rusty.Engine.Mechanics;
 using WorldRpg.Host;
 using WorldRpg.Kit;
+using WorldRpg.Tests.Shared;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Combat;
 using WorldRpg.Kit.Controls;
@@ -876,11 +877,34 @@ internal static class TestSessions
 
     internal static ProductInputEvent Input(InputEventKind kind, InputEdge edge = InputEdge.None, KeyboardControl keyboard = KeyboardControl.None, float x = 0F, float y = 0F, InputPhase phase = InputPhase.None, string intent = "") => new(kind, edge, InputDevice.None, InputChannel.None, InputAxis.None, keyboard, PointerButton.None, ControllerButton.None, ControllerAxis.None, InputClearReason.None, InputValueKind.None, phase, InputProvenance.None, default, default, default, x, y, ReadOnlyMemory<byte>.Empty, ReadOnlyMemory<byte>.Empty, Encoding.UTF8.GetBytes(intent), ReadOnlyMemory<byte>.Empty, ReadOnlyMemory<byte>.Empty);
 
-    /// <summary>The mapped attack button going down.</summary>
-    internal static ProductInputEvent AttackDown => Input(InputEventKind.MappedDigital, InputEdge.Pressed, x: 1, phase: InputPhase.Pressed, intent: "attack");
+    /// <summary>The key or mouse button an action starts on (<c>attack</c>, <c>map</c>) going down.</summary>
+    internal static ProductInputEvent Down(string action) => KeyOf(action, InputEdge.Pressed);
 
-    /// <summary>The mapped attack button coming up.</summary>
-    internal static ProductInputEvent AttackUp => Input(InputEventKind.MappedDigital, InputEdge.Released, phase: InputPhase.Released, intent: "attack");
+    /// <summary>The key or mouse button an action starts on coming up.</summary>
+    internal static ProductInputEvent Up(string action) => KeyOf(action, InputEdge.Released);
+
+    /// <summary>A press and release of an action's key inside one update.</summary>
+    internal static ProductInputEvent[] Tap(string action) => [Down(action), Up(action)];
+
+    private static ProductInputEvent KeyOf(string action, InputEdge edge)
+    {
+        ActionControl key = DaggerfallInput.All.Single(declared => declared.Name == action).Key;
+        return key.PointerButton == PointerButton.None ? Input(InputEventKind.Key, edge, keyboard: key.Keyboard)
+            : Input(InputEventKind.PointerButton, edge) with { PointerButton = key.PointerButton };
+    }
+
+    /// <summary>The player's input with every key where it starts, or where <paramref name="options"/> says the player put it.</summary>
+    internal static PlayerInputSystem PlayerInput(PlayerOptionsFake? options = null)
+    {
+        DaggerfallTuning tuning = DaggerfallTuning.Defaults;
+        return new(DaggerfallInput.Create((options ?? new PlayerOptionsFake()).Alone(), tuning.PlayerControl, tuning.ControllerInput), DaggerfallInput.Movement);
+    }
+
+    /// <summary>The attack button going down.</summary>
+    internal static ProductInputEvent AttackDown => Down("attack");
+
+    /// <summary>The attack button coming up.</summary>
+    internal static ProductInputEvent AttackUp => Up("attack");
 
     /// <summary>A click of the attack button inside one update, which the attack clock reads as a tap.</summary>
     internal static ProductInputEvent[] AttackTap => [AttackDown, AttackUp];

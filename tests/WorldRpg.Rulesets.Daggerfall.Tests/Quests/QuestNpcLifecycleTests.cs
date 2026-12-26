@@ -122,7 +122,7 @@ public sealed class QuestNpcLifecycleTests
         perception.Responder = request => Receipt(request.Targets.ToArray().Select(value => new PerceptionPair(request.Observers.Span[0].Entity,
             value.Entity, 1d, 1d, value.Entity == (ulong)target ? PerceptionPairKind.Visible : PerceptionPairKind.Occluded, 1d)).ToArray());
         AimActivationAt(session, target);
-        session.Update(new ProductUpdate(OuterUpdate(50), [Input(InputEventKind.DirectDigital, x: 1, phase: InputPhase.DirectUi, intent: "interact")]));
+        session.Update(new ProductUpdate(OuterUpdate(50), [.. Tap("interact")]));
         Assert.True(session.ActivationPanel.View.Applied, session.ActivationPanel.View.Message);
         Assert.False(Available(session));
         StartTask(session, "hide", "reservation");

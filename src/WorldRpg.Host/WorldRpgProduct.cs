@@ -23,9 +23,6 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
     /// <summary>The key of the Host's one quick-save slot, which quick save overwrites and quick load reads.</summary>
     private const string QuickSaveKey = "quick";
 
-    /// <summary>Engine persistence scope for current ruleset-owned player preferences.</summary>
-    private const string PlayerPreferencesScope = "worldrpg.preferences";
-
     /// <summary>The one Host-owned catalog and payload owner used by ordinary menu save actions.</summary>
     private WorldRpgSaveSlots SaveSlots => _saveSlots ??= new WorldRpgSaveSlots(_context.Engine, SaveStoreScope);
 
@@ -54,7 +51,6 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
     private GameBundleStart? _bundleStart;
     private readonly List<ProductModeChange> _modeHistory = [];
     private WorldRpgSaveSlots? _saveSlots;
-    private ProductStateStore<string>? _playerPreferences;
     private IGameSession _session;
     // The Engine's debug catalogue, kept so each installed session registers its modules; null until the Engine hands it over.
     private IDebugCommandModuleRegistrar? _debugCommands;
@@ -70,11 +66,6 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
     private IGameRuleset Ruleset => _ruleset ?? throw NoGame();
     private ResolvedCompositionIdentity CompositionIdentity => _compositionIdentity ?? throw NoGame();
     private static InvalidOperationException NoGame() => new("No game is composed: the product shows why its content cannot be played.");
-
-    private ProductStateStore<string> PlayerPreferences => _playerPreferences ??= new ProductStateStore<string>(
-        _context.Engine.Persistence,
-        PlayerPreferencesScope,
-        new JsonProductStateCodec<string>(WorldRpgSaveJsonContext.Default.String));
 
     private ProductStateStore<string> BundleChoice => _bundleChoice ??= new ProductStateStore<string>(
         _context.Engine.Persistence,
@@ -183,7 +174,6 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
         try
         {
             session = _session = selected.CreateSession(SessionContext(composition));
-            ApplyPlayerPreferences(session);
             RefreshSaveSlots();
             OfferBundles(session);
             OfferQuit(session);
@@ -751,7 +741,7 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
     private void YieldToReplacement() => (_session as IPresentationYieldingSession)?.YieldPresentation();
 
     /// <summary>
-    /// The one session replacement: the replacement receives the player's preferences and publishes,
+    /// The one session replacement: the replacement publishes,
     /// then becomes the running session, the previous one is retired, and the product enters
     /// <paramref name="mode"/>. A replacement that cannot publish is disposed and the running session
     /// stays. Past that the replacement is the running session for good: the one before it is disposed, whatever
@@ -763,7 +753,6 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
     {
         try
         {
-            ApplyPlayerPreferences(replacement);
             OfferBundles(replacement);
             OfferQuit(replacement);
         }
@@ -800,7 +789,6 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
         if (_shutdown) return;
         _session.Dispose();
         _saveSlots?.Dispose();
-        _playerPreferences?.Dispose();
         _bundleChoice?.Dispose();
         DisposeInstalled();
         _shutdown = true;
@@ -826,7 +814,6 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
         AdoptSessionRequest();
         ProductUpdateResult result = _session.Update(update);
         if (HonorInstalledContentReopen()) return result;
-        PersistRequestedPlayerPreferences();
         AdoptSessionRequest();
         HonorPlayerDefeatOutcomeRequests();
         HonorSaveRequests();
@@ -861,80 +848,6 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
     {
         if (_session is not IModeAwareGameSession aware || aware.PendingModeRequest is not { } requested) return;
         Apply(requested, "the ruleset asked for this mode", closesModal: aware.PendingModeRequestClosesModal);
-    }
-
-    private void ApplyPlayerPreferences(IGameSession session)
-    {
-        if (session is not IPlayerPreferencesSession preferences) return;
-
-        try
-        {
-            ProductStateLoad<string> loaded = PlayerPreferences.Load(Composition.Ruleset.Value);
-            if (loaded.Present && loaded.State is null)
-                throw new InvalidOperationException("The stored player-preference value is null.");
-            preferences.ApplyPlayerPreferences(loaded.Present ? loaded.State : null);
-        }
-        catch (Exception error)
-        {
-            // Stored preferences the ruleset cannot read (an older build's layout, or damage) are reported once
-            // and then removed, so the next start begins from defaults rather than repeating the warning forever.
-            string diagnostic = $"Saved player preferences were invalid and have been discarded; defaults are active: {error.Message}";
-            try
-            {
-                _ = PlayerPreferences.Delete(Composition.Ruleset.Value, PersistenceRevisionGuard.Any, 0);
-            }
-            catch (Exception deleteError)
-            {
-                diagnostic = $"Saved player preferences are invalid; defaults are active, but the invalid preferences could not be removed: {error.Message} ({deleteError.Message})";
-            }
-            ApplyDefaultPlayerPreferences(preferences, diagnostic);
-        }
-    }
-
-    private static void ApplyDefaultPlayerPreferences(IPlayerPreferencesSession preferences, string diagnostic)
-    {
-        try
-        {
-            preferences.ApplyPlayerPreferences(null);
-            preferences.ReportPlayerPreferencesOutcome(diagnostic);
-        }
-        catch (Exception fallbackError)
-        {
-            preferences.ReportPlayerPreferencesOutcome($"{diagnostic} Default preferences could not be applied: {fallbackError.Message}");
-        }
-    }
-
-    private void PersistRequestedPlayerPreferences()
-    {
-        if (_session is not IPlayerPreferencesSession preferences) return;
-
-        string? serialized;
-        try
-        {
-            serialized = preferences.TakePlayerPreferencesSave();
-        }
-        catch (Exception error)
-        {
-            preferences.ReportPlayerPreferencesOutcome($"Player preferences are active but were not saved: {error.Message}");
-            return;
-        }
-
-        if (serialized is null) return;
-        try
-        {
-            PersistenceSaveReceipt receipt = PlayerPreferences.Save(Composition.Ruleset.Value, serialized, PersistenceRevisionGuard.Any);
-            if (receipt.Outcome != PersistenceSaveOutcome.Saved)
-            {
-                preferences.ReportPlayerPreferencesOutcome($"Player preferences are active but were not saved: persistence returned {receipt.Outcome}.");
-                return;
-            }
-
-            preferences.ReportPlayerPreferencesOutcome("Player preferences saved.");
-        }
-        catch (Exception error)
-        {
-            preferences.ReportPlayerPreferencesOutcome($"Player preferences are active but were not saved: {error.Message}");
-        }
     }
 
     /// <summary>

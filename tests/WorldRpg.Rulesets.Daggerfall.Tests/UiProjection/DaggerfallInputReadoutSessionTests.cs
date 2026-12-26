@@ -91,7 +91,7 @@ public sealed class DaggerfallInputReadoutSessionTests : IDisposable
         Assert.Equal("Attack refused: weapon sheathed", Refusal());
         Assert.StartsWith("weapon sheathed · attack ready", State());
 
-        Run([Input(InputEventKind.MappedDigital, InputEdge.Pressed, x: 1, phase: InputPhase.Pressed, intent: "block")]);
+        Run([Down("block")]);
         Assert.Equal("Block refused: weapon sheathed", Refusal());
     }
 
@@ -102,7 +102,7 @@ public sealed class DaggerfallInputReadoutSessionTests : IDisposable
         Run([Ui("""{"action":"menu","open":true}""")]);
         Run(AttackTap);
         Assert.Equal("Attack dropped: menu open", Refusal());
-        Run([Input(InputEventKind.MappedDigital, InputEdge.Pressed, x: 1, phase: InputPhase.Pressed, intent: "interact")]);
+        Run([Down("interact")]);
         Assert.Equal("Use dropped: menu open", Refusal());
     }
 

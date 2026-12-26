@@ -1,4 +1,5 @@
 using Rusty.Engine;
+using Rusty.Engine.Input;
 using WorldRpg.Rulesets.Daggerfall.Modules.Combat;
 using Xunit;
 using static WorldRpg.Rulesets.Daggerfall.Tests.TestSessions;
@@ -352,7 +353,7 @@ public sealed class DaggerfallPlayerAttackClockTests
         Assert.Contains("motion powerIn", stage.Log);
         stage.Log.Clear();
 
-        stage.Clock.Observe([Input(InputEventKind.Clear, InputEdge.None)], []);
+        stage.Clock.Observe([ActionEdge.Dropped]);
         stage.Steps(20);
 
         Assert.Equal(["dropped Attack: input cleared while charging", "rest"], stage.Log);
@@ -462,7 +463,7 @@ public sealed class DaggerfallPlayerAttackClockTests
         stage.Clock.Press();
         stage.Steps(1);
 
-        stage.Clock.Observe([Input(InputEventKind.Clear, InputEdge.None)], []);
+        stage.Clock.Observe([ActionEdge.Dropped]);
         stage.Steps(10);
 
         Assert.Equal(["motion shotDraw", "dropped Attack: input cleared while drawing", "rest"], stage.Log);
@@ -661,9 +662,9 @@ public sealed class DaggerfallPlayerAttackClockTests
         internal double MeetsAt { get; set; }
         internal List<double> Cycles { get; } = [];
 
-        internal void Down() => Clock.Observe([Input(InputEventKind.MappedDigital, InputEdge.Pressed, x: 1F, intent: "attack")], []);
+        internal void Down() => Clock.Observe([ActionEdge.Pressed]);
 
-        internal void Up() => Clock.Observe([Input(InputEventKind.MappedDigital, InputEdge.Released, intent: "attack")], []);
+        internal void Up() => Clock.Observe([ActionEdge.Released]);
 
         internal int Chain { get; set; } = 4;
         internal bool Tired { get; set; }

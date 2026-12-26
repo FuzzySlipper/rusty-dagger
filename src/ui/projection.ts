@@ -1,6 +1,5 @@
 import type { ArtTint, UiArt, UiArtDemanded } from './art.js';
 import type { CharacterProjection } from './character.js';
-import type { ControlsProjection } from './controls.js';
 import type { InventoryProjection } from './inventory.js';
 import type { QuestJournalProjection, SocialJournalProjection } from './journal.js';
 import type { SpellIconAtlas, SpellSelectors } from './spell-icon.js';
@@ -108,7 +107,6 @@ export interface DaggerHud {
   readonly bundles?: BundleProjection | null;
   /** Quit, where the product can quit; absent or null where it cannot (a streamed game has no window to close). */
   readonly quit?: QuitProjection | null;
-  readonly controls?: ControlsProjection;
   readonly timeControl?: { readonly enabled: boolean; readonly held: boolean };
   /** The host's loading screen while slow work runs (`loading.ts`), or null. */
   readonly loading?: unknown;

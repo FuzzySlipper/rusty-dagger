@@ -34,14 +34,6 @@ internal sealed class DaggerfallQuit(PresentationState presentation)
         DaggerfallUiActionKind.SaveSlot, DaggerfallUiActionKind.LoadSlot, DaggerfallUiActionKind.DeleteSlot,
         DaggerfallUiActionKind.DeathNewGame, DaggerfallUiActionKind.DeathLoadGame, DaggerfallUiActionKind.DeathQuit,
         DaggerfallUiActionKind.Quit,
-        DaggerfallUiActionKind.ControlsRebind, DaggerfallUiActionKind.ControlsRebindButton, DaggerfallUiActionKind.ControlsVolume,
-        DaggerfallUiActionKind.ControlsReset, DaggerfallUiActionKind.ControlsLook, DaggerfallUiActionKind.ControlsUiScale,
-        DaggerfallUiActionKind.ControlsGroundCover, DaggerfallUiActionKind.ControlsClutterDistance,
-        DaggerfallUiActionKind.ControlsLampShadows, DaggerfallUiActionKind.ControlsExteriorExtrude,
-        DaggerfallUiActionKind.ControlsSurfaceRelief, DaggerfallUiActionKind.ControlsReliefDistance,
-        DaggerfallUiActionKind.ControlsInteriorExtrude, DaggerfallUiActionKind.ControlsInteriorExtrudeDepth,
-        DaggerfallUiActionKind.ControlsInteriorExtrudeCutoff, DaggerfallUiActionKind.ControlsInteriorExtrudeDistance,
-        DaggerfallUiActionKind.ControlsModesty, DaggerfallUiActionKind.ControlsCameraMotion,
     ];
 
     private bool _available;

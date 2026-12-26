@@ -1,6 +1,7 @@
 using System.Numerics;
 using System.Text.Json;
 using Rusty.Engine;
+using Rusty.Engine.Input;
 using Rusty.Engine.Debugging;
 using Rusty.Engine.Mechanics;
 using Rusty.Engine.Interaction;
@@ -32,7 +33,7 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <param name="step">The latest admitted simulation step, or null before one.</param>
 /// <param name="lootReach">The reach a target without its own is used at.</param>
 /// <param name="floorY">The floor under the player, or null where it is not loaded or there is none.</param>
-internal sealed class DaggerfallPlaytestState(DaggerfallPlayerControls controls, Func<ProductMode> mode, ActorsState actors,
+internal sealed class DaggerfallPlaytestState(Func<ProductMode> mode, ActorsState actors,
     DaggerfallEffectLifecycle effects, DaggerfallCombatRules combat, Func<bool> weaponDrawn, DaggerfallPlayerAttack playerAttack,
     AttackExecution<IProductFact> attackExecution, TargetingService targeting, Func<ulong?> generation, Func<ulong?> step,
     DaggerfallEncumbrancePolicy encumbrance, PlayerControlState player, PlayerInputSystem input, FirstPersonCameraSystem camera,
@@ -82,12 +83,24 @@ internal sealed class DaggerfallPlaytestState(DaggerfallPlayerControls controls,
     /// <summary>Why the use just made was refused, or null when it was not.</summary>
     internal void ObserveUseRefusal(string? refusal) => LastUseRefusal = refusal;
 
+    /// <summary>The first key or mouse button that makes an action, by the names a browser gives keys (<c>KeyG</c>, <c>Primary</c>), or none.</summary>
+    internal static string Key(PlayerControls controls, string action)
+    {
+        foreach (PlayerActionEntry entry in controls.All.Span)
+            if (entry.Name == action) return Keys(entry).FirstOrDefault() ?? "";
+        return "";
+    }
+
+    private static IEnumerable<string> Keys(PlayerActionEntry action) =>
+        action.Controls.Split('\n', StringSplitOptions.RemoveEmptyEntries).Where(name => !name.StartsWith("button-", StringComparison.Ordinal))
+            .Select(name => string.Concat((name.StartsWith("mouse-", StringComparison.Ordinal) ? name[6..] : name).Split('-').Select(part => char.ToUpperInvariant(part[0]) + part[1..])));
+
     internal PlaytestAction InspectAction(string id)
     {
         string binding = id switch { "forward" => "move.forward", "back" => "move.backward",
             "left" => "move.left", "right" => "move.right", "use" => "interact", _ => id };
         if (!Actions.Contains(id)) return new(id, "", 0, false, false, "unknown-action");
-        string key = controls.Settings.KeysFor(binding).FirstOrDefault() ?? "";
+        string key = Key(input.Controls, binding);
         bool moving = binding.StartsWith("move.", StringComparison.Ordinal);
         ProductMode now = mode();
         bool available = now == ProductMode.Playing && !actors.Player.IsDefeated;
@@ -166,7 +179,7 @@ internal sealed class DaggerfallPlaytestState(DaggerfallPlayerControls controls,
         w.WriteEndObject();
         w.WriteEndObject();
         w.WriteStartObject("controls");
-        foreach (var pair in controls.Settings.All) { w.WriteStartArray(pair.Key); foreach (string key in pair.Value) w.WriteStringValue(key); w.WriteEndArray(); }
+        foreach (PlayerActionEntry action in input.Controls.All.Span) { w.WriteStartArray(action.Name); foreach (string key in Keys(action)) w.WriteStringValue(key); w.WriteEndArray(); }
         w.WriteEndObject();
         w.WriteString("lastOutcome", presentation.LastOutcome);
         w.WriteString("outcomeSemantics", "HUD text is historical. Compare lastCombatEvent.sequence and lastUseStep across action receipts; inspection never creates events.");

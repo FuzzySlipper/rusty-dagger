@@ -2,7 +2,7 @@ import { isItemMakerProjection, isPotionMakerProjection, isSpellMakerProjection,
 import type { ConfirmQuestion } from './confirm.js';
 import type { Send } from './host.js';
 import type { SpellbookProjection } from './projection.js';
-import { keyLabel, type ControlsProjection } from './controls.js';
+import type { PlayerKeys } from './player-options.js';
 import { redraw } from './redraw.js';
 import { isSpellIconAtlas, isSpellSelectors, spellIcon, spellIconsReady, spellSelector, spellSelectorsReady } from './spell-icon.js';
 
@@ -68,9 +68,9 @@ const ALL_SCHOOLS = 'all';
 /**
  * The spellbook: school tabs over the known spells, each row its icon, name and cost, and beside it the
  * chosen spell's description with the commands that act on it. Choosing a row describes it; activating
- * it (double-click, or Set active) readies it. The recast and abort keys come from the bound controls.
+ * it (double-click, or Set active) readies it. The recast and abort keys come from the player's options.
  */
-export function renderSpells(root:HTMLElement,view:SpellbookProjection|null,controls:ControlsProjection|null|undefined,send:Send):void {
+export function renderSpells(root:HTMLElement,view:SpellbookProjection|null,keys:PlayerKeys,send:Send):void {
   let place=places.get(root);
   if(!place) {
     place={school:ALL_SCHOOLS,selected:null,view:null,hints:'',send:null};places.set(root,place);
@@ -88,8 +88,7 @@ export function renderSpells(root:HTMLElement,view:SpellbookProjection|null,cont
     });
   }
   place.view=view;place.send=send;
-  const binding=(id:string)=>controls?.bindings.find(candidate=>candidate.id===id)?.keys.map(keyLabel).join(' or ') ?? null;
-  const recast=binding('recast'),abort=binding('abort-spell');
+  const recast=keys.label('recast','keyboard'),abort=keys.label('abort-spell','keyboard');
   place.hints=[recast && `Cast: ${recast}`,abort && `Abort: ${abort}`].filter(Boolean).join(' · ');
   draw(root,place);
 }

@@ -1,4 +1,4 @@
-import type { RustyApplicationUiContext } from '@rusty-engine/product-ui';
+import type { RustyApplicationInterfaceInputObservation, RustyApplicationUiContext } from '@rusty-engine/product-ui';
 
 /**
  * The one owner of keyboard and controller navigation in game UI.
@@ -37,6 +37,11 @@ export interface NavigationSurface {
   page?(direction: -1 | 1): void;
   /** What turning a page does here now ("Pages", "Zoom"), or null when it does nothing. */
   pageHint?(): string | null;
+  /**
+   * A surface with a navigation of its own, as the Engine's options menu has: while it is topmost the keys go past this
+   * one, and what the controller does is handed to it.
+   */
+  controller?(observation: RustyApplicationInterfaceInputObservation): void;
   /** The control that takes focus when the surface opens, when its first control is not it. */
   initialFocus?(): HTMLElement | null;
 }
@@ -86,7 +91,7 @@ export interface NavigationOptions {
   readonly onPlayEscape?: () => void;
   /** A controller button no surface claimed, for surface-independent shortcuts. */
   readonly onButton?: (button: string) => void;
-  /** Takes a controller press before navigation does, as the controls screen does while it captures a button. */
+  /** Takes a controller press before navigation does, as a playing cinematic does. */
   readonly captureButton?: (button: string) => boolean;
   /** The controller's accept on a text field: a pad cannot type, so this opens a way to (the letter picker). */
   readonly editText?: (field: HTMLInputElement | HTMLTextAreaElement) => void;
@@ -106,7 +111,7 @@ export function mountNavigation(shell: HTMLElement, context: RustyApplicationUiC
   hints.setAttribute('aria-hidden', 'true');
   const drawHints = (): void => {
     const top = topmost();
-    if (top === null) { hints.remove(); return; }
+    if (top === null || top.controller) { hints.remove(); return; }
     const page = top.pageHint?.() ?? null;
     const parts = device === 'controller'
       ? [['A', 'Select'], ...(top.back ? [['B', 'Back']] : []), ...(top.panel ? [['LB / RB', 'Panels']] : []), ...(page ? [['LT / RT', page]] : [])]
@@ -149,6 +154,7 @@ export function mountNavigation(shell: HTMLElement, context: RustyApplicationUiC
   const refresh = (): void => {
     const top = topmost();
     drawHints();
+    if (top?.controller) { current = top; return; }
     // The same surface can lose its focused control, as when one of several stacked messages is
     // dismissed; focus goes back into it rather than being left on nothing.
     if (top === current) {
@@ -234,6 +240,7 @@ export function mountNavigation(shell: HTMLElement, context: RustyApplicationUiC
     if (event.defaultPrevented) return;
     useDevice('keyboard');
     const top = topmost();
+    if (top?.controller) return;
     if (event.code === 'Escape') {
       event.preventDefault();
       event.stopPropagation();
@@ -288,8 +295,11 @@ export function mountNavigation(shell: HTMLElement, context: RustyApplicationUiC
     } else options.onButton?.(button);
   };
 
-  const unsubscribe = context.input?.subscribe(({ fact }) => {
+  const unsubscribe = context.input?.subscribe(observation => {
     useDevice('controller');
+    const owner = topmost();
+    if (owner?.controller) { owner.controller(observation); return; }
+    const { fact } = observation;
     if (fact.kind === 'controller-axis' && (fact.axis === CONTROLLER.verticalAxis || fact.axis === CONTROLLER.horizontalAxis)) {
       const vertical = fact.axis === CONTROLLER.verticalAxis;
       const sign = Math.abs(fact.value) < CONTROLLER.axisThreshold ? 0 : Math.sign(fact.value);

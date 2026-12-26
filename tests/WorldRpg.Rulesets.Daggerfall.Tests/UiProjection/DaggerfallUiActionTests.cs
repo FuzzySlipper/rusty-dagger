@@ -271,15 +271,6 @@ public sealed class DaggerfallUiActionTests
     public void The_expedition_map_opens_takes_points_speeds_and_modes_and_asks_for_the_atlas_tiles_it_shows(string json, bool accepted) =>
         Assert.Equal(accepted, DaggerfallUiAction.Parse(Encoding.UTF8.GetBytes(json)) is not null);
 
-    [Theory]
-    [InlineData("{\"action\":\"controls-volume\",\"item\":\"music\",\"scale\":0}")]
-    [InlineData("{\"action\":\"controls-camera-motion\",\"scale\":0}")]
-    public void A_setting_can_be_turned_down_to_nothing(string json)
-    {
-        Assert.Equal(0f, DaggerfallUiAction.Parse(Encoding.UTF8.GetBytes(json))?.Scale);
-        Assert.Null(DaggerfallUiAction.Parse(Encoding.UTF8.GetBytes(json.Replace("\"scale\":0", "\"scale\":-1", StringComparison.Ordinal))));
-    }
-
     [Fact]
     public void Every_action_kind_declares_one_wire_name_and_its_admitted_phases()
     {
@@ -298,21 +289,6 @@ public sealed class DaggerfallUiActionTests
     private static readonly Dictionary<DaggerfallUiActionKind, string> FieldsOf = new()
     {
         [DaggerfallUiActionKind.ArtRequest] = "\"revision\":\"2a1b\"",
-        [DaggerfallUiActionKind.ControlsRebind] = "\"item\":\"jump\",\"key\":\"Space\"",
-        [DaggerfallUiActionKind.ControlsRebindButton] = "\"item\":\"jump\",\"amount\":1",
-        [DaggerfallUiActionKind.ControlsVolume] = "\"item\":\"music\",\"scale\":0.5",
-        [DaggerfallUiActionKind.ControlsLook] = "\"sensitivity\":1.5,\"invert\":false",
-        [DaggerfallUiActionKind.ControlsUiScale] = "\"scale\":1.25",
-        [DaggerfallUiActionKind.ControlsGroundCover] = "\"enabled\":true",
-        [DaggerfallUiActionKind.ControlsClutterDistance] = "\"scale\":2",
-        [DaggerfallUiActionKind.ControlsLampShadows] = "\"item\":\"big\",\"scale\":0.5,\"enabled\":true",
-        [DaggerfallUiActionKind.ControlsSurfaceRelief] = "\"scale\":0.6",
-        [DaggerfallUiActionKind.ControlsReliefDistance] = "\"scale\":1.5",
-        [DaggerfallUiActionKind.ControlsInteriorExtrude] = "\"enabled\":true",
-        [DaggerfallUiActionKind.ControlsInteriorExtrudeDepth] = "\"scale\":1.4",
-        [DaggerfallUiActionKind.ControlsInteriorExtrudeCutoff] = "\"scale\":0.45",
-        [DaggerfallUiActionKind.ControlsInteriorExtrudeDistance] = "\"scale\":1.75",
-        [DaggerfallUiActionKind.ActionDrivenTime] = "\"enabled\":false",
         [DaggerfallUiActionKind.CharacterClassQuestions] = Draft,
         [DaggerfallUiActionKind.CharacterClassAnswer] = "\"question\":1,\"answer\":2",
         [DaggerfallUiActionKind.CharacterUpdate] = Draft,
@@ -417,9 +393,6 @@ public sealed class DaggerfallUiActionTests
         [DaggerfallUiActionKind.DeleteSlot] = "\"key\":\"slot-1\"",
         [DaggerfallUiActionKind.DeathLoadGame] = "\"key\":\"slot-1\"",
         [DaggerfallUiActionKind.InputClaimed] = "\"item\":\"attack\",\"key\":\"developer tools\"",
-        [DaggerfallUiActionKind.ControlsExteriorExtrude] = "\"enabled\":false",
-        [DaggerfallUiActionKind.ControlsModesty] = "\"enabled\":true",
-        [DaggerfallUiActionKind.ControlsCameraMotion] = "\"scale\":0.5",
         [DaggerfallUiActionKind.ExpeditionSide] = "\"mode\":\"defend\"",
         [DaggerfallUiActionKind.RetainerGive] = "\"revision\":\"1\",\"item\":\"stack:gold-piece\",\"amount\":5",
         [DaggerfallUiActionKind.RetainerTake] = "\"revision\":\"1\",\"item\":\"unique:1002\"",

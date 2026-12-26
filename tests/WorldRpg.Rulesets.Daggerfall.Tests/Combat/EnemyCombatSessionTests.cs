@@ -171,7 +171,7 @@ public sealed class EnemyCombatSessionTests
 
         // The interaction asked for in the update whose blow kills the player opens nothing.
         session.Update(new ProductUpdate(OuterUpdate(WindUpEnd(1)), [
-            Input(InputEventKind.DirectDigital, x: 1f, phase: InputPhase.DirectUi, intent: "interact"),
+            .. Tap("interact"),
         ]));
 
         Assert.True(session.State.Actors.Player.IsDefeated);
@@ -223,7 +223,7 @@ public sealed class EnemyCombatSessionTests
 
         // The swing asked for in the update whose blow kills the player is never made.
         session.Update(new ProductUpdate(OuterUpdate(WindUpEnd(1)), [
-            Input(InputEventKind.DirectDigital, x: 1f, phase: InputPhase.DirectUi, intent: "attack"),
+            .. Tap("attack"),
         ]));
 
         Assert.True(session.State.Actors.Player.IsDefeated);

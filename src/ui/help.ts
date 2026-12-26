@@ -1,4 +1,4 @@
-import { buttonLabel, keyLabel, type ControlsProjection } from './controls.js';
+import type { PlayerKeys } from './player-options.js';
 import { redraw } from './redraw.js';
 
 /** A stretch of a help paragraph: words, or the control bound to a player action. */
@@ -23,7 +23,7 @@ export interface TutorialPage {
 }
 
 export interface Help {
-  update(pages: readonly HelpPage[], controls: ControlsProjection | null, device: 'keyboard' | 'controller', tutorial: TutorialOffer | null): void;
+  update(pages: readonly HelpPage[], device: 'keyboard' | 'controller', tutorial: TutorialOffer | null): void;
   /** The triggers or Page Up and Down: the next or previous page. */
   page(direction: -1 | 1): void;
   pageHint(): string | null;
@@ -52,15 +52,12 @@ export function isTutorial(value: unknown): value is TutorialOffer & { readonly 
  * A page's paragraphs. Each control a paragraph names is drawn as the key, or the controller button, the player has
  * bound to it on the device in use, so a page never names a default the player has changed.
  */
-export function helpParagraphs(page: HelpPage, controls: ControlsProjection | null, device: 'keyboard' | 'controller'): HTMLElement[] {
+export function helpParagraphs(page: HelpPage, keys: PlayerKeys, device: 'keyboard' | 'controller'): HTMLElement[] {
   const control = (action: string): HTMLElement => {
-    const binding = controls?.bindings.find(candidate => candidate.id === action);
     const chip = document.createElement('kbd');
-    const label = device === 'controller'
-      ? (binding?.buttons?.[0] !== undefined ? buttonLabel(binding.buttons[0]) : null)
-      : (binding?.keys[0] ? keyLabel(binding.keys[0]) : null);
+    const label = keys.label(action, device);
     // An action left unbound on this device is named by what it does, so the sentence still reads.
-    chip.textContent = label ?? binding?.label ?? action;
+    chip.textContent = label ?? keys.name(action);
     chip.classList.toggle('is-unbound', label === null);
     return chip;
   };
@@ -75,7 +72,7 @@ export function helpParagraphs(page: HelpPage, controls: ControlsProjection | nu
  * The game's help: its pages as a column of tabs beside the page shown, read on parchment, and under the tabs the
  * tutorial the game offers. The words are the ruleset's; each control a paragraph names is the player's own binding.
  */
-export function mountHelp(root: HTMLElement, startTutorial: () => void): Help {
+export function mountHelp(root: HTMLElement, keys: PlayerKeys, startTutorial: () => void): Help {
   const shell = document.createElement('section');
   shell.className = 'dagger-help';
   shell.setAttribute('aria-label', 'Help');
@@ -103,7 +100,6 @@ export function mountHelp(root: HTMLElement, startTutorial: () => void): Help {
   root.append(shell);
 
   let pages: readonly HelpPage[] = [];
-  let controls: ControlsProjection | null = null;
   let device: 'keyboard' | 'controller' = 'keyboard';
   let shown = 0;
 
@@ -128,11 +124,11 @@ export function mountHelp(root: HTMLElement, startTutorial: () => void): Help {
       tab.tabIndex = selected ? 0 : -1;
     }
     const page = pages[shown];
-    redraw(reading, JSON.stringify([page ?? null, device, controls?.bindings ?? null]), () => {
+    redraw(reading, JSON.stringify([page ?? null, device, keys.revision()]), () => {
       if (!page) { reading.replaceChildren(); return; }
       const title = document.createElement('h3');
       title.textContent = page.title;
-      reading.replaceChildren(title, ...helpParagraphs(page, controls, device));
+      reading.replaceChildren(title, ...helpParagraphs(page, keys, device));
     });
   };
 
@@ -142,8 +138,8 @@ export function mountHelp(root: HTMLElement, startTutorial: () => void): Help {
   };
 
   return {
-    update(value, bound, inputDevice, tutorial) {
-      pages = value; controls = bound; device = inputDevice;
+    update(value, inputDevice, tutorial) {
+      pages = value; device = inputDevice;
       offer.hidden = tutorial === null;
       offerText.textContent = tutorial?.offer ?? '';
       take.textContent = tutorial?.running ? 'Tutorial under way' : 'Take the tutorial';

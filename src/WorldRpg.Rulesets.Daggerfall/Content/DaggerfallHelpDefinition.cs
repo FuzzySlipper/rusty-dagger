@@ -54,7 +54,7 @@ internal static partial class DaggerfallBaseContent
     /// </summary>
     private static DaggerfallHelpPage ReadHelpPage(JsonElement page, DaggerfallContentDiagnostics diagnostics)
     {
-        HashSet<string> actions = [.. DaggerfallControlSettings.Catalog.Select(action => action.Id)];
+        HashSet<string> actions = [.. DaggerfallInput.All.Select(action => action.Name)];
         string title = Text(page, "title", diagnostics);
         List<IReadOnlyList<DaggerfallHelpSegment>> paragraphs = [];
         foreach (JsonElement paragraph in Array(page, "paragraphs", diagnostics))

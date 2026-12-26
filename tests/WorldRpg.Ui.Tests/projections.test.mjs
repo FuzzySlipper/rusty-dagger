@@ -17,7 +17,7 @@ for (const file of await readdir(new URL('../../src/ui/', import.meta.url))) {
   const compiled = ts.transpileModule(source, {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 },
   }).outputText.replaceAll("'@rusty-engine/live-debug'", "'./debug-stub.js'")
-    .replaceAll("'@rusty-engine/video-options'", "'./video-stub.js'");
+    .replaceAll("'@rusty-engine/options-menu'", "'./options-stub.js'");
   await writeFile(join(output, file.replace(/\.ts$/, '.js')), compiled);
 }
 // The Engine's live-debug package stands in as a scripted host: a transport whose catalog answers only when a test
@@ -45,23 +45,51 @@ export function mountDeveloperShell(host, options) {
   return shell;
 }
 `);
-// The Engine's video options panel stands in as a recorder of where it mounts, what it hides, and its refreshes.
-await writeFile(join(output, 'video-stub.js'), `
-export const video = { mounts: [] };
-export async function mountVideoOptions(host, options) {
-  const panel = { host, options, refreshes: 0, disposed: false,
-    async refresh() { panel.refreshes++; }, setProductOptions() {}, dispose() { panel.disposed = true; } };
-  video.mounts.push(panel);
-  return panel;
+// The Engine's options package stands in: a catalogue the test sets, read the way the package reads it, and a recorder
+// of each menu mounted.
+await writeFile(join(output, 'options-stub.js'), `
+export const engineOptions = { actions: [], scale: null, reads: 0, listeners: new Set(), menus: [] };
+export function readPlayerOptions(context) {
+  let read = null;
+  const listeners = new Set();
+  const refresh = async () => {
+    engineOptions.reads++;
+    read = { stored: true, presets: null, options: [], actions: engineOptions.actions };
+    if (engineOptions.scale !== null && context.ui.active() && context.ui.scale() !== engineOptions.scale) context.ui.setScale(engineOptions.scale);
+    for (const listener of listeners) listener(read);
+  };
+  engineOptions.listeners.add(refresh);
+  void refresh();
+  return {
+    catalogue: () => read,
+    value: () => undefined,
+    label: (id, device = 'keys') => {
+      const slot = read?.actions.find(action => action.id === id)?.now;
+      return (device === 'keys' ? slot?.keys.find(key => key !== null) : slot?.button)?.label ?? '';
+    },
+    refresh, change: async () => read,
+    subscribe(listener) { listeners.add(listener); if (read) listener(read); return () => listeners.delete(listener); },
+    dispose() { engineOptions.listeners.delete(refresh); listeners.clear(); },
+  };
+}
+export function mountOptionsMenu(host, options) {
+  const menu = { host, options, disposed: false, seen: [], async refresh() {}, show() {}, dispose() { menu.disposed = true; release?.(); host.replaceChildren(); } };
+  const release = options.context.input?.subscribe(observation => menu.seen.push(observation));
+  const first = document.createElement('button');
+  first.type = 'button'; first.className = 'rusty-options-row'; first.textContent = 'Mouse speed';
+  host.append(first);
+  first.focus();
+  engineOptions.menus.push(menu);
+  return menu;
 }
 `);
 const { mountProductUi } = await import(pathToFileURL(join(output, 'main.js')));
 const art = await import(pathToFileURL(join(output, 'art.js')));
 const skin = await import(pathToFileURL(join(output, 'skin.js')));
 const { reflow } = await import(pathToFileURL(join(output, 'reflow.js')));
-const uiScale = await import(pathToFileURL(join(output, 'scale.js')));
+const playerOptions = await import(pathToFileURL(join(output, 'player-options.js')));
 const { developer } = await import(pathToFileURL(join(output, 'debug-stub.js')));
-const { video } = await import(pathToFileURL(join(output, 'video-stub.js')));
+const { engineOptions } = await import(pathToFileURL(join(output, 'options-stub.js')));
 const developerTools = await import(pathToFileURL(join(output, 'developer.js')));
 
 /** A PNG data URL whose header states `width` x `height`: enough for the skin, which reads only the header. */
@@ -79,7 +107,19 @@ const TALK = Object.freeze({ services: [{ id: 'talk', label: 'Talk' }], opensOn:
 /** A person who offers talk and the given services: contact opens on the chooser. */
 const offering = (...services) => ({ services: [{ id: 'talk', label: 'Talk' }, ...services.map(([id, label]) => ({ id, label }))], opensOn: 'services' });
 
+/** An action as the Engine's options have it, on a key and a controller button (each `[control, label]`, or null). */
+const bound = (id, group, label, key, button = null) => {
+  const slots = { keys: [key && { control: key[0], label: key[1] }, null], button: button && { control: button[0], label: button[1] } };
+  return { id, label, group, now: slots, gameDefault: slots, chosen: false, missing: false, fixed: null, switched: null };
+};
+/** Puts the player's actions on these keys, for every page reading them. */
+function bind(...actions) {
+  engineOptions.actions = actions;
+  for (const refresh of engineOptions.listeners) void refresh();
+}
+
 function fixture() {
+  engineOptions.actions = []; engineOptions.scale = null; engineOptions.menus = [];
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost/' });
   for (const key of ['window', 'document', 'Element', 'HTMLElement', 'HTMLDialogElement', 'HTMLSelectElement', 'HTMLInputElement', 'Event', 'KeyboardEvent', 'MouseEvent', 'Option', 'MutationObserver']) {
     globalThis[key] = dom.window[key];
@@ -99,7 +139,7 @@ function fixture() {
     // A controller with no device: the test speaks the Engine's interface observations directly.
     input: { subscribe(observer) { observe = observer; return () => { observe = null; }; } },
     ui: { setInteractionMode(mode) {modes.push(mode);}, interactionMode: () => modes.at(-1), focusGameplay() {focuses.push(modes.at(-1));},
-      scale: () => uiScale, setScale(value) { uiScale = value; scales.push(value); } },
+      active: () => true, scale: () => uiScale, setScale(value) { uiScale = value; scales.push(value); } },
     projection: { subscribe(callback) { receive = callback; return () => {}; } },
     intents: { claim(_intent, value) { actions.push(value.data); } },
     viewport: { anchor(name, element) { anchors.set(name, element); return () => { if (anchors.get(name) === element) anchors.delete(name); }; } },
@@ -124,6 +164,7 @@ function fixture() {
       observe?.({ context: 'interface', fact: { kind: 'controller-button', button, edge: 'pressed' } });
       observe?.({ context: 'interface', fact: { kind: 'controller-button', button, edge: 'released' } });
     },
+    observe(observation) { observe?.(observation); },
     stick(axis, value) { observe?.({ context: 'interface', fact: { kind: 'controller-axis', axis, value } }); },
     /** Escape: in play it opens the game menu, and from the menu it closes it. */
     pressEscape() { document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape', bubbles: true, cancelable: true })); },
@@ -637,10 +678,10 @@ for (const [way, leave] of Object.entries({
   try {
     const bank = {
       mode: 'modal',
-      controls: { diagnostic: '', bindings: [{ id: 'inventory', category: 'interface', label: 'Inventory', keys: ['KeyI'], fixed: false, buttons: [8] }] },
       inventory: { gridCapacity: 80, revision: '11:1', message: '', equipmentChange: null, slots: [], items: [], categories: [],
         bank: { currentRegion: 17, currentRegionName: 'Daggerfall', currentBalance: '500', maximumNewLoan: '1000', loan: null, accounts: [], actions: [] } },
     };
+    bind(bound('inventory', 'Interface', 'Inventory', ['key-i', 'I'], ['button-8', 'View']));
     f.publish({ ...bank, panelRequest: { panel: 'inventory', revision: '1' } });
     f.root.querySelector('[data-inventory-tab="bank"]').click();
     assert.equal(f.root.querySelector('.dagger-bank').hidden, false);
@@ -2525,16 +2566,14 @@ test('help pages name the controls the player has bound, on the device in use, a
       { title: 'Getting around', paragraphs: [[{ text: 'Hold ' }, { action: 'run' }, { text: ' to run.' }]] },
       { title: 'Saving', paragraphs: [[{ text: 'Quick save with ' }, { action: 'quick-save' }, { text: '.' }]] },
     ];
-    const controls = { diagnostic: '', bindings: [
-      { id: 'run', category: 'movement', label: 'Run', keys: ['ShiftLeft'], fixed: false, buttons: [10] },
-      { id: 'quick-save', category: 'saves', label: 'Quick save', keys: ['F5'], fixed: false, buttons: [] }] };
-    f.publish({ help, controls });
+    bind(bound('run', 'Movement', 'Run', ['shift-left', 'Left Shift'], ['button-10', 'Left stick press']), bound('quick-save', 'Saved games', 'Quick save', ['f5', 'F5']));
+    f.publish({ help });
     f.root.querySelector('[data-action="help"]').click();
     const page = () => f.root.querySelector('.dagger-help-page');
     assert.equal(f.root.querySelector('.dagger-help-root').hidden, false);
     assert.equal(page().querySelector('h3').textContent, 'Getting around');
     assert.equal(page().querySelector('p').textContent, 'Hold Left Shift to run.', 'The key the player bound, not a default.');
-    f.publish({ help, controls, inputDevice: 'controller' });
+    f.publish({ help, inputDevice: 'controller' });
     assert.equal(page().querySelector('p').textContent, 'Hold Left stick press to run.');
     document.dispatchEvent(new KeyboardEvent('keydown', { code: 'PageDown', bubbles: true, cancelable: true }));
     assert.equal(page().querySelector('h3').textContent, 'Saving');
@@ -2572,10 +2611,10 @@ test('Help offers the tutorial, which starts only when taken and closes the menu
 test('a tutorial page names the player\'s controls and reads on, finishes or ends by its own choice', () => {
   const f = fixture();
   try {
-    const controls = { diagnostic: '', bindings: [{ id: 'inventory', category: 'interface', label: 'Inventory', keys: ['KeyI'], fixed: false, buttons: [8] }] };
+    bind(bound('inventory', 'Interface', 'Inventory', ['key-i', 'I'], ['button-8', 'View']));
     const page = (index, count) => ({ offer: 'Tutorial.', running: true, page: { index, count,
       content: { title: 'Arm yourself', paragraphs: [[{ text: 'Open your inventory with ' }, { action: 'inventory' }, { text: '.' }]] } } });
-    f.publish({ controls, tutorial: page(1, 3) });
+    f.publish({ tutorial: page(1, 3) });
     const card = f.root.querySelector('.dagger-tutorial');
     assert.equal(card.open, true);
     assert.equal(card.querySelector('.dagger-tutorial-progress').textContent, 'Tutorial · 2 of 3');
@@ -2588,9 +2627,9 @@ test('a tutorial page names the player\'s controls and reads on, finishes or end
     assert.deepEqual(f.actions.at(-1), { action: 'tutorial-continue', page: 1 });
     card.querySelector('.dagger-tutorial-end').click();
     assert.deepEqual(f.actions.at(-1), { action: 'tutorial-end' });
-    f.publish({ controls, tutorial: page(2, 3) });
+    f.publish({ tutorial: page(2, 3) });
     assert.equal(card.querySelector('.dagger-tutorial-next').textContent, 'Finish');
-    f.publish({ controls, tutorial: { offer: 'Tutorial.', running: true, page: null } });
+    f.publish({ tutorial: { offer: 'Tutorial.', running: true, page: null } });
     assert.equal(card.open, false, 'Between pages the card goes and play runs.');
   } finally { f.dispose(); }
 });
@@ -3350,133 +3389,100 @@ test('the title asks for saved games and offers Continue for the newest and Load
   } finally { f.dispose(); }
 });
 
-test('controls are grouped and named, and a key, a mouse button and a controller button rebind with swap, cancel and reset', () => {
+test('Settings is the Engine options menu in the game menu, there while its panel is, with Save, Load and Quit', () => {
   const f = fixture();
   try {
-    f.publish({ controls: { diagnostic: '', categories: [{ id: 'movement', label: 'Movement' }, { id: 'interface', label: 'Interface' }], bindings: [
-      { id: 'move.forward', category: 'movement', label: 'Move forward', keys: ['KeyW'], fixed: false, fixedReason: null, buttons: [], buttonFixedReason: 'Moving uses the left stick.' },
-      { id: 'inventory', category: 'interface', label: 'Inventory', keys: ['KeyI'], fixed: false, fixedReason: null, buttons: [8], buttonFixedReason: null },
-      { id: 'menu', category: 'interface', label: 'Game menu', keys: ['Escape'], fixed: true, fixedReason: 'Escape always opens the game menu, so it is never lost.', buttons: [9], buttonFixedReason: 'The menu keeps its own controller button.' },
-    ] } });
-    f.root.querySelector('[data-action="settings"]').click();
-    f.root.querySelector('[data-settings-tab="input"]').click();
-    const settings = f.root.querySelector('.dagger-controls-root');
-    assert.equal(settings.hidden, false);
-    // Grouped under the ruleset's headings, in the player's words, keys and buttons named.
-    assert.deepEqual([...settings.querySelectorAll('.dagger-controls-category h3')].map(heading => heading.textContent), ['Movement', 'Interface']);
-    const inventory = settings.querySelector('[data-binding="inventory"]');
-    assert.match(inventory.textContent, /Inventory.*I.*View/);
-    const menu = settings.querySelector('[data-binding="menu"]');
-    assert.equal(menu.querySelector('[data-rebind-key]').disabled, true);
-    assert.match(menu.querySelector('.dagger-controls-reason').textContent, /Escape always opens the game menu/);
-    assert.equal(settings.querySelector('[data-rebind-button="move.forward"]').disabled, true);
-
-    // A key.
-    const changeKey = settings.querySelector('[data-rebind-key="move.forward"]');
-    changeKey.click();
-    document.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyQ', bubbles: true, cancelable: true }));
-    assert.deepEqual(f.actions.at(-1), { action: 'controls-rebind', item: 'move.forward', key: 'KeyQ', confirm: false });
-    // A mouse button, on the pad the capture offers: the middle button is the Engine's Middle.
-    changeKey.click();
-    const pad = settings.querySelector('.dagger-controls-mouse-pad');
-    assert.equal(pad.hidden, false);
-    pad.dispatchEvent(new window.MouseEvent('mousedown', { bubbles: true, button: 1 }));
-    assert.deepEqual(f.actions.at(-1), { action: 'controls-rebind', item: 'move.forward', key: 'Middle', confirm: false });
-    // A swap is explicit.
-    settings.querySelector('[aria-label="Swap conflicting binding"]').checked = true;
-    changeKey.click();
-    document.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyS', bubbles: true, cancelable: true }));
-    assert.equal(f.actions.at(-1).confirm, true);
-    settings.querySelector('[aria-label="Swap conflicting binding"]').checked = false;
-    // A controller button, pressed on the controller; navigation does not act on it meanwhile.
-    settings.querySelector('[data-rebind-button="inventory"]').click();
-    assert.match(settings.textContent, /Press a controller button for Inventory\. Menu cancels\./);
-    f.pad('button-4');
-    assert.deepEqual(f.actions.at(-1), { action: 'controls-rebind-button', item: 'inventory', amount: 4, confirm: false });
-    assert.equal(settings.hidden, false, 'The press was the binding, not a menu step.');
-    // Menu cancels a controller capture; Escape cancels a key capture.
-    const count = f.actions.length;
-    settings.querySelector('[data-rebind-button="inventory"]').click();
-    f.pad('button-9');
-    changeKey.click();
-    document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true, cancelable: true }));
-    assert.equal(f.actions.length, count);
-    assert.equal(settings.hidden, false);
-    [...settings.querySelectorAll('button')].find(button => button.textContent === 'Reset controls').click();
-    assert.deepEqual(f.actions.at(-1), { action: 'controls-reset' });
-
-    // Sound lives on the Game tab: each bus steps by the ruleset's volume step and sends the level.
-    f.publish({ controls: { diagnostic: '', bindings: [], volumes: [{ id: 'music', label: 'Music', level: 0.5 }], volumeStep: 0.05 } });
-    f.root.querySelector('[data-settings-tab="game"]').click();
-    const gameTab = f.root.querySelector('[data-settings-panel="game"]');
-    assert.equal(gameTab.hidden, false);
-    const music = gameTab.querySelector('[data-volume="music"]');
-    assert.equal(music.querySelector('output').textContent, '50%');
-    music.querySelector('[data-stepper="down"]').click();
-    assert.deepEqual(f.actions.at(-1), { action: 'controls-volume', item: 'music', scale: 0.45 });
-    assert.equal(music.querySelector('output').textContent, '45%');
+    f.publish({ quit: { unsaved: true } });
+    f.pressEscape();
+    assert.equal(engineOptions.menus.length, 0, 'Nothing is mounted until Settings opens.');
+    const open = () => { f.root.querySelector('.dagger-menu [data-action="settings"]').click(); return engineOptions.menus.at(-1); };
+    const menu = f.root.querySelector('.dagger-menu');
+    const optionsRoot = f.root.querySelector('.dagger-options-root');
+    let options = open();
+    assert.equal(options.host, optionsRoot);
+    assert.equal(optionsRoot.hidden, false);
+    assert.equal(menu.querySelector('#dagger-menu-title').textContent, 'Settings');
+    assert.deepEqual(options.options.buttons.map(button => button.label), ['Save game', 'Load game', 'Quit game']);
+    assert.deepEqual(options.options.hide, ['clusteredLighting', 'gpuCulling', 'occlusionCulling']);
+    // Its way out is the menu's home, not play.
+    options.options.onClose();
+    assert.equal(options.disposed, true);
+    assert.equal(menu.open, true);
+    assert.equal(f.root.querySelector('.dagger-menu-home').hidden, false);
+    options = open();
+    options.options.buttons[0].press();
+    assert.equal(options.disposed, true);
+    assert.equal(menu.querySelector('#dagger-menu-title').textContent, 'Save game');
+    options = open();
+    options.options.buttons[1].press();
+    assert.equal(menu.querySelector('#dagger-menu-title').textContent, 'Load game');
+    options = open();
+    options.options.buttons[2].press();
+    assert.equal(options.disposed, true);
+    assert.equal(f.root.querySelector('.dagger-confirm').open, true, 'Quit asks as the menu\'s own does.');
   } finally { f.dispose(); }
 });
 
-test('Settings shows the Engine video options on the Video tab, mounted once and read again on each opening', async () => {
+test('while Settings is open the controller and the keys are the options menu\'s, and the page\'s own again after', () => {
   const f = fixture();
-  const before = video.mounts.length;
-  let panel;
   try {
-    const videoRoot = f.root.querySelector('.dagger-video-root');
-    assert.equal(videoRoot.hidden, true);
-    assert.equal(video.mounts.length, before, 'Nothing asks the host for video options until Settings opens the Video tab.');
-    f.root.querySelector('[data-action="settings"]').click();
-    assert.equal(f.root.querySelector('#dagger-menu-title').textContent, 'Settings');
-    assert.equal(videoRoot.hidden, true, 'Settings opens on the Game tab, keeping Video hidden until chosen.');
-    assert.equal(video.mounts.length, before);
-    f.root.querySelector('[data-settings-tab="video"]').click();
-    assert.equal(videoRoot.hidden, false);
-    assert.equal(video.mounts.length, before + 1);
-    panel = video.mounts.at(-1);
-    assert.equal(panel.host, videoRoot);
-    assert.deepEqual(panel.options.hide, ['clusteredLighting', 'gpuCulling', 'occlusionCulling']);
-    f.root.querySelector('[data-action="settings"]').click();
-    await Promise.resolve(); await Promise.resolve();
-    assert.equal(video.mounts.length, before + 1, 'Settings mounts the panel once.');
-    assert.equal(panel.refreshes, 1, 'Opening Settings again on the Video tab reads the catalogue again.');
+    bind(bound('inventory', 'Interface', 'Inventory', ['key-i', 'I'], ['button-8', 'View']));
+    f.publish({});
+    f.pressEscape();
+    f.root.querySelector('.dagger-menu [data-action="settings"]').click();
+    const options = engineOptions.menus.at(-1);
+    const focused = document.activeElement;
+    f.pad('button-13'); f.pad('button-1');
+    assert.deepEqual(options.seen.map(seen => [seen.fact.button, seen.fact.edge]),
+      [['button-13', 'pressed'], ['button-13', 'released'], ['button-1', 'pressed'], ['button-1', 'released']]);
+    assert.equal(document.activeElement, focused, 'The page moves no focus of its own.');
+    assert.equal(options.disposed, false, 'Nor does its Back leave.');
+    // Any key may be one the player is giving to an action: a panel's hotkey opens nothing.
+    document.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyI', key: 'i', bubbles: true, cancelable: true }));
+    assert.equal(f.root.querySelector('.dagger-inventory-root').hidden, true);
+    options.options.onClose();
+    f.pad('button-1');
+    assert.equal(options.seen.length, 4);
+    assert.equal(f.root.querySelector('.dagger-menu').open, false, 'Back is the page\'s again.');
   } finally { f.dispose(); }
-  await Promise.resolve(); await Promise.resolve();
-  assert.equal(panel.disposed, true, 'Closing the UI removes the panel.');
 });
 
-test('Settings organizes Game, Input and Video into top tabs navigable by click, keyboard and controller, cancelling rebind capture on tab change', () => {
+test('the reference layout fits the window, and the size the player chose is against that fit', () => {
+  // 1080p is the smallest window the game supports.
+  assert.equal(playerOptions.windowFit(1920, 1080), 1);
+  assert.equal(playerOptions.windowFit(2560, 1440), 1.333);
+  assert.equal(playerOptions.windowFit(3840, 2160), 2);
+  assert.equal(playerOptions.windowFit(3440, 1440), 1.333, 'an ultrawide window is bounded by its height');
+  assert.equal(playerOptions.windowFit(7680, 4320), 3, 'the bounds hold');
   const f = fixture();
   try {
-    f.publish({ controls: { diagnostic: '', bindings: [
-      { id: 'move.forward', category: 'movement', label: 'Move forward', keys: ['KeyW'], fixed: false, fixedReason: null, buttons: [], buttonFixedReason: null },
-    ] } });
-    f.root.querySelector('[data-action="settings"]').click();
-    const tab = name => f.root.querySelector(`[data-settings-tab="${name}"]`);
-    const panel = name => f.root.querySelector(`[data-settings-panel="${name}"]`);
-    assert.equal(tab('game').getAttribute('aria-selected'), 'true');
-    assert.equal(panel('game').hidden, false);
-    assert.equal(panel('input').hidden, true);
-    assert.equal(panel('video').hidden, true);
-    // Page Down / controller RT step forward across tabs; Page Up / LT step back.
-    document.dispatchEvent(new KeyboardEvent('keydown', { code: 'PageDown', bubbles: true, cancelable: true }));
-    assert.equal(tab('input').getAttribute('aria-selected'), 'true');
-    assert.equal(panel('input').hidden, false);
-    assert.equal(panel('game').hidden, true);
-    // Switching away from Input while capturing a key cancels the capture cleanly.
-    panel('input').querySelector('[data-rebind-key="move.forward"]').click();
-    assert.equal(panel('input').querySelector('.dagger-controls-mouse-pad').hidden, false);
-    f.pad('button-7');
-    assert.equal(tab('video').getAttribute('aria-selected'), 'true');
-    assert.equal(panel('video').hidden, false);
-    assert.equal(panel('input').querySelector('.dagger-controls-mouse-pad').hidden, true);
-    // Home jumps back to Game, End jumps to Video.
-    tab('video').dispatchEvent(new KeyboardEvent('keydown', { code: 'Home', bubbles: true, cancelable: true }));
-    assert.equal(tab('game').getAttribute('aria-selected'), 'true');
-    tab('game').dispatchEvent(new KeyboardEvent('keydown', { code: 'End', bubbles: true, cancelable: true }));
-    assert.equal(tab('video').getAttribute('aria-selected'), 'true');
-    f.pad('button-6');
-    assert.equal(tab('input').getAttribute('aria-selected'), 'true');
+    window.innerWidth = 3840; window.innerHeight = 2160;
+    window.dispatchEvent(new window.Event('resize'));
+    assert.equal(f.scales.at(-1), 2);
+    engineOptions.scale = 1.25;
+    bind();
+    assert.equal(f.scales.at(-1), 2.5);
+    const count = f.scales.length;
+    bind();
+    assert.equal(f.scales.length, count, 'Read again unchanged, it is not set again.');
+    window.innerWidth = 1920; window.innerHeight = 1080;
+    window.dispatchEvent(new window.Event('resize'));
+    assert.equal(f.scales.at(-1), 1.25);
+  } finally { f.dispose(); }
+});
+
+test('prompts follow a key the player moves while they are shown', () => {
+  const f = fixture();
+  try {
+    const help = [{ title: 'Getting around', paragraphs: [[{ text: 'Hold ' }, { action: 'run' }, { text: ' to run.' }]] }];
+    bind(bound('run', 'Movement', 'Run', ['shift-left', 'Left Shift']));
+    f.publish({ help });
+    f.root.querySelector('[data-action="help"]').click();
+    const words = () => f.root.querySelector('.dagger-help-page p').textContent;
+    assert.equal(words(), 'Hold Left Shift to run.');
+    bind(bound('run', 'Movement', 'Run', ['key-b', 'B']));
+    f.publish({ help });
+    assert.equal(words(), 'Hold B to run.');
   } finally { f.dispose(); }
 });
 
@@ -3516,106 +3522,6 @@ test('a long menu panel draws its own scrollbar, which follows the scroll, drags
     f.publish({});
     assert.equal(bar.hidden, true);
   } finally { f.dispose(); }
-});
-
-test('Settings offers lamp shadows beside the shadow budget and sends the whole choice on each change', async () => {
-  const f = fixture();
-  try {
-    f.publish({ controls: { diagnostic: '', bindings: [],
-      lampShadows: { lamps: 'main', sectors: 1, outdoors: false, sectorShares: [0, 0.5, 1, 2, 4],
-        lampChoices: [{ id: 'off', label: 'Off' }, { id: 'big', label: 'Big lamps' }, { id: 'main', label: 'Main lamps' }, { id: 'all', label: 'All lamps' }] } } });
-    f.root.querySelector('[data-action="settings"]').click();
-    f.root.querySelector('[data-settings-tab="video"]').click();
-    const rows = video.mounts.at(-1).options.productOptions;
-    const lamps = rows.find(row => row.id === 'lampShadows');
-    const sectors = rows.find(row => row.id === 'shadowSectors');
-    const outdoors = rows.find(row => row.id === 'outdoorLampShadows');
-    assert.deepEqual([lamps.group, sectors.group, outdoors.group], ['Quality', 'Quality', 'Quality']);
-    assert.equal(lamps.value, 'main');
-    assert.deepEqual(lamps.choices, [{ value: 'off', label: 'Off' }, { value: 'big', label: 'Big lamps' }, { value: 'main', label: 'Main lamps' }, { value: 'all', label: 'All lamps' }]);
-    assert.deepEqual(sectors.choices.map(choice => choice.value), ['0', '0.5', '1', '2', '4']);
-    assert.equal(sectors.value, '1');
-    lamps.onChange('big');
-    assert.deepEqual(f.actions.at(-1), { action: 'controls-lamp-shadows', item: 'big', scale: 1, enabled: false });
-    sectors.onChange('0');
-    assert.deepEqual(f.actions.at(-1), { action: 'controls-lamp-shadows', item: 'main', scale: 0, enabled: false });
-    outdoors.onChange(true);
-    assert.deepEqual(f.actions.at(-1), { action: 'controls-lamp-shadows', item: 'main', scale: 1, enabled: true });
-  } finally { f.dispose(); }
-  await Promise.resolve(); await Promise.resolve();
-});
-
-test('Settings offers building outward relief, surface relief strength and reach only with a refreshed art set', async () => {
-  const f = fixture();
-  try {
-    f.publish({ controls: { diagnostic: '', bindings: [], surfaceRelief: null } });
-    f.root.querySelector('[data-action="settings"]').click();
-    f.root.querySelector('[data-settings-tab="video"]').click();
-    assert.equal(video.mounts.at(-1).options.productOptions.find(row => row.id === 'surfaceRelief'), undefined,
-      'Classic art draws no relief, so no strength is offered.');
-    assert.equal(video.mounts.at(-1).options.productOptions.find(row => row.id === 'exteriorExtrude'), undefined,
-      'Classic art draws no building outward relief.');
-  } finally { f.dispose(); }
-  await Promise.resolve(); await Promise.resolve();
-  const g = fixture();
-  try {
-    g.publish({ controls: { diagnostic: '', bindings: [], surfaceRelief: { extrude: true, strength: 0.6, maximum: 2, step: 0.1, distance: 1, distanceMinimum: 0.5, distanceMaximum: 20, distanceStep: 0.25 } } });
-    g.root.querySelector('[data-action="settings"]').click();
-    g.root.querySelector('[data-settings-tab="video"]').click();
-    const extrude = video.mounts.at(-1).options.productOptions.find(row => row.id === 'exteriorExtrude');
-    assert.deepEqual([extrude.group, extrude.kind, extrude.value], ['Buildings', 'toggle', true]);
-    extrude.onChange(false);
-    assert.deepEqual(g.actions.at(-1), { action: 'controls-exterior-extrude', enabled: false });
-    const relief = video.mounts.at(-1).options.productOptions.find(row => row.id === 'surfaceRelief');
-    assert.deepEqual([relief.group, relief.kind, relief.min, relief.max, relief.step, relief.value], ['Buildings', 'range', 0, 2, 0.1, 0.6]);
-    relief.onChange(0);
-    assert.deepEqual(g.actions.at(-1), { action: 'controls-surface-relief', scale: 0 });
-    relief.onChange('1.4');
-    assert.deepEqual(g.actions.at(-1), { action: 'controls-surface-relief', scale: 1.4 });
-    const reach = video.mounts.at(-1).options.productOptions.find(row => row.id === 'reliefDistance');
-    assert.deepEqual([reach.group, reach.kind, reach.min, reach.max, reach.step, reach.value], ['Buildings', 'range', 0.5, 20, 0.25, 1]);
-    reach.onChange('0.5');
-    assert.deepEqual(g.actions.at(-1), { action: 'controls-relief-distance', scale: 0.5 });
-  } finally { g.dispose(); }
-  await Promise.resolve(); await Promise.resolve();
-});
-
-test('Settings offers outward interior relief toggle and sliders in Interiors', async () => {
-  const f = fixture();
-  try {
-    f.publish({
-      controls: {
-        diagnostic: '',
-        bindings: [],
-        interiorExtrude: {
-          enabled: false,
-          depth: 1, depthMinimum: 0.2, depthMaximum: 2, depthStep: 0.1,
-          cutoff: 0.35, cutoffMinimum: 0.1, cutoffMaximum: 0.7, cutoffStep: 0.05,
-          distance: 1, distanceMinimum: 0.5, distanceMaximum: 3, distanceStep: 0.25,
-        },
-      },
-    });
-    f.root.querySelector('[data-action="settings"]').click();
-    f.root.querySelector('[data-settings-tab="video"]').click();
-    const rows = video.mounts.at(-1).options.productOptions;
-    const toggle = rows.find(row => row.id === 'interiorExtrude');
-    const depth = rows.find(row => row.id === 'interiorExtrudeDepth');
-    const cutoff = rows.find(row => row.id === 'interiorExtrudeCutoff');
-    const distance = rows.find(row => row.id === 'interiorExtrudeDistance');
-    assert.deepEqual([toggle.group, toggle.kind, toggle.value], ['Interiors', 'toggle', false]);
-    assert.deepEqual([depth.group, depth.kind, depth.min, depth.max, depth.step, depth.value], ['Interiors', 'range', 0.2, 2, 0.1, 1]);
-    assert.deepEqual([cutoff.group, cutoff.kind, cutoff.min, cutoff.max, cutoff.step, cutoff.value], ['Interiors', 'range', 0.1, 0.7, 0.05, 0.35]);
-    assert.deepEqual([distance.group, distance.kind, distance.min, distance.max, distance.step, distance.value], ['Interiors', 'range', 0.5, 3, 0.25, 1]);
-    toggle.onChange(true);
-    assert.deepEqual(f.actions.at(-1), { action: 'controls-interior-extrude', enabled: true });
-    depth.onChange('1.4');
-    assert.deepEqual(f.actions.at(-1), { action: 'controls-interior-extrude-depth', scale: 1.4 });
-    cutoff.onChange('0.45');
-    assert.deepEqual(f.actions.at(-1), { action: 'controls-interior-extrude-cutoff', scale: 0.45 });
-    distance.onChange('2.25');
-    assert.deepEqual(f.actions.at(-1), { action: 'controls-interior-extrude-distance', scale: 2.25 });
-  } finally { f.dispose(); }
-  await Promise.resolve(); await Promise.resolve();
 });
 
 test('multi-choice prompt uses supplied stable identities and refreshes occurrence', () => {
@@ -3780,10 +3686,8 @@ test('quest letters and popups are read on parchment and an offer is answered as
 test('a panel hotkey closes its own panel back to play as it comes up, and switches to another panel, while the menu holds the keyboard', () => {
   const f = fixture();
   try {
-    const controls = { diagnostic: '', bindings: [
-      { id: 'inventory', category: 'interface', label: 'Inventory', keys: ['KeyI'], fixed: false, buttons: [8] },
-      { id: 'character', category: 'interface', label: 'Character', keys: ['KeyC'], fixed: false, buttons: [3] }] };
-    f.publish({ controls, panelRequest: { panel: 'inventory', revision: '1' } });
+    bind(bound('inventory', 'Interface', 'Inventory', ['key-i', 'I'], ['button-8', 'View']), bound('character', 'Interface', 'Character', ['key-c', 'C'], ['button-3', 'Y']));
+    f.publish({ panelRequest: { panel: 'inventory', revision: '1' } });
     const menu = f.root.querySelector('.dagger-menu');
     assert.equal(menu.open, true);
     assert.equal(f.root.querySelector('.dagger-inventory-root').hidden, false);
@@ -3799,7 +3703,7 @@ test('a panel hotkey closes its own panel back to play as it comes up, and switc
     // Closing returns to play and asks for gameplay focus, which re-takes pointer lock.
     assert.ok(f.focuses.length > 0);
     // The pad's Select toggles the inventory the same way.
-    f.publish({ controls, panelRequest: { panel: 'inventory', revision: '2' } });
+    f.publish({ panelRequest: { panel: 'inventory', revision: '2' } });
     assert.equal(menu.open, true);
     f.pad('button-8');
     assert.equal(menu.open, false);
@@ -3817,8 +3721,8 @@ test('the command radial opens on its request, sends each command\'s own action,
   const f = fixture();
   try {
     const activation = { message: '', applied: true, dialogue: null };
-    const controls = { diagnostic: '', bindings: [{ id: 'radial', category: 'interface', label: 'Command radial', keys: ['KeyX'], fixed: false, buttons: [3] }] };
-    const base = { mode: 'playing', activation, controls, weapon: { drawn: false, name: 'Steel Dagger', state: 'Sheathed' }, radial: radialCommands() };
+    bind(bound('radial', 'Interface', 'Command radial', ['key-x', 'X'], ['button-3', 'Y']));
+    const base = { mode: 'playing', activation, weapon: { drawn: false, name: 'Steel Dagger', state: 'Sheathed' }, radial: radialCommands() };
     let revision = 0;
     const open = () => f.publish({ ...base, panelRequest: { panel: 'radial', revision: String(++revision) } });
     const radial = f.root.querySelector('.dagger-radial');
@@ -4822,7 +4726,8 @@ test('spellbook rows describe the chosen spell and its details panel readies, ca
   try {
     const spells={available:[{key:'spell.023',name:'Troll\'s Blood',cost:12,icon:3,school:'restoration'}],ready:null,result:'',
       icons:{media:'spell.icons',columns:20,count:69},schools:[{id:'destruction',label:'Destruction'},{id:'restoration',label:'Restoration'}]};
-    f.publish({spells,controls:{diagnostic:'',bindings:[{id:'recast',category:'magic',keys:['KeyQ'],fixed:false},{id:'abort-spell',category:'magic',keys:['KeyE'],fixed:false}]}});
+    bind(bound('recast','Magic','Cast',['key-q','Q']),bound('abort-spell','Magic','Abort',['key-e','E']));
+    f.publish({spells});
     f.root.querySelector('[data-action="spells"]').click();
     const panel=f.root.querySelector('.dagger-spells-root');
     assert.equal(panel.hidden,false);
@@ -6001,17 +5906,17 @@ test('vitals are bars of the published amounts, and the loadout shows the readie
 test('the prompt names what use does to the aimed target and the use binding for the device in use', () => {
   const f = fixture();
   try {
-    const controls = { diagnostic: '', bindings: [{ id: 'interact', category: 'combat', label: 'Use', keys: ['KeyF'], fixed: false, buttons: [1] }] };
-    f.publish({ controls, prompt: { action: 'Talk to', target: 'Agrynak Wickfield' }, inputDevice: 'keyboard' });
+    bind(bound('interact', 'Combat and use', 'Use', ['key-f', 'F'], ['button-1', 'B']));
+    f.publish({ prompt: { action: 'Talk to', target: 'Agrynak Wickfield' }, inputDevice: 'keyboard' });
     const prompt = f.root.querySelector('.dagger-prompt');
     assert.equal(prompt.hidden, false);
     assert.equal(prompt.querySelector('kbd').textContent, 'F');
     assert.equal(prompt.querySelector('span').textContent, 'Talk to Agrynak Wickfield');
-    f.publish({ controls, prompt: { action: 'Open', target: 'the door' }, inputDevice: 'controller' });
+    f.publish({ prompt: { action: 'Open', target: 'the door' }, inputDevice: 'controller' });
     assert.equal(prompt.querySelector('kbd').textContent, 'B');
     assert.equal(prompt.dataset.device, 'controller');
     assert.equal(prompt.querySelector('span').textContent, 'Open the door');
-    f.publish({ controls, prompt: null });
+    f.publish({ prompt: null });
     assert.equal(prompt.hidden, true);
     // The HUD takes no focus in play: nothing in the prompt, compass or loadout can hold it.
     assert.equal(f.root.querySelectorAll('.dagger-prompt :is(button, [tabindex]), .dagger-compass :is(button, [tabindex]), .dagger-loadout :is(button, [tabindex])').length, 0);
@@ -6022,22 +5927,20 @@ test('the prompt names what use does to the aimed target and the use binding for
 test('the input readout draws the projection\'s line at the bottom of the view and tells it of a press a cursor surface kept from play', () => {
   const f = fixture();
   try {
-    const controls = { diagnostic: '', bindings: [
-      { id: 'attack', category: 'combat', label: 'Attack', keys: ['Primary'], fixed: false },
-      { id: 'kick', category: 'combat', label: 'Kick', keys: ['KeyK'], fixed: false },
-      { id: 'inventory', category: 'interface', label: 'Inventory', keys: ['KeyI'], fixed: false }] };
+    bind(bound('attack', 'Combat and use', 'Attack', ['mouse-primary', 'Left mouse']), bound('kick', 'Combat and use', 'Kick', ['key-k', 'K']),
+      bound('inventory', 'Interface', 'Inventory', ['key-i', 'I']));
     const claims = () => f.actions.filter(action => action.action === 'input-claimed');
     const key = code => document.dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true, cancelable: true }));
     const click = target => target.dispatchEvent(new window.MouseEvent('pointerdown', { button: 0, bubbles: true, cancelable: true }));
-    f.publish({ controls });
+    f.publish({});
     const readout = f.root.querySelector('.dagger-readout');
     assert.equal(readout.hidden, true, 'Off by default: the projection carries no readout.');
     const state = 'weapon drawn · fastA swing 0.20/0.60 s · guard down · no spell ready · arms: classic sprite';
-    f.publish({ controls, readout: { state, refusal: null } });
+    f.publish({ readout: { state, refusal: null } });
     assert.equal(readout.hidden, false);
     assert.equal(readout.querySelector('.dagger-readout-state').textContent, state);
     assert.equal(readout.querySelector('.dagger-readout-refusal').textContent, '');
-    f.publish({ controls, readout: { state, refusal: 'Attack refused: weapon sheathed' } });
+    f.publish({ readout: { state, refusal: 'Attack refused: weapon sheathed' } });
     assert.equal(readout.querySelector('.dagger-readout-refusal').textContent, 'Attack refused: weapon sheathed');
     // It takes no focus and no pointer.
     assert.equal(readout.querySelectorAll('button, [tabindex]').length, 0);
@@ -6061,7 +5964,7 @@ test('the input readout draws the projection\'s line at the bottom of the view a
     assert.deepEqual(claims(), [{ action: 'input-claimed', item: 'kick', key: 'menu' }, { action: 'input-claimed', item: 'attack', key: 'menu' },
       { action: 'input-claimed', item: 'attack', key: 'menu' }]);
     // With the readout off nothing is claimed.
-    f.publish({ controls, readout: null });
+    f.publish({ readout: null });
     key('KeyK');
     assert.equal(claims().length, 3);
     assert.equal(readout.hidden, true);
@@ -6143,101 +6046,6 @@ test('the skin publishes the kit as custom properties and reports the primitives
     assert.equal(root.getPropertyValue('--skin-stone-window'), '');
     assert.equal(root.getPropertyValue('--skin-stone-window-slice'), '');
   } finally { console.warn = warn; f.dispose(); art.adopt({ revision: '', images: [] }); skin.applySkin(); document.documentElement.removeAttribute('style'); }
-});
-
-test('the interface scale fits the reference layout to the window unless the player chose one', () => {
-  const range = { minimum: 0.5, maximum: 3, step: 0.25 };
-  // Automatic is the exact fit of the 1920x1080 layout (1080p is the minimum the game supports).
-  assert.equal(uiScale.chooseScale(1920, 1080, null, range), 1);
-  assert.equal(uiScale.chooseScale(2560, 1440, null, range), 1.333);
-  assert.equal(uiScale.chooseScale(3840, 2160, null, range), 2);
-  assert.equal(uiScale.chooseScale(3440, 1440, null, range), 1.333, 'an ultrawide window is bounded by its height');
-  assert.equal(uiScale.chooseScale(7680, 4320, null, range), 3, 'the bounds hold');
-  assert.equal(uiScale.chooseScale(1920, 1080, 1.5, range), 1.5, "the player's choice wins");
-  assert.equal(uiScale.chooseScale(1920, 1080, 9, range), 3);
-  const f = fixture();
-  try {
-    window.innerWidth = 3840; window.innerHeight = 2160;
-    f.publish({ controls: { diagnostic: '', bindings: [], uiScale: null, uiScaleRange: range } });
-    assert.deepEqual(f.scales, [2]);
-    f.publish({ controls: { diagnostic: '', bindings: [], uiScale: 1.5, uiScaleRange: range } });
-    assert.deepEqual(f.scales, [2, 1.5]);
-    // Settings steps the scale through the ruleset and offers automatic back.
-    f.root.querySelector('[data-action="settings"]').click();
-    const group = f.root.querySelector('.dagger-controls-scale');
-    assert.equal(group.hidden, false);
-    assert.equal(group.querySelector('output').textContent, '1.5×');
-    group.querySelector('[aria-label="Larger interface"]').click();
-    assert.deepEqual(f.actions.at(-1), { action: 'controls-ui-scale', scale: 1.75 });
-    group.querySelector('[aria-label="Smaller interface"]').click();
-    assert.deepEqual(f.actions.at(-1), { action: 'controls-ui-scale', scale: 1.25 });
-    [...group.querySelectorAll('button')].find(button => button.textContent === 'Automatic').click();
-    assert.deepEqual(f.actions.at(-1), { action: 'controls-ui-scale' });
-    f.publish({ controls: { diagnostic: '', bindings: [], uiScale: 3, uiScaleRange: range } });
-    assert.equal(group.querySelector('[aria-label="Larger interface"]').disabled, true);
-  } finally { f.dispose(); }
-});
-
-test('the modesty toggle on the Game tab shows the published choice and asks for its opposite', () => {
-  const f = fixture();
-  try {
-    f.publish({ controls: { diagnostic: '', bindings: [], modesty: false } });
-    f.root.querySelector('[data-action="settings"]').click();
-    const toggle = f.root.querySelector('[data-settings-panel="game"] [data-setting="modesty"]');
-    assert.equal(toggle.textContent, 'Modesty: Off');
-    assert.equal(toggle.getAttribute('aria-pressed'), 'false');
-    toggle.click();
-    assert.deepEqual(f.actions.at(-1), { action: 'controls-modesty', enabled: true });
-    // The DOM moves nothing itself: it shows On once the ruleset publishes it.
-    assert.equal(toggle.textContent, 'Modesty: Off');
-    f.publish({ controls: { diagnostic: '', bindings: [], modesty: true } });
-    assert.equal(toggle.textContent, 'Modesty: On');
-    assert.equal(toggle.getAttribute('aria-pressed'), 'true');
-    toggle.click();
-    assert.deepEqual(f.actions.at(-1), { action: 'controls-modesty', enabled: false });
-  } finally { f.dispose(); }
-});
-
-test('camera motion on the Game tab shows its share as a percentage and asks for each step', () => {
-  const f = fixture();
-  try {
-    f.publish({ controls: { diagnostic: '', bindings: [], cameraMotion: 1, cameraMotionStep: 0.25 } });
-    f.root.querySelector('[data-action="settings"]').click();
-    const row = () => f.root.querySelector('[data-settings-panel="game"] [data-setting="camera-motion"]');
-    assert.equal(row().querySelector('output').textContent, '100%');
-    row().querySelector('[data-stepper="down"]').click();
-    assert.deepEqual(f.actions.at(-1), { action: 'controls-camera-motion', scale: 0.75 });
-    f.publish({ controls: { diagnostic: '', bindings: [], cameraMotion: 0, cameraMotionStep: 0.25 } });
-    assert.equal(row().querySelector('output').textContent, '0%');
-    assert.equal(row().querySelector('[data-stepper="down"]').disabled, true);
-  } finally { f.dispose(); }
-});
-
-test('settings offer no choice of art: classic art is a developer comparison, not a player setting', () => {
-  const f = fixture();
-  try {
-    f.publish({ controls: { diagnostic: '', bindings: [] } });
-    f.root.querySelector('[data-action="settings"]').click();
-    const labels = [...f.root.querySelectorAll('label')].map(label => label.textContent);
-    assert.equal(labels.some(text => /classic art/i.test(text)), false);
-  } finally { f.dispose(); }
-});
-
-test('look settings claim complete preferences and refresh after reload', () => {
-  const f = fixture();
-  try {
-    f.publish({ controls: { diagnostic: '', bindings: [], lookSensitivity: 1.5, invertVertical: false } });
-    f.root.querySelector('[data-action="settings"]').click();
-    f.root.querySelector('[data-settings-tab="input"]').click();
-    const sensitivity = f.root.querySelector('[aria-label="Mouse sensitivity multiplier"]');
-    const invert = f.root.querySelector('[aria-label="Invert vertical look"]');
-    assert.equal(sensitivity.value, '1.5'); assert.equal(invert.checked, false);
-    sensitivity.value = '2'; invert.checked = true;
-    [...f.root.querySelectorAll('button')].find(b => b.textContent === 'Apply look settings').click();
-    assert.deepEqual(f.actions.at(-1), { action: 'controls-look', sensitivity: 2, invert: true });
-    f.publish({ controls: { diagnostic: 'Saved', bindings: [], lookSensitivity: 2, invertVertical: true } });
-    assert.equal(sensitivity.value, '2'); assert.equal(invert.checked, true);
-  } finally { f.dispose(); }
 });
 
 test('magic-item shortcut lists only eligible carried items and uses the current inventory owner', () => {
@@ -6411,22 +6219,6 @@ test('spellbook move and sort request canonical order without changing the proje
   } finally { f.dispose(); }
 });
 
-
-test('action-driven time toggle reflects the product preference and held status', () => {
-  const f = fixture();
-  try {
-    f.publish({ timeControl: { enabled: false, held: false } });
-    const toggle = f.root.querySelector('[data-action="action-driven-time"]');
-    assert.equal(toggle.getAttribute('aria-pressed'), 'false');
-    toggle.click();
-    assert.deepEqual(f.actions.at(-1), { action: 'action-driven-time', enabled: true });
-    f.publish({ timeControl: { enabled: true, held: true } });
-    assert.equal(toggle.getAttribute('aria-pressed'), 'true');
-    assert.match(f.root.textContent, /Action-driven time/);
-    toggle.click();
-    assert.deepEqual(f.actions.at(-1), { action: 'action-driven-time', enabled: false });
-  } finally { f.dispose(); }
-});
 
 test('a select opens the game\'s own list under it, never the window\'s popup, and a click, a key or the pad chooses', () => {
   const f = fixture();

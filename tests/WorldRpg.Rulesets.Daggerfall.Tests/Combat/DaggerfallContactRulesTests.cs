@@ -2,6 +2,7 @@ using System.Numerics;
 using System.Reflection;
 using System.Text;
 using Rusty.Engine;
+using Rusty.Engine.Input;
 using Rusty.Engine.Mechanics;
 using WorldRpg.Kit;
 using WorldRpg.Kit.Actors;
@@ -362,7 +363,7 @@ public sealed class DaggerfallContactRulesTests
 
         guard.Step(.5d, canGuard: true, swinging: false, 1, 1, facts);
         Assert.False(guard.Raised); // Nothing is held yet.
-        guard.Observe([Input(InputEventKind.MappedDigital, InputEdge.Pressed, x: 1, intent: "block")], []);
+        guard.Observe([ActionEdge.Pressed]);
         guard.Step(.5d, canGuard: false, swinging: false, 1, 2, facts);
         Assert.False(guard.Raised); // No drawn weapon, no guard.
         guard.Step(.5d, canGuard: true, swinging: true, 1, 3, facts);
@@ -383,10 +384,10 @@ public sealed class DaggerfallContactRulesTests
 
         stamina.SetCurrent(10d);
         guard.Step(.5d, canGuard: true, swinging: false, 1, 9, facts);
-        guard.Observe([Input(InputEventKind.MappedDigital, InputEdge.Released, x: 0, intent: "block")], []);
+        guard.Observe([ActionEdge.Released]);
         guard.Step(.5d, canGuard: true, swinging: false, 1, 10, facts);
         Assert.False(guard.Raised);
-        guard.Observe([Input(InputEventKind.MappedDigital, InputEdge.Pressed, x: 1, intent: "block")], []);
+        guard.Observe([ActionEdge.Pressed]);
         guard.Step(.5d, canGuard: true, swinging: false, 1, 11, facts);
         guard.Neutralize(1, 12, facts);
         Assert.False(guard.Raised);
@@ -406,7 +407,7 @@ public sealed class DaggerfallContactRulesTests
         DaggerfallContactMitigation mitigation = new(inputs, Tuning, guard);
         int lowered = mitigation.DeflectionChance(Player), enemy = mitigation.DeflectionChance(2);
 
-        guard.Observe([Input(InputEventKind.MappedDigital, InputEdge.Pressed, x: 1, intent: "block")], []);
+        guard.Observe([ActionEdge.Pressed]);
         guard.Step(.5d, canGuard: true, swinging: false, 1, 1, new FactBuffer<IProductFact>());
 
         Assert.True(guard.Raised);

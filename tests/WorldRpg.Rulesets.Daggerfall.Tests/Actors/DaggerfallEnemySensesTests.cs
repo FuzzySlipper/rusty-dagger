@@ -33,7 +33,7 @@ public sealed class DaggerfallEnemySensesTests
             }
             Senses = new DaggerfallEnemySenses(Actors, Player, definitions, Definitions, id => id == Ally ? "player-ally" : null, id => id == Pacified,
                 () => LastPerception, new DaggerfallEffectLifecycle(Actors, new DaggerfallEffectCatalog([])),
-                new DaggerfallLocomotionPolicy(DaggerfallLocomotionTuning.Classic, new()), () => WeaponDrawn, () => false, () => 600,
+                new DaggerfallLocomotionPolicy(DaggerfallLocomotionTuning.Classic), () => WeaponDrawn, () => false, () => 600,
                 Random.Service, () => Profile, new DaggerfallEncounterRuntime(definitions, Random.Service));
         }
 

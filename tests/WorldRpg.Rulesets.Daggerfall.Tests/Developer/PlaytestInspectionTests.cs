@@ -144,17 +144,17 @@ public sealed class PlaytestInspectionTests
     }
 
     [Fact]
-    public void Playtest_actions_follow_saved_binding_and_hold_an_attack_for_a_tap_whatever_the_speed_without_spending_resources()
+    public void Playtest_actions_follow_the_players_binding_and_hold_an_attack_for_a_tap_whatever_the_speed_without_spending_resources()
     {
-        var (created, _, perception) = VisibleEnemySession([]);
+        EngineContextFake engine = null!;
+        var (created, _, perception) = VisibleEnemySession([], engineCreated: value => engine = value);
         perception.Receipt = Receipt(new PerceptionPair(1, (ulong)HoldActor(1), 1, 1, PerceptionPairKind.Visible, 1));
         using var session = created;
         var fatigue = session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("fatigue"));
         double before = fatigue.Current;
         Assert.Equal("Primary", session.PlaytestAction("attack").Key);
-        DaggerfallControlSettings controls = new();
-        controls.Rebind("attack", ["KeyB"]);
-        session.ApplyPlayerPreferences(controls.Serialize());
+        engine.PlayerOptions.Bind("attack", KeyboardControl.KeyB);
+        session.Update(new ProductUpdate(OuterUpdate(1), []));
         Assert.Equal("KeyB", session.PlaytestAction("attack").Key);
         var speed = session.State.Actors.Player.Stats.GetStat(StatId.Parse("speed"));
         speed.BaseValue = 20;

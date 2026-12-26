@@ -379,8 +379,8 @@ public sealed class SpatialMovementSessionTests
         spatial.StepResult = (step, result) => result with { Motion = result.Motion with { Grounded = false } };
         double fatigueBefore = session.State.Actors.Player.Stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Fatigue.Value)).Current;
 
-        session.Update(new ProductUpdate(OuterUpdate(1), [Ui("""{"action":"action-driven-time","enabled":true}"""),
-            Input(InputEventKind.Key, InputEdge.Pressed, keyboard: KeyboardControl.Space)]));
+        engine.PlayerOptions.Choose("actionDrivenTime", "on");
+        session.Update(new ProductUpdate(OuterUpdate(1), [Input(InputEventKind.Key, InputEdge.Pressed, keyboard: KeyboardControl.Space)]));
         Assert.False(session.PlayerTimeHeld);
         Assert.True(session.State.Effects.GrantsLevitation(DaggerfallActorIdentity.PlayerEntityId));
         Assert.Equal(0f, spatial.StepRequests[^1].Config.Vertical.Gravity);
@@ -445,50 +445,6 @@ public sealed class SpatialMovementSessionTests
     }
 
     [Fact]
-    public void Direct_axis_is_first_substep_only_while_held_input_continues()
-    {
-        string root = TestData.RepositoryRoot;
-        DaggerfallDefinitions definitions = TestPayload.Definitions;
-        DaggerfallSiteProfile inputs = ReadInputs(root);
-        List<string> releases = [];
-        ContentFake content = new(releases);
-        PopulateContent(content, inputs);
-        SpatialFake spatial = SpatialFake.Create(releases);
-        EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
-
-        using (DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, new(definitions, inputs, DaggerfallTuning.Defaults)))
-        {
-            session.Update(new ProductUpdate(new ProductUpdateFacts(ProductLifecycleState.Running, 3, 1, 1, 1, 60, 3, 0, 1d / 60d), [Input(InputEventKind.DirectAxis, x: .5f, y: .75f, intent: "move")]));
-        }
-
-        Assert.Equal(new Vector2(.5f, .75f), spatial.StepRequests[0].Command.PlanarIntent);
-        Assert.Equal(Vector2.Zero, spatial.StepRequests[1].Command.PlanarIntent);
-        Assert.Equal(Vector2.Zero, spatial.StepRequests[2].Command.PlanarIntent);
-    }
-
-    [Fact]
-    public void Direct_digital_movement_is_first_substep_only()
-    {
-        string root = TestData.RepositoryRoot;
-        DaggerfallDefinitions definitions = TestPayload.Definitions;
-        DaggerfallSiteProfile inputs = ReadInputs(root);
-        List<string> releases = [];
-        ContentFake content = new(releases);
-        PopulateContent(content, inputs);
-        SpatialFake spatial = SpatialFake.Create(releases);
-        EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
-
-        using (DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, new(definitions, inputs, DaggerfallTuning.Defaults)))
-        {
-            session.Update(new ProductUpdate(new ProductUpdateFacts(ProductLifecycleState.Running, 3, 1, 1, 1, 60, 3, 0, 1d / 60d), [Input(InputEventKind.DirectDigital, x: 1f, intent: "move")]));
-        }
-
-        Assert.Equal(new Vector2(0f, 1f), spatial.StepRequests[0].Command.PlanarIntent);
-        Assert.Equal(Vector2.Zero, spatial.StepRequests[1].Command.PlanarIntent);
-        Assert.Equal(Vector2.Zero, spatial.StepRequests[2].Command.PlanarIntent);
-    }
-
-    [Fact]
     public void Native_step_failure_keeps_applied_input_without_claiming_rollback()
     {
         string root = TestData.RepositoryRoot;
@@ -511,7 +467,7 @@ public sealed class SpatialMovementSessionTests
         [
             Input(InputEventKind.Key, InputEdge.Pressed, keyboard: KeyboardControl.KeyW),
             Input(InputEventKind.PointerDelta, x: .25f, y: -.5f),
-            Input(InputEventKind.DirectDigital, x: 1f, phase: InputPhase.DirectUi, intent: "attack"),
+            .. Tap("attack"),
         ])));
 
         Assert.Equal(0, spatial.CommandValidationCalls);

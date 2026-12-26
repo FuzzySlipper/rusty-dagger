@@ -5,6 +5,7 @@ using System.Numerics;
 using System.Reflection;
 using System.Text.Json;
 using Rusty.Engine;
+using Rusty.Engine.Input;
 using Rusty.Engine.Entities;
 using Rusty.Engine.Mechanics;
 using WorldRpg.Kit;
@@ -434,7 +435,7 @@ public sealed class PlayerAttackSessionTests
         double healthBefore = session.State.Actors.Get(HoldActor(1)).Stats.GetTrack(TrackId.Parse("health")).Current;
         session.State.Actors.Player.Stats.GetStat(StatId.Parse("strength")).BaseValue = 60; // classic damage floors at zero; stage a swing this fixture can rely on
         session.Touches(HoldActor(1));
-        session.Update(AttackUpdate());
+        session.Update(new ProductUpdateState(.125f), AttackTap);
 
         TargetingEvidence evidence = Assert.IsType<TargetingEvidence>(session.State.Kit.Targeting.LastEvidence);
         Assert.Equal(HoldActor(1), evidence.SelectedTargetId);
@@ -822,15 +823,10 @@ public sealed class PlayerAttackSessionTests
         (List<(Vector3 From, Vector3 To)> Rays, double Damage) Fought(int motion)
         {
             List<string> releases = [];
-            (DaggerfallSession session, AppearanceFake _, PerceptionFake _) = VisibleEnemySession(releases, distance: 5d);
+            (DaggerfallSession session, AppearanceFake _, PerceptionFake _) = VisibleEnemySession(releases, distance: 5d,
+                engineCreated: engine => engine.PlayerOptions.Look = engine.PlayerOptions.Look with { CameraMotion = motion });
             using DaggerfallSession disposable = session;
             ulong step = 1;
-            session.Update(new ProductUpdate(OuterUpdate(step++), [Input(InputEventKind.DirectDigital) with
-            {
-                ValueKind = InputValueKind.ProductPayload, PayloadContract = "dagger.ui.action.v1"u8.ToArray(),
-                PayloadData = System.Text.Encoding.UTF8.GetBytes($"{{\"action\":\"controls-camera-motion\",\"scale\":{motion}}}"),
-            }]));
-            Assert.Equal(motion, DaggerfallControlSettings.Parse(session.CapturePlayerPreferences()).CameraMotion);
             session.State.WeaponDrawn = true;
             session.Touches(HoldActor(1));
             session.State.Kit.Rules.RegisterAction(session.DefinitionsByActor[1].ActionId!, new TheBlowItself());
@@ -919,7 +915,7 @@ public sealed class PlayerAttackSessionTests
         int spent = 0;
         session.State.Kit.Rules.RegisterAction(session.DefinitionsByActor[1].ActionId!, new CountingBlow(() => spent++));
 
-        session.Update(new ProductUpdate(OuterUpdate(step++), [Input(InputEventKind.MappedDigital, InputEdge.Pressed, x: 1, phase: InputPhase.Pressed, intent: "kick")]));
+        session.Update(new ProductUpdate(OuterUpdate(step++), [Down("kick")]));
         Assert.Equal(before - DaggerfallTuning.Defaults.Attacks.KickStaminaCost, stamina.Current);
         RunSeconds(session, ref step, DaggerfallTuning.Defaults.Attacks.Kick.Windup + 2d / 60d);
 
@@ -934,16 +930,13 @@ public sealed class PlayerAttackSessionTests
     [Fact]
     public void Guard_and_kick_are_in_the_control_catalog_with_their_keys_labels_and_pad_buttons()
     {
-        DaggerfallControlAction guard = Assert.Single(DaggerfallControlSettings.Catalog, action => action.Id == "block");
-        DaggerfallControlAction kick = Assert.Single(DaggerfallControlSettings.Catalog, action => action.Id == "kick");
-
-        Assert.Equal(["Secondary"], guard.DefaultKeys);
-        Assert.Equal(["KeyG"], kick.DefaultKeys);
-        Assert.Equal(("combat", "combat"), (guard.Category, kick.Category));
-        Assert.Equal("Guard", DaggerfallControlSettings.Labels["block"]);
-        Assert.Equal("Kick", DaggerfallControlSettings.Labels["kick"]);
-        Assert.Contains(DaggerfallTuning.Defaults.ControllerInput.Actions, binding => binding.Button == ControllerButton.Button4 && binding.Action == DaggerfallInput.Block);
-        Assert.Contains(DaggerfallTuning.Defaults.ControllerInput.Actions, binding => binding.Button == ControllerButton.Button5 && binding.Action == DaggerfallInput.Kick);
+        (InputAction guard, InputAction kick) = (DaggerfallInput.Block, DaggerfallInput.Kick);
+        Assert.Contains(guard, DaggerfallInput.All);
+        Assert.Contains(kick, DaggerfallInput.All);
+        Assert.Equal((PointerButton.Secondary, KeyboardControl.KeyG), (guard.Key.PointerButton, kick.Key.Keyboard));
+        Assert.Equal(("Guard", "Kick"), (guard.Label, kick.Label));
+        Assert.Equal(guard.Group, kick.Group);
+        Assert.Equal((ControllerButton.Button4, ControllerButton.Button5), (guard.Button, kick.Button));
     }
 
     [Fact]
@@ -973,13 +966,6 @@ public sealed class PlayerAttackSessionTests
 
         // A hold spends nothing until it is released; a tap would have spent the swing already.
         Assert.Equal(before, stamina.Current);
-    }
-
-    private static ProductUpdateState AttackUpdate()
-    {
-        ProductUpdateState update = new(.125f);
-        foreach (ProductInputEvent input in AttackTap) update.Add(input);
-        return update;
     }
 
     [Fact]

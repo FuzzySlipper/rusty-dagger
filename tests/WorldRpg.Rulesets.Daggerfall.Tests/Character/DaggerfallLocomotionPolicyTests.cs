@@ -1,13 +1,40 @@
 using System.Numerics;
 using Rusty.Engine;
 using Rusty.Engine.Mechanics;
+using WorldRpg.Kit.Controls;
 using WorldRpg.Rulesets.Daggerfall.Content;
+using WorldRpg.Tests.Shared;
 using Xunit;
 
 namespace WorldRpg.Rulesets.Daggerfall.Tests;
 
 public sealed class DaggerfallLocomotionPolicyTests
 {
+    private readonly PlayerOptionsFake _options = new();
+    private readonly PlayerInputSystem _input;
+
+    public DaggerfallLocomotionPolicyTests() => _input = TestSessions.PlayerInput(_options);
+
+    private void Observe(DaggerfallLocomotionPolicy policy, ProductInputEvent[] input)
+    {
+        _input.Consume(input, 1f / 60f);
+        policy.Observe(DaggerfallLocomotionInput.Read(_input));
+    }
+
+    private DaggerfallLocomotionStep Step(DaggerfallLocomotionPolicy policy, ProductInputEvent[] input, StatsComponent stats, bool canMove,
+        IDaggerfallRide? ride = null, CharacterStance stance = CharacterStance.Standing)
+    {
+        Observe(policy, input);
+        return policy.BeginStep(stats, canMove, ride, stance: stance);
+    }
+
+    /// <summary>What a mode change does to the keys and the policy.</summary>
+    private void Neutralize(DaggerfallLocomotionPolicy policy)
+    {
+        _input.Neutralize();
+        policy.Neutralize();
+    }
+
     [Theory]
     [InlineData(false, false, 0F)]
     [InlineData(false, true, 0F)]
@@ -16,36 +43,34 @@ public sealed class DaggerfallLocomotionPolicyTests
     public void Athletic_jump_bonus_reaches_engine_controls_and_reverts_when_the_talent_is_removed(bool career, bool held, float bonus)
     {
         var stats = Stats(speed: 50, running: 40, fatigue: 200);
-        var policy = new DaggerfallLocomotionPolicy(DaggerfallLocomotionTuning.Classic, new());
+        var policy = new DaggerfallLocomotionPolicy(DaggerfallLocomotionTuning.Classic);
         policy.SetAthletics(career, held);
-        Assert.Equal(4.5F * (1.25F + bonus), policy.BeginStep([], 1F / 60F, stats, true).Controls.JumpSpeed);
+        Assert.Equal(4.5F * (1.25F + bonus), policy.BeginStep(stats, true).Controls.JumpSpeed);
         policy.SetAthletics(career, false);
-        Assert.Equal(4.5F * (1.25F + (career ? .1F : 0)), policy.BeginStep([], 1F / 60F, stats, true).Controls.JumpSpeed);
+        Assert.Equal(4.5F * (1.25F + (career ? .1F : 0)), policy.BeginStep(stats, true).Controls.JumpSpeed);
     }
 
     [Fact]
     public void Classic_speed_modes_use_live_speed_running_skill_and_rebound_physical_keys()
     {
         StatsComponent stats = Stats(speed: 50, running: 40, fatigue: 200);
-        DaggerfallControlSettings controls = new();
-        DaggerfallLocomotionPolicy policy = new(DaggerfallLocomotionTuning.Classic, controls);
+        DaggerfallLocomotionPolicy policy = new(DaggerfallLocomotionTuning.Classic);
 
-        DaggerfallLocomotionStep run = policy.BeginStep([Key(KeyboardControl.ShiftLeft, InputEdge.Pressed)], 1f / 60f, stats, canMove: true);
+        DaggerfallLocomotionStep run = Step(policy, [Key(KeyboardControl.ShiftLeft, InputEdge.Pressed)], stats, canMove: true);
         Assert.True(run.Running);
         Assert.Equal(((50f + 150f) / 39.5f) * (1.35f + (40f / 200f)), run.Controls.ForwardSpeed);
 
-        _ = policy.BeginStep([Key(KeyboardControl.ShiftLeft, InputEdge.Released), Key(KeyboardControl.ControlLeft, InputEdge.Pressed)], 1f / 60f, stats, canMove: true);
-        DaggerfallLocomotionStep crouch = policy.BeginStep([], 1f / 60f, stats, canMove: true, stance: CharacterStance.Crouched);
+        _ = Step(policy, [Key(KeyboardControl.ShiftLeft, InputEdge.Released), Key(KeyboardControl.ControlLeft, InputEdge.Pressed)], stats, canMove: true);
+        DaggerfallLocomotionStep crouch = Step(policy, [], stats, canMove: true, stance: CharacterStance.Crouched);
         Assert.True(crouch.Controls.CrouchRequested);
         Assert.Equal((50f + 50f) / 39.5f, crouch.Controls.ForwardSpeed);
         Assert.Equal(4.5f * (1f + ((50f * .5f) / 100f)) * .8f, crouch.Controls.JumpSpeed);
 
-        controls.Rebind("run", ["KeyB"]);
-        policy.Rebind(controls);
-        DaggerfallLocomotionStep rebound = policy.BeginStep([Key(KeyboardControl.KeyB, InputEdge.Pressed)], 1f / 60f, stats, canMove: true);
+        _options.Bind("run", KeyboardControl.KeyB);
+        DaggerfallLocomotionStep rebound = Step(policy, [Key(KeyboardControl.KeyB, InputEdge.Pressed)], stats, canMove: true);
         Assert.True(rebound.Running);
-        policy.Neutralize();
-        Assert.False(policy.BeginStep([], 1f / 60f, stats, canMove: true).Running);
+        Neutralize(policy);
+        Assert.False(Step(policy, [], stats, canMove: true).Running);
     }
 
     /// <summary>
@@ -56,17 +81,17 @@ public sealed class DaggerfallLocomotionPolicyTests
     public void A_press_crouches_the_crouch_outlasts_the_key_and_the_next_press_stands()
     {
         StatsComponent stats = Stats(speed: 50, running: 40, fatigue: 200);
-        DaggerfallLocomotionPolicy policy = new(DaggerfallLocomotionTuning.Classic, new DaggerfallControlSettings());
+        DaggerfallLocomotionPolicy policy = new(DaggerfallLocomotionTuning.Classic);
 
-        Assert.True(policy.BeginStep(Tap(), 1f / 60f, stats, canMove: true).Controls.CrouchRequested);
-        DaggerfallLocomotionStep crouched = policy.BeginStep([], 1f / 60f, stats, canMove: true, stance: CharacterStance.Crouched);
+        Assert.True(Step(policy, Tap(), stats, canMove: true).Controls.CrouchRequested);
+        DaggerfallLocomotionStep crouched = Step(policy, [], stats, canMove: true, stance: CharacterStance.Crouched);
         Assert.True(crouched.Controls.CrouchRequested);
         Assert.Equal((50f + 50f) / 39.5f, crouched.Controls.ForwardSpeed);
 
-        Assert.False(policy.BeginStep([Key(KeyboardControl.ControlLeft, InputEdge.Pressed)], 1f / 60f, stats, canMove: true,
+        Assert.False(Step(policy, [Key(KeyboardControl.ControlLeft, InputEdge.Pressed)], stats, canMove: true,
             stance: CharacterStance.Crouched).Controls.CrouchRequested);
         // The key still held asks nothing more of the body that stood.
-        Assert.False(policy.BeginStep([], 1f / 60f, stats, canMove: true, stance: CharacterStance.Standing).Controls.CrouchRequested);
+        Assert.False(Step(policy, [], stats, canMove: true, stance: CharacterStance.Standing).Controls.CrouchRequested);
     }
 
     /// <summary>
@@ -77,11 +102,11 @@ public sealed class DaggerfallLocomotionPolicyTests
     public void A_refused_stand_is_dropped_and_the_body_stays_crouched_until_the_next_press()
     {
         StatsComponent stats = Stats(speed: 50, running: 40, fatigue: 200);
-        DaggerfallLocomotionPolicy policy = new(DaggerfallLocomotionTuning.Classic, new DaggerfallControlSettings());
+        DaggerfallLocomotionPolicy policy = new(DaggerfallLocomotionTuning.Classic);
 
-        Assert.False(policy.BeginStep(Tap(), 1f / 60f, stats, canMove: true, stance: CharacterStance.Crouched).Controls.CrouchRequested);
-        Assert.True(policy.BeginStep([], 1f / 60f, stats, canMove: true, stance: CharacterStance.Crouched).Controls.CrouchRequested);
-        Assert.False(policy.BeginStep(Tap(), 1f / 60f, stats, canMove: true, stance: CharacterStance.Crouched).Controls.CrouchRequested);
+        Assert.False(Step(policy, Tap(), stats, canMove: true, stance: CharacterStance.Crouched).Controls.CrouchRequested);
+        Assert.True(Step(policy, [], stats, canMove: true, stance: CharacterStance.Crouched).Controls.CrouchRequested);
+        Assert.False(Step(policy, Tap(), stats, canMove: true, stance: CharacterStance.Crouched).Controls.CrouchRequested);
     }
 
     /// <summary>A press observed between steps is kept for the next one, and one before a focus change is dropped with the keys.</summary>
@@ -89,17 +114,17 @@ public sealed class DaggerfallLocomotionPolicyTests
     public void A_press_between_steps_toggles_the_next_one_and_a_focus_change_drops_it()
     {
         StatsComponent stats = Stats(speed: 50, running: 40, fatigue: 200);
-        DaggerfallLocomotionPolicy policy = new(DaggerfallLocomotionTuning.Classic, new DaggerfallControlSettings());
+        DaggerfallLocomotionPolicy policy = new(DaggerfallLocomotionTuning.Classic);
 
-        policy.Observe(Tap());
+        Observe(policy, Tap());
         Assert.True(policy.HasPendingStanceChange);
-        policy.Observe([]);
-        Assert.True(policy.BeginStep([], 1f / 60f, stats, canMove: true).Controls.CrouchRequested);
+        Observe(policy, []);
+        Assert.True(Step(policy, [], stats, canMove: true).Controls.CrouchRequested);
 
-        policy.Observe(Tap());
-        policy.Neutralize();
+        Observe(policy, Tap());
+        Neutralize(policy);
         Assert.False(policy.HasPendingStanceChange);
-        Assert.True(policy.BeginStep([], 1f / 60f, stats, canMove: true, stance: CharacterStance.Crouched).Controls.CrouchRequested);
+        Assert.True(Step(policy, [], stats, canMove: true, stance: CharacterStance.Crouched).Controls.CrouchRequested);
     }
 
     /// <summary>
@@ -110,16 +135,16 @@ public sealed class DaggerfallLocomotionPolicyTests
     public void An_input_clear_drops_a_pending_press_but_not_one_after_it()
     {
         StatsComponent stats = Stats(speed: 50, running: 40, fatigue: 200);
-        DaggerfallLocomotionPolicy policy = new(DaggerfallLocomotionTuning.Classic, new DaggerfallControlSettings());
+        DaggerfallLocomotionPolicy policy = new(DaggerfallLocomotionTuning.Classic);
 
-        policy.Observe(Tap());
-        policy.Observe([Clear()]);
+        Observe(policy, Tap());
+        Observe(policy, [Clear()]);
         Assert.False(policy.HasPendingStanceChange);
-        Assert.False(policy.BeginStep([], 1f / 60f, stats, canMove: true).Controls.CrouchRequested);
+        Assert.False(Step(policy, [], stats, canMove: true).Controls.CrouchRequested);
 
-        policy.Observe([Key(KeyboardControl.ControlLeft, InputEdge.Pressed), Clear(), .. Tap()]);
+        Observe(policy, [Key(KeyboardControl.ControlLeft, InputEdge.Pressed), Clear(), .. Tap()]);
         Assert.True(policy.HasPendingStanceChange);
-        Assert.True(policy.BeginStep([], 1f / 60f, stats, canMove: true).Controls.CrouchRequested);
+        Assert.True(Step(policy, [], stats, canMove: true).Controls.CrouchRequested);
     }
 
     /// <summary>Running keeps a crouch, at the donor's crouched running speed (PlayerSpeedChanger.GetRunSpeed's crouch base).</summary>
@@ -127,9 +152,9 @@ public sealed class DaggerfallLocomotionPolicyTests
     public void Running_while_crouched_stays_crouched_at_the_crouched_running_speed()
     {
         StatsComponent stats = Stats(speed: 50, running: 40, fatigue: 200);
-        DaggerfallLocomotionPolicy policy = new(DaggerfallLocomotionTuning.Classic, new DaggerfallControlSettings());
+        DaggerfallLocomotionPolicy policy = new(DaggerfallLocomotionTuning.Classic);
 
-        DaggerfallLocomotionStep run = policy.BeginStep([Key(KeyboardControl.ShiftLeft, InputEdge.Pressed)], 1f / 60f, stats, canMove: true,
+        DaggerfallLocomotionStep run = Step(policy, [Key(KeyboardControl.ShiftLeft, InputEdge.Pressed)], stats, canMove: true,
             stance: CharacterStance.Crouched);
 
         Assert.True(run.Running);
@@ -142,22 +167,22 @@ public sealed class DaggerfallLocomotionPolicyTests
     public void Riding_drops_the_crouch()
     {
         StatsComponent stats = Stats(speed: 50, running: 40, fatigue: 200);
-        DaggerfallLocomotionPolicy policy = new(DaggerfallLocomotionTuning.Classic, new DaggerfallControlSettings());
+        DaggerfallLocomotionPolicy policy = new(DaggerfallLocomotionTuning.Classic);
         Mount horse = new();
 
-        Assert.False(policy.BeginStep([], 1f / 60f, stats, canMove: true, horse, stance: CharacterStance.Crouched).Controls.CrouchRequested);
-        Assert.False(policy.BeginStep(Tap(), 1f / 60f, stats, canMove: true, horse).Controls.CrouchRequested);
+        Assert.False(Step(policy, [], stats, canMove: true, horse, stance: CharacterStance.Crouched).Controls.CrouchRequested);
+        Assert.False(Step(policy, Tap(), stats, canMove: true, horse).Controls.CrouchRequested);
     }
 
     [Fact]
     public void Overweight_input_cannot_request_a_jump_and_an_accepted_airborne_transition_charges_once()
     {
         StatsComponent stats = Stats(speed: 50, running: 40, fatigue: 100);
-        DaggerfallLocomotionPolicy policy = new(DaggerfallLocomotionTuning.Classic, new DaggerfallControlSettings());
+        DaggerfallLocomotionPolicy policy = new(DaggerfallLocomotionTuning.Classic);
 
-        Assert.False(policy.BeginStep([Key(KeyboardControl.Space, InputEdge.Pressed)], 1f / 60f, stats, canMove: false).Controls.JumpPressed);
+        Assert.False(Step(policy, [Key(KeyboardControl.Space, InputEdge.Pressed), Key(KeyboardControl.Space, InputEdge.Released)], stats, canMove: false).Controls.JumpPressed);
 
-        DaggerfallLocomotionStep jump = policy.BeginStep([Key(KeyboardControl.Space, InputEdge.Pressed)], 1f / 60f, stats, canMove: true);
+        DaggerfallLocomotionStep jump = Step(policy, [Key(KeyboardControl.Space, InputEdge.Pressed)], stats, canMove: true);
         CharacterStepReceipt airborne = default(CharacterStepReceipt) with
         {
             Displacement = new Vector3(0f, .1f, 0f),
@@ -175,7 +200,7 @@ public sealed class DaggerfallLocomotionPolicyTests
     public void A_gallop_tires_the_rider_as_a_run_does_and_trains_no_skill()
     {
         StatsComponent stats = Stats(speed: 50, running: 40, fatigue: 100);
-        DaggerfallLocomotionPolicy policy = new(DaggerfallLocomotionTuning.Classic, new DaggerfallControlSettings());
+        DaggerfallLocomotionPolicy policy = new(DaggerfallLocomotionTuning.Classic);
         CharacterStepReceipt moved = default(CharacterStepReceipt) with
         {
             Displacement = new Vector3(.2f, 0f, 0f),
@@ -198,7 +223,7 @@ public sealed class DaggerfallLocomotionPolicyTests
     {
         StatsComponent stats = Stats(speed: 50, running: 40, fatigue: 1000);
         stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Fatigue.Value)).SetCurrent(fatigue, clamp: true);
-        DaggerfallLocomotionPolicy policy = new(DaggerfallLocomotionTuning.Classic, new DaggerfallControlSettings());
+        DaggerfallLocomotionPolicy policy = new(DaggerfallLocomotionTuning.Classic);
 
         Assert.Equal(expected, policy.CanGallop(stats, reserve));
     }
@@ -207,13 +232,13 @@ public sealed class DaggerfallLocomotionPolicyTests
     public void Low_or_empty_fatigue_never_refuses_a_run_or_a_jump_and_the_jump_charge_clamps_at_zero()
     {
         StatsComponent stats = Stats(speed: 50, running: 40, fatigue: 0);
-        DaggerfallLocomotionPolicy policy = new(DaggerfallLocomotionTuning.Classic, new DaggerfallControlSettings());
+        DaggerfallLocomotionPolicy policy = new(DaggerfallLocomotionTuning.Classic);
 
-        DaggerfallLocomotionStep run = policy.BeginStep([Key(KeyboardControl.ShiftLeft, InputEdge.Pressed)], 1f / 60f, stats, canMove: true);
+        DaggerfallLocomotionStep run = Step(policy, [Key(KeyboardControl.ShiftLeft, InputEdge.Pressed)], stats, canMove: true);
         Assert.True(run.Running);
-        policy.Neutralize();
+        Neutralize(policy);
         stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Fatigue.Value)).SetCurrent(5);
-        DaggerfallLocomotionStep jump = policy.BeginStep([Key(KeyboardControl.Space, InputEdge.Pressed)], 1f / 60f, stats, canMove: true);
+        DaggerfallLocomotionStep jump = Step(policy, [Key(KeyboardControl.Space, InputEdge.Pressed)], stats, canMove: true);
         Assert.True(jump.Controls.JumpPressed);
         Assert.True(jump.JumpRequested);
         List<DaggerfallSkillUse> uses = [];
@@ -231,8 +256,8 @@ public sealed class DaggerfallLocomotionPolicyTests
     public void Running_fatigue_uses_the_calendar_once_per_minute_and_accepted_steps_record_running_without_a_throttle()
     {
         StatsComponent stats = Stats(speed: 50, running: 40, fatigue: 200);
-        DaggerfallLocomotionPolicy policy = new(DaggerfallLocomotionTuning.Classic, new DaggerfallControlSettings());
-        DaggerfallLocomotionStep run = policy.BeginStep([Key(KeyboardControl.ShiftLeft, InputEdge.Pressed)], 1f / 60f, stats, canMove: true);
+        DaggerfallLocomotionPolicy policy = new(DaggerfallLocomotionTuning.Classic);
+        DaggerfallLocomotionStep run = Step(policy, [Key(KeyboardControl.ShiftLeft, InputEdge.Pressed)], stats, canMove: true);
         CharacterStepReceipt moved = default(CharacterStepReceipt) with
         {
             Displacement = new Vector3(.1f, 0f, 0f),
@@ -258,19 +283,19 @@ public sealed class DaggerfallLocomotionPolicyTests
         };
 
         StatsComponent climbingStats = Stats(speed: 50, running: 40, fatigue: 200);
-        DaggerfallLocomotionPolicy climbing = new(DaggerfallLocomotionTuning.Classic, new DaggerfallControlSettings());
+        DaggerfallLocomotionPolicy climbing = new(DaggerfallLocomotionTuning.Classic);
         climbing.CompleteStep(new DaggerfallLocomotionStep(default, false, false, Climbing: true), default, Moved(), 60d, climbingStats, _ => { });
         climbing.AdvanceCalendarMinutes(0, 1, climbingStats);
         Assert.Equal(178d, climbingStats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Fatigue.Value)).Current);
 
         StatsComponent swimmingStats = Stats(speed: 50, running: 40, fatigue: 200);
-        DaggerfallLocomotionPolicy swimming = new(DaggerfallLocomotionTuning.Classic, new DaggerfallControlSettings());
+        DaggerfallLocomotionPolicy swimming = new(DaggerfallLocomotionTuning.Classic);
         swimming.CompleteStep(default, default, Moved(), 60d, swimmingStats, _ => { }, swimming: true);
         swimming.AdvanceCalendarMinutes(0, 1, swimmingStats);
         Assert.Equal(156d, swimmingStats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Fatigue.Value)).Current);
 
         StatsComponent idleStats = Stats(speed: 50, running: 40, fatigue: 200);
-        DaggerfallLocomotionPolicy idle = new(DaggerfallLocomotionTuning.Classic, new DaggerfallControlSettings());
+        DaggerfallLocomotionPolicy idle = new(DaggerfallLocomotionTuning.Classic);
         idle.SetAthletics(careerAdvantage: true, improvedHeldTalent: false);
         idle.AdvanceCalendarMinutes(0, 1, idleStats);
         // (int)(11 * 0.9): the donor scales the default per-minute loss as well.
@@ -296,7 +321,7 @@ public sealed class DaggerfallLocomotionPolicyTests
         Activity activity, bool career, bool improved, double expectedLoss)
     {
         StatsComponent stats = Stats(speed: 50, running: 40, fatigue: 200);
-        DaggerfallLocomotionPolicy policy = new(DaggerfallLocomotionTuning.Classic, new DaggerfallControlSettings());
+        DaggerfallLocomotionPolicy policy = new(DaggerfallLocomotionTuning.Classic);
         policy.SetAthletics(career, improved);
         CharacterStepReceipt moved = default(CharacterStepReceipt) with
         {
@@ -314,7 +339,7 @@ public sealed class DaggerfallLocomotionPolicyTests
     public void Running_in_place_pays_only_the_idle_rate()
     {
         StatsComponent stats = Stats(speed: 50, running: 40, fatigue: 200);
-        DaggerfallLocomotionPolicy policy = new(DaggerfallLocomotionTuning.Classic, new DaggerfallControlSettings());
+        DaggerfallLocomotionPolicy policy = new(DaggerfallLocomotionTuning.Classic);
         policy.CompleteStep(new DaggerfallLocomotionStep(default, Running: true, JumpRequested: false), default,
             default(CharacterStepReceipt) with { Motion = default(CharacterMotion) with { Grounded = true } }, 60d, stats, _ => { });
         policy.AdvanceCalendarMinutes(0, 1, stats);
@@ -330,7 +355,7 @@ public sealed class DaggerfallLocomotionPolicyTests
         bool career, bool passed, double expected)
     {
         StatsComponent stats = Stats(speed: 50, running: 40, fatigue: 200);
-        DaggerfallLocomotionPolicy policy = new(DaggerfallLocomotionTuning.Classic, new DaggerfallControlSettings());
+        DaggerfallLocomotionPolicy policy = new(DaggerfallLocomotionTuning.Classic);
         policy.SetAthletics(career, false);
         policy.CompleteStep(default, default, default(CharacterStepReceipt) with
         {
@@ -348,12 +373,12 @@ public sealed class DaggerfallLocomotionPolicyTests
     public void Elapsed_calendar_catch_up_charges_each_covered_minute_and_rest_can_suppress_idle_loss()
     {
         StatsComponent travelStats = Stats(speed: 50, running: 40, fatigue: 200);
-        DaggerfallLocomotionPolicy travel = new(DaggerfallLocomotionTuning.Classic, new DaggerfallControlSettings());
+        DaggerfallLocomotionPolicy travel = new(DaggerfallLocomotionTuning.Classic);
         travel.AdvanceCalendarMinutes(0, 3, travelStats);
         Assert.Equal(167d, travelStats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Fatigue.Value)).Current);
 
         StatsComponent restStats = Stats(speed: 50, running: 40, fatigue: 200);
-        DaggerfallLocomotionPolicy rest = new(DaggerfallLocomotionTuning.Classic, new DaggerfallControlSettings());
+        DaggerfallLocomotionPolicy rest = new(DaggerfallLocomotionTuning.Classic);
         rest.AdvanceCalendarMinutes(0, 3, restStats, includeIdleFatigue: false);
         Assert.Equal(200d, restStats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Fatigue.Value)).Current);
     }
@@ -362,7 +387,7 @@ public sealed class DaggerfallLocomotionPolicyTests
     public void Accepted_airborne_to_grounded_transition_reports_the_engine_peak_once()
     {
         StatsComponent stats = Stats(speed: 50, running: 40, fatigue: 200);
-        DaggerfallLocomotionPolicy policy = new(DaggerfallLocomotionTuning.Classic, new DaggerfallControlSettings());
+        DaggerfallLocomotionPolicy policy = new(DaggerfallLocomotionTuning.Classic);
         CharacterStepReceipt landing = default(CharacterStepReceipt) with
         {
             Transform = new Transform(new Vector3(0f, 2f, 0f), Quaternion.Identity, Vector3.One),

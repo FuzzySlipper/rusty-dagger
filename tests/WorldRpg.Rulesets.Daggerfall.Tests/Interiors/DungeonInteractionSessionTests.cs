@@ -110,8 +110,8 @@ public sealed class DungeonInteractionSessionTests
 
         session.Update(new ProductUpdate(OuterUpdate(1),
         [
-            Input(InputEventKind.DirectDigital, x: 1f, phase: InputPhase.DirectUi, intent: first),
-            Input(InputEventKind.DirectDigital, x: 1f, phase: InputPhase.DirectUi, intent: second),
+            .. Tap(first),
+            .. Tap(second),
         ]));
     }
 
@@ -179,8 +179,7 @@ public sealed class DungeonInteractionSessionTests
 
         // A panel request is ordinary play input: nothing in it may reach a door validator with an
         // identity the caller never resolved.
-        session.Update(new ProductUpdate(OuterUpdate(1), [Input(InputEventKind.DirectDigital,
-            x: 1f, phase: InputPhase.DirectUi, intent: intent)]));
+        session.Update(new ProductUpdate(OuterUpdate(1), [.. Tap(intent)]));
 
         Assert.Equal(intent, session.LatestPanelRequest?.Panel);
     }
@@ -218,8 +217,7 @@ public sealed class DungeonInteractionSessionTests
             Distance = 1f,
         };
 
-        session.Update(new ProductUpdate(OuterUpdate(1), [Input(InputEventKind.DirectDigital,
-            x: 1f, phase: InputPhase.DirectUi, intent: "interact")]));
+        session.Update(new ProductUpdate(OuterUpdate(1), [.. Tap("interact")]));
 
         Assert.False(session.ActivationPanel.View.Applied);
         Assert.All(session.State.DungeonActions[castle.ProfileKey].State.Values,
@@ -272,8 +270,7 @@ public sealed class DungeonInteractionSessionTests
             Distance = 1f,
         };
 
-        session.Update(new ProductUpdate(OuterUpdate(1), [Input(InputEventKind.DirectDigital,
-            x: 1f, phase: InputPhase.DirectUi, intent: "interact")]));
+        session.Update(new ProductUpdate(OuterUpdate(1), [.. Tap("interact")]));
 
         Assert.True(session.ActivationPanel.View.Applied, session.ActivationPanel.View.Message);
         Assert.Equal(DaggerfallDoorMotion.Opening, session.Sites.Projection.Doors.Read(door.Id).Motion);
@@ -336,8 +333,7 @@ public sealed class DungeonInteractionSessionTests
             Distance = 1f,
         };
 
-        session.Update(new ProductUpdate(OuterUpdate(1), [Input(InputEventKind.DirectDigital,
-            x: 1f, phase: InputPhase.DirectUi, intent: "interact")]));
+        session.Update(new ProductUpdate(OuterUpdate(1), [.. Tap("interact")]));
 
         Assert.Equal(DaggerfallDungeonTextActionKind.DoorText, session.DungeonText.Projection?.Kind);
         Assert.Equal(DaggerfallDoorMotion.Closed, session.Sites.Projection.Doors.Read(door.Id).Motion);
@@ -351,8 +347,7 @@ public sealed class DungeonInteractionSessionTests
         session.Update(new ProductUpdate(OuterUpdate(2), [close]));
         Assert.Null(session.DungeonText.Projection);
 
-        session.Update(new ProductUpdate(OuterUpdate(3), [Input(InputEventKind.DirectDigital,
-            x: 1f, phase: InputPhase.DirectUi, intent: "interact")]));
+        session.Update(new ProductUpdate(OuterUpdate(3), [.. Tap("interact")]));
         Assert.Equal(DaggerfallDoorMotion.Opening, session.Sites.Projection.Doors.Read(door.Id).Motion);
         Assert.Equal(2UL, session.State.DungeonActions[castle.ProfileKey].State[warning.Id].ActivationCount);
     }
@@ -400,16 +395,14 @@ public sealed class DungeonInteractionSessionTests
         };
 
         session.Crouch();
-        session.Update(new ProductUpdate(OuterUpdate(2), [Input(InputEventKind.DirectDigital,
-            x: 1f, phase: InputPhase.DirectUi, intent: "interact")]));
+        session.Update(new ProductUpdate(OuterUpdate(2), [.. Tap("interact")]));
 
         Assert.Equal(DaggerfallDoorMotion.Closed, session.Sites.Projection.Doors.Read(door.Id).Motion);
         Assert.Equal(skill, session.Sites.Projection.Doors.FailedLockpickingSkill(door.Id));
         Assert.Equal(1, session.State.Progression.SkillUses[DaggerfallSkills.Lockpicking]);
 
         // The source rejects a repeat at the same skill before drawing or recording another use.
-        session.Update(new ProductUpdate(OuterUpdate(3), [Input(InputEventKind.DirectDigital,
-            x: 1f, phase: InputPhase.DirectUi, intent: "interact")]));
+        session.Update(new ProductUpdate(OuterUpdate(3), [.. Tap("interact")]));
         Assert.Equal(1, session.State.Progression.SkillUses[DaggerfallSkills.Lockpicking]);
 
         DaggerfallSavePayload saved = DaggerfallSavePayload.Read(session.CaptureSave());
@@ -418,8 +411,7 @@ public sealed class DungeonInteractionSessionTests
 
         // A temporary skill modifier changes both the live chance and the source retry gate.
         _ = session.State.Actors.Player.Stats.GetStat(StatId.Parse(DaggerfallSkills.Lockpicking)).AddModifier(5);
-        session.Update(new ProductUpdate(OuterUpdate(4), [Input(InputEventKind.DirectDigital,
-            x: 1f, phase: InputPhase.DirectUi, intent: "interact")]));
+        session.Update(new ProductUpdate(OuterUpdate(4), [.. Tap("interact")]));
         Assert.Equal(skill + 5, session.Sites.Projection.Doors.FailedLockpickingSkill(door.Id));
         Assert.Equal(2, session.State.Progression.SkillUses[DaggerfallSkills.Lockpicking]);
 
@@ -478,8 +470,7 @@ public sealed class DungeonInteractionSessionTests
         };
 
         session.Crouch();
-        session.Update(new ProductUpdate(OuterUpdate(2), [Input(InputEventKind.DirectDigital,
-            x: 1f, phase: InputPhase.DirectUi, intent: "interact")]));
+        session.Update(new ProductUpdate(OuterUpdate(2), [.. Tap("interact")]));
 
         Assert.Equal(DaggerfallDoorMotion.Closed, session.Sites.Projection.Doors.Read(door.Id).Motion);
         Assert.Equal(skill, session.Sites.Projection.Doors.FailedLockpickingSkill(door.Id));
@@ -489,8 +480,7 @@ public sealed class DungeonInteractionSessionTests
         Assert.True(incident?.EmitsNoise);
         Assert.True(incident?.ReportsBreakingAndEntering);
 
-        session.Update(new ProductUpdate(OuterUpdate(3), [Input(InputEventKind.DirectDigital,
-            x: 1f, phase: InputPhase.DirectUi, intent: "interact")]));
+        session.Update(new ProductUpdate(OuterUpdate(3), [.. Tap("interact")]));
         Assert.Equal(1, session.State.Progression.SkillUses[DaggerfallSkills.Lockpicking]);
         Assert.Equal(DaggerfallLockInteractionStatus.DuplicateAttempt, incident?.Status);
         Assert.False(incident?.EmitsNoise);
@@ -588,7 +578,7 @@ public sealed class DungeonInteractionSessionTests
         perception.Requests.Clear();
 
         session.Update(new ProductUpdate(OuterUpdate(1), [
-            Input(InputEventKind.DirectDigital, x: 1f, phase: InputPhase.DirectUi, intent: "interact"),
+            .. Tap("interact"),
         ]));
 
         Assert.Single(perception.Requests, request => request.Targets.Span.ToArray()

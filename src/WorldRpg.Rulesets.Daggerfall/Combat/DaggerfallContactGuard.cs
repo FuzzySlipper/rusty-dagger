@@ -1,6 +1,6 @@
 using Rusty.Engine;
+using Rusty.Engine.Input;
 using Rusty.Engine.Mechanics;
-using WorldRpg.Kit.Controls;
 using WorldRpg.Kit.Facts;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Facts;
@@ -8,7 +8,7 @@ using WorldRpg.Rulesets.Daggerfall.Facts;
 namespace WorldRpg.Rulesets.Daggerfall.Modules.Combat;
 
 /// <summary>
-/// The player's active block. Holding the <c>block</c> intent raises the player's guard while a
+/// The player's active block. Holding the <c>block</c> action raises the player's guard while a
 /// weapon is drawn and the player is free to act, and a press, however short, keeps it up for the tuning's minimum
 /// (the arms' raise), so a tap shows a whole quick block; the guard costs stamina each second it is up, and an
 /// emptied stamina pool drops it. A swing keeps the guard down until its blow has resolved, so attacking ends a
@@ -17,8 +17,6 @@ namespace WorldRpg.Rulesets.Daggerfall.Modules.Combat;
 /// </summary>
 internal sealed class DaggerfallContactGuard(DaggerfallContactInputs session, DaggerfallContactTuning tuning)
 {
-    /// <summary>The product input intent the player holds to block.</summary>
-    internal static ReadOnlySpan<byte> Intent => "block"u8;
     private bool _held;
     // A press not yet answered, which raises the guard even when its release came in the same input, and waits
     // through a swing until the guard can rise.
@@ -41,16 +39,16 @@ internal sealed class DaggerfallContactGuard(DaggerfallContactInputs session, Da
     /// </summary>
     public bool WantsTime => Raised || (_held || _pressed) && _couldRaise;
 
-    /// <summary>Reads one update's input for the block intent and its buttons on the pad.</summary>
-    public void Observe(ReadOnlySpan<ProductInputEvent> inputs, IReadOnlyList<ControllerActionBinding> pad)
+    /// <summary>Takes in what became of the block action in one update.</summary>
+    public void Observe(IEnumerable<ActionEdge> edges)
     {
-        foreach (ProductInputEvent input in inputs)
+        foreach (ActionEdge edge in edges)
         {
-            if (input.Kind == InputEventKind.Clear) _held = _pressed = false;
-            else if (DaggerfallInput.HeldChange(input, Intent, DaggerfallInput.Block, pad) is bool held)
+            if (edge == ActionEdge.Dropped) _held = _pressed = false;
+            else
             {
-                _held = held;
-                _pressed |= held;
+                _held = edge == ActionEdge.Pressed;
+                _pressed |= _held;
             }
         }
     }

@@ -100,7 +100,7 @@ public sealed class DaggerfallBasePayloadSplitTests
     {
         Assert.NotEmpty(TestPayload.Definitions.Help);
         Assert.All(TestPayload.Definitions.Help.SelectMany(page => page.Paragraphs).SelectMany(paragraph => paragraph),
-            segment => Assert.True(segment.Action is null || DaggerfallControlSettings.Catalog.Any(action => action.Id == segment.Action)));
+            segment => Assert.True(segment.Action is null || DaggerfallInput.All.Any(action => action.Name == segment.Action)));
     }
 
     [Fact]

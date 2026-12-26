@@ -465,8 +465,6 @@ public sealed class UiArtDeliverySessionTests
         Assert.Equal(art.TitleScene!.Logo.Image.MediaId, Assert.IsType<Dictionary<string, object?>>(scene["logo"])["id"]);
         string[] demandedIds = [.. Assert.IsType<object?[]>(demanded["images"]).Cast<Dictionary<string, object?>>().Select(image => (string)image["id"]!)];
         Assert.Subset(demandedIds.ToHashSet(), art.TitleScene!.Images.Select(image => image.MediaId).ToHashSet());
-        // The art is no player setting: the controls carry no choice of it.
-        Assert.False(Assert.IsType<Dictionary<string, object?>>(hud["controls"]).ContainsKey("classicArt"));
         // The character sheet's portrait is the face the doll wears, refreshed and delivered with the doll's layers.
         string SheetHead(Dictionary<string, object?> snapshot) => Assert.IsType<string>(Assert.IsType<object?[]>(Assert.IsType<Dictionary<string, object?>>(
                 Assert.IsType<Dictionary<string, object?>>(snapshot["character"])["identity"])["selectedMedia"]).Cast<Dictionary<string, object?>>()

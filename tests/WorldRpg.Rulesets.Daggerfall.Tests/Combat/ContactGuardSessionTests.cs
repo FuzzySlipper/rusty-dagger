@@ -12,8 +12,8 @@ namespace WorldRpg.Rulesets.Daggerfall.Tests;
 /// <summary>The active block through the live session: time admission, the swing lifetime and deferred acts.</summary>
 public sealed class ContactGuardSessionTests
 {
-    private static readonly ProductInputEvent HoldBlock = Input(InputEventKind.MappedDigital, InputEdge.Pressed, x: 1, phase: InputPhase.Pressed, intent: "block");
-    private static readonly ProductInputEvent ReleaseBlock = Input(InputEventKind.MappedDigital, InputEdge.Released, x: 0, phase: InputPhase.Released, intent: "block");
+    private static readonly ProductInputEvent HoldBlock = Down("block");
+    private static readonly ProductInputEvent ReleaseBlock = Up("block");
 
     [Fact]
     public void A_second_of_guarding_costs_the_tuned_stamina_however_small_each_steps_share()
@@ -38,7 +38,8 @@ public sealed class ContactGuardSessionTests
         using Fixture f = new();
         f.Step();
         f.Session.State.WeaponDrawn = true;
-        f.Observe(Ui("""{"action":"action-driven-time","enabled":true}"""));
+        f.Engine.PlayerOptions.Choose("actionDrivenTime", "on");
+        f.Observe();
         Assert.True(f.Session.PlayerTimeHeld);
 
         f.Observe(HoldBlock);
@@ -128,15 +129,18 @@ public sealed class ContactGuardSessionTests
         Assert.Null(f.Session.State.Actors.Player.Actor.Get<AttackState>().Pending);
     }
 
-    public static TheoryData<string> Devices => ["mapping", "pad"];
+    public static TheoryData<string> Devices => ["mouse", "key", "pad"];
 
-    // The guard's down and up edges as each device delivers them: the mouse button and a key both arrive through the
-    // block mapping's press and release, and the pad's guard button as its own edges.
-    private static (ProductInputEvent Down, ProductInputEvent Up) Edges(string device) => device == "pad"
-        ? (PadButton(ControllerButton.Button4, InputEdge.Pressed), PadButton(ControllerButton.Button4, InputEdge.Released))
-        : (HoldBlock, ReleaseBlock);
+    // The guard's down and up as each device delivers them; the key is one the player gave it.
+    private static (ProductInputEvent Down, ProductInputEvent Up) Edges(Fixture f, string device)
+    {
+        if (device == "pad") return (PadButton(ControllerButton.Button4, InputEdge.Pressed), PadButton(ControllerButton.Button4, InputEdge.Released));
+        if (device == "mouse") return (HoldBlock, ReleaseBlock);
+        f.Engine.PlayerOptions.Bind("block", KeyboardControl.KeyB);
+        return (Input(InputEventKind.Key, InputEdge.Pressed, keyboard: KeyboardControl.KeyB), Input(InputEventKind.Key, InputEdge.Released, keyboard: KeyboardControl.KeyB));
+    }
 
-    public static TheoryData<string, bool> DevicesAndReleases => new() { { "mapping", true }, { "mapping", false }, { "pad", true }, { "pad", false } };
+    public static TheoryData<string, bool> DevicesAndReleases => new() { { "mouse", true }, { "mouse", false }, { "key", true }, { "key", false }, { "pad", true }, { "pad", false } };
 
     [Theory]
     [MemberData(nameof(DevicesAndReleases))]
@@ -145,7 +149,7 @@ public sealed class ContactGuardSessionTests
         using Fixture f = new();
         f.Step();
         f.Session.State.WeaponDrawn = true;
-        var (down, up) = Edges(device);
+        var (down, up) = Edges(f, device);
         int minimum = (int)Math.Round(DaggerfallTuning.Defaults.Contact.GuardMinimumSeconds * 60d);
         f.Observe(AttackTap);
 
@@ -175,7 +179,7 @@ public sealed class ContactGuardSessionTests
         using Fixture f = new();
         f.Step();
         f.Session.State.WeaponDrawn = true;
-        var (down, up) = Edges(device);
+        var (down, up) = Edges(f, device);
 
         f.Step(down);
         Assert.True(f.Session.PlayerGuardRaised);
@@ -196,7 +200,7 @@ public sealed class ContactGuardSessionTests
         using Fixture f = new();
         f.Step();
         f.Session.State.WeaponDrawn = true;
-        var (down, up) = Edges(device);
+        var (down, up) = Edges(f, device);
         int minimum = (int)Math.Round(DaggerfallTuning.Defaults.Contact.GuardMinimumSeconds * 60d);
 
         f.Step(down, up);
@@ -216,7 +220,7 @@ public sealed class ContactGuardSessionTests
         using Fixture f = new();
         f.Step();
         f.Session.State.WeaponDrawn = true;
-        var (down, up) = Edges(device);
+        var (down, up) = Edges(f, device);
         int minimum = (int)Math.Round(DaggerfallTuning.Defaults.Contact.GuardMinimumSeconds * 60d);
 
         for (int tap = 0; tap < 3; tap++)
@@ -236,10 +240,9 @@ public sealed class ContactGuardSessionTests
         (DaggerfallSession session, AppearanceFake _, _) = VisibleEnemySession(releases);
         using DaggerfallSession disposable = session;
         session.State.WeaponDrawn = true;
-        ProductInputEvent block = Input(InputEventKind.DirectDigital, x: 1f, phase: InputPhase.DirectUi, intent: "block");
 
         // The enemy decides a swing at the player whose frame is not reached; the player's guard rises.
-        session.Update(new ProductUpdate(OuterUpdate(1), [block]));
+        session.Update(new ProductUpdate(OuterUpdate(1), [HoldBlock]));
         Assert.True(session.PlayerGuardRaised);
 
         // The player's swing waits behind that enemy frame, and the clock admits it on the next step.
@@ -267,20 +270,19 @@ public sealed class ContactGuardSessionTests
         DaggerfallStrikeRhythm rhythm = session.DefinitionsByActor[HoldActor(1)].Capabilities.StrikeRhythm;
         StrikeBeats beats = DaggerfallTuning.Defaults.Activity.Strikes.For(rhythm);
         ulong raised = 1 + (ulong)Math.Ceiling(beats.WindUpSeconds / 2d * 60d);
-        ProductInputEvent block = Input(InputEventKind.DirectDigital, x: 1f, phase: InputPhase.DirectUi, intent: "block");
 
         session.Update(new ProductUpdate(OuterUpdate(1), []));
         Assert.Equal(beats, session.State.Actors.Get(HoldActor(1)).Activity.At(1, 1).Beats);
         Assert.NotNull(session.State.Actors.Get(HoldActor(1)).Attack.Pending);
         for (ulong step = 2; step < WindUpEnd(1, rhythm); step++)
         {
-            session.Update(new ProductUpdate(OuterUpdate(step), step >= raised ? [block] : []));
+            session.Update(new ProductUpdate(OuterUpdate(step), step == raised ? [HoldBlock] : []));
             Assert.Equal(step >= raised, session.PlayerGuardRaised);
             Assert.NotNull(session.State.Actors.Get(HoldActor(1)).Attack.Pending);
         }
         Assert.Equal(before, health.Current);
 
-        session.Update(new ProductUpdate(OuterUpdate(WindUpEnd(1, rhythm)), [block]));
+        session.Update(new ProductUpdate(OuterUpdate(WindUpEnd(1, rhythm)), []));
         Assert.True(session.PlayerGuardRaised);
         Assert.Null(session.State.Actors.Get(HoldActor(1)).Attack.Pending);
     }
@@ -292,13 +294,12 @@ public sealed class ContactGuardSessionTests
         session.State.WeaponDrawn = true;
         Track stamina = session.State.Actors.Player.Stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Stamina.Value));
         stamina.SetCurrent(DaggerfallAttackTuning.Default.Combatant.WindedStamina);
-        ProductInputEvent block = Input(InputEventKind.DirectDigital, x: 1f, phase: InputPhase.DirectUi, intent: "block");
 
-        session.Update(new ProductUpdate(OuterUpdate(1), [block]));
+        session.Update(new ProductUpdate(OuterUpdate(1), [HoldBlock]));
         Assert.False(session.PlayerGuardRaised);
 
         stamina.SetCurrent(stamina.MaximumValue);
-        session.Update(new ProductUpdate(OuterUpdate(2), [block]));
+        session.Update(new ProductUpdate(OuterUpdate(2), []));
         Assert.True(session.PlayerGuardRaised);
     }
 

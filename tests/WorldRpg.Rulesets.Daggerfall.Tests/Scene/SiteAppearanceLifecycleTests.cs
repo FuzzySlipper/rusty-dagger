@@ -480,7 +480,7 @@ public sealed class SiteAppearanceLifecycleTests
             lighting.UpdateShadowSector(player, DaggerfallLampShadowChoice.Default with { Lamps = DaggerfallLampShadowLamps.Big });
             Assert.Equal(LightShadowIntent.Requested, Intent(dungeon, "brazier"));
             Assert.Equal(LightShadowIntent.Disabled, Intent(dungeon, "lantern"));
-            lighting.UpdateShadowSector(player, DaggerfallLampShadowChoice.Default with { SectorShare = 0F });
+            lighting.UpdateShadowSector(player, DaggerfallLampShadowChoice.Default with { Sectors = DaggerfallLampShadowSectors.None });
             Assert.All(["brazier", "lantern", "far"], id => Assert.Equal(LightShadowIntent.Requested, Intent(dungeon, id)));
             lighting.UpdateShadowSector(player, DaggerfallLampShadowChoice.Default with { Lamps = DaggerfallLampShadowLamps.Off });
             Assert.All(["brazier", "lantern", "far"], id => Assert.Equal(LightShadowIntent.Disabled, Intent(dungeon, id)));

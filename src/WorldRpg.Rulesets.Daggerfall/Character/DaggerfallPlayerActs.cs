@@ -20,7 +20,7 @@ internal sealed record DaggerfallPlayerActs(bool ToggleWeapon, bool Attack, bool
         Character: update.IsRequested(DaggerfallInput.Character),
         Menu: update.IsRequested(DaggerfallInput.Menu),
         Map: update.IsRequested(DaggerfallInput.Map),
-        Shortcuts: DaggerfallInput.Shortcuts.Where(id => update.IsRequested(DaggerfallInput.Shortcut(id))).ToArray());
+        Shortcuts: DaggerfallInput.Shortcuts.Where(update.IsRequested).Select(action => action.Name).ToArray());
 
     internal bool Any => ToggleWeapon || Attack || Kick || Interact || Inventory || Character || Menu || Map || Shortcuts.Length != 0;
 

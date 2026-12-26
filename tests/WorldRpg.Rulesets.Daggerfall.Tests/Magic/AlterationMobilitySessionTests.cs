@@ -92,9 +92,9 @@ public sealed class AlterationMobilitySessionTests
         Assert.Equal(-DaggerfallLocomotionTuning.Classic.SlowfallDescentSpeed, f.Spatial.StepRequests[^1].Motion.ControlledVelocity.Y);
 
         // Enable while the passive descent already uses Engine vertical drive, with no held input.
+        f.Engine.PlayerOptions.Choose("actionDrivenTime", "on");
         f.Session.Update(new ProductUpdate(OuterUpdate(2) with { AdmittedStepCount = 0 },
-            [Ui("""{"action":"action-driven-time","enabled":true}"""),
-             Input(InputEventKind.Key, InputEdge.Released, keyboard: KeyboardControl.Space)]));
+            [Input(InputEventKind.Key, InputEdge.Released, keyboard: KeyboardControl.Space)]));
         Assert.False(f.Session.PlayerTimeHeld);
         for (ulong step = 2; step <= 4; step++)
         {
@@ -215,15 +215,16 @@ public sealed class AlterationMobilitySessionTests
     {
         internal DaggerfallSession Session { get; }
         internal SpatialFake Spatial { get; }
+        internal EngineContextFake Engine { get; }
         internal Fixture(RulesetSavePayload? save = null, bool minimumRandom = false)
         {
             var inputs = ReadInputs(TestData.RepositoryRoot);
             List<string> releases = [];
             ContentFake content = new(releases); PopulateContent(content, inputs);
             Spatial = SpatialFake.Create(releases);
-            var engine = EngineContextFake.Create(content, Spatial.Service, new AppearanceFake(releases), random: minimumRandom ? RandomMinimum.Create() : RandomMaximum.Create());
+            Engine = EngineContextFake.Create(content, Spatial.Service, new AppearanceFake(releases), random: minimumRandom ? RandomMinimum.Create() : RandomMaximum.Create());
             var composition = new DaggerfallSessionComposition(TestPayload.Definitions, inputs, DaggerfallTuning.Defaults);
-            Session = save is null ? DaggerfallSession.StartNew(engine.Context, composition) : DaggerfallSession.Restore(engine.Context, composition, save);
+            Session = save is null ? DaggerfallSession.StartNew(Engine.Context, composition) : DaggerfallSession.Restore(Engine.Context, composition, save);
         }
         public void Dispose() => Session.Dispose();
     }

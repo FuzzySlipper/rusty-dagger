@@ -116,7 +116,7 @@ public sealed class NewGameBowSessionTests
     {
         using Fixture f = new(5);
 
-        f.Advance(Input(InputEventKind.MappedDigital, InputEdge.Pressed, x: 1, phase: InputPhase.Pressed, intent: "block"));
+        f.Advance(Down("block"));
         f.Advance();
 
         Assert.False(f.Game.PlayerGuardRaised);

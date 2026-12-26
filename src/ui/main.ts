@@ -17,7 +17,7 @@ import { mountInteraction } from './interaction.js';
 import { mountLoading } from './loading.js';
 import { mountMenu } from './menu.js';
 import { mountNavigation } from './navigation.js';
-import { mountScale } from './scale.js';
+import { mountPlayerOptions } from './player-options.js';
 import { mountRangeInput } from './range.js';
 import { mountSelectList } from './select-list.js';
 import { applySkin } from './skin.js';
@@ -64,10 +64,14 @@ export function mountProductUi(root: HTMLElement, context: RustyApplicationUiCon
   // Deciding the mode and the focus scope together keeps them from disagreeing about which surface is up.
   const sync = (focus = false): void => { interaction.sync(focus); navigation.refresh(); };
 
+  // The player's options: the interface's size from the start, and the names of keys for every prompt.
+  const options = mountPlayerOptions(context);
+  const { keys } = options;
+
   // A playing cinematic takes any key or press first, so the HUD listens before navigation does.
-  const hud = mountHud(shell, send);
+  const hud = mountHud(shell, send, keys);
   const loading = mountLoading(shell);
-  // Key capture for rebinding runs before navigation, which would otherwise take Escape and the arrows. The developer
+  // These run before navigation, which would otherwise take the key. The developer
   // key opens the developer tools from play, outside every game surface; a text field keeps the character.
   const onKeyDown = (event: KeyboardEvent): void => {
     // While the product loads, no key reaches a surface under the screen or opens anything over it.
@@ -100,7 +104,7 @@ export function mountProductUi(root: HTMLElement, context: RustyApplicationUiCon
       if (hud.cinematicPlaying()) { hud.skipCinematic(); return true; }
       // The radial's own button closes it again.
       if (radial.isOpen() && button === RADIAL_BUTTON) { radial.close(); return true; }
-      return menu.captureButton(button);
+      return false;
     },
     editText: field => picker.edit(field),
     onButton: button => {
@@ -128,14 +132,13 @@ export function mountProductUi(root: HTMLElement, context: RustyApplicationUiCon
   const death = mountDeath(shell, send);
   const dungeonText = mountDungeonText(shell, send);
   const noticeBoard = mountNoticeBoard(shell, send);
-  const scale = mountScale(context);
   // Diagnostic UI, mounted beside the game's shell so the game's skin and modal surfaces never shape it.
   const developer = mountDeveloperTools(root, context, { onChange: () => sync(true) });
-  const menu = mountMenu(shell, { send, ask, sync, isDead: () => dead, register: surface => navigation.register(surface), uiScale: scale.current,
+  const menu = mountMenu(shell, { send, ask, sync, isDead: () => dead, register: surface => navigation.register(surface), context, options,
     openDeveloper: () => { if (!developer.isOpen()) void developer.toggle(); }, openWorldMap: () => worldMap.open() });
-  const radial = mountRadial(shell, { send, runMenuAction: action => menu.runAction(action), sync });
+  const radial = mountRadial(shell, { send, keys, runMenuAction: action => menu.runAction(action), sync });
   let radialRevision: string | null = null;
-  const tutorial = mountTutorial(shell, send);
+  const tutorial = mountTutorial(shell, send, keys);
   const entry = mountEntry(shell, send, menu.creation, () => { if (menu.dialog.open) menu.dialog.close(); });
   const dialogue = mountDialogue(shell, send, ask);
   // The travel map's view is where the ruleset's map camera draws; the world map comes after it, so it stacks over it.
@@ -149,7 +152,7 @@ export function mountProductUi(root: HTMLElement, context: RustyApplicationUiCon
     || expedition.isOpen() || worldMap.isOpen() || developer.isOpen());
   // While the developer's input readout is on, a world act pressed while a surface holds the cursor is told to it.
   let projectedMode = '';
-  const inputClaims = mountInputClaims(send, () => interaction.mode() !== 'interface' ? null
+  const inputClaims = mountInputClaims(send, keys, () => interaction.mode() !== 'interface' ? null
     : loading.open() ? 'loading screen' : developer.isOpen() ? 'developer tools' : menu.dialog.open ? 'menu' : radial.isOpen() ? 'radial'
     : tutorial.isOpen() ? 'tutorial' : dialogue.window.open ? 'conversation' : dialogue.summoningOffer.open ? 'summoning offer'
     : !noticeBoard.root.hidden ? 'notice board'
@@ -198,6 +201,7 @@ export function mountProductUi(root: HTMLElement, context: RustyApplicationUiCon
   // The published art arrives inside a snapshot: bytes the session read from admitted content, keyed
   // by the pack's media identity. The DOM holds the last block it saw and asks the product for the
   // revision it is missing, which is what a reload needs and what a republished artifact produces.
+  let optionsRead = false;
   let artRevision = heldRevision();
   let artCooldown = 0;
   let requestedArtRevision = '';
@@ -218,6 +222,8 @@ export function mountProductUi(root: HTMLElement, context: RustyApplicationUiCon
     const value = projection.value;
     const wasLoading = loading.open();
     loading.update(value.loading ?? null);
+    // A session declares its options as it is made: they are read with its first snapshot, and again after a load.
+    if (!loading.open() && (wasLoading || !optionsRead)) { optionsRead = true; options.refresh(); }
     if (wasLoading && !loading.open()) {
       artCooldown = 0;
       demandedCooldown = 0;
@@ -276,8 +282,6 @@ export function mountProductUi(root: HTMLElement, context: RustyApplicationUiCon
     projectedMode = value.mode ?? '';
     inputClaims.update(value);
     if (isSaveSlots(value.saveSlots)) saveSlots = value.saveSlots;
-    // The interface scale follows the player's persisted choice, or the window while it is automatic.
-    if (value.controls?.uiScaleRange) scale.update(value.controls.uiScale ?? null, value.controls.uiScaleRange);
     const spellbook = isSpellbookProjection(value.spells) ? value.spells : null;
     choices.update(value);
     dungeonText.update(value);
@@ -326,7 +330,7 @@ export function mountProductUi(root: HTMLElement, context: RustyApplicationUiCon
     selectList.dispose();
     rangeInput.dispose();
     tooltips.dispose();
-    scale.dispose();
+    options.dispose();
     for (const unregister of surfaces) unregister();
     navigation.dispose();
     interaction.dispose();

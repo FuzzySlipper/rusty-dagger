@@ -197,80 +197,6 @@ public sealed class WorldRpgProductSaveLoadTests
 
 
     [Fact]
-    public void Player_preferences_apply_before_publication_and_survive_restart_and_load()
-    {
-        InMemoryPersistenceService persistence = new();
-        LoadTestRuleset ruleset = new();
-        using WorldRpgProduct product = new(Context(persistence), ruleset, new GameBundleId("test.bundle"));
-        LoadTestSession initial = ruleset.RequireCurrent();
-        Assert.Null(initial.PreferencesAtInitialPublication);
-
-        product.Start();
-        product.Begin();
-        initial.ArmPlayerPreferencesSave("look:inverted");
-        product.Update(Update(1));
-        Assert.Equal("look:inverted", initial.ActivePreferences);
-        Assert.Contains("saved", initial.PlayerPreferencesOutcome, StringComparison.OrdinalIgnoreCase);
-
-        product.Restart();
-        LoadTestSession restarted = ruleset.RequireCurrent();
-        Assert.Equal("look:inverted", restarted.ActivePreferences);
-        Assert.Equal("look:inverted", restarted.PreferencesAtInitialPublication);
-
-        restarted.ArmSlotRequest(new(SaveSlotOperation.Save, Label: "For preference load"));
-        product.Update(Update(2));
-        restarted.ArmSlotRequest(new(SaveSlotOperation.Load, "slot-1"));
-        product.Update(Update(3));
-        FinishLoading(product, 3);
-        LoadTestSession loaded = Assert.IsType<LoadTestSession>(ruleset.Replacement);
-        Assert.Equal("look:inverted", loaded.ActivePreferences);
-        Assert.Equal("look:inverted", loaded.PreferencesAtInitialPublication);
-
-        product.QuitToTitle();
-        LoadTestSession title = ruleset.RequireCurrent();
-        Assert.Equal("look:inverted", title.ActivePreferences);
-        Assert.Equal("look:inverted", title.PreferencesAtInitialPublication);
-    }
-
-    [Fact]
-    public void A_fresh_profile_starts_on_default_preferences_without_a_warning()
-    {
-        LoadTestRuleset ruleset = new();
-        using WorldRpgProduct product = new(Context(new InMemoryPersistenceService()), ruleset, new GameBundleId("test.bundle"));
-        product.Start();
-        Assert.Null(ruleset.RequireCurrent().PlayerPreferencesOutcome);
-        Assert.Null(ruleset.RequireCurrent().ActivePreferences);
-    }
-
-    [Fact]
-    public void Corrupt_or_unwritten_player_preferences_keep_defaults_or_the_active_session_binding()
-    {
-        InMemoryPersistenceService persistence = new();
-        persistence.Put("test", "not-json"u8.ToArray());
-        LoadTestRuleset ruleset = new();
-        using WorldRpgProduct product = new(Context(persistence), ruleset, new GameBundleId("test.bundle"));
-        LoadTestSession session = ruleset.RequireCurrent();
-        Assert.Null(session.ActivePreferences);
-        Assert.Null(session.PreferencesAtInitialPublication);
-        Assert.Contains("defaults are active", session.PlayerPreferencesOutcome, StringComparison.Ordinal);
-        // Reported once, the unreadable value is removed: the next start is a clean one, with no warning.
-        Assert.Contains("discarded", session.PlayerPreferencesOutcome, StringComparison.Ordinal);
-        LoadTestRuleset next = new();
-        using (WorldRpgProduct restarted = new(Context(persistence), next, new GameBundleId("test.bundle")))
-        {
-            Assert.Null(next.RequireCurrent().PlayerPreferencesOutcome);
-            Assert.Null(next.RequireCurrent().ActivePreferences);
-        }
-
-        product.Start();
-        session.ArmPlayerPreferencesSave("look:normal");
-        persistence.ThrowOnNextSave = true;
-        product.Update(Update(1));
-        Assert.Equal("look:normal", session.ActivePreferences);
-        Assert.Contains("active but were not saved", session.PlayerPreferencesOutcome, StringComparison.Ordinal);
-    }
-
-    [Fact]
     public void A_load_is_acknowledged_on_the_loading_screen_in_the_accepting_update_and_restored_on_the_updates_after()
     {
         InMemoryPersistenceService persistence = new();
@@ -667,7 +593,7 @@ public sealed class WorldRpgProductSaveLoadTests
         }
     }
 
-    private sealed class LoadTestSession : ISaveableGameSession, ISaveRequestingGameSession, IModeAwareGameSession, IPlayerPreferencesSession, IGameBundleChoiceSession, ISaveDescribingGameSession, IQuitRequestingGameSession, IArrivalSession
+    private sealed class LoadTestSession : ISaveableGameSession, ISaveRequestingGameSession, IModeAwareGameSession, IGameBundleChoiceSession, ISaveDescribingGameSession, IQuitRequestingGameSession, IArrivalSession
     {
         internal string? ArrivalFailure { get; init; }
         internal string? PublishFailure { get; init; }
@@ -714,7 +640,6 @@ public sealed class WorldRpgProductSaveLoadTests
         public void ReportBundleOutcome(string message) => BundleOutcome = message;
 
         public bool StartChosen(GameBundleStart start) => start == GameBundleStart.Begin;
-        private string? _playerPreferencesSave;
 
         internal bool ThrowOnDispose { get; set; }
 
@@ -728,38 +653,12 @@ public sealed class WorldRpgProductSaveLoadTests
 
         internal string? SaveSlotDiagnostic { get; private set; }
 
-        internal string? ActivePreferences { get; private set; }
-
-        internal string? PreferencesAtInitialPublication { get; private set; }
-
-        internal string? PlayerPreferencesOutcome { get; private set; }
-
-        internal void ArmPlayerPreferencesSave(string serialized)
-        {
-            ActivePreferences = serialized;
-            _playerPreferencesSave = serialized;
-        }
-
         internal void ArmSlotRequest(SaveSlotRequest request) => _saveSlotRequest = request;
 
         public void PublishInitial()
         {
-            PreferencesAtInitialPublication = ActivePreferences;
             if (PublishFailure is { } failure) throw new InvalidOperationException(failure);
         }
-
-        public string CapturePlayerPreferences() => ActivePreferences ?? string.Empty;
-
-        public void ApplyPlayerPreferences(string? serialized) => ActivePreferences = serialized;
-
-        public string? TakePlayerPreferencesSave()
-        {
-            string? save = _playerPreferencesSave;
-            _playerPreferencesSave = null;
-            return save;
-        }
-
-        public void ReportPlayerPreferencesOutcome(string message) => PlayerPreferencesOutcome = message;
 
         /// <summary>The updates the Host gave this session.</summary>
         internal int Updates { get; private set; }

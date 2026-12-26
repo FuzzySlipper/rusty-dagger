@@ -1,5 +1,4 @@
-using Rusty.Engine;
-using WorldRpg.Kit.Controls;
+using Rusty.Engine.Input;
 
 namespace WorldRpg.Rulesets.Daggerfall.Modules.Combat;
 
@@ -66,8 +65,6 @@ internal readonly record struct DaggerfallAttackClockReading(string? Attack, str
 /// </summary>
 internal sealed class DaggerfallPlayerAttackClock(DaggerfallAttackTuning tuning, IDaggerfallPlayerAttacks attacks)
 {
-    /// <summary>The product input intent the player holds to attack.</summary>
-    private static ReadOnlySpan<byte> Intent => "attack"u8;
     private sealed record Playing(string Attack, DaggerfallAttackTiming? Timing, bool Delivers)
     {
         internal double Seconds { get; set; }
@@ -114,17 +111,14 @@ internal sealed class DaggerfallPlayerAttackClock(DaggerfallAttackTuning tuning,
         attacks.Rest();
     }
 
-    /// <summary>Reads one update's input for whether the attack button, or a pad button for it, is down.</summary>
-    internal void Observe(ReadOnlySpan<ProductInputEvent> inputs, IReadOnlyList<ControllerActionBinding> pad)
+    /// <summary>Takes in what became of the attack action in one update.</summary>
+    internal void Observe(IEnumerable<ActionEdge> edges)
     {
-        foreach (ProductInputEvent input in inputs)
+        foreach (ActionEdge edge in edges)
         {
-            if (input.Kind == InputEventKind.Clear) Dropped();
-            else if (DaggerfallInput.HeldChange(input, Intent, DaggerfallInput.Attack, pad) is bool held)
-            {
-                if (held) _held = true;
-                else Release();
-            }
+            if (edge == ActionEdge.Dropped) Dropped();
+            else if (edge == ActionEdge.Pressed) _held = true;
+            else Release();
         }
     }
 

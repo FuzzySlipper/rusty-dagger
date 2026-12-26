@@ -1,5 +1,4 @@
 using System.Numerics;
-using System.Text;
 using Rusty.Engine;
 using Rusty.Engine.Mechanics;
 using WorldRpg.Kit;
@@ -23,7 +22,6 @@ public sealed class AdditionalControlSessionTests
         using var f = new SanguineRoseSessionTests.Fixture();
         Press(f.Session, intent);
         Assert.Equal(panel, f.Session.LatestPanelRequest!.Panel);
-        Assert.Contains(new DaggerfallControlSettings().PhysicalMappings(), mapping => Encoding.UTF8.GetString(mapping.Intent.Span) == intent);
     }
 
     [Fact]
@@ -32,23 +30,13 @@ public sealed class AdditionalControlSessionTests
         using var f = new SanguineRoseSessionTests.Fixture();
         Press(f.Session, "travel-map");
         Assert.True(f.Session.Expedition.Open);
-        Assert.Contains(new DaggerfallControlSettings().PhysicalMappings(), mapping => Encoding.UTF8.GetString(mapping.Intent.Span) == "travel-map");
     }
 
-    /// <summary>
-    /// The interaction modes are gone, and their four controls with them: keys 1 to 4 are free, and preferences stored
-    /// with an activation control no longer parse, so the Host discards them once with a warning.
-    /// </summary>
     [Fact]
-    public void No_activation_mode_controls_remain_and_preferences_that_bind_one_do_not_parse()
+    public void Number_keys_one_to_four_are_free()
     {
-        Assert.DoesNotContain(DaggerfallControlSettings.Catalog, action => action.Id.StartsWith("activation.", StringComparison.Ordinal));
-        Assert.DoesNotContain(DaggerfallControlSettings.Catalog, action => action.DefaultKeys.Any(key => key is "Digit1" or "Digit2" or "Digit3" or "Digit4"));
-        System.Text.Json.Nodes.JsonObject stored = System.Text.Json.Nodes.JsonNode.Parse(new DaggerfallControlSettings().Serialize())!.AsObject();
-        System.Text.Json.Nodes.JsonObject bindings = stored.Single(field => string.Equals(field.Key, "bindings", StringComparison.OrdinalIgnoreCase)).Value!.AsObject();
-        bindings["activation.grab"] = new System.Text.Json.Nodes.JsonArray("Digit2");
-        ArgumentOutOfRangeException refused = Assert.Throws<ArgumentOutOfRangeException>(() => DaggerfallControlSettings.Parse(stored.ToJsonString()));
-        Assert.Equal("activation.grab", refused.ActualValue);
+        Assert.DoesNotContain(DaggerfallInput.All, action =>
+            action.Key.Keyboard is KeyboardControl.Digit1 or KeyboardControl.Digit2 or KeyboardControl.Digit3 or KeyboardControl.Digit4);
     }
 
     [Fact]
@@ -85,60 +73,16 @@ public sealed class AdditionalControlSessionTests
     }
 
     [Fact]
-    public void The_interface_scale_is_a_bounded_persisted_preference_that_reset_keeps()
+    public void The_players_look_options_turn_the_view_from_the_next_update()
     {
         using var f = new SanguineRoseSessionTests.Fixture();
-        ProductInputEvent Action(string json) => Input(InputEventKind.DirectDigital) with { ValueKind = InputValueKind.ProductPayload,
-            PayloadContract = "dagger.ui.action.v1"u8.ToArray(), PayloadData = System.Text.Encoding.UTF8.GetBytes(json) };
-
-        f.Session.Update(new ProductUpdate(OuterUpdate(100), [Action("{\"action\":\"controls-ui-scale\",\"scale\":1.5}")]));
-        string saved = Assert.IsType<string>(f.Session.TakePlayerPreferencesSave());
-        Assert.Equal(1.5f, DaggerfallControlSettings.Parse(saved).UiScale);
-        using var resumed = new SanguineRoseSessionTests.Fixture();
-        resumed.Session.ApplyPlayerPreferences(saved);
-        Assert.Equal(saved, resumed.Session.CapturePlayerPreferences());
-
-        // Off the steps or out of bounds is refused and changes nothing.
-        f.Session.Update(new ProductUpdate(OuterUpdate(101), [Action("{\"action\":\"controls-ui-scale\",\"scale\":1.3}")]));
-        f.Session.Update(new ProductUpdate(OuterUpdate(102), [Action("{\"action\":\"controls-ui-scale\",\"scale\":3.25}")]));
-        Assert.Null(f.Session.TakePlayerPreferencesSave());
-        Assert.Equal(1.5f, DaggerfallControlSettings.Parse(f.Session.CapturePlayerPreferences()).UiScale);
-
-        // Resetting the controls keeps the scale; no scale is automatic.
-        f.Session.Update(new ProductUpdate(OuterUpdate(103), [Action("{\"action\":\"controls-reset\"}")]));
-        Assert.Equal(1.5f, DaggerfallControlSettings.Parse(Assert.IsType<string>(f.Session.TakePlayerPreferencesSave())).UiScale);
-        f.Session.Update(new ProductUpdate(OuterUpdate(104), [Action("{\"action\":\"controls-ui-scale\"}")]));
-        Assert.Null(DaggerfallControlSettings.Parse(Assert.IsType<string>(f.Session.TakePlayerPreferencesSave())).UiScale);
+        f.Engine.PlayerOptions.Look = f.Engine.PlayerOptions.Look with { MouseSpeed = 2, MouseInverted = true };
+        (float yaw, float pitch) = (f.Session.State.PlayerControl.YawRadians, f.Session.State.PlayerControl.PitchRadians);
+        f.Session.Update(new ProductUpdate(OuterUpdate(101), [Input(InputEventKind.PointerDelta, x: 10, y: 10)]));
+        float turn = DaggerfallTuning.Defaults.PlayerControl.LookSensitivity * 20;
+        Assert.Equal(turn, MathF.IEEERemainder(f.Session.State.PlayerControl.YawRadians - yaw, MathF.Tau), 4);
+        Assert.Equal(turn, f.Session.State.PlayerControl.PitchRadians - pitch, 4);
     }
 
-    [Fact]
-    public void A_persisted_interface_scale_off_its_steps_is_refused_by_name()
-    {
-        string saved = new DaggerfallControlSettings().Serialize().Replace("\"uiScale\":null", "\"uiScale\":1.1", StringComparison.Ordinal);
-        Assert.Contains("\"uiScale\":1.1", saved, StringComparison.Ordinal);
-        ArgumentOutOfRangeException failure = Assert.Throws<ArgumentOutOfRangeException>(() => DaggerfallControlSettings.Parse(saved));
-        Assert.Contains("interface scale", failure.Message, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void Look_preferences_are_saved_then_applied_to_pointer_input_after_reload()
-    {
-        using var f = new SanguineRoseSessionTests.Fixture();
-        var action = Input(InputEventKind.DirectDigital) with { ValueKind = InputValueKind.ProductPayload,
-            PayloadContract = "dagger.ui.action.v1"u8.ToArray(),
-            PayloadData = "{\"action\":\"controls-look\",\"sensitivity\":2,\"invert\":false}"u8.ToArray() };
-        f.Session.Update(new ProductUpdate(OuterUpdate(100), [action]));
-        string saved = Assert.IsType<string>(f.Session.TakePlayerPreferencesSave());
-        using var resumed = new SanguineRoseSessionTests.Fixture();
-        resumed.Session.ApplyPlayerPreferences(saved);
-        Assert.Equal(saved, resumed.Session.CapturePlayerPreferences());
-        float yaw = resumed.Session.State.PlayerControl.YawRadians;
-        resumed.Session.Update(new ProductUpdate(OuterUpdate(101), [Input(InputEventKind.PointerDelta, x: 10, y: 0)]));
-        Assert.Equal(DaggerfallTuning.Defaults.PlayerControl.LookSensitivity * 20,
-            MathF.IEEERemainder(resumed.Session.State.PlayerControl.YawRadians - yaw, MathF.Tau), 4);
-        Assert.False(DaggerfallControlSettings.Parse(saved).InvertVertical);
-    }
-
-    private static void Press(DaggerfallSession session, string intent) => session.Update(new ProductUpdate(OuterUpdate(100),
-        [Input(InputEventKind.MappedDigital, InputEdge.Pressed, x: 1, phase: InputPhase.Pressed, intent: intent)]));
+    private static void Press(DaggerfallSession session, string action) => session.Update(new ProductUpdate(OuterUpdate(100), Tap(action)));
 }

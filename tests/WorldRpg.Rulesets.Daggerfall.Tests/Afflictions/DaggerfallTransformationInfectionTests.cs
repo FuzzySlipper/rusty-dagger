@@ -145,7 +145,7 @@ public sealed class DaggerfallTransformationInfectionTests
         s.Update(new ProductUpdate(OuterUpdate(1), []));
         Assert.Equal("ANIM0004.VID", s.Cinematics!.ActiveSource);
 
-        s.Update(new ProductUpdate(OuterUpdate(2), [Input(InputEventKind.MappedDigital, InputEdge.Pressed, x: 1, phase: InputPhase.Pressed, intent: "menu")]));
+        s.Update(new ProductUpdate(OuterUpdate(2), [Down("menu")]));
 
         Assert.NotEqual("ANIM0004.VID", s.Cinematics.ActiveSource);
         Assert.Equal(DaggerfallInfectionStage.Warned, State(s).Stage);

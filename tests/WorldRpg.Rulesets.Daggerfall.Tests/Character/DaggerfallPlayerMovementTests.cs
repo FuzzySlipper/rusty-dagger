@@ -32,7 +32,8 @@ public sealed class DaggerfallPlayerMovementTests
         using Stage stage = new();
         ProductUpdateState Walking()
         {
-            stage.Input.Observe(stage.Control, [], 0f, new Vector2(0f, 1f));
+            stage.Input.Consume([TestSessions.Down("move.forward")], 0f);
+            stage.Input.Observe(stage.Control, []);
             return new ProductUpdateState(.05f);
         }
 
@@ -283,8 +284,8 @@ public sealed class DaggerfallPlayerMovementTests
             List<string> releases = [];
             Spatial = SpatialFake.Create(releases);
             _spatial = new SpatialMovementSystem(Spatial.Service, new ContentFake(releases), null, tuning.Spatial);
-            Input = new PlayerInputSystem(tuning.PlayerControl, DaggerfallInput.Controls, DaggerfallInput.Bindings, tuning.ControllerInput);
-            Movement = new DaggerfallPlayerMovement(Input, _spatial, new DaggerfallLocomotionPolicy(tuning.Locomotion, new DaggerfallControlSettings()),
+            Input = TestSessions.PlayerInput();
+            Movement = new DaggerfallPlayerMovement(Input, _spatial, new DaggerfallLocomotionPolicy(tuning.Locomotion),
                 new DaggerfallClimbingPolicy(tuning.Climbing), new DaggerfallLevitationPolicy(), new DaggerfallSwimmingPolicy(tuning.Swimming), Control,
                 Actors, character, new DaggerfallSkillUseReactions(Actors.Player.Progression, stats, definitions, () => character.Career),
                 Effects, new OnFoot(), RandomMinimum.Create(), tuning.Locomotion, tuning.Time.GameSecondsPerRealSecond, Presentation);

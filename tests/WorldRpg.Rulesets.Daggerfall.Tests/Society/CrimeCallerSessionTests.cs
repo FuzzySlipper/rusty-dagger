@@ -43,7 +43,7 @@ public sealed class CrimeCallerSessionTests
         using Fixture f = new(); var s = f.Session; f.Civilian(s);
         ulong gold = s.State.Currency.Read().Gold;
         AimActivationAt(s, f.TargetId);
-        s.Update(new ProductUpdate(OuterUpdate(2), [Input(InputEventKind.DirectDigital, x: 1, phase: InputPhase.DirectUi, intent: "interact")]));
+        s.Update(new ProductUpdate(OuterUpdate(2), [.. Tap("interact")]));
         Assert.Empty(s.State.Crime.Attempts);
         Assert.Empty(s.State.Crime.Incidents);
         Assert.Equal(gold, s.State.Currency.Read().Gold);
@@ -98,13 +98,13 @@ public sealed class CrimeCallerSessionTests
         using Fixture f = new(); var s = f.Session;
         s.State.PlayerControl.MoveTo(s.State.Actors.Get(HoldActor(1)).Position.ToVector() + 20 * Vector3.UnitZ);
         s.Crouch();
-        s.Update(new ProductUpdate(OuterUpdate(2), [Input(InputEventKind.DirectDigital, x: 1, phase: InputPhase.DirectUi, intent: "interact")]));
+        s.Update(new ProductUpdate(OuterUpdate(2), [.. Tap("interact")]));
         Assert.False(s.ActivationPanel.View.Applied);
         Assert.Empty(s.State.Crime.Attempts);
         Assert.Equal(0, s.State.Progression.SkillUses.GetValueOrDefault("pickpocket"));
         s.Crouch(false);
         AimActivationAt(s, HoldActor(1));
-        s.Update(new ProductUpdate(OuterUpdate(4), [Input(InputEventKind.DirectDigital, x: 1, phase: InputPhase.DirectUi, intent: "interact")]));
+        s.Update(new ProductUpdate(OuterUpdate(4), [.. Tap("interact")]));
         Assert.False(s.ActivationPanel.View.Applied); Assert.Empty(s.State.Crime.Attempts);
     }
 
@@ -164,7 +164,7 @@ public sealed class CrimeCallerSessionTests
         s.Crouch();
         s.State.PlayerControl.MoveTo(s.State.Actors.Get(f.TargetId).Position.ToVector() + 3.1f * Vector3.UnitZ);
         s.State.PlayerControl.YawRadians = 0; s.State.PlayerControl.PitchRadians = 0;
-        s.Update(new ProductUpdate(OuterUpdate(2), [Input(InputEventKind.DirectDigital, x: 1, phase: InputPhase.DirectUi, intent: "interact")]));
+        s.Update(new ProductUpdate(OuterUpdate(2), [.. Tap("interact")]));
         Assert.Single(s.State.Crime.Attempts);
         Assert.Equal(3.2d, s.Activation.LastEvidence!.Request.Observers.Span[0].MaximumDistance, precision: 6);
     }
@@ -216,7 +216,7 @@ public sealed class CrimeCallerSessionTests
         {
             s.Crouch();
             AimActivationAt(s, TargetId);
-            s.Update(new ProductUpdate(OuterUpdate(step), [Input(InputEventKind.DirectDigital, x: 1, phase: InputPhase.DirectUi, intent: "interact")]));
+            s.Update(new ProductUpdate(OuterUpdate(step), [.. Tap("interact")]));
         }
         internal DaggerfallSession Restore(WorldRpg.Kit.RulesetSavePayload saved) => DaggerfallSession.Restore(Engine().Context, composition, saved);
         public void Dispose() => Session.Dispose();

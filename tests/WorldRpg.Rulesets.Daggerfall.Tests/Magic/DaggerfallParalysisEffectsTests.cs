@@ -82,7 +82,7 @@ public sealed class DaggerfallParalysisEffectsTests
         Start(s, "player", 1, 1, 10);
         float yaw = s.State.PlayerControl.YawRadians;
         s.Update(new ProductUpdate(OuterUpdate(1), [Input(InputEventKind.Key, InputEdge.Pressed, keyboard:KeyboardControl.KeyW),
-            Input(InputEventKind.PointerDelta, x:20), Input(InputEventKind.MappedDigital, InputEdge.Pressed, x:1, phase:InputPhase.Pressed, intent:"attack")]));
+            Input(InputEventKind.PointerDelta, x:20), Down("attack")]));
         var proposal = f.Spatial.StepRequests.Last();
         Assert.Equal(Vector2.Zero, proposal.Command.PlanarIntent); Assert.False(proposal.Command.JumpPressed);
         Assert.True(proposal.Config.Vertical.Gravity > 0); Assert.NotEqual(yaw, s.State.PlayerControl.YawRadians);

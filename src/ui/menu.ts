@@ -14,7 +14,9 @@ import { createStepper } from './stepper.js';
 import { redraw } from './redraw.js';
 import { newSlotRow, slotRow } from './slots.js';
 import type { NavigationSurface } from './navigation.js';
-import { mountSettings } from './settings.js';
+import { mountOptionsMenu, type OptionsMenu } from '@rusty-engine/options-menu';
+import type { RustyApplicationInterfaceInputObservation, RustyApplicationUiContext } from '@rusty-engine/product-ui';
+import type { PlayerOptionsHost } from './player-options.js';
 import { renderSpells, spellAction } from './spells.js';
 import { isTransportProjection, mountTransport } from './transport.js';
 import { mountScrollbar } from './scrollbar.js';
@@ -50,14 +52,12 @@ export interface GameMenu {
   page(direction: -1 | 1): void;
   /** What turning a page does in the shown panel, or null. */
   pageHint(): string | null;
-  /** Key capture for rebinding, which runs before navigation takes Escape and the arrows. */
+  /** A panel's hotkey, which runs before navigation takes the key. */
   captureKey(event: KeyboardEvent): void;
   /** A key coming up: the panel hotkey that closes the menu closes it here. */
   releaseKey(event: KeyboardEvent): void;
   /** A panel's hotkey or pad shortcut: show it, or close the menu when it is already shown. */
   togglePanel(action: string): void;
-  /** A controller press the controls screen takes while it captures a button. */
-  captureButton(button: string): boolean;
   update(value: DaggerHud, dead: boolean, spellbook: SpellbookProjection | null, textDiagnostics: readonly string[]): void;
   refreshArt(): void;
   dispose(): void;
@@ -73,8 +73,8 @@ export interface MenuHost {
   readonly register: (surface: NavigationSurface) => () => void;
   /** Opens the developer tools, which dock beside play rather than inside the menu. */
   readonly openDeveloper: () => void;
-  /** The interface scale in use, which Settings shows beside the player's choice. */
-  readonly uiScale: () => number;
+  readonly context: RustyApplicationUiContext;
+  readonly options: PlayerOptionsHost;
   /** Opens the world map, a screen of its own over the world. */
   readonly openWorldMap: () => void;
 }
@@ -85,7 +85,7 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
   const menuTitle = shell.querySelector<HTMLElement>('#dagger-menu-title')!;
   const home = shell.querySelector<HTMLElement>('.dagger-menu-home')!;
   const panel = shell.querySelector<HTMLElement>('.dagger-menu-panel')!;
-  // A long panel (Settings above all) shows where it is on a bar of its own: the window draws no scrollbar.
+  // A long panel shows where it is on a bar of its own: the window draws no scrollbar.
   const scrollbar = mountScrollbar(menu);
   const diagnostics = shell.querySelector<HTMLElement>('.dagger-composition')!;
   const composition = shell.querySelector<HTMLDListElement>('.dagger-composition dl')!;
@@ -144,16 +144,42 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
     send({ action: 'rest', mode, hours: (mode === 'loiter' ? loiterHours : restHours).value() });
   };
   const magicItemsRoot = document.createElement('section'); magicItemsRoot.className = 'dagger-magic-items'; magicItemsRoot.hidden = true;
-  shell.querySelector('.dagger-settings-root')!.before(magicItemsRoot);
-  const settingsRoot = shell.querySelector<HTMLElement>('.dagger-settings-root')!;
-  const settingsView = mountSettings(settingsRoot, send, () => { menu.scrollTop = 0; scrollbar.update(); });
+  const optionsRoot = shell.querySelector<HTMLElement>('.dagger-options-root')!;
+  optionsRoot.before(magicItemsRoot);
+  // Settings is the Engine's options menu, there while its panel is shown. It walks its own controls, on what this
+  // page's navigation hands it, and its way out is the game menu's home list.
+  let optionsMenu: OptionsMenu | null = null;
+  const optionsInput = new Set<(observation: RustyApplicationInterfaceInputObservation) => void>();
+  const openOptions = (): void => {
+    if (optionsMenu !== null) return;
+    const { context } = host;
+    optionsMenu = mountOptionsMenu(optionsRoot, {
+      context: { ...context, ui: context.ui, ...(context.input ? { input: { ...context.input,
+        subscribe: listener => { optionsInput.add(listener); return () => { optionsInput.delete(listener); }; } } } : {}) },
+      options: host.options.page,
+      title: '',
+      // The Engine's renderer diagnostics, which are no choice of a player's.
+      hide: ['clusteredLighting', 'gpuCulling', 'occlusionCulling'],
+      // Each leaves Settings first, so what it opens or asks lies over the menu alone.
+      buttons: [
+        { label: 'Save game', press: () => runAction('save-game') },
+        { label: 'Load game', press: () => runAction('load-game') },
+        ...(quit === null ? [] : [{ label: 'Quit game', press: () => { showHome(); askQuit(); } }]),
+      ],
+      onClose: showHome,
+    });
+  };
+  const closeOptions = (): void => { optionsMenu?.dispose(); optionsMenu = null; };
+  const unregisterOptions = host.register({ name: 'options', root: optionsRoot, layer: 91,
+    isOpen: () => menu.open && optionsMenu !== null,
+    controller: observation => { for (const listener of [...optionsInput]) listener(observation); } });
   const characterRoot = shell.querySelector<HTMLElement>('.dagger-character-root')!;
   const characterView = mountCharacter(characterRoot, send);
   const notebookRoot = shell.querySelector<HTMLElement>('.dagger-notebook-root')!;
   const journalView = mountJournal(notebookRoot, send, ask);
   const helpRoot = shell.querySelector<HTMLElement>('.dagger-help-root')!;
   // The tutorial starts from Help and plays over the world, so the menu closes for it.
-  const helpView = mountHelp(helpRoot, () => { send({ action: 'tutorial-start' }); closeMenu(); });
+  const helpView = mountHelp(helpRoot, host.options.keys, () => { send({ action: 'tutorial-start' }); closeMenu(); });
   const spellsRoot = shell.querySelector<HTMLElement>('.dagger-spells-root')!;
   const lootRoot = shell.querySelector<HTMLElement>('.dagger-loot-root')!;
   const lootTakeAll = shell.querySelector<HTMLButtonElement>('.dagger-loot-take-all')!;
@@ -177,7 +203,6 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
   // A load asked for from the menu: a successful one replaces the session, which starts in play, so
   // the menu that asked closes rather than stay open over a world that is running again.
   let loadRequested = false;
-  let actionDrivenTime = false;
   let inventorySuppressed = false;
   let lastPanelRevision: string | null = null;
   let activePanel: Panel | null = null;
@@ -204,11 +229,11 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
   const showHome = (): void => {
     inventoryView.closeActions();
     reportMap(false);
-    settingsView.close();
+    closeOptions();
     const previous = activePanel;
     if (previous === 'loot') closeLoot();
     activePanel = null;
-    menu.classList.remove('has-inventory', 'has-character', 'has-spells', 'has-map', 'has-transport', 'has-rest', 'has-journal', 'has-loot', 'has-debug');
+    menu.classList.remove('has-inventory', 'has-character', 'has-spells', 'has-map', 'has-transport', 'has-rest', 'has-journal', 'has-loot', 'has-settings', 'has-debug');
     menu.dataset.size = 'narrow';
     home.hidden = false;
     panel.hidden = true;
@@ -218,8 +243,6 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
     home.querySelector<HTMLButtonElement>(`[data-action="${returnAction}"]`)?.focus();
   };
   const reportMenu = (open: boolean): void => send({ action: 'menu', open });
-  // The bound keys of the actions that open a panel, from the published controls.
-  let panelBindings: { readonly panel: string; readonly keys: readonly string[] }[] = [];
   /** Show a panel, or close the menu when that panel is already the one shown. */
   const togglePanel = (action: string): void => {
     const shown = HOTKEY_PANELS[action] ?? action;
@@ -229,7 +252,7 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
   const closeMenu = (): void => {
     inventoryView.closeActions();
     reportMap(false);
-    settingsView.close();
+    closeOptions();
     if (activePanel === 'loot') closeLoot();
     activePanel = null;
     loadRequested = false;
@@ -256,6 +279,7 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
   };
   // Quit ends the game as closing the window does. A game changed since it was last saved asks first, over the menu.
   let quit: QuitProjection | null = null;
+  const useTarget = home.querySelector<HTMLElement>('[data-action="loot"]')!;
   const quitGroup = home.querySelector<HTMLElement>('[aria-label="Quit"]')!;
   const askQuit = (): void => {
     if (quit === null) return;
@@ -290,16 +314,20 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
     helpRoot.hidden = action !== 'help';
     lootRoot.hidden = action !== 'loot';
     saveSlotsRoot.hidden = action !== 'save-slots';
-    settingsRoot.hidden = action !== 'settings';
-    if (action === 'settings') settingsView.open();
-    else settingsView.close();
+    optionsRoot.hidden = action !== 'settings';
+    // The options menu has a Close of its own.
+    panel.querySelector<HTMLButtonElement>(':scope > [data-action="back"]')!.hidden = action === 'settings';
+    if (action === 'settings') openOptions();
+    else closeOptions();
     scrollbar.update();
     lootTakeAll.hidden = action !== 'loot';
     shell.querySelector<HTMLButtonElement>('[data-action="loot-exit"]')!.hidden = action !== 'loot';
-    for (const name of ['inventory', 'character', 'spells', 'map', 'transport', 'rest', 'journal', 'loot'] as const)
+    for (const name of ['inventory', 'character', 'spells', 'map', 'transport', 'rest', 'journal', 'loot', 'settings'] as const)
       menu.classList.toggle(`has-${name}`, action === name);
     menu.dataset.size = WIDE_PANELS.has(action) ? 'wide' : 'narrow';
     menuTitle.textContent = PANEL_TITLES[action] ?? (saveSlotMode === 'save' ? 'Save game' : 'Load game');
+    // The options menu puts focus on its first option itself, once it has read them.
+    if (action === 'settings') { host.sync(); return; }
     if (restorePanelFocus(action)) return;
     // An item screen opens on its content: the first thing to take, or the first item in the pack.
     const content: HTMLElement | null = action === 'loot'
@@ -312,9 +340,8 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
       // The journal opens on the first entry of the page it shows, or on that page's tab when it is empty.
       : action === 'journal' ? notebookRoot.querySelector<HTMLElement>('[role="tabpanel"]:not([hidden]) li[tabindex]')
         ?? notebookRoot.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
-      // Help and Settings open on the tab they last showed.
-      : action === 'help' ? helpRoot.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
-      : action === 'settings' ? settingsRoot.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]') : null;
+      // Help opens on the tab it last showed.
+      : action === 'help' ? helpRoot.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]') : null;
     if (content !== null) { content.focus(); return; }
     if (action === 'character') {
       menuTitle.focus({ preventScroll: true });
@@ -360,7 +387,6 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
     else if (action === 'back') showHome();
     else if (action === 'menu') dismiss();
     else if (action === 'loot') send({ action: 'loot' });
-    else if (action === 'action-driven-time') send({ action: 'action-driven-time', enabled: !actionDrivenTime });
     else if (action === 'save-game') showSaveSlots('save');
     // Quick save and quick load are the product's own actions over the Host's quick-save slot; a
     // successful quick load replaces the session, so the menu that asked closes the way a slot load does.
@@ -439,31 +465,29 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
     page(direction) {
       if (activePanel === 'journal') journalView.page(direction);
       else if (activePanel === 'help') helpView.page(direction);
-      else if (activePanel === 'settings') settingsView.page(direction);
       else if (activePanel === 'map') mapView.zoom(direction);
     },
     pageHint() {
       return activePanel === 'journal' ? journalView.pageHint()
         : activePanel === 'help' ? helpView.pageHint()
-        : activePanel === 'settings' ? settingsView.pageHint()
         : activePanel === 'map' && isMapProjection(lastMap) ? 'Zoom'
         : null;
     },
     captureKey(event) {
-      if (activePanel === 'settings' && settingsView.captureKey(event)) return;
       // While the menu is open the page holds the keyboard, so the panel hotkeys reach the game here: the
       // bound key shows its panel, and closes the menu when that panel is already shown (which re-locks).
-      if (!menu.open || event.repeat || event.ctrlKey || event.altKey || event.metaKey || host.isDead()) return;
+      // In Settings any key may be one the player is giving to an action.
+      if (!menu.open || activePanel === 'settings' || event.repeat || event.ctrlKey || event.altKey || event.metaKey || host.isDead()) return;
       const target = event.target instanceof Element ? event.target : null;
       if (target?.closest('input:not([type="number"]):not([type="range"]):not([type="checkbox"]),textarea,select,[contenteditable="true"]')) return;
-      const binding = panelBindings.find(row => row.keys.includes(event.code));
-      if (!binding) return;
+      const action = host.options.keys.pressed(event).map(({ id }) => HOTKEY_ACTIONS[id]).find(id => id !== undefined);
+      if (action === undefined) return;
       event.preventDefault();
       event.stopImmediatePropagation();
       // A hotkey that closes the menu does so as it comes up: the page takes the whole press, so play never
       // receives a release without its press, which would cost the key's next press.
-      if (activePanel === (HOTKEY_PANELS[binding.panel] ?? binding.panel)) closingKey = event.code;
-      else togglePanel(binding.panel);
+      if (activePanel === (HOTKEY_PANELS[action] ?? action)) closingKey = event.code;
+      else togglePanel(action);
     },
     releaseKey(event) {
       if (event.code !== closingKey) return;
@@ -472,13 +496,12 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
       if (menu.open) closeMenu();
     },
     togglePanel,
-    captureButton(button) { return activePanel === 'settings' && settingsView.captureButton(button); },
     update(value, dead, spellbook, diagnosticText) {
       quit = isQuit(value.quit) ? value.quit : null;
       quitGroup.hidden = quit === null;
-      renderSpells(spellsRoot, spellbook, value.controls, send);
-      panelBindings = (value.controls?.bindings ?? []).filter(row => HOTKEY_ACTIONS[row.id] !== undefined)
-        .map(row => ({ panel: HOTKEY_ACTIONS[row.id]!, keys: row.keys }));
+      renderSpells(spellsRoot, spellbook, host.options.keys, send);
+      const useKey = host.options.keys.label('interact', value.inputDevice ?? 'keyboard');
+      useTarget.textContent = useKey === null ? 'Use aimed target' : `Use aimed target · ${useKey}`;
       inventorySuppressed = value.character?.identity?.racialOverride?.suppressInventory === true;
       for (const control of shell.querySelectorAll<HTMLButtonElement>('[data-action="inventory"]')) control.disabled = inventorySuppressed;
       if (inventorySuppressed && activePanel === 'inventory') showHome();
@@ -523,8 +546,6 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
       // The open menu holds the world, so the product reports modal until a requested load replaces the
       // session; a failed load leaves the old session, still modal, and the menu shows why.
       if (loadRequested && menu.open && value.mode === 'playing') closeMenu();
-      actionDrivenTime = value.timeControl?.enabled ?? false;
-      settingsView.updateTimeControl(actionDrivenTime);
       redraw(textDiagnostics, JSON.stringify(diagnosticText), () => textDiagnostics.replaceChildren(...diagnosticText.map(detail => {
         const item = document.createElement('li'); item.textContent = detail; return item;
       })));
@@ -560,9 +581,8 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
         if (magic.length === 0) { const empty = document.createElement('p'); empty.textContent = 'No usable magic items or potions.'; magicItemsRoot.replaceChildren(empty); }
         else magicItemsRoot.replaceChildren(list);
       });
-      helpView.update(isHelpPages(value.help) ? value.help : [], value.controls ?? null, value.inputDevice ?? 'keyboard',
+      helpView.update(isHelpPages(value.help) ? value.help : [], value.inputDevice ?? 'keyboard',
         isTutorial(value.tutorial) ? value.tutorial : null);
-      if (value.controls) settingsView.update(value.controls, host.uiScale());
       if (isSaveSlots(value.saveSlots)) { saveSlots = value.saveSlots; redrawSaveSlots(); }
       redraw(composition, JSON.stringify(value.composition), () => composition.replaceChildren(...diagnosticRows(value.composition)));
       if (menu.open) scrollbar.update();
@@ -577,7 +597,8 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
     dispose() {
       reportMap(false);
       scrollbar.dispose();
-      settingsView.dispose();
+      closeOptions();
+      unregisterOptions();
       inventoryView.dispose();
       transportView.dispose();
       mapView.dispose();
@@ -593,7 +614,7 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
   };
 }
 
-/** The control bindings that open a panel, and the menu action each runs. */
+/** The player's actions that open a panel, and the menu action each runs. */
 const HOTKEY_ACTIONS: Readonly<Record<string, string>> = {
   inventory: 'inventory', character: 'character', spell: 'spells', rest: 'rest', map: 'map', transport: 'transport',
   logbook: 'journal', notebook: 'notebook', 'travel-map': 'travel-map', 'use-magic-item': 'magic-items',

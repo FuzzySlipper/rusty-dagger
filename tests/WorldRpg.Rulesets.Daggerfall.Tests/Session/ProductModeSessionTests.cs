@@ -429,7 +429,7 @@ public sealed class ProductModeSessionTests
         // The appearance starts with the weapon drawn, so the attack assertions below test the mode
         // gate rather than an unarmed player. Intent drives the ordinary input path.
         void Intent(string intent, ulong step) =>
-            session.Update(new ProductUpdate(OuterUpdate(step), [Input(InputEventKind.DirectDigital, x: 1f, phase: InputPhase.DirectUi, intent: intent)]));
+            session.Update(new ProductUpdate(OuterUpdate(step), [.. Tap(intent)]));
 
         // Nothing owns input, so the session asks the product for nothing.
         Assert.Null(session.PendingModeRequest);

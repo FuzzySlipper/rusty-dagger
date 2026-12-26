@@ -1,4 +1,5 @@
 using Rusty.Engine;
+using Rusty.Engine.Input;
 using WorldRpg.Kit;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Kit.Presentation;
@@ -181,25 +182,6 @@ internal sealed class DaggerfallUiDispatch(DaggerfallCharacterState character, b
             // A reloaded DOM holds no art and asks for the revision it is missing; the projection
             // answers on its next snapshot rather than a second delivery channel existing.
             case DaggerfallUiActionKind.ArtRequest: hud.RequestArt(action.Revision!); break;
-            case DaggerfallUiActionKind.ActionDrivenTime:
-            case DaggerfallUiActionKind.ControlsLook:
-            case DaggerfallUiActionKind.ControlsUiScale:
-            case DaggerfallUiActionKind.ControlsGroundCover:
-            case DaggerfallUiActionKind.ControlsClutterDistance:
-            case DaggerfallUiActionKind.ControlsLampShadows:
-            case DaggerfallUiActionKind.ControlsExteriorExtrude:
-            case DaggerfallUiActionKind.ControlsSurfaceRelief:
-            case DaggerfallUiActionKind.ControlsReliefDistance:
-            case DaggerfallUiActionKind.ControlsInteriorExtrude:
-            case DaggerfallUiActionKind.ControlsInteriorExtrudeDepth:
-            case DaggerfallUiActionKind.ControlsInteriorExtrudeCutoff:
-            case DaggerfallUiActionKind.ControlsInteriorExtrudeDistance:
-            case DaggerfallUiActionKind.ControlsModesty:
-            case DaggerfallUiActionKind.ControlsCameraMotion:
-            case DaggerfallUiActionKind.ControlsRebind:
-            case DaggerfallUiActionKind.ControlsRebindButton:
-            case DaggerfallUiActionKind.ControlsVolume:
-            case DaggerfallUiActionKind.ControlsReset: characterActions.ChangeControls(action); break;
             // Creating a character under another game opens creation there, once the Host has switched to it.
             case DaggerfallUiActionKind.CharacterBegin when session.StartUnderChosenBundle(GameBundleStart.CreateCharacter): break;
             case DaggerfallUiActionKind.CharacterClassQuestions:
@@ -364,8 +346,8 @@ internal sealed class DaggerfallUiDispatch(DaggerfallCharacterState character, b
             (DaggerfallInput.Menu, DaggerfallPanel.Menu),
         })
             if (playerInput.TakeAction(action)) { session.RequestPanel(name); panel = true; }
-        foreach (string shortcut in DaggerfallInput.Shortcuts)
-            if (playerInput.TakeAction(DaggerfallInput.Shortcut(shortcut))) { ApplyShortcut(shortcut); panel = true; }
+        foreach (InputAction shortcut in DaggerfallInput.Shortcuts)
+            if (playerInput.TakeAction(shortcut)) { ApplyShortcut(shortcut.Name); panel = true; }
         if (!panel) return;
         foreach (var (action, name) in DaggerfallInput.WorldActs)
             if (playerInput.TakeAction(action)) refusals.Dropped(name, "a panel key took the same update");

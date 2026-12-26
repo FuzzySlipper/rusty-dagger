@@ -23,7 +23,7 @@ public sealed class QuestActorClickTests
         Assert.DoesNotContain(f.Session.Dialogue.NpcTargets(), v => v.Identity.Value == (ulong)id);
         f.Session.Crouch(crouched);
         AimActivationAt(f.Session, id);
-        f.Session.Update(new ProductUpdate(OuterUpdate(50), [Input(InputEventKind.DirectDigital, x: 1, phase: InputPhase.DirectUi, intent: "interact")]));
+        f.Session.Update(new ProductUpdate(OuterUpdate(50), [.. Tap("interact")]));
         Assert.Empty(f.Session.State.Crime.Attempts);
         Assert.True(f.Session.ActivationPanel.View.Applied, f.Session.ActivationPanel.View.Message);
         Assert.True(Task(f.Session, "first").IsSet); Assert.False(Task(f.Session, "second").IsSet);
@@ -102,7 +102,7 @@ public sealed class QuestActorClickTests
         var senses = actor.Actor.Get<DaggerfallEnemyPerceptionMemory>();
         senses.SetForcedHostile(false); senses.MagicallyPacified = true; senses.HasEncounteredPlayer = true;
         AimActivationAt(f.Session, id);
-        f.Session.Update(new ProductUpdate(OuterUpdate(50), [Input(InputEventKind.DirectDigital, x: 1, phase: InputPhase.DirectUi, intent: "interact")]));
+        f.Session.Update(new ProductUpdate(OuterUpdate(50), [.. Tap("interact")]));
         Assert.True(f.Session.ActivationPanel.View.Applied, f.Session.ActivationPanel.View.Message);
         Assert.False(Task(f.Session, "npc").IsSet); Assert.True(Task(f.Session, "foe").IsSet);
         Assert.Single(f.Session.State.Quests.Messages.Deliveries);

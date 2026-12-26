@@ -1,6 +1,7 @@
 using WorldRpg.Kit.Combat;
 using WorldRpg.Kit.Targeting;
 using Rusty.Engine;
+using Rusty.Engine.Input;
 using Rusty.Engine.Debugging;
 using System.Numerics;
 using Rusty.Engine.Entities;
@@ -36,7 +37,7 @@ using KitUniqueInventoryItem = WorldRpg.Kit.Inventory.UniqueInventoryItem;
 namespace WorldRpg.Rulesets.Daggerfall;
 
 /// <summary>Concrete Daggerfall composition of catalog policy, module state, and named Engine capabilities.</summary>
-internal sealed partial class DaggerfallSession : ISaveableGameSession, IModeAwareGameSession, IEntryScreenSession, IEntryScreenStartupSession, ICharacterCreationSession, ISaveRequestingGameSession, IPlayerPreferencesSession, IPlayerDefeatOutcomeSession, IGameBundleChoiceSession, IQuitRequestingGameSession,
+internal sealed partial class DaggerfallSession : ISaveableGameSession, IModeAwareGameSession, IEntryScreenSession, IEntryScreenStartupSession, ICharacterCreationSession, ISaveRequestingGameSession, IPlayerDefeatOutcomeSession, IGameBundleChoiceSession, IQuitRequestingGameSession,
     IDaggerfallSiteTransitionHost, IDaggerfallRestSurroundings, IDaggerfallExpeditionSurroundings, IDaggerfallTeleportSites, IDaggerfallTransformationConsumer,
     IDaggerfallConvoyFight,
     IDaggerfallMusicPlace, IPresentationYieldingSession, IPosedActorBodies
@@ -275,16 +276,10 @@ internal sealed partial class DaggerfallSession : ISaveableGameSession, IModeAwa
         if (_newGameInitialized || !_creation.OpenFresh()) return;
         Presentation.SetOutcome("Character choices opened.");
     }
-    // The player's control settings: bindings, look, pad, sound levels, ground cover and action-driven time.
-    private readonly DaggerfallPlayerControls _controls;
-    public string CapturePlayerPreferences() => _controls.Capture();
-    public string? TakePlayerPreferencesSave() => _controls.TakePreferencesSave();
-    public void ReportPlayerPreferencesOutcome(string message)
-    {
-        _controls.Report(message);
-        PublishPresentation();
-    }
-    public void ApplyPlayerPreferences(string? serialized) => _controls.ApplyPreferences(serialized);
+    // The Engine's keys, sticks and look over the player's actions.
+    private readonly FpsInput _look;
+    /// <summary>Dagger's own options, as the player has them in the menu.</summary>
+    internal DaggerfallPlayerOptions Options { get; }
 
     /// <summary>
     /// The walkers' figures bind animation instances to the walkers' objects, which a replacement publishes too, and hold
@@ -298,7 +293,7 @@ internal sealed partial class DaggerfallSession : ISaveableGameSession, IModeAwa
         _people.Dispose();                                                                        // Developer
         _enemySplats.Dispose();                                                                   // Developer
     }
-    internal bool ActionDrivenPlay => _controls.ActionDrivenTime;
+    internal bool ActionDrivenPlay => Options.ActionDrivenTime;
     private readonly World.DaggerfallSiteContext _site;
 
     /// <summary>
@@ -1441,7 +1436,7 @@ internal sealed partial class DaggerfallSession : ISaveableGameSession, IModeAwa
         catch (Exception exception) { failure = failure is null ? exception : new AggregateException(failure, exception); }
         try { LooseItems.Dispose(); }                                                              // Items
         catch (Exception exception) { failure = failure is null ? exception : new AggregateException(failure, exception); }
-        try { DisposeAll([.. Cinematics is null ? Array.Empty<IDisposable>() : new IDisposable[] { Cinematics }, .. _atlasTiles is null ? Array.Empty<IDisposable>() : new IDisposable[] { _atlasTiles }, _hud, _overland, _camera, _spatial, State.Actors, _heldEnchantments, _sites.Projection, State.Effects, _sites.Interiors.ActionTriggers, Infections, _horizon, _weatherPresentation, _interiorLook]); }
+        try { DisposeAll([.. Cinematics is null ? Array.Empty<IDisposable>() : new IDisposable[] { Cinematics }, .. _atlasTiles is null ? Array.Empty<IDisposable>() : new IDisposable[] { _atlasTiles }, _hud, _overland, _camera, _spatial, State.Actors, _heldEnchantments, _sites.Projection, State.Effects, _sites.Interiors.ActionTriggers, Infections, _horizon, _weatherPresentation, _interiorLook, Options, _look]); }
         catch (Exception exception) { failure = failure is null ? exception : new AggregateException(failure, exception); }
         try { _exterior.RetireExteriorAppearance(); }
         catch (Exception exception) { failure = failure is null ? exception : new AggregateException(failure, exception); }

@@ -27,8 +27,6 @@ internal sealed record DaggerfallHudFrame(
     DaggerfallPanelRequest? PanelRequest = null,
     IReadOnlyList<SaveSlotSummary>? SaveSlots = null,
     string? SaveSlotDiagnostic = null,
-    DaggerfallControlSettings? ControlSettings = null,
-    string? ControlDiagnostic = null,
     DaggerfallActivationView? Activation = null,
     DaggerfallQuestPresentation? Quests = null,
     DaggerfallNotebookPresentation? Notebook = null,
@@ -110,12 +108,6 @@ internal sealed class DaggerfallHudProjection(IUiService ui, IReadOnlyList<Dagge
     private bool _demandedPending = true;
     private int _demandedSent;
 
-    /// <summary>The authored pad layout, against which the controls screen reads each action's controller buttons.</summary>
-    internal IReadOnlyList<WorldRpg.Kit.Controls.ControllerActionBinding> PadActions { get; init; } = [];
-
-    /// <summary>Whether the bundle carries a refreshed art set, so the player can choose classic art over it.</summary>
-    internal bool RefreshedArt { get; init; }
-
     /// <summary>The game's help pages, whose controls the DOM names by the bindings of the device in use.</summary>
     internal IReadOnlyList<DaggerfallHelpPage> Help { get; init; } = [];
 
@@ -123,7 +115,7 @@ internal sealed class DaggerfallHudProjection(IUiService ui, IReadOnlyList<Dagge
     {
         ArgumentNullException.ThrowIfNull(frame);
         var (player, presentation, mode, controls, slots, inventory, loot, character, panelRequest,
-            saveSlots, saveSlotDiagnostic, controlSettings, controlDiagnostic, activation, quests, notebook, transport,
+            saveSlots, saveSlotDiagnostic, activation, quests, notebook, transport,
             dungeonText, death, rest, expedition, siteName, lodging, map, dispel, identifyView, detectors, spells, _, _, _, _, _, calendar, effects, cinematicSource, _, bundles) = frame;
         UiValueBuilder builder = _builder;
         builder.Clear();
@@ -271,8 +263,6 @@ internal sealed class DaggerfallHudProjection(IUiService ui, IReadOnlyList<Dagge
                     ("ruleset", builder.String(slot.Ruleset)))).ToArray())),
                 ("diagnostic", saveSlotDiagnostic is null ? builder.Null() : builder.String(saveSlotDiagnostic)))),
         ];
-        if (controlSettings is not null)
-            fields = [.. fields, ("controls", Controls(builder, controlSettings, controlDiagnostic, RefreshedArt, controlSettings.ControllerButtons(PadActions)))];
         if (activation is not null) fields = [.. fields, ("activation", builder.Object(
             ("message", builder.String(activation.Message)),
             ("applied", builder.Boolean(activation.Applied)),
@@ -626,78 +616,6 @@ internal sealed class DaggerfallHudProjection(IUiService ui, IReadOnlyList<Dagge
                     ("label", builder.String(item.Label)),
                     ("quantity", builder.String(item.Quantity)))).ToArray())),
                 ("refusedDefinitions", builder.Array(transport.Wagon.RefusedDefinitions.Select(builder.String).ToArray())))));
-
-    /// <summary>
-    /// The control and video preferences the settings page edits. Every fractional value goes out as the decimal its float
-    /// was written as (0.1, not the widened 0.10000000149), so a range row's step divides its span: arrows reach the
-    /// maximum and a typed value on the step is accepted (#11003).
-    /// </summary>
-    internal static uint Controls(UiValueBuilder builder, DaggerfallControlSettings settings, string? diagnostic, bool refreshedArt,
-        IReadOnlyDictionary<string, IReadOnlyList<int>> controllerButtons) => builder.Object(
-        ("diagnostic", builder.String(diagnostic ?? "")),
-        ("lookSensitivity", Setting(builder, settings.LookSensitivity)),
-        ("invertVertical", builder.Boolean(settings.InvertVertical)),
-        ("uiScale", settings.UiScale is float uiScale ? Setting(builder, uiScale) : builder.Null()),
-        ("modesty", builder.Boolean(settings.Modesty)),
-        ("cameraMotion", Setting(builder, settings.CameraMotion)),
-        ("cameraMotionStep", Setting(builder, DaggerfallControlSettings.CameraMotionStep)),
-        // Ground cover grows only from a refreshed art set, so it is offered only with one.
-        ("groundCover", refreshedArt ? builder.Object(
-            ("grows", builder.Boolean(settings.GroundCover)),
-            ("distance", Setting(builder, settings.ClutterDistance)),
-            ("minimum", Setting(builder, DaggerfallControlSettings.MinimumClutterDistance)),
-            ("maximum", Setting(builder, DaggerfallControlSettings.MaximumClutterDistance)),
-            ("step", Setting(builder, DaggerfallControlSettings.ClutterDistanceStep))) : builder.Null()),
-        // Which lamps cast shadows near the player, in sectors of what share of the game's side (0 for none), and outdoors.
-        ("lampShadows", builder.Object(
-            ("lamps", builder.String(settings.LampShadows.Lamps.ToString().ToLowerInvariant())),
-            ("lampChoices", builder.Array(Enum.GetValues<DaggerfallLampShadowLamps>().Select(lamps => builder.Object(
-                ("id", builder.String(lamps.ToString().ToLowerInvariant())), ("label", builder.String(DaggerfallLampShadowChoice.Label(lamps))))).ToArray())),
-            ("sectors", Setting(builder, settings.LampShadows.SectorShare)),
-            ("outdoors", builder.Boolean(settings.LampShadows.Outdoors)),
-            ("sectorShares", builder.Array(DaggerfallLampShadowChoice.SectorShares.Select(share => Setting(builder, share)).ToArray())))),
-        // Building relief draws only with a refreshed art set, so its outward toggle, strength and reach are offered only with one.
-        ("surfaceRelief", refreshedArt ? builder.Object(
-            ("extrude", builder.Boolean(settings.ExteriorExtrude)),
-            ("strength", Setting(builder, settings.SurfaceRelief)),
-            ("maximum", Setting(builder, DaggerfallControlSettings.MaximumSurfaceRelief)),
-            ("step", Setting(builder, DaggerfallControlSettings.SurfaceReliefStep)),
-            ("distance", Setting(builder, settings.ReliefDistance)),
-            ("distanceMinimum", Setting(builder, DaggerfallControlSettings.MinimumReliefDistance)),
-            ("distanceMaximum", Setting(builder, DaggerfallControlSettings.MaximumReliefDistance)),
-            ("distanceStep", Setting(builder, DaggerfallControlSettings.ReliefDistanceStep))) : builder.Null()),
-        // Outward interior silhouette relief runs on classic and refreshed interior/dungeon surfaces alike.
-        ("interiorExtrude", builder.Object(
-            ("enabled", builder.Boolean(settings.InteriorExtrude)),
-            ("depth", Setting(builder, settings.InteriorExtrudeDepth)),
-            ("depthMinimum", Setting(builder, DaggerfallControlSettings.MinimumInteriorExtrudeDepth)),
-            ("depthMaximum", Setting(builder, DaggerfallControlSettings.MaximumInteriorExtrudeDepth)),
-            ("depthStep", Setting(builder, DaggerfallControlSettings.InteriorExtrudeDepthStep)),
-            ("cutoff", Setting(builder, settings.InteriorExtrudeCutoff)),
-            ("cutoffMinimum", Setting(builder, DaggerfallControlSettings.MinimumInteriorExtrudeCutoff)),
-            ("cutoffMaximum", Setting(builder, DaggerfallControlSettings.MaximumInteriorExtrudeCutoff)),
-            ("cutoffStep", Setting(builder, DaggerfallControlSettings.InteriorExtrudeCutoffStep)),
-            ("distance", Setting(builder, settings.InteriorExtrudeDistance)),
-            ("distanceMinimum", Setting(builder, DaggerfallControlSettings.MinimumInteriorExtrudeDistance)),
-            ("distanceMaximum", Setting(builder, DaggerfallControlSettings.MaximumInteriorExtrudeDistance)),
-            ("distanceStep", Setting(builder, DaggerfallControlSettings.InteriorExtrudeDistanceStep)))),
-        ("uiScaleRange", builder.Object(
-            ("minimum", Setting(builder, DaggerfallControlSettings.MinimumUiScale)),
-            ("maximum", Setting(builder, DaggerfallControlSettings.MaximumUiScale)),
-            ("step", Setting(builder, DaggerfallControlSettings.UiScaleStep)))),
-        ("volumes", builder.Array(DaggerfallControlSettings.SoundBuses.Select(bus => builder.Object(
-            ("id", builder.String(bus.Id)), ("label", builder.String(bus.Label)), ("level", Setting(builder, settings.Volume(bus.Id))))).ToArray())),
-        ("volumeStep", Setting(builder, DaggerfallControlSettings.VolumeStep)),
-        ("categories", builder.Array(DaggerfallControlSettings.Categories.Select(category => builder.Object(
-            ("id", builder.String(category.Id)), ("label", builder.String(category.Label)))).ToArray())),
-        ("bindings", builder.Array(DaggerfallControlSettings.Catalog.Select(action => builder.Object(
-            ("id", builder.String(action.Id)), ("category", builder.String(action.Category)),
-            ("label", builder.String(DaggerfallControlSettings.Labels[action.Id])),
-            ("keys", builder.Array(settings.KeysFor(action.Id).Select(builder.String).ToArray())),
-            ("fixed", builder.Boolean(DaggerfallControlSettings.FixedReason(action.Id) is not null)),
-            ("fixedReason", DaggerfallControlSettings.FixedReason(action.Id) is { } reason ? builder.String(reason) : builder.Null()),
-            ("buttons", builder.Array(controllerButtons[action.Id].Select(button => builder.Number(button)).ToArray())),
-            ("buttonFixedReason", DaggerfallControlSettings.ButtonFixedReason(action.Id) is { } padReason ? builder.String(padReason) : builder.Null()))).ToArray())));
 
     /// <summary>A float preference as the shortest decimal that names it, which a float widened to double is not.</summary>
     private static uint Setting(UiValueBuilder builder, float value) => builder.Number((double)(decimal)value);

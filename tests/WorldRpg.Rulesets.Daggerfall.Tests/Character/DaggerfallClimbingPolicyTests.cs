@@ -96,7 +96,7 @@ public sealed class DaggerfallClimbingPolicyTests
         Assert.True(climbing.BeginStep(Forward(), default, true, true, false, true, stats, false, false, .1f, () => 1).Climbing);
 
         stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Fatigue.Value)).SetCurrent(200);
-        DaggerfallLocomotionPolicy locomotion = new(DaggerfallLocomotionTuning.Classic, new DaggerfallControlSettings());
+        DaggerfallLocomotionPolicy locomotion = new(DaggerfallLocomotionTuning.Classic);
         locomotion.CompleteStep(Forward() with { Climbing = true }, default, Receipt(.1f), 60d, stats, _ => { });
         locomotion.AdvanceCalendarMinutes(0, 1, stats);
         locomotion.AdvanceCalendarMinutes(1, 2, stats);

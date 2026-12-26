@@ -147,7 +147,7 @@ public sealed class DaggerfallDoorMagicSessionTests
         using Fixture f = new(); var s = f.Session;
         f.Cast(s, lockDoor: true);
         f.Spatial.FloorHit = _ => default;
-        s.Update(new ProductUpdate(OuterUpdate(++f.Step), [Input(InputEventKind.DirectDigital, x: 1, phase: InputPhase.DirectUi, intent: "interact")]));
+        s.Update(new ProductUpdate(OuterUpdate(++f.Step), [.. Tap("interact")]));
         Assert.Single(s.State.Effects.Active); f.Aim(s, f.Door.Id); Assert.Single(s.State.Effects.Active);
         f.Interact(s, f.Door.Id); Assert.Empty(s.State.Effects.Active);
         Assert.Equal(1, s.Sites.Projection.Doors.Read(f.Door.Id).LockValue);
@@ -248,7 +248,7 @@ public sealed class DaggerfallDoorMagicSessionTests
             var door = s.Sites.Projection.Doors.Read(id); s.State.PlayerControl.MoveTo(door.Pose.Translation + Vector3.UnitZ); s.State.PlayerControl.YawRadians = 0; s.State.PlayerControl.PitchRadians = 0;
             Spatial.FloorHit = request => request.Direction.Y < -.5 ? default : new SpatialHit { Present = true, Kind = SpatialHitKind.Entity,
                 Entity = door.Entity.Value, Point = door.Pose.Translation, Distance = 1 };
-            s.Update(new ProductUpdate(OuterUpdate(++Step), [Input(InputEventKind.DirectDigital, x: 1, phase: InputPhase.DirectUi, intent: "interact")]));
+            s.Update(new ProductUpdate(OuterUpdate(++Step), [.. Tap("interact")]));
         }
         public void Dispose() => Session.Dispose();
     }

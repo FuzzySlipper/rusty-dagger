@@ -150,7 +150,7 @@ public sealed class SessionPersistenceTests
         Track fatigue = restored.State.Actors.Player.Stats.GetTrack(TrackId.Parse("fatigue"));
         double before = fatigue.Current;
         restored.Update(new ProductUpdate(OuterUpdate(2),
-            [Input(InputEventKind.MappedDigital, InputEdge.Pressed, x: 1, phase: InputPhase.Pressed, intent: "attack")]));
+            [Down("attack")]));
         Assert.Equal(before, fatigue.Current);
         Assert.Null(restored.State.Actors.Player.Attack.Pending);
 
@@ -159,7 +159,7 @@ public sealed class SessionPersistenceTests
         Assert.True(DaggerfallSavePayload.Read(restored.CaptureSave()).Player.WeaponDrawn);
 
         static ProductInputEvent ToggleWeapon() =>
-            Input(InputEventKind.MappedDigital, InputEdge.Pressed, x: 1, phase: InputPhase.Pressed, intent: "toggle-weapon");
+            Down("toggle-weapon");
     }
 
     [Fact]

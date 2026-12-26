@@ -1,8 +1,8 @@
-import { buttonLabel, keyLabel } from './controls.js';
 import type { Send } from './host.js';
 import type { DaggerHud } from './projection.js';
 import { redraw } from './redraw.js';
 import { spellIcon } from './spell-icon.js';
+import type { PlayerKeys } from './player-options.js';
 
 /**
  * The heads-up display over the world: the title line, the compass with detected contacts, vitals,
@@ -45,7 +45,7 @@ function compassOffset(bearing: number, yaw: number): number | null {
   return Math.abs(delta) > COMPASS_HALF_SPAN ? null : 50 + delta / COMPASS_HALF_SPAN * 50;
 }
 
-export function mountHud(shell: HTMLElement, send: Send): Hud {
+export function mountHud(shell: HTMLElement, send: Send, keys: PlayerKeys): Hud {
   const title = shell.querySelector<HTMLElement>('.dagger-title strong')!;
   const siteName = shell.querySelector<HTMLElement>('.dagger-title .dagger-site')!;
   const calendar = shell.querySelector<HTMLElement>('.dagger-calendar')!;
@@ -189,9 +189,8 @@ export function mountHud(shell: HTMLElement, send: Send): Hud {
       const aimed = playing ? value.prompt ?? null : null;
       prompt.hidden = aimed === null;
       if (aimed) {
-        const use = value.controls?.bindings.find(binding => binding.id === 'interact');
         const controller = value.inputDevice === 'controller';
-        const control = controller ? (use?.buttons?.[0] !== undefined ? buttonLabel(use.buttons[0]) : null) : (use?.keys[0] ? keyLabel(use.keys[0]) : null);
+        const control = keys.label('interact', controller ? 'controller' : 'keyboard');
         const key = prompt.querySelector('kbd')!;
         key.textContent = control ?? '';
         key.hidden = control === null;

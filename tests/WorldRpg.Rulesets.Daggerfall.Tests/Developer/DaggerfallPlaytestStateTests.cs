@@ -55,6 +55,6 @@ public sealed class DaggerfallPlaytestStateTests
         Assert.Equal("unknown-action", unknown.Reason);
     }
 
-    private DaggerfallPlaytestState Playtest() => new(null!, null!, null!, null!, null!, null!, null!, null!, null!,
+    private DaggerfallPlaytestState Playtest() => new(null!, null!, null!, null!, null!, null!, null!, null!,
         () => _generation, () => _step, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, 2.5, () => null);
 }

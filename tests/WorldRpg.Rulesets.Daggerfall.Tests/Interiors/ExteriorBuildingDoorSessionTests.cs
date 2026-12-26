@@ -425,7 +425,7 @@ public sealed class ExteriorBuildingDoorSessionTests
         internal void Interact(DaggerfallSiteBuildingId building)
         {
             _ = Face(building);
-            Session.Update(new ProductUpdate(OuterUpdate(++_step), [Input(InputEventKind.DirectDigital, x: 1, phase: InputPhase.DirectUi, intent: "interact")]));
+            Session.Update(new ProductUpdate(OuterUpdate(++_step), [.. Tap("interact")]));
         }
 
         /// <summary>The label the interaction readout gives the building's door.</summary>

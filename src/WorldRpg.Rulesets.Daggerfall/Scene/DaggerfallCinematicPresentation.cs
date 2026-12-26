@@ -46,7 +46,7 @@ internal sealed class DaggerfallCinematicPresentation(IEngineContext engine, Dag
     {
         foreach (ProductInputEvent value in input)
             if (value.Edge == InputEdge.Pressed && value.Kind is InputEventKind.Key or InputEventKind.PointerButton
-                    or InputEventKind.ControllerButton or InputEventKind.MappedDigital or InputEventKind.DirectDigital)
+                    or InputEventKind.ControllerButton or InputEventKind.DirectDigital)
                 return true;
         return false;
     }

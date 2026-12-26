@@ -1,4 +1,5 @@
 using Rusty.Engine;
+using Rusty.Engine.Input;
 using Rusty.Engine.Mechanics;
 using WorldRpg.Kit;
 using WorldRpg.Kit.Actors;
@@ -29,7 +30,7 @@ internal readonly record struct DaggerfallHudSession(ProductMode Mode, bool NewG
 
 /// <summary>
 /// The HUD frame: every panel's projection read in one place and published to the DOM, once per publication. It also
-/// keeps the device the player last pressed on, whose bindings the HUD names.
+/// tells the DOM which device the player last pressed on, whose keys or buttons the HUD names.
 /// </summary>
 /// <param name="pack">The player's carried inventory, which the transport panel weighs.</param>
 /// <param name="currentText">What the text macros name now.</param>
@@ -38,12 +39,11 @@ internal readonly record struct DaggerfallHudSession(ProductMode Mode, bool NewG
 /// <param name="effectItemName">The name of the item a player effect comes from.</param>
 /// <param name="weaponDrawn">Whether the player's weapon is drawn.</param>
 /// <param name="holdsWorldOpen">Whether something open holds the world still, which puts the aim's prompt away.</param>
-/// <param name="deadzone">How far a stick moves before the controller counts as the device pressed on.</param>
 /// <param name="readout">The developer's input readout.</param>
 internal sealed class DaggerfallHudFrames(DaggerfallHudProjection hud, ActorsState actors, PresentationState presentation,
     PlayerControlState player, PresentationSlots slots, DaggerfallInventoryPresentation inventoryUi, DaggerfallEconomyPanels economy,
     DaggerfallLootPresentation loot, DaggerfallCharacterPresentation characterUi, DaggerfallDefinitions definitions,
-    Func<DaggerfallTextContext> currentText, DaggerfallPlayerControls controls, DaggerfallActivationPanel activation,
+    Func<DaggerfallTextContext> currentText, DaggerfallPlayerOptions options, PlayerControls controls, DaggerfallActivationPanel activation,
     DaggerfallSwimmingPolicy swimming, DaggerfallEffectLifecycle effects, DaggerfallQuestInstances quests,
     DaggerfallQuestTextContext questTexts, DaggerfallWorldTime time, DaggerfallBookNotebook notebook, DaggerfallTransportPolicy transport,
     MechanicsInventoryCoordinator pack, Func<DaggerfallTransportAccessContext> transportAccess, DaggerfallPropertyState property,
@@ -53,7 +53,7 @@ internal sealed class DaggerfallHudFrames(DaggerfallHudProjection hud, ActorsSta
     DaggerfallTeleport teleport, DaggerfallDispel dispel, DaggerfallIdentify identify, DaggerfallSpellbookPanel spellbook,
     DaggerfallDetectors detectors, DaggerfallPlayerTime playerTime, LoadingScreen? loading, DaggerfallTutorial tutorial,
     DaggerfallRadialCommands radial, DaggerfallActivation aim, Func<DaggerfallArtReplacements?> drawnArt,
-    Func<bool> weaponDrawn, Func<bool> holdsWorldOpen, float deadzone, DaggerfallInputReadout readout,
+    Func<bool> weaponDrawn, Func<bool> holdsWorldOpen, DaggerfallInputReadout readout,
     Func<IReadOnlyList<DaggerfallPartyPortrait>>? partyPortraits = null,
     DaggerfallNoticeBoardPanel? noticeBoardPanel = null,
     DaggerfallSocialJournalProjection? socialJournal = null,
@@ -63,7 +63,7 @@ internal sealed class DaggerfallHudFrames(DaggerfallHudProjection hud, ActorsSta
     private readonly IReadOnlyDictionary<string, string> _diseaseNames = DaggerfallQuestDiseases.Names(definitions);
 
     /// <summary>The device the player last pressed something on ("keyboard" or "controller"), so the HUD names its bindings for it.</summary>
-    internal string InputDevice { get; private set; } = "keyboard";
+    internal string InputDevice => controls.OnController ? "controller" : "keyboard";
 
     /// <summary>Publishes this frame of every panel to the DOM.</summary>
     internal void Publish(in DaggerfallHudSession session)
@@ -79,8 +79,6 @@ internal sealed class DaggerfallHudFrames(DaggerfallHudProjection hud, ActorsSta
             SaveSlots: session.SaveSlots,
             Bundles: session.Mode == ProductMode.Title && !session.NewGameInitialized ? session.Bundles : null,
             SaveSlotDiagnostic: session.SaveSlotDiagnostic,
-            ControlSettings: controls.Settings,
-            ControlDiagnostic: controls.Diagnostic,
             Activation: activation.View,
             Breath: swimming.ReadBreath(actors.Player.Stats.GetStat(StatId.Parse(DaggerfallMechanicsIds.Endurance.Value)).ValueInt,
                 effects.GrantsWaterBreathing(DaggerfallActorIdentity.PlayerEntityId)),
@@ -100,7 +98,7 @@ internal sealed class DaggerfallHudFrames(DaggerfallHudProjection hud, ActorsSta
             CinematicSource: cinematics?.ActiveSource,
             Map: map.ReadOpen(out string? mapAbsence), Legal: law.View, CreateItem: createItem.View, Teleport: teleport.View, Dispel: dispel.View, Identify: identify.View, Spells: spellbook.Read(), Detectors: detectors.Read())
         {
-            ActionDrivenTime = controls.ActionDrivenTime, TimeHeld = playerTime.Held, MapAbsence = mapAbsence,
+            ActionDrivenTime = options.ActionDrivenTime, TimeHeld = playerTime.Held, MapAbsence = mapAbsence,
             WorldMap = expedition.ReadWorldMap(),
             Weapon = new DaggerfallWeaponView(weaponDrawn(),
                 inventory.Items.FirstOrDefault(item => item.EquippedSlots.Contains("right-hand"))?.Label ?? "Bare hands"),
@@ -125,24 +123,6 @@ internal sealed class DaggerfallHudFrames(DaggerfallHudProjection hud, ActorsSta
     /// <summary>The player's active effects as the HUD lists them.</summary>
     internal IReadOnlyList<DaggerfallActiveEffectView> ReadActiveEffects() =>
         DaggerfallMagicPresentation.Read(effects, actors.Player, effectItemName, _diseaseNames);
-
-    /// <summary>
-    /// Notes the device this update's input came from, when it carries one: a pad button or a stick moved past the
-    /// controller deadzone (so idle drift never switches it), or a key, a mouse button or mouse look. The latest such
-    /// event wins.
-    /// </summary>
-    internal void ObserveInputDevice(ReadOnlySpan<ProductInputEvent> input)
-    {
-        string? device = null;
-        foreach (ProductInputEvent value in input)
-        {
-            if (value.Kind == InputEventKind.ControllerButton && value.Edge == InputEdge.Pressed) device = "controller";
-            else if (value.Kind == InputEventKind.ControllerAxis && MathF.Abs(value.X) > deadzone) device = "controller";
-            else if (value.Kind is InputEventKind.Key or InputEventKind.PointerButton && value.Edge == InputEdge.Pressed) device = "keyboard";
-            else if (value.Kind == InputEventKind.PointerDelta && (value.X != 0 || value.Y != 0)) device = "keyboard";
-        }
-        InputDevice = device ?? InputDevice;
-    }
 
     /// <summary>
     /// What use would do to the target the player aims at, named for the HUD's prompt with what more there is to say

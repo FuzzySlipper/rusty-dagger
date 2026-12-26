@@ -11,7 +11,7 @@ internal sealed record DaggerfallPlayerUiAction(string Action, string? Revision 
     string? QuestInstance = null, int? QuestMessage = null, int? QuestChoice = null, string? QuestPrompt = null, string? QuestDelivery = null,
     string? Note = null, string? Text = null, int? Page = null, int? Destination = null,
     string? Tone = null, string? Topic = null, int? Hours = null, int? Region = null, int? Days = null,
-    int? X = null, int? Y = null, int? Index = null, int? Speed = null, bool Open = false, int? Question = null, int? Answer = null, float? Sensitivity = null, bool? Invert = null, bool? Enabled = null, float? Scale = null,
+    int? X = null, int? Y = null, int? Index = null, int? Speed = null, bool Open = false, int? Question = null, int? Answer = null,
     IReadOnlyList<DaggerfallAtlasTileRequest>? Tiles = null, IReadOnlyList<double>? View = null, IReadOnlyList<double>? Point = null)
 {
     /// <summary>The typed action the wire name names; resolved once when the action is built.</summary>
@@ -22,7 +22,6 @@ internal sealed record DaggerfallPlayerUiAction(string Action, string? Revision 
 internal enum DaggerfallUiActionKind
 {
     Begin, CinematicSkip, MapNoteAdd, MapNoteEdit, MapNoteRemove, ArtRequest, SpellReady, SpellUnready, SpellCast, SpellBuy, SpellDelete, SpellInfo, SpellSwap, SpellSort, SpellMakerDraft, SpellMakerBuy, PotionMix, ItemMakerDraft, ItemMakerBuy, DaedraSummon, DaedraAnswer,
-    ControlsRebind, ControlsRebindButton, ControlsVolume, ControlsReset, ControlsLook, ControlsUiScale, ControlsGroundCover, ControlsClutterDistance, ControlsLampShadows, ControlsExteriorExtrude, ControlsSurfaceRelief, ControlsReliefDistance, ControlsInteriorExtrude, ControlsInteriorExtrudeDepth, ControlsInteriorExtrudeCutoff, ControlsInteriorExtrudeDistance, ControlsModesty, ControlsCameraMotion, ActionDrivenTime,
     CharacterClassQuestions, CharacterClassAnswer, CharacterClassBack,
     CharacterBegin, CharacterUpdate, CharacterBackgroundReroll, CharacterCommit, CharacterCancel, CharacterQuickStart,
     CharacterLevelAllocate, CharacterLevelCommit,
@@ -153,25 +152,6 @@ internal static class DaggerfallUiAction
         // Art requests are presentation maintenance, so a reloaded death screen can still recover
         // its admitted image while gameplay and menu actions remain suppressed.
         new(DaggerfallUiActionKind.ArtRequest, "art-request", DaggerfallUiPhases.Live | DaggerfallUiPhases.Dead),
-        new(DaggerfallUiActionKind.ControlsRebind, "controls-rebind", DaggerfallUiPhases.Live),
-        new(DaggerfallUiActionKind.ControlsRebindButton, "controls-rebind-button", DaggerfallUiPhases.Live),
-        new(DaggerfallUiActionKind.ControlsVolume, "controls-volume", DaggerfallUiPhases.Live),
-        new(DaggerfallUiActionKind.ControlsLook, "controls-look", DaggerfallUiPhases.Live),
-        new(DaggerfallUiActionKind.ControlsUiScale, "controls-ui-scale", DaggerfallUiPhases.Live),
-        new(DaggerfallUiActionKind.ControlsGroundCover, "controls-ground-cover", DaggerfallUiPhases.Live),
-        new(DaggerfallUiActionKind.ControlsClutterDistance, "controls-clutter-distance", DaggerfallUiPhases.Live),
-        new(DaggerfallUiActionKind.ControlsLampShadows, "controls-lamp-shadows", DaggerfallUiPhases.Live),
-        new(DaggerfallUiActionKind.ControlsExteriorExtrude, "controls-exterior-extrude", DaggerfallUiPhases.Live),
-        new(DaggerfallUiActionKind.ControlsSurfaceRelief, "controls-surface-relief", DaggerfallUiPhases.Live),
-        new(DaggerfallUiActionKind.ControlsReliefDistance, "controls-relief-distance", DaggerfallUiPhases.Live),
-        new(DaggerfallUiActionKind.ControlsInteriorExtrude, "controls-interior-extrude", DaggerfallUiPhases.Live),
-        new(DaggerfallUiActionKind.ControlsInteriorExtrudeDepth, "controls-interior-extrude-depth", DaggerfallUiPhases.Live),
-        new(DaggerfallUiActionKind.ControlsInteriorExtrudeCutoff, "controls-interior-extrude-cutoff", DaggerfallUiPhases.Live),
-        new(DaggerfallUiActionKind.ControlsInteriorExtrudeDistance, "controls-interior-extrude-distance", DaggerfallUiPhases.Live),
-        new(DaggerfallUiActionKind.ControlsModesty, "controls-modesty", DaggerfallUiPhases.Live),
-        new(DaggerfallUiActionKind.ControlsCameraMotion, "controls-camera-motion", DaggerfallUiPhases.Live),
-        new(DaggerfallUiActionKind.ActionDrivenTime, "action-driven-time", DaggerfallUiPhases.Live),
-        new(DaggerfallUiActionKind.ControlsReset, "controls-reset", DaggerfallUiPhases.Live),
         // Character creation checks the entry screen itself, so a refusal is reported rather than dropped.
         new(DaggerfallUiActionKind.CharacterClassQuestions, "character-class-questions", DaggerfallUiPhases.Live),
         new(DaggerfallUiActionKind.CharacterClassAnswer, "character-class-answer", DaggerfallUiPhases.Live),
@@ -645,32 +625,6 @@ internal static class DaggerfallUiAction
                 case DaggerfallUiActionKind.LootClose:
                     return fields.SetEquals(["action", "container"]) && !string.IsNullOrWhiteSpace(container)
                         ? new(action, Container: container) : null;
-                case DaggerfallUiActionKind.ControlsClutterDistance or DaggerfallUiActionKind.ControlsCameraMotion or DaggerfallUiActionKind.ControlsSurfaceRelief or DaggerfallUiActionKind.ControlsReliefDistance
-                    or DaggerfallUiActionKind.ControlsInteriorExtrudeDepth or DaggerfallUiActionKind.ControlsInteriorExtrudeCutoff or DaggerfallUiActionKind.ControlsInteriorExtrudeDistance:
-                    return fields.SetEquals(["action", "scale"]) && scale.HasValue ? new(action, Scale: scale) : null;
-                // Which lamps cast (item), in sectors of what share of the tuned side (scale), and whether outdoors too (enabled).
-                case DaggerfallUiActionKind.ControlsLampShadows: return fields.SetEquals(["action", "item", "scale", "enabled"])
-                    && !string.IsNullOrWhiteSpace(item) && scale.HasValue && enabled.HasValue ? new(action, Item: item, Scale: scale, Enabled: enabled) : null;
-                case DaggerfallUiActionKind.ActionDrivenTime or DaggerfallUiActionKind.ControlsGroundCover
-                    or DaggerfallUiActionKind.ControlsExteriorExtrude or DaggerfallUiActionKind.ControlsInteriorExtrude
-                    or DaggerfallUiActionKind.ControlsModesty: return fields.SetEquals(["action", "enabled"])
-                    && enabled.HasValue ? new(action, Enabled: enabled) : null;
-                case DaggerfallUiActionKind.ControlsLook: return fields.SetEquals(["action", "sensitivity", "invert"])
-                    && sensitivity.HasValue && invert.HasValue ? new(action, Sensitivity: sensitivity, Invert: invert) : null;
-                // No scale is the player choosing automatic: the DOM follows the window.
-                case DaggerfallUiActionKind.ControlsUiScale: return fields.IsSubsetOf(["action", "scale"]) ? new(action, Scale: scale) : null;
-                case DaggerfallUiActionKind.ControlsRebind:
-                    return fields.IsSubsetOf(["action", "item", "key", "confirm"])
-                        && !string.IsNullOrWhiteSpace(item) && !string.IsNullOrWhiteSpace(key)
-                        ? new(action, Item: item, Key: key, Confirm: confirm) : null;
-                case DaggerfallUiActionKind.ControlsVolume:
-                    return fields.SetEquals(["action", "item", "scale"]) && !string.IsNullOrWhiteSpace(item) && scale.HasValue
-                        ? new(action, Item: item, Scale: scale) : null;
-                case DaggerfallUiActionKind.ControlsRebindButton:
-                    return fields.IsSubsetOf(["action", "item", "amount", "confirm"]) && fields.IsSupersetOf(["action", "item", "amount"])
-                        && !string.IsNullOrWhiteSpace(item) && amount is >= 0
-                        ? new(action, Item: item, Amount: amount, Confirm: confirm) : null;
-                case DaggerfallUiActionKind.ControlsReset: return fields.SetEquals(["action"]) ? new(action) : null;
                 case DaggerfallUiActionKind.MapOpen: return fields.SetEquals(["action", "open"]) ? new(action, Open: open) : null;
                 case DaggerfallUiActionKind.MapBuilding: return fields.SetEquals(["action", "region", "destination", "item"])
                     && region is >= 0 && destination is >= 0 && !string.IsNullOrWhiteSpace(item)

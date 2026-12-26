@@ -3,29 +3,25 @@ namespace WorldRpg.Rulesets.Daggerfall.Presentation;
 /// <summary>Which lamps may cast a shadow: none, the big lamps, the main lamps or every lamp.</summary>
 internal enum DaggerfallLampShadowLamps { Off, Big, Main, All }
 
+/// <summary>The side of the sectors in which lamps ask for a shadow, against the tuned side; with none, every lamp of the site may ask.</summary>
+internal enum DaggerfallLampShadowSectors { None, Half, Standard, Double, Quadruple }
+
 /// <summary>
-/// The player's lamp shadow preference, a video setting: which lamps may cast, the side of the sectors near the player in
-/// which they ask, as a share of the tuned side (0 for none, so every lamp of the site may ask), and whether lamps
-/// outdoors cast too. The tuning holds what each choice means (the reaches and the side).
+/// The player's lamp shadow preference, a video option: which lamps may cast, the sectors near the player in which they
+/// ask, and whether lamps outdoors cast too. The tuning holds what each choice means (the reaches and the side).
 /// </summary>
-internal readonly record struct DaggerfallLampShadowChoice(DaggerfallLampShadowLamps Lamps, float SectorShare, bool Outdoors)
+internal readonly record struct DaggerfallLampShadowChoice(DaggerfallLampShadowLamps Lamps, DaggerfallLampShadowSectors Sectors, bool Outdoors)
 {
     /// <summary>The main lamps, in half-block sectors, indoors: what Patch chose to start from (#10867).</summary>
-    internal static DaggerfallLampShadowChoice Default { get; } = new(DaggerfallLampShadowLamps.Main, 1f, false);
+    internal static DaggerfallLampShadowChoice Default { get; } = new(DaggerfallLampShadowLamps.Main, DaggerfallLampShadowSectors.Standard, false);
 
-    /// <summary>A lamp choice's name, as the video settings show it.</summary>
-    internal static string Label(DaggerfallLampShadowLamps lamps) => lamps switch
+    /// <summary>The sectors' side as a share of the tuned side; 0 for none.</summary>
+    internal float SectorShare => Sectors switch
     {
-        DaggerfallLampShadowLamps.Off => "Off",
-        DaggerfallLampShadowLamps.Big => "Big lamps",
-        DaggerfallLampShadowLamps.Main => "Main lamps",
-        _ => "All lamps",
+        DaggerfallLampShadowSectors.None => 0f,
+        DaggerfallLampShadowSectors.Half => .5f,
+        DaggerfallLampShadowSectors.Double => 2f,
+        DaggerfallLampShadowSectors.Quadruple => 4f,
+        _ => 1f,
     };
-
-    /// <summary>The sector sides a player may choose, as shares of the tuned side; 0 is none.</summary>
-    internal static IReadOnlyList<float> SectorShares { get; } = [0f, .5f, 1f, 2f, 4f];
-
-    internal DaggerfallLampShadowChoice Validate() => Enum.IsDefined(Lamps) && SectorShares.Contains(SectorShare) ? this
-        : throw new ArgumentOutOfRangeException(nameof(SectorShare), this,
-            $"Lamp shadows are {string.Join(", ", Enum.GetNames<DaggerfallLampShadowLamps>())}, in sectors of {string.Join(", ", SectorShares)} times the tuned side.");
 }

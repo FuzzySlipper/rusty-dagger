@@ -1,5 +1,6 @@
 using System.Reflection;
 using Rusty.Engine;
+using WorldRpg.Tests.Shared;
 
 namespace WorldRpg.Rulesets.Daggerfall.Tests;
 
@@ -57,7 +58,8 @@ internal class EngineContextFake : DispatchProxy
         get => ((RendererSettingsFake)(object)rendererSettings).VolumetricClouds;
         set => ((RendererSettingsFake)(object)rendererSettings).VolumetricClouds = value;
     }
-    internal readonly InputServiceFake PhysicalInput = new();
+    /// <summary>The player's options and keys, which a test chooses through.</summary>
+    internal readonly PlayerOptionsFake PlayerOptions = new();
     internal readonly GameplayTimeFake GameplayTime = new();
     private IContentService content = null!;
     private ISpatialService spatial = null!;
@@ -152,7 +154,7 @@ internal class EngineContextFake : DispatchProxy
 
     protected override object? Invoke(MethodInfo? method, object?[]? arguments) => method?.Name switch
     {
-        "get_Input" => PhysicalInput,
+        "get_PlayerOptions" => PlayerOptions,
         "get_GameplayTime" => GameplayTime,
         "get_Content" => content,
         "get_Spatial" => spatial,
@@ -721,17 +723,6 @@ internal class EngineContextFake : DispatchProxy
 
         private static string Text(UiValue projection, StructuredValueNode node) =>
             System.Text.Encoding.UTF8.GetString(projection.Utf8.Span[checked((int)node.TextOffset)..checked((int)(node.TextOffset + node.TextLen))]);
-    }
-}
-
-internal sealed class InputServiceFake : IInputService
-{
-    internal ProductInputMapping[] Mappings = [];
-    internal InputMappingReplacementOutcome Outcome = InputMappingReplacementOutcome.Staged;
-    public InputMappingReplacementOutcome ReplacePhysicalMappings(ReadOnlySpan<ProductInputMapping> mappings)
-    {
-        if (Outcome == InputMappingReplacementOutcome.Staged) Mappings = mappings.ToArray();
-        return Outcome;
     }
 }
 

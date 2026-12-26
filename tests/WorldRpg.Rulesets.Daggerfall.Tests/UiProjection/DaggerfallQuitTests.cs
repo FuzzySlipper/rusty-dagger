@@ -33,7 +33,7 @@ public sealed class DaggerfallQuitTests
         // While the menu holds the world no play time passes, yet an action can still change the game: a note written.
         quit.Applied(DaggerfallUiActionKind.Menu);
         quit.Applied(DaggerfallUiActionKind.NotebookPage);
-        quit.Applied(DaggerfallUiActionKind.ControlsVolume);
+        quit.Applied(DaggerfallUiActionKind.InputClaimed);
         Assert.Equal(new DaggerfallQuitView(false), quit.View(ProductMode.Modal, 10.5));
         quit.Applied(DaggerfallUiActionKind.NotebookAdd);
         Assert.Equal(new DaggerfallQuitView(true), quit.View(ProductMode.Modal, 10.5));

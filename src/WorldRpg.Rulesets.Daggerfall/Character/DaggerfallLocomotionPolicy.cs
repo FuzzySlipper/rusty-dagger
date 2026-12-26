@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Text.Json;
 using Rusty.Engine;
 using Rusty.Engine.Input;
@@ -24,12 +25,12 @@ internal sealed class DaggerfallLocomotionPolicy
     private static readonly StatId Running = StatId.Parse(DaggerfallMechanicsIds.Running.Value);
     private static readonly TrackId Fatigue = TrackId.Parse(DaggerfallMechanicsIds.Fatigue.Value);
     private readonly DaggerfallLocomotionTuning _tuning;
-    private FpsInput _input;
     private bool _jumpInFlight;
     private bool _pendingJump;
     // A crouch press observed since the last step: each press flips it, and the next step turns the body's stance by it.
     private bool _pendingCrouchToggle;
-    internal FpsInputFrame ObservedInput { get; private set; }
+    /// <summary>The controls as the last observed update left them.</summary>
+    internal DaggerfallLocomotionInput ObservedInput { get; private set; }
     private double _runningGameSeconds;
     private double _climbingGameSeconds;
     private double _swimmingGameSeconds;
@@ -37,28 +38,18 @@ internal sealed class DaggerfallLocomotionPolicy
     private double _idleFatigueFactor = 1d;
     private float _athleticsJumpBonus;
 
-    internal DaggerfallLocomotionPolicy(DaggerfallLocomotionTuning tuning, DaggerfallControlSettings controls)
-    {
+    internal DaggerfallLocomotionPolicy(DaggerfallLocomotionTuning tuning) =>
         _tuning = (tuning ?? throw new ArgumentNullException(nameof(tuning))).Validate();
-        _input = CreateInput(controls ?? throw new ArgumentNullException(nameof(controls)));
-    }
-
-    /// <summary>Starts reading the newly selected physical keys with no retained movement from the former binding set.</summary>
-    internal void Rebind(DaggerfallControlSettings controls)
-    {
-        _input = CreateInput(controls ?? throw new ArgumentNullException(nameof(controls)));
-        Neutralize();
-    }
 
     /// <summary>Focus and product-mode changes must not leave an unseen physical release driving a later movement step.</summary>
-    internal void Neutralize() { _input.Physical.Clear(); _pendingJump = false; _pendingCrouchToggle = false; ObservedInput = default; }
+    internal void Neutralize() { _pendingJump = false; _pendingCrouchToggle = false; ObservedInput = default; }
 
-    internal void Observe(ReadOnlySpan<ProductInputEvent> inputs)
+    internal void Observe(in DaggerfallLocomotionInput input)
     {
-        // A clear drops what waits for a step; a press after it in the batch still counts (Consume keeps it).
-        foreach (var input in inputs) if (input.Kind == InputEventKind.Clear) { _pendingJump = false; _pendingCrouchToggle = false; }
-        ObservedInput = _input.Consume(inputs, 0f);
-        _pendingCrouchToggle ^= CrouchPressed();
+        // A clear drops what waits for a step; a press after it in the same update still counts.
+        if (input.Cleared) { _pendingJump = false; _pendingCrouchToggle = false; }
+        ObservedInput = input;
+        _pendingCrouchToggle ^= ObservedInput.CrouchPressed;
         _pendingJump |= ObservedInput.JumpPressed;
     }
 
@@ -68,24 +59,24 @@ internal sealed class DaggerfallLocomotionPolicy
     internal bool HasPendingStanceChange => _pendingCrouchToggle;
 
     /// <summary>
-    /// Builds one Engine command from the current physical controls and live player mechanics. Crouch is a toggle, as the
+    /// Builds one Engine command from the observed controls and live player mechanics. Crouch is a toggle, as the
     /// donor's <c>PlayerHeightChanger</c> has it: a press asks for the stance the body (in <paramref name="stance"/>) is not
     /// in, and a step with no press asks for the one it is in. So a crouch outlasts the key, a restored or kept stance is
     /// the toggle's state, and a stand the Engine refused for want of headroom is dropped, not asked again, as the donor
     /// drops a <c>DoStanding</c> that <c>CanStand</c> refuses. A mount drops the crouch, as the donor's mounting stands the rider.
     /// </summary>
-    internal DaggerfallLocomotionStep BeginStep(ReadOnlySpan<ProductInputEvent> inputs, float seconds, StatsComponent stats, bool canMove,
+    internal DaggerfallLocomotionStep BeginStep(StatsComponent stats, bool canMove,
         IDaggerfallRide? ride = null, bool enhancedJumping = false, bool slowfall = false, CharacterStance stance = CharacterStance.Standing)
     {
         ArgumentNullException.ThrowIfNull(stats);
-        FpsInputFrame frame = _input.Consume(inputs, seconds);
-        frame = frame with { JumpPressed = frame.JumpPressed || _pendingJump };
+        DaggerfallLocomotionInput held = ObservedInput;
+        bool jumpPressed = _pendingJump;
         _pendingJump = false;
-        bool toggled = _pendingCrouchToggle ^ CrouchPressed();
+        bool toggled = _pendingCrouchToggle;
         _pendingCrouchToggle = false;
         // The donor never refuses a run or a jump for fatigue; an empty pool is the exhaustion owner's.
         bool onFoot = ride?.IsOnFoot ?? true;
-        bool running = canMove && onFoot && frame.SprintHeld;
+        bool running = canMove && onFoot && held.RunHeld;
         bool crouching = onFoot && (stance == CharacterStance.Crouched) != toggled;
         int speed = stats.GetStat(Speed).ValueInt;
         int runningSkill = stats.GetStat(Running).ValueInt;
@@ -94,15 +85,15 @@ internal sealed class DaggerfallLocomotionPolicy
             ? (float)ride!.MovementSpeed(speed, _tuning.ClassicToEngineSpeedRatio)
             : running ? RunSpeed(speed, runningSkill, crouching) : crouching ? CrouchSpeed(speed) : WalkSpeed(speed);
         CharacterStepControls controls = new(
-            JumpPressed: canMove && onFoot && !slowfall && frame.JumpPressed,
-            JumpHeld: canMove && onFoot && !slowfall && frame.JumpHeld,
+            JumpPressed: canMove && onFoot && !slowfall && jumpPressed,
+            JumpHeld: canMove && onFoot && !slowfall && held.JumpHeld,
             CrouchRequested: crouching,
             ForwardSpeed: groundSpeed,
             BackwardSpeed: groundSpeed,
             StrafeSpeed: groundSpeed,
             JumpSpeed: JumpSpeed(jumpingSkill, crouching, enhancedJumping));
-        return new(controls, running, canMove && onFoot && !slowfall && (frame.JumpPressed || frame.JumpHeld),
-            frame.Movement.Y, frame.CrouchHeld, UpHeld: frame.JumpHeld, DownHeld: frame.CrouchHeld, SprintHeld: frame.SprintHeld);
+        return new(controls, running, canMove && onFoot && !slowfall && (jumpPressed || held.JumpHeld),
+            held.Forward, held.CrouchHeld, UpHeld: held.JumpHeld, DownHeld: held.CrouchHeld, SprintHeld: held.RunHeld);
     }
 
     /// <summary>Charges and records only accepted Engine motion, never an input request that Engine kept grounded or blocked.</summary>
@@ -250,27 +241,19 @@ internal sealed class DaggerfallLocomotionPolicy
         _jumpInFlight = false;
     }
 
-    // Locomotion reads no pad button (CreateInput), so crouch is its key alone.
-    private bool CrouchPressed() => _input.Physical.Pressed(_input.Config.Bindings.CrouchKey);
+}
 
-    private static FpsInput CreateInput(DaggerfallControlSettings controls)
-    {
-        KeyboardControl Key(string action) => controls.KeysFor(action)
-            .Select(key => Enum.TryParse(key, out KeyboardControl control) ? control : KeyboardControl.None)
-            .FirstOrDefault(control => control != KeyboardControl.None);
-        // The pad's face buttons are the ruleset's actions (DaggerfallInput.PadActions): B reaches for what the
-        // player faces, so the standard layout's B crouch would lower the reach query below the person it is
-        // aimed at. Running, crouching and jumping stay on their keys, and locomotion reads no pad button.
-        FpsInputBindings selected = FpsInputBindings.Standard with
-        {
-            ForwardKey = Key("move.forward"), BackwardKey = Key("move.backward"),
-            LeftKey = Key("move.left"), RightKey = Key("move.right"),
-            JumpKey = Key("jump"), CrouchKey = Key("crouch"), SprintKey = Key("run"),
-            JumpButton = ControllerButton.None, CrouchButton = ControllerButton.None,
-            SprintButton = ControllerButton.None, UseButton = ControllerButton.None,
-        };
-        return new FpsInput(FpsInputConfig.Standard with { Bindings = selected });
-    }
+/// <summary>What locomotion reads of one update's controls.</summary>
+/// <param name="Forward">How hard the player asks forward, negative backward, with the whole direction no longer than 1.</param>
+/// <param name="Cleared">Input went away in the update, with whatever waited for a step.</param>
+internal readonly record struct DaggerfallLocomotionInput(float Forward = 0f, bool RunHeld = false, bool JumpHeld = false, bool JumpPressed = false,
+    bool CrouchHeld = false, bool CrouchPressed = false, bool Cleared = false)
+{
+    internal static DaggerfallLocomotionInput Read(PlayerInputSystem input) => new(
+        AnalogInput.CombineMovement(input.ObservedPlanarIntent, Vector2.Zero).Y,
+        input.Controls.Held(DaggerfallInput.Run),
+        input.Controls.Held(DaggerfallInput.Jump), input.Controls.Pressed(DaggerfallInput.Jump),
+        input.Controls.Held(DaggerfallInput.Crouch), input.Controls.Pressed(DaggerfallInput.Crouch), input.Cleared);
 }
 
 internal readonly record struct DaggerfallLocomotionStep(CharacterStepControls Controls, bool Running, bool JumpRequested,

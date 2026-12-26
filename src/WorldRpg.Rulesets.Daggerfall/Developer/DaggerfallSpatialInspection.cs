@@ -22,7 +22,7 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <param name="generation">The latest admitted update's generation, or null before one.</param>
 /// <param name="step">The latest admitted simulation step, or null before one.</param>
 internal sealed class DaggerfallSpatialInspection(IEngineContext engine, SpatialMovementSystem spatial, DaggerfallSiteCrossing sites,
-    PlayerControlState player, PlayerInputSystem input, ActorsState actors, DaggerfallActivation activation, DaggerfallPlayerControls controls,
+    PlayerControlState player, PlayerInputSystem input, ActorsState actors, DaggerfallActivation activation,
     Func<ulong?> generation, Func<ulong?> step, DaggerfallDebugOverlays overlays, DaggerfallWildNavigation wild,
     DaggerfallIndoorNavigation indoor) : IPlaytestNavigationCommands
 {
@@ -87,7 +87,7 @@ internal sealed class DaggerfallSpatialInspection(IEngineContext engine, Spatial
         var plan = PlaytestTraversal.JumpToward(center - Vector3.UnitY * (height * .5f),
             input.ResolveCurrentLook(player).Forward, new Vector3((float)x, (float)y, (float)z),
             config, player.Motion.Grounded,
-            controls.Settings.KeysFor("jump").First(), controls.Settings.KeysFor("move.forward").First());
+            DaggerfallPlaytestState.Key(input.Controls, "jump"), DaggerfallPlaytestState.Key(input.Controls, "move.forward"));
         return DebugCommandResult.Success(JsonSerializer.Serialize(plan, DaggerfallPlaytestJsonContext.Default.PlaytestJumpPlan));
     }
 

@@ -3,6 +3,7 @@ using System.Numerics;
 using System.Text;
 using System.Text.Json;
 using Rusty.Engine;
+using Rusty.Engine.Input;
 using Rusty.Engine.Mechanics;
 using WorldRpg.Host;
 using WorldRpg.Kit;
@@ -33,7 +34,7 @@ public sealed class ControlsInputSessionTests
         using var session = DaggerfallSession.StartNew(engine.Context, new(TestPayload.Definitions, inputs, DaggerfallTuning.Defaults));
         float before = session.State.PlayerControl.YawRadians;
         session.Update(new ProductUpdate(OuterUpdate(1), [
-            Input(InputEventKind.MappedDigital, InputEdge.Pressed, x: 1, phase: InputPhase.Pressed, intent: "map"),
+            Down("map"),
             Input(InputEventKind.PointerDelta, x: 100, y: 0)]));
         Assert.Equal("map", engine.PublishedNested("panelRequest", "panel"));
         Assert.NotEqual(before, session.State.PlayerControl.YawRadians);
@@ -72,66 +73,28 @@ public sealed class ControlsInputSessionTests
         Assert.True(after < before);
         // Held input cannot start a second swing while the first is still playing.
         session.Update(new ProductUpdate(new ProductUpdateFacts(ProductLifecycleState.Running, 2, 1, 1, 100, 60, 3, 0, 1d / 60d),
-            [Input(InputEventKind.MappedDigital, InputEdge.Held, x: 1, phase: InputPhase.Held, intent: "attack")]));
+            [AttackDown with { Edge = InputEdge.Held }]));
         Assert.Equal(after, session.State.Actors.Get(HoldActor(1)).Stats.GetTrack(TrackId.Parse("health")).Current);
     }
 
     [Fact]
-    public void The_pads_mapping_is_tuning_and_every_payload_agrees_with_the_ruleset_defaults()
+    public void Every_tuning_payload_agrees_with_the_rulesets_sticks()
     {
-        string root = TestData.RepositoryRoot;
-        ControllerInputTuning loaded = DaggerfallTuning.Read(TestContentFiles.ReadCopy(Path.Combine(root, "content/worldrpg/tuning/daggerfall.defaults/payload.json"))).ControllerInput;
-
-        AssertSamePad(DaggerfallTuning.Defaults.ControllerInput, loaded);
-        foreach (string payload in Directory.GetFiles(Path.Combine(root, "content/worldrpg/tuning"), "payload.json", SearchOption.AllDirectories))
-            AssertSamePad(loaded, DaggerfallTuning.Read(TestContentFiles.ReadCopy(payload)).ControllerInput);
-
-        // The values the payloads name, so a payload edit that silently changed the layout fails here
-        // rather than in a playtest: the shell delivers left stick 0/1, right stick 2/3, positive down.
-        Assert.Equal(ControllerAxis.Axis0, loaded.MovementX);
-        Assert.Equal(ControllerAxis.Axis1, loaded.MovementY);
-        Assert.Equal(ControllerAxis.Axis2, loaded.LookX);
-        Assert.Equal(ControllerAxis.Axis3, loaded.LookY);
-        Assert.Equal(.2f, loaded.MovementDeadzone);
-        Assert.Equal(.2f, loaded.LookDeadzone);
-        Assert.True(loaded.InvertMovementY);
-        Assert.True(loaded.InvertLookY);
-        Assert.False(loaded.InvertMovementX);
-        Assert.False(loaded.InvertLookX);
-        Assert.Equal(2.5f, loaded.LookYawRadiansPerSecond);
-        Assert.Equal(
-            [ControllerButton.Button0, ControllerButton.Button1, ControllerButton.Button2, ControllerButton.Button3, ControllerButton.Button4, ControllerButton.Button5, ControllerButton.Button7, ControllerButton.Button8, ControllerButton.Button9],
-            loaded.Actions.Select(binding => binding.Button));
-        Assert.Equal(
-            ["daggerfall.attack", "daggerfall.interact", "daggerfall.toggle-weapon", "daggerfall.radial", "daggerfall.block", "daggerfall.kick", "daggerfall.carry", "daggerfall.inventory", "daggerfall.menu"],
-            loaded.Actions.Select(binding => binding.Action.Value));
+        foreach (string payload in Directory.GetFiles(Path.Combine(TestData.RepositoryRoot, "content/worldrpg/tuning"), "payload.json", SearchOption.AllDirectories))
+            Assert.Equal(DaggerfallTuning.Defaults.ControllerInput, DaggerfallTuning.Read(TestContentFiles.ReadCopy(payload)).ControllerInput);
     }
 
+    /// <summary>The Engine refuses two actions on one key at start, and the player would lose the menu without its key.</summary>
     [Fact]
-    public void Every_action_a_payload_binds_is_an_action_the_ruleset_actually_requests()
+    public void Every_action_has_its_own_name_words_group_and_keys_and_only_the_menu_is_fixed()
     {
-        string root = TestData.RepositoryRoot;
-        // Content naming an action no code asks for is a button that silently does nothing, which is
-        // exactly what a renamed action id would produce: nothing else reads the payload's string back.
-        HashSet<string> declared = [
-            DaggerfallInput.Attack.Value,
-            DaggerfallInput.Kick.Value,
-            DaggerfallInput.Block.Value,
-            DaggerfallInput.ToggleWeapon.Value,
-            DaggerfallInput.Interact.Value,
-            DaggerfallInput.Carry.Value,
-            DaggerfallInput.Inventory.Value,
-            DaggerfallInput.Character.Value,
-            DaggerfallInput.Menu.Value,
-            DaggerfallInput.Shortcut("radial").Value,
-        ];
-        foreach (string profile in new[] { "daggerfall.defaults" })
-        {
-            DaggerfallTuning tuning = DaggerfallTuning.Read(TestContentFiles.ReadCopy(Path.Combine(root, "content/worldrpg/tuning", profile, "payload.json")));
-            Assert.NotEmpty(tuning.ControllerInput.Actions);
-            foreach (ControllerActionBinding binding in tuning.ControllerInput.Actions)
-                Assert.Contains(binding.Action.Value, declared);
-        }
+        IReadOnlyList<InputAction> all = DaggerfallInput.All;
+        Assert.Equal(all.Count, all.Select(action => action.Name).Distinct(StringComparer.Ordinal).Count());
+        Assert.All(all, action => Assert.True(action.Label.Length > 0 && action.Group.Length > 0 && action.Key != default, action.Name));
+        Assert.Equal(all.Count, all.Select(action => action.Key).Distinct().Count());
+        ControllerButton[] buttons = [.. all.Select(action => action.Button).Where(button => button != ControllerButton.None)];
+        Assert.Equal(buttons.Length, buttons.Distinct().Count());
+        Assert.Equal([DaggerfallInput.Menu], all.Where(action => action.FixedBecause.Length > 0));
     }
 
     [Fact]
@@ -235,32 +198,21 @@ public sealed class ControlsInputSessionTests
 
             // An action that opens no panel leaves the last request standing rather than clearing it:
             // clearing would retire a request the DOM may not have performed yet.
-            Assert.Contains(DaggerfallTuning.Defaults.ControllerInput.Actions, binding => binding.Button == ControllerButton.Button0);
             Press(ControllerButton.Button0, 4);
             Assert.Equal("menu", engine.PublishedNested("panelRequest", "panel"));
             Assert.Equal("3", engine.PublishedNested("panelRequest", "revision"));
 
-            // The player moves the pack to a free button: that button opens it, the old one no longer does,
-            // and the choice is in the preferences the host persists.
-            session.Update(new ProductUpdate(OuterUpdate(5), [Ui("{\"action\":\"controls-rebind-button\",\"item\":\"inventory\",\"amount\":6}")]));
+            // The player moves the pack to a free button: that button opens it and the old one no longer does.
+            engine.PlayerOptions.Bind("inventory", ControllerButton.Button6);
             Press(ControllerButton.Button8, 6);
             Assert.Equal("3", engine.PublishedNested("panelRequest", "revision"));
             Press(ControllerButton.Button6, 7);
             Assert.Equal("inventory", engine.PublishedNested("panelRequest", "panel"));
             Assert.Equal("4", engine.PublishedNested("panelRequest", "revision"));
-            Assert.Contains("\"controller\":{", session.CapturePlayerPreferences(), StringComparison.Ordinal);
-            // A shortcut action answers a pad button the same way.
-            session.Update(new ProductUpdate(OuterUpdate(8), [Ui("{\"action\":\"controls-rebind-button\",\"item\":\"spell\",\"amount\":10}")]));
+            // An action that starts without a button answers one the player gives it.
+            engine.PlayerOptions.Bind("spell", ControllerButton.Button10);
             Press(ControllerButton.Button10, 9);
             Assert.Equal("spells", engine.PublishedNested("panelRequest", "panel"));
-
-            // Sound levels apply to the Engine's buses at once and persist with the controls.
-            Assert.Equal(1f, engine.BusVolumes[AudioBus.Music]);
-            session.Update(new ProductUpdate(OuterUpdate(10), [Ui("{\"action\":\"controls-volume\",\"item\":\"music\",\"scale\":0.35}")]));
-            Assert.Equal(0.35f, engine.BusVolumes[AudioBus.Music], 3);
-            Assert.Equal(0.35f, DaggerfallControlSettings.Parse(session.CapturePlayerPreferences()).Volume("music"), 3);
-            session.Update(new ProductUpdate(OuterUpdate(11), [Ui("{\"action\":\"controls-volume\",\"item\":\"music\",\"scale\":0.33}")]));
-            Assert.Equal(0.35f, engine.BusVolumes[AudioBus.Music], 3);
         }
 
         // The panel names are the DOM's own menu actions, so a request opens the panel that the menu's
@@ -276,44 +228,10 @@ public sealed class ControlsInputSessionTests
     }
 
     [Fact]
-    public void A_payload_axis_or_button_the_engine_does_not_publish_is_refused_rather_than_bound()
+    public void A_payload_stick_that_cannot_work_is_refused()
     {
-        string root = TestData.RepositoryRoot;
-        // The Engine publishes four axes and sixteen buttons. An index beyond them is a payload that
-        // means a device this build cannot hear, so it is refused rather than clamped to the nearest.
-        Assert.Throws<JsonException>(() => DaggerfallTuning.Read(MutatedTuning(root, tuning => tuning["controllerInput"]!["movementXAxis"] = 4)));
-        Assert.Throws<JsonException>(() => DaggerfallTuning.Read(MutatedTuning(root, tuning => tuning["controllerInput"]!["actions"]!.AsArray()[0]!["button"] = 16)));
-        // Two bindings on one button is a press that cannot mean one thing, which the payload reader
-        // refuses the same way the Kit refuses it in code instead of letting the first one win.
-        Assert.Throws<ArgumentException>(() => DaggerfallTuning.Read(MutatedTuning(root, tuning => tuning["controllerInput"]!["actions"]!.AsArray()[1]!["button"] = 0)));
-        // The same axis in two roles, and a bound action with no name, are the other two ways a pad
-        // payload describes a device that cannot work.
-        Assert.Throws<ArgumentException>(() => DaggerfallTuning.Read(MutatedTuning(root, tuning => tuning["controllerInput"]!["movementYAxis"] = 0)));
-        Assert.Throws<JsonException>(() => DaggerfallTuning.Read(MutatedTuning(root, tuning => tuning["controllerInput"]!["actions"]!.AsArray()[0]!["action"] = "")));
-    }
-
-    [StagedProductFact]
-    public void The_pad_owns_its_controls_and_the_compiled_product_mapping_declares_none_of_them()
-    {
-        string root = TestData.RepositoryRoot;
-        // Pad bindings are tuning because the Engine's controller vocabulary is positional and a
-        // different pad has to be a configuration change rather than a rebuild. That makes the
-        // compiled product mapping the wrong place for a controller trigger: declaring one there
-        // would describe the same press twice, once as a mapped intent and once as the raw fact the
-        // pad tuning reads, and nothing else would notice.
-        //
-        // The check reads the artifact the runtime reads rather than one spelling in one build file,
-        // so it sees any declaration site and any legal MSBuild form. It is build output, so without a
-        // staged Host the fact skips and names the build rather than passing without reading it; the
-        // gate stages the Host before this suite, so there the guard always reads the manifest.
-        string manifest = Path.Combine(root, StagedProductFactAttribute.ManifestPath);
-        using JsonDocument product = JsonDocument.Parse(TestContentFiles.ReadCopy(manifest));
-        string[] triggers = [.. product.RootElement.GetProperty("input").GetProperty("mappings").EnumerateArray()
-            .Select(mapping => mapping.GetProperty("trigger").GetString() ?? string.Empty)];
-        Assert.NotEmpty(triggers);
-        Assert.DoesNotContain(triggers, trigger => trigger.StartsWith("controller-", StringComparison.Ordinal));
-        // The ownership claim is only meaningful while the tuning table is the one carrying the pad.
-        Assert.NotEmpty(DaggerfallTuning.Defaults.ControllerInput.Actions);
+        Assert.ThrowsAny<Exception>(() => DaggerfallTuning.Read(MutatedTuning(TestData.RepositoryRoot, tuning => tuning["controllerInput"]!["deadzone"] = 1)));
+        Assert.ThrowsAny<Exception>(() => DaggerfallTuning.Read(MutatedTuning(TestData.RepositoryRoot, tuning => tuning["controllerInput"]!["lookYawRadiansPerSecond"] = -1)));
     }
 
     [Fact]
@@ -365,23 +283,8 @@ public sealed class ControlsInputSessionTests
     }
 
     [Fact]
-    public void Typed_input_and_explicit_combat_remain_product_semantic_above_the_normalized_engine_seams()
+    public void An_explicit_melee_strikes_without_any_input()
     {
-        InputActionId attack = new("test.attack");
-        PlayerControlBindings controls = new(["move"u8.ToArray()], KeyboardControl.KeyW, KeyboardControl.KeyS, KeyboardControl.KeyA, KeyboardControl.KeyD, new DirectionalMovementBindings("forward"u8.ToArray(), "backward"u8.ToArray(), "left"u8.ToArray(), "right"u8.ToArray()));
-        PlayerInputSystem input = new(DaggerfallTuning.Defaults.PlayerControl, controls, [new InputActionBinding(attack, "attack"u8.ToArray())]);
-        PlayerControlState player = new(new WorldPoint(0, 0, 0), 0, 0);
-        ProductUpdateState update = new(.125F);
-        update.Add(Input(InputEventKind.Key, InputEdge.Pressed, keyboard: KeyboardControl.KeyW));
-        update.Add(Input(InputEventKind.PointerDelta, x: .25F, y: -.5F));
-        update.Add(Input(InputEventKind.DirectDigital, x: 1F, phase: InputPhase.DirectUi, intent: "attack"));
-        input.Apply(player, update);
-        Assert.Equal(new Vector2(0, 1), update.PlanarIntent);
-        Assert.True(update.IsRequested(attack));
-        Assert.Equal(.25f * DaggerfallTuning.Defaults.PlayerControl.LookSensitivity, player.YawRadians, precision: 6);
-        // The ordinary non-inverted look convention turns upward mouse motion into positive pitch.
-        Assert.Equal(.5f * DaggerfallTuning.Defaults.PlayerControl.LookSensitivity, player.PitchRadians, precision: 6);
-
         string root = TestData.RepositoryRoot;
         DaggerfallDefinitions definitions = TestPayload.Definitions;
         DaggerfallSiteProfile inputs = ReadInputs(root);
@@ -398,48 +301,29 @@ public sealed class ControlsInputSessionTests
     }
 
     [Fact]
-    public void Ordinary_control_actions_replace_engine_mappings_and_survive_restart_and_load()
+    public void A_key_the_player_moved_stays_moved_through_a_restart_and_a_load()
     {
-        static ProductInputEvent Ui(string json) => Input(InputEventKind.DirectDigital) with
-        {
-            ValueKind = InputValueKind.ProductPayload,
-            PayloadContract = "dagger.ui.action.v1"u8.ToArray(),
-            PayloadData = Encoding.UTF8.GetBytes(json),
-        };
-        string root = TestData.RepositoryRoot;
-        DaggerfallSiteProfile inputs = ReadInputs(root);
+        DaggerfallSiteProfile inputs = ReadInputs(TestData.RepositoryRoot);
         List<string> releases = [];
         ContentFake content = new(releases);
         PopulateContent(content, inputs);
-        SpatialFake spatial = SpatialFake.Create(releases);
-        EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
+        EngineContextFake engine = EngineContextFake.Create(content, SpatialFake.Create(releases).Service, new AppearanceFake(releases));
         ProductInputConfiguration input = new(default, default, ReadOnlyMemory<ProductInputDescriptor>.Empty, ReadOnlyMemory<ProductInputMapping>.Empty);
-        TestDaggerfallRuleset ruleset = new();
-        using WorldRpgProduct product = new(new ProductCreateContext(engine.Context, FullContent(root), input), ruleset, new GameBundleId("daggerfall.classic"));
-        product.Start(); product.Begin();
-        ProductInputMapping Mapping(string intent) => Assert.Single(engine.PhysicalInput.Mappings, value => Encoding.UTF8.GetString(value.Intent.Span) == intent && value.Edge != InputEdge.Released);
-        Assert.Equal(KeyboardControl.KeyW, Mapping("move.forward").Keyboard);
-        product.Update(new ProductUpdate(OuterUpdate(1), [Ui("""{"action":"controls-rebind","item":"move.forward","key":"KeyB"}""")]));
-        Assert.Equal(KeyboardControl.KeyB, Mapping("move.forward").Keyboard);
+        using WorldRpgProduct product = new(new ProductCreateContext(engine.Context, FullContent(TestData.RepositoryRoot), input), new TestDaggerfallRuleset(), new GameBundleId("daggerfall.classic"));
+        product.Start();
+        NewGameSessionTests.Commit(RunningSession(product));
+        product.Begin();
+        string Attack() => RunningSession(product).PlaytestAction("attack").Key;
+        Assert.Equal("Primary", Attack());
+        engine.PlayerOptions.Bind("attack", KeyboardControl.KeyB);
+        product.Update(new ProductUpdate(OuterUpdate(1), []));
+        Assert.Equal("KeyB", Attack());
+        product.Update(new ProductUpdate(OuterUpdate(2), [Ui("""{"action":"save-slot","label":"Keys are the player's"}""")]));
         product.Restart();
-        Assert.Equal(KeyboardControl.KeyB, Mapping("move.forward").Keyboard);
-        product.Update(new ProductUpdate(OuterUpdate(2), [Ui("""{"action":"save-slot","label":"Controls are preferences"}""")]));
-        product.Update(new ProductUpdate(OuterUpdate(3), [Ui("""{"action":"controls-rebind","item":"attack","key":"KeyB"}""")]));
-        Assert.Equal(PointerButton.Primary, Mapping("attack").PointerButton);
-        Assert.Contains("already answers", engine.PublishedNested("controls", "diagnostic"));
-        product.Update(new ProductUpdate(OuterUpdate(4), [Ui("""{"action":"controls-rebind","item":"attack","key":"KeyB","confirm":true}""")]));
-        Assert.Equal(KeyboardControl.KeyB, Mapping("attack").Keyboard);
-        Assert.Equal(PointerButton.Primary, Mapping("move.forward").PointerButton);
-        product.Update(new ProductUpdate(OuterUpdate(5), [Ui("""{"action":"load-slot","key":"slot-1"}""")]));
-        Assert.Equal(KeyboardControl.KeyB, Mapping("attack").Keyboard);
-        engine.PhysicalInput.Outcome = InputMappingReplacementOutcome.InvalidMappings;
-        product.Update(new ProductUpdate(OuterUpdate(6), [Ui("""{"action":"controls-reset"}""")]));
-        Assert.Equal(KeyboardControl.KeyB, Mapping("attack").Keyboard);
-        Assert.Contains("InvalidMappings", engine.PublishedNested("controls", "diagnostic"));
-        engine.PhysicalInput.Outcome = InputMappingReplacementOutcome.Staged;
-        product.Update(new ProductUpdate(OuterUpdate(7), [Ui("""{"action":"controls-reset"}""")]));
-        Assert.Equal(KeyboardControl.KeyW, Mapping("move.forward").Keyboard);
-        Assert.Equal(PointerButton.Primary, Mapping("attack").PointerButton);
+        Assert.Equal("KeyB", Attack());
+        product.Update(new ProductUpdate(OuterUpdate(3), [Ui("""{"action":"load-slot","key":"slot-1"}""")]));
+        FinishLoading(product, OuterUpdate(4));
+        Assert.Equal("KeyB", Attack());
     }
 
     [Fact]
@@ -456,8 +340,8 @@ public sealed class ControlsInputSessionTests
         using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, new(definitions, inputs, DaggerfallTuning.Defaults));
 
         session.Update(new ProductUpdate(OuterUpdate(1), [
-            Input(InputEventKind.DirectDigital, x: 1f, phase: InputPhase.DirectUi, intent: "attack"),
-            Input(InputEventKind.DirectDigital, x: 1f, phase: InputPhase.DirectUi, intent: "interact"),
+            .. Tap("attack"),
+            .. Tap("interact"),
         ]));
 
         Assert.Null(session.State.Kit.Targeting.LastEvidence);
@@ -664,27 +548,4 @@ public sealed class ControlsInputSessionTests
             Phase = InputPhase.Axis,
             Provenance = InputProvenance.Physical,
         };
-
-    /// <summary>
-    /// Field-by-field pad agreement. The record holds a list, so record equality compares that list by
-    /// reference and would call two identical payloads different.
-    /// </summary>
-    private static void AssertSamePad(ControllerInputTuning expected, ControllerInputTuning actual)
-    {
-        Assert.Equal(expected.MovementX, actual.MovementX);
-        Assert.Equal(expected.MovementY, actual.MovementY);
-        Assert.Equal(expected.LookX, actual.LookX);
-        Assert.Equal(expected.LookY, actual.LookY);
-        Assert.Equal(expected.MovementDeadzone, actual.MovementDeadzone);
-        Assert.Equal(expected.LookDeadzone, actual.LookDeadzone);
-        Assert.Equal(expected.MovementStrafeSensitivity, actual.MovementStrafeSensitivity);
-        Assert.Equal(expected.MovementForwardSensitivity, actual.MovementForwardSensitivity);
-        Assert.Equal(expected.LookYawRadiansPerSecond, actual.LookYawRadiansPerSecond);
-        Assert.Equal(expected.LookPitchRadiansPerSecond, actual.LookPitchRadiansPerSecond);
-        Assert.Equal(expected.InvertMovementX, actual.InvertMovementX);
-        Assert.Equal(expected.InvertMovementY, actual.InvertMovementY);
-        Assert.Equal(expected.InvertLookX, actual.InvertLookX);
-        Assert.Equal(expected.InvertLookY, actual.InvertLookY);
-        Assert.Equal(expected.Actions.Select(binding => (binding.Button, binding.Action)), actual.Actions.Select(binding => (binding.Button, binding.Action)));
-    }
 }

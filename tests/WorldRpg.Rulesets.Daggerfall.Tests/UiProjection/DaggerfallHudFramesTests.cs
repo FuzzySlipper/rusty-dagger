@@ -1,4 +1,5 @@
 using Rusty.Engine;
+using WorldRpg.Kit.Controls;
 using WorldRpg.Kit.Presentation;
 using Xunit;
 
@@ -10,20 +11,20 @@ namespace WorldRpg.Rulesets.Daggerfall.Tests;
 /// </summary>
 public sealed class DaggerfallHudFramesTests
 {
+    private readonly PlayerInputSystem _input = TestSessions.PlayerInput();
+
     [Fact]
-    public void The_device_pressed_on_is_the_latest_that_moved_past_the_deadzone()
+    public void Prompts_name_the_device_last_pressed_on()
     {
         using SocietyStage stage = new();
         DaggerfallHudFrames frames = Frames(stage);
         Assert.Equal("keyboard", frames.InputDevice);
 
-        frames.ObserveInputDevice([new ProductInputEvent { Kind = InputEventKind.ControllerAxis, X = 0.1f }]);
-        Assert.Equal("keyboard", frames.InputDevice);
-        frames.ObserveInputDevice([new ProductInputEvent { Kind = InputEventKind.ControllerAxis, X = 0.5f }]);
+        _input.Consume([TestSessions.PadButton(ControllerButton.Button0, InputEdge.Pressed)], 0f);
         Assert.Equal("controller", frames.InputDevice);
-        frames.ObserveInputDevice([]);
+        _input.Consume([], 0f);
         Assert.Equal("controller", frames.InputDevice);
-        frames.ObserveInputDevice([new ProductInputEvent { Kind = InputEventKind.Key, Edge = InputEdge.Pressed }]);
+        _input.Consume([TestSessions.Down("map")], 0f);
         Assert.Equal("keyboard", frames.InputDevice);
     }
 
@@ -52,8 +53,9 @@ public sealed class DaggerfallHudFramesTests
         Assert.All(rows, row => Assert.Equal((row.Name, $"{row.Name}. Active until removed."), (row.Spell, row.Detail)));
     }
 
-    private static DaggerfallHudFrames Frames(SocietyStage stage, DaggerfallEffectLifecycle? effects = null) => new(null!, stage.Actors, new PresentationState("Ready", 5d), stage.Player,
-        null!, null!, null!, null!, null!, stage.Definitions, null!, null!, null!, null!, effects ?? stage.Effects, null!, null!, null!, null!, null!,
-        null!, null!, null!, null!, null!, null!, null!, null!, null!, stage.Sites, item => $"item {item}", null, null!, stage.Law, null!,
-        null!, null!, null!, null!, null!, null!, null, null!, null!, null!, () => null, () => false, () => false, deadzone: 0.25f, null!);
+    private DaggerfallHudFrames Frames(SocietyStage stage, DaggerfallEffectLifecycle? effects = null) => new(
+        null!, stage.Actors, new PresentationState("Ready", 5d), stage.Player, null!, null!, null!, null!, null!, stage.Definitions, null!, null!,
+        _input.Controls, null!, null!, effects ?? stage.Effects, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!,
+        null!, null!, stage.Sites, item => $"item {item}", null, null!, stage.Law, null!, null!, null!, null!, null!, null!, null!, null, null!,
+        null!, null!, () => null, () => false, () => false, null!);
 }

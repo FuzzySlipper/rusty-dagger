@@ -2,6 +2,7 @@ import { helpParagraphs, isTutorial } from './help.js';
 import type { Send } from './host.js';
 import type { DaggerHud } from './projection.js';
 import { redraw } from './redraw.js';
+import type { PlayerKeys } from './player-options.js';
 
 export interface Tutorial {
   readonly root: HTMLDialogElement;
@@ -17,7 +18,7 @@ export interface Tutorial {
  * ruleset's words with the player's own controls, and the choice to read on or end the tutorial. The ruleset owns the
  * tutorial and when its next page comes; this card shows the page it publishes and sends the choice made on it.
  */
-export function mountTutorial(shell: HTMLElement, send: Send): Tutorial {
+export function mountTutorial(shell: HTMLElement, send: Send, keys: PlayerKeys): Tutorial {
   const root = document.createElement('dialog');
   root.className = 'dagger-tutorial dagger-frame';
   root.dataset.skin = 'parchment';
@@ -61,10 +62,10 @@ export function mountTutorial(shell: HTMLElement, send: Send): Tutorial {
         return;
       }
       const device = value.inputDevice ?? 'keyboard';
-      redraw(root, JSON.stringify([page, device, value.controls?.bindings ?? null]), () => {
+      redraw(root, JSON.stringify([page, device, keys.revision()]), () => {
         progress.textContent = `Tutorial · ${page.index + 1} of ${page.count}`;
         title.textContent = page.content.title;
-        body.replaceChildren(...helpParagraphs(page.content, value.controls ?? null, device));
+        body.replaceChildren(...helpParagraphs(page.content, keys, device));
         next.textContent = page.index + 1 === page.count ? 'Finish' : 'Read on';
       });
       const changed = shown !== page.index;

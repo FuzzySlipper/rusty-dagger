@@ -24,7 +24,7 @@ On top of the root `AGENTS.md` and the Engine's game-UI rules.
 
 ## Scale and skin
 
-- Size in `rem`, hairlines excepted. Only `scale.ts` calls `context.ui.setScale`. Lay out for 1920x1080 at scale 1.
+- Size in `rem`, hairlines excepted. Only `player-options.ts` calls `context.ui.setScale`. Lay out for 1920x1080 at scale 1.
 - Screens lay out; they set no frame, button or slot art. Every skin rule keeps a plain-CSS look for a missing image.
 
 | Hook | Draws |

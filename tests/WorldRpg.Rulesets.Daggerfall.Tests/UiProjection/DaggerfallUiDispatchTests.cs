@@ -24,8 +24,7 @@ public sealed class DaggerfallUiDispatchTests : IDisposable
 
     public DaggerfallUiDispatchTests()
     {
-        DaggerfallTuning tuning = DaggerfallTuning.Defaults;
-        _input = new PlayerInputSystem(tuning.PlayerControl, DaggerfallInput.Controls, DaggerfallInput.Bindings, tuning.ControllerInput);
+        _input = TestSessions.PlayerInput();
         _dispatch = new(_stage.Character, quickEntry: false, _stage.Overrides, _stage.Law, null!, null!, null!, null!, null!, null!, null, null!,
             null!, null!, null!, _input, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!,
             new DaggerfallUiDispatch.SessionCalls(

@@ -408,7 +408,7 @@ public sealed class SocialPricesAndWitnessDiscretionTests
             if (recorded.Crime == DaggerfallCrimeKind.BreakingAndEntering) breakInDecisions = session.Crimes.LastWitnessDecisions;
         };
         session.Crouch();
-        session.Update(new ProductUpdate(OuterUpdate(2), [Input(InputEventKind.DirectDigital, x: 1, phase: InputPhase.DirectUi, intent: "interact")]));
+        session.Update(new ProductUpdate(OuterUpdate(2), [.. Tap("interact")]));
 
         Assert.True(session.ActivationPanel.View.Applied, session.ActivationPanel.View.Message);
         Assert.Equal(interior.ProfileKey, session.Sites.ActiveProfile);

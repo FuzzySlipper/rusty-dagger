@@ -61,7 +61,7 @@ public sealed class BundleChoiceSessionTests
         Assert.Null(engine.PublishedNested("bundles", "current"));
         // The game is live: a held block raises the guard.
         game.State.WeaponDrawn = true;
-        product.Update(new ProductUpdate(OuterUpdate(3), [Input(InputEventKind.DirectDigital, x: 1f, phase: InputPhase.DirectUi, intent: "block")]));
+        product.Update(new ProductUpdate(OuterUpdate(3), [.. Tap("block")]));
         Assert.True(game.PlayerGuardRaised);
     }
 

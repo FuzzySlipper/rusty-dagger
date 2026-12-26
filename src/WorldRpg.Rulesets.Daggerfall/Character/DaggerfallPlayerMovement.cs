@@ -135,7 +135,7 @@ internal sealed class DaggerfallPlayerMovement
     internal void BeginLocomotion(ref DaggerfallPlayerStep player, ProductUpdateState update)
     {
         player.Slowfall = _effects.GrantsSlowfall(DaggerfallActorIdentity.PlayerEntityId);
-        player.Locomotion = _locomotion.BeginStep([], update.DeltaSeconds,
+        player.Locomotion = _locomotion.BeginStep(
             _actors.Player.Stats, player.CanMove, _ride,
             _effects.EnhancesJumping(DaggerfallActorIdentity.PlayerEntityId), player.Slowfall, _control.Motion.Stance);
         player.MotionBefore = _control.Motion;

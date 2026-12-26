@@ -11,13 +11,13 @@ namespace WorldRpg.Rulesets.Daggerfall.Tests;
 public sealed class ActionDrivenTimeSessionTests
 {
     [Fact]
-    public void Held_observations_accept_look_menus_and_preferences_without_advancing_the_world()
+    public void Held_observations_accept_look_menus_and_options_without_advancing_the_world()
     {
         using Fixture f = new();
         f.Step(); // Establish grounding through the ordinary controller.
         f.Session.State.PlayerControl.Motion = f.Session.State.PlayerControl.Motion with
         { ControlledVelocity = new System.Numerics.Vector3(0, -.5f, 0) }; // Engine ground adhesion is not activity.
-        f.Observe(Ui("""{"action":"action-driven-time","enabled":true}"""));
+        f.ActionDriven(true);
         Assert.True(f.Session.PlayerTimeHeld);
         int steps = f.Spatial.StepCalls;
         var position = f.Session.State.PlayerControl.Position;
@@ -32,16 +32,14 @@ public sealed class ActionDrivenTimeSessionTests
         Assert.Equal(health, f.Session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health")).Current);
         Assert.Equal(calendar, f.Engine.PublishedNested("calendar", "time"));
         Assert.True(f.Session.PlayerTimeHeld);
-        Assert.True(DaggerfallControlSettings.Parse(f.Session.TakePlayerPreferencesSave()!).ActionDrivenTime);
-        f.Observe(Input(InputEventKind.MappedDigital, InputEdge.Pressed, x: 1, phase: InputPhase.Pressed, intent: "inventory"));
+        f.Observe(Down("inventory"));
         Assert.Equal("inventory", f.Engine.PublishedNested("panelRequest", "panel"));
         Assert.Equal(steps, f.Spatial.StepCalls);
         f.Observe(Ui("""{"action":"menu","open":true}"""));
-        f.Observe(Ui("""{"action":"action-driven-time","enabled":false}"""));
+        f.ActionDriven(false);
         Assert.False(f.Session.PlayerTimeHeld);
         // Action-driven play no longer holds the world, but the open menu still does.
         Assert.Equal(0, f.Engine.GameplayTime.Read().Rate);
-        Assert.False(DaggerfallControlSettings.Parse(f.Session.CapturePlayerPreferences()).ActionDrivenTime);
         f.Observe(Ui("""{"action":"menu","open":false}"""));
         Assert.Equal(1, f.Engine.GameplayTime.Read().Rate);
     }
@@ -51,7 +49,7 @@ public sealed class ActionDrivenTimeSessionTests
     {
         using Fixture f = new();
         f.Step();
-        f.Observe(Ui("""{"action":"action-driven-time","enabled":true}"""));
+        f.ActionDriven(true);
         Assert.True(f.Session.PlayerTimeHeld);
         CharacterMotion left = f.Session.State.PlayerControl.Motion with { SupportPointVelocity = new(2f, 0f, 0f) };
         f.Session.State.PlayerControl.Motion = left;
@@ -67,7 +65,7 @@ public sealed class ActionDrivenTimeSessionTests
     {
         using Fixture f = new();
         f.Step();
-        f.Observe(Ui("""{"action":"action-driven-time","enabled":true}"""));
+        f.ActionDriven(true);
         f.Observe(Input(InputEventKind.Key, InputEdge.Pressed, keyboard: KeyboardControl.KeyW));
         Assert.False(f.Session.PlayerTimeHeld);
         f.Step();
@@ -115,12 +113,10 @@ public sealed class ActionDrivenTimeSessionTests
     }
 
     [Fact]
-    public void Applying_preferences_and_mode_changes_reselects_the_time_policy()
+    public void A_chosen_option_and_mode_changes_reselects_the_time_policy()
     {
         using Fixture f = new();
-        DaggerfallControlSettings settings = new();
-        settings.SetActionDrivenTime(true);
-        f.Session.ApplyPlayerPreferences(settings.Serialize());
+        f.Engine.PlayerOptions.Choose("actionDrivenTime", "on");
         f.Step();
         Assert.True(f.Session.PlayerTimeHeld);
         f.Session.ApplyProductMode(ProductMode.Title);
@@ -129,8 +125,7 @@ public sealed class ActionDrivenTimeSessionTests
         f.Session.ApplyProductMode(ProductMode.Playing);
         f.Observe();
         Assert.True(f.Session.PlayerTimeHeld);
-        f.Session.ApplyPlayerPreferences(null);
-        f.Observe();
+        f.ActionDriven(false);
         Assert.Equal(1, f.Engine.GameplayTime.Read().Rate);
     }
 
@@ -151,7 +146,7 @@ public sealed class ActionDrivenTimeSessionTests
     }
 
     [Fact]
-    public void Host_quick_load_preserves_the_saved_player_preference_during_a_held_update()
+    public void Host_quick_load_keeps_the_players_choice_during_a_held_update()
     {
         var inputs = ReadInputs(TestData.RepositoryRoot);
         List<string> releases = [];
@@ -167,7 +162,8 @@ public sealed class ActionDrivenTimeSessionTests
         product.Begin();
         product.Update(new ProductUpdate(OuterUpdate(1), []));
         ProductUpdateFacts held = new(ProductLifecycleState.Running, 1, 1, 1, 2, 60, 0, 0, 1d / 60d, true, 0, 0, .02);
-        product.Update(new ProductUpdate(held, [Ui("""{"action":"action-driven-time","enabled":true}""")]));
+        engine.PlayerOptions.Choose("actionDrivenTime", "on");
+        product.Update(new ProductUpdate(held, []));
         Assert.True(RunningSession(product).ActionDrivenPlay);
         product.Update(new ProductUpdate(held, [Ui("""{"action":"save-game"}""")]));
         DaggerfallSession saved = RunningSession(product);
@@ -179,14 +175,6 @@ public sealed class ActionDrivenTimeSessionTests
         product.Update(new ProductUpdate(OuterUpdate(2), [])); // Re-establish the loaded controller's grounding.
         Assert.True(RunningSession(product).PlayerTimeHeld);
     }
-
-    [Theory]
-    [InlineData("{\"action\":\"action-driven-time\",\"enabled\":true}", true)]
-    [InlineData("{\"action\":\"action-driven-time\",\"enabled\":false}", true)]
-    [InlineData("{\"action\":\"action-driven-time\"}", false)]
-    [InlineData("{\"action\":\"action-driven-time\",\"enabled\":\"yes\"}", false)]
-    public void Toggle_contract_requires_a_boolean_choice(string json, bool valid) =>
-        Assert.Equal(valid, DaggerfallUiAction.Parse(System.Text.Encoding.UTF8.GetBytes(json)) is not null);
 
     private sealed class Fixture : IDisposable
     {
@@ -204,6 +192,11 @@ public sealed class ActionDrivenTimeSessionTests
             Appearance = new(releases);
             Engine = EngineContextFake.Create(content, Spatial.Service, Appearance);
             Session = DaggerfallSession.StartNew(Engine.Context, new(TestPayload.Definitions, inputs, DaggerfallTuning.Defaults));
+        }
+        internal void ActionDriven(bool on)
+        {
+            Engine.PlayerOptions.Choose("actionDrivenTime", on ? "on" : "off");
+            Observe();
         }
         internal void Observe(params ProductInputEvent[] input) => Session.Update(new ProductUpdate(
             new ProductUpdateFacts(ProductLifecycleState.Running, 1, 1, 1, _step, 60, 0, 0, 1d / 60d,

@@ -3,6 +3,7 @@ using RustyWorlds.Walking;
 using WorldRpg.Kit.Combat;
 using WorldRpg.Kit.Targeting;
 using Rusty.Engine;
+using Rusty.Engine.Input;
 using Rusty.Engine.Interaction;
 using Rusty.Engine.Debugging;
 using System.Numerics;
@@ -192,12 +193,12 @@ internal sealed partial class DaggerfallSession
             DaggerfallWorldProfileKey activeProfile = saved?.Site.ActiveProfile?.Require() ?? inputs.ProfileKey;
             if (DaggerfallWorldProfileIds.TryParse(activeProfile.LogicalId, out _, out var arrivedBuilding) && arrivedBuilding is { } building)
                 _site.DiscoverBuilding(activeProfile.Site, building);
-            _input = new PlayerInputSystem(tuning.PlayerControl, DaggerfallInput.Controls, DaggerfallInput.Bindings, tuning.ControllerInput);
-            DaggerfallControlSettings controlSettings = new();
-            _locomotion = new DaggerfallLocomotionPolicy(tuning.Locomotion, controlSettings);
-            _controls = new DaggerfallPlayerControls(engine.Input, engine.Audio, _input, _locomotion, controlSettings,
-                tuning.PlayerControl.LookSensitivity, tuning.ControllerInput, _playerTime.Select,
-                (enabled, distance) => _horizon!.UseGroundCover(enabled, distance));
+            _look = DaggerfallInput.Create(engine, tuning.PlayerControl, tuning.ControllerInput);
+            partiallyConstructed.Add(_look);
+            Options = new DaggerfallPlayerOptions(engine, composition.ArtReplacements is not null);
+            partiallyConstructed.Add(Options);
+            _input = new PlayerInputSystem(_look, DaggerfallInput.Movement);
+            _locomotion = new DaggerfallLocomotionPolicy(tuning.Locomotion);
             _climbing = new DaggerfallClimbingPolicy(tuning.Climbing);
             // Location artifacts are admitted by the exterior's collision placement so an exterior map-pixel
             // transition can remove and re-admit one profile without replacing the whole session.
@@ -529,7 +530,7 @@ internal sealed partial class DaggerfallSession
                 actor => authored.GetValueOrDefault(actor)?.Capabilities.Body);                    // Combat: a body strikes from its front
             StrikeFeel = new DaggerfallStrikeFeel(_tuning.Attacks, _camera, assembled.PlayerControl, () => _engine.GameplayTime.Read().Rate,
                 () => (_combat!.PlayerWeaponSkill(), _combat.PlayerWeaponTemplate()), () => _guard.Raised,
-                actor => actors.TryGet(actor, out ActorState stood) ? stood.Pose.Position.ToVector() : null, () => _controls!.Settings.CameraMotion);
+                actor => actors.TryGet(actor, out ActorState stood) ? stood.Pose.Position.ToVector() : null, () => _look.CameraMotion);
             _notice = new DaggerfallStationedNotice(_tuning.Notice, (from, direction, most) =>
                 _spatial.CastRay(from, direction, most, _exterior.CharacterEnvironment(assembled.PlayerControl.Motion)) is { Present: true } wall
                     ? wall.StartSolid ? 0F : (float)wall.Distance : most);                    // Actors: which way open floor runs, through Scene's collision
@@ -1765,9 +1766,6 @@ internal sealed partial class DaggerfallSession
                     composition.ArtReplacements, composition.ArtReplacements is { } drawn ? DaggerfallUiArtChoice.DrawnAnew(drawn) : null);
             _hud = new DaggerfallHudProjection(engine.Ui, definitions.HudResources, composition.Identity, _uiArt)
             {
-                // The controls screen shows each action's controller buttons against the authored pad layout.
-                PadActions = tuning.ControllerInput?.Actions ?? [],
-                RefreshedArt = composition.ArtReplacements is not null,
                 Help = definitions.Help,
             };
             partiallyConstructed.Add(_hud);
@@ -1776,7 +1774,7 @@ internal sealed partial class DaggerfallSession
                 () => { _input.Neutralize(); _locomotion.Neutralize(); NeutralizeGuard(); });
             LocalMap = new DaggerfallLocalMap(State.PlayerControl, _site, State.DungeonDiscoveries, () => _sites.Projection.Inputs,
                 () => _sites.ActiveProfile, point => _exterior.ExteriorSitePosition(point), Presentation);
-            DaggerfallCharacterActions characterActions = _characterActions = new(_creation, State.Character, State.LevelUps, _controls, definitions.NewGame.QuickEntry,
+            DaggerfallCharacterActions characterActions = _characterActions = new(_creation, State.Character, State.LevelUps, definitions.NewGame.QuickEntry,
                 () => _mode == ProductMode.Title && !_newGameInitialized, Presentation);
             _lootActions = new DaggerfallLootActions(_lootUi, _corpseLoot, _groundContainers, _facts,
                 State.ItemInstances, State.Inventory, State.PlayerControl, State.Quests.ItemClicked, PropertyLoot.Open, PropertyLoot.ObserveTake,
@@ -1828,12 +1826,12 @@ internal sealed partial class DaggerfallSession
                 OfficeLedger,
                 FeudVendetta.DescribeActiveVendetta);
             HudFrames = new DaggerfallHudFrames(_hud, State.Actors, Presentation, State.PlayerControl, Slots, _inventoryUi, EconomyPanels, _lootUi,
-                _characterUi, definitions, CurrentTextContext, _controls, ActivationPanel, State.Swimming, State.Effects, State.Quests, _questTexts, _time,
+                _characterUi, definitions, CurrentTextContext, Options, _input.Controls, ActivationPanel, State.Swimming, State.Effects, State.Quests, _questTexts, _time,
                 _notebook, State.Transport, State.Inventory, TransportAccess, State.Property, State.Wagon, DungeonText, _deathScreen, RestPanel,
                 RoomRental, travelPanel, _site, EffectItemName, Cinematics, LocalMap, Law, CreateItemChoice, TeleportChoice, DispelChoice,
                 IdentifyChoice, Spellbook, Detectors, _playerTime, _loading, _tutorial, Radial, Activation, () => DrawnArt,
                 () => State.WeaponDrawn, () => _interactions.HoldsWorldOpen,
-                Math.Min(_tuning.ControllerInput.MovementDeadzone, _tuning.ControllerInput.LookDeadzone), InputReadout,
+                InputReadout,
                 () => OverlandParties.PartyPortraits(),
                 NoticeBoardPanel,
                 SocialJournal,
@@ -1847,8 +1845,8 @@ internal sealed partial class DaggerfallSession
                 _roster, _senses, _enemyBehavior, _combat, PlayerAttack, _spatial, _sites, Activation, Entrance, () => _dialogue,
                 tuning.LootInteraction.MaximumDistance, this);                                    // Developer
             DaggerfallSpatialInspection spatialInspection = new(engine, _spatial, _sites, State.PlayerControl, _input, State.Actors, Activation,
-                _controls, () => _latestUpdateGeneration, () => _latestSimulationStep, _overlays, WildNavigation, IndoorNavigation);    // Developer
-            _playtest = new DaggerfallPlaytestState(_controls, () => _mode, State.Actors, State.Effects, _combat, () => State.WeaponDrawn, PlayerAttack,
+                () => _latestUpdateGeneration, () => _latestSimulationStep, _overlays, WildNavigation, IndoorNavigation);    // Developer
+            _playtest = new DaggerfallPlaytestState(() => _mode, State.Actors, State.Effects, _combat, () => State.WeaponDrawn, PlayerAttack,
                 State.Kit.AttackExecution, State.Kit.Targeting, () => _latestUpdateGeneration, () => _latestSimulationStep, State.Encumbrance,
                 State.PlayerControl, _input, _camera, Presentation, Activation, ActivationPanel, _lootUi, _roster, _senses, _enemyBehavior, _reactions,
                 tuning.LootInteraction.MaximumDistance, spatialInspection.PlayerFloorY);                // Developer
@@ -1886,7 +1884,7 @@ internal sealed partial class DaggerfallSession
                 new SplatFalls(() => _engine.Dynamics, () => _spatial.Session, _tuning.DeathFalls.Ragdoll,
                     _tuning.DeathFalls.StepsPerSecond, _tuning.DeathFalls.LongestFallSeconds, warnPeople),
                 actor => State.Actors.TryGet(actor, out ActorState? body) && body.Actor.Has<DaggerfallRestedBody>(), _tuning.HitReactions,
-                () => _controls.Settings.Modesty,
+                () => Options.Modesty,
                 mobile => definitions.Mobiles.Mobiles.TryGetValue(mobile, out DaggerfallMobileDefinition? spectre) && spectre.Spectral,
                 actor => State.Actors.TryGet(actor, out ActorState? standing) ? standing.Position.ToVector() : null);   // Developer
             _persistence.CorpseLay = _enemySplats.LaySave;                                       // Developer: a corpse keeps how its body lay
@@ -1968,14 +1966,15 @@ internal sealed partial class DaggerfallSession
             // first snapshot share its frame and no restored presence is decided from the start pose.
             ReconcileNpcProjection(immediate: true);
             _itemCastTriggers.Refresh();
+            ApplyOptions();
             _interiorLook.WarmSite(
                 _sites.Projection.Inputs,
                 _sites.Projection.Appearance,
                 State.PlayerControl.Position?.ToVector() ?? Vector3.Zero,
                 _site.ActiveSite?.DungeonType,
-                _controls.Settings.InteriorExtrude,
-                _controls.Settings.InteriorExtrudeTuning,
-                _controls.Settings.ExteriorExtrude);
+                Options.InteriorExtrude,
+                Options.InteriorExtrudeTuning,
+                Options.ExteriorExtrude);
         }
         catch (Exception constructionFailure)
         {
@@ -2234,7 +2233,7 @@ internal sealed partial class DaggerfallSession
         appearance.UseOpenGround(point => _grounding.TerrainHeight(WorldPoint.From(point)));
         if (_tuning.Viewmodel.Style != DaggerfallViewmodelStyle.Classic && _composition.HeldArt is { } art)
             appearance.UseHeldArt(_engine, art, _tuning.Viewmodel.Style, _composition.ArtReplacements?.Tints ?? new Dictionary<string, DaggerfallDyeTint>(), HeldItem, HeldShield, equipment => HeldArms(art, equipment));
-        appearance.UseSurfaceRelief(_tuning.SurfaceRelief, () => (_controls.Settings.SurfaceRelief, _controls.Settings.ReliefDistance));
+        appearance.UseSurfaceRelief(_tuning.SurfaceRelief, () => Options.SurfaceRelief);
         // A town's notice boards show a sheet for each posting it has now, in the art pack's wood and parchment (#11138).
         appearance.UseNoticeBoards(_composition.ArtReplacements?.NoticeBoard, _composition.ArtReplacements?.Surfaces
             ?? new Dictionary<(int Archive, int Record), DaggerfallArtSurface>(), NoticeSheets);

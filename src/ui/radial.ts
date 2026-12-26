@@ -1,6 +1,7 @@
 import type { Send } from './host.js';
 import type { DaggerHud, RadialCommand } from './projection.js';
 import { redraw } from './redraw.js';
+import type { PlayerKeys } from './player-options.js';
 
 /**
  * The command radial: play's quick commands on a ring around the place, the time and what the player holds ready.
@@ -45,13 +46,14 @@ const OPENING_PRESS_MS = 200;
 /** What the radial asks of the page: its actions, a menu panel, and the input mode re-decided as it opens and closes. */
 export interface RadialHost {
   readonly send: Send;
+  readonly keys: PlayerKeys;
   readonly runMenuAction: (action: string) => void;
   /** The radial opened or closed; `focus` asks for gameplay focus back. */
   readonly sync: (focus?: boolean) => void;
 }
 
 export function mountRadial(shell: HTMLElement, host: RadialHost): Radial {
-  const { send, runMenuAction, sync } = host;
+  const { send, keys, runMenuAction, sync } = host;
   const root = shell.querySelector<HTMLDialogElement>('.dagger-radial')!;
   const ring = root.querySelector<HTMLElement>('.dagger-radial-ring')!;
   const centre = root.querySelector<HTMLElement>('.dagger-radial-centre')!;
@@ -144,8 +146,6 @@ export function mountRadial(shell: HTMLElement, host: RadialHost): Radial {
     name(document.activeElement);
   };
 
-  const radialKeys = (): readonly string[] => latest?.controls?.bindings.find(binding => binding.id === 'radial')?.keys ?? [];
-
   return {
     root,
     isOpen: () => root.open,
@@ -166,7 +166,7 @@ export function mountRadial(shell: HTMLElement, host: RadialHost): Radial {
       draw();
     },
     key(event) {
-      if (!root.open || !radialKeys().includes(event.code)) return false;
+      if (!root.open || !keys.pressed(event).some(action => action.id === 'radial')) return false;
       // The key closes the radial as it comes up, not as it goes down: the page takes the whole press, so play
       // never receives a release without its press, which would cost the key's next press.
       if (event.type === 'keydown') { if (!event.repeat && performance.now() - openedAt > OPENING_PRESS_MS) closing = true; return true; }

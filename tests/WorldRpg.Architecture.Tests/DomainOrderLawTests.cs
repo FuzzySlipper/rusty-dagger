@@ -22,8 +22,8 @@ public sealed class DomainOrderLawTests
             "Who an NPC is and serves reads Society's guild and service definitions, and Actors, Interiors, Economy, Quests "
             + "and Content's static placement reader all ask it, before Society; the catalog also holds membership, rank "
             + "and invitation policy, which is Society's (#10793)."),
-        new("DaggerfallBaseContent", ["DaggerfallControlSettings"],
-            "The help reader checks each {action} a page names against the controls catalog while the base content is "
+        new("DaggerfallBaseContent", ["DaggerfallInput"],
+            "The help reader checks each {action} a page names against the player's actions while the base content is "
             + "read, and about 80 callers read the base content (#10793)."),
         new("DaggerfallStatModifiers", ["DaggerfallPlayerVitals"],
             "RefreshPlayerDerivedMaxima forwards to the vitals' refresh so Character, before Condition, can refresh the "

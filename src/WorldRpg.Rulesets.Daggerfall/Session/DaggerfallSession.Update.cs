@@ -1,5 +1,6 @@
 using System.Numerics;
 using Rusty.Engine;
+using Rusty.Engine.Input;
 using Rusty.Engine.Mechanics;
 using WorldRpg.Kit;
 using WorldRpg.Kit.Actors;
@@ -83,7 +84,8 @@ internal sealed partial class DaggerfallSession
             // not a modal; everything else - including the entry screen's own action, which the product
             // answers before this runs - is dropped and the presentation still publishes so the player
             // can see the mode they are in.
-            HudFrames.ObserveInputDevice(input);                                                 // UiProjection
+            _input.Consume(input, (float)facts.HostElapsedSeconds);                               // Character
+            if (Options.Read()) ApplyOptions();                                                   // Session: the options' list, below
             Cinematics?.Poll();                                                                   // Scene
             _openingCinematics.Poll();                                                            // Scene
             if ((_openingCinematics.IsActive || Cinematics?.ActiveSource is not null)
@@ -109,11 +111,8 @@ internal sealed partial class DaggerfallSession
             bool opensInteraction = playing && DaggerfallUiDispatch.OpensInteraction(ui);
             bool elapsedSubmitted = false;
             for (int index = 0; index < input.Length; index++)
-            {
-                firstStep.Add(input[index]);
                 if (ui.IsUiAction(index))
                     _dispatch.Admit(ui.ActionAt(index), phase, firstStep, opensInteraction, ref elapsedSubmitted);   // UiProjection: each to its owner
-            }
 
             if (elapsedSubmitted || !playing || _interactions.HoldsWorldOpen)
             {
@@ -124,7 +123,7 @@ internal sealed partial class DaggerfallSession
                 // here rather than waiting for a playing step: the batch is stable and reentrant appends wait
                 // for the next one.
                 if (elapsedSubmitted) _playerTime.ClearWorldAction();                             // Time
-                foreach (string act in DaggerfallInput.PressedActs(input, firstStep.RequestedActions, _controls.PadBindings))
+                foreach (string act in DaggerfallInput.PressedActs(_input, firstStep.RequestedActions))
                     InputRefusals.Dropped(act, WorldHold(elapsedSubmitted, playing));            // Character
                 _input.Neutralize();                                                              // Character
                 _locomotion.Neutralize();                                                         // Character
@@ -142,7 +141,7 @@ internal sealed partial class DaggerfallSession
             }
             else
             {
-                ObservePlayerInput(input, (float)facts.HostElapsedSeconds, firstStep);            // Session: the input's list, below
+                ObservePlayerInput(input, firstStep);                                             // Session: the input's list, below
                 if (facts.AdmittedStepCount == 0)
                 {
                     _camera.Update(State.PlayerControl);                                          // Character
@@ -616,11 +615,12 @@ internal sealed partial class DaggerfallSession
     /// One step outside an admitted update, for callers that drive the session step by step. It has no
     /// animation boundary of its own, so its end is that boundary.
     /// </summary>
-    internal void Update(ProductUpdateState update)
+    internal void Update(ProductUpdateState update, params ReadOnlySpan<ProductInputEvent> input)
     {
         _enemyBehavior.BeginAdmittedUpdate();                                                     // Actors
         InputRefusals.Age(update.DeltaSeconds);                                                   // Character
-        ObservePlayerInput(update.Inputs.ToArray(), update.DeltaSeconds, update);                 // Session: the input's list, below
+        _input.Consume(input, update.DeltaSeconds);                                               // Character
+        ObservePlayerInput(input, update);                                                        // Session: the input's list, below
         SimulateStep(update, 0, 0);                                                               // Session: the step's list
         DeliverFacts();                                                                           // Session
         ApplyDeferredPlayerActs();                                                                // Session: the deferred acts' list, below
@@ -678,8 +678,8 @@ internal sealed partial class DaggerfallSession
                 _sites.Projection.Inputs.ProfileKind == DaggerfallWorldProfileKind.Exterior) : null);   // Scene, Items' torch, lantern or candle
         if (State.PlayerControl.Position is { } shadowFeet)
         {
-            _sites.Projection.Lighting.UpdateShadowSector(shadowFeet.ToVector(), _controls.Settings.LampShadows);   // Scene: the lamps near the player cast
-            _exterior.UpdateResidentShadowSectors(shadowFeet.ToVector(), _controls.Settings.LampShadows);           // Exterior: and a neighbouring town's
+            _sites.Projection.Lighting.UpdateShadowSector(shadowFeet.ToVector(), Options.LampShadows);   // Scene: the lamps near the player cast
+            _exterior.UpdateResidentShadowSectors(shadowFeet.ToVector(), Options.LampShadows);           // Exterior: and a neighbouring town's
         }
         if (State.PlayerControl.Position is { } eyeFeet)
             _viewLight.Update(() => _exterior.ViewLight(eyeFeet.ToVector() + Vector3.UnitY * _tuning.Camera.EyeHeight));   // Scene, Exterior
@@ -983,8 +983,8 @@ internal sealed partial class DaggerfallSession
         DaggerfallWeatherConditions conditions = LocalWeather.Conditions;
         _interiorLook.Sync(site.Inputs, site.Lighting, site.Appearance, _weatherPresentation, _viewLight, _time.Calendar.Sky,
             player, _overland.Open, _site.ActiveSite?.DungeonType, TryCurrentInteriorBuildingType(),
-            _controls.Settings.InteriorExtrude, _controls.Settings.InteriorExtrudeTuning,
-            _controls.Settings.ExteriorExtrude); // Scene
+            Options.InteriorExtrude, Options.InteriorExtrudeTuning,
+            Options.ExteriorExtrude); // Scene
         _people.LightFor(site.Inputs.ProfileKind);                                                // Developer
         _enemySplats.LightFor(site.Inputs.ProfileKind);                                           // Developer
         _weatherPresentation.Update(site.Inputs, site.WorldOffset, site.Lighting, site.Appearance, _time.Calendar.Sky,
@@ -1014,7 +1014,7 @@ internal sealed partial class DaggerfallSession
     private void Arrest(DaggerfallLegalResponseSave response)
     {
         Law.Arrest(response);                                                                     // Society
-        _input.ClearHeldInput();                                                                  // Character
+        _input.Neutralize();                                                                      // Character
         _interactions.SetMenuOpen(false);                                                         // Interiors
         _appearance.PlayGameplaySound(456, "guard-halt");                                         // Scene
         Presentation.SetOutcome("Halt! The city watch demands your surrender.");                  // UiProjection
@@ -1035,7 +1035,7 @@ internal sealed partial class DaggerfallSession
         switch (chosen.Step)
         {
             case DaggerfallLegalStep.Resisted:
-                _input.ClearHeldInput();                                                          // Character
+                _input.Neutralize();                                                              // Character
                 Presentation.SetOutcome(chosen.Line!);                                            // UiProjection
                 break;
             case DaggerfallLegalStep.Surrendered: BeginCourt(chosen.Response); break;
@@ -1095,7 +1095,7 @@ internal sealed partial class DaggerfallSession
         }
         RelocateCourtPlayer(released.Profile.Require());                                          // Travel, Interiors
         Law.ReopenPending(released.Region);                                                       // Society
-        _input.ClearHeldInput();                                                                  // Character
+        _input.Neutralize();                                                                      // Character
         Presentation.SetOutcome(DaggerfallLaw.CourtReleaseText(released.Sentence!.Outcome));      // UiProjection
     }
 
@@ -1477,29 +1477,34 @@ internal sealed partial class DaggerfallSession
             AppendDamage(fall, DaggerfallDamageCause.Fall, 0);                                    // Session
     }
 
-    /// <summary>The input's list: one update's input slice, observed by each owner that reads it.</summary>
-    private void ObservePlayerInput(ReadOnlySpan<ProductInputEvent> input, float lookSeconds, ProductUpdateState firstStep)
+    /// <summary>The options' list: what the player changed in the menu, told to those who keep it rather than read it.</summary>
+    private void ApplyOptions()
     {
-        _input.Observe(State.PlayerControl, input, lookSeconds, firstStep.PlanarIntent);         // Character
+        _playerTime.Select(Options.ActionDrivenTime);                                             // Time
+        _horizon.UseGroundCover(Options.GroundCover.Grows, Options.GroundCover.Distance);         // Exterior
+    }
+
+    /// <summary>The input's list: one update's input slice, observed by each owner that reads it.</summary>
+    private void ObservePlayerInput(ReadOnlySpan<ProductInputEvent> input, ProductUpdateState firstStep)
+    {
+        _input.Observe(State.PlayerControl, input);                                               // Character
         foreach (var action in firstStep.RequestedActions) _input.Request(action);               // Character
-        _locomotion.Observe(input);                                                               // Character
-        _guard.Observe(input, _controls.PadBindings);                                             // Combat
-        PlayerAttack.Clock.Observe(input, _controls.PadBindings);                                 // Combat
-        ObserveCarry(input);                                                                      // Session: the carry's list, below
+        _locomotion.Observe(DaggerfallLocomotionInput.Read(_input));                              // Character
+        _guard.Observe(_input.Edges(DaggerfallInput.Block));                                      // Combat
+        PlayerAttack.Clock.Observe(_input.Edges(DaggerfallInput.Attack));                         // Combat
+        ObserveCarry();                                                                           // Session: the carry's list, below
     }
 
     /// <summary>
     /// The carry's list: the carry control going down takes hold of the loose item use would act on (Interiors' focus,
     /// Items' hold), and coming up, or input clearing, lets it go.
     /// </summary>
-    private void ObserveCarry(ReadOnlySpan<ProductInputEvent> input)
+    private void ObserveCarry()
     {
-        foreach (ProductInputEvent each in input)
+        foreach (ActionEdge edge in _input.Edges(DaggerfallInput.Carry))                         // Character
         {
-            bool? held = each.Kind == InputEventKind.Clear ? false
-                : DaggerfallInput.HeldChange(each, "carry"u8, DaggerfallInput.Carry, _controls.PadBindings);   // Character
-            if (held == false) LooseItems.Release();                                              // Items
-            else if (held == true && LooseItems.Carried is null)
+            if (edge != ActionEdge.Pressed) LooseItems.Release();                                 // Items
+            else if (LooseItems.Carried is null)
             {
                 LookReceipt look = _input.ResolveCurrentLook(State.PlayerControl);                // Character
                 string? refusal = Activation.Module?.FocusedTarget(State.Actors.Player.Actor.Entity, State.PlayerControl, look)

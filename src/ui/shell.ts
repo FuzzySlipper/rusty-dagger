@@ -86,7 +86,7 @@ const SHELL_MARKUP = `
           <button data-action="transport" data-icon="travel">Travel &amp; transport</button>
           <button data-action="rest" data-icon="rest">Rest &amp; loiter</button>
           <button data-action="journal" data-icon="journal">Journal &amp; notes</button>
-          <button data-action="loot" data-icon="grab">Use aimed target · F</button>
+          <button data-action="loot" data-icon="grab">Use aimed target</button>
         </section>
         <section class="dagger-menu-group" aria-label="Saved games">
           <button data-action="save-game" data-icon="save">Save game</button>
@@ -116,7 +116,7 @@ const SHELL_MARKUP = `
       <strong>Text diagnostics</strong>
       <ul class="dagger-text-diagnostics" aria-label="Text diagnostics"></ul>
     </section>
-      <div class="dagger-settings-root" hidden></div>
+      <div class="dagger-options-root" hidden></div>
       <div class="dagger-inventory-root" hidden></div>
       <div class="dagger-character-root" hidden></div>
       <section class="dagger-spells-root" hidden aria-label="Known spells"></section>

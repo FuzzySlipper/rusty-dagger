@@ -102,7 +102,7 @@ public sealed class LooseItemSessionTests
         internal void Step() => Session.Update(new ProductUpdate(OuterUpdate(++step), []));
 
         internal void Press(string control) => Session.Update(new ProductUpdate(OuterUpdate(++step),
-            [Input(InputEventKind.MappedDigital, InputEdge.Pressed, x: 1, phase: InputPhase.Pressed, intent: control)]));
+            [Down(control)]));
 
         public void Dispose() => Session.Dispose();
     }
