@@ -83,6 +83,8 @@ internal sealed class DaggerfallDerivedGrid(ISpatialService spatial, SpatialMove
             CellSize = tuning.CellSize,
             MaximumCells = tuning.Cells,
             Character = character,
+            // What a walker steps up it steps down again, or it would be stuck on every low platform and at the top of steep stairs.
+            MaximumDrop = character.Surface.MaximumStepHeight,
             // A room or open ground is crossed on the diagonal too, not in a staircase of straight steps.
             DiagonalNeighbors = true,
             // A walker chases the player's centre, half its standing body above its feet: that point stands on the grid.

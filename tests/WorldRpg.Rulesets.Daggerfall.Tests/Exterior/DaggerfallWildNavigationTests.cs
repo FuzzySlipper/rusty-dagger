@@ -396,6 +396,42 @@ public sealed class DaggerfallWildNavigationTests
         });
     }
 
+    /// <summary>A walker that follows someone onto a low platform follows them down again; one higher than its step it neither climbs nor drops from.</summary>
+    [Theory]
+    [InlineData(.6F, true)]
+    [InlineData(1F, false)]
+    public void What_a_walker_steps_up_it_steps_down_again(float high, bool goes)
+    {
+        using EngineTestHost host = EngineTestHost.Create(new EngineTestHostOptions());
+        SpatialMovementSystem? movement = null;
+        DaggerfallWildNavigation? wild = null;
+        Vector3 ground = new(.5F, 0, -4.5F), top = new(.5F, high, .5F);
+        try
+        {
+            host.Call(engine =>
+            {
+                movement = new(engine.Spatial, engine.Content, null, DaggerfallTuning.Defaults.Spatial);
+                Ground(engine, movement, 1);
+                Vector3[] corners = [new(-2, high, -2), new(2, high, -2), new(2, high, 2), new(-2, high, 2)];
+                Mesh(engine, movement, 3, corners, [new(0, 2, 1), new(0, 3, 2)]);
+                for (int side = 0; side < 4; side++)
+                    Wall(engine, movement, 5 + 2 * (ulong)side, corners[side] with { Y = 0 }, corners[(side + 1) % 4] with { Y = 0 }, high);
+                wild = new(engine.Spatial, movement, Tuning, new ShutDoors(new Doors()));
+                wild.Update(new WorldPoint(0, 0, 0), outdoors: true, 1d / 60, Composition);
+            });
+            Installed(host, () => wild!, new WorldPoint(0, 0, 0));
+            Assert.Equal(goes, Leads(ground, top));
+            Assert.Equal(goes, Leads(top, ground));
+        }
+        finally
+        {
+            host.Call(_ => movement?.Dispose());
+        }
+
+        bool Leads(Vector3 from, Vector3 to) => host.Call(engine => engine.Spatial.EvaluateNavigationStep(new NavigationStepRequest(movement!.Session,
+            from, to, 1F, 4096, DaggerfallWildNavigation.GridId)).Outcome == NavigationPathOutcome.Reached);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
