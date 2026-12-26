@@ -107,6 +107,7 @@ internal sealed class DaggerfallInteriorLook : IDisposable
     private const string ShellShaderPath = "worldrpg/packs/daggerfall.base/shaders/interior-shells.wgsl";
     private const string ExtrudeShaderPath = "worldrpg/packs/daggerfall.base/shaders/interior-extrude.wgsl";
     private const string ExteriorExtrudeShaderPath = "worldrpg/packs/daggerfall.base/shaders/exterior-extrude.wgsl";
+    private const string DoorwayShaderPath = "worldrpg/packs/daggerfall.base/shaders/doorway.wgsl";
     private const float ProbeSnapMetres = 8f;
     // Engine requires volumetric fog Distance > 0 even when density is 0 (disabled).
     private static readonly VolumetricFogRequest VolumetricFogOff = new(0f, Vector3.One, 0f, 0f, 0f, 96f, 0f);
@@ -131,6 +132,8 @@ internal sealed class DaggerfallInteriorLook : IDisposable
     private bool _extrudeShaderChecked;
     private ContentSha256? _exteriorExtrudeShaderSha;
     private bool _exteriorExtrudeShaderChecked;
+    private ContentSha256? _doorwayShaderSha;
+    private bool _doorwayShaderChecked;
     private bool _activeOnCamera;
     private bool _rendererModified;
     private DaggerfallInteriorLookProfile? _appliedProfile;
@@ -497,6 +500,7 @@ internal sealed class DaggerfallInteriorLook : IDisposable
 
         if (!indoors)
         {
+            if (EnsureDoorwayShaderSha() is { } doorwaySha) appearance.UseDoorwayShader(DoorwayShaderPath, doorwaySha);
             bool exteriorWanted = !overlandOpen && (_exteriorExtrudeMode switch
             {
                 "on" => true,
@@ -598,6 +602,15 @@ internal sealed class DaggerfallInteriorLook : IDisposable
         if (_data.TryReadFile(ExteriorExtrudeShaderPath, out ReadOnlyMemory<byte> bytes))
             _exteriorExtrudeShaderSha = Hash(bytes.Span);
         return _exteriorExtrudeShaderSha;
+    }
+
+    private ContentSha256? EnsureDoorwayShaderSha()
+    {
+        if (_doorwayShaderChecked || _data is null) return _doorwayShaderSha;
+        _doorwayShaderChecked = true;
+        if (_data.TryReadFile(DoorwayShaderPath, out ReadOnlyMemory<byte> bytes))
+            _doorwayShaderSha = Hash(bytes.Span);
+        return _doorwayShaderSha;
     }
 
     private static ContentSha256 Hash(ReadOnlySpan<byte> bytes)

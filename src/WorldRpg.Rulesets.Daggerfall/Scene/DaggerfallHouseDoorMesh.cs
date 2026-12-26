@@ -5,8 +5,11 @@ using Rusty.Engine;
 
 namespace WorldRpg.Rulesets.Daggerfall.Presentation;
 
-/// <summary>The meshes of an open house door, a unit wide and a unit tall so one serves every door's size, facing local +Z out of the house.</summary>
-internal readonly record struct DaggerfallHouseDoorMesh(Vector3[] Positions, Vector3[] Normals, Vector2[] Uvs, uint[] Indices, MeshGroup[] Groups)
+/// <summary>
+/// The meshes of an open house door, facing local +Z out of the house: its leaf a unit wide and a unit tall, so one serves every
+/// door's size, and its entry in metres. Product data is <c>doorway.wgsl</c>'s, and empty but for the entry.
+/// </summary>
+internal readonly record struct DaggerfallHouseDoorMesh(Vector3[] Positions, Vector3[] Normals, Vector2[] Uvs, uint[] Indices, MeshGroup[] Groups, Vector4[] ProductData)
 {
     /// <summary>A leaf about its hinge, the back of its left edge: its face, its back and its four edges, all in the door's texture.</summary>
     internal static DaggerfallHouseDoorMesh Leaf(Vector2 shown, float thickness)
@@ -29,20 +32,28 @@ internal readonly record struct DaggerfallHouseDoorMesh(Vector3[] Positions, Vec
     /// <summary>A leaf's face alone, for the relief raised over it.</summary>
     internal static DaggerfallHouseDoorMesh Face(Vector2 shown, float thickness) => Build([[FrontFace(shown, thickness)]]);
 
-    /// <summary>The entry behind a doorway, seen from outside: its floor, ceiling and side walls, then its back.</summary>
-    internal static DaggerfallHouseDoorMesh Entry(float depth)
+    /// <summary>How deep each veil hangs in the entry, the deepest first so that each blends over those behind it, and the share of what is behind it that it hides.</summary>
+    private static readonly (float Depth, float Hides)[] Veils = [(1.2F, .2F), (.95F, .2F), (.72F, .18F), (.5F, .16F), (.3F, .14F), (.12F, .1F)];
+
+    /// <summary>The entry behind a doorway of a size, seen from outside: its floor, ceiling, side walls and back, then the veils of gloom hung in it.</summary>
+    internal static DaggerfallHouseDoorMesh Entry(Vector2 doorway, float depth)
     {
-        const float h = .5F;
-        Vector2 z = Vector2.Zero;
-        return Build([
+        float w = doorway.X / 2F, h = doorway.Y / 2F;
+        // What doorway.wgsl reads: every face faces out of the house and carries half the doorway's size.
+        Quad Face(Vector3 a, Vector3 b, Vector3 c, Vector3 d) => new(a, b, c, d, Vector3.UnitZ, new(w, h), new(w, h), new(w, h), new(w, h));
+        Quad Across(float z) => Face(new(-w, -h, -z), new(w, -h, -z), new(w, h, -z), new(-w, h, -z));
+        DaggerfallHouseDoorMesh entry = Build([
             [
-                new(new(-h, -h, 0), new(h, -h, 0), new(h, -h, -depth), new(-h, -h, -depth), Vector3.UnitY, z, z, z, z),
-                new(new(-h, h, -depth), new(h, h, -depth), new(h, h, 0), new(-h, h, 0), -Vector3.UnitY, z, z, z, z),
-                new(new(-h, -h, 0), new(-h, -h, -depth), new(-h, h, -depth), new(-h, h, 0), Vector3.UnitX, z, z, z, z),
-                new(new(h, -h, -depth), new(h, -h, 0), new(h, h, 0), new(h, h, -depth), -Vector3.UnitX, z, z, z, z),
+                Face(new(-w, -h, 0), new(w, -h, 0), new(w, -h, -depth), new(-w, -h, -depth)),
+                Face(new(-w, h, -depth), new(w, h, -depth), new(w, h, 0), new(-w, h, 0)),
+                Face(new(-w, -h, 0), new(-w, -h, -depth), new(-w, h, -depth), new(-w, h, 0)),
+                Face(new(w, -h, -depth), new(w, -h, 0), new(w, h, 0), new(w, h, -depth)),
+                Across(depth),
             ],
-            [new(new(-h, -h, -depth), new(h, -h, -depth), new(h, h, -depth), new(-h, h, -depth), Vector3.UnitZ, z, z, z, z)],
+            [.. Veils.Select(veil => Across(veil.Depth))],
         ]);
+        int walls = entry.Positions.Length - (Veils.Length * 4);
+        return entry with { ProductData = [.. entry.Positions.Select((at, index) => new Vector4(at, index < walls ? 0F : Veils[(index - walls) / 4].Hides))] };
     }
 
     private static Quad FrontFace(Vector2 shown, float thickness) => new(new(0, -.5F, thickness), new(1, -.5F, thickness), new(1, .5F, thickness), new(0, .5F, thickness),
@@ -71,7 +82,7 @@ internal readonly record struct DaggerfallHouseDoorMesh(Vector3[] Positions, Vec
             }
             drawn.Add(new MeshGroup((uint)drawn.Count, start, (uint)indices.Count - start));
         }
-        return new([.. positions], [.. normals], [.. uvs], [.. indices], [.. drawn]);
+        return new([.. positions], [.. normals], [.. uvs], [.. indices], [.. drawn], []);
     }
 }
 

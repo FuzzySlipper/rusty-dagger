@@ -11,7 +11,7 @@ namespace WorldRpg.Rulesets.Daggerfall.Presentation;
 /// here. While one is not, that placement alone draws a copy of its mesh with its door slots left out, and in their place
 /// stand its doors' own leaves in the same textures and relief: each swung as far as its runtime door has, inward about
 /// its left edge (every classic door texture has its hinges on the left, seen from outside), the shut ones flat in the wall.
-/// Behind a door that is not shut is a dark entry, faintly lit while the town's windows are.
+/// Behind a door that is not shut is a gloom with no shape in it (<c>doorway.wgsl</c>), warmly lit while the town's windows are.
 /// </summary>
 internal sealed partial class DaggerfallSiteAppearance
 {
@@ -19,9 +19,9 @@ internal sealed partial class DaggerfallSiteAppearance
     // Deep enough for the leaf to stand open inside it.
     private const float DoorEntryDepth = 1.45F;
     private const float DoorSwingRadians = MathF.PI / 2F;
-    private const uint DoorEntrySidesSlot = 0, DoorEntryBackSlot = 1;
-    private const float DoorEntrySidesGlow = .035F, DoorEntryBackGlow = .1F;
-    private static readonly Color DoorEntrySides = Color.FromSrgb(.2F, .16F, .13F), DoorEntryBack = Color.FromSrgb(.09F, .07F, .06F);
+    // The glow's heart, as a share of the town's window light.
+    private const float DoorEntryGlow = .16F;
+    private static readonly Color DoorEntryGloom = Color.FromSrgb(.2F, .16F, .13F);
 
     // What each house's mesh binds, so that a copy without its doors binds the rest alike.
     private readonly Dictionary<Appearance, MeshMaterialBinding[]> meshBindings = [];
@@ -34,8 +34,9 @@ internal sealed partial class DaggerfallSiteAppearance
     private readonly Dictionary<Appearance, Appearance> doorlessMeshes = [];
     private readonly Dictionary<(uint WorldMaterialSlot, Vector2 Shown), (Appearance Leaf, Appearance? Raised)> doorLeaves = [];
     private readonly List<IDisposable> houseDoorResources = [];
-    private Material? doorHidden, doorEntrySides, doorEntryBack;
-    private Appearance? doorEntry;
+    private readonly Dictionary<Vector2, Appearance> doorEntries = [];
+    private RenderResource? doorwayShader;
+    private Material? doorHidden, doorEntryWalls, doorEntryVeils;
 
     /// <summary>One house door and the ordinals its leaf, the leaf's raised relief and its entry are drawn under, given the first time its house opens.</summary>
     private sealed class HouseDoor(DaggerfallRdbDoorDefinition definition, DaggerfallDoorFace face)
@@ -110,8 +111,8 @@ internal sealed partial class DaggerfallSiteAppearance
                         worldAppearance.Visible, worldAppearance.Layer, ShadowCasting.None));
                 if (ajar is null) continue;
                 facts.Add(new AppearanceFact(DaggerfallPresentationObjectIds.LocationVisual(slot, entryOrdinal), false, 0,
-                    Compose(worldAppearance.Transform, new Transform(definition.Position, definition.Rotation, DoorSize(definition))),
-                    DoorEntry(), worldAppearance.Visible, worldAppearance.Layer, ShadowCasting.None));
+                    Compose(worldAppearance.Transform, new Transform(definition.Position, definition.Rotation, Vector3.One)),
+                    DoorEntry(DoorSize(definition)), worldAppearance.Visible, worldAppearance.Layer, ShadowCasting.None));
             }
         }
     }
@@ -149,24 +150,46 @@ internal sealed partial class DaggerfallSiteAppearance
         return (leaf, raised);
     }
 
-    private Appearance DoorEntry()
+    /// <summary>
+    /// Draws the entries with <c>doorway.wgsl</c>, and makes their materials now, so that they are compiled before a door opens.
+    /// </summary>
+    internal void UseDoorwayShader(string path, ContentSha256 sha256)
     {
-        if (doorEntry is not null) return doorEntry;
-        houseDoorResources.Add(doorEntrySides = appearance.CreateMaterial(EntryRequest(DoorEntrySides, DoorEntrySidesGlow)));
-        houseDoorResources.Add(doorEntryBack = appearance.CreateMaterial(EntryRequest(DoorEntryBack, DoorEntryBackGlow)));
-        return doorEntry = DoorMesh(DaggerfallHouseDoorMesh.Entry(DoorEntryDepth), [new(DoorEntrySidesSlot, doorEntrySides), new(DoorEntryBackSlot, doorEntryBack)]);
+        if (disposed || doorEntryWalls is not null || !inputs.Doors.Any(door => door.Face is not null)) return;
+        if (doorwayShader is null) ownedResources.Add(doorwayShader = appearance.OpenShader(content, path, sha256));
+        MakeEntryMaterials();
     }
 
-    /// <summary>An entry's surface: dark by day, and glowing with a share of the town's window light while that is lit.</summary>
-    private MaterialRequest EntryRequest(Color color, float glow) => new MaterialRequest(color, default(RenderResourceReference), 1F,
-        new Color(1F, 1F, 1F, 1F), windowColor, windowLevel * glow, false);
+    private void MakeEntryMaterials()
+    {
+        houseDoorResources.Add(doorEntryWalls = appearance.CreateMaterial(EntryRequest(MaterialAlphaMode.Opaque)));
+        houseDoorResources.Add(doorEntryVeils = appearance.CreateMaterial(EntryRequest(MaterialAlphaMode.Blend)));
+    }
+
+    private Appearance DoorEntry(Vector3 size)
+    {
+        Vector2 doorway = new(size.X, size.Y);
+        if (doorEntries.TryGetValue(doorway, out Appearance? known)) return known;
+        if (doorEntryWalls is null) MakeEntryMaterials();
+        Appearance entry = DoorMesh(DaggerfallHouseDoorMesh.Entry(doorway, DoorEntryDepth), [new(0, doorEntryWalls!), new(1, doorEntryVeils!)]);
+        doorEntries.Add(doorway, entry);
+        return entry;
+    }
+
+    /// <summary>An entry's gloom: dark by day, and glowing with a share of the town's window light while that is lit.</summary>
+    private MaterialRequest EntryRequest(MaterialAlphaMode alpha) => new MaterialRequest(DoorEntryGloom, default(RenderResourceReference), 1F,
+        new Color(1F, 1F, 1F, 1F), windowColor, windowLevel * DoorEntryGlow, false) with
+    {
+        AlphaMode = alpha,
+        Shader = doorwayShader is null ? default : new MaterialShader(new RenderResourceReference(doorwayShader), Vector4.Zero),
+    };
 
     /// <summary>Lights the entries as the windows are lit now.</summary>
     private void ApplyDoorways()
     {
-        if (doorEntrySides is null || doorEntryBack is null) return;
-        appearance.UpdateMaterial(new MaterialUpdateRequest(doorEntrySides, EntryRequest(DoorEntrySides, DoorEntrySidesGlow)));
-        appearance.UpdateMaterial(new MaterialUpdateRequest(doorEntryBack, EntryRequest(DoorEntryBack, DoorEntryBackGlow)));
+        if (doorEntryWalls is null || doorEntryVeils is null) return;
+        appearance.UpdateMaterial(new MaterialUpdateRequest(doorEntryWalls, EntryRequest(MaterialAlphaMode.Opaque)));
+        appearance.UpdateMaterial(new MaterialUpdateRequest(doorEntryVeils, EntryRequest(MaterialAlphaMode.Blend)));
     }
 
     /// <summary>What a left-out slot draws: nothing, its every texel cut out.</summary>
@@ -180,7 +203,7 @@ internal sealed partial class DaggerfallSiteAppearance
 
     private Appearance DoorMesh(DaggerfallHouseDoorMesh data, MeshMaterialBinding[] bindings)
     {
-        MeshResource mesh = appearance.CreateMeshResource(new MeshResourceCreateRequest(data.Positions, data.Normals, data.Uvs, data.Indices, data.Groups, bindings));
+        MeshResource mesh = appearance.CreateMeshResource(new MeshResourceCreateRequest(data.Positions, data.Normals, data.Uvs, data.Indices, data.Groups, bindings) with { ProductData = data.ProductData });
         houseDoorResources.Add(mesh);
         Appearance shown = appearance.CreateMeshAppearance(mesh);
         houseDoorResources.Add(shown);
@@ -197,7 +220,7 @@ internal sealed partial class DaggerfallSiteAppearance
         houseDoors = null;
         doorlessMeshes.Clear();
         doorLeaves.Clear();
-        doorHidden = doorEntrySides = doorEntryBack = null;
-        doorEntry = null;
+        doorEntries.Clear();
+        doorHidden = doorEntryWalls = doorEntryVeils = null;
     }
 }

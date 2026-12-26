@@ -16,7 +16,7 @@ namespace WorldRpg.Rulesets.Daggerfall.Tests;
 /// <summary>
 /// A house's doors seen to open and shut (#12769): shut, the house's own mesh draws them; while one is not, that house alone
 /// draws a copy without its door slots, with a leaf for each of its doors, hung and swung as its runtime door has, and a
-/// dark entry behind the open one.
+/// gloom behind the open one.
 /// </summary>
 public sealed class HouseDoorPresentationTests
 {
@@ -84,7 +84,7 @@ public sealed class HouseDoorPresentationTests
         List<string> releases = log ?? [];
         ContentFake content = MediaContent(releases);
         foreach (string path in new[] { "texture/texture-12-1.png", "texture/texture-74-0.png", "surfaces/texture-74-0.png", "relief/relief.wgsl", "relief/relief-74-0.png",
-                     "shaders/exterior-extrude.wgsl" })
+                     "shaders/exterior-extrude.wgsl", "shaders/doorway.wgsl" })
             content.Add(path, Hash);
         content.Add("mesh/house.rstatmsh", Hash, HouseMesh());
         DaggerfallMeshMaterialBinding[] slots = [new(0, 0), new(1, 1)];
@@ -212,12 +212,35 @@ public sealed class HouseDoorPresentationTests
         Town town = new();
         var (presentation, graphics) = Compose(town, () => false);
         using DaggerfallSiteAppearance owned = presentation;
+        presentation.UseDoorwayShader("shaders/doorway.wgsl", Hash);
+        // Made before any door opens, so that they are compiled by then.
+        int made = graphics.MaterialRequests.Count;
         town.Swing((FrontDoor, 1F));
         Publish(presentation, graphics);
+        Assert.Equal(made + 1, graphics.MaterialRequests.Count);
         Material[] entry = [.. graphics.MeshRequests.Single(mesh => mesh.Groups.Length == 2).Bindings.ToArray().Select(binding => binding.Material)];
+        Assert.Equal([MaterialAlphaMode.Opaque, MaterialAlphaMode.Blend], entry.Select(material => graphics.MaterialRequests[material].AlphaMode));
+        Assert.All(entry, material => Assert.NotEqual(default, graphics.MaterialRequests[material].Shader));
         Assert.All(entry, material => Assert.Equal(0F, graphics.MaterialRequests[material].EmissionIntensity));
 
         presentation.UpdateWindowGlass(new Vector3(1, .7F, .3F), 2F, default);
         Assert.All(entry, material => Assert.InRange(graphics.MaterialUpdates.Last(update => update.Material == material).Replacement.EmissionIntensity, .01F, 1F));
+    }
+
+    [Fact]
+    public void The_entrys_veils_hang_one_before_the_other_behind_the_shut_leaf_and_every_face_carries_what_its_shader_reads()
+    {
+        Vector2 doorway = new(1.25F, 2.25F);
+        DaggerfallHouseDoorMesh entry = DaggerfallHouseDoorMesh.Entry(doorway, 1.45F);
+        Assert.Equal(entry.Positions, entry.ProductData.Select(data => new Vector3(data.X, data.Y, data.Z)));
+        Assert.All(entry.Normals, normal => Assert.Equal(Vector3.UnitZ, normal));
+        Assert.All(entry.Uvs, uv => Assert.Equal(doorway / 2F, uv));
+        MeshGroup walls = entry.Groups[0], veils = entry.Groups[1];
+        Assert.All(entry.Indices[..(int)walls.Count], index => Assert.Equal(0F, entry.ProductData[index].W));
+        Vector4[] hung = [.. entry.Indices[(int)veils.Start..].Select(index => entry.ProductData[index])];
+        Assert.All(hung, veil => Assert.InRange(veil.W, .01F, .5F));
+        // Drawn in the order they blend: the deepest first, all of them inside the entry and behind the leaf.
+        Assert.Equal(hung.Select(veil => veil.Z).Order(), hung.Select(veil => veil.Z));
+        Assert.All(hung, veil => Assert.InRange(veil.Z, -1.44F, -.051F));
     }
 }
