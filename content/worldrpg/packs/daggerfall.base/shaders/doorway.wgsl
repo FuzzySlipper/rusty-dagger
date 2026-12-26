@@ -22,10 +22,12 @@ const GLOW_TALL: f32 = 1.7;
 const GLOW_HAZE: f32 = 0.06;
 // The depth the gloom's unevenness is seen at.
 const UNEVEN_DEPTH: f32 = 0.8;
-// The gloom lies thickest over the floor, up to this many metres, where grass may stand.
-const FLOOR_THICK: f32 = 0.9;
-const FLOOR_FROM: f32 = 0.08;
-const FLOOR_TO: f32 = 0.45;
+// The gloom lies thickest over the floor, where grass may stand: whole up to one height, thinning up to another that rises
+// by so much a metre inside.
+const FLOOR_THICK: f32 = 0.97;
+const FLOOR_FROM: f32 = 0.1;
+const FLOOR_TO: f32 = 0.4;
+const FLOOR_RISE: f32 = 0.35;
 
 fn hash(cell: vec2<f32>) -> f32 {
     var p = fract(cell.xyx * 0.1031);
@@ -64,7 +66,7 @@ fn shade(given: Surface) -> vec4<f32> {
 
     // The gloom: nearly nothing down the middle, a little light left toward the frame.
     let off = length(inside / half_size);
-    let gloom = mix(0.12, 1.0, smoothstep(0.35, 1.7, off)) * mix(0.55, 1.35, patches);
+    let gloom = mix(0.1, 0.8, smoothstep(0.35, 1.9, off)) * mix(0.45, 1.45, patches);
 
     // The glow: how near the ray passes to its heart.
     let squash = vec3<f32>(1.0, 1.0 / GLOW_TALL, 1.0);
@@ -72,13 +74,13 @@ fn shade(given: Surface) -> vec4<f32> {
     let along = normalize(ray * squash);
     let miss = dot(toward, toward) - pow(dot(toward, along), 2.0);
     let edge = 1.0 - smoothstep(vec2<f32>(0.3), vec2<f32>(1.05), abs(entered) / half_size);
-    let glow = GLOW_HAZE + exp(-miss / (2.0 * GLOW_SPREAD * GLOW_SPREAD)) * mix(0.2, 1.0, edge.x * edge.y) * mix(0.6, 1.3, patches);
+    let glow = GLOW_HAZE + exp(-miss / (2.0 * GLOW_SPREAD * GLOW_SPREAD)) * mix(0.2, 1.0, edge.x * edge.y) * mix(0.35, 1.5, patches);
 
     var opacity = 1.0;
     if given.product_data.w > 0.0 {
         let over_floor = here.y + half_size.y;
         let thin = given.product_data.w * mix(0.6, 1.4, uneven(here.xy * 2.3 + here.z * 7.1 - drift));
-        opacity = mix(FLOOR_THICK, thin, smoothstep(FLOOR_FROM, FLOOR_TO, over_floor));
+        opacity = mix(FLOOR_THICK, thin, smoothstep(FLOOR_FROM, FLOOR_TO - here.z * FLOOR_RISE, over_floor));
     }
 
     var lit = given;
@@ -86,6 +88,8 @@ fn shade(given: Surface) -> vec4<f32> {
     let behind_lintel = vec3<f32>(0.0, half_size.y, -UNEVEN_DEPTH) - here;
     lit.world_position = given.world_position + right * behind_lintel.x + vec3<f32>(0.0, behind_lintel.y, 0.0) + out * behind_lintel.z;
     lit.normal = out;
+    // The screen's own occlusion would darken the corners.
+    lit.occlusion = 1.0;
     lit.base = vec4<f32>(given.tint.rgb * gloom, opacity);
     lit.emission = given.emission * glow;
     return standard_shade(lit);

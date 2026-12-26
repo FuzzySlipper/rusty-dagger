@@ -35,6 +35,9 @@ internal readonly record struct DaggerfallHouseDoorMesh(Vector3[] Positions, Vec
     /// <summary>How deep each veil hangs in the entry, the deepest first so that each blends over those behind it, and the share of what is behind it that it hides.</summary>
     private static readonly (float Depth, float Hides)[] Veils = [(1.2F, .2F), (.95F, .2F), (.72F, .18F), (.5F, .16F), (.3F, .14F), (.12F, .1F)];
 
+    /// <summary>The entry's floor rises this far just inside, unseen in the gloom, over the grass that grows under the house.</summary>
+    private const float FloorRise = .15F;
+
     /// <summary>The entry behind a doorway of a size, seen from outside: its floor, ceiling, side walls and back, then the veils of gloom hung in it.</summary>
     internal static DaggerfallHouseDoorMesh Entry(Vector2 doorway, float depth)
     {
@@ -44,7 +47,8 @@ internal readonly record struct DaggerfallHouseDoorMesh(Vector3[] Positions, Vec
         Quad Across(float z) => Face(new(-w, -h, -z), new(w, -h, -z), new(w, h, -z), new(-w, h, -z));
         DaggerfallHouseDoorMesh entry = Build([
             [
-                Face(new(-w, -h, 0), new(w, -h, 0), new(w, -h, -depth), new(-w, -h, -depth)),
+                Face(new(-w, -h, 0), new(w, -h, 0), new(w, -h + FloorRise, -FloorRise * 2F), new(-w, -h + FloorRise, -FloorRise * 2F)),
+                Face(new(-w, -h + FloorRise, -FloorRise * 2F), new(w, -h + FloorRise, -FloorRise * 2F), new(w, -h + FloorRise, -depth), new(-w, -h + FloorRise, -depth)),
                 Face(new(-w, h, -depth), new(w, h, -depth), new(w, h, 0), new(-w, h, 0)),
                 Face(new(-w, -h, 0), new(-w, -h, -depth), new(-w, h, -depth), new(-w, h, 0)),
                 Face(new(w, -h, -depth), new(w, -h, 0), new(w, h, 0), new(w, h, -depth)),
