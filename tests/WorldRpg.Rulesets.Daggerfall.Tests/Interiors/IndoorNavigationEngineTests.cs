@@ -244,17 +244,59 @@ public sealed class IndoorNavigationEngineTests(ITestOutputHelper output)
         });
     }
 
-    /// <summary>A rat that is after the player, at a place, and followed by the decision trace.</summary>
-    private static ActorState Beside(DaggerfallSession session, Vector3 place)
+    /// <summary>
+    /// An orc's next blow is ready as its last one ends. Stopped 25 to 35 degrees off a player who stands still, it struck
+    /// past them for good, as it turned for one step a blow (#12778).
+    /// </summary>
+    [Fact]
+    public void An_orc_that_stopped_aside_of_a_player_who_stands_still_touches_them_with_its_next_blow()
+    {
+        Run((host, run, _) =>
+        {
+            DaggerfallSession session = run.Session;
+            Vector3 player = session.State.PlayerControl.Position!.Value.ToVector();
+            ActorState orc = host.Call(_ => Beside(session, new(player.X - 2.15F, 12.8F, player.Z), "orc"));
+            SortedDictionary<ulong, string> blows = [];
+            Next();
+            List<float> missed = [];
+            foreach (float off in new[] { 25F, 28F, 31F, 34F, -25F, -34F })
+            {
+                // Its last blow has just gone out, and it keeps this heading until that has played out.
+                host.Call(_ => orc.ApplyPose(new ActorPose(orc.Position, ActorHeading.Yaw(player - orc.Position.ToVector()) + float.DegreesToRadians(off))));
+                (string became, int waited) = Next();
+                output.WriteLine($"{off} degrees off, {Vector3.Distance(orc.Position.ToVector() with { Y = 0F }, player with { Y = 0F }):0.00} m away: {became} after {waited} steps.");
+                if (became == "whiffed") missed.Add(off);
+            }
+            Assert.True(missed.Count == 0, $"It struck past the player from {string.Join(", ", missed)} degrees off.");
+
+            (string Became, int Waited) Next()
+            {
+                for (int step = 1; step <= 400; step++)
+                {
+                    host.Call(_ =>
+                    {
+                        HoldOthers(session, orc.DurableId);
+                        run.Step();
+                    });
+                    (ulong at, string became) = Blows(session).LastOrDefault();
+                    if (became is not null && blows.TryAdd(at, became)) return (became, step);
+                }
+                throw new Xunit.Sdk.XunitException("It struck no more.");
+            }
+        });
+    }
+
+    /// <summary>A creature that is after the player, at a place, and followed by the decision trace.</summary>
+    private static ActorState Beside(DaggerfallSession session, Vector3 place, string kind = "rat")
     {
         var health = session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health"));
         health.Maximum.BaseValue = 1_000_000;
         health.SetCurrent(health.Maximum.Value, clamp: true);
-        ActorState rat = session.State.Actors.Get(session.SpawnActor("rat", new ActorPose(WorldPoint.From(place), MathF.PI * 1.25F)));
-        session.EnemyBehavior.MakeHostile(rat.DurableId);
-        session.EnemyBehavior.Provoke(rat.DurableId, session.Calendar.MinuteNumber);
-        session.EnemyBehavior.Trace.Follow(rat.DurableId);
-        return rat;
+        ActorState creature = session.State.Actors.Get(session.SpawnActor(kind, new ActorPose(WorldPoint.From(place), MathF.PI * 1.25F)));
+        session.EnemyBehavior.MakeHostile(creature.DurableId);
+        session.EnemyBehavior.Provoke(creature.DurableId, session.Calendar.MinuteNumber);
+        session.EnemyBehavior.Trace.Follow(creature.DurableId);
+        return creature;
     }
 
     /// <summary>What became of the followed creature's latest blows, by the step each began: one that touched nobody whiffed.</summary>

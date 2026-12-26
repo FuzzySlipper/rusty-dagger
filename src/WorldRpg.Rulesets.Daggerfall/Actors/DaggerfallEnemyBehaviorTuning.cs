@@ -29,6 +29,11 @@ internal sealed record DaggerfallEnemyBehaviorTuning(
     /// <summary>How an attacker turns to its target between two blows, and how far aside it may stand for one to begin (#12778).</summary>
     internal StrikeTurning StrikeTurning { get; init; } = DefaultStrikeTurning;
 
+    /// <summary>How a creature turns to the way it walks (#12845).</summary>
+    internal WalkTurning WalkTurning { get; init; } = DefaultWalkTurning;
+
+    internal static WalkTurning DefaultWalkTurning { get; } = new(float.DegreesToRadians(360f), .15f);
+
     internal static StrikeTurning DefaultStrikeTurning { get; } = new(float.DegreesToRadians(150f), .25f, float.DegreesToRadians(35f));
 
     internal static MeleeCircleTuning DefaultMeleeCircle { get; } = new(4, .1f, .5f, 2f, .75f, 4f);
@@ -39,6 +44,7 @@ internal sealed record DaggerfallEnemyBehaviorTuning(
         Tactics.Validate();
         MeleeCircle.Validate();
         StrikeTurning.Validate();
+        WalkTurning.Validate();
         if (!double.IsFinite(DetectionDistance) || DetectionDistance <= 0d) throw new ArgumentOutOfRangeException(nameof(DetectionDistance));
         if (!float.IsFinite(ChaseSpeedUnitsPerSecond) || ChaseSpeedUnitsPerSecond <= 0f) throw new ArgumentOutOfRangeException(nameof(ChaseSpeedUnitsPerSecond));
         if (!float.IsFinite(SpawnGroundProbeLift) || SpawnGroundProbeLift < 0f) throw new ArgumentOutOfRangeException(nameof(SpawnGroundProbeLift));
@@ -75,6 +81,7 @@ internal sealed record DaggerfallEnemyBehaviorTuning(
             Tactics = DaggerfallEnemyTacticTuning.Read(section.GetProperty("tactics")),
             MeleeCircle = ReadMeleeCircle(section.GetProperty("meleeCircle")),
             StrikeTurning = ReadStrikeTurning(section.GetProperty("strikeTurning")),
+            WalkTurning = ReadWalkTurning(section.GetProperty("walkTurning")),
         }.Validate();
     }
 
@@ -82,6 +89,10 @@ internal sealed record DaggerfallEnemyBehaviorTuning(
         float.DegreesToRadians(turning.GetProperty("degreesPerSecond").GetSingle()),
         turning.GetProperty("easeSeconds").GetSingle(),
         float.DegreesToRadians(turning.GetProperty("mostOffDegrees").GetSingle()));
+
+    private static WalkTurning ReadWalkTurning(JsonElement turning) => new(
+        float.DegreesToRadians(turning.GetProperty("degreesPerSecond").GetSingle()),
+        turning.GetProperty("easeSeconds").GetSingle());
 
     private static MeleeCircleTuning ReadMeleeCircle(JsonElement circle) => new(
         circle.GetProperty("slots").GetInt32(),

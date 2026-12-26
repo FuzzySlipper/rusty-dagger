@@ -271,8 +271,8 @@ public sealed class ActorWanderCoordinator
             policy.NavigationMode,
             deltaSeconds), simulationStep);
 
-        // The step faces the actor the way it went: that is its course, and its facing turns toward it. One with no way that
-        // still gets nearer faces that way at once, and one that only waits keeps its facing.
+        // The step faces the actor the way it went: that is its course, and its facing turns toward it, with a way or without
+        // one. One that only waits keeps its facing.
         ActorPose stepped = actor.Pose;
         bool reached = navigation.Outcome == NavigationPathOutcome.Reached,
             went = stepped.Position.X != before.Position.X || stepped.Position.Z != before.Position.Z;
@@ -280,9 +280,9 @@ public sealed class ActorWanderCoordinator
         bool ended = reached && !went && length > Rounded && Vector3.Distance(navigation.NextWaypoint, before.Position.ToVector()) <= Rounded
             && Vector3.Distance(before.Position.ToVector(), target.ToVector()) > ReachedDistance;
         if (went) course = stepped.HeadingYawRadians;
-        actor.ApplyPose(new ActorPose(stepped.Position, reached
+        actor.ApplyPose(new ActorPose(stepped.Position, reached || went
             ? ActorHeading.Turn(before.HeadingYawRadians, course, policy.TurnRadiansPerSecond * deltaSeconds)
-            : went ? stepped.HeadingYawRadians : before.HeadingYawRadians));
+            : before.HeadingYawRadians));
 
         if (reached && !ended)
         {

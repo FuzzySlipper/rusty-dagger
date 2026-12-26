@@ -108,11 +108,11 @@ public sealed class PursuitMemoryComponent
     /// <summary>What Rusty Worlds' pursuit keeps up to date in its step.</summary>
     internal ref Worlds.PursuitMemory Walked => ref _walked;
 
-    /// <summary>How fast it turns to the target it strikes, in radians a second; it stands still at 0.</summary>
+    /// <summary>How fast it turns, to the target it strikes or the way it walks, in radians a second; it stands still at 0.</summary>
     internal float TurnRate;
 
-    /// <summary>Where its target stood as its last blow began, or stands while it is in none.</summary>
-    internal WorldPoint? StrikesAt;
+    /// <summary>How far aside of where it faced its target stood in its last step, in radians.</summary>
+    internal float Off;
 
     /// <summary>Has the actor do something its pursuit didn't come to, or records what it came to.</summary>
     public PursuitState TransitionTo(PursuitState next)
@@ -163,13 +163,27 @@ public readonly record struct StrikeTurning(float RadiansPerSecond, float EaseSe
     }
 }
 
-/// <summary>Ruleset-selected perception and navigation limits for one pursuit update, and how a striker turns.</summary>
+/// <summary>How one that walks turns to the way it goes. Its steps go where they go; only its heading takes its time.</summary>
+/// <param name="RadiansPerSecond">How fast it turns.</param>
+/// <param name="EaseSeconds">How long it takes to turn that fast, and to stop again.</param>
+public readonly record struct WalkTurning(float RadiansPerSecond, float EaseSeconds)
+{
+    public WalkTurning Validate()
+    {
+        if (!float.IsFinite(RadiansPerSecond) || RadiansPerSecond <= 0f) throw new ArgumentOutOfRangeException(nameof(RadiansPerSecond));
+        if (!float.IsFinite(EaseSeconds) || EaseSeconds <= 0f) throw new ArgumentOutOfRangeException(nameof(EaseSeconds));
+        return this;
+    }
+}
+
+/// <summary>Ruleset-selected perception and navigation limits for one pursuit update, and how a striker and a walker turn.</summary>
 public readonly record struct PursuitTuning(
     double DetectionDistance,
     double MinimumFacingCosine,
     float ChaseSpeedUnitsPerSecond,
     uint NavigationMaximumVisited,
-    StrikeTurning StrikeTurning)
+    StrikeTurning StrikeTurning,
+    WalkTurning WalkTurning)
 {
     public PursuitTuning Validate()
     {
@@ -178,6 +192,7 @@ public readonly record struct PursuitTuning(
         if (!float.IsFinite(ChaseSpeedUnitsPerSecond) || ChaseSpeedUnitsPerSecond <= 0f) throw new ArgumentOutOfRangeException(nameof(ChaseSpeedUnitsPerSecond));
         if (NavigationMaximumVisited == 0) throw new ArgumentOutOfRangeException(nameof(NavigationMaximumVisited));
         StrikeTurning.Validate();
+        WalkTurning.Validate();
         return this;
     }
 }
@@ -340,17 +355,19 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
             Worlds.PursuitState.Blocked => PursuitState.Blocked,
             _ => PursuitState.Idle,
         };
-        (float facing, Vector3 stood) = (actor.HeadingYawRadians, actor.Position.ToVector());
+        (float facing, float turning, float wasOff) = (actor.HeadingYawRadians, MathF.Abs(memory.TurnRate), memory.Off);
         ActorStep? navigation = Walk(actor, memory, target, tuning, policy, observed, desired, came.Walk, deltaSeconds);
-        // Whoever strikes, circles, backs off or waits faces its target. Everyone else looks where they walk, and has no blow
-        // under way: it is broken off below.
-        if (came.StrikeDue || desired is PursuitState.Strafe or PursuitState.Retreat or PursuitState.Wait)
-        {
-            float turned = Turned(facing);
-            if (actor.HeadingYawRadians != turned) actor.ApplyPose(new(actor.Position, turned));
-        }
-        else memory.TurnRate = 0f;
-        bool aimed = Off(actor.HeadingYawRadians) <= tuning.StrikeTurning.MostOffRadians;
+        // Whoever strikes, circles, backs off or waits faces its target. Everyone else turns to the way their step went, and
+        // has no blow under way: it is broken off below.
+        float turned = came.StrikeDue || desired is PursuitState.Strafe or PursuitState.Retreat or PursuitState.Wait
+            ? Turned(facing)
+            : ActorHeading.Ease(facing, actor.HeadingYawRadians, ref memory.TurnRate, tuning.WalkTurning.RadiansPerSecond, tuning.WalkTurning.EaseSeconds, deltaSeconds);
+        if (actor.HeadingYawRadians != turned) actor.ApplyPose(new(actor.Position, turned));
+        // One still turning to its target finishes that first, or a creature that strikes without a pause would never get round
+        // to it. One whose target runs round it, so that it turns no faster and gains nothing, strikes as it stands.
+        float off = memory.Off = Off(actor.HeadingYawRadians);
+        bool turns = off > Faced && (MathF.Abs(memory.TurnRate) > turning + Steady || off < wasOff - Steady);
+        bool aimed = off <= tuning.StrikeTurning.MostOffRadians && !turns;
 
         PursuitState previous = memory.TransitionTo(desired);
         if (!came.StrikeDue)
@@ -359,19 +376,11 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
             _attacks.TryBeginEnemyAttack(actor.DurableId, target.DurableId, generation, simulationStep, deltaSeconds, facts);
         return new PursuitEvidence(previous, desired, visibility, navigation) { AttackEligible = came.StrikeDue, Aimed = aimed, MeleeTurn = came.Turn };
 
-        // A blow goes to where the target stood as it began, so one whose target steps aside in it misses. An actor that
-        // walks in its blow makes up for its own steps alone, or it would miss one who stands still. Between two blows it
-        // turns to its target.
+        // A blow goes the way its striker faced as it began, however either of them moves, so one who steps aside in it is
+        // missed. Between two blows it turns to its target.
         float Turned(float from)
         {
-            if (Striking(actor, generation, simulationStep))
-            {
-                memory.TurnRate = 0f;
-                return memory.StrikesAt is { } place && Way(stood, place) is float was && Way(actor.Position.ToVector(), place) is float now
-                    ? from + ActorHeading.Between(was, now) : from;
-            }
-            memory.StrikesAt = target.Position;
-            if (Way(actor.Position.ToVector(), target.Position) is float to)
+            if (!Striking(actor, generation, simulationStep) && Way(actor.Position.ToVector(), target.Position) is float to)
                 return ActorHeading.Ease(from, to, ref memory.TurnRate, tuning.StrikeTurning.RadiansPerSecond, tuning.StrikeTurning.EaseSeconds, deltaSeconds);
             memory.TurnRate = 0f;
             return from;
@@ -414,6 +423,12 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
             return _spatial.CastRay(middle, way / far, far, _occluders()).Present;
         }
     }
+
+    /// <summary>How far aside a target may stand for its attacker to have it before it, in radians: about 5 degrees.</summary>
+    private const float Faced = .09f;
+
+    /// <summary>A turn that gains less than this in a step, in radians or radians a second, gains nothing.</summary>
+    private const float Steady = .0005f;
 
     /// <summary>A body that reaches no further than this before its middle has no wall between the two worth looking for, in metres.</summary>
     private const float LeastFront = .1f;

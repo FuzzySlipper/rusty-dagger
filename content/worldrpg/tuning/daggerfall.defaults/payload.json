@@ -725,6 +725,10 @@
       "easeSeconds": 0.25,
       "mostOffDegrees": 35.0
     },
+    "walkTurning": {
+      "degreesPerSecond": 360.0,
+      "easeSeconds": 0.15
+    },
     "maneuvers": {
       "retreatDistance": 2.5,
       "strafeDistance": 1.5,

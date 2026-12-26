@@ -109,7 +109,7 @@ internal sealed class DaggerfallEnemyBehaviorModule
         double detectionDistance = Math.Max(admitted.DetectionDistance, DaggerfallPerceptionQueryDefaults.SightRadius);
         double minimumFacingCosine = DaggerfallPerceptionQueryDefaults.MinimumFacingCosine;
         _pursuitTuning = new PursuitTuning(detectionDistance, minimumFacingCosine, admitted.ChaseSpeedUnitsPerSecond, admitted.NavigationMaximumVisited,
-            admitted.StrikeTurning).Validate();
+            admitted.StrikeTurning, admitted.WalkTurning).Validate();
         _perceptionOptions = new PursuitPerceptionOptions(DaggerfallPerceptionPaging.FirstPairCursor, DaggerfallPerceptionPaging.CompleteQueryPageSize).Validate();
         // Melee attackers take turns in their target's circle; a slot stands where the grid lets a body strike from.
         MeleeCircle = new Worlds.MeleeCircle(admitted.MeleeCircle, (target, place, radius) =>

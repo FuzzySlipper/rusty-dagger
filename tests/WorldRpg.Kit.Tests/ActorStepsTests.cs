@@ -267,6 +267,29 @@ public sealed class ActorStepsTests
         }, floor: 8f);
     }
 
+    /// <summary>With no way to its waypoint one still goes as near as it can. It turned there in a single step (#12845).</summary>
+    [Fact]
+    public void One_that_wanders_nearer_with_no_way_turns_no_faster_than_it_may()
+    {
+        Run((steps, actor, _) =>
+        {
+            actor.ApplyPose(new ActorPose(actor.Position, 0f));
+            ActorWanderCoordinator wander = new(steps);
+            WanderMemoryComponent memory = new();
+            memory.Stage([new WorldPoint(6f, 0f, -1f)]);
+            WanderPolicy policy = new(2f, 2.5f, .1f, 4096, MaximumFailures: 1000, TurnRadiansPerSecond: MathF.PI);
+            int nearer = 0;
+            for (ulong at = 1; at < 300; at++)
+            {
+                ActorPose before = actor.Pose;
+                WanderEvidence came = wander.Update(actor, memory, policy, at, 1f / 60f);
+                if (came.Navigation is { Outcome: not NavigationPathOutcome.Reached } && actor.Position != before.Position) nearer++;
+                Assert.InRange(MathF.Abs(ActorHeading.Between(before.HeadingYawRadians, actor.HeadingYawRadians)), 0f, MathF.PI / 60f * 1.001f);
+            }
+            Assert.True(nearer > 30, $"It took {nearer} steps with no way: this proves nothing.");
+        }, closed: true);
+    }
+
     [Fact]
     public void One_that_eases_off_in_steps_too_short_to_show_keeps_its_waypoint()
     {
