@@ -106,7 +106,7 @@ public sealed class PlaytestInspectionTests
         spatial.NavigationGrids = [new(composed, NavigationProjectionKind.HostWalkableCells, true, 100, 1, 1, .5, .3f, 1.8f, -100, 100, -100, 100)];
         PlanarNavCell[] path = [new(0, 20, 0), new(1, 20, 0), new(2, 20, 0), new(2, 20, 1)];
         spatial.NavigationResult = request => new(path, path.Select(_ => new NavigationPathEdge(NavigationEdgeKind.Walk)).ToArray(),
-            NavigationPathOutcome.Reached, new Vector3(.75f, 10, .25f), path[1], NavigationEdgeKind.Walk, 0, 1, 9, 1, 1, false, default, default);
+            NavigationPathOutcome.Reached, new Vector3(.75f, 10, .25f), path[1], NavigationEdgeKind.Walk, 0, 1, 9, 1, 1, false, default, default, default);
         using JsonDocument route = JsonDocument.Parse(navigation.ReadRoute(1.25, 10, .75).Message);
         NavigationStepRequest asked = spatial.NavigationRequests[^1];
         Assert.Equal(new Vector3(1.25f, 10, .75f), asked.Target);

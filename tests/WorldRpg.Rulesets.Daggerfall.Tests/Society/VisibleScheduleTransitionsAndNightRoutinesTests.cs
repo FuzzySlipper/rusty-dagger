@@ -554,7 +554,7 @@ public sealed class VisibleScheduleTransitionsAndNightRoutinesTests
             Vector3 next = dist > 1e-4f ? request.From + ((delta / dist) * step) : request.Target;
             PlanarNavCell[] navPath = [new(0, 0, 0), new(1, 0, 0)];
             return new(navPath, navPath.Select(_ => new NavigationPathEdge(NavigationEdgeKind.Walk)).ToArray(),
-                NavigationPathOutcome.Reached, next, navPath[1], NavigationEdgeKind.Walk, step, 1, 2, 1, 1, false, default, default);
+                NavigationPathOutcome.Reached, next, navPath[1], NavigationEdgeKind.Walk, step, 1, 2, 1, 1, false, default, default, default);
         };
         BodiesGo(spatial, () => true);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
@@ -647,7 +647,7 @@ public sealed class VisibleScheduleTransitionsAndNightRoutinesTests
             PlanarNavCell[] navPath = [new(0, 0, 0), new(1, 0, 0)];
             if (blockNavigation)
             {
-                return new(navPath, ReadOnlyMemory<NavigationPathEdge>.Empty, NavigationPathOutcome.NoPath, request.From, navPath[0], NavigationEdgeKind.Walk, 0f, 1, 1, 0, 0, false, default, default);
+                return new(navPath, ReadOnlyMemory<NavigationPathEdge>.Empty, NavigationPathOutcome.NoPath, request.From, navPath[0], NavigationEdgeKind.Walk, 0f, 1, 1, 0, 0, false, default, default, default);
             }
             // No house stands here to go round, but a way to the front of a door comes round to it from the side, never through its shut leaf from behind.
             Vector3 target = request.Target;
@@ -659,7 +659,7 @@ public sealed class VisibleScheduleTransitionsAndNightRoutinesTests
             float step = MathF.Min(dist, request.MaxStepUnits);
             Vector3 next = dist > 1e-4f ? request.From + ((delta / dist) * step) : target;
             return new(navPath, navPath.Select(_ => new NavigationPathEdge(NavigationEdgeKind.Walk)).ToArray(),
-                NavigationPathOutcome.Reached, next, navPath[1], NavigationEdgeKind.Walk, step, 1, 2, 1, 1, false, default, default);
+                NavigationPathOutcome.Reached, next, navPath[1], NavigationEdgeKind.Walk, step, 1, 2, 1, 1, false, default, default, default);
         };
         BodiesGo(spatial, () => !blockNavigation);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));

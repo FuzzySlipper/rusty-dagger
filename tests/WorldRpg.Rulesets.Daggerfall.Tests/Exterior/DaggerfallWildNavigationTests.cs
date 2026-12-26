@@ -376,23 +376,23 @@ public sealed class DaggerfallWildNavigationTests
                 wild.Update(new WorldPoint(0, 0, 0), outdoors: true, 1d / 60, Composition);
             });
             Installed(host, () => wild!, new WorldPoint(0, 0, 0));
-            Assert.True(Aside() > 1F);
+            Assert.InRange(Aside(), 1.1F + .3F, 3F);
             doors.Open();
             host.Call(_ => wild!.Update(new WorldPoint(0, 0, 0), outdoors: true, 1d / 60, Composition));
-            Assert.True(Aside() < 1F);
+            Assert.InRange(Aside(), 0F, 1.1F - .3F);
         }
         finally
         {
             host.Call(_ => movement?.Dispose());
         }
 
-        // How far aside the way straight across the door goes, in metres.
+        // How far from the middle of the door, 1.1 m to each side of it, the way across its line goes, in metres.
         float Aside() => host.Call(engine =>
         {
             NavigationStepResult route = engine.Spatial.EvaluateNavigationStep(new NavigationStepRequest(movement!.Session,
                 new Vector3(.5F, 0, 3.5F), new Vector3(.5F, 0, -3.5F), 1F, 4096, DaggerfallWildNavigation.GridId));
             Assert.Equal(NavigationPathOutcome.Reached, route.Outcome);
-            return route.Path.ToArray().Max(cell => MathF.Abs(((cell.X + .5F) * Tuning.CellSize) - .5F));
+            return route.Path.ToArray().Max(cell => MathF.Abs((cell.X + .5F) * Tuning.CellSize));
         });
     }
 
@@ -453,11 +453,11 @@ public sealed class DaggerfallWildNavigationTests
 
     /// <summary>
     /// An open doorway with a low sill under an ordinary lintel, as a house in Gothway Garden has: the Engine's grid leads
-    /// nobody over the sill (rusty-engine #12770). Someone right behind it who is told to go straight comes out, and walks on
-    /// by the grid from there.
+    /// over the sill (rusty-engine #12770), so someone right behind it comes out by it. One told to go straight comes out too,
+    /// and walks on by the grid from there.
     /// </summary>
     [Fact]
-    public void Someone_behind_a_doorway_with_a_sill_comes_out_straight_on_at_their_own_pace_and_walks_on_by_the_grid()
+    public void Someone_behind_a_doorway_with_a_sill_comes_out_by_the_grid_or_straight_on_at_their_own_pace()
     {
         using EngineTestHost host = EngineTestHost.Create(new EngineTestHostOptions());
         SpatialMovementSystem? movement = null;
@@ -483,7 +483,7 @@ public sealed class DaggerfallWildNavigationTests
             Installed(host, () => wild!, new WorldPoint(0, 0, 0));
             host.Call(engine =>
             {
-                Assert.False(wild!.WayTo(behind, street).Open);
+                Assert.True(wild!.WayTo(behind, street).Open);
                 ActorSteps steps = Steps(engine, movement!, actors, () => [DaggerfallWildNavigation.GridId], _ => Assert.Fail("Nobody asks for a grid on the way straight out."));
                 ActorWanderCoordinator wander = new(steps);
                 ActorState person = actors.CreateActor(7, new EntityTypeId("civilian"), TestSessions.HealthyMechanics(), new ActorPose(behind, 0F), "health");
@@ -495,7 +495,7 @@ public sealed class DaggerfallWildNavigationTests
                 }
                 memory.Stage([street]);
                 Walk(6F);
-                Assert.True(person.Position.Z > 0F, $"By the grid they came out, to {person.Position}: this proves nothing now, and nobody needs to be sent straight any more.");
+                Assert.True(person.Position.HorizontalDistanceTo(street) < DaggerfallSourcePopulation.EmergeArrivalMeters, $"By the grid they came to {person.Position}.");
 
                 person.ApplyPose(new ActorPose(behind, 0F));
                 memory.Stage([street], straight: true);

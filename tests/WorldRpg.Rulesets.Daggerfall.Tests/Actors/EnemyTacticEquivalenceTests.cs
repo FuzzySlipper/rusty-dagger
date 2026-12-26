@@ -131,7 +131,7 @@ public sealed class EnemyTacticEquivalenceTests
         // Every route is found, so a maneuver never turns into Blocked.
         PlanarNavCell[] path = [new(0, 0, 0), new(1, 0, 0)];
         spatial.NavigationResult = request => new(path, path.Select(_ => new NavigationPathEdge(NavigationEdgeKind.Walk)).ToArray(),
-            NavigationPathOutcome.Reached, request.From, path[1], NavigationEdgeKind.Walk, 0, 1, 2, 1, 1, false, default, default);
+            NavigationPathOutcome.Reached, request.From, path[1], NavigationEdgeKind.Walk, 0, 1, 2, 1, 1, false, default, default, default);
         ulong first = step;
         // The Engine's sight: in range and inside the observer's cone, unless the pillar stands between them.
         perception.Responder = request => Receipt([.. request.Observers.ToArray().SelectMany(observer => request.Targets.ToArray().Select(target =>

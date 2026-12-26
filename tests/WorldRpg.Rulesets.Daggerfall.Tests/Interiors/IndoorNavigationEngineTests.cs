@@ -15,7 +15,7 @@ namespace WorldRpg.Rulesets.Daggerfall.Tests;
 /// <summary>
 /// The indoor grid over the real Engine in Privateer's Hold, by the archer's room and the rats' room east of it, which a
 /// door parts (#11460). The hold's composed grid links floors under its thin walls, so the rats walked through them; the
-/// indoor grid is derived from collision, refuses a shut door's cells, and carries no sound through one, so a rat beyond
+/// indoor grid is derived from collision, leads nobody through a shut door, and carries no sound through one, so a rat beyond
 /// it neither senses the player nor walks through.
 /// </summary>
 [Collection(RealEnginePerformance.Name)]
@@ -64,11 +64,11 @@ public sealed class IndoorNavigationEngineTests(ITestOutputHelper output)
                 host.Call(_ => run.Step());
             Assert.True(session.IndoorNavigation.Installed is not null && !session.IndoorNavigation.Pending, "The indoor grid was not derived again.");
             Assert.Equal(DaggerfallDoorMotion.Open, Door(session).Motion);
-            int othersShut = session.IndoorNavigation.RefusedCells;
+            int othersShut = session.IndoorNavigation.DoorsShut;
             Assert.Equal(NavigationPathOutcome.Reached, host.Call(_ => Step(spatial, session, West, East)).Outcome);
 
             Close(host, run);
-            Assert.True(session.IndoorNavigation.RefusedCells > othersShut, "Shutting the door refused none of its cells.");
+            Assert.Equal(othersShut + 1, session.IndoorNavigation.DoorsShut);
             Assert.Equal(NavigationPathOutcome.NoPath, host.Call(_ => Step(spatial, session, West, East)).Outcome);
             Assert.False(host.Call(_ => session.IndoorNavigation.SoundReaches(West, East, 25.6)));
         });
@@ -143,11 +143,11 @@ public sealed class IndoorNavigationEngineTests(ITestOutputHelper output)
         {
             Assert.True(host.Call(_ => run.Session.Sites.TryRelocatePlayer(hold,
                 new DaggerfallSiteAnchor("west of the rats' door", new WorldPoint(23.5F, 12.8F, -9.6F), MathF.PI / 2F, 0F))));
-            for (int step = 0; step < 600 && (run.Session.IndoorNavigation.Installed is null || run.Session.IndoorNavigation.RefusedCells == 0); step++)
+            for (int step = 0; step < 600 && (run.Session.IndoorNavigation.Installed is null || run.Session.IndoorNavigation.DoorsShut == 0); step++)
                 host.Call(_ => run.Step());
             Assert.NotNull(run.Session.IndoorNavigation.Installed);
             Assert.Equal(DaggerfallDoorMotion.Closed, Door(run.Session).Motion);
-            output.WriteLine($"Indoor grid: {run.Session.IndoorNavigation.Installed}; {run.Session.IndoorNavigation.RefusedCells} cells shut.");
+            output.WriteLine($"Indoor grid: {run.Session.IndoorNavigation.Installed}; {run.Session.IndoorNavigation.DoorsShut} doors shut.");
             act(host, run, spatial);
         }
         finally

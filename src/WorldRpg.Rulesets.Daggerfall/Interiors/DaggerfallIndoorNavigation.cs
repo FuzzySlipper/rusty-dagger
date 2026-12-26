@@ -11,9 +11,9 @@ namespace WorldRpg.Rulesets.Daggerfall.World;
 /// building, tried before the site's composed grid (<see cref="Grids"/>). The composed grid is baked block by block from
 /// floors alone, so two rooms whose floors meet under a thin wall are neighbouring cells, and a walker posed along that
 /// link passes through the wall; the Engine checks each link of a derived grid with the walker's body. The composed grid
-/// still carries a walker outside the box. Shut doors are not collision the Engine derives from: while one stands shut its
-/// cells are blocked (<see cref="ShutDoors"/>), so no walker's route passes it and no sound reaches
-/// through it (<see cref="SoundReaches"/>). The grid is derived again once the player has gone far enough from the box's
+/// still carries a walker outside the box. Shut doors are not collision the Engine derives from: while one stands shut
+/// the Engine closes on the grid what a wall of its shape would (<see cref="ShutDoors"/>), so no walker's route passes it and no
+/// sound reaches through it (<see cref="SoundReaches"/>). The grid is derived again once the player has gone far enough from the box's
 /// middle, or after a while once collision has changed since, and cleared outdoors.
 /// </summary>
 internal sealed class DaggerfallIndoorNavigation(ISpatialService spatial, SpatialMovementSystem movement, DaggerfallDerivedNavigationTuning tuning,
@@ -43,8 +43,8 @@ internal sealed class DaggerfallIndoorNavigation(ISpatialService spatial, Spatia
     /// <inheritdoc cref="DaggerfallDerivedGrid.Centre"/>
     internal Vector3? Centre => _derived.Centre;
 
-    /// <summary>How many cells the shut doors block now.</summary>
-    internal int RefusedCells => _derived.Grid.Blocked;
+    /// <summary>How many doors stand shut on the grid now.</summary>
+    internal int DoorsShut => _derived.Grid.Solids;
 
     internal DaggerfallDerivedNavigationTuning Tuning => tuning;
 
@@ -62,8 +62,8 @@ internal sealed class DaggerfallIndoorNavigation(ISpatialService spatial, Spatia
     }
 
     /// <summary>
-    /// One admitted update: outdoors the grid is cleared; indoors a finished derivation is taken up, the shut doors' cells
-    /// are blocked again if a door has opened or shut, and another derivation is asked for once the player has gone
+    /// One admitted update: outdoors the grid is cleared; indoors a finished derivation is taken up, the shut doors
+    /// are handed in again if one has opened or shut, and another derivation is asked for once the player has gone
     /// <see cref="DaggerfallDerivedNavigationTuning.MoveDistance"/> from the box's middle, or once
     /// <see cref="DaggerfallDerivedNavigationTuning.RefreshSeconds"/> have passed and collision has changed since.
     /// </summary>

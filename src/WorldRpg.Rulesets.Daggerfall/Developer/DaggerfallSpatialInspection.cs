@@ -145,7 +145,7 @@ internal sealed class DaggerfallSpatialInspection(IEngineContext engine, Spatial
         w.WriteBoolean("pending", indoor.Pending);
         w.WriteNumber("derivations", indoor.Derivations);
         w.WriteNumber("radius", indoor.Tuning.Radius);
-        w.WriteNumber("refusedCells", indoor.RefusedCells);
+        w.WriteNumber("doorsShut", indoor.DoorsShut);
         Installed(w, indoor.Installed);
         w.WriteEndObject();
         w.WriteEndObject();

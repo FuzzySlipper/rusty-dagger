@@ -78,7 +78,7 @@ public sealed class DungeonRetainersTests
                 default,
                 default,
                 dist,
-                1, 1, 1, 1, false, default, default);
+                1, 1, 1, 1, false, default, default, default);
         };
 
         internal DungeonRetainersFixture()
@@ -361,7 +361,7 @@ public sealed class DungeonRetainersTests
             ReadOnlyMemory<NavigationPathEdge>.Empty,
             NavigationPathOutcome.NoPath,
             request.From,
-            default, default, 0f, 1, 1, 1, 1, false, default, default);
+            default, default, 0f, 1, 1, 1, 1, false, default, default, default);
         session.Update(new ProductUpdate(OuterUpdate(++step), []));
         DaggerfallDoorView doorAfter = session.Sites.Projection.Doors.All.First(d => d.Id == closedDoor.Id);
         Assert.True(doorAfter.Motion is DaggerfallDoorMotion.Opening or DaggerfallDoorMotion.Open,
@@ -405,7 +405,7 @@ public sealed class DungeonRetainersTests
             ReadOnlyMemory<NavigationPathEdge>.Empty,
             NavigationPathOutcome.NoPath,
             request.From,
-            default, default, 0f, 1, 1, 1, 1, false, default, default);
+            default, default, 0f, 1, 1, 1, 1, false, default, default, default);
         fixture.Spatial.FloorHit = request => request.Direction.Y < -0.5f
             ? new SpatialHit
             {
@@ -491,7 +491,7 @@ public sealed class DungeonRetainersTests
             ReadOnlyMemory<NavigationPathEdge>.Empty,
             NavigationPathOutcome.Reached,
             request.From,
-            default, default, 0f, 1, 1, 1, 1, false, default, default);
+            default, default, 0f, 1, 1, 1, 1, false, default, default, default);
         session.EnemyBehavior.Overrides.SetTarget(killerId, knight.DurableId);
         Track knightHp = liveKnight.Stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Health.Value));
         knightHp.SetCurrent(1d, clamp: true);
@@ -565,7 +565,7 @@ public sealed class DungeonRetainersTests
             ReadOnlyMemory<NavigationPathEdge>.Empty,
             NavigationPathOutcome.NoPath,
             request.From,
-            default, default, 0f, 1, 1, 1, 1, false, default, default);
+            default, default, 0f, 1, 1, 1, 1, false, default, default, default);
         ulong step = 4;
         for (int i = 0; i < 12; i++)
             session.Update(new ProductUpdate(OuterUpdate(++step), []));
