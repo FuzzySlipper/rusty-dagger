@@ -161,13 +161,13 @@ public sealed class IndoorNavigationEngineTests(ITestOutputHelper output)
                     ActorState actor = session.State.Actors.Get(rat);
                     bool moved = actor.Position != before[rat];
                     before[rat] = actor.Position;
-                    if (session.EnemyBehavior.LastEvidence[rat] is not { Navigation: { } went, State: var state }
+                    if (session.EnemyBehavior.LastEvidence[rat] is not { Navigation: not null, State: var state }
                         || DaggerfallEnemyBehaviorModule.RestFor(state) != ActorActivityKind.Move)
                     {
                         stood[rat] = 0;
                         continue;
                     }
-                    stood[rat] = went.Stands ? stood[rat] + 1 : 0;
+                    stood[rat] = moved ? 0 : stood[rat] + 1;
                     longest = Math.Max(longest, stood[rat]);
                     // No strike or flinch belongs to generation 0, so this is the rest beneath them.
                     ActorActivityKind drawn = actor.Activity.At(0, 0).Kind;

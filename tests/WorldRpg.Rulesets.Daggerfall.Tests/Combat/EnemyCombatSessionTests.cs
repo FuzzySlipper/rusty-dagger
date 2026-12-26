@@ -389,16 +389,17 @@ public sealed class EnemyCombatSessionTests
         Assert.Equal(ActorActivityKind.Strike, bat.Activity.At(1, struckAt).Kind);
     }
 
-    /// <summary>Den #11228: an enemy rests moving while pursuit walks it somewhere and idle while it stands; death is its own line.</summary>
+    /// <summary>Den #11228: an enemy that stops rests moving for a moment yet while its state has it go somewhere, and idle at once in any other; death is its own line.</summary>
     [Theory]
     [InlineData("Chase", ActorActivityKind.Move)]
     [InlineData("Search", ActorActivityKind.Move)]
     [InlineData("Retreat", ActorActivityKind.Move)]
     [InlineData("Strafe", ActorActivityKind.Move)]
     [InlineData("Flee", ActorActivityKind.Move)]
+    [InlineData("Blocked", ActorActivityKind.Move)]
+    [InlineData("Wait", ActorActivityKind.Move)]
     [InlineData("Idle", ActorActivityKind.Idle)]
     [InlineData("Attack", ActorActivityKind.Idle)]
-    [InlineData("Blocked", ActorActivityKind.Idle)]
     [InlineData("TargetLost", ActorActivityKind.Idle)]
     [InlineData("Unloaded", ActorActivityKind.Idle)]
     [InlineData("Dead", null)]

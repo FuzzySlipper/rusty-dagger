@@ -1,13 +1,16 @@
 using System.Numerics;
 using Rusty.Engine;
+using Rusty.Engine.Mechanics;
 using Rusty.Engine.Testing;
 using WorldRpg.Kit;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Ai;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Rulesets.Daggerfall.Content;
+using WorldRpg.Rulesets.Daggerfall.Modules.Behavior;
 using WorldRpg.Rulesets.Daggerfall.World;
 using Xunit;
+using Xunit.Abstractions;
 using static WorldRpg.Rulesets.Daggerfall.Tests.TestSessions;
 
 namespace WorldRpg.Rulesets.Daggerfall.Tests;
@@ -17,14 +20,14 @@ namespace WorldRpg.Rulesets.Daggerfall.Tests;
 /// them, and nobody could follow: the town's own grid ended at each gatehouse (#12895).
 /// </summary>
 [Collection(RealEnginePerformance.Name)]
-public sealed class CityGateWaysEngineTests
+public sealed class CityGateWaysEngineTests(ITestOutputHelper output)
 {
     private static readonly SharedFixture<AssembledWorld> Shared = new(() => new AssembledWorld());
 
     [Fact]
     public void Someone_follows_out_by_the_west_gate_while_it_is_open_and_nobody_gets_through_once_it_is_shut()
     {
-        using Town town = new();
+        using Town town = new(output);
         Assert.Equal(4, town.Gates.Count);
         DaggerfallCityGateDefinition west = town.Gates.MinBy(gate => gate.Pose.Translation.X)!;
         town.StandAt(west, outward: 9F);
@@ -51,7 +54,7 @@ public sealed class CityGateWaysEngineTests
     [InlineData(-3.6F)]
     public void Someone_a_gate_shuts_on_walks_on_out_of_it(float outward)
     {
-        using Town town = new();
+        using Town town = new(output);
         DaggerfallCityGateDefinition west = town.Gates.MinBy(gate => gate.Pose.Translation.X)!;
         town.StandAt(west, outward: 9F);
         long caught = town.Spawn("orc", west, outward);
@@ -68,7 +71,7 @@ public sealed class CityGateWaysEngineTests
     [InlineData(-3.4F)]
     public void The_player_a_gate_shuts_on_can_walk_out_of_it(float outward)
     {
-        using Town town = new();
+        using Town town = new(output);
         DaggerfallCityGateDefinition west = town.Gates.MinBy(gate => gate.Pose.Translation.X)!;
         town.StandAt(west, outward);
         town.ToHour(23, steps: 1);
@@ -76,11 +79,41 @@ public sealed class CityGateWaysEngineTests
         Assert.True(inside < -7F || outside > 7F, $"From {outward} m the player got to {inside} m, then to {outside} m.");
     }
 
+    /// <summary>
+    /// An orc that can't get to the player walks as near as it can and stands there. It glided there in its standing pose,
+    /// as its state said that its way was blocked (#12901).
+    /// </summary>
+    [Fact]
+    public void An_orc_is_drawn_walking_while_it_walks_and_standing_once_it_stands_wherever_it_cannot_go()
+    {
+        using Town town = new(output);
+        DaggerfallCityGateDefinition west = town.Gates.MinBy(gate => gate.Pose.Translation.X)!;
+        town.StandAt(west, outward: 0F);
+
+        // Up on the gatehouse the player is in sight, and nothing leads there.
+        float up = town.StandOn(west);
+        Assert.True(up > 4F, $"The player stands {up} m up, which is no gatehouse roof.");
+        long orc = town.Spawn("orc", west, outward: -14F);
+        town.Provoke(orc);
+        IReadOnlyCollection<EnemyBehaviorState> states = town.Drawn(orc, seconds: 8, "gatehouse", out float walked, out float stood);
+        Assert.Contains(EnemyBehaviorState.Blocked, states);
+        Assert.True(walked > .5F && stood > 3F, $"Below the gatehouse it walked for {walked} s and stood for {stood} s: this proves nothing.");
+
+        // They slip out by the gate as it shuts, and it looks for them until it gives up.
+        town.StandAt(west, outward: -12F, steps: 60);
+        town.ToHour(23, steps: 0);
+        town.StandAt(west, outward: 9F, steps: 0);
+        states = town.Drawn(orc, seconds: 8, "shut gate", out walked, out stood);
+        Assert.Contains(EnemyBehaviorState.Search, states);
+        Assert.Contains(EnemyBehaviorState.Idle, states);
+        Assert.True(walked > .3F && stood > 3F, $"At the shut gate it walked for {walked} s and stood for {stood} s: this proves nothing.");
+    }
+
     /// <summary>Townspeople stroll a few steps at a time in any direction. An open gate is no reason to leave the town.</summary>
     [Fact]
     public void Nobody_strolls_through_an_open_gate()
     {
-        using Town town = new();
+        using Town town = new(output);
         DaggerfallCityGateDefinition west = town.Gates.MinBy(gate => gate.Pose.Translation.X)!;
         // Most people are about in the middle of the town.
         town.StandAt(west, outward: -90F);
@@ -107,10 +140,12 @@ public sealed class CityGateWaysEngineTests
         private readonly AssembledWorldRun _run;
         private readonly Vector3 _centre;
         private readonly ulong _grid;
+        private readonly ITestOutputHelper _output;
         private ulong _step = 1_000_000;
 
-        internal Town()
+        internal Town(ITestOutputHelper output)
         {
+            _output = output;
             AssembledWorld world = Shared.Value;
             Dictionary<string, ReadOnlyMemory<byte>> files = AssembledWorldRun.EngineContent(world, Charing);
             _host = EngineTestHost.Create(new EngineTestHostOptions { Content = files });
@@ -142,14 +177,67 @@ public sealed class CityGateWaysEngineTests
 
         private float Outward(DaggerfallCityGateDefinition gate, Vector3 at) => Vector3.Dot(at - At(gate, 0F), Vector3.Normalize(At(gate, 1F) - At(gate, 0F)));
 
-        internal void StandAt(DaggerfallCityGateDefinition gate, float outward)
+        internal void StandAt(DaggerfallCityGateDefinition gate, float outward, int steps = 90)
         {
             // The world's origin may move with the player, and the ground about the gate comes after it.
             for (int again = 0; again < 2; again++)
             {
                 Do(() => Session.State.PlayerControl.MoveTo(At(gate, outward) + new Vector3(0F, .9F, 0F)));
-                Run(90);
+                Run(steps);
             }
+        }
+
+        /// <summary>Sets the player down on top of a gatehouse, and how high that is.</summary>
+        internal float StandOn(DaggerfallCityGateDefinition gate)
+        {
+            Do(() => Session.State.PlayerControl.MoveTo(At(gate, 0F) + new Vector3(0F, 14F, 0F)));
+            Run(150);
+            return _host.Call(_ => Session.State.PlayerControl.Position!.Value.Y - At(gate, 0F).Y);
+        }
+
+        internal void Provoke(long actor) => Do(() =>
+        {
+            // The player outlasts whatever it does.
+            var health = Session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health"));
+            health.Maximum.BaseValue = 1_000_000;
+            health.SetCurrent(health.Maximum.Value, clamp: true);
+            Session.EnemyBehavior.MakeHostile(actor);
+            Session.EnemyBehavior.Provoke(actor, Session.Calendar.MinuteNumber);
+        });
+
+        /// <summary>Watches an enemy at what it decides, and holds what is drawn of it against what its body does. Its states, and how long it walked and stood.</summary>
+        internal IReadOnlyCollection<EnemyBehaviorState> Drawn(long enemy, int seconds, string where, out float walked, out float stood)
+        {
+            HashSet<EnemyBehaviorState> states = [];
+            int walks = 0, stands = 0, still = 0, moment = (int)MathF.Ceiling(DaggerfallEnemyBehaviorModule.StandSeconds * 60F) + 1;
+            Vector3 before = Where(enemy);
+            for (int step = 0; step < seconds * 60; step++)
+            {
+                Run(1);
+                Vector3 now = Where(enemy);
+                (EnemyBehaviorState state, ActorActivityKind drawn) = _host.Call(_ => (Session.EnemyBehavior.LastEvidence[enemy].State,
+                    // No strike or flinch belongs to generation 0, so this is the rest beneath them.
+                    Session.State.Actors.Get(enemy).Activity.At(0, 0).Kind));
+                if (states.Add(state)) _output.WriteLine($"{where} {step}: {state} at {now}, drawn {drawn}");
+                float went = Vector3.Distance(now with { Y = 0F }, before with { Y = 0F });
+                before = now;
+                // Further than any step: the world's origin moved.
+                if (went > 1F) continue;
+                still = went > .01F ? 0 : still + 1;
+                if (went > .01F)
+                {
+                    walks++;
+                    Assert.True(drawn == ActorActivityKind.Move, $"{where}: it walks at step {step}, {state}, drawn {drawn}.");
+                }
+                else if (still > moment)
+                {
+                    stands++;
+                    Assert.True(drawn == ActorActivityKind.Idle, $"{where}: it has stood for {still} steps at step {step}, {state}, drawn {drawn}.");
+                }
+            }
+            (walked, stood) = (walks / 60F, stands / 60F);
+            _output.WriteLine($"{where}: walked {walked:0.0} s, stood {stood:0.0} s, states {string.Join(", ", states)}");
+            return states;
         }
 
         /// <summary>What the town's own grid says of the way from before a gate to behind it.</summary>

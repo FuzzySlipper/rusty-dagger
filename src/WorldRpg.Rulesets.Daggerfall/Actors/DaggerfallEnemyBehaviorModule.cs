@@ -254,6 +254,9 @@ internal sealed class DaggerfallEnemyBehaviorModule
     /// </summary>
     internal const float StandSeconds = .25f;
 
+    /// <summary>The slowest that counts as walking, in metres a second; a body that shifts by less stands.</summary>
+    internal const float StandSpeed = .2f;
+
     private const float AllyFollowStartDistance = 3.0f;
     private const float AllyFollowStopDistance = 2.0f;
     private const float AllyCorridorYieldDistance = 0.95f;
@@ -265,7 +268,7 @@ internal sealed class DaggerfallEnemyBehaviorModule
     private Func<bool>? _isInDungeon;
     private Func<long, WorldPoint, ActorPose?>? _tryResolveCatchUpPose;
     private readonly Dictionary<long, int> _followBlockedTicks = [];
-    // How long those who are on their way somewhere have stood without a step, in seconds.
+    // How long each has stood without a step, in seconds.
     private readonly Dictionary<long, float> _stood = [];
 
     /// <summary>Binds a predicate identifying staged <c>player-ally</c> retainers in <c>Follow</c> stance (#11105).</summary>
@@ -437,7 +440,9 @@ internal sealed class DaggerfallEnemyBehaviorModule
             }
             _gates = Trace.Open(actor.DurableId);
             _tracedMotor = null;
+            WorldPoint before = actor.Position;
             EnemyBehaviorState decided = UpdateEnemy(actor, playerPosition, generation, simulationStep, deltaSeconds, facts, evidence, perceptions);
+            Rests(actor, decided, before, deltaSeconds, generation, simulationStep);
             _perches?.Settle(actor, decided, perceptions.TryGetValue(actor.DurableId, out DaggerfallEnemyPerceptionDecision? seen) && seen.InSight,
                 deltaSeconds, generation, simulationStep);
             Trace.Close(_gates, decided, generation, simulationStep);
@@ -447,40 +452,40 @@ internal sealed class DaggerfallEnemyBehaviorModule
         LastPerception = perceptions;
     }
 
-    /// <summary>
-    /// A changed decision: the fact that tells it, and the rest the enemy's activity holds for it, which its strikes and
-    /// flinches return to: moving while pursuit walks it somewhere (chasing, searching, backing off, strafing, fleeing;
-    /// <see cref="Going"/> has it idle where it stands on the way), and idle otherwise (idle, at its attack, blocked, having
-    /// lost its target). Death is its own line.
-    /// </summary>
+    /// <summary>A changed decision, told as a fact.</summary>
     private static void Transitioned(ActorState actor, EnemyBehaviorState previous, EnemyBehaviorState current, ulong generation,
-        ulong simulationStep, FactBuffer<IProductFact> facts)
-    {
+        ulong simulationStep, FactBuffer<IProductFact> facts) =>
         facts.Append(new EnemyBehaviorTransitionFact(actor.DurableId, previous, current, generation, simulationStep));
-        if (RestFor(current) is { } rest and not ActorActivityKind.Move) actor.Activity.Rest(rest, generation, simulationStep);
-    }
 
     /// <summary>
-    /// The rest of one on its way somewhere, by what its step did: moving as soon as it goes, and idle once it has stood for
-    /// <see cref="StandSeconds"/>, as one of a pack does that waits behind the others at a door.
+    /// The rest an enemy's activity holds, which its strikes and flinches return to, by what its body did this step and not by
+    /// what its state is called: moving as soon as it goes, even where it walks only as near as it can get to a target it
+    /// can't reach. Once it stands it is idle: at once where its state has it stand, and after <see cref="StandSeconds"/> on
+    /// its way somewhere, as one of a pack is that waits behind the others at a door. A flyer down on the floor rests as
+    /// <see cref="DaggerfallFlyerPerches"/> says.
     /// </summary>
-    private void Going(ActorState actor, EnemyBehaviorState state, ActorStep? step, float deltaSeconds, ulong generation, ulong simulationStep)
+    private void Rests(ActorState actor, EnemyBehaviorState state, WorldPoint before, float deltaSeconds, ulong generation, ulong simulationStep)
     {
-        if (RestFor(state) != ActorActivityKind.Move || step is not { Stands: true })
+        if (RestFor(state) is not { } rest || _perches?.Perched(actor.DurableId) == true)
         {
             _stood.Remove(actor.DurableId);
-            if (RestFor(state) == ActorActivityKind.Move) actor.Activity.Rest(ActorActivityKind.Move, generation, simulationStep);
+            return;
+        }
+        if (actor.Position.HorizontalDistanceTo(before) > StandSpeed * deltaSeconds)
+        {
+            _stood.Remove(actor.DurableId);
+            actor.Activity.Rest(ActorActivityKind.Move, generation, simulationStep);
             return;
         }
         float stood = _stood[actor.DurableId] = _stood.GetValueOrDefault(actor.DurableId) + deltaSeconds;
-        if (stood >= StandSeconds) actor.Activity.Rest(ActorActivityKind.Idle, generation, simulationStep);
+        if (rest == ActorActivityKind.Idle || stood >= StandSeconds) actor.Activity.Rest(ActorActivityKind.Idle, generation, simulationStep);
     }
 
-    /// <summary>The rest an enemy's activity holds in a behaviour state; none for death, which <c>ReactToDeath</c> writes.</summary>
+    /// <summary>What an enemy that doesn't move rests as in a behaviour state: moving still for a moment, on its way somewhere; none for death, which <c>ReactToDeath</c> writes.</summary>
     internal static ActorActivityKind? RestFor(EnemyBehaviorState state) => state switch
     {
         EnemyBehaviorState.Chase or EnemyBehaviorState.Search or EnemyBehaviorState.Retreat or EnemyBehaviorState.Strafe
-            or EnemyBehaviorState.Flee => ActorActivityKind.Move,
+            or EnemyBehaviorState.Flee or EnemyBehaviorState.Blocked or EnemyBehaviorState.Wait => ActorActivityKind.Move,
         EnemyBehaviorState.Dead => null,
         _ => ActorActivityKind.Idle,
     };
@@ -540,7 +545,6 @@ internal sealed class DaggerfallEnemyBehaviorModule
                     _lastTargetDistances.Remove(actor.DurableId);
                     if (prevYield != PursuitState.Chase)
                         Transitioned(actor, ToDaggerState(prevYield), EnemyBehaviorState.Chase, generation, simulationStep, facts);
-                    Going(actor, EnemyBehaviorState.Chase, yieldNav, deltaSeconds, generation, simulationStep);
                     evidence.Add(actor.DurableId, new EnemyBehaviorEvidence(actor.DurableId, EnemyBehaviorState.Chase, null, yieldNav)
                     {
                         Target = new PursuitTarget(DaggerfallActorIdentity.PlayerEntityId, playerPosition),
@@ -599,7 +603,6 @@ internal sealed class DaggerfallEnemyBehaviorModule
                     _lastTargetDistances.Remove(actor.DurableId);
                     if (prevFollow != PursuitState.Chase)
                         Transitioned(actor, ToDaggerState(prevFollow), EnemyBehaviorState.Chase, generation, simulationStep, facts);
-                    Going(actor, EnemyBehaviorState.Chase, navStep, deltaSeconds, generation, simulationStep);
                     evidence.Add(actor.DurableId, new EnemyBehaviorEvidence(actor.DurableId, EnemyBehaviorState.Chase, null, navStep)
                     {
                         Target = new PursuitTarget(DaggerfallActorIdentity.PlayerEntityId, playerPosition),
@@ -655,7 +658,6 @@ internal sealed class DaggerfallEnemyBehaviorModule
         {
             Transitioned(actor, previous, current, generation, simulationStep, facts);
         }
-        Going(actor, current, pursuit.Navigation, deltaSeconds, generation, simulationStep);
         EnemyBehaviorEvidence came = new(actor.DurableId, current, pursuit.Visibility, pursuit.Navigation) { Target = target };
         // A walker off every grid walks straight for its target: the trace says so.
         if (came.Route == EnemyBehaviorEvidence.StraightLine && NavigationMode(actor.DurableId) == ActorNavigationMode.Ground) _gates?.Add(new("navigation", "route", DaggerfallGateOutcome.Chose, "straight-line:off-every-grid"));
