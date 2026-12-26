@@ -200,7 +200,7 @@ public sealed class WorldBlockNormalizer
             Buildings = [.. content.Summary.Buildings.Select(slot => new DaggerfallWorldBlockBuilding(
                 slot.Index, slot.BuildingType, slot.FactionId, slot.Quality, slot.NameSeed, content.HasInterior(slot.Index)))],
             Ground = [.. content.Ground.Select(tile => new DaggerfallWorldBlockGroundTile(tile.Source.X, tile.Source.Y, tile.TextureRecord, tile.Source.Rotated, tile.Source.Flipped))],
-            ClearGround = ClearGround(content.ClearOutdoorCells),
+            ClearGround = ClearGround(StartingPlaces(content, geometry, doors)),
             Population = [.. content.ExteriorPeople.Select(person =>
             {
                 string id = RmbBlockContent.PopulationId(content.SourceKey, person.BuildingIndex, person.PersonIndex);
@@ -431,6 +431,15 @@ public sealed class WorldBlockNormalizer
     private int Ordinal(string sourceKey) => blocks.TryGetByName(sourceKey, out BsaRecord? record) && record is not null
         ? record.Ordinal
         : throw new InvalidOperationException($"BLOCKS.BSA is missing requested block '{sourceKey}'.");
+
+    /// <summary>The clear automap cells people may start on: those with room for someone in the middle, and a way out from there.</summary>
+    private static IReadOnlyList<(int X, int Z)> StartingPlaces(RmbBlockContent content, BlockGeometry geometry, IEnumerable<DaggerfallWorldBlockDoor> doors)
+    {
+        if (content.ClearOutdoorCells.Count == 0 || geometry.Static.Vertices.Count == 0) return content.ClearOutdoorCells;
+        RmbStandingRoom room = new(RmbBlockContent.AutomapSide * RmbBlockContent.AutomapCellMetres, geometry.Static.ToMesh("mesh/standing-room", "artifact/standing-room"), doors);
+        return [.. content.ClearOutdoorCells.Where(cell => room.Holds(Middle(cell.X), Middle(cell.Z)))];
+        static float Middle(int cell) => (cell + 0.5F) * RmbBlockContent.AutomapCellMetres;
+    }
 
     /// <summary>The 64-by-64 clear automap grid as base64 bits, cell (x, z) at bit x + 64 z.</summary>
     private static string ClearGround(IReadOnlyList<(int X, int Z)> cells)

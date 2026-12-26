@@ -296,7 +296,8 @@ public sealed record DaggerfallWorldBlock(
     public IReadOnlyList<DaggerfallWorldBlockGroundTile> Ground { get; init; } = [];
 
     /// <summary>
-    /// An RMB exterior's clear automap cells, CityNavigation's outdoor mask: base64 of a 64-by-64 bit grid,
+    /// The clear automap cells of an RMB exterior (CityNavigation's outdoor mask) that people may start on, those
+    /// with room for someone and a way to the block's edge past shut doors: base64 of a 64-by-64 bit grid,
     /// cell (x, z) at bit <c>x + 64 z</c> (bit <c>i % 8</c> of byte <c>i / 8</c>), z counted from the block's near
     /// edge as the right-handed frame places it.
     /// </summary>

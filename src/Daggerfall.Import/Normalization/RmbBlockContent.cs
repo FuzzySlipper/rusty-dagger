@@ -159,7 +159,7 @@ internal sealed class RmbBlockContent
     /// <summary>The automap byte a flat paints: scenery, signs and the editor's markers alike.</summary>
     private const byte AutomapFlat = 251;
 
-    private const float AutomapCellMetres = 64F * Arena2SourceTransform.SourceUnitMetres;
+    internal const float AutomapCellMetres = 64F * Arena2SourceTransform.SourceUnitMetres;
 
     /// <summary>The automap cells along one ground tile's side.</summary>
     private const int AutomapCellsPerTile = GroundTileSide / 64;
