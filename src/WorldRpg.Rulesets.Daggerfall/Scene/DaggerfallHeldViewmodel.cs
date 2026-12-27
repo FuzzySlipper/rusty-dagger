@@ -67,10 +67,16 @@ internal sealed class DaggerfallHeldViewmodel : IDisposable
     // The look's joint they ride, for a look part of which swings free, and whether they have been bound to it.
     private readonly string? arcsJoint;
     private bool arcsAttached;
-    // How this drawing raises its guard, and how far into raising, holding or lowering it (seconds); null with no guard up.
+    // How this drawing raises its guard; how far up the rules' guard is, from 0 to 1, null with none, and whether it is
+    // coming down; and the seconds it has been all the way up, which its hold plays on.
     private readonly DaggerfallHeldGuard? guard;
     private float? guarding;
     private bool lowering;
+    private float guarded;
+    // The guard's clips fade in this fast (seconds): any slower and the arms would lag behind the guard that counts.
+    private const float GuardFade = .05F;
+    // Seconds into the parry playing, a perfect guard's cut across; null with none.
+    private float? parrying;
     private readonly Appearance look;
     // Every mesh drawn here, which the view's light tints.
     private readonly List<DaggerfallHeldLitLook> litLooks = [];
@@ -118,7 +124,8 @@ internal sealed class DaggerfallHeldViewmodel : IDisposable
         }
         try
         {
-            string[] missing = [.. new[] { family.Idle.Clip }.Concat(family.Strikes.Values.Select(clip => clip.Clip)).Where(clip => !arms.Clips.Contains(clip))];
+            string[] missing = [.. new[] { family.Idle.Clip }.Concat(family.Strikes.Values.Select(clip => clip.Clip))
+                .Concat(family.Guard?.Parry is { } own ? [own.Clip] : []).Where(clip => !arms.Clips.Contains(clip))];
             if (missing.Length > 0)
                 throw new InvalidDataException($"{DaggerfallHeldArt.DocumentPath}: families.{drawing.Family} names clips the arms lack: {string.Join(", ", missing)}. Rebuild {DaggerfallHeldArt.ContainerName} with authoring/tools/fp-arms/build.sh.");
             if ((item?.Model ?? family.Look.Model) is { } path)
@@ -198,7 +205,7 @@ internal sealed class DaggerfallHeldViewmodel : IDisposable
     internal string? Playing => strike?.Action;
 
     /// <summary>Whether the arms are in a strike, a held charge or a guard, or fading back from one, which another set of arms would cut short.</summary>
-    internal bool Moving => strike is not null || holding || guarding is not null || arms.Clip.From is not null;
+    internal bool Moving => strike is not null || holding || guarding is not null || parrying is not null || arms.Clip.From is not null;
 
     /// <summary>World seconds into the idle loop.</summary>
     internal double IdleSeconds => idle;
@@ -255,21 +262,28 @@ internal sealed class DaggerfallHeldViewmodel : IDisposable
             (float)(timing.Windup / family.Hit(action)), 1);
 
     /// <summary>
-    /// Raises the guard or lowers it, for a drawing that has one. Turned back partway, the other clip picks up as far
-    /// raised as the arms are drawn, so a short press shows a short raise and its lowering, not a full guard.
+    /// Holds the guard as far up as the rules have it, from 0 to 1, for a drawing that has one: its raise and lower clips
+    /// are played by that height alone, so the arms are where the guard that counts is, however fast it moves.
     /// </summary>
-    internal void Guard(bool raised)
+    internal void Guard(float height, bool falling)
     {
-        if (guard is null || raised == (guarding is not null && !lowering)) return;
-        float up = guarding is not { } at ? 0 : lowering ? 1 - Math.Clamp(at / guard.Lower.Seconds, 0, 1) : Math.Clamp(at / guard.Raise.Seconds, 0, 1);
-        guarding = raised ? up * guard.Raise.Seconds : (1 - up) * guard.Lower.Seconds;
-        lowering = !raised;
+        if (guard is null) return;
+        guarding = height > 0 ? height : null;
+        lowering = falling;
+        if (height < 1) guarded = 0;
     }
+
+    /// <summary>
+    /// Cuts the weapon across from its guard, as a perfect one does, for a drawing that has the clip. Its finish shows
+    /// whatever the guard does meanwhile; it goes back to the guard only while that is still up.
+    /// </summary>
+    internal void Parry() { if (guard?.Parry is not null) parrying = 0; }
 
     /// <summary>Keeps the charged power attack where the family's <c>powerHold</c> says, until the release plays.</summary>
     internal void Hold()
     {
         strike = null;
+        parrying = null;
         rate = 1;
         held = 0;
         holding = true;
@@ -282,7 +296,7 @@ internal sealed class DaggerfallHeldViewmodel : IDisposable
     internal void Play(string action, PhaseTiming timing, float frame, float speed, float? pausedAt = null)
     {
         holding = false;
-        guarding = null;
+        guarding = parrying = null;
         strike = (action, timing, frame, pausedAt ?? 0);
         rate = pausedAt is null ? speed : 0;
     }
@@ -304,8 +318,9 @@ internal sealed class DaggerfallHeldViewmodel : IDisposable
     {
         since += seconds;
         if (holding) held += seconds;
-        if (guarding is { } raised)
-            guarding = lowering && raised + seconds >= guard!.Lower.Seconds ? null : raised + seconds;
+        if (guarding >= 1) guarded += seconds;
+        if (parrying is { } cut && guard!.Parry is { } parry)
+            parrying = cut + seconds < (guarding is null || lowering ? parry.Finish : parry.Seconds) ? cut + seconds : null;
         if (strike is { } playing) strike = playing with { Seconds = playing.Seconds + seconds * rate };
         else idle += seconds;
         StepChain(seconds);
@@ -445,10 +460,11 @@ internal sealed class DaggerfallHeldViewmodel : IDisposable
     {
         if (holding && family.PowerHold is { } hold)
             return new(hold.Clip, hold.At ?? held / hold.Seconds!.Value % 1);
+        if (parrying is { } cut && guard?.Parry is { } parry) return new(parry.Clip, cut / parry.Seconds, Fade: 0);
         if (guarding is { } up && guard is { } stance)
-            return lowering ? new(stance.Lower.Clip, up / stance.Lower.Seconds)
-                : up < stance.Raise.Seconds ? new(stance.Raise.Clip, up / stance.Raise.Seconds)
-                : new(stance.Hold.Clip, (up - stance.Raise.Seconds) / stance.Hold.Seconds % 1);
+            return lowering ? new(stance.Lower.Clip, 1 - up, Fade: GuardFade)
+                : up < 1 ? new(stance.Raise.Clip, up, Fade: GuardFade)
+                : new(stance.Hold.Clip, guarded / stance.Hold.Seconds % 1, Fade: GuardFade);
         // A drawn bow waits on its last frame for the hold or release the rules send next, rather than dipping to the idle.
         if (strike is { Action: DaggerfallAttackIds.ShotDraw } draw && draw.Seconds > draw.Timing.Duration)
             return family.Strikes[draw.Action].At(draw.Timing, draw.Timing.Duration);
@@ -483,7 +499,7 @@ internal sealed class DaggerfallHeldViewmodel : IDisposable
     // from their clips, easing out and back so the shield doesn't jump.
     private float CarryReach()
     {
-        if (guarding is { } up) return lowering ? Math.Clamp(up / guard!.Lower.Seconds, 0, 1) : 1 - Math.Clamp(up / guard!.Raise.Seconds, 0, 1);
+        if (guarding is { } up) return 1 - up;
         if (strike is not { Action: DaggerfallAttackIds.Cast } cast) return 1;
         return Math.Clamp(MathF.Max(1 - cast.Seconds / CarryEase, 1 - (cast.Timing.Duration - cast.Seconds) / CarryEase), 0, 1);
     }

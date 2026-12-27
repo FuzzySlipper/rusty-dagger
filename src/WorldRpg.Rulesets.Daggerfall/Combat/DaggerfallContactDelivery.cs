@@ -22,6 +22,7 @@ namespace WorldRpg.Rulesets.Daggerfall.Modules.Combat;
 /// actor body it meets; world geometry stops it. An enemy archer leads a moving target and holds a shot
 /// another body or the world would stop.</item>
 /// </list>
+/// The player's raised guard answers a blow before anything else does (<see cref="DaggerfallContactGuard"/>).
 /// Dodging is deflection and records a use on each blow that connects with the player; Critical Strike, with a held enchantment's attack-chance shift, is a
 /// chance of bonus damage on a power attack or a chain finisher; a target that hasn't noticed the player takes a
 /// backstab by Backstabbing; a monster's natural
@@ -33,6 +34,9 @@ internal sealed class DaggerfallContactDelivery(IDaggerfallPhysicalHarmOperation
     private const long PlayerId = DaggerfallActorIdentity.PlayerEntityId;
     /// <summary>The critical-strike draw's salt.</summary>
     internal const int CriticalSalt = 70;
+    // How far ahead of the player's eye the weapon meets an arrow, and how far it flies on from there.
+    private const float TurnedAhead = .6f;
+    private const double TurnedFlies = 6d;
     private readonly List<DeferredAttackImpact> _released = [];
     private readonly List<Shot> _shots = [];
 
@@ -99,7 +103,15 @@ internal sealed class DaggerfallContactDelivery(IDaggerfallPhysicalHarmOperation
         foreach (Shot shot in _shots.ToArray())
         {
             if (shot.Release.Request.Generation != generation) { _shots.Remove(shot); continue; }
-            if (Fly(shot, Math.Min(step, shot.Remaining), facts)) _shots.Remove(shot);
+            if (shot.Turned)
+            {
+                Tumble(shot, Math.Min(step, shot.Remaining));
+                if (shot.Remaining <= 0d) _shots.Remove(shot);
+            }
+            else if (Fly(shot, Math.Min(step, shot.Remaining), facts))
+            {
+                if (!shot.Turned) _shots.Remove(shot);
+            }
             else if (shot.Remaining <= 0d)
             {
                 _shots.Remove(shot);
@@ -168,7 +180,8 @@ internal sealed class DaggerfallContactDelivery(IDaggerfallPhysicalHarmOperation
         switch (contact.Kind)
         {
             case ContactKind.Actor:
-                Connect(request, (PreparedPhysicalAttack)shot.Release.Attack, contact.ActorId!.Value, facts, contact.Bone);
+                if (Connect(request, (PreparedPhysicalAttack)shot.Release.Attack, contact.ActorId!.Value, facts, contact.Bone, shot.Direction) is { Perfect: true, Shield: false })
+                    TurnAside(shot);
                 return true;
             case ContactKind.World:
                 facts.Append(new RangedShotBlockedFact(request.AttackerId, request.TargetId ?? 0, request.Generation, request.SimulationStep));
@@ -178,23 +191,42 @@ internal sealed class DaggerfallContactDelivery(IDaggerfallPhysicalHarmOperation
         }
     }
 
+    // An arrow the player's weapon struck out of the air flies on from the blade, up and off to the side, and meets no one.
+    private void TurnAside(Shot shot)
+    {
+        if (ops.StrikePose(PlayerId) is not DaggerfallStrikePose stands) return;
+        Vector3 right = Vector3.Normalize(Vector3.Cross(shot.Direction, Vector3.UnitY) is var across && across.LengthSquared() > 1e-6f ? across : Vector3.UnitX);
+        shot.Position = stands.Eye - shot.Direction * TurnedAhead;
+        shot.Direction = Vector3.Normalize(right - shot.Direction * .5f + Vector3.UnitY * .6f);
+        (shot.Remaining, shot.Turned) = (TurnedFlies, true);
+    }
+
+    private void Tumble(Shot shot, double distance)
+    {
+        Vector3 to = shot.Position + shot.Direction * (float)distance;
+        SegmentContact met = ops.Contact.Segment(PlayerId, shot.Position, to, ops.ContactEnvironment(), static _ => true);
+        shot.Position = to;
+        shot.Remaining = met.Kind == ContactKind.World ? 0d : shot.Remaining - distance;
+    }
+
     /// <summary>
-    /// One blow that connected with <paramref name="targetId"/>: contact, negation before the roll, the
+    /// One blow that connected with <paramref name="targetId"/>: contact, the player's guard, negation before the roll, the
     /// damage roll with backstab and critical bonus (or the monster's landed slots), mitigation, then the
     /// shared application. A blow that met a body drawn on a skeleton says at which <paramref name="bone"/>, which gives
-    /// it nothing more (what a bone means is Patch's call).
+    /// it nothing more (what a bone means is Patch's call). A shot comes along <paramref name="flies"/>. Returns what the
+    /// player's guard did with it, when it met one.
     /// </summary>
-    private void Connect(AttackRequest request, PreparedPhysicalAttack attack, long targetId, FactBuffer<IProductFact> facts, string? bone = null)
+    private DaggerfallGuardAnswer? Connect(AttackRequest request, PreparedPhysicalAttack attack, long targetId, FactBuffer<IProductFact> facts, string? bone = null, Vector3? flies = null)
     {
         if (bone is not null) facts.Append(new AttackMetBoneFact(request.AttackerId, targetId, bone, request.Generation, request.SimulationStep));
         DaggerfallAdmittedAttack admission = attack.Admission!;
-        if (!ops.TryResolve(request.AttackerId, out Combatant attacker) || !ops.TryResolve(targetId, out Combatant target)) return;
+        if (!ops.TryResolve(request.AttackerId, out Combatant attacker) || !ops.TryResolve(targetId, out Combatant target)) return null;
         bool enemy = admission.EnemyAttack;
         // Dodging is the player's deflection, so every enemy blow that reaches the player uses it.
         if (enemy && targetId == PlayerId)
             ops.RecordSkillUse(new DaggerfallSkillUse(DaggerfallMechanicsIds.Dodging.Value, DaggerfallSkillUseReason.DodgingEnemyAttack, DaggerfallSkillUseOutcome.Attempted));
         CombatParticipants participants = ops.Participants(attacker.Id, targetId, admission.Action ?? attacker.Definition.ActionId ?? "attack");
-        if (!ops.Rules.Contact(participants, true).Contact) return;
+        if (!ops.Rules.Contact(participants, true).Contact) return null;
         // Whatever the blow then does, its target now knows who struck it.
         bool backstab = attacker.Id == PlayerId && ops.TargetUnaware(targetId);
         if (attacker.Id == PlayerId) ops.AlertTarget(targetId);
@@ -211,6 +243,19 @@ internal sealed class DaggerfallContactDelivery(IDaggerfallPhysicalHarmOperation
         int body = DaggerfallFormulaPolicy.CalculateStruckBodyPart(ops.Draw(key, attacker.Id, targetId, CombatRandomKey.BodySalt, 0, 19, enemy));
         DaggerfallPhysicalHarm harm = new(attacker.Id, targetId, target.Definition, weapon.Skill, weapon.Material, body, request.Generation, request.SimulationStep);
         HarmChannelId channel = DaggerfallHarmChannels.ForWeaponSkill(weapon.Skill);
+        DaggerfallGuardAnswer? guarded = targetId == PlayerId && ops.StrikePose(PlayerId) is DaggerfallStrikePose stands
+            // A blow is judged by where its striker stands and a shot by the way it comes; one from nowhere known comes from ahead.
+            ? ops.Mitigation.Guard(harm, channel, stands, flies is { } way ? stands.Eye - way : ops.StrikePose(attacker.Id)?.Eye ?? stands.Eye + stands.Forward,
+                shot: admission.Ranged, weapon: ops.PlayerHoldsWeapon) : null;
+        // What a blow at a raised guard came to, once its harm is told.
+        void Guarded()
+        {
+            if (guarded is not { } answer) return;
+            facts.Append(new BlowMetGuardFact(attacker.Id, answer, admission.Ranged, request.Generation, request.SimulationStep) { Feedback = attack.Feedback });
+            if (answer.Broke) facts.Append(new PlayerGuardBrokeFact(ByBlow: true, request.Generation, request.SimulationStep));
+        }
+        if (guarded is { Stops: >= 1d }) { Guarded(); return guarded; }
+        harm = harm with { Guarded = guarded?.Stops ?? 0d };
         NegationEvent negation = ops.Rules.Negate(participants, channel, value => ops.Mitigation.Negate(value, harm));
         if (negation.Negation == HarmNegation.Immune && !enemy)
             facts.Append(new AttackRejectedFact(AttackRejection.InsufficientWeaponMaterial));
@@ -220,7 +265,8 @@ internal sealed class DaggerfallContactDelivery(IDaggerfallPhysicalHarmOperation
             // Immunity is reported by the material refusal above; a deflection is a negation the player sees and hears.
             if (negation.Negation != HarmNegation.Immune) Negated(negation.Negation);
             StrikeKick();
-            return;
+            Guarded();
+            return guarded;
         }
 
         DaggerfallMonsterHit[] slots = [];
@@ -246,7 +292,7 @@ internal sealed class DaggerfallContactDelivery(IDaggerfallPhysicalHarmOperation
         }
         DamageEvent damage = ops.Rules.Damage(participants, roll);
         MitigationEvent mitigation = ops.Rules.Mitigate(participants, channel, damage.Damage, value => ops.Mitigation.Mitigate(value, harm));
-        if (mitigation.Negation != HarmNegation.None) { CreditNegatedConnect(); Negated(mitigation.Negation); StrikeKick(); return; }
+        if (mitigation.Negation != HarmNegation.None) { CreditNegatedConnect(); Negated(mitigation.Negation); StrikeKick(); Guarded(); return guarded; }
         if (backstab) ops.RecordSkillUse(new DaggerfallSkillUse("backstabbing", DaggerfallSkillUseReason.BackstabbingOpportunity, DaggerfallSkillUseOutcome.Accepted));
         PreparedPhysicalAttack connected = attack with
         {
@@ -259,6 +305,8 @@ internal sealed class DaggerfallContactDelivery(IDaggerfallPhysicalHarmOperation
         ops.ApplyConnectedHarm(request with { TargetId = targetId }, targetId, connected, facts);
         if (weapon.Skill == DaggerfallMechanicsIds.HandToHand.Value && !enemy) ops.DrainFatigue(request, targetId, mitigation.Damage, facts);
         Strike();
+        Guarded();
+        return guarded;
     }
 
     /// <summary>
@@ -307,7 +355,9 @@ internal sealed class DaggerfallContactDelivery(IDaggerfallPhysicalHarmOperation
     {
         internal DeferredAttackImpact Release { get; } = release;
         internal Vector3 Position { get; set; } = position;
-        internal Vector3 Direction { get; } = direction;
+        internal Vector3 Direction { get; set; } = direction;
+        // Whether the player struck it out of the air.
+        internal bool Turned { get; set; }
         internal double Remaining { get; set; } = remaining;
         internal ulong ReleaseStep { get; } = releaseStep;
     }

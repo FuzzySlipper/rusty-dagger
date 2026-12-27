@@ -878,8 +878,8 @@ public sealed class DaggerfallCombatDamagePolicyTests
                 molagBalStrike: (_, _, _, _, _, _, _) => throw new InvalidOperationException("This fixture arms no Mace of Molag Bal."),
                 itemStrike: (_, _, _, damage) => damage,
                 monsterHit: _ => { }, actorGameplayActive: _ => true, actorTeam: id => _authored.GetValueOrDefault(id)?.Team,
-                mitigation: CombatCollaborators.Mitigation(ContactInputs), contactTuning: DaggerfallContactTuning.Default,
-                attackTuning: DaggerfallAttackTuning.Default,
+                mitigation: new DaggerfallContactMitigation(ContactInputs, DaggerfallContactTuning.Default, Guard = new(ContactInputs, DaggerfallContactTuning.Default)),
+                contactTuning: DaggerfallContactTuning.Default, attackTuning: DaggerfallAttackTuning.Default,
                 targetUnaware: Unaware.Contains, alertTarget: id => { Alerted.Add(id); Unaware.Remove(id); }, playerRush: () => Rush,
                 contact: Contact = CombatCollaborators.Contact(_actors, _spatial, () => _playerPosition),
                 strikes: new DaggerfallStrikes(DaggerfallStrikeTuning.Default, _actors,
@@ -951,6 +951,14 @@ public sealed class DaggerfallCombatDamagePolicyTests
         /// <summary>The player's sweep met the given actor, whom the swing's impact takes.</summary>
         internal void Swept(long actorId) => _combat.SetSweptTarget(actorId);
 
+        /// <summary>An arrow the attacker of <paramref name="shot"/> looses, as admission would accept it.</summary>
+        internal DaggerfallCombatRules.DaggerfallPreparedAttack Arrow(AttackRequest shot)
+        {
+            Assert.True(((IDaggerfallPhysicalHarmOperations)_combat).TryResolve(shot.AttackerId, out DaggerfallCombatRules.Combatant archer));
+            return new DaggerfallAdmittedAttack(shot, archer, new("archery", 4, 8, 1d, "iron"), Ranged: true, DamageMultiplier: 1d, MayCritical: false, Action: null,
+                DaggerfallStrikeFeedback.Unarmed, null, null, null, null, null).Prepared(new AttackOutcome(true, true, 0));
+        }
+
         /// <summary>Every arrow segment meets the given actor's body.</summary>
         internal void ArrowsMeet(long actorId)
         {
@@ -996,6 +1004,17 @@ public sealed class DaggerfallCombatDamagePolicyTests
             _playerEquipment.Equip(
                 _playerEquipment.Materialize(new DurableIdentityReference(DurableIdentityKind.Item, uniqueId), new InventoryItemId(itemId)),
                 [new SlotId("right-hand"), new SlotId("left-hand")]);
+        }
+
+        /// <summary>The player's guard, which their blows meet.</summary>
+        internal DaggerfallContactGuard Guard { get; private set; } = null!;
+
+        /// <summary>Hands the player a shield on the off arm.</summary>
+        internal void EquipPlayerShield(string itemId, ulong uniqueId)
+        {
+            _itemInstances.RegisterDefaultUnique(uniqueId, Definitions.RequireItem(new DaggerfallItemId(itemId)), DaggerfallItemOwner.Player);
+            _playerEquipment.Equip(
+                _playerEquipment.Materialize(new DurableIdentityReference(DurableIdentityKind.Item, uniqueId), new InventoryItemId(itemId)), [new SlotId("left-hand")]);
         }
 
         internal void GivePlayerArrows(ulong quantity)

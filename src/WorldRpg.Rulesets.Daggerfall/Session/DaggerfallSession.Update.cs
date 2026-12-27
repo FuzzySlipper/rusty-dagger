@@ -357,7 +357,11 @@ internal sealed partial class DaggerfallSession
         if (advance.AppliedSeconds > 0 && !resting)
             ReconcileNpcProjection(immediate: true);                                              // Actors
         // No admitted update refills Stamina through elapsed time, so the time itself does.
-        if (advance.AppliedSeconds > 0) _condition.Stamina.Fill(State.Actors.Player.Stats);      // Condition
+        if (advance.AppliedSeconds > 0)
+        {
+            _condition.Stamina.Fill(State.Actors.Player.Stats);                                   // Condition
+            _guard.Rest(advance.AppliedSeconds);                                                  // Combat
+        }
         // Rest and travel admit many slices and complete the time increase once, at their end.
         if (!resting && completeTimeIncrease && advance.AppliedSeconds > 0) CompleteTimeIncrease();   // Session: the increase's end, below
         return advance;
@@ -580,6 +584,8 @@ internal sealed partial class DaggerfallSession
         _enemyBehavior.Update(State.PlayerControl, generation, simulationStep, update.DeltaSeconds, _facts);   // Actors
         _notice.Step(State.PlayerControl.Position?.ToVector(), StationedActors(), _dialogue?.CurrentNpc()?.DurableId, update.DeltaSeconds,
             generation, simulationStep);                                                          // Actors: a stationed person's facing, and its look round at the player come near
+        // The guard steps before the blows that may meet it, and before the player's own swing below.
+        PlayerAttack.StepGuard(update.DeltaSeconds, generation, simulationStep);                  // Combat
         // Enemy attack-start facts must reach presentation before the post-enemy actions below.
         // Strikes whose damage frame comes due on this step, immediate (no damage-frame) ones among
         // them, are resolved here so a lethal result also stops the remainder of this step; while a
@@ -600,8 +606,8 @@ internal sealed partial class DaggerfallSession
         else _appearance.UpdateRightHandEquipment(State.Equipment.Read(), State.WeaponDrawn);    // Scene
         EnterOpenedDoor();                                                                        // Session: the held entry, below
         PlayerAttack.Step(update.DeltaSeconds, generation, simulationStep);                       // Combat
-        // The guard follows the step's acts, so a swing begun this step keeps the guard down.
-        PlayerAttack.StepGuard(update.DeltaSeconds, generation, simulationStep);                  // Combat
+        // A swing begun this step has taken the arms from the guard, so what is drawn is what counts.
+        _appearance.ShowGuard(_guard.Height, _guard.Falling);                                     // Scene
         _condition.Stamina.Step(State.Actors.Player.Stats, update.DeltaSeconds);                  // Condition
         // Tasks consume the state committed by this admitted step. Clock actions mutate only the
         // quest clock state; elapsed duration is still consumed by the calendar owner.
@@ -1897,6 +1903,8 @@ internal sealed partial class DaggerfallSession
             case PlayerAttackRestFact: StrikeFeel.Rest(); break;
             case ActorStruckFact struck: StrikeFeel.Landed(struck); break;
             case AttackNegatedFact { AttackerId: player, EnemyAttack: false } or AttackRejectedFact { Reason: AttackRejection.InsufficientWeaponMaterial }: StrikeFeel.Turned(); break;
+            case BlowMetGuardFact met: StrikeFeel.Guarded(met.AttackerId, met.Answer); break;
+            case PlayerGuardBrokeFact: StrikeFeel.GuardBroke(); break;
             case AttackNegatedFact { TargetId: player } turned: StrikeFeel.Taken(turned.AttackerId, 0d, Health()); break;
             case AttackHitFact { TargetId: player } hit when hit.AttackerId != player: StrikeFeel.Taken(hit.AttackerId, hit.ActualHealthLost, Health()); break;
         }

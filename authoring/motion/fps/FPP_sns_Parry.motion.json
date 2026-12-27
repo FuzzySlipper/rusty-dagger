@@ -1,0 +1,30 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "fpp_sns_parry",
+ "name": "FPP_sns_Parry",
+ "heldItem": "120",
+ "description": "Perfect parry: from the guard the blade sweeps backhand out to the right and stands there",
+ "fps": 60,
+ "duration": 0.45,
+ "loop": false,
+ "stance": "relaxed",
+ "layers": [
+  {
+   "weaponIk": "R",
+   "curve": "eased",
+   "mode": "set",
+   "leadWith": "cuttingEdge",
+   "elbowDrop": 0.5,
+   "label": "Perfect parry: from the guard the blade sweeps backhand out to the right and stands there",
+   "keys": [
+    {"t": 0, "pos": [27.0, -17.0, 0.4], "aim": [-74, 24], "edgeDir": [0.2, 0.8, 0.6], "forearm": [0.5, -0.75, -0.45], "ease": "linear"},
+    {"t": 0.035, "pos": [17, -17, 0.5], "aim": [-6, 46], "edgeDir": [0.6, 0.3, 0.7], "forearm": [0.3, -0.7, -0.65], "ease": "linear"},
+    {"t": 0.07, "pos": [17, -18, 0.53], "aim": [54, 34], "edgeDir": [0.55, -0.7, 0.3], "forearm": [-0.2, -0.7, -0.68], "ease": "linear"},
+    {"t": 0.24, "pos": [20, -20, 0.52], "aim": [62, 29], "edgeDir": [0.55, -0.7, 0.3], "forearm": [-0.2, -0.7, -0.68], "ease": "out"},
+    {"t": 0.36, "pos": [25, -21, 0.45], "aim": [-8, 50], "edgeDir": [0.5, 0.3, 0.75], "forearm": [0.3, -0.72, -0.6], "ease": "inOut"},
+    {"t": 0.45, "pos": [27.0, -17.0, 0.4], "aim": [-74, 24], "edgeDir": [0.2, 0.8, 0.6], "forearm": [0.5, -0.75, -0.45], "ease": "inOut"}
+   ]
+  }
+ ]
+}

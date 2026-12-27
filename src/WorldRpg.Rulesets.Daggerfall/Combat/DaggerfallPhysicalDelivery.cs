@@ -89,6 +89,8 @@ internal interface IDaggerfallPhysicalHarmOperations
     /// <summary>Wears the attacker's equipped weapon for a strike of <paramref name="damage"/>, as a hit's wear does.</summary>
     void WearAttackersWeapon(AttackRequest request, long target, int damage, FactBuffer<IProductFact> facts);
     string PlayerWeaponSkill();
+    /// <summary>Whether the player's hands hold a weapon, which can turn an arrow; empty hands and a beast's claws can't.</summary>
+    bool PlayerHoldsWeapon { get; }
     /// <summary>
     /// Whom the player's swing swept into, and the bone it met on a body drawn on a skeleton, consumed by the impact it
     /// decides; null when it met no one.

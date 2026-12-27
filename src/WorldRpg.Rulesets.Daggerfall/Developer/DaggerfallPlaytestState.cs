@@ -34,7 +34,7 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <param name="lootReach">The reach a target without its own is used at.</param>
 /// <param name="floorY">The floor under the player, or null where it is not loaded or there is none.</param>
 internal sealed class DaggerfallPlaytestState(Func<ProductMode> mode, ActorsState actors,
-    DaggerfallEffectLifecycle effects, DaggerfallCombatRules combat, Func<bool> weaponDrawn, DaggerfallPlayerAttack playerAttack,
+    DaggerfallEffectLifecycle effects, DaggerfallCombatRules combat, Func<bool> weaponDrawn, DaggerfallPlayerAttack playerAttack, DaggerfallContactGuard guard,
     AttackExecution<IProductFact> attackExecution, TargetingService targeting, Func<ulong?> generation, Func<ulong?> step,
     DaggerfallEncumbrancePolicy encumbrance, PlayerControlState player, PlayerInputSystem input, FirstPersonCameraSystem camera,
     PresentationState presentation, DaggerfallActivation activation, DaggerfallActivationPanel activationPanel, DaggerfallLootPresentation loot,
@@ -64,6 +64,8 @@ internal sealed class DaggerfallPlaytestState(Func<ProductMode> mode, ActorsStat
             PlayerAttackStartedFact => "PlayerAttackStarted",
             AttackNegatedFact negated => $"AttackNegated:{negated.Negation}",
             AttackWhiffedFact => "AttackWhiffed",
+            BlowMetGuardFact met => $"BlowMetGuard:{met.Answer.Met}{(met.Answer.Perfect ? ":Perfect" : "")}",
+            PlayerGuardBrokeFact => "PlayerGuardBroke",
             EnemyAttackTelegraphFact telegraph => FormattableString.Invariant($"EnemyAttackTelegraph:{telegraph.WindUpSeconds:0.###}"),
             AttackHitFact => "AttackHit",
             ActorDiedFact => "ActorDied",
@@ -172,6 +174,9 @@ internal sealed class DaggerfallPlaytestState(Func<ProductMode> mode, ActorsStat
         w.WriteNumber("attackTimeScale", attacks.TimeScale(DaggerfallAttackIds.Fast[0]));
         w.WriteNumber("attackChainLength", attacks.ChainLength);
         w.WriteBoolean("winded", attacks.Winded);
+        var held = guard.Read();
+        w.WriteStartObject("guard"); w.WriteString("does", held.Does.ToString()); w.WriteNumber("height", guard.Height); w.WriteBoolean("counts", held.Counts);
+        w.WriteNumber("counted", held.Counted); w.WriteNumber("tired", held.Tired); w.WriteBoolean("broken", held.Out); w.WriteEndObject();
         w.WriteNumber("staminaMaximum", actors.Player.Stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Stamina.Value)).Maximum.Value);
         w.WriteStartObject("attributes");
         foreach (DaggerfallStatId stat in new[] { DaggerfallMechanicsIds.Strength, DaggerfallMechanicsIds.Agility, DaggerfallMechanicsIds.Speed, DaggerfallMechanicsIds.Luck })

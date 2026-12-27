@@ -1,3 +1,4 @@
+using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Facts;
 
 namespace WorldRpg.Rulesets.Daggerfall.Modules.Behavior;
@@ -117,6 +118,9 @@ internal sealed class DaggerfallEnemyDecisionTrace
                 break;
             case AttackNegatedFact negated when negated.AttackerId == traced:
                 Strike(negated.OriginatingGeneration, negated.OriginatingSimulationStep, negated.TargetId, $"negated-{negated.Negation.ToString().ToLowerInvariant()}");
+                break;
+            case BlowMetGuardFact met when met.AttackerId == traced:
+                Strike(met.OriginatingGeneration, met.OriginatingSimulationStep, DaggerfallActorIdentity.PlayerEntityId, $"guard-{met.Answer.Met.ToString().ToLowerInvariant()}");
                 break;
             case AttackWhiffedFact whiffed when whiffed.AttackerId == traced:
                 Strike(whiffed.OriginatingGeneration, whiffed.OriginatingSimulationStep, null, "whiffed");

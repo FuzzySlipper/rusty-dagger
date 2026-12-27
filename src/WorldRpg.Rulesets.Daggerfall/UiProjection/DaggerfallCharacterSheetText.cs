@@ -54,7 +54,7 @@ internal static class DaggerfallCharacterSheetText
         "fatigue" => "How worn out you are. Travel, running, jumping and fighting raise it, and only rest or magic lowers it. "
             + "Past half, your stamina shrinks; past three quarters, it refills more slowly; when it fills you collapse.",
         "stamina" => "Your wind in a fight. Attacks, kicks and guarding spend it, and it refills on its own. Near empty you are winded: "
-            + "your blows are slower and weaker, and you cannot kick, guard or land a power attack until it refills.",
+            + "your blows are slower and weaker, and you cannot kick or land a power attack until it refills. Empty, your guard breaks.",
         "magicka" => "Spell points. Casting a spell spends its cost, and resting restores them.",
         _ => null,
     };

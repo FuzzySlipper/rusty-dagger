@@ -47,6 +47,9 @@ public interface IDeveloperPlayerCommands : IDebugCommandModule
     [DebugCommand("player.morph", Description = "Developer: change the player into beast FORM, cursing them with it if they aren't, or back with \"\".")]
     DebugCommandResult Morph(string form);
 
+    [DebugCommand("player.guard", Description = "Developer: set the NAME number of the player's guard (how fast it comes up, what it costs, how long it is a perfect one) to VALUE for this run; NAME show, with VALUE 0, reads them all.")]
+    DebugCommandResult Guard(string name, double value);
+
     [DebugCommand("player.items", Description = "Developer: the item names player.give and player.hold take that contain FILTER (\"\" for all), and the skill ids player.skill takes.")]
     DebugCommandResult Items(string filter);
 }

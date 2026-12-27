@@ -39,7 +39,8 @@ internal sealed class DaggerfallInputReadout(DaggerfallPlayerAttack attack, Acto
         if (clock.Waiting is { } waiting) parts.Add($"press waiting: {waiting}");
         if (actors.Player.Actor.Get<AttackState>().Pending is not null) parts.Add("blow pending");
         if (attack.RecoverySecondsLeft > 0d) parts.Add(Invariant($"recovery {attack.RecoverySecondsLeft:0.00} s"));
-        parts.Add(guard.Raised ? "guard up" : "guard down");
+        var up = guard.Read();
+        parts.Add(Invariant($"guard {up.Does.ToString().ToLowerInvariant()}{(up.Counts ? $", counts for {up.Counted:0.00} s" : "")}{(up.Tired > 0f ? $", {up.Tired * 100f:0} % tired" : "")}{(up.Out ? ", broken" : "")}"));
         parts.Add(casting.ReadyFor(actors.Player.DurableId) is { } ready
             ? $"spell ready: {definitions.Magic.Spells[ready.SpellKey].Name.TrimStart('!')}" : "no spell ready");
         if (held() is { } arms)

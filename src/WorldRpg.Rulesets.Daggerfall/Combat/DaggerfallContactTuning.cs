@@ -17,7 +17,7 @@ internal sealed record DaggerfallContactTuning(
     IReadOnlyDictionary<HarmChannelId, DaggerfallChannelDeflection> Deflection,
     double AbsorptionPerArmorPoint, double AbsorptionPerShieldPoint, double AbsorptionPerArmorValueShift, double MonsterArmorBaseline, double MonsterAbsorptionPerPoint,
     IReadOnlyDictionary<HarmChannelId, double> AbsorptionMultipliers,
-    double GuardStaminaPerSecond, double GuardDeflectionBonus, double GuardShieldDeflectionBonus, double GuardMaximumChance, double GuardMinimumSeconds,
+    DaggerfallGuardTuning Guard,
     double TouchReach, double TouchWidth, double TouchHeight, double TouchDrop,
     double EngageReachFraction, double ArcherLeadFraction)
 {
@@ -31,7 +31,7 @@ internal sealed record DaggerfallContactTuning(
         },
         .4d, .4d, .2d, 10d, .5d,
         new Dictionary<HarmChannelId, double> { [new("edged")] = 1d, [new("piercing")] = .8d, [new("blunt")] = .6d, [new("physical")] = .8d },
-        5d, 25d, 15d, 85d, .3d, 2d, .8d, 1d, .3d, .75d, 1d);
+        DaggerfallGuardTuning.Default, 2d, .8d, 1d, .3d, .75d, 1d);
 
     internal DaggerfallChannelDeflection? DeflectionFor(HarmChannelId channel) => Deflection.GetValueOrDefault(channel);
     internal double AbsorptionMultiplier(HarmChannelId channel) => AbsorptionMultipliers.GetValueOrDefault(channel);
@@ -39,7 +39,7 @@ internal sealed record DaggerfallContactTuning(
     internal static DaggerfallContactTuning Read(JsonElement root)
     {
         JsonElement melee = root.GetProperty("melee"), projectile = root.GetProperty("projectile"), critical = root.GetProperty("critical"),
-            deflection = root.GetProperty("deflection"), absorption = root.GetProperty("absorption"), guard = root.GetProperty("guard"),
+            deflection = root.GetProperty("deflection"), absorption = root.GetProperty("absorption"),
             touch = root.GetProperty("touch"), engagement = root.GetProperty("engagement");
         Dictionary<HarmChannelId, DaggerfallChannelDeflection> channels = [];
         foreach (JsonProperty channel in deflection.GetProperty("channels").EnumerateObject())
@@ -65,8 +65,7 @@ internal sealed record DaggerfallContactTuning(
             Percent(deflection, "maximumChance"), channels,
             NonNegative(absorption, "perArmorPoint"), NonNegative(absorption, "perShieldPoint"), NonNegative(absorption, "perArmorValueShift"),
             NonNegative(absorption, "monsterArmorBaseline"), NonNegative(absorption, "monsterAbsorbPerPoint"), multipliers,
-            NonNegative(guard, "staminaPerSecond"), NonNegative(guard, "deflectionBonus"), NonNegative(guard, "shieldDeflectionBonus"),
-            Percent(guard, "maximumChance"), NonNegative(guard, "minimumSeconds"),
+            DaggerfallGuardTuning.Read(root.GetProperty("guard")),
             Positive(touch, "reach"), Positive(touch, "width"), Positive(touch, "height"), NonNegative(touch, "drop"),
             Fraction(engagement, "meleeReachFraction") is > 0d and var engage ? engage : throw new InvalidOperationException("Contact tuning 'meleeReachFraction' must be positive."),
             Fraction(engagement, "archerLeadFraction"));

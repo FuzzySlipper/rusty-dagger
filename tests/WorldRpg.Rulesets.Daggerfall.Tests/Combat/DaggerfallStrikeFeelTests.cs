@@ -1,6 +1,7 @@
 using System.Numerics;
 using System.Reflection;
 using Rusty.Engine;
+using RustyWorlds.Actors;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Facts;
@@ -31,7 +32,6 @@ public sealed class DaggerfallStrikeFeelTests
         internal double Rate = 1d;
         internal double Motion = 1d;
         internal string Skill = DaggerfallSkills.LongBlade;
-        internal bool Guarding;
         internal Vector3? Attacker = -Vector3.UnitZ;
         internal FirstPersonCameraSystem Camera { get; }
         internal DaggerfallStrikeFeel Feel { get; }
@@ -40,7 +40,7 @@ public sealed class DaggerfallStrikeFeelTests
         {
             PlayerControlState player = new(new WorldPoint(0f, 0f, 0f), 0f, 0f);
             Camera = new(DispatchProxy.Create<ICameraViewService, CameraView>(), player, DaggerfallTuning.Defaults.Camera);
-            Feel = new(Tuning, Camera, player, () => Rate, () => (Skill, null), () => Guarding, _ => Attacker, () => Motion);
+            Feel = new(Tuning, Camera, player, () => Rate, () => (Skill, null), _ => Attacker, () => Motion);
         }
 
         internal void Begin(string attack) => Feel.Begin(new PlayerAttackMotionFact(attack, attack switch
@@ -194,12 +194,13 @@ public sealed class DaggerfallStrikeFeelTests
     }
 
     [Fact]
-    public void A_blow_taken_knocks_the_view_away_from_its_side_and_a_guard_takes_most_of_it()
+    public void A_blow_taken_knocks_the_view_away_from_its_side_and_a_guard_that_stops_it_takes_most_of_it()
     {
-        ViewLean Taken(Vector3? from, bool guarding, double lost, out Vector3 arms)
+        ViewLean Taken(Vector3? from, bool guarding, double lost, out Vector3 arms, bool perfect = false)
         {
-            using Fight fight = new() { Attacker = from, Guarding = guarding };
-            fight.Feel.Taken(Enemy, lost, 100d);
+            using Fight fight = new() { Attacker = from };
+            if (guarding) fight.Feel.Guarded(Enemy, new(GuardMet.Stopped, 1d, false, perfect, false));
+            else fight.Feel.Taken(Enemy, lost, 100d);
             fight.Feel.Step(Step);
             arms = fight.Feel.Arms;
             return fight.Camera.Lean;
@@ -213,6 +214,14 @@ public sealed class DaggerfallStrikeFeelTests
         Assert.True(Taken(-Vector3.UnitZ, false, 2d, out Vector3 grazed).PitchDegrees < ahead.PitchDegrees);
         Assert.True(Taken(-Vector3.UnitZ, true, 20d, out Vector3 blocked).PitchDegrees < ahead.PitchDegrees);
         Assert.True(blocked.Z > grazed.Z);
+        _ = Taken(-Vector3.UnitZ, true, 0d, out Vector3 perfect, perfect: true);
+        Assert.True(perfect.Z < 0f, "a perfect guard goes to meet the blow");
+        using (Fight broken = new())
+        {
+            broken.Feel.GuardBroke();
+            broken.Feel.Step(Step);
+            Assert.True(broken.Feel.Arms.Y < -MathF.Abs(blocked.Y));
+        }
         Assert.Equal(ahead, Taken(null, false, 20d, out _));
     }
 

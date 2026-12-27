@@ -333,6 +333,11 @@
         "lower": {
           "clip": "FPP_Dag_BlockEnd",
           "seconds": 0.35
+        },
+        "parry": {
+          "clip": "FPP_Dag_Parry",
+          "seconds": 0.45,
+          "finish": 0.25
         }
       },
       "strikes": {
@@ -468,6 +473,11 @@
         "lower": {
           "clip": "FPP_Longs_BlockStop",
           "seconds": 0.35
+        },
+        "parry": {
+          "clip": "FPP_Longs_Parry",
+          "seconds": 0.45,
+          "finish": 0.25
         }
       },
       "strikes": {
@@ -599,6 +609,11 @@
         "lower": {
           "clip": "FPP_sns_SwordBlockStop",
           "seconds": 0.35
+        },
+        "parry": {
+          "clip": "FPP_sns_Parry",
+          "seconds": 0.45,
+          "finish": 0.25
         }
       },
       "strikes": {
@@ -731,6 +746,11 @@
         "lower": {
           "clip": "FPP_Halb_BlockStop",
           "seconds": 0.35
+        },
+        "parry": {
+          "clip": "FPP_Halb_Parry",
+          "seconds": 0.45,
+          "finish": 0.25
         }
       },
       "strikes": {

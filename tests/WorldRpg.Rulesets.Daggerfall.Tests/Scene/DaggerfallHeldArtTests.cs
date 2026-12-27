@@ -1,4 +1,5 @@
 using System.Numerics;
+using RustyWorlds.Actors;
 using WorldRpg.Rulesets.Daggerfall.Facts;
 using System.Text.Json.Nodes;
 using Rusty.Engine;
@@ -662,22 +663,21 @@ public sealed class DaggerfallHeldArtTests
             presentation.UpdateRightHandEquipment(RightHand("iron-dagger"), weaponDrawn: true);
             string idle = Drawn();
 
-            presentation.React(new PlayerGuardChangedFact(true, 1, 1));
-            presentation.DrawnHeld!.Step(.1F);
+            presentation.ShowGuard(.5F, falling: false);
             Assert.Equal("FPP_sns_BlockShieldStart", Drawn());
-            presentation.DrawnHeld!.Step(.3F);
+            presentation.ShowGuard(1F, falling: false);
+            presentation.DrawnHeld!.Step(.1F);
             Assert.Equal("FPP_sns_BlockShieldIdle", Drawn());
 
-            presentation.React(new PlayerGuardChangedFact(false, 1, 2));
-            presentation.DrawnHeld!.Step(.1F);
+            presentation.ShowGuard(.5F, falling: true);
             Assert.Equal("FPP_sns_BlockShieldStop", Drawn());
-            presentation.DrawnHeld!.Step(.3F);
+            presentation.ShowGuard(0F, falling: false);
             Assert.Equal(idle, Drawn());
         }
     }
 
     [Fact]
-    public void A_guard_turned_back_partway_picks_up_the_other_clip_as_far_raised_as_it_is_drawn()
+    public void The_arms_are_drawn_as_far_up_as_the_guard_that_counts_is_whatever_the_clips_own_length()
     {
         List<string> releases = [];
         (DaggerfallSiteAppearance presentation, _, _) = Viewing(releases);
@@ -692,20 +692,57 @@ public sealed class DaggerfallHeldArtTests
             presentation.UpdateRightHandEquipment(RightHand("iron-dagger"), weaponDrawn: true);
             DaggerfallHeldGuard guard = Read(Document()).Document.Families[presentation.DrawnHeld!.Drawing.Family].Guard!;
 
-            // A third of the way up, a release lowers from two thirds of the way through the lowering.
-            presentation.React(new PlayerGuardChangedFact(true, 1, 1));
-            presentation.DrawnHeld!.Step(guard.Raise.Seconds / 3);
-            presentation.React(new PlayerGuardChangedFact(false, 1, 2));
-            ArmClipFrame lowering = Drawn();
-            Assert.Equal(guard.Lower.Clip, lowering.Clip);
-            Assert.Equal(2F / 3, lowering.Time, 3);
+            // However much time passes, the clips stand where the rules' guard is.
+            presentation.ShowGuard(1F / 3, falling: false);
+            presentation.DrawnHeld!.Step(5F);
+            Assert.Equal((guard.Raise.Clip, 1F / 3), (Drawn().Clip, Drawn().Time));
 
-            // Lowered on to a sixth up and raised again, it rises from a sixth up.
-            presentation.DrawnHeld!.Step(guard.Lower.Seconds / 6);
-            presentation.React(new PlayerGuardChangedFact(true, 1, 3));
-            ArmClipFrame raising = Drawn();
-            Assert.Equal(guard.Raise.Clip, raising.Clip);
-            Assert.Equal(1F / 6, raising.Time, 3);
+            presentation.ShowGuard(1F / 4, falling: true);
+            Assert.Equal((guard.Lower.Clip, 3F / 4), (Drawn().Clip, Drawn().Time));
+
+            // Raised again on the way down, it rises from there.
+            presentation.ShowGuard(1F / 4, falling: false);
+            Assert.Equal((guard.Raise.Clip, 1F / 4), (Drawn().Clip, Drawn().Time));
+        }
+    }
+
+    [Fact]
+    public void A_perfect_guard_cuts_the_weapon_across_shows_its_finish_and_goes_back_to_a_guard_that_is_still_up()
+    {
+        List<string> releases = [];
+        (DaggerfallSiteAppearance presentation, _, _) = Viewing(releases);
+        using (presentation)
+        {
+            string Drawn()
+            {
+                presentation.Publish(EmptyActors());
+                return presentation.DrawnHeld!.Clip.Playing!.Value.Clip;
+            }
+            void Meets(bool perfect, ulong step) => presentation.React(new BlowMetGuardFact(2, new(GuardMet.Stopped, 1d, false, perfect, false), true, 1, step) { Feedback = DaggerfallStrikeFeedback.Unarmed });
+            presentation.UpdateRightHandEquipment(RightHand("iron-dagger"), weaponDrawn: true);
+            string idle = Drawn();
+            DaggerfallHeldGuard guard = Read(Document()).Document.Families[presentation.DrawnHeld!.Drawing.Family].Guard!;
+            DaggerfallHeldParry parry = guard.Parry!;
+            presentation.ShowGuard(1F, falling: false);
+
+            Meets(perfect: false, 1);
+            Assert.Equal(guard.Hold.Clip, Drawn());
+
+            // Still up: the whole clip, which ends where the guard is held.
+            Meets(perfect: true, 2);
+            Assert.Equal(parry.Clip, Drawn());
+            presentation.DrawnHeld!.Step(parry.Finish + .01F);
+            Assert.Equal(parry.Clip, Drawn());
+            presentation.DrawnHeld!.Step(parry.Seconds - parry.Finish);
+            Assert.Equal(guard.Hold.Clip, Drawn());
+
+            // Let go meanwhile: the finish is still seen, and then it rests.
+            Meets(perfect: true, 3);
+            presentation.ShowGuard(0F, falling: false);
+            presentation.DrawnHeld!.Step(parry.Finish - .01F);
+            Assert.Equal(parry.Clip, Drawn());
+            presentation.DrawnHeld!.Step(.02F);
+            Assert.Equal(idle, Drawn());
         }
     }
 
@@ -717,7 +754,7 @@ public sealed class DaggerfallHeldArtTests
         using (presentation)
         {
             presentation.UpdateRightHandEquipment(RightHand("iron-dagger"), weaponDrawn: true);
-            presentation.React(new PlayerGuardChangedFact(true, 1, 1));
+            presentation.ShowGuard(.5F, falling: false);
             DaggerfallHeldViewmodel first = presentation.DrawnHeld!;
 
             // The weapon put away and drawn again draws its arms anew.
@@ -857,7 +894,7 @@ public sealed class DaggerfallHeldArtTests
     // A model with no materials: a GLB's header, its JSON chunk's length and type, and the JSON.
     private static readonly byte[] EmptyGlb = [.. new byte[12], 2, 0, 0, 0, .. "JSON"u8, .. "{}"u8];
 
-    private static string[] GuardClips(DaggerfallHeldGuard guard) => [guard.Raise.Clip, guard.Hold.Clip, guard.Lower.Clip];
+    private static string[] GuardClips(DaggerfallHeldGuard guard) => [guard.Raise.Clip, guard.Hold.Clip, guard.Lower.Clip, .. guard.Parry is { } parry ? [parry.Clip] : Array.Empty<string>()];
 
     // Both arms' joints under one root: the upper arm, the forearm and its twist, the hand and its digits.
     private static AnimationJointInfo[] Joints(ArmRig rig)

@@ -309,8 +309,9 @@ internal sealed partial class DaggerfallSession : IAutosavingGameSession, IModeA
     /// <summary>The player's active block.</summary>
     private readonly DaggerfallContactGuard _guard;
 
-    /// <summary>Whether the player's guard is raised now; never under a ruleset with no guard.</summary>
+    /// <summary>Whether the player's guard is up or on its way there.</summary>
     internal bool PlayerGuardRaised => _guard.Raised;
+    internal DaggerfallContactGuard Guard => _guard;
     private readonly DaggerfallContactTouch _touch;
     /// <summary>Who a blow is holding now.</summary>
     private readonly ActorReactions _reactions;
@@ -333,7 +334,7 @@ internal sealed partial class DaggerfallSession : IAutosavingGameSession, IModeA
     private readonly DaggerfallMonsterHits _monsterHits;
 
     /// <summary>A focus, mode, rest or travel change drops a held guard with the rest of the held input.</summary>
-    private void NeutralizeGuard() => _guard.Neutralize(_latestUpdateGeneration ?? 0UL, _latestSimulationStep ?? 0UL, _facts);
+    private void NeutralizeGuard() => _guard.Neutralize();
     private ulong? _latestUpdateGeneration;
     private ulong? _latestSimulationStep;
     /// <summary>This update's play waits for arrival ground the Engine has not made live, which holds the world.</summary>

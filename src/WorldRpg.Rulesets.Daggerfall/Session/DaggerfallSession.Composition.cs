@@ -491,6 +491,7 @@ internal sealed partial class DaggerfallSession
                     || harm.CanDeflectAttacks,
             };
             _guard = new DaggerfallContactGuard(contactInputs, _tuning.Contact);
+            if (saved is not null) _guard.Restore(saved.Guard);
             _condition = new DaggerfallPlayerCondition(_vitality, _tuning.Attacks.Stamina, _tuning.Rest, _random, DaggerfallRandomKey.Seed);
             _condition.Stamina.Refresh(actors.Player.Stats);
             _touch = new DaggerfallContactTouch(new(_contact, _spatial, () => _sites?.Exterior.CharacterEnvironment(assembled.PlayerControl.Motion)), _tuning.Contact);
@@ -530,7 +531,7 @@ internal sealed partial class DaggerfallSession
                 (attacker, target) => definitions.CreatureFactions.AreAllies(EffectiveActorTeam(attacker), EffectiveActorTeam(target)),
                 actor => authored.GetValueOrDefault(actor)?.Capabilities.Body);                    // Combat: a body strikes from its front
             StrikeFeel = new DaggerfallStrikeFeel(_tuning.Attacks, _camera, assembled.PlayerControl, () => _engine.GameplayTime.Read().Rate,
-                () => (_combat!.PlayerWeaponSkill(), _combat.PlayerWeaponTemplate()), () => _guard.Raised,
+                () => (_combat!.PlayerWeaponSkill(), _combat.PlayerWeaponTemplate()),
                 actor => actors.TryGet(actor, out ActorState stood) ? stood.Pose.Position.ToVector() : null, () => _look.CameraMotion);
             _notice = new DaggerfallStationedNotice(_tuning.Notice, (from, direction, most) =>
                 _spatial.CastRay(from, direction, most, _exterior.CharacterEnvironment(assembled.PlayerControl.Motion)) is { Present: true } wall
@@ -1479,6 +1480,7 @@ internal sealed partial class DaggerfallSession
                 result => DaggerfallDaedricSummoning.PrepareQuest(definitions, State.Quests, result), saved?.Summoning);
             _persistence.Summoning = Summoning.Capture;
             _persistence.PoisonDraws = () => _poisoning.Draws;
+            _persistence.Guard = _guard.Capture;
             _persistence.ReadySpell=()=>Casting.ReadyFor(actors.Player.DurableId);
             _persistence.PendingCreateItem = () => CreateItemChoice.Pending;
             _persistence.PendingDispel = () => DispelChoice.Pending;
@@ -1850,7 +1852,7 @@ internal sealed partial class DaggerfallSession
                 tuning.LootInteraction.MaximumDistance, this);                                    // Developer
             DaggerfallSpatialInspection spatialInspection = new(engine, _spatial, _sites, State.PlayerControl, _input, State.Actors, Activation,
                 () => _latestUpdateGeneration, () => _latestSimulationStep, _overlays, WildNavigation, IndoorNavigation);    // Developer
-            _playtest = new DaggerfallPlaytestState(() => _mode, State.Actors, State.Effects, _combat, () => State.WeaponDrawn, PlayerAttack,
+            _playtest = new DaggerfallPlaytestState(() => _mode, State.Actors, State.Effects, _combat, () => State.WeaponDrawn, PlayerAttack, _guard,
                 State.Kit.AttackExecution, State.Kit.Targeting, () => _latestUpdateGeneration, () => _latestSimulationStep, State.Encumbrance,
                 State.PlayerControl, _input, _camera, Presentation, Activation, ActivationPanel, _lootUi, _roster, _senses, _enemyBehavior, _reactions,
                 tuning.LootInteraction.MaximumDistance, spatialInspection.PlayerFloorY);                // Developer
@@ -1867,7 +1869,7 @@ internal sealed partial class DaggerfallSession
             DaggerfallDeveloperGrants grants = new(hold, definitions, _random, State.Actors, State.PlayerControl, EquipmentMoves,
                 () => State.WeaponDrawn = true, State.Currency, State.SkillUses, State.LevelUps, State.Character, State.Transport, State.Inventory,
                 State.Encumbrance, State.ItemInstances, _uniqueItems, State.RacialOverrides, _lycanthropy, _time, TransportAccess,
-                ApplyTransportChange);                                                                // Developer
+                ApplyTransportChange, _guard);                                                              // Developer
             DaggerfallPeopleStage peopleStage = new(State.Actors, id => Population.Walks(id), State.PlayerControl, (at, moving) => _placement.StandingAt(at, moving));   // Developer
             Action<string> warnPeople = message => engine.Diagnostics.Publish(new DiagnosticsPublishRequest(DiagnosticsSeverity.Warning, DiagnosticsDisposition.Accepted,
                 "daggerfall.people", "people.splat", message, string.Empty));   // Developer

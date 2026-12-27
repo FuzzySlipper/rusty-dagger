@@ -23,6 +23,10 @@ internal sealed record DaggerfallPresentationAudioTuning(float Volume, float Pit
     internal int VampireBarkChancePercent { get; init; } = 20;
     internal int BeastBarkChancePercent { get; init; } = 20;
     internal float ContactPitch { get; init; } = 1.1F;
+    /// <summary>The pitch a blow rings at on a perfect guard, one that comes through a guard in part, and a guard that breaks.</summary>
+    internal float PerfectGuardPitch { get; init; } = 1.45F;
+    internal float HeavyGuardPitch { get; init; } = .8F;
+    internal float BrokenGuardPitch { get; init; } = .55F;
     internal float FootstepDistance { get; init; } = 2.5F;
     internal float HoofDistance { get; init; } = 1.8F;
     internal float CartDistance { get; init; } = 6F;
@@ -46,6 +50,8 @@ internal sealed record DaggerfallPresentationAudioTuning(float Volume, float Pit
             || FootstepVolumeScale < 0 || PlayerPainChancePercent is < 0 or > 100)
             throw new ArgumentOutOfRangeException(nameof(FootstepDistance));
         if (!float.IsFinite(ContactPitch) || ContactPitch <= 0F) throw new ArgumentOutOfRangeException(nameof(ContactPitch));
+        foreach (float pitch in new[] { PerfectGuardPitch, HeavyGuardPitch, BrokenGuardPitch })
+            if (!float.IsFinite(pitch) || pitch <= 0F) throw new ArgumentOutOfRangeException(nameof(PerfectGuardPitch), "Guard pitches must be positive.");
         return this;
     }
 
@@ -69,6 +75,9 @@ internal sealed record DaggerfallPresentationAudioTuning(float Volume, float Pit
         VampireBarkChancePercent = section.GetProperty("vampireBarkChancePercent").GetInt32(),
         BeastBarkChancePercent = section.GetProperty("beastBarkChancePercent").GetInt32(),
         ContactPitch = section.GetProperty("contactPitch").GetSingle(),
+        PerfectGuardPitch = section.GetProperty("perfectGuardPitch").GetSingle(),
+        HeavyGuardPitch = section.GetProperty("heavyGuardPitch").GetSingle(),
+        BrokenGuardPitch = section.GetProperty("brokenGuardPitch").GetSingle(),
         FootstepDistance = section.GetProperty("footstepDistance").GetSingle(),
         HoofDistance = section.GetProperty("hoofDistance").GetSingle(),
         CartDistance = section.GetProperty("cartDistance").GetSingle(),

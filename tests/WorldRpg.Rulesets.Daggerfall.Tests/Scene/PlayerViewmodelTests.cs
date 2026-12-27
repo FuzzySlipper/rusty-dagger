@@ -412,7 +412,7 @@ public sealed class PlayerViewmodelTests
     }
 
     [Fact]
-    public void A_raised_guard_lifts_the_resting_weapon_toward_the_centre_and_a_lowered_one_returns_it()
+    public void The_resting_weapon_stands_as_far_toward_the_centre_as_the_guard_is_up()
     {
         List<string> releases = [];
         ContentFake content = MediaContent(releases);
@@ -424,13 +424,15 @@ public sealed class PlayerViewmodelTests
         presentation.Publish(actors);
         SpriteViewportUpdateRequest rest = Assert.Single(appearance.ViewportRequests);
 
-        presentation.React(new PlayerGuardChangedFact(true, 1, 1));
+        presentation.ShowGuard(.5F, falling: false);
+        Assert.Equal(new Vector2(-.075F, .06F), appearance.ViewportRequests[^1].Minimum);
+        presentation.ShowGuard(1F, falling: false);
         SpriteViewportUpdateRequest guarded = appearance.ViewportRequests[^1];
         // The right-aligned dagger lifts and draws toward the centre: the canvas moves left.
         Assert.Equal(new Vector2(-.15F, .12F), guarded.Minimum);
         Assert.Equal(rest.Size, guarded.Size);
 
-        presentation.React(new PlayerGuardChangedFact(false, 1, 2));
+        presentation.ShowGuard(0F, falling: false);
         Assert.Equal(rest.Minimum, appearance.ViewportRequests[^1].Minimum);
     }
 

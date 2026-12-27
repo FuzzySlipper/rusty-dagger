@@ -353,69 +353,6 @@ public sealed class DaggerfallContactRulesTests
     }
 
     [Fact]
-    public void Holding_block_raises_a_guard_only_with_a_drawn_weapon_and_no_swing_and_it_costs_stamina_until_the_pool_empties()
-    {
-        using Fixture fixture = new();
-        DaggerfallContactGuard guard = new(fixture.ContactInputs, Tuning);
-        Track stamina = fixture.Actors.Player.Stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Stamina.Value));
-        stamina.SetCurrent(50d);
-        FactBuffer<IProductFact> facts = new();
-
-        guard.Step(.5d, canGuard: true, swinging: false, 1, 1, facts);
-        Assert.False(guard.Raised); // Nothing is held yet.
-        guard.Observe([ActionEdge.Pressed]);
-        guard.Step(.5d, canGuard: false, swinging: false, 1, 2, facts);
-        Assert.False(guard.Raised); // No drawn weapon, no guard.
-        guard.Step(.5d, canGuard: true, swinging: true, 1, 3, facts);
-        Assert.False(guard.Raised); // Never raised mid-swing.
-        guard.Step(.5d, canGuard: true, swinging: false, 1, 4, facts);
-        Assert.True(guard.Raised);
-        Assert.Equal(50d, stamina.Current); // Raising is free; holding is not.
-        guard.Step(.5d, canGuard: true, swinging: false, 1, 5, facts);
-        Assert.Equal(50d - Tuning.GuardStaminaPerSecond * .5d, stamina.Current, 6);
-        guard.Step(.5d, canGuard: true, swinging: true, 1, 6, facts);
-        Assert.False(guard.Raised); // A swing ends the block.
-        guard.Step(.5d, canGuard: true, swinging: false, 1, 7, facts);
-        Assert.True(guard.Raised);
-        stamina.SetCurrent(.1d);
-        guard.Step(.5d, canGuard: true, swinging: false, 1, 8, facts);
-        Assert.False(guard.Raised); // An emptied pool drops the guard.
-        Assert.Equal(0d, stamina.Current);
-
-        stamina.SetCurrent(10d);
-        guard.Step(.5d, canGuard: true, swinging: false, 1, 9, facts);
-        guard.Observe([ActionEdge.Released]);
-        guard.Step(.5d, canGuard: true, swinging: false, 1, 10, facts);
-        Assert.False(guard.Raised);
-        guard.Observe([ActionEdge.Pressed]);
-        guard.Step(.5d, canGuard: true, swinging: false, 1, 11, facts);
-        guard.Neutralize(1, 12, facts);
-        Assert.False(guard.Raised);
-
-        List<IProductFact> published = [];
-        facts.Deliver(published.Add);
-        Assert.Equal([true, false, true, false, true, false, true, false],
-            published.OfType<PlayerGuardChangedFact>().Select(fact => fact.Raised));
-    }
-
-    [Fact]
-    public void A_raised_guard_adds_its_deflection_bonus_to_the_player_only()
-    {
-        using Fixture fixture = new();
-        DaggerfallContactInputs inputs = fixture.ContactInputs;
-        DaggerfallContactGuard guard = new(inputs, Tuning);
-        DaggerfallContactMitigation mitigation = new(inputs, Tuning, guard);
-        int lowered = mitigation.DeflectionChance(Player), enemy = mitigation.DeflectionChance(2);
-
-        guard.Observe([ActionEdge.Pressed]);
-        guard.Step(.5d, canGuard: true, swinging: false, 1, 1, new FactBuffer<IProductFact>());
-
-        Assert.True(guard.Raised);
-        Assert.Equal(Math.Min(lowered + (int)Tuning.GuardDeflectionBonus, (int)Tuning.GuardMaximumChance), mitigation.DeflectionChance(Player));
-        Assert.Equal(enemy, mitigation.DeflectionChance(2));
-    }
-
-    [Fact]
     public void A_touch_reaches_every_actor_its_volume_contacts_but_none_behind_the_world_and_one_that_meets_no_one_is_still_released()
     {
         using Fixture fixture = new();

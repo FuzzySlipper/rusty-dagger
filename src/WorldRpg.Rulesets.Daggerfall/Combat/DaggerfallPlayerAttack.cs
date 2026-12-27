@@ -1,5 +1,6 @@
 using Rusty.Engine;
 using Rusty.Engine.Mechanics;
+using RustyWorlds.Actors;
 using WorldRpg.Kit;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Combat;
@@ -75,18 +76,24 @@ internal sealed class DaggerfallPlayerAttack(DaggerfallAttackTuning tuning, Dagg
     }
 
     /// <summary>
-    /// Advances the player's guard by <paramref name="seconds"/>. An attack keeps the guard down from its press until
-    /// its blow has resolved; a guard held then rises at once and cuts the swing's recovery, as the next fast attack
-    /// would. A cast, a shot and a press still waiting keep it down until the clock has finished their motion. A bow
-    /// has no guard.
+    /// Advances the player's guard by <paramref name="seconds"/>, before the step's blows meet it. One that rises ends what
+    /// gave way for it (<see cref="DaggerfallPlayerAttackClock.Hands"/>); a swing broken off keeps its cost and its cooldown.
+    /// A bow has no guard.
     /// </summary>
     internal void StepGuard(double seconds, ulong generation, ulong simulationStep)
     {
-        string? cannot = CannotFight(needsWeapon: true) ?? (combat.PlayerWinded ? "winded" : combat.PlayerHoldsBow() ? "a bow has no guard" : null);
-        bool swinging = actors.Player.Actor.Get<AttackState>().Pending is not null || Clock.Busy && !Clock.OnlyRecovering;
-        guard.Step(seconds, canGuard: cannot is null, swinging, generation, simulationStep, facts);
-        if (guard.Raised) Clock.CutRecovery();
-        if (guard.Refusal is { } refusal) refusals.Refused("Block", cannot ?? refusal);
+        string? cannot = CannotFight(needsWeapon: true) ?? (combat.PlayerHoldsBow() ? "a bow has no guard" : null);
+        GuardHands hands = Clock.Hands(guard.Numbers.CommitsAt);
+        // A blow that has met something waits for its impact, however far the arms are.
+        if (hands == GuardHands.Free && actors.Player.Actor.Get<AttackState>().Pending is not null) hands = GuardHands.Taken;
+        if (guard.Pressed && cannot is null && hands == GuardHands.Taken) Clock.LetWaitingGo();
+        if (guard.Step(seconds, canGuard: cannot is null, hands, generation, simulationStep, facts) && Clock.Busy)
+        {
+            Clock.GiveWay();
+            attacks.InterruptPendingAttack(DaggerfallActorIdentity.PlayerEntityId, generation);
+        }
+        if (guard.KeptDown != KeptDown.Nothing)
+            refusals.Refused("Block", cannot ?? (guard.KeptDown == KeptDown.Breath ? "out of stamina" : "a swing in progress"));
     }
 
     /// <summary>
@@ -153,7 +160,6 @@ internal sealed class DaggerfallPlayerAttack(DaggerfallAttackTuning tuning, Dagg
         {
             if (!spellRelease.Ready(reportCast, reason => refusals.Refused("Cast", reason))) return false;
             _attack = attack;
-            StepGuard(0d, generation, simulationStep);
             return true;
         }
         LookReceipt current = look();
@@ -163,8 +169,6 @@ internal sealed class DaggerfallPlayerAttack(DaggerfallAttackTuning tuning, Dagg
         _swing = null;
         attacks.TryPlayerMelee(control, current, generation, simulationStep, seconds, facts);
         if (actors.Player.Actor.Get<AttackState>().Pending?.Request.SimulationStep != simulationStep) return false;
-        // A swing admitted here lowers a raised guard before anything resolves against it.
-        StepGuard(0d, generation, simulationStep);
         strikeWorld(current);
         return true;
     }
@@ -190,6 +194,8 @@ internal sealed class DaggerfallPlayerAttack(DaggerfallAttackTuning tuning, Dagg
 
     void IDaggerfallPlayerAttacks.Motion(string attack, DaggerfallAttackTiming? timing)
     {
+        // The arms leave the guard for it.
+        guard.Swings();
         if (attack != DaggerfallAttackIds.Cast) facts.Append(new PlayerAttackMotionFact(attack, timing, _step.Generation, _step.SimulationStep));
         else if (casting.ReadyFor(DaggerfallActorIdentity.PlayerEntityId) is { } ready)
             facts.Append(new PlayerCastMotionFact(definitions.Magic.Spells[ready.SpellKey].Element, timing!.Value, _step.Generation, _step.SimulationStep));

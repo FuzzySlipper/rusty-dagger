@@ -162,6 +162,10 @@ def handovers(held, arms, named, faults):
                 faults.append(("guard", guard["hold"]["clip"], f"{name}'s guard is held {gap * 100:.0f} cm from where raising it ends"))
             if (gap := apart(guard["hold"]["clip"], 0, guard["lower"]["clip"], 0, "l" if name == "shield" else "r")) > HANDOVER:
                 faults.append(("lower", guard["lower"]["clip"], f"{name}'s guard is let down from {gap * 100:.0f} cm away from where it is held"))
+            if parry := guard.get("parry"):
+                for when, at in (("starts", 0), ("ends", arms.length(parry["clip"]))):
+                    if (gap := apart(guard["hold"]["clip"], 0, parry["clip"], at, "r")) > HANDOVER:
+                        faults.append(("parry", parry["clip"], f"{name}'s parry {when} {gap * 100:.0f} cm away from where the guard is held"))
 
 
 def kicks_and_casts(held, arms, faults):

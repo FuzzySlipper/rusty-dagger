@@ -66,7 +66,8 @@ On top of the root `AGENTS.md`.
 - The swing arc is authored in view space, never traced from the drawn weapon. Presentation follows the attack clock: an enemy strike's impact comes due on the activity clock (`DaggerfallActorActivities`), at its classic sprite's damage frame or at once without one, and never from what is drawn.
 - Draw at impact with `DaggerfallRandomKey`'s seed and key and `CombatRandomKey`'s scopes and salts; a whiff draws nothing. Every keyed draw takes `DaggerfallRandomKey.Seed` through the session's `DaggerfallGameRandom`, which mixes in the game's own seed (saved), so play differs between games and replays within one; what stays alike in every game is a scoped stream or the LCG, as `DaggerfallRandomKey` says. Spend costs at admission; interruption keeps the charged cooldown.
 - Cooldowns count admitted simulation steps. In a catch-up update, apply input on the first step only and impacts once.
-- Pending strikes, flights, the guard, reactions and hazards are transient: never saved, never replayed.
+- Pending strikes, flights, reactions and hazards are transient: never saved, never replayed. Of the guard only its tiredness, and that it broke, is saved.
+- The player's guard is Rusty Worlds' `Guard`, through `DaggerfallContactGuard`; all its numbers are the tuning's `contact.guard`, and `player.guard show` or `player.guard NAME VALUE` reads or changes one for the run. It steps before the blows of a step meet it, and what is drawn is its `Height`, the number that counts.
 - Whether a player's attack can harm civilians is decided once, as it starts (`DaggerfallStrikeAim`).
 - Hit feedback never moves the aim or overrides a gameplay rate another owner set.
 - Keep `pathGroups` in step with the held definition's `items`.

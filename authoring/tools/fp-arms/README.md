@@ -52,6 +52,8 @@ Dagger leans toward weight, with Kingdom Come: Deliverance 2 as the reference fo
 - A hand with nothing to do stays out of view, and comes up only for a reason: a spell, or to reach ahead of a stab.
 - A guard puts the weapon's flat, or the shield's face, across the view and stays there. Raising it is quick, for it counts
   from the moment it is asked for.
+- A parry, a perfect guard's own motion, starts at once: the cut across comes first, from the raised guard, then the finish
+  is held and the weapon goes back to its guard.
 - A kick goes out straight, toes up, and stays out after it lands. A spell gathers in an upturned palm, then throws it open.
 - Each strike of a chain lies along its own line across the screen as it hits: a cut finishes to its side, a downright blow
   slopes to the ground with the hands above the point, and a thrust runs to the middle of the view. Straight ahead is
@@ -80,7 +82,7 @@ Dagger leans toward weight, with Kingdom Come: Deliverance 2 as the reference fo
    idle's spec has an `offHand`, that is where the family's clips leave that hand unless they key it. A spec
    that holds nothing names its `family` instead of a `heldItem`. The studio's own preview knows only the weapon part.
 4. `lab.py try` bakes the specs straight into the lab's arms in seconds, to preview and scrub. `preview 120 hold
-   --shield 110` shows a guard (`raise`, `hold`, `lower`) behind a shield.
+   --shield 110` shows a guard (`raise`, `hold`, `lower`, and a weapon's `parry`) behind a shield.
 5. `build.sh` puts every spec from both folders in place of the clip it names, and prints which. Set the strike's marks
    in the definition to match, then `check.py`.
 6. Capture it in the game (below), show the frames to someone who hasn't been told what changed, and post before and

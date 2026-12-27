@@ -1,9 +1,18 @@
+using RustyWorlds.Actors;
 using WorldRpg.Kit.Facts;
 using WorldRpg.Rulesets.Daggerfall.Modules.Behavior;
 using WorldRpg.Rulesets.Daggerfall.Modules.Combat;
 using WorldRpg.Rulesets.Daggerfall.Policies;
 
 namespace WorldRpg.Rulesets.Daggerfall.Facts;
+
+/// <summary>What the guard did with a blow that met it up.</summary>
+/// <param name="Met">What became of the blow.</param>
+/// <param name="Stops">What share of the blow it stopped.</param>
+/// <param name="Broke">Whether the blow broke it.</param>
+/// <param name="Perfect">Whether it had come up just before the blow, which then cost nothing.</param>
+/// <param name="Shield">Whether a shield was held up, rather than a weapon or empty hands.</param>
+internal readonly record struct DaggerfallGuardAnswer(GuardMet Met, double Stops, bool Broke, bool Perfect, bool Shield);
 
 internal interface IProductFact : IWorldRpgFact;
 internal sealed record SpellCastFact(DaggerfallCastOutcome Outcome, long? Sequence, long? CasterId,
@@ -47,12 +56,18 @@ internal sealed record DungeonMagickaDrainedFact(long TargetActorId, string Acti
     ulong OriginatingGeneration, ulong OriginatingSimulationStep) : IProductFact;
 internal enum AttackRejection { MissingPlayerPosition, UnknownExplicitCombatant, TargetDefeated, Equipping, Cooldown, AttackInProgress, Winded, NoAttackPolicy, InsufficientWeaponMaterial, EmptyQuiver, Incapacitated }
 internal sealed record AttackRejectedFact(AttackRejection Reason, long? ActorId = null) : IProductFact;
+/// <summary>The player's guard broke, by being held until the stamina was gone or <paramref name="ByBlow"/>, whose own <see cref="BlowMetGuardFact"/> comes first.</summary>
+internal sealed record PlayerGuardBrokeFact(bool ByBlow, ulong OriginatingGeneration, ulong OriginatingSimulationStep) : IProductFact;
+/// <summary>
+/// A blow or shot reached the player with the guard up. One the guard stopped whole has no other outcome; of any other,
+/// what it did comes first.
+/// </summary>
+internal sealed record BlowMetGuardFact(long AttackerId, DaggerfallGuardAnswer Answer, bool Shot, ulong OriginatingGeneration, ulong OriginatingSimulationStep) : IProductFact
+{ internal DaggerfallStrikeFeedback Feedback { get; init; } = DaggerfallStrikeFeedback.Unarmed; }
 /// <summary>
 /// One player attack passed cooldown and stamina admission, independently of what it meets.
 /// <paramref name="TargetId"/> is the target it was aimed at, if any.
 /// </summary>
-/// <summary>The player's guard went up or came down; presentation raises or lowers the held weapon.</summary>
-internal sealed record PlayerGuardChangedFact(bool Raised, ulong OriginatingGeneration, ulong OriginatingSimulationStep) : IProductFact;
 internal sealed record PlayerAttackStartedFact(ulong OriginatingGeneration, ulong OriginatingSimulationStep, long? TargetId = null) : IProductFact
 { internal DaggerfallStrikeFeedback Feedback { get; init; } = DaggerfallStrikeFeedback.Unarmed; }
 /// <summary>

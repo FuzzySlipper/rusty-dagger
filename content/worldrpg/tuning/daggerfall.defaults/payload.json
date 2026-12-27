@@ -295,11 +295,23 @@
       }
     },
     "guard": {
-      "staminaPerSecond": 5,
-      "deflectionBonus": 25,
-      "shieldDeflectionBonus": 15,
-      "maximumChance": 85,
-      "minimumSeconds": 0.3
+      "risesSeconds": 0.13,
+      "fallsSeconds": 0.18,
+      "countsFromShare": 0.8,
+      "leastSeconds": 0.3,
+      "coversDegrees": 60,
+      "holdsPerSecond": 5,
+      "graceSeconds": 0.6,
+      "growsSeconds": 1.4,
+      "bends": 2,
+      "restsPerSecond": 1,
+      "againStamina": 25,
+      "blowStamina": 20,
+      "shieldShare": 0.6,
+      "bluntShare": 0.5,
+      "commitsAtShare": 0.55,
+      "perfectSeconds": 0.15,
+      "perfectAfterSeconds": 0.5
     },
     "touch": {
       "reach": 2.0,
@@ -604,7 +616,8 @@
       "landedArms": 0.015,
       "turnedArms": 0.06,
       "takenArms": 0.03,
-      "guardedArms": 0.06
+      "guardedArms": 0.06,
+      "brokenArms": 0.14
     }
   },
   "autosave": {
@@ -840,6 +853,9 @@
     "vampireAttackChancePercent": 20,
     "vampireBarkChancePercent": 20,
     "contactPitch": 1.1,
+    "perfectGuardPitch": 1.45,
+    "heavyGuardPitch": 0.8,
+    "brokenGuardPitch": 0.55,
     "footstepDistance": 2.5,
     "hoofDistance": 1.8,
     "cartDistance": 6,

@@ -243,7 +243,7 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
     private bool locationSuspended;
     private bool disposed;
     /// <summary>Whether the player holds a guard up, which lifts the resting weapon.</summary>
-    private bool playerGuardRaised;
+    private (float Height, bool Falling) playerGuard;
 
     internal void Rebase(Vector3 delta)
     {
@@ -813,6 +813,22 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
         }
     }
 
+    /// <summary>
+    /// Draws the player's guard as far up as the rules have it, from 0 to 1. It lifts a resting classic weapon toward the
+    /// centre; a strike plays where it always does.
+    /// </summary>
+    internal void ShowGuard(float height, bool falling)
+    {
+        if (disposed || playerGuard == (height, falling)) return;
+        playerGuard = (height, falling);
+        if (!heldViewed) this.held?.Guard(height, falling);
+        if (viewmodel is { Strike: false } held && held.Weapon.Actions.TryGetValue("idle", out NormalizedClassicWeaponAction? rest))
+        {
+            (Vector2 restMinimum, Vector2 restSize) = RestingPlacement(rest);
+            appearance.SetSpriteViewport(new SpriteViewportUpdateRequest(held.Appearance, true, restMinimum, restSize, Vector2.Zero, SpriteViewportFit.Stretch));
+        }
+    }
+
     /// <summary>Interprets Daggerfall combat facts while Engine owns playback timing and frame staging.</summary>
     internal void React(IProductFact fact) => React(fact, null);
 
@@ -822,16 +838,6 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
         if (disposed) return;
         switch (fact)
         {
-            case PlayerGuardChangedFact guard:
-                playerGuardRaised = guard.Raised;
-                if (!heldViewed) this.held?.Guard(guard.Raised);
-                // A raised guard lifts the resting weapon toward the centre; a strike plays where it always does.
-                if (viewmodel is { Strike: false } held && held.Weapon.Actions.TryGetValue("idle", out NormalizedClassicWeaponAction? rest))
-                {
-                    (Vector2 restMinimum, Vector2 restSize) = RestingPlacement(rest);
-                    appearance.SetSpriteViewport(new SpriteViewportUpdateRequest(held.Appearance, true, restMinimum, restSize, Vector2.Zero, SpriteViewportFit.Stretch));
-                }
-                break;
             case PlayerAttackStartedFact started:
                 PresentationEventIdentity swing = Event(DaggerfallActorIdentity.PlayerEntityId, started.TargetId ?? 0, started.OriginatingGeneration, started.OriginatingSimulationStep, "start");
                 if (!deliveredEvents.Add(swing)) break;
@@ -884,6 +890,18 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
                 if (!appliedImpacts.Add(negatedEvent)) break;
                 EmitOutcomeCue(negated.Negation == HarmNegation.Deflected ? DaggerfallOutcomeCue.Deflected : DaggerfallOutcomeCue.Absorbed,
                     negatedEvent, negated.AttackerId, negated.TargetId, negated.Feedback.Weapon, actorState);
+                break;
+            case BlowMetGuardFact met:
+                PresentationEventIdentity metEvent = Event(met.AttackerId, DaggerfallActorIdentity.PlayerEntityId, met.OriginatingGeneration, met.OriginatingSimulationStep, "guard");
+                if (!appliedImpacts.Add(metEvent)) break;
+                if (met.Answer.Perfect && !heldViewed) held?.Parry();
+                // A blow that went past the guard sounds as any that lands. One that came through in part rings low under its own hit.
+                if (met.Answer.Stops > 0d)
+                    EmitParry(metEvent, met.AttackerId, actorState, met.Answer.Perfect ? audioTuning.PerfectGuardPitch : met.Answer.Stops < 1d ? audioTuning.HeavyGuardPitch : audioTuning.ContactPitch);
+                break;
+            case PlayerGuardBrokeFact broke:
+                PresentationEventIdentity brokeEvent = Event(DaggerfallActorIdentity.PlayerEntityId, DaggerfallActorIdentity.PlayerEntityId, broke.OriginatingGeneration, broke.OriginatingSimulationStep, "guard-broke");
+                if (appliedImpacts.Add(brokeEvent)) EmitParry(brokeEvent, DaggerfallActorIdentity.PlayerEntityId, actorState, audioTuning.BrokenGuardPitch);
                 break;
             case AttackWhiffedFact whiff:
                 PresentationEventIdentity whiffEvent = Event(whiff.AttackerId, whiff.TargetId ?? 0, whiff.OriginatingGeneration, whiff.OriginatingSimulationStep, "whiff");
@@ -1519,9 +1537,8 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
     private (Vector2 Minimum, Vector2 Size) RestingPlacement(NormalizedClassicWeaponAction action)
     {
         (Vector2 minimum, Vector2 size) = ViewmodelPlacement();
-        if (!playerGuardRaised) return (minimum, size);
         float across = action.Alignment switch { "right" => -GuardSwing, "left" => GuardSwing, _ => 0F };
-        return (new Vector2(minimum.X + across, GuardLift), size);
+        return (minimum + new Vector2(across, GuardLift) * playerGuard.Height, size);
     }
 
     /// <summary>How far up the screen a raised guard holds the resting weapon.</summary>
@@ -1586,10 +1603,12 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
     /// </summary>
     private void EmitOutcomeCue(DaggerfallOutcomeCue cue, PresentationEventIdentity identity, long attacker, long target, bool weapon, ActorsState? state)
     {
-        if (cue == DaggerfallOutcomeCue.Deflected)
-            EmitAtActor($"sound.{428 + DrawCue(identity, "parry", 0, 8)}", identity, target, state, pitch: audioTuning.ContactPitch);
+        if (cue == DaggerfallOutcomeCue.Deflected) EmitParry(identity, target, state, audioTuning.ContactPitch);
         else EmitAtActor(SelectHitCue(identity, weapon), identity, target == DaggerfallActorIdentity.PlayerEntityId ? attacker : target, state);
     }
+
+    private void EmitParry(PresentationEventIdentity identity, long at, ActorsState? state, float pitch) =>
+        EmitAtActor($"sound.{428 + DrawCue(identity, "parry", 0, 8)}", identity, at, state, pitch: pitch);
 
     private bool CanVoice(DaggerfallActorFeedback? feedback) => feedback is not null
         && (!audioTuning.MuteHumanSounds || feedback.MobileId < 128 || feedback.MobileId == 146);

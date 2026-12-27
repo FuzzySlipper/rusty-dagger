@@ -11,6 +11,7 @@ using WorldRpg.Kit.World;
 using EquipmentSlotId = WorldRpg.Kit.Inventory.EquipmentSlotId;
 using UniqueInventoryItem = WorldRpg.Kit.Inventory.UniqueInventoryItem;
 using WorldRpg.Rulesets.Daggerfall.Content;
+using WorldRpg.Rulesets.Daggerfall.Modules.Combat;
 using WorldRpg.Rulesets.Daggerfall.Modules.Transport;
 using WorldRpg.Rulesets.Daggerfall.Policies;
 using WorldRpg.Rulesets.Daggerfall.Presentation;
@@ -31,12 +32,13 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <param name="drawWeapon">Draws the player's weapon, as a wield from the console does whatever the player rides.</param>
 /// <param name="transportAccess">The transport access where the player stands.</param>
 /// <param name="applyTransportChange">What a change of mount does (the session's ApplyTransportChange).</param>
+/// <param name="guard">The player's guard, whose numbers a run may try.</param>
 internal sealed class DaggerfallDeveloperGrants(DaggerfallDeveloperHold hold, DaggerfallDefinitions definitions, IRandomService random,
     ActorsState actors, PlayerControlState player, DaggerfallEquipmentMoves equipmentMoves, Action drawWeapon, DaggerfallCurrencyService currency,
     DaggerfallSkillUseReactions skillUses, DaggerfallLevelUpState levelUps, DaggerfallCharacterState character, DaggerfallTransportPolicy transport,
     MechanicsInventoryCoordinator inventory, DaggerfallEncumbrancePolicy encumbrance, DaggerfallItemInstances itemInstances,
     DaggerfallUniqueItemAllocator uniqueItems, DaggerfallRacialOverrides racialOverrides, DaggerfallLycanthropy lycanthropy, DaggerfallWorldTime time,
-    Func<DaggerfallTransportAccessContext> transportAccess, Action<DaggerfallTransportActionResult> applyTransportChange) : IDeveloperPlayerCommands
+    Func<DaggerfallTransportAccessContext> transportAccess, Action<DaggerfallTransportActionResult> applyTransportChange, DaggerfallContactGuard guard) : IDeveloperPlayerCommands
 {
     // A developer grant may give this many of one item at once.
     private const int MostGiven = 1000;
@@ -151,6 +153,17 @@ internal sealed class DaggerfallDeveloperGrants(DaggerfallDeveloperHold hold, Da
         return levelUps.BeginIfEligible()
             ? DebugCommandResult.Success($"Level {skillUses.CalculatedPlayerLevel} earned: allocate it on the character sheet.")
             : Refused("Progression says a level is due, but the level-up did not begin.");
+    }
+
+    /// <summary>Tries another number for the player's guard until the game is loaded anew; the tuning keeps its own.</summary>
+    public DebugCommandResult Guard(string name, double value)
+    {
+        if (name != "show")
+        {
+            if (guard.Numbers.With(name, value, out string wrong) is not { } tried) return Refused(wrong);
+            guard.Numbers = tried;
+        }
+        return DebugCommandResult.Success(string.Join(", ", guard.Numbers.Named.Select(number => FormattableString.Invariant($"{number.Name} {number.Value}"))));
     }
 
     /// <summary>Fills every vital as a new game fills them; no owner has a call for it, so it sets the player's tracks.</summary>

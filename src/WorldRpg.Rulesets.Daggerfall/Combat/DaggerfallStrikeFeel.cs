@@ -16,11 +16,10 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// </summary>
 /// <param name="worldRate">The rate world time runs at now.</param>
 /// <param name="weapon">The skill and item template of the weapon in hand.</param>
-/// <param name="guarding">Whether the player's guard is raised.</param>
 /// <param name="standing">Where an actor stands, or null when it is not here.</param>
 /// <param name="cameraMotion">The player's camera motion setting, 0 for none to 1.</param>
 internal sealed class DaggerfallStrikeFeel(DaggerfallAttackTuning tuning, FirstPersonCameraSystem camera, PlayerControlState player, Func<double> worldRate,
-    Func<(string Skill, int? Template)> weapon, Func<bool> guarding, Func<long, Vector3?> standing, Func<double> cameraMotion)
+    Func<(string Skill, int? Template)> weapon, Func<long, Vector3?> standing, Func<double> cameraMotion)
 {
     // An attack motion the view follows: which way it cuts (right and up; none for a thrust), the lean at the cut's end,
     // and where the view leaned as it began.
@@ -94,8 +93,39 @@ internal sealed class DaggerfallStrikeFeel(DaggerfallAttackTuning tuning, FirstP
         _arms += Back(motion.Cut, feel.TurnedArms * motion.Weight.Heft);
     }
 
-    /// <summary>A blow reached the player, costing <paramref name="healthLost"/> of <paramref name="health"/>; one they turned or took on a guard costs less or none.</summary>
+    /// <summary>A blow reached the player, costing <paramref name="healthLost"/> of <paramref name="health"/>; one they turned costs none.</summary>
     internal void Taken(long attacker, double healthLost, double health)
+    {
+        double hard = Math.Clamp(healthLost / Math.Max(1d, health) / feel.TakenFullShare, feel.TakenLeast, 1d);
+        (float side, float ahead) = From(attacker);
+        Shake(side, ahead, hard);
+        _arms += new Vector3(-side * .6f, -.4f, ahead * .7f) * (float)(feel.TakenArms * hard);
+    }
+
+    /// <summary>
+    /// The player's raised guard met a blow. One it stopped drives the arms in and hardly moves the view; one that came
+    /// through in part drives them further, over what the harm itself did; a perfect guard goes to meet it. One that went
+    /// past the guard adds nothing to its harm.
+    /// </summary>
+    internal void Guarded(long attacker, DaggerfallGuardAnswer answer)
+    {
+        if (answer.Stops <= 0d) return;
+        (float side, float ahead) = From(attacker);
+        if (answer.Stops >= 1d) Shake(side, ahead, feel.TakenLeast * feel.GuardedScale);
+        _arms += (answer.Perfect ? new Vector3(side * .6f, .3f, -.9f) : new Vector3(-side * .3f, -.3f, .9f) * (answer.Stops < 1d ? 1.6f : 1f)) * (float)feel.GuardedArms;
+    }
+
+    /// <summary>The player's guard broke: the arms are beaten down, and the view goes with them.</summary>
+    internal void GuardBroke()
+    {
+        Knock(new(-feel.Taken.PitchDegrees, 0d, 0d), 1d);
+        _arms += new Vector3(.2f, -1f, .4f) * (float)feel.BrokenArms;
+    }
+
+    private void Shake(float side, float ahead, double hard) =>
+        Knock(new(feel.Taken.PitchDegrees * ahead, -feel.Taken.YawDegrees * side, -feel.Taken.RollDegrees * side), hard);
+
+    private (float Side, float Ahead) From(long attacker)
     {
         // Which side of the view the blow came from, and how far ahead; one from nowhere known comes from ahead.
         (float side, float ahead) = (0f, 1f);
@@ -106,10 +136,7 @@ internal sealed class DaggerfallStrikeFeel(DaggerfallAttackTuning tuning, FirstP
             Vector2 flat = new(toward.X * cos + toward.Z * sin, toward.X * sin - toward.Z * cos);
             if (flat.LengthSquared() > 1e-6f) (side, ahead) = (flat.X / flat.Length(), flat.Y / flat.Length());
         }
-        bool caught = guarding();
-        double hard = Math.Clamp(healthLost / Math.Max(1d, health) / feel.TakenFullShare, feel.TakenLeast, 1d) * (caught ? feel.GuardedScale : 1d);
-        Knock(new(feel.Taken.PitchDegrees * ahead, -feel.Taken.YawDegrees * side, -feel.Taken.RollDegrees * side), hard);
-        _arms += caught ? new Vector3(-side * .3f, -.3f, .9f) * (float)feel.GuardedArms : new Vector3(-side * .6f, -.4f, ahead * .7f) * (float)(feel.TakenArms * hard);
+        return (side, ahead);
     }
 
     /// <summary>One admitted step: the view follows the attack, knocks settle and the catch counts down.</summary>

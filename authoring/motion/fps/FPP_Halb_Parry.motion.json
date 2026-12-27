@@ -1,0 +1,32 @@
+{
+ "schema": "motion-spec/1",
+ "rig": "parahuman-mpfb-123-v1",
+ "id": "fpp_halb_parry",
+ "name": "FPP_Halb_Parry",
+ "heldItem": "115",
+ "description": "Perfect parry: from the guard the staff sweeps across to the left and stands there",
+ "fps": 60,
+ "duration": 0.45,
+ "loop": false,
+ "stance": "relaxed",
+ "layers": [
+  {
+   "weaponIk": "R",
+   "curve": "eased",
+   "mode": "set",
+   "leadWith": "cuttingEdge",
+   "elbowDrop": 0.5,
+   "lockOffHand": true,
+   "posAt": "hand",
+   "label": "Perfect parry: from the guard the staff sweeps across to the left and stands there",
+   "keys": [
+    {"t": 0, "pos": [-6.0, -18.0, 0.4], "aim": [62, 34], "edgeDir": [-0.45, 0.6, 0.65], "forearm": [0.5, -0.65, -0.55], "offForearm": [-0.5, -0.65, -0.55], "ease": "linear"},
+    {"t": 0.035, "pos": [4, -18, 0.44], "aim": [6, 40], "edgeDir": [0.2, -0.5, 0.8], "forearm": [0.5, -0.6, -0.6], "offForearm": [-0.5, -0.7, -0.5], "ease": "linear"},
+    {"t": 0.07, "pos": [1, -18, 0.42], "aim": [-60, 26], "edgeDir": [0.35, -0.35, 0.86], "forearm": [0.45, -0.75, -0.5], "offForearm": [-0.2, -0.8, -0.55], "ease": "linear"},
+    {"t": 0.24, "pos": [-2, -20, 0.41], "aim": [-68, 21], "edgeDir": [0.3, -0.33, 0.88], "forearm": [0.45, -0.75, -0.5], "offForearm": [-0.2, -0.8, -0.55], "ease": "out"},
+    {"t": 0.36, "pos": [3, -22, 0.41], "aim": [8, 46], "edgeDir": [0.1, -0.3, 0.9], "forearm": [0.5, -0.62, -0.6], "offForearm": [-0.5, -0.7, -0.5], "ease": "inOut"},
+    {"t": 0.45, "pos": [-6.0, -18.0, 0.4], "aim": [62, 34], "edgeDir": [-0.45, 0.6, 0.65], "forearm": [0.5, -0.65, -0.55], "offForearm": [-0.5, -0.65, -0.55], "ease": "inOut"}
+   ]
+  }
+ ]
+}

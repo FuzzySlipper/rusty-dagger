@@ -1,4 +1,5 @@
 using Rusty.Engine.Input;
+using RustyWorlds.Actors;
 
 namespace WorldRpg.Rulesets.Daggerfall.Modules.Combat;
 
@@ -96,20 +97,34 @@ internal sealed class DaggerfallPlayerAttackClock(DaggerfallAttackTuning tuning,
     internal bool Free => _playing is null or { InRecovery: true, Attack: not (DaggerfallAttackIds.Shot or DaggerfallAttackIds.Cast) };
 
     /// <summary>
-    /// Whether all the clock is doing is a melee swing's recovery with no press waiting: a raised guard may cut it, as the
-    /// next fast attack can.
+    /// What the arms are at, as a guard sees it. A swing's recovery leaves them free, and a guard cuts it short as the next
+    /// fast attack can. A charge, a press still waiting, and a swing up to <paramref name="commits"/> of its wind-up give
+    /// way to a guard asked for only now. From there a swing holds them until its recovery, and a cast and a shot to their end.
     /// </summary>
-    internal bool OnlyRecovering => _playing is { InRecovery: true, Attack: not (DaggerfallAttackIds.Shot or DaggerfallAttackIds.Cast) }
-        && _press is null && !_kick && !_cast;
-
-    /// <summary>A raised guard cuts the recovery playing: the motion ends and the chain resets, as a swing run out does.</summary>
-    internal void CutRecovery()
+    internal GuardHands Hands(double commits) => _playing switch
     {
-        if (!OnlyRecovering) return;
-        _playing = null;
-        _chain = 0;
-        attacks.Rest();
+        { Attack: DaggerfallAttackIds.Shot or DaggerfallAttackIds.Cast } => GuardHands.Taken,
+        null or { InRecovery: true } => _press is not null || _kick || _cast ? GuardHands.GiveWay : GuardHands.Free,
+        { Attack: DaggerfallAttackIds.PowerIn or DaggerfallAttackIds.PowerHold or DaggerfallAttackIds.ShotDraw } => GuardHands.GiveWay,
+        { Timing: { } timing, Seconds: var seconds } when seconds <= commits * timing.Windup => GuardHands.GiveWay,
+        _ => GuardHands.Taken,
+    };
+
+    /// <summary>A guard rose: what the clock was at is over and the chain resets, and a button still down is no new press.</summary>
+    internal void GiveWay()
+    {
+        Cancel(ForGuard);
+        _pressSpent = _held;
     }
+
+    /// <summary>A guard was asked for that has to wait for the blow in progress: it comes before the presses that waited for that too.</summary>
+    internal void LetWaitingGo()
+    {
+        DropWaiting(ForGuard);
+        _pressSpent = _held;
+    }
+
+    private const string ForGuard = "a guard asked for after it";
 
     /// <summary>Takes in what became of the attack action in one update.</summary>
     internal void Observe(IEnumerable<ActionEdge> edges)
@@ -291,16 +306,19 @@ internal sealed class DaggerfallPlayerAttackClock(DaggerfallAttackTuning tuning,
     /// </summary>
     internal void Cancel(string reason)
     {
-        if (_press is not null) attacks.Dropped("Attack", reason);
-        if (_kick) attacks.Dropped("Kick", reason);
-        if (_cast) attacks.Dropped("Cast", reason);
+        DropWaiting(reason);
         bool playing = _playing is not null || _restOwed;
         _playing = null;
         _restOwed = false;
-        _press = null;
-        _kick = false;
-        _cast = false;
         _chain = 0;
         if (playing) attacks.Rest();
+    }
+
+    private void DropWaiting(string reason)
+    {
+        if (_press is not null) attacks.Dropped("Attack", reason);
+        if (_kick) attacks.Dropped("Kick", reason);
+        if (_cast) attacks.Dropped("Cast", reason);
+        (_press, _kick, _cast) = (null, false, false);
     }
 }

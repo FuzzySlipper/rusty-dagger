@@ -25,16 +25,17 @@ internal readonly record struct DaggerfallStrikeWeight(double Heft, int HitStopS
 /// <param name="Taken">How far a blow the player takes knocks the view: back, and away from its side.</param>
 /// <param name="TakenFullShare">The share of the player's health a blow must take to knock by all of it.</param>
 /// <param name="TakenLeast">The share of it the slightest blow knocks by.</param>
-/// <param name="GuardedScale">What a raised guard leaves of it.</param>
+/// <param name="GuardedScale">What is left of the least of it for a blow the guard stopped.</param>
 /// <param name="KnockSettleRate">How fast a knock settles, per second.</param>
 /// <param name="LandedArms">How far a landed blow holds the arms back, in metres.</param>
 /// <param name="TurnedArms">How far a turned blow throws them back.</param>
 /// <param name="TakenArms">How far a blow the player takes shoves them.</param>
 /// <param name="GuardedArms">How far a blow caught on a raised guard drives them in.</param>
+/// <param name="BrokenArms">How far a guard that breaks throws them down.</param>
 internal sealed record DaggerfallStrikeFeelTuning(IReadOnlyDictionary<string, DaggerfallStrikeWeight> Weights,
     double HitStopRate, int PowerHitStopSteps, double PowerScale, ViewLean Swing, double WindupShare, double HoldShare, double ThrustDegrees, double SwingSettleRate,
     double LandedCarry, double StaggerCarry, double KnockdownCarry, ViewLean Landed, ViewLean Turned, ViewLean Taken, double TakenFullShare, double TakenLeast, double GuardedScale,
-    double KnockSettleRate, double LandedArms, double TurnedArms, double TakenArms, double GuardedArms)
+    double KnockSettleRate, double LandedArms, double TurnedArms, double TakenArms, double GuardedArms, double BrokenArms)
 {
     internal static DaggerfallStrikeFeelTuning Default { get; } = new(
         new Dictionary<string, DaggerfallStrikeWeight>(StringComparer.Ordinal)
@@ -49,7 +50,7 @@ internal sealed record DaggerfallStrikeFeelTuning(IReadOnlyDictionary<string, Da
             [DaggerfallAttackIds.Cast] = new(.5d, 1),
         },
         .25d, 1, 1.4d, new(1.2d, .8d, 2.2d), .4d, .2d, 30d, 9d, .25d, .5d, .8d, new(1.1d, .7d, 2d), new(1.2d, .8d, 2.1d), new(2.2d, 1.2d, 3d), .2d, .35d, .4d,
-        11d, .015d, .06d, .03d, .06d);
+        11d, .015d, .06d, .03d, .06d, .14d);
 
     /// <summary>The weight behind an attack: its own where it has one, or the weapon's.</summary>
     internal DaggerfallStrikeWeight For(string attack, string skill)
@@ -68,7 +69,7 @@ internal sealed record DaggerfallStrikeFeelTuning(IReadOnlyDictionary<string, Da
             Lean(root, "swing"), Share(root, "windupShare"), Share(root, "holdShare"), Positive(root, "thrustDegrees"), Positive(root, "swingSettleRate"),
             Share(root, "landedCarry"), Share(root, "staggerCarry"), Share(root, "knockdownCarry"), Lean(root, "landed"), Lean(root, "turned"), Lean(root, "taken"),
             Share(root, "takenFullShare"), Share(root, "takenLeast"), Share(root, "guardedScale"), Positive(root, "knockSettleRate"),
-            Positive(root, "landedArms"), Positive(root, "turnedArms"), Positive(root, "takenArms"), Positive(root, "guardedArms"));
+            Positive(root, "landedArms"), Positive(root, "turnedArms"), Positive(root, "takenArms"), Positive(root, "guardedArms"), Positive(root, "brokenArms"));
     }
 
     private static ViewLean Lean(JsonElement parent, string name)

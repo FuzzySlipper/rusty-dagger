@@ -4,7 +4,7 @@ The first-person animation lab: the game's arms, weapons and holds in Asset Stud
 
   lab.py setup                               the FPS context and a weapon rig for every held item, in local/build/fp-arms/lab
   lab.py preview ITEM ACTION [--shield N]    the game's view of an attack at its beats (idle, cocked, strike, held, back), or of a
-                                             guard's raise, hold or lower
+                                             guard's raise, hold, lower or parry
   lab.py trace ITEM CLIP [--out SPEC]        a draft camera-space spec that follows a clip the arms already play
   lab.py try [CLIP...]                       bakes them into the lab's arms, to preview and scrub at once
   lab.py bake [CLIP...]                      the lab's own clips onto the arms' skeleton

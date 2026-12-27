@@ -1,3 +1,4 @@
+using RustyWorlds.Actors;
 using WorldRpg.Kit.Targeting;
 using Rusty.Engine;
 using WorldRpg.Rulesets.Daggerfall.Content;
@@ -162,6 +163,22 @@ internal sealed class DaggerfallOutcomePresentation(
                 _lineIsResult = true;
                 presentation.SetOutcome(NegatedLine(negated.AttackerId, negated.TargetId, negated.Negation));
                 break;
+            // A blow the guard stopped whole has no other line; to any other's it adds how it got past.
+            case BlowMetGuardFact met:
+                _lineIsResult = true;
+                if (met.Answer.Stops >= 1d) presentation.SetOutcome(GuardedLine(Name(met.AttackerId), met));
+                else presentation.AppendOutcome(met switch
+                {
+                    { Answer.Stops: > 0d } => "through your guard",
+                    { Answer.Met: GuardMet.Aside } => "past your guard",
+                    _ => "past your weapon",
+                });
+                break;
+            case PlayerGuardBrokeFact broke:
+                _lineIsResult = true;
+                if (broke.ByBlow) presentation.AppendOutcome("your guard breaks");
+                else presentation.SetOutcome("Your guard breaks");
+                break;
             // The player's swing at empty air has no line, as a classic swing with nothing in reach has
             // none: the swing and its sound are the feedback. A swing aimed at someone that passes them does
             // say so, because that tells the player the blow went where they didn't mean it.
@@ -221,6 +238,14 @@ internal sealed class DaggerfallOutcomePresentation(
             return absorbed ? $"Your armor absorbs {Name(attacker)}'s blow" : $"You deflect {Name(attacker)}'s blow";
         return absorbed ? $"{Name(target)}'s armor absorbs {Name(attacker)}'s blow" : $"{Name(target)} deflects {Name(attacker)}'s blow";
     }
+
+    private static string GuardedLine(string attacker, BlowMetGuardFact met) => met switch
+    {
+        { Shot: true, Answer.Shield: true } => $"Your shield stops {attacker}'s shot",
+        { Shot: true } => $"You strike {attacker}'s shot out of the air",
+        { Answer.Perfect: true } => $"You parry {attacker}'s blow",
+        _ => $"You block {attacker}'s blow",
+    };
 
     /// <summary>What mitigation took off a blow that still landed, when it took anything; classic blows carry none.</summary>
     private static string? MitigationClause(DaggerfallHarmMitigation mitigated) => (mitigated.Deflected, mitigated.Absorbed) switch

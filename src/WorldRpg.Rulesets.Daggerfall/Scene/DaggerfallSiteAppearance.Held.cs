@@ -108,8 +108,8 @@ internal sealed partial class DaggerfallSiteAppearance
         if (heldViewed || Drawing(weapon) is not { } drawing) return;
         held = NewHeld(drawing);
         heldShowing = true;
-        // A weapon drawn anew under a raised guard raises it too, so the arms never show the guard down while it is up.
-        if (playerGuardRaised) held.Guard(true);
+        // A weapon drawn anew under a raised guard is up with it.
+        held.Guard(playerGuard.Height, playerGuard.Falling);
     }
 
     private DaggerfallHeldViewmodel NewHeld(DaggerfallHeldDrawing drawing)

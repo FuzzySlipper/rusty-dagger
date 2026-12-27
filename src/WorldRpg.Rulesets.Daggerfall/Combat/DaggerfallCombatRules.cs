@@ -857,6 +857,7 @@ internal sealed partial class DaggerfallCombatRules : IAttackRules<IProductFact>
                 request.Generation, request.SimulationStep, CombatRandomKey.WeaponConditionSalt), request.Generation, request.SimulationStep, facts);
     }
     string IDaggerfallPhysicalHarmOperations.PlayerWeaponSkill() => PlayerWeaponSkill();
+    bool IDaggerfallPhysicalHarmOperations.PlayerHoldsWeapon => EquippedWeapon(PlayerId) is not null;
     bool IDaggerfallPhysicalHarmOperations.TargetUnaware(long target) => _targetUnaware(target);
     void IDaggerfallPhysicalHarmOperations.AlertTarget(long target) => _alertTarget(target);
     double IDaggerfallPhysicalHarmOperations.BackstabMultiplier(Combatant attacker) => _attackTuning.Combatant.BackstabMultiplier(ReadStat(attacker, new DaggerfallStatId("backstabbing")));

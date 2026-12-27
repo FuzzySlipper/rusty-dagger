@@ -231,6 +231,8 @@ internal sealed class DaggerfallHeldArt
         {
             foreach (var (phase, clip) in new[] { ("raise", guard.Raise), ("hold", guard.Hold), ("lower", guard.Lower) })
                 if (clip.Clip.Length == 0 || !(clip.Seconds > 0)) problems.Add($"{at}.{phase}: must name a clip and how many seconds it plays over.");
+            if (guard.Parry is { } parry && (parry.Clip.Length == 0 || !(parry.Finish > 0) || !(parry.Seconds > parry.Finish)))
+                problems.Add($"{at}.parry: must name a clip, how many seconds it plays over and where in them its finish ends.");
         }
         foreach (var (name, family) in document.Families)
             if (family.Guard is { } guard) Guard(guard, $"families.{name}.guard");
@@ -380,7 +382,14 @@ internal sealed record DaggerfallHeldShieldItem(string Model)
 internal sealed record DaggerfallHeldBow(string Arrow, DaggerfallHeldSeat Seat, string Joint, DaggerfallHeldSeat Nock, float ArrowWidth, float PullFrom);
 
 /// <summary>A raised guard: the clip that raises it, the loop it holds on and the clip that lowers it, each over its seconds.</summary>
-internal sealed record DaggerfallHeldGuard(DaggerfallIdleClip Raise, DaggerfallIdleClip Hold, DaggerfallIdleClip Lower);
+internal sealed record DaggerfallHeldGuard(DaggerfallIdleClip Raise, DaggerfallIdleClip Hold, DaggerfallIdleClip Lower)
+{
+    /// <summary>What the weapon does as a perfect guard meets a blow or an arrow; null for a shield and bare hands.</summary>
+    public DaggerfallHeldParry? Parry { get; init; }
+}
+
+/// <summary>A perfect guard's own clip: how long it is, and how far into it (seconds) its finish has been shown and the weapon goes back to the guard.</summary>
+internal sealed record DaggerfallHeldParry(string Clip, float Seconds, float Finish);
 
 /// <summary>
 /// An item template's own place in the held art: the family whose clips it plays, as its template holds it (one hand or

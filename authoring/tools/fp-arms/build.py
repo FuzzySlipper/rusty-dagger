@@ -795,7 +795,7 @@ shield = definition["shield"]
 
 
 def guard_stems(guard):
-    return [guard[part]["clip"] for part in ("raise", "hold", "lower")] if guard else []
+    return [guard[part]["clip"] for part in ("raise", "hold", "lower", "parry") if part in guard] if guard else []
 
 
 def bought(stem):
