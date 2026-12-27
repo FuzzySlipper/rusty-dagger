@@ -63,7 +63,7 @@ public sealed class StrikePlaybackTests
             crowd.Publishing();
             crowd.Settle();
         }
-        ActorActivity Strike(uint sequence) => new(ActorActivityKind.Strike, sequence, 1, 0, 0, 0) { Beats = Beats };
+        ActorActivity Strike(uint sequence) => new(ActorActivityKind.Strike, sequence, 1, 0, 0, 0) { Beats = Beats, Blow = sequence };
 
         Show(new(ActorActivityKind.Idle, 0, 1, 0, 0, 0), 0F);
         Show(Strike(1), 0F);

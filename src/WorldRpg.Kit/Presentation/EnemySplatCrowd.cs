@@ -570,7 +570,7 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
         return activity.Kind switch
         {
             ActorActivityKind.Move => (figure.MoveClip, true, figure.MoveRate, 0),
-            ActorActivityKind.Strike => ((actor + sequence) % 2 == 0 ? figure.AttackClip : figure.AlternateAttackClip, false, 1.85F, sequence),
+            ActorActivityKind.Strike => ((actor + activity.Blow) % 2 == 0 ? figure.AttackClip : figure.AlternateAttackClip, false, 1.85F, sequence),
             ActorActivityKind.Shoot => (figure.BowClip, false, 1.5F, sequence),
             ActorActivityKind.Cast => (figure.CastClip, false, 1.6F, sequence),
             // A figure that springs rests through its flinch, the spring over its rest; one without a hit rig plays its hurt clip.

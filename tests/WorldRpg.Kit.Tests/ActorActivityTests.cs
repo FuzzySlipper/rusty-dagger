@@ -21,6 +21,24 @@ public sealed class ActorActivityTests
         Assert.Equal(ActorActivityKind.Move, activity.At(2, 13).Kind);
     }
 
+    /// <summary>Den #12934: what tells one blow from the next counts blows alone, so the rests between them don't make every blow look the same.</summary>
+    [Fact]
+    public void Blows_are_counted_apart_from_the_rests_and_other_one_shots_between_them()
+    {
+        ActorActivityComponent activity = new();
+        List<uint> blows = [];
+        for (ulong step = 0; step < 40; step += 10)
+        {
+            activity.Start(ActorActivityKind.Strike, 1, step, 3);
+            blows.Add(activity.At(1, step).Blow);
+            activity.Rest(ActorActivityKind.Move, 1, step + 4);
+            activity.Rest(ActorActivityKind.Idle, 1, step + 5);
+            activity.Start(ActorActivityKind.Flinch, 1, step + 6, 2);
+            Assert.Equal(0u, activity.At(1, step + 6).Blow);
+        }
+        Assert.Equal([1u, 2u, 3u, 4u], blows);
+    }
+
     /// <summary>A flyer lands into its perch and takes off back to moving (#11353): the perch is a rest, landing and take-off one-shots.</summary>
     [Fact]
     public void A_flyer_perches_as_a_rest_and_lands_and_takes_off_as_one_shots()

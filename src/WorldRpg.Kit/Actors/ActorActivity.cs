@@ -17,6 +17,12 @@ public readonly record struct ActorActivity(ActorActivityKind Kind, uint Sequenc
     /// <summary>A strike's beats as the owner that decided it timed them, which every depiction plays to; none for any other activity.</summary>
     public StrikeBeats? Beats { get; init; }
 
+    /// <summary>
+    /// Which of its actor's strikes it is, counted from 1; 0 for any other activity. A depiction takes turns between two
+    /// blows by it: the sequence also counts the rests between them, which come in pairs, and would show one blow for good.
+    /// </summary>
+    public uint Blow { get; init; }
+
     /// <summary>Whether it lasts its steps and then returns to the rest, rather than holding.</summary>
     public bool OneShot => IsOneShot(Kind);
 
@@ -52,6 +58,7 @@ public sealed class ActorActivityComponent
     private ActorActivity _rest;
     private ActorActivity? _action;
     private uint _sequence;
+    private uint _blows;
 
     /// <summary>The activity at <paramref name="step"/> of <paramref name="generation"/>: a one-shot until its steps have passed, then the rest.</summary>
     public ActorActivity At(ulong generation, ulong step) =>
@@ -81,7 +88,8 @@ public sealed class ActorActivityComponent
             _action = action with { Steps = Math.Max(action.Steps, steps) };
             return;
         }
-        _action = new(kind, ++_sequence, generation, step, Math.Max(1UL, steps), variant) { Beats = beats };
+        _action = new(kind, ++_sequence, generation, step, Math.Max(1UL, steps), variant)
+            { Beats = beats, Blow = kind == ActorActivityKind.Strike ? ++_blows : 0 };
     }
 
     /// <summary>The actor has died: whatever it was doing ends, and it rests dead.</summary>
