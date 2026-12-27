@@ -1,0 +1,12 @@
+scripts/route.py main: FAILED (product): scripts/verify.sh failed
+rusty-dagger verify at baba335228271b2414a95dfab50e6c9392195769 FAILED in 42.5 min
+verify on den-k8, 42.5 min, FAIL: /home/agent/dev/rusty-dagger/local/build/route/main-baba33522827-20261226T211105/verify.log
+    lane: run cd5c7d33c19d2407e3e41653df6b647a of verify on den-k8 at baba335228271b2414a95dfab50e6c9392195769 (0 s)
+    lane: tooling took 13 s, peak memory 44 MiB
+    skipped authoring/tools/paper-doll tests: local/art/reference/items is absent; run `dotnet run --project src/Daggerfall.Source.Tool -- export-items`
+    Passed!  - Failed:     0, Passed:    13, Skipped:     0, Total:    13, Duration: 409 ms - WorldRpg.Architecture.Tests.dll (net10.0)
+    Passed!  - Failed:     0, Passed:   549, Skipped:     0, Total:   549, Duration: 13 m 39 s - Daggerfall.Import.Tests.dll (net10.0)
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.WorldTimeSessionTests.Crossing_midnight_into_a_holiday_announces [7 s]
+    Failed!  - Failed:     1, Passed:  5356, Skipped:     8, Total:  5365, Duration: 25 m 28 s - WorldRpg.Rulesets.Daggerfall.Tests.dll (net10.0)
+    lane: verify took 2464 s, peak memory 13561 MiB
+    lane: verify failed (exit 1)
