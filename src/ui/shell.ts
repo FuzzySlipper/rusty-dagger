@@ -27,6 +27,7 @@ const SHELL_MARKUP = `
     <div class="dagger-reticle" aria-hidden="true"></div>
     <p class="dagger-prompt" aria-live="polite" hidden><kbd></kbd><span></span><small class="dagger-prompt-detail"></small></p>
     <section class="dagger-vitals" aria-label="Vitals"></section>
+    <p class="dagger-saving" role="status" hidden>Saving…</p>
     <ol class="dagger-outcome" role="status" aria-label="Recent messages"><li>Awaiting projection…</li></ol>
     <div class="dagger-breath" hidden><span class="dagger-breath-label">Breath</span><span class="dagger-bar"><span></span></span><strong></strong></div>
     <section class="dagger-quests" aria-live="polite"></section>

@@ -58,6 +58,7 @@ export function mountHud(shell: HTMLElement, send: Send, keys: PlayerKeys): Hud 
   const vitals = shell.querySelector<HTMLElement>('.dagger-vitals')!;
   const outcome = shell.querySelector<HTMLOListElement>('.dagger-outcome')!;
   const breath = shell.querySelector<HTMLElement>('.dagger-breath')!;
+  const saving = shell.querySelector<HTMLElement>('.dagger-saving')!;
   // The message feed keeps a fixed height: the newest lines show and older ones slide off its top. A message taller
   // than the feed starts at its first line and scrolls through at a reading pace, so none runs off the screen.
   let reading = 0;
@@ -237,6 +238,8 @@ export function mountHud(shell: HTMLElement, send: Send, keys: PlayerKeys): Hud 
         for (const mark of marks) place(mark.element, mark.bearing, yaw);
         for (const contact of contacts) place(contact.element, contact.bearing, yaw);
       }
+
+      saving.hidden = value.saving !== true;
 
       // Non-blocking near-actor comic speech bubbles projected from C# camera space during play.
       const bubbles = playing ? value.speechBubbles ?? [] : [];

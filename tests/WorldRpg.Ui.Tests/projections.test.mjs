@@ -3390,6 +3390,28 @@ test('save slots list each game with its details, name new saves, and confirm ov
   } finally { f.dispose(); }
 });
 
+test('the saves the game made by itself are offered to load and not to save over, and a small sign shows while it saves', () => {
+  const f = fixture();
+  try {
+    const click = action => f.root.querySelector(`[data-action="${action}"]`).click();
+    const saveSlots = { entries: [
+      { key: 'auto-1', label: 'Autosave before a rest', savedAtUtc: '2026-09-23T00:00:00Z', ruleset: 'daggerfall', automatic: true },
+      { key: 'slot-1', label: 'Mine', savedAtUtc: '2026-09-22T00:00:00Z', ruleset: 'daggerfall', automatic: false }], diagnostic: null };
+    f.publish({ saveSlots, saving: true });
+    assert.equal(f.root.querySelector('.dagger-saving').hidden, false);
+    f.publish({ saveSlots, saving: false });
+    assert.equal(f.root.querySelector('.dagger-saving').hidden, true);
+    f.pressEscape();
+    click('save-game');
+    assert.equal(f.root.querySelector('[data-save-slot="auto-1"]'), null);
+    assert.notEqual(f.root.querySelector('[data-save-slot="slot-1"]'), null);
+    assert.equal(f.root.querySelector('.dagger-save-slots-label').value, 'Saved game 2');
+    click('back');
+    click('load-game');
+    assert.match(f.root.querySelector('[data-save-slot="auto-1"]').textContent, /Autosave before a rest/);
+  } finally { f.dispose(); }
+});
+
 test('the title asks for saved games and offers Continue for the newest and Load for any, only when there are saves', () => {
   const f = fixture();
   try {
@@ -6392,11 +6414,12 @@ test('Quit asks first in the game menu when the game was played since it was kep
     group.querySelector('[data-action="quit-game"]').click();
     assert.equal(f.root.querySelector('.dagger-confirm').open, false, 'A game kept as it stands quits without asking.');
     assert.deepEqual(f.actions.at(-1), { action: 'quit-game' });
-    f.publish({ mode: 'modal', quit: { unsaved: true } });
     const count = f.actions.length;
-    group.querySelector('[data-action="quit-game"]').click();
+    f.publish({ mode: 'modal', quit: { unsaved: true } });
     assert.match(f.root.querySelector('.dagger-confirm').textContent, /Quit without saving\? Everything since your last save is lost\./);
     f.answer(false);
+    f.publish({ mode: 'modal', quit: { unsaved: true } });
+    assert.equal(f.root.querySelector('.dagger-confirm').open, false, 'A save that failed on quitting asks once.');
     assert.equal(f.actions.length, count);
     group.querySelector('[data-action="quit-game"]').click();
     f.answer(true);

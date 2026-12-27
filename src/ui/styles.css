@@ -779,6 +779,9 @@ dialog.dagger-quests:not([open]) { display: none; }
 .dagger-outcome:empty { display: none; }
 .dagger-outcome li { text-shadow: 0 1px .1875rem #000; }
 .dagger-outcome li + li { margin-top: .125rem; }
+/* The sign that the game is saving itself. */
+.dagger-saving { position: absolute; right: 1.5rem; top: 3.625rem; margin: 0; color: var(--ink-dim); font: 700 .7rem var(--font-label); letter-spacing: .06em; text-shadow: 0 1px .1875rem #000; }
+.dagger-saving[hidden] { display: none; }
 /* Non-blocking comic speech bubbles anchored near speaking hostile/vendetta NPCs (Den #11164). */
 .dagger-speech-bubbles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .dagger-speech-bubble { position: absolute; transform: translate(-50%, -100%); max-width: 21rem; min-width: 11rem;

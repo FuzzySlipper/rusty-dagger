@@ -169,6 +169,8 @@ internal sealed partial class DaggerfallSession
             _deathScreen = new DaggerfallDeathScreen(Presentation, ReportPlayerDefeatOutcome, tuning.DeathScreen);
             _bundleChoice = new DaggerfallBundleChoice(Presentation);
             _quit = new DaggerfallQuit(Presentation);                                                // UiProjection
+            _autosave = new DaggerfallAutosave(tuning.Autosave, () => Options!.Autosave, () => (CaptureSave(), DescribeSave()),
+                BadMomentsToSave(), Presentation.SetOutcome);
             _modeLine = new DaggerfallModeLine(Presentation);
             _time = new DaggerfallWorldTime(
                 saved?.Calendar is { } restored

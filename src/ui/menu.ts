@@ -8,7 +8,7 @@ import { mountJournal } from './journal.js';
 import { mountLodging, isLodgingProjection } from './lodging.js';
 import { mountLoot, type LootProjection } from './loot.js';
 import { mountMap, isMapProjection } from './maps.js';
-import { diagnosticRows, formatRestHours, isQuit, isRestProjection, isSaveSlots, type DaggerHud, type QuitProjection, type SaveSlotProjection, type SpellbookProjection } from './projection.js';
+import { diagnosticRows, formatRestHours, isQuit, isRestProjection, isSaveSlots, type DaggerHud, type QuitProjection, type SaveSlotEntry, type SaveSlotProjection, type SpellbookProjection } from './projection.js';
 import { mountProperty } from './property.js';
 import { createStepper } from './stepper.js';
 import { redraw } from './redraw.js';
@@ -278,12 +278,15 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
       onCancel: () => { if (openedToAsk && menu.open) closeMenu(); } });
   };
   // Quit ends the game as closing the window does. A game changed since it was last saved asks first, over the menu.
+  // One that saves first and could not leaves the game open, so it asks then.
   let quit: QuitProjection | null = null;
+  let quitSaves = false;
   const useTarget = home.querySelector<HTMLElement>('[data-action="loot"]')!;
   const quitGroup = home.querySelector<HTMLElement>('[aria-label="Quit"]')!;
   const askQuit = (): void => {
     if (quit === null) return;
-    if (!quit.unsaved) { send({ action: 'quit-game' }); return; }
+    quitSaves = !quit.unsaved;
+    if (quitSaves) { send({ action: 'quit-game' }); return; }
     ask({ message: 'Quit without saving? Everything since your last save is lost.', accept: 'Quit',
       onAccept: () => send({ action: 'quit-game' }) });
   };
@@ -348,18 +351,20 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
       menu.scrollTop = 0;
     } else panel.querySelector<HTMLButtonElement>(':scope > [data-action="back"]')!.focus();
   };
+  // The saves the game made by itself can be loaded, never saved over.
+  const offered = (): readonly SaveSlotEntry[] => saveSlotMode === 'save' ? saveSlots.entries.filter(entry => entry.automatic !== true) : saveSlots.entries;
   const redrawSaveSlots = (): void => {
-    if (selectedSlot !== null && !saveSlots.entries.some(entry => entry.key === selectedSlot)) selectedSlot = null;
+    if (selectedSlot !== null && !offered().some(entry => entry.key === selectedSlot)) selectedSlot = null;
     if (saveSlotMode === 'load' && selectedSlot === null) selectedSlot = saveSlots.entries[0]?.key ?? null;
     redraw(saveSlotsList, JSON.stringify([saveSlots.entries, saveSlotMode, selectedSlot]), () => {
-      const rows = saveSlots.entries.map(entry => slotRow(entry, entry.key === selectedSlot));
+      const rows = offered().map(entry => slotRow(entry, entry.key === selectedSlot));
       // Saving can always start a new slot.
       if (saveSlotMode === 'save') rows.unshift(newSlotRow(selectedSlot === null));
       saveSlotsList.replaceChildren(...rows);
     });
     const selectedEntry = saveSlots.entries.find(entry => entry.key === selectedSlot);
     if (selectedEntry && !saveSlotsLabel.value) saveSlotsLabel.value = selectedEntry.label;
-    saveSlotsDiagnostic.textContent = saveSlots.diagnostic ?? (saveSlots.entries.length === 0
+    saveSlotsDiagnostic.textContent = saveSlots.diagnostic ?? (offered().length === 0
       ? (saveSlotMode === 'save' ? 'No saved games yet. Name your first one.' : 'No saved games yet.')
       : saveSlotMode === 'save' ? 'Choose a slot to overwrite, or a new slot.' : 'Choose a saved game.');
     saveSlotSave.hidden = saveSlotMode !== 'save';
@@ -371,7 +376,7 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
     saveSlotDelete.disabled = selectedEntry === undefined;
   };
   // A new save starts with a suggested name, so a controller, which cannot type, can save at once.
-  const suggestedName = (): string => `Saved game ${saveSlots.entries.length + 1}`;
+  const suggestedName = (): string => `Saved game ${saveSlots.entries.filter(entry => entry.automatic !== true).length + 1}`;
   const showSaveSlots = (mode: 'save' | 'load'): void => {
     saveSlotMode = mode;
     selectedSlot = null;
@@ -499,6 +504,7 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
     update(value, dead, spellbook, diagnosticText) {
       quit = isQuit(value.quit) ? value.quit : null;
       quitGroup.hidden = quit === null;
+      if (quitSaves && quit?.unsaved === true) askQuit();
       renderSpells(spellsRoot, spellbook, host.options.keys, send);
       const useKey = host.options.keys.label('interact', value.inputDevice ?? 'keyboard');
       useTarget.textContent = useKey === null ? 'Use aimed target' : `Use aimed target · ${useKey}`;

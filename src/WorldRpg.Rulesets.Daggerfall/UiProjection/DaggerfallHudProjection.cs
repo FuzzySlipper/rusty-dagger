@@ -71,6 +71,8 @@ internal sealed record DaggerfallHudFrame(
     internal DaggerfallInputReadoutView? Readout { get; init; }
     /// <summary>Quit as the menus show it, or null where the product cannot quit.</summary>
     internal DaggerfallQuitView? Quit { get; init; }
+    /// <summary>Whether the sign that the game saves itself shows.</summary>
+    internal bool Saving { get; init; }
     /// <summary>The open in-world Town Notice Board modal, or null when closed.</summary>
     internal DaggerfallNoticeBoardUiView? NoticeBoard { get; init; }
     /// <summary>Character-relevant social relations, feuds, vouches, and standings for the journal's Relations tab.</summary>
@@ -245,6 +247,7 @@ internal sealed class DaggerfallHudProjection(IUiService ui, IReadOnlyList<Dagge
             // The games the entry screen offers, while a new game can still choose one; absent otherwise.
             // Quit, where the product can quit: whether the game in progress has been played since it was kept.
             ("quit", frame.Quit is { } quit ? builder.Object(("unsaved", builder.Boolean(quit.Unsaved))) : builder.Null()),
+            ("saving", builder.Boolean(frame.Saving)),
             ("bundles", bundles is null ? builder.Null() : builder.Object(
                 ("current", builder.String(bundles.Current.Value)),
                 ("options", builder.Array(bundles.Options.Select(option => builder.Object(
@@ -260,6 +263,7 @@ internal sealed class DaggerfallHudProjection(IUiService ui, IReadOnlyList<Dagge
                     ("location", slot.Description?.Location is { } location ? builder.String(location) : builder.Null()),
                     ("worldTime", slot.Description?.WorldTime is { } worldTime ? builder.String(worldTime) : builder.Null()),
                     ("playSeconds", slot.Description is { } described ? builder.Number(described.PlaySeconds) : builder.Null()),
+                    ("automatic", builder.Boolean(slot.Automatic)),
                     ("ruleset", builder.String(slot.Ruleset)))).ToArray())),
                 ("diagnostic", saveSlotDiagnostic is null ? builder.Null() : builder.String(saveSlotDiagnostic)))),
         ];

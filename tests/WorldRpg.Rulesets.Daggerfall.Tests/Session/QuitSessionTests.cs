@@ -15,6 +15,8 @@ public sealed class QuitSessionTests
     {
         (WorldRpgProduct product, EngineContextFake engine) = Start(exitAvailable: true);
         using WorldRpgProduct running = product;
+        // With autosave on, quitting saves by itself and has nothing to ask.
+        engine.PlayerOptions.Choose("autosave", "off");
         Assert.False(Unsaved(engine), "The title offers Quit with nothing in progress.");
 
         product.Update(new ProductUpdate(OuterUpdate(1), [Ui("""{"action":"character-quick-start","name":"","race":"breton","gender":"male","faceIndex":0,"reflexes":2,"career":"class16"}""")]));
@@ -43,6 +45,30 @@ public sealed class QuitSessionTests
         Assert.Equal(0, engine.Host.Exits);
         product.Update(new ProductUpdate(OuterUpdate(14), [Ui("""{"action":"quit-game"}""")]));
         Assert.Equal(1, engine.Host.Exits);
+    }
+
+    [Fact]
+    public void Quit_saves_the_game_unasked_and_ends_the_product_once_that_is_written_and_asks_where_it_cannot()
+    {
+        (WorldRpgProduct product, EngineContextFake engine) = Start(exitAvailable: true);
+        using WorldRpgProduct running = product;
+        product.Update(new ProductUpdate(OuterUpdate(1), [Ui("""{"action":"character-quick-start","name":"","race":"breton","gender":"male","faceIndex":0,"reflexes":2,"career":"class16"}""")]));
+        FinishLoading(product, 1);
+        ulong step = 2;
+        for (; step < 6; step++) product.Update(new ProductUpdate(OuterUpdate(step), []));
+        Assert.False(Unsaved(engine), "It saves itself, so nothing would be lost.");
+        engine.PlayerOptions.Choose("autosave", "off");
+        product.Update(new ProductUpdate(OuterUpdate(step++), []));
+        Assert.True(Unsaved(engine), "Switched off, it asks.");
+        engine.PlayerOptions.Choose("autosave", "on");
+        product.Update(new ProductUpdate(OuterUpdate(step++), []));
+        Assert.False(Unsaved(engine));
+
+        product.Update(new ProductUpdate(OuterUpdate(step++), [Ui("""{"action":"quit-game"}""")]));
+        for (int waited = 0; waited < 5 && engine.Host.Exits == 0; waited++) product.Update(new ProductUpdate(OuterUpdate(step++), []));
+        Assert.Equal(1, engine.Host.Exits);
+        WorldRpgSaveSlots slots = new(engine.Context, "worldrpg.saves");
+        Assert.Equal("Autosave on quitting", Assert.Single(slots.List()).Label);
     }
 
     [Fact]

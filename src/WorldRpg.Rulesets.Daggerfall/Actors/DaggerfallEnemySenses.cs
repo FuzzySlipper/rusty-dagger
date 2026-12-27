@@ -2,6 +2,7 @@ using System.Numerics;
 using Rusty.Engine;
 using Rusty.Engine.Mechanics;
 using WorldRpg.Kit.Actors;
+using WorldRpg.Kit.Ai;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Modules;
@@ -135,6 +136,24 @@ internal sealed class DaggerfallEnemySenses(ActorsState actors, PlayerControlSta
                 actors.Get(actorId).Position, playerPosition,
                 kind is not DaggerfallWorldProfileKind.Exterior),
             SoundCarries: soundCarries).Validate();
+    }
+
+    /// <summary>
+    /// Whether a hostile actor is after the player, or still looks for them. One that stands near and does neither is
+    /// not, though it noticed them before, nor one that fights somebody else.
+    /// </summary>
+    internal bool EnemyAfterPlayer()
+    {
+        IReadOnlyDictionary<long, DaggerfallEnemyPerceptionDecision> perceptions = lastPerception();
+        foreach (ActorState actor in actors.All)
+        {
+            if (actor.IsDefeated || !perceptions.TryGetValue(actor.DurableId, out DaggerfallEnemyPerceptionDecision? perception)
+                || perception.TargetId != DaggerfallActorIdentity.PlayerEntityId
+                || !definitions.TryGetValue(actor.DurableId, out DaggerfallActorDefinition? definition) || !IsHostile(actor.DurableId, definition)) continue;
+            if (actor.Actor.TryGet<PursuitMemoryComponent>(out PursuitMemoryComponent? pursuit)
+                && pursuit.State is not (PursuitState.Idle or PursuitState.TargetLost or PursuitState.Unloaded or PursuitState.Dead)) return true;
+        }
+        return false;
     }
 
     /// <summary>

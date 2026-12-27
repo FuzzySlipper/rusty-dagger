@@ -228,7 +228,10 @@ internal sealed partial class DaggerfallSession
         // Play time counts the time the world runs in play; menus, the title and held moments do not.
         if (_mode == ProductMode.Playing && !_arrivalUnseen && facts.LifecycleState == ProductLifecycleState.Running
             && double.IsFinite(facts.FixedDeltaSeconds) && facts.FixedDeltaSeconds > 0)
+        {
             _playSeconds += facts.FixedDeltaSeconds * facts.AdmittedStepCount;                    // Session
+            _autosave.Passed(facts.FixedDeltaSeconds * facts.AdmittedStepCount);                  // Session
+        }
         bool ambientPlaying = _mode == ProductMode.Playing && !_interactions.HoldsWorldOpen && !_arrivalUnseen && Cinematics?.ActiveSource is null
             && DispelChoice.Pending is null && !IdentifyChoice.Open && CreateItemChoice.Pending is null
             && facts.LifecycleState == ProductLifecycleState.Running
@@ -241,6 +244,7 @@ internal sealed partial class DaggerfallSession
         _actTiming.Drop();                                                                        // Character
         foreach (var appearance in _sites.Appearances) appearance.CompleteAdmittedUpdate();      // Scene
         _arrivalUnseen = false;                                                                   // Session: this update showed the arrival
+        LookForAutosave(facts.HostElapsedSeconds);                                                // Session: last, so a save holds the whole update
         return ProductUpdateResult.None;
     }
 
@@ -661,7 +665,7 @@ internal sealed partial class DaggerfallSession
         Activation.Aim(_mode == ProductMode.Playing && !_interactions.HoldsWorldOpen
             ? _input.ResolveCurrentLook(State.PlayerControl) : null);                              // Interiors: the prompt's target, its building discovered
         HudFrames.Publish(new DaggerfallHudSession(_mode, _newGameInitialized, LatestPanelRequest, _saveSlots, _saveSlotDiagnostic, _bundleChoice.Offered,
-            _quit.View(_mode, _playSeconds)));   // UiProjection
+            _quit.View(_mode, _playSeconds, () => _autosave.SavesOnQuitting), _autosave.Shows));   // UiProjection
         _appearance.UpdateRightHandEquipment(State.Equipment.Read(), State.WeaponDrawn);         // Scene
         Vector3 facing = ActorHeading.Forward(State.PlayerControl.YawRadians);
         Vector3? candlePosition = !State.Actors.Player.IsDefeated && State.PlayerControl.Position is { } playerPosition
@@ -1281,6 +1285,7 @@ internal sealed partial class DaggerfallSession
     private void AdvanceExpedition(double realSeconds)
     {
         DaggerfallCalendar before = _time.Calendar;
+        if (Expedition.Running && Expedition.CanLeave) _autosave.Before(DaggerfallAutosave.Journey);   // Session
         if (Expedition.Advance(realSeconds) <= 0) return;                                         // Travel, through Time
         _ = OverlandTraffic.Step(before, _time.Calendar, Expedition.Position);                    // Travel, Actors
         _ = HostileOverlandBands.Step(before, _time.Calendar, Expedition.Position);               // Travel, Actors
@@ -1331,6 +1336,7 @@ internal sealed partial class DaggerfallSession
             Expedition.Close();                                                                   // Travel
             SyncVendettaSceneProfile(exterior!.ProfileKey);                                       // Society: reset previous scene signals before arrival emits encounter barks
             Presentation.SetOutcome(entry.Location is null ? "You set out on foot." : $"You arrive at {place}.");   // UiProjection
+            _autosave.Ask(DaggerfallAutosave.Arriving);                                           // Session
             OverlandParties.OnEnterSceneFromExpedition(exterior!, _exterior.ProfileToLocal(anchor.Position), anchor.YawRadians);   // Travel, Actors
             _input.Neutralize(); _locomotion.Neutralize(); NeutralizeGuard();                    // Character, Combat
             RequestPanel(DaggerfallPanel.Resume);                                                 // UiProjection
@@ -1377,6 +1383,7 @@ internal sealed partial class DaggerfallSession
         NoticeBoardPanel.Close();                                                                 // UiProjection
         _input.Neutralize(); _locomotion.Neutralize(); NeutralizeGuard();                        // Character, Combat
         RequestPanel(DaggerfallPanel.Resume);                                                     // UiProjection
+        _autosave.Ask(DaggerfallAutosave.Arriving);                                                // Session
         Presentation.SetOutcome($"The guild teleports you to {choice.Place.Name}.");              // UiProjection
     }
 
@@ -1445,6 +1452,7 @@ internal sealed partial class DaggerfallSession
     internal DaggerfallRestResult ApplyRest(DaggerfallRestRequest request, DaggerfallRestEligibility eligibility,
         Func<long, DaggerfallRestTimeAdvance> advanceTime, bool rapidHealing = false, bool noRegeneration = false)
     {
+        if (eligibility.Allowed) _autosave.Before(DaggerfallAutosave.Rest);                       // Session
         DaggerfallRestResult result = _rest.Apply(request, eligibility, State.Actors.Player.Stats, this, advanceTime,
             rapidHealing, noRegeneration, () => _rest.CharacterTraits(_passives.PlayerSpecials, _activeProfileKey.Kind));   // Time
         if (result.ElapsedSeconds > 0) ReconcileNpcProjection(immediate: true);                   // Actors
@@ -1562,6 +1570,11 @@ internal sealed partial class DaggerfallSession
         if (LooseItems.TakeNotice() is { } notice) Presentation.SetOutcome(notice);               // UiProjection
     }
 
+    /// <summary>The player is in the air with nothing to hold them up: a jump or a fall, not hovering, swimming or climbing.
+    /// Whoever is wedged between steep faces hangs there until they jump, so waiting is up to them.</summary>
+    private bool Falling => State.PlayerControl.Motion is { Grounded: false, Wedged: false } && !State.Effects.GrantsLevitation(DaggerfallActorIdentity.PlayerEntityId)
+        && !State.Swimming.IsSwimming && !_climbing.IsAttached;
+
     /// <summary>
     /// Player time's hand-off: what the world needs time for this update, read from the domain that knows each part,
     /// for Time's owner to select the world's rate from.
@@ -1576,9 +1589,7 @@ internal sealed partial class DaggerfallSession
         CharacterMotion motion = State.PlayerControl.Motion;
         // Slowfall uses Engine vertical drive too, but it is still passive descent. Only
         // the ruleset's actual hover/support modes let an idle airborne player hold time.
-        // Whoever is wedged between steep faces hangs there until they jump, so waiting is up to them.
-        bool falling = motion is { Grounded: false, Wedged: false } && !State.Effects.GrantsLevitation(DaggerfallActorIdentity.PlayerEntityId)
-            && !State.Swimming.IsSwimming && !_climbing.IsAttached;
+        bool falling = Falling;
         // Ignore numerical controller residue smaller than a centimetre per second.
         bool movement = _input.ObservedPlanarIntent != Vector2.Zero || _locomotion.HasPendingJump
             || _locomotion.ObservedInput.JumpHeld

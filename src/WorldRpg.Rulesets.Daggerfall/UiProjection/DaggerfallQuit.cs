@@ -11,7 +11,8 @@ internal sealed record DaggerfallQuitView(bool Unsaved);
 /// Quit, from the game menu and the title screen: the Host says whether the product can quit and when the game was last
 /// kept (begun, loaded or saved), and takes the player's request; quitting ends the product as closing its window does.
 /// A game in progress that has changed since it was kept is unsaved, which the menu asks the player to confirm before it
-/// quits: play time has passed, or the player has acted, as when a note is written while the menu holds the world.
+/// quits: play time has passed, or the player has acted, as when a note is written while the menu holds the world. Where
+/// the game saves itself on quitting there is nothing to ask.
 /// </summary>
 internal sealed class DaggerfallQuit(PresentationState presentation)
 {
@@ -59,9 +60,14 @@ internal sealed class DaggerfallQuit(PresentationState presentation)
         if (!Unchanging.Contains(kind)) _actedSinceKept = true;
     }
 
-    /// <summary>Quit as the menus show it, or null where the product cannot quit; only a game being played can be unsaved.</summary>
-    internal DaggerfallQuitView? View(ProductMode mode, double playSeconds) => _available
-        ? new(mode is ProductMode.Playing or ProductMode.Paused or ProductMode.Modal && (playSeconds > _keptAtPlaySeconds || _actedSinceKept))
+    /// <summary>Whether a game being played has changed since it was kept.</summary>
+    internal bool Changed(ProductMode mode, double playSeconds) =>
+        mode is ProductMode.Playing or ProductMode.Paused or ProductMode.Modal && (playSeconds > _keptAtPlaySeconds || _actedSinceKept);
+
+    /// <summary>Quit as the menus show it, or null where the product cannot quit.</summary>
+    /// <param name="savesOnQuitting">Whether the game would save itself first.</param>
+    internal DaggerfallQuitView? View(ProductMode mode, double playSeconds, Func<bool> savesOnQuitting) => _available
+        ? new(Changed(mode, playSeconds) && !savesOnQuitting())
         : null;
 
     /// <summary>The player asked to quit; the menus asked them to confirm an unsaved game first.</summary>

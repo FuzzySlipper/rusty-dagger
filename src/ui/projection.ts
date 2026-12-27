@@ -19,7 +19,7 @@ export interface UiAction { readonly action: string; readonly [field: string]: s
 
 export interface BundleProjection { readonly current: string; readonly options: readonly { readonly id: string; readonly title: string }[]; }
 
-/** Quit, where the product can quit (it has its own window): whether the game in progress has changed since it was last kept. */
+/** Quit, where the product can quit (it has its own window): whether quitting now would lose something, since the game would not save itself first. */
 export interface QuitProjection { readonly unsaved: boolean; }
 
 /** The entry screen's import of the missing content: where it is, what to say, and the tool's recent output. */
@@ -107,6 +107,8 @@ export interface DaggerHud {
   readonly bundles?: BundleProjection | null;
   /** Quit, where the product can quit; absent or null where it cannot (a streamed game has no window to close). */
   readonly quit?: QuitProjection | null;
+  /** The game is saving itself: a small sign shows. */
+  readonly saving?: boolean;
   readonly timeControl?: { readonly enabled: boolean; readonly held: boolean };
   /** The host's loading screen while slow work runs (`loading.ts`), or null. */
   readonly loading?: unknown;
@@ -410,6 +412,8 @@ export interface SaveSlotEntry {
   readonly key: string; readonly label: string; readonly savedAtUtc: string; readonly ruleset: string;
   readonly character?: string | null; readonly level?: number | null; readonly location?: string | null;
   readonly worldTime?: string | null; readonly playSeconds?: number | null;
+  /** The game made it by itself: it can be loaded and deleted, not saved over. */
+  readonly automatic?: boolean;
 }
 
 export interface SaveSlotProjection {

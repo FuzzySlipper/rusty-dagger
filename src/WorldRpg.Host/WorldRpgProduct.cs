@@ -3,6 +3,7 @@ using Rusty.Engine.Debugging;
 using Rusty.Engine.Persistence;
 using Rusty.Engine.Interaction;
 using System.Runtime.ExceptionServices;
+using RustyWorlds.Saving;
 using WorldRpg.Kit;
 using WorldRpg.Kit.Presentation;
 
@@ -22,6 +23,9 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
 
     /// <summary>The key of the Host's one quick-save slot, which quick save overwrites and quick load reads.</summary>
     private const string QuickSaveKey = "quick";
+
+    /// <summary>The slots the game saves itself to, which no save by hand goes to.</summary>
+    private static readonly AutosaveSlots AutoSlots = new("auto", 3);
 
     /// <summary>The one Host-owned catalog and payload owner used by ordinary menu save actions.</summary>
     private WorldRpgSaveSlots SaveSlots => _saveSlots ??= new WorldRpgSaveSlots(_context.Engine, SaveStoreScope);
@@ -51,8 +55,12 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
     private GameBundleStart? _bundleStart;
     private readonly List<ProductModeChange> _modeHistory = [];
     private WorldRpgSaveSlots? _saveSlots;
-    // The session whose save is being written, and what to say to it once it is.
-    private (IGameSession Of, Func<WorldRpgSaveSlotEntry, string> Saved)? _saving;
+    // The session whose save is being written, and what it hears once that has ended.
+    private (IGameSession Of, Action<WorldRpgSaveSlotEntry?> Ended)? _saving;
+    // The game has been taken for its last save, and the product closes once that is written.
+    private bool _quitting;
+    // The last update of the game broke down, so what it left must not be written over a good save.
+    private bool _brokeDown;
     private IGameSession? _warmedUp;
     private IGameSession _session;
     // The Engine's debug catalogue, kept so each installed session registers its modules; null until the Engine hands it over.
@@ -378,6 +386,12 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
     {
         if (_session is not IQuitRequestingGameSession quitting || !quitting.TakeQuitRequest()
             || !_context.Engine.Host.Read().ExitAvailable) return false;
+        if (_session is IAutosavingGameSession saving && saving.TakeQuittingSave() is { } last)
+        {
+            _quitting = true;
+            BeginAutosave(saving, last, closes: true);
+            return true;
+        }
         _context.Engine.Host.RequestExit();
         return true;
     }
@@ -800,6 +814,8 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
         try
         {
             _saveSlots?.Finish();
+            _saving = null;
+            SaveOnClosing();
             _saveSlots?.Tidy();
         }
         catch (Exception error) when (error is InvalidOperationException or PersistenceStorageException or EngineCallException) { ReportSaveFailure(error.Message); }
@@ -819,6 +835,8 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
         // has to keep publishing; the session decides what the mode means for its own world.
         if (!_started || _shutdown) return ProductUpdateResult.None;
         FollowSave();
+        // Nothing goes on between the last save and the end.
+        if (_quitting) return ProductUpdateResult.None;
         if (_mode == ProductMode.Paused) return ProductUpdateResult.None;
         // Staged slow work takes the whole update: the session neither steps nor reads input until it is done.
         if (_loading.Advance()) return ProductUpdateResult.None;
@@ -830,9 +848,12 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
         // already dead asks for death on the first look, and that must land before the world takes
         // a step rather than after it.
         AdoptSessionRequest();
+        _brokeDown = true;
         ProductUpdateResult result = _session.Update(update);
+        _brokeDown = false;
         if (HonorInstalledContentReopen()) return result;
         AdoptSessionRequest();
+        if (_saving is null && _session is IAutosavingGameSession autosaving && autosaving.TakeAutosave() is { } taken) BeginAutosave(autosaving, taken);
         // What reads or writes saves, or leaves the game one is being written of, waits until that is written.
         if (_saving is null) HonorPlayerDefeatOutcomeRequests();
         if (_saving is null) HonorSaveRequests();
@@ -1027,6 +1048,11 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
                 RefreshSaveSlots(requesting);
                 return;
             }
+            if (IsAutomatic(request.Key))
+            {
+                requesting.ReportSaveOutcome("The game keeps that one for itself. Choose another slot, or a new one.");
+                return;
+            }
             if (!request.Confirm)
             {
                 requesting.ReportSaveOutcome($"Confirm overwriting '{request.Key}'.");
@@ -1045,14 +1071,24 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
     private void BeginSave(string key, string label, ISaveableGameSession saveable, Func<WorldRpgSaveSlotEntry, string> saved)
     {
         SaveSlots.Begin(key, label, saveable.CaptureSave(), description: (saveable as ISaveDescribingGameSession)?.DescribeSave());
-        _saving = (_session, saved);
+        _saving = (_session, entry =>
+        {
+            // One that failed takes back a quit asked while it was written: the player hears that the game is not
+            // saved, and decides again.
+            if (entry is null && _session is IQuitRequestingGameSession quitting)
+            {
+                _ = quitting.TakeQuitRequest();
+                quitting.ReportNotKept();
+            }
+            (_session as ISaveRequestingGameSession)?.ReportSaveOutcome(entry is not null ? saved(entry)
+                : "The game couldn't be saved. What was saved before is still there.");
+        });
         (_session as IQuitRequestingGameSession)?.ReportKept();
         FollowSave();
     }
 
     /// <summary>
-    /// Hears how the save being written has ended and tells the session it was taken from. One that failed takes back a
-    /// quit asked while it was written: the player hears that the game is not saved, and decides again.
+    /// Hears how the save being written has ended and tells the session it was taken from.
     /// </summary>
     private void FollowSave()
     {
@@ -1060,15 +1096,58 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
         _saving = null;
         if (ended.Failure is { } failure) ReportSaveFailure(failure);
         if (!ReferenceEquals(_session, saving.Of)) return;
-        if (ended.Saved is null && _session is IQuitRequestingGameSession quitting)
-        {
-            _ = quitting.TakeQuitRequest();
-            quitting.ReportNotKept();
-        }
-        if (_session is not ISaveRequestingGameSession requesting) return;
-        requesting.ReportSaveOutcome(ended.Saved is { } entry ? saving.Saved(entry) : "The game couldn't be saved. What was saved before is still there.");
-        RefreshSaveSlots(requesting);
+        saving.Ended(ended.Saved);
+        RefreshSaveSlots();
     }
+
+    /// <summary>Has a save the game took of itself written to the next of its own slots: a free one, else the oldest.</summary>
+    /// <param name="closes">Whether the product closes once it is written.</param>
+    private void BeginAutosave(IAutosavingGameSession session, SessionAutosave taken, bool closes = false)
+    {
+        try
+        {
+            string key = AutoSlots.Next([.. SaveSlots.List().OrderBy(entry => entry.SavedAtUtc).Select(entry => entry.Key)]);
+            SaveSlots.Begin(key, taken.Label, taken.Payload, description: taken.Description);
+        }
+        catch (Exception error) when (error is InvalidOperationException or PersistenceStorageException or EngineCallException)
+        {
+            ReportSaveFailure(error.Message);
+            Ended(null);
+            return;
+        }
+        _saving = (_session, Ended);
+        FollowSave();
+
+        void Ended(WorldRpgSaveSlotEntry? entry)
+        {
+            session.ReportAutosave(written: entry is not null);
+            if (entry is null)
+            {
+                // The game goes on, and a player who quits is asked first after all.
+                _quitting = false;
+                _ = (_session as IQuitRequestingGameSession)?.TakeQuitRequest();
+            }
+            else if (closes) _context.Engine.Host.RequestExit();
+        }
+    }
+
+    /// <summary>
+    /// The last save of a game whose window is closed under it, written in the call. A game that broke down, one still
+    /// loading and one that cannot be saved as it stands get none.
+    /// </summary>
+    private void SaveOnClosing()
+    {
+        if (!_started || _quitting || _brokeDown || _loading.IsLoading || _session is not IAutosavingGameSession saving) return;
+        try
+        {
+            if (saving.TakeQuittingSave() is not { } last) return;
+            BeginAutosave(saving, last);
+            SaveSlots.Finish();
+        }
+        catch (Exception error) { ReportSaveFailure(error.Message); }
+    }
+
+    private static bool IsAutomatic(string key) => AutoSlots.Names.Contains(key, StringComparer.Ordinal);
 
     private void ReportSaveFailure(string failure) =>
         _context.Engine.Diagnostics.Publish(new DiagnosticsPublishRequest(DiagnosticsSeverity.Warning, DiagnosticsDisposition.Accepted,
@@ -1147,7 +1226,7 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
         try
         {
             session.ReportSaveSlots(
-                SaveSlots.List().Select(entry => new SaveSlotSummary(entry.Key, entry.Label, entry.SavedAtUtc, entry.Ruleset, entry.Description)).ToArray(),
+                SaveSlots.List().Select(entry => new SaveSlotSummary(entry.Key, entry.Label, entry.SavedAtUtc, entry.Ruleset, entry.Description, IsAutomatic(entry.Key))).ToArray(),
                 null);
         }
         catch (WorldRpgSaveFormatException error)

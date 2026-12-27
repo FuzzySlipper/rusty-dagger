@@ -25,8 +25,9 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <param name="SaveSlotDiagnostic">The Host's word on its save slots.</param>
 /// <param name="Bundles">The games the Host offers at the entry screen.</param>
 /// <param name="Quit">Quit as the menus show it, or null where the product cannot quit.</param>
+/// <param name="Saving">Whether the sign that the game saves itself shows.</param>
 internal readonly record struct DaggerfallHudSession(ProductMode Mode, bool NewGameInitialized, DaggerfallPanelRequest? PanelRequest,
-    IReadOnlyList<SaveSlotSummary> SaveSlots, string? SaveSlotDiagnostic, GameBundleChoices? Bundles, DaggerfallQuitView? Quit);
+    IReadOnlyList<SaveSlotSummary> SaveSlots, string? SaveSlotDiagnostic, GameBundleChoices? Bundles, DaggerfallQuitView? Quit, bool Saving);
 
 /// <summary>
 /// The HUD frame: every panel's projection read in one place and published to the DOM, once per publication. It also
@@ -112,6 +113,7 @@ internal sealed class DaggerfallHudFrames(DaggerfallHudProjection hud, ActorsSta
             Tutorial = tutorial.View,
             Readout = readout.Read(),
             Quit = session.Quit,
+            Saving = session.Saving,
             NoticeBoard = noticeBoardPanel?.Read(),
             SocialJournal = socialJournal?.Read(),
             SpeechBubbles = session.Mode == ProductMode.Playing && speechBubbles is not null && cameraTuning is not null

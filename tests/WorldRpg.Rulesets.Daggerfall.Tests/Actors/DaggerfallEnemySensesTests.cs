@@ -1,6 +1,7 @@
 using Rusty.Engine;
 using Rusty.Engine.Entities;
 using WorldRpg.Kit.Actors;
+using WorldRpg.Kit.Ai;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Modules.Behavior;
@@ -133,5 +134,29 @@ public sealed class DaggerfallEnemySensesTests
 
         stage.LastPerception[Far] = new(InSight: true, false, false, true, false, false, null, []);
         Assert.True(stage.Senses.EnemyNearby());
+    }
+
+    [Fact]
+    public void An_enemy_is_after_the_player_once_it_goes_for_them_and_until_it_gives_up_looking()
+    {
+        using Stage stage = new();
+        PursuitMemoryComponent pursuit = stage.Actors.Get(Foe).Actor.Get<PursuitMemoryComponent>();
+        DaggerfallEnemyPerceptionDecision seen = new(InSight: true, false, false, Detected: true, false, false, null, []) { TargetId = DaggerfallActorIdentity.PlayerEntityId };
+        Assert.True(stage.Senses.EnemyNearby());
+        Assert.False(stage.Senses.EnemyAfterPlayer());
+
+        stage.LastPerception[Foe] = seen;
+        Assert.False(stage.Senses.EnemyAfterPlayer());
+        pursuit.TransitionTo(PursuitState.Chase);
+        Assert.True(stage.Senses.EnemyAfterPlayer());
+        stage.LastPerception[Foe] = seen with { TargetId = Far };
+        Assert.False(stage.Senses.EnemyAfterPlayer());
+
+        // Out of its sight, it looks for them a while.
+        stage.LastPerception[Foe] = seen with { Detected = false, InSight = false };
+        pursuit.TransitionTo(PursuitState.Search);
+        Assert.True(stage.Senses.EnemyAfterPlayer());
+        pursuit.TransitionTo(PursuitState.TargetLost);
+        Assert.False(stage.Senses.EnemyAfterPlayer());
     }
 }

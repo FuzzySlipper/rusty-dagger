@@ -267,6 +267,104 @@ public sealed class WorldRpgProductSaveLoadTests
     }
 
     [Fact]
+    public void The_games_own_saves_go_round_three_slots_and_never_to_one_of_the_players()
+    {
+        InMemoryPersistenceService persistence = new();
+        LoadTestRuleset ruleset = new();
+        using WorldRpgProduct product = new(Context(persistence), ruleset, new GameBundleId("test.bundle"));
+        product.Start();
+        LoadTestSession session = ruleset.RequireCurrent();
+        ulong step = 0;
+        session.SaveValue = 100;
+        session.ArmSlotRequest(new(SaveSlotOperation.Save, Label: "Mine"));
+        product.Update(Update(++step));
+        session.ArmSlotRequest(new(SaveSlotOperation.QuickSave));
+        product.Update(Update(++step));
+        for (byte value = 1; value <= 4; value++)
+        {
+            session.SaveValue = value;
+            session.TakesItself("Autosave while playing");
+            product.Update(Update(++step));
+            Assert.True(session.AutosaveWritten);
+        }
+        using WorldRpgSaveSlots slots = new(Context(persistence).Engine, "worldrpg.saves");
+        Assert.Equal([4, 2, 3, 100, 100], new[] { "auto-1", "auto-2", "auto-3", "slot-1", "quick" }
+            .Select(key => (int)slots.LoadSlot(key, "test").Payload!.Bytes.Span[0]));
+        Assert.Equal(["auto-1", "auto-2", "auto-3"], session.SaveSlots.Where(slot => slot.Automatic).Select(slot => slot.Key).Order());
+
+        session.ArmSlotRequest(new(SaveSlotOperation.Save, "auto-1", "Mine too", Confirm: true));
+        product.Update(Update(++step));
+        Assert.Contains("keeps that one for itself", session.Outcome);
+        Assert.Equal([4], slots.LoadSlot("auto-1", "test").Payload!.Bytes.ToArray());
+    }
+
+    [Fact]
+    public void Quitting_saves_first_and_closes_once_that_is_written()
+    {
+        InMemoryPersistenceService persistence = new() { Queues = true };
+        IHostService window = WindowHost(exitAvailable: true);
+        LoadTestRuleset ruleset = new();
+        using WorldRpgProduct product = new(Context(persistence, window), ruleset, new GameBundleId("test.bundle"));
+        product.Start();
+        LoadTestSession session = ruleset.RequireCurrent();
+        session.SavesOnQuitting = true;
+        session.QuitArmed = true;
+        product.Update(Update(1));
+        persistence.WriteNext();
+        product.Update(Update(2));
+        Assert.Equal(0, Exits(window));
+        persistence.WriteNext();
+        product.Update(Update(3));
+        Assert.Equal(1, Exits(window));
+        Assert.Equal(1, session.Captures);
+        product.Shutdown();
+        Assert.Equal(1, session.Captures);
+    }
+
+    [Fact]
+    public void A_last_save_that_cannot_be_written_keeps_the_game_open()
+    {
+        InMemoryPersistenceService persistence = new() { Queues = true };
+        IHostService window = WindowHost(exitAvailable: true);
+        LoadTestRuleset ruleset = new();
+        using WorldRpgProduct product = new(Context(persistence, window), ruleset, new GameBundleId("test.bundle"));
+        product.Start();
+        LoadTestSession session = ruleset.RequireCurrent();
+        session.SavesOnQuitting = true;
+        session.QuitArmed = true;
+        product.Update(Update(1));
+        persistence.WriteNext(fails: true);
+        product.Update(Update(2));
+        Assert.False(session.AutosaveWritten);
+        Assert.Equal(0, Exits(window));
+        // Asked first this time, the player quits all the same.
+        session.SavesOnQuitting = false;
+        session.QuitArmed = true;
+        product.Update(Update(3));
+        Assert.Equal(1, Exits(window));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Closing_the_window_saves_a_running_game_and_never_one_that_broke_down(bool breaks)
+    {
+        InMemoryPersistenceService persistence = new() { Queues = true };
+        LoadTestRuleset ruleset = new();
+        using (WorldRpgProduct product = new(Context(persistence), ruleset, new GameBundleId("test.bundle")))
+        {
+            product.Start();
+            LoadTestSession session = ruleset.RequireCurrent();
+            session.SavesOnQuitting = true;
+            product.Update(Update(1));
+            session.Breaks = breaks;
+            if (breaks) Assert.Throws<InvalidOperationException>(() => product.Update(Update(2)));
+        }
+        using WorldRpgSaveSlots reopened = new(Context(persistence).Engine, "worldrpg.saves");
+        Assert.Equal(breaks ? 0 : 1, reopened.List().Count);
+    }
+
+    [Fact]
     public void Entering_a_game_takes_the_slow_first_save_while_the_loading_screen_stands_and_keeps_nothing_of_it()
     {
         InMemoryPersistenceService persistence = new();
@@ -716,7 +814,7 @@ public sealed class WorldRpgProductSaveLoadTests
         }
     }
 
-    private sealed class LoadTestSession : ISaveableGameSession, ISaveRequestingGameSession, IModeAwareGameSession, IGameBundleChoiceSession, ISaveDescribingGameSession, IQuitRequestingGameSession, IArrivalSession
+    private sealed class LoadTestSession : IAutosavingGameSession, ISaveRequestingGameSession, IModeAwareGameSession, IGameBundleChoiceSession, ISaveDescribingGameSession, IQuitRequestingGameSession, IArrivalSession
     {
         internal string? ArrivalFailure { get; init; }
         internal string? PublishFailure { get; init; }
@@ -791,8 +889,27 @@ public sealed class WorldRpgProductSaveLoadTests
         public ProductUpdateResult Update(ProductUpdate update)
         {
             Updates++;
+            if (Breaks) throw new InvalidOperationException("boom");
             return ProductUpdateResult.None;
         }
+
+        /// <summary>The session decides to save itself in the next update.</summary>
+        internal void TakesItself(string label) => _autosave = new(label, CaptureSave(), DescribeSave());
+        private SessionAutosave? _autosave;
+        internal bool SavesOnQuitting { get; set; }
+        internal bool Breaks { get; set; }
+        internal bool? AutosaveWritten { get; private set; }
+
+        public SessionAutosave? TakeAutosave()
+        {
+            SessionAutosave? taken = _autosave;
+            _autosave = null;
+            return taken;
+        }
+
+        public SessionAutosave? TakeQuittingSave() => SavesOnQuitting ? new("Autosave on quitting", CaptureSave(), DescribeSave()) : null;
+
+        public void ReportAutosave(bool written) => AutosaveWritten = written;
 
         internal int Captures { get; private set; }
 

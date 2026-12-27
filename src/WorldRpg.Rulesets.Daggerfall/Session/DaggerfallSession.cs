@@ -37,7 +37,7 @@ using KitUniqueInventoryItem = WorldRpg.Kit.Inventory.UniqueInventoryItem;
 namespace WorldRpg.Rulesets.Daggerfall;
 
 /// <summary>Concrete Daggerfall composition of catalog policy, module state, and named Engine capabilities.</summary>
-internal sealed partial class DaggerfallSession : ISaveableGameSession, IModeAwareGameSession, IEntryScreenSession, IEntryScreenStartupSession, ICharacterCreationSession, ISaveRequestingGameSession, IPlayerDefeatOutcomeSession, IGameBundleChoiceSession, IQuitRequestingGameSession,
+internal sealed partial class DaggerfallSession : IAutosavingGameSession, IModeAwareGameSession, IEntryScreenSession, IEntryScreenStartupSession, ICharacterCreationSession, ISaveRequestingGameSession, IPlayerDefeatOutcomeSession, IGameBundleChoiceSession, IQuitRequestingGameSession,
     IDaggerfallSiteTransitionHost, IDaggerfallRestSurroundings, IDaggerfallExpeditionSurroundings, IDaggerfallTeleportSites, IDaggerfallTransformationConsumer,
     IDaggerfallConvoyFight,
     IDaggerfallMusicPlace, IPresentationYieldingSession, IPosedActorBodies
@@ -1383,6 +1383,7 @@ internal sealed partial class DaggerfallSession : ISaveableGameSession, IModeAwa
     public void ReportKept()
     {
         _quit.Kept(_playSeconds);
+        _autosave.SavedByHand();
         PublishPresentation();
     }
 
@@ -1395,6 +1396,53 @@ internal sealed partial class DaggerfallSession : ISaveableGameSession, IModeAwa
 
     /// <summary>Takes the player's quit for the Host to end the product.</summary>
     public bool TakeQuitRequest() => _quit.Take();
+
+    /// <summary>When the game saves itself, and the save it has taken until the Host writes it.</summary>
+    private readonly DaggerfallAutosave _autosave;
+    // The kind of place the last look found the player in, for the way in and out of a dungeon.
+    private DaggerfallWorldProfileKind? _autosavePlace;
+
+    public SessionAutosave? TakeAutosave() => _autosave.Fetch();
+
+    public SessionAutosave? TakeQuittingSave() => _quit.Changed(_mode, _playSeconds) ? _autosave.OnQuitting() : null;
+
+    public void ReportAutosave(bool written)
+    {
+        _autosave.Ended(written);
+        PublishPresentation();
+    }
+
+    /// <summary>
+    /// The moments the game does not save itself in. A menu or a map held still is none: many people quit from there.
+    /// </summary>
+    private IEnumerable<(string Name, Func<bool> IsNow)> BadMomentsToSave() =>
+    [
+        ("not playing", () => _mode is not (ProductMode.Playing or ProductMode.Modal or ProductMode.Paused)
+            || _openingCinematics.IsActive || Cinematics?.ActiveSource is not null),
+        ("dead", () => State.Actors.Player.IsDefeated),
+        ("loading", () => _loading is { IsLoading: true } || _groundless || _arrivalUnseen || State.PlayerControl.Position is null),
+        ("under arrest, in court or in prison", () => Law.ModalOpen),
+        ("talking", () => _interactions.IsOpen(DaggerfallInteractionScreen.Dialogue) || _interactions.IsOpen(DaggerfallInteractionScreen.DungeonText)),
+        ("asked something", () => Summoning.PendingOffer || State.Quests.PendingOffer is not null || DispelChoice.Pending is not null
+            || IdentifyChoice.Open || CreateItemChoice.Pending is not null || _interactions.IsOpen(DaggerfallInteractionScreen.LevelUp)),
+        ("falling", () => Falling),
+        ("a spell or a shot in the air", () => Casting.InTheAir || _combat.HasPlayerRangedFlight),
+        // Setting out is still a good moment: the party stands where the player does.
+        ("on the way", () => Expedition.Running && !Expedition.CanLeave),
+        ("a fight", () => _senses.EnemyAfterPlayer()),
+    ];
+
+    /// <summary>The look for a save once an update: what the way in or out of a dungeon asks for, then whether one is made now.</summary>
+    private void LookForAutosave(double hostSeconds)
+    {
+        DaggerfallWorldProfileKind place = _activeProfileKey.Kind;
+        if (_autosavePlace is { } before && before != place && (before == DaggerfallWorldProfileKind.Dungeon || place == DaggerfallWorldProfileKind.Dungeon))
+            _autosave.Ask(DaggerfallAutosave.Dungeon);
+        _autosavePlace = place;
+        bool showed = _autosave.Shows;
+        _autosave.Look(hostSeconds);
+        if (showed != _autosave.Shows) PublishPresentation();
+    }
 
     /// <summary>The character choices' actions, which make the entry screen's starts.</summary>
     private readonly DaggerfallCharacterActions _characterActions = null!;

@@ -584,6 +584,26 @@ public interface IQuitRequestingGameSession : IGameSession
     bool TakeQuitRequest();
 }
 
+/// <summary>A save the session took by itself, for the Host to write.</summary>
+/// <param name="Label">What it is for, as the list of saves names it.</param>
+public sealed record SessionAutosave(string Label, RulesetSavePayload Payload, SaveDescription Description);
+
+/// <summary>
+/// Optional session seam for a game that saves itself. The session decides when and because of what, and takes the save
+/// at that moment; the Host keeps the slots for it, apart from the player's own, writes it and says how that went.
+/// </summary>
+public interface IAutosavingGameSession : ISaveableGameSession
+{
+    /// <summary>The save taken since the last take, or null.</summary>
+    SessionAutosave? TakeAutosave();
+
+    /// <summary>A last save before the product closes, or null when there is nothing to save or none can be made now.</summary>
+    SessionAutosave? TakeQuittingSave();
+
+    /// <summary>The save last taken is written, or could not be; every slot is then as it was.</summary>
+    void ReportAutosave(bool written);
+}
+
 /// <summary>
 /// Optional session seam for choosing the game bundle at the entry screen. The Host offers the bundles that
 /// compose and names the current one; the session presents them and holds the player's choice, which costs
@@ -645,7 +665,8 @@ public sealed record SaveSlotRequest(SaveSlotOperation Operation, string? Key = 
 
 /// <summary>Host-owned metadata a ruleset may project without opening a save payload.</summary>
 /// <param name="Description">What the ruleset said about the game when it was saved, if it says anything.</param>
-public sealed record SaveSlotSummary(string Key, string Label, DateTime SavedAtUtc, string Ruleset, SaveDescription? Description = null);
+/// <param name="Automatic">Whether the game made it by itself; the player can load and delete it, not save over it.</param>
+public sealed record SaveSlotSummary(string Key, string Label, DateTime SavedAtUtc, string Ruleset, SaveDescription? Description = null, bool Automatic = false);
 
 /// <summary>
 /// What a save slot list shows about a saved game without opening it: the character, their level, where

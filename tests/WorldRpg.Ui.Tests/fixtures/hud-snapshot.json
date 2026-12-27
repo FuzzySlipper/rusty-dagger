@@ -259,6 +259,7 @@
   "panelRequest": null,
   "cinematic": null,
   "quit": null,
+  "saving": false,
   "bundles": null,
   "saveSlots": {
     "entries": [],

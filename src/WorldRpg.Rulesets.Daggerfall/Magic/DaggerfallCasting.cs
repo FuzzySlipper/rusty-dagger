@@ -172,6 +172,9 @@ internal sealed partial class DaggerfallCasting(DaggerfallMagicCatalogSet catalo
             || bundle.Target is DaggerfallSpellTarget.SingleTargetAtRange or DaggerfallSpellTarget.AreaAtRange)
             .OrderBy(bundle => bundle.Sequence).ToArray();
 
+    /// <summary>Whether any released spell has yet to land.</summary>
+    internal bool InTheAir => _pending.Any(bundle => !bundle.Delivered);
+
     /// <summary>Whether an actor already has an unreconciled release in the shared pending set.</summary>
     internal bool HasPending(long casterId) => _pending.Any(bundle => bundle.CasterId == casterId && !bundle.Delivered);
 

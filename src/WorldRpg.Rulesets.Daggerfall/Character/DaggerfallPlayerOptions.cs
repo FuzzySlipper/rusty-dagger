@@ -16,6 +16,10 @@ internal sealed class DaggerfallPlayerOptions : IDisposable
     {
         Description = "Time stands still while you are idle or looking around. Moving and acting let it run; swings and jumps finish before it stops.",
     };
+    internal static readonly ToggleOption AutosaveOption = new("autosave", "Autosave", start: true)
+    {
+        Description = "The game saves itself while you play, before a rest or a journey, after one, at a dungeon's door and when you quit. The last three are kept beside your own saves.",
+    };
     internal static readonly ToggleOption ModestyOption = new("modesty", "Modesty", start: false)
     {
         Description = "Covers the bare skin of revealing figures with plain skin.",
@@ -74,7 +78,7 @@ internal sealed class DaggerfallPlayerOptions : IDisposable
 
     private static readonly PlayerOption[] Always =
     [
-        ActionDrivenTimeOption, ModestyOption, LampShadowsOption, ShadowSectorsOption, OutdoorLampShadowsOption,
+        ActionDrivenTimeOption, AutosaveOption, ModestyOption, LampShadowsOption, ShadowSectorsOption, OutdoorLampShadowsOption,
         InteriorExtrudeOption, InteriorExtrudeDepthOption, InteriorExtrudeCutoffOption, InteriorExtrudeDistanceOption,
     ];
     private static readonly PlayerOption[] WithRefreshedArt =
@@ -96,6 +100,9 @@ internal sealed class DaggerfallPlayerOptions : IDisposable
 
     /// <summary>Whether idle gameplay holds Engine time until the player moves or acts.</summary>
     internal bool ActionDrivenTime { get; private set; }
+
+    /// <summary>Whether the game saves itself, on quitting too.</summary>
+    internal bool Autosave { get; private set; } = true;
 
     /// <summary>Whether revealing figures are drawn covered.</summary>
     internal bool Modesty { get; private set; }
@@ -124,6 +131,7 @@ internal sealed class DaggerfallPlayerOptions : IDisposable
         if (revision == _revision) return false;
         _revision = revision;
         ActionDrivenTime = _options.Get(ActionDrivenTimeOption);
+        Autosave = _options.Get(AutosaveOption);
         Modesty = _options.Get(ModestyOption);
         LampShadows = new(_options.Get(LampShadowsOption), _options.Get(ShadowSectorsOption), _options.Get(OutdoorLampShadowsOption));
         InteriorExtrude = _options.Get(InteriorExtrudeOption);

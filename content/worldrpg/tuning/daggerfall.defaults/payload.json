@@ -599,6 +599,10 @@
       "guardedArms": 0.06
     }
   },
+  "autosave": {
+    "everyMinutes": 10,
+    "leastMinutesApart": 2
+  },
   "rest": {
     "innFatigueMultiplier": 4
   },
