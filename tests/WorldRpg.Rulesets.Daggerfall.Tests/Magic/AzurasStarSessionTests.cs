@@ -72,7 +72,7 @@ public sealed class AzurasStarSessionTests
         f.Perception.Responder = request => f.Respond(request, combat: true);
         s.Touches(f.Enemy);
         f.Update();
-        for (ulong step = 0; step < WindUpEnd(0); step++) f.Update(); // The ally's blow lands when its wind-up ends.
+        for (ulong step = 0; step < WindUpEnd(0, s.DefinitionsByActor[ally].Capabilities.StrikeRhythm); step++) f.Update(); // The ally's blow lands when its wind-up ends.
         Assert.True(s.State.Actors.Get(f.Enemy).IsDefeated);
         Assert.Null(s.State.ItemInstances.RequireUnique(f.Source).CapturedSoulMobileId);
     }

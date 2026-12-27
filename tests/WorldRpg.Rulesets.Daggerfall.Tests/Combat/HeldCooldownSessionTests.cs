@@ -112,9 +112,14 @@ public sealed class HeldCooldownSessionTests
             session.ApplyProductMode(ProductMode.Playing);
         });
 
-    /// <summary>An orc's cooldown is shorter than its strike, and its next blow waits for the strike's recovery all the same (#12808).</summary>
-    [Fact]
-    public void An_enemys_next_blow_begins_as_its_last_motion_ends_not_as_its_cooldown_does()
+    /// <summary>
+    /// An orc sergeant's cooldown is shorter than its strike, and its next blow waits for the strike's recovery all the same (#12808). An orc
+    /// rests after that, for as long as its tuning says (#12934).
+    /// </summary>
+    [Theory]
+    [InlineData("orc-sergeant")]
+    [InlineData("orc")]
+    public void An_enemys_next_blow_begins_as_its_last_motion_and_its_rest_end_not_as_its_cooldown_does(string kind)
     {
         DaggerfallSiteProfile inputs = ReadInputs(TestData.RepositoryRoot);
         List<string> releases = [];
@@ -124,7 +129,7 @@ public sealed class HeldCooldownSessionTests
         EngineContextFake engine = EngineContextFake.Create(content, SpatialFake.Create(releases).Service, new AppearanceFake(releases), perception.Service);
         using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, new(TestPayload.Definitions, inputs, DaggerfallTuning.Defaults));
         session.ApplyProductMode(ProductMode.Playing);
-        ActorState orc = session.State.Actors.Get(session.SpawnActor("orc", new(session.State.PlayerControl.Position!.Value, 0F)));
+        ActorState orc = session.State.Actors.Get(session.SpawnActor(kind, new(session.State.PlayerControl.Position!.Value, 0F)));
         session.EnemyBehavior.MakeHostile(orc.DurableId);
         perception.Receipt = Receipt(new PerceptionPair((ulong)orc.DurableId, 1, 1d, 1d, PerceptionPairKind.Visible, 1d));
         EngineClock clock = new(engine.GameplayTime);
@@ -138,7 +143,11 @@ public sealed class HeldCooldownSessionTests
         }
 
         Assert.Equal(3, strikes.Count);
-        Assert.All(strikes.Zip(strikes.Skip(1)), pair => Assert.Equal(pair.First.StartedStep + pair.First.Steps, pair.Second.StartedStep));
+        DaggerfallActorDefinition definition = session.DefinitionsByActor[orc.DurableId];
+        Assert.True(TestPayload.Definitions.Actions[definition.ActionId!].CooldownSeconds * 60d < strikes[0].Steps, "its cooldown isn't the shorter one");
+        DaggerfallStrikePace? pace = DaggerfallTuning.Defaults.Activity.Strikes.PaceOf(definition.Capabilities.StrikeRhythm);
+        Assert.All(strikes.Zip(strikes.Skip(1)), pair => Assert.InRange((pair.Second.StartedStep - pair.First.StartedStep - pair.First.Steps) / 60d,
+            pace?.IdleFrom ?? 0d, pace?.IdleTo ?? 0d));
     }
 
     private static void WindUpAcrossAHold(Action<DaggerfallSession, Action<ProductInputEvent[]>, Action> hold)

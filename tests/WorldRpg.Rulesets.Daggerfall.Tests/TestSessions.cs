@@ -827,10 +827,10 @@ internal static class TestSessions
     internal static ulong WindUpEnd(ulong decided, DaggerfallStrikeRhythm rhythm = DaggerfallStrikeRhythm.Person) =>
         decided + (ulong)Math.Ceiling(DaggerfallTuning.Defaults.Activity.Strikes.For(rhythm).ImpactSeconds * 60d - 1e-9);
 
-    /// <summary>Runs ordinary updates from <paramref name="from"/> through a swing's release, where its blow lands.</summary>
-    internal static void RunWindUp(DaggerfallSession session, ulong from, ulong decided)
+    /// <summary>Runs ordinary updates from <paramref name="from"/> through a swing's release, where its blow lands (a person's unless it says otherwise).</summary>
+    internal static void RunWindUp(DaggerfallSession session, ulong from, ulong decided, DaggerfallStrikeRhythm rhythm = DaggerfallStrikeRhythm.Person)
     {
-        for (ulong step = from; step <= WindUpEnd(decided); step++) session.Update(new ProductUpdate(OuterUpdate(step), []));
+        for (ulong step = from; step <= WindUpEnd(decided, rhythm); step++) session.Update(new ProductUpdate(OuterUpdate(step), []));
     }
 
     /// <summary>A contact result touching the given entities, in order.</summary>
