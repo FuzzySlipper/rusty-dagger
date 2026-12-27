@@ -36,7 +36,8 @@ public sealed class DaggerfallExteriorWorldTests
         public void AdmitResidentCivilianAppearances(DaggerfallSiteProjection projection) => throw new InvalidOperationException();
         public void GroundArrivedActors() => throw new InvalidOperationException();
         public DaggerfallSiteRuntimeDelta Capture(DaggerfallSiteProfile inputs, DaggerfallSiteProjection projection,
-            IReadOnlyDictionary<long, DaggerfallActorId> dynamicActors, IReadOnlySet<long>? actorFilter, Vector3 actorFrameOffset) =>
+            IReadOnlyDictionary<long, DaggerfallActorId> dynamicActors, IReadOnlySet<long>? actorFilter, Vector3 actorFrameOffset,
+            DaggerfallSaveReading? reading) =>
             throw new InvalidOperationException();
         public void Restore(DaggerfallSiteRuntimeDelta delta) => throw new InvalidOperationException();
     }

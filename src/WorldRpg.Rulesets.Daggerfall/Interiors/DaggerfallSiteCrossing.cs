@@ -267,8 +267,8 @@ internal sealed class DaggerfallSiteCrossing : IDaggerfallExteriorSite
     }
 
     /// <summary>The inactive sites' structural deltas as the save holds them, in the stable order of their profiles.</summary>
-    internal DaggerfallSiteDeltaSave[] CaptureDeltas() =>
-        [.. _deltas.OrderBy(entry => entry.Key.Site.Region).ThenBy(entry => entry.Key.Site.Index).ThenBy(entry => entry.Key.LogicalId, StringComparer.Ordinal).Select(entry => new DaggerfallSiteDeltaSave(
+    internal static DaggerfallSiteDeltaSave[] CaptureDeltas(IReadOnlyDictionary<DaggerfallWorldProfileKey, DaggerfallSiteRuntimeDelta> deltas) =>
+        [.. deltas.OrderBy(entry => entry.Key.Site.Region).ThenBy(entry => entry.Key.Site.Index).ThenBy(entry => entry.Key.LogicalId, StringComparer.Ordinal).Select(entry => new DaggerfallSiteDeltaSave(
             DaggerfallWorldProfileKeySave.Capture(entry.Key), entry.Value.Doors)
         {
             Motion = entry.Value.Motion

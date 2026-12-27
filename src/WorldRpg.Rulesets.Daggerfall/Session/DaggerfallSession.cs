@@ -1235,14 +1235,14 @@ internal sealed partial class DaggerfallSession : ISaveableGameSession, IModeAwa
         ObjectDisposedException.ThrowIf(_disposed, this);
         // A modal equipment action can be saved before another playing step. Capture the worn set
         // that actually owns the items, rather than a prior frame's held stat sources.
-        Casting.ClearPending();
         DaggerfallMolagBalEffects.Reconcile(State.Effects, _artifacts.MolagBalEquipped);
         State.ItemInstances.ReconcileResidentOwners();
         _heldEnchantments.Refresh();
-        using IDisposable detachedResidents = _exterior.SuspendResidentExteriorLocationsForSave();
+        DaggerfallSaveReading reading = new(State.ActorLedger);
+        IReadOnlyDictionary<DaggerfallWorldProfileKey, DaggerfallSiteRuntimeDelta> inactiveSites = _exterior.ReadSitesForSave(reading);
         return _persistence.Capture(_latestUpdateGeneration, _latestSimulationStep, _roster.Dynamic, _encounters,
-            _sites.CaptureDeltas(), _sites.Deltas, _activeProfileKey, _sites.ReturnProfile, State.DungeonDiscoveries, State.DungeonActions,
-            _sites.Projection.CaptureMotion(), _exterior.CaptureExteriorResidency(), _exterior.CaptureExteriorLocationResidency(),
+            DaggerfallSiteCrossing.CaptureDeltas(inactiveSites), inactiveSites, _activeProfileKey, _sites.ReturnProfile, State.DungeonDiscoveries, State.DungeonActions,
+            _sites.Projection.CaptureMotion(), _exterior.CaptureExteriorResidency(), _exterior.CaptureExteriorLocationResidency(), reading,
             point => WorldPoint.From(_exterior.LocalToProfile(point.ToVector())));
     }
 

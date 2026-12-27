@@ -106,9 +106,10 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
         return ActorSocialDiff.FromNpc(npc, prior);
     }
 
-    internal RulesetSavePayload Capture(ulong? generation, ulong? step, IReadOnlyDictionary<long, DaggerfallActorId> dynamicActors, DaggerfallEncounterRuntime encounters, DaggerfallSiteDeltaSave[] siteDeltas, IReadOnlyDictionary<DaggerfallWorldProfileKey, DaggerfallSiteRuntimeDelta> inactiveDeltas, DaggerfallWorldProfileKey activeProfile, DaggerfallWorldProfileKey? returnProfile, IReadOnlyDictionary<DaggerfallWorldProfileKey, DaggerfallDungeonDiscovery> dungeonDiscoveries, IReadOnlyDictionary<DaggerfallWorldProfileKey, DaggerfallDungeonActionGraph> dungeonActions, DaggerfallDungeonMotionSnapshot dungeonMotion, DaggerfallExteriorCellResidencySave? exteriorResidency, DaggerfallExteriorLocationResidencySave? exteriorLocationResidency = null, Func<WorldPoint, WorldPoint>? localToProfile = null)
+    internal RulesetSavePayload Capture(ulong? generation, ulong? step, IReadOnlyDictionary<long, DaggerfallActorId> dynamicActors, DaggerfallEncounterRuntime encounters, DaggerfallSiteDeltaSave[] siteDeltas, IReadOnlyDictionary<DaggerfallWorldProfileKey, DaggerfallSiteRuntimeDelta> inactiveDeltas, DaggerfallWorldProfileKey activeProfile, DaggerfallWorldProfileKey? returnProfile, IReadOnlyDictionary<DaggerfallWorldProfileKey, DaggerfallDungeonDiscovery> dungeonDiscoveries, IReadOnlyDictionary<DaggerfallWorldProfileKey, DaggerfallDungeonActionGraph> dungeonActions, DaggerfallDungeonMotionSnapshot dungeonMotion, DaggerfallExteriorCellResidencySave? exteriorResidency, DaggerfallExteriorLocationResidencySave? exteriorLocationResidency, DaggerfallSaveReading reading, Func<WorldPoint, WorldPoint>? localToProfile = null)
     {
         ArgumentNullException.ThrowIfNull(dynamicActors);
+        ArgumentNullException.ThrowIfNull(reading);
         ArgumentNullException.ThrowIfNull(encounters);
         ArgumentNullException.ThrowIfNull(siteDeltas);
         ArgumentNullException.ThrowIfNull(inactiveDeltas);
@@ -123,13 +124,15 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
             control.YawRadians, control.PitchRadians,
             DaggerfallStatsSaveBoundary.Capture(State.Actors.Player.Stats, State.Actors.Player.Actor.Entity))
         { WeaponDrawn = State.WeaponDrawn, Crouched = control.Motion.Stance == CharacterStance.Crouched };
-        Dictionary<long, DaggerfallActorInventorySave> capturedActorInventories = State.ActorInventories.All.OrderBy(entry => entry.Key)
+        Dictionary<long, DaggerfallActorInventorySave> capturedActorInventories = State.ActorInventories.All
+            .Where(entry => !reading.Detached.Contains(entry.Key)).OrderBy(entry => entry.Key)
             .ToDictionary(entry => entry.Key, entry => new DaggerfallActorInventorySave(entry.Key,
                 CaptureInventory(entry.Value, State.ActorInventories.EquipmentFor(entry.Key), DaggerfallItemOwner.Actor(entry.Key))));
         (ActorLedgerEntry[] actorLedger, HashSet<long> prunedDeterministicIds) = CaptureActorLedger(
-            dynamicActors, inactiveDeltas, activeProfile, capturedActorInventories, localToProfile ?? (p => p));
+            dynamicActors, inactiveDeltas, activeProfile, capturedActorInventories, localToProfile ?? (p => p), reading);
         DaggerfallInventorySave inventorySave = CaptureInventory(State.Inventory, State.Equipment, DaggerfallItemOwner.Player);
-        DaggerfallCorpseSave[] corpses = _corpseLoot.Corpses.Values.OrderBy(corpse => corpse.ActorId).Select(corpse =>
+        DaggerfallCorpseSave[] corpses = _corpseLoot.Corpses.Values
+            .Where(corpse => !reading.Detached.Contains(corpse.ActorId)).OrderBy(corpse => corpse.ActorId).Select(corpse =>
         {
             // A corpse wears nothing: what was worn is taken off as the body fills, so its save holds contents only.
             (DaggerfallStackSave[] stacks, DaggerfallUniqueSave[] uniques) = corpse.IsRegistered
@@ -160,12 +163,13 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
             corpses,
             _uniqueItems.CaptureState(),
             State.Kit.AttackExecution.CaptureCooldowns(generation, step)
+                .Where(value => !reading.Detached.Contains(value.AttackerId))
                 .Select(value => new DaggerfallCombatCooldownSave(value.AttackerId, value.RemainingSteps)).ToArray(),
             new DaggerfallCalendarSave(_time.Calendar.Year, _time.Calendar.Month, _time.Calendar.Day, _time.Calendar.Hour, _time.Calendar.Minute, _time.Calendar.Second, _time.RemainderSeconds),
             _site.Capture() with { ActiveProfile = DaggerfallWorldProfileKeySave.Capture(activeProfile), ReturnProfile = returnProfile is { } returned ? DaggerfallWorldProfileKeySave.Capture(returned) : null },
             actorInventories,
             new DaggerfallVariablesSave([.. State.Variables.Capture().Select(entry => new DaggerfallVariableSave((int)entry.Address.Scope, entry.Address.Owner, entry.Address.Key, entry.Value))]),
-            _effects.Capture(),
+            [.. _effects.Capture().Where(effect => !reading.Detached.Contains(effect.TargetId))],
             State.SkillUses.Capture(),
             State.Social.Capture(),
             Character: State.Character.Capture(),
@@ -247,7 +251,8 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
         IReadOnlyDictionary<DaggerfallWorldProfileKey, DaggerfallSiteRuntimeDelta> inactiveDeltas,
         DaggerfallWorldProfileKey activeProfile,
         IReadOnlyDictionary<long, DaggerfallActorInventorySave> actorInventories,
-        Func<WorldPoint, WorldPoint> localToProfile)
+        Func<WorldPoint, WorldPoint> localToProfile,
+        DaggerfallSaveReading reading)
     {
         Dictionary<long, ActorLedgerEntry> entries = [];
         HashSet<long> prunedDeterministicIds = [];
@@ -257,11 +262,11 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
         // 1. Active-site live deterministic actors (FixedPlacement, SeededSlot, CastIndividual) — origin-aware sparse capture.
         // Untouched baseline entries self-prune to zero bytes in both ActorLedger and ActorInventories.
         foreach (ActorState actor in State.Actors.All
-            .Where(actor => !dynamicActors.ContainsKey(actor.DurableId))
+            .Where(actor => !dynamicActors.ContainsKey(actor.DurableId) && !reading.Detached.Contains(actor.DurableId))
             .OrderBy(actor => actor.DurableId))
         {
             capturedLiveDeterministicIds.Add(actor.DurableId);
-            ActorLedgerEntry sparse = CaptureSparseDeterministicActor(actor, activeProfile, localToProfile, referencedNpcs,
+            ActorLedgerEntry sparse = CaptureSparseDeterministicActor(reading.Ledger, actor, activeProfile, localToProfile, referencedNpcs,
                 actorInventories.TryGetValue(actor.DurableId, out DaggerfallActorInventorySave? inv) ? inv : null,
                 out bool inventoryIsDefault);
             bool hasCorpseOrEffect = _corpseLoot.Corpses.ContainsKey(actor.DurableId)
@@ -278,10 +283,11 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
         }
 
         // 2. Active-site live dynamically minted actors (reading live person/overlay metadata directly from EntityStore)
-        foreach (KeyValuePair<long, DaggerfallActorId> dynEntry in dynamicActors.OrderBy(entry => entry.Key))
+        foreach (KeyValuePair<long, DaggerfallActorId> dynEntry in dynamicActors
+            .Where(entry => !reading.Detached.Contains(entry.Key)).OrderBy(entry => entry.Key))
         {
             DaggerfallDynamicActorSave dyn = CaptureDynamicActor(dynEntry.Key, dynEntry.Value.Value);
-            State.ActorLedger.TryGet(dyn.EntityId, out ActorLedgerEntry? priorDynLedger);
+            reading.Ledger.TryGet(dyn.EntityId, out ActorLedgerEntry? priorDynLedger);
             ActorSocialDiff? dynSocial = CaptureLiveDynamicSocial(dyn.EntityId, priorDynLedger?.Social);
             ActorPoseOverride dynPose = new(dyn.X, dyn.Y, dyn.Z, dyn.HeadingRadians);
             bool dynDefeated = State.Actors.TryGet(dyn.EntityId, out ActorState? liveDyn) && liveDyn.IsDefeated;
@@ -345,7 +351,7 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
                 inventoriesByActor.TryGetValue(dyn.EntityId, out DaggerfallActorInventorySave? inv);
                 corpsesByActor.TryGetValue(dyn.EntityId, out DaggerfallCorpseSave? corpse);
                 effectsByActor.TryGetValue(dyn.EntityId, out DaggerfallActiveEffectSave[]? effects);
-                State.ActorLedger.TryGet(dyn.EntityId, out ActorLedgerEntry? priorDetachedLedger);
+                reading.Ledger.TryGet(dyn.EntityId, out ActorLedgerEntry? priorDetachedLedger);
                 entries[dyn.EntityId] = new ActorLedgerEntry(
                     dyn.EntityId,
                     ActorOrigin.MintedActor(dyn.Definition, dyn.Level, gender: dyn.Gender),
@@ -381,7 +387,7 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
         // unmaterialized/hidden/removed NPCs, WithParty, OnOverlandBand, OffStage, pre-visit referrals),
         // never resurrecting retired non-person Minted AtSite entries or stale entries for live deterministic
         // actors whose current state was freshly captured/pruned in Step 1.
-        foreach (ActorLedgerEntry extra in State.ActorLedger.All)
+        foreach (ActorLedgerEntry extra in reading.Ledger.All)
         {
             if (extra.IsEmptyBaseline || entries.ContainsKey(extra.DurableId)
                 || capturedLiveDeterministicIds.Contains(extra.DurableId))
@@ -461,6 +467,7 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
     }
 
     private ActorLedgerEntry CaptureSparseDeterministicActor(
+        DaggerfallActorLedger ledger,
         ActorState actor,
         DaggerfallWorldProfileKey activeProfile,
         Func<WorldPoint, WorldPoint> localToProfile,
@@ -476,7 +483,7 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
             : new ActorVitalsDiff(currentStats);
 
         bool isScheduledVisitor = originComp?.IsScheduledVisitor == true;
-        State.ActorLedger.TryGet(actor.DurableId, out ActorLedgerEntry? priorLocationLedger);
+        ledger.TryGet(actor.DurableId, out ActorLedgerEntry? priorLocationLedger);
         string? targetSlotId = priorLocationLedger?.Location?.TargetSlotId;
         bool relocated = !isScheduledVisitor
             && ((originComp?.IsRelocated == true)
@@ -522,7 +529,7 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
         ActorReferralDiff? referral = null;
         if (!origin.IsFixedPlacement && State.Npcs.TryGet(actor.DurableId, out DaggerfallNpc? npc))
         {
-            State.ActorLedger.TryGet(actor.DurableId, out ActorLedgerEntry? priorLedger);
+            ledger.TryGet(actor.DurableId, out ActorLedgerEntry? priorLedger);
             bool met = overlay is not null ? overlay.Met : priorLedger?.Social?.Met == true;
             bool muted = overlay is not null ? overlay.IsMuted : priorLedger?.Social?.Muted == true;
             string[]? witnessedCrimes = overlay is { WitnessedCrimes.Count: > 0 }
@@ -733,8 +740,9 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
     }
 
     DaggerfallSiteRuntimeDelta IDaggerfallSiteDeltas.Capture(DaggerfallSiteProfile inputs, DaggerfallSiteProjection projection,
-        IReadOnlyDictionary<long, DaggerfallActorId> dynamicActors, IReadOnlySet<long>? actorFilter, Vector3 actorFrameOffset) =>
-        CaptureSiteDelta(inputs, projection.Doors, projection.Motion, dynamicActors, actorFilter, actorFrameOffset);
+        IReadOnlyDictionary<long, DaggerfallActorId> dynamicActors, IReadOnlySet<long>? actorFilter, Vector3 actorFrameOffset,
+        DaggerfallSaveReading? reading) =>
+        CaptureSiteDelta(inputs, projection.Doors, projection.Motion, dynamicActors, actorFilter, actorFrameOffset, reading);
 
     void IDaggerfallSiteDeltas.Restore(DaggerfallSiteRuntimeDelta delta) => RestoreSiteDelta(delta);
 
@@ -755,6 +763,7 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
                 CaptureInventory(invCoord, State.ActorInventories.EquipmentFor(actorId), DaggerfallItemOwner.Actor(actorId)))
             : null;
         ActorLedgerEntry sparse = CaptureSparseDeterministicActor(
+            State.ActorLedger,
             actor, activeProfile, localToProfile, CollectReferencedNpcs(), capturedInv, out bool inventoryIsDefault);
         if (!actor.Actor.Has<ActorOriginComponent>())
         {
@@ -849,6 +858,7 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
                 CaptureInventory(invCoord, State.ActorInventories.EquipmentFor(actor.DurableId), DaggerfallItemOwner.Actor(actor.DurableId)))
             : null;
         ActorLedgerEntry sparse = CaptureSparseDeterministicActor(
+            State.ActorLedger,
             actor, activeProfile, localToProfile, CollectReferencedNpcs(), capturedInv, out bool inventoryIsDefault);
         DaggerfallActorInventorySave? detachedInv = inventoryIsDefault ? null : capturedInv;
         DaggerfallCorpseSave? detachedCorpse = CaptureCorpses([actor.DurableId]).SingleOrDefault();
@@ -885,18 +895,20 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
     /// <summary>Captures one unloading site's actor-owned state without retaining runtime entities.</summary>
     internal DaggerfallSiteRuntimeDelta CaptureSiteDelta(DaggerfallSiteProfile inputs, DaggerfallDoorRuntime doors, DaggerfallDungeonMotionProjection motion,
         IReadOnlyDictionary<long, DaggerfallActorId> dynamicActors, IReadOnlySet<long>? actorFilter = null,
-        Vector3 actorFrameOffset = default)
+        Vector3 actorFrameOffset = default, DaggerfallSaveReading? reading = null)
     {
         ArgumentNullException.ThrowIfNull(inputs);
         ArgumentNullException.ThrowIfNull(doors);
         ArgumentNullException.ThrowIfNull(motion);
         ArgumentNullException.ThrowIfNull(dynamicActors);
         // Flush any sparse diffs (including non-default inventories, corpses, and effects) for deterministic
-        // SeededSlot/CastIndividual actors leaving this site into State.ActorLedger (untouched slots self-prune).
+        // SeededSlot/CastIndividual actors leaving this site into the ledger (untouched slots self-prune).
+        DaggerfallActorLedger ledger = reading?.Ledger ?? State.ActorLedger;
         HashSet<long> referencedNpcs = CollectReferencedNpcs();
         DaggerfallActiveEffectSave[] allActiveEffects = State.Effects.Capture();
         foreach (ActorState actor in State.Actors.All)
         {
+            if (reading?.Detached.Contains(actor.DurableId) == true) continue;
             if (dynamicActors.ContainsKey(actor.DurableId) || inputs.Project.Actors.ContainsKey(actor.DurableId)) continue;
             if (!actor.Actor.TryGet<ActorOriginComponent>(out ActorOriginComponent? originComp)
                 || originComp.Origin.Kind is not (ActorOriginKind.SeededSlot or ActorOriginKind.CastIndividual)
@@ -907,14 +919,14 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
             DaggerfallActorInventorySave? capturedInv = State.ActorInventories.InventoryFor(actor.DurableId) is { } invCoord
                 ? new DaggerfallActorInventorySave(actor.DurableId, CaptureInventory(invCoord, State.ActorInventories.EquipmentFor(actor.DurableId), DaggerfallItemOwner.Actor(actor.DurableId)))
                 : null;
-            ActorLedgerEntry sparse = CaptureSparseDeterministicActor(actor, inputs.ProfileKey,
+            ActorLedgerEntry sparse = CaptureSparseDeterministicActor(ledger, actor, inputs.ProfileKey,
                 point => WorldPoint.From(point.ToVector() - actorFrameOffset), referencedNpcs, capturedInv, out bool inventoryIsDefault);
             DaggerfallActorInventorySave? detachedInv = inventoryIsDefault ? null : capturedInv;
             DaggerfallCorpseSave? detachedCorpse = CaptureCorpses([actor.DurableId]).SingleOrDefault();
             DaggerfallActiveEffectSave[] detachedEffects = allActiveEffects.Where(effect => effect.TargetId == actor.DurableId).ToArray();
             if (sparse.IsEmptyBaseline && detachedInv is null && detachedCorpse is null && detachedEffects.Length == 0)
             {
-                State.ActorLedger.Remove(actor.DurableId);
+                ledger.Remove(actor.DurableId);
                 continue;
             }
             ActorCombatStateDiff? combat = detachedInv is not null || detachedCorpse is not null || detachedEffects.Length > 0
@@ -936,10 +948,10 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
             ActorSocialDiff? social = sparse.Social;
             if (social is null && actor.Actor.TryGet<ActorPersonComponent>(out ActorPersonComponent? detachedPerson))
             {
-                State.ActorLedger.TryGet(actor.DurableId, out ActorLedgerEntry? priorDet);
+                ledger.TryGet(actor.DurableId, out ActorLedgerEntry? priorDet);
                 social = ActorSocialDiff.FromNpc(detachedPerson.Snapshot, priorDet?.Social);
             }
-            State.ActorLedger.Upsert(sparse with { Combat = combat, Social = social, Location = location });
+            ledger.Upsert(sparse with { Combat = combat, Social = social, Location = location });
         }
         long[] authoredIds = [.. inputs.Project.Actors.Keys.Where(id => !BanishedActors().Contains(id) && State.Actors.TryGet(id, out _)).OrderBy(id => id)];
         DaggerfallActorSave[] actors = authoredIds.Select(id =>
@@ -966,14 +978,14 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
         // before UnloadSite destroys their EntityStore entities, so Met/Muted/WitnessedCrimes/StagedPartyRole survive.
         foreach (DaggerfallDynamicActorSave dyn in spawned)
         {
-            State.ActorLedger.TryGet(dyn.EntityId, out ActorLedgerEntry? priorDyn);
+            ledger.TryGet(dyn.EntityId, out ActorLedgerEntry? priorDyn);
             if (CaptureLiveDynamicSocial(dyn.EntityId, priorDyn?.Social) is not { } liveSocial) continue;
             ActorOrigin origin = priorDyn?.Origin ?? ActorOrigin.MintedActor(dyn.Definition, dyn.Level, gender: dyn.Gender);
             bool dynDead = State.Actors.TryGet(dyn.EntityId, out ActorState? liveDyn) && liveDyn.IsDefeated;
             ActorLocationOverride dynLoc = dynDead
                 ? ActorLocationOverride.Dead(inputs.ProfileKey, new ActorPoseOverride(dyn.X, dyn.Y, dyn.Z, dyn.HeadingRadians)) with { Detached = true }
                 : ActorLocationOverride.AtSite(inputs.ProfileKey, detached: true);
-            State.ActorLedger.Upsert(priorDyn is not null
+            ledger.Upsert(priorDyn is not null
                 ? priorDyn with { Social = liveSocial, Location = dynLoc }
                 : new ActorLedgerEntry(dyn.EntityId, origin, Social: liveSocial, Location: dynLoc));
         }

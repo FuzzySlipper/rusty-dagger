@@ -407,7 +407,13 @@ internal sealed class AssembledWorldRun : IDisposable
     internal void AcceptJourney(DaggerfallSiteRecord destination)
     {
         Session.Site.Discover(destination.Id);
-        Session.Expedition.Begin(new(destination.MapPixelX, destination.MapPixelY), aboardOwnShip: false);
+        Enter(destination.MapPixelX, destination.MapPixelY);
+    }
+
+    /// <summary>Enters the country at a map pixel from the expedition map, the party already standing on it.</summary>
+    internal void Enter(int mapPixelX, int mapPixelY)
+    {
+        Session.Expedition.Begin(new(mapPixelX, mapPixelY), aboardOwnShip: false);
         Submit(new { action = "expedition-enter" });
     }
 
@@ -462,7 +468,8 @@ internal sealed class AssembledWorldRun : IDisposable
         _perception.Responder = request => Receipt([.. request.Targets.Span.ToArray().Select(candidate => new PerceptionPair(1, candidate.Entity, 1d, 1d,
             candidate.Entity == entity.Value ? PerceptionPairKind.Visible : PerceptionPairKind.Occluded, 1d))]);
 
-    private void Submit(object action) => Session.Update(new ProductUpdate(OuterUpdate(++_step), [Ui(JsonSerializer.Serialize(action))]));
+    /// <summary>One admitted update carrying a UI action.</summary>
+    internal void Submit(object action) => Session.Update(new ProductUpdate(OuterUpdate(++_step), [Ui(JsonSerializer.Serialize(action))]));
 
     public void Dispose() => Session.Dispose();
 

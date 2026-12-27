@@ -38,12 +38,27 @@ internal interface IDaggerfallExteriorSite
 /// </summary>
 internal interface IDaggerfallSiteDeltas
 {
-    /// <summary>Captures a site's live state, its actors limited to <paramref name="actorFilter"/> and moved into its profile frame.</summary>
+    /// <summary>
+    /// Captures a site's live state, its actors limited to <paramref name="actorFilter"/> and moved into its profile frame.
+    /// What its people keep in the actor ledger is written there as the site leaves, or into <paramref name="reading"/>
+    /// when a save only reads it.
+    /// </summary>
     DaggerfallSiteRuntimeDelta Capture(DaggerfallSiteProfile inputs, DaggerfallSiteProjection projection,
-        IReadOnlyDictionary<long, DaggerfallActorId> dynamicActors, IReadOnlySet<long>? actorFilter, Vector3 actorFrameOffset);
+        IReadOnlyDictionary<long, DaggerfallActorId> dynamicActors, IReadOnlySet<long>? actorFilter, Vector3 actorFrameOffset,
+        DaggerfallSaveReading? reading = null);
 
     /// <summary>Reapplies a returning site's inventories, corpses, doors and effects onto its materialized actors.</summary>
     void Restore(DaggerfallSiteRuntimeDelta delta);
+}
+
+/// <summary>
+/// What a save has read of the resident neighbours, which it writes as inactive sites while they stay standing: a copy
+/// of the actor ledger that takes what their people would leave there, and the actors the rest of the save must not see.
+/// </summary>
+internal sealed class DaggerfallSaveReading(DaggerfallActorLedger ledger)
+{
+    internal DaggerfallActorLedger Ledger { get; } = ledger.Copy();
+    internal HashSet<long> Detached { get; } = [];
 }
 
 /// <summary>
@@ -1371,38 +1386,29 @@ internal sealed class DaggerfallExteriorWorld : IDaggerfallWaterSurface
     /// <summary>Retires neighboring exterior locations before a profile transition or session dispose.</summary>
     internal void RetireResidentExteriorLocations(bool capture = true)
     {
-        foreach (DaggerfallWorldProfileKey key in _residentExteriorLocations.Keys
-            .OrderBy(key => key.Site.Region).ThenBy(key => key.Site.Index).ThenBy(key => key.LogicalId, StringComparer.Ordinal).ToArray())
+        foreach (DaggerfallWorldProfileKey key in ResidentKeysInOrder())
             RetireResidentExteriorLocation(key, capture);
     }
 
     /// <summary>
-    /// Save boundaries temporarily detach neighboring closures so the existing current-state save
-    /// schema can keep one active profile and all other profile-owned actors in Deltas. The returned
-    /// scope restores the same resident set after serialization.
+    /// Reads every resident neighbour as the inactive site a save keeps it as, leaving it standing: beside the sites
+    /// already inactive, what each would leave behind if it were let go now, in the order they would be.
     /// </summary>
-    internal IDisposable SuspendResidentExteriorLocationsForSave()
+    internal IReadOnlyDictionary<DaggerfallWorldProfileKey, DaggerfallSiteRuntimeDelta> ReadSitesForSave(DaggerfallSaveReading reading)
     {
-        if (_residentExteriorLocations.Count == 0) return NoopScope.Instance;
-        RetireResidentExteriorLocations(capture: true);
-        return new DelegateScope(() =>
+        Dictionary<DaggerfallWorldProfileKey, DaggerfallSiteRuntimeDelta> sites = new(_deltas);
+        foreach (DaggerfallWorldProfileKey key in ResidentKeysInOrder())
         {
-            if (_exteriorResidency is { IsInitialized: true } residency)
-                ReconcileResidentExteriorLocations(residency);
-        });
+            ResidentExteriorLocation resident = _residentExteriorLocations[key];
+            sites[key] = _siteDeltas.Capture(resident.Profile, resident.Projection, _roster.Dynamic, resident.ActorIds,
+                ExteriorProfileTranslation(resident.Profile), reading);
+            reading.Detached.UnionWith(resident.ActorIds);
+        }
+        return sites;
     }
 
-    private sealed class NoopScope : IDisposable
-    {
-        internal static readonly NoopScope Instance = new();
-        public void Dispose() { }
-    }
-
-    private sealed class DelegateScope(Action dispose) : IDisposable
-    {
-        private Action? _dispose = dispose;
-        public void Dispose() => Interlocked.Exchange(ref _dispose, null)?.Invoke();
-    }
+    private DaggerfallWorldProfileKey[] ResidentKeysInOrder() => [.. _residentExteriorLocations.Keys
+        .OrderBy(key => key.Site.Region).ThenBy(key => key.Site.Index).ThenBy(key => key.LogicalId, StringComparer.Ordinal)];
 
     private void UnloadExteriorLocation(DaggerfallExteriorCellId center)
     {

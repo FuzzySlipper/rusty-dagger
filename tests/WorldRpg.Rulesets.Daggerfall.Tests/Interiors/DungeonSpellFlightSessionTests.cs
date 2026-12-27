@@ -68,6 +68,25 @@ public sealed class DungeonSpellFlightSessionTests
         Assert.All(flightRays, request => Assert.Equal(Vector3.UnitZ, request.Direction));
     }
 
+    /// <summary>A save holds no spell in the air, and takes none out of it either.</summary>
+    [Fact]
+    public void A_missile_in_the_air_flies_on_through_a_save()
+    {
+        using Fixture fixture = new();
+        DaggerfallSession session = fixture.Session;
+        session.State.DungeonActions.Single().Value.Trigger(fixture.Action.Id, DaggerfallDungeonActionEvent.Direct);
+        DaggerfallLiveSpell bundle = Assert.Single(session.Casting.PendingDungeonFlights);
+        Vector3 launch = bundle.ReleaseOrigin!.Value;
+        fixture.Spatial.FloorHit = _ => default;
+        fixture.Update(.1d);
+
+        _ = session.CaptureSave();
+
+        Assert.False(bundle.Delivered);
+        fixture.Update(.1d);
+        Assert.Equal(5f, Vector3.Distance(launch, Assert.Single(session.SpellFlights.Views()).Position.ToVector()), 4);
+    }
+
     [Fact]
     public void Dungeon_action_missile_consumes_every_admitted_catch_up_step()
     {

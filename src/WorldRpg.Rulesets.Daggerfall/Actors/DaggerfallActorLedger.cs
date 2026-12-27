@@ -519,6 +519,14 @@ internal sealed class DaggerfallActorLedger
             Upsert(entry);
     }
 
+    /// <summary>A ledger of its own holding the same entries, which never change in place.</summary>
+    internal DaggerfallActorLedger Copy()
+    {
+        DaggerfallActorLedger copy = new();
+        foreach ((long id, ActorLedgerEntry entry) in _entries) copy._entries.Add(id, entry);
+        return copy;
+    }
+
     internal ActorLedgerEntry[] Capture()
     {
         Prune();
