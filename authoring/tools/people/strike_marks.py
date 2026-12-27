@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[3]
 PAYLOAD = ROOT / 'content/worldrpg/packs/daggerfall.art-replacements/payload.json'
 CONTAINER = ROOT / 'local/data/animations.rpak'
 # The clips an enemy strikes in melee by (DaggerfallEnemySplatSwitch); a cast and a shot are not timed to a rhythm.
-STRIKES = ('attack-sword', 'attack-sword-2', 'attack-melee', 'attack-melee-2')
+STRIKES = ('attack-sword', 'attack-sword-2', 'attack-melee', 'attack-melee-2', 'attack-overhead', 'attack-side')
 RATE = 120
 SMOOTH_SECONDS = .05
 TRAVEL_SHARE = .3

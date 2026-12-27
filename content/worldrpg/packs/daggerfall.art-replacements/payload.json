@@ -176349,8 +176349,8 @@
     },
     "attack-overhead": {
      "path": "splat-enemies/attack-overhead.glb",
-     "byteLength": 74900,
-     "sha256": "2bab92376f32cbab2b51cb6c8f1ca7cb870061ff969153bbe96ad977e047e38d",
+     "byteLength": 69876,
+     "sha256": "988d077d6225bdf63fbc097d05a24ef0438730370fe7303d6607c2e4fab695d0",
      "strike": {
       "coil": 0.329,
       "contact": 0.419
@@ -176358,8 +176358,8 @@
     },
     "attack-side": {
      "path": "splat-enemies/attack-side.glb",
-     "byteLength": 74908,
-     "sha256": "85ee1a8f6dbf3312b99655b01835f3192587c90d3f31fa97f2d9cdc6b755fe20",
+     "byteLength": 69880,
+     "sha256": "fd46b1851b6fa8f522336d495cc618a7673dcca3b1670c9f0c1ba40fc690ca5e",
      "strike": {
       "coil": 0.319,
       "contact": 0.452
@@ -187942,6 +187942,14 @@
        "k": 0.8019,
        "A": -0.0211
       },
+      "ghost-idle": {
+       "k": 0.8019,
+       "A": 0.1063
+      },
+      "ghost-drift": {
+       "k": 0.8019,
+       "A": 0.1063
+      },
       "attack-overhead": {
        "k": 0.8019,
        "A": 0.1063
@@ -187951,6 +187959,10 @@
        "A": 0.1063
       }
      },
+     "blows": [
+      "attack-overhead",
+      "attack-side"
+     ],
      "palette": [
       "#423b25",
       "#873019",
@@ -188328,10 +188340,6 @@
         0.0606
        ]
       }
-     ],
-     "blows": [
-      "attack-overhead",
-      "attack-side"
      ]
     },
     "creature-012": {

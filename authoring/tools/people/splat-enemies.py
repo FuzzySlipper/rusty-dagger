@@ -30,7 +30,7 @@ An own-rig character rests in its idle (else its walk) unless it states another 
 --rest ID=CLIP, kept on later runs; npc-123 rests in her cast loop). A fitted character rests in its role's fighting idle and
 moves in its run (a long skirt in its walk) unless it states another of the section's clips it is fitted to (`rest` and `move`,
 --rest and --move ID=CLIP, kept on later runs): King Lysandus's spectre, npc-075, hovers in ghost-idle and drifts in
-ghost-drift. One whose GLB marks what the game's modesty setting covers (asset.extras.modesty, asset-pipeline
+ghost-drift. One that strikes in blows other than its role's names the two (`blows`, from BLOWS). One whose GLB marks what the game's modesty setting covers (asset.extras.modesty, asset-pipeline
 tools/splat-modesty/modesty_mask.py) states it (`modesty`: the groups and their skin).
 Any other character must already be in the section, and keeps its name, role and bindings: state a new one as just those
 (npc-503, the orc sellsword hire, binds no mobile and draws only where content names it as a look).
@@ -90,6 +90,11 @@ COMBAT = {
 # A hover clip keeps the lift it was made with: the leg fit would seat its dangling feet on the ground, so it sits as the
 # character's fighting idle does (that clip's A), and the spectre floats by the clip's own lift, bobbing as it does.
 HOVER = ('ghost-idle', 'ghost-drift')
+# The shared clips only the characters that name them strike in, and who does: the two blows each takes turns with in place of its
+# role's (`blows`). They begin and end in the fighting idle, feet where it has them, so they sit as it does (its k and A).
+# The orc's were made with asset-studio's `studio motion`; how is beside them (rusty-dagger #12934).
+BLOW_CLIPS = {'attack-overhead': 'orc/attack-overhead.glb', 'attack-side': 'orc/attack-side.glb'}
+BLOWS = {'creature-007': ('attack-overhead', 'attack-side')}
 # The classic scenery archive the domestic animals' flats are in.
 ANIMAL_ARCHIVE = 201
 # The clips that travel, whose fit states the speed they move at: a borrowed one's as it was fitted, one fitted here by its
@@ -228,7 +233,7 @@ def main():
     if folder.exists():
         shutil.rmtree(folder)
     folder.mkdir(parents=True)
-    for name, (source, _) in COMBAT.items():
+    for name, source in [*((name, source) for name, (source, _) in COMBAT.items()), *BLOW_CLIPS.items()]:
         people.clip_pack(MIXAMO / source, name, folder / f'{name}.glb', extra)
         section['clips'][name] = clip_entry(name, folder / f'{name}.glb')
     for name in BORROWED:
@@ -307,6 +312,9 @@ def main():
             character['fits'] = fits | combat_fits(args.characters / pipeline, source, travels)
             for name_ in HOVER:
                 character['fits'][name_]['A'] = character['fits']['combat-idle']['A']
+            if cid in BLOWS:
+                character['blows'] = list(BLOWS[cid])
+                character['fits'] |= {name_: dict(character['fits']['combat-idle']) for name_ in BLOWS[cid]}
             for key, stated in (('rest', rests), ('move', moves)):
                 if clip := stated.get(cid, existing.get(key) if existing else None):
                     if clip not in character['fits']:
