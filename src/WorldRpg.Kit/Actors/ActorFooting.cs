@@ -4,16 +4,13 @@ using RustyWorlds.Walking;
 namespace WorldRpg.Kit.Actors;
 
 /// <summary>
-/// When ground is looked for beside an actor that no grid holds, or beside its goal.
+/// When ground is looked for beside an actor that no grid holds: only when it didn't walk there itself, as one that was thrown
+/// or set down.
 /// <para>
-/// Beside a goal only for one that goes to someone: they may stand right against a wall. To a spot nobody can stand on, such
-/// as a place to run to or a townsperson's next waypoint, there is no way, and whoever picked it picks another.
-/// </para>
-/// <para>
-/// Beside the actor only when it didn't walk there itself, as one that was thrown or set down. A route leads across places
-/// its grid doesn't hold, such as the lower part of a cell on a steep ramp or the corner between two cells. The nearest good
-/// ground may lie behind it there, and it would turn back again and again. So it goes straight on for its goal, and looks for
-/// ground after all if that leads back to no grid in <see cref="LongestOff"/> steps.
+/// A route leads across places its grid doesn't hold, such as the lower part of a cell on a steep ramp or the corner between
+/// two cells. The nearest good ground may lie behind it there, and one that backs off down a steep ramp turned back to it
+/// again and again (#12956). So it goes straight on for its goal, and looks for ground after all if that leads back to no
+/// grid in <see cref="LongestOff"/> steps.
 /// </para>
 /// </summary>
 /// <param name="footing">What finds the ground.</param>
@@ -27,10 +24,7 @@ public sealed class ActorFooting(IFooting footing) : IFooting
 
     private readonly Dictionary<ulong, (Vector3 Feet, int Off)> _walked = [];
 
-    /// <summary>Whether the walker whose step is found next goes to someone.</summary>
-    internal bool ToSomeone { get; set; }
-
-    public Vector3? StandIn(in FootingAsk ask) => (ask.For == FootingFor.Goal ? !ToSomeone : WalkedThere(ask.Walker.Id, ask.Near)) ? null : footing.StandIn(ask);
+    public Vector3? StandIn(in FootingAsk ask) => ask.For == FootingFor.Start && WalkedThere(ask.Walker.Id, ask.Near) ? null : footing.StandIn(ask);
 
     public bool SetDown(in Walker walker, Vector3 floor, Vector3 at, ulong step) => footing.SetDown(walker, floor, at, step);
 

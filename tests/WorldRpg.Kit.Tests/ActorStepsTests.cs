@@ -325,7 +325,7 @@ public sealed class ActorStepsTests
             ActorState actor = Actor(actors, 42, Vector3.Zero);
             ActorCrowd crowd = new(actors.Live, _ => new BodySize(.4f, 1.8f));
             WalkGround ground = new(new Barriers(engine.Spatial, system.Session));
-            Footing nearest = new(ground, [grid], new(Rings: 6, Level: 1f), within: 0f, againAfter: 0, accepts: static (on, _, place) => on.Covers(place));
+            Footing nearest = new(ground, [grid], new(Rings: 6, Level: 1f), within: 0f, againAfter: 0);
             // Unless ground is wanted for a walker too, one off the grid goes straight, and only a goal gets ground beside it.
             ActorFooting footing = new(starts ? nearest : new GoalsOnly(nearest));
             List<Vector3> off = [];

@@ -507,8 +507,7 @@ internal sealed partial class DaggerfallSession
             WalkGround walkGround = new(new Barriers(engine.Spatial, _spatial.Session, shut));
             // One off its grid that didn't walk there, or after someone who is off it, makes for the nearest ground the grid covers
             // on its own side of every wall. It walks there: nobody is ever set down.
-            ActorFooting footing = new(new Footing(walkGround, [WildNavigation.Grid, IndoorNavigation.Grid], new(Rings: 6, Level: 1F), within: 0F, againAfter: 0,
-                accepts: static (grid, _, place) => grid.Covers(place)));
+            ActorFooting footing = new(new Footing(walkGround, [WildNavigation.Grid, IndoorNavigation.Grid], new(Rings: 6, Level: 1F), within: 0F, againAfter: 0));
             Steps = new ActorSteps(new Wayfinder(walkGround, new WalkRules
             {
                 KeepApart = new BodiesApart(crowd, new()),                                            // Actors: walkers keep their bodies apart

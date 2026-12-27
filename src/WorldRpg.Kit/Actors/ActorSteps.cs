@@ -34,10 +34,8 @@ public sealed class ActorSteps(Wayfinder ways, ActorCrowd crowd, ActorMotor moto
     /// <summary>
     /// An actor as a walker whose step is found next, everyone about gathered for it first.
     /// </summary>
-    /// <param name="toSomeone">Whether it goes to someone rather than to a spot (<see cref="ActorNavigationRequest.ToSomeone"/>).</param>
-    public Walker About(ActorState actor, ulong simulationStep, bool toSomeone)
+    public Walker About(ActorState actor, ulong simulationStep)
     {
-        if (footing is not null) footing.ToSomeone = toSomeone;
         IReadOnlyList<ulong> gone = crowd.Gather(simulationStep);
         for (int i = 0; i < gone.Count; i++) ways.Forget(gone[i]);
         return crowd.Of(actor);
@@ -51,8 +49,8 @@ public sealed class ActorSteps(Wayfinder ways, ActorCrowd crowd, ActorMotor moto
         request.Validate();
         // One in the air or in water has no grids: its body makes for the goal itself.
         bool straight = request.Mode != ActorNavigationMode.Ground;
-        return Take(actor, request, ways.Step(About(actor, simulationStep, request.ToSomeone), new WalkRequest(request.Target.ToVector(), request.MaximumStepUnits,
-            request.StepSeconds, straight ? [] : grids(), request.MaximumVisited, simulationStep)), straightToGoal: straight);
+        return Take(actor, request, ways.Step(About(actor, simulationStep), new WalkRequest(request.Target.ToVector(), request.MaximumStepUnits,
+            request.StepSeconds, straight ? [] : grids(), request.MaximumVisited, simulationStep) { ToSpot = !request.ToSomeone }), straightToGoal: straight);
     }
 
     /// <summary>
