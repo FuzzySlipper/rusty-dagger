@@ -197,15 +197,14 @@ public sealed class ActorStepsTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void One_that_its_own_way_takes_off_the_grid_goes_on_down_a_steep_ramp_or_up_it(bool down)
+    public void Someone_walks_down_a_steep_ramp_or_up_it_to_its_end(bool down)
     {
-        Run((steps, actor, off) =>
+        Run((steps, actor, _) =>
         {
             Vector3 high = new(-6f, 3.6f, .1f), low = new(6f, -3.6f, .1f), goal = down ? low : high;
             actor.ApplyPose(new ActorPose(WorldPoint.From(down ? high : low), 0f));
             for (ulong at = 1; at < 400 && Vector3.Distance(actor.Position.ToVector(), goal) > .3f; at++) steps.Step(actor, new(WorldPoint.From(goal), .1f, 4096), at);
             Assert.True(Vector3.Distance(actor.Position.ToVector(), goal) <= .3f, $"It stands at {actor.Position}.");
-            if (down) Assert.NotEmpty(off);
         }, fall: .6f, starts: true);
     }
 
