@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Reflection;
 using System.Text;
 using System.Text.Json;
 using Rusty.Engine;
@@ -100,6 +101,45 @@ public sealed class SaveReadsTheWorldTests(ITestOutputHelper output)
         Assert.DoesNotContain(saved.Corpses, corpse => corpse.ActorId == people[0]);
         Assert.DoesNotContain(saved.ActorInventories, inventory => people.Take(4).Contains(inventory.EntityId));
         Assert.DoesNotContain(saved.ActiveEffects, effect => effect.TargetId == people[2]);
+    }
+
+    [Fact]
+    public void With_doors_opened_and_broken_in_a_neighbour()
+    {
+        AssembledWorld world = Shared.Value;
+        DaggerfallSiteRecord city = City(world);
+        using AssembledWorldRun run = world.Start(city.Id);
+        run.Travel(city);
+        run.AdvanceToHour(11);
+        DaggerfallDoorRuntime doors = NeighboursDoors(run.Session).First(held => held.All.Count(door => door.Kind == DaggerfallDoorKind.Normal) >= 3);
+        DaggerfallRdbDoorId[] ids = [.. doors.All.Where(door => door.Kind == DaggerfallDoorKind.Normal).Take(3).Select(door => door.Id)];
+        foreach (DaggerfallRdbDoorId id in ids)
+        {
+            _ = doors.Unlock(id, DaggerfallDoorOperationSource.Player);
+            if (id != ids[0]) Assert.Equal(DaggerfallDoorOperationResult.Started, doors.Lock(id, DaggerfallDoorOperationSource.Player, 1));
+        }
+        // One is opened, one is beaten in, and one has kept a lockpick out.
+        Assert.Equal(DaggerfallDoorOperationResult.Started, doors.Open(ids[0], DaggerfallDoorOperationSource.Player));
+        Assert.Equal(DaggerfallDoorOperationResult.Started, doors.Bash(ids[1], strength: 100, toolForce: 100, out _));
+        doors.SetFailedLockpickingSkill(ids[2], 12);
+        run.Step();
+        DaggerfallDoorSave[] changed = [.. doors.Capture().Where(door => ids.Any(id => id.SourceKey == door.SourceKey && id.ModelIndex == door.ModelIndex && id.BlockX == door.BlockX && id.BlockZ == door.BlockZ))];
+        Assert.Contains(changed, door => door.BashAttempts > 0);
+        Assert.Contains(changed, door => door.FailedLockpickingSkill == 12);
+        Assert.Contains(changed, door => door is { BashAttempts: 0, FailedLockpickingSkill: null } && door.Motion != DaggerfallDoorMotion.Closed);
+
+        DaggerfallSavePayload saved = Same(run, neighbours: true);
+
+        DaggerfallDoorSave[] written = [.. saved.SiteDeltas.SelectMany(site => site.Doors)];
+        Assert.All(changed, door => Assert.Contains(door, written));
+    }
+
+    /// <summary>The doors of the towns standing beside the active one, which only the exterior itself reaches.</summary>
+    private static IEnumerable<DaggerfallDoorRuntime> NeighboursDoors(DaggerfallSession session)
+    {
+        const BindingFlags hidden = BindingFlags.Instance | BindingFlags.NonPublic;
+        System.Collections.IDictionary residents = (System.Collections.IDictionary)typeof(DaggerfallExteriorWorld).GetField("_residentExteriorLocations", hidden)!.GetValue(session.Exterior)!;
+        return residents.Values.Cast<object>().Select(resident => ((DaggerfallSiteProjection)resident.GetType().GetProperty("Projection", hidden)!.GetValue(resident)!).Doors);
     }
 
     [Fact]
