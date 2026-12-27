@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using Rusty.Engine;
 using Rusty.Engine.Persistence;
@@ -19,15 +20,25 @@ public sealed record WorldRpgSaveSlotEntry(string Key, string Label, DateTime Sa
 /// <param name="Message">What the slot shows instead.</param>
 public sealed record WorldRpgSlotLoadDiagnostic(string Kind, string Message);
 
+/// <summary>How a begun save ended.</summary>
+/// <param name="Saved">The slot as it was written, or null when it could not be.</param>
+/// <param name="Failure">Why it could not be written, for the log.</param>
+public sealed record WorldRpgSlotWriteResult(WorldRpgSaveSlotEntry? Saved, string? Failure);
+
 /// <summary>
 /// The Host's one save layout: a catalog value holding every slot's metadata, and each slot's payload
 /// under its own key (<c>slots/&lt;key&gt;/&lt;revision&gt;</c>) in the same Engine scope. Listing
 /// reads only the catalog; a load reads one payload. A save writes the new revision's payload before
-/// the catalog names it and removes the replaced revision after, and a delete removes the catalog entry
-/// before its payload, so a fault at any write leaves the complete old or new slot set and at most an
-/// unreachable payload. Loading admits before any session is touched, so a rejected load keeps the
-/// current session.
+/// the catalog names it, and a delete removes the catalog entry before its payload, so a fault at any
+/// write leaves the complete old or new slot set and at most an unreachable payload. Loading admits
+/// before any session is touched, so a rejected load keeps the current session.
 /// </summary>
+/// <remarks>
+/// A write to the disk takes the update tens of milliseconds, so a save made in play is begun
+/// (<see cref="Begin"/>) and followed (<see cref="Advance"/>): the Engine writes the payload off the
+/// update, and once it reports that written, the catalog the same way. One save is written at a time.
+/// The payloads they replace are removed where nobody plays (<see cref="Tidy"/>), since that is a write too.
+/// </remarks>
 public sealed class WorldRpgSaveSlots : IDisposable
 {
     /// <summary>The reserved key holding the complete current save-slot catalog.</summary>
@@ -37,6 +48,12 @@ public sealed class WorldRpgSaveSlots : IDisposable
 
     private readonly ProductStateStore<List<WorldRpgPersistedSaveSlot>> _catalog;
     private readonly ProductStateStore<byte[]> _payloads;
+    // The same scope once more for the writes the Engine queues, whose tickets it counts by store.
+    private readonly IPersistenceService _persistence;
+    private readonly PersistenceStore _queue;
+    private SlotWrite? _write;
+    // The payloads the catalog no longer names, still to be removed.
+    private readonly List<(string Key, ulong Revision)> _replaced = [];
     private bool _disposed;
 
     /// <summary>Creates slot workflows over a save scope.</summary>
@@ -52,7 +69,12 @@ public sealed class WorldRpgSaveSlots : IDisposable
             engine.Persistence,
             scope + "/slots",
             new JsonProductStateCodec<byte[]>(WorldRpgSaveJsonContext.Default.ByteArray));
+        _persistence = engine.Persistence;
+        _queue = _persistence.OpenStore(new PersistenceOpenRequest(scope + "/slots"));
     }
+
+    /// <summary>Whether a begun save is still being written.</summary>
+    public bool IsWriting => _write is not null;
 
     /// <summary>The storage key one revision of a slot's payload lives under.</summary>
     public static string PayloadKey(string key, ulong revision) => $"{PayloadKeyPrefix}{key}/{revision}";
@@ -68,10 +90,20 @@ public sealed class WorldRpgSaveSlots : IDisposable
     }
 
     /// <summary>
-    /// Saves into a named slot. The public guard applies to that slot's monotonic revision while
-    /// the catalog's Engine revision protects unrelated slots from a lost concurrent update.
+    /// Saves into a named slot in the call, for a caller nobody is playing under. The public guard applies to that
+    /// slot's monotonic revision while the catalog's Engine revision protects unrelated slots from a lost concurrent update.
     /// </summary>
     public WorldRpgSaveSlotEntry SaveSlot(string key, string label, RulesetSavePayload value, PersistenceRevisionGuard guard = PersistenceRevisionGuard.Any, ulong expectedRevision = 0,
+        SaveDescription? description = null)
+    {
+        Begin(key, label, value, guard, expectedRevision, description);
+        WorldRpgSaveSlotEntry saved = Finish()!;
+        Tidy();
+        return saved;
+    }
+
+    /// <summary>Begins a save into a named slot, which <see cref="Advance"/> writes off the update and <see cref="Finish"/> in the call.</summary>
+    public void Begin(string key, string label, RulesetSavePayload value, PersistenceRevisionGuard guard = PersistenceRevisionGuard.Any, ulong expectedRevision = 0,
         SaveDescription? description = null)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
@@ -83,25 +115,108 @@ public sealed class WorldRpgSaveSlots : IDisposable
 
         ArgumentException.ThrowIfNullOrWhiteSpace(label);
         ArgumentNullException.ThrowIfNull(value);
+        if (_write is not null) throw new InvalidOperationException($"Save slot '{_write.Saved.Key}' is still being written.");
 
-        CatalogSnapshot snapshot = ReadCatalog();
-        WorldRpgPersistedSaveSlot? existing = snapshot.Entries.SingleOrDefault(entry => string.Equals(entry.Key, key, StringComparison.Ordinal));
+        WorldRpgPersistedSaveSlot? existing = ReadCatalog().Entries.SingleOrDefault(entry => string.Equals(entry.Key, key, StringComparison.Ordinal));
         EnsureSlotGuard(key, existing, guard, expectedRevision);
-
         ulong revision = existing is null ? 1 : checked(existing.Revision + 1);
-        WritePayload(key, revision, value.Bytes.ToArray());
-        WorldRpgPersistedSaveSlot saved = new(
-            key,
-            label,
-            DateTime.UtcNow,
-            value.Ruleset.Value,
-            revision,
-            description);
-        snapshot.Entries.RemoveAll(entry => string.Equals(entry.Key, key, StringComparison.Ordinal));
+        // A slot deleted and made again counts from one, so this payload may take the place of one still to be removed.
+        _replaced.Remove((key, revision));
+        _write = new(new(key, label, DateTime.UtcNow, value.Ruleset.Value, revision, description), value.Bytes.ToArray(), existing?.Revision);
+    }
+
+    /// <summary>
+    /// Follows a begun save: queues its payload with the Engine, then the catalog once the payload is written. Null while
+    /// there is nothing to say; a save that could not be written leaves every slot as it was.
+    /// </summary>
+    public WorldRpgSlotWriteResult? Advance()
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (_write is not { } write) return null;
+        try
+        {
+            while (IsWritten(write.Ticket))
+            {
+                if (write.Step == SlotWriteStep.Catalog) return new(Written(write), null);
+                write.Step++;
+                if (write.Step == SlotWriteStep.Payload)
+                {
+                    write.Ticket = Queue(PayloadKey(write.Saved.Key, write.Saved.Revision),
+                        JsonSerializer.SerializeToUtf8Bytes(write.Payload, WorldRpgSaveJsonContext.Default.ByteArray), PersistenceRevisionGuard.Any, 0);
+                    continue;
+                }
+                CatalogSnapshot snapshot = CatalogWith(write.Saved);
+                write.Ticket = Queue(IndexKey, JsonSerializer.SerializeToUtf8Bytes(snapshot.Entries, WorldRpgSaveJsonContext.Default.ListWorldRpgPersistedSaveSlot),
+                    snapshot.Present ? PersistenceRevisionGuard.Exact : PersistenceRevisionGuard.Absent, snapshot.Revision);
+            }
+            return null;
+        }
+        catch (Exception error) when (error is InvalidOperationException or PersistenceStorageException or EngineCallException)
+        {
+            _write = null;
+            return new(null, error.Message);
+        }
+    }
+
+    /// <summary>Whether the Engine is done with this queued write; nothing queued yet counts as done, and a failed one throws.</summary>
+    private bool IsWritten(ulong ticket)
+    {
+        if (ticket == 0) return true;
+        PersistenceSaveReadout written = _persistence.ReadSaves(_queue);
+        if (written.Finished < ticket) return false;
+        return written.LastFailed != ticket ? true : throw new InvalidOperationException(_persistence.ReadSaveFailureText(_queue));
+    }
+
+    /// <summary>
+    /// Ends a begun save in the call, whatever of it the Engine still has queued: the Engine writes that first. Null when
+    /// none was begun.
+    /// </summary>
+    public WorldRpgSaveSlotEntry? Finish()
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (_write is not { } write) return null;
+        try
+        {
+            WritePayload(write.Saved.Key, write.Saved.Revision, write.Payload);
+            WriteCatalog(CatalogWith(write.Saved));
+            return Written(write);
+        }
+        finally { _write = null; }
+    }
+
+    /// <summary>
+    /// Removes the payloads the catalog no longer names. The slot set is already complete without them, so a removal that
+    /// does not happen leaves only an unreachable value, never a wrong slot.
+    /// </summary>
+    public void Tidy()
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        foreach ((string key, ulong revision) in _replaced) DeletePayload(key, revision);
+        _replaced.Clear();
+    }
+
+    private WorldRpgSaveSlotEntry Written(SlotWrite write)
+    {
+        _write = null;
+        if (write.Replaced is { } replaced) _replaced.Add((write.Saved.Key, replaced));
+        return write.Saved.ToEntry();
+    }
+
+    private CatalogSnapshot CatalogWith(WorldRpgPersistedSaveSlot saved)
+    {
+        CatalogSnapshot snapshot = ReadCatalog();
+        snapshot.Entries.RemoveAll(entry => string.Equals(entry.Key, saved.Key, StringComparison.Ordinal));
         snapshot.Entries.Add(saved);
-        WriteCatalog(snapshot);
-        if (existing is not null) DeletePayload(key, existing.Revision);
-        return saved.ToEntry();
+        return snapshot;
+    }
+
+    /// <summary>Queues one write and returns its ticket, or zero where the host wrote it at once.</summary>
+    private ulong Queue(string key, byte[] bytes, PersistenceRevisionGuard guard, ulong expectedRevision)
+    {
+        PersistenceSaveReceipt receipt = _persistence.Save(new PersistenceSaveRequest(_queue, key, guard, expectedRevision, bytes, Deferred: true));
+        return receipt.Outcome is PersistenceSaveOutcome.Queued or PersistenceSaveOutcome.Saved
+            ? receipt.Ticket
+            : throw new InvalidOperationException($"Persistence returned {receipt.Outcome} for '{key}' at revision {receipt.Revision}.");
     }
 
     /// <summary>
@@ -169,6 +284,19 @@ public sealed class WorldRpgSaveSlots : IDisposable
         _disposed = true;
         _catalog.Dispose();
         _payloads.Dispose();
+        _queue.Dispose();
+    }
+
+    private enum SlotWriteStep { Begun, Payload, Catalog }
+
+    /// <summary>The save being written: what the catalog will say of it, its bytes, the revision it replaces, and how far it is.</summary>
+    private sealed class SlotWrite(WorldRpgPersistedSaveSlot saved, byte[] payload, ulong? replaced)
+    {
+        internal WorldRpgPersistedSaveSlot Saved { get; } = saved;
+        internal byte[] Payload { get; } = payload;
+        internal ulong? Replaced { get; } = replaced;
+        internal SlotWriteStep Step { get; set; }
+        internal ulong Ticket { get; set; }
     }
 
     private void WritePayload(string key, ulong revision, byte[] payload)
@@ -192,10 +320,6 @@ public sealed class WorldRpgSaveSlots : IDisposable
         }
     }
 
-    /// <summary>
-    /// Removes a payload the catalog no longer names. The slot set is already complete without it, so a
-    /// delete that does not happen leaves only an unreachable value, never a wrong slot.
-    /// </summary>
     private void DeletePayload(string key, ulong revision) =>
         _ = _payloads.Delete(PayloadKey(key, revision), PersistenceRevisionGuard.Any, 0);
 

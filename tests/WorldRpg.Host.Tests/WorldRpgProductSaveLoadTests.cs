@@ -167,6 +167,129 @@ public sealed class WorldRpgProductSaveLoadTests
     }
 
     [Fact]
+    public void A_save_is_listed_and_said_once_it_is_written_and_a_load_and_a_quit_asked_meanwhile_wait_for_it()
+    {
+        InMemoryPersistenceService persistence = new();
+        IHostService window = WindowHost(exitAvailable: true);
+        LoadTestRuleset ruleset = new();
+        using WorldRpgProduct product = new(Context(persistence, window), ruleset, new GameBundleId("test.bundle"));
+        product.Start();
+        LoadTestSession session = ruleset.RequireCurrent();
+        session.SaveValue = 11;
+        session.ArmSlotRequest(new(SaveSlotOperation.QuickSave));
+        product.Update(Update(1));
+        persistence.Queues = true;
+
+        session.SaveValue = 22;
+        session.Outcome = null;
+        session.ArmSlotRequest(new(SaveSlotOperation.QuickSave));
+        product.Update(Update(2));
+        session.ArmSlotRequest(new(SaveSlotOperation.QuickLoad));
+        session.QuitArmed = true;
+        product.Update(Update(3));
+        // The list names the new save only once its payload is written.
+        Assert.Equal("slots/quick/2", persistence.WriteNext());
+        product.Update(Update(4));
+        Assert.Null(session.Outcome);
+        Assert.Null(ruleset.Replacement);
+        Assert.Equal(0, Exits(window));
+        Assert.Equal(WorldRpgSaveSlots.IndexKey, persistence.WriteNext());
+
+        product.Update(Update(5));
+        Assert.Equal("Quick saved.", session.Outcome);
+        Assert.Equal(1, Exits(window));
+        FinishLoading(product, 5);
+        Assert.Equal((byte)22, Assert.IsType<LoadTestSession>(ruleset.Replacement).SaveValue);
+        // What it replaced went while the loading screen stood.
+        Assert.DoesNotContain("slots/quick/1", persistence.Keys);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_save_that_cannot_be_written_leaves_the_older_one_whole_tells_the_player_and_takes_back_a_quit(bool failsAtTheList)
+    {
+        InMemoryPersistenceService persistence = new();
+        IHostService window = WindowHost(exitAvailable: true);
+        LoadTestRuleset ruleset = new();
+        using WorldRpgProduct product = new(Context(persistence, window), ruleset, new GameBundleId("test.bundle"));
+        product.Start();
+        LoadTestSession session = ruleset.RequireCurrent();
+        session.SaveValue = 11;
+        session.ArmSlotRequest(new(SaveSlotOperation.QuickSave));
+        product.Update(Update(1));
+        int kept = session.Kept;
+        persistence.Queues = true;
+
+        session.SaveValue = 22;
+        session.ArmSlotRequest(new(SaveSlotOperation.QuickSave));
+        product.Update(Update(2));
+        session.QuitArmed = true;
+        if (failsAtTheList)
+        {
+            persistence.WriteNext();
+            product.Update(Update(3));
+        }
+        persistence.WriteNext(fails: true);
+        product.Update(Update(4));
+        Assert.Equal("The game couldn't be saved. What was saved before is still there.", session.Outcome);
+        Assert.Equal(kept, session.Kept);
+        product.Update(Update(5));
+        Assert.Equal(0, Exits(window));
+        Assert.Single(session.SaveSlots);
+
+        persistence.Queues = false;
+        session.ArmSlotRequest(new(SaveSlotOperation.QuickLoad));
+        product.Update(Update(6));
+        FinishLoading(product, 6);
+        Assert.Equal((byte)11, Assert.IsType<LoadTestSession>(ruleset.Replacement).SaveValue);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void Closing_the_window_while_a_save_is_written_ends_it_first(int written)
+    {
+        InMemoryPersistenceService persistence = new() { Queues = true };
+        LoadTestRuleset ruleset = new();
+        using (WorldRpgProduct product = new(Context(persistence), ruleset, new GameBundleId("test.bundle")))
+        {
+            product.Start();
+            LoadTestSession session = ruleset.RequireCurrent();
+            session.SaveValue = 33;
+            session.ArmSlotRequest(new(SaveSlotOperation.QuickSave));
+            product.Update(Update(1));
+            for (int write = 0; write < written; write++) persistence.WriteNext();
+            product.Update(Update(2));
+        }
+        using WorldRpgSaveSlots reopened = new(Context(persistence).Engine, "worldrpg.saves");
+        Assert.Equal([33], reopened.LoadSlot("quick", "test").Payload!.Bytes.ToArray());
+    }
+
+    [Fact]
+    public void Entering_a_game_takes_the_slow_first_save_while_the_loading_screen_stands_and_keeps_nothing_of_it()
+    {
+        InMemoryPersistenceService persistence = new();
+        LoadTestRuleset ruleset = new();
+        using WorldRpgProduct product = new(Context(persistence), ruleset, new GameBundleId("test.bundle"));
+        product.Start();
+        LoadTestSession session = ruleset.RequireCurrent();
+        session.ArmSlotRequest(new(SaveSlotOperation.QuickSave));
+        product.Update(Update(1));
+        session.ArmSlotRequest(new(SaveSlotOperation.QuickLoad));
+        product.Update(Update(2));
+        FinishLoading(product, 2);
+        LoadTestSession entered = ruleset.Replacement!;
+        Assert.Equal(1, entered.Captures);
+        entered.ArmSlotRequest(new(SaveSlotOperation.QuickLoad));
+        product.Update(Update(3));
+        FinishLoading(product, 3);
+        Assert.NotSame(entered, ruleset.Replacement);
+        Assert.Equal(1, ruleset.Replacement!.Captures);
+        Assert.Equal(["slots/index", "slots/quick/1"], persistence.Keys);
+    }
+
+    [Fact]
     public void Named_slot_load_and_catalog_failures_keep_the_live_session_and_publish_diagnostics()
     {
         InMemoryPersistenceService persistence = new();
@@ -609,6 +732,8 @@ public sealed class WorldRpgProductSaveLoadTests
 
         public void ReportKept() => Kept++;
 
+        public void ReportNotKept() => Kept--;
+
         public bool TakeQuitRequest()
         {
             bool armed = QuitArmed;
@@ -645,7 +770,7 @@ public sealed class WorldRpgProductSaveLoadTests
 
         internal bool Disposed { get; private set; }
 
-        internal string? Outcome { get; private set; }
+        internal string? Outcome { get; set; }
 
         internal byte SaveValue { get; set; } = 1;
 
@@ -669,7 +794,13 @@ public sealed class WorldRpgProductSaveLoadTests
             return ProductUpdateResult.None;
         }
 
-        public RulesetSavePayload CaptureSave() => new(new RulesetId("test"), [SaveValue]);
+        internal int Captures { get; private set; }
+
+        public RulesetSavePayload CaptureSave()
+        {
+            Captures++;
+            return new(new RulesetId("test"), [SaveValue]);
+        }
 
         public SaveSlotRequest? TakeSaveSlotRequest()
         {
@@ -726,11 +857,34 @@ public sealed class WorldRpgProductSaveLoadTests
         internal void Put(string key, byte[] payload) => _values[("1", key)] = new(1, payload.ToArray());
 
         public PersistenceStore OpenStore(PersistenceOpenRequest request) => new(new PersistenceStoreHandle(1), static () => { });
-        // Every save here is written as it is asked for, so none is queued or fails later.
-        public PersistenceSaveReadout ReadSaves(PersistenceStore store) => default;
-        public ReadOnlyMemory<byte> ReadSaveFailure(PersistenceStore store) => ReadOnlyMemory<byte>.Empty;
+        /// <summary>Whether a deferred save waits for <see cref="WriteNext"/>; otherwise it is written as it is asked for.</summary>
+        internal bool Queues { get; set; }
+        private readonly Queue<(ulong Ticket, string Key, byte[] Payload)> _queued = [];
+        private ulong _issued, _finished, _failed, _lastFailed;
+
+        /// <summary>The writer writes the oldest queued save, or fails to, and returns its key.</summary>
+        internal string WriteNext(bool fails = false)
+        {
+            (ulong ticket, string key, byte[] payload) = _queued.Dequeue();
+            _finished = ticket;
+            if (fails) (_failed, _lastFailed) = (_failed + 1, ticket);
+            else _values[("1", key)] = new(Revision(key) + 1, payload);
+            return key;
+        }
+
+        internal IEnumerable<string> Keys => _values.Keys.Select(value => value.Key).Order(StringComparer.Ordinal);
+        private ulong Revision(string key) => _values.TryGetValue(("1", key), out Entry? value) ? value.Revision : 0;
+        public PersistenceSaveReadout ReadSaves(PersistenceStore store) => new(_issued, _finished, _failed, _lastFailed);
+        public ReadOnlyMemory<byte> ReadSaveFailure(PersistenceStore store) => "No space left on device"u8.ToArray();
         public PersistenceSaveReceipt Save(PersistenceSaveRequest request)
         {
+            if (request.Deferred && Queues)
+            {
+                _queued.Enqueue((++_issued, request.Key, request.Payload.ToArray()));
+                return new PersistenceSaveReceipt(PersistenceSaveOutcome.Queued, Revision(request.Key) + 1, _issued);
+            }
+            // The Engine writes what is queued before it writes this.
+            while (_queued.Count > 0) WriteNext();
             if (ThrowOnNextSave)
             {
                 ThrowOnNextSave = false;

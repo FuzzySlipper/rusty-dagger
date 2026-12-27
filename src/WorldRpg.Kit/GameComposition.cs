@@ -572,8 +572,13 @@ public interface IQuitRequestingGameSession : IGameSession
     /// <summary>Delivers whether Quit is offered: true only where quitting can close the product's window.</summary>
     void ReportQuitAvailable(bool available);
 
-    /// <summary>The game as it stands now is kept: the Host has just saved it, or the session has just begun or been loaded.</summary>
+    /// <summary>
+    /// The game as it stands now is kept: the Host has just taken a save of it, or the session has just begun or been loaded.
+    /// </summary>
     void ReportKept();
+
+    /// <summary>The save last taken could not be written, so the game is not kept after all.</summary>
+    void ReportNotKept();
 
     /// <summary>Takes the player's quit, if they asked since the last take.</summary>
     bool TakeQuitRequest();

@@ -50,6 +50,9 @@ internal sealed class DaggerfallQuit(PresentationState presentation)
         _actedSinceKept = false;
     }
 
+    /// <summary>What was to be kept was not written.</summary>
+    internal void NotKept() => _actedSinceKept = true;
+
     /// <summary>The session applied a player action; one that can change the game leaves it unsaved, held world or not.</summary>
     internal void Applied(DaggerfallUiActionKind kind)
     {

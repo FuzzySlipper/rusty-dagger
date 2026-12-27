@@ -1386,6 +1386,13 @@ internal sealed partial class DaggerfallSession : ISaveableGameSession, IModeAwa
         PublishPresentation();
     }
 
+    /// <summary>The save last taken was not written: the game counts as changed since it was kept.</summary>
+    public void ReportNotKept()
+    {
+        _quit.NotKept();
+        PublishPresentation();
+    }
+
     /// <summary>Takes the player's quit for the Host to end the product.</summary>
     public bool TakeQuitRequest() => _quit.Take();
 

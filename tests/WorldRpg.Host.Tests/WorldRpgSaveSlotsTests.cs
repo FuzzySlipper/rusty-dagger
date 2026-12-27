@@ -82,6 +82,24 @@ public sealed class WorldRpgSaveSlotsTests
     }
 
 
+    /// <summary>A slot made again counts its saves from one, and what the slot before it left to be removed is no longer that.</summary>
+    [Fact]
+    public void A_slot_deleted_and_made_again_keeps_its_payload_when_replaced_ones_are_removed()
+    {
+        InMemoryPersistenceService persistence = new();
+        using WorldRpgSaveSlots slots = new(Engine(persistence), "worldrpg-test");
+        foreach (byte value in new byte[] { 1, 2 })
+        {
+            slots.Begin("slot-a", "A", Payload("daggerfall", [value]));
+            Assert.NotNull(slots.Advance()!.Saved);
+        }
+        Assert.True(slots.DeleteSlot("slot-a"));
+        slots.Begin("slot-a", "Again", Payload("daggerfall", [3]));
+        Assert.NotNull(slots.Advance()!.Saved);
+        slots.Tidy();
+        Assert.Equal([3], slots.LoadSlot("slot-a", "daggerfall").Payload!.Bytes.ToArray());
+    }
+
     [Fact]
     public void Listing_reads_only_the_catalog_and_payloads_live_under_their_slot_key()
     {

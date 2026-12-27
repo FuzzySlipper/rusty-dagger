@@ -39,6 +39,10 @@ public sealed class DaggerfallQuitTests
         Assert.Equal(new DaggerfallQuitView(true), quit.View(ProductMode.Modal, 10.5));
         quit.Kept(10.5);
         Assert.Equal(new DaggerfallQuitView(false), quit.View(ProductMode.Modal, 10.5));
+        // A save that could not be written kept nothing.
+        quit.NotKept();
+        Assert.Equal(new DaggerfallQuitView(true), quit.View(ProductMode.Modal, 10.5));
+        quit.Kept(10.5);
         // The expedition map's places are only read; its Find pins the best match, which a save keeps.
         quit.Applied(DaggerfallUiActionKind.ExpeditionPlaces);
         Assert.Equal(new DaggerfallQuitView(false), quit.View(ProductMode.Modal, 10.5));

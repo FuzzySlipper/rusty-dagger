@@ -71,6 +71,7 @@ internal sealed class DaggerfallUnavailableSession : IInstalledContentImportSess
 
     /// <summary>Nothing is played here, so nothing is ever unsaved.</summary>
     public void ReportKept() { }
+    public void ReportNotKept() { }
 
     public bool TakeQuitRequest()
     {

@@ -51,6 +51,9 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
     private GameBundleStart? _bundleStart;
     private readonly List<ProductModeChange> _modeHistory = [];
     private WorldRpgSaveSlots? _saveSlots;
+    // The session whose save is being written, and what to say to it once it is.
+    private (IGameSession Of, Func<WorldRpgSaveSlotEntry, string> Saved)? _saving;
+    private IGameSession? _warmedUp;
     private IGameSession _session;
     // The Engine's debug catalogue, kept so each installed session registers its modules; null until the Engine hands it over.
     private IDebugCommandModuleRegistrar? _debugCommands;
@@ -616,7 +619,12 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
     }
 
     /// <summary>How far the session's arrival (its ground and drawn scene) has come, if it has any to wait for.</summary>
-    private LoadingProgress AwaitArrival() => _session is IArrivalSession arriving ? arriving.AwaitArrival() : LoadingProgress.Finished;
+    private LoadingProgress AwaitArrival()
+    {
+        LoadingProgress progress = _session is IArrivalSession arriving ? arriving.AwaitArrival() : LoadingProgress.Finished;
+        if (progress == LoadingProgress.Finished) WarmUpSave();
+        return progress;
+    }
 
     /// <summary>Starts the entry screen's opening sequence, or goes straight to play when the session has none.</summary>
     private ProductModeChange StartEntry()
@@ -777,6 +785,8 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
                 "worldrpg.host", "session.retire.failed",
                 $"The session that was replaced did not let go of everything it held; the one that replaced it runs: {error}", string.Empty));
         }
+        // Between two games nobody plays, so what the saves of the last one replaced can go.
+        if (_saving is null) _saveSlots?.Tidy();
         replacement.PublishInitial();
         ProductMode from = _mode;
         _mode = mode;
@@ -787,6 +797,12 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
     public void Shutdown()
     {
         if (_shutdown) return;
+        try
+        {
+            _saveSlots?.Finish();
+            _saveSlots?.Tidy();
+        }
+        catch (Exception error) when (error is InvalidOperationException or PersistenceStorageException or EngineCallException) { ReportSaveFailure(error.Message); }
         _session.Dispose();
         _saveSlots?.Dispose();
         _bundleChoice?.Dispose();
@@ -801,7 +817,9 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
         // A pause admits no update at all, so neither input nor world time reaches the session.
         // A modal or a death still forwards the update, because the presentation that shows them
         // has to keep publishing; the session decides what the mode means for its own world.
-        if (!_started || _shutdown || _mode == ProductMode.Paused) return ProductUpdateResult.None;
+        if (!_started || _shutdown) return ProductUpdateResult.None;
+        FollowSave();
+        if (_mode == ProductMode.Paused) return ProductUpdateResult.None;
         // Staged slow work takes the whole update: the session neither steps nor reads input until it is done.
         if (_loading.Advance()) return ProductUpdateResult.None;
         bool begin = _mode == ProductMode.Title
@@ -815,10 +833,11 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
         ProductUpdateResult result = _session.Update(update);
         if (HonorInstalledContentReopen()) return result;
         AdoptSessionRequest();
-        HonorPlayerDefeatOutcomeRequests();
-        HonorSaveRequests();
+        // What reads or writes saves, or leaves the game one is being written of, waits until that is written.
+        if (_saving is null) HonorPlayerDefeatOutcomeRequests();
+        if (_saving is null) HonorSaveRequests();
         HonorBundleRequest();
-        if (HonorQuitRequest()) return result;
+        if (_saving is null && HonorQuitRequest()) return result;
 
         // The entry screen's own action leaves that mode after the session has run, not before: the
         // session is still in the entry-screen mode for that update, so it interprets no gameplay input
@@ -1016,11 +1035,59 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
             key = request.Key;
         }
 
-        WorldRpgSaveSlotEntry entry = SaveSlots.SaveSlot(key, request.Label.Trim(), saveable.CaptureSave(),
-            description: (saveable as ISaveDescribingGameSession)?.DescribeSave());
+        BeginSave(key, request.Label.Trim(), saveable, entry => $"Saved '{entry.Label}' (revision {entry.Revision}).");
+    }
+
+    /// <summary>
+    /// Takes a save of the running game and has it written off the update, saying <paramref name="saved"/> to the player
+    /// once it is.
+    /// </summary>
+    private void BeginSave(string key, string label, ISaveableGameSession saveable, Func<WorldRpgSaveSlotEntry, string> saved)
+    {
+        SaveSlots.Begin(key, label, saveable.CaptureSave(), description: (saveable as ISaveDescribingGameSession)?.DescribeSave());
+        _saving = (_session, saved);
         (_session as IQuitRequestingGameSession)?.ReportKept();
-        requesting.ReportSaveOutcome($"Saved '{entry.Label}' (revision {entry.Revision}).");
+        FollowSave();
+    }
+
+    /// <summary>
+    /// Hears how the save being written has ended and tells the session it was taken from. One that failed takes back a
+    /// quit asked while it was written: the player hears that the game is not saved, and decides again.
+    /// </summary>
+    private void FollowSave()
+    {
+        if (_saving is not { } saving || SaveSlots.Advance() is not { } ended) return;
+        _saving = null;
+        if (ended.Failure is { } failure) ReportSaveFailure(failure);
+        if (!ReferenceEquals(_session, saving.Of)) return;
+        if (ended.Saved is null && _session is IQuitRequestingGameSession quitting)
+        {
+            _ = quitting.TakeQuitRequest();
+            quitting.ReportNotKept();
+        }
+        if (_session is not ISaveRequestingGameSession requesting) return;
+        requesting.ReportSaveOutcome(ended.Saved is { } entry ? saving.Saved(entry) : "The game couldn't be saved. What was saved before is still there.");
         RefreshSaveSlots(requesting);
+    }
+
+    private void ReportSaveFailure(string failure) =>
+        _context.Engine.Diagnostics.Publish(new DiagnosticsPublishRequest(DiagnosticsSeverity.Warning, DiagnosticsDisposition.Accepted,
+            "worldrpg.host", "save.write.failed", $"A save could not be written; the slots are as they were: {failure}", string.Empty));
+
+    /// <summary>
+    /// Takes one save of the game just entered and throws it away: the first one compiles everything a save of such a
+    /// game runs through, which takes a good part of a second, and here the loading screen still stands.
+    /// </summary>
+    private void WarmUpSave()
+    {
+        if (ReferenceEquals(_warmedUp, _session) || _session is not ISaveableGameSession saveable) return;
+        _warmedUp = _session;
+        try { _ = saveable.CaptureSave(); }
+        catch (Exception error)
+        {
+            _context.Engine.Diagnostics.Publish(new DiagnosticsPublishRequest(DiagnosticsSeverity.Warning, DiagnosticsDisposition.Accepted,
+                "worldrpg.host", "save.first.failed", $"The game just entered cannot be saved as it stands: {error}", string.Empty));
+        }
     }
 
     /// <summary>Writes the current game into the one quick-save slot, replacing what it held.</summary>
@@ -1033,11 +1100,7 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
             return;
         }
 
-        _ = SaveSlots.SaveSlot(QuickSaveKey, QuickSaveLabel, saveable.CaptureSave(),
-            description: (saveable as ISaveDescribingGameSession)?.DescribeSave());
-        (_session as IQuitRequestingGameSession)?.ReportKept();
-        requesting.ReportSaveOutcome("Quick saved.");
-        RefreshSaveSlots(requesting);
+        BeginSave(QuickSaveKey, QuickSaveLabel, saveable, _ => "Quick saved.");
     }
 
     private void LoadNamedSlot(ISaveRequestingGameSession requesting, string key)
