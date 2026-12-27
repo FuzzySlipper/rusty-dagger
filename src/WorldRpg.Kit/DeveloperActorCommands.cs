@@ -30,6 +30,9 @@ public interface IDeveloperActorCommands : IDebugCommandModule
     [DebugCommand("actor.target", Description = "Developer: make ACTOR pursue TARGET (player, an actor id, target or nearest) in place of its own choice; off ends it. For this run only.")]
     DebugCommandResult Target(string actor, string target);
 
+    [DebugCommand("actor.strike-beats", Description = "Developer: every actor of KIND (an actor definition such as orc, or an actor id, target or nearest for that one's kind) strikes in BEATS, WINDUP/HOLD/RELEASE/RECOVERY/IDLE in seconds, e.g. 0.55/0.25/0.12/0.4/1.2-2: the blow lands as the release ends, and the idle, one time or a range drawn from for each strike, runs from the end of a strike until the next is ready. off returns to the tuning's; show reads what is in force. For this run only.")]
+    DebugCommandResult StrikeBeats(string kind, string beats);
+
     [DebugCommand("actor.kill", Description = "Developer: kill ACTOR (an actor id, target or nearest) as a quest's kill does, through the ordinary defeat: it dies, falls, and leaves its corpse and loot, its death's consequences following as from any other death.")]
     DebugCommandResult Kill(string actor);
 

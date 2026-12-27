@@ -111,6 +111,24 @@ internal sealed class DaggerfallActorInspection(ActorsState actors, PlayerContro
         return DebugCommandResult.Success($"{Name(found)} pursues {chosen} for this run.");
     }
 
+    public DebugCommandResult StrikeBeats(string kind, string beats)
+    {
+        string named = Resolve(kind) is { } found && roster.Definitions.TryGetValue(found.DurableId, out DaggerfallActorDefinition? definition) ? definition.Id.Value : kind;
+        if (!roster.Definitions.Values.Any(value => value.Id.Value == named) && definitions?.Actors.Keys.Any(id => id.Value == named) != true)
+            return Refused($"KIND is an actor definition such as orc, an actor id, target or nearest; '{kind}' is none of them.");
+        if (beats == "show")
+            return DebugCommandResult.Success(activities.Tried.For(named) is { } now ? $"{named} strikes in {now}." : $"{named} strikes in the tuning's beats.");
+        if (beats == "off")
+        {
+            activities.Tried.Try(named, null);
+            return DebugCommandResult.Success($"{named} strikes in the tuning's beats again.");
+        }
+        if (!DaggerfallTriedStrike.TryParse(beats, out DaggerfallTriedStrike tried))
+            return Refused("BEATS is WINDUP/HOLD/RELEASE/RECOVERY/IDLE in seconds, the release above 0 and the idle one time or a range, e.g. 0.55/0.25/0.12/0.4/1.2-2; off or show.");
+        activities.Tried.Try(named, tried);
+        return DebugCommandResult.Success(FormattableString.Invariant($"{named} strikes in {tried} for this run: a blow lands {tried.Beats.ImpactSeconds:0.##} s after it begins."));
+    }
+
     private DebugCommandResult Toggle(string actor, string state, string name, Action<long, bool> set)
     {
         if (Resolve(actor) is not { } found) return Refused(Unresolved(actor));

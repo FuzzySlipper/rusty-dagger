@@ -536,7 +536,8 @@ internal sealed partial class DaggerfallSession
                     ? wall.StartSolid ? 0F : (float)wall.Distance : most);                    // Actors: which way open floor runs, through Scene's collision
             _activities = new DaggerfallActorActivities(_tuning.Activity, actors, _random,
                 id => _sites?.Appearances.Select(appearance => appearance.ClassicSprite(id)).FirstOrDefault(sprite => sprite is not null),
-                id => authored.GetValueOrDefault(id)?.Capabilities.StrikeRhythm ?? DaggerfallStrikeRhythm.Person);   // Combat: each body plan strikes in its rhythm
+                id => authored.GetValueOrDefault(id)?.Capabilities.StrikeRhythm ?? DaggerfallStrikeRhythm.Person,   // Combat: each body plan strikes in its rhythm
+                id => authored.GetValueOrDefault(id)?.Id.Value);
             _combat = new DaggerfallCombatRules(_random, actors, equipmentCoordinator, actorInventories.InventoryFor, itemInstances, definitions, authored, targeting, use => skillUses.Record(use),
                 actorInventories.EquipmentFor, _itemCondition, combatRules,
                 () => assembled.PlayerControl.Position, () => character, (target, coating) => _poisoning!.DeliverWeaponPoison(target, coating), () => _heldEnchantments.AttackChanceModifier, _artifacts.TransformWithWabbajack, effects.MagicDefenseFor,

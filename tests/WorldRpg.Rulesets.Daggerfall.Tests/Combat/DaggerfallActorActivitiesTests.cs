@@ -56,6 +56,36 @@ public sealed class DaggerfallActorActivitiesTests
         Assert.False(activities.HoldsStrikeAt(DaggerfallActorIdentity.PlayerEntityId));
     }
 
+    /// <summary>Den #12934: a rhythm tried on a kind of actor times its strikes and the idle after them; the rest keep the tuning's.</summary>
+    [Fact]
+    public void A_tried_rhythm_times_its_kinds_strikes_and_the_idle_after_them()
+    {
+        using ActorsState actors = ActorsWithNpc(Enemy, HealthyMechanics(), default);
+        DaggerfallActorActivities activities = new(Tuning, actors, KeyedRandomFake.Create(500).Service, _ => null, _ => DaggerfallStrikeRhythm.Person, _ => "orc");
+        Assert.Equal(1.2d, activities.Cooldown(Swing(10), 1.2d));
+        Assert.True(DaggerfallTriedStrike.TryParse("0.6/0.3/0.1/0.5/1-2", out DaggerfallTriedStrike tried));
+
+        activities.Tried.Try("rat", tried);
+        Assert.Equal(Tuning.Strikes.Person, activities.BeatsOf(Enemy));
+        activities.Tried.Try("orc", tried);
+
+        Assert.Equal(new StrikeBeats(.6d, .3d, .1d, .5d), activities.Strike(Swing(10), ranged: false));
+        Assert.Equal(1.5d + 1.5d, activities.Cooldown(Swing(10), 1.2d), 9);
+        activities.Tried.Try("orc", null);
+        Assert.Equal(Tuning.Strikes.Person, activities.BeatsOf(Enemy));
+    }
+
+    [Theory]
+    [InlineData("0.55/0.25/0.12/0.4/1.2", true)]
+    [InlineData("0.55/0.25/0.12/0.4/1.2-2", true)]
+    [InlineData("0.55/0.25/0/0.4/1.2", false)]
+    [InlineData("0.55/0.25/0.12/0.4", false)]
+    [InlineData("0.55/0.25/0.12/0.4/2-1.2", false)]
+    [InlineData("0.55/-0.25/0.12/0.4/1.2", false)]
+    [InlineData("0.55/0.25/0.12/x/1.2", false)]
+    public void A_tried_rhythm_reads_five_beats_in_seconds(string text, bool reads) =>
+        Assert.Equal(reads, DaggerfallTriedStrike.TryParse(text, out _));
+
     [Fact]
     public void The_rhythms_wind_up_long_hold_a_tell_and_release_fast_the_larger_the_slower()
     {

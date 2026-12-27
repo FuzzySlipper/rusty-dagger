@@ -1,6 +1,8 @@
+using System.Globalization;
 using System.Numerics;
 using Rusty.Engine;
 using Rusty.Engine.Mechanics;
+using WorldRpg.Kit;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Combat;
 using WorldRpg.Rulesets.Daggerfall.Content;
@@ -286,6 +288,29 @@ public sealed class ContactGuardSessionTests
         session.Update(new ProductUpdate(OuterUpdate(WindUpEnd(1, rhythm)), []));
         Assert.True(session.PlayerGuardRaised);
         Assert.Null(session.State.Actors.Get(HoldActor(1)).Attack.Pending);
+    }
+
+    /// <summary>Den #12934: beats a developer tries on a kind of actor time its next blow, and the idle it waits out after it.</summary>
+    [Fact]
+    public void Beats_tried_on_a_kind_time_its_next_blow_and_the_idle_after_it()
+    {
+        (DaggerfallSession session, _, _) = VisibleEnemySession([]);
+        using DaggerfallSession disposable = session;
+        IDeveloperActorCommands commands = session.Commands<IDeveloperActorCommands>();
+        ActorState creature = session.State.Actors.Get(HoldActor(1));
+        string kind = session.DefinitionsByActor[creature.DurableId].Id.Value;
+        Assert.False(commands.StrikeBeats("no-such-actor", "show").Succeeded);
+        Assert.False(commands.StrikeBeats(kind, "0.5").Succeeded);
+        Assert.True(commands.StrikeBeats(kind, "0.7/0.3/0.2/0.5/1.5").Succeeded);
+        Assert.Contains("0.7/0.3/0.2/0.5/1.5", commands.StrikeBeats(creature.DurableId.ToString(CultureInfo.InvariantCulture), "show").Message, StringComparison.Ordinal);
+
+        session.Update(new ProductUpdate(OuterUpdate(1), []));
+
+        ActorActivity strike = creature.Activity.At(1, 1);
+        Assert.Equal((102UL, new StrikeBeats(.7d, .3d, .2d, .5d)), (strike.Steps, strike.Beats));
+        Assert.Equal(1UL + 192UL, creature.Attack.ReadyAtStep);
+        Assert.True(commands.StrikeBeats(kind, "off").Succeeded);
+        Assert.DoesNotContain("0.7", commands.StrikeBeats(kind, "show").Message, StringComparison.Ordinal);
     }
 
     /// <summary>A creature carries a blow through once it has begun it, unless it dies or is thrown off its feet in it (#12878).</summary>

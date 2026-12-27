@@ -19,11 +19,29 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// </summary>
 /// <param name="classicSprite">The classic sprite an actor is admitted with, whose sequences time its one-shots; null when it has none.</param>
 /// <param name="rhythm">The rhythm an actor's body plan strikes in.</param>
+/// <param name="kind">The kind of actor one is, by which a developer tries other rhythms.</param>
 internal sealed class DaggerfallActorActivities(DaggerfallActivityTuning tuning, ActorsState actors, IRandomService random,
-    Func<long, NormalizedActorSprite?> classicSprite, Func<long, DaggerfallStrikeRhythm> rhythm)
+    Func<long, NormalizedActorSprite?> classicSprite, Func<long, DaggerfallStrikeRhythm> rhythm,
+    Func<long, string?>? kind = null)
 {
     private readonly List<(AttackImpactNotice Notice, ulong DueStep)> _strikes = [];
     private (ulong Generation, ulong Step, double Seconds) _clock = (0UL, 0UL, 1d / 60d);
+
+    /// <summary>The rhythms tried in place of the tuning's, for this run.</summary>
+    internal DaggerfallTriedStrikes Tried { get; } = new();
+
+    private DaggerfallTriedStrike? TriedBy(long actor) => Tried.For(kind?.Invoke(actor));
+
+    /// <summary>The beats <paramref name="actor"/> strikes in.</summary>
+    internal StrikeBeats BeatsOf(long actor) => TriedBy(actor)?.Beats ?? tuning.Strikes.For(rhythm(actor));
+
+    /// <summary>
+    /// How long after an enemy's melee strike begins its next may: its action's <paramref name="cooldown"/>, or, in a
+    /// tried rhythm, the strike's own length and the idle drawn for it.
+    /// </summary>
+    internal double Cooldown(AttackRequest request, double cooldown) => TriedBy(request.AttackerId) is { } tried
+        ? tried.Beats.Seconds + tried.IdleFrom + (tried.IdleTo - tried.IdleFrom) * Draw(request, CombatRandomKey.StrikeIdleScope, CombatRandomKey.StrikeIdleSalt, 0, 1000) / 1000d
+        : cooldown;
 
     /// <summary>The admitted step everything after it this step is decided on.</summary>
     internal void Step(ulong generation, ulong simulationStep, double seconds)
@@ -41,7 +59,7 @@ internal sealed class DaggerfallActorActivities(DaggerfallActivityTuning tuning,
     {
         DaggerfallAuthoredStrike? classic = classicSprite(request.AttackerId) is { } sprite
             ? DaggerfallAuthoredStrike.Classic(sprite, ranged, sequences => Roll(request, sequences)) : null;
-        StrikeBeats? beats = ranged ? null : tuning.Strikes.For(rhythm(request.AttackerId));
+        StrikeBeats? beats = ranged ? null : BeatsOf(request.AttackerId);
         (double impact, double seconds) = beats is { } timed ? (timed.ImpactSeconds, timed.Seconds)
             : classic is { } shot ? (shot.ImpactSeconds, shot.Seconds) : (0d, tuning.ShootSeconds);
         Start(request.AttackerId, ranged ? ActorActivityKind.Shoot : ActorActivityKind.Strike, request.Generation, request.SimulationStep,
@@ -103,8 +121,11 @@ internal sealed class DaggerfallActorActivities(DaggerfallActivityTuning tuning,
     }
 
     private int Roll(AttackRequest request, int sequences) => sequences == 1 ? 1
-        : checked((int)random.DrawKeyed(new KeyedRngRequest(DaggerfallRandomKey.Seed, CombatRandomKey.StrikeVariantScope,
-            DaggerfallRandomKey.For(request.Generation, request.SimulationStep, request.AttackerId, request.TargetId ?? 0, CombatRandomKey.StrikeVariantSalt), 1, 100)).Value);
+        : Draw(request, CombatRandomKey.StrikeVariantScope, CombatRandomKey.StrikeVariantSalt, 1, 100);
+
+    private int Draw(AttackRequest request, string scope, int salt, int from, int to) =>
+        checked((int)random.DrawKeyed(new KeyedRngRequest(DaggerfallRandomKey.Seed, scope,
+            DaggerfallRandomKey.For(request.Generation, request.SimulationStep, request.AttackerId, request.TargetId ?? 0, salt), from, to)).Value);
 }
 
 /// <summary>

@@ -43,6 +43,9 @@ internal static class CombatRandomKey
     internal const int RazorSavingThrowSalt = 43;
     internal const int MolagBalSavingThrowSalt = 44;
     internal const int MolagBalStrengthSalt = 45;
+    /// <summary>How long an enemy idles after a strike in a rhythm tried on it (<see cref="DaggerfallActorActivities"/>).</summary>
+    internal const string StrikeIdleScope = "dagger.combat.strike-idle.v1";
+    internal const int StrikeIdleSalt = 46;
 
     internal static string InitialHealth(long entityId, string actor) => $"spawn:actor:{entityId}:{actor}:health";
     internal static string ClassHealth(long entityId, string actor, int rollIndex) => $"spawn:actor:{entityId}:{actor}:class-health:{rollIndex}";

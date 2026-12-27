@@ -195,6 +195,7 @@ internal sealed partial class DaggerfallCombatRules : IAttackRules<IProductFact>
                 : action.Interpretation == "enemy-equipped-melee"
                     ? ResolveEquippedEnemyAttack(attacker, cooldown, action.Reach.Value)
                     : ResolveFixedAttack(attacker.Definition, action, cooldown);
+            if (!rangedAttack && _activities is not null) attack = attack with { CooldownSeconds = _activities.Cooldown(request, attack.CooldownSeconds) };
             // A held shot spends nothing: delivery decides before an arrow leaves the quiver.
             if (rangedAttack && request.TargetId is long mark && _delivery.HoldsFire(request.AttackerId, mark)) return false;
             if (rangedAttack && !TrySpendArrow(request.AttackerId, facts)) return false;
