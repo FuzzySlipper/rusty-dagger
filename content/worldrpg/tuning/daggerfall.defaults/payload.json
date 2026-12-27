@@ -777,7 +777,7 @@
     "movementSpeedUnitsPerSecond": 1.3,
     "waypointDistance": 2.5,
     "idleDurationSeconds": 2.5,
-    "navigationMaximumVisited": 64,
+    "navigationMaximumVisited": 256,
     "recycleDistanceMeters": 150.0,
     "turnDegreesPerSecond": 240.0,
     "easeSeconds": 0.4

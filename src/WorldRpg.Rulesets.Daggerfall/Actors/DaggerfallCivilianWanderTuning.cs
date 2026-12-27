@@ -11,7 +11,7 @@ namespace WorldRpg.Rulesets.Daggerfall;
 internal sealed record DaggerfallCivilianWanderTuning(float MovementSpeedUnitsPerSecond, float WaypointDistance,
     float IdleDurationSeconds, uint NavigationMaximumVisited, float RecycleDistanceMeters, float TurnDegreesPerSecond, float EaseSeconds)
 {
-    internal static DaggerfallCivilianWanderTuning Classic { get; } = new(1.3f, 2.5f, 2.5f, 64, 150f, 240f, .4f);
+    internal static DaggerfallCivilianWanderTuning Classic { get; } = new(1.3f, 2.5f, 2.5f, 256, 150f, 240f, .4f);
 
     internal DaggerfallCivilianWanderTuning Validate()
     {

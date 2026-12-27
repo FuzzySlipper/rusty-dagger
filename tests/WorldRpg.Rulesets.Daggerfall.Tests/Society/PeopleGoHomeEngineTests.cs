@@ -81,6 +81,19 @@ public sealed class PeopleGoHomeEngineTests
     }
 
     /// <summary>
+    /// The door is 7 m off, but the way there goes round a corner and is longer than the first 64 cells of the town's grid a
+    /// search looks at. Whoever was called in there took it for no way and stood for good (#12917).
+    /// </summary>
+    [Fact]
+    public void Someone_goes_home_by_a_way_much_longer_than_the_door_is_far()
+    {
+        using Town town = new(new(3, 1, 13), model: 15, playerOutward: 6F);
+        long resident = town.CallIn(aside: -5.2F, outward: 4.23F);
+        town.StepUntil(() => town.Presence(resident) == DaggerfallNpcPresence.Hidden, seconds: 40, "They didn't get in.");
+        Assert.InRange(town.Of(resident).Outward, -1F, .55F);
+    }
+
+    /// <summary>
     /// The leaf is thin, and still nobody walks through it, from the street or from right behind it: at a walk, in the
     /// fastest lunge the tuning gives a creature, or at almost three times that.
     /// </summary>
