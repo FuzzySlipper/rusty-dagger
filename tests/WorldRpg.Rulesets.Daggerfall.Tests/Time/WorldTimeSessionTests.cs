@@ -115,14 +115,14 @@ public sealed class WorldTimeSessionTests
         string root = TestData.RepositoryRoot;
         DaggerfallDefinitions definitions = TestPayload.Definitions;
         DaggerfallSiteProfile inputs = ReadInputs(root);
-        // An hour before midnight on the eve of region 17's eighteenth holiday, at its city.
+        // Half an hour before midnight on the eve of region 17's eighteenth holiday, at its city.
         DaggerfallSavePayload baseline = CapturedSave(root);
         DaggerfallSavePayload saved = baseline with
         {
-            Calendar = new DaggerfallCalendarSave(406, 3, 11, 23, 0, 0, 0d),
+            Calendar = new DaggerfallCalendarSave(406, 3, 11, 23, 30, 0, 0d),
             Site = new DaggerfallSiteSave(new DaggerfallSiteIdSave(17, 4), null, []),
-            RegionalPrices = baseline.RegionalPrices with { LastAdvancedDay = new DaggerfallCalendar(406, 3, 11, 23, 0, 0).DayNumber },
-            Weather = baseline.Weather with { NextDay = new DaggerfallCalendar(406, 3, 11, 23, 0, 0).DayNumber + 1 },
+            RegionalPrices = baseline.RegionalPrices with { LastAdvancedDay = new DaggerfallCalendar(406, 3, 11, 23, 30, 0).DayNumber },
+            Weather = baseline.Weather with { NextDay = new DaggerfallCalendar(406, 3, 11, 23, 30, 0).DayNumber + 1 },
         };
         List<string> releases = [];
         ContentFake content = new(releases);
@@ -134,9 +134,10 @@ public sealed class WorldTimeSessionTests
         session.Update(new ProductUpdate(OuterUpdate(1), []));
         Assert.DoesNotContain(session.Presentation.Messages, message => message.Contains("Day of the Dead", StringComparison.Ordinal));
 
-        // Two admitted game hours cross midnight into the holiday. A whole admitted day would empty the
-        // fatigue pool and the exhaustion collapse would take the line.
-        session.Update(new ProductUpdate(FactsWithDelta(2d * 3600d / DaggerfallTuning.Defaults.Time.GameSecondsPerRealSecond), []));
+        // One admitted game hour crosses midnight into the holiday. A whole admitted day would empty the
+        // fatigue pool and the exhaustion collapse would take the line, and two hours are the ten minutes of play
+        // after which the game saves itself: this one stands in Privateer's Hold with Charing as its site, which no save takes.
+        session.Update(new ProductUpdate(FactsWithDelta(3600d / DaggerfallTuning.Defaults.Time.GameSecondsPerRealSecond), []));
         Assert.Contains("Day of the Dead", session.Presentation.LastOutcome, StringComparison.Ordinal);
     }
 
