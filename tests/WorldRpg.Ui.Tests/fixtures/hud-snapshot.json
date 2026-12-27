@@ -2206,7 +2206,7 @@
         "label": "Stamina",
         "current": 85,
         "maximum": 85,
-        "description": "Your wind in a fight. Attacks, kicks and guarding spend it, and it refills on its own. Near empty you are winded: your blows are slower and weaker, and you cannot kick, guard or land a power attack until it refills."
+        "description": "Your wind in a fight. Attacks, kicks and guarding spend it, and it refills on its own. Near empty you are winded: your blows are slower and weaker, and you cannot kick or land a power attack until it refills. Empty, your guard breaks."
       },
       {
         "id": "fatigue",
