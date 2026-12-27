@@ -62,7 +62,7 @@ internal sealed record DaggerfallSavePayload(
     /// <summary>How many poison rolls the player's admissions have drawn, so later draws continue the keyed sequence.</summary>
     [JsonRequired] public long PoisonDraws { get; init; }
     /// <summary>How tired the player's guard is and whether it broke; whether it was up is not kept, since the keys that held it aren't.</summary>
-    public DaggerfallGuardSave Guard { get; init; } = new(0F, false);
+    public DaggerfallGuardSave Guard { get; init; }
     [JsonRequired]
     public DaggerfallReadySpell? ReadySpell {get;init;}
     [JsonRequired]

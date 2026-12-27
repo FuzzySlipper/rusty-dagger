@@ -11,7 +11,7 @@ using WorldRpg.Rulesets.Daggerfall.Facts;
 namespace WorldRpg.Rulesets.Daggerfall.Modules.Combat;
 
 /// <summary>What of the guard outlives a save: how tired it is, in seconds of being up it still feels, and whether it broke and hasn't had its breath back.</summary>
-internal sealed record DaggerfallGuardSave(float Tires, bool Out)
+internal readonly record struct DaggerfallGuardSave(float Tires, bool Out)
 {
     internal void Validate()
     {

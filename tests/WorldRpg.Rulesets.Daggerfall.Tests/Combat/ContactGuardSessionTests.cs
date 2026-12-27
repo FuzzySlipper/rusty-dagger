@@ -2,6 +2,8 @@ using System.Globalization;
 using System.Numerics;
 using Rusty.Engine;
 using Rusty.Engine.Mechanics;
+using System.Text;
+using System.Text.Json.Nodes;
 using RustyWorlds.Actors;
 using WorldRpg.Kit;
 using WorldRpg.Kit.Actors;
@@ -227,6 +229,11 @@ public sealed class ContactGuardSessionTests
         {
             Assert.Equal((tired, false, 0F), (loaded.Guard.Capture(), loaded.PlayerGuardRaised, loaded.Guard.Height));
         }
+
+        // A save from before the guard kept anything loads with a fresh one.
+        JsonObject earlier = JsonNode.Parse(f.Session.CaptureSave().Bytes.Span)!.AsObject();
+        Assert.True(earlier.Remove("Guard"));
+        using (DaggerfallSession loaded = f.Load(new(f.Session.CaptureSave().Ruleset, Encoding.UTF8.GetBytes(earlier.ToJsonString())))) Assert.Equal(default, loaded.Guard.Capture());
 
         for (int step = 0; step < 3600 && f.Session.PlayerGuardRaised; step++) f.Step();
         using DaggerfallSession broken = f.Load();
@@ -487,9 +494,9 @@ public sealed class ContactGuardSessionTests
             Assert.Equal((1F, 0F), (highest, Session.Guard.Height));
             Assert.InRange(counts, 10, 20);
         }
-        internal DaggerfallSession Load()
+        internal DaggerfallSession Load(RulesetSavePayload? saved = null)
         {
-            RulesetSavePayload saved = Session.CaptureSave();
+            saved ??= Session.CaptureSave();
             return DaggerfallSession.Restore(Engine.Context, new(TestPayload.Definitions, ReadInputs(TestData.RepositoryRoot), DaggerfallTuning.Defaults), saved);
         }
         internal double Stamina => Session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("stamina")).Current;
