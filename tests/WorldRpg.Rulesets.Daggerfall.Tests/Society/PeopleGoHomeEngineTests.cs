@@ -94,6 +94,28 @@ public sealed class PeopleGoHomeEngineTests
     }
 
     /// <summary>
+    /// Beside each of these doors the frame lies on the edge between two cells of the town's grid. Whoever came to it from one
+    /// side was sent from the one cell to the other and back, and stood there or gave up (#12831). They get in from both.
+    /// </summary>
+    [Theory]
+    [InlineData(4, 1, 16, 20, -5.2F, 3F)]
+    [InlineData(4, 1, 16, 20, 1.7F, 2.2F)]
+    // Further to this side they live behind the next door along.
+    [InlineData(1, 3, 0, 0, -2F, 3F)]
+    [InlineData(1, 3, 0, 0, 5.2F, 3F)]
+    [InlineData(4, 3, 9, 15, -5.2F, 3F)]
+    [InlineData(4, 3, 9, 15, 1.6F, 1.7F)]
+    [InlineData(4, 2, 2, 3, -5.2F, 3F)]
+    [InlineData(4, 2, 2, 3, 5.2F, 3F)]
+    public void Someone_gets_in_beside_a_door_frame_between_two_cells_from_either_side(byte blockX, byte blockY, byte building, int model, float aside, float outward)
+    {
+        using Town town = new(new(blockX, blockY, building), model, playerOutward: 8F);
+        long resident = town.CallIn(aside, outward);
+        town.StepUntil(() => town.Presence(resident) == DaggerfallNpcPresence.Hidden, seconds: 12, "They didn't get in.");
+        Assert.InRange(town.Of(resident).Outward, -1F, .55F);
+    }
+
+    /// <summary>
     /// The leaf is thin, and still nobody walks through it, from the street or from right behind it: at a walk, in the
     /// fastest lunge the tuning gives a creature, or at almost three times that.
     /// </summary>
