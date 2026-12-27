@@ -9,6 +9,7 @@ using WorldRpg.Kit;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Combat;
 using WorldRpg.Rulesets.Daggerfall.Content;
+using WorldRpg.Rulesets.Daggerfall.Facts;
 using WorldRpg.Rulesets.Daggerfall.Modules.Combat;
 using Xunit;
 using static WorldRpg.Rulesets.Daggerfall.Tests.TestSessions;
@@ -215,30 +216,70 @@ public sealed class ContactGuardSessionTests
 
     /// <summary>What a save keeps of the guard: not that it was up, since the keys that held it aren't kept, but how tired it was and that it broke.</summary>
     [Fact]
-    public void A_save_in_the_middle_of_a_guard_keeps_how_tired_it_is_and_that_it_broke_and_loads_with_it_down()
+    public void A_save_with_the_guard_up_loads_with_it_where_it_was_and_it_comes_down_since_the_key_is_forgotten()
     {
         using Fixture f = new();
         f.Step();
         f.Session.State.WeaponDrawn = true;
         f.Step(HoldBlock);
+        for (int step = 0; step < 3; step++) f.Step();
+        GuardState rising = f.Session.Guard.Capture();
+        Assert.Equal(GuardIs.Rising, rising.Does);
+        Assert.InRange(rising.Height, .1F, .9F);
+        using (DaggerfallSession loaded = f.Load()) Assert.Equal(Unheld(rising), loaded.Guard.Capture());
+
         for (int step = 0; step < 90; step++) f.Step();
-        DaggerfallGuardSave tired = f.Session.Guard.Capture();
-        Assert.InRange(tired.Tires, 1.4F, 1.6F);
-        Assert.False(tired.Out);
+        GuardState up = f.Session.Guard.Capture();
+        Assert.Equal((GuardIs.Up, 1F, false), (up.Does, up.Height, up.Out));
+        Assert.InRange(up.Tires, 1.4F, 1.7F);
         using (DaggerfallSession loaded = f.Load())
         {
-            Assert.Equal((tired, false, 0F), (loaded.Guard.Capture(), loaded.PlayerGuardRaised, loaded.Guard.Height));
+            Assert.Equal(Unheld(up), loaded.Guard.Capture());
+            f.Step(loaded);
+            Assert.InRange(loaded.Guard.Height, .5F, .99F);
+            for (int step = 0; step < 30; step++) f.Step(loaded);
+            Assert.Equal((GuardIs.Down, 0F), (loaded.Guard.Read().Does, loaded.Guard.Height));
         }
 
-        // A save from before the guard kept anything loads with a fresh one.
+        // A save from before the guard was kept loads with a fresh one.
         JsonObject earlier = JsonNode.Parse(f.Session.CaptureSave().Bytes.Span)!.AsObject();
         Assert.True(earlier.Remove("Guard"));
-        using (DaggerfallSession loaded = f.Load(new(f.Session.CaptureSave().Ruleset, Encoding.UTF8.GetBytes(earlier.ToJsonString())))) Assert.Equal(default, loaded.Guard.Capture());
+        using (DaggerfallSession loaded = f.Load(new(f.Session.CaptureSave().Ruleset, Encoding.UTF8.GetBytes(earlier.ToJsonString()))))
+            Assert.Equal(Unheld(new Guard().State), loaded.Guard.Capture());
 
         for (int step = 0; step < 3600 && f.Session.PlayerGuardRaised; step++) f.Step();
         using DaggerfallSession broken = f.Load();
         Assert.True(broken.Guard.Capture().Out);
         Assert.False(broken.Guard.Read().Counts);
+    }
+
+    /// <summary>Loading is no way round the time a guard must have been down before one is perfect.</summary>
+    [Theory]
+    [InlineData(5, false)]
+    [InlineData(60, true)]
+    public void A_guard_lowered_just_before_a_save_is_no_fresher_after_loading(int stepsDown, bool perfect)
+    {
+        using Fixture f = new();
+        f.Step();
+        f.Session.State.WeaponDrawn = true;
+        f.Step(HoldBlock);
+        for (int step = 0; step < 30; step++) f.Step();
+        f.Step(ReleaseBlock);
+        for (int step = 0; step < stepsDown; step++) f.Step();
+        using DaggerfallSession loaded = f.Load();
+        loaded.State.WeaponDrawn = true;
+        f.Step(loaded, HoldBlock);
+        for (int step = 0; step < 30 && !loaded.Guard.Read().Counts; step++) f.Step(loaded);
+        DaggerfallGuardAnswer? answer = loaded.Guard.Meets(Vector3.Zero, Vector3.UnitZ, new(0F, 0F, 2F), DaggerfallHarmChannels.Edged, shot: false, weapon: true);
+        Assert.Equal((GuardMet.Stopped, perfect), (answer!.Value.Met, answer.Value.Perfect));
+    }
+
+    // What a save keeps of a guard: all but what the keys asked for.
+    private static GuardState Unheld(GuardState guard)
+    {
+        Guard kept = new() { State = guard };
+        kept.Drops();
+        return kept.State;
     }
 
     public static TheoryData<string> Devices => ["mouse", "key", "pad"];
@@ -503,7 +544,8 @@ public sealed class ContactGuardSessionTests
         internal void Observe(params ProductInputEvent[] input) => Session.Update(new ProductUpdate(
             new ProductUpdateFacts(ProductLifecycleState.Running, 1, 1, 1, _step, 60, 0, 0, 1d / 60d,
                 true, Engine.GameplayTime.Read().Rate, 0, .02), input));
-        internal void Step(params ProductInputEvent[] input) => Session.Update(new ProductUpdate(OuterUpdate(_step++), input));
+        internal void Step(params ProductInputEvent[] input) => Step(Session, input);
+        internal void Step(DaggerfallSession session, params ProductInputEvent[] input) => session.Update(new ProductUpdate(OuterUpdate(_step++), input));
         public void Dispose() => Session.Dispose();
     }
 }

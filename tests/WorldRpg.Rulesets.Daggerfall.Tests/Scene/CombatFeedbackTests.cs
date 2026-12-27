@@ -1,3 +1,4 @@
+using RustyWorlds.Actors;
 using WorldRpg.Kit.Combat;
 using System.Numerics;
 using SourceSoundNames = global::Daggerfall.Import.Arena2.DaggerfallSoundNames;
@@ -128,6 +129,25 @@ public sealed class CombatFeedbackTests
         presentation.React(whiff);
         presentation.React(whiff);
         Assert.EndsWith(".sound.347", Assert.Single(audio.Emits).SignalId, StringComparison.Ordinal);
+    }
+
+    /// <summary>The archer may stand farther off than any enemy is heard, and the arrow still rings on the shield or blade it met.</summary>
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void An_arrow_stopped_by_the_guard_rings_at_the_player_and_not_at_the_archer(bool shield, bool perfect)
+    {
+        List<string> releases = [];
+        AudioRecorder audio = AudioRecorder.Create();
+        using ActorsState actors = ActorsWithNpc(11, HealthyMechanics(), new(0, 0, 30));
+        using DaggerfallSiteAppearance presentation = new(MediaContent(releases), new AppearanceFake(releases), FeedbackInputs(0),
+            audio.Service, random: KeyedRandomFake.Create(8).Service);
+        BlowMetGuardFact met = new(11, new(GuardMet.Stopped, 1F, false, perfect, shield), Shot: true, 1, 2);
+        presentation.React(met, actors);
+        presentation.React(met, actors);
+        AudioSourceDescriptor ring = Assert.Single(audio.Emits).Descriptor;
+        Assert.Equal(AudioEmitterKind.Global2d, ring.EmitterKind);
+        Assert.Empty(audio.Voices);
     }
 
     [Fact]

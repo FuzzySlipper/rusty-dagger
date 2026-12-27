@@ -10,15 +10,6 @@ using WorldRpg.Rulesets.Daggerfall.Facts;
 
 namespace WorldRpg.Rulesets.Daggerfall.Modules.Combat;
 
-/// <summary>What of the guard outlives a save: how tired it is, in seconds of being up it still feels, and whether it broke and hasn't had its breath back.</summary>
-internal readonly record struct DaggerfallGuardSave(float Tires, bool Out)
-{
-    internal void Validate()
-    {
-        if (!float.IsFinite(Tires) || Tires < 0F) throw new ArgumentException("Saved guard tiredness must be a finite, non-negative number of seconds.");
-    }
-}
-
 /// <summary>
 /// The player's guard: Rusty Worlds' <see cref="Guard"/> with Dagger's numbers, stamina and hands. It is certain from the
 /// front and stops nothing from behind; it costs nothing at first and then more and more, and breaks when the stamina is
@@ -142,7 +133,22 @@ internal sealed class DaggerfallContactGuard(DaggerfallContactInputs session, Da
         return new(met, blow.Stops, blow.Breaks, perfect, shield);
     }
 
-    internal DaggerfallGuardSave Capture() => new(_guard.State.Tires, _guard.Out);
+    /// <summary>All of the guard for a save: how far up, for how long, how long it had been down, how tired and whether it broke.</summary>
+    internal GuardState Capture() => _guard.State;
 
-    internal void Restore(DaggerfallGuardSave saved) => _guard.State = new Guard().State with { Tires = saved.Tires, Out = saved.Out };
+    /// <summary>Goes on from a save, or fresh without one. The keys that held it are not known after loading, so one that was up comes down as time goes on.</summary>
+    internal void Restore(GuardState? saved)
+    {
+        _guard.State = saved ?? new Guard().State;
+        _guard.Drops();
+    }
+
+    internal static void Validate(GuardState saved)
+    {
+        if (!Enum.IsDefined(saved.Does)) throw new ArgumentException($"Saved guard does '{saved.Does}', which is nothing a guard does.");
+        ReadOnlySpan<float> times = [saved.Into, saved.Since, saved.Up, saved.Counted, saved.WasDown, saved.Tires, saved.Height];
+        foreach (float time in times)
+            if (!float.IsFinite(time) || time < 0F) throw new ArgumentException("Saved guard times and height must be finite, non-negative numbers.");
+        if (saved.Height > 1F) throw new ArgumentException("A saved guard is at most all the way up.");
+    }
 }

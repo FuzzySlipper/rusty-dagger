@@ -895,9 +895,10 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
                 PresentationEventIdentity metEvent = Event(met.AttackerId, DaggerfallActorIdentity.PlayerEntityId, met.OriginatingGeneration, met.OriginatingSimulationStep, "guard");
                 if (!appliedImpacts.Add(metEvent)) break;
                 if (met.Answer.Perfect && !heldViewed) held?.Parry();
-                // A blow that went past the guard sounds as any that lands. One that came through in part rings low under its own hit.
+                // A blow that went past the guard sounds as any that lands. One that came through in part rings low under its own
+                // hit. It rings in the player's hands, wherever the striker or archer stands.
                 if (met.Answer.Stops > 0d)
-                    EmitParry(metEvent, met.AttackerId, actorState, met.Answer.Perfect ? audioTuning.PerfectGuardPitch : met.Answer.Stops < 1d ? audioTuning.HeavyGuardPitch : audioTuning.ContactPitch);
+                    EmitParry(metEvent, DaggerfallActorIdentity.PlayerEntityId, actorState, met.Answer.Perfect ? audioTuning.PerfectGuardPitch : met.Answer.Stops < 1d ? audioTuning.HeavyGuardPitch : audioTuning.ContactPitch);
                 break;
             case PlayerGuardBrokeFact broke:
                 PresentationEventIdentity brokeEvent = Event(DaggerfallActorIdentity.PlayerEntityId, DaggerfallActorIdentity.PlayerEntityId, broke.OriginatingGeneration, broke.OriginatingSimulationStep, "guard-broke");

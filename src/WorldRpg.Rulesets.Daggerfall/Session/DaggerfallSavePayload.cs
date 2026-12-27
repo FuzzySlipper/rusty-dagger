@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Rusty.Engine;
+using RustyWorlds.Actors;
 using WorldRpg.Kit;
 using WorldRpg.Kit.World;
 using WorldRpg.Rulesets.Daggerfall.Content;
@@ -61,8 +62,8 @@ internal sealed record DaggerfallSavePayload(
     public long NextCastSequence { get; init; } = 1;
     /// <summary>How many poison rolls the player's admissions have drawn, so later draws continue the keyed sequence.</summary>
     [JsonRequired] public long PoisonDraws { get; init; }
-    /// <summary>How tired the player's guard is and whether it broke; whether it was up is not kept, since the keys that held it aren't.</summary>
-    public DaggerfallGuardSave Guard { get; init; }
+    /// <summary>The player's guard as it was; the keys that held it are not kept. Null, in a save from before it was, is a fresh one.</summary>
+    public GuardState? Guard { get; init; }
     [JsonRequired]
     public DaggerfallReadySpell? ReadySpell {get;init;}
     [JsonRequired]
@@ -1161,7 +1162,7 @@ internal sealed record DaggerfallSavePayload(
         if (NextCastSequence < 1) throw new ArgumentException("Saved next cast sequence must be positive.");
         if (PoisonDraws < 0) throw new ArgumentException("Saved poison draw count cannot be negative.");
         ArgumentNullException.ThrowIfNull(Player);
-        Guard.Validate();
+        if (Guard is { } guard) DaggerfallContactGuard.Validate(guard);
         PendingDispel?.Validate();
         if (PendingTeleport is not null && string.IsNullOrWhiteSpace(PendingTeleport)) throw new ArgumentException("Saved teleport choice requires its paid cast identity.");
         if (!double.IsFinite(PlaySeconds) || PlaySeconds < 0) throw new ArgumentException("Saved play time must be a finite, non-negative number of seconds.");

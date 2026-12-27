@@ -1,4 +1,5 @@
 using System.Text.Json;
+using RustyWorlds.Actors;
 using WorldRpg.Kit.Combat;
 using WorldRpg.Kit.Targeting;
 using Rusty.Engine;
@@ -55,7 +56,7 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
     internal Func<DaggerfallSummoningSave> Summoning { get; set; } = () => DaggerfallSummoningSave.Empty;
     internal Func<DaggerfallHandEquipCountdown> EquipCountdown { get; set; } = () => new(0, 0);
     internal Func<long> PoisonDraws { get; set; } = () => 0;
-    internal Func<DaggerfallGuardSave> Guard { get; set; } = () => new(0F, false);
+    internal Func<GuardState> Guard { get; set; } = () => new Guard().State;
     /// <summary>How a dead body drawn as a splat character lies, which its corpse keeps; and lays a restored corpse's body so.</summary>
     internal Func<long, DaggerfallCorpseLaySave?> CorpseLay { get; set; } = _ => null;
     internal Action<long, DaggerfallCorpseLaySave> LayCorpse { get; set; } = (_, _) => { };
