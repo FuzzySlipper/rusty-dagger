@@ -150,6 +150,54 @@ public sealed class CombatFeedbackTests
         Assert.Empty(audio.Voices);
     }
 
+    /// <summary>A wound of the player's is heard however far off the archer stands; a blow in close fighting is heard from its striker's side.</summary>
+    [Theory]
+    [InlineData("hit")]
+    [InlineData("taken by armour")]
+    [InlineData("negated")]
+    public void An_arrow_that_reaches_the_player_sounds_at_the_player_and_a_blow_at_its_striker(string outcome)
+    {
+        AudioSourceDescriptor? Heard(DaggerfallStrikeFeedback feedback, out AudioRecorder audio)
+        {
+            List<string> releases = [];
+            audio = AudioRecorder.Create();
+            using ActorsState actors = ActorsWithNpc(11, HealthyMechanics(), new(0, 0, 30));
+            using DaggerfallSiteAppearance presentation = new(MediaContent(releases), new AppearanceFake(releases), FeedbackInputs(0),
+                audio.Service, random: KeyedRandomFake.Create(8).Service);
+            const long player = DaggerfallActorIdentity.PlayerEntityId;
+            presentation.React(outcome switch
+            {
+                "negated" => new AttackNegatedFact(11, player, HarmNegation.Absorbed, true, 1, 2) { Feedback = feedback },
+                "hit" => new AttackHitFact(11, player, 7, 7, 0, true, 1, 2) { Feedback = feedback },
+                _ => new AttackHitFact(11, player, 7, 0, 0, true, 1, 2) { Feedback = feedback, Mitigated = new(0, 7) },
+            }, actors);
+            return audio.Emits.Count + audio.Voices.Count == 1 ? audio.Emits.Count == 1 ? audio.Emits[0].Descriptor : audio.Voices[0] : null;
+        }
+
+        Assert.Equal(AudioEmitterKind.Global2d, Heard(DaggerfallStrikeFeedback.Bow, out AudioRecorder shot)!.Value.EmitterKind);
+        Assert.Empty(shot.Voices);
+        AudioSourceDescriptor blow = Heard(new(true, "sound.347"), out _)!.Value;
+        Assert.Equal((AudioEmitterKind.World3d, new Vector3(0, 0, 30)), (blow.EmitterKind, blow.Position));
+    }
+
+    /// <summary>A guard that gives way, by a blow or by being held too long, and one that a blunt blow comes half through, are heard at the player.</summary>
+    [Fact]
+    public void A_guard_that_breaks_and_a_blow_half_through_it_ring_low_at_the_player()
+    {
+        List<string> releases = [];
+        AudioRecorder audio = AudioRecorder.Create();
+        using ActorsState actors = ActorsWithNpc(11, HealthyMechanics(), new(0, 0, 30));
+        using DaggerfallSiteAppearance presentation = new(MediaContent(releases), new AppearanceFake(releases), FeedbackInputs(0),
+            audio.Service, random: KeyedRandomFake.Create(8).Service);
+        var pitches = DaggerfallTuning.Defaults.PresentationAudio;
+        presentation.React(new PlayerGuardBrokeFact(ByBlow: false, 1, 2), actors);
+        presentation.React(new PlayerGuardBrokeFact(ByBlow: true, 1, 3), actors);
+        presentation.React(new BlowMetGuardFact(11, new(GuardMet.Stopped, .5, false, false, false), Shot: false, 1, 4), actors);
+        Assert.Equal([pitches.BrokenGuardPitch, pitches.BrokenGuardPitch, pitches.HeavyGuardPitch], audio.Emits.Select(cue => cue.Descriptor.Pitch));
+        Assert.All(audio.Emits, cue => Assert.Equal(AudioEmitterKind.Global2d, cue.Descriptor.EmitterKind));
+        Assert.Empty(audio.Voices);
+    }
+
     [Fact]
     public void A_whiff_after_an_already_sounded_start_adds_no_second_swing_or_release_cue()
     {

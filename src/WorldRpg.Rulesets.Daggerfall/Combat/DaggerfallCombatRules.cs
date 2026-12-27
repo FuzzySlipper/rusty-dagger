@@ -200,7 +200,7 @@ internal sealed partial class DaggerfallCombatRules : IAttackRules<IProductFact>
             if (rangedAttack && request.TargetId is long mark && _delivery.HoldsFire(request.AttackerId, mark)) return false;
             if (rangedAttack && !TrySpendArrow(request.AttackerId, facts)) return false;
         }
-        DaggerfallStrikeFeedback feedback = rangedAttack ? new(true, "sound.3") : StrikeFeedback(request.AttackerId, false);
+        DaggerfallStrikeFeedback feedback = rangedAttack ? DaggerfallStrikeFeedback.Bow : StrikeFeedback(request.AttackerId, false);
         ulong? wabbajackSource = rangedAttack ? null : CaptureWabbajackSource(request.AttackerId);
         var molagBalSource = rangedAttack ? null : CaptureMolagBalSource(request.AttackerId);
         var poisonSource = CaptureWeaponPoison(request.AttackerId, rangedWeapon);
@@ -644,7 +644,7 @@ internal sealed partial class DaggerfallCombatRules : IAttackRules<IProductFact>
     // DaggerfallUnityItem.GetSwingSound: native weapon template semantics, not media filenames.
     private DaggerfallStrikeFeedback StrikeFeedback(long owner, bool? ranged = null)
     {
-        if (ranged ?? IsRangedAction(owner)) return new(true, "sound.3");
+        if (ranged ?? IsRangedAction(owner)) return DaggerfallStrikeFeedback.Bow;
         if (EquippedWeapon(owner) is not { } weapon) return DaggerfallStrikeFeedback.Unarmed;
         DaggerfallItemDefinition definition = _catalog.RequireItem(new DaggerfallItemId(weapon.Definition.Value));
         return DaggerfallCombatFeedbackPolicy.ForWeaponTemplate(_catalog.SourceTemplateFor(definition)?.ClassicIndex);

@@ -153,6 +153,10 @@ internal sealed record EnemyBehaviorTransitionFact(long ActorId, EnemyBehaviorSt
 internal readonly record struct DaggerfallStrikeFeedback(bool Weapon, string SwingCue)
 {
     internal static DaggerfallStrikeFeedback Unarmed => new(false, "swing");
+    internal static DaggerfallStrikeFeedback Bow => new(true, "sound.3");
+
+    /// <summary>Whether it was loosed from a bow, so that it lands far from whoever struck.</summary>
+    internal bool Shot => SwingCue == Bow.SwingCue;
 }
 
 internal sealed record SoulTrapResolvedFact(long TargetId, string Message, bool AllowsDeath) : IProductFact;

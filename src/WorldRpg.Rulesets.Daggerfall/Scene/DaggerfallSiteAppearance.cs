@@ -841,7 +841,7 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
             case PlayerAttackStartedFact started:
                 PresentationEventIdentity swing = Event(DaggerfallActorIdentity.PlayerEntityId, started.TargetId ?? 0, started.OriginatingGeneration, started.OriginatingSimulationStep, "start");
                 if (!deliveredEvents.Add(swing)) break;
-                if (started.Feedback.SwingCue != "sound.3") EmitPlayerVampireVoice(swing);
+                if (!started.Feedback.Shot) EmitPlayerVampireVoice(swing);
                 Emit(started.Feedback.SwingCue, swing, 0);
                 break;
             case PlayerAttackMotionFact motion:
@@ -861,7 +861,7 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
                 PresentationEventIdentity startEvent = Event(started.AttackerId, started.TargetId, started.OriginatingGeneration, started.OriginatingSimulationStep, started.WillHit ? "hit" : "miss");
                 if (deliveredEvents.Contains(startEvent)) break;
                 deliveredEvents.Add(startEvent);
-                if (started.Feedback.SwingCue == "sound.3") EmitAtActor(started.Feedback.SwingCue, startEvent, started.AttackerId, actorState);
+                if (started.Feedback.Shot) EmitAtActor(started.Feedback.SwingCue, startEvent, started.AttackerId, actorState);
                 if (actors.TryGetValue(started.AttackerId, out ActorVisual? attackingVisual)
                     && CanVoice(attackingVisual.Sprite.Feedback)
                     && DrawCue(startEvent, "attack", 1, 100) <= audioTuning.AttackCueChancePercent)
@@ -871,7 +871,7 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
                 PresentationEventIdentity hitEvent = Event(hit.AttackerId, hit.TargetId, hit.OriginatingGeneration, hit.OriginatingSimulationStep, "hit");
                 if (!appliedImpacts.Add(hitEvent)) break;
                 // Armour that took the whole blow sounds the strike landing, without a flesh hit's pitch, hurt or blood.
-                if (hit.FullyAbsorbed) { EmitOutcomeCue(DaggerfallOutcomeCue.Absorbed, hitEvent, hit.AttackerId, hit.TargetId, hit.Feedback.Weapon, actorState); break; }
+                if (hit.FullyAbsorbed) { EmitOutcomeCue(DaggerfallOutcomeCue.Absorbed, hitEvent, hit.AttackerId, hit.TargetId, hit.Feedback, actorState); break; }
                 if (hit.ActualHealthLost <= 0) { EmitMiss(hit.Feedback, hitEvent, actorState); break; }
                 if (hit.AttackerId == DaggerfallActorIdentity.PlayerEntityId && playerBeastForm() is { } beast)
                 {
@@ -880,16 +880,14 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
                         : DrawCue(hitEvent, "beast-bark", 1, 100) <= audioTuning.BeastBarkChancePercent ? beast == DaggerfallRacialKind.Werewolf ? "sound.143" : "sound.158" : null;
                     if (cue is not null) Emit(cue, hitEvent, 0);
                 }
-                EmitAtActor(SelectHitCue(hitEvent, hit.Feedback.Weapon), hitEvent,
-                    hit.TargetId == DaggerfallActorIdentity.PlayerEntityId ? hit.AttackerId : hit.TargetId,
-                    actorState, pitch: audioTuning.ContactPitch);
+                EmitAtActor(SelectHitCue(hitEvent, hit.Feedback.Weapon), hitEvent, HitHeardAt(hit.AttackerId, hit.TargetId, hit.Feedback), actorState, pitch: audioTuning.ContactPitch);
                 if (hit.TargetId != DaggerfallActorIdentity.PlayerEntityId && actorState is not null) SpawnBlood(hit, hitEvent, actorState);
                 break;
             case AttackNegatedFact negated:
                 PresentationEventIdentity negatedEvent = Event(negated.AttackerId, negated.TargetId, negated.OriginatingGeneration, negated.OriginatingSimulationStep, "negated");
                 if (!appliedImpacts.Add(negatedEvent)) break;
                 EmitOutcomeCue(negated.Negation == HarmNegation.Deflected ? DaggerfallOutcomeCue.Deflected : DaggerfallOutcomeCue.Absorbed,
-                    negatedEvent, negated.AttackerId, negated.TargetId, negated.Feedback.Weapon, actorState);
+                    negatedEvent, negated.AttackerId, negated.TargetId, negated.Feedback, actorState);
                 break;
             case BlowMetGuardFact met:
                 PresentationEventIdentity metEvent = Event(met.AttackerId, DaggerfallActorIdentity.PlayerEntityId, met.OriginatingGeneration, met.OriginatingSimulationStep, "guard");
@@ -909,7 +907,7 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
                 if (!appliedImpacts.Add(whiffEvent)) break;
                 // Nothing was touched, so only the blade's own swing is heard, never a parry; a player swing and
                 // any loosed shot already sounded at their start, so only an enemy's melee swing sounds here.
-                if (whiff.AttackerId != DaggerfallActorIdentity.PlayerEntityId && whiff.Feedback.SwingCue != "sound.3")
+                if (whiff.AttackerId != DaggerfallActorIdentity.PlayerEntityId && !whiff.Feedback.Shot)
                     EmitAtActor(whiff.Feedback.SwingCue, whiffEvent, whiff.AttackerId, actorState);
                 break;
             case ActorDiedFact died:
@@ -1409,7 +1407,7 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
                 {
                     PresentationEventIdentity outcome = Event(caster, target, checked((ulong)sequence), 0, $"spell-outcome:{cue}");
                     // A caster may stand far off, so the outcome is heard where the effect arrived.
-                    if (appliedImpacts.Add(outcome)) EmitOutcomeCue(cue, outcome, target, target, weapon: false, actors);
+                    if (appliedImpacts.Add(outcome)) EmitOutcomeCue(cue, outcome, target, target, DaggerfallStrikeFeedback.Unarmed, actors);
                 }
             return;
         }
@@ -1590,7 +1588,7 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
 
     private void EmitMiss(DaggerfallStrikeFeedback feedback, PresentationEventIdentity identity, ActorsState? state)
     {
-        bool parry = feedback.Weapon && (identity.Attacker == DaggerfallActorIdentity.PlayerEntityId || feedback.SwingCue == "sound.3")
+        bool parry = feedback.Weapon && (identity.Attacker == DaggerfallActorIdentity.PlayerEntityId || feedback.Shot)
             && actors.TryGetValue(identity.Target, out ActorVisual? target)
             && target.Sprite.Feedback is { ParrySounds: true };
         string cue = parry ? $"sound.{428 + DrawCue(identity, "parry", 0, 8)}" : feedback.SwingCue;
@@ -1602,11 +1600,15 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
     /// A negated harm's outcome sound at whoever it reached: a deflection is the donor parry family at contact
     /// pitch; a harm taken whole on armour or a ward is the strike's hit cue at its own pitch, with no hurt or blood.
     /// </summary>
-    private void EmitOutcomeCue(DaggerfallOutcomeCue cue, PresentationEventIdentity identity, long attacker, long target, bool weapon, ActorsState? state)
+    private void EmitOutcomeCue(DaggerfallOutcomeCue cue, PresentationEventIdentity identity, long attacker, long target, DaggerfallStrikeFeedback feedback, ActorsState? state)
     {
         if (cue == DaggerfallOutcomeCue.Deflected) EmitParry(identity, target, state, audioTuning.ContactPitch);
-        else EmitAtActor(SelectHitCue(identity, weapon), identity, target == DaggerfallActorIdentity.PlayerEntityId ? attacker : target, state);
+        else EmitAtActor(SelectHitCue(identity, feedback.Weapon), identity, HitHeardAt(attacker, target, feedback), state);
     }
+
+    // Whoever is struck sounds; of a blow on the player it is the striker, so its side is heard. A shot comes from too far off for that.
+    private static long HitHeardAt(long attacker, long target, DaggerfallStrikeFeedback feedback) =>
+        target == DaggerfallActorIdentity.PlayerEntityId && !feedback.Shot ? attacker : target;
 
     private void EmitParry(PresentationEventIdentity identity, long at, ActorsState? state, float pitch) =>
         EmitAtActor($"sound.{428 + DrawCue(identity, "parry", 0, 8)}", identity, at, state, pitch: pitch);
