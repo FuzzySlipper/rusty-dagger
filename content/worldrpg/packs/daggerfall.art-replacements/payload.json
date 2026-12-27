@@ -176923,7 +176923,7 @@
       "attack-sword-2": {
        "path": "splat-finals/npc-457/attack-sword-2.glb",
        "byteLength": 60276,
-       "sha256": "1875f2f519d1a83a8317eb1ac69de9f51aa51ff97968e88c7c981cd2efe36a89",
+       "sha256": "f54179eb6c1c1d48bc80505c91d12495f8eeab26d32ce5ace6f2a9ffa80f7496",
        "strike": {
         "coil": 0.069,
         "contact": 0.369
@@ -178765,7 +178765,7 @@
       "attack-sword-2": {
        "path": "splat-finals/npc-459/attack-sword-2.glb",
        "byteLength": 57388,
-       "sha256": "96e9f4d02366c924c4659dd7f79601d463a4b026484bc0662d22b5cbdd375693",
+       "sha256": "d9d9424decf9debe114b068b9d31b739407b39d60d33bf35edd75b8269ca340a",
        "strike": {
         "coil": 0.069,
         "contact": 0.369
@@ -179260,7 +179260,7 @@
       "attack-sword-2": {
        "path": "splat-finals/npc-460/attack-sword-2.glb",
        "byteLength": 60252,
-       "sha256": "9c27df34052ed2bcccfa1afcb2f648d8ed587f7609a0c46fc43dab6d1608f3ef",
+       "sha256": "3e18d78487cba28fbdac5f1a797e9044d3b0e90cb0e9c310c874381521d10ae0",
        "strike": {
         "coil": 0.1,
         "contact": 0.388
@@ -182365,7 +182365,7 @@
       "attack-sword-2": {
        "path": "splat-finals/npc-466/attack-sword-2.glb",
        "byteLength": 60156,
-       "sha256": "88add3a8a84c4e99295ec9ce289f7007de7d65deb3f9eb1cb29332b86e397097",
+       "sha256": "7d02bae184a8160bf2d67033e290cf9881445b70107c49d3ea89ead8b5baccd6",
        "strike": {
         "coil": 0.1,
         "contact": 0.388
@@ -184868,7 +184868,7 @@
       "attack-sword-2": {
        "path": "splat-finals/npc-469/attack-sword-2.glb",
        "byteLength": 60456,
-       "sha256": "20ba5f7135ff23798a6f479eb6679460fe7d9c9e41d16be2b3e4da119b41b183",
+       "sha256": "968bb9e340b3124141bc938776deb15231015262f8cdd83a017260d749686122",
        "strike": {
         "coil": 0.069,
         "contact": 0.369
@@ -185375,7 +185375,7 @@
       "attack-sword-2": {
        "path": "splat-finals/npc-470/attack-sword-2.glb",
        "byteLength": 60388,
-       "sha256": "0f0c2e525ff90c44f626bddc729477967c600e5f1edc81875dd84f5b6811c903",
+       "sha256": "9b8142f1d8ef433431e1693165011a92c23a555d732ebec96ff8403b64f5b953",
        "strike": {
         "coil": 0.1,
         "contact": 0.388

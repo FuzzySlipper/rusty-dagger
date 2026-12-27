@@ -6,6 +6,7 @@ using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Combat;
 using WorldRpg.Kit.Presentation;
 using WorldRpg.Rulesets.Daggerfall.Content;
+using WorldRpg.Tests.Support;
 using Xunit;
 
 namespace WorldRpg.Rulesets.Daggerfall.Tests;
@@ -133,6 +134,60 @@ public sealed class DaggerfallEnemySplatSwitchTests
         using DaggerfallEnemySplatSwitch hybridSwitch = Switch(shipped, hybridAnimation);
         Assert.NotNull(hybridSwitch.Show(402, 42, 16, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
         Assert.Equal(withHybrid.Bodies["hybrid"].Path, hybridAnimation.OpenedPaths[0]);
+    }
+
+    /// <summary>
+    /// An actor stands still while it strikes, so a strike clip may lunge and come back, yet not walk off: one that ended
+    /// 2.8 m on drew the fighter past whoever it struck (#13015). A shared clip's way is taken out as it is fitted (#11354);
+    /// a clip of the figure's own plays as made, so the clip itself has to stay.
+    /// </summary>
+    [AnimationsContainerFact]
+    public void No_figure_s_own_strike_clip_carries_its_body_away()
+    {
+        List<string> strikes = [];
+        foreach ((string id, DaggerfallSplatEnemy enemy) in Art().SplatEnemies!.Characters)
+            foreach (string name in enemy.Strikes?.Keys ?? [])
+            {
+                (float most, float end) = WayOverTheGround(TestDataContainers.Read(TestDataContainers.Animations, enemy.Clips![name].Path));
+                strikes.Add(id);
+                Assert.True(end * enemy.Scale < .3F, $"{id} ({enemy.Name}) ends its {name} {end * enemy.Scale:0.00} m from where it began it.");
+                Assert.True(most * enemy.Scale < 1F, $"{id} ({enemy.Name}) goes {most * enemy.Scale:0.00} m from its place in its {name}.");
+            }
+        Assert.Contains("npc-469", strikes);
+        Assert.Contains("creature-004", strikes);
+    }
+
+    /// <summary>How far over the ground a clip pack's one clip takes the joint that carries the body: at the most, and at its end, in the clip's metres.</summary>
+    private static (float Most, float End) WayOverTheGround(byte[] glb)
+    {
+        int json = BitConverter.ToInt32(glb, 12);
+        JsonNode gltf = JsonNode.Parse(glb.AsSpan(20, json))!;
+        ReadOnlySpan<byte> binary = glb.AsSpan(28 + json);
+        JsonArray nodes = gltf["nodes"]!.AsArray();
+        Dictionary<int, int> parents = nodes.SelectMany((node, at) => (node!["children"]?.AsArray() ?? []).Select(child => (Child: (int)child!, Parent: at)))
+            .ToDictionary(link => link.Child, link => link.Parent);
+        JsonNode clip = gltf["animations"]!.AsArray().Single()!;
+        Dictionary<int, int> moved = clip["channels"]!.AsArray().Where(channel => (string?)channel!["target"]!["path"] == "translation")
+            .ToDictionary(channel => (int)channel!["target"]!["node"]!, channel => (int)clip["samplers"]![(int)channel!["sampler"]!]!["output"]!);
+        IEnumerable<int> Above(int node)
+        {
+            while (parents.TryGetValue(node, out int parent)) yield return node = parent;
+        }
+        // The highest joint the clip moves carries every other; the joints above it only stand, turned as they rest.
+        int carrier = moved.Keys.Single(node => moved.Keys.All(other => other == node || Above(other).Contains(node)));
+        Quaternion turn = Above(carrier).Select(node => nodes[node]!["rotation"] is JsonArray r ? new Quaternion((float)r[0]!, (float)r[1]!, (float)r[2]!, (float)r[3]!) : Quaternion.Identity)
+            .Aggregate(Quaternion.Identity, (below, above) => above * below);
+        JsonNode accessor = gltf["accessors"]![moved[carrier]]!, view = gltf["bufferViews"]![(int)accessor["bufferView"]!]!;
+        ReadOnlySpan<Vector3> places = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, Vector3>(
+            binary.Slice((int?)view["byteOffset"] ?? 0, (int)view["byteLength"]!)[((int?)accessor["byteOffset"] ?? 0)..])[..(int)accessor["count"]!];
+        float most = 0F, end = 0F;
+        foreach (Vector3 place in places)
+        {
+            Vector3 way = Vector3.Transform(place - places[0], turn);
+            end = new Vector2(way.X, way.Z).Length();
+            most = MathF.Max(most, end);
+        }
+        return (most, end);
     }
 
     [Fact]

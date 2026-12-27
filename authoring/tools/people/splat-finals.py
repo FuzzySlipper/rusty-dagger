@@ -24,7 +24,8 @@ Clips are exported from the core by the name the game plays each by (CLIPS, or a
 animations.rpak, with the speed a walk or run travels measured from its planted feet. A final is left out, and the reason
 said, when it has no skeleton or no idle, when its walk or run travels backwards, when its body's joints are not its core's,
 when it does not stand on y = 0, or when the Engine refuses it; whoever it would draw keeps what draws them today. A strike clip states where it coils and makes contact
-(strike_marks.py), and each body the boxes it is hit by (splat_hit_body.py).
+(strike_marks.py), and each body the boxes it is hit by (splat_hit_body.py). A strike clip that walks off is held over the
+spot it begins on (held_in_place).
 
 The GLBs are art and never live in Git: commit the payload, then publish with `scripts/data-sync.sh ship art` and
 `scripts/data-sync.sh ship animations.rpak`. It packs animations.rpak, so the checkout needs a local/data of its own.
@@ -67,6 +68,8 @@ TRAVELS = ('walk', 'run')
 # The joints that touch the ground, which a stride is measured by (stride.py), and the one that carries the body.
 FEET = ('ball_l', 'ball_r')
 HIPS = 'pelvis'
+# How far from where it began a strike may end, in metres.
+HOME = 0.25
 # How far off the floor a body may stand, and off its core's joints its own may lie, in metres.
 FLOOR = 0.03
 RIG = 1e-5
@@ -144,6 +147,52 @@ def packed(manifest, scratch):
     return body
 
 
+def held_in_place(pack):
+    """Holds a strike clip that ends more than HOME from where it began over the spot it begins on: its pelvis keeps its rise
+    and fall and none of its way over the ground. The game's actor stands still while it strikes, so a clip that steps on
+    would carry the drawn body through whoever it strikes (rusty-dagger #11354, #13015). One that lunges and comes back keeps
+    its lunge. Returns whether it held it."""
+    gltf, binary = people.read_glb(pack)
+    nodes, animation = gltf['nodes'], gltf['animations'][0]
+    parent = {child: index for index, node in enumerate(nodes) for child in node.get('children', [])}
+    hips = next(index for index, node in enumerate(nodes) if node.get('name') == HIPS)
+    moves = {(channel['target'].get('node'), channel['target']['path']): channel['sampler'] for channel in animation['channels']}
+    turn, above = np.eye(3), parent.get(hips)
+    while above is not None:
+        if any((above, path) in moves for path in ('translation', 'rotation', 'scale')) or 'scale' in nodes[above]:
+            raise LeftOut(f'its {animation["name"]} moves {nodes[above].get("name")}, above its {HIPS}')
+        turn = strikes.quat_matrix(np.array(nodes[above].get('rotation', [0, 0, 0, 1]), float)) @ turn
+        above = parent.get(above)
+    if (hips, 'translation') not in moves:
+        return False
+    index = animation['samplers'][moves[hips, 'translation']]['output']
+    accessor = gltf['accessors'][index]
+    view = gltf['bufferViews'][accessor['bufferView']]
+    at = view.get('byteOffset', 0) + accessor.get('byteOffset', 0)
+    values = np.frombuffer(binary, '<f4', 3 * accessor['count'], at).reshape(-1, 3)
+    way = (values - values[0]) @ turn.T
+    way[:, 1] = 0
+    if np.linalg.norm(way[-1]) <= HOME:
+        return False
+    if sum(sampler['output'] == index for sampler in animation['samplers']) != 1:
+        raise LeftOut(f'its {animation["name"]} shares its {HIPS}\'s way with another joint')
+    held = (values - way @ turn).astype('<f4')
+    for key, pick in (('min', held.min(0)), ('max', held.max(0))):
+        if key in accessor:
+            accessor[key] = [float(value) for value in pick]
+    people.write_glb(pack, gltf, binary[:at] + held.tobytes() + binary[at + held.nbytes:])
+    return True
+
+
+def clip_entry(name, pack):
+    """A clip pack's entry; a strike's marks are those of its motion as made, before it is held in place."""
+    marks = {}
+    if name in strikes.STRIKES:
+        marks = {'strike': strikes.marks(pack.read_bytes())}
+        held_in_place(pack)
+    return people.entry(pack, people.ANIMATIONS) | marks
+
+
 def publish(folder, art, references_, rusty, scratch):
     """Writes one final's body and clips, and its character into the payload's art; returns what it did, or raises LeftOut."""
     cid = folder.name
@@ -200,7 +249,7 @@ def publish(folder, art, references_, rusty, scratch):
         pack = people.ANIMATIONS / CLIP_FOLDER / cid / f'{name}.glb'
         pack.parent.mkdir(parents=True, exist_ok=True)
         people.clip_pack(core, name, pack, {}, clip)
-        packs[name] = people.entry(pack, people.ANIMATIONS) | ({'strike': strikes.marks(pack.read_bytes())} if name in strikes.STRIKES else {})
+        packs[name] = clip_entry(name, pack)
         if name in speeds:
             fits[name] = {'k': 1, 'A': 0, 'speed': speeds[name]}
         elif walker:
