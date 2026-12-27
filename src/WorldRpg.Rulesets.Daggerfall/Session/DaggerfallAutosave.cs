@@ -120,8 +120,14 @@ internal sealed class DaggerfallAutosave
     private void Take(IReadOnlyList<string>? reasons)
     {
         if (reasons is null) return;
-        (RulesetSavePayload payload, SaveDescription description) = _capture();
-        _taken = new($"Autosave {string.Join(", ", reasons)}", payload, description);
-        _sign = SignSeconds;
+        string label = $"Autosave {string.Join(", ", reasons)}";
+        try
+        {
+            (RulesetSavePayload payload, SaveDescription description) = _capture();
+            _taken = new(label, payload, description);
+            _sign = SignSeconds;
+        }
+        // Nobody asked for this save, so a game that can't be taken as it stands plays on; the Host reports why.
+        catch (Exception error) { _taken = new(label, null, null, error.ToString()); }
     }
 }

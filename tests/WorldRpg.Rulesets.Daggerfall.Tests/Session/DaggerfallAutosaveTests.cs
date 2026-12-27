@@ -7,13 +7,14 @@ namespace WorldRpg.Rulesets.Daggerfall.Tests;
 public sealed class DaggerfallAutosaveTests
 {
     private readonly List<string> _said = [];
-    private bool _on = true, _bad;
+    private bool _on = true, _bad, _refuses;
     private int _captures;
     private readonly DaggerfallAutosave _autosave;
 
     public DaggerfallAutosaveTests() => _autosave = new(DaggerfallAutosaveTuning.Default, () => _on, () =>
     {
         _captures++;
+        if (_refuses) throw new ArgumentException("The game stands nowhere.");
         return (new RulesetSavePayload(new("test"), [(byte)_captures]), new SaveDescription("Hero", 1, "Town", "Day", 0));
     }, [("a bad moment", () => _bad)], _said.Add);
 
@@ -78,6 +79,29 @@ public sealed class DaggerfallAutosaveTests
         Assert.NotNull(Play(121));
         _autosave.Ended(true);
         Assert.True(_autosave.SavesOnQuitting);
+    }
+
+    [Fact]
+    public void One_that_could_not_be_taken_goes_the_way_of_one_that_could_not_be_written()
+    {
+        _refuses = true;
+        SessionAutosave refused = Assert.IsType<SessionAutosave>(Play(601));
+        Assert.Null(refused.Payload);
+        Assert.Contains("The game stands nowhere.", refused.Refusal);
+        Assert.False(_autosave.Shows);
+        _autosave.Ended(false);
+        Assert.False(_autosave.SavesOnQuitting);
+        Assert.Null(Play(119));
+        Assert.Equal(1, _captures);
+        Assert.NotNull(Play(2)?.Refusal);
+        _autosave.Ended(false);
+        Assert.Single(_said);
+        _refuses = false;
+        Assert.NotNull(Play(121)?.Payload);
+        _autosave.Ended(true);
+        Assert.True(_autosave.SavesOnQuitting);
+        _refuses = true;
+        Assert.NotNull(_autosave.OnQuitting()?.Refusal);
     }
 
     [Fact]

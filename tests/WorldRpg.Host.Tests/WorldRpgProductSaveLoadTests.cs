@@ -322,6 +322,40 @@ public sealed class WorldRpgProductSaveLoadTests
     }
 
     [Fact]
+    public void A_game_that_cannot_be_taken_as_it_stands_plays_on_with_its_saves_as_they_were_and_stays_open_on_quitting()
+    {
+        InMemoryPersistenceService persistence = new();
+        IHostService window = WindowHost(exitAvailable: true);
+        LoadTestRuleset ruleset = new();
+        using WorldRpgProduct product = new(Context(persistence, window), ruleset, new GameBundleId("test.bundle"));
+        product.Start();
+        LoadTestSession session = ruleset.RequireCurrent();
+        session.SaveValue = 7;
+        session.TakesItself("Autosave while playing");
+        product.Update(Update(1));
+        (session.Refuses, session.SaveValue) = (true, 8);
+        session.TakesItself("Autosave while playing");
+        product.Update(Update(2));
+        Assert.False(session.AutosaveWritten);
+        session.SavesOnQuitting = true;
+        session.QuitArmed = true;
+        product.Update(Update(3));
+        Assert.Equal(0, Exits(window));
+        int updates = session.Updates;
+        product.Update(Update(4));
+        Assert.Equal(updates + 1, session.Updates);
+        using (WorldRpgSaveSlots slots = new(Context(persistence).Engine, "worldrpg.saves"))
+        {
+            Assert.Equal("auto-1", Assert.Single(slots.List()).Key);
+            Assert.Equal([7], slots.LoadSlot("auto-1", "test").Payload!.Bytes.ToArray());
+        }
+        session.Refuses = false;
+        session.TakesItself("Autosave while playing");
+        product.Update(Update(5));
+        Assert.True(session.AutosaveWritten);
+    }
+
+    [Fact]
     public void A_last_save_that_cannot_be_written_keeps_the_game_open()
     {
         InMemoryPersistenceService persistence = new() { Queues = true };
@@ -894,7 +928,13 @@ public sealed class WorldRpgProductSaveLoadTests
         }
 
         /// <summary>The session decides to save itself in the next update.</summary>
-        internal void TakesItself(string label) => _autosave = new(label, CaptureSave(), DescribeSave());
+        internal void TakesItself(string label) => _autosave = Taken(label);
+
+        /// <summary>Whether the game can't be taken as it stands when it saves itself.</summary>
+        internal bool Refuses { get; set; }
+
+        private SessionAutosave Taken(string label) =>
+            Refuses ? new(label, null, null, "It stands nowhere.") : new(label, CaptureSave(), DescribeSave());
         private SessionAutosave? _autosave;
         internal bool SavesOnQuitting { get; set; }
         internal bool Breaks { get; set; }
@@ -907,7 +947,7 @@ public sealed class WorldRpgProductSaveLoadTests
             return taken;
         }
 
-        public SessionAutosave? TakeQuittingSave() => SavesOnQuitting ? new("Autosave on quitting", CaptureSave(), DescribeSave()) : null;
+        public SessionAutosave? TakeQuittingSave() => SavesOnQuitting ? Taken("Autosave on quitting") : null;
 
         public void ReportAutosave(bool written) => AutosaveWritten = written;
 

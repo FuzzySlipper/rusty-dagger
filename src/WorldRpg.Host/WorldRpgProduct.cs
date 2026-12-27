@@ -1106,8 +1106,9 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
     {
         try
         {
+            if (taken.Payload is not { } payload) throw new InvalidOperationException($"The game could not be taken as it stands: {taken.Refusal}");
             string key = AutoSlots.Next([.. SaveSlots.List().OrderBy(entry => entry.SavedAtUtc).Select(entry => entry.Key)]);
-            SaveSlots.Begin(key, taken.Label, taken.Payload, description: taken.Description);
+            SaveSlots.Begin(key, taken.Label, payload, description: taken.Description);
         }
         catch (Exception error) when (error is InvalidOperationException or PersistenceStorageException or EngineCallException)
         {

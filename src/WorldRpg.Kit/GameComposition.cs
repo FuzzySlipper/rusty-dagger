@@ -586,7 +586,9 @@ public interface IQuitRequestingGameSession : IGameSession
 
 /// <summary>A save the session took by itself, for the Host to write.</summary>
 /// <param name="Label">What it is for, as the list of saves names it.</param>
-public sealed record SessionAutosave(string Label, RulesetSavePayload Payload, SaveDescription Description);
+/// <param name="Payload">The game as it stood, or null when it could not be taken.</param>
+/// <param name="Refusal">Why it could not be taken. The Host treats that as it does a save that could not be written.</param>
+public sealed record SessionAutosave(string Label, RulesetSavePayload? Payload, SaveDescription? Description, string? Refusal = null);
 
 /// <summary>
 /// Optional session seam for a game that saves itself. The session decides when and because of what, and takes the save

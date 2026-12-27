@@ -22,6 +22,38 @@ public sealed class AutosaveMomentsSessionTests
     private static readonly SharedFixture<AssembledWorld> Shared = new(() => new AssembledWorld());
 
     [Fact]
+    public void A_game_that_cannot_be_taken_as_it_stands_plays_on_and_says_so_once()
+    {
+        // Standing in Privateer's Hold with Charing as its site, which play never comes to and no save takes.
+        DaggerfallSavePayload saved = CapturedSave(TestData.RepositoryRoot) with
+        {
+            Site = new DaggerfallSiteSave(new DaggerfallSiteIdSave(17, 4), null, []),
+        };
+        DaggerfallSiteProfile inputs = ReadInputs(TestData.RepositoryRoot);
+        List<string> releases = [];
+        ContentFake content = new(releases);
+        PopulateContent(content, inputs);
+        EngineContextFake engine = EngineContextFake.Create(content, SpatialFake.Create(releases).Service, new AppearanceFake(releases));
+        ResolvedCompositionIdentity identity = TestSessions.Resolve(FullContent(TestData.RepositoryRoot), new GameBundleId("daggerfall.classic")).RequireComposition().Identity;
+        using DaggerfallSession session = DaggerfallSession.Restore(engine.Context,
+            new(TestPayload.Definitions, inputs, DaggerfallTuning.Defaults, identity), DaggerfallSavePayload.Encode(saved));
+        Assert.Throws<ArgumentException>(() => session.CaptureSave());
+
+        ulong step = 0;
+        for (int attempt = 0; attempt < 2; attempt++)
+        {
+            session.MakeDue();
+            session.Update(new ProductUpdate(OuterUpdate(++step), []));
+            Assert.Contains("must belong to the saved active site", session.TakeAutosave()?.Refusal);
+            session.ReportAutosave(written: false);
+            session.Update(new ProductUpdate(OuterUpdate(++step), []));
+            Assert.Null(session.TakeAutosave());
+        }
+        Assert.Single(session.Presentation.Messages, message => message.Contains("couldn't save itself", StringComparison.Ordinal));
+        Assert.Null(session.TakeQuittingSave());
+    }
+
+    [Fact]
     public void Not_while_falling()
     {
         using AssembledWorldRun run = Start();
