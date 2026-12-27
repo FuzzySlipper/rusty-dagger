@@ -30,17 +30,17 @@ internal sealed class DaggerfallActorActivities(DaggerfallActivityTuning tuning,
     /// <summary>The rhythms tried in place of the tuning's, for this run.</summary>
     internal DaggerfallTriedStrikes Tried { get; } = new();
 
-    private DaggerfallTriedStrike? TriedBy(long actor) => Tried.For(kind?.Invoke(actor));
+    private DaggerfallStrikePace? PaceOf(long actor) => Tried.For(kind?.Invoke(actor)) ?? tuning.Strikes.PaceOf(rhythm(actor));
 
     /// <summary>The beats <paramref name="actor"/> strikes in.</summary>
-    internal StrikeBeats BeatsOf(long actor) => TriedBy(actor)?.Beats ?? tuning.Strikes.For(rhythm(actor));
+    internal StrikeBeats BeatsOf(long actor) => PaceOf(actor)?.Beats ?? tuning.Strikes.For(rhythm(actor));
 
     /// <summary>
     /// How long after an enemy's melee strike begins its next may: its action's <paramref name="cooldown"/>, or, in a
-    /// tried rhythm, the strike's own length and the idle drawn for it.
+    /// rhythm with an idle of its own, the strike's length and the idle drawn for it.
     /// </summary>
-    internal double Cooldown(AttackRequest request, double cooldown) => TriedBy(request.AttackerId) is { } tried
-        ? tried.Beats.Seconds + tried.IdleFrom + (tried.IdleTo - tried.IdleFrom) * Draw(request, CombatRandomKey.StrikeIdleScope, CombatRandomKey.StrikeIdleSalt, 0, 1000) / 1000d
+    internal double Cooldown(AttackRequest request, double cooldown) => PaceOf(request.AttackerId) is { } pace
+        ? pace.Beats.Seconds + pace.IdleFrom + (pace.IdleTo - pace.IdleFrom) * Draw(request, CombatRandomKey.StrikeIdleScope, CombatRandomKey.StrikeIdleSalt, 0, 1000) / 1000d
         : cooldown;
 
     /// <summary>The admitted step everything after it this step is decided on.</summary>

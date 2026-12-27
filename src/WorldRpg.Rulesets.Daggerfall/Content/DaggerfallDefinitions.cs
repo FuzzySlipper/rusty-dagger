@@ -138,9 +138,9 @@ internal sealed record DaggerfallActorDefinition(DaggerfallActorId Id, string Ki
 
 /// <summary>
 /// The rhythm an actor's melee strikes keep, by its body plan: a person's, a beast's quicker tell, or a large body's slow
-/// heave. Each is timed in the activity tuning's strikes.
+/// heave; or the orc's own. Each is timed in the activity tuning's strikes.
 /// </summary>
-internal enum DaggerfallStrikeRhythm { Person, Beast, Large }
+internal enum DaggerfallStrikeRhythm { Person, Beast, Large, Orc }
 
 /// <summary>
 /// Classic enemy grouping by career identity, as the donor's pacify/charm eligibility reads it.

@@ -1175,12 +1175,13 @@ internal static partial class DaggerfallBaseContent
             else diagnostics.Add($"Actor template '{id}' needs a body's halfWidth and halfDepth above 0 and up to {DaggerfallActorBody.MaximumSpan} m, and its height up to {DaggerfallActorBody.MaximumHeight} m.");
         }
 
-        // The rhythm its melee strikes keep (#11473): a person's, a beast's quicker tell, or a large body's slow heave.
+        // The rhythm its melee strikes keep (#11473): a person's, a beast's quicker tell, a large body's slow heave, or the orc's own.
         DaggerfallStrikeRhythm strikeRhythm = ParseEnum(OptionalText(el, "strikeRhythm", diagnostics) ?? "person", id, "strikeRhythm", diagnostics, static s => s switch
         {
             "person" => DaggerfallStrikeRhythm.Person,
             "beast" => DaggerfallStrikeRhythm.Beast,
             "large" => DaggerfallStrikeRhythm.Large,
+            "orc" => DaggerfallStrikeRhythm.Orc,
             _ => (DaggerfallStrikeRhythm?)null,
         }, DaggerfallStrikeRhythm.Person);
 

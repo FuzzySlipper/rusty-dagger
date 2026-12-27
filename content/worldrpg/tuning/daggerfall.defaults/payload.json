@@ -331,6 +331,14 @@
         "holdSeconds": 0.3,
         "releaseSeconds": 0.15,
         "recoverSeconds": 0.6
+      },
+      "orc": {
+        "windUpSeconds": 0.4,
+        "holdSeconds": 0.48,
+        "releaseSeconds": 0.12,
+        "recoverSeconds": 0.6,
+        "idleFromSeconds": 1.2,
+        "idleToSeconds": 2.0
       }
     },
     "shootSeconds": 1.0,

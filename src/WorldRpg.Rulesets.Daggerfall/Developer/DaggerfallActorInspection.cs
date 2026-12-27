@@ -123,7 +123,7 @@ internal sealed class DaggerfallActorInspection(ActorsState actors, PlayerContro
             activities.Tried.Try(named, null);
             return DebugCommandResult.Success($"{named} strikes in the tuning's beats again.");
         }
-        if (!DaggerfallTriedStrike.TryParse(beats, out DaggerfallTriedStrike tried))
+        if (!DaggerfallStrikePace.TryParse(beats, out DaggerfallStrikePace tried))
             return Refused("BEATS is WINDUP/HOLD/RELEASE/RECOVERY/IDLE in seconds, the release above 0 and the idle one time or a range, e.g. 0.55/0.25/0.12/0.4/1.2-2; off or show.");
         activities.Tried.Try(named, tried);
         return DebugCommandResult.Success(FormattableString.Invariant($"{named} strikes in {tried} for this run: a blow lands {tried.Beats.ImpactSeconds:0.##} s after it begins."));

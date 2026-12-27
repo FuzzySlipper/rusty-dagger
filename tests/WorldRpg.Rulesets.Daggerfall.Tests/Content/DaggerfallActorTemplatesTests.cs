@@ -11,7 +11,10 @@ namespace WorldRpg.Rulesets.Daggerfall.Tests;
 /// </summary>
 public sealed class DaggerfallActorTemplatesTests
 {
-    /// <summary>Den #11473: a template states the rhythm its body plan strikes in; people and the rest strike as people.</summary>
+    /// <summary>
+    /// Den #11473: a template states the rhythm its body plan strikes in; people and the rest strike as people. The orc has
+    /// one of its own (#12934), which those that extend it don't take over.
+    /// </summary>
     [Fact]
     public void Templates_state_the_rhythm_their_body_plan_strikes_in()
     {
@@ -19,7 +22,8 @@ public sealed class DaggerfallActorTemplatesTests
         Assert.Equal(DaggerfallStrikeRhythm.Beast, templates["rat"].Capabilities.StrikeRhythm);
         Assert.Equal(DaggerfallStrikeRhythm.Large, templates["giant"].Capabilities.StrikeRhythm);
         Assert.Equal(DaggerfallStrikeRhythm.Large, templates["grizzly-bear"].Capabilities.StrikeRhythm);
-        Assert.Equal(DaggerfallStrikeRhythm.Person, templates["orc"].Capabilities.StrikeRhythm);
+        Assert.Equal(DaggerfallStrikeRhythm.Orc, templates["orc"].Capabilities.StrikeRhythm);
+        Assert.Equal(["orc"], templates.Where(template => template.Value.Capabilities.StrikeRhythm == DaggerfallStrikeRhythm.Orc).Select(template => template.Key));
         Assert.Equal(DaggerfallStrikeRhythm.Person, templates["orc-shaman"].Capabilities.StrikeRhythm);
         Assert.Equal(DaggerfallStrikeRhythm.Person, templates["city-watch"].Capabilities.StrikeRhythm);
     }

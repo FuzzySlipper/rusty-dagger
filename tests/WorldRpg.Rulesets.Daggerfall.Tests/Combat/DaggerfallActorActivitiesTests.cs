@@ -34,6 +34,7 @@ public sealed class DaggerfallActorActivitiesTests
     [InlineData("Person")]
     [InlineData("Beast")]
     [InlineData("Large")]
+    [InlineData("Orc")]
     public void A_strike_keeps_its_rhythms_beats_and_lands_as_its_release_ends(string body)
     {
         DaggerfallStrikeRhythm rhythm = Enum.Parse<DaggerfallStrikeRhythm>(body);
@@ -57,13 +58,28 @@ public sealed class DaggerfallActorActivitiesTests
     }
 
     /// <summary>Den #12934: a rhythm tried on a kind of actor times its strikes and the idle after them; the rest keep the tuning's.</summary>
+    /// <summary>Den #12934: the orc's blow lands a second after it starts to move, and it idles 1.2 to 2 s after each. The others keep their action's cooldown.</summary>
+    [Fact]
+    public void The_orc_lands_its_blow_after_a_second_and_idles_after_each()
+    {
+        using ActorsState actors = ActorsWithNpc(Enemy, HealthyMechanics(), default);
+        double After(int drawn, DaggerfallStrikeRhythm rhythm) =>
+            Activities(actors, _ => null, rhythm, KeyedRandomFake.Create(drawn).Service).Cooldown(Swing(10), 1.2d);
+
+        Assert.Equal(1d, Tuning.Strikes.For(DaggerfallStrikeRhythm.Orc).ImpactSeconds, 9);
+        Assert.Equal(1.6d + 1.2d, After(0, DaggerfallStrikeRhythm.Orc), 9);
+        Assert.Equal(1.6d + 2d, After(1000, DaggerfallStrikeRhythm.Orc), 9);
+        foreach (DaggerfallStrikeRhythm other in new[] { DaggerfallStrikeRhythm.Person, DaggerfallStrikeRhythm.Beast, DaggerfallStrikeRhythm.Large })
+            Assert.Equal(1.2d, After(500, other));
+    }
+
     [Fact]
     public void A_tried_rhythm_times_its_kinds_strikes_and_the_idle_after_them()
     {
         using ActorsState actors = ActorsWithNpc(Enemy, HealthyMechanics(), default);
         DaggerfallActorActivities activities = new(Tuning, actors, KeyedRandomFake.Create(500).Service, _ => null, _ => DaggerfallStrikeRhythm.Person, _ => "orc");
         Assert.Equal(1.2d, activities.Cooldown(Swing(10), 1.2d));
-        Assert.True(DaggerfallTriedStrike.TryParse("0.6/0.3/0.1/0.5/1-2", out DaggerfallTriedStrike tried));
+        Assert.True(DaggerfallStrikePace.TryParse("0.6/0.3/0.1/0.5/1-2", out DaggerfallStrikePace tried));
 
         activities.Tried.Try("rat", tried);
         Assert.Equal(Tuning.Strikes.Person, activities.BeatsOf(Enemy));
@@ -84,7 +100,7 @@ public sealed class DaggerfallActorActivitiesTests
     [InlineData("0.55/-0.25/0.12/0.4/1.2", false)]
     [InlineData("0.55/0.25/0.12/x/1.2", false)]
     public void A_tried_rhythm_reads_five_beats_in_seconds(string text, bool reads) =>
-        Assert.Equal(reads, DaggerfallTriedStrike.TryParse(text, out _));
+        Assert.Equal(reads, DaggerfallStrikePace.TryParse(text, out _));
 
     [Fact]
     public void The_rhythms_wind_up_long_hold_a_tell_and_release_fast_the_larger_the_slower()

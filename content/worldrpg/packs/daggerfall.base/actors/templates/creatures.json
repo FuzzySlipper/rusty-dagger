@@ -375,6 +375,7 @@
     {
       "id": "orc",
       "extends": "humanoid-monster",
+      "strikeRhythm": "orc",
       "attributes": {
         "strength": 90,
         "intelligence": 40,
@@ -632,6 +633,7 @@
     {
       "id": "orc-sergeant",
       "extends": "orc",
+      "strikeRhythm": "person",
       "attributes": {
         "intelligence": 50
       },
@@ -1084,6 +1086,7 @@
     {
       "id": "orc-shaman",
       "extends": "orc",
+      "strikeRhythm": "person",
       "attributes": {
         "intelligence": 70
       },
@@ -1242,6 +1245,7 @@
     {
       "id": "orc-warlord",
       "extends": "orc",
+      "strikeRhythm": "person",
       "attributes": {
         "strength": 100,
         "intelligence": 70
