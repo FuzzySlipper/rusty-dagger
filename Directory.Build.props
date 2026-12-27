@@ -2,11 +2,11 @@
   <PropertyGroup>
     <!-- The one Engine SDK/runtime pair pin. `rusty install` installs it;
          only `rusty update` changes it. -->
-    <RustyEnginePackageVersion>0.1.0-dev.71dfdee69b52</RustyEnginePackageVersion>
+    <RustyEnginePackageVersion>0.1.0-dev.41f9afdaea77</RustyEnginePackageVersion>
     <!-- The Rusty Worlds release, which works with that one Engine version: the three lines move together, as the
          release's page gives them. RustyWorlds.props downloads it. -->
-    <WorldsVersion>0.1.71-dev</WorldsVersion>
-    <WorldsSha256>e11a126116f44ec7d6348db5c3868a17eca7eae28e295dd9fb46463192ba18ca</WorldsSha256>
+    <WorldsVersion>0.1.72-dev</WorldsVersion>
+    <WorldsSha256>698df748180a44ad8ae17b4a6d25b3eaddf7712385842a4a30da7fba5f7ab6bb</WorldsSha256>
     <!-- The product `rusty dev` and `rusty build` run when no project is named. -->
     <RustyEngineProject>src/WorldRpg.Host/WorldRpg.Host.csproj</RustyEngineProject>
     <!-- Every restore, plain dotnet included, takes exactly the pinned SDK from
