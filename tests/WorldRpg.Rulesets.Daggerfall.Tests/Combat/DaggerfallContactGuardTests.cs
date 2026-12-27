@@ -243,9 +243,15 @@ public sealed class DaggerfallContactGuardTests
 
         fixture.Delivery.AdvanceFlight(5, 9, Step, positions, buffer);
 
-        DaggerfallRangedFlightView aside = Assert.Single(fixture.Delivery.ReadFlights(5, 9));
-        Assert.True(aside.Direction.Y > 0f && aside.Direction.X > 0f, "it flies up and away from the player, who looks along +X");
-        for (int step = 0; step < 60; step++) fixture.Delivery.AdvanceFlight(5, 10 + (ulong)step, Step, positions, buffer);
+        // The player looks along +X, so +Z is to the right: it goes ahead, up and to the right, slowly enough to be seen, and tumbles.
+        DaggerfallRangedFlightView struck = Assert.Single(fixture.Delivery.ReadFlights(5, 9));
+        for (int step = 0; step < 15; step++) fixture.Delivery.AdvanceFlight(5, 10 + (ulong)step, Step, positions, buffer);
+        DaggerfallRangedFlightView aside = Assert.Single(fixture.Delivery.ReadFlights(5, 24));
+        Vector3 went = aside.Position.ToVector() - struck.Position.ToVector();
+        Assert.True(went.X > .5f && went.Y > .3f && went.Z > .3f && went.X > went.Z, $"{went}");
+        Assert.InRange(went.Length(), 1f, 3f);
+        Assert.True(Vector3.Dot(struck.Direction, aside.Direction) < 0f, "a quarter of a second on it points the other way");
+        for (int step = 0; step < 45; step++) fixture.Delivery.AdvanceFlight(5, 25 + (ulong)step, Step, positions, buffer);
         Assert.Empty(fixture.Delivery.ReadFlights(5, 70));
         List<IProductFact> facts = [];
         buffer.Deliver(facts.Add);

@@ -34,9 +34,10 @@ internal sealed class DaggerfallContactDelivery(IDaggerfallPhysicalHarmOperation
     private const long PlayerId = DaggerfallActorIdentity.PlayerEntityId;
     /// <summary>The critical-strike draw's salt.</summary>
     internal const int CriticalSalt = 70;
-    // How far ahead of the player's eye the weapon meets an arrow, and how far it flies on from there.
-    private const float TurnedAhead = .6f;
-    private const double TurnedFlies = 6d;
+    // An arrow struck out of the air, for the eye alone: how far ahead of the player's eye the weapon meets it, and how fast
+    // (metres a second), how long (seconds) and at what turning (radians a second) it goes on, slow enough to be seen going.
+    private const float TurnedAhead = .9f, TurnedSpeed = 8f, TurnedFalls = 9.8f, TurnedSpin = 14f;
+    private const double TurnedFlies = .7d;
     private readonly List<DeferredAttackImpact> _released = [];
     private readonly List<Shot> _shots = [];
 
@@ -103,14 +104,14 @@ internal sealed class DaggerfallContactDelivery(IDaggerfallPhysicalHarmOperation
         foreach (Shot shot in _shots.ToArray())
         {
             if (shot.Release.Request.Generation != generation) { _shots.Remove(shot); continue; }
-            if (shot.Turned)
+            if (shot.Turned is not null)
             {
-                Tumble(shot, Math.Min(step, shot.Remaining));
+                Tumble(shot, (float)elapsedSeconds);
                 if (shot.Remaining <= 0d) _shots.Remove(shot);
             }
             else if (Fly(shot, Math.Min(step, shot.Remaining), facts))
             {
-                if (!shot.Turned) _shots.Remove(shot);
+                if (shot.Turned is null) _shots.Remove(shot);
             }
             else if (shot.Remaining <= 0d)
             {
@@ -191,22 +192,24 @@ internal sealed class DaggerfallContactDelivery(IDaggerfallPhysicalHarmOperation
         }
     }
 
-    // An arrow the player's weapon struck out of the air flies on from the blade, up and off to the side, and meets no one.
+    // An arrow the player's weapon struck out of the air glances off ahead, up and to the side, tumbles and falls, and meets no one.
     private void TurnAside(Shot shot)
     {
         if (ops.StrikePose(PlayerId) is not DaggerfallStrikePose stands) return;
-        Vector3 right = Vector3.Normalize(Vector3.Cross(shot.Direction, Vector3.UnitY) is var across && across.LengthSquared() > 1e-6f ? across : Vector3.UnitX);
+        Vector3 right = Vector3.Cross(shot.Direction, Vector3.UnitY) is var across && across.LengthSquared() > 1e-6f ? -Vector3.Normalize(across) : Vector3.UnitX;
         shot.Position = stands.Eye - shot.Direction * TurnedAhead;
-        shot.Direction = Vector3.Normalize(right - shot.Direction * .5f + Vector3.UnitY * .6f);
-        (shot.Remaining, shot.Turned) = (TurnedFlies, true);
+        shot.Turned = Vector3.Normalize(right * .4f - shot.Direction * .8f + Vector3.UnitY * .5f) * TurnedSpeed;
+        shot.Remaining = TurnedFlies;
     }
 
-    private void Tumble(Shot shot, double distance)
+    private void Tumble(Shot shot, float seconds)
     {
-        Vector3 to = shot.Position + shot.Direction * (float)distance;
+        Vector3 flies = shot.Turned!.Value - Vector3.UnitY * (TurnedFalls * seconds), to = shot.Position + flies * seconds;
         SegmentContact met = ops.Contact.Segment(PlayerId, shot.Position, to, ops.ContactEnvironment(), static _ => true);
-        shot.Position = to;
-        shot.Remaining = met.Kind == ContactKind.World ? 0d : shot.Remaining - distance;
+        // It goes end over end along its way.
+        shot.Direction = Vector3.Normalize(Vector3.Transform(shot.Direction, Quaternion.CreateFromAxisAngle(Vector3.Normalize(Vector3.Cross(Vector3.UnitY, flies)), TurnedSpin * seconds)));
+        (shot.Position, shot.Turned) = (to, flies);
+        shot.Remaining = met.Kind == ContactKind.World ? 0d : shot.Remaining - seconds;
     }
 
     /// <summary>
@@ -356,8 +359,9 @@ internal sealed class DaggerfallContactDelivery(IDaggerfallPhysicalHarmOperation
         internal DeferredAttackImpact Release { get; } = release;
         internal Vector3 Position { get; set; } = position;
         internal Vector3 Direction { get; set; } = direction;
-        // Whether the player struck it out of the air.
-        internal bool Turned { get; set; }
+        /// <summary>How it goes on since the player struck it out of the air, in metres a second; null in its own flight.</summary>
+        internal Vector3? Turned { get; set; }
+        /// <summary>What is left of its flight, in metres, or in seconds once turned.</summary>
         internal double Remaining { get; set; } = remaining;
         internal ulong ReleaseStep { get; } = releaseStep;
     }
