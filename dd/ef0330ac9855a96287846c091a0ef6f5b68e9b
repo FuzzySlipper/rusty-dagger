@@ -1,0 +1,15 @@
+scripts/route.py main: FAILED (product): scripts/verify.sh failed
+rusty-dagger verify at ddef0330ac9855a96287846c091a0ef6f5b68e9b FAILED in 43.8 min
+verify on den-k8, 43.8 min, FAIL: /home/agent/dev/rusty-dagger/local/build/route/main-ddef0330ac98-20261226T230003/verify.log
+    lane: run 553b98228aa90d17c022f915de6702a7 of verify on den-k8 at ddef0330ac9855a96287846c091a0ef6f5b68e9b (0 s)
+    lane: tooling took 14 s, peak memory 44 MiB
+    skipped authoring/tools/paper-doll tests: local/art/reference/items is absent; run `dotnet run --project src/Daggerfall.Source.Tool -- export-items`
+    Passed!  - Failed:     0, Passed:    13, Skipped:     0, Total:    13, Duration: 551 ms - WorldRpg.Architecture.Tests.dll (net10.0)
+    Passed!  - Failed:     0, Passed:   549, Skipped:     0, Total:   549, Duration: 13 m 55 s - Daggerfall.Import.Tests.dll (net10.0)
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.NamiraSessionTests.Namira_restore_reflects_through_normal_corpse_creation_and_never_wears_the_ring(initial: 5) [4 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.NamiraSessionTests.Namira_restore_reflects_through_normal_corpse_creation_and_never_wears_the_ring(initial: 1500) [4 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.HeldCooldownSessionTests.An_enemys_next_blow_begins_as_its_last_motion_ends_not_as_its_cooldown_does [8 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.AzurasStarSessionTests.Real_allied_actor_kill_does_not_trigger_the_players_held_star [3 s]
+    Failed!  - Failed:     4, Passed:  5366, Skipped:     8, Total:  5378, Duration: 26 m 24 s - WorldRpg.Rulesets.Daggerfall.Tests.dll (net10.0)
+    lane: verify took 2547 s, peak memory 12612 MiB
+    lane: verify failed (exit 1)
