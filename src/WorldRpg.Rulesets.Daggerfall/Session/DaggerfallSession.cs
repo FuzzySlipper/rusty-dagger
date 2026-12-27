@@ -1399,6 +1399,7 @@ internal sealed partial class DaggerfallSession : IAutosavingGameSession, IModeA
 
     /// <summary>When the game saves itself, and the save it has taken until the Host writes it.</summary>
     private readonly DaggerfallAutosave _autosave;
+    internal DaggerfallAutosave Autosaves => _autosave;
     // The kind of place the last look found the player in, for the way in and out of a dungeon.
     private DaggerfallWorldProfileKind? _autosavePlace;
 

@@ -65,6 +65,9 @@ internal sealed class DaggerfallAutosave
     /// </summary>
     internal bool SavesOnQuitting => _isOn() && !_failed && _due.NotNow is null;
 
+    /// <summary>The bad moment that keeps the game from being saved now, or null in a good one.</summary>
+    internal string? NotNow => _due.NotNow;
+
     /// <summary>Play has gone on by this many seconds.</summary>
     internal void Passed(double seconds) => _due.Passed(seconds);
 

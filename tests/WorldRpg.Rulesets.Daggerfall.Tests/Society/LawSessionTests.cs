@@ -118,6 +118,29 @@ public sealed class LawSessionTests
         Assert.Null(prisoner.PendingModeRequest);
     }
 
+    [Fact]
+    public void The_game_does_not_save_itself_under_arrest_in_court_at_the_sentence_or_in_prison_and_does_once_after()
+    {
+        using var f = new Fixture(); var s = f.Session; f.Step(); f.Guard(); f.Charge(); s.MakeDue();
+        void Waits(string phase)
+        {
+            Assert.Equal(phase, s.Law.View!.Phase);
+            s.AssertWaits("under arrest, in court or in prison");
+            Assert.Null(s.TakeQuittingSave());
+        }
+        f.Step(); Waits("arrest");
+        f.Choose("yield"); Waits("court");
+        s.State.Crime.SetResponse(s.State.Crime.LegalResponses.Single() with { Penalty = new(40, 4, false) });
+        f.Choose("guilty"); Waits("sentence");
+        f.Choose("accept"); Waits("prison");
+        s.ChooseLegal(s.Law.View!.Revision, "continue");
+        Assert.Null(s.Law.View);
+        // Whoever else is about sees the player in this fixture, and going for them is a bad moment of its own.
+        foreach (ActorState actor in s.State.Actors.All.Where(actor => actor.DurableId != DaggerfallActorIdentity.PlayerEntityId).ToArray())
+            actor.Stats.GetTrack(TrackId.Parse("health")).SetCurrent(0);
+        s.AssertMadeOnce(f.Step);
+    }
+
     [Theory]
     [InlineData("etiquette")] [InlineData("streetwise")]
     public void Accepted_trial_records_one_skill_use_and_cannot_replay_after_reload(string skill)
