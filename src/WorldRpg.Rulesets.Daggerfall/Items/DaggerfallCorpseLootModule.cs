@@ -116,6 +116,9 @@ internal sealed class DaggerfallCorpseLootModule
         .Where(corpse => corpse is not null)
         .Cast<CorpseContainer>()
         .ToDictionary(corpse => corpse.ActorId);
+    /// <summary>Whether this actor's body holds its things.</summary>
+    internal bool HasCorpse(long actorId) => _actors.TryGet(actorId, out ActorState? actor) && actor.Actor.Has<CorpseLootComponent>();
+
     internal CorpseLootEvidence? LastEvidence { get; private set; }
     internal CorpseLootCommitEvidence? LastCommit { get; private set; }
 

@@ -41,6 +41,48 @@ internal static class DaggerfallStatsSaveBoundary
         return new(snapshot, [.. sources]);
     }
 
+    /// <summary>
+    /// Whether a capture made now would hold what <paramref name="saved"/> does. A save asks it of every person in reach, so
+    /// plain stats are compared where they are; only an actor with sources or shared stats is captured for it.
+    /// </summary>
+    internal static bool Unchanged(StatsComponent live, EntityId actor, DaggerfallStatsSave saved)
+    {
+        StatsComponentSnapshot snapshot = saved.Snapshot;
+        if (saved.Sources.Length > 0 || snapshot.StatAliases.Count > 0 || snapshot.TrackAliases.Count > 0) return Same(Capture(live, actor), saved);
+        if (live.Stats.Count != snapshot.Stats.Count || live.Tracks.Count != snapshot.Tracks.Count) return false;
+        foreach (StatCapture was in snapshot.Stats)
+        {
+            if (!live.TryGetStat(StatId.Parse(was.Id), out Stat? stat) || stat.Sources.Count > 0
+                || stat.BaseValue != was.BaseValue || stat.Minimum != was.Minimum || stat.Maximum != was.Maximum || stat.Quantum != was.Quantum
+                || stat.Rounding != was.Rounding || stat.IntegerRounding != was.IntegerRounding || !stat.Modifiers.SequenceEqual(was.Modifiers)) return false;
+        }
+        foreach (TrackCapture was in snapshot.Tracks)
+        {
+            if (!live.TryGetTrack(TrackId.Parse(was.Id), out Track? track) || !live.TryGetStat(StatId.Parse(was.MaximumId), out Stat? maximum)
+                || !ReferenceEquals(track.Maximum, maximum) || track.Value != was.Current || track.Minimum != was.Minimum
+                || track.MaximumChangePolicy != was.MaximumChangePolicy || track.Quantum != was.Quantum
+                || track.Rounding != was.Rounding || track.IntegerRounding != was.IntegerRounding) return false;
+        }
+        return true;
+    }
+
+    private static bool Same(DaggerfallStatsSave left, DaggerfallStatsSave right)
+    {
+        return Lists(left.Snapshot.Stats, right.Snapshot.Stats, static (one, other) => Lists(one.Modifiers, other.Modifiers, Equal) && one with { Modifiers = other.Modifiers } == other)
+            && Lists(left.Snapshot.Tracks, right.Snapshot.Tracks, Equal)
+            && Lists(left.Snapshot.StatAliases, right.Snapshot.StatAliases, Equal)
+            && Lists(left.Snapshot.TrackAliases, right.Snapshot.TrackAliases, Equal)
+            && Lists(left.Sources, right.Sources, static (one, other) => Lists(one.Contributions, other.Contributions, Equal) && one with { Contributions = other.Contributions } == other);
+
+        static bool Equal<T>(T one, T other) => EqualityComparer<T>.Default.Equals(one, other);
+        static bool Lists<T>(IReadOnlyList<T> one, IReadOnlyList<T> other, Func<T, T, bool> same)
+        {
+            if (one.Count != other.Count) return false;
+            for (int index = 0; index < one.Count; index++) if (!same(one[index], other[index])) return false;
+            return true;
+        }
+    }
+
     /// <summary>Ends detached effect-owned inputs when their canonical item source changes owner.</summary>
     internal static DaggerfallStatsSave WithoutEffects(DaggerfallStatsSave saved, IReadOnlySet<string> instances)
     {

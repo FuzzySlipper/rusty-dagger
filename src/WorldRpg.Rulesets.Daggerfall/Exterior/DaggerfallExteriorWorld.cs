@@ -59,6 +59,10 @@ internal sealed class DaggerfallSaveReading(DaggerfallActorLedger ledger)
 {
     internal DaggerfallActorLedger Ledger { get; } = ledger.Copy();
     internal HashSet<long> Detached { get; } = [];
+
+    /// <summary>The people someone's business refers to and the effects in force, the same for every place the save reads: gathered by the first.</summary>
+    internal HashSet<long>? ReferencedNpcs { get; set; }
+    internal DaggerfallActiveEffectSave[]? Effects { get; set; }
 }
 
 /// <summary>
