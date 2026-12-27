@@ -219,7 +219,8 @@ internal sealed record DaggerfallSplatHitBox(string Joint, Vector3 Centre, Quate
 /// holds that arm (<paramref name="HeldArm"/>, Left or Right) as painted while it rests and moves. One that rests in a
 /// clip other than its idle names it (<paramref name="Rest"/>: one of its own, or of the shared clips it is fitted to; none:
 /// its idle, else its walk, and a fitted one its role's fighting idle), as a fitted one moving in a clip other than its run
-/// or walk does (<paramref name="Move"/>): King Lysandus's spectre hovers and drifts (#11505). A revealing one
+/// or walk does (<paramref name="Move"/>): King Lysandus's spectre hovers and drifts (#11505). A fitted one that strikes in
+/// blows other than its role's names the two it takes turns with (<paramref name="Blows"/>, #12934). A revealing one
 /// states what the game's modesty setting covers (<paramref name="Modesty"/>, as asset-pipeline marked it in its GLB's
 /// asset.extras.modesty), or none.
 /// </summary>
@@ -227,7 +228,8 @@ internal sealed record DaggerfallSplatEnemy(string Name, string Role, IReadOnlyL
     IReadOnlyDictionary<string, DaggerfallArtFile> Bodies, IReadOnlyDictionary<string, DaggerfallSplatClipFit> Fits,
     IReadOnlyList<Color> Palette, SplatSkirt? Skirt = null, IReadOnlyDictionary<string, DaggerfallArtFile>? Clips = null, float Scale = 1F,
     IReadOnlyList<(int Archive, int Record)>? Scenery = null, IReadOnlyList<DaggerfallSplatHitBox>? HitBody = null, string? HeldArm = null,
-    IReadOnlyDictionary<string, DaggerfallStrikeMarks>? Strikes = null, string? Rest = null, SplatModesty? Modesty = null, string? Move = null)
+    IReadOnlyDictionary<string, DaggerfallStrikeMarks>? Strikes = null, string? Rest = null, SplatModesty? Modesty = null, string? Move = null,
+    IReadOnlyList<string>? Blows = null)
 {
     /// <summary>Whether it has a clip named <paramref name="clip"/> to play.</summary>
     internal bool Plays(string clip) => Clips?.ContainsKey(clip) ?? Fits.ContainsKey(clip);
@@ -241,7 +243,7 @@ internal sealed record DaggerfallSplatEnemies(IReadOnlyDictionary<string, Dagger
     IReadOnlyDictionary<string, DaggerfallSplatEnemy> Characters, IReadOnlyDictionary<string, DaggerfallStrikeMarks>? Strikes = null)
 {
     /// <summary>The clips an enemy strikes in melee by, each of which states its <see cref="DaggerfallStrikeMarks"/>.</summary>
-    internal static readonly string[] StrikeClips = ["attack-sword", "attack-sword-2", "attack-melee", "attack-melee-2"];
+    internal static readonly string[] StrikeClips = ["attack-sword", "attack-sword-2", "attack-melee", "attack-melee-2", "attack-overhead", "attack-side"];
 
     private readonly Dictionary<(int MobileId, string Gender), string> byMobileGender = Characters
         .SelectMany(pair => pair.Value.Bindings.Where(binding => !string.IsNullOrWhiteSpace(binding.Gender))
@@ -1288,7 +1290,8 @@ internal sealed class DaggerfallArtReplacements
                     character.Value.TryGetProperty("heldArm", out JsonElement arm) ? arm.GetString() : null,
                     own is null ? null : Strikes($"splat enemy {character.Name}'s", character.Value.GetProperty("clips")),
                     Stated("rest", character.Name, character.Value, own, fits), Modesty(character.Name, character.Value),
-                    own is null ? Stated("move", character.Name, character.Value, own, fits) : null);
+                    own is null ? Stated("move", character.Name, character.Value, own, fits) : null,
+                    own is null ? Blows(character.Name, character.Value, fits) : null);
             }, StringComparer.Ordinal);
             return new(clips, splats.GetProperty("joint").GetString()!, splats.GetProperty("producer").GetString()!,
                 splats.GetProperty("license").GetString()!, characters, strikes);
@@ -1315,6 +1318,15 @@ internal sealed class DaggerfallArtReplacements
                 string clip = stated.GetString()!;
                 return (own?.ContainsKey(clip) ?? (fits.ContainsKey(clip) && clips.ContainsKey(clip))) ? clip
                     : throw new InvalidOperationException($"Content pack '{packId}' states splat enemy {id}'s {key} clip {clip}, which is not one it plays.");
+            }
+
+            // The two marked strike clips a fitted figure takes turns with, in place of its role's.
+            string[]? Blows(string id, JsonElement character, Dictionary<string, DaggerfallSplatClipFit> fits)
+            {
+                if (!character.TryGetProperty("blows", out JsonElement stated)) return null;
+                string[] blows = [.. stated.EnumerateArray().Select(blow => blow.GetString()!)];
+                return blows.Length == 2 && blows.All(blow => fits.ContainsKey(blow) && strikes.ContainsKey(blow)) ? blows
+                    : throw new InvalidOperationException($"Content pack '{packId}' states splat enemy {id}'s blows [{string.Join(", ", blows)}], not two marked strike clips it is fitted to.");
             }
 
             // What the modesty setting covers, as asset-pipeline marked it: one to eight splat groups (1 to 255), each tinted

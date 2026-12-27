@@ -176346,6 +176346,24 @@
      "path": "splat-enemies/ghost-drift.glb",
      "byteLength": 139684,
      "sha256": "7d04d4b7459a76c7dd86a6634b098737d45e126549cc6cecafbd4a27a6c1e046"
+    },
+    "attack-overhead": {
+     "path": "splat-enemies/attack-overhead.glb",
+     "byteLength": 74900,
+     "sha256": "2bab92376f32cbab2b51cb6c8f1ca7cb870061ff969153bbe96ad977e047e38d",
+     "strike": {
+      "coil": 0.329,
+      "contact": 0.419
+     }
+    },
+    "attack-side": {
+     "path": "splat-enemies/attack-side.glb",
+     "byteLength": 74908,
+     "sha256": "85ee1a8f6dbf3312b99655b01835f3192587c90d3f31fa97f2d9cdc6b755fe20",
+     "strike": {
+      "coil": 0.319,
+      "contact": 0.452
+     }
     }
    },
    "characters": {
@@ -187923,6 +187941,14 @@
       "death": {
        "k": 0.8019,
        "A": -0.0211
+      },
+      "attack-overhead": {
+       "k": 0.8019,
+       "A": 0.1063
+      },
+      "attack-side": {
+       "k": 0.8019,
+       "A": 0.1063
       }
      },
      "palette": [
@@ -188302,6 +188328,10 @@
         0.0606
        ]
       }
+     ],
+     "blows": [
+      "attack-overhead",
+      "attack-side"
      ]
     },
     "creature-012": {

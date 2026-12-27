@@ -402,8 +402,10 @@ internal sealed class DaggerfallEnemySplatSwitch(
             float moveRate = enemy.Fits.TryGetValue(moveKey, out DaggerfallSplatClipFit? mfit) && mfit.Speed is > 0
                 ? Math.Clamp(chaseSpeed / (mfit.Speed.Value * enemy.Scale), .6F, 1.6F)
                 : 1F;
-            string attackClip = Clip(isCaster ? "attack-melee" : "attack-sword", Clip("attack-melee", idleClip));
-            string altAttackClip = Clip(isCaster ? "attack-melee-2" : "attack-sword-2", attackClip);
+            (string blow, string other) = enemy.Blows is { } blows ? (blows[0], blows[1])
+                : isCaster ? ("attack-melee", "attack-melee-2") : ("attack-sword", "attack-sword-2");
+            string attackClip = Clip(blow, Clip("attack-melee", idleClip));
+            string altAttackClip = Clip(other, attackClip);
             string castClip = Clip("attack-cast", attackClip);
             string bowClip = Clip("attack-bow", attackClip);
             string hurtClip = Clip("hurt", idleClip);

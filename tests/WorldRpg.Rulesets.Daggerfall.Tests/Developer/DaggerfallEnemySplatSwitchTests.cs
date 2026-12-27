@@ -18,7 +18,8 @@ namespace WorldRpg.Rulesets.Daggerfall.Tests;
 public sealed class DaggerfallEnemySplatSwitchTests
 {
     /// <summary>An activity of <paramref name="kind"/>, begun as the <paramref name="sequence"/>th.</summary>
-    private static ActorActivity Doing(ActorActivityKind kind, uint sequence) => new(kind, sequence, 1, 0, ActorActivity.IsOneShot(kind) ? 60UL : 0UL, 0);
+    private static ActorActivity Doing(ActorActivityKind kind, uint sequence) => new(kind, sequence, 1, 0, ActorActivity.IsOneShot(kind) ? 60UL : 0UL, 0)
+        { Blow = kind == ActorActivityKind.Strike ? sequence : 0 };
 
     [Fact]
     public void Every_human_enemy_mobile_id_maps_to_a_shipped_splat_with_its_drawn_bodies_and_combat_clips()
@@ -167,6 +168,26 @@ public sealed class DaggerfallEnemySplatSwitchTests
 
         // Defeated, it has no death clip of its own, so it draws its classic corpse.
         Assert.Null(sw.Show(500, 50, 0, null, null, Doing(ActorActivityKind.Dead, 1), true, null, null));
+    }
+
+    /// <summary>Den #12934: the orc strikes in the two blows its content names, one after the other, and rests in its section's idle between them.</summary>
+    [Fact]
+    public void The_orc_takes_turns_between_the_two_blows_named_for_it()
+    {
+        DaggerfallSplatEnemies enemies = Art().SplatEnemies!;
+        Assert.Equal(["attack-overhead", "attack-side"], enemies.Characters["creature-007"].Blows!);
+        AnimationRecorder animation = AnimationRecorder.Create();
+        animation.Clips = Clips(enemies);
+        using DaggerfallEnemySplatSwitch sw = Switch(enemies, animation);
+        List<string> played = [];
+        foreach (ActorActivity doing in new[] { Doing(ActorActivityKind.Idle, 0), Doing(ActorActivityKind.Strike, 1), Doing(ActorActivityKind.Idle, 0), Doing(ActorActivityKind.Strike, 2) })
+        {
+            Assert.NotNull(sw.Show(500, 50, 7, null, null, doing, false, null, null));
+            sw.Publishing();
+            sw.Settle();
+            played.Add(animation.Playbacks[^1].Clip);
+        }
+        Assert.Equal(["combat-idle", "attack-side", "combat-idle", "attack-overhead"], played);
     }
 
     /// <summary>
