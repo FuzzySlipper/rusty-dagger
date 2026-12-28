@@ -213,7 +213,10 @@ public sealed class IndoorNavigationEngineTests(ITestOutputHelper output)
         });
     }
 
-    /// <summary>Held at spots half a centimetre apart past the edge of the doorway, a rat strikes from none its blow meets the wall from (#12778).</summary>
+    /// <summary>
+    /// Set down at spots half a centimetre apart past the edge of the doorway, a rat strikes from about each of them and none of
+    /// its blows meets the wall (#12778). Beside a doorway it may first go a few centimetres to where a second finds room.
+    /// </summary>
     [Fact]
     public void A_rat_at_the_edge_of_the_doorway_begins_no_blow_that_meets_the_wall()
     {
@@ -223,26 +226,27 @@ public sealed class IndoorNavigationEngineTests(ITestOutputHelper output)
             Open(host, run);
             ActorState rat = host.Call(_ => Beside(session, new(26.017F, 12.8F, -8.8F)));
             Vector3 player = session.State.PlayerControl.Position!.Value.ToVector();
-            List<string> met = [];
-            int from = 0, held = 0;
+            List<string> met = [], held = [];
             for (int spot = 0; spot < 14; spot++)
             {
-                float z = -8.89F - (.005F * spot);
-                Vector3 at = new(26.017F, 12.8F, z);
+                Vector3 at = new(26.017F, 12.8F, -8.89F - (.005F * spot));
                 HashSet<ulong> before = [.. Blows(session).Select(blow => blow.Step)];
-                for (int step = 0; step < 140; step++)
+                host.Call(_ => rat.ApplyPose(new ActorPose(WorldPoint.From(at), ActorHeading.Yaw(player - at))));
+                string[] became = [];
+                for (int step = 0; step < 240 && became.Length == 0; step++)
+                {
                     host.Call(_ =>
                     {
                         HoldOthers(session, rat.DurableId);
-                        rat.ApplyPose(new ActorPose(WorldPoint.From(at), ActorHeading.Yaw(player - at)));
                         run.Step();
                     });
-                string[] became = [.. Blows(session).Where(blow => !before.Contains(blow.Step)).Select(blow => blow.Became)];
-                output.WriteLine($"{z:0.000}: {(became.Length == 0 ? "no blow" : string.Join(", ", became))}");
-                if (became.Length == 0) held++; else from++;
-                if (became.Contains("whiffed")) met.Add($"{z:0.000}");
+                    became = [.. Blows(session).Where(blow => !before.Contains(blow.Step)).Select(blow => blow.Became)];
+                }
+                output.WriteLine($"{at.Z:0.000}: {(became.Length == 0 ? "no blow" : string.Join(", ", became))} from {rat.Position}");
+                if (became.Length == 0) held.Add($"{at.Z:0.000}");
+                if (became.Contains("whiffed")) met.Add($"{at.Z:0.000}");
             }
-            Assert.True(held > 0 && from > 0, $"It struck from {from} spots and held its blow at {held}: this proves nothing.");
+            Assert.True(held.Count == 0, $"It never struck from {string.Join(", ", held)}.");
             Assert.True(met.Count == 0, $"Its blow met the wall from {string.Join(", ", met)}.");
         });
     }

@@ -254,8 +254,8 @@ internal sealed class DaggerfallEnemyBehaviorModule
     /// </summary>
     internal const float StandSeconds = .25f;
 
-    /// <summary>The slowest that counts as walking, in metres a second; a body that shifts by less stands.</summary>
-    internal const float StandSpeed = .2f;
+    /// <inheritdoc cref="ActorSteps.LeastWalk"/>
+    internal const float StandSpeed = ActorSteps.LeastWalk;
 
     private const float AllyFollowStartDistance = 3.0f;
     private const float AllyFollowStopDistance = 2.0f;

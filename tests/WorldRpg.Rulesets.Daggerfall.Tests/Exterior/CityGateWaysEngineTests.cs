@@ -6,6 +6,7 @@ using WorldRpg.Kit;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Ai;
 using WorldRpg.Kit.Controls;
+using WorldRpg.Kit.Presentation;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Modules.Behavior;
 using WorldRpg.Rulesets.Daggerfall.World;
@@ -129,6 +130,31 @@ public sealed class CityGateWaysEngineTests(ITestOutputHelper output)
         Assert.True(people.Count(person => Vector3.Distance(town.Where(person), stood[person]) > .5F) > people.Length / 2, "They only stood there.");
     }
 
+    /// <summary>Someone who stands about steps aside for the player, and is drawn walking for as long as that lasts. They don't slide.</summary>
+    [Fact]
+    public void Someone_who_steps_aside_for_the_player_walks_there()
+    {
+        using Town town = new(output);
+        DaggerfallCityGateDefinition west = town.Gates.MinBy(gate => gate.Pose.Translation.X)!;
+        town.StandAt(west, outward: -90F);
+        long person = town.GatherTownspeople(west, outward: -30F).First(one => town.Walks(one) is { Strolls: false, Walks: false });
+        Vector3 stood = town.Where(person);
+        town.PlayerTo(stood + new Vector3(.3F, 0F, 0F));
+        int walked = 0;
+        for (int step = 0; step < 240 && !town.Walks(person).Strolls; step++)
+        {
+            Vector3 before = town.Where(person);
+            town.Run(1);
+            float speed = Vector3.Distance(town.Where(person), before) * 60F;
+            (bool strolls, bool walks) = town.Walks(person);
+            if (strolls) break;
+            Assert.Equal(speed > ActorSteps.LeastWalk, walks);
+            if (walks) walked++;
+        }
+        Assert.True(walked > 10 && Vector3.Distance(town.Where(person), stood) > .3F, $"They walked aside for {walked} steps.");
+        Assert.False(town.Walks(person).Walks);
+    }
+
     /// <summary>Charing at noon.</summary>
     private sealed class Town : IDisposable
     {
@@ -194,6 +220,16 @@ public sealed class CityGateWaysEngineTests(ITestOutputHelper output)
             Run(150);
             return _host.Call(_ => Session.State.PlayerControl.Position!.Value.Y - At(gate, 0F).Y);
         }
+
+        /// <summary>Whether someone is on a stroll, and whether they rest as one who moves.</summary>
+        internal (bool Strolls, bool Walks) Walks(long person) => _host.Call(_ =>
+        {
+            ActorState actor = Session.State.Actors.Get(person);
+            return (IWalkerCrowd.Walks(actor.Wander.State), actor.Activity.At(0, 0).Kind == ActorActivityKind.Move);
+        });
+
+        /// <summary>Puts the player somewhere at once.</summary>
+        internal void PlayerTo(Vector3 feet) => Do(() => Session.State.PlayerControl.MoveTo(feet + new Vector3(0F, .6F, 0F)));
 
         internal void Provoke(long actor) => Do(() =>
         {

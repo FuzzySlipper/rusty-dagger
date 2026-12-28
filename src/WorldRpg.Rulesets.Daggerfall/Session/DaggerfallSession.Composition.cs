@@ -518,6 +518,7 @@ internal sealed partial class DaggerfallSession
                 // One nothing joins to its goal asks again after 8 steps, then 16, up to about a second.
                 Backoff = new(First: 8, Most: 64),
             }), crowd, motor, Grids, WildNavigation.WalkerOffEveryGrid, footing);
+            Steps.StepsAside += (actor, goes, step) => actor.Activity.Rest(goes ? ActorActivityKind.Move : ActorActivityKind.Idle, _latestUpdateGeneration ?? 1UL, step);
             Traps = new DaggerfallTraps(_tuning.Hazards, actors, _reactions, () => assembled.PlayerControl.Position,
                 () => _sites.Projection.Inputs.DungeonActions, point => _sites.Interiors.ActionTriggers.ContactActionsAt(point),
                 () => actors.Player.Progression.Level, _combatResolution, _random, damage => AppendDamage(damage, DaggerfallDamageCause.Hazard, 0));

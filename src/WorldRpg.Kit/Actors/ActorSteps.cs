@@ -26,11 +26,20 @@ public sealed class ActorSteps(Wayfinder ways, ActorCrowd crowd, ActorMotor moto
     private const float Moved = .01f;
     private const ulong AskedAgain = 64;
 
-    private readonly HashSet<ulong> _asked = [];
+    /// <summary>The slowest that counts as walking, in metres a second; a body that shifts by less stands.</summary>
+    public const float LeastWalk = .2f;
+
+    private readonly HashSet<ulong> _asked = [], _aside = [];
     private readonly Dictionary<ulong, (Vector3 Feet, bool Held, ulong Step)> _rests = [];
 
     /// <summary>Tells of an actor that has left the world, so that nothing is kept of it.</summary>
     public event Action<ulong>? Gone;
+
+    /// <summary>
+    /// Tells of an actor that goes nowhere of its own and starts to step aside for somebody or back again (true), and once it
+    /// stands or goes its own way (false), so that it is drawn walking meanwhile; with the step it happens in.
+    /// </summary>
+    public event Action<ActorState, bool, ulong>? StepsAside;
 
     /// <summary>What finds each step on foot.</summary>
     public Wayfinder Ways => ways;
@@ -49,6 +58,7 @@ public sealed class ActorSteps(Wayfinder ways, ActorCrowd crowd, ActorMotor moto
         Gather(simulationStep);
         Walker walker = crowd.Of(actor);
         _asked.Add(walker.Id);
+        Aside(actor, walker.Id, false, simulationStep);
         return walker;
     }
 
@@ -59,6 +69,7 @@ public sealed class ActorSteps(Wayfinder ways, ActorCrowd crowd, ActorMotor moto
         {
             ways.Forget(gone[i]);
             _rests.Remove(gone[i]);
+            _aside.Remove(gone[i]);
             Gone?.Invoke(gone[i]);
         }
     }
@@ -79,12 +90,25 @@ public sealed class ActorSteps(Wayfinder ways, ActorCrowd crowd, ActorMotor moto
         for (int i = 0; i < crowd.Count; i++)
         {
             Walker walker = crowd[i];
-            if (walker.Down || _asked.Contains(walker.Id) || !makesWay(crowd.At(i)) || !OnGrid(walker, simulationStep)) continue;
-            WalkStep rest = ways.Rest(walker, walker.Feet, seconds);
-            if (rest.Kind != WalkKind.Stay) crowd.At(i).ApplyPose(new ActorPose(WorldPoint.From(rest.Feet), walker.Yaw));
+            if (walker.Down) _aside.Remove(walker.Id);
+            if (walker.Down || _asked.Contains(walker.Id)) continue;
+            ActorState actor = crowd.At(i);
+            bool goes = false;
+            if (makesWay(actor) && OnGrid(walker, simulationStep) && ways.Rest(walker, walker.Feet, seconds) is { Kind: not WalkKind.Stay } rest)
+            {
+                WorldPoint before = actor.Position;
+                actor.ApplyPose(new ActorPose(WorldPoint.From(rest.Feet), walker.Yaw));
+                goes = actor.Position.HorizontalDistanceTo(before) > LeastWalk * seconds;
+            }
+            Aside(actor, walker.Id, goes, simulationStep);
         }
         _asked.Clear();
         together.Step(seconds);
+    }
+
+    private void Aside(ActorState actor, ulong id, bool goes, ulong step)
+    {
+        if (goes ? _aside.Add(id) : _aside.Remove(id)) StepsAside?.Invoke(actor, goes, step);
     }
 
     private bool OnGrid(in Walker walker, ulong step)

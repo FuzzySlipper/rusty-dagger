@@ -28,6 +28,12 @@ public sealed class WalkingTogetherTests
         {
             ActorState guard = Actor(actors, 42, Vector3.Zero), comer = Actor(actors, 43, new(-4f, 0f, 0f));
             float heading = guard.HeadingYawRadians, most = 0f;
+            List<bool> told = [];
+            steps.StepsAside += (actor, goes, _) =>
+            {
+                Assert.Equal(guard, actor);
+                told.Add(goes);
+            };
             for (ulong step = 1; step < 1200; step++)
             {
                 if (comer.Position.X < 3.9) steps.Step(comer, new ActorNavigationRequest(new WorldPoint(4f, 0f, 0f), 2f * Seconds, 4096, ActorNavigationMode.Ground, Seconds), step);
@@ -38,6 +44,10 @@ public sealed class WalkingTogetherTests
             Assert.Equal(heading, guard.HeadingYawRadians);
             if (makesWay) Assert.InRange(guard.Position.ToVector().Length(), 0f, .5f);   // Back on his post, or within a step of it.
             else Assert.Equal(0f, most);
+            // Drawn walking while he steps aside and back, and standing in the end.
+            Assert.Equal(makesWay, told.Count > 0);
+            Assert.All(told.Index(), one => Assert.Equal(one.Index % 2 == 0, one.Item));
+            Assert.True(told.Count % 2 == 0);
         });
     }
 
