@@ -49,15 +49,15 @@ public sealed class ActorMotor(ISpatialService spatial, SpatialSession session, 
         Vector3 delta = (to ?? goal) - before.Position.ToVector();
         float distance = delta.Length();
         if (!float.IsFinite(distance))
-            return new ActorStep(NavigationPathOutcome.NonFinitePosition, goal, before.Position.ToVector(), null);
+            return new ActorStep(NavigationPathOutcome.NonFinitePosition, goal, before.Position.ToVector(), null, Straight: true);
         if (distance <= .0001f)
-            return new ActorStep(NavigationPathOutcome.Reached, goal, before.Position.ToVector(), null);
+            return new ActorStep(NavigationPathOutcome.Reached, goal, before.Position.ToVector(), null, Straight: true);
 
         CharacterWaterVolume? water = request.Mode == ActorNavigationMode.Swimming
             ? WaterAt(environment, before.Position.ToVector())
             : null;
         if (request.Mode == ActorNavigationMode.Swimming && water is null)
-            return new ActorStep(NavigationPathOutcome.ProjectionUnavailable, goal, before.Position.ToVector(), null);
+            return new ActorStep(NavigationPathOutcome.ProjectionUnavailable, goal, before.Position.ToVector(), null, Straight: true);
 
         float stepDistance = MathF.Min(distance, request.MaximumStepUnits);
         Vector3 direction = delta / distance;
@@ -117,7 +117,7 @@ public sealed class ActorMotor(ISpatialService spatial, SpatialSession session, 
         catch (EngineCallException failure) when (CharacterPenetration.IsUnresolved(failure))
         {
             StandClear(actor, motion, environment, failure);
-            return new ActorStep(NavigationPathOutcome.StartBlocked, goal, actor.Pose.Position.ToVector(), null);
+            return new ActorStep(NavigationPathOutcome.StartBlocked, goal, actor.Pose.Position.ToVector(), null, Straight: true);
         }
 
         _heldInCollision.Remove(actor.Actor.Entity);
@@ -130,13 +130,13 @@ public sealed class ActorMotor(ISpatialService spatial, SpatialSession session, 
         {
             float acceptedHeading = planarDistance > .0001f ? heading : before.HeadingYawRadians;
             actor.ApplyPose(new ActorPose(WorldPoint.From(position), acceptedHeading));
-            return new ActorStep(NavigationPathOutcome.Reached, goal, position, null);
+            return new ActorStep(NavigationPathOutcome.Reached, goal, position, null, Straight: true);
         }
 
         NavigationPathOutcome outcome = accepted.BlockFlags != CharacterBlockFlags.None
             ? NavigationPathOutcome.StartBlocked
             : NavigationPathOutcome.NoPath;
-        return new ActorStep(outcome, goal, position, null);
+        return new ActorStep(outcome, goal, position, null, Straight: true);
     }
 
     /// <summary>

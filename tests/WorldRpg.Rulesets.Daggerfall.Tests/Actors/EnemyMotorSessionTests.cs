@@ -26,11 +26,24 @@ public sealed class EnemyMotorSessionTests
         session.State.WeaponDrawn = true;
         actor.Actor.Get<DaggerfallEnemyPerceptionMemory>().SetForcedHostile(true);
         fixture.Perception.Receipt = Receipt(new PerceptionPair((ulong)HoldActor(40), 1, 2, 1, PerceptionPairKind.Visible, 1));
-        session.Update(new ProductUpdate(OuterUpdate(1), []));
-        Assert.Equal(strafe ? EnemyBehaviorState.Strafe : EnemyBehaviorState.Retreat, session.EnemyBehavior.LastEvidence[HoldActor(40)].State);
-        WorldPoint now = actor.Position;
-        if (strafe) Assert.NotEqual(0, now.X);
-        else Assert.True(now.Z < -2, $"It stands at {now}.");
+        // A walker sets off on the update after the one it first asks in. A second later it has backed off at the enemies' own
+        // pace, or gone a good way round the player without coming nearer or going off.
+        for (ulong step = 1; step <= 60; step++)
+        {
+            session.Update(new ProductUpdate(OuterUpdate(step), []));
+            Assert.Equal(strafe ? EnemyBehaviorState.Strafe : EnemyBehaviorState.Retreat, session.EnemyBehavior.LastEvidence[HoldActor(40)].State);
+        }
+        Vector3 now = actor.Position.ToVector();
+        if (strafe)
+        {
+            Assert.InRange(MathF.Abs(now.X), .6f, .8f);
+            Assert.InRange(now.Length(), 1.95f, 2.05f);
+        }
+        else
+        {
+            Assert.InRange(now.Z, -3.6f, -3.4f);
+            Assert.InRange(MathF.Abs(now.X), 0f, .01f);
+        }
     }
 
     [Fact]

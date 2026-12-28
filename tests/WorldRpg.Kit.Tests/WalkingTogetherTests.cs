@@ -68,6 +68,23 @@ public sealed class WalkingTogetherTests
         });
     }
 
+    /// <summary>Its step names no grid either, but one that only stands went nowhere straight, as one off every grid does.</summary>
+    [Fact]
+    public void One_that_rests_did_not_go_straight()
+    {
+        Run((steps, actors) =>
+        {
+            ActorState rests = Actor(actors, 42, Vector3.Zero);
+            ActorNavigationRequest wanted = new(new WorldPoint(4f, 0f, 0f), 2f * Seconds, 4096, ActorNavigationMode.Ground, Seconds);
+            for (ulong step = 1; step < 5; step++)
+            {
+                ActorStep rested = steps.Take(rests, wanted, steps.Ways.Rest(steps.About(rests, step), rests.Position.ToVector(), Seconds));
+                steps.WalkOn(step, Seconds, _ => false);
+                Assert.Equal((null, false), (rested.Grid, rested.Straight));
+            }
+        });
+    }
+
     /// <summary>In a crowd one sets off a step after it first asks, which is no way that has ended.</summary>
     [Fact]
     public void A_stroller_sets_off_and_arrives()

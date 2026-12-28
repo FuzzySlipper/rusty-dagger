@@ -967,6 +967,7 @@ internal sealed record EnemyBehaviorEvidence(long ActorId, EnemyBehaviorState St
     /// <summary>What <see cref="Route"/> says of one that goes by no grid.</summary>
     internal const string StraightLine = "straight-line";
 
-    /// <summary>How its step went: <c>grid:N</c> by navigation grid N, <c>straight-line</c> by none, or null with no step.</summary>
-    internal string? Route => Navigation is not { } step ? null : step.Grid is ulong grid ? $"grid:{grid}" : StraightLine;
+    /// <summary>How its step went: <c>grid:N</c> by navigation grid N, <c>straight-line</c> by none, or null with no step or one that
+    /// needs no way: it stands, or goes the last bit to its place.</summary>
+    internal string? Route => Navigation is not { } step ? null : step.Grid is ulong grid ? $"grid:{grid}" : step.Straight ? StraightLine : null;
 }

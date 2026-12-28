@@ -28,7 +28,10 @@ public sealed class OffGridWalkingTests
         Run((steps, actor) =>
         {
             for (int step = 0; step < 30; step++)
-                Assert.Equal(NavigationPathOutcome.Reached, steps.Step(actor, new ActorNavigationRequest(new WorldPoint(0, 0, -10), .1f, 64), (ulong)step).Outcome);
+            {
+                ActorStep went = steps.Step(actor, new ActorNavigationRequest(new WorldPoint(0, 0, -10), .1f, 64), (ulong)step);
+                Assert.Equal((NavigationPathOutcome.Reached, null, true), (went.Outcome, went.Grid, went.Straight));
+            }
             Vector3 feet = actor.Position.ToVector();
             Assert.True(feet.Z < -.5f, $"The walker stayed at {feet}.");
             Assert.InRange(feet.Y, -.05f, .05f);
