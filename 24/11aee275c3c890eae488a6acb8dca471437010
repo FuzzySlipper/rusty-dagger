@@ -1,0 +1,14 @@
+scripts/route.py main: FAILED (product): scripts/verify.sh failed
+rusty-dagger verify at 2411aee275c3c890eae488a6acb8dca471437010 FAILED in 37.1 min
+verify on den-nimo, 37.1 min, FAIL: /home/agent/dev/rusty-dagger/local/build/route/main-2411aee275c3-20261228T150005/verify.log
+    lane: run d8d3184979f35ac7edcb004d4e4f9b85 of verify on den-nimo at 2411aee275c3c890eae488a6acb8dca471437010 (0 s)
+    lane: tooling took 13 s, peak memory 44 MiB
+    skipped authoring/tools/paper-doll tests: local/art/reference/items is absent; run `dotnet run --project src/Daggerfall.Source.Tool -- export-items`
+    Passed!  - Failed:     0, Passed:    13, Skipped:     0, Total:    13, Duration: 328 ms - WorldRpg.Architecture.Tests.dll (net10.0)
+    Passed!  - Failed:     0, Passed:   549, Skipped:     0, Total:   549, Duration: 12 m 5 s - Daggerfall.Import.Tests.dll (net10.0)
+    Passed!  - Failed:     0, Passed:  5412, Skipped:     8, Total:  5420, Duration: 20 m 41 s - WorldRpg.Rulesets.Daggerfall.Tests.dll (net10.0)
+    Passed!  - Failed:     0, Passed:   384, Skipped:     0, Total:   384, Duration: 4 s - WorldRpg.Kit.Tests.dll (net10.0)
+    Passed!  - Failed:     0, Passed:    69, Skipped:     0, Total:    69, Duration: 71 ms - WorldRpg.Host.Tests.dll (net10.0)
+    Passed!  - Failed:     0, Passed:   171, Skipped:     0, Total:   171, Duration: 53 s - WorldRpg.Politics.Tests.dll (net10.0)
+    lane: verify took 2116 s, peak memory 16708 MiB
+    lane: verify failed (exit 1)
