@@ -43,7 +43,7 @@ public sealed class ExteriorOriginSessionTests(Xunit.Abstractions.ITestOutputHel
             recorded.Inner = engine.Spatial;
             List<string> releases = [];
             EngineContextFake context = EngineContextFake.Create(engine.Content, spatial, new AppearanceFake(releases),
-                worldOrigin: engine.WorldOrigin);
+                worldOrigin: engine.WorldOrigin, crowd: engine.Crowd);
             session = DaggerfallSession.StartNew(context.Context, new(definitions, exterior, DaggerfallTuning.Defaults) { StartPose = start });
         });
         try
@@ -579,7 +579,7 @@ public sealed class ExteriorOriginSessionTests(Xunit.Abstractions.ITestOutputHel
         {
             List<string> releases = [];
             EngineContextFake context = EngineContextFake.Create(engine.Content, engine.Spatial, new AppearanceFake(releases),
-                worldOrigin: engine.WorldOrigin);
+                worldOrigin: engine.WorldOrigin, crowd: engine.Crowd);
             session = DaggerfallSession.StartNew(context.Context, new(definitions, exterior, DaggerfallTuning.Defaults));
         });
         try

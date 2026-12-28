@@ -35,7 +35,7 @@ public sealed class TransitionDoorSightTests
         host.Call(engine =>
         {
             EngineContextFake context = EngineContextFake.Create(engine.Content, engine.Spatial, new AppearanceFake([]), engine.Perception,
-                worldOrigin: engine.WorldOrigin);
+                worldOrigin: engine.WorldOrigin, crowd: engine.Crowd);
             using DaggerfallSession session = DaggerfallSession.StartNew(context.Context, new(TestPayload.Definitions, hold, DaggerfallTuning.Defaults));
             (DaggerfallSitePortal exit, DurableIdentityReference _, EntityId entity) = Assert.Single(session.Sites.Projection.Portals.All);
             Vector3 normal = Assert.NotNull(exit.Normal);

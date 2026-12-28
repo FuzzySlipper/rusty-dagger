@@ -79,6 +79,7 @@ public sealed class DaggerfallPopulationSessionTests
         for (ulong step = 1; step <= 300; step++)
         {
             session.Steps.Step(walker, new(WorldPoint.From(goal), 1.3F / 60F, 4096), step);
+            session.Steps.WalkOn(step, 1F / 60F, _ => false);
             nearest = MathF.Min(nearest, Vector3.Distance(walker.Position.ToVector(), stands));
         }
         if (gone) Assert.InRange(nearest, 0F, .1F);

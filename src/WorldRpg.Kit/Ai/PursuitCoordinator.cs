@@ -274,7 +274,11 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
         _steps = steps ?? throw new ArgumentNullException(nameof(steps));
         _attacks = attacks ?? throw new ArgumentNullException(nameof(attacks));
         _pursuit = new Worlds.Pursuit(steps.Ways, turns);
+        steps.Gone += _pursuit.Forget;
     }
+
+    /// <summary>The world's origin has moved, and everyone with it. What each pursuer remembers is moved with its <see cref="PursuitMemoryComponent"/>.</summary>
+    public void MoveOrigin(Vector3 by) => _pursuit.MoveOrigin(by);
 
     /// <summary>
     /// Runs one policy-selected pursuit update. Visibility, path admission, and pose movement remain

@@ -22,7 +22,8 @@ public enum WanderState
 /// way it walks at <paramref name="TurnRadiansPerSecond"/> at most (infinite: at once) and walks as fast as it faces that
 /// way: slower into a sharp turn, turning on the spot where the way lies behind it. It sets off and comes to a stop over
 /// <paramref name="EaseSeconds"/> (0: at full speed straight away). One strolling on its own turns back from ground
-/// <paramref name="TurnsBackFrom"/> names, unless it stands on such ground already; a route set for it leads anywhere.
+/// <paramref name="TurnsBackFrom"/> names; one that stands on it, as others can jostle it there, strolls off it where a
+/// waypoint lies beside it, and else anywhere. A route set for it leads anywhere.
 /// </remarks>
 public readonly record struct WanderPolicy(
     float MovementSpeedUnitsPerSecond,
@@ -250,6 +251,12 @@ public sealed class ActorWanderCoordinator
             BeginWaypoint(actor, memory, NextWaypoint(actor, memory, simulationStep, policy));
         }
 
+        else if (memory.Route is null && policy.TurnsBackFrom is { } names && names(actor.Position) && names(memory.Target.Value)
+            && NextWaypoint(actor, memory, simulationStep, policy) is var off && !names(off))
+        {
+            BeginWaypoint(actor, memory, off);
+        }
+
         WorldPoint target = memory.Target!.Value;
         ActorPose before = actor.Pose;
         float course = memory.Course ?? before.HeadingYawRadians;
@@ -346,8 +353,13 @@ public sealed class ActorWanderCoordinator
         // The direction is deterministic per actor and waypoint. The sequence is only target
         // selection; collision, projection and any usable movement remain Engine-owned.
         ulong seed = checked((ulong)actor.DurableId) + memory.WaypointIndex + simulationStep / 60UL;
-        Vector3 offset = Directions[(int)(seed % (ulong)Directions.Length)] * policy.WaypointDistance;
-        Vector3 origin = actor.Position.ToVector();
-        return WorldPoint.From(origin + offset);
+        WorldPoint first = Toward(0);
+        if (policy.TurnsBackFrom is not { } turnsBack || !turnsBack(actor.Position)) return first;
+        for (int other = 0; other < Directions.Length; other++)
+            if (Toward(other) is var off && !turnsBack(off)) return off;
+        return first;
+
+        WorldPoint Toward(int other) => WorldPoint.From(actor.Position.ToVector()
+            + Directions[(int)((seed + (ulong)other) % (ulong)Directions.Length)] * policy.WaypointDistance);
     }
 }

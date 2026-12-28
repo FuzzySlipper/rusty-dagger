@@ -159,7 +159,10 @@ public sealed class IndoorNavigationEngineTests(ITestOutputHelper output)
                 foreach (long rat in pack)
                 {
                     ActorState actor = session.State.Actors.Get(rat);
-                    bool moved = actor.Position != before[rat];
+                    // Slower than this one stands, as the drawing has it: in a press they creep and are shoved.
+                    const float limit = DaggerfallEnemyBehaviorModule.StandSpeed / 60F;
+                    float went = actor.Position.HorizontalDistanceTo(before[rat]);
+                    bool moved = went > limit * .98F;
                     before[rat] = actor.Position;
                     if (session.EnemyBehavior.LastEvidence[rat] is not { Navigation: not null, State: var state }
                         || DaggerfallEnemyBehaviorModule.RestFor(state) != ActorActivityKind.Move)
@@ -171,7 +174,7 @@ public sealed class IndoorNavigationEngineTests(ITestOutputHelper output)
                     longest = Math.Max(longest, stood[rat]);
                     // No strike or flinch belongs to generation 0, so this is the rest beneath them.
                     ActorActivityKind drawn = actor.Activity.At(0, 0).Kind;
-                    if (moved) Assert.True(drawn == ActorActivityKind.Move, $"Rat {rat} walks at step {step}, drawn {drawn}.");
+                    if (went > limit * 1.02F) Assert.True(drawn == ActorActivityKind.Move, $"Rat {rat} walks at step {step}, drawn {drawn}.");
                     if (stood[rat] > moment) Assert.True(drawn == ActorActivityKind.Idle, $"Rat {rat} has stood for {stood[rat]} steps at step {step}, drawn {drawn}.");
                 }
             }

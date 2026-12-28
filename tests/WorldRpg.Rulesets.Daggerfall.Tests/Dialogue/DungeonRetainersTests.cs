@@ -379,7 +379,8 @@ public sealed class DungeonRetainersTests
         Vector3 corridorPlayer = beyondDoor;
         knight.ApplyPose(new ActorPose(WorldPoint.From(corridorPlayer + new Vector3(0.4f, 0f, 0f)), 0f));
         float distBeforeYield = Vector3.Distance(knight.Position.ToVector(), corridorPlayer);
-        for (int i = 0; i < 4; i++)
+        // They set off a step after they first ask for one.
+        for (int i = 0; i < 5; i++)
             session.Update(new ProductUpdate(OuterUpdate(++step), []));
         float distAfterYield = Vector3.Distance(knight.Position.ToVector(), corridorPlayer);
         Assert.True(distAfterYield > distBeforeYield + 0.15f,

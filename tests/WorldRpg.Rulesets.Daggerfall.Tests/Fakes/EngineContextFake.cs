@@ -63,6 +63,7 @@ internal class EngineContextFake : DispatchProxy
     internal readonly GameplayTimeFake GameplayTime = new();
     private IContentService content = null!;
     private ISpatialService spatial = null!;
+    private ICrowdService crowd = null!;
     private IGraphicsService appearance = null!;
     private IPerceptionService perception = null!;
     private ICameraViewService camera = null!;
@@ -128,13 +129,15 @@ internal class EngineContextFake : DispatchProxy
 
     internal static EngineContextFake Create(IContentService content, ISpatialService spatial, IGraphicsService appearance,
         IPerceptionService? perception = null, IPersistenceService? persistence = null, IRandomService? random = null,
-        IVideoService? video = null, IWorldOriginService? worldOrigin = null, IAudioService? audioService = null)
+        IVideoService? video = null, IWorldOriginService? worldOrigin = null, IAudioService? audioService = null, ICrowdService? crowd = null)
     {
         IEngineContext context = DispatchProxy.Create<IEngineContext, EngineContextFake>();
         EngineContextFake fake = (EngineContextFake)(object)context;
         fake.Context = context;
         fake.content = content;
         fake.spatial = spatial;
+        // Over a real Engine's ground its own crowd walks: the fake one knows of no walls.
+        fake.crowd = crowd ?? CrowdFake.Create();
         fake.appearance = appearance;
         fake.perception = perception ?? PerceptionFake.Create().Service;
         fake.camera = ServiceProxy<ICameraViewService, CameraServiceFake>.Create();
@@ -158,6 +161,7 @@ internal class EngineContextFake : DispatchProxy
         "get_GameplayTime" => GameplayTime,
         "get_Content" => content,
         "get_Spatial" => spatial,
+        "get_Crowd" => crowd,
         "get_Graphics" => appearance,
         "get_Perception" => perception,
         "get_CameraView" => camera,

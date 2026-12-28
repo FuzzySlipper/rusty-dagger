@@ -228,7 +228,8 @@ public sealed class RoadGuardCombatTests
         WorldPoint heldSpot = guard.Position;
         for (ulong step = 12; step <= 17; step++)
             session.Update(new ProductUpdate(OuterUpdate(step), []));
-        Assert.Equal(heldSpot, guard.Position);
+        // He may step aside for somebody and comes back; following he would be metres on.
+        Assert.InRange(guard.Position.HorizontalDistanceTo(heldSpot), 0f, .1f);
 
         // Accrue 1 unpaid day, then settle via Check terms / Pay wages!
         ulong gold = session.State.Currency.Read().Gold;

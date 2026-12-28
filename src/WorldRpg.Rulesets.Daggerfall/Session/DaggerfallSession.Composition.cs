@@ -509,9 +509,11 @@ internal sealed partial class DaggerfallSession
             // One off its grid that didn't walk there, or after someone who is off it, makes for the nearest ground the grid covers
             // on its own side of every wall. It walks there: nobody is ever set down.
             ActorFooting footing = new(new Footing(walkGround, [WildNavigation.Grid, IndoorNavigation.Grid], new(Rings: 6, Level: 1F), within: 0F, againAfter: 0));
+            _walkTogether = new WalkCrowd(engine.Crowd, _spatial.Session, new CrowdWithPlayer(crowd, PlayerWalker), new(Narrows: .9F, Restless: .5F));
             Steps = new ActorSteps(new Wayfinder(walkGround, new WalkRules
             {
-                KeepApart = new BodiesApart(crowd, new()),                                            // Actors: walkers keep their bodies apart
+                Crowd = _walkTogether,                                                                // Actors: everyone on foot walks together
+                KeepApart = new BodiesApart(crowd, new()),                                            // Actors: flyers keep their bodies apart
                 Footing = footing,
                 // One nothing joins to its goal asks again after 8 steps, then 16, up to about a second.
                 Backoff = new(First: 8, Most: 64),
@@ -2317,6 +2319,15 @@ internal sealed partial class DaggerfallSession
         CharacterShapeConfig capsule = BodyCapsule(actor) ?? _spatial.CurrentController.Shape;
         float radius = BodyRadius(actor);
         return new(radius, capsule.StandingHeight) { WalksIn = capsule.Radius < radius ? capsule.Radius : null };
+    }
+
+    /// <summary>The player as others walk round them: their capsule as it stands or crouches, its feet under the centre their position names.</summary>
+    private Walker PlayerWalker()
+    {
+        CharacterShapeConfig shape = _spatial.CurrentController.Shape;
+        float height = State.PlayerControl.Motion.Stance == CharacterStance.Crouched ? shape.CrouchedHeight : shape.StandingHeight;
+        return new(checked((ulong)State.Actors.Player.DurableId), State.PlayerControl.Position!.Value.ToVector() - Vector3.UnitY * (height * .5F + shape.ContactSkin),
+            0F, new(shape.Radius, height));
     }
 
     private CharacterShapeConfig? BodyCapsule(DaggerfallActorDefinition? actor) =>

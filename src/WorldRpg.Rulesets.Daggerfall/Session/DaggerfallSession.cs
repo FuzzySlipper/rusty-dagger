@@ -164,6 +164,8 @@ internal sealed partial class DaggerfallSession : IAutosavingGameSession, IModeA
     internal DaggerfallIndoorNavigation IndoorNavigation { get; } = null!;
     /// <summary>What takes everyone's steps: by the indoor grid, the location's grid, the wild grid, then straight.</summary>
     internal ActorSteps Steps { get; } = null!;
+    /// <summary>The Engine's crowd that everyone on foot walks in.</summary>
+    private readonly RustyWorlds.Walking.WalkCrowd _walkTogether = null!;
 
     /// <summary>Where entering through an exterior door lands inside its building.</summary>
     private DaggerfallSiteAnchor BuildingLanding(DaggerfallSiteProfile inside, DaggerfallRdbDoorId door) =>
@@ -1493,7 +1495,7 @@ internal sealed partial class DaggerfallSession : IAutosavingGameSession, IModeA
         catch (Exception exception) { failure = failure is null ? exception : new AggregateException(failure, exception); }
         try { LooseItems.Dispose(); }                                                              // Items
         catch (Exception exception) { failure = failure is null ? exception : new AggregateException(failure, exception); }
-        try { DisposeAll([.. Cinematics is null ? Array.Empty<IDisposable>() : new IDisposable[] { Cinematics }, .. _atlasTiles is null ? Array.Empty<IDisposable>() : new IDisposable[] { _atlasTiles }, _hud, _overland, _camera, _spatial, State.Actors, _heldEnchantments, _sites.Projection, State.Effects, _sites.Interiors.ActionTriggers, Infections, _horizon, _weatherPresentation, _interiorLook, Options, _look]); }
+        try { DisposeAll([.. Cinematics is null ? Array.Empty<IDisposable>() : new IDisposable[] { Cinematics }, .. _atlasTiles is null ? Array.Empty<IDisposable>() : new IDisposable[] { _atlasTiles }, _hud, _overland, _camera, _spatial, _walkTogether, State.Actors, _heldEnchantments, _sites.Projection, State.Effects, _sites.Interiors.ActionTriggers, Infections, _horizon, _weatherPresentation, _interiorLook, Options, _look]); }
         catch (Exception exception) { failure = failure is null ? exception : new AggregateException(failure, exception); }
         try { _exterior.RetireExteriorAppearance(); }
         catch (Exception exception) { failure = failure is null ? exception : new AggregateException(failure, exception); }

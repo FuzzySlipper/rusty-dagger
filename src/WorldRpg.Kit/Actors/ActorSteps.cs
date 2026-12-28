@@ -22,6 +22,16 @@ public sealed class ActorSteps(Wayfinder ways, ActorCrowd crowd, ActorMotor moto
     /// <summary>How far above and below the way out of a closed cell its floor is looked for, in metres.</summary>
     private const float FloorAbove = .5f, FloorBelow = 1f;
 
+    /// <summary>How far one that rests is moved, in metres, or how many steps pass before its grid is asked again whether it holds it.</summary>
+    private const float Moved = .01f;
+    private const ulong AskedAgain = 64;
+
+    private readonly HashSet<ulong> _asked = [];
+    private readonly Dictionary<ulong, (Vector3 Feet, bool Held, ulong Step)> _rests = [];
+
+    /// <summary>Tells of an actor that has left the world, so that nothing is kept of it.</summary>
+    public event Action<ulong>? Gone;
+
     /// <summary>What finds each step on foot.</summary>
     public Wayfinder Ways => ways;
 
@@ -36,9 +46,56 @@ public sealed class ActorSteps(Wayfinder ways, ActorCrowd crowd, ActorMotor moto
     /// </summary>
     public Walker About(ActorState actor, ulong simulationStep)
     {
+        Gather(simulationStep);
+        Walker walker = crowd.Of(actor);
+        _asked.Add(walker.Id);
+        return walker;
+    }
+
+    private void Gather(ulong simulationStep)
+    {
         IReadOnlyList<ulong> gone = crowd.Gather(simulationStep);
-        for (int i = 0; i < gone.Count; i++) ways.Forget(gone[i]);
-        return crowd.Of(actor);
+        for (int i = 0; i < gone.Count; i++)
+        {
+            ways.Forget(gone[i]);
+            _rests.Remove(gone[i]);
+            Gone?.Invoke(gone[i]);
+        }
+    }
+
+    /// <summary>
+    /// Ends a step once everyone in it has asked for theirs: those who asked for none and make way are put where they let others
+    /// by, and then everyone walks on together (<see cref="WalkRules.Crowd"/>). Without a crowd nothing happens.
+    /// </summary>
+    /// <param name="makesWay">
+    /// Whether one that goes nowhere steps aside for whoever can't get by, and back again. Anyone else holds their ground, and
+    /// so does one that no grid holds, whom the crowd would set down on it.
+    /// </param>
+    public void WalkOn(ulong simulationStep, float seconds, Func<ActorState, bool> makesWay)
+    {
+        ArgumentNullException.ThrowIfNull(makesWay);
+        if (ways.Rules.Crowd is not WalkCrowd together || seconds <= 0f) return;
+        Gather(simulationStep);
+        for (int i = 0; i < crowd.Count; i++)
+        {
+            Walker walker = crowd[i];
+            if (walker.Down || _asked.Contains(walker.Id) || !makesWay(crowd.At(i)) || !OnGrid(walker, simulationStep)) continue;
+            WalkStep rest = ways.Rest(walker, walker.Feet, seconds);
+            if (rest.Kind != WalkKind.Stay) crowd.At(i).ApplyPose(new ActorPose(WorldPoint.From(rest.Feet), walker.Yaw));
+        }
+        _asked.Clear();
+        together.Step(seconds);
+    }
+
+    private bool OnGrid(in Walker walker, ulong step)
+    {
+        if (_rests.TryGetValue(walker.Id, out (Vector3 Feet, bool Held, ulong Step) last) && step - last.Step < AskedAgain
+            && Vector3.DistanceSquared(last.Feet, walker.Feet) <= Moved * Moved) return last.Held;
+        bool held = false;
+        IReadOnlyList<ulong> on = grids();
+        for (int i = 0; i < on.Count && !held; i++) held = ways.Ground.Admits(on[i], walker.Feet);
+        _rests[walker.Id] = (walker.Feet, held, step);
+        return held;
     }
 
     /// <summary>One step of an actor toward its goal.</summary>
@@ -80,8 +137,13 @@ public sealed class ActorSteps(Wayfinder ways, ActorCrowd crowd, ActorMotor moto
     {
         ways.MoveOrigin(by);
         footing?.MoveOrigin(by);
+        _rests.Clear();
     }
 
     /// <summary>Forgets every way found: the ground it was found on has gone.</summary>
-    public void ForgetPlaces() => ways.ForgetPlaces();
+    public void ForgetPlaces()
+    {
+        ways.ForgetPlaces();
+        _rests.Clear();
+    }
 }

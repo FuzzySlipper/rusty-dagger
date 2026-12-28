@@ -5,8 +5,8 @@
     <RustyEnginePackageVersion>0.1.0-dev.3e7b4509cca3</RustyEnginePackageVersion>
     <!-- The Rusty Worlds release, which works with that one Engine version: the three lines move together, as the
          release's page gives them. RustyWorlds.props downloads it. -->
-    <WorldsVersion>0.1.75-dev</WorldsVersion>
-    <WorldsSha256>5484b2d58bd100214512af94fb7d450f794395f0e3fc5d0c350a197237ba5700</WorldsSha256>
+    <WorldsVersion>0.1.79-dev</WorldsVersion>
+    <WorldsSha256>b894387d2d00290e6e43d96c2a5d253cf8e3a6c0b390272f959413cea61d10d5</WorldsSha256>
     <!-- The product `rusty dev` and `rusty build` run when no project is named. -->
     <RustyEngineProject>src/WorldRpg.Host/WorldRpg.Host.csproj</RustyEngineProject>
     <!-- Every restore, plain dotnet included, takes exactly the pinned SDK from

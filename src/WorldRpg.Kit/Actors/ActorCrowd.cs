@@ -21,6 +21,9 @@ public sealed class ActorCrowd(Func<IReadOnlyList<ActorState>> actors, Func<Acto
 
     public Walker this[int index] => Read(_about[index].Actor, _about[index].Body);
 
+    /// <summary>The actor that <see cref="this[int]"/> gives as a walker.</summary>
+    public ActorState At(int index) => _about[index].Actor;
+
     /// <summary>One actor as a walker.</summary>
     public Walker Of(ActorState actor) => Read(actor, body(actor));
 

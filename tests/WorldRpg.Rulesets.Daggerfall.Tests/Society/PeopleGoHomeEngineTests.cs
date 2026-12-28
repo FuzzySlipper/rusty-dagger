@@ -135,8 +135,13 @@ public sealed class PeopleGoHomeEngineTests
                 for (int step = 0; step < 180; step++)
                 {
                     (float Outward, float Aside) before = town.Of(walker);
-                    town.Do(() => town.Session.Steps.Step(town.Session.State.Actors.Get(walker),
-                        new ActorNavigationRequest(goal, metresPerSecond / 60F, 4096, ActorNavigationMode.Ground, 1F / 60F) { ToSomeone = true }, town.NextStep()));
+                    town.Do(() =>
+                    {
+                        ulong now = town.NextStep();
+                        town.Session.Steps.Step(town.Session.State.Actors.Get(walker),
+                            new ActorNavigationRequest(goal, metresPerSecond / 60F, 4096, ActorNavigationMode.Ground, 1F / 60F) { ToSomeone = true }, now);
+                        town.Session.Steps.WalkOn(now, 1F / 60F, _ => false);
+                    });
                     (float Outward, float Aside) after = town.Of(walker);
                     if (MathF.Sign(before.Outward) == MathF.Sign(after.Outward)) continue;
                     // Round the leaf is another matter; the wall there is not what this is about.

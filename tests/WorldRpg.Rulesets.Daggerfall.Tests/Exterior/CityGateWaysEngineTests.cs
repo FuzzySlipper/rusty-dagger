@@ -97,7 +97,7 @@ public sealed class CityGateWaysEngineTests(ITestOutputHelper output)
         town.Provoke(orc);
         IReadOnlyCollection<EnemyBehaviorState> states = town.Drawn(orc, seconds: 8, "gatehouse", out float walked, out float stood);
         Assert.Contains(EnemyBehaviorState.Blocked, states);
-        Assert.True(walked > .5F && stood > 3F, $"Below the gatehouse it walked for {walked} s and stood for {stood} s: this proves nothing.");
+        Assert.True(walked > .5F && stood > 2F, $"Below the gatehouse it walked for {walked} s and stood for {stood} s: this proves nothing.");
 
         // They slip out by the gate as it shuts, and it looks for them until it gives up.
         town.StandAt(west, outward: -12F, steps: 60);
@@ -223,11 +223,14 @@ public sealed class CityGateWaysEngineTests(ITestOutputHelper output)
                 before = now;
                 // Further than any step: the world's origin moved.
                 if (went > 1F) continue;
-                still = went > .01F ? 0 : still + 1;
-                if (went > .01F)
+                // One that is shoved or slows down creeps: slower than this it stands, for the drawing as well.
+                const float limit = DaggerfallEnemyBehaviorModule.StandSpeed / 60F;
+                bool goes = went > limit * .98F;
+                still = goes ? 0 : still + 1;
+                if (goes)
                 {
                     walks++;
-                    Assert.True(drawn == ActorActivityKind.Move, $"{where}: it walks at step {step}, {state}, drawn {drawn}.");
+                    Assert.True(went < limit * 1.02F || drawn == ActorActivityKind.Move, $"{where}: it walks at step {step}, {state}, drawn {drawn}.");
                 }
                 else if (still > moment)
                 {
@@ -252,7 +255,10 @@ public sealed class CityGateWaysEngineTests(ITestOutputHelper output)
         {
             ActorState actor = Session.State.Actors.Get(walker);
             for (int step = 0; step < seconds * 60; step++)
+            {
                 Session.Steps.Step(actor, new ActorNavigationRequest(WorldPoint.From(At(gate, to)), 2.5F / 60F, 4096, ActorNavigationMode.Ground, 1F / 60F), ++_step);
+                Session.Steps.WalkOn(_step, 1F / 60F, _ => false);
+            }
             return Outward(gate, actor.Position.ToVector());
         });
 

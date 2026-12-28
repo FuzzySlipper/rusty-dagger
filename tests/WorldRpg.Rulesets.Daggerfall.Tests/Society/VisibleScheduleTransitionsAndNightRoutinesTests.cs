@@ -620,6 +620,7 @@ public sealed class VisibleScheduleTransitionsAndNightRoutinesTests
                 capturedDoorGeometry = true;
             }
             session.Population.Step(step, 0.1f);
+            session.Steps.WalkOn(step, 0.1f, _ => false);
             session.Sites.Projection.Doors.Advance(0.1);
             if (session.State.Npcs.Require(walker.DurableId).Presence == DaggerfallNpcPresence.Active)
             {
@@ -707,6 +708,7 @@ public sealed class VisibleScheduleTransitionsAndNightRoutinesTests
         {
             step++;
             session.Population.Step(step, 0.1f);
+            session.Steps.WalkOn(step, 0.1f, _ => false);
             session.Sites.Projection.Doors.Advance(0.1);
             // Keep player within 10m so the walker remains plainly visible throughout.
             session.State.PlayerControl.Restore(
@@ -722,6 +724,7 @@ public sealed class VisibleScheduleTransitionsAndNightRoutinesTests
         {
             step++;
             session.Population.Step(step, 0.1f);
+            session.Steps.WalkOn(step, 0.1f, _ => false);
             session.Sites.Projection.Doors.Advance(0.1);
             Assert.Equal(DaggerfallNpcPresence.Active, session.State.Npcs.Require(walker.DurableId).Presence);
             Assert.True(session.Population.IsRetiring(walker.DurableId));
@@ -738,6 +741,7 @@ public sealed class VisibleScheduleTransitionsAndNightRoutinesTests
             }
             step++;
             session.Population.Step(step, 0.1f);
+            session.Steps.WalkOn(step, 0.1f, _ => false);
             session.Sites.Projection.Doors.Advance(0.1);
             session.State.PlayerControl.Restore(
                 new WorldPoint(walker.Position.X + 6f, walker.Position.Y, walker.Position.Z + 6f),

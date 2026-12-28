@@ -467,6 +467,18 @@ internal sealed partial class DaggerfallSession
         && !(actor.Actor.TryGet<ActorOverlayComponent>(out ActorOverlayComponent? overlay) && (overlay.IsSleeping || overlay.AwakenedByIntruder));
 
     /// <summary>
+    /// Whether somebody on foot who goes nowhere steps aside for whoever can't get by: a guard in a gate, a stroller who has
+    /// paused, a companion waiting for the player, an enemy with nobody to go after. One who can't move, talks with the player,
+    /// sleeps, or stands at a place of their own holds their ground.
+    /// </summary>
+    private bool MakesWay(ActorState actor) =>
+        _enemyBehavior.NavigationMode(actor.DurableId) == ActorNavigationMode.Ground
+        && !_enemyBehavior.Held(actor.DurableId)
+        && _dialogue?.CurrentNpc()?.DurableId != actor.DurableId
+        && !(actor.Actor.TryGet<ActorOverlayComponent>(out ActorOverlayComponent? overlay) && (overlay.IsSleeping || overlay.AwakenedByIntruder))
+        && !(State.Npcs.TryGet(actor.DurableId, out DaggerfallNpc? npc) && Stationed(npc, out _));
+
+    /// <summary>
     /// Whether an actor who may fight has something to fight with, somebody to go after, or the player's side to keep. The
     /// necromancers and summoners a few dungeons place as people may fight and have no attack: they stand and talk.
     /// </summary>
@@ -619,6 +631,7 @@ internal sealed partial class DaggerfallSession
         Population.Step(simulationStep, update.DeltaSeconds);                                     // Actors
         ReconcileGuardLiveryIfAllegianceChanged();                                                // Society, Scene: live liege-livery guard sync
         HomeNightRoutine.Step(_sites.Projection.Inputs, _sites.Projection.Lighting, _appearance, _time.Calendar.Sky, update.DeltaSeconds);   // Society
+        if (State.PlayerControl.Position is not null) Steps.WalkOn(simulationStep, update.DeltaSeconds, MakesWay);   // Actors: everyone who walks has asked by now
         _dialogue?.RefreshEligibility();                                                          // Dialogue
     }
 

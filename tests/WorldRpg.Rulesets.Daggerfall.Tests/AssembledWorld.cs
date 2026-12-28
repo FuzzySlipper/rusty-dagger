@@ -172,7 +172,7 @@ internal sealed class AssembledWorldRun : IDisposable
         _world = world;
         Graphics = new EngineGraphicsOutsideUpdate(real.Graphics);
         EngineContextFake engine = EngineContextFake.Create(real.Content, real.Spatial, Graphics, _perception.Service,
-            random: seed is null ? LodgingRandom.Create() : SeededRandom.Create(), worldOrigin: real.WorldOrigin);
+            random: seed is null ? LodgingRandom.Create() : SeededRandom.Create(), worldOrigin: real.WorldOrigin, crowd: real.Crowd);
         engine.UseAuthoredContent(real.AuthoredContent);
         // The sky's part of the data container is served over the Engine's own content, so its graphics opens live references.
         ProductContent sky = new(new[] { new ProductContentFile(System.Text.Encoding.UTF8.GetBytes(DaggerfallSkyMedia.ManifestPath),

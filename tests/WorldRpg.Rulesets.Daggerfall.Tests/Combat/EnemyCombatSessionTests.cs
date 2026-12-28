@@ -321,16 +321,18 @@ public sealed class EnemyCombatSessionTests
         ActorState enemy = session.State.Actors.Get(HoldActor(1));
         session.Update(new ProductUpdate(OuterUpdate(1), []));
         Assert.Equal(EnemyBehaviorState.Chase, session.EnemyBehavior.LastEvidence[HoldActor(1)].State);
-        Assert.Equal(ActorActivityKind.Move, enemy.Activity.At(1, 1).Kind);
+        // It sets off a step after it first goes for the player.
+        session.Update(new ProductUpdate(OuterUpdate(2), []));
+        Assert.Equal(ActorActivityKind.Move, enemy.Activity.At(1, 2).Kind);
 
         perception.Receipt = Receipt(new PerceptionPair((ulong)HoldActor(1), 1, 1d, 1d, PerceptionPairKind.Visible, 1d));
-        session.Update(new ProductUpdate(OuterUpdate(2), []));
+        session.Update(new ProductUpdate(OuterUpdate(3), []));
         Assert.Equal(EnemyBehaviorState.Attack, session.EnemyBehavior.LastEvidence[HoldActor(1)].State);
-        ActorActivity strike = enemy.Activity.At(1, 2);
+        ActorActivity strike = enemy.Activity.At(1, 3);
         Assert.Equal(ActorActivityKind.Strike, strike.Kind);
 
         ulong after = strike.StartedStep + strike.Steps;
-        for (ulong step = 3; step <= after; step++) session.Update(new ProductUpdate(OuterUpdate(step), []));
+        for (ulong step = 4; step <= after; step++) session.Update(new ProductUpdate(OuterUpdate(step), []));
         Assert.Equal(EnemyBehaviorState.Attack, session.EnemyBehavior.LastEvidence[HoldActor(1)].State);
         Assert.Equal(ActorActivityKind.Idle, enemy.Activity.At(1, after).Kind);
     }

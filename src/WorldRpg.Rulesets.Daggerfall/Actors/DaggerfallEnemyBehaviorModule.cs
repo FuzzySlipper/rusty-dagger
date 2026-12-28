@@ -388,10 +388,11 @@ internal sealed class DaggerfallEnemyBehaviorModule
         }
     }
 
-    /// <summary>Moves the spectres' drifting rings, and where each enemy last saw its target, with the world's origin.</summary>
+    /// <summary>Moves the spectres' drifting rings, the places pursuers go to, and where each enemy last saw its target, with the world's origin.</summary>
     internal void Rebase(Vector3 delta)
     {
         _drift?.Rebase(delta);
+        _pursuit.MoveOrigin(delta);
         foreach (ActorState actor in _actors.All) actor.Pursuit.MoveOrigin(delta);
     }
 
@@ -490,13 +491,16 @@ internal sealed class DaggerfallEnemyBehaviorModule
         _ => ActorActivityKind.Idle,
     };
 
+    /// <summary>Whether an actor can't move of its own will: frozen, paralysed, or in the grip of a blow.</summary>
+    internal bool Held(long actorId) => Overrides.Frozen || _controlRestrictions(actorId).Movement || _reactions?.Holds(actorId) == true;
+
     /// <summary>One enemy's decision this step: control, target, pursuit with its motor, then the single action.</summary>
     private EnemyBehaviorState UpdateEnemy(ActorState actor, WorldPoint playerPosition, ulong generation, ulong simulationStep,
         float deltaSeconds, FactBuffer<IProductFact> facts, Dictionary<long, EnemyBehaviorEvidence> evidence,
         Dictionary<long, DaggerfallEnemyPerceptionDecision> perceptions)
     {
         bool reacting = _reactions?.Holds(actor.DurableId) == true;
-        if (!actor.IsDefeated && (Overrides.Frozen || _controlRestrictions(actor.DurableId).Movement || reacting))
+        if (!actor.IsDefeated && Held(actor.DurableId))
         {
             _gates?.Add(new("control", "movement", DaggerfallGateOutcome.Refused,
                 Overrides.Frozen ? "ai.freeze" : reacting ? "reacting" : "restricted"));

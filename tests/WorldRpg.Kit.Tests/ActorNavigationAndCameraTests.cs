@@ -307,11 +307,15 @@ public sealed class ActorNavigationAndCameraTests
         _ = wander.Update(actor, actor.Wander, policy, 2, .1f);
         Assert.Equal(new WorldPoint(2f, 0f, 0f), actor.Position);
 
-        // One already on such ground strolls on over it, and off it.
+        // One already on such ground with a way off it beside it takes that, and one in the midst of it strolls on over it.
         actor.Wander.Unstage();
-        spatial.Receipt = Receipt(NavigationPathOutcome.Reached, new Vector3(3f, 0f, 0f));
         _ = wander.Update(actor, actor.Wander, policy, 3, .1f);
-        Assert.Equal(new WorldPoint(3f, 0f, 0f), actor.Position);
+        Assert.Equal(-.5f, spatial.Requests[^1].Target.X, 3);
+        actor.ApplyPose(new ActorPose(new WorldPoint(20f, 0f, 0f), 0f));
+        actor.Wander.Unstage();
+        spatial.Receipt = Receipt(NavigationPathOutcome.Reached, new Vector3(21f, 0f, 0f));
+        _ = wander.Update(actor, actor.Wander, policy, 4, .1f);
+        Assert.Equal(new WorldPoint(21f, 0f, 0f), actor.Position);
     }
 
     [Fact]

@@ -37,7 +37,7 @@ public sealed class DeveloperDoorStandTests
         host.Call(engine =>
         {
             EngineContextFake context = EngineContextFake.Create(engine.Content, engine.Spatial, new AppearanceFake([]), engine.Perception,
-                worldOrigin: engine.WorldOrigin);
+                worldOrigin: engine.WorldOrigin, crowd: engine.Crowd);
             session = DaggerfallSession.StartNew(context.Context,
                 new(definitions, exterior, DaggerfallTuning.Defaults) { StartPose = start, Profiles = new([exterior, inside]) });
         });
