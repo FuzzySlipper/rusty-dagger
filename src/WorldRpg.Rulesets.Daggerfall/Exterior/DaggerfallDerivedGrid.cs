@@ -77,7 +77,8 @@ internal sealed class DaggerfallDerivedGrid(ISpatialService spatial, SpatialMove
     }
 
     private static CollisionNavigationConfig Config(ISpatialService spatial, CharacterControllerConfig character, ulong id, DaggerfallDerivedNavigationTuning tuning) =>
-        spatial.DefaultCollisionNavigationConfig() with
+        // On a ramp or a hill one also stands on the lower and the higher part of a cell.
+        WalkGrid.ForSlopes(spatial.DefaultCollisionNavigationConfig() with
         {
             GridId = id,
             CellSize = tuning.CellSize,
@@ -89,5 +90,5 @@ internal sealed class DaggerfallDerivedGrid(ISpatialService spatial, SpatialMove
             DiagonalNeighbors = true,
             // A walker chases the player's centre, half its standing body above its feet: that point stands on the grid.
             SnapAbove = character.Shape.StandingHeight * .5 + character.Shape.ContactSkin + CentreMargin,
-        };
+        });
 }

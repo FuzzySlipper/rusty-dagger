@@ -15,9 +15,7 @@ namespace WorldRpg.Kit.Actors;
 /// <param name="motor">What moves the bodies of those that go straight.</param>
 /// <param name="grids">The navigation grids a walker's step tries, in order.</param>
 /// <param name="offEveryGrid">Told where a walker stands when no grid has its feet.</param>
-/// <param name="footing">The footing among the walking's rules, told before each step whether the walker goes to someone, and after it where it ended.</param>
-public sealed class ActorSteps(Wayfinder ways, ActorCrowd crowd, ActorMotor motor, Func<IReadOnlyList<ulong>> grids, Action<Vector3>? offEveryGrid = null,
-    ActorFooting? footing = null)
+public sealed class ActorSteps(Wayfinder ways, ActorCrowd crowd, ActorMotor motor, Func<IReadOnlyList<ulong>> grids, Action<Vector3>? offEveryGrid = null)
 {
     /// <summary>How far above and below the way out of a closed cell its floor is looked for, in metres.</summary>
     private const float FloorAbove = .5f, FloorBelow = 1f;
@@ -144,15 +142,12 @@ public sealed class ActorSteps(Wayfinder ways, ActorCrowd crowd, ActorMotor moto
         if (walk.Kind == WalkKind.Straight)
         {
             if (request.Mode == ActorNavigationMode.Ground) offEveryGrid?.Invoke(before);
-            ActorStep pushed = motor.Step(actor, request, straightToGoal ? null : walk.Feet);
-            footing?.Ended((ulong)actor.DurableId, actor.Position.ToVector(), onGrid: false);
-            return pushed;
+            return motor.Step(actor, request, straightToGoal ? null : walk.Feet);
         }
         Vector3 feet = walk.Feet;
         // The way out runs straight for the goal, over or under the floor between where that lies higher or lower.
         if (walk.Kind == WalkKind.WayOut) feet.Y = ways.Ground.FloorUnder(feet with { Y = before.Y }, FloorAbove, FloorBelow) ?? before.Y;
         if (walk.Kind != WalkKind.Stay || walk.Joined) actor.ApplyPose(new ActorPose(WorldPoint.From(feet), walk.Yaw));
-        footing?.Ended((ulong)actor.DurableId, actor.Position.ToVector(), onGrid: true);
         return new(walk.Route, request.Target.ToVector(), walk.Waypoint ?? feet, walk.Grid);
     }
 
@@ -160,7 +155,6 @@ public sealed class ActorSteps(Wayfinder ways, ActorCrowd crowd, ActorMotor moto
     public void MoveOrigin(Vector3 by)
     {
         ways.MoveOrigin(by);
-        footing?.MoveOrigin(by);
         _rests.Clear();
     }
 

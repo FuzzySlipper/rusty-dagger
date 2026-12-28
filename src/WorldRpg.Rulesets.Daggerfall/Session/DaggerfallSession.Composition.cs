@@ -508,7 +508,7 @@ internal sealed partial class DaggerfallSession
             WalkGround walkGround = new(new Barriers(engine.Spatial, _spatial.Session, shut));
             // One off its grid that didn't walk there, or after someone who is off it, makes for the nearest ground the grid covers
             // on its own side of every wall. It walks there: nobody is ever set down.
-            ActorFooting footing = new(new Footing(walkGround, [WildNavigation.Grid, IndoorNavigation.Grid], new(Rings: 6, Level: 1F), within: 0F, againAfter: 0));
+            Footing footing = new(walkGround, [WildNavigation.Grid, IndoorNavigation.Grid], new(Rings: 6, Level: 1F), within: 0F, againAfter: 0);
             _walkTogether = new WalkCrowd(engine.Crowd, _spatial.Session, new CrowdWithPlayer(crowd, PlayerWalker), new(Narrows: .9F, Restless: .5F));
             Steps = new ActorSteps(new Wayfinder(walkGround, new WalkRules
             {
@@ -517,7 +517,7 @@ internal sealed partial class DaggerfallSession
                 Footing = footing,
                 // One nothing joins to its goal asks again after 8 steps, then 16, up to about a second.
                 Backoff = new(First: 8, Most: 64),
-            }), crowd, motor, Grids, WildNavigation.WalkerOffEveryGrid, footing);
+            }), crowd, motor, Grids, WildNavigation.WalkerOffEveryGrid);
             Steps.StepsAside += (actor, goes, step) => actor.Activity.Rest(goes ? ActorActivityKind.Move : ActorActivityKind.Idle, _latestUpdateGeneration ?? 1UL, step);
             Traps = new DaggerfallTraps(_tuning.Hazards, actors, _reactions, () => assembled.PlayerControl.Position,
                 () => _sites.Projection.Inputs.DungeonActions, point => _sites.Interiors.ActionTriggers.ContactActionsAt(point),
