@@ -39,6 +39,9 @@ public sealed class ActorSteps(Wayfinder ways, ActorCrowd crowd, ActorMotor moto
     /// </summary>
     public event Action<ActorState, bool, ulong>? StepsAside;
 
+    /// <summary>Whether an actor was stepping aside or back again when the last step ended (<see cref="StepsAside"/>), and hasn't asked for a step of its own since.</summary>
+    public bool IsAside(ActorState actor) => _aside.Contains(checked((ulong)actor.DurableId));
+
     /// <summary>What finds each step on foot.</summary>
     public Wayfinder Ways => ways;
 

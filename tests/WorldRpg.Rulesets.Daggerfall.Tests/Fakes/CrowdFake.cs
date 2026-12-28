@@ -14,6 +14,9 @@ internal class CrowdFake : DispatchProxy
     private readonly Dictionary<ulong, CrowdGoal> _goals = [];
     private readonly Dictionary<ulong, CrowdWalker> _walkers = [];
 
+    /// <summary>How often everyone has walked on.</summary>
+    internal int Steps { get; private set; }
+
     internal static ICrowdService Create() => Create<ICrowdService, CrowdFake>();
 
     protected override object? Invoke(MethodInfo? method, object?[]? arguments)
@@ -52,6 +55,7 @@ internal class CrowdFake : DispatchProxy
 
     private void Step(float seconds)
     {
+        Steps++;
         foreach ((ulong id, CrowdBody body) in _bodies)
         {
             if (body.Mover == CrowdMover.Product) continue;

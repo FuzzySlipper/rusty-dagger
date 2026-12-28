@@ -127,6 +127,9 @@ internal class EngineContextFake : DispatchProxy
     private IWorldOriginService worldOrigin = null!;
     internal IReadOnlyList<WorldOriginCommitReceipt> OriginCommits => ((WorldOriginFake)(object)worldOrigin).Commits;
 
+    /// <summary>The scripted crowd everyone walks in, where no real Engine's is given.</summary>
+    internal CrowdFake Crowd => (CrowdFake)(object)crowd;
+
     internal static EngineContextFake Create(IContentService content, ISpatialService spatial, IGraphicsService appearance,
         IPerceptionService? perception = null, IPersistenceService? persistence = null, IRandomService? random = null,
         IVideoService? video = null, IWorldOriginService? worldOrigin = null, IAudioService? audioService = null, ICrowdService? crowd = null)

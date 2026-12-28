@@ -232,6 +232,36 @@ public sealed class EnemyCombatSessionTests
         Assert.Null(session.State.Kit.Targeting.LastEvidence);
     }
 
+    /// <summary>The step of a lethal blow ends early, but whoever asked for a step before the blow landed still walks (#13020).</summary>
+    [Fact]
+    public void Everyone_walks_on_once_in_the_step_whose_blow_kills_the_player_as_in_any_other()
+    {
+        EngineContextFake? engine = null;
+        (DaggerfallSession session, _, PerceptionFake perception) = VisibleEnemySession([], out SpatialFake spatial, engineCreated: created => engine = created);
+        using DaggerfallSession disposable = session;
+        PlanarNavCell[] way = [default(PlanarNavCell) with { X = 1 }, default(PlanarNavCell) with { X = 2 }];
+        spatial.NavigationResult = request => new(way, new NavigationPathEdge[] { new(NavigationEdgeKind.Walk), new(NavigationEdgeKind.Walk) },
+            NavigationPathOutcome.Reached, request.Target, default, default, 1f, 1, 1, 1, 1, false, default, default, default);
+        // Another comes from further off while the first one strikes.
+        WorldPoint player = session.State.PlayerControl.Position!.Value;
+        long comes = session.SpawnActor("rat", new ActorPose(player with { Z = player.Z - 12f }, 0f));
+        session.EnemyBehavior.MakeHostile(comes);
+        perception.Receipt = Receipt(new PerceptionPair((ulong)HoldActor(1), 1, 1d, 1d, PerceptionPairKind.Visible, 1d),
+            new PerceptionPair((ulong)comes, 1, 12d, 1d, PerceptionPairKind.Visible, 12d));
+        session.Update(new ProductUpdate(OuterUpdate(1), []));
+        session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health")).SetCurrent(1, clamp: true);
+        session.Touches(DaggerfallActorIdentity.PlayerEntityId);
+        for (ulong step = 2; step <= WindUpEnd(1); step++)
+        {
+            Assert.False(session.State.Actors.Player.IsDefeated);
+            int before = engine!.Crowd.Steps;
+            session.Update(new ProductUpdate(OuterUpdate(step), []));
+            Assert.Equal(before + 1, engine.Crowd.Steps);
+            Assert.Equal(EnemyBehaviorState.Chase, session.EnemyBehavior.LastEvidence[comes].State);
+        }
+        Assert.True(session.State.Actors.Player.IsDefeated);
+    }
+
     [Fact]
     public void Grounded_rat_melee_aim_uses_its_visible_body_above_the_floor()
     {

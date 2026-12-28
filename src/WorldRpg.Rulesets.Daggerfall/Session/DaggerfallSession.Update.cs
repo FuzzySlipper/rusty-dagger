@@ -466,14 +466,21 @@ internal sealed partial class DaggerfallSession
         && !_enemyBehavior.Drifts(npc.DurableId)
         && !(actor.Actor.TryGet<ActorOverlayComponent>(out ActorOverlayComponent? overlay) && (overlay.IsSleeping || overlay.AwakenedByIntruder));
 
+    /// <summary>Everyone who walks takes the step they asked for, once in each step in which anybody could ask.</summary>
+    private void WalkTogether(ulong simulationStep, float seconds)
+    {
+        if (State.PlayerControl.Position is not null) Steps.WalkOn(simulationStep, seconds, MakesWay);
+    }
+
     /// <summary>
     /// Whether somebody on foot who goes nowhere steps aside for whoever can't get by: a guard in a gate, a stroller who has
     /// paused, a companion waiting for the player, an enemy with nobody to go after. One who can't move, talks with the player,
-    /// sleeps, or stands at a place of their own holds their ground.
+    /// sleeps, is still in a blow they strike, or stands at a place of their own holds their ground.
     /// </summary>
     private bool MakesWay(ActorState actor) =>
         _enemyBehavior.NavigationMode(actor.DurableId) == ActorNavigationMode.Ground
         && !_enemyBehavior.Held(actor.DurableId)
+        && !PursuitCoordinator<IProductFact>.InBlow(actor, _latestUpdateGeneration ?? 1UL, _latestSimulationStep ?? 1UL)
         && _dialogue?.CurrentNpc()?.DurableId != actor.DurableId
         && !(actor.Actor.TryGet<ActorOverlayComponent>(out ActorOverlayComponent? overlay) && (overlay.IsSleeping || overlay.AwakenedByIntruder))
         && !(State.Npcs.TryGet(actor.DurableId, out DaggerfallNpc? npc) && Stationed(npc, out _));
@@ -610,9 +617,13 @@ internal sealed partial class DaggerfallSession
         // the step: do not toggle equipment, attack, activate a target, or advance
         // quests after the player has been defeated. DeliverFacts still runs at the caller boundary,
         // so the mode transition and death presentation are published from the committed outcome.
+        // Whoever has asked for a step by now still takes it.
         if (State.Actors.Player.IsDefeated
             || State.Actors.Player.Stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Health.Value)).Current <= 0d)
+        {
+            WalkTogether(simulationStep, update.DeltaSeconds);                                    // Actors
             return;
+        }
         // An enemy hit on the player already in flight holds the step's own acts for the update's impact boundary.
         if (_actTiming.PerformNow(DaggerfallPlayerActs.Read(update)) is { } acts) ApplyPlayerActs(acts);   // Character, then the acts' list below
         else _appearance.UpdateRightHandEquipment(State.Equipment.Read(), State.WeaponDrawn);    // Scene
@@ -631,7 +642,7 @@ internal sealed partial class DaggerfallSession
         Population.Step(simulationStep, update.DeltaSeconds);                                     // Actors
         ReconcileGuardLiveryIfAllegianceChanged();                                                // Society, Scene: live liege-livery guard sync
         HomeNightRoutine.Step(_sites.Projection.Inputs, _sites.Projection.Lighting, _appearance, _time.Calendar.Sky, update.DeltaSeconds);   // Society
-        if (State.PlayerControl.Position is not null) Steps.WalkOn(simulationStep, update.DeltaSeconds, MakesWay);   // Actors: everyone who walks has asked by now
+        WalkTogether(simulationStep, update.DeltaSeconds);                                        // Actors: everyone who walks has asked by now
         _dialogue?.RefreshEligibility();                                                          // Dialogue
     }
 

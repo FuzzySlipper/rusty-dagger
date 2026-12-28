@@ -463,11 +463,12 @@ internal sealed class DaggerfallEnemyBehaviorModule
     /// what its state is called: moving as soon as it goes, even where it walks only as near as it can get to a target it
     /// can't reach. Once it stands it is idle: at once where its state has it stand, and after <see cref="StandSeconds"/> on
     /// its way somewhere, as one of a pack is that waits behind the others at a door. A flyer down on the floor rests as
-    /// <see cref="DaggerfallFlyerPerches"/> says.
+    /// <see cref="DaggerfallFlyerPerches"/> says. One that steps aside for somebody walks until the end of a step finds it
+    /// standing (<see cref="ActorSteps.StepsAside"/>), though it goes nowhere of its own.
     /// </summary>
     private void Rests(ActorState actor, EnemyBehaviorState state, WorldPoint before, float deltaSeconds, ulong generation, ulong simulationStep)
     {
-        if (RestFor(state) is not { } rest || _perches?.Perched(actor.DurableId) == true)
+        if (RestFor(state) is not { } rest || _perches?.Perched(actor.DurableId) == true || _steps.IsAside(actor))
         {
             _stood.Remove(actor.DurableId);
             return;
