@@ -1,0 +1,14 @@
+scripts/route.py main: FAILED (product): scripts/verify.sh failed
+rusty-dagger verify at 288894673ef143bdf7c0e439d069c2e34c9e961f FAILED in 46.7 min
+verify on den-k8, 46.7 min, FAIL: /home/agent/dev/rusty-dagger/local/build/route/main-288894673ef1-20261228T123005/verify.log
+    lane: run 098e77460f9f167d54b9b4c3f7c2d87b of verify on den-k8 at 288894673ef143bdf7c0e439d069c2e34c9e961f (0 s)
+    lane: tooling took 13 s, peak memory 44 MiB
+    skipped authoring/tools/paper-doll tests: local/art/reference/items is absent; run `dotnet run --project src/Daggerfall.Source.Tool -- export-items`
+    Passed!  - Failed:     0, Passed:    13, Skipped:     0, Total:    13, Duration: 416 ms - WorldRpg.Architecture.Tests.dll (net10.0)
+    Passed!  - Failed:     0, Passed:   549, Skipped:     0, Total:   549, Duration: 13 m 52 s - Daggerfall.Import.Tests.dll (net10.0)
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.EnemyTacticEquivalenceTests.The_legacy_tactic_decides_every_step_as_the_baseline_did [1 m 51 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.EnemyMotorSessionTests.Admitted_session_selects_retreat_or_strafe_and_goes_that_way(strafe: False) [2 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.EnemyMotorSessionTests.Admitted_session_selects_retreat_or_strafe_and_goes_that_way(strafe: True) [3 s]
+    Failed!  - Failed:     3, Passed:  5406, Skipped:     8, Total:  5417, Duration: 29 m 29 s - WorldRpg.Rulesets.Daggerfall.Tests.dll (net10.0)
+    lane: verify took 2714 s, peak memory 11258 MiB
+    lane: verify failed (exit 1)
