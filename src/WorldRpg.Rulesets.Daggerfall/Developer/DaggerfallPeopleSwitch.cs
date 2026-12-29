@@ -39,7 +39,7 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <param name="splats">The art set's gsplat townspeople, or null when it carries none.</param>
 /// <param name="clips">The animations container the gsplat townspeople's clips are read from, or null when it is not installed.</param>
 /// <param name="partsRigs">The Engine's parts rigs, which the rig figure draws through.</param>
-/// <param name="animation">The Engine's animation, which opens, poses and draws the gsplat characters.</param>
+/// <param name="objects">What draws the gsplat characters, shared with the enemies: an object passes between the two.</param>
 /// <param name="content">The product content the gsplat characters' bodies are read from.</param>
 /// <param name="walkerSpeed">How fast a townsperson walks, in metres a second, which a character's stride keeps pace with.</param>
 /// <param name="tuning">How the gsplat people draw.</param>
@@ -51,7 +51,7 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <param name="refreshed">Whether the refreshed art draws; while the classic art does, walkers draw their sprites.</param>
 /// <param name="warn">Says what the walkers draw that the art set did not mean them to.</param>
 internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, DaggerfallSplatPeople? splats, DaggerfallAnimations? clips, Func<IPartsRigsService> partsRigs,
-    Func<IAnimationService> animation, Func<IContentService> content, float walkerSpeed, DaggerfallSplatPeopleTuning tuning, ActorsState actors,
+    SplatObjects objects, Func<IContentService> content, float walkerSpeed, DaggerfallSplatPeopleTuning tuning, ActorsState actors,
     DaggerfallPeopleStage stage, IReadOnlyCollection<int> townspeople, Func<long, string?> look, Func<long, int> seed, Func<bool> refreshed, Action<string> warn)
     : IWalkerCrowd, IDisposable, IDeveloperPeopleCommands
 {
@@ -429,7 +429,7 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
         string[] blind = [.. splats!.Characters.Where(character => character.Value is { Archive: not null, Eyes: null, Clips: null }).Select(character => character.Key).Order(StringComparer.Ordinal)];
         if (blind.Length != 0)
             warn($"Gsplat character{(blind.Length == 1 ? "" : "s")} {string.Join(", ", blind)} {(blind.Length == 1 ? "has" : "have")} no eyes marked, so walkers drawn as them don't blink.");
-        splatCrowd = new(animation, seed, tuning.GaitJitter, actor => actors.TryGet(actor, out ActorState? walker) ? walker.Position.ToVector() : null);
+        splatCrowd = new(objects, seed, tuning.GaitJitter, actor => actors.TryGet(actor, out ActorState? walker) ? walker.Position.ToVector() : null);
         splatCrowd.UseOwn(Own);
         splatCrowd.Blink(blinking ? tuning.Blinks : null);
         return splatCrowd;
@@ -513,7 +513,7 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
         bool drawsHybrid = person.Hybrid is not null && (hybrid || person.Body is null);
         (string Id, int Variant, bool Hybrid, string LiveryKey) cacheKey = (id, variant, drawsHybrid, liveryKey);
         if (characters.TryGetValue(cacheKey, out var opened)) return opened.Figure;
-        IAnimationService engine = animation();
+        IAnimationService engine = objects.Engine;
         if (!bodies.TryGetValue((id, variant, drawsHybrid), out var openedBody))
         {
             IReadOnlyList<string> walks = art.WalksOf(person), idleClips = art.IdlesOf(person);
@@ -598,7 +598,7 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
                 ? own.Select(p => new Color(p.R * tc.R, p.G * tc.G, p.B * tc.B, p.A)).ToArray()
                 : own.ToArray())
             : ReadOnlyMemory<Color>.Empty;
-        animation().SetSplatAppearance(style.Request(appearance, tintVec, palette));
+        objects.Engine.SetSplatAppearance(style.Request(appearance, tintVec, palette));
     }
 
     private ContentReference Reference(DaggerfallArtFile file) => content().ResolveReference(new ContentResolveRequest(file.Path, file.Sha256));

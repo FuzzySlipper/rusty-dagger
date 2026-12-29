@@ -19,7 +19,7 @@ public sealed class EnemySplatCrowdTests
     public void A_strike_that_falls_back_to_the_rest_clip_loops_it_again_when_the_strike_ends()
     {
         Recorder engine = Recorder.Create();
-        using EnemySplatCrowd crowd = new(() => engine.Service);
+        using EnemySplatCrowd crowd = new(new(() => engine.Service));
         EnemySplatFigure figure = new("creature-003", new Appearance(new AppearanceHandle(1), static () => { }),
             "walk", "walk", "walk", "walk", "walk", "walk", "walk", "walk", .25F, 1F);
         void Show(ActorActivityKind kind, uint sequence)
@@ -47,7 +47,7 @@ public sealed class EnemySplatCrowdTests
         List<AnimationPlaybackRequest> Played(float jitter)
         {
             Recorder engine = Recorder.Create();
-            using EnemySplatCrowd crowd = new(() => engine.Service) { RestJitter = jitter };
+            using EnemySplatCrowd crowd = new(new(() => engine.Service)) { RestJitter = jitter };
             EnemySplatFigure figure = new("npc-191", new Appearance(new AppearanceHandle(1), static () => { }),
                 "idle", "walk", "attack", "attack", "cast", "bow", "hurt", "death", .25F, 1.5F);
             foreach (ActorActivityKind kind in new[] { ActorActivityKind.Idle, ActorActivityKind.Move, ActorActivityKind.Idle })
@@ -80,7 +80,7 @@ public sealed class EnemySplatCrowdTests
     public void A_modest_crowd_covers_a_revealing_figure_as_it_is_shown_and_as_the_setting_changes()
     {
         Recorder engine = Recorder.Create();
-        using EnemySplatCrowd crowd = new(() => engine.Service) { Modest = true };
+        using EnemySplatCrowd crowd = new(new(() => engine.Service)) { Modest = true };
         EnemySplatFigure plain = new("npc-024", new Appearance(new AppearanceHandle(1), static () => { }),
             "idle", "idle", "idle", "idle", "idle", "idle", "idle", "idle", .25F, 1F);
         EnemySplatFigure witch = plain with { Name = "npc-123", Modesty = new SplatModesty([2, 3], new Color(.63F, .49F, .37F, 1F)) };
@@ -112,7 +112,7 @@ public sealed class EnemySplatCrowdTests
     public void A_flyer_perches_lands_and_takes_off_in_its_own_clips_or_its_idle_and_move()
     {
         Recorder engine = Recorder.Create();
-        using EnemySplatCrowd crowd = new(() => engine.Service);
+        using EnemySplatCrowd crowd = new(new(() => engine.Service));
         EnemySplatFigure bare = new("creature-034", new Appearance(new AppearanceHandle(1), static () => { }),
             "idle", "walk", "walk", "walk", "walk", "walk", "walk", "walk", .25F, 1F);
         EnemySplatFigure perching = bare with { Name = "creature-003", PerchClip = "perch", TakeOffClip = "take-off", LandClip = "land" };
@@ -135,7 +135,7 @@ public sealed class EnemySplatCrowdTests
     public void A_stationed_figure_looks_round_once_in_its_own_clip_or_keeps_its_idle()
     {
         Recorder engine = Recorder.Create();
-        using EnemySplatCrowd crowd = new(() => engine.Service);
+        using EnemySplatCrowd crowd = new(new(() => engine.Service));
         EnemySplatFigure bare = new("npc-001", new Appearance(new AppearanceHandle(1), static () => { }),
             "idle", "idle", "idle", "idle", "idle", "idle", "idle", "idle", .25F, 1F);
         EnemySplatFigure looking = bare with { Name = "npc-024", LookClip = "look" };
@@ -165,7 +165,7 @@ public sealed class EnemySplatCrowdTests
     public void A_held_arm_holds_through_rest_and_move_and_eases_out_for_a_strike_and_death(bool robed)
     {
         Recorder engine = Recorder.Create();
-        using EnemySplatCrowd crowd = new(() => engine.Service);
+        using EnemySplatCrowd crowd = new(new(() => engine.Service));
         Quaternion grip = Quaternion.CreateFromAxisAngle(Vector3.UnitX, .5F);
         SplatSkirtRig? skirt = null;
         if (robed)
@@ -209,7 +209,7 @@ public sealed class EnemySplatCrowdTests
     {
         Recorder engine = Recorder.Create();
         engine.Pose = [Placed(Vector3.Zero)];
-        using EnemySplatCrowd crowd = new(() => engine.Service) { Hits = Hits };
+        using EnemySplatCrowd crowd = new(new(() => engine.Service)) { Hits = Hits };
         EnemySplatFigure bare = new("creature-007", new Appearance(new AppearanceHandle(1), static () => { }),
             "idle", "run", "attack", "attack-2", "cast", "bow", "hurt", "death", .25F, 1F);
         EnemySplatFigure figure = bare with { HitRig = SplatHitReactionTests.Rig() };
@@ -257,7 +257,7 @@ public sealed class EnemySplatCrowdTests
     {
         Recorder engine = Recorder.Create();
         Vector3 feet = new(2F, 10F, 0F);
-        using EnemySplatCrowd crowd = new(() => engine.Service, standing: actor => actor == 9 ? feet : null);
+        using EnemySplatCrowd crowd = new(new(() => engine.Service), standing: actor => actor == 9 ? feet : null);
         EnemySplatFigure figure = new EnemySplatFigure("creature-007", new Appearance(new AppearanceHandle(1), static () => { }),
             "idle", "run", "attack", "attack-2", "cast", "bow", "hurt", "death", .25F, 1F)
         {

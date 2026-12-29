@@ -51,7 +51,7 @@ public sealed class StrikePlaybackTests
     public void A_shaped_strike_plays_on_to_each_beat_and_an_unshaped_one_plays_at_its_own_pace()
     {
         EnemySplatCrowdTests.Recorder engine = EnemySplatCrowdTests.Recorder.Create();
-        using EnemySplatCrowd crowd = new(() => engine.Service);
+        using EnemySplatCrowd crowd = new(new(() => engine.Service));
         EnemySplatFigure figure = new("npc-466", new Appearance(new AppearanceHandle(1), static () => { }),
             "combat-idle", "run", "attack-sword", "attack-sword-2", "attack-cast", "attack-bow", "hurt", "death", .25F, 1F)
         { AttackStrike = Clip };

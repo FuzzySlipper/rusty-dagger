@@ -66,7 +66,7 @@ public sealed class EnemySplatFallTests
     public void A_dead_enemy_falls_as_its_ragdoll_and_once_at_rest_is_laid_as_it_lies_and_its_ragdoll_let_go()
     {
         Fakes fakes = new();
-        using EnemySplatCrowd crowd = new(() => fakes.Animation.Service, fakes.Falls());
+        using EnemySplatCrowd crowd = new(new(() => fakes.Animation.Service), fakes.Falls());
         EnemySplatFigure figure = Figure();
 
         crowd.Show(10, 1, figure, Doing(ActorActivityKind.Idle), defeated: false);
@@ -115,10 +115,35 @@ public sealed class EnemySplatFallTests
     }
 
     [Fact]
+    public void Another_enemy_given_the_object_of_one_falling_stands_and_the_fallen_one_is_laid()
+    {
+        Fakes fakes = new();
+        using EnemySplatCrowd crowd = new(new(() => fakes.Animation.Service), fakes.Falls());
+        EnemySplatFigure figure = Figure();
+        void Show(long actor, bool dead)
+        {
+            crowd.Show(10, actor, figure, Doing(dead ? ActorActivityKind.Dead : ActorActivityKind.Idle), dead);
+            crowd.Publishing();
+            crowd.Advance(.1F);
+            crowd.Settle();
+        }
+        Show(1, dead: false);
+        Show(1, dead: true);
+        Assert.Single(fakes.Dynamics.Ragdolls);
+
+        Show(2, dead: false);
+        Assert.NotNull(crowd.Lay(1));
+        Assert.Null(crowd.Lay(2));
+        Assert.Equal(1, fakes.Dynamics.LetGo);
+        Assert.Single(fakes.Dynamics.Ragdolls);
+        Assert.Equal((false, true), (crowd.Drawn(1), crowd.Drawn(2)));
+    }
+
+    [Fact]
     public void The_killing_blow_knocks_the_whole_body_back_through_its_centre_of_mass_at_the_knock_speed()
     {
         Fakes fakes = new();
-        using EnemySplatCrowd crowd = new(() => fakes.Animation.Service, fakes.Falls());
+        using EnemySplatCrowd crowd = new(new(() => fakes.Animation.Service), fakes.Falls());
         EnemySplatFigure figure = Figure();
         crowd.Show(10, 1, figure, Doing(ActorActivityKind.Idle), defeated: false);
         crowd.Publishing();
@@ -171,7 +196,7 @@ public sealed class EnemySplatFallTests
 
         // No knock, lift or turn, only the upper body's push.
         Fakes still = new();
-        using EnemySplatCrowd quiet = new(() => still.Animation.Service, still.Falls(Tuning with { Knock = 0, Lift = 0, Tip = 0 }));
+        using EnemySplatCrowd quiet = new(new(() => still.Animation.Service), still.Falls(Tuning with { Knock = 0, Lift = 0, Tip = 0 }));
         quiet.Show(10, 1, figure, Doing(ActorActivityKind.Dead), defeated: true);
         quiet.Publishing();
         quiet.Advance(.1F);
@@ -187,7 +212,7 @@ public sealed class EnemySplatFallTests
     {
         Fakes fakes = new();
         // No turn over, so every bone flies the same way.
-        using EnemySplatCrowd crowd = new(() => fakes.Animation.Service, fakes.Falls(Tuning with { Tip = 0 }));
+        using EnemySplatCrowd crowd = new(new(() => fakes.Animation.Service), fakes.Falls(Tuning with { Tip = 0 }));
         EnemySplatFigure figure = Figure();
         crowd.Show(10, 1, figure, Doing(ActorActivityKind.Dead), defeated: true);
         // Struck from a point at another height: only the level way counts.
@@ -216,7 +241,7 @@ public sealed class EnemySplatFallTests
     public void A_body_laid_before_is_drawn_as_it_lay_without_falling_again()
     {
         Fakes fakes = new();
-        using EnemySplatCrowd crowd = new(() => fakes.Animation.Service, fakes.Falls());
+        using EnemySplatCrowd crowd = new(new(() => fakes.Animation.Service), fakes.Falls());
         EnemySplatFigure figure = Figure();
         SplatLay lay = new([.. Joints.Select((joint, at) => new SplatLaidJoint(joint.Id, new Vector3(at, 0, 0), Quaternion.Identity))]);
         crowd.Lie(1, lay);
@@ -236,7 +261,7 @@ public sealed class EnemySplatFallTests
     public void A_body_lying_stands_in_the_fall_world_as_it_lies_while_another_falls_onto_it()
     {
         Fakes fakes = new();
-        using EnemySplatCrowd crowd = new(() => fakes.Animation.Service, fakes.Falls());
+        using EnemySplatCrowd crowd = new(new(() => fakes.Animation.Service), fakes.Falls());
         // The first dies, falls and comes to rest.
         Draw(crowd, (10, 1, true));
         Draw(crowd, (10, 1, true));
@@ -273,7 +298,7 @@ public sealed class EnemySplatFallTests
     public void A_body_laid_from_a_save_stands_for_a_body_falling_onto_it()
     {
         Fakes fakes = new();
-        using EnemySplatCrowd crowd = new(() => fakes.Animation.Service, fakes.Falls());
+        using EnemySplatCrowd crowd = new(new(() => fakes.Animation.Service), fakes.Falls());
         crowd.Lie(1, new([.. Joints.Select(joint => new SplatLaidJoint(joint.Id, Vector3.Zero, Quaternion.Identity))]));
         Draw(crowd, (10, 1, true), (11, 2, false));
         Draw(crowd, (10, 1, true), (11, 2, true));
@@ -285,7 +310,7 @@ public sealed class EnemySplatFallTests
     public void Letting_go_lays_a_falling_body_where_it_was_drawn()
     {
         Fakes fakes = new();
-        using EnemySplatCrowd crowd = new(() => fakes.Animation.Service, fakes.Falls());
+        using EnemySplatCrowd crowd = new(new(() => fakes.Animation.Service), fakes.Falls());
         EnemySplatFigure figure = Figure();
         crowd.Show(10, 1, figure, Doing(ActorActivityKind.Idle), defeated: false);
         crowd.Publishing();
@@ -352,7 +377,7 @@ public sealed class EnemySplatFallTests
 
         protected override object? Invoke(MethodInfo? method, object?[]? args) => method?.Name switch
         {
-            nameof(IAnimationService.CreateInstance) => new AnimationInstance(new AnimationInstanceHandle(++instances), static () => { }),
+            nameof(IAnimationService.CreateInstance) or nameof(IAnimationService.ReplaceInstance) => new AnimationInstance(new AnimationInstanceHandle(++instances), static () => { }),
             nameof(IAnimationService.SetPlayback) => null,
             nameof(IAnimationService.SetPose) => Record((AnimationPoseRequest)args![0]!),
             nameof(IAnimationService.ReadJointPose) => new AnimationJointPoseResult(Drawn, ReadOnlyMemory<IkChainReach>.Empty, default, 0, true),

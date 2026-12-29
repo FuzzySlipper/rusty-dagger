@@ -265,7 +265,7 @@ public sealed class SceneClutterAndCrowdTests
             art.SplatPeople,
             DaggerfallPeopleSwitchTests.Shipped(),
             () => PartsRigsRecorder.Create().Service,
-            () => animation.Service,
+            new(() => animation.Service),
             () => new ContentFake([]),
             walkerSpeed: 1.3f,
             DaggerfallSplatPeopleTuning.Default,

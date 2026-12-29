@@ -192,7 +192,7 @@ public sealed class DaggerfallPeopleSwitchTests
         DaggerfallSplatPeople splats = Art().SplatPeople!;
         animation.Clips = Clips(splats);
         using ActorsState actors = new();
-        using DaggerfallPeopleSwitch people = new(null, splats, Shipped(), () => PartsRigsRecorder.Create().Service, () => animation.Service,
+        using DaggerfallPeopleSwitch people = new(null, splats, Shipped(), () => PartsRigsRecorder.Create().Service, new(() => animation.Service),
             () => new ContentFake([]), WalkerSpeed, DaggerfallSplatPeopleTuning.Default, actors, Stage(actors), [385], _ => "npc-385", _ => 0, () => true, _ => { });
 
         Appearance hybrid = people.Show(100, 10, 1.7F, walking: true)!;
@@ -222,7 +222,7 @@ public sealed class DaggerfallPeopleSwitchTests
         Assert.Equal(["sage", "umber"], townsman.Variants!.Select(variant => variant.Name));
         using ActorsState actors = new();
         DaggerfallSplatPeopleTuning tuning = DaggerfallSplatPeopleTuning.Default with { OwnPalette = true, PixelGrid = 3 };
-        using DaggerfallPeopleSwitch people = new(null, splats, Shipped(), () => PartsRigsRecorder.Create().Service, () => animation.Service,
+        using DaggerfallPeopleSwitch people = new(null, splats, Shipped(), () => PartsRigsRecorder.Create().Service, new(() => animation.Service),
             () => new ContentFake([]), WalkerSpeed, tuning, actors, Stage(actors), [385], _ => "npc-385", actor => (int)actor, () => true, _ => { });
 
         // Forty walkers wear all three, each body opened once; a walker keeps the one its seed gives it.
@@ -252,7 +252,7 @@ public sealed class DaggerfallPeopleSwitchTests
             civilian.Stats.AddTrack(Rusty.Engine.Mechanics.TrackId.Parse("health"), new Rusty.Engine.Mechanics.Track(new Rusty.Engine.Mechanics.Stat(1), 1));
             civilian.Actor.Add(new WorldRpg.Kit.Ai.WanderMemoryComponent());
         }
-        using DaggerfallPeopleSwitch people = new(null, art.SplatPeople, Shipped(), () => PartsRigsRecorder.Create().Service, () => animation.Service,
+        using DaggerfallPeopleSwitch people = new(null, art.SplatPeople, Shipped(), () => PartsRigsRecorder.Create().Service, new(() => animation.Service),
             () => new ContentFake([]), WalkerSpeed, DaggerfallSplatPeopleTuning.Default, actors, Stage(actors), [], _ => null, _ => 0, () => true, _ => { });
 
         var spawned = people.Spawn("385", 3);
@@ -301,7 +301,7 @@ public sealed class DaggerfallPeopleSwitchTests
         animation.Clips = Clips(splats);
         using ActorsState actors = new();
         List<string> warnings = [];
-        using DaggerfallPeopleSwitch people = new(null, splats, Shipped(), () => PartsRigsRecorder.Create().Service, () => animation.Service,
+        using DaggerfallPeopleSwitch people = new(null, splats, Shipped(), () => PartsRigsRecorder.Create().Service, new(() => animation.Service),
             () => new ContentFake([]), WalkerSpeed, DaggerfallSplatPeopleTuning.Default, actors, Stage(actors), [385], _ => "npc-385", _ => 0, () => true, warnings.Add);
 
         // Drawn as his hybrid body, he is hit by nothing until the Engine has drawn him.
@@ -356,7 +356,7 @@ public sealed class DaggerfallPeopleSwitchTests
     {
         using ActorsState actors = new();
         List<string> warnings = [];
-        using DaggerfallPeopleSwitch people = new(null, null, null, () => PartsRigsRecorder.Create().Service, () => AnimationRecorder.Create().Service,
+        using DaggerfallPeopleSwitch people = new(null, null, null, () => PartsRigsRecorder.Create().Service, new(() => AnimationRecorder.Create().Service),
             () => new ContentFake([]), WalkerSpeed, DaggerfallSplatPeopleTuning.Default, actors, Stage(actors), [385], _ => "npc-385", _ => 0, () => true, warnings.Add);
         // Walkers draw their sprites, and nothing is said: there are no characters to miss.
         Assert.Null(people.Show(100, 10, 1.7F, walking: true));
@@ -390,7 +390,7 @@ public sealed class DaggerfallPeopleSwitchTests
         }
         // These walkers wear no townsperson art, so the crowd draws them as their sprites. 454 has no colour variants
         // here, so every walker it stands is the one character (a spawn's variants have their own test).
-        using DaggerfallPeopleSwitch people = new(null, Art(characters => characters["454"]!.AsObject().Remove("variants")).SplatPeople, Shipped(), () => PartsRigsRecorder.Create().Service, () => animation.Service,
+        using DaggerfallPeopleSwitch people = new(null, Art(characters => characters["454"]!.AsObject().Remove("variants")).SplatPeople, Shipped(), () => PartsRigsRecorder.Create().Service, new(() => animation.Service),
             () => new ContentFake([]), WalkerSpeed, DaggerfallSplatPeopleTuning.Default, actors, Stage(actors), [], _ => null, _ => 0, () => true, _ => { });
 
         var spawned = people.Spawn("454", 2);
@@ -431,7 +431,7 @@ public sealed class DaggerfallPeopleSwitchTests
         // Walkers 10 and 14 wear townsperson art 385, 11 wears 386, 12 wears art without a character, 13 none at all.
         Dictionary<long, string?> worn = new() { [10] = "npc-385", [11] = "npc-386", [12] = "npc-999", [13] = null, [14] = "npc-385" };
         using ActorsState actors = new();
-        using DaggerfallPeopleSwitch people = new(null, splats, Shipped(), () => PartsRigsRecorder.Create().Service, () => animation.Service,
+        using DaggerfallPeopleSwitch people = new(null, splats, Shipped(), () => PartsRigsRecorder.Create().Service, new(() => animation.Service),
             () => new ContentFake([]), WalkerSpeed, DaggerfallSplatPeopleTuning.Default, actors, Stage(actors), [385, 386, 999, 385], id => worn[id],
             _ => 0, () => refreshed, warnings.Add);
 
@@ -493,7 +493,7 @@ public sealed class DaggerfallPeopleSwitchTests
         }
         Dictionary<long, string?> worn = new() { [10] = "npc-381", [11] = "npc-395" };
         DaggerfallPeopleStage stage = Stage(actors);
-        using DaggerfallPeopleSwitch people = new(null, splats, Shipped(), () => PartsRigsRecorder.Create().Service, () => animation.Service,
+        using DaggerfallPeopleSwitch people = new(null, splats, Shipped(), () => PartsRigsRecorder.Create().Service, new(() => animation.Service),
             () => new ContentFake([]), WalkerSpeed, DaggerfallSplatPeopleTuning.Default, actors, stage, [381, 395], id => worn[id], _ => 0, () => true, _ => { });
         Appearance townsman = people.Show(100, 10, 1.7F, walking: true)!, townswoman = people.Show(101, 11, 1.7F, walking: true)!;
 
@@ -512,7 +512,7 @@ public sealed class DaggerfallPeopleSwitchTests
         AnimationRecorder animation = AnimationRecorder.Create();
         animation.Clips = Clips(Art().SplatPeople!);
         using ActorsState actors = new();
-        using DaggerfallPeopleSwitch people = new(null, Art().SplatPeople, Shipped(), () => PartsRigsRecorder.Create().Service, () => animation.Service,
+        using DaggerfallPeopleSwitch people = new(null, Art().SplatPeople, Shipped(), () => PartsRigsRecorder.Create().Service, new(() => animation.Service),
             () => new ContentFake([]), WalkerSpeed, DaggerfallSplatPeopleTuning.Default, actors, Stage(actors), [385], _ => "npc-385", _ => 0, () => true, _ => { });
         Assert.NotNull(people.Show(100, 10, 1.7F, walking: true));
         people.Publishing();
@@ -540,7 +540,7 @@ public sealed class DaggerfallPeopleSwitchTests
         animation.Clips = Clips(Art().SplatPeople!);
         Dictionary<long, string?> worn = new() { [10] = "npc-385", [11] = "npc-386" };
         using ActorsState actors = new();
-        using DaggerfallPeopleSwitch people = new(null, Art().SplatPeople, Shipped(), () => PartsRigsRecorder.Create().Service, () => animation.Service,
+        using DaggerfallPeopleSwitch people = new(null, Art().SplatPeople, Shipped(), () => PartsRigsRecorder.Create().Service, new(() => animation.Service),
             () => new ContentFake([]), WalkerSpeed, DaggerfallSplatPeopleTuning.Default, actors, Stage(actors), [385, 386], id => worn[id], _ => 0, () => true, _ => { });
         Assert.NotNull(people.Show(100, 10, 1.7F, walking: true));
         Assert.NotNull(people.Show(101, 11, 1.7F, walking: true));
@@ -572,7 +572,7 @@ public sealed class DaggerfallPeopleSwitchTests
         animation.Clips = [new("walk", "walk", 1.03F, true, 1)];
         List<string> warnings = [];
         using ActorsState actors = new();
-        using DaggerfallPeopleSwitch people = new(null, Art().SplatPeople, Shipped(), () => PartsRigsRecorder.Create().Service, () => animation.Service,
+        using DaggerfallPeopleSwitch people = new(null, Art().SplatPeople, Shipped(), () => PartsRigsRecorder.Create().Service, new(() => animation.Service),
             () => new ContentFake([]), WalkerSpeed, DaggerfallSplatPeopleTuning.Default, actors, Stage(actors), [385], _ => "npc-385", _ => 0, () => true, warnings.Add);
         Assert.Null(people.Show(100, 10, 1.7F, walking: true));
         Assert.Null(people.Show(101, 11, 1.7F, walking: true));
@@ -588,7 +588,7 @@ public sealed class DaggerfallPeopleSwitchTests
         AnimationRecorder animation = AnimationRecorder.Create();
         List<string> warnings = [];
         using ActorsState actors = new();
-        using DaggerfallPeopleSwitch people = new(null, Art().SplatPeople, null, () => PartsRigsRecorder.Create().Service, () => animation.Service,
+        using DaggerfallPeopleSwitch people = new(null, Art().SplatPeople, null, () => PartsRigsRecorder.Create().Service, new(() => animation.Service),
             () => new ContentFake([]), WalkerSpeed, DaggerfallSplatPeopleTuning.Default, actors, Stage(actors), [385], _ => "npc-385", _ => 0, () => true, warnings.Add);
         // The session says once that the container is missing; the walkers draw their sprites, and nothing is opened.
         Assert.Null(people.Show(100, 10, 1.7F, walking: true));
@@ -609,7 +609,7 @@ public sealed class DaggerfallPeopleSwitchTests
         animation.Clips = Clips(Art().SplatPeople!);
         List<string> warnings = [];
         using ActorsState actors = new();
-        using DaggerfallPeopleSwitch people = new(null, Art().SplatPeople, Shipped(other: "stroll"), () => PartsRigsRecorder.Create().Service, () => animation.Service,
+        using DaggerfallPeopleSwitch people = new(null, Art().SplatPeople, Shipped(other: "stroll"), () => PartsRigsRecorder.Create().Service, new(() => animation.Service),
             () => new ContentFake([]), WalkerSpeed, DaggerfallSplatPeopleTuning.Default, actors, Stage(actors), [385], _ => "npc-385", _ => 0, () => true, warnings.Add);
         Assert.Null(people.Show(100, 10, 1.7F, walking: true));
         Assert.Null(people.Show(101, 11, 1.7F, walking: true));
@@ -658,7 +658,7 @@ public sealed class DaggerfallPeopleSwitchTests
         animation.Rest = [.. rig.Select(joint => joint.At)];
         animation.Clips = [new("walk", "walk", 1.07F, true, 1), new("idle", "idle", 8F, true, 2)];
         using ActorsState actors = new();
-        using DaggerfallPeopleSwitch people = new(null, splats, Shipped(), () => PartsRigsRecorder.Create().Service, () => animation.Service,
+        using DaggerfallPeopleSwitch people = new(null, splats, Shipped(), () => PartsRigsRecorder.Create().Service, new(() => animation.Service),
             () => new ContentFake([]), WalkerSpeed, DaggerfallSplatPeopleTuning.Default, actors, Stage(actors), [393], _ => "npc-393", _ => 7, () => true, _ => { });
 
         Assert.True(people.SplatHybrid("off").Succeeded);
@@ -757,7 +757,7 @@ public sealed class DaggerfallPeopleSwitchTests
             civilian.Stats.AddTrack(Rusty.Engine.Mechanics.TrackId.Parse("health"), new Rusty.Engine.Mechanics.Track(new Rusty.Engine.Mechanics.Stat(1), 1));
             civilian.Actor.Add(new WorldRpg.Kit.Ai.WanderMemoryComponent());
         }
-        using DaggerfallPeopleSwitch people = new(null, splats, Shipped(), () => PartsRigsRecorder.Create().Service, () => animation.Service,
+        using DaggerfallPeopleSwitch people = new(null, splats, Shipped(), () => PartsRigsRecorder.Create().Service, new(() => animation.Service),
             () => new ContentFake([]), WalkerSpeed, DaggerfallSplatPeopleTuning.Default, actors, Stage(actors), [385], _ => "npc-385", id => seeds[id], () => true, _ => { });
 
         foreach (long id in seeds.Keys) Assert.NotNull(people.Show((ulong)(100 + id), id, 1.7F, walking: true));
@@ -793,7 +793,7 @@ public sealed class DaggerfallPeopleSwitchTests
             new Rusty.Engine.Mechanics.StatsComponent(), new ActorPose(new WorldPoint(12F, 0F, 0F), 0F), "health");
         walker.Stats.AddTrack(Rusty.Engine.Mechanics.TrackId.Parse("health"), new Rusty.Engine.Mechanics.Track(new Rusty.Engine.Mechanics.Stat(1), 1));
         walker.Actor.Add(new WorldRpg.Kit.Ai.WanderMemoryComponent());
-        using DaggerfallPeopleSwitch people = new(null, splats, Shipped(), () => PartsRigsRecorder.Create().Service, () => animation.Service,
+        using DaggerfallPeopleSwitch people = new(null, splats, Shipped(), () => PartsRigsRecorder.Create().Service, new(() => animation.Service),
             () => new ContentFake([]), WalkerSpeed, DaggerfallSplatPeopleTuning.Default, actors, Stage(actors), [], _ => "npc-385", _ => 0, () => true, _ => { });
 
         Assert.True(people.Splat("456").Succeeded);
@@ -862,7 +862,7 @@ public sealed class DaggerfallPeopleSwitchTests
         // Walkers 10 and 14 wear 385's art, 11 wears 386's (drawn by 386-C, which has no eyes).
         Dictionary<long, string?> worn = new() { [10] = "npc-385", [11] = "npc-386", [14] = "npc-385" };
         using ActorsState actors = new();
-        using DaggerfallPeopleSwitch people = new(null, splats, Shipped(), () => PartsRigsRecorder.Create().Service, () => animation.Service,
+        using DaggerfallPeopleSwitch people = new(null, splats, Shipped(), () => PartsRigsRecorder.Create().Service, new(() => animation.Service),
             () => new ContentFake([]), WalkerSpeed, DaggerfallSplatPeopleTuning.Default, actors, Stage(actors), [385, 386], id => worn[id],
             actor => (int)actor, () => true, warnings.Add);
 
@@ -950,7 +950,7 @@ public sealed class DaggerfallPeopleSwitchTests
     private static DaggerfallPeopleSwitch Switch(DaggerfallArtReplacements art, PartsRigsRecorder rigs, AnimationRecorder animation)
     {
         ActorsState actors = new();
-        return new(art.PeopleRig, art.SplatPeople, Shipped(), () => rigs.Service, () => animation.Service, () => new ContentFake([]), WalkerSpeed,
+        return new(art.PeopleRig, art.SplatPeople, Shipped(), () => rigs.Service, new(() => animation.Service), () => new ContentFake([]), WalkerSpeed,
             DaggerfallSplatPeopleTuning.Default, actors, Stage(actors), [], _ => "npc-385", _ => 0, () => true, _ => { });
     }
 

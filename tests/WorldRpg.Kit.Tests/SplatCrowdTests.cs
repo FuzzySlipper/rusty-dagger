@@ -14,7 +14,7 @@ public sealed class SplatCrowdTests
     public void A_shown_walker_is_an_instance_of_the_figure_that_walks_at_its_rate_and_crossfades_to_its_idle_when_it_stops()
     {
         AnimationRecorder engine = AnimationRecorder.Create();
-        using SplatCrowd crowd = new(() => engine.Service, _ => 0, 0F);
+        using SplatCrowd crowd = new(new(() => engine.Service), _ => 0, 0F);
         Assert.Null(crowd.Show(7, 7, 1.7F, walking: true));
         SplatFigure figure = Figure("385", 1);
         crowd.Use(figure);
@@ -46,7 +46,7 @@ public sealed class SplatCrowdTests
     {
         AnimationRecorder engine = AnimationRecorder.Create();
         Dictionary<long, int> seeds = new() { [1] = 3, [2] = 4, [3] = 5, [4] = 6, [5] = 7, [6] = 8, [7] = 9, [8] = 3 };
-        using SplatCrowd crowd = new(() => engine.Service, actor => seeds[actor], .06F);
+        using SplatCrowd crowd = new(new(() => engine.Service), actor => seeds[actor], .06F);
         SplatFigure figure = Figure("385", 1) with
         {
             Walks = [new("walk", 1F, .9F), new("stroll", 1F, 1F), new("gentle", .85F, 1F)],
@@ -91,7 +91,7 @@ public sealed class SplatCrowdTests
     public void Another_character_replaces_each_walker_s_instance_and_starts_its_clip_again()
     {
         AnimationRecorder engine = AnimationRecorder.Create();
-        using SplatCrowd crowd = new(() => engine.Service, _ => 0, 0F);
+        using SplatCrowd crowd = new(new(() => engine.Service), _ => 0, 0F);
         crowd.Use(Figure("385", 1));
         crowd.Show(3, 3, 1.7F, walking: true);
         Publish(crowd);
@@ -109,7 +109,7 @@ public sealed class SplatCrowdTests
     public void A_walker_a_snapshot_leaves_out_is_released_before_it_is_published_and_off_releases_them_all()
     {
         AnimationRecorder engine = AnimationRecorder.Create();
-        using SplatCrowd crowd = new(() => engine.Service, _ => 0, 0F);
+        using SplatCrowd crowd = new(new(() => engine.Service), _ => 0, 0F);
         crowd.Use(Figure("385", 1));
         crowd.Show(1, 1, 1.7F, walking: false);
         crowd.Show(2, 2, 1.8F, walking: true);
@@ -141,7 +141,7 @@ public sealed class SplatCrowdTests
     public void A_walker_assigned_a_figure_draws_as_it_whether_or_not_the_crowd_uses_one()
     {
         AnimationRecorder engine = AnimationRecorder.Create();
-        using SplatCrowd crowd = new(() => engine.Service, _ => 0, 0F);
+        using SplatCrowd crowd = new(new(() => engine.Service), _ => 0, 0F);
         SplatFigure own = Figure("454", 2);
         crowd.Assign(5, own);
 
@@ -164,7 +164,7 @@ public sealed class SplatCrowdTests
     public void Each_walker_draws_as_its_own_figure_where_the_crowd_uses_none()
     {
         AnimationRecorder engine = AnimationRecorder.Create();
-        using SplatCrowd crowd = new(() => engine.Service, _ => 0, 0F);
+        using SplatCrowd crowd = new(new(() => engine.Service), _ => 0, 0F);
         SplatFigure townsman = Figure("385", 1), townswoman = Figure("453", 2), spawned = Figure("454", 3);
         crowd.UseOwn(actor => actor switch { 5 => townsman, 6 => townswoman, _ => null });
         crowd.Assign(7, spawned);
@@ -188,7 +188,7 @@ public sealed class SplatCrowdTests
     public void A_skirted_walker_places_its_skirt_from_the_legs_it_is_drawn_with_each_settle_that_time_moved()
     {
         AnimationRecorder engine = AnimationRecorder.Create();
-        using SplatCrowd crowd = new(() => engine.Service, _ => 0, 0F);
+        using SplatCrowd crowd = new(new(() => engine.Service), _ => 0, 0F);
         SplatFigure skirted = Figure("456", 1) with { Skirt = Skirt(out JointPose[] rest) };
         engine.Pose = rest;
         crowd.Use(skirted);
@@ -241,7 +241,7 @@ public sealed class SplatCrowdTests
     public void Walkers_with_eyes_blink_each_on_its_own_seeded_clock_and_the_engine_hears_only_changes()
     {
         AnimationRecorder engine = AnimationRecorder.Create();
-        using SplatCrowd crowd = new(() => engine.Service, actor => (int)actor * 7, 0F);
+        using SplatCrowd crowd = new(new(() => engine.Service), actor => (int)actor * 7, 0F);
         SplatEyes eyes = new(1, new Color(.8F, .6F, .5F, 1F));
         SplatFigure seeing = Figure("385", 1) with { Eyes = eyes }, blind = Figure("386", 2);
         SplatBlinks blinks = new(2F, 6F, .06F, .15F, .1F);
@@ -336,7 +336,7 @@ public sealed class SplatCrowdTests
     public void A_walker_drawn_as_a_figure_with_a_hit_body_is_hit_by_its_boxes_where_its_skeleton_was_last_drawn()
     {
         AnimationRecorder engine = AnimationRecorder.Create();
-        using SplatCrowd crowd = new(() => engine.Service, _ => 0, 0F);
+        using SplatCrowd crowd = new(new(() => engine.Service), _ => 0, 0F);
         SplatHitBox[] boxes =
         [
             new(0, "mixamorig:Hips", new Vector3(0F, .1F, 0F), Quaternion.Identity, new Vector3(.18F, .12F, .1F)),
@@ -389,7 +389,7 @@ public sealed class SplatCrowdTests
     {
         AnimationRecorder engine = AnimationRecorder.Create();
         Vector3 feet = new(3F, 10F, 0F);
-        using SplatCrowd crowd = new(() => engine.Service, _ => 0, 0F, actor => actor == 70 ? feet : null);
+        using SplatCrowd crowd = new(new(() => engine.Service), _ => 0, 0F, actor => actor == 70 ? feet : null);
         crowd.Use(Figure("385", 1) with { HitBody = [new(0, "mixamorig:Hips", new Vector3(0F, .1F, 0F), Quaternion.Identity, new Vector3(.18F, .12F, .1F))] });
         crowd.Show(7, 70, 1.7F, walking: false);
         Publish(crowd);
@@ -428,7 +428,7 @@ public sealed class SplatCrowdTests
     /// <summary>Where seed 0's walkers start their clips, as the recorder writes it.</summary>
     private static readonly string At0 = $" at {Figure("385", 1).Gait(0, 0F).Phase:0.##}";
 
-    private static SplatFigure Figure(string name, ulong appearance) =>
+    internal static SplatFigure Figure(string name, ulong appearance) =>
         new(name, new Appearance(new AppearanceHandle(appearance), static () => { }), [new("walk", 1F, .9F)], ["idle"], .25F);
 
     /// <summary>Records the animation calls a crowd makes, in order.</summary>
@@ -441,6 +441,8 @@ public sealed class SplatCrowdTests
         /// <summary>The joints every instance was last drawn in, or null before the Engine has drawn one.</summary>
         internal JointPose[]? Drawn { get; set; }
         private ulong instances;
+        // The instance each object has, of which the Engine allows one.
+        private readonly Dictionary<ulong, ulong> holders = [];
 
         internal static AnimationRecorder Create()
         {
@@ -455,7 +457,9 @@ public sealed class SplatCrowdTests
             switch (method?.Name)
             {
                 case nameof(IAnimationService.CreateInstance):
-                    return Instance((AnimationInstanceRequest)args![0]!, "");
+                    AnimationInstanceRequest request = (AnimationInstanceRequest)args![0]!;
+                    if (holders.ContainsKey(request.ObjectId)) throw new InvalidOperationException($"Object {request.ObjectId} may have only one retained animation instance.");
+                    return Instance(request, "");
                 case nameof(IAnimationService.ReplaceInstance):
                     AnimationInstance prior = (AnimationInstance)args![0]!;
                     return Instance((AnimationInstanceRequest)args[1]!, $"replace {prior.Handle.Value} with ");
@@ -487,7 +491,12 @@ public sealed class SplatCrowdTests
         {
             ulong handle = ++instances;
             Calls.Add($"{prefix}instance {handle} of {request.Appearance.Handle.Value} on {request.ObjectId}");
-            return new(new AnimationInstanceHandle(handle), () => Calls.Add($"release {handle}"));
+            holders[request.ObjectId] = handle;
+            return new(new AnimationInstanceHandle(handle), () =>
+            {
+                Calls.Add($"release {handle}");
+                if (holders.GetValueOrDefault(request.ObjectId) == handle) holders.Remove(request.ObjectId);
+            });
         }
     }
 }

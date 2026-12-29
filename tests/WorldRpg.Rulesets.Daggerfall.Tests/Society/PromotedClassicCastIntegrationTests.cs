@@ -344,7 +344,7 @@ public sealed class PromotedClassicCastIntegrationTests
             art.SplatPeople,
             DaggerfallPeopleSwitchTests.Shipped(),
             () => PartsRigsRecorder.Create().Service,
-            () => animation.Service,
+            new(() => animation.Service),
             () => content,
             walkerSpeed: 1.3F,
             DaggerfallSplatPeopleTuning.Default,

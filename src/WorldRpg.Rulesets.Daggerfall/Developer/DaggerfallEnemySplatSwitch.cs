@@ -26,7 +26,7 @@ namespace WorldRpg.Rulesets.Daggerfall;
 internal sealed class DaggerfallEnemySplatSwitch(
     DaggerfallSplatEnemies? splats,
     DaggerfallAnimations? clips,
-    Func<IAnimationService> animation,
+    SplatObjects objects,
     Func<IContentService> content,
     DaggerfallSplatPeopleTuning tuning,
     float chaseSpeed,
@@ -133,7 +133,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
     private EnemySplatCrowd Crowd()
     {
         if (crowd is not null) return crowd;
-        crowd = new(animation, falls, standing) { Hits = hits, RestJitter = tuning.GaitJitter };
+        crowd = new(objects, falls, standing) { Hits = hits, RestJitter = tuning.GaitJitter };
         foreach ((long actor, SplatLay lay) in lays) crowd.Lie(actor, lay);
         lays.Clear();
         return crowd;
@@ -335,7 +335,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
     {
         (string Id, string Variant, string LiveryKey, bool Spectral) cacheKey = (id, activeVariant, liveryKey, spectre);
         if (characters.TryGetValue(cacheKey, out var opened)) return opened.Figure;
-        IAnimationService engine = animation();
+        IAnimationService engine = objects.Engine;
         (string Id, string Variant) bodyKey = (id, activeVariant);
         if (!bodies.TryGetValue(bodyKey, out var openedBody))
         {
@@ -497,7 +497,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
                 ? enemy.Palette.Select(p => new Color(p.R * tc.R, p.G * tc.G, p.B * tc.B, p.A)).ToArray()
                 : enemy.Palette.ToArray())
             : ReadOnlyMemory<Color>.Empty;
-        animation().SetSplatAppearance(style.Request(appearance, tintVec, palette));
+        objects.Engine.SetSplatAppearance(style.Request(appearance, tintVec, palette));
     }
 
     /// <summary>The clip pack <paramref name="clipFile"/> names, opened once and shared by every body that plays it.</summary>

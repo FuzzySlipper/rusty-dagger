@@ -132,8 +132,9 @@ public sealed record EnemySplatFigure(
 /// <see cref="Modest"/>, each figure with a <see cref="EnemySplatFigure.Modesty"/> is drawn covered, from the snapshot that
 /// first shows it, and one already shown is covered or bared again at the next snapshot after the switch changes.
 /// </summary>
+/// <param name="objects">What the session's crowds share, so that an object passes from one of them to another.</param>
 /// <param name="standing">Where an actor's feet are now, which its drawn body moves with (<see cref="Posed"/>); null for one not standing anywhere.</param>
-public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? falls = null, Func<long, Vector3?>? standing = null) : IDisposable, IPosedActorBodies
+public sealed class EnemySplatCrowd(SplatObjects objects, SplatFalls? falls = null, Func<long, Vector3?>? standing = null) : IDisposable, IPosedActorBodies
 {
     private readonly Dictionary<ulong, EnemyInstance> shown = [];
     private readonly HashSet<ulong> seen = [];
@@ -185,9 +186,10 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
     {
         if (disposed) return null;
         seen.Add(id);
-        if (!shown.TryGetValue(id, out EnemyInstance? entry))
+        if (!shown.TryGetValue(id, out EnemyInstance? entry) || entry.Actor != actor)
         {
-            shown[id] = entry = new(figure, Engine.CreateInstance(new(figure.Appearance, id)));
+            AnimationInstance taken = objects.Take(id, figure.Appearance, Leave);
+            shown[id] = entry = new(actor, figure, taken);
         }
         else if (entry.Figure != figure)
         {
@@ -195,7 +197,7 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
             entry.Ragdoll = null;
             entry.Rest?.Dispose();
             entry.Rest = null;
-            entry.Instance = Engine.ReplaceInstance(entry.Instance, new(figure.Appearance, id));
+            entry.Instance = objects.Change(id, figure.Appearance);
             entry.Figure = figure;
             entry.PlayedClip = null;
             entry.PlayedSequence = 0;
@@ -207,7 +209,6 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
         }
         Cover(entry);
         drawnAs[actor] = id;
-        entry.Actor = actor;
         entry.Standing = standing?.Invoke(actor);
         entry.Dead = defeated;
         (string wantedClip, bool loop, float speed, uint seq) = SelectPlayback(figure, actor, activity, defeated);
@@ -226,17 +227,22 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
         List<Exception>? failures = null;
         foreach (ulong id in shown.Keys.Where(id => !seen.Contains(id)).ToArray())
         {
-            // One leaving the scene mid-fall is laid as it was last drawn.
-            if (shown[id].Ragdoll is not null) LayDown(shown[id]);
-            shown[id].Rest?.Dispose();
-            Release(shown[id].Instance, ref failures);
-            shown.Remove(id);
+            Leave(id);
+            Release(id, ref failures);
         }
-        foreach (long actor in drawnAs.Where(pair => !seen.Contains(pair.Value)).Select(pair => pair.Key).ToArray()) drawnAs.Remove(actor);
         foreach (long actor in blows.Keys.Where(actor => !drawnAs.ContainsKey(actor)).ToArray()) blows.Remove(actor);
         seen.Clear();
         posed.Clear();
         if (failures is { Count: > 0 }) throw new AggregateException(failures);
+    }
+
+    /// <summary>The enemy who showed as an object does so no longer. One leaving the scene mid-fall is laid as it was last drawn.</summary>
+    private void Leave(ulong id)
+    {
+        if (!shown.Remove(id, out EnemyInstance? entry)) return;
+        if (entry.Ragdoll is not null) LayDown(entry);
+        entry.Rest?.Dispose();
+        if (drawnAs.GetValueOrDefault(entry.Actor) == id) drawnAs.Remove(entry.Actor);
     }
 
     /// <summary>Tints the figure's covered groups to its skin while the crowd is modest, and clears them while it is not, where that changed.</summary>
@@ -721,11 +727,11 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
         if (disposed) return;
         disposed = true;
         List<Exception>? failures = null;
-        foreach (EnemyInstance entry in shown.Values)
+        foreach ((ulong id, EnemyInstance entry) in shown)
         {
             entry.Ragdoll?.Dispose();
             entry.Rest?.Dispose();
-            Release(entry.Instance, ref failures);
+            Release(id, ref failures);
         }
         shown.Clear();
         drawnAs.Clear();
@@ -735,15 +741,15 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
         if (failures is { Count: > 0 }) throw new AggregateException(failures);
     }
 
-    private IAnimationService Engine => engine();
+    private IAnimationService Engine => objects.Engine;
 
-    private static void Release(IDisposable value, ref List<Exception>? failures)
+    private void Release(ulong id, ref List<Exception>? failures)
     {
-        try { value.Dispose(); }
+        try { objects.Release(id); }
         catch (Exception exception) { (failures ??= []).Add(exception); }
     }
 
-    private sealed class EnemyInstance(EnemySplatFigure figure, AnimationInstance instance)
+    private sealed class EnemyInstance(long actor, EnemySplatFigure figure, AnimationInstance instance)
     {
         internal EnemySplatFigure Figure { get; set; } = figure;
         internal AnimationInstance Instance { get; set; } = instance;
@@ -765,7 +771,7 @@ public sealed class EnemySplatCrowd(Func<IAnimationService> engine, SplatFalls? 
         /// <summary>How far its held arm is eased in, 0 to 1, and how far it was when last posed by it (below 0: never).</summary>
         internal float Hold { get; set; }
         internal float HoldSent { get; set; } = -1F;
-        internal long Actor { get; set; }
+        internal long Actor { get; } = actor;
         /// <summary>Where its actor stood in the snapshot being built, and in the one the Engine last drew.</summary>
         internal Vector3? Standing { get; set; }
         internal Vector3? Stood { get; set; }

@@ -388,7 +388,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
         AnimationRecorder animation = AnimationRecorder.Create();
         animation.Clips = [new("idle", "idle", 8F, true, 1), new("look", "look", 10F, false, 2), new("cast", "cast", 4F, true, 3)];
         bool modest = true;
-        using DaggerfallEnemySplatSwitch sw = new(enemies, Shipped(enemies), () => animation.Service, () => new ContentFake([]),
+        using DaggerfallEnemySplatSwitch sw = new(enemies, Shipped(enemies), new(() => animation.Service), () => new ContentFake([]),
             DaggerfallSplatPeopleTuning.Default, 3F, () => true, _ => { }, modest: () => modest);
         void Draw(ActorActivityKind kind, uint sequence)
         {
@@ -447,7 +447,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
         animation.Clips = Clips(enemies);
         animation.Joints = Skirted(enemies);
         DaggerfallSplatSpectralTuning ghostly = DaggerfallSplatPeopleTuning.Default.Spectral!;
-        using DaggerfallEnemySplatSwitch sw = new(enemies, Shipped(enemies), () => animation.Service, () => new ContentFake([]),
+        using DaggerfallEnemySplatSwitch sw = new(enemies, Shipped(enemies), new(() => animation.Service), () => new ContentFake([]),
             DaggerfallSplatPeopleTuning.Default, 3F, () => true, _ => { }, spectral: mobile => mobile == 43);
 
         Assert.NotNull(sw.Show(300, 30, 43, null, "npc-075", Doing(ActorActivityKind.Idle, 0), false, null, null));
@@ -482,7 +482,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
         animation.Clips = Clips(enemies);
         animation.Joints = Skirted(enemies);
         DaggerfallSplatPeopleTuning tuning = DaggerfallSplatPeopleTuning.Default with { Light = new(new(.6F, .15F), new(.75F, .12F), new(1F, .1F)) };
-        using DaggerfallEnemySplatSwitch sw = new(enemies, Shipped(enemies), () => animation.Service, () => new ContentFake([]),
+        using DaggerfallEnemySplatSwitch sw = new(enemies, Shipped(enemies), new(() => animation.Service), () => new ContentFake([]),
             tuning, 3F, () => true, _ => { }, spectral: mobile => mobile == 43);
         Assert.NotNull(sw.Show(300, 30, 43, null, "npc-075", Doing(ActorActivityKind.Idle, 0), false, null, null));
         Appearance spectre = animation.Splats[^1].Appearance;
@@ -846,7 +846,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
         animation.Clips = [new("walk", "walk", 2F, true, 1)];
         animation.Joints = [.. bones.Select((bone, at) => new AnimationJointInfo(bone, at == 0 ? uint.MaxValue : 0))];
         List<string> warnings = [];
-        using DaggerfallEnemySplatSwitch sw = new(enemies, Shipped(enemies), () => animation.Service, () => new ContentFake([]),
+        using DaggerfallEnemySplatSwitch sw = new(enemies, Shipped(enemies), new(() => animation.Service), () => new ContentFake([]),
             DaggerfallSplatPeopleTuning.Default, 3F, () => true, warnings.Add);
 
         Assert.NotNull(sw.Show(300, 30, 3, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
@@ -897,7 +897,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
         animation.Clips = Clips(enemies);
         animation.Joints = Skirted(enemies);
         List<string> warnings = [];
-        using DaggerfallEnemySplatSwitch sw = new(enemies, Shipped(enemies), () => animation.Service, () => new ContentFake([]),
+        using DaggerfallEnemySplatSwitch sw = new(enemies, Shipped(enemies), new(() => animation.Service), () => new ContentFake([]),
             DaggerfallSplatPeopleTuning.Default, 3F, () => true, warnings.Add);
         ulong drawn = 1000;
         foreach ((string path, DaggerfallActorId[] foes) in paths)
@@ -925,7 +925,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
         animation.Clips = Clips(enemies);
         animation.Unopenable.Add(bear.Bodies["hybrid"].Path);
         List<string> warnings = [];
-        using DaggerfallEnemySplatSwitch sw = new(enemies, Shipped(enemies), () => animation.Service, () => new ContentFake([]),
+        using DaggerfallEnemySplatSwitch sw = new(enemies, Shipped(enemies), new(() => animation.Service), () => new ContentFake([]),
             DaggerfallSplatPeopleTuning.Default, 3F, () => true, warnings.Add);
 
         // The art this machine has lacks the bear's hybrid body, so it draws its gaussians, said once.
@@ -949,7 +949,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
             .Distinct().Select((joint, at) => new AnimationJointInfo(joint, at == 0 ? uint.MaxValue : 0))];
 
     private static DaggerfallEnemySplatSwitch Switch(DaggerfallSplatEnemies enemies, AnimationRecorder animation) =>
-        new(enemies, Shipped(enemies), () => animation.Service, () => new ContentFake([]),
+        new(enemies, Shipped(enemies), new(() => animation.Service), () => new ContentFake([]),
             DaggerfallSplatPeopleTuning.Default, 3F, () => true, _ => { });
 
     internal static DaggerfallAnimations Shipped(DaggerfallSplatEnemies enemies)

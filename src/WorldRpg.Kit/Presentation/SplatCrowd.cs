@@ -59,8 +59,8 @@ public readonly record struct SplatGait(SplatWalk Walk, string Idle, float Rate,
 /// the walk of its gait while it walks and the idle otherwise, each from its gait's phase, its gait drawn from the walker's stable seed
 /// (<paramref name="seeds"/>, by actor) and the crowd's <paramref name="jitter"/>. The figure's
 /// appearance and clips belong to whoever made it. An object holds one instance, so a walker that changes figure has
-/// its instance replaced, and one a snapshot leaves out has its instance released before that snapshot is published:
-/// the Engine refuses a pose for an object that now shows a sprite. A figure with a skirt has each walker's skirt
+/// its instance replaced, a walker given another's object starts anew there, and one a snapshot leaves out has its instance
+/// released before that snapshot is published: the Engine refuses a pose for an object that now shows a sprite. A figure with a skirt has each walker's skirt
 /// driven on its own sheet: each settle moves it on by the time <see cref="Advance"/> gave since the last, from where the
 /// walker's clips put its legs as that settle is drawn, and places the skirt joints over the clips. While the crowd
 /// blinks (<see cref="Blink"/>), a figure with eyes has each walker blink on its own clock, keyed by its seed: each settle
@@ -68,8 +68,9 @@ public readonly record struct SplatGait(SplatWalk Walk, string Idle, float Rate,
 /// when that changes. A walker drawn as a figure with a hit body is hit by its boxes where the Engine last drew its
 /// skeleton (<see cref="Posed"/>), stood where the walker stands now (<paramref name="standing"/>).
 /// </summary>
+/// <param name="objects">What the session's crowds share, so that an object passes from one of them to another.</param>
 /// <param name="standing">Where an actor's feet are now, which its drawn body moves with; null for one not standing anywhere.</param>
-public sealed class SplatCrowd(Func<IAnimationService> engine, Func<long, int> seeds, float jitter, Func<long, Vector3?>? standing = null)
+public sealed class SplatCrowd(SplatObjects objects, Func<long, int> seeds, float jitter, Func<long, Vector3?>? standing = null)
     : IWalkerCrowd, IPosedActorBodies, IDisposable
 {
     private readonly Dictionary<ulong, Walker> shown = [];
@@ -147,11 +148,14 @@ public sealed class SplatCrowd(Func<IAnimationService> engine, Func<long, int> s
     {
         if (disposed || (assigned.TryGetValue(actor, out SplatFigure? given) ? given : Figure ?? Own?.Invoke(actor)) is not { } figure) return null;
         seen.Add(id);
-        if (!shown.TryGetValue(id, out Walker? walker))
-            shown[id] = walker = new(figure, seeds(actor), figure.Gait(seeds(actor), jitter), Engine.CreateInstance(new(figure.Appearance, id)));
+        if (!shown.TryGetValue(id, out Walker? walker) || walker.Actor != actor)
+        {
+            AnimationInstance taken = objects.Take(id, figure.Appearance, Leave);
+            shown[id] = walker = new(actor, figure, seeds(actor), figure.Gait(seeds(actor), jitter), taken);
+        }
         else if (walker.Figure != figure)
         {
-            walker.Instance = Engine.ReplaceInstance(walker.Instance, new(figure.Appearance, id));
+            walker.Instance = objects.Change(id, figure.Appearance);
             walker.Figure = figure;
             walker.Gait = figure.Gait(walker.Seed, jitter);
             walker.Played = null;
@@ -172,13 +176,18 @@ public sealed class SplatCrowd(Func<IAnimationService> engine, Func<long, int> s
         List<Exception>? failures = null;
         foreach (ulong id in shown.Keys.Where(id => !seen.Contains(id)).ToArray())
         {
-            Release(shown[id].Instance, ref failures);
-            shown.Remove(id);
+            Leave(id);
+            Release(id, ref failures);
         }
-        foreach (long actor in drawnAs.Where(pair => !seen.Contains(pair.Value)).Select(pair => pair.Key).ToArray()) drawnAs.Remove(actor);
         seen.Clear();
         posed.Clear();
         if (failures is { Count: > 0 }) throw new AggregateException(failures);
+    }
+
+    /// <summary>The walker who showed as an object does so no longer.</summary>
+    private void Leave(ulong id)
+    {
+        if (shown.Remove(id, out Walker? walker) && drawnAs.GetValueOrDefault(walker.Actor) == id) drawnAs.Remove(walker.Actor);
     }
 
     public void Settle()
@@ -268,23 +277,24 @@ public sealed class SplatCrowd(Func<IAnimationService> engine, Func<long, int> s
         if (disposed) return;
         disposed = true;
         List<Exception>? failures = null;
-        foreach (Walker walker in shown.Values) Release(walker.Instance, ref failures);
+        foreach (ulong id in shown.Keys) Release(id, ref failures);
         shown.Clear();
         drawnAs.Clear();
         posed.Clear();
         if (failures is { Count: > 0 }) throw new AggregateException(failures);
     }
 
-    private IAnimationService Engine => engine();
+    private IAnimationService Engine => objects.Engine;
 
-    private static void Release(IDisposable value, ref List<Exception>? failures)
+    private void Release(ulong id, ref List<Exception>? failures)
     {
-        try { value.Dispose(); }
+        try { objects.Release(id); }
         catch (Exception exception) { (failures ??= []).Add(exception); }
     }
 
-    private sealed class Walker(SplatFigure figure, int seed, SplatGait gait, AnimationInstance instance)
+    private sealed class Walker(long actor, SplatFigure figure, int seed, SplatGait gait, AnimationInstance instance)
     {
+        internal long Actor { get; } = actor;
         internal SplatFigure Figure { get; set; } = figure;
         /// <summary>The walker's stable seed, which keys its gait and its blinks.</summary>
         internal int Seed { get; } = seed;

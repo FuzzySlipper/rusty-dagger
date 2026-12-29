@@ -1883,13 +1883,15 @@ internal sealed partial class DaggerfallSession
             if (composition.ArtReplacements is { } lookArt
                 && definitions.ActorCatalog.Looks.Where(look => !lookArt.Depicts(look)).Order(StringComparer.Ordinal).ToArray() is { Length: > 0 } undepicted)
                 warnPeople($"The art set does not depict look {string.Join(", ", undepicted)}, so actors wearing it draw their sprites.");   // Scene
+            // One for both: an object passes from one to the other when a place's people get the numbers of a gone one's animals.
+            SplatObjects splatObjects = new(() => _engine.Animation);                              // Developer
             _people = new DaggerfallPeopleSwitch(composition.ArtReplacements?.PeopleRig, composition.ArtReplacements?.SplatPeople, composition.Animations,
-                () => _engine.PartsRigs, () => _engine.Animation, () => _engine.Content, _tuning.CivilianWander.MovementSpeedUnitsPerSecond, _tuning.SplatPeople,
+                () => _engine.PartsRigs, splatObjects, () => _engine.Content, _tuning.CivilianWander.MovementSpeedUnitsPerSecond, _tuning.SplatPeople,
                 State.Actors, peopleStage, [.. definitions.Catalogs.Races.SelectMany(race => race.Townspeople.Values.SelectMany(archives => archives))],
                 ActorLook,
                 id => Population.Seed(id), () => DrawnArt is not null, warnPeople);   // Developer
             _enemySplats = new DaggerfallEnemySplatSwitch(composition.ArtReplacements?.SplatEnemies, composition.Animations,
-                () => _engine.Animation, () => _engine.Content, _tuning.SplatPeople, _tuning.EnemyBehavior.ChaseSpeedUnitsPerSecond, () => DrawnArt is not null, warnPeople,
+                splatObjects, () => _engine.Content, _tuning.SplatPeople, _tuning.EnemyBehavior.ChaseSpeedUnitsPerSecond, () => DrawnArt is not null, warnPeople,
                 new SplatFalls(() => _engine.Dynamics, () => _spatial.Session, _tuning.DeathFalls.Ragdoll,
                     _tuning.DeathFalls.StepsPerSecond, _tuning.DeathFalls.LongestFallSeconds, warnPeople),
                 actor => State.Actors.TryGet(actor, out ActorState? body) && body.Actor.Has<DaggerfallRestedBody>(), _tuning.HitReactions,

@@ -90,10 +90,13 @@ internal class AnimationRecorder : DispatchProxy
         list.Add(request);
         return null;
     }
+    private readonly HashSet<ulong> holders = [];
     private AnimationInstance NewInstance(AnimationInstanceRequest request)
     {
+        // As the Engine does, which allows an object one.
+        if (!holders.Add(request.ObjectId)) throw new InvalidOperationException($"Object {request.ObjectId} may have only one retained animation instance.");
         InstanceRequests.Add(request);
-        return new AnimationInstance(new AnimationInstanceHandle(7000 + (ulong)++Instances), () => ReleasedInstances++);
+        return new AnimationInstance(new AnimationInstanceHandle(7000 + (ulong)++Instances), () => { ReleasedInstances++; holders.Remove(request.ObjectId); });
     }
     private AnimationInstance Replace(AnimationInstance prior, AnimationInstanceRequest request)
     {
