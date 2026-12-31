@@ -53,6 +53,25 @@
     ]
   },
   "pipelines": {"workspace": "local/art/generated/people/dagger-characters", "gpuHosts": ["den-m5", "den-nimo"]},
+  "toolJobs": [
+    {
+      "id": "wardrobe-make",
+      "label": "Wardrobe · Build one townsperson",
+      "command": ["python3", "authoring/tools/people/wardrobe/wardrobe.py", "make"],
+      "lockKey": "wardrobe",
+      "lockMode": "queue",
+      "timeoutSeconds": 1200,
+      "args": [{"key": "who", "kind": "string", "required": true, "pattern": "^[0-9]{3}$"}]
+    },
+    {
+      "id": "wardrobe-stale",
+      "label": "Wardrobe · Build everyone who has changed",
+      "command": ["python3", "authoring/tools/people/wardrobe/wardrobe.py", "make", "--stale"],
+      "lockKey": "wardrobe",
+      "lockMode": "queue",
+      "timeoutSeconds": 7200
+    }
+  ],
   "plugins": [
     {
       "id": "dagger",
@@ -62,6 +81,14 @@
       "slots": ["tab", "inspector"],
       "aliasEndpoint": "/api/review-aliases",
       "apiProxy": {"command": ["python3", "authoring/cms/server.py", "--port", "{port}"], "healthPath": "/health"}
+    },
+    {
+      "id": "wardrobe",
+      "label": "Townspeople's wardrobe",
+      "tabLabel": "Wardrobe",
+      "group": "People",
+      "uiModule": "authoring/tools/people/wardrobe/page/wardrobe.mjs",
+      "slots": ["tab"]
     },
     {
       "id": "dagger-fps",

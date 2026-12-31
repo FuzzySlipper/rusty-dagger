@@ -1,0 +1,215 @@
+"""One figure on one sheet: every part thinned, and all but the hair drawn at once."""
+
+import io
+
+import numpy as np
+from PIL import Image
+
+from glb import append, compact, read, thin
+
+
+def lean(j, b):
+    """thins each part to its share of the figure's triangles"""
+    buf = bytearray(b)
+    want = []
+    share = {
+        "Character": 0.27,
+        "teeth": 0.05,
+        "eye": 0.35,
+        "hair.main": 0.42,
+        "hair.scalp": 0.5,
+        "garment.collar": 0.7,
+        "garment.hose": 0.2,
+        "garment.shirt": 0.12,
+        "garment.tunic": 0.12,
+        "garment.skirt": 0.12,
+        "garment.longskirt": 0.12,
+        "garment.collar.mantle": 0.45,
+        "garment.collar.hood": 0.45,
+    }
+    for n in j["nodes"]:
+        if "mesh" in n:
+            p = j["meshes"][n["mesh"]]["primitives"][0]
+            want.append(
+                (
+                    p,
+                    j["accessors"][p["indices"]]["count"]
+                    // 3
+                    * next((v for k, v in share.items() if n["name"].startswith(k)), 0.30),
+                    0.03
+                    if n["name"].startswith("hair")
+                    else 0.0012
+                    if n["name"].startswith("garment.collar")
+                    else 0.004
+                    if n["name"].startswith("garment")
+                    else 0.01,
+                )
+            )
+    thin(j, b, buf, want)
+    [compact(j, buf, p) for p, *_ in want]
+    return j, bytes(buf)
+
+
+def pack(j, b):
+    """garments, skin and eyes as one primitive on one 4096 sheet; hair keeps its own"""
+    buf = bytearray(b)
+    S = 4096
+    C = 512
+    free = np.ones((S // C, S // C), bool)
+    slot = {}
+    atlas = Image.new("RGB", (S, S), (128, 128, 128))
+    orm = Image.new("RGB", (512, 512))
+    parts = []
+
+    def img(t):
+        v = j["bufferViews"][j["images"][j["textures"][t["index"]]["source"]]["bufferView"]]
+        o = v.get("byteOffset", 0)
+        return Image.open(io.BytesIO(b[o : o + v["byteLength"]])).convert("RGB")
+
+    for n in j["nodes"]:
+        if "mesh" not in n or n["name"].startswith("hair"):
+            continue
+        p = j["meshes"][n["mesh"]]["primitives"][0]
+        m = j["materials"][p["material"]]
+        q = m.get("pbrMetallicRoughness", {})
+        t = q.get("baseColorTexture")
+        r = q.get("roughnessFactor", 1)
+        im = img(t) if t else Image.new("RGB", (C, C), "white")
+        im = (
+            im.resize((C, C), Image.LANCZOS)
+            if any(q_ in n["name"] for q_ in ("lining", "sole", "teeth")) and im.size[0] > C
+            else im
+        )
+        parts.append((im.size[0], n, p, q, (j["textures"][t["index"]]["source"] if t else None, r), im, r))
+
+    # one sheet for all: when it would run over, the shirt gives way first, then boots and collars
+    def cells():
+        return sum((max(s_, C) // C) ** 2 for s_ in {x[4]: x[0] for x in parts}.values())
+
+    for name in ("garment.shirt", "garment.boots", "garment.collar", "garment.shorts"):
+        if cells() > (S // C) ** 2:
+            hit = {x[4] for x in parts if x[1]["name"].startswith(name)}
+            parts = [
+                (x[0] // 2, *x[1:5], x[5].resize((x[0] // 2,) * 2, Image.LANCZOS), x[6])
+                if x[4] in hit and x[0] > C
+                else x
+                for x in parts
+            ]
+            print("   tight sheet,", name, "halved")
+    for size, n, p, q, key, im, r in sorted(parts, key=lambda x: -x[0]):
+        if key in slot:
+            continue
+        im, size = (im, size) if size >= C else (im.resize((C, C), Image.LANCZOS), C)
+        k = size // C
+        at = next(
+            (
+                (y, x)
+                for y in range(0, S // C - k + 1)
+                for x in range(0, S // C - k + 1)
+                if free[y : y + k, x : x + k].all()
+            ),
+            None,
+        )
+        if at is None:
+            print("   no room for", n["name"], size)
+            im = im.resize((C, C), Image.LANCZOS)
+            size = C
+            k = 1
+            at = tuple(np.argwhere(free)[0])
+        y, x = at
+        free[y : y + k, x : x + k] = False
+        atlas.paste(im, (x * C, y * C))
+        orm.paste((255, int(r * 255), 0), (x * 64, y * 64, (x + k) * 64, (y + k) * 64))
+        slot[key] = (x * C / S, y * C / S, size / S)
+
+    def add(im):
+        f = io.BytesIO()
+        im.save(f, "PNG")
+        while len(buf) % 4:
+            buf.append(0)
+        j["bufferViews"].append({"buffer": 0, "byteOffset": len(buf), "byteLength": len(f.getvalue())})
+        buf.extend(f.getvalue())
+        j["images"].append({"mimeType": "image/png", "bufferView": len(j["bufferViews"]) - 1})
+        j["textures"].append({"source": len(j["images"]) - 1})
+        return {"index": len(j["textures"]) - 1}
+
+    j["materials"].append(
+        {
+            "name": "packed",
+            "doubleSided": True,
+            "pbrMetallicRoughness": {
+                "baseColorTexture": add(atlas),
+                "metallicRoughnessTexture": add(orm),
+                "metallicFactor": 0,
+            },
+        }
+    )
+    mi = len(j["materials"]) - 1
+    A = {k: [] for k in ("POSITION", "NORMAL", "TEXCOORD_0", "COLOR_0", "JOINTS_0", "WEIGHTS_0")}
+    I = []
+    base_ = 0
+    host = None
+    rd = lambda a: read(j, bytes(buf), a)
+    for size, n, p, q, key, im, r in parts:
+        a = p["attributes"]
+        P = rd(a["POSITION"])
+        N = len(P)
+        x, y, s = slot[key]
+        u = np.clip(rd(a["TEXCOORD_0"]) if "TEXCOORD_0" in a else np.zeros((N, 2)), 0, 1) * s + [x, y]
+        c = np.ones((N, 4), "f4")
+        if "COLOR_0" in a:
+            v = rd(a["COLOR_0"]).astype("f4")
+            v = v / (65535 if v.max() > 255 else 255 if v.max() > 1.01 else 1)
+            c[:, : v.shape[1]] = v
+        f = np.array(q.get("baseColorFactor", [1, 1, 1, 1]))
+        c[:, :3] *= f[:3]
+        c[:, 3] = 1
+        W = rd(a["WEIGHTS_0"]).astype("f4")
+        W /= W.sum(1, keepdims=True)
+        for k, v in zip(
+            A,
+            (
+                P,
+                rd(a["NORMAL"]),
+                u,
+                c,
+                rd(a["JOINTS_0"]),
+                W,
+            ),
+        ):
+            A[k].append(np.asarray(v))
+        I.append(rd(p["indices"]).astype(int).ravel() + base_)
+        base_ += N
+        if n["name"] == "Character":
+            host = n
+        else:
+            n.pop("mesh")
+            n.pop("skin", None)
+    at = {
+        k: append(
+            j,
+            buf,
+            np.concatenate(v).astype("<u2" if k == "JOINTS_0" else "<f4"),
+            5123 if k == "JOINTS_0" else 5126,
+            {
+                "POSITION": "VEC3",
+                "NORMAL": "VEC3",
+                "TEXCOORD_0": "VEC2",
+                "COLOR_0": "VEC4",
+                "JOINTS_0": "VEC4",
+                "WEIGHTS_0": "VEC4",
+            }[k],
+            with_bounds=k == "POSITION",
+        )
+        for k, v in A.items()
+    }
+    j["meshes"][host["mesh"]]["primitives"] = [
+        {
+            "attributes": at,
+            "indices": append(j, buf, np.concatenate(I).astype("<u4"), 5125, "SCALAR"),
+            "material": mi,
+            "mode": 4,
+        }
+    ]
+    print("   draws", sum("mesh" in n for n in j["nodes"]), "verts", base_, "atlas cells free", int(free.sum()))
+    return j, bytes(buf)

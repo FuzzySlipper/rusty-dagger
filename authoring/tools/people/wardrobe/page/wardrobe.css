@@ -1,0 +1,262 @@
+:host {
+  color-scheme: dark;
+  font:
+    14px/1.45 system-ui,
+    sans-serif;
+  color: #e6e1d6;
+}
+* {
+  box-sizing: border-box;
+}
+.page {
+  display: grid;
+  grid-template-columns: minmax(300px, 420px) 1fr;
+  height: 100%;
+  background: #1c1f24;
+}
+aside,
+main {
+  overflow: auto;
+  min-height: 0;
+}
+aside {
+  border-right: 1px solid #363b44;
+  padding: 12px;
+}
+main {
+  padding: 20px 28px 40px;
+}
+.note {
+  margin: 0 0 12px;
+  color: #b3ada0;
+}
+.note.bad {
+  color: #ff9d86;
+}
+nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
+  gap: 8px;
+}
+.card {
+  display: grid;
+  justify-items: start;
+  gap: 1px;
+  padding: 8px;
+  border: 1px solid #363b44;
+  border-radius: 6px;
+  background: #24282f;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  align-content: start;
+}
+.card:hover {
+  border-color: #6d7480;
+}
+.card[aria-current] {
+  border-color: #d9a75a;
+  background: #2d3038;
+}
+.card .figure {
+  justify-self: center;
+  height: 170px;
+  aspect-ratio: 420 / 900;
+  margin-bottom: 6px;
+  border-radius: 4px;
+  background: #30343b 0 0 / 400% 100% no-repeat;
+}
+.card .classic {
+  display: grid;
+  place-items: center;
+  background: none;
+}
+.card .classic img {
+  height: 120px;
+  image-rendering: pixelated;
+  opacity: 0.75;
+}
+.card .name {
+  font-size: 12px;
+  line-height: 1.3;
+}
+.card small {
+  color: #a19b8e;
+}
+.card.built small {
+  color: #9ccb8b;
+}
+.card.changed small,
+.card.unbuilt small {
+  color: #e8bd6d;
+}
+h1 {
+  margin: 0 0 14px;
+  font-size: 20px;
+  font-weight: 600;
+}
+.shown {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: flex-end;
+}
+figure {
+  margin: 0;
+}
+figcaption {
+  color: #a19b8e;
+  font-size: 12px;
+  margin-top: 4px;
+}
+.shown img {
+  display: block;
+  height: 320px;
+  max-width: 100%;
+  object-fit: contain;
+  border-radius: 4px;
+}
+.shown .classic {
+  image-rendering: pixelated;
+  height: 300px;
+}
+.shown .walk img,
+.shown .face img {
+  height: 230px;
+}
+form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+  margin-top: 22px;
+  max-width: 1000px;
+}
+fieldset {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid #363b44;
+  border-radius: 6px;
+}
+legend {
+  padding: 0 6px;
+  font-weight: 600;
+}
+fieldset > label {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+input,
+select,
+textarea,
+button {
+  font: inherit;
+}
+input:not([type="checkbox"]),
+select,
+textarea {
+  width: 100%;
+  padding: 5px 8px;
+  border: 1px solid #474d58;
+  border-radius: 4px;
+  background: #171a1e;
+  color: inherit;
+}
+input[type="color"] {
+  height: 32px;
+  padding: 3px;
+}
+.dye {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dye i {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  border: 1px solid #474d58;
+}
+.worn {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 4px 10px;
+  padding-top: 6px;
+}
+.tick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+details,
+.acts {
+  grid-column: 1 / -1;
+}
+summary {
+  cursor: pointer;
+}
+details p,
+.begin p,
+.empty {
+  color: #b3ada0;
+}
+textarea {
+  font:
+    12px/1.5 ui-monospace,
+    monospace;
+}
+.acts {
+  display: flex;
+  gap: 10px;
+}
+.acts button,
+.begin button {
+  padding: 7px 16px;
+  border: 1px solid #5a616d;
+  border-radius: 4px;
+  background: #2d3038;
+  color: inherit;
+  cursor: pointer;
+}
+.acts .main {
+  background: #d9a75a;
+  border-color: #d9a75a;
+  color: #1c1608;
+  font-weight: 600;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.begin {
+  margin-top: 22px;
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  max-width: 460px;
+}
+.begin label {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+}
+:focus-visible {
+  outline: 2px solid #8fb8ff;
+  outline-offset: 2px;
+}
+@media (max-width: 900px) {
+  .page {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+  aside {
+    border-right: 0;
+    border-bottom: 1px solid #363b44;
+  }
+}

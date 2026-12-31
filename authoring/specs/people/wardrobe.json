@@ -1,0 +1,671 @@
+{
+  "cut": {
+    "chest": 0.35,
+    "deep": 0.012,
+    "folds": 18,
+    "gap": 0.007,
+    "reach": 0.45,
+    "sleeve": 0.4,
+    "waist": 0.12
+  },
+  "dyes": {
+    "belt": "#5a3622",
+    "bone": "#c9bda3",
+    "brown": "#5e3a24",
+    "grey": "#8f8b86",
+    "linen": "#d8cbb0",
+    "madder": "#a3332b",
+    "moss": "#5d7038",
+    "navy": "#3b4f7d",
+    "olive": "#5b6132",
+    "orange": "#dc6a1e",
+    "rust": "#a2462a",
+    "sage": "#a9b89a",
+    "sky": "#8fb0c9",
+    "slate": "#4b5f6e",
+    "tan": "#a9763a",
+    "teal": "#1f6f73",
+    "weld": "#d9a02f",
+    "woad": "#4a6f9e"
+  },
+  "frames": {
+    "man": {
+      "build": "Original",
+      "edit": {
+        "biceps": 0.65,
+        "calves": 1,
+        "deltoid": 0.7,
+        "forearm": 0.9,
+        "lats": 0.4,
+        "neck": 0.25,
+        "pecs": 0.45,
+        "quads": 0.9,
+        "relief": 0.7,
+        "shins": 0.3,
+        "shoulderSpan": 0.12,
+        "traps": 0.4,
+        "triceps": 0.5
+      },
+      "frame": "m_med_nrw"
+    },
+    "matron": {
+      "build": "Original",
+      "edit": {
+        "cover": 0.3,
+        "waistFat": 0.2
+      },
+      "frame": "f_med_ovw"
+    },
+    "stout": {
+      "build": "Heavy",
+      "edit": {
+        "calves": 0.8,
+        "forearm": 0.6,
+        "quads": 0.5,
+        "shoulderSpan": 0.1
+      },
+      "frame": "m_med_ovw"
+    },
+    "woman": {
+      "build": "Original",
+      "edit": {
+        "hipFat": 0.2
+      },
+      "frame": "f_med_nrw"
+    }
+  },
+  "paint": {
+    "dials": {
+      "age": 0.5,
+      "breaks": 0.4,
+      "brows": 1.5,
+      "contrast": 0.45,
+      "dirt": 0.1,
+      "eyes": 1.7,
+      "flush": 1.5,
+      "folds": 0,
+      "form": 0.12,
+      "freckles": 0,
+      "hems": 1,
+      "lips": 1.3,
+      "sallow": 1.3,
+      "stubble": 0.2,
+      "veins": 1.2,
+      "wear": 0.3
+    },
+    "schema": "parahuman-paint/1",
+    "style": "oil"
+  },
+  "people": {
+    "381": {
+      "body": {
+        "waistFat": 0.5
+      },
+      "cut": {
+        "blouse": 0.02,
+        "chest": 0.6,
+        "deep": 0.018,
+        "folds": 17,
+        "sleeve": 0.6,
+        "sleeveFlare": 0.012,
+        "sleeveGap": 0.015,
+        "waist": 0.5
+      },
+      "dials": {
+        "stubble": 0.5
+      },
+      "dye": {
+        "accent": "brown",
+        "bottom": "linen",
+        "shoe": "tan",
+        "top": "linen"
+      },
+      "face": "Omari",
+      "features": {
+        "browHeight": 1.5
+      },
+      "frame": "stout",
+      "hair": {
+        "style.hairColor": "#17120f",
+        "style.hairStyle": "short",
+        "style.hairVolume": 1,
+        "style.hairWave": 1
+      },
+      "iris": "#2a1a12",
+      "light": {
+        "skin": [
+          0.66,
+          0.6,
+          0.58
+        ]
+      },
+      "look": {
+        "smile": 0.45
+      },
+      "name": "Linen tunic, zigzag hem",
+      "pieces": {
+        "belt": {
+          "color": "belt"
+        },
+        "curls": {
+          "knot": 70,
+          "rough": 1.3,
+          "tall": 0.042
+        },
+        "laces": {},
+        "plainShoes": {},
+        "pouch": {
+          "color": "olive",
+          "turn": 0.75
+        }
+      },
+      "set": {
+        "outfit.sleeveLength": 0.85
+      },
+      "skin": "#6b4530",
+      "stand": {
+        "clip": "idle",
+        "open": 7
+      },
+      "trims": {
+        "top": [
+          {
+            "color": "madder",
+            "edges": [
+              "hem"
+            ],
+            "motif": "plain",
+            "width": 64
+          },
+          {
+            "color": "orange",
+            "edges": [
+              "hem"
+            ],
+            "inset": 4,
+            "motif": "points",
+            "second": "madder",
+            "width": 62
+          }
+        ]
+      },
+      "wear": [
+        "tunic"
+      ]
+    },
+    "383": {
+      "cut": {
+        "folds": 15,
+        "sleeveFlare": 0.018,
+        "sleeveGap": 0.015
+      },
+      "dye": {
+        "accent": "brown",
+        "bottom": "teal",
+        "shoe": "tan",
+        "top": "teal"
+      },
+      "face": "Mateo",
+      "features": {
+        "browHeight": 1
+      },
+      "frame": "man",
+      "hair": {
+        "style.hairColor": "#1b1512",
+        "style.hairStyle": "short",
+        "style.hairVolume": 0.45,
+        "style.hairWave": 0.1
+      },
+      "hang": [
+        0,
+        0
+      ],
+      "iris": "#33221a",
+      "light": {
+        "skin": [
+          0.72,
+          0.66,
+          0.62
+        ]
+      },
+      "look": {
+        "smile": 0.35
+      },
+      "name": "Teal tunic, yellow zigzags",
+      "pieces": {
+        "belt": {
+          "color": "belt"
+        },
+        "curls": {
+          "knot": 110,
+          "roll": 0.018,
+          "rough": 0.6,
+          "tall": 0.013
+        },
+        "laces": {},
+        "plainShoes": {},
+        "pouch": {
+          "color": "tan",
+          "turn": 0.8
+        }
+      },
+      "skin": "#8f5c3c",
+      "stand": {
+        "clip": "idle-hips",
+        "close": 14,
+        "open": 0
+      },
+      "trims": {
+        "top": [
+          {
+            "color": "weld",
+            "edges": [
+              "hem",
+              "cuff"
+            ],
+            "motif": "plain",
+            "width": 34
+          },
+          {
+            "color": "#b57a1e",
+            "edges": [
+              "hem",
+              "cuff"
+            ],
+            "inset": 4,
+            "motif": "points",
+            "second": "weld",
+            "width": 26
+          },
+          {
+            "color": "weld",
+            "edges": [
+              "neck"
+            ],
+            "motif": "piped",
+            "width": 14
+          }
+        ]
+      },
+      "wear": [
+        "tunic"
+      ]
+    },
+    "391": {
+      "cut": {
+        "folds": 14,
+        "sleeveFlare": 0.01,
+        "sleeveGap": 0.015
+      },
+      "dials": {
+        "age": 0.2,
+        "stubble": 0
+      },
+      "dye": {
+        "accent": "brown",
+        "bottom": "navy",
+        "shoe": "brown",
+        "top": "moss"
+      },
+      "face": "Isaiah",
+      "features": {
+        "browHeight": 1.5
+      },
+      "frame": "man",
+      "hair": {
+        "style.hairColor": "#c08a3e",
+        "style.hairLength": 0.9,
+        "style.hairStyle": "side-parted",
+        "style.hairVolume": 1,
+        "style.hairWave": 0.5
+      },
+      "hang": [
+        0,
+        0
+      ],
+      "iris": "#4d6a77",
+      "light": {
+        "skin": [
+          0.95,
+          0.92,
+          0.9
+        ]
+      },
+      "look": {
+        "smile": 0.4
+      },
+      "name": "Green tunic, hood collar, blue hose",
+      "pieces": {
+        "belt": {
+          "color": "belt"
+        },
+        "hose": {
+          "color": "navy"
+        },
+        "mantle": {
+          "color": "slate"
+        },
+        "plainShoes": {},
+        "satchel": {
+          "color": "brown",
+          "turn": -0.85
+        }
+      },
+      "set": {
+        "outfit.sleeveLength": 0.85
+      },
+      "skin": "#bd8560",
+      "stand": {
+        "clip": "idle",
+        "open": 3
+      },
+      "wear": [
+        "tunic",
+        "hose"
+      ]
+    },
+    "392": {
+      "cut": {
+        "deep": 0.017,
+        "folds": 22,
+        "sleeve": 0.3
+      },
+      "dials": {
+        "age": 0.1,
+        "lips": 1.3,
+        "stubble": 0
+      },
+      "dye": {
+        "accent": "madder",
+        "bottom": "grey",
+        "shoe": "madder",
+        "top": "sky"
+      },
+      "face": "Jelena",
+      "features": {
+        "browHeight": 0.8,
+        "eyeSize": 2,
+        "jawWidth": -3,
+        "lidOpening": -0.4,
+        "lowerLip": 12,
+        "upperLip": 14
+      },
+      "frame": "woman",
+      "hair": {
+        "style.hairColor": "#cf9a3c",
+        "style.hairFall": "front",
+        "style.hairLength": 0.8,
+        "style.hairStyle": "two-braids",
+        "style.hairVolume": 0.5,
+        "style.hairWave": 0.3
+      },
+      "iris": "#577a86",
+      "light": {
+        "skin": [
+          0.95,
+          0.92,
+          0.9
+        ]
+      },
+      "look": {
+        "smile": 0.5
+      },
+      "name": "Light blue gown, red hip band",
+      "pieces": {
+        "hood": {
+          "color": "woad"
+        },
+        "plainShoes": {},
+        "sash": {
+          "color": "madder"
+        }
+      },
+      "set": {
+        "outfit.sleeveLength": 1.2
+      },
+      "skin": "#c78d6a",
+      "stand": {
+        "clip": "idle",
+        "open": 4
+      },
+      "trims": {
+        "bottom": [
+          {
+            "color": "madder",
+            "edges": [
+              "hem"
+            ],
+            "inset": 45,
+            "motif": "plain",
+            "width": 38
+          }
+        ]
+      },
+      "wear": [
+        "skirt"
+      ]
+    },
+    "397": {
+      "cut": {
+        "deep": 0.017,
+        "folds": 20,
+        "sleeve": 0.35
+      },
+      "dials": {
+        "age": 0.1,
+        "lips": 1.3,
+        "stubble": 0
+      },
+      "dye": {
+        "accent": "madder",
+        "bottom": "sage",
+        "shoe": "bone",
+        "top": "teal"
+      },
+      "face": "Zuri",
+      "features": {
+        "browHeight": 1.5,
+        "eyeSize": 3,
+        "lowerLip": 10,
+        "upperLip": 10
+      },
+      "frame": "matron",
+      "hair": {
+        "style.hairColor": "#1d1613",
+        "style.hairLength": 1.2,
+        "style.hairPart": "swept",
+        "style.hairStyle": "low-bun",
+        "style.hairVolume": 0.7
+      },
+      "iris": "#3a261b",
+      "light": {
+        "skin": [
+          0.72,
+          0.66,
+          0.63
+        ]
+      },
+      "look": {
+        "smile": 0.4
+      },
+      "name": "Shawl and long skirt",
+      "pieces": {
+        "belt": {
+          "color": "madder",
+          "half": 0.026
+        },
+        "plainShoes": {},
+        "satchel": {
+          "color": "#6b3024",
+          "turn": -0.85
+        }
+      },
+      "set": {
+        "outfit.sleeveLength": 0.5
+      },
+      "skin": "#96603f",
+      "stand": {
+        "clip": "idle-relaxed",
+        "open": 6
+      },
+      "wear": [
+        "skirt"
+      ]
+    },
+    "454": {
+      "cut": {
+        "deep": 0.017,
+        "folds": 22,
+        "sleeve": 0.3
+      },
+      "dials": {
+        "age": 0.1,
+        "lips": 1.3,
+        "stubble": 0
+      },
+      "dye": {
+        "accent": "brown",
+        "bottom": "woad",
+        "shoe": "brown",
+        "top": "rust"
+      },
+      "face": "Celeste",
+      "features": {
+        "browHeight": 0.8,
+        "chinDepth": -1,
+        "eyeSize": 2,
+        "jawWidth": -3,
+        "lidOpening": -0.4,
+        "lowerLip": 12,
+        "upperLip": 14
+      },
+      "frame": "woman",
+      "hair": {
+        "style.hairColor": "#c99444",
+        "style.hairLength": 1.3,
+        "style.hairPart": "swept",
+        "style.hairStyle": "low-bun",
+        "style.hairVolume": 1,
+        "style.hairWave": 0.6
+      },
+      "iris": "#4f7078",
+      "light": {
+        "skin": [
+          0.97,
+          0.94,
+          0.92
+        ]
+      },
+      "look": {
+        "smile": 0.5
+      },
+      "name": "Rust jacket, blue skirt",
+      "pieces": {
+        "belt": {
+          "color": "belt"
+        },
+        "chemise": {
+          "color": "linen",
+          "show": 0.05
+        },
+        "lapel": {
+          "color": "rust"
+        },
+        "peplum": {
+          "color": "rust"
+        },
+        "plainShoes": {},
+        "satchel": {
+          "color": "brown",
+          "turn": -0.85
+        },
+        "studs": {
+          "color": "brown"
+        }
+      },
+      "set": {
+        "outfit.hemFlare": 0.25,
+        "outfit.hemLength": 0.02,
+        "outfit.neckDepth": 0.01,
+        "outfit.neckline": "v-neck",
+        "outfit.shoes": "laced-boots",
+        "outfit.sleeveLength": 0.55
+      },
+      "skin": "#c48a68",
+      "stand": {
+        "clip": "idle-hips",
+        "close": 14,
+        "open": 0
+      },
+      "trims": {
+        "bottom": [
+          {
+            "color": "weld",
+            "edges": [
+              "hem"
+            ],
+            "motif": "plain",
+            "width": 46
+          }
+        ]
+      },
+      "wear": [
+        "skirt"
+      ]
+    }
+  },
+  "pieces": {
+    "hood": {
+      "back": -0.05,
+      "front": 0.2,
+      "gap": 0.62,
+      "side": 0.12
+    },
+    "hose": {
+      "low": 0.075
+    },
+    "mantle": {
+      "back": -0.02,
+      "front": 0,
+      "side": 0.16
+    }
+  },
+  "solve": {
+    "fabric": "linen",
+    "fit": "loose",
+    "layerClearanceMm": 6,
+    "looseness": 0.35
+  },
+  "wear": {
+    "hose": {
+      "outfit.bootHeight": 0.75,
+      "outfit.shoes": "laced-boots",
+      "outfit.sleeveLength": 0.38
+    },
+    "skirt": {
+      "outfit.belt": "cinched",
+      "outfit.bottom": "long-skirt",
+      "outfit.clothThickness": 0,
+      "outfit.fit": 1,
+      "outfit.fullness": 0.3,
+      "outfit.neckline": "scoop",
+      "outfit.shoes": "low-shoes",
+      "outfit.top": "shirt"
+    },
+    "tunic": {
+      "outfit.belt": "cinched",
+      "outfit.bottom": "shorts",
+      "outfit.clothThickness": 0,
+      "outfit.fit": 1,
+      "outfit.fullness": 0.35,
+      "outfit.hemFlare": 0.12,
+      "outfit.hemLength": 0.055,
+      "outfit.neckDepth": -0.02,
+      "outfit.neckWidth": -0.015,
+      "outfit.neckline": "slit",
+      "outfit.shoes": "low-shoes",
+      "outfit.sleeveLength": 0.78,
+      "outfit.top": "tunic"
+    }
+  }
+}
