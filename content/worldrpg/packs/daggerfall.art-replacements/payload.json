@@ -222801,9 +222801,20 @@
        "path": "splat-finals/npc-241/idle.glb",
        "byteLength": 677960,
        "sha256": "45f8367860b59596202e8c3a3bf21113e735a17fc677052236433f73f2e2d8eb"
+      },
+      "walk": {
+       "path": "splat-finals/npc-241/walk.glb",
+       "byteLength": 596584,
+       "sha256": "9e450944f237f6bcdf597ce2e80a5f7c1eea34a24f7b40f336107f56511aca2d"
       }
      },
-     "fits": {},
+     "fits": {
+      "walk": {
+       "k": 1,
+       "A": 0,
+       "speed": 1.0597
+      }
+     },
      "palette": [
       "#3f261a",
       "#547ff5",

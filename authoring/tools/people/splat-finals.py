@@ -64,6 +64,8 @@ ATTACKS = ('attack-sword', 'attack-sword-2', 'attack-melee', 'attack-melee-2', '
 # What each sort of figure plays, of the clips its core has.
 WALKER = ('idle', 'walk')
 STANDING = ('idle', 'look')
+# A mesh final holds only the clips made to ship, so one who stands keeps his walk for whatever moves him.
+STANDING_MESH = (*STANDING, 'walk')
 FIGHTER = ('idle', 'combat-idle', 'mage-idle', 'walk', 'run', 'look', 'hurt', 'death', *ATTACKS)
 TRAVELS = ('walk', 'run')
 # The joints that touch the ground, which a stride is measured by (stride.py), and the one that carries the body.
@@ -243,7 +245,7 @@ def publish(folder, art, references_, rusty, scratch):
 
     clips = {animation['name']: animation for animation in made.get('animations', [])}
     plays = {}
-    for name in WALKER if walker else FIGHTER if fights else STANDING:
+    for name in WALKER if walker else FIGHTER if fights else STANDING if manifest else STANDING_MESH:
         if found := next((clip for clip in (name, *CLIPS.get(name, ())) if clip in clips), None):
             plays[name] = found
     if 'idle' not in plays:
