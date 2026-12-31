@@ -156,6 +156,8 @@ def clip_pack(source, name, out, extra, clip=None):
             joints.append(at[joint])
     inverse = add(np.array(binds, '<f4').tobytes(), {'componentType': 5126, 'count': len(joints), 'type': 'MAT4'})
     scene_nodes = [index for index in gltf['scenes'][gltf.get('scene', 0)]['nodes'] if 'mesh' not in gltf['nodes'][index]]
+    if not scene_nodes:
+        raise SystemExit(f'{source} hangs its skeleton from its mesh node, so its clips would keep no scene: give both a plain root')
     pack = {
         'asset': {'version': '2.0', 'generator': 'rusty-dagger authoring/tools/people/splat-people.py'},
         'scene': 0, 'scenes': [{'nodes': scene_nodes}], 'nodes': nodes,

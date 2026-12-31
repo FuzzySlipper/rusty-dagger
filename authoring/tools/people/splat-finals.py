@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""splat-finals: every finished card-and-mesh NPC body into the art pack, each on its own skeleton with its own clips.
+"""splat-finals: every finished NPC body, cards over a mesh or a mesh alone, into the art pack, each on its own skeleton with its own clips.
 
 A final is a folder npc-NNN in FINALS (Asset Studio's scripts/sync_splat_finals.py files them, approved by Patch): a
 *.bbsplat.json and the three files it names, the `core` (the skinned mesh, whose clips are made on its joints), the `body` (its
 billboard cards) and their `atlas`. This packs them into the one GLB the Engine draws with asset-studio's pack_engine_glb.py
-(ASSET_STUDIO, default ~/dev/asset-studio). To add one, drop its folder there and run this: it takes every final each time, and
+(ASSET_STUDIO, default ~/dev/asset-studio). A mesh final has no *.bbsplat.json: its npc-NNN.glb is the whole of it, a skinned
+mesh in one mesh, the body's own primitive first, with its clips. To add one, drop its folder there and run this: it takes every final each time, and
 needs nothing said about any one of them. FINALS is outside the art pack because its files don't ship: `ship art` refuses media
 the payload does not name, and a release would pack them.
 
@@ -147,6 +148,35 @@ def packed(manifest, scratch):
     return body
 
 
+def without_clips(core, scratch):
+    """A mesh final's body: its GLB less its clips and their data, which ship in packs of their own."""
+    gltf, binary = people.read_glb(core)
+    gltf.pop('animations', None)
+    primitives = [primitive for mesh in gltf['meshes'] for primitive in mesh['primitives']]
+    accessors = sorted({index for primitive in primitives for index in (*primitive['attributes'].values(), primitive['indices'])}
+                       | {skin['inverseBindMatrices'] for skin in gltf['skins']})
+    kept = [gltf['accessors'][index] for index in accessors] + gltf.get('images', [])
+    views, data = {}, bytearray()
+    for index in sorted({holder['bufferView'] for holder in kept}):
+        view = gltf['bufferViews'][index]
+        start = view.get('byteOffset', 0)
+        data += b'\0' * (-len(data) % 4)
+        views[index] = (len(views), view | {'byteOffset': len(data)})
+        data += binary[start:start + view['byteLength']]
+    for holder in kept:
+        holder['bufferView'] = views[holder['bufferView']][0]
+    place = {index: at for at, index in enumerate(accessors)}
+    for primitive in primitives:
+        primitive['attributes'] = {name: place[index] for name, index in primitive['attributes'].items()}
+        primitive['indices'] = place[primitive['indices']]
+    for skin in gltf['skins']:
+        skin['inverseBindMatrices'] = place[skin['inverseBindMatrices']]
+    gltf |= {'accessors': kept[:len(accessors)], 'bufferViews': [view for _, view in views.values()], 'buffers': [{'byteLength': len(data)}]}
+    body = scratch / f'{core.stem}.glb'
+    people.write_glb(body, gltf, bytes(data))
+    return body
+
+
 def held_in_place(pack):
     """Holds a strike clip that ends more than HOME from where it began over the spot it begins on: its pelvis keeps its rise
     and fall and none of its way over the ground. The game's actor stands still while it strikes, so a clip that steps on
@@ -198,8 +228,8 @@ def publish(folder, art, references_, rusty, scratch):
     cid = folder.name
     names, flats = references_
     manifest = next(iter(sorted(folder.glob('*.bbsplat.json'))), None)
-    core = folder / json.loads(manifest.read_text()).get('core', '') if manifest else None
-    if not core or not core.is_file():
+    core = folder / (json.loads(manifest.read_text()).get('core', '') if manifest else f'{cid}.glb')
+    if not core.is_file():
         raise LeftOut('it names no core to take clips from')
     made, made_accessor = hit_body.read_glb(core)
     if not made.get('skins'):
@@ -229,7 +259,7 @@ def publish(folder, art, references_, rusty, scratch):
         except stride.Backwards as reason:
             raise LeftOut(f'its {name} ({plays[name]}) runs the wrong way: {reason}') from reason
 
-    body = packed(manifest.resolve(), scratch)
+    body = packed(manifest.resolve(), scratch) if manifest else without_clips(core, scratch)
     gltf, accessor = hit_body.read_glb(body)
     mine, its = rig(gltf, accessor), rig(made, made_accessor)
     if set(mine) != set(its) or max(np.abs(mine[joint] - its[joint]).max() for joint in mine) > RIG:

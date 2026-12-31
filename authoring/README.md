@@ -186,10 +186,11 @@ writes its own comparison in `local/art/review/flora/trials/506-11/`.
   pack's `media/splat-people/` and pack the shared walk and idle clips into `local/data/animations.rpak`. Commit that
   directory and the pack's `payload.json` together, and publish the container in the same turn with
   `scripts/data-sync.sh ship animations.rpak`.
-- Run `authoring/tools/people/splat-finals.py` to publish the finished card-and-mesh NPC bodies, all of them each time. To
+- Run `authoring/tools/people/splat-finals.py` to publish the finished NPC bodies, cards over a mesh or a mesh alone, all of them each time. To
   add one, drop its `npc-NNN/` folder in the finals store (the script's `FINALS`) and run it: where the body goes, whose
   billboards it draws and which clips it plays all follow from its id and its files. It names each final it leaves out and
-  why. The drop is the four files the bake makes; it packs them itself, with asset-studio's packer. Never drop them under
+  why. The drop is the four files the bake makes; it packs them itself, with asset-studio's packer. A mesh body's drop is
+  one file, `npc-NNN.glb`, its `idle` and `walk` clips in it, the skeleton and the mesh under a plain root. Never drop them under
   the art pack's `media/`: `ship art` refuses media the payload does not name, and the tool refuses such a folder. It needs
   a `local/data` of the checkout's own; commit the payload, then `scripts/data-sync.sh ship art` and
   `scripts/data-sync.sh ship animations.rpak`.

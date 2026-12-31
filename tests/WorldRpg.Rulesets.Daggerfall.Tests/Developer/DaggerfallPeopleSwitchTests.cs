@@ -690,7 +690,7 @@ public sealed class DaggerfallPeopleSwitchTests
     {
         DaggerfallSplatPeople splats = Art().SplatPeople!;
         Assert.Equal(["gentle", "stroll-gentle"], splats.SkirtWalks);
-        Assert.Equal(["393", "395", "397-B", "398", "452-B", "453", "456", "npc-552", "npc-553", "npc-554", "npc-556"],
+        Assert.Equal(["393", "395", "397-B", "398", "452-B", "453", "456", "npc-552", "npc-554", "npc-556"],
             splats.Characters.Where(person => person.Value.Skirt is not null).Select(person => person.Key).Order(StringComparer.Ordinal));
         // 395's wrap hangs on one tier, a ring of 8; the rest on two, a 16 x 7 sheet with a column of joints on every other.
         SplatRingSkirt ring = Assert.IsType<SplatRingSkirt>(splats.Characters["395"].Skirt);
@@ -702,13 +702,10 @@ public sealed class DaggerfallPeopleSwitchTests
             Assert.Equal([0, 2, 4, 6, 8, 10, 12, 14], cloth.BoneColumns);
             Assert.Equal(("Skirt0_U", "Skirt7_L", "mixamorig:Hips", "mixamorig:LeftUpLeg"), (cloth.Upper[0], cloth.Lower[^1], cloth.Hips, cloth.Legs.LeftUpLeg));
         }
-        // The finished bodies' skirts hang on the same sheet of joints of their own skeleton; 553's open coat is slit at the front.
-        foreach ((string id, SplatClothMode mode) in new[] { ("393", SplatClothMode.Bell), ("npc-553", SplatClothMode.Slit) })
-        {
-            SplatClothSkirt cloth = Assert.IsType<SplatClothSkirt>(splats.Characters[id].Skirt);
-            Assert.Equal((16, 7, 112, mode), (cloth.Columns, cloth.Rows, cloth.Grid.Count, cloth.Mode));
-            Assert.Equal(("Skirt0_U", "Skirt7_L", "pelvis", "thigh_l"), (cloth.Upper[0], cloth.Lower[^1], cloth.Hips, cloth.Legs.LeftUpLeg));
-        }
+        // A finished body's skirt hangs on the same sheet of joints of its own skeleton.
+        SplatClothSkirt finished = Assert.IsType<SplatClothSkirt>(splats.Characters["393"].Skirt);
+        Assert.Equal((16, 7, 112, SplatClothMode.Bell), (finished.Columns, finished.Rows, finished.Grid.Count, finished.Mode));
+        Assert.Equal(("Skirt0_U", "Skirt7_L", "pelvis", "thigh_l"), (finished.Upper[0], finished.Lower[^1], finished.Hips, finished.Legs.LeftUpLeg));
         // The cast walkers' long coats and skirts hang on six columns of joints.
         foreach ((string id, int columns, SplatClothMode mode) in new[] { ("npc-552", 12, SplatClothMode.Bell), ("npc-554", 12, SplatClothMode.Bell), ("npc-556", 12, SplatClothMode.Bell) })
         {

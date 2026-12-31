@@ -38,6 +38,35 @@ class Drops(unittest.TestCase):
                 finals.main()
 
 
+class MeshFinals(unittest.TestCase):
+    def test_a_mesh_final_ships_its_body_without_its_clips_or_their_data(self):
+        parts = {'clip': np.full(64, 9, '<f4'), 'place': np.arange(9, dtype='<f4'), 'index': np.arange(3, dtype='<u4'), 'bind': np.eye(4, dtype='<f4').ravel()}
+        views, data = [], b''
+        for part in parts.values():
+            views.append({'buffer': 0, 'byteOffset': len(data), 'byteLength': part.nbytes})
+            data += part.tobytes()
+        with tempfile.TemporaryDirectory() as folder:
+            core, scratch = Path(folder) / 'npc-1.glb', Path(folder) / 'scratch'
+            scratch.mkdir()
+            finals.people.write_glb(core, {
+                'asset': {'version': '2.0'}, 'nodes': [{'name': 'pelvis', 'mesh': 0, 'skin': 0}],
+                'meshes': [{'primitives': [{'attributes': {'POSITION': 1}, 'indices': 2}]}],
+                'skins': [{'joints': [0], 'inverseBindMatrices': 3}],
+                'animations': [{'name': 'idle', 'channels': [], 'samplers': [{'input': 0, 'output': 0}]}],
+                'accessors': [{'bufferView': 0, 'componentType': 5126, 'count': 64, 'type': 'SCALAR'},
+                              {'bufferView': 1, 'componentType': 5126, 'count': 3, 'type': 'VEC3'},
+                              {'bufferView': 2, 'componentType': 5125, 'count': 3, 'type': 'SCALAR'},
+                              {'bufferView': 3, 'componentType': 5126, 'count': 1, 'type': 'MAT4'}],
+                'bufferViews': views, 'buffers': [{'byteLength': len(data)}]}, data)
+            gltf, accessor = splat_hit_body.read_glb(finals.without_clips(core, scratch))
+        self.assertNotIn('animations', gltf)
+        self.assertEqual(sum(parts[part].nbytes for part in ('place', 'index', 'bind')), gltf['buffers'][0]['byteLength'])
+        primitive = gltf['meshes'][0]['primitives'][0]
+        np.testing.assert_array_equal(parts['place'].reshape(3, 3), accessor(primitive['attributes']['POSITION']))
+        np.testing.assert_array_equal(parts['index'], accessor(primitive['indices']).ravel())
+        np.testing.assert_array_equal(np.eye(4), accessor(gltf['skins'][0]['inverseBindMatrices']).reshape(4, 4))
+
+
 class Strikes(unittest.TestCase):
     def clip(self, folder, way):
         """A pack of one clip that moves the pelvis by way, under a root that rests turned up on end as the finals' do."""
