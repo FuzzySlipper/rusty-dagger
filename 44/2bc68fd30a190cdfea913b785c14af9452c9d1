@@ -1,0 +1,12 @@
+scripts/route.py main: FAILED (product): scripts/verify.sh failed
+rusty-dagger verify at 442bc68fd30a190cdfea913b785c14af9452c9d1 FAILED in 46.2 min
+verify on den-nimo, 46.2 min, FAIL: /home/agent/dev/rusty-dagger/local/build/route/main-442bc68fd30a-20261231T043004/verify.log
+    lane: run e9d39616c6c7601bb88a2531b086cb90 of verify on den-nimo at 442bc68fd30a190cdfea913b785c14af9452c9d1 (0 s)
+    lane: tooling took 14 s, peak memory 44 MiB
+    skipped authoring/tools/paper-doll tests: local/art/reference/items is absent; run `dotnet run --project src/Daggerfall.Source.Tool -- export-items`
+    Passed!  - Failed:     0, Passed:    13, Skipped:     0, Total:    13, Duration: 1 s - WorldRpg.Architecture.Tests.dll (net10.0)
+    Passed!  - Failed:     0, Passed:   549, Skipped:     0, Total:   549, Duration: 21 m 25 s - Daggerfall.Import.Tests.dll (net10.0)
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallActorInspectionTests.A_forced_idle_does_not_search_for_a_target_that_left_its_sight_and_clears [2 s]
+    Failed!  - Failed:     1, Passed:  5421, Skipped:     8, Total:  5430, Duration: 20 m 34 s - WorldRpg.Rulesets.Daggerfall.Tests.dll (net10.0)
+    lane: verify took 2667 s, peak memory 13865 MiB
+    lane: verify failed (exit 1)
