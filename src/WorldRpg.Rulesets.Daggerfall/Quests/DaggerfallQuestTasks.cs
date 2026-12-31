@@ -505,6 +505,12 @@ internal static class DaggerfallQuestTaskRunner
             try
             {
             bool ranPrimaryAlwaysOn = false;
+            // A standing condition is looked at on every pass. The first of a task starts and stops it; any after that only start it.
+            void Standing(bool holds)
+            {
+                if (holds || !ranPrimaryAlwaysOn) Set(task, state, holds, variables);
+                ranPrimaryAlwaysOn = true;
+            }
             bool waitingForCast = false;
             for (int operationIndex = 0; operationIndex < task.Operations.Count; operationIndex++)
             {
@@ -538,19 +544,19 @@ internal static class DaggerfallQuestTaskRunner
                 }
                 if (operation.Kind == DaggerfallQuestTaskOperationKind.WhenRepute)
                 {
-                    try { Set(task, state, lifecycle.SocialAction(instance, operation), variables); }
-                    catch (NotSupportedException unsupported) { Set(task, state, false, variables); DiagnoseWorldAction(state, operationIndex, operation, unsupported.Message); }
+                    try { Standing(lifecycle.SocialAction(instance, operation)); }
+                    catch (NotSupportedException unsupported) { Standing(false); DiagnoseWorldAction(state, operationIndex, operation, unsupported.Message); }
                     continue;
                 }
                 if (operation.Kind == DaggerfallQuestTaskOperationKind.WhenNpcAvailable)
                 {
-                    Set(task, state, lifecycle.NpcAvailable(operation, state, operationIndex), variables);
+                    Standing(lifecycle.NpcAvailable(operation, state, operationIndex));
                     continue;
                 }
                 if (operation.Kind is DaggerfallQuestTaskOperationKind.Climate or DaggerfallQuestTaskOperationKind.Season or DaggerfallQuestTaskOperationKind.Weather)
                 {
-                    try { Set(task, state, lifecycle.EnvironmentCondition(operation, calendar), variables); }
-                    catch (NotSupportedException unsupported) { Set(task, state, false, variables); DiagnoseWorldAction(state, operationIndex, operation, unsupported.Message); }
+                    try { Standing(lifecycle.EnvironmentCondition(operation, calendar)); }
+                    catch (NotSupportedException unsupported) { Standing(false); DiagnoseWorldAction(state, operationIndex, operation, unsupported.Message); }
                     continue;
                 }
                 if (operation.Kind == DaggerfallQuestTaskOperationKind.DailyFrom)
@@ -558,25 +564,17 @@ internal static class DaggerfallQuestTaskRunner
                     int current = (calendar.Hour * 60) + calendar.Minute;
                     int start = int.Parse(operation.Targets[0], System.Globalization.CultureInfo.InvariantCulture);
                     int end = int.Parse(operation.Targets[1], System.Globalization.CultureInfo.InvariantCulture);
-                    Set(task, state, current >= start && current <= end, variables);
+                    Standing(current >= start && current <= end);
                     continue;
                 }
                 if (operation.Kind == DaggerfallQuestTaskOperationKind.When)
                 {
-                    bool triggered = CheckCondition(operation.Conditions, states, indexes, program.Tasks, variables);
-                    if (!ranPrimaryAlwaysOn)
-                    {
-                        Set(task, state, triggered, variables);
-                        ranPrimaryAlwaysOn = true;
-                    }
-                    else if (triggered)
-                    {
-                        Set(task, state, true, variables);
-                    }
+                    Standing(CheckCondition(operation.Conditions, states, indexes, program.Tasks, variables));
                     continue;
                 }
                 if (operation.Kind is DaggerfallQuestTaskOperationKind.LevelCompleted or DaggerfallQuestTaskOperationKind.WhenAttributeLevel or DaggerfallQuestTaskOperationKind.WhenSkillLevel)
                 {
+                    if (state.IsSet || state.IsDropped) continue;
                     IDaggerfallQuestTaskLifecycle owner = lifecycle;
                     bool triggered = operation.Kind switch
                     {
@@ -591,6 +589,7 @@ internal static class DaggerfallQuestTaskRunner
 
                 if (operation.Kind is DaggerfallQuestTaskOperationKind.InjuredFoe or DaggerfallQuestTaskOperationKind.KilledFoe)
                 {
+                    if (state.IsSet || state.IsDropped) continue; // Any one of several will do, and none stops the task again.
                     bool triggered = lifecycle.FoeTrigger(instance, operation);
                     Set(task, state, triggered, variables);
                     if (triggered && !state.OperationCompleted[operationIndex])

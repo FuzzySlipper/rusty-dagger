@@ -239,6 +239,97 @@ public sealed partial class DaggerfallQuestTaskRuntimeTests
         Assert.Contains(restored.Choices, choice => choice.Target == "yes" && choice.TaskSymbol == "headless.3");
     }
 
+    [Theory]
+    [InlineData("killed 1", "monster")]
+    [InlineData("killed 1", "monster1")]
+    [InlineData("injured", "monster")]
+    [InlineData("injured", "monster1")]
+    public void Any_of_several_foe_lines_starts_its_task_and_none_stops_it(string line, string fallen)
+    {
+        // As _mondead_ of 20C00Y00: either monster will do.
+        DaggerfallQuestSourceDefinition source = new("test", string.Empty, "test.txt", DaggerfallQuestDisposition.Compiled, [new(1030, ["Done."])],
+            [Block("task", 1, "_mondead_ task:", $"{line} _monster_ saying 1030", $"{line} _monster1_ saying 1030"), Block("task", 5, "_after_ task:", "when _mondead_")], []);
+        DaggerfallQuestTaskProgram program = Program(source);
+        DaggerfallQuestRuntimeInstance runtime = Runtime(source);
+        DaggerfallQuestMessages messages = Messages(source);
+        DaggerfallVariableStore variables = new(new Dictionary<string, int>(StringComparer.Ordinal));
+        LifecycleFake lifecycle = new();
+        DaggerfallQuestTaskRuntimeState dead = runtime.Tasks.Single(task => task.Symbol == "mondead"), after = runtime.Tasks.Single(task => task.Symbol == "after");
+        void Pass() => DaggerfallQuestTaskRunner.Advance(runtime, program, variables, DaggerfallCalendar.Start, messages, lifecycle);
+        int Said() => messages.Deliveries.Count(value => value.Delivery == DaggerfallQuestMessageDelivery.Popup);
+
+        Pass();
+        Assert.False(dead.IsSet);
+
+        lifecycle.Holds.Add(fallen);
+        Pass(); Pass();
+        Assert.True(dead.IsSet); Assert.True(after.IsSet); Assert.Equal(1, Said());
+
+        lifecycle.Holds.UnionWith(["monster", "monster1"]);
+        Pass();
+        Assert.True(dead.IsSet); Assert.Equal(1, Said());
+    }
+
+    [Fact]
+    public void A_task_started_otherwise_stays_started_while_its_foe_lives_and_waits_for_the_foe_once_cleared()
+    {
+        DaggerfallQuestSourceDefinition source = Source(
+            Block("task", 1, "_dead_ task:", "killed _monster_"), Block("task", 4, "_again_ task:", "clear _dead_"));
+        DaggerfallQuestTaskProgram program = Program(source);
+        DaggerfallQuestRuntimeInstance runtime = Runtime(source);
+        DaggerfallVariableStore variables = new(new Dictionary<string, int>(StringComparer.Ordinal));
+        LifecycleFake lifecycle = new();
+        DaggerfallQuestTaskRuntimeState dead = runtime.Tasks.Single(task => task.Symbol == "dead"), again = runtime.Tasks.Single(task => task.Symbol == "again");
+        void Pass() => DaggerfallQuestTaskRunner.Advance(runtime, program, variables, DaggerfallCalendar.Start, Messages(source), lifecycle);
+
+        dead.IsSet = true;
+        Pass();
+        Assert.True(dead.IsSet);
+
+        again.IsSet = true;
+        Pass(); Pass();
+        Assert.False(dead.IsSet);
+
+        lifecycle.Holds.Add("monster");
+        Pass();
+        Assert.True(dead.IsSet);
+    }
+
+    [Fact]
+    public void A_skill_once_reached_keeps_its_task_started_though_the_skill_falls()
+    {
+        DaggerfallQuestSourceDefinition source = Source(Block("task", 1, "_able_ task:", "when skill Climbing is at least 30"));
+        DaggerfallQuestTaskProgram program = Program(source);
+        DaggerfallQuestRuntimeInstance runtime = Runtime(source);
+        DaggerfallVariableStore variables = new(new Dictionary<string, int>(StringComparer.Ordinal));
+        LifecycleFake lifecycle = new();
+        lifecycle.Holds.Add(Assert.Single(program.Tasks[0].Operations).Targets[0]);
+        void Pass() => DaggerfallQuestTaskRunner.Advance(runtime, program, variables, DaggerfallCalendar.Start, Messages(source), lifecycle);
+
+        Pass();
+        Assert.True(runtime.Tasks[0].IsSet);
+        lifecycle.Holds.Clear();
+        Pass();
+        Assert.True(runtime.Tasks[0].IsSet);
+    }
+
+    [Fact]
+    public void Of_several_standing_conditions_the_first_starts_and_stops_a_task_and_the_rest_only_start_it()
+    {
+        DaggerfallQuestSourceDefinition source = Source(Block("task", 1, "_hours_ task:", "daily from 08:00 to 10:00", "daily from 20:00 to 22:00"));
+        DaggerfallQuestTaskProgram program = Program(source);
+        DaggerfallQuestRuntimeInstance runtime = Runtime(source);
+        DaggerfallVariableStore variables = new(new Dictionary<string, int>(StringComparer.Ordinal));
+        bool At(int hour)
+        {
+            int ahead = (hour - DaggerfallCalendar.Start.Hour + 24) % 24 * 60 * 60;
+            DaggerfallQuestTaskRunner.Advance(runtime, program, variables, ahead == 0 ? DaggerfallCalendar.Start : DaggerfallCalendar.Start.Advance(ahead, out _), Messages(source), new LifecycleFake());
+            return runtime.Tasks[0].IsSet;
+        }
+
+        Assert.True(At(9)); Assert.False(At(15)); Assert.True(At(21)); Assert.False(At(23));
+    }
+
     [Fact]
     public void Rearmed_prompt_records_distinct_occurrences_and_restores_both_answers()
     {
@@ -977,7 +1068,10 @@ public sealed partial class DaggerfallQuestTaskRuntimeTests
         internal string? ChildBranch { get; set; } = childBranch;
         public bool IsLevelCompleted(int minimum) => false;
         public bool IsAttributeAtLeast(string attribute, int minimum) => false;
-        public bool IsSkillAtLeast(string skill, int minimum) => false;
+        public bool IsSkillAtLeast(string skill, int minimum) => Holds.Contains(skill);
+        /// <summary>The foes hurt or killed and the skills high enough.</summary>
+        internal HashSet<string> Holds { get; } = new(StringComparer.Ordinal);
+        public bool FoeTrigger(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation) => Holds.Contains(operation.Targets[0]);
         public void Train(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation) { }
         public void JournalNote(DaggerfallQuestRuntimeInstance instance, int messageId, string task, int operationIndex) => throw new InvalidOperationException("This fixture has no notebook owner.");
         public string Pick(DaggerfallQuestRuntimeInstance instance, DaggerfallQuestTaskOperation operation, int operationIndex, DaggerfallQuestTaskRuntimeState state)
