@@ -1,6 +1,7 @@
 // A cloak down the back, and the small things laid on finished clothes: bodice laces, a brooch, a pendant.
-import { type V, Sheet, add, at, cloth, dice, ease, frame, joint, mix, reach, upright, wear } from "./shapes";
-import { tops, trunk } from "./pieces";
+import { type V, Sheet, at, cloth, dice, ease, frame, joint, mix, reach, upright, wear } from "./shapes";
+import { tops } from "./hood";
+import { trunk } from "./pieces";
 const TAU = 2 * Math.PI;
 /** How far forward the clothes stand at a place on the front of the figure. */
 function front(ctx: any) {

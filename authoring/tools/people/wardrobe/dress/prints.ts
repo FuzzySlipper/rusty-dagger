@@ -64,8 +64,8 @@ const KINDS: Record<string, (q: Place, o: any, ctx: any) => Ink> = {
     if (q.p[1] > top && !strap) return null;
     return o.second && front && x < (o.panel ?? 0.05) * (0.75 + 0.5 * ease(0, 0.2, q.rise)) ? "second" : "color";
   },
-  /** the outer edge of a hood's or mantle's cape */
-  edge: (q, o) => (q.v > o.from && q.v < o.to ? "color" : null),
+  /** the outer edge of a hood's or mantle's cape: a strip of its texture, over body and sleeves alike */
+  edge: (q, o) => (q.v > o.strip[0] && q.v < o.strip[1] ? "color" : null),
 };
 /** The dye at a place on a patterned garment, or nothing where the plain cloth shows. Later layers lie over earlier ones. */
 export function pattern(ctx: any, m: any, layers: any[], rgb: (dye: string) => number[]) {

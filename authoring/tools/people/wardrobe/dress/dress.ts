@@ -7,8 +7,11 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { figureScene, paintFigure, readFigure, readPaintSettings } from "@src/paint/index";
 import { applyNedoDrape, refineGarment, settleNedoDrape, nedoSource } from "@src/nedo";
 import { settleCloth, openClothDevice } from "@src/cloth/index";
+import { solveCloth, type ClothProblem } from "@src/cloth/solver";
 import { encodePng } from "@src/skin/png";
-import { existsSync, mkdirSync, readFileSync as read, writeFileSync as write } from "node:fs";
+import { createHash } from "node:crypto";
+import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, readFileSync as read, rmSync, writeFileSync as write } from "node:fs";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { paintEyes } from "./trims";
 import { PIECES, hang, unseen } from "./pieces";
@@ -115,18 +118,57 @@ const castle = baker(s, s + "/workspace/metahuman-faces"),
 const pose = (await new GLTFLoader().parseAsync(Uint8Array.from(clips).buffer, "")).animations.find(
   c => c.name === "Standing-Idle",
 )!;
-async function run(scene: any, options: any) {
+/** Cloth falls for one person at a time on a machine: solvers that share a graphics card starve one another. */
+async function turn() {
+  const file = tmpdir() + "/wardrobe-cloth.lock";
+  for (;;)
+    try {
+      write(file, String(process.pid), { flag: "wx" });
+      return () => rmSync(file, { force: true });
+    } catch {
+      try {
+        process.kill(Number(read(file, "utf8")) || process.pid, 0);
+      } catch {
+        rmSync(file, { force: true }); // its owner is gone
+      }
+      await new Promise(go => setTimeout(go, 300));
+    }
+}
+async function withCloth<T>(work: (device: any, name: string) => Promise<T>) {
+  const done = await turn();
   const { create, globals } = await import(s + "/packages/parahuman/node_modules/webgpu/index.js");
   Object.assign(g, globals);
   g.gpuKept = create([]);
-  const { device, name } = await openClothDevice(g.gpuKept);
-  console.log(name, scene.parts.map((p: any) => p.name + " " + p.vertCount).join(", "));
+  const { device, name } = (await openClothDevice(g.gpuKept))!;
   (device as any).onuncapturederror = (e: any) => console.error(e.error.message);
   try {
-    return await settleCloth(scene, options, { device, deviceName: name });
+    return await work(device, name);
   } finally {
     device.destroy();
+    done();
   }
+}
+const run = (scene: any, options: any) =>
+  withCloth((device, name) => {
+    console.log(name, scene.parts.map((p: any) => p.name + " " + p.vertCount).join(", "));
+    return settleCloth(scene, options, { device, deviceName: name });
+  });
+const fallen: Record<string, number[]> = {};
+/** Lets a laid-on piece fall. How it came to lie is kept beside the build, and read again while the problem is the same. */
+async function settle(problem: ClothProblem) {
+  const file = dir + "/fallen.json.gz",
+    kept = existsSync(file) ? JSON.parse(gunzipSync(read(file)) + "") : {},
+    hash = createHash("sha256");
+  hash.update(JSON.stringify(problem, (_, v) => (ArrayBuffer.isView(v) ? Array.from(v as any) : v)));
+  const key = hash.digest("hex");
+  fallen[key] = kept[key];
+  if (!fallen[key]) {
+    const { points, seconds } = await withCloth(device => solveCloth(problem, { device }));
+    console.log("a piece of", points.length / 3, "points fell in", seconds.toFixed(1), "s");
+    fallen[key] = Array.from(points, x => +x.toFixed(5));
+    write(file, gzipSync(JSON.stringify(fallen)));
+  }
+  return fallen[key];
 }
 g.tailor = async (skin: any, fit: any, out: any, maps: Map<any, Uint8Array>) => {
   const { bundle, meshes } = fit,
@@ -186,6 +228,7 @@ g.tailor = async (skin: any, fit: any, out: any, maps: Map<any, Uint8Array>) => 
     fit,
     flat,
     seed,
+    settle,
   };
   cut(ctx, {
     ...book.cut,
@@ -199,7 +242,7 @@ g.tailor = async (skin: any, fit: any, out: any, maps: Map<any, Uint8Array>) => 
     const o = worn[k];
     const had = new Set(Object.keys(meshes)),
       color = dye(o.color ?? "brown");
-    PIECES[k](ctx, { ...book.pieces?.[k], ...o, color });
+    await PIECES[k](ctx, { ...book.pieces?.[k], ...o, color });
     for (const n of Object.keys(meshes))
       if (!had.has(n) && k !== "laces" && !/^garment\.(collar\.|hose)/.test(n)) own[n] = color;
   }

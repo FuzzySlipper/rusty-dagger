@@ -779,7 +779,6 @@
           "back": -0.1,
           "color": "moss",
           "front": -0.04,
-          "gap": 0,
           "peak": 0.075,
           "points": {
             "count": 13,
@@ -878,7 +877,6 @@
           "back": -0.1,
           "color": "moss",
           "front": -0.04,
-          "gap": 0,
           "peak": 0.075,
           "points": {
             "count": 14,
@@ -1147,6 +1145,7 @@
       "name": "Light blue gown, red hip band",
       "pieces": {
         "hood": {
+          "cape": false,
           "color": "woad"
         },
         "plainShoes": {},
@@ -1251,7 +1250,7 @@
           "color": "#3c4c78"
         },
         "peplum": {
-          "color": "brown",
+          "color": "#5a2a0c",
           "drop": 0.075,
           "gap": 0.16
         },
@@ -1622,8 +1621,7 @@
         },
         "hood": {
           "color": "cream",
-          "front": -0.12,
-          "nape": 1.1,
+          "front": 0,
           "peak": 0.045,
           "side": -0.02
         },
@@ -1696,7 +1694,7 @@
       "pieces": {
         "hood": {
           "color": "teal",
-          "front": 0.02,
+          "front": 0.06,
           "rim": "#d9a02f",
           "side": 0.02
         },
@@ -1798,9 +1796,12 @@
           "flare": 0.026
         },
         "hood": {
+          "back": 0.08,
           "color": "moss",
+          "front": 0.2,
           "peak": 0.05,
-          "rim": "#c2501f"
+          "rim": "#c2501f",
+          "side": 0.26
         },
         "plainShoes": {},
         "satchel": {
@@ -1917,6 +1918,7 @@
         },
         "hood": {
           "color": "#1c5c66",
+          "gap": 0.3,
           "peak": 0.06,
           "side": -0.05
         },
@@ -2139,7 +2141,7 @@
           "color": "rust"
         },
         "peplum": {
-          "color": "rust"
+          "color": "#6d2a12"
         },
         "plainShoes": {},
         "satchel": {
@@ -2246,11 +2248,12 @@
         "hood": {
           "color": "#96321f",
           "front": 0.1,
+          "gap": 0.4,
           "rim": "#d9a02f",
           "side": 0.02
         },
         "peplum": {
-          "color": "brown",
+          "color": "#5a2a0c",
           "drop": 0.08,
           "gap": 0.16
         },
@@ -2278,9 +2281,11 @@
         "hood": [
           {
             "color": "weld",
-            "from": 0.385,
             "kind": "edge",
-            "to": 0.47
+            "strip": [
+              0.385,
+              0.432
+            ]
           }
         ],
         "top": [
@@ -2403,9 +2408,8 @@
   "pieces": {
     "hood": {
       "back": -0.05,
-      "front": 0.2,
-      "gap": 0.62,
-      "side": 0.12
+      "front": 0.1,
+      "side": 0.1
     },
     "hose": {
       "low": 0.075

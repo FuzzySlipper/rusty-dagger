@@ -2,6 +2,7 @@
 // All in rest-pose metres. They are laid over the settled clothes and take their joint weights.
 import { buckle, lacing, collar as turned } from "./trims";
 import { beard } from "./beard";
+import { hood, mantle, tops } from "./hood";
 import { curls } from "./cut";
 import { bootTop, bracers, cuffs, fur, gloves, wraps } from "./limbs";
 import { brooch, cloak, pendant, stays } from "./extras";
@@ -18,7 +19,6 @@ import {
   ease,
   frame,
   joint,
-  len,
   mix,
   mul,
   reach,
@@ -30,341 +30,6 @@ import {
 } from "./shapes";
 const TAU = 2 * Math.PI,
   turn0 = (t: number) => ((((t + Math.PI) % TAU) + TAU) % TAU) - Math.PI;
-const over = (m: any) => m && m.name;
-/** How far cloth and skin stand out from a point inside the chest, by direction. It is smoothed like heavy wool. */
-function swell(list: any[], c: V, far: number, skip: (p: V) => boolean, rows = 40, turns = 96) {
-  let g = Array.from({ length: rows + 1 }, () => new Float64Array(turns).fill(-1));
-  for (const m of list) {
-    const { p, t } = cloth(m);
-    for (let i = 0; i < t.length; i += 3)
-      for (const w of [
-        [1, 0, 0],
-        [0, 1, 0],
-        [0, 0, 1],
-        [0.34, 0.33, 0.33],
-        [0.5, 0.5, 0],
-        [0, 0.5, 0.5],
-        [0.5, 0, 0.5],
-      ]) {
-        const q = [0, 1, 2].map(
-          d => w[0] * p[t[i] * 3 + d] + w[1] * p[t[i + 1] * 3 + d] + w[2] * p[t[i + 2] * 3 + d],
-        ) as V;
-        if (skip(q)) continue;
-        const d = sub(q, c),
-          r = len(d);
-        if (r > far) continue;
-        const j = Math.round((Math.asin(d[1] / r) / Math.PI + 0.5) * rows),
-          b = ((Math.round((Math.atan2(d[0], d[2]) / TAU) * turns) % turns) + turns) % turns;
-        g[j][b] = Math.max(g[j][b], r);
-      }
-  }
-  for (let k = 0; k < 120; k++) {
-    const n = g.map(r => r.slice());
-    let gap = false;
-    for (let j = 0; j <= rows; j++)
-      for (let b = 0; b < turns; b++)
-        if (g[j][b] < 0) {
-          gap = true;
-          const s = [g[j][(b + 1) % turns], g[j][(b + turns - 1) % turns], g[j - 1]?.[b], g[j + 1]?.[b]].filter(
-            x => x !== undefined && x >= 0,
-          ) as number[];
-          if (s.length) n[j][b] = s.reduce((x, y) => x + y, 0) / s.length;
-        }
-    g = n;
-    if (!gap) break;
-  }
-  const wide = g.map((_, j) =>
-    g[0].map((_, b) => {
-      let m = 0;
-      for (let dj = -1; dj <= 1; dj++)
-        for (let db = -2; db <= 2; db++)
-          m = Math.max(
-            m,
-            g[clamp(j + dj, 0, rows)][(b + db + turns) % turns] * (1 - 0.008 * (Math.abs(dj) + Math.abs(db))),
-          );
-      return m;
-    }),
-  );
-  let s: any = wide;
-  for (let k = 0; k < 3; k++)
-    s = s.map((_: any, j: number) =>
-      s[0].map((_: any, b: number) => {
-        let m = 0,
-          w = 0;
-        for (let dj = -1; dj <= 1; dj++)
-          for (let db = -2; db <= 2; db++) {
-            const q = Math.exp(-dj * dj - (db * db) / 3);
-            m += q * s[clamp(j + dj, 0, rows)][(b + db + turns) % turns];
-            w += q;
-          }
-        return m / w;
-      }),
-    );
-  return (t: number, e: number) => {
-    const y = clamp((e / Math.PI + 0.5) * rows, 0, rows - 1e-6),
-      x = ((((t / TAU) % 1) + 1) % 1) * turns,
-      j = Math.floor(y),
-      b = Math.floor(x) % turns,
-      f = (q: number) => mix(s[q][b], s[q][(b + 1) % turns], x - Math.floor(x));
-    return mix(f(j), f(Math.min(rows, j + 1)), y - j);
-  };
-}
-const dir = (t: number, e: number): V => [Math.sin(t) * Math.cos(e), Math.sin(e), Math.cos(t) * Math.cos(e)];
-
-/** The cape part: from the neck down over the shoulders. `drop` is how far below the shoulder it reaches, in radians seen from the chest. */
-function cape(ctx: any, s: Sheet, o: any, box: number[]) {
-  const list = Object.values(ctx.meshes).filter(
-    (m: any) =>
-      over(m) &&
-      (m.name === "body.skin" ||
-        /^garment\.(shirt|tunic|robe|top|collar\.cloak)/.test(m.name) ||
-        /shirt|tunic/.test(m.name)),
-  );
-  const neck = joint(ctx, "neck_01"),
-    head = joint(ctx, "head"),
-    c: V = [0, neck[1] - 0.155, neck[2] + 0.028],
-    far = o.far ?? 0.345,
-    out = swell(list, c, far, p => p[1] > head[1] + 0.01),
-    r = dice(o.seed ?? 3),
-    w = [r() * 6, r() * 6, r() * 6];
-  const low = (t: number) =>
-      mix(
-        mix(o.front ?? -0.12, o.side ?? 0.02, Math.sin(t) ** 2),
-        o.back ?? -0.1,
-        ((1 - Math.cos(t)) / 2) * Math.cos(t) ** 2,
-      ),
-    high = (t: number) =>
-      mix(mix(o.throat ?? 0.7, o.nape ?? 1.06, (1 - Math.cos(t)) / 2), o.neck ?? 1.0, Math.sin(t) ** 2);
-  const fold = (t: number, k: number) =>
-    k *
-    k *
-    (0.0075 * Math.sin(7 * t + w[0] + k) + 0.0055 * Math.sin(12 * t + w[1] - 2 * k) + 0.003 * Math.sin(19 * t + w[2]));
-  const point = (t: number, k: number, lift: number): V => {
-    const e = mix(
-      high(t),
-      low(t) -
-        (o.points
-          ? o.points.deep * Math.abs((((((t / TAU) * o.points.count) % 1) + 1) % 1) * 2 - 1) * ease(0.55, 1, k)
-          : 0),
-      k,
-    );
-    return add(c, dir(t, e), out(t, e) + 0.007 + lift + fold(t, k) + 0.006 * k);
-  };
-  const n = o.points ? o.points.count * 6 : 120,
-    outw = (p: V) => sub(p, c),
-    turn = (u: number, v: number) => {
-      const g = (o.gap ?? 0) * (1 + 0.35 * v);
-      return mix(g, TAU - g, u);
-    };
-  s.panel(n, 26, box, (u, v) => point(turn(u, v), v, 0), false, null, outw);
-  return { c, point, neck, head };
-}
-
-/** A soft roll of cloth round the throat, where a hood lies thrown back or a mantle is gathered. */
-export function mantle(ctx: any, o: any) {
-  const s = new Sheet(),
-    { point } = cape(ctx, s, o, [0.01, 0.01, 0.98, 0.6]),
-    r = dice(8),
-    w = [r() * 6, r() * 6];
-  // The roll sits on the inner edge, fuller behind.
-  const ring = (t: number) => point(t, 0, 0),
-    n = 96,
-    rows = 12;
-  const P = (u: number, v: number): V => {
-    const t = u * TAU,
-      p = ring(t),
-      o2 = unit([Math.sin(t), 0, Math.cos(t)]),
-      back = (1 - Math.cos(t)) / 2,
-      R = mix(0.017, 0.03, back) * (1 + 0.13 * Math.sin(6 * t + w[0]) + 0.08 * Math.sin(11 * t + w[1])),
-      a = v * TAU;
-    return add(
-      add(p, o2, -0.004 + R * Math.cos(a) * 1.05),
-      [0, 1, 0],
-      R * 0.55 + R * Math.sin(a) * (0.85 + 0.25 * back) + 0.004 * Math.sin(3 * t + w[1]),
-    );
-  };
-  s.panel(n, rows, [0.01, 0.7, 0.98, 0.28], P, false, null, (p, u) => {
-    const t = u * TAU,
-      q = ring(t);
-    return sub(p, add(q, [0, 1, 0], 0.012));
-  });
-  wear(ctx, "garment.collar.mantle", s, [ctx.meshes["body.skin"], ...tops(ctx)], o.color);
-}
-export const tops = (ctx: any) =>
-  Object.values(ctx.meshes).filter((m: any) => /^garment\.(shirt|tunic|top|robe)$/.test(m.name)) as any[];
-
-/** A hood worn up, sewn to a mantle. */
-export function hood(ctx: any, o: any) {
-  ctx.openHood = !!o.gap;
-  const s = new Sheet(),
-    { neck, head, point } = cape(ctx, s, o, [0.01, 0.01, 0.98, 0.42]);
-  // The head and hair it has to clear.
-  const skin = cloth(ctx.meshes["body.skin"]).p,
-    lo = [9, 9, 9],
-    hi = [-9, -9, -9];
-  for (let i = 0; i < skin.length; i += 3)
-    if (skin[i + 1] > head[1] + 0.03)
-      for (let d = 0; d < 3; d++) {
-        lo[d] = Math.min(lo[d], skin[i + d]);
-        hi[d] = Math.max(hi[d], skin[i + d]);
-      }
-  const cy = hi[1] - 0.115,
-    C: V = [0, cy, (lo[2] + hi[2]) / 2 - 0.012],
-    rx = (hi[0] - lo[0]) / 2 + (o.gap ? 0.024 : 0.016),
-    rz = (hi[2] - lo[2]) / 2 + 0.022,
-    ry = hi[1] - cy + 0.026,
-    chin = head[1] - 0.015,
-    r = dice(21),
-    w = [r() * 6, r() * 6];
-  // The face looks out through an arch from the throat to over the brow.
-  const top = hi[1] - 0.022,
-    bottom = neck[1] + 0.022,
-    mid = (top + bottom) / 2 + 0.012,
-    open = (y: number) => {
-      const k = clamp((y - mid) / (y > mid ? top - mid : mid - bottom), -1, 1);
-      return o.gap && y < mid
-        ? mix(1.04, o.gap, ease(0, 1, -k))
-        : (o.gap ? 1.04 : 0.98) * Math.pow(1 - Math.abs(k) ** 2.3, 0.5);
-    };
-  const rowsY: number[] = [];
-  for (let i = 0; i <= 44; i++) rowsY.push(i / 44);
-  const shell = (t: number, v: number, inn: number): V => {
-    // v 0 at the mantle, 1 on the crown
-    const nk = point(t, 0.03, -inn),
-      a = clamp((v - 0.0) / 0.42),
-      b = clamp((v - 0.42) / 0.58);
-    if (v <= 0.42) {
-      const y = mix(nk[1], cy - 0.02, a),
-        k = ease(0, 1, a),
-        R = 1 + 0.0 * k,
-        x = mix(nk[0], Math.sin(t) * (rx - inn) * R, Math.pow(k, 0.8)),
-        z = mix(nk[2], C[2] + Math.cos(t) * (rz - inn) + (Math.cos(t) < 0 ? -0.004 : 0), Math.pow(k, 0.8)),
-        f = 0.005 * Math.sin(9 * t + w[0] + y * 30) * Math.sin(Math.PI * a);
-      return [x + Math.sin(t) * f, y, z + Math.cos(t) * f];
-    }
-    const e = (b * Math.PI) / 2,
-      ce = Math.pow(Math.cos(e), 0.86),
-      y = cy - 0.02 + (ry + 0.02 - inn) * Math.sin(e),
-      peak = (o.peak ?? 0.03) * Math.exp(-(((e - 0.95) / 0.42) ** 2)) * Math.max(0, -Math.cos(t));
-    return [Math.sin(t) * (rx - inn) * ce, y + peak * 0.45, C[2] + Math.cos(t) * (rz - inn) * ce - peak];
-  };
-  const edge = (v: number) => {
-    let y = shell(0, v, 0)[1];
-    return Math.max(0.0, open(y));
-  };
-  const span = (u: number, v: number) => {
-    const a = edge(v);
-    return mix(a, TAU - a, u);
-  };
-  let vt = 1;
-  while (vt > 0.5 && shell(0, vt, 0)[1] > top) vt -= 0.002;
-  const vv = (v: number) => (v < 0.72 ? vt * (1 - Math.pow(1 - v / 0.72, 1.7)) : mix(vt, 1, (v - 0.72) / 0.28));
-  const cloth0 = (u: number, v: number) => shell(span(u, vv(v)), vv(v), 0),
-    outward = (p: V) => sub(p, [C[0], Math.min(p[1], cy), C[2]]);
-  s.panel(56, 34, [0.01, 0.5, 0.98, 0.3], cloth0, false, null, outward);
-  // The lining lies square under the cloth and stops behind the rolled edge, so thinning never brings it through.
-  const inset = (u: number, v: number): V => {
-    const a = mix(0.03, 0.97, u),
-      b = mix(0.03, 0.97, v),
-      p = cloth0(a, b),
-      n = unit(cross(sub(cloth0(a + 0.02, b), cloth0(a - 0.02, b)), sub(cloth0(a, b + 0.02), cloth0(a, b - 0.02))));
-    return add(p, mul(n, -0.009 * Math.sign(dot(n, outward(p)))));
-  };
-  s.panel(56, 34, [0.01, 0.81, 0.98, 0.17], inset, false, null, p => mul(outward(p), -1));
-  // A rolled edge round the face.
-  const path: V[] = [];
-  for (let i = 0; i <= 54; i++) path.push(shell(edge(i / 54), i / 54, 0.002));
-  if (o.gap)
-    path.unshift(
-      ...Array.from({ length: 14 }, (_, i) => {
-        const v = 1 - i / 14;
-        return point(o.gap * (1 + 0.35 * v), v, 0.002);
-      }),
-    );
-  const rim = path.filter(p => (o.gap || p[1] > bottom + 0.004) && p[1] < top + 0.002),
-    other = rim
-      .slice()
-      .reverse()
-      .map(p => [-p[0], p[1], p[2]] as V);
-  const crest = shell(0, vt, -0.001);
-  const smooth = [...rim, [0, crest[1] + 0.001, crest[2]] as V, ...other].map((p, i, l) =>
-    i && i < l.length - 1 ? mul(add(add(l[i - 1], p), l[i + 1]), 1 / 3) : p,
-  );
-  const edged = o.rim ? new Sheet() : s;
-  if (o.rim) edged.tube(smooth, 0.0125, 9, [0.02, 0.02, 0.96, 0.96]);
-  else s.tube(smooth, 0.0072, 7, [0.02, 0.985, 0.9, 0.012]);
-  // Hair stays inside: strands behind the opening are pressed under the cloth.
-  for (const id of ["hair.main", "hair.scalp"]) {
-    const m = ctx.meshes[id];
-    if (!m) continue;
-    const p = m.geometry.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      const q: V = [p.getX(i), p.getY(i), p.getZ(i)];
-      const t = Math.atan2(q[0] - C[0], q[2] - C[2]);
-      let R: number;
-      if (q[1] > cy - 0.02) {
-        const k = clamp((q[1] - cy + 0.02) / (ry + 0.012)),
-          ce = Math.pow(Math.max(0, 1 - k * k), 0.43);
-        R = Math.hypot(Math.sin(t) * (rx - 0.016) * ce, Math.cos(t) * (rz - 0.016) * ce);
-      } else R = Math.hypot(Math.sin(t) * (rx - 0.016), Math.cos(t) * (rz - 0.016));
-      const h = Math.hypot(q[0] - C[0], q[2] - C[2]),
-        front = Math.abs(turn0(t)) < (o.gap ? 1.12 : 0.95) && q[1] < cy + (o.gap ? 0.03 : 0);
-      if (h > R && !front) {
-        const k = Math.max(0.02, R / h);
-        p.setXYZ(i, C[0] + (q[0] - C[0]) * k, Math.min(q[1], cy + ry - 0.008), C[2] + (q[2] - C[2]) * k);
-      }
-    }
-    if (o.gap && id === "hair.main") {
-      const I = m.geometry.index.array,
-        keep: number[] = [];
-      for (let i = 0; i < I.length; i += 3) {
-        const back = [0, 1, 2].some(c => {
-          const v = I[i + c],
-            x = p.getX(v) - C[0],
-            z = p.getZ(v) - C[2];
-          return Math.abs(turn0(Math.atan2(x, z))) > 1.3;
-        });
-        if (!back) keep.push(I[i], I[i + 1], I[i + 2]);
-      }
-      m.geometry.setIndex(keep);
-    }
-    p.needsUpdate = true;
-    m.geometry.computeVertexNormals();
-  }
-  wear(ctx, "garment.collar.hood", s, [ctx.meshes["body.skin"], ...tops(ctx)], o.color);
-  if (o.rim) wear(ctx, "garment.collar.rim", edged, [ctx.meshes["body.skin"], ...tops(ctx)], o.rim);
-  for (const k of ["hood", "rim"])
-    if (ctx.meshes["garment.collar." + k]) headed(ctx, ctx.meshes["garment.collar." + k].geometry, neck, chin);
-}
-/** What is round the head turns with it, not with the jaw or the lids. */
-function headed(ctx: any, g: any, neck: V, chin: number) {
-  const names = ctx.skin.skeleton.bones.map((b: any) => b.name),
-    P = g.attributes.position,
-    I = g.attributes.skinIndex,
-    W = g.attributes.skinWeight,
-    hb = names.indexOf("head"),
-    nb = names.indexOf("neck_01");
-  for (let i = 0; i < P.count; i++) {
-    const y = P.getY(i),
-      k = ease(neck[1] + 0.02, chin + 0.03, y);
-    if (k <= 0) continue;
-    for (let c = 0; c < I.itemSize; c++) W.array[i * I.itemSize + c] *= 1 - k;
-    let m = 0;
-    for (let c = 1; c < I.itemSize; c++) if (W.array[i * I.itemSize + c] < W.array[i * I.itemSize + m]) m = c;
-    const kh = ease(neck[1] + 0.03, chin + 0.05, y);
-    let q = (m + 1) % I.itemSize;
-    for (let c = 0; c < I.itemSize; c++)
-      if (c !== m && W.array[i * I.itemSize + c] < W.array[i * I.itemSize + q]) q = c;
-    I.array[i * I.itemSize + m] = hb;
-    W.array[i * I.itemSize + m] = k * kh;
-    I.array[i * I.itemSize + q] = nb;
-    W.array[i * I.itemSize + q] = k * (1 - kh) + W.array[i * I.itemSize + q];
-    let sum = 0;
-    for (let c = 0; c < I.itemSize; c++) sum += W.array[i * I.itemSize + c];
-    for (let c = 0; c < I.itemSize; c++) W.array[i * I.itemSize + c] /= sum;
-  }
-}
-
 /** The slope the cloth makes below the belt at one side: what hangs there leans on it. */
 function slope(ctx: any, t: number, a: number, b: number) {
   const { y0, axis } = ctx.cut,
@@ -839,7 +504,7 @@ export function unseen(ctx: any, keep = 0.055) {
         /^garment\./.test(k) &&
         !/\.(lining|sole|laces|stitching|buttons|strap|sash)/.test(k) &&
         !/belt|pouch|chemise|turned/.test(k) &&
-        !(k === "garment.collar.hood" && ctx.openHood),
+        k !== "garment.collar.hood",
     ),
     q = 0.03,
     cells = new Map<string, number[][]>();
@@ -932,7 +597,7 @@ export function unseen(ctx: any, keep = 0.055) {
             }
           }
     far = near >= keep;
-    deep[i] = far && !onArm(i) && !inSleeve(o) && !(ctx.openHood && P.getY(i) > throat) ? 1 : 0;
+    deep[i] = far && !onArm(i) && !inSleeve(o) && !(ctx.meshes["garment.collar.hood"] && P.getY(i) > throat) ? 1 : 0;
     // what stays under the cloth's edge is drawn in a little, so a bent arm keeps inside its sleeve
     const s = 0.015 * Math.min(1, near / 0.035);
     P.setXYZ(i, o[0] - N.getX(i) * s, o[1] - N.getY(i) * s, o[2] - N.getZ(i) * s);
@@ -1020,14 +685,16 @@ export function satchel(ctx: any, o: any) {
   }
   // Two loops from its back up and over the strap.
   const { y0, axis, ring: taut, half } = ctx.cut,
-    f = upright(axis);
+    f = upright(axis),
+    // a sash is thicker than a strap
+    proud = ctx.meshes["garment.belt.sash"] ? 0.008 : 0;
   for (const e of [-1, 1]) {
     const b = add(add(p, S, e * W * 0.62), O, -D * 0.35),
       a = t + (e * W * 0.62) / taut(t),
       q = (h: number, o: number) => at(f, a, taut(a) + o, y0 + h),
-      c = q(-half - 0.003, 0.0052),
-      g = q(0, 0.0056),
-      h = q(half + 0.001, 0.0048),
+      c = q(-half - 0.003, 0.0052 + proud),
+      g = q(0, 0.0056 + proud),
+      h = q(half + 0.001, 0.0048 + proud),
       z = q(half + 0.003, -0.002),
       N: V = [Math.sin(a), 0, Math.cos(a)];
     s.strip([b, mix3(b, c, 0.5), c, g, h, z], [N, N, N, N, add(N, [0, 0.8, 0]), [0, 1, 0]], () => 0.014 * k, 0.0026, [
@@ -1048,22 +715,19 @@ export function peplum(ctx: any, o: any) {
     on = [...tops(ctx), ...lowers(ctx)].map(m => trunk(ctx, m)),
     f = upright(axis),
     L = o.drop ?? 0.11,
-    out = reach(on.map(cloth), f, y0 - L - 0.03, y0 + 0.03, 0.34, 24, 72),
+    out = reach(on.map(cloth), f, y0 - 1.4 * L - 0.02, y0 + 0.03, 0.34, 30, 72),
     gap = o.gap ?? 0.1;
   const P = (u: number, v: number, inn = 0): V => {
     const t = mix(gap * (1 + 1.6 * v), TAU - gap * (1 + 1.6 * v), u),
-      d = L * v * (1 - 0.12 * Math.cos(t)),
+      // longest at the two corners in front
+      d = L * v * (0.92 + 0.45 * Math.exp(-(((Math.abs(turn0(t)) - gap) / 0.3) ** 2))),
       F = fold(t * 1.0, d + 0.2);
     const dn = d - half * 0.4,
       free = ease(half, half + 0.022, dn);
     return at(
       f,
       t,
-      mix(
-        ring(t) + 0.0002,
-        Math.max(ring(t) + 0.001, out(t, y0 - dn) + 0.005) + 0.026 * Math.pow(v, 1.3) + 0.006 * v * F.h,
-        free,
-      ) -
+      mix(ring(t) + 0.0002, Math.max(ring(t) + 0.001, out(t, y0 - dn) + 0.0025) + 0.002 * v * (1 + F.h), free) -
         inn * free,
       y0 - dn,
     );
@@ -1081,7 +745,7 @@ export function peplum(ctx: any, o: any) {
     110,
     1,
     [0.01, 0.75, 0.98, 0.2],
-    (u, v) => P(u, 1 - v * 0.2, v ? 0.004 : 0),
+    (u, v) => P(u, 1 - v * 0.2, v ? 0.012 : 0),
     false,
     null,
     p => [-p[0], -0.2, axis[2] - p[2]],
