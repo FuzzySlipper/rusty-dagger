@@ -23,7 +23,7 @@ public sealed class DaggerfallPeopleSwitchTests
     public void A_view_set_loads_the_figure_and_off_returns_people_to_their_own_art()
     {
         PartsRigsRecorder rigs = PartsRigsRecorder.Create();
-        DaggerfallArtReplacements art = Art();
+        DaggerfallArtReplacements art = SplatArt();
         DaggerfallPeopleRig rig = art.PeopleRig!;
         using DaggerfallPeopleSwitch people = Switch(art, rigs, AnimationRecorder.Create());
 
@@ -52,8 +52,8 @@ public sealed class DaggerfallPeopleSwitchTests
     public void A_gsplat_character_opens_once_with_its_clips_bound_and_fitted_and_draws_lit()
     {
         AnimationRecorder animation = AnimationRecorder.Create();
-        animation.Clips = Clips(Art().SplatPeople!);
-        DaggerfallArtReplacements art = Art();
+        animation.Clips = Clips(SplatArt().SplatPeople!);
+        DaggerfallArtReplacements art = SplatArt();
         DaggerfallSplatPeople splats = art.SplatPeople!;
         using DaggerfallPeopleSwitch people = Switch(art, PartsRigsRecorder.Create(), animation);
         // His plain splat body, in the plain look (the hybrid body has a test of its own).
@@ -134,7 +134,7 @@ public sealed class DaggerfallPeopleSwitchTests
     {
         const string HybridPath = "worldrpg/packs/daggerfall.art-replacements/media/splat-people/hybrid/385.glb";
         AnimationRecorder animation = AnimationRecorder.Create();
-        DaggerfallArtReplacements art = Art(characters => characters["385"]!["hybrid"] = new System.Text.Json.Nodes.JsonObject
+        DaggerfallArtReplacements art = SplatArt(characters => characters["385"]!["hybrid"] = new System.Text.Json.Nodes.JsonObject
         {
             ["path"] = HybridPath, ["byteLength"] = 1, ["sha256"] = new string('a', 64),
         });
@@ -189,7 +189,7 @@ public sealed class DaggerfallPeopleSwitchTests
     public void People_splat_hybrid_swaps_walkers_drawn_as_their_own_character_and_lets_go_only_of_the_body_none_draws()
     {
         AnimationRecorder animation = AnimationRecorder.Create();
-        DaggerfallSplatPeople splats = Art().SplatPeople!;
+        DaggerfallSplatPeople splats = SplatArt().SplatPeople!;
         animation.Clips = Clips(splats);
         using ActorsState actors = new();
         using DaggerfallPeopleSwitch people = new(null, splats, Shipped(), () => PartsRigsRecorder.Create().Service, new(() => animation.Service),
@@ -216,7 +216,7 @@ public sealed class DaggerfallPeopleSwitchTests
     public void Each_walker_wears_its_characters_own_colours_or_a_variant_by_its_seed_with_its_eyes_and_the_variants_palette()
     {
         AnimationRecorder animation = AnimationRecorder.Create();
-        DaggerfallSplatPeople splats = Art(characters => characters["385"]!["variants"] = Variants("385", "sage", "umber")).SplatPeople!;
+        DaggerfallSplatPeople splats = SplatArt(characters => characters["385"]!["variants"] = Variants("385", "sage", "umber")).SplatPeople!;
         animation.Clips = Clips(splats);
         DaggerfallSplatPerson townsman = splats.Characters["385"];
         Assert.Equal(["sage", "umber"], townsman.Variants!.Select(variant => variant.Name));
@@ -241,7 +241,7 @@ public sealed class DaggerfallPeopleSwitchTests
     public void Spawn_stands_a_character_in_its_own_colours_then_each_variant_in_turn()
     {
         AnimationRecorder animation = AnimationRecorder.Create();
-        DaggerfallArtReplacements art = Art(characters => characters["385"]!["variants"] = Variants("385", "sage", "umber"));
+        DaggerfallArtReplacements art = SplatArt(characters => characters["385"]!["variants"] = Variants("385", "sage", "umber"));
         animation.Clips = Clips(art.SplatPeople!);
         using ActorsState actors = new();
         actors.CreatePlayer(1, new Rusty.Engine.Entities.EntityTypeId("player"), new Rusty.Engine.Mechanics.StatsComponent(), "health");
@@ -265,7 +265,7 @@ public sealed class DaggerfallPeopleSwitchTests
     [Fact]
     public void A_variant_has_a_hybrid_body_exactly_when_its_character_does()
     {
-        InvalidOperationException refused = Assert.Throws<InvalidOperationException>(() => Art(characters =>
+        InvalidOperationException refused = Assert.Throws<InvalidOperationException>(() => SplatArt(characters =>
         {
             System.Text.Json.Nodes.JsonArray variants = Variants("385", "sage");
             variants[0]!.AsObject().Remove("hybrid");
@@ -292,9 +292,9 @@ public sealed class DaggerfallPeopleSwitchTests
     public void A_walker_drawn_as_its_character_is_hit_by_its_boxes_on_its_joints_hybrid_or_plain_and_a_sprite_by_its_box()
     {
         AnimationRecorder animation = AnimationRecorder.Create();
-        DaggerfallSplatPeople splats = Art().SplatPeople!;
+        DaggerfallSplatPeople splats = SplatArt().SplatPeople!;
         // Every shipped character states the boxes it is hit by (a long skirt's on its skirt joints, which the cloth moves).
-        Assert.All(splats.Characters, pair => Assert.NotEmpty(pair.Value.HitBody ?? []));
+        Assert.All(Art().SplatPeople!.Characters, pair => Assert.NotEmpty(pair.Value.HitBody ?? []));
         animation.Joints = HitJoints(splats);
         DaggerfallSplatPerson townsman = splats.Characters["385"];
         Assert.NotNull(townsman.Hybrid);
@@ -344,7 +344,7 @@ public sealed class DaggerfallPeopleSwitchTests
     {
         AnimationRecorder animation = AnimationRecorder.Create();
         animation.Clips = [new("walk", "walk", 1.03F, true, 1)];
-        using DaggerfallPeopleSwitch people = Switch(Art(), PartsRigsRecorder.Create(), animation);
+        using DaggerfallPeopleSwitch people = Switch(SplatArt(), PartsRigsRecorder.Create(), animation);
         InvalidOperationException refused = Assert.Throws<InvalidOperationException>(() => people.Splat("385"));
         Assert.Equal("Gsplat character 385 carries no clip 'stroll' after its clip packs were bound; it has walk.", refused.Message);
         Assert.Null(people.Crowd);
@@ -378,7 +378,7 @@ public sealed class DaggerfallPeopleSwitchTests
     public void Spawn_stands_the_nearest_walkers_ahead_as_their_own_character_whatever_the_rest_draw_as()
     {
         AnimationRecorder animation = AnimationRecorder.Create();
-        animation.Clips = Clips(Art().SplatPeople!);
+        animation.Clips = Clips(SplatArt().SplatPeople!);
         using ActorsState actors = new();
         actors.CreatePlayer(1, new Rusty.Engine.Entities.EntityTypeId("player"), new Rusty.Engine.Mechanics.StatsComponent(), "health");
         foreach ((long id, float distance) in new[] { (10L, 12F), (11L, 15F), (12L, 20F) })
@@ -388,9 +388,9 @@ public sealed class DaggerfallPeopleSwitchTests
             civilian.Stats.AddTrack(Rusty.Engine.Mechanics.TrackId.Parse("health"), new Rusty.Engine.Mechanics.Track(new Rusty.Engine.Mechanics.Stat(1), 1));
             civilian.Actor.Add(new WorldRpg.Kit.Ai.WanderMemoryComponent());
         }
-        // These walkers wear no townsperson art, so the crowd draws them as their sprites. 454 has no colour variants
-        // here, so every walker it stands is the one character (a spawn's variants have their own test).
-        using DaggerfallPeopleSwitch people = new(null, Art(characters => characters["454"]!.AsObject().Remove("variants")).SplatPeople, Shipped(), () => PartsRigsRecorder.Create().Service, new(() => animation.Service),
+        // These walkers wear no townsperson art, so the crowd draws them as their sprites. 454 has no colour variants,
+        // so every walker it stands is the one character (a spawn's variants have their own test).
+        using DaggerfallPeopleSwitch people = new(null, SplatArt().SplatPeople, Shipped(), () => PartsRigsRecorder.Create().Service, new(() => animation.Service),
             () => new ContentFake([]), WalkerSpeed, DaggerfallSplatPeopleTuning.Default, actors, Stage(actors), [], _ => null, _ => 0, () => true, _ => { });
 
         var spawned = people.Spawn("454", 2);
@@ -423,8 +423,8 @@ public sealed class DaggerfallPeopleSwitchTests
     public void Each_walker_draws_by_default_as_the_character_of_its_townsperson_art_and_off_draws_their_sprites()
     {
         AnimationRecorder animation = AnimationRecorder.Create();
-        animation.Clips = Clips(Art().SplatPeople!);
-        DaggerfallSplatPeople splats = Art().SplatPeople!;
+        animation.Clips = Clips(SplatArt().SplatPeople!);
+        DaggerfallSplatPeople splats = SplatArt().SplatPeople!;
         animation.Joints = HitJoints(splats);
         List<string> warnings = [];
         bool refreshed = true;
@@ -480,8 +480,8 @@ public sealed class DaggerfallPeopleSwitchTests
     public void Staged_walkers_keep_drawing_as_the_character_of_their_own_townsperson_art()
     {
         AnimationRecorder animation = AnimationRecorder.Create();
-        animation.Clips = Clips(Art().SplatPeople!);
-        DaggerfallSplatPeople splats = Art().SplatPeople!;
+        animation.Clips = Clips(SplatArt().SplatPeople!);
+        DaggerfallSplatPeople splats = SplatArt().SplatPeople!;
         using ActorsState actors = new();
         actors.CreatePlayer(1, new Rusty.Engine.Entities.EntityTypeId("player"), new Rusty.Engine.Mechanics.StatsComponent(), "health");
         foreach ((long id, float distance) in new[] { (10L, 12F), (11L, 15F) })
@@ -510,9 +510,9 @@ public sealed class DaggerfallPeopleSwitchTests
     public void A_session_that_yields_to_its_replacement_lets_go_of_its_walkers_and_characters_and_draws_sprites()
     {
         AnimationRecorder animation = AnimationRecorder.Create();
-        animation.Clips = Clips(Art().SplatPeople!);
+        animation.Clips = Clips(SplatArt().SplatPeople!);
         using ActorsState actors = new();
-        using DaggerfallPeopleSwitch people = new(null, Art().SplatPeople, Shipped(), () => PartsRigsRecorder.Create().Service, new(() => animation.Service),
+        using DaggerfallPeopleSwitch people = new(null, SplatArt().SplatPeople, Shipped(), () => PartsRigsRecorder.Create().Service, new(() => animation.Service),
             () => new ContentFake([]), WalkerSpeed, DaggerfallSplatPeopleTuning.Default, actors, Stage(actors), [385], _ => "npc-385", _ => 0, () => true, _ => { });
         Assert.NotNull(people.Show(100, 10, 1.7F, walking: true));
         people.Publishing();
@@ -537,10 +537,10 @@ public sealed class DaggerfallPeopleSwitchTests
     public void Off_lets_go_of_the_characters_once_the_snapshot_without_them_is_accepted_so_sprites_cost_what_sprites_cost()
     {
         AnimationRecorder animation = AnimationRecorder.Create();
-        animation.Clips = Clips(Art().SplatPeople!);
+        animation.Clips = Clips(SplatArt().SplatPeople!);
         Dictionary<long, string?> worn = new() { [10] = "npc-385", [11] = "npc-386" };
         using ActorsState actors = new();
-        using DaggerfallPeopleSwitch people = new(null, Art().SplatPeople, Shipped(), () => PartsRigsRecorder.Create().Service, new(() => animation.Service),
+        using DaggerfallPeopleSwitch people = new(null, SplatArt().SplatPeople, Shipped(), () => PartsRigsRecorder.Create().Service, new(() => animation.Service),
             () => new ContentFake([]), WalkerSpeed, DaggerfallSplatPeopleTuning.Default, actors, Stage(actors), [385, 386], id => worn[id], _ => 0, () => true, _ => { });
         Assert.NotNull(people.Show(100, 10, 1.7F, walking: true));
         Assert.NotNull(people.Show(101, 11, 1.7F, walking: true));
@@ -561,7 +561,7 @@ public sealed class DaggerfallPeopleSwitchTests
         Assert.True(people.Splat("own").Succeeded);
         Assert.NotNull(people.Show(100, 10, 1.7F, walking: true));
         Assert.Equal(3, animation.OpenedPaths.Count);
-        DaggerfallSplatPeople splats = Art().SplatPeople!;
+        DaggerfallSplatPeople splats = SplatArt().SplatPeople!;
         Assert.Equal(2 * (splats.Walks.Count + splats.Idles.Count), animation.OpenedPackPaths.Count);
     }
 
@@ -572,7 +572,7 @@ public sealed class DaggerfallPeopleSwitchTests
         animation.Clips = [new("walk", "walk", 1.03F, true, 1)];
         List<string> warnings = [];
         using ActorsState actors = new();
-        using DaggerfallPeopleSwitch people = new(null, Art().SplatPeople, Shipped(), () => PartsRigsRecorder.Create().Service, new(() => animation.Service),
+        using DaggerfallPeopleSwitch people = new(null, SplatArt().SplatPeople, Shipped(), () => PartsRigsRecorder.Create().Service, new(() => animation.Service),
             () => new ContentFake([]), WalkerSpeed, DaggerfallSplatPeopleTuning.Default, actors, Stage(actors), [385], _ => "npc-385", _ => 0, () => true, warnings.Add);
         Assert.Null(people.Show(100, 10, 1.7F, walking: true));
         Assert.Null(people.Show(101, 11, 1.7F, walking: true));
@@ -588,7 +588,7 @@ public sealed class DaggerfallPeopleSwitchTests
         AnimationRecorder animation = AnimationRecorder.Create();
         List<string> warnings = [];
         using ActorsState actors = new();
-        using DaggerfallPeopleSwitch people = new(null, Art().SplatPeople, null, () => PartsRigsRecorder.Create().Service, new(() => animation.Service),
+        using DaggerfallPeopleSwitch people = new(null, SplatArt().SplatPeople, null, () => PartsRigsRecorder.Create().Service, new(() => animation.Service),
             () => new ContentFake([]), WalkerSpeed, DaggerfallSplatPeopleTuning.Default, actors, Stage(actors), [385], _ => "npc-385", _ => 0, () => true, warnings.Add);
         // The session says once that the container is missing; the walkers draw their sprites, and nothing is opened.
         Assert.Null(people.Show(100, 10, 1.7F, walking: true));
@@ -606,10 +606,10 @@ public sealed class DaggerfallPeopleSwitchTests
     public void A_container_holding_another_build_of_a_clip_leaves_walkers_their_sprites_said_once()
     {
         AnimationRecorder animation = AnimationRecorder.Create();
-        animation.Clips = Clips(Art().SplatPeople!);
+        animation.Clips = Clips(SplatArt().SplatPeople!);
         List<string> warnings = [];
         using ActorsState actors = new();
-        using DaggerfallPeopleSwitch people = new(null, Art().SplatPeople, Shipped(other: "stroll"), () => PartsRigsRecorder.Create().Service, new(() => animation.Service),
+        using DaggerfallPeopleSwitch people = new(null, SplatArt().SplatPeople, Shipped(other: "stroll"), () => PartsRigsRecorder.Create().Service, new(() => animation.Service),
             () => new ContentFake([]), WalkerSpeed, DaggerfallSplatPeopleTuning.Default, actors, Stage(actors), [385], _ => "npc-385", _ => 0, () => true, warnings.Add);
         Assert.Null(people.Show(100, 10, 1.7F, walking: true));
         Assert.Null(people.Show(101, 11, 1.7F, walking: true));
@@ -649,23 +649,21 @@ public sealed class DaggerfallPeopleSwitchTests
     {
         AnimationRecorder animation = AnimationRecorder.Create();
         DaggerfallSplatPeople splats = Art().SplatPeople!;
-        DaggerfallSplatPerson person = splats.Characters["393"];
+        DaggerfallSplatPerson person = splats.Characters["385"];
         Assert.Null(person.Body);
-        SplatClothSkirt skirt = Assert.IsType<SplatClothSkirt>(person.Skirt);
-        (string Name, Vector3 At)[] rig = [(skirt.Hips, new(0, 1, 0)), .. skirt.Legs.Names.Select(name => (name, Vector3.Zero)),
-            .. skirt.BoneColumns.SelectMany((column, i) => new[] { (skirt.Upper[i], skirt.Grid[column * skirt.Rows]), (skirt.Lower[i], skirt.Grid[column * skirt.Rows + skirt.KneeRow]) })];
-        animation.Joints = [.. rig.Select(joint => new AnimationJointInfo(joint.Name, 0))];
-        animation.Rest = [.. rig.Select(joint => joint.At)];
+        Assert.Null(person.Skirt);
         animation.Clips = [new("walk", "walk", 1.07F, true, 1), new("idle", "idle", 8F, true, 2)];
         using ActorsState actors = new();
         using DaggerfallPeopleSwitch people = new(null, splats, Shipped(), () => PartsRigsRecorder.Create().Service, new(() => animation.Service),
-            () => new ContentFake([]), WalkerSpeed, DaggerfallSplatPeopleTuning.Default, actors, Stage(actors), [393], _ => "npc-393", _ => 7, () => true, _ => { });
+            () => new ContentFake([]), WalkerSpeed, DaggerfallSplatPeopleTuning.Default, actors, Stage(actors), [385], _ => "npc-385", _ => 7, () => true, _ => { });
 
         Assert.True(people.SplatHybrid("off").Succeeded);
         Assert.NotNull(people.Show(100, 10, 1.7F, walking: true));
         // Its mesh carries its face, so no card behind that is let through, near or far (#12164).
         Assert.Equal((0F, 0F), (animation.Splats[^1].SurfaceBias, animation.Splats[^1].CloseBias));
-        Assert.Equal(["393", "npc-553"], splats.Characters.Where(other => other.Value.PaintedMesh).Select(other => other.Key).Order(StringComparer.Ordinal));
+        // Every townsperson of the classic archives is such a mesh, and so is the witch-finder.
+        Assert.Equal(splats.ByArchive.Values.Append("npc-553").Order(StringComparer.Ordinal),
+            splats.Characters.Where(other => other.Value.PaintedMesh).Select(other => other.Key).Order(StringComparer.Ordinal));
         SplatFigure figure = Assert.IsType<SplatCrowd>(people.Crowd).Own!(10)!;
         Assert.Equal([person.Hybrid!.Path], animation.OpenedPaths);
         Assert.Equal([person.Clips!["walk"].Path, person.Clips["idle"].Path], animation.OpenedPackPaths);
@@ -690,22 +688,8 @@ public sealed class DaggerfallPeopleSwitchTests
     {
         DaggerfallSplatPeople splats = Art().SplatPeople!;
         Assert.Equal(["gentle", "stroll-gentle"], splats.SkirtWalks);
-        Assert.Equal(["393", "395", "397-B", "398", "452-B", "453", "456", "npc-552", "npc-554", "npc-556"],
+        Assert.Equal(["npc-552", "npc-554", "npc-556"],
             splats.Characters.Where(person => person.Value.Skirt is not null).Select(person => person.Key).Order(StringComparer.Ordinal));
-        // 395's wrap hangs on one tier, a ring of 8; the rest on two, a 16 x 7 sheet with a column of joints on every other.
-        SplatRingSkirt ring = Assert.IsType<SplatRingSkirt>(splats.Characters["395"].Skirt);
-        Assert.Equal((8, 16), (ring.Joints.Count, ring.Heights.Count));
-        foreach (string id in new[] { "397-B", "398", "452-B", "453", "456" })
-        {
-            SplatClothSkirt cloth = Assert.IsType<SplatClothSkirt>(splats.Characters[id].Skirt);
-            Assert.Equal((16, 7, 112, SplatClothMode.Bell), (cloth.Columns, cloth.Rows, cloth.Grid.Count, cloth.Mode));
-            Assert.Equal([0, 2, 4, 6, 8, 10, 12, 14], cloth.BoneColumns);
-            Assert.Equal(("Skirt0_U", "Skirt7_L", "mixamorig:Hips", "mixamorig:LeftUpLeg"), (cloth.Upper[0], cloth.Lower[^1], cloth.Hips, cloth.Legs.LeftUpLeg));
-        }
-        // A finished body's skirt hangs on the same sheet of joints of its own skeleton.
-        SplatClothSkirt finished = Assert.IsType<SplatClothSkirt>(splats.Characters["393"].Skirt);
-        Assert.Equal((16, 7, 112, SplatClothMode.Bell), (finished.Columns, finished.Rows, finished.Grid.Count, finished.Mode));
-        Assert.Equal(("Skirt0_U", "Skirt7_L", "pelvis", "thigh_l"), (finished.Upper[0], finished.Lower[^1], finished.Hips, finished.Legs.LeftUpLeg));
         // The cast walkers' long coats and skirts hang on six columns of joints.
         foreach ((string id, int columns, SplatClothMode mode) in new[] { ("npc-552", 12, SplatClothMode.Bell), ("npc-554", 12, SplatClothMode.Bell), ("npc-556", 12, SplatClothMode.Bell) })
         {
@@ -727,9 +711,9 @@ public sealed class DaggerfallPeopleSwitchTests
         Assert.Equal(["idle", "idle-relaxed", "idle-crossed", "idle-hips"], splats.Idles);
         foreach ((string id, DaggerfallSplatPerson person) in splats.Characters)
         {
-            // Each walk it walks has its stride's fit and travels near the walkers' pace, so its rate stays mild; each idle
-            // is fitted by the leg and travels nowhere.
-            Assert.All(splats.WalksOf(person), clip => Assert.True(person.Fits[clip] is { Scale: > .5F and < 1.2F, Speed: > 1F and < 1.6F },
+            // Each walk it walks has its stride's fit and travels near the walkers' pace, so its rate stays mild (a wardrobe
+            // woman steps shortest, at 0.9 m/s); each idle is fitted by the leg and travels nowhere.
+            Assert.All(splats.WalksOf(person), clip => Assert.True(person.Fits[clip] is { Scale: > .5F and < 1.2F, Speed: > .85F and < 1.6F },
                 $"{id} walks {clip} at {person.Fits[clip]}."));
             Assert.All(splats.IdlesOf(person), clip => Assert.True(person.Fits[clip] is { Scale: > .5F and < 1.2F, Speed: null }, $"{id} stands {clip} at {person.Fits[clip]}."));
             // The easy stroll is the stroll softened: shorter in the stride and slower.
@@ -742,7 +726,7 @@ public sealed class DaggerfallPeopleSwitchTests
     public void Each_walker_drawn_as_a_character_walks_and_stands_as_its_seed_picks_and_goes_at_its_gait_s_pace()
     {
         AnimationRecorder animation = AnimationRecorder.Create();
-        DaggerfallSplatPeople splats = Art().SplatPeople!;
+        DaggerfallSplatPeople splats = SplatArt().SplatPeople!;
         animation.Clips = Clips(splats);
         using ActorsState actors = new();
         actors.CreatePlayer(1, new Rusty.Engine.Entities.EntityTypeId("player"), new Rusty.Engine.Mechanics.StatsComponent(), "health");
@@ -777,7 +761,7 @@ public sealed class DaggerfallPeopleSwitchTests
         AnimationRecorder animation = AnimationRecorder.Create();
         animation.Clips = Clips(Art().SplatPeople!);
         DaggerfallSplatPeople splats = Art().SplatPeople!;
-        DaggerfallSplatPerson person = splats.Characters["456"];
+        DaggerfallSplatPerson person = splats.Characters["npc-552"];
         SplatClothSkirt skirt = Assert.IsType<SplatClothSkirt>(person.Skirt);
         // Its rig: the hips, the legs and each column's two skirt joints, standing where the sheet's rest puts them.
         (string Name, System.Numerics.Vector3 At)[] rig = [(skirt.Hips, new(0, 1, 0)), .. skirt.Legs.Names.Select(name => (name, System.Numerics.Vector3.Zero)),
@@ -793,7 +777,7 @@ public sealed class DaggerfallPeopleSwitchTests
         using DaggerfallPeopleSwitch people = new(null, splats, Shipped(), () => PartsRigsRecorder.Create().Service, new(() => animation.Service),
             () => new ContentFake([]), WalkerSpeed, DaggerfallSplatPeopleTuning.Default, actors, Stage(actors), [], _ => "npc-385", _ => 0, () => true, _ => { });
 
-        Assert.True(people.Splat("456").Succeeded);
+        Assert.True(people.Splat("npc-552").Succeeded);
         SplatFigure figure = Assert.IsType<SplatCrowd>(people.Crowd).Figure!;
         // She binds the skirt walks in place of the walks, beside the idles, fitted to her legs, and by the tuning walks each as authored.
         Assert.Equal(splats.SkirtWalks.Concat(splats.Idles).Select(clip => splats.Clips[clip].Path), animation.OpenedPackPaths);
@@ -810,7 +794,7 @@ public sealed class DaggerfallPeopleSwitchTests
         Assert.Same(skirt, figure.Skirt!.Skirt);
         // A skirt drives from where it was bound: the first step at rest places each joint where it stands.
         JointOverride[] placed = figure.Skirt.Sheet().Step(0, animation.ModelPose(new(System.Numerics.Vector3.Zero, System.Numerics.Quaternion.Identity, System.Numerics.Vector3.One)).Span);
-        Assert.Equal(16, placed.Length);
+        Assert.Equal(12, placed.Length);
         Assert.All(placed, joint => Assert.True(System.Numerics.Vector3.Distance(animation.Rest[(int)joint.Joint], joint.Translation) < 1e-4F));
 
         // A walker drawn as her goes at her walk's own pace, slower than the rest, by its gait's rate.
@@ -821,7 +805,7 @@ public sealed class DaggerfallPeopleSwitchTests
 
         // people.splat-pace clip plays her walk faster to keep the walkers' pace, for the run, wherever she is drawn.
         Assert.Equal("people.splat-pace takes slow or clip.", people.SplatPace("fast").Message);
-        Assert.True(people.Spawn("456", 1).Succeeded);
+        Assert.True(people.Spawn("npc-552", 1).Succeeded);
         Assert.True(people.SplatPace("clip").Succeeded);
         SplatCrowd crowd = Assert.IsType<SplatCrowd>(people.Crowd);
         Assert.All(crowd.Figure!.Walks, walk =>
@@ -847,7 +831,7 @@ public sealed class DaggerfallPeopleSwitchTests
     public void Walkers_drawn_as_a_character_with_eyes_blink_on_their_own_clocks_until_splat_blinks_off_and_one_without_is_said_once()
     {
         // 385 has eyes marked; every other character none, whatever the shipped art carries.
-        DaggerfallSplatPeople splats = Art(characters =>
+        DaggerfallSplatPeople splats = SplatArt(characters =>
         {
             foreach ((string _, System.Text.Json.Nodes.JsonNode? character) in characters) character!.AsObject().Remove("eyes");
             characters["385"]!["eyes"] = new System.Text.Json.Nodes.JsonObject { ["group"] = 1, ["lid"] = "#C08070" };
@@ -911,7 +895,7 @@ public sealed class DaggerfallPeopleSwitchTests
     [Fact]
     public void Splat_fade_updates_active_townspeople_and_refuses_invalid_ranges()
     {
-        DaggerfallArtReplacements art = Art();
+        DaggerfallArtReplacements art = SplatArt();
         PartsRigsRecorder rigs = PartsRigsRecorder.Create();
         AnimationRecorder animation = AnimationRecorder.Create();
         animation.Clips = Clips(art.SplatPeople!);
@@ -939,7 +923,7 @@ public sealed class DaggerfallPeopleSwitchTests
     [InlineData(1, "#c0807g")]
     public void Eyes_outside_a_group_of_1_to_255_or_with_lids_not_rrggbb_are_refused_naming_the_character(int group, string lid)
     {
-        InvalidOperationException refused = Assert.Throws<InvalidOperationException>(() => Art(characters =>
+        InvalidOperationException refused = Assert.Throws<InvalidOperationException>(() => SplatArt(characters =>
             characters["385"]!["eyes"] = new System.Text.Json.Nodes.JsonObject { ["group"] = group, ["lid"] = lid }));
         Assert.Equal($"Content pack 'daggerfall.art-replacements' gives splat person 385 eyes in group {group} with lids '{lid}'; eyes are a group of 1 to 255 with lids #rrggbb.", refused.Message);
     }
@@ -981,6 +965,25 @@ public sealed class DaggerfallPeopleSwitchTests
     internal static AnimationJointInfo[] HitJoints(DaggerfallSplatPeople splats) =>
         [.. splats.Characters.Values.SelectMany(person => person.HitBody ?? []).Select(box => box.Joint).Distinct()
             .Select((joint, at) => new AnimationJointInfo(joint, at == 0 ? uint.MaxValue : 0))];
+
+    /// <summary>
+    /// The art set with every classic townsperson a splat over a mesh, which plays the shared clips: a cast walker's body under
+    /// their own ids. The shipped ones are meshes with clips of their own. <paramref name="characters"/> may change them first.
+    /// </summary>
+    internal static DaggerfallArtReplacements SplatArt(Action<System.Text.Json.Nodes.JsonObject>? characters = null) => Art(all =>
+    {
+        foreach ((string id, System.Text.Json.Nodes.JsonNode? shipped) in all.ToArray())
+        {
+            if (shipped!["archive"] is not { } archive) continue;
+            System.Text.Json.Nodes.JsonObject stand = all["npc-501"]!.DeepClone().AsObject();
+            stand["name"] = shipped["name"]!.DeepClone();
+            stand["archive"] = archive.DeepClone();
+            stand["body"] = Media($"{id}.glb", 0);
+            stand["hybrid"] = Media($"hybrid/{id}.glb", 1);
+            all[id] = stand;
+        }
+        characters?.Invoke(all);
+    });
 
     /// <summary>
     /// The art set's people rig and gsplat townspeople alone: the rest of the refreshed set has no bearing on the switch.

@@ -404,7 +404,7 @@ public sealed class PromotedClassicCastIntegrationTests
         if (includeCastSplats)
         {
             JsonObject characters = section["splatPeople"]!["characters"]!.AsObject();
-            JsonObject template = characters["385"]!.AsObject();
+            JsonObject template = characters["npc-501"]!.AsObject();
             JsonObject knightSplat = template.DeepClone().AsObject();
             knightSplat["name"] = "The Great Knight";
             knightSplat.Remove("archive");

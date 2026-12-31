@@ -6,7 +6,7 @@ fills what the splats leave open and casts their shadow (splat polish, Patch 202
 splats leading). asset-pipeline's tools/splat-hybrid/build_hybrid.sh makes one, ID-hyb.glb, from the character's
 final GLB, Meshy's rigged remesh and the bake's training paintings.
 
-For each ID-hyb.glb in DIR whose ID the art pack lists, it writes
+For each ID-hyb.glb in DIR whose ID the art pack lists with a splat body (a finished body is splat-finals.py's), it writes
 
   media/splat-people/hybrid/ID.glb          a townsperson's, stated as the character's `hybrid` beside its `body`
   media/splat-enemies/ID.hybrid.glb         an enemy's, stated as its `bodies.hybrid`
@@ -55,14 +55,17 @@ def pinned_rusty():
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('dir', type=Path, help="build_hybrid.sh's output folder, holding ID-hyb.glb")
-    parser.add_argument('ids', nargs='*', help='only these characters (default: every ID-hyb.glb the pack lists)')
+    parser.add_argument('ids', nargs='*', help='only these characters (default: every ID-hyb.glb the pack lists with a splat body)')
     args = parser.parse_args()
     payload_path = PACK / 'payload.json'
     payload = json.loads(payload_path.read_text())
     people = payload['artReplacements']['splatPeople']['characters']
     enemies = payload['artReplacements']['splatEnemies']['characters']
     built = {path.name.removesuffix('-hyb.glb'): path for path in sorted(args.dir.glob('*-hyb.glb'))}
-    wanted = args.ids or [cid for cid in built if cid in people or cid in enemies]
+    splats = {cid for cid, c in people.items() if 'body' in c} | {cid for cid, c in enemies.items() if 'gaussians' in c['bodies']}
+    if finished := sorted(set(args.ids) & (people.keys() | enemies.keys()) - splats):
+        raise SystemExit(f'{", ".join(finished)}: a finished body, which splat-finals.py publishes')
+    wanted = args.ids or [cid for cid in built if cid in splats]
     rusty = pinned_rusty()
     for cid in wanted:
         if cid not in built:

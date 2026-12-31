@@ -207,10 +207,12 @@ writes its own comparison in `local/art/review/flora/trials/506-11/`.
 
   It needs the asset-studio checkout (`ASSET_STUDIO_ROOT`, default `~/dev/asset-studio`) and the clips in
   `/data/assets/splat-characters/wardrobe-clips/`. Each person lands in `local/art/generated/people/wardrobe/ID/` with
-  pictures and a `build.log`; nothing goes to the game from there. Never paint a build by hand: the next one starts from the
+  pictures and a `build.log`. To ship one, copy its `ID.glb` over `npc-ID/npc-ID.glb` in the finals store and run
+  `splat-finals.py`, above. Never paint a build by hand: the next one starts from the
   recipe. Fix a fault in the shared rules (`dress/` for body and clothes, `finish/light.py` for paint), and keep a
   person's own numbers for what is theirs alone. Run the dressing code only through `dress/run.mjs`, whose header says why.
-- `authoring/tools/people/splat-variants.py` makes the townspeople's colour variants from the shipped bodies: `label ID`
+- `authoring/tools/people/splat-variants.py` makes colour variants of a splat walker (the townspeople are wardrobe meshes now
+  and take none; `splat-heraldry.py` uses its labels and recolouring): `label ID`
   finds each garment named in `authoring/specs/people/garment-variants.json` (SAM3 on the lab ComfyUI), `make ID`
   writes the variants and a sheet for Patch's review, and `publish` ships the ones marked `kept`. Run `publish` again
   after `splat-people.py` or `splat-hybrids.py` replaces a body; a label made on other Gaussians is refused, while a

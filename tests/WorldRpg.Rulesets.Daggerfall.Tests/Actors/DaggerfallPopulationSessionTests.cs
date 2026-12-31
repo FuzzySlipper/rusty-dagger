@@ -993,10 +993,10 @@ public sealed class DaggerfallPopulationSessionTests
     [Fact]
     public void People_splat_draws_every_walking_civilian_as_one_lit_gsplat_character_walking_or_idling_and_off_releases_them()
     {
-        using ResidentPopulationFixture fixture = ResidentPopulationFixture.Create(DaggerfallPeopleSwitchTests.Art());
+        using ResidentPopulationFixture fixture = ResidentPopulationFixture.Create(DaggerfallPeopleSwitchTests.SplatArt());
         DaggerfallSession session = fixture.Session;
         AnimationRecorder animation = fixture.Engine.Animation;
-        animation.Clips = DaggerfallPeopleSwitchTests.Clips(DaggerfallPeopleSwitchTests.Art().SplatPeople!);
+        animation.Clips = DaggerfallPeopleSwitchTests.Clips(DaggerfallPeopleSwitchTests.SplatArt().SplatPeople!);
         session.AdvanceElapsedTime(8 * 60 * 60);
         session.Update(new ProductUpdate(OuterUpdate(2), []));
         ActorState[] civilians = [.. session.State.Actors.All.Where(actor => actor.Actor.TypeId.Value == DaggerfallActorKinds.Civilian)];
