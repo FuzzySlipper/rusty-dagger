@@ -83,7 +83,7 @@ public sealed class OffGridWalkingTests
             ActorState actor = actors.CreateActor(42, new EntityTypeId("test"), new StatsComponent(), new ActorPose(start, 0), "health");
             actor.Stats.AddTrack(TrackId.Parse("health"), new Track(new Stat(100), 100));
             test(new ActorSteps(new Wayfinder(new WalkGround(new Barriers(engine.Spatial, system.Session)), new WalkRules()),
-                new ActorCrowd(() => [actor], _ => new BodySize(.3f, 1.8f)), new ActorMotor(engine.Spatial, system.Session, system.CurrentController, _ => environment), () => [1UL]), actor);
+                new ActorCrowd(() => [actor], _ => new BodySize(.3f, 1.8f)), new ActorMotor(engine.Spatial, system.Session, system.CurrentController, _ => environment), (_, _) => [1UL]), actor);
         });
     }
 }

@@ -13,9 +13,9 @@ namespace WorldRpg.Kit.Actors;
 /// <param name="ways">What finds each step on foot.</param>
 /// <param name="crowd">The live actors, whom its rule for keeping apart reads too.</param>
 /// <param name="motor">What moves the bodies of those that go straight.</param>
-/// <param name="grids">The navigation grids a walker's step tries, in order.</param>
+/// <param name="grids">The navigation grids a walker's step toward a point tries, in order.</param>
 /// <param name="offEveryGrid">Told where a walker stands when no grid has its feet.</param>
-public sealed class ActorSteps(Wayfinder ways, ActorCrowd crowd, ActorMotor motor, Func<IReadOnlyList<ulong>> grids, Action<Vector3>? offEveryGrid = null)
+public sealed class ActorSteps(Wayfinder ways, ActorCrowd crowd, ActorMotor motor, Func<Walker, Vector3, IReadOnlyList<ulong>> grids, Action<Vector3>? offEveryGrid = null)
 {
     /// <summary>How far above and below the way out of a closed cell its floor is looked for, in metres.</summary>
     private const float FloorAbove = .5f, FloorBelow = 1f;
@@ -48,8 +48,8 @@ public sealed class ActorSteps(Wayfinder ways, ActorCrowd crowd, ActorMotor moto
     /// <summary>What moves the bodies of those that go straight.</summary>
     public ActorMotor Motor => motor;
 
-    /// <summary>The grids one that moves in a medium walks on: none but on foot.</summary>
-    public IReadOnlyList<ulong> Grids(ActorNavigationMode mode) => mode == ActorNavigationMode.Ground ? grids() : [];
+    /// <summary>The grids one that moves in a medium walks on toward a point: none but on foot.</summary>
+    public IReadOnlyList<ulong> Grids(ActorNavigationMode mode, in Walker walker, Vector3 toward) => mode == ActorNavigationMode.Ground ? grids(walker, toward) : [];
 
     /// <summary>
     /// An actor as a walker whose step is found next, everyone about gathered for it first.
@@ -117,7 +117,7 @@ public sealed class ActorSteps(Wayfinder ways, ActorCrowd crowd, ActorMotor moto
         if (_rests.TryGetValue(walker.Id, out (Vector3 Feet, bool Held, ulong Step) last) && step - last.Step < AskedAgain
             && Vector3.DistanceSquared(last.Feet, walker.Feet) <= Moved * Moved) return last.Held;
         bool held = false;
-        IReadOnlyList<ulong> on = grids();
+        IReadOnlyList<ulong> on = grids(walker, walker.Feet);
         for (int i = 0; i < on.Count && !held; i++) held = ways.Ground.Admits(on[i], walker.Feet);
         _rests[walker.Id] = (walker.Feet, held, step);
         return held;
@@ -131,8 +131,9 @@ public sealed class ActorSteps(Wayfinder ways, ActorCrowd crowd, ActorMotor moto
         request.Validate();
         // One in the air or in water has no grids: its body makes for the goal itself.
         bool straight = request.Mode != ActorNavigationMode.Ground;
-        return Take(actor, request, ways.Step(About(actor, simulationStep), new WalkRequest(request.Target.ToVector(), request.MaximumStepUnits,
-            request.StepSeconds, straight ? [] : grids(), request.MaximumVisited, simulationStep) { ToSpot = !request.ToSomeone }), straightToGoal: straight);
+        Walker walker = About(actor, simulationStep);
+        return Take(actor, request, ways.Step(walker, new WalkRequest(request.Target.ToVector(), request.MaximumStepUnits,
+            request.StepSeconds, straight ? [] : grids(walker, request.Target.ToVector()), request.MaximumVisited, simulationStep) { ToSpot = !request.ToSomeone }), straightToGoal: straight);
     }
 
     /// <summary>

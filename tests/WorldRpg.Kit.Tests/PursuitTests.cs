@@ -646,7 +646,7 @@ public sealed class PursuitTests
 
     private static ActorSteps Steps(ISpatialService spatial, SpatialMovementSystem movement, ActorsState actors, ulong grid) => new(
         new Wayfinder(new WalkGround(new Barriers(spatial, movement.Session)), new WalkRules()), new ActorCrowd(actors.Live, _ => new BodySize(.3f, 1.8f)),
-        new ActorMotor(spatial, movement.Session, movement.CurrentController, _ => CharacterStepEnvironment.Empty), () => [grid]);
+        new ActorMotor(spatial, movement.Session, movement.CurrentController, _ => CharacterStepEnvironment.Empty), (_, _) => [grid]);
 
     private static StatsComponent Stats()
     {

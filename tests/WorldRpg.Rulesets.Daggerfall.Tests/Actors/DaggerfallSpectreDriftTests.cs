@@ -49,7 +49,7 @@ public sealed class DaggerfallSpectreDriftTests
                 },
             }),
             new ActorCrowd(actors.Live, _ => new BodySize(.3F, 1.8F)),
-            new ActorMotor(fake.Service, spatial.Session, spatial.CurrentController, _ => CharacterStepEnvironment.Empty), () => []);
+            new ActorMotor(fake.Service, spatial.Session, spatial.CurrentController, _ => CharacterStepEnvironment.Empty), (_, _) => []);
         DaggerfallSpectreDrift drift = new(steps, tuning, id => id == Spectre);
         Assert.True(drift.Drifts(Spectre));
         Assert.False(drift.Drifts(Spectre + 1));

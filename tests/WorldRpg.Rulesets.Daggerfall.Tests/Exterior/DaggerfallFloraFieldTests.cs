@@ -215,7 +215,7 @@ public sealed class DaggerfallFloraFieldTests
                 foreach ((Vector3 at, long id) in new[] { (treeAt, 42L), (rockAt, 43L) })
                 {
                     ActorState walker = Walker(actors, id, at + new Vector3(0, 0, 6));
-                    ActorSteps straight = Steps(engine, movement!, actors, () => [Composition]);
+                    ActorSteps straight = Steps(engine, movement!, actors, (_, _) => [Composition]);
                     for (int step = 0; step < 200; step++)
                         straight.Step(walker, new ActorNavigationRequest(WorldPoint.From(at - new Vector3(0, 0, 6)), .25F, 4096), (ulong)step);
                     Assert.True(walker.Position.Z > at.Z + .4F, $"The walker passed through what stands at {at} to {walker.Position}.");
@@ -236,7 +236,7 @@ public sealed class DaggerfallFloraFieldTests
                 actors.CreatePlayer(1, new EntityTypeId("player"), new StatsComponent(), "health");
                 Vector3 goal = treeAt - new Vector3(0, 0, 6);
                 ActorState walker = Walker(actors, 44, treeAt + new Vector3(0, 0, 6));
-                ActorSteps steps = Steps(engine, movement!, actors, () => wild.Grids(Composition));
+                ActorSteps steps = Steps(engine, movement!, actors, (_, _) => wild.Grids(Composition));
                 ActorStep last = default;
                 float widest = 0;
                 for (int step = 0; step < 400 && Vector2.Distance(new(walker.Position.X, walker.Position.Z), new(goal.X, goal.Z)) > .6F; step++)
@@ -266,7 +266,7 @@ public sealed class DaggerfallFloraFieldTests
     private static readonly DaggerfallDerivedNavigationTuning WildTuning = new(16F, 1F, 4F, 60d, 8F);
 
     /// <summary>What takes a lone walker's steps on the grids given.</summary>
-    private static ActorSteps Steps(IEngineContext engine, SpatialMovementSystem movement, ActorsState actors, Func<IReadOnlyList<ulong>> grids, Action<Vector3>? offEveryGrid = null) => new(
+    private static ActorSteps Steps(IEngineContext engine, SpatialMovementSystem movement, ActorsState actors, Func<Walker, Vector3, IReadOnlyList<ulong>> grids, Action<Vector3>? offEveryGrid = null) => new(
         new Wayfinder(new WalkGround(new Barriers(engine.Spatial, movement.Session)), new WalkRules()), new ActorCrowd(actors.Live, _ => new BodySize(movement.CurrentController.Shape.Radius, 1.8F)),
         new ActorMotor(engine.Spatial, movement.Session, movement.CurrentController, _ => CharacterStepEnvironment.Empty), grids, offEveryGrid);
 

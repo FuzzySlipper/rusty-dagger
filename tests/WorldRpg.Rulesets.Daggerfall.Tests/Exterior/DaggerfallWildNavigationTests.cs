@@ -214,7 +214,7 @@ public sealed class DaggerfallWildNavigationTests
             host.Call(engine =>
             {
                 wild = new(engine.Spatial, movement!, Tuning, new ShutDoors(new Doors()));
-                steps = Steps(engine, movement!, actors, () => wild.Grids(Composition), wild.WalkerOffEveryGrid);
+                steps = Steps(engine, movement!, actors, (_, _) => wild.Grids(Composition), wild.WalkerOffEveryGrid);
             });
             float widest = 0;
             for (int update = 0; update < 400 && Vector3.Distance(walker.Position.ToVector() with { Y = 0 }, player.ToVector()) > .6F; update++)
@@ -260,7 +260,7 @@ public sealed class DaggerfallWildNavigationTests
                     new Vector3(-10, -2, -10), new Vector3(10, 4, 10),
                     engine.Spatial.DefaultCollisionNavigationConfig() with { GridId = Composition, CellSize = 1, Character = movement.CurrentController }));
                 wild = new(engine.Spatial, movement, Tuning, new ShutDoors(new Doors()));
-                steps = Steps(engine, movement, actors, () => wild.Grids(Composition), wild.WalkerOffEveryGrid);
+                steps = Steps(engine, movement, actors, (_, _) => wild.Grids(Composition), wild.WalkerOffEveryGrid);
                 wild.Update(player, outdoors: true, 1d / 60, Composition);
                 wild.WalkerOffEveryGrid(new Vector3(11, 0, 6));
                 wild.Update(player, outdoors: true, 1d / 60, Composition);
@@ -519,7 +519,7 @@ public sealed class DaggerfallWildNavigationTests
             host.Call(engine =>
             {
                 Assert.True(wild!.WayTo(behind, street).Open);
-                ActorSteps steps = Steps(engine, movement!, actors, () => [DaggerfallWildNavigation.GridId], _ => Assert.Fail("They are on the grid all the way."));
+                ActorSteps steps = Steps(engine, movement!, actors, (_, _) => [DaggerfallWildNavigation.GridId], _ => Assert.Fail("They are on the grid all the way."));
                 ActorWanderCoordinator wander = new(steps);
                 ActorState person = actors.CreateActor(7, new EntityTypeId("civilian"), TestSessions.HealthyMechanics(), new ActorPose(behind, 0F), "health");
                 WanderMemoryComponent memory = new();
@@ -574,7 +574,7 @@ public sealed class DaggerfallWildNavigationTests
     }
 
     /// <summary>What takes a lone walker's steps on the grids given.</summary>
-    private static ActorSteps Steps(IEngineContext engine, SpatialMovementSystem movement, ActorsState actors, Func<IReadOnlyList<ulong>> grids, Action<Vector3>? offEveryGrid = null) => new(
+    private static ActorSteps Steps(IEngineContext engine, SpatialMovementSystem movement, ActorsState actors, Func<Walker, Vector3, IReadOnlyList<ulong>> grids, Action<Vector3>? offEveryGrid = null) => new(
         new Wayfinder(new WalkGround(new Barriers(engine.Spatial, movement.Session)), new WalkRules()), new ActorCrowd(actors.Live, _ => new BodySize(movement.CurrentController.Shape.Radius, 1.8F)),
         new ActorMotor(engine.Spatial, movement.Session, movement.CurrentController, _ => CharacterStepEnvironment.Empty), grids, offEveryGrid);
 }

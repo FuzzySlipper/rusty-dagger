@@ -2,6 +2,7 @@ using System.Numerics;
 using Rusty.Engine;
 using Rusty.Engine.Mechanics;
 using Rusty.Engine.Testing;
+using RustyWorlds.Walking;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Kit.World;
@@ -210,6 +211,48 @@ public sealed class IndoorNavigationEngineTests(ITestOutputHelper output)
             }
             output.WriteLine($"Its first blow, from {rat.Position}: {became}.");
             Assert.True(became is not (null or "whiffed"), $"Its first blow, from {rat.Position}: {became ?? "none"}.");
+        });
+    }
+
+    /// <summary>
+    /// Pressed against the wall beside the open door one may stand where the indoor grid has no cell and the hold's composed grid
+    /// has one, joined to the room behind the wall. Rats went that way through the wall (#12905). Whoever comes from such a
+    /// place, or makes for someone who stands there, goes round by the door.
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_rat_goes_round_by_the_door_from_and_to_a_place_by_the_wall_that_only_the_composed_grid_holds(bool from)
+    {
+        Run((host, run, _) =>
+        {
+            DaggerfallSession session = run.Session;
+            Open(host, run);
+            WalkGround ground = session.Steps.Ways.Ground;
+            ulong composed = session.Sites.Projection.Inputs.Geometry.NavigationGridId;
+            Vector3[] places = host.Call(_ => (from x in Enumerable.Range(0, 12) from z in Enumerable.Range(0, 24) select new Vector3(25.9F + (x * .05F), 12.8F, -12.6F + (z * .1F)))
+                .Where(at => ground.Holds(composed, at) && !ground.Holds(DaggerfallIndoorNavigation.GridId, at) && !CrossesWall(session.Spatial, at, at with { X = 27F })).ToArray());
+            Assert.True(places.Length > 0, "No place by the wall is on the composed grid alone, so this proves nothing.");
+            ActorState rat = host.Call(_ => Beside(session, East));
+            ulong count = 1_000_000;
+            foreach (Vector3 place in places.Where((_, index) => index % Math.Max(1, places.Length / 6) == 0))
+            {
+                Vector3 goal = from ? West : place;
+                host.Call(_ =>
+                {
+                    HoldOthers(session, rat.DurableId);
+                    rat.ApplyPose(new ActorPose(WorldPoint.From(from ? place : West with { Z = place.Z }), 0F));
+                    for (int step = 0; step < 400; step++, count++)
+                    {
+                        Vector3 before = rat.Position.ToVector();
+                        session.Steps.Step(rat, new ActorNavigationRequest(WorldPoint.From(goal), .05F, 65_536) { ToSomeone = !from }, count);
+                        session.Steps.WalkOn(count, 1F / 60F, _ => false);
+                        Assert.False(CrossesWall(session.Spatial, before, rat.Position.ToVector()), $"It went through the wall from {before} to {rat.Position}, {(from ? "from" : "to")} {place}.");
+                    }
+                });
+                Assert.True(from ? rat.Position.X < 25F : rat.Position.X > 25.7F, $"It never came round by the door: {rat.Position}, {(from ? "from" : "to")} {place}.");
+            }
+            output.WriteLine($"{places.Length} places by the wall are on the composed grid alone.");
         });
     }
 

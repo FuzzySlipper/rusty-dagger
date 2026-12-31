@@ -498,7 +498,6 @@ internal sealed partial class DaggerfallSession
             ShutDoors shut = new(new DaggerfallWalkDoors(() => _sites.Projection.Doors));
             WildNavigation = new DaggerfallWildNavigation(engine.Spatial, _spatial, tuning.WildNavigation, shut);
             IndoorNavigation = new DaggerfallIndoorNavigation(engine.Spatial, _spatial, tuning.IndoorNavigation, shut);
-            IReadOnlyList<ulong> Grids() => IndoorNavigation.Grids(WildNavigation.Grids(_sites.Projection.Inputs.Geometry.NavigationGridId));
             ActorMotor motor = new(engine.Spatial, _spatial.Session, _spatial.CurrentController,
                 actor => _exterior.CharacterEnvironment(actor.Actor.Store.Get(actor.Actor.Entity, EngineComponentTypes.CharacterMotion)),
                 actor => BodyCapsule(authored.GetValueOrDefault(actor.DurableId)));                    // Actors: a small body walks in its own capsule
@@ -509,6 +508,8 @@ internal sealed partial class DaggerfallSession
             // One off its grid that didn't walk there, or after someone who is off it, makes for the nearest ground the grid covers
             // on its own side of every wall. It walks there: nobody is ever set down.
             Footing footing = new(walkGround, [WildNavigation.Grid, IndoorNavigation.Grid], new(Rings: 6, Level: 1F), within: 0F, againAfter: 0);
+            IReadOnlyList<ulong> Grids(Walker walker, Vector3 toward) =>
+                IndoorNavigation.Grids(WildNavigation.Grids(_sites.Projection.Inputs.Geometry.NavigationGridId), walker, toward, walkGround, footing);
             _walkTogether = new WalkCrowd(engine.Crowd, _spatial.Session, new CrowdWithPlayer(crowd, PlayerWalker), new(Narrows: .9F, Restless: .5F));
             Steps = new ActorSteps(new Wayfinder(walkGround, new WalkRules
             {

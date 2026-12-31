@@ -88,7 +88,7 @@ public sealed class ActorStepsTests
             ActorCrowd crowd = new(actors.Live, _ => new BodySize(.4f, 1.8f));
             ulong[] grids = [Grid];
             ActorSteps steps = new(new Wayfinder(new WalkGround(new Barriers(engine.Spatial, system.Session)), new WalkRules { KeepApart = new BodiesApart(crowd, new()) }), crowd,
-                new ActorMotor(engine.Spatial, system.Session, system.CurrentController, _ => CharacterStepEnvironment.Empty), () => grids);
+                new ActorMotor(engine.Spatial, system.Session, system.CurrentController, _ => CharacterStepEnvironment.Empty), (_, _) => grids);
             ulong now = 0;
             void Step()
             {
@@ -301,7 +301,7 @@ public sealed class ActorStepsTests
             IFooting footing = starts ? nearest : new GoalsOnly(nearest);
             List<Vector3> off = [];
             test(new ActorSteps(new Wayfinder(ground, new WalkRules { KeepApart = new BodiesApart(crowd, new()), Footing = footing }), crowd,
-                new ActorMotor(engine.Spatial, system.Session, system.CurrentController, _ => CharacterStepEnvironment.Empty), () => [Grid], off.Add), actor, off);
+                new ActorMotor(engine.Spatial, system.Session, system.CurrentController, _ => CharacterStepEnvironment.Empty), (_, _) => [Grid], off.Add), actor, off);
         });
     }
 

@@ -11,7 +11,7 @@ namespace WorldRpg.Rulesets.Daggerfall.World;
 /// building, tried before the site's composed grid (<see cref="Grids"/>). The composed grid is baked block by block from
 /// floors alone, so two rooms whose floors meet under a thin wall are neighbouring cells, and a walker posed along that
 /// link passes through the wall; the Engine checks each link of a derived grid with the walker's body. The composed grid
-/// still carries a walker outside the box. Shut doors are not collision the Engine derives from: while one stands shut
+/// still carries a walker outside the box, or where the indoor grid has no ground near. Shut doors are not collision the Engine derives from: while one stands shut
 /// the Engine closes on the grid what a wall of its shape would (<see cref="ShutDoors"/>), so no walker's route passes it and no
 /// sound reaches through it (<see cref="SoundReaches"/>). The grid is derived again once the player has gone far enough from the box's
 /// middle, or after a while once collision has changed since, and cleared outdoors.
@@ -27,6 +27,7 @@ internal sealed class DaggerfallIndoorNavigation(ISpatialService spatial, Spatia
 
     private readonly DaggerfallDerivedGrid _derived = new(spatial, movement, GridId, tuning, doors);
     private readonly List<ulong> _grids = [];
+    private static readonly ulong[] Alone = [GridId];
 
     /// <summary>The grid itself, for ground near someone who stands off it.</summary>
     internal WalkGrid Grid => _derived.Grid;
@@ -49,7 +50,20 @@ internal sealed class DaggerfallIndoorNavigation(ISpatialService spatial, Spatia
     internal DaggerfallDerivedNavigationTuning Tuning => tuning;
 
     /// <summary>
-    /// The grids a walker's step tries in order: the indoor grid where there is one, then <paramref name="others"/> (the
+    /// The grids a walker's step toward a point tries: the indoor grid alone while it knows the ground at both ends. One pressed
+    /// into a corner may stand where it has no cell, and the composed grid may have one there with a link through the wall, so
+    /// ground near on the same side of every wall is enough: the walker goes by that.
+    /// </summary>
+    internal IReadOnlyList<ulong> Grids(IReadOnlyList<ulong> others, Walker walker, Vector3 toward, WalkGround ground, IFooting footing)
+    {
+        return Knows(walker.Feet) && Knows(toward) ? Alone : Grids(others);
+
+        bool Knows(Vector3 at) => _derived.Grid.Covers(at)
+            && (ground.Holds(GridId, at) || footing.StandIn(new(GridId, walker, at, at, FootingFor.Start)) is not null);
+    }
+
+    /// <summary>
+    /// The grids a step tries in order: the indoor grid where there is one, then <paramref name="others"/> (the
     /// site's composed grid, and outdoors the wild grid).
     /// </summary>
     internal IReadOnlyList<ulong> Grids(IReadOnlyList<ulong> others)

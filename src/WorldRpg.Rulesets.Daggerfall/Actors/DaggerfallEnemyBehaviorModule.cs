@@ -115,8 +115,8 @@ internal sealed class DaggerfallEnemyBehaviorModule
         MeleeCircle = new Worlds.MeleeCircle(admitted.MeleeCircle, (target, place, radius) =>
         {
             CharacterShapeConfig capsule = spatial.CurrentController.Shape;
-            return steps.Ways.Reaches(target.Feet, place, new(radius, capsule.StandingHeight) { WalksIn = capsule.Radius < radius ? capsule.Radius : null },
-                steps.Grids(ActorNavigationMode.Ground));
+            Worlds.BodySize body = new(radius, capsule.StandingHeight) { WalksIn = capsule.Radius < radius ? capsule.Radius : null };
+            return steps.Ways.Reaches(target.Feet, place, body, steps.Grids(ActorNavigationMode.Ground, new(target.Id, target.Feet, 0F, body), target.Feet));
         });
         _pursuit = new PursuitCoordinator<IProductFact>(new DaggerfallEnemyPerceptionService(perception, Filter), spatial, steps, combat, sight, occluders,
             MeleeCircle, bodyRadius);

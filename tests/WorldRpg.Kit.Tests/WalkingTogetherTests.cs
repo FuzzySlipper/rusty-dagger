@@ -125,7 +125,7 @@ public sealed class WalkingTogetherTests
             using WalkCrowd together = new(engine.Crowd, system.Session, new CrowdWithPlayer(crowd, () => new Walker(1, new(0f, 0f, 7f), 0f, new(.35f, 1.8f))), new(Narrows: .9f, Restless: .5f));
             WalkGround ground = new(new Barriers(engine.Spatial, system.Session));
             test(new ActorSteps(new Wayfinder(ground, new WalkRules { Crowd = together }), crowd,
-                new ActorMotor(engine.Spatial, system.Session, system.CurrentController, _ => CharacterStepEnvironment.Empty), () => [Grid]), actors);
+                new ActorMotor(engine.Spatial, system.Session, system.CurrentController, _ => CharacterStepEnvironment.Empty), (_, _) => [Grid]), actors);
         });
     }
 

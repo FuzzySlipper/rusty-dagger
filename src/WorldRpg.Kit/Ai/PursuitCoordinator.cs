@@ -337,15 +337,16 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
         bool blow = InBlow(actor, generation, simulationStep);
         (Worlds.PursuitState stateBefore, uint failuresBefore) = (memory.Walked.State, memory.Walked.Failures);
         Worlds.PursuitOrder order = Order(policy, reach);
+        Worlds.Walker walker = _steps.About(actor, simulationStep);
         Worlds.PursuitStep came = _pursuit.Step(
-            _steps.About(actor, simulationStep),
+            walker,
             ref memory.Walked,
             // How far its strike has to go, measured along the sight line as an attack's reach is.
             new Worlds.Quarry(checked((ulong)target.DurableId), target.Position.ToVector(), _bodyRadius(target.DurableId), observed, visible && !walled,
                 visible ? (float)pair.Distance : Vector3.Distance(eye, seen)),
             order,
             new Worlds.Gait(checked(tuning.ChaseSpeedUnitsPerSecond * deltaSeconds * policy.SpeedMultiplier), deltaSeconds,
-                _steps.Grids(policy.NavigationMode), tuning.NavigationMaximumVisited, simulationStep)
+                _steps.Grids(policy.NavigationMode, walker, target.Position.ToVector()), tuning.NavigationMaximumVisited, simulationStep)
             {
                 Height = Height(actor, memory, target, policy, observed),
             });

@@ -677,7 +677,7 @@ public sealed class ActorNavigationAndCameraTests
     /// <summary>What takes a lone walker's steps on the grid the double answers for.</summary>
     private static ActorSteps Steps(SpatialDouble spatial, SpatialSession session, ActorsState actors) => new(
         new Wayfinder(new WalkGround(new Barriers(spatial.Service, session)), new WalkRules()),
-        new ActorCrowd(actors.Live, _ => new BodySize(.3f, 1.8f)), new ActorMotor(spatial.Service, session), () => [1UL]);
+        new ActorCrowd(actors.Live, _ => new BodySize(.3f, 1.8f)), new ActorMotor(spatial.Service, session), (_, _) => [1UL]);
 
     /// <summary>A step along a grid is rounded to a millimetre.</summary>
     private const float Millimetre = .001f;
