@@ -1018,23 +1018,20 @@ def paint(alb, t, kind, o, spec, bounce, cool):
         lite = a + (1 - a) * np.array([0.30, 0.215, 0.15]) * (0.55 + 0.6 * L)
         top = lite + (1 - lite) * np.array([0.50, 0.40, 0.30])
     else:
-        m = a.mean(0)
-        pale = m.max() - m.min() < 0.16
-        cold = (
-            np.array([1.16, 0.90, 0.80])
-            if pale
-            else np.array([0.80, 0.90, 1.16])
-            if m[2] > m[0]
-            else np.array([1.10, 0.88, 0.86])
-        )
-        deep = np.power(a, 1.32) * (0.30 if pale else 0.29) * cold
+        # each pigment of a patterned cloth is lit as its own dye
+        m = a.max(1, keepdims=True)
+        pale = 1 - ease(0.12, 0.2, m - a.min(1, keepdims=True))
+        blue = ease(-0.03, 0.03, a[:, 2:] - a[:, :1])
+        cold = np.array([1.10, 0.88, 0.86]) * (1 - blue) + np.array([0.80, 0.90, 1.16]) * blue
+        cold = cold * (1 - pale) + np.array([1.16, 0.90, 0.80]) * pale
+        deep = np.power(a, 1.32) * (0.29 + 0.01 * pale) * cold
         half = (
             np.power(a, 1.2)
-            * (0.70 if pale else 0.66)
-            * (np.array([1.04, 0.96, 0.93]) if pale else np.array([0.96, 0.97, 1.03]))
+            * (0.66 + 0.04 * pale)
+            * (np.array([0.96, 0.97, 1.03]) * (1 - pale) + np.array([1.04, 0.96, 0.93]) * pale)
         )
-        dye = np.clip(m / max(m.max(), 1e-3), 0.25, 1) * (1 - 0.45 * pale) + 0.45 * pale
-        lite = a + (1 - a) * np.array([0.26, 0.245, 0.19]) * (0.35 + 0.8 * L) * dye * (1 if pale else 0.74)
+        dye = np.clip(a / m, 0.25, 1) * (1 - 0.45 * pale) + 0.45 * pale
+        lite = a + (1 - a) * np.array([0.26, 0.245, 0.19]) * (0.35 + 0.8 * L) * dye * (0.74 + 0.26 * pale)
         top = lite + (1 - lite) * np.array([0.46, 0.43, 0.34]) * (0.45 + 0.55 * dye)
     s = [0, 0.40, 0.72, 1.0]
     c = [deep, half, lite, top]
@@ -1213,10 +1210,14 @@ def hair(parts, B, W, j, b, occ, seed, o, sheen=1.0):
     Lb = float(lum(base))
     a = np.clip(base * (1 + 0.10 * h3(who, who * 0, who * 0, 9)[:, None] * np.array([1, 0.2, -1.0])), 0.012, 1)
     dark = Lb < 0.2
+    # fair hair takes a golden light, red hair a coppery one
+    red = float(ease(1.7, 2.6, base[0] / max(base[1], 1e-3)))
+    gold = np.array([0.30, 0.235, 0.085]) * (1 - red) + np.array([0.27, 0.13, 0.05]) * red
+    glint = np.array([0.52, 0.44, 0.22]) * (1 - red) + np.array([0.48, 0.30, 0.15]) * red
     deep = np.power(a, 1.25) * (0.34 if not dark else 0.45) * np.array([1.05, 0.92, 0.85])
     half = a * (0.78 if not dark else 0.8) * (np.array([1.06, 0.97, 0.80]) if not dark else 1)
-    lite = a + (1 - a) * (np.array([0.30, 0.235, 0.085]) if not dark else np.array([0.062, 0.057, 0.058]))
-    top = lite + (1 - lite) * (np.array([0.52, 0.44, 0.22]) if not dark else np.array([0.165, 0.175, 0.20]))
+    lite = a + (1 - a) * (gold if not dark else np.array([0.062, 0.057, 0.058]))
+    top = lite + (1 - lite) * (glint if not dark else np.array([0.165, 0.175, 0.20]))
     t = tone[:, None]
     col = np.zeros_like(a)
     ss = [0, 0.34, 0.66, 1.0]
@@ -1227,12 +1228,6 @@ def hair(parts, B, W, j, b, occ, seed, o, sheen=1.0):
     pic = np.zeros((S * S, 3))
     pic[k] = np.clip(col, 0, 1)
     pic = pic.reshape(S, S, 3)
-    # a corner of straight strands for anything that hangs clear of the head
-    tl = 150
-    w1 = gaussian_filter(g.normal(size=(tl, tl)), [9, 0.6])
-    w2 = gaussian_filter(g.normal(size=(tl, tl)), [14, 2.0])
-    q_ = np.clip(0.5 + 0.16 * w1 / w1.std() + 0.14 * w2 / w2.std(), 0, 1)[..., None]
-    pic[:tl, :tl] = np.clip(half.mean(0) * (1 - q_) + lite.mean(0) * q_, 0, 1)
     pic = Image.fromarray((np.clip(pic, 0, 1) * 255 + 0.5).astype("u1"))
     new = []
     for q in H:
@@ -1287,10 +1282,11 @@ def hair(parts, B, W, j, b, occ, seed, o, sheen=1.0):
         N2 *= np.sign((N2 * q["N"]).sum()) or 1
         mixn = (0.72 * on_)[:, None]
         N2 = unit(N2 * (1 - mixn) + unit(fe) * mixn)
-        uv = flat(dr)
-        far = on_ < 0.5
-        if far.any():
-            uv[far] = np.clip(q["uv"][far] * [1 / 7.3, 1 / 3.0], 0, 1) * (tl - 6) / S + 3 / S
+        # hair that hangs clear of the head goes on in the colours it leaves the head with
+        th = np.arccos(np.clip(dr[:, 1], -1, 1))
+        fall = np.where(th > 1.8, 1.8 + (th - 1.8) * 0.3, th) if (on_ < 0.5).any() else th
+        ph = np.arctan2(dr[:, 0], dr[:, 2])
+        uv = flat(np.stack([np.sin(fall) * np.sin(ph), np.cos(fall), np.sin(fall) * np.cos(ph)], 1))
         C = acc(j, b, q["p"]["attributes"]["COLOR_0"]).astype("f8")
         C = C / full if C.max() > 1.01 else C
         al = C[:, 3:4] if C.shape[1] > 3 else np.ones((len(C), 1))

@@ -1,12 +1,17 @@
-// The Wardrobe tab: every classic townsperson, who has a recipe, what it says, and a build of it. The recipes are
-// authoring/specs/people/wardrobe.json, read and saved through the Studio; ../wardrobe.py builds them.
+// The Wardrobe tab: every townsperson, their approved concept art, what their recipe says, and a build of it. The recipes are
+// authoring/specs/people/wardrobe.json, read and saved through the Studio; ../wardrobe.py builds them. Bodies are the
+// project's own in the Body Library, where they are sculpted.
 const BOOK = "authoring/specs/people/wardrobe.json",
   OUT = "local/art/generated/people/wardrobe",
-  SPRITES = "local/art/reference/npc/art/sprite",
-  // the classic walkers' texture archives: men and women of Hammerfell, High Rock and Skyrim
-  TOWN = [...Array(18).keys()].map((i) => String(381 + i)).concat([...Array(6).keys()].map((i) => String(451 + i))),
+  BODIES = "parahuman-bodies.json",
+  CONCEPTS = "local/art/generated/people/dagger-characters",
   DYED = { top: "Top", bottom: "Below", shoe: "Shoes", accent: "Trim" },
-  WEAR = { tunic: "Tunic", "tunic+hose": "Tunic and hose", skirt: "Shirt and long skirt" };
+  WEAR = {
+    tunic: "Tunic",
+    "tunic+boots": "Tunic and tall boots",
+    "tunic+hose": "Tunic and hose",
+    skirt: "Shirt and long skirt",
+  };
 
 const same = (a, b) => {
   if (a === b) return true;
@@ -36,6 +41,7 @@ async function ask(url, body, method = "POST") {
 export async function mount(container, ctx) {
   const files = `${ctx.apiBase}/plugin-assets/${ctx.pluginId}/`,
     pack = `${ctx.apiBase}/packs?path=${encodeURIComponent(BOOK)}`,
+    library = `${ctx.apiBase}/packs?path=${encodeURIComponent(BODIES)}`,
     host = el("div"),
     root = host.attachShadow({ mode: "open" });
   host.style.height = "100%";
@@ -49,6 +55,7 @@ export async function mount(container, ctx) {
   container.replaceChildren(host);
 
   let book,
+    bodies,
     built = {},
     who,
     draft,
@@ -59,7 +66,7 @@ export async function mount(container, ctx) {
     note.classList.toggle("bad", bad);
   };
   const read = async () => {
-    book = (await ask(pack)).data;
+    [book, bodies] = await Promise.all([pack, library].map(async (url) => (await ask(url)).data));
     const found = await Promise.all(
       Object.keys(book.people).map(async (id) => [
         id,
@@ -69,86 +76,65 @@ export async function mount(container, ctx) {
     built = Object.fromEntries(found);
   };
   const state = (id) => {
-    if (!book.people[id]) return "none";
     if (!built[id]) return "unbuilt";
-    const { people, ...shared } = book;
-    return same(built[id].recipe, { ...shared, who: people[id] }) ? "built" : "changed";
+    const { people, ...shared } = book,
+      body = bodies.custom.find((b) => b.key === people[id].body) ?? null;
+    return same(built[id].recipe, { ...shared, who: people[id], body }) ? "built" : "changed";
   };
-  const SAYS = { none: "Splat only", unbuilt: "Not built", built: "Built", changed: "Recipe changed" };
+  const SAYS = { unbuilt: "Not built", built: "Built", changed: "Recipe changed" };
   const picture = (id, name) => `${files}${OUT}/${id}/${name}.webp?${built[id].at}`;
-  const sprite = (id) => `${files}${SPRITES}/texture-${id}-record-000-frame-000-source.png`;
+  const concept = (id) => `${files}${CONCEPTS}/${book.people[id].concept}/01-concept/approved/front.png`;
 
   function drawCast() {
-    const ids = [...new Set([...TOWN, ...Object.keys(book.people)])].sort();
+    const ids = Object.keys(book.people);
     cast.replaceChildren(
       ...ids.map((id) => {
         const s = state(id),
           face = built[id]
             ? el("span", { className: "figure", style: `background-image:url("${picture(id, "figure")}")` })
-            : el("span", { className: "figure classic" }, el("img", { src: sprite(id), alt: "", loading: "lazy" }));
+            : el("span", { className: "figure" }, el("img", { src: concept(id), alt: "", loading: "lazy" }));
         const b = el(
           "button",
           { type: "button", className: `card ${s}`, onclick: () => open(id) },
           face,
           el("b", { textContent: id }),
-          el("span", { className: "name", textContent: book.people[id]?.name ?? "" }),
+          el("span", { className: "name", textContent: book.people[id].name }),
           el("small", { textContent: SAYS[s] }),
         );
         if (id === who) b.setAttribute("aria-current", "true");
         return b;
       }),
     );
-    const n = Object.keys(book.people).filter((id) => state(id) === "built").length;
+    const n = ids.filter((id) => state(id) === "built").length;
     if (!job) say(`${n} of ${ids.length} townspeople built as meshes.`);
   }
 
   function open(id, tell = true) {
     if (draft && who && !same(draft, book.people[who]) && !confirm(`Leave ${who} without saving?`)) return;
     who = id;
-    draft = structuredClone(book.people[id] ?? null);
+    draft = structuredClone(book.people[id]);
     if (tell) ctx.navigate("/" + id);
     drawCast();
     drawSheet();
   }
 
   function drawSheet() {
-    if (!who) return sheet.replaceChildren(el("p", { className: "empty", textContent: "Pick a townsperson." }));
-    const classic = el("figure", {}, el("img", { src: sprite(who), alt: "The classic sprite", className: "classic" }));
-    classic.append(el("figcaption", { textContent: "Classic" }));
-    const shown = el("div", { className: "shown" }, classic);
+    const show = (name, says, src) =>
+      el(
+        "figure",
+        { className: name },
+        el("a", { href: src, target: "_blank" }, el("img", { src, alt: says })),
+        el("figcaption", { textContent: says }),
+      );
+    const shown = el("div", { className: "shown" }, show("concept", "Concept art", concept(who)));
     if (built[who])
       for (const [name, says] of [
         ["figure", "Standing"],
         ["face", "Face"],
         ["walk", "Walking"],
       ])
-        shown.append(
-          el(
-            "figure",
-            { className: name },
-            el("a", { href: picture(who, name), target: "_blank" }, el("img", { src: picture(who, name), alt: says })),
-            el("figcaption", { textContent: says }),
-          ),
-        );
-    sheet.replaceChildren(el("h1", { textContent: `${who} ${draft?.name ?? ""}` }), shown, draft ? form() : begin());
-  }
-
-  function begin() {
-    const from = el("select", {}, ...Object.entries(book.people).map(([id, p]) => new Option(`${id} ${p.name}`, id)));
-    return el(
-      "section",
-      { className: "begin" },
-      el("p", { textContent: "This one still draws as a splat. A recipe starts as a copy of someone close to it." }),
-      el("label", {}, "Start from ", from),
-      el("button", {
-        type: "button",
-        textContent: "Start recipe",
-        onclick: () => {
-          draft = structuredClone({ ...book.people[from.value], name: "New recipe" });
-          drawSheet();
-        },
-      }),
-    );
+        shown.append(show(name, says, picture(who, name)));
+    sheet.replaceChildren(el("h1", { textContent: `${who} ${draft.name}` }), shown, form());
   }
 
   function form() {
@@ -221,8 +207,16 @@ export async function mount(container, ctx) {
         ),
         field(
           "Body",
-          choose(Object.keys(book.frames), draft.frame, (v) => (draft.frame = v)),
+          choose(
+            bodies.custom.map((b) => [b.key, b.name]),
+            draft.body,
+            (v) => (draft.body = v),
+          ),
         ),
+        el("a", {
+          href: `?p=${ctx.projectId}&tab=editor-bodies`,
+          textContent: "Sculpt bodies in the Body Library",
+        }),
         field(
           "Face",
           choose(
@@ -320,12 +314,13 @@ export async function mount(container, ctx) {
 
   const stop = ctx.onRouteChange((route) => {
     const id = route?.replace(/^\//, "");
-    if (id && id !== who) open(id, false);
+    if (id in book.people && id !== who) open(id, false);
   });
   try {
     await read();
-    who = ctx.route?.replace(/^\//, "") || Object.keys(book.people)[0];
-    draft = structuredClone(book.people[who] ?? null);
+    const at = ctx.route?.replace(/^\//, "");
+    who = at in book.people ? at : Object.keys(book.people)[0];
+    draft = structuredClone(book.people[who]);
     drawCast();
     drawSheet();
   } catch (e) {

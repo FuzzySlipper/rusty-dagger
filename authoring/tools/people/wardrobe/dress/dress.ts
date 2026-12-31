@@ -1,8 +1,7 @@
-// dress.ts ID BOOK OUT draft|full: one person of the wardrobe book, from shared frames, clothes, dyes and pieces, to
+// dress.ts ID BOOK OUT draft|full: one person of the wardrobe book, on a body from the project's Body Library, to
 // OUT/pigment.glb: a MetaHuman body in settled, cut and coloured clothes. Its light is painted on afterwards (finish/light.py).
 import { baker } from "@study/game-bake";
 import { blank as face0, pads, keys } from "@study/model";
-import { examples, templates } from "@study/../gnm-anatomy/recipes";
 import { AnimationMixer, Color, Group } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { figureScene, paintFigure, readFigure, readPaintSettings } from "@src/paint/index";
@@ -13,7 +12,8 @@ import { existsSync, mkdirSync, readFileSync as read, writeFileSync as write } f
 import { gunzipSync, gzipSync } from "node:zlib";
 import { paintEyes } from "./trims";
 import { PIECES, hang, unseen } from "./pieces";
-import { cleanSkin, cut, ground } from "./cut";
+import { cleanSkin, cut, ground, isLow, isTop } from "./cut";
+import { pattern } from "./prints";
 import { looseSheet } from "@src/cloth/tailor";
 import { neutral } from "@study/sequences";
 const s = process.env.ASSET_STUDIO!,
@@ -53,15 +53,16 @@ const dye = (c?: string) =>
       (() => {
         throw Error("no dye " + c);
       })()));
-const F = book.frames[man.frame],
+const F = JSON.parse(read(process.env.WARDROBE_BODIES!, "utf8")).custom.find((b: any) => b.key === man.body),
   d = man.dye ?? {};
+if (!F) throw Error("no body " + man.body + " in the project's Body Library");
 const params: any = Object.assign(
   {},
   { "outfit.top": "tunic" },
   ...man.wear.map((k: string) => book.wear[k]),
   man.set,
   man.hair,
-  { "style.skinTone": man.skin, "style.eyeColor": man.iris, "style.facialHair": man.beard ?? "none" },
+  { "style.skinTone": man.skin, "style.eyeColor": man.iris, "style.facialHair": "none" },
 );
 for (const [k, c] of Object.entries({
   top: "topColor",
@@ -74,17 +75,12 @@ for (const [k, c] of Object.entries({
 const garments: any = {};
 for (const [k, l] of Object.entries(man.trims ?? {}) as any)
   garments[k] = {
-    ...(man.prints?.[k]
-      ? { print: { ...man.prints[k], color: dye(man.prints[k].color), second: dye(man.prints[k].second) } }
-      : {}),
     trims: l.map((t: any) => ({
       ...t,
       ...(t.color ? { color: dye(t.color) } : {}),
       ...(t.second ? { second: dye(t.second) } : {}),
     })),
   };
-for (const [k, p] of Object.entries(man.prints ?? {}) as any)
-  garments[k] ??= { print: { ...p, color: dye(p.color), second: dye(p.second) } };
 const design: any = {
   schema: "parahuman/1",
   params,
@@ -98,12 +94,7 @@ const design: any = {
     garments,
   },
 };
-const build = {
-  frame: F.frame,
-  name: F.build,
-  key: F.frame + "-" + F.build.toLowerCase(),
-  recipe: { ...({ ...examples, ...templates } as any)[F.build], ...F.edit, ...man.body },
-};
+const build = { frame: F.frame, name: F.name, key: F.key, recipe: F.recipe };
 const identity = JSON.stringify({
   format: "studio-character/1",
   first: man.face,
@@ -221,6 +212,18 @@ g.tailor = async (skin: any, fit: any, out: any, maps: Map<any, Uint8Array>) => 
     if (m.name !== "hair.main" && m.name !== "hair.scalp")
       for (const k of ["map", "normalMap", "roughnessMap", "bumpMap"])
         if (m.material && !m.userData.own) m.material[k] = null;
+  const srgb = (c: string) => (q => [q.r, q.g, q.b])(new Color(dye(c)).getRGB({ r: 0, g: 0, b: 0 } as any, "srgb"));
+  const printed = (m: any) => {
+    const kind = /hose/.test(m.name)
+      ? "hose"
+      : isTop(m.name)
+        ? "top"
+        : isLow(m.name)
+          ? "bottom"
+          : m.name.split(".").pop();
+    const layers = man.prints?.[kind];
+    return layers && pattern(ctx, m, layers, srgb);
+  };
   const scene = figureScene(figure, {
       art: (m: any) =>
         /^garment\.(shirt|tunic|top|robe|[a-z-]*skirt|hose|collar\.[a-z]+)$/.test(m.name)
@@ -229,6 +232,7 @@ g.tailor = async (skin: any, fit: any, out: any, maps: Map<any, Uint8Array>) => 
               m,
               (q => [q.r, q.g, q.b])(m.material.color.getRGB({ r: 0, g: 0, b: 0 } as any, "srgb")),
               full ? 1024 : 512,
+              printed(m),
             )
           : null,
     }),

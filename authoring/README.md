@@ -196,7 +196,9 @@ writes its own comparison in `local/art/review/flora/trials/506-11/`.
   `scripts/data-sync.sh ship animations.rpak`.
 - The wardrobe builds townspeople as whole meshes from recipes: a MetaHuman body and face, clothes cut and settled on it, and
   paint laid by rules. `authoring/specs/people/wardrobe.json` holds the recipes; edit it on the Hub's **Wardrobe** tab or by
-  hand, then build there or here:
+  hand. Bodies are the project's own in the Studio's **Body Library** (`parahuman-bodies.json`): sculpt them there, and
+  whoever wears one shows as changed. A recipe follows the person's approved concept art, which it names, not the classic
+  sprite. Then build on the tab or here:
 
   ```bash
   python3 authoring/tools/people/wardrobe/wardrobe.py list          # built, or changed since

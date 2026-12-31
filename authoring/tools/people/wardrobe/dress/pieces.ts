@@ -1,7 +1,10 @@
 // Shared wardrobe pieces the Studio cannot cut yet: a shoulder mantle, a hood on a mantle, a drawstring pouch.
 // All in rest-pose metres. They are laid over the settled clothes and take their joint weights.
 import { buckle, lacing, collar as turned } from "./trims";
+import { beard } from "./beard";
 import { curls } from "./cut";
+import { bootTop, bracers, cuffs, fur, gloves, wraps } from "./limbs";
+import { brooch, cloak, pendant, stays } from "./extras";
 import {
   V,
   Sheet,
@@ -113,7 +116,9 @@ function cape(ctx: any, s: Sheet, o: any, box: number[]) {
   const list = Object.values(ctx.meshes).filter(
     (m: any) =>
       over(m) &&
-      (m.name === "body.skin" || /^garment\.(shirt|tunic|robe|top)/.test(m.name) || /shirt|tunic/.test(m.name)),
+      (m.name === "body.skin" ||
+        /^garment\.(shirt|tunic|robe|top|collar\.cloak)/.test(m.name) ||
+        /shirt|tunic/.test(m.name)),
   );
   const neck = joint(ctx, "neck_01"),
     head = joint(ctx, "head"),
@@ -152,15 +157,6 @@ function cape(ctx: any, s: Sheet, o: any, box: number[]) {
       return mix(g, TAU - g, u);
     };
   s.panel(n, 26, box, (u, v) => point(turn(u, v), v, 0), false, null, outw);
-  s.panel(
-    n,
-    3,
-    [box[0], box[1] + box[3] + 0.005, box[2], 0.05],
-    (u, v) => point(turn(u, 1 - v * 0.12), 1 - v * 0.12, v === 0 ? 0 : -0.0045),
-    false,
-    null,
-    p => mul(outw(p), -1),
-  );
   return { c, point, neck, head };
 }
 
@@ -194,7 +190,7 @@ export function mantle(ctx: any, o: any) {
   });
   wear(ctx, "garment.collar.mantle", s, [ctx.meshes["body.skin"], ...tops(ctx)], o.color);
 }
-const tops = (ctx: any) =>
+export const tops = (ctx: any) =>
   Object.values(ctx.meshes).filter((m: any) => /^garment\.(shirt|tunic|top|robe)$/.test(m.name)) as any[];
 
 /** A hood worn up, sewn to a mantle. */
@@ -249,7 +245,7 @@ export function hood(ctx: any, o: any) {
     const e = (b * Math.PI) / 2,
       ce = Math.pow(Math.cos(e), 0.86),
       y = cy - 0.02 + (ry + 0.02 - inn) * Math.sin(e),
-      peak = 0.03 * Math.exp(-(((e - 0.95) / 0.42) ** 2)) * Math.max(0, -Math.cos(t));
+      peak = (o.peak ?? 0.03) * Math.exp(-(((e - 0.95) / 0.42) ** 2)) * Math.max(0, -Math.cos(t));
     return [Math.sin(t) * (rx - inn) * ce, y + peak * 0.45, C[2] + Math.cos(t) * (rz - inn) * ce - peak];
   };
   const edge = (v: number) => {
@@ -263,24 +259,18 @@ export function hood(ctx: any, o: any) {
   let vt = 1;
   while (vt > 0.5 && shell(0, vt, 0)[1] > top) vt -= 0.002;
   const vv = (v: number) => (v < 0.72 ? vt * (1 - Math.pow(1 - v / 0.72, 1.7)) : mix(vt, 1, (v - 0.72) / 0.28));
-  s.panel(
-    56,
-    34,
-    [0.01, 0.5, 0.98, 0.3],
-    (u, v) => shell(span(u, vv(v)), vv(v), 0),
-    false,
-    null,
-    p => sub(p, [C[0], Math.min(p[1], cy), C[2]]),
-  );
-  s.panel(
-    56,
-    34,
-    [0.01, 0.81, 0.98, 0.17],
-    (u, v) => shell(span(u, vv(v)), vv(v), 0.007),
-    false,
-    null,
-    p => mul(sub(p, [C[0], Math.min(p[1], cy), C[2]]), -1),
-  );
+  const cloth0 = (u: number, v: number) => shell(span(u, vv(v)), vv(v), 0),
+    outward = (p: V) => sub(p, [C[0], Math.min(p[1], cy), C[2]]);
+  s.panel(56, 34, [0.01, 0.5, 0.98, 0.3], cloth0, false, null, outward);
+  // The lining lies square under the cloth and stops behind the rolled edge, so thinning never brings it through.
+  const inset = (u: number, v: number): V => {
+    const a = mix(0.03, 0.97, u),
+      b = mix(0.03, 0.97, v),
+      p = cloth0(a, b),
+      n = unit(cross(sub(cloth0(a + 0.02, b), cloth0(a - 0.02, b)), sub(cloth0(a, b + 0.02), cloth0(a, b - 0.02))));
+    return add(p, mul(n, -0.009 * Math.sign(dot(n, outward(p)))));
+  };
+  s.panel(56, 34, [0.01, 0.81, 0.98, 0.17], inset, false, null, p => mul(outward(p), -1));
   // A rolled edge round the face.
   const path: V[] = [];
   for (let i = 0; i <= 54; i++) path.push(shell(edge(i / 54), i / 54, 0.002));
@@ -300,7 +290,9 @@ export function hood(ctx: any, o: any) {
   const smooth = [...rim, [0, crest[1] + 0.001, crest[2]] as V, ...other].map((p, i, l) =>
     i && i < l.length - 1 ? mul(add(add(l[i - 1], p), l[i + 1]), 1 / 3) : p,
   );
-  s.tube(smooth, 0.0072, 7, [0.02, 0.985, 0.9, 0.012]);
+  const edged = o.rim ? new Sheet() : s;
+  if (o.rim) edged.tube(smooth, 0.0125, 9, [0.02, 0.02, 0.96, 0.96]);
+  else s.tube(smooth, 0.0072, 7, [0.02, 0.985, 0.9, 0.012]);
   // Hair stays inside: strands behind the opening are pressed under the cloth.
   for (const id of ["hair.main", "hair.scalp"]) {
     const m = ctx.meshes[id];
@@ -313,8 +305,8 @@ export function hood(ctx: any, o: any) {
       if (q[1] > cy - 0.02) {
         const k = clamp((q[1] - cy + 0.02) / (ry + 0.012)),
           ce = Math.pow(Math.max(0, 1 - k * k), 0.43);
-        R = Math.hypot(Math.sin(t) * (rx - 0.012) * ce, Math.cos(t) * (rz - 0.012) * ce);
-      } else R = Math.hypot(Math.sin(t) * (rx - 0.012), Math.cos(t) * (rz - 0.012));
+        R = Math.hypot(Math.sin(t) * (rx - 0.016) * ce, Math.cos(t) * (rz - 0.016) * ce);
+      } else R = Math.hypot(Math.sin(t) * (rx - 0.016), Math.cos(t) * (rz - 0.016));
       const h = Math.hypot(q[0] - C[0], q[2] - C[2]),
         front = Math.abs(turn0(t)) < (o.gap ? 1.12 : 0.95) && q[1] < cy + (o.gap ? 0.03 : 0);
       if (h > R && !front) {
@@ -330,7 +322,7 @@ export function hood(ctx: any, o: any) {
           const v = I[i + c],
             x = p.getX(v) - C[0],
             z = p.getZ(v) - C[2];
-          return p.getY(v) < cy && Math.abs(turn0(Math.atan2(x, z))) > 1.35;
+          return Math.abs(turn0(Math.atan2(x, z))) > 1.3;
         });
         if (!back) keep.push(I[i], I[i + 1], I[i + 2]);
       }
@@ -340,9 +332,13 @@ export function hood(ctx: any, o: any) {
     m.geometry.computeVertexNormals();
   }
   wear(ctx, "garment.collar.hood", s, [ctx.meshes["body.skin"], ...tops(ctx)], o.color);
-  // The hood turns with the head, not with the jaw or the lids.
-  const g = ctx.meshes["garment.collar.hood"].geometry,
-    names = ctx.skin.skeleton.bones.map((b: any) => b.name),
+  if (o.rim) wear(ctx, "garment.collar.rim", edged, [ctx.meshes["body.skin"], ...tops(ctx)], o.rim);
+  for (const k of ["hood", "rim"])
+    if (ctx.meshes["garment.collar." + k]) headed(ctx, ctx.meshes["garment.collar." + k].geometry, neck, chin);
+}
+/** What is round the head turns with it, not with the jaw or the lids. */
+function headed(ctx: any, g: any, neck: V, chin: number) {
+  const names = ctx.skin.skeleton.bones.map((b: any) => b.name),
     P = g.attributes.position,
     I = g.attributes.skinIndex,
     W = g.attributes.skinWeight,
@@ -480,7 +476,7 @@ export function pouch(ctx: any, o: any) {
   carried(ctx, "garment.strap.pouch", L.p(0.08));
 }
 /** The part of a garment that belongs to the trunk, so a belt never catches on a sleeve. */
-function trunk(ctx: any, m: any) {
+export function trunk(ctx: any, m: any) {
   const names = ctx.skin.skeleton.bones.map((b: any) => /arm|hand|index|middle|ring|pinky|thumb/.test(b.name)),
     a = m.geometry.attributes,
     k = a.skinIndex.itemSize,
@@ -527,7 +523,7 @@ const waist = (ctx: any) => {
   }
   return a / n;
 };
-const lowers = (ctx: any) =>
+export const lowers = (ctx: any) =>
   Object.values(ctx.meshes).filter((m: any) =>
     /^garment\.(skirt|longskirt|trousers|jeans|breeches|shorts|bottom)$|^garment\.[a-z-]*skirt$/.test(m.name),
   ) as any[];
@@ -560,6 +556,12 @@ export function belt(ctx: any, o: any) {
   );
   const ring = (t: number, d = 0, e = 1): V => at(f, t, taut(t) + e * thick, mid(t) + d),
     out = reach(on.map(cloth), f, y - 0.22, y - half, 0.34, 30, 72);
+  const strap = () => wear(ctx, "garment.belt.strap", s, on, o.color);
+  if (o.plain) {
+    strap();
+    delete ctx.meshes["garment.belt"];
+    return;
+  }
   buckle(
     s,
     add(ring(0.05, 0, 1), [0, 0, 0.0005]),
@@ -590,7 +592,7 @@ export function belt(ctx: any, o: any) {
     0.0032,
     [0.4, 0.24, 0.3, 0.2],
   );
-  wear(ctx, "garment.belt.strap", s, on, o.color);
+  strap();
   delete ctx.meshes["garment.belt"];
 }
 /** A cloth sash wound twice and knotted at the side. */
@@ -691,7 +693,9 @@ export function hose(ctx: any, o: any) {
       foot = joint(ctx, "foot_" + x),
       side = x === "l" ? 1 : -1,
       y1 = hip[1] - 0.045,
-      y0 = foot[1] + (o.low ?? 0.0);
+      shaft = ctx.meshes["garment.boots"] ? bootTop(ctx) : 0,
+      // in tall boots the hose ends just inside them
+      y0 = shaft > foot[1] + 0.12 ? shaft - 0.04 : foot[1] + (o.low ?? 0.0);
     const mid = (y: number) => {
       const q = y > knee[1] ? clamp((hip[1] - y) / (hip[1] - knee[1])) : clamp((knee[1] - y) / (knee[1] - foot[1])),
         [a, b] = y > knee[1] ? [hip, knee] : [knee, foot];
@@ -817,8 +821,12 @@ export function hang(ctx: any, wide: number, share: number) {
     g.setIndex(keep);
   };
   const foot = joint(ctx, "foot_l")[1];
-  if (long) cut(ctx.meshes["body.skin"], hip[1] + 0.1, foot + 0.16);
-  else cut(ctx.meshes["body.skin"], hip[1] + 0.12, hip[1] - 0.1);
+  if (long && !ctx.cut.o.slit) {
+    let hem = 9;
+    for (const m of low.filter(m => /skirt/.test(m.name)))
+      for (let i = 1, p = cloth(m).p; i < p.length; i += 3) hem = Math.min(hem, p[i]);
+    cut(ctx.meshes["body.skin"], hip[1] + 0.1, Math.max(foot + 0.16, hem + 0.07));
+  } else cut(ctx.meshes["body.skin"], hip[1] + 0.12, hip[1] - 0.1);
 }
 /** Drop the skin that cloth covers well away from any opening: nobody sees it, and a moving arm would bring it through. */
 export function unseen(ctx: any, keep = 0.055) {
@@ -1173,11 +1181,21 @@ export const PIECES: any = {
   studs,
   belt,
   sash,
+  stays,
+  bracers,
+  gloves,
+  fur,
+  cuffs,
+  wraps,
+  cloak,
   mantle,
   hood,
+  brooch,
+  pendant,
   pouch,
   satchel,
   plainShoes,
   laces,
   curls,
+  beard,
 };

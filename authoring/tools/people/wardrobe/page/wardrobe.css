@@ -67,15 +67,11 @@ nav {
   border-radius: 4px;
   background: #30343b 0 0 / 400% 100% no-repeat;
 }
-.card .classic {
-  display: grid;
-  place-items: center;
-  background: none;
-}
-.card .classic img {
-  height: 120px;
-  image-rendering: pixelated;
-  opacity: 0.75;
+.card .figure img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
 }
 .card .name {
   font-size: 12px;
@@ -116,10 +112,6 @@ figcaption {
   max-width: 100%;
   object-fit: contain;
   border-radius: 4px;
-}
-.shown .classic {
-  image-rendering: pixelated;
-  height: 300px;
 }
 .shown .walk img,
 .shown .face img {
@@ -194,6 +186,9 @@ input[type="color"] {
   align-items: center;
   gap: 6px;
 }
+form a {
+  color: #d9a75a;
+}
 details,
 .acts {
   grid-column: 1 / -1;
@@ -201,9 +196,7 @@ details,
 summary {
   cursor: pointer;
 }
-details p,
-.begin p,
-.empty {
+details p {
   color: #b3ada0;
 }
 textarea {
@@ -215,8 +208,7 @@ textarea {
   display: flex;
   gap: 10px;
 }
-.acts button,
-.begin button {
+.acts button {
   padding: 7px 16px;
   border: 1px solid #5a616d;
   border-radius: 4px;
@@ -233,18 +225,6 @@ textarea {
 button:disabled {
   opacity: 0.45;
   cursor: default;
-}
-.begin {
-  margin-top: 22px;
-  display: grid;
-  gap: 12px;
-  justify-items: start;
-  max-width: 460px;
-}
-.begin label {
-  display: grid;
-  gap: 4px;
-  width: 100%;
 }
 :focus-visible {
   outline: 2px solid #8fb8ff;

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""The townspeople's wardrobe: authoring/specs/people/wardrobe.json says who wears what, and this builds them.
+"""The townspeople's wardrobe: authoring/specs/people/wardrobe.json says who wears what, parahuman-bodies.json (the Studio's
+Body Library) what each body is, and this builds them.
 
   wardrobe.py list                 who is built, and whose recipe has changed since
   wardrobe.py make ID... | --stale  recipe -> clothed body -> painted light -> the game's mesh -> pictures
@@ -19,6 +20,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 BOOK = ROOT / "authoring/specs/people/wardrobe.json"
+BODIES = ROOT / "parahuman-bodies.json"
 OUT = ROOT / "local/art/generated/people/wardrobe"
 CLIPS = Path("/data/assets/splat-characters/wardrobe-clips")
 STUDIO = Path(os.environ.get("ASSET_STUDIO_ROOT") or Path.home() / "dev/asset-studio")
@@ -28,8 +30,10 @@ AT_ONCE = 3
 
 
 def recipe(book, who):
-    """what a person is made from: their own page and the shared parts of the book"""
-    return {k: v for k, v in book.items() if k != "people"} | {"who": book["people"][who]}
+    """what a person is made from: their own page, their body in the project's Body Library, and the shared parts of the book"""
+    who = book["people"][who]
+    body = next((b for b in json.loads(BODIES.read_text())["custom"] if b["key"] == who["body"]), None)
+    return {k: v for k, v in book.items() if k != "people"} | {"who": who, "body": body}
 
 
 def rules():
@@ -60,7 +64,7 @@ def make(book, who, py):
     out = OUT / who
     out.mkdir(parents=True, exist_ok=True)
     made = {"recipe": recipe(book, who), "rules": rules()}
-    env = os.environ | {"ASSET_STUDIO": str(STUDIO), "WARDROBE_CLIPS": str(CLIPS), "OMP_NUM_THREADS": "4"}
+    env = os.environ | {"ASSET_STUDIO": str(STUDIO), "WARDROBE_CLIPS": str(CLIPS), "WARDROBE_BODIES": str(BODIES), "OMP_NUM_THREADS": "4"}
     steps = {
         "dress": ["node", "--max-old-space-size=5500", HERE / "dress/run.mjs", who, BOOK, out, "full"],
         "light": [py, HERE / "finish/light.py", who, BOOK, out],

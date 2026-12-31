@@ -1,7 +1,7 @@
 // The tailor's second fitting: takes settled clothes in to the body, gathers what hangs from the belt, and lays a painted
 // ground of folds and light under the Studio's brushes. All in rest-pose metres.
 import { refineGarment } from "@src/nedo";
-import { BufferAttribute, Color, MeshStandardMaterial } from "three";
+import { BufferAttribute, Color, MeshStandardMaterial, SkinnedMesh } from "three";
 import {
   V,
   add,
@@ -237,19 +237,37 @@ export function cut(ctx: any, o: any) {
       if (isTop(n) && w[i] > 0.15) {
         const A = arms[start[0] > 0 ? 0 : 1],
           s = dot(sub(start, A.F1.c), A.F1.a),
-          lower = s > A.L1,
-          F = lower ? A.F2 : A.F1,
-          s2 = lower ? dot(sub(start, F.c), F.a) : s,
-          d = add(sub(start, F.c), F.a, -s2),
-          r = len(d);
-        if (r < 0.16 && r > 1e-4) {
+          went = p,
+          // round the elbow both bones have a say
+          bent = ease(A.L1 - 0.05, A.L1 + 0.05, s);
+        p = [0, 0, 0];
+        for (const [lower, share] of [
+          [false, 1 - bent],
+          [true, bent],
+        ] as const) {
+          if (!share) continue;
+          const F = lower ? A.F2 : A.F1,
+            s2 = lower ? dot(sub(start, F.c), F.a) : s,
+            d = add(sub(start, F.c), F.a, -s2),
+            r = len(d);
+          if (r >= 0.16 || r <= 1e-4) {
+            p = add(p, went, share);
+            continue;
+          }
           const t = Math.atan2(dot(d, F.v), dot(d, F.u)),
             e = (lower ? A.lo : A.up)(t, s2) + (o.sleeveGap ?? 0.011) + inn,
             to = e + Math.max(0, r - e) * (o.sleeve ?? 0.4),
             k = ease(0.15, 0.7, w[i]) * ease(-0.03, 0.06, s);
-          const flare = (o.sleeveFlare ?? 0) * ease(0.5, 1, s / A.L1),
+          const along = lower ? 0.5 + (0.5 * s2) / A.L2 : (0.5 * s) / A.L1,
+            puff = (o.puffs ?? []).reduce((sum: number, q: any) => {
+              const u = clamp((along - q.from) / (q.to - q.from));
+              return (
+                sum + q.out * Math.pow(Math.sin(Math.PI * u), 0.6) * (1 + 0.16 * Math.sin(q.gathers * t) * (1 - u * u))
+              );
+            }, 0),
+            flare = (o.sleeveFlare ?? 0) * ease(0.5, 1, s / A.L1) + puff,
             want = add(start, d, (to + flare) / r - 1);
-          p = add(mul3(p, 1 - k), want, k);
+          p = add(p, add(mul3(went, 1 - k), want, k), share);
         }
       }
       // Below the belt the cloth is gathered; just above it, it is caught in small tucks.
@@ -258,13 +276,16 @@ export function cut(ctx: any, o: any) {
           r = Math.hypot(d[0], d[2]),
           t = Math.atan2(d[0], d[2]),
           dn = y0 - p[1];
-        if (dn > -0.09) {
-          const F = fold(t, dn),
+        if (dn > -0.09 || o.wrap) {
+          // `wrap` runs the folds aslant, as in cloth wound round the body
+          const F = fold(t + (o.wrap ?? 0) * dn, dn),
             amp =
               dn > 0
                 ? mix(0.0025, o.deep ?? 0.015, Math.pow(clamp(dn / (o.reach ?? 0.5)), 0.6))
-                : 0.0035 * (1 - clamp(-dn / 0.09)),
-            q = (r + amp * (F.h + 0.55)) / r;
+                : o.wrap
+                  ? 0.4 * (o.deep ?? 0.015) * ease(0, 0.06, -dn) * ease(0.26, 0.12, -dn)
+                  : 0.0035 * (1 - clamp(-dn / 0.09)),
+            q = (r + amp * (F.h + 0.55) + (o.flare ?? 0) * Math.max(0, dn - 0.12)) / r;
           p = [axis[0] + d[0] * q, p[1], axis[2] + d[2] * q];
         }
       }
@@ -387,6 +408,7 @@ export function cut(ctx: any, o: any) {
     }
   }
   ctx.cut = { y0, half, ring, axis, fold, env, arms, o };
+  for (const n of Object.keys(meshes)) if (isTop(n) || isLow(n)) shears(ctx, meshes[n], o);
   // Drawers never hang out below a tunic, nor stand outside its belt.
   const sm = meshes["garment.shorts"],
     tn = meshes["garment.tunic"];
@@ -402,6 +424,141 @@ export function cut(ctx: any, o: any) {
         left.push(t[i], t[i + 1], t[i + 2]);
     sm.geometry.setIndex(left);
   }
+}
+/** Cuts a garment's finished edges: bare shoulders and arms on a top, a ragged, toothed or slanted hem on what hangs lowest. */
+function shears(ctx: any, m: any, o: any) {
+  const { arms, axis } = ctx.cut,
+    neck = joint(ctx, "neck_01"),
+    at = (i: number): V => {
+      const P = m.geometry.attributes.position;
+      return [P.getX(i), P.getY(i), P.getZ(i)];
+    };
+  // `bare` is the line the cloth stops at: from beside the neck down to the armpit, on one side or both.
+  const b = o.bare;
+  if (b && isTop(m.name))
+    trim(m, i => {
+      const [x, y] = at(i),
+        side = b.side === "left" ? x : b.side === "right" ? -x : Math.abs(x),
+        k = clamp((side - b.neck[0]) / (b.arm[0] - b.neck[0]), -0.2, 1.6);
+      return mix(b.neck[1], b.arm[1], k) + neck[1] - y;
+    });
+  if (o.sleeveless !== undefined && isTop(m.name)) {
+    const w = armWeight(ctx, m);
+    trim(m, i => {
+      const p = at(i),
+        A = arms[p[0] > 0 ? 0 : 1];
+      return Math.max(o.sleeveless - dot(sub(p, A.F1.c), A.F1.a), 0.1 * (0.3 - w[i]));
+    });
+  }
+  // A skirt wrapped round and open below, from `top` under the belt to `wide` either way at the hem, about `turn` from the front.
+  const q = o.slit;
+  if (q && isLow(m.name)) {
+    let foot = 9;
+    for (let i = 0; i < m.geometry.attributes.position.count; i++) foot = Math.min(foot, at(i)[1]);
+    const from = ctx.cut.y0 - q.top;
+    trim(m, i => {
+      const [x, y, z] = at(i),
+        t = Math.atan2(x - axis[0], z - axis[2]) - q.turn,
+        arc = Math.abs(Math.atan2(Math.sin(t), Math.cos(t))) * Math.hypot(x - axis[0], z - axis[2]);
+      return arc + 1e-4 - q.wide * Math.pow(clamp((from - y) / (from - foot)), 0.8);
+    });
+    if (q.lining) lined(ctx, m, q);
+  }
+  const h = o.hem,
+    low = Object.keys(ctx.meshes).some(isLow);
+  if (h && (isLow(m.name) || !low)) {
+    const w = armWeight(ctx, m);
+    let foot = 9;
+    for (let i = 0; i < w.length; i++) if (w[i] < 0.2) foot = Math.min(foot, at(i)[1]);
+    trim(m, i => {
+      if (w[i] > 0.2) return 1;
+      const [x, y, z] = at(i),
+        t = Math.atan2(x - axis[0], z - axis[2]),
+        c = (t / TAU) * h.count,
+        jag = h.torn
+          ? Math.pow(noise(c, 0.5, 0.5, 51), 1.5) + 0.35 * noise(c * 3.1, 0.5, 0.5, 52)
+          : Math.abs((((c % 1) + 1) % 1) * 2 - 1),
+        slant = (h.slant ?? 0) * ease(-0.5, 0.9, Math.sin(t + (h.turn ?? 0)));
+      return y - foot - 0.004 - h.deep * jag - slant;
+    });
+  }
+}
+/** What shows of the inside of an open skirt: a sheet in its own colour, hung well clear of the pleats, on the far side of the body. */
+function lined(ctx: any, m: any, q: any) {
+  const { axis, y0 } = ctx.cut;
+  const g = m.geometry.clone(),
+    { position: P, normal: N } = g.attributes,
+    I = g.index.array;
+  for (let i = 0; i < P.count; i++) {
+    const x = P.getX(i) - axis[0],
+      z = P.getZ(i) - axis[2],
+      k = 1 - 0.05 / Math.hypot(x, z);
+    P.setXYZ(i, axis[0] + x * k, P.getY(i) + 0.012, axis[2] + z * k);
+    N.setXYZ(i, -N.getX(i), -N.getY(i), -N.getZ(i));
+  }
+  for (let i = 0; i < I.length; i += 3) [I[i], I[i + 1]] = [I[i + 1], I[i]];
+  const under = new SkinnedMesh(g, new MeshStandardMaterial({ color: q.lining, roughness: 0.9 }));
+  under.name = "garment.under";
+  ctx.meshes[under.name] = under;
+  trim(under, i => {
+    const t = Math.atan2(P.getX(i) - axis[0], P.getZ(i) - axis[2]) - q.turn;
+    return Math.min(Math.abs(Math.atan2(Math.sin(t), Math.cos(t))) - 1.35, (y0 - q.top - P.getY(i)) * 5);
+  });
+}
+/** Keeps the part of a mesh where `keep` is positive, cutting straight through the triangles on the line. */
+function trim(m: any, keep: (i: number) => number) {
+  const g = m.geometry,
+    A = g.attributes,
+    n = A.position.count,
+    d = Float64Array.from({ length: n }, (_, i) => keep(i)),
+    names = Object.keys(A),
+    rows: Record<string, number[]> = Object.fromEntries(names.map(k => [k, Array.from(A[k].array) as number[]])),
+    cuts = new Map<string, number>(),
+    k4 = A.skinIndex.itemSize,
+    out: number[] = [];
+  let next = n;
+  const between = (a: number, b: number) => {
+    const id = a < b ? a + "," + b : b + "," + a;
+    if (cuts.has(id)) return cuts.get(id)!;
+    const t = d[a] / (d[a] - d[b]);
+    for (const k of names) {
+      if (k === "skinIndex" || k === "skinWeight") continue;
+      const s = A[k].itemSize;
+      for (let c = 0; c < s; c++) rows[k].push(mix(rows[k][a * s + c], rows[k][b * s + c], t));
+    }
+    const w = new Map<number, number>();
+    for (const [v, q] of [
+      [a, 1 - t],
+      [b, t],
+    ])
+      for (let c = 0; c < k4; c++) {
+        const j = rows.skinIndex[v * k4 + c];
+        w.set(j, (w.get(j) ?? 0) + rows.skinWeight[v * k4 + c] * q);
+      }
+    const l = [...w].sort((x, y) => y[1] - x[1]).slice(0, k4),
+      sum = l.reduce((x, y) => x + y[1], 0) || 1;
+    for (let c = 0; c < k4; c++) {
+      rows.skinIndex.push(l[c]?.[0] ?? 0);
+      rows.skinWeight.push((l[c]?.[1] ?? 0) / sum);
+    }
+    cuts.set(id, next);
+    return next++;
+  };
+  const I = g.index.array;
+  for (let i = 0; i < I.length; i += 3) {
+    const v = [I[i], I[i + 1], I[i + 2]],
+      ring: number[] = [];
+    for (let e = 0; e < 3; e++) {
+      const a = v[e],
+        b = v[(e + 1) % 3];
+      if (d[a] > 0) ring.push(a);
+      if (d[a] > 0 !== d[b] > 0) ring.push(between(a, b));
+    }
+    for (let e = 2; e < ring.length; e++) out.push(ring[0], ring[e - 1], ring[e]);
+  }
+  for (const k of names)
+    g.setAttribute(k, new BufferAttribute(new A[k].array.constructor(rows[k]), A[k].itemSize, A[k].normalized));
+  g.setIndex(out);
 }
 /** Close curls: the scalp's cap stood off the head and broken into knots. */
 export function curls(ctx: any, o: any) {
@@ -555,7 +712,7 @@ function blendWeights(m: any, w: Float32Array) {
 const mul3 = (a: V, k: number): V => [a[0] * k, a[1] * k, a[2] * k];
 
 /** Texture-space position and normal of a mesh, with a rim so brushes never touch bare ground. */
-export function chart(m: any, size: number) {
+export function chart(m: any, size: number, extra?: Float32Array) {
   const g = m.geometry,
     P = g.attributes.position.array,
     N = g.attributes.normal.array,
@@ -563,6 +720,7 @@ export function chart(m: any, size: number) {
     T = g.index.array,
     pos = new Float32Array(size * size * 3),
     nrm = new Float32Array(size * size * 3),
+    own = new Float32Array(size * size),
     has = new Uint8Array(size * size);
   for (let i = 0; i < T.length; i += 3) {
     const v = [T[i], T[i + 1], T[i + 2]],
@@ -587,6 +745,7 @@ export function chart(m: any, size: number) {
           pos[k * 3 + d] = a * P[v[0] * 3 + d] + b * P[v[1] * 3 + d] + c * P[v[2] * 3 + d];
           nrm[k * 3 + d] = a * N[v[0] * 3 + d] + b * N[v[1] * 3 + d] + c * N[v[2] * 3 + d];
         }
+        if (extra) own[k] = a * extra[v[0]] + b * extra[v[1]] + c * extra[v[2]];
         has[k] = 1;
       }
   }
@@ -607,10 +766,11 @@ export function chart(m: any, size: number) {
         pos[k * 3 + d] = pos[j * 3 + d];
         nrm[k * 3 + d] = nrm[j * 3 + d];
       }
+      own[k] = own[j];
     }
     for (let i = 0; i < add.length; i += 2) has[add[i]] = 1;
   }
-  return { pos, nrm, has, size };
+  return { pos, nrm, own, has, size };
 }
 const hash = (x: number, y: number, z: number, s: number) => {
   let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 2147483647) ^ Math.imul(s, 1274126177);
@@ -634,17 +794,25 @@ export const noise = (x: number, y: number, z: number, s = 0) => {
   }
   return v;
 };
-/** The garment's plain colour under the painter's brushes, a little uneven and darker where it faces the ground. */
-export function ground(ctx: any, m: any, rgb: number[], size: number) {
-  const C = chart(m, size),
+/** The garment's colour under the painter's brushes, plain or patterned, a little uneven and darker where it faces the ground. */
+export function ground(
+  ctx: any,
+  m: any,
+  plain: number[],
+  size: number,
+  print?: (p: V, arm: number, v: number) => number[] | null,
+) {
+  const C = chart(m, size, print && armWeight(ctx, m)),
     out = new Uint8ClampedArray(size * size * 4),
     seed = ctx.seed ?? 1;
   for (let k = 0; k < C.has.length; k++) {
-    let v = 0;
+    let v = 0,
+      rgb = plain;
     if (C.has[k]) {
       const [x, y, z] = [C.pos[k * 3], C.pos[k * 3 + 1], C.pos[k * 3 + 2]],
         n = unit([C.nrm[k * 3], C.nrm[k * 3 + 1], C.nrm[k * 3 + 2]]);
       v = 0.05 * (noise(x * 30, y * 9, z * 30, seed + 9) - 0.5) - 0.1 * Math.max(0, -n[1]);
+      rgb = print?.([x, y, z], C.own[k], (Math.floor(k / size) + 0.5) / size) ?? plain;
     }
     for (let c = 0; c < 3; c++) {
       const b = rgb[c],

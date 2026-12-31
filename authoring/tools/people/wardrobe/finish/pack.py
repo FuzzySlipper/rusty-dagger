@@ -13,29 +13,40 @@ def lean(j, b):
     buf = bytearray(b)
     want = []
     share = {
-        "Character": 0.27,
+        "Character": 0.23,
         "teeth": 0.05,
-        "eye": 0.35,
+        "eye": 1,
         "hair.main": 0.42,
         "hair.scalp": 0.5,
+        "hair.beard": 1,
         "garment.collar": 0.7,
         "garment.hose": 0.2,
         "garment.shirt": 0.12,
         "garment.tunic": 0.12,
         "garment.skirt": 0.12,
         "garment.longskirt": 0.12,
-        "garment.collar.mantle": 0.45,
-        "garment.collar.hood": 0.45,
+        "garment.shorts": 0.06,
+        "garment.under": 0.1,
+        "garment.strap.gloves": 0.14,
+        "garment.collar.cloak": 0.18,
+        "garment.collar.mantle": 0.55,
+        "garment.collar.hood": 0.55,
     }
     for n in j["nodes"]:
         if "mesh" in n:
             p = j["meshes"][n["mesh"]]["primitives"][0]
+            if n["name"].startswith("eye"):
+                # the pupil and the iris are painted on the vertices, so the front stays whole and the back goes
+                z = read(j, b, p["attributes"]["POSITION"])[:, 2]
+                tri = read(j, b, p["indices"]).reshape(-1, 3)
+                seen = tri[(z[tri] > (z.min() + z.max()) / 2).all(1)]
+                p["indices"] = append(j, buf, seen.astype("<u4").ravel(), 5125, "SCALAR")
             want.append(
                 (
                     p,
                     j["accessors"][p["indices"]]["count"]
                     // 3
-                    * next((v for k, v in share.items() if n["name"].startswith(k)), 0.30),
+                    * share.get(max((k for k in share if n["name"].startswith(k)), key=len, default=None), 0.30),
                     0.03
                     if n["name"].startswith("hair")
                     else 0.0012
@@ -77,14 +88,14 @@ def pack(j, b):
         im = img(t) if t else Image.new("RGB", (C, C), "white")
         im = (
             im.resize((C, C), Image.LANCZOS)
-            if any(q_ in n["name"] for q_ in ("lining", "sole", "teeth")) and im.size[0] > C
+            if any(q_ in n["name"] for q_ in ("lining", "under", "rim", "sole", "teeth")) and im.size[0] > C
             else im
         )
         parts.append((im.size[0], n, p, q, (j["textures"][t["index"]]["source"] if t else None, r), im, r))
 
     # one sheet for all: when it would run over, the shirt gives way first, then boots and collars
     def cells():
-        return sum((max(s_, C) // C) ** 2 for s_ in {x[4]: x[0] for x in parts}.values())
+        return sum((max(s_, C) // C) ** 2 for s_ in {x[4]: x[0] for x in sorted(parts, key=lambda x: x[0])}.values())
 
     for name in ("garment.shirt", "garment.boots", "garment.collar", "garment.shorts"):
         if cells() > (S // C) ** 2:
