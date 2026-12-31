@@ -27,6 +27,19 @@ class Travel(unittest.TestCase):
         with self.assertRaisesRegex(stride.Backwards, 'backwards'):
             stride.travel(*clip(2.0, carried=-2.0))
 
+    def test_a_foot_swung_low_is_not_planted(self):
+        """Two feet take turns: each slides back at 1 m/s for 0.4 s, then swings on for longer, a centimetre off the ground."""
+        def foot(*keys):
+            keys = np.array(keys)
+            return keys[:, :1], np.c_[np.zeros(len(keys)), keys[:, 1:]]
+
+        data = [*foot((0, -1, 0.2), (0.4, -1, -0.2), (0.45, -0.99, -0.17), (1, -0.99, 0.2)),
+                *foot((0, -0.99, -0.13), (0.45, -0.99, 0.17), (0.5, -1, 0.2), (0.9, -1, -0.2), (0.95, -0.99, -0.17), (1, -0.99, -0.13))]
+        gltf = {'nodes': [{'name': 'hips', 'children': [1, 2]}, {'name': 'left'}, {'name': 'right'}]}
+        animation = {'samplers': [{'input': 0, 'output': 1}, {'input': 2, 'output': 3}],
+                     'channels': [{'sampler': at, 'target': {'node': at + 1, 'path': 'translation'}} for at in (0, 1)]}
+        self.assertAlmostEqual(1.0, stride.travel(gltf, data.__getitem__, animation, ('left', 'right'), 'hips'))
+
 
 if __name__ == '__main__':
     unittest.main()

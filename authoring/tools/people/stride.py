@@ -41,12 +41,12 @@ def travel(gltf, accessor, animation, feet, hips):
 
     way = world(named[hips])[1][:, 2]
     carried = (way[-1] - way[0]) / (times[-1] - times[0])
-    speeds = []
-    for foot in feet:
-        path = world(named[foot])[1]
-        planted = path[:, 1] < path[:, 1].min() + PLANTED
-        speeds.append(carried - np.median(np.gradient(path[:, 2], times)[planted]))
-    speed = float(np.mean(speeds))
-    if speed <= 0:
-        raise Backwards(f'its planted feet slide forward at {-speed:.2f} m/s, so it travels backwards')
-    return speed
+    paths = [world(named[foot])[1] for foot in feet]
+    # How fast the body leaves each foot behind it, and how far each is off its lowest.
+    leaves = np.array([carried - np.gradient(path[:, 2], times) for path in paths])
+    lifts = np.array([path[:, 1] - path[:, 1].min() for path in paths])
+    lower = np.median(np.take_along_axis(leaves, lifts.argmin(0)[None], 0))
+    if lower <= 0:
+        raise Backwards(f'its planted feet slide forward at {-lower:.2f} m/s, so it travels backwards')
+    # A low step swings a foot forward within PLANTED of the ground: that foot is not planted.
+    return float(np.mean([np.median(leave[(lift < PLANTED) & (leave > 0)]) for leave, lift in zip(leaves, lifts)]))
