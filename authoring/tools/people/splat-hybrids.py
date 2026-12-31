@@ -12,7 +12,8 @@ For each ID-hyb.glb in DIR whose ID the art pack lists, it writes
   media/splat-enemies/ID.hybrid.glb         an enemy's, stated as its `bodies.hybrid`
 
 with the hand joints recorded for the character moved to the wrist (hand_wrist.py, rusty-dagger #11382: a hand
-joint far past its wrist with none recorded stops the run), and checks each opens in the Engine as the game opens it: `rusty asset check` from the pinned pair's runtime pack (the
+joint far past its wrist with none recorded stops the run), an animal's base mesh thinned to ANIMAL_TRIANGLES
+(thin-base.mjs: a town shows sixty at once, and the game poses each whole every frame), and checks each opens in the Engine as the game opens it: `rusty asset check` from the pinned pair's runtime pack (the
 `rusty` on the path may be another pair's, whose check refuses splat GLBs). The GLBs are art: they never live in Git. Commit the payload,
 then publish them with `scripts/data-sync.sh ship art`.
 
@@ -31,6 +32,8 @@ import hand_wrist
 
 ROOT = Path(__file__).resolve().parents[3]
 PACK = ROOT / 'content/worldrpg/packs/daggerfall.art-replacements'
+# What an animal's base mesh is thinned to, and how far its surface may move to get there, in metres (it lies 6 mm under the splats).
+ANIMAL_TRIANGLES, ANIMAL_ERROR = 12000, 0.008
 
 
 def entry(path, root=ROOT / 'content'):
@@ -71,7 +74,11 @@ def main():
         else:
             raise SystemExit(f'{cid}: the art pack lists no splat person or enemy {cid}')
         out.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(built[cid], out)
+        if cid in enemies and enemies[cid]['role'] == 'animal':
+            subprocess.run(['node', str(Path(__file__).with_name('thin-base.mjs')), str(built[cid]), str(out),
+                            '--triangles', str(ANIMAL_TRIANGLES), '--error', str(ANIMAL_ERROR)], check=True)
+        else:
+            shutil.copyfile(built[cid], out)
         hand_wrist.apply(out, cid)
         check = subprocess.run([str(rusty), 'asset', 'check', str(out)], capture_output=True, text=True)
         if check.returncode:
