@@ -37,7 +37,7 @@ wait $claws; wait $clips
 "$studio" motion retarget $work/clips.glb --all-clips --first-person --rig fp-view-68 --reference-rig $work/skeleton.glb \
   --fps 60 --out $work/arms-clips.glb --json > $work/convert.json & now=$!
 # The same on the body some of the lab's clips were solved on (lab.py, OLD_BODY).
-eye=$(python3 -c "import json; print(','.join(map(str, json.load(open('authoring/motion/fps-context.json'))['camera']['eyeAnchorM'])))")
+eye=$(PYTHONPATH=$tools python3 -c "from arms import OLD_EYE; print(','.join(map(str, OLD_EYE)))")
 "$studio" motion retarget $work/clips.glb --all-clips --first-person --rig mpfb-57-fps --reference-rig $work/old-body/skeleton.glb \
   --target-eye "$eye" --fps 60 --out $work/old-body/clips.glb --json > $work/old-body/convert.json & before=$!
 wait $now; wait $before

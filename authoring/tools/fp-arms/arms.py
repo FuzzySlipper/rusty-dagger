@@ -124,8 +124,8 @@ def export(recipe, work, name, old=False):
     return Body(out if old else rigged)
 
 
-# Where the camera is on that body: the lab's own (authoring/motion/fps-context.json).
-OLD_EYE = np.array(json.loads((ROOT / "authoring/motion/fps-context.json").read_text())["camera"]["eyeAnchorM"])
+# Where the camera is on that body. On the first-person rig it is the root.
+OLD_EYE = np.array([0, 1.6836111545562744, 0.13284946978092194])
 
 
 def recipe_of(spec, name):

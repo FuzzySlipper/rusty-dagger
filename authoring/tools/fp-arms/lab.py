@@ -230,7 +230,9 @@ def setup():
         (OLD_BODY.home / "rigs").mkdir(parents=True, exist_ok=True)
         for name, made in (("skeleton.glb", OLD_BODY.home / "skeleton.glb"), ("clips.glb", OLD_BODY.converted)):
             glb.resized(OLD / name, made, 1 / larger(), OLD_EYE)
-        OLD_BODY.context.write_text(json.dumps(json.loads(CONTEXT.read_text()) | {"rig": OLD_RIG, "characterGlb": "skeleton.glb"}, indent=1))
+        context = json.loads(CONTEXT.read_text()) | {"rig": OLD_RIG, "characterGlb": "skeleton.glb"}
+        context["camera"]["eyeAnchorM"] = OLD_EYE.tolist()
+        OLD_BODY.context.write_text(json.dumps(context, indent=1))
         body, clips = Skeleton(OLD / "skeleton.glb"), glb.Clips(OLD / "clips.glb")
         for item in held_items(held):
             OLD_BODY.weapon(item).write_text(json.dumps(rig_of(held, body, clips, item), indent=1))
