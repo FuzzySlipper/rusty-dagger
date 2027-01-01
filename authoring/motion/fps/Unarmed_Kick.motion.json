@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "unarmed_kick",
  "name": "Unarmed_Kick",
+ "solvedOn": "mpfb-57-fps",
  "family": "unarmed",
  "description": "Front kick, driven straight up the middle and left out there",
  "fps": 60,

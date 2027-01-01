@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_sns_attack_f",
  "name": "FPP_sns_Attack_F",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "120",
  "description": "Thrust: drawn back beside the ribs, then sent out at full reach",
  "fps": 60,

@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_dag_parry",
  "name": "FPP_Dag_Parry",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "113",
  "description": "Perfect parry: from the guard the dagger flicks backhand out to the right and stands there",
  "fps": 60,

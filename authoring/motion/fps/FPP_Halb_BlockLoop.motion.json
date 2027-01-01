@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_halb_blockloop",
  "name": "FPP_Halb_BlockLoop",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "115",
  "description": "Staff set across the body, butt at the left hip and the length of it over the right shoulder: held, breathing",
  "fps": 60,

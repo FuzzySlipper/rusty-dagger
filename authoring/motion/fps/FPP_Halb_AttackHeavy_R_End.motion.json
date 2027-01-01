@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_halb_attackheavy_r_end",
  "name": "FPP_Halb_AttackHeavy_R_End",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "115",
  "description": "The great round blow: swept right round and through, left low on the far side",
  "fps": 60,

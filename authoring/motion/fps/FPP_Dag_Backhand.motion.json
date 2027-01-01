@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_dag_backhand",
  "name": "FPP_Dag_Backhand",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "113",
  "description": "Backhand slash, from the left shoulder out to the right",
  "fps": 60,

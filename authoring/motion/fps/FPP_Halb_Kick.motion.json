@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_halb_kick",
  "name": "FPP_Halb_Kick",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "115",
  "description": "Front kick, driven straight up the middle and left out there, the weapon swung aside",
  "fps": 60,

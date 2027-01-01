@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_dag_kick",
  "name": "FPP_Dag_Kick",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "113",
  "description": "Front kick, driven straight up the middle and left out there, the weapon swung aside",
  "fps": 60,

@@ -1,7 +1,7 @@
 {
   "schema": "asset-studio.fps-context/1",
   "name": "Rusty Dagger: held arms",
-  "rig": "mpfb-57-fps",
+  "rig": "fp-view-68",
   "camera": {
     "fovDeg": 65,
     "aspect": 1.777778,

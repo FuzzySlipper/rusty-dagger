@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_halb_magic",
  "name": "FPP_Halb_Magic",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "115",
  "description": "The left hand gathers the spell, then throws it off an open palm",
  "fps": 60,

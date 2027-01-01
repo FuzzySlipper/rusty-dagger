@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_dag_attackf",
  "name": "FPP_Dag_AttackF",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "113",
  "description": "Stab: drawn back low past the ribs, then driven out along the aim to arm's length",
  "fps": 60,

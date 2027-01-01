@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_halb_attack_r",
  "name": "FPP_Halb_Attack_R",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "115",
  "description": "Round blow from the right shoulder across to the left",
  "fps": 60,

@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_sns_magic1",
  "name": "FPP_sns_Magic1",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "120",
  "description": "The left hand gathers the spell, then throws it off an open palm",
  "fps": 60,

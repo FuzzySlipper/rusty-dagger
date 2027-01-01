@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_dag_powerstrike",
  "name": "FPP_Dag_PowerStrike",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "113",
  "description": "The great stab: driven down through the middle and left there",
  "fps": 60,

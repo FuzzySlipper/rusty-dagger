@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_longs_attack_f",
  "name": "FPP_Longs_Attack_F",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "122",
  "description": "Thrust from the hip with both hands behind it",
  "fps": 60,

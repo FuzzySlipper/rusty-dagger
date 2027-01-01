@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """
-The first-person arms: parahumans cut down to arms and legs, painted as flat texels, all on one skeleton.
+The first-person arms: parahumans cut down to arms and legs, painted as flat texels, all on one skeleton: Asset Studio's
+first-person rig, whose root is the eye (asset-studio docs/motion/FIRST_PERSON_RIG_CONTRACT.md).
 
-  arms.py skeleton OUT.glb                    the shared skeleton, at rest, and OUT.json: its joints and its eye
+  arms.py skeleton OUT.glb                    the shared skeleton, at rest, and OUT.json: its joints
+  arms.py old-skeleton OUT.glb                the same arms on the body the lab's first clips were solved on
   arms.py build SKELETON.glb CLIPS.glb DIR    every set in authoring/specs/fp-arms/arms.json as DIR/arms-SET.glb
+  arms.py body SKELETON.glb DIR               the set grips are solved on (grips.py), with no clips
   arms.py claws SKELETON.glb CLIPS.glb DIR MESHES   the claw arms build.py grew into MESHES, with the same clips open-handed
-  arms.py fit MEASURE.json CONVERT.json CLIPS.glb SKELETON.glb   turns what build.py measured into the parahuman hand's terms, in place
+  arms.py fit MEASURE.json CONVERT.json CLIPS.glb   turns what build.py measured into the parahuman hand's terms, in place
 
-Bodies come from rusty-parahuman (`parahuman export`, its checkout beside this one or in RUSTY_PARAHUMAN). Every set is
-moved onto the skeleton set's joints, so one clip pack, one rig and one palm fit them all.
+Bodies come from rusty-parahuman (`parahuman export`, its checkout beside this one or in RUSTY_PARAHUMAN), and
+`studio motion convert-rig` (ASSET_STUDIO) puts each on the rig. Every set is moved onto the skeleton set's joints, so one clip pack, one rig and one palm fit them all.
 """
 import argparse
 import io
@@ -30,19 +33,27 @@ import paint  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
 SPEC = ROOT / "authoring/specs/fp-arms/arms.json"
+DEFINITION = ROOT / "content/worldrpg/packs/daggerfall.art-replacements/first-person/daggerfall.held.json"
+RIG = "fp-view-68"
+# The body the lab's first clips were solved on, which their specs still name (lab.py).
+OLD_RIG = "mpfb-57-fps"
+STUDIO = Path(os.environ.get("ASSET_STUDIO") or ROOT.parent / "asset-studio") / "bin/studio"
 PARAHUMAN = Path(os.environ.get("RUSTY_PARAHUMAN") or ROOT.parent / "rusty-parahuman")
 ATLAS = 512
 # How much coarser than the arms the legs are painted: a kick shows them for a moment and at a distance.
 COARSER = {"legs": 3, "boots": 2.5}
 FINGERS = ("index", "middle", "ring", "pinky", "thumb")
-ARM = ("upperarm", "lowerarm", "lowerarm_twist_01", "lowerarm_twist_02", "hand", *(f"{f}_0{i}" for f in FINGERS for i in (1, 2, 3)))
+UPPER = ("upperarm", "upperarm_twist_01", "upperarm_twist_02")
+FORE = ("lowerarm", "lowerarm_twist_01", "lowerarm_twist_02")
+PALM = ("hand", *(f"{f}_metacarpal" for f in FINGERS[:4]))
+ARM = (*UPPER, *FORE, *PALM, *(f"{f}_0{i}" for f in FINGERS for i in (1, 2, 3)))
 LEG = ("thigh", "calf", "foot", "ball")
 # Where the meshes start: this far down the upper arm and the thigh, out of any clip's view.
 FROM = {"upperarm": .12, "thigh": .3}
 # How far the skin runs on under a cuff (metres): the rest of it is never seen and would poke through the sleeve.
 UNDER_CUFF = .035
 # What a glove without fingertips covers.
-GLOVE = ("hand", "lowerarm", "lowerarm_twist_01", "lowerarm_twist_02", *(f"{f}_01" for f in FINGERS))
+GLOVE = (*PALM, *FORE, *(f"{f}_01" for f in FINGERS))
 # How far each joint of a claw arm's fingers curls, knuckle first, and how far the knuckles spread (degrees).
 CLAW_CURL, CLAW_SPREAD = (8, 28, 22), 9
 CLAW_SETS = ("claws", "claws-boar")
@@ -64,13 +75,14 @@ def about(axis, degrees):
 class Body:
     """One exported parahuman at rest: its joints and its parts."""
 
-    def __init__(self, path, eye):
+    def __init__(self, path):
         self.doc, self.blob = glb.read(path)
-        self.eye = np.array(eye)
         skin = self.doc["skins"][0]
         self.joints = [self.doc["nodes"][j]["name"] for j in skin["joints"]]
         bind = glb.values(self.doc, self.blob, skin["inverseBindMatrices"]).reshape(-1, 4, 4).transpose(0, 2, 1)
         self.at = {name: np.linalg.inv(m)[:3, 3] for name, m in zip(self.joints, bind.astype(float))}
+        turns = glb.rest_turns(self.doc, self.blob)
+        self.turn = {self.doc["nodes"][j]["name"]: turns[j] for j in skin["joints"]}
         self.parts = []
         for mesh in self.doc["meshes"]:
             for primitive in mesh["primitives"]:
@@ -93,12 +105,12 @@ class Body:
         return np.asarray(Image.open(io.BytesIO(self.blob[start:start + view["byteLength"]])).convert("L"), dtype=float) / 255
 
 
-def export(recipe, work, name):
-    """The parahuman `recipe` as a Body, on the 57-joint first-person skeleton."""
+def export(recipe, work, name, old=False):
+    """The parahuman `recipe` as a Body on the first-person rig, which sits at its eye, or as it was before that, standing on the floor."""
     tool = next((p for p in (PARAHUMAN / "target/release/parahuman", PARAHUMAN / "target/debug/parahuman") if p.is_file()), None)
     if tool is None:
         raise SystemExit(f"no parahuman CLI in {PARAHUMAN}/target: run `cargo build --release` there")
-    config, out = work / f"{name}.json", work / f"{name}.glb"
+    config, out, rigged = work / f"{name}.json", work / f"{name}.glb", work / f"{name}-rigged.glb"
     config.write_text(json.dumps(recipe))
     run = subprocess.run([tool, "export", PARAHUMAN / "data", config, out, "--headless", "--profile", "first-person"], capture_output=True, text=True)
     if run.returncode:
@@ -106,7 +118,14 @@ def export(recipe, work, name):
     report = json.loads(run.stdout)
     if report.get("warnings"):
         raise SystemExit(f"{name}: {report['warnings']}")
-    return Body(out, report["eyeAnchorRest"])
+    run = subprocess.run([STUDIO, "motion", "convert-rig", out, "--rig", RIG, "--eye-anchor", ",".join(map(str, report["eyeAnchorRest"])), "--out", rigged], capture_output=True, text=True)
+    if run.returncode:
+        raise SystemExit(f"{name}: studio motion convert-rig failed: {(run.stderr or run.stdout)[-800:]}")
+    return Body(out if old else rigged)
+
+
+# Where the camera is on that body: the lab's own (authoring/motion/fps-context.json).
+OLD_EYE = np.array(json.loads((ROOT / "authoring/motion/fps-context.json").read_text())["camera"]["eyeAnchorM"])
 
 
 def recipe_of(spec, name):
@@ -119,38 +138,54 @@ def recipe_of(spec, name):
 
 # The shared skeleton ----------------------------------------------------------------------------------------------------
 
-def write_skeleton(out):
+def write_skeleton(out, old=False):
     spec = json.loads(SPEC.read_text())
     with tempfile.TemporaryDirectory() as td:
-        body = export(recipe_of(spec, spec["skeleton"]), Path(td), spec["skeleton"])
-    scaled = {name: (at - body.eye) * spec["scale"] + body.eye for name, at in body.at.items()}
+        body = export(recipe_of(spec, spec["skeleton"]), Path(td), spec["skeleton"], old)
+    eye = OLD_EYE if old else np.zeros(3)
+    scaled = {name: (at - eye) * spec["scale"] + eye for name, at in body.at.items()}
     parents = {c: n["name"] for n in body.doc["nodes"] for c in n.get("children", [])}
     order = [body.doc["nodes"][j]["name"] for j in body.doc["skins"][0]["joints"]]
     parent = {body.doc["nodes"][c]["name"]: name for c, name in parents.items() if body.doc["nodes"][c]["name"] in scaled}
-    doc, builder = {"asset": {"version": "2.0", "generator": "arms.py"}, "scene": 0}, glb.Builder()
-    add_skeleton(doc, builder, order, parent, scaled)
+    # The studio reads where the eye was on the body, to stand the arms back on the floor and solve on them.
+    extras = {k: v for k, v in body.doc["asset"].get("extras", {}).items() if k in ("rigProfile", "firstPerson")}
+    doc, builder = {"asset": {"version": "2.0", "generator": "arms.py", "extras": extras}, "scene": 0}, glb.Builder()
+    add_skeleton(doc, builder, order, parent, scaled, body.turn)
     doc["scenes"] = [{"nodes": [i for i, name in enumerate(order) if name not in parent]}]
     doc["bufferViews"], doc["accessors"] = builder.views, builder.accessors
     glb.write(out, doc, builder.blob)
-    out.with_suffix(".json").write_text(json.dumps({"eye": body.eye.tolist(), "joints": {n: scaled[n].tolist() for n in order}, "parents": parent}, indent=1))
+    out.with_suffix(".json").write_text(json.dumps({"joints": {n: scaled[n].tolist() for n in order}, "turns": {n: body.turn[n].tolist() for n in order}, "parents": parent}, indent=1))
 
 
-def add_skeleton(doc, builder, order, parent, at):
-    """The joints as nodes, unturned at rest, and their skin."""
-    doc["nodes"] = [{"name": name, "translation": (at[name] - (at[parent[name]] if name in parent else 0)).tolist()} for name in order]
+def add_skeleton(doc, builder, order, parent, at, turn):
+    """The joints as nodes at rest, each on its own axes, and their skin."""
+    doc["nodes"] = []
+    for name in order:
+        above = parent.get(name)
+        base = turn[above].T if above else np.eye(3)
+        doc["nodes"].append({"name": name, "translation": (base @ (at[name] - (at[above] if above else 0))).tolist(), "rotation": glb.quaternion_of(base @ turn[name]).tolist()})
     for name, above in parent.items():
         doc["nodes"][order.index(above)].setdefault("children", []).append(order.index(name))
     binds = np.tile(np.eye(4, dtype=np.float32), (len(order), 1, 1))
-    binds[:, :3, 3] = [-at[name] for name in order]
+    binds[:, :3, :3] = [turn[name].T for name in order]
+    binds[:, :3, 3] = [-turn[name].T @ at[name] for name in order]
     doc["skins"] = [{"joints": list(range(len(order))), "inverseBindMatrices": builder.add(binds.transpose(0, 2, 1).reshape(-1, 16), "MAT4")}]
 
 
 class Skeleton:
     def __init__(self, path):
         found = json.loads(path.with_suffix(".json").read_text())
-        self.eye, self.parent = np.array(found["eye"]), found["parents"]
+        self.parent = found["parents"]
         self.at = {name: np.array(at) for name, at in found["joints"].items()}
+        self.turn = {name: np.array(turn) for name, turn in found["turns"].items()}
         self.order = list(self.at)
+        # Which rig it is and where its eye was, as the studio reads them from a GLB.
+        self.extras = glb.read(path)[0]["asset"].get("extras", {})
+
+    def stored(self, joint, turn):
+        """A joint's turn from rest in its parent (3x3, or a row of them), as its node stores it."""
+        above = self.parent.get(joint)
+        return (self.turn[above].T if above else np.eye(3)) @ turn @ self.turn[joint]
 
     def back(self, side):
         """Out of the back of a hand at rest, and toward its thumb."""
@@ -179,11 +214,11 @@ def cut(body, part, kind, cuff):
     limb, top, end = (LEG, "thigh", "calf") if kind in ("legs", "boots") else (ARM, "upperarm", "lowerarm")
     left = part["at"][:, 0] > 0
     along = np.where(left, down(body, part["at"], "l", top, end), down(body, part["at"], "r", top, end))
-    keep = (share(body, part, limb) > .5) & ((along > FROM[top]) | (share(body, part, (top,)) < .5))
+    keep = (share(body, part, limb) > .5) & ((along > FROM[top]) | (share(body, part, UPPER if top == "upperarm" else (top,)) < .5))
     if kind == "skin":
         fore = np.where(left, down(body, part["at"], "l", "lowerarm", "hand"), down(body, part["at"], "r", "lowerarm", "hand"))
         length = np.linalg.norm(body.at["hand_l"] - body.at["lowerarm_l"])
-        keep &= (fore > cuff - UNDER_CUFF / length) & (share(body, part, ("upperarm",)) < .5)
+        keep &= (fore > cuff - UNDER_CUFF / length) & (share(body, part, UPPER) < .5)
     faces = part["faces"][keep[part["faces"]].all(axis=1)]
     used, faces = np.unique(faces, return_inverse=True)
     weights = part["weights"][used]
@@ -201,7 +236,7 @@ def pieces_of(body, painted):
     cuff = 0
     for part, kind in zip(body.parts, kinds):
         if kind == "sleeve":
-            arm = share(body, part, ("lowerarm", "lowerarm_twist_01", "lowerarm_twist_02", "hand")) > .5
+            arm = share(body, part, (*FORE, *PALM)) > .5
             cuff = np.quantile(down(body, part["at"][arm & (part["at"][:, 0] > 0)], "l", "lowerarm", "hand"), .98)
     pieces = []
     for part, kind in zip(body.parts, kinds):
@@ -338,8 +373,8 @@ def png(image):
 
 def write_arms(out, skeleton, mesh, image, clips, name, fingers=None):
     """One GLB: the skeleton, `mesh` on it drawn with `image`, and every clip, its fingers held at `fingers` if given."""
-    doc, builder = {"asset": {"version": "2.0", "generator": "authoring/tools/fp-arms/arms.py"}, "scene": 0}, glb.Builder()
-    add_skeleton(doc, builder, skeleton.order, skeleton.parent, skeleton.at)
+    doc, builder = {"asset": {"version": "2.0", "generator": "authoring/tools/fp-arms/arms.py", "extras": skeleton.extras}, "scene": 0}, glb.Builder()
+    add_skeleton(doc, builder, skeleton.order, skeleton.parent, skeleton.at, skeleton.turn)
     top = np.argsort(-mesh["weights"], axis=1)[:, :4]
     weights = np.take_along_axis(mesh["weights"], top, axis=1)
     weights = (weights / weights.sum(axis=1, keepdims=True)).astype(np.float32)
@@ -359,13 +394,15 @@ def write_arms(out, skeleton, mesh, image, clips, name, fingers=None):
     def copy(index):
         if index not in copied:
             accessor = clips.doc["accessors"][index]
-            copied[index] = builder.add(glb.values(clips.doc, clips.blob, index).astype(np.float32), accessor["type"], bounds=accessor["type"] == "SCALAR")
+            copied[index] = builder.track(glb.values(clips.doc, clips.blob, index), accessor["type"], bounds=accessor["type"] == "SCALAR")
         return copied[index]
 
     doc["animations"] = []
     held = {joint: builder.add(np.array([turn], dtype=np.float32), "VEC4") for joint, turn in (fingers or {}).items()}
     start = builder.add(np.zeros((1, 1), dtype=np.float32), "SCALAR", bounds=True) if held else None
     for clip in clips.clips.values():
+        if held and "@" in clip["name"]:
+            continue  # A weapon's own (grips.py), and these hands hold nothing.
         samplers, channels = [], []
         for channel in clip["channels"]:
             joint, path = clips.names[channel["target"]["node"]], channel["target"]["path"]
@@ -423,6 +460,13 @@ def build_set(name, skeleton_path, clips_path, out):
     return f"arms-{name}: {len(mesh['faces'])} triangles, {texel * 1000:.1f} mm texels"
 
 
+def build_body(skeleton_path, out):
+    """The arms grips are solved on, with no clips: the set the rig was measured on."""
+    definition = json.loads(DEFINITION.read_text())
+    name = next(n for n, files in definition["armSets"].items() if files["model"] == definition["rig"]["model"])
+    build_set(name, skeleton_path, skeleton_path, out)
+
+
 def open_hand(skeleton):
     """The claw arms' fingers, by joint: each curled a little toward the palm and spread, whatever a clip's hands grip."""
     held = {}
@@ -437,7 +481,8 @@ def open_hand(skeleton):
                 turn = about(np.cross(ahead, bend), curl)
                 if i == 0 and finger != "middle":
                     turn = turn @ about(np.cross(ahead, joints[0] - chain("middle")[0]), CLAW_SPREAD)
-                held[f"{finger}_0{i + 1}_{side}"] = glb.quaternion_of(turn)
+                joint = f"{finger}_0{i + 1}_{side}"
+                held[joint] = glb.quaternion_of(skeleton.stored(joint, turn))
     return held
 
 
@@ -519,18 +564,18 @@ def reseat(seat, hand):
             "turn": degrees_of(turn @ turned(seat["turn"])), "scale": round(seat["scale"] / 100, 4)}
 
 
-def shoulder_of(clips, definition, eye):
+def shoulder_of(clips, definition):
     """Where the right upper arm sits from the eye as the rig's clip starts. The game puts it at `arms.shoulder`, and every
     clip goes with it, so if the two differ the whole view is off by as much."""
     # The body faces +Z and the camera -Z.
-    return ((clips.world(definition["rig"]["clip"], [0])["upperarm_r"][0, :3, 3] - eye) * (-1, 1, -1)).round(4).tolist()
+    return (clips.world(definition["rig"]["clip"], [0])["upperarm_r"][0, :3, 3] * (-1, 1, -1)).round(4).tolist()
 
 
-def fit(measure_path, convert_path, clips_path, skeleton_path):
+def fit(measure_path, convert_path, clips_path):
     measure, hands = json.loads(measure_path.read_text()), json.loads(convert_path.read_text())["hands"]
     clips = glb.Clips(clips_path)
-    definition = json.loads((ROOT / "content/worldrpg/packs/daggerfall.art-replacements/first-person/daggerfall.held.json").read_text())
-    measure["shoulder"] = shoulder_of(clips, definition, Skeleton(skeleton_path).eye)
+    definition = json.loads(DEFINITION.read_text())
+    measure["shoulder"] = shoulder_of(clips, definition)
     measure["palm"][1] = round(measure["palm"][1] - hands["r"]["sourceKnuckleM"] + hands["r"]["targetKnuckleM"], 4)
     measure["bowSeat"] = reseat(measure["bowSeat"], hands["l"]["sourceHandInTarget"])
     measure["handInParahuman"] = hands
@@ -539,11 +584,15 @@ def fit(measure_path, convert_path, clips_path, skeleton_path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("action", choices=("skeleton", "build", "claws", "fit"))
+    parser.add_argument("action", choices=("skeleton", "old-skeleton", "body", "build", "claws", "fit"))
     parser.add_argument("paths", nargs="+", type=Path)
     args = parser.parse_args()
     if args.action == "skeleton":
         write_skeleton(*args.paths)
+    elif args.action == "old-skeleton":
+        write_skeleton(*args.paths, old=True)
+    elif args.action == "body":
+        build_body(*args.paths)
     elif args.action == "fit":
         fit(*args.paths)
     elif args.action == "claws":

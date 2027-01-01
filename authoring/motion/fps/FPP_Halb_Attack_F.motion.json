@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_halb_attack_f",
  "name": "FPP_Halb_Attack_F",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "115",
  "description": "Thrust along the aim: drawn back low past the hip, then run out to arm's length",
  "fps": 60,

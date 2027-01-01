@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_halb_attack_d",
  "name": "FPP_Halb_Attack_D",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "115",
  "description": "Downright blow: the staff tipped back over the head, then down through the view until its end points at the ground",
  "fps": 60,

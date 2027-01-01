@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_halb_attackheavy_r_start",
  "name": "FPP_Halb_AttackHeavy_R_Start",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "115",
  "description": "The great round blow: the staff carried back over the shoulder, its butt and the rear hand ahead",
  "fps": 60,

@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_halb_parry",
  "name": "FPP_Halb_Parry",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "115",
  "description": "Perfect parry: from the guard the staff sweeps across to the left and stands there",
  "fps": 60,

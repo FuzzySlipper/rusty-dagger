@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_longs_attackheavy_d_start",
  "name": "FPP_Longs_AttackHeavy_D_Start",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "122",
  "description": "The great blow's wind-up: the sword goes back over the shoulder, out of sight, behind the arms",
  "fps": 60,

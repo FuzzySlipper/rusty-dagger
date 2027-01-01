@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_halb_attackheavy_r_loop",
  "name": "FPP_Halb_AttackHeavy_R_Loop",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "115",
  "description": "The great round blow, held: wound up and breathing",
  "fps": 60,

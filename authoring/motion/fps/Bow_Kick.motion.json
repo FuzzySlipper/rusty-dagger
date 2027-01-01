@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "bow_kick",
  "name": "Bow_Kick",
+ "solvedOn": "mpfb-57-fps",
  "family": "bow",
  "description": "Front kick, driven straight up the middle and left out there",
  "fps": 60,

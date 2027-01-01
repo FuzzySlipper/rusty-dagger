@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_dag_attackd",
  "name": "FPP_Dag_AttackD",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "113",
  "description": "Hacking cut: from above the brow down through the middle, until the point faces the ground",
  "fps": 60,

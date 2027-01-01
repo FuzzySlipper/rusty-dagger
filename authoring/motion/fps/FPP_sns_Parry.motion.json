@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_sns_parry",
  "name": "FPP_sns_Parry",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "120",
  "description": "Perfect parry: from the guard the blade sweeps backhand out to the right and stands there",
  "fps": 60,

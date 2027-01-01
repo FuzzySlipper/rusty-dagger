@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_dag_forehand",
  "name": "FPP_Dag_Forehand",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "113",
  "description": "Forehand slash, from outside the right shoulder flat across to the left",
  "fps": 60,

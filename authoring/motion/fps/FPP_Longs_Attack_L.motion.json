@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_longs_attack_l",
  "name": "FPP_Longs_Attack_L",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "122",
  "description": "Great cut from the left shoulder across to the right",
  "fps": 60,

@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "unarmed_guard",
  "name": "Unarmed_Guard",
+ "solvedOn": "mpfb-57-fps",
  "family": "unarmed",
  "description": "Bare fists drawn up in front, forearms covering: held, breathing",
  "fps": 60,

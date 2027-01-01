@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_longs_attackheavy_d_end",
  "name": "FPP_Longs_AttackHeavy_D_End",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "122",
  "description": "The great blow: over the top and down, both hands behind it, left low",
  "fps": 60,

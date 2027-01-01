@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_sns_attack_ru",
  "name": "FPP_sns_Attack_RU",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "120",
  "description": "Steep cut from over the right shoulder to the left knee",
  "fps": 60,

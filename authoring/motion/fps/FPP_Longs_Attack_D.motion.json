@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_longs_attack_d",
  "name": "FPP_Longs_Attack_D",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "122",
  "description": "Overhead cut, straight down the middle",
  "fps": 60,

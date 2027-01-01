@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_halb_idle",
  "name": "FPP_Halb_Idle",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "115",
  "description": "Staff in the low guard: hands by the waist, point up and in, breathing",
  "fps": 60,

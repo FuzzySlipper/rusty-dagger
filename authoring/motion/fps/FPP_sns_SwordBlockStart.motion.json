@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_sns_swordblockstart",
  "name": "FPP_sns_SwordBlockStart",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "120",
  "description": "One-handed parry, the blade set across the body: brought up",
  "fps": 60,

@@ -649,6 +649,74 @@ public sealed class DaggerfallHeldArtTests
     }
 
     [Fact]
+    public void A_weapon_plays_the_clips_fitted_to_it_and_sits_where_they_hold_it()
+    {
+        DaggerfallHeldGrip given = Read(Document()).Held("sns", 120);
+        string fitted = Grips("sns", 120, given with { Grip = given.Grip + new Vector3(0, 0, .1F) }, given);
+        (ArmClipFrame Idle, string Strike, Vector3 At) shared = Drawn(null), own = Drawn(fitted);
+
+        Assert.Equal("FPP_sns_Idle", shared.Idle.Clip);
+        Assert.Equal("FPP_sns_Idle@120", own.Idle.Clip);
+        Assert.Equal(shared.Idle.Time, own.Idle.Time);
+        // A clip the container has no fitted copy of plays as it is.
+        Assert.Equal(shared.Strike, own.Strike);
+        Assert.Equal(.1F, Vector3.Distance(shared.At, own.At), 4);
+        // Arms without its clips, as a beast's are, hold it as the definition says.
+        Assert.Equal(shared, Drawn(fitted, carried: false));
+
+        static (ArmClipFrame, string, Vector3) Drawn(string? grips, bool carried = true)
+        {
+            List<string> releases = [];
+            (DaggerfallSiteAppearance presentation, AppearanceFake appearance, _) = Viewing(releases, grips: grips, ownClips: carried ? ["FPP_sns_Idle@120"] : []);
+            using (presentation)
+            {
+                ArmClipFrame Playing()
+                {
+                    presentation.Publish(EmptyActors());
+                    var playing = presentation.DrawnHeld!.Clip.Playing!.Value;
+                    return new(playing.Clip, playing.Time);
+                }
+                presentation.UpdateRightHandEquipment(RightHand("iron-dagger"), weaponDrawn: true);
+                ArmClipFrame idle = Playing();
+                Vector3 at = appearance.Snapshots.Last().Single(fact => fact.ObjectId == presentation.DrawnHeld!.WeaponObject).Transform.Translation;
+                presentation.React(new PlayerAttackMotionFact("fastA", new(.2d, .1d, .1d), 1, 1));
+                return (idle, Playing().Clip, at);
+            }
+        }
+    }
+
+    [Fact]
+    public void A_weapon_whose_grip_has_changed_since_its_fit_plays_the_shared_clips_as_the_definition_holds_it()
+    {
+        DaggerfallHeldGrip given = Read(Document()).Held("sns", 120);
+        DaggerfallHeldArt art = Read(Document(), grips: Grips("sns", 120, new(Vector3.One, Vector3.UnitX), given));
+
+        Assert.Equal(new DaggerfallHeldGrip(Vector3.One, Vector3.UnitX), art.Fit("sns", 120));
+        Assert.Null(art.Fit("sns", 121));
+        Assert.Null(art.Fit("dagger", 120));
+        Assert.Null(art.Fit("sns", null));
+
+        // As the workbench does while it is tuned.
+        art.Document.Items[120].Grip = given.Grip + Vector3.UnitZ;
+        Assert.Null(art.Fit("sns", 120));
+        Assert.Equal(given.Grip + Vector3.UnitZ, art.Held("sns", 120).Grip);
+    }
+
+    [Fact]
+    public void Fitted_grips_that_cannot_be_read_are_refused_by_file() =>
+        Assert.Contains(DaggerfallHeldArt.GripsPath, Assert.Throws<InvalidDataException>(() => Read(Document(), grips: """{"sns":{"120":{"grip":[0,0]}}}""")).Message, StringComparison.Ordinal);
+
+    // The fits of one weapon, as authoring/tools/fp-arms/grips.py writes them.
+    private static string Grips(string family, int template, DaggerfallHeldGrip fit, DaggerfallHeldGrip given)
+    {
+        static JsonArray Row(Vector3 v) => [v.X, v.Y, v.Z];
+        static JsonObject Held(DaggerfallHeldGrip grip) => new() { ["grip"] = Row(grip.Grip), ["hold"] = Row(grip.Hold!.Value) };
+        JsonObject said = Held(fit);
+        said["from"] = Held(given);
+        return new JsonObject { [family] = new JsonObject { [$"{template}"] = said } }.ToJsonString();
+    }
+
+    [Fact]
     public void A_guard_raises_holds_and_lowers_on_its_clips_and_a_shield_brings_its_own()
     {
         List<string> releases = [];
@@ -871,7 +939,7 @@ public sealed class DaggerfallHeldArtTests
     // A site drawing the authored art through arms whose model has the rig's joints and every clip, whatever the hands
     // wield standing for a longsword (template 120).
     private static (DaggerfallSiteAppearance Presentation, AppearanceFake Appearance, EngineContextFake Engine) Viewing(List<string> releases, JsonObject? document = null,
-        Func<WorldRpg.Kit.Inventory.EquipmentRead, (int Template, string Metal)?>? shieldOf = null, Func<string>? arms = null, Func<DaggerfallRacialKind?>? beast = null, int template = 120, bool enchanted = false)
+        Func<WorldRpg.Kit.Inventory.EquipmentRead, (int Template, string Metal)?>? shieldOf = null, Func<string>? arms = null, Func<DaggerfallRacialKind?>? beast = null, int template = 120, bool enchanted = false, string? grips = null, string[]? ownClips = null)
     {
         ContentFake content = MediaContent(releases);
         content.Add("weapon/dagger.png", Hash);
@@ -879,9 +947,9 @@ public sealed class DaggerfallHeldArtTests
         content.Add("effect/fire-missile.png", Hash);
         AppearanceFake appearance = new(releases);
         EngineContextFake engine = EngineContextFake.Create(content, SpatialFake.Create(releases).Service, appearance, PerceptionFake.Create().Service);
-        DaggerfallHeldArt art = Read(document ?? Document());
+        DaggerfallHeldArt art = Read(document ?? Document(), grips: grips);
         engine.Animation.Joints = Joints(art.Document.Rig);
-        engine.Animation.Clips = [.. art.Document.Families.Values.SelectMany(family => family.Strikes.Values.Select(clip => clip.Clip).Append(family.Idle.Clip).Concat(family.PowerHold is { } hold ? [hold.Clip] : []).Concat(family.Guard is { } guard ? GuardClips(guard) : [])).Concat(GuardClips(art.Document.Shield!.Guard)).Append("draw").Concat(art.Document.Mount!.Gaits.Select(gait => gait.Clip)).Distinct()
+        engine.Animation.Clips = [.. art.Document.Families.Values.SelectMany(family => family.Strikes.Values.Select(clip => clip.Clip).Append(family.Idle.Clip).Concat(family.PowerHold is { } hold ? [hold.Clip] : []).Concat(family.Guard is { } guard ? GuardClips(guard) : [])).Concat(GuardClips(art.Document.Shield!.Guard)).Append("draw").Concat(art.Document.Mount!.Gaits.Select(gait => gait.Clip)).Distinct().Concat(ownClips ?? [])
             .Select(clip => new AnimationClipInfo(clip, clip, 1, true, 0))];
         NormalizedClassicPresentation classic = ClassicWeapon() with { Effects = [.. ClassicEffects(fireSpell: true).Effects.Where(effect => effect.Name == "fireMissile")], UnarmedVisual = "weapon.unarmed" };
         classic = classic with { Weapons = new Dictionary<string, NormalizedClassicWeapon>(classic.Weapons) { ["weapon.werecreature"] = classic.Weapons["weapon.dagger.steel"] with { ResourceId = "weapon.werecreature", TexturePath = "weapon/claws.png" } } };
@@ -928,7 +996,7 @@ public sealed class DaggerfallHeldArtTests
 
     // The definition read over a container that carries the given models (by default what authoring/tools/fp-arms/build.sh
     // packs: every arm set and the committed weapon models).
-    internal static DaggerfallHeldArt Read(JsonObject document, string[]? models = null)
+    internal static DaggerfallHeldArt Read(JsonObject document, string[]? models = null, string? grips = null)
     {
         BundleContentFake service = new();
         service.Container(DaggerfallHeldArt.ContainerName);
@@ -937,6 +1005,7 @@ public sealed class DaggerfallHeldArtTests
         foreach (string mount in Directory.GetFiles(Path.Combine(TestData.RepositoryRoot, "content/worldrpg/packs/daggerfall.art-replacements/first-person/mounts"), "*.glb"))
             service.Add(DaggerfallHeldArt.ContainerName, $"first-person/mounts/{Path.GetFileName(mount)}", EmptyGlb);
         service.Add(DaggerfallHeldArt.ContainerName, "first-person/effects/enchant.wgsl", [7]);
+        if (grips is not null) service.Add(DaggerfallHeldArt.ContainerName, DaggerfallHeldArt.GripsPath, System.Text.Encoding.UTF8.GetBytes(grips));
         foreach (string arcs in Directory.GetFiles(Path.Combine(TestData.RepositoryRoot, "content/worldrpg/packs/daggerfall.art-replacements/first-person/weapons"), "*.arcs.json"))
             service.Add(DaggerfallHeldArt.ContainerName, $"first-person/weapons/{Path.GetFileName(arcs)}", File.ReadAllBytes(arcs));
         ProductContentBundle container = new ProductContent(Array.Empty<ProductContentFile>(), service).OpenContainer(DaggerfallHeldArt.ContainerName);

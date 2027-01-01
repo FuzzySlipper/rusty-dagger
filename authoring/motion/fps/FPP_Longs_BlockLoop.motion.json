@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_longs_blockloop",
  "name": "FPP_Longs_BlockLoop",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "122",
  "description": "Two-handed parry, the sword set across from the left hip to over the right shoulder: held, breathing",
  "fps": 60,

@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_sns_kick",
  "name": "FPP_sns_Kick",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "120",
  "description": "Front kick, driven straight up the middle and left out there, the weapon swung aside",
  "fps": 60,

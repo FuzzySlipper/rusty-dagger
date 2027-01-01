@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "unarmed_guardlower",
  "name": "Unarmed_GuardLower",
+ "solvedOn": "mpfb-57-fps",
  "family": "unarmed",
  "description": "Bare fists drawn up in front, forearms covering: let down",
  "fps": 60,

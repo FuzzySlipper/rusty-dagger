@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_sns_idle",
  "name": "FPP_sns_Idle",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "120",
  "description": "One-handed guard: low at the right, leaning over the fight, breathing",
  "fps": 60,

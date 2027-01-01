@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_longs_idle",
  "name": "FPP_Longs_Idle",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "122",
  "description": "Two-handed guard: hands low, the long blade slanting up across the view",
  "fps": 60,

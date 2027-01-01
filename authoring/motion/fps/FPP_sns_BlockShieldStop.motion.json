@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_sns_blockshieldstop",
  "name": "FPP_sns_BlockShieldStop",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "120",
  "description": "Shield brought across the body, the weapon cocked beside it: let down",
  "fps": 60,

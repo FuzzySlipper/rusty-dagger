@@ -26,7 +26,8 @@ namespace WorldRpg.Rulesets.Daggerfall.Presentation;
 /// classic weapon visuals it draws, its look (its model, if it has one yet, and where and how the hand holds it), its
 /// idle loop and its strike clips, keyed by the classic strike action ids. A visual only gives a weapon its default
 /// family, as one visual covers weapons held differently: an item template's entry names the family it plays and its
-/// own model, grip and hold. Its models are container paths. A
+/// own model, grip and hold. The container carries clips of each item's own, with the hands fitted to it
+/// (<see cref="Fit"/>), which draw in place of its family's. Its models are container paths. A
 /// definition that names what cannot be drawn is refused by file and field rather than drawn wrong; a clip the arms
 /// lack is refused when they are first drawn. Its records are the Engine's tunable first-person records, so edits to
 /// the loaded art show on the next draw.
@@ -46,6 +47,44 @@ internal sealed class DaggerfallHeldArt
     {
         Container = container;
         Document = document;
+        _grips = container.Entries.ToArray().Any(entry => entry.Path == GripsPath) ? ReadGrips(container) : [];
+    }
+
+    /// <summary>What <c>authoring/tools/fp-arms/grips.py</c> fitted to each weapon in the container, by family and item template.</summary>
+    internal const string GripsPath = "first-person/grips.json";
+
+    private readonly Dictionary<string, Dictionary<int, DaggerfallHeldFit>> _grips;
+
+    private static Dictionary<string, Dictionary<int, DaggerfallHeldFit>> ReadGrips(ProductContentBundle container)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize(container.ReadBytes(GripsPath).Span, DaggerfallHeldArtJson.Default.DictionaryStringDictionaryInt32DaggerfallHeldFit)
+                ?? throw new InvalidDataException($"{GripsPath} is empty.");
+        }
+        catch (JsonException exception)
+        {
+            throw new InvalidDataException($"{GripsPath} cannot be read: {exception.Message}", exception);
+        }
+    }
+
+    /// <summary>
+    /// How the hand fitted to <paramref name="template"/> holds it in the clips of <paramref name="family"/> made for it
+    /// (<see cref="DaggerfallHeldFit.Clip"/>). Null for an item with no fit, and for one whose grip or hold in the
+    /// definition is no longer what it was fitted from, as while it is tuned: the family's shared clips draw those.
+    /// </summary>
+    internal DaggerfallHeldGrip? Fit(string family, int? template)
+    {
+        if (template is not int item || !_grips.TryGetValue(family, out var fits) || !fits.TryGetValue(item, out DaggerfallHeldFit? fit)) return null;
+        return fit.From == Held(family, item) ? new(fit.Grip, fit.Hold) : null;
+    }
+
+    /// <summary>Where and how the definition has the hand on an item, or on the look of a family for a weapon with none.</summary>
+    internal DaggerfallHeldGrip Held(string family, int? template)
+    {
+        DaggerfallHeldItem? item = template is int index ? Document.Items[index] : null;
+        DaggerfallHeldLook look = Document.Families[family].Look;
+        return new(item?.Grip ?? look.Grip, item?.Hold ?? look.Hold);
     }
 
     internal ProductContentBundle Container { get; }
@@ -405,6 +444,16 @@ internal sealed record DaggerfallHeldItem(string Family)
     public Vector3? Hold { get; set; }
 }
 
+/// <summary>The point of a weapon the palm is on (metres in the model's own axes) and how the hand is turned on it (degrees); a null hold is the arms' own.</summary>
+internal readonly record struct DaggerfallHeldGrip(Vector3 Grip, Vector3? Hold);
+
+/// <summary>A weapon's grip in the hand closed on it, and the definition's grip and hold it was fitted from.</summary>
+internal sealed record DaggerfallHeldFit(Vector3 Grip, Vector3 Hold, DaggerfallHeldGrip From)
+{
+    /// <summary>The name of an item's own clip, in which the hand or hands on it are fitted and the rest is the family's <paramref name="shared"/> clip.</summary>
+    internal static string Clip(string shared, int template) => $"{shared}@{template}";
+}
+
 /// <summary>
 /// A weapon family: the classic weapon visuals (resource ids) it draws, its look, the clip the arms loop at rest and
 /// the clip each classic strike plays (Engine <see cref="ArmClip"/>, its phases marked in the clip). The off hand rests
@@ -498,4 +547,5 @@ internal sealed class DaggerfallVector3Json : JsonConverter<Vector3>
     UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow)]
 [JsonSerializable(typeof(DaggerfallHeldArtDocument))]
 [JsonSerializable(typeof(DaggerfallHeldArcsFile))]
+[JsonSerializable(typeof(Dictionary<string, Dictionary<int, DaggerfallHeldFit>>))]
 internal sealed partial class DaggerfallHeldArtJson : JsonSerializerContext;

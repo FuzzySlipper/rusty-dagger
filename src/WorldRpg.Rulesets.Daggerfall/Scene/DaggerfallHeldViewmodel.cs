@@ -39,6 +39,8 @@ internal sealed class DaggerfallHeldViewmodel : IDisposable
     private readonly DaggerfallHeldArt art;
     private readonly DaggerfallHeldFamily family;
     private readonly DaggerfallHeldItem? item;
+    // The clips made for this item's own handle, by the shared clip each takes the place of.
+    private readonly Dictionary<string, string> ownClips = [];
     private readonly bool retro;
     private readonly IEngineContext engine;
     private readonly FirstPersonArms arms;
@@ -124,6 +126,9 @@ internal sealed class DaggerfallHeldViewmodel : IDisposable
         }
         try
         {
+            if (drawing.Item is int held)
+                foreach (string shared in arms.Clips.Where(clip => arms.Clips.Contains(DaggerfallHeldFit.Clip(clip, held))))
+                    ownClips.Add(shared, DaggerfallHeldFit.Clip(shared, held));
             string[] missing = [.. new[] { family.Idle.Clip }.Concat(family.Strikes.Values.Select(clip => clip.Clip))
                 .Concat(family.Guard?.Parry is { } own ? [own.Clip] : []).Where(clip => !arms.Clips.Contains(clip))];
             if (missing.Length > 0)
@@ -330,6 +335,7 @@ internal sealed class DaggerfallHeldViewmodel : IDisposable
     internal void AppendFacts(List<AppearanceFact> facts, bool shown)
     {
         ArmClipFrame now = Frame();
+        if (Fit is not null && ownClips.TryGetValue(now.Clip, out string? own)) now = now with { Clip = own };
         handMoved |= now != drawn;
         drawn = now;
         arms.Lead(takingOver ? now with { Fade = 0 } : now, since);
@@ -337,7 +343,7 @@ internal sealed class DaggerfallHeldViewmodel : IDisposable
         since = 0;
         (Vector3 grip, Quaternion turn) = arms.Ride(MainAim());
         // The model's origin is its own grip; the hand holds the look's grip point.
-        Vector3 at = grip - Vector3.Transform(item?.Grip ?? family.Look.Grip, turn);
+        Vector3 at = grip - Vector3.Transform(OnItem.Grip, turn);
         facts.Add(arms.Fact(shown));
         if (bow is not null)
         {
@@ -484,10 +490,15 @@ internal sealed class DaggerfallHeldViewmodel : IDisposable
         return MathF.Min(start > 0 ? start : frame / 2, duration);
     }
 
-    // The main hand rides its clip, holding the look as the family's look says; before the clip has faded in it rises
+    // The grip and hold of the hand fitted to the item, on arms that carry the clips it was fitted in: a beast's don't.
+    private DaggerfallHeldGrip? Fit => ownClips.Count > 0 ? art.Fit(Drawing.Family, Drawing.Item) : null;
+
+    private DaggerfallHeldGrip OnItem => Fit ?? art.Held(Drawing.Family, Drawing.Item);
+
+    // The main hand rides its clip, holding the look as it was fitted to it, or as the definition says; before the clip has faded in it rises
     // from where an empty hand rests.
     private HandAim MainAim() =>
-        new(HeldFrames.Mirror(HandAway), Quaternion.Identity, item?.Hold ?? family.Look.Hold, 0, art.Document.Arms.Pole);
+        new(HeldFrames.Mirror(HandAway), Quaternion.Identity, OnItem.Hold, 0, art.Document.Arms.Pole);
 
     // The off hand carries a shield in view. Without one it rests out of view, unless the family's look is held in both
     // hands or the strike moves it: then it plays the clip (reach 0).

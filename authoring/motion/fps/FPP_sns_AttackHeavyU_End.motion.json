@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_sns_attackheavyu_end",
  "name": "FPP_sns_AttackHeavyU_End",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "120",
  "description": "The heavy blow: over the top and down through the middle, left low",
  "fps": 60,

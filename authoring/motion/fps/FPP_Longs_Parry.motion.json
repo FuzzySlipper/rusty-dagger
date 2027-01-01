@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_longs_parry",
  "name": "FPP_Longs_Parry",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "122",
  "description": "Perfect parry: from the guard the sword sweeps across to the left and stands there",
  "fps": 60,

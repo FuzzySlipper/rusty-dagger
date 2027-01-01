@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_sns_swordblockloop",
  "name": "FPP_sns_SwordBlockLoop",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "120",
  "description": "One-handed parry, the blade set across the body: held, breathing",
  "fps": 60,

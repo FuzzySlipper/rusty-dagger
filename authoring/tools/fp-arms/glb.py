@@ -42,7 +42,7 @@ class Builder:
     """Gathers accessors into one buffer."""
 
     def __init__(self):
-        self.blob, self.views, self.accessors = bytearray(), [], []
+        self.blob, self.views, self.accessors, self.tracks = bytearray(), [], [], {}
 
     def view(self, data):
         self.blob += b"\0" * (-len(self.blob) % 4)
@@ -59,6 +59,14 @@ class Builder:
             accessor |= {"min": rows.min(axis=0).tolist(), "max": rows.max(axis=0).tolist()}
         self.accessors.append(accessor)
         return len(self.accessors) - 1
+
+    def track(self, rows, kind, bounds=False):
+        """A clip's times or turns, kept once however many clips have the same: a hand on one weapon is the same in most of them."""
+        rows = np.ascontiguousarray(rows, dtype=np.float32).round(5) + 0
+        key = kind, rows.tobytes()
+        if key not in self.tracks:
+            self.tracks[key] = self.add(rows, kind, bounds)
+        return self.tracks[key]
 
 
 def turn_of(q):
@@ -78,15 +86,31 @@ def quaternion_of(m):
     return q if q[3] >= 0 else -q
 
 
+def rest_turns(doc, blob):
+    """Each joint's turn in the bind pose, by node."""
+    found = {}
+    for skin in doc.get("skins", []):
+        binds = values(doc, blob, skin["inverseBindMatrices"]).reshape(-1, 4, 4).transpose(0, 2, 1).astype(np.float64)
+        for joint, m in zip(skin["joints"], binds):
+            turn = m[:3, :3].T
+            found[joint] = turn / np.linalg.norm(turn, axis=0)
+    return found
+
+
 class Clips:
-    """A GLB's nodes and clips, sampled where asked."""
+    """
+    A GLB's nodes and clips, sampled where asked. A joint's matrices turn from its bind pose, not from its own axes: every
+    joint is unturned at rest, whatever axes its skeleton gives it (UE5's point down the bone).
+    """
 
     def __init__(self, path):
         self.doc, self.blob = read(path)
         nodes = self.doc["nodes"]
         self.names = [n.get("name", str(i)) for i, n in enumerate(nodes)]
         self.parent = {c: i for i, n in enumerate(nodes) for c in n.get("children", [])}
+        self.parent_of = {self.names[c]: self.names[p] for c, p in self.parent.items()}
         self.clips = {a["name"]: a for a in self.doc.get("animations", [])}
+        self.rest = rest_turns(self.doc, self.blob)
         self.tracks = {}
 
     def length(self, clip):
@@ -136,7 +160,62 @@ class Clips:
                 found[node] = place(self.parent[node]) @ m if node in self.parent else m
             return found[node]
 
-        return {name: place(i) for i, name in enumerate(self.names)}
+        def unturned(node):
+            m = place(node)
+            if node in self.rest:
+                m = m.copy()
+                m[:, :3, :3] = m[:, :3, :3] @ self.rest[node].T
+            return m
+
+        return {name: unturned(i) for i, name in enumerate(self.names)}
+
+
+# How far a dropped key may be from a straight blend of those kept: about a twentieth of a degree, and a twentieth of a millimetre.
+CLOSE = {"rotation": 4e-4, "translation": 5e-5, "scale": 1e-4}
+
+
+def kept(times, rows, path):
+    """Which of a track's keys a straight blend between the others can't give: one alone for a track that never moves."""
+    close = CLOSE[path]
+    if np.abs(rows - rows[0]).max() < close:
+        return [0]
+    found, stack = {0, len(rows) - 1}, [(0, len(rows) - 1)]
+    while stack:
+        a, b = stack.pop()
+        if b - a < 2:
+            continue
+        share = ((times[a + 1:b] - times[a]) / (times[b] - times[a]))[:, None]
+        off = np.linalg.norm(rows[a + 1:b] - rows[a] - (rows[b] - rows[a]) * share, axis=1)
+        if off.max() > close:
+            middle = a + 1 + int(off.argmax())
+            found.add(middle)
+            stack += [(a, middle), (middle, b)]
+    return sorted(found)
+
+
+def thinned(path):
+    """Drops the keys a clip pack can do without, and anything no clip uses, in place."""
+    doc, blob = read(path)
+    if doc.get("meshes") or doc.get("images"):
+        raise SystemExit(f"{path}: only a clip pack is thinned")
+    builder = Builder()
+    copied = {skin["inverseBindMatrices"]: builder.add(values(doc, blob, skin["inverseBindMatrices"]), "MAT4") for skin in doc.get("skins", [])}
+    for clip in doc["animations"]:
+        for channel in clip["channels"]:
+            sampler = clip["samplers"][channel["sampler"]]
+            times, rows = values(doc, blob, sampler["input"])[:, 0], values(doc, blob, sampler["output"]).astype(np.float64)
+            if channel["target"]["path"] == "rotation":
+                for k in range(1, len(rows)):
+                    rows[k] *= 1 if rows[k] @ rows[k - 1] >= 0 else -1
+            keep = kept(times.astype(np.float64), rows, channel["target"]["path"])
+            when = tuple(keep), sampler["input"]
+            if when not in copied:
+                copied[when] = builder.track(times[keep, None], "SCALAR", bounds=True)
+            sampler["input"], sampler["output"] = copied[when], builder.track(rows[keep], doc["accessors"][sampler["output"]]["type"])
+    for skin in doc.get("skins", []):
+        skin["inverseBindMatrices"] = copied[skin["inverseBindMatrices"]]
+    doc["bufferViews"], doc["accessors"] = builder.views, builder.accessors
+    write(path, doc, builder.blob)
 
 
 def resized(source, out, size, about):

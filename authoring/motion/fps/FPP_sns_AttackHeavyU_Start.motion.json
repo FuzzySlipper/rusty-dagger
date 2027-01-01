@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_sns_attackheavyu_start",
  "name": "FPP_sns_AttackHeavyU_Start",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "120",
  "description": "The heavy blow's wind-up: the sword goes back over the shoulder, out of sight, behind the raised elbow",
  "fps": 60,

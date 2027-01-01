@@ -5,7 +5,8 @@ or `heldRetro`), and is where its animations are made. The design is on the wiki
 `wiki/rusty-dagger/first-person-held-art`.
 
 The arms are our own: parahumans (`authoring/specs/fp-arms/arms.json`) cut to arms and legs and painted by `paint.py`. The
-clips are bought ones carried onto them, until the lab replaces them one by one.
+clips are bought ones carried onto them, until the lab replaces them one by one. Arms and clips are on Asset Studio's locked
+first-person rig, `fp-view-68`, whose root is the eye.
 
 ## Licence: never commit the art
 
@@ -21,8 +22,9 @@ own weapon and mount models are committed, in the art pack's folder
 
 ```sh
 authoring/tools/fp-arms/copy-sources.sh ../rusty-riders/old-game/Assets/MoreArt/FpMelee    # once
-authoring/tools/fp-arms/build.sh                                                           # about half a minute
+authoring/tools/fp-arms/build.sh                                                           # about two minutes
 authoring/tools/fp-arms/check.py
+authoring/tools/fp-arms/grips.py check                                                     # how deep each weapon sits in the hands
 ```
 
 - Needs Blender 5, the `rusty` CLI, and `asset-studio` and `rusty-parahuman` beside this checkout (or `ASSET_STUDIO`,
@@ -32,6 +34,14 @@ authoring/tools/fp-arms/check.py
 - The build writes `local/build/fp-arms/measure.json` (shoulder, palm, grips, holds, `bowSeat`, suggested marks). Copy
   what the definition should take from it, then tune in the game. Changing where the bow clips aim means copying
   `bowSeat` to `bow.seat` again. Seats are in metres with `scale` 1.
+- **Each weapon gets its own hands.** `grips.py fit`, part of the build, closes the hands on every weapon by its real shape and
+  bakes the family's clips again for it, named `CLIP@ITEM`. The weapon keeps the path the shared clip gives it; only the
+  hands change. The container's `first-person/grips.json` says what each fit was made from: change an item's `grip` or
+  `hold` and the game plays the shared clip with the new numbers until the next build fits it again, so tuning still shows.
+  Under a guard that is a whole disc, the hand moves down the handle until its thumb clears the rim.
+- A two-hander's cast takes the left hand off the handle and back. It opens out of its fitted hold over the first 6 cm.
+- `grips.py check` measures every distinct way the hands hold each weapon and draws a sheet of each in
+  `local/build/fp-arms/lab/fitted/`. It leaves out the moments a hand is off the handle.
 - `RIDE_HAND` in `build.py` moves with `REINS_AHEAD` in `authoring/tools/mounts/horse.py` and `FIST` and `REINS_END`
   in `cart.py`.
 - The container and the definition change together: `scripts/data-sync.sh ship first-person.rpak` when you push.
@@ -81,8 +91,11 @@ Dagger leans toward weight, with Kingdom Come: Deliverance 2 as the reference fo
    A key of `{"t": 0, "idle": true}` is whatever the family's idle is, so a clip still meets an idle that changes. If the
    idle's spec has an `offHand`, that is where the family's clips leave that hand unless they key it. A spec
    that holds nothing names its `family` instead of a `heldItem`. The studio's own preview knows only the weapon part.
+   `"solvedOn": "mpfb-57-fps"` solves a spec on the studio's older body and carries the result onto the arms. The specs made
+   before the rig changed say so, which keeps them as they were. Leave it out of a new one.
 4. `lab.py try` bakes the specs straight into the lab's arms in seconds, to preview and scrub. `preview 120 hold
-   --shield 110` shows a guard (`raise`, `hold`, `lower`, and a weapon's `parry`) behind a shield.
+   --shield 110` shows a guard (`raise`, `hold`, `lower`, and a weapon's `parry`) behind a shield. The lab, like the FPS
+   Lab tab, shows the shared clips, before each weapon's own hands are fitted.
 5. `build.sh` puts every spec from both folders in place of the clip it names, and prints which. Set the strike's marks
    in the definition to match, then `check.py`.
 6. Capture it in the game (below), show the frames to someone who hasn't been told what changed, and post before and

@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_sns_attackheavyu_loop",
  "name": "FPP_sns_AttackHeavyU_Loop",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "120",
  "description": "The heavy blow, held: only the arm shows, loaded and breathing",
  "fps": 60,

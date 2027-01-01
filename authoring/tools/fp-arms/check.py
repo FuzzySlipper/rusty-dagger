@@ -9,6 +9,8 @@ What it holds to:
   - every clip the definition names is in every human set of arms, and the build is newer than what it was made from;
   - the game's eye is the clips' own: `arms.shoulder` is where the rig's clip has the shoulder in this build;
   - no hand or finger is shrunk to a point, and no cuff is wrung round;
+  - every weapon has its own fit of every clip it plays (grips.py), made from the `grip` and `hold` the definition still has, and
+    held so, the game draws it where the shared clip has it;
   - an item sits in the hand: the fingers close on its handle, and a two-hander's other hand is on it too;
   - a weapon with a guard is held up against it, as a sword is, not down by its pommel;
   - no clip made in the lab bends a wrist past its range (the definition's `rig.wrist`), or the game would turn the hand
@@ -20,30 +22,33 @@ What it holds to:
 
 `KNOWN` lists faults in the bought clips that are waiting to be redone. A fault there is reported and does not fail; one
 that has gone away does, so the list stays true. How a strike reads is a matter of taste, so --strikes never fails.
-Neither replaces looking: play it in the game, and show the frames to someone who hasn't been told what changed.
+How deep a weapon sits in the skin is `grips.py check`, which takes longer. None of it replaces looking: play it in the game, and show the frames to someone who hasn't been told what changed.
 """
 import argparse
 import json
 import subprocess
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import glb  # noqa: E402
+import grips as fits  # noqa: E402
 import lab  # noqa: E402
-from arms import ROOT, Skeleton, shoulder_of  # noqa: E402
+from arms import ROOT, shoulder_of, turned  # noqa: E402
 
+# How far a fitted weapon may be drawn from where the shared clip has it, at its grip and in its turn.
+MOVED, TURNED = .002, .5
 ROLL = 200  # Degrees a hand may roll about its forearm. The halberd's recovery comes near it out of view.
 EYE_OFF = .002  # Metres the definition's shoulder may be from the built one.
 GRIP = .075  # Metres from an item's handle line to the middle of the curled fingers.
 OFF_GRIP = .09  # The same for the other hand on a two-hander: some clips slide it.
-GUARDS = ("guard", "tsuba", "bell")  # What the weapon models call the part a hand sits against.
 NEAR_GUARD = .025  # Metres from it to the middle of the nearest finger.
 BENT = 3  # Degrees the Engine may turn a hand back.
 HANDOVER = .06  # Metres a hand may be from the idle when a strike starts: the game blends over a tenth of a second.
-FRESH = ("arms.py", "build.py", "paint.py", "glb.py", "build.sh")
+FRESH = ("arms.py", "build.py", "paint.py", "glb.py", "grips.py", "build.sh")
 # (check, clip): bought clips known to be wrong, waiting for a redo in the lab.
 KNOWN = {}
 STRAIGHT = 20  # Degrees a kicking leg or its foot may point aside as it lands.
@@ -65,7 +70,7 @@ def view(points):
 
 def eyes(held, faults):
     """The clips are seen from the eye they were made for."""
-    built = shoulder_of(glb.Clips(lab.ARMS / "arms-male-leather.glb"), held, Skeleton(lab.WORK / "skeleton.glb").eye)
+    built = shoulder_of(glb.Clips(lab.ARMS / "arms-male-leather.glb"), held)
     off = np.linalg.norm(np.subtract(built, held["arms"]["shoulder"]))
     if off > EYE_OFF:
         faults.append(("eye", held["rig"]["clip"], f"every clip draws {off * 100:.1f} cm out of place: set the definition's arms.shoulder to {built}"))
@@ -75,12 +80,11 @@ def grips(held, arms, faults):
     """The fingers close on every item, in its idle."""
     for item in lab.held_items(held):
         family = held["items"][item]["family"]
-        clip = held["families"][family]["idle"]["clip"]
+        clip = fits.named(item, held["families"][family]["idle"]["clip"])
         world = arms.world(clip, [0])
-        rig = json.loads((lab.LAB / f"rigs/{item}.weapon-rig.json").read_text())
-        hand = world["hand_r"][0]
-        turn = hand[:3, :3] / np.linalg.norm(hand[:3, 0]) @ glb.turn_of(np.array(rig["socket"]["quaternion"]))
-        at = hand[:3, 3] + hand[:3, :3] / np.linalg.norm(hand[:3, 0]) @ np.array(rig["socket"]["position"])
+        rig = json.loads((fits.OUT / f"{family}-{item}.weapon-rig.json").read_text())
+        hand, (turn, at) = world["hand_r"][0], lab.seated(rig, arms)
+        turn, at = hand[:3, :3] @ turn, hand[:3, 3] + hand[:3, :3] @ at
         for side, most in (("r", GRIP), ("l", OFF_GRIP)):
             if side == "l" and family not in lab.TWO_HANDED:
                 continue
@@ -94,19 +98,15 @@ def at_guards(held, arms, faults):
     """The hand that holds a weapon with a guard sits against it."""
     for item in lab.held_items(held):
         family = held["items"][item]["family"]
-        doc, blob = glb.read(lab.ART / lab.look_of(held, item)[1])
-        parts = [doc["meshes"][n["mesh"]] for n in doc["nodes"] if "mesh" in n and n.get("name") in GUARDS]
-        if not parts:
+        corners = fits.guard_of(held, family, item)
+        if corners is None:
             continue
-        rig = json.loads((lab.LAB / f"rigs/{item}.weapon-rig.json").read_text())
+        rig = json.loads((fits.OUT / f"{family}-{item}.weapon-rig.json").read_text())
         # The item runs along its -Z: the guard's near side is its greatest z.
-        guard = max(glb.values(doc, blob, p["attributes"]["POSITION"])[:, 2].max() for m in parts for p in m["primitives"]) * rig["socket"]["scale"]
-        clip = held["families"][family]["idle"]["clip"]
-        world = arms.world(clip, [0])
-        hand = world["hand_r"][0]
-        turn = hand[:3, :3] / np.linalg.norm(hand[:3, 0])
-        at = hand[:3, 3] + turn @ np.array(rig["socket"]["position"])
-        along = (turn @ glb.turn_of(np.array(rig["socket"]["quaternion"])))[:, 2]
+        guard = corners[:, 2].max() * rig["socket"]["scale"]
+        world = arms.world(fits.named(item, held["families"][family]["idle"]["clip"]), [0])
+        hand, (turn, at) = world["hand_r"][0], lab.seated(rig, arms)
+        at, along = hand[:3, 3] + hand[:3, :3] @ at, (hand[:3, :3] @ turn)[:, 2]
         gap = min((world[f"{f}_02_r"][0, :3, 3] - at) @ along for f in ("index", "pinky")) - guard
         if gap > NEAR_GUARD:
             faults.append(("guard gap", f"item {item}", f"is held {gap * 100:.1f} cm below its guard: take its `grip` z in the definition down by the difference"))
@@ -124,6 +124,49 @@ def wrists(held, arms, named, faults):
             bought.append(f"{clip} {back:.0f}°")
     if bought:
         print(f"bought clips the game bends back into the wrist's range: {', '.join(bought)}")
+
+
+def drawn(world, palm, said):
+    """Where the Engine draws an item, and its turn, from the hand of a clip and the `grip` and `hold` it is told."""
+    at = lambda n: world[f"{n}_r"][:, :3, 3]
+    frame = lab.hand_frame(at("hand"), at("index_01"), at("middle_01"), at("pinky_01"), "r")
+    turn = frame @ turned(said["hold"]).T
+    return at("hand") + frame @ palm - turn @ (np.array(said["grip"]) / lab.larger()), turn
+
+
+def fitted(held, faults):
+    """Every weapon has its own clips, bends no wrist too far in them, and is drawn where the shared clip has it."""
+    with ProcessPoolExecutor(8) as pool:
+        for found in pool.map(fitted_to, [held] * 8, [fits.pairs(held)[i::8] for i in range(8)]):
+            faults += found
+
+
+def fitted_to(held, pairs):
+    arms, faults = glb.Clips(lab.LAB / "arms/male-leather.glb"), []
+    said, limits = json.loads((lab.ARMS / "grips.json").read_text()), lab.wrist_range(held)
+    palm = np.array(held["rig"]["palm"]) / lab.larger()
+    for family, item in pairs:
+        fit, (_, _, grip, hold) = said.get(family, {}).get(item), lab.look_of(held, item, family)
+        was = {"grip": grip, "hold": hold}
+        if not fit or fit["from"] != was:
+            faults.append(("fit", f"{family} {item}", "has no fit made from the definition's grip and hold, so the game uses the shared clips: run build.sh"))
+            continue
+        for clip in fits.clips_of(held, family):
+            own = fits.named(item, clip)
+            if own not in arms.clips:
+                faults.append(("fit", own, "is not in the build"))
+                continue
+            times = np.arange(round(arms.length(clip) * 60) + 1) / 60
+            mine = arms.world(own, times)
+            (at, turn), (at_was, turn_was) = drawn(mine, palm, fit), drawn(arms.world(clip, times), palm, was)
+            off = np.linalg.norm(at - at_was, axis=1).max()
+            round_by = np.degrees(np.arccos(np.clip((np.einsum("nij,nij->n", turn, turn_was) - 1) / 2, -1, 1))).max()
+            if off > MOVED or round_by > TURNED:
+                faults.append(("fit", own, f"draws the weapon {off * 1000:.0f} mm and {round_by:.1f}° from where {clip} has it"))
+            back = max(lab.turned_back(mine, side, limits).max() for side in ("rl" if family in lab.TWO_HANDED else "r"))
+            if back > BENT:
+                faults.append(("wrist", own, f"bends a wrist {back:.0f}° past its range"))
+    return faults
 
 
 def handovers(held, arms, named, faults):
@@ -170,7 +213,7 @@ def handovers(held, arms, named, faults):
 
 def kicks_and_casts(held, arms, faults):
     """A kick lands straight and stays out; a spell leaves an open palm; and no limb's cut end comes into view."""
-    eye, ours = np.array(json.loads(lab.CONTEXT.read_text())["camera"]["eyeAnchorM"]), lab.specs()
+    eye, ours = lab.EYE, lab.specs()
     strikes = {s["clip"]: (a, s["marks"]) for f in held["families"].values() for a, s in f.get("strikes", {}).items() if a in ("kick", "cast")}
     for clip in sorted(ours):
         times = np.arange(round(arms.length(clip) * 60) + 1) / 60
@@ -280,6 +323,8 @@ def main():
     arms = glb.Clips(lab.LAB / "arms/male-leather.glb")
     if not any(kind == "missing" for kind, _, _ in faults):
         eyes(held, faults)
+        fitted(held, faults)
+    if not any(kind in ("missing", "fit") for kind, _, _ in faults):
         grips(held, arms, faults)
         at_guards(held, arms, faults)
         handovers(held, arms, named, faults)

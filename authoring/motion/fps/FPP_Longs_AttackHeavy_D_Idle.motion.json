@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_longs_attackheavy_d_idle",
  "name": "FPP_Longs_AttackHeavy_D_Idle",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "122",
  "description": "The great blow, held: only the arms show, loaded and breathing",
  "fps": 60,

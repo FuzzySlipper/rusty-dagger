@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_sns_attack_lu",
  "name": "FPP_sns_Attack_LU",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "120",
  "description": "Backhand cut from the left shoulder to the right",
  "fps": 60,

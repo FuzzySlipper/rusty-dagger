@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_sns_attack_rd",
  "name": "FPP_sns_Attack_RD",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "120",
  "description": "Cut from the right shoulder, down across to the left hip",
  "fps": 60,

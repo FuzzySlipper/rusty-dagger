@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_dag_powerhold",
  "name": "FPP_Dag_PowerHold",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "113",
  "description": "The great stab, held: poised and breathing",
  "fps": 60,

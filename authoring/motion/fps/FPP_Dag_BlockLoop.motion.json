@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_dag_blockloop",
  "name": "FPP_Dag_BlockLoop",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "113",
  "description": "Dagger set across, fist out and the blade barring the way: held, breathing",
  "fps": 60,

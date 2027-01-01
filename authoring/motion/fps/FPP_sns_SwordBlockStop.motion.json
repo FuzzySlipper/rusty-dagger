@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_sns_swordblockstop",
  "name": "FPP_sns_SwordBlockStop",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "120",
  "description": "One-handed parry, the blade set across the body: let down",
  "fps": 60,

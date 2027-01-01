@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_dag_idle",
  "name": "FPP_Dag_Idle",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "113",
  "description": "Dagger guard: point up and in, close by the ribs, breathing",
  "fps": 60,

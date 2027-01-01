@@ -3,6 +3,7 @@
  "rig": "parahuman-mpfb-123-v1",
  "id": "fpp_dag_powerraise",
  "name": "FPP_Dag_PowerRaise",
+ "solvedOn": "mpfb-57-fps",
  "heldItem": "113",
  "description": "The great stab: raised beside the brow, the free hand out ahead",
  "fps": 60,

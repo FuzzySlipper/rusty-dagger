@@ -190,8 +190,9 @@ def tube(bm, points, radii, sides, each=None):
 
 def arm_bones(rig, side):
     """The arm's bones from shoulder to hand, each with the stretch of the arm it carries."""
-    shoulder, elbow, twist, wrist = (head(rig, f"{n}_{side}") for n in ("upperarm", "lowerarm", "lowerarm_twist_01", "hand"))
-    return [(f"upperarm_{side}", shoulder, elbow), (f"lowerarm_{side}", elbow, twist), (f"lowerarm_twist_01_{side}", twist, wrist),
+    # The rig numbers its twist joints from the wrist.
+    shoulder, elbow, near, far, wrist = (head(rig, f"{n}_{side}") for n in ("upperarm", "lowerarm", "lowerarm_twist_02", "lowerarm_twist_01", "hand"))
+    return [(f"upperarm_{side}", shoulder, elbow), (f"lowerarm_{side}", elbow, near), (f"lowerarm_twist_02_{side}", near, far), (f"lowerarm_twist_01_{side}", far, wrist),
             (f"hand_{side}", wrist, head(rig, f"middle_01_{side}"))]
 
 
@@ -283,9 +284,8 @@ def claws(name, skeleton, path):
     curved nail on each digit and a shag of fur shards. Writes the mesh to `path` in the skeleton's space, with its paint.
     """
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    eye = np.array(skeleton["eye"])
     # Blender's space, in cm about the eye: +X left, -Y ahead, +Z up.
-    rig = {joint: Vector((x, -z, y)) * 100 for joint, (x, y, z) in ((joint, np.array(at) - eye) for joint, at in skeleton["joints"].items())}
+    rig = {joint: Vector((x, -z, y)) * 100 for joint, (x, y, z) in skeleton["joints"].items()}
 
     mesh = bpy.data.meshes.new(name)
     obj = bpy.data.objects.new(name, mesh)
@@ -293,7 +293,7 @@ def claws(name, skeleton, path):
     bm = bmesh.new()
     for side in "lr":
         bones = arm_bones(rig, side)
-        shoulder, elbow, wrist = bones[0][1], bones[0][2], bones[3][1]
+        shoulder, elbow, wrist = bones[0][1], bones[0][2], bones[-1][1]
         tube(bm, [shoulder.lerp(elbow, .35), shoulder.lerp(elbow, .7), elbow, elbow.lerp(wrist, .3), elbow.lerp(wrist, .6), elbow.lerp(wrist, .88), wrist],
              [7, 6.6, 5.8, 6.2, 5.2, 4.2, 3.9], 10)
         for finger in FINGERS[:4]:
@@ -341,7 +341,7 @@ def claws(name, skeleton, path):
         side = "l" if face.calc_center_median().x > 0 else "r"
         bones = arm_bones(rig, side)
         centre = face.calc_center_median()
-        down = (bones[3][1] - bones[1][1]).normalized() if (centre - bones[1][1]).dot(bones[3][1] - bones[1][1]) > 0 else (bones[0][2] - bones[0][1]).normalized()
+        down = (bones[-1][1] - bones[1][1]).normalized() if (centre - bones[1][1]).dot(bones[-1][1] - bones[1][1]) > 0 else (bones[0][2] - bones[0][1]).normalized()
         out = face.normal
         lie = (down * .95 + out * .3).normalized()
         across = out.cross(down).normalized()
@@ -413,7 +413,7 @@ def claws(name, skeleton, path):
             weights[vert.index, group.group] = group.weight
     vertices = [mesh.loops[i].vertex_index for i in corners]
     np.savez_compressed(path, joints=joints, image=image[::-1],
-                        at=np.array([mesh.vertices[v].co for v in vertices]) @ to_gltf.T / 100 + eye,
+                        at=np.array([mesh.vertices[v].co for v in vertices]) @ to_gltf.T / 100,
                         normal=np.array([mesh.corner_normals[i].vector for i in corners]) @ to_gltf.T,
                         uv=np.array([mesh.uv_layers.active.data[i].uv for i in corners]) * (1, -1) + (0, 1), weights=weights[vertices])
 

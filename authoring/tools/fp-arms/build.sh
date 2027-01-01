@@ -2,8 +2,9 @@
 # Builds the held viewmodel's container, local/data/first-person.rpak (authoring/tools/fp-arms/README.md): parahuman arms
 # (arms.py, authoring/specs/fp-arms/arms.json) playing every clip the held definition names
 # (content/worldrpg/packs/daggerfall.art-replacements/first-person/daggerfall.held.json). build.py bakes the clips from the old game's art
-# in local/inputs/fp-melee (copy-sources.sh) and `studio motion retarget --first-person` carries them onto the parahuman
-# skeleton; clips authored in the lab (lab.py) take the place of the bought ones they are named after. Prints what the
+# in local/inputs/fp-melee (copy-sources.sh) and `studio motion retarget --first-person` carries them onto the first-person
+# rig (fp-view-68); clips authored in the lab (lab.py) take the place of the bought ones they are named after; and every weapon
+# gets its own of the clips it plays, with the hands closed on its handle (grips.py). Prints what the
 # definition is fitted with (local/build/fp-arms/measure.json). Needs Blender 5, the rusty CLI, and asset-studio and
 # rusty-parahuman beside this checkout (or ASSET_STUDIO, RUSTY_PARAHUMAN). The container holds Asset Store clips: never commit it.
 #
@@ -23,19 +24,28 @@ studio=${ASSET_STUDIO:-$root/../asset-studio}/bin/studio
 [[ -x $studio ]] || { echo "$studio is missing: build asset-studio (go build -o bin/studio ./cmd/studio), or set ASSET_STUDIO" >&2; exit 1; }
 # Blender's own threads fight over a bake this small.
 blend() { blender -t 4 -b --factory-startup --python-exit-code 1 --python $tools/build.py -- "$@" > "$work/$1.log" 2>&1 || { tail -30 "$work/$1.log" >&2; return 1; }; }
-rm -rf "$stage"
+rm -rf "$stage" "$work/body"
 mkdir -p "$stage/first-person" "$work/claws"
 
-python3 $tools/arms.py skeleton $work/skeleton.glb
+mkdir -p $work/old-body
+python3 $tools/arms.py skeleton $work/skeleton.glb & now=$!
+python3 $tools/arms.py old-skeleton $work/old-body/skeleton.glb & before=$!
+wait $now; wait $before
 blend claws $work/skeleton.json $work/claws & claws=$!
 blend clips $sources $art/daggerfall.held.json $work & clips=$!
 wait $claws; wait $clips
-eye=$(python3 -c "import json; print(','.join(map(str, json.load(open('$work/skeleton.json'))['eye'])))")
-"$studio" motion retarget $work/clips.glb --all-clips --first-person --rig mpfb-57-fps --reference-rig $work/skeleton.glb \
-  --target-eye "$eye" --fps 60 --out $work/arms-clips.glb --json > $work/convert.json
+"$studio" motion retarget $work/clips.glb --all-clips --first-person --rig fp-view-68 --reference-rig $work/skeleton.glb \
+  --fps 60 --out $work/arms-clips.glb --json > $work/convert.json & now=$!
+# The same on the body some of the lab's clips were solved on (lab.py, OLD_BODY).
+eye=$(python3 -c "import json; print(','.join(map(str, json.load(open('authoring/motion/fps-context.json'))['camera']['eyeAnchorM'])))")
+"$studio" motion retarget $work/clips.glb --all-clips --first-person --rig mpfb-57-fps --reference-rig $work/old-body/skeleton.glb \
+  --target-eye "$eye" --fps 60 --out $work/old-body/clips.glb --json > $work/old-body/convert.json & before=$!
+wait $now; wait $before
 python3 $tools/lab.py merge $work/arms-clips.glb
 # After the merge: the shoulder is measured on the rig's clip, which may be one of the lab's.
-python3 $tools/arms.py fit $work/measure.json $work/convert.json $work/arms-clips.glb $work/skeleton.glb
+python3 $tools/arms.py fit $work/measure.json $work/convert.json $work/arms-clips.glb
+python3 $tools/arms.py body $work/skeleton.glb $work/body
+python3 $tools/grips.py fit $work/arms-clips.glb $work/body/arms-*.glb "$stage/first-person/grips.json"
 python3 $tools/arms.py build $work/skeleton.glb $work/arms-clips.glb "$stage/first-person" & sets=$!
 python3 $tools/arms.py claws $work/skeleton.glb $work/arms-clips.glb "$stage/first-person" $work/claws & beasts=$!
 wait $sets; wait $beasts
