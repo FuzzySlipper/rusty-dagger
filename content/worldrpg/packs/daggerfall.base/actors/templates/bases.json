@@ -28,7 +28,7 @@
       "minMetalToHit": null,
       "lootTableKey": null,
       "careerRef": null,
-      "tactic": "legacy",
+      "tactic": "intelligent",
       "tendencies": null,
       "scaling": "fixed",
       "gearPolicy": "fixed-loadout",
@@ -74,6 +74,7 @@
     {
       "id": "beast",
       "extends": "creature-base",
+      "tactic": "beast",
       "enemyGroup": "animals",
       "traits": [
         "animals"

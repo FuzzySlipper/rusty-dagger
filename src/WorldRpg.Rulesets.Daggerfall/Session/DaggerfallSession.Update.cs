@@ -1750,6 +1750,7 @@ internal sealed partial class DaggerfallSession
         {
             fallen.ApplyPose(new ActorPose(_grounding.RestingPosition(fallen.Position), fallen.HeadingYawRadians)); // Actors
             fallen.Activity.Die(died.OriginatingGeneration, died.OriginatingSequence);           // Actors
+            _enemyBehavior.ObserveAllyFell(died.ActorId, fallen.Position);                        // Actors: nearby comrades witness the loss in Worlds Courage
             _persistence.RecordActorDeath(fallen, _activeProfileKey, point => WorldPoint.From(_exterior.LocalToProfile(point.ToVector()))); // Session: ActorLedger Dead
             OfficeLedger.ReactToDeath(died.ActorId, checked((int)_time.Calendar.DayNumber), _site.ActiveSite, _time.Calendar.MinuteNumber); // Society: OfficeLedger vacancy window & OfficeChanged
             CourierDispatches.ReactToCourierDeath(died.ActorId, _time.Calendar.MinuteNumber, checked((int)_time.Calendar.DayNumber)); // Society: slain board-game courier

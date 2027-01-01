@@ -38,8 +38,7 @@ internal sealed record DaggerfallEnemySpellEvidence(
     ulong SimulationStep);
 
 /// <summary>
-/// The classic enemy spell choice, which the legacy tactic makes from authored mobile and class lists, and the release
-/// of a chosen spell, which the behaviour module admits: readiness, cost, release, collision and effect lifecycle are
+/// Enemy spell options and release for the scored tactic: readiness, cost, release, collision and effect lifecycle are
 /// <see cref="DaggerfallCasting"/>'s through the executor callback. Its target is whichever the enemy pursues.
 /// </summary>
 internal sealed class DaggerfallEnemyMagicModule
@@ -47,15 +46,12 @@ internal sealed class DaggerfallEnemyMagicModule
     internal const double MinimumRangedDistance = 6d;
     internal const double MaximumRangedDistance = 51.2d;
     internal const double MeleeDistance = 2.25d;
-    internal const double RangedFacingCosine = .9238795325112867d; // cos(22.5 degrees)
-    private const string SelectionScope = "daggerfall.enemy-spell-selection.v1";
     /// <summary>The policy name a traced enemy's spell gates carry.</summary>
     internal const string Policy = "spell";
 
     private readonly DaggerfallEnemySpells _spells;
     private readonly DaggerfallMagicCatalogSet _catalog;
     private readonly DaggerfallCasting _casting;
-    private readonly IRandomService _random;
     private readonly Func<long, DaggerfallActorDefinition?> _definition;
     private readonly Func<long, WorldPoint, PursuitTarget, bool> _laneClear;
     private readonly Func<DaggerfallEnemySpellAttempt, DaggerfallCastResult> _execute;
@@ -66,7 +62,6 @@ internal sealed class DaggerfallEnemyMagicModule
         DaggerfallEnemySpells spells,
         DaggerfallMagicCatalogSet catalog,
         DaggerfallCasting casting,
-        IRandomService random,
         Func<long, DaggerfallActorDefinition?> definition,
         Func<int, DaggerfallMobileDefinition?> mobileCatalog,
         Func<long, WorldPoint, PursuitTarget, bool> laneClear,
@@ -76,7 +71,6 @@ internal sealed class DaggerfallEnemyMagicModule
         _spells = spells ?? throw new ArgumentNullException(nameof(spells));
         _catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
         _casting = casting ?? throw new ArgumentNullException(nameof(casting));
-        _random = random ?? throw new ArgumentNullException(nameof(random));
         _definition = definition ?? throw new ArgumentNullException(nameof(definition));
         _mobileCatalog = mobileCatalog ?? throw new ArgumentNullException(nameof(mobileCatalog));
         _laneClear = laneClear ?? throw new ArgumentNullException(nameof(laneClear));
@@ -91,88 +85,8 @@ internal sealed class DaggerfallEnemyMagicModule
         _last.Clear();
     }
 
-    /// <summary>Whether a missile from the actor where it stands now would reach its target, the lane the classic choice keeps clear.</summary>
+    /// <summary>Whether a missile from the actor where it stands now would reach its target.</summary>
     internal bool LaneClear(ActorState actor, PursuitTarget target) => _laneClear(actor.DurableId, actor.Position, target);
-
-    /// <summary>
-    /// The classic choice of one spell at the pursued target from the perception receipt already admitted by the
-    /// behaviour owner: a keyed pick from the ranged list inside the ranged band and a one-in-forty roll, its lane
-    /// clear, else a touch or self spell at melee distance; null when none. It issues no visibility query and keeps no
-    /// timer: the common pending cast set and active effects are the only duplicate and cancellation authorities.
-    /// <paramref name="senses"/> is the senses' judgement of this target where they judge it (the player's stealth
-    /// and illusions); elsewhere the Engine's sight alone decides.
-    /// </summary>
-    internal DaggerfallEnemySpellAttempt? Choose(ActorState actor, PursuitTarget target, PerceptionReadoutResult? visibility,
-        DaggerfallEnemyPerceptionDecision? senses, Lazy<bool> laneClear, ulong generation, ulong simulationStep, List<DaggerfallDecisionGate>? gates = null)
-    {
-        if (actor.IsDefeated || visibility is not { } receipt || senses is not (null or { InSight: true, PursuitVisible: true }))
-            return Refuse("eligible", actor.IsDefeated ? "defeated" : visibility is null ? "no-visibility"
-                : target.DurableId == DaggerfallActorIdentity.PlayerEntityId ? "player-not-in-sight" : "target-not-in-sight");
-        if (_casting.HasPending(actor.DurableId)) return Refuse("eligible", "casting");
-        DaggerfallActorDefinition? definition = _definition(actor.DurableId);
-        if (definition is null || !_spells.IsCaster(definition)) return Refuse("eligible", "not-a-caster");
-
-        PerceptionPair? observed = receipt.Pairs.ToArray()
-            .Where(pair => pair.Observer == checked((ulong)actor.DurableId)
-                && pair.Target == checked((ulong)target.DurableId))
-            .OrderBy(pair => pair.Distance)
-            .Select(pair => (PerceptionPair?)pair)
-            .FirstOrDefault();
-        if (observed is not { } pair || pair.Kind != PerceptionPairKind.Visible
-            || !double.IsFinite(pair.Distance) || pair.Distance < 0d) return Refuse("eligible", "not-visible");
-
-        List<string> ranged = RangedSpellKeys(definition);
-        bool inRangedBand = pair.Distance > MinimumRangedDistance && pair.Distance < MaximumRangedDistance
-            && pair.FacingCosine >= RangedFacingCosine && ranged.Count > 0 && !HasBow(definition);
-        gates?.Add(new(Policy, "ranged-band", inRangedBand ? DaggerfallGateOutcome.Passed : DaggerfallGateOutcome.Refused,
-            ranged.Count == 0 ? "no-ranged-spell" : HasBow(definition) ? "has-bow" : pair.FacingCosine < RangedFacingCosine ? "not-facing"
-                : pair.Distance <= MinimumRangedDistance ? "too-close" : pair.Distance >= MaximumRangedDistance ? "too-far" : "in-band",
-            new DaggerfallGateValue("distance", pair.Distance), new DaggerfallGateValue("minimum", MinimumRangedDistance),
-            new DaggerfallGateValue("maximum", MaximumRangedDistance), new DaggerfallGateValue("facingCosine", pair.FacingCosine)));
-        if (inRangedBand)
-        {
-            string selected = Select(ranged, actor.DurableId, generation, simulationStep, "ranged");
-            gates?.Add(new(Policy, "ranged-pick", DaggerfallGateOutcome.Chose, selected, new DaggerfallGateValue("choices", ranged.Count)));
-            if (_casting.EffectsAlreadyOnTarget(selected, target.DurableId))
-                gates?.Add(new(Policy, "ranged-roll", DaggerfallGateOutcome.Refused, "already-on-target"));
-            else
-            {
-                int roll = Draw(actor.DurableId, generation, simulationStep, "ranged-gate", 1, 40);
-                gates?.Add(new(Policy, "ranged-roll", roll == 1 ? DaggerfallGateOutcome.Passed : DaggerfallGateOutcome.Refused,
-                    roll == 1 ? "cast" : "wait", new DaggerfallGateValue("roll", roll), new DaggerfallGateValue("passOn", 1), new DaggerfallGateValue("maximum", 40)));
-                if (roll == 1)
-                {
-                    if (!TryBuildAttempt(actor, selected, target, out DaggerfallEnemySpellAttempt attempt))
-                        gates?.Add(new(Policy, "path", DaggerfallGateOutcome.Refused, "no-aim"));
-                    else if (!laneClear.Value)
-                        gates?.Add(new(Policy, "path", DaggerfallGateOutcome.Refused, "path-blocked"));
-                    else return attempt;
-                }
-            }
-        }
-
-        // TargetRateOfApproach is a donor EnhancedCombatAI input. The classic spell choice has no
-        // corresponding enhanced mode, so touch eligibility remains the authored melee distance even
-        // when the target is closing during this update.
-        if (pair.Distance > MeleeDistance) return Refuse("touch-band", "out-of-touch",
-            new DaggerfallGateValue("distance", pair.Distance), new DaggerfallGateValue("maximum", MeleeDistance));
-        List<string> touch = SpellKeys(definition)
-            .Where(key => TargetOf(key) is DaggerfallSpellTarget.ByTouch or DaggerfallSpellTarget.CasterOnly)
-            .ToList();
-        if (touch.Count == 0) return Refuse("touch-band", "no-touch-spell");
-        string touchSpell = Select(touch, actor.DurableId, generation, simulationStep, "touch");
-        gates?.Add(new(Policy, "touch-pick", DaggerfallGateOutcome.Chose, touchSpell, new DaggerfallGateValue("choices", touch.Count)));
-        if (_casting.EffectsAlreadyOnTarget(touchSpell,
-                TargetOf(touchSpell) == DaggerfallSpellTarget.CasterOnly ? actor.DurableId : target.DurableId)) return Refuse("touch-pick", "already-on-target");
-        if (!TryBuildAttempt(actor, touchSpell, target, out DaggerfallEnemySpellAttempt touchAttempt)) return Refuse("path", "no-aim");
-        return touchAttempt;
-
-        DaggerfallEnemySpellAttempt? Refuse(string gate, string reason, params DaggerfallGateValue[] values)
-        {
-            gates?.Add(new(Policy, gate, DaggerfallGateOutcome.Refused, reason, values));
-            return null;
-        }
-    }
 
     /// <summary>
     /// Releases a chosen spell; whether it took the step's action. A traced caster's cast gate carries the target it
@@ -275,19 +189,6 @@ internal sealed class DaggerfallEnemyMagicModule
         target = DaggerfallMagicCostPolicy.TargetForRangeType(spell.RangeType);
         return true;
     }
-
-    private string Select(IReadOnlyList<string> keys, long actorId, ulong generation, ulong simulationStep, string lane)
-    {
-        int index = Draw(actorId, generation, simulationStep, $"{lane}-selection:{keys.Count}", 0, keys.Count - 1);
-        return keys[index];
-    }
-
-    private int Draw(long actorId, ulong generation, ulong simulationStep, string purpose, int minimum, int maximum) =>
-        checked((int)_random.DrawKeyed(new KeyedRngRequest(
-            DaggerfallRandomKey.Seed,
-            CombatRandomKey.EnemyScope,
-            $"{SelectionScope}:generation:{generation}:step:{simulationStep}:actor:{actorId}:spell:{purpose}",
-            minimum, maximum)).Value);
 
     private static bool TryNormalize(Vector3 value, out Vector3 normalized)
     {

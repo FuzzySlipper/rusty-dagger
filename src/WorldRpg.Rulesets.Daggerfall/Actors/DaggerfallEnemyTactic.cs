@@ -122,8 +122,8 @@ internal sealed class DaggerfallEnemyTactics
         _compiled = compiled ?? throw new ArgumentNullException(nameof(compiled));
         _mobiles = mobiles ?? throw new ArgumentNullException(nameof(mobiles));
         _definition = definition ?? throw new ArgumentNullException(nameof(definition));
-        if (!compiled.ContainsKey(DaggerfallMobileDefinition.LegacyTactic))
-            throw new InvalidOperationException($"The ruleset compiles no '{DaggerfallMobileDefinition.LegacyTactic}' tactic, which every mobile without one fights with.");
+        if (!compiled.ContainsKey(DaggerfallMobileDefinition.DefaultTactic))
+            throw new InvalidOperationException($"The ruleset compiles no '{DaggerfallMobileDefinition.DefaultTactic}' tactic, which every mobile without one fights with.");
         foreach (DaggerfallMobileDefinition mobile in mobiles.Mobiles.Values)
         {
             if (!compiled.TryGetValue(mobile.Tactic, out IDaggerfallEnemyTactic? tactic))
@@ -135,8 +135,8 @@ internal sealed class DaggerfallEnemyTactics
         }
     }
 
-    /// <summary>The tactic that decides for an actor: its mobile's, or the legacy tactic for an actor no mobile describes.</summary>
+    /// <summary>The tactic that decides for an actor: its mobile's, or the default tactic for an actor no mobile describes.</summary>
     internal IDaggerfallEnemyTactic For(long actorId) =>
         _compiled[_definition(actorId)?.MobileId is int mobileId && _mobiles.Mobiles.TryGetValue(mobileId, out DaggerfallMobileDefinition? mobile)
-            ? mobile.Tactic : DaggerfallMobileDefinition.LegacyTactic];
+            ? mobile.Tactic : DaggerfallMobileDefinition.DefaultTactic];
 }

@@ -176,7 +176,7 @@ internal sealed record DaggerfallActorCapabilities(
     int CriticalWeaknessFlags = 0,
     DaggerfallEnemyGroup EnemyGroup = DaggerfallEnemyGroup.None,
     string? LanguageSkill = null,
-    string Tactic = DaggerfallMobileDefinition.LegacyTactic,
+    string Tactic = DaggerfallMobileDefinition.DefaultTactic,
     DaggerfallTacticTendencies? Tendencies = null,
     IReadOnlyList<ActorGender>? AllowedGenders = null,
     string? FixedRace = null,
@@ -634,7 +634,7 @@ internal static partial class DaggerfallBaseContent
         new(["tavern", "guild", "tavern-or-guild", "town"], StringComparer.Ordinal);
 
     private static readonly HashSet<string> CompiledTacticNames =
-        new(["legacy", "intelligent", "beast"], StringComparer.Ordinal);
+        new(["intelligent", "beast"], StringComparer.Ordinal);
 
     private static readonly HashSet<string> ForbiddenTemplateFields =
         new(["gender", "genders", "name", "displayName", "visual", "appearances", "sounds", "mobileId", "classicBinding", "home", "familyId", "team", "schedule"], StringComparer.Ordinal);
@@ -1100,7 +1100,7 @@ internal static partial class DaggerfallBaseContent
         if (lootTableKey is not null && !lootTables.ContainsKey(lootTableKey))
             diagnostics.Add($"Actor template '{id}' refers to unknown loot table '{lootTableKey}'.");
 
-        string tactic = DaggerfallMobileDefinition.LegacyTactic;
+        string tactic = DaggerfallMobileDefinition.DefaultTactic;
         if (el.TryGetProperty("tactic", out JsonElement tacticEl) && tacticEl.ValueKind != JsonValueKind.Null)
         {
             if (tacticEl.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(tacticEl.GetString()))

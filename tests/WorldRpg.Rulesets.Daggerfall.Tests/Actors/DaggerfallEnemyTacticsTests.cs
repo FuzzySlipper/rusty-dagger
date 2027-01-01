@@ -18,13 +18,13 @@ public sealed class DaggerfallEnemyTacticsTests
         public void Admitted(ActorState actor, DaggerfallEnemyActionChoice choice, DaggerfallEnemyAdmission admission) { }
     }
 
-    private static readonly Named Legacy = new(DaggerfallMobileDefinition.LegacyTactic), Beast = new("beast"), Intelligent = new("intelligent", weighsTendencies: true);
+    private static readonly Named Beast = new("beast"), Intelligent = new("intelligent", weighsTendencies: true);
 
     /// <summary>The tactics the shipped mobiles name, so a test can change one record and leave the rest valid.</summary>
-    private static Dictionary<string, IDaggerfallEnemyTactic> Compiled() => new() { ["legacy"] = Legacy, ["beast"] = Beast, ["intelligent"] = Intelligent };
+    private static Dictionary<string, IDaggerfallEnemyTactic> Compiled() => new() { ["beast"] = Beast, ["intelligent"] = Intelligent };
 
     [Fact]
-    public void An_actor_fights_with_its_mobiles_tactic_and_one_no_mobile_describes_with_the_legacy_tactic()
+    public void An_actor_fights_with_its_mobiles_tactic_and_one_no_mobile_describes_with_the_default_tactic()
     {
         DaggerfallMobileCatalogSet mobiles = TestPayload.Definitions.Mobiles;
         DaggerfallMobileDefinition rat = mobiles.Mobiles[0] with { Tactic = "beast" };
@@ -38,9 +38,9 @@ public sealed class DaggerfallEnemyTacticsTests
         DaggerfallEnemyTactics tactics = new(Compiled(), withBeast, actors.GetValueOrDefault);
 
         Assert.Same(Beast, tactics.For(1));
-        Assert.Same(Legacy, tactics.For(2));
-        Assert.Same(Legacy, tactics.For(3));
-        Assert.Same(Legacy, tactics.For(404));
+        Assert.Same(Intelligent, tactics.For(2));
+        Assert.Same(Intelligent, tactics.For(3));
+        Assert.Same(Intelligent, tactics.For(404));
     }
 
     [Fact]
@@ -54,9 +54,9 @@ public sealed class DaggerfallEnemyTacticsTests
 
         InvalidOperationException unknown = Assert.Throws<InvalidOperationException>(() => new DaggerfallEnemyTactics(Compiled(), withWolfpack, _ => null));
         Assert.Contains("Mobile 0 ('Rat') names tactic 'wolfpack'", unknown.Message, StringComparison.Ordinal);
-        Dictionary<string, IDaggerfallEnemyTactic> noLegacy = Compiled();
-        noLegacy.Remove("legacy");
-        Assert.Throws<InvalidOperationException>(() => new DaggerfallEnemyTactics(noLegacy, mobiles, _ => null));
+        Dictionary<string, IDaggerfallEnemyTactic> noDefault = Compiled();
+        noDefault.Remove(DaggerfallMobileDefinition.DefaultTactic);
+        Assert.Throws<InvalidOperationException>(() => new DaggerfallEnemyTactics(noDefault, mobiles, _ => null));
     }
 
     [Fact]
@@ -69,10 +69,9 @@ public sealed class DaggerfallEnemyTacticsTests
             Mobiles = new Dictionary<int, DaggerfallMobileDefinition>(mobiles.Mobiles) { [0] = mobiles.Mobiles[0] with { Tactic = tactic, Tendencies = bold } },
         };
 
-        // The beast preset's tendencies are fixed, and the legacy tactic weighs none: either would drop them silently.
-        foreach (string tactic in new[] { "beast", "legacy" })
-            Assert.Contains("authors tendencies", Assert.Throws<InvalidOperationException>(() => new DaggerfallEnemyTactics(Compiled(), With(tactic), _ => null)).Message,
-                StringComparison.Ordinal);
+        // The beast preset's tendencies are fixed; authoring tendencies on it would drop them silently.
+        Assert.Contains("authors tendencies", Assert.Throws<InvalidOperationException>(() => new DaggerfallEnemyTactics(Compiled(), With("beast"), _ => null)).Message,
+            StringComparison.Ordinal);
         _ = new DaggerfallEnemyTactics(Compiled(), With("intelligent"), _ => null);
     }
 }

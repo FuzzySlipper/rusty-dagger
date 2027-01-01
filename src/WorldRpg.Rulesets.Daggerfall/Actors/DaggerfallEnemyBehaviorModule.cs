@@ -285,6 +285,22 @@ internal sealed class DaggerfallEnemyBehaviorModule
         _tryResolveCatchUpPose = tryResolveCatchUpPose ?? throw new ArgumentNullException(nameof(tryResolveCatchUpPose));
     }
 
+    /// <summary>Notifies nearby active allies fighting the same target when a comrade falls so Worlds' Courage records the loss.</summary>
+    internal void ObserveAllyFell(long fallenActorId, WorldPoint fallenPosition, float witnessRadius = 12f)
+    {
+        if (!LastEvidence.TryGetValue(fallenActorId, out EnemyBehaviorEvidence? fallenEvidence) || fallenEvidence.Target is not { } target)
+            return;
+        float radiusSquared = witnessRadius * witnessRadius;
+        Vector3 at = fallenPosition.ToVector();
+        foreach ((long otherId, EnemyBehaviorEvidence otherEvidence) in LastEvidence)
+        {
+            if (otherId == fallenActorId || otherEvidence.Target?.DurableId != target.DurableId) continue;
+            if (!_actors.TryGet(otherId, out ActorState other) || other.IsDefeated) continue;
+            if (Vector3.DistanceSquared(other.Position.ToVector(), at) > radiusSquared) continue;
+            Senses(other).Tactic.Courage.Sees(RustyWorlds.Actors.Loss.Fell);
+        }
+    }
+
     /// <summary>Notifies listeners when a live actor transitions to forced-hostile or provoked against the player.</summary>
     internal event Action<long>? ActorMadeHostile;
 

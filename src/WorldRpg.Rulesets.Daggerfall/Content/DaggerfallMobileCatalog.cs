@@ -47,8 +47,8 @@ internal sealed record DaggerfallMobileDefinition(
     internal int ImmunityFlags { get; init; }
     internal int LowToleranceFlags { get; init; }
     internal int CriticalWeaknessFlags { get; init; }
-    /// <summary>The compiled tactic that decides for this mobile in a fight; <see cref="LegacyTactic"/> unless its record names another.</summary>
-    internal string Tactic { get; init; } = LegacyTactic;
+    /// <summary>The compiled tactic that decides for this mobile in a fight; <see cref="DefaultTactic"/> unless its record names another.</summary>
+    internal string Tactic { get; init; } = DefaultTactic;
 
     /// <summary>How this mobile tends to choose under a tactic that weighs tendencies; null takes the tactic's tuned defaults.</summary>
     internal DaggerfallTacticTendencies? Tendencies { get; init; }
@@ -56,8 +56,8 @@ internal sealed record DaggerfallMobileDefinition(
     /// <summary>The spawner spec ID backing this classic mobile binding, when loaded from <c>actors/specs/</c>.</summary>
     internal string? SpawnerId { get; init; }
 
-    /// <summary>The tactic every mobile fights with unless its record names another: the decision enemies made before tactics existed.</summary>
-    internal const string LegacyTactic = "legacy";
+    /// <summary>The tactic every mobile fights with unless its record names another.</summary>
+    internal const string DefaultTactic = "intelligent";
 
     /// <summary>Whether this mobile is one the product places as an actor.</summary>
     internal bool IsPublished => Disposition is "published" or "published-variant";

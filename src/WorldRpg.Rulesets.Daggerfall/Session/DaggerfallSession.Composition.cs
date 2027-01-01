@@ -1095,17 +1095,17 @@ internal sealed partial class DaggerfallSession
             DaggerfallEnemySpellRelease enemySpells = new(Casting, SpellTargets, cast => _touch.Reach(cast), _contact, _spatial,
                 () => _exterior.CharacterEnvironment(State.PlayerControl.Motion),
                 (caster, target) => StrikeAim.PassesThrough(caster, target, harmsCivilians: false));
-            _enemyMagic = new(definitions.EnemySpells, definitions.Magic, Casting, _random,
+            _enemyMagic = new(definitions.EnemySpells, definitions.Magic, Casting,
                 id => authored.GetValueOrDefault(id),
                 id => definitions.Mobiles.Mobiles.GetValueOrDefault(id), enemySpells.LaneClear, enemySpells.Execute, _activities);
-            // Every mobile fights with the tactic its record names; the legacy tactic is the only one compiled yet.
+            // Every mobile fights with the scored tactic its record names (intelligent by default, beast for animals),
+            // backed by Rusty Worlds' Chooser and Courage (DEC-14).
             DaggerfallContactEngagement engagement = new(_tuning.Contact);
             DaggerfallScoredEnemyTactic Scored(DaggerfallScoredPreset preset) => new(preset, _combat.EnemyAttackOptions, _combat.LineOfFireClear, _enemyMagic.SpellOptions, _enemyMagic.Aim,
                 id => authored.GetValueOrDefault(id)?.MobileId is int mobile && definitions.Mobiles.Mobiles.TryGetValue(mobile, out var record) ? record.Tendencies : null,
                 engagement, _tuning.EnemyBehavior.Maneuvers, _tuning.EnemyBehavior.Tactics, _random);
             DaggerfallEnemyTactics tactics = new(new Dictionary<string, IDaggerfallEnemyTactic>(StringComparer.Ordinal)
             {
-                [DaggerfallMobileDefinition.LegacyTactic] = new DaggerfallLegacyEnemyTactic(_enemyMagic, engagement, _tuning.EnemyBehavior.Maneuvers, _random),
                 [DaggerfallScoredEnemyTactic.IntelligentName] = Scored(DaggerfallScoredPreset.Intelligent),
                 [DaggerfallScoredEnemyTactic.BeastName] = Scored(DaggerfallScoredPreset.Beast),
             }, definitions.Mobiles, id => authored.GetValueOrDefault(id));

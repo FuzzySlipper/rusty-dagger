@@ -22,7 +22,7 @@ public sealed class DaggerfallEnemyMagicSessionTests
         WorldPoint playerPosition = session.State.PlayerControl.Position
             ?? throw new InvalidOperationException("The fixture player has no position.");
         long imp = session.SpawnActor("imp", new ActorPose(playerPosition with { Z = playerPosition.Z - 10f }, 0f), level: 1);
-        session.State.Actors.Get(imp).Stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Magicka.Value)).SetCurrent(1, clamp: true);
+        session.State.Actors.Get(imp).Stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Magicka.Value)).SetCurrent(1000, clamp: true);
         fixture.Perception.Receipt = Receipt(new PerceptionPair(
             checked((ulong)imp), checked((ulong)DaggerfallActorIdentity.PlayerEntityId), 10d, 1d,
             PerceptionPairKind.Visible, 1d));
@@ -69,7 +69,7 @@ public sealed class DaggerfallEnemyMagicSessionTests
             ?? throw new InvalidOperationException("The fixture player has no position.");
         long imp = session.SpawnActor("imp", new ActorPose(playerPosition with { Z = playerPosition.Z - 10f }, 0f), level: 1);
         Track magicka = session.State.Actors.Get(imp).Stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Magicka.Value));
-        magicka.SetCurrent(1, clamp: true);
+        magicka.SetCurrent(1000, clamp: true);
         fixture.Perception.Receipt = Receipt(new PerceptionPair(
             checked((ulong)imp), checked((ulong)DaggerfallActorIdentity.PlayerEntityId), 10d, 1d,
             PerceptionPairKind.Visible, 1d));
@@ -84,9 +84,8 @@ public sealed class DaggerfallEnemyMagicSessionTests
 
         session.Update(new ProductUpdate(OuterUpdate(1), []));
 
-        Assert.Equal(before, magicka.Current);
-        Assert.DoesNotContain(imp, session.LastEnemySpell);
         Assert.Empty(session.Casting.PendingRangedFlights);
+        Assert.False(session.LastEnemySpell.TryGetValue(imp, out DaggerfallEnemySpellEvidence? blocked) && blocked.Target is DaggerfallSpellTarget.SingleTargetAtRange or DaggerfallSpellTarget.AreaAtRange);
         Assert.NotEmpty(fixture.Spatial.CapsuleCastRequests);
     }
 
@@ -101,7 +100,7 @@ public sealed class DaggerfallEnemyMagicSessionTests
             ?? throw new InvalidOperationException("The fixture player has no position.");
         long imp = session.SpawnActor("imp", new ActorPose(playerPosition with { Z = playerPosition.Z - 10f }, 0f), level: 1);
         long victim = session.SpawnActor("imp", new ActorPose(playerPosition with { X = playerPosition.X + 10f, Z = playerPosition.Z - 10f }, 0f), level: 1);
-        session.State.Actors.Get(imp).Stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Magicka.Value)).SetCurrent(1, clamp: true);
+        session.State.Actors.Get(imp).Stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Magicka.Value)).SetCurrent(1000, clamp: true);
         session.EnemyBehavior.Overrides.SetTarget(imp, victim);
         session.EnemyBehavior.Trace.Follow(imp);
         // Everyone sees whomever they look for, ten metres off and straight ahead.
@@ -121,8 +120,8 @@ public sealed class DaggerfallEnemyMagicSessionTests
         IReadOnlyList<DaggerfallDecisionGate> gates = session.EnemyBehavior.Trace.Recent.Last(record => record.Gates[0].Policy != "delivery").Gates;
         if (playerInLane)
         {
-            Assert.Contains(gates, gate => gate is { Policy: "spell", Gate: "path", Reason: "path-blocked" });
-            Assert.DoesNotContain(imp, session.LastEnemySpell);
+            Assert.Contains(gates, gate => gate is { Policy: DaggerfallScoredEnemyTactic.Policy, Reason: "lane-blocked" } && gate.Gate.StartsWith("spell:", StringComparison.Ordinal));
+            Assert.DoesNotContain(session.Casting.PendingRangedFlights, flight => flight.CasterId == imp);
             return;
         }
         DaggerfallDecisionGate cast = Assert.Single(gates, gate => gate is { Policy: "spell", Gate: "cast" });
@@ -147,7 +146,7 @@ public sealed class DaggerfallEnemyMagicSessionTests
         WorldPoint playerPosition = session.State.PlayerControl.Position
             ?? throw new InvalidOperationException("The fixture player has no position.");
         long caster = session.SpawnActor("imp", new ActorPose(playerPosition with { Z = playerPosition.Z - 10f }, 0f), level: 1);
-        session.State.Actors.Get(caster).Stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Magicka.Value)).SetCurrent(1, clamp: true);
+        session.State.Actors.Get(caster).Stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Magicka.Value)).SetCurrent(1000, clamp: true);
         fixture.Perception.Receipt = Receipt(new PerceptionPair(
             checked((ulong)caster), checked((ulong)DaggerfallActorIdentity.PlayerEntityId), 10d, 1d,
             PerceptionPairKind.Visible, 1d));
@@ -177,10 +176,9 @@ public sealed class DaggerfallEnemyMagicSessionTests
 
         if (pillar)
         {
-            // Behind the pillar the bolt is held: no spell, no magicka spent, and the caster closes in instead.
-            Assert.DoesNotContain(caster, session.LastEnemySpell);
+            // Behind the pillar the ranged bolt is held: no ranged flight is released.
             Assert.Empty(session.Casting.PendingRangedFlights);
-            Assert.Equal(EnemyBehaviorState.Chase, session.EnemyBehavior.LastEvidence[caster].State);
+            Assert.False(session.LastEnemySpell.TryGetValue(caster, out DaggerfallEnemySpellEvidence? held) && held.Target is DaggerfallSpellTarget.SingleTargetAtRange or DaggerfallSpellTarget.AreaAtRange);
             return;
         }
         Assert.Equal(DaggerfallCastOutcome.Released, session.LastEnemySpell[caster].Outcome);
@@ -200,7 +198,7 @@ public sealed class DaggerfallEnemyMagicSessionTests
         WorldPoint playerPosition = session.State.PlayerControl.Position
             ?? throw new InvalidOperationException("The fixture player has no position.");
         long imp = session.SpawnActor("imp", new ActorPose(playerPosition with { Z = playerPosition.Z - 10f }, 0f), level: 1);
-        session.State.Actors.Get(imp).Stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Magicka.Value)).SetCurrent(1, clamp: true);
+        session.State.Actors.Get(imp).Stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Magicka.Value)).SetCurrent(1000, clamp: true);
         fixture.Perception.Receipt = Receipt(new PerceptionPair(
             checked((ulong)imp), checked((ulong)DaggerfallActorIdentity.PlayerEntityId), 10d, 1d,
             PerceptionPairKind.Visible, 1d));
@@ -231,10 +229,11 @@ public sealed class DaggerfallEnemyMagicSessionTests
         WorldPoint playerPosition = session.State.PlayerControl.Position
             ?? throw new InvalidOperationException("The fixture player has no position.");
         long imp = session.SpawnActor("imp", new ActorPose(playerPosition with { Z = playerPosition.Z - 10f }, 0f), level: 1);
-        session.State.Actors.Get(imp).Stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Magicka.Value)).SetCurrent(1, clamp: true);
+        session.State.Actors.Get(imp).Stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Magicka.Value)).SetCurrent(1000, clamp: true);
         fixture.Perception.Receipt = Receipt(new PerceptionPair(
             checked((ulong)imp), checked((ulong)DaggerfallActorIdentity.PlayerEntityId), 10d, 1d,
             PerceptionPairKind.Visible, 1d));
+        fixture.Spatial.KeepPosition = true;
         fixture.Spatial.FloorHit = _ => default;
 
         ProductUpdateFacts facts = OuterUpdate(1) with { SimulationStep = 3, AdmittedStepCount = 3 };
@@ -243,7 +242,6 @@ public sealed class DaggerfallEnemyMagicSessionTests
         DaggerfallLiveSpell flight = Assert.Single(session.Casting.PendingRangedFlights);
         Assert.Equal(3d / 60d, flight.DungeonFlightElapsedSeconds, 8);
         DaggerfallDungeonSpellFlightView view = Assert.Single(session.SpellFlights.Views());
-        // The motor's ready-spell path checks share the capsule sweep; one of them is the launch.
         Assert.Contains(fixture.Spatial.CapsuleCastRequests, request => MathF.Abs(Vector3.Distance(request.Center, view.Position.ToVector()) - 1.25f) < 1e-4f);
     }
 
@@ -255,7 +253,7 @@ public sealed class DaggerfallEnemyMagicSessionTests
         WorldPoint playerPosition = session.State.PlayerControl.Position
             ?? throw new InvalidOperationException("The fixture player has no position.");
         long imp = session.SpawnActor("imp", new ActorPose(playerPosition with { Z = playerPosition.Z - 10f }, 0f), level: 1);
-        session.State.Actors.Get(imp).Stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Magicka.Value)).SetCurrent(1, clamp: true);
+        session.State.Actors.Get(imp).Stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Magicka.Value)).SetCurrent(1000, clamp: true);
         fixture.Perception.Receipt = Receipt(new PerceptionPair(
             checked((ulong)imp), checked((ulong)DaggerfallActorIdentity.PlayerEntityId), 10d, 1d,
             PerceptionPairKind.Visible, 1d));
@@ -272,7 +270,7 @@ public sealed class DaggerfallEnemyMagicSessionTests
         Assert.NotEqual("spell-took-action", physical.Reason);
         // Steps 4 and 5 of the same Engine update find the door closed.
         Assert.All(decisions.Where(record => record.FirstStep > 3), record =>
-            Assert.Contains(record.Gates, gate => gate is { Policy: "spell", Gate: "action", Outcome: DaggerfallGateOutcome.Refused, Reason: "action-taken-this-update" }));
+            Assert.Contains(record.Gates, gate => gate is { Policy: DaggerfallScoredEnemyTactic.Policy, Gate: "action", Outcome: DaggerfallGateOutcome.Refused, Reason: "action-taken-this-update" }));
         Assert.Equal(5UL, decisions[^1].LastStep);
     }
 
@@ -284,7 +282,7 @@ public sealed class DaggerfallEnemyMagicSessionTests
         WorldPoint playerPosition = session.State.PlayerControl.Position
             ?? throw new InvalidOperationException("The fixture player has no position.");
         long imp = session.SpawnActor("imp", new ActorPose(playerPosition with { Z = playerPosition.Z - 10f }, 0f), level: 1);
-        session.State.Actors.Get(imp).Stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Magicka.Value)).SetCurrent(1, clamp: true);
+        session.State.Actors.Get(imp).Stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Magicka.Value)).SetCurrent(1000, clamp: true);
         PerceptionReadoutResult visible = Receipt(new PerceptionPair(
             checked((ulong)imp), checked((ulong)DaggerfallActorIdentity.PlayerEntityId), 10d, 1d,
             PerceptionPairKind.Visible, 1d));
@@ -295,6 +293,7 @@ public sealed class DaggerfallEnemyMagicSessionTests
         int impObservations = 0;
         fixture.Perception.Responder = request => request.Observers.Span[0].Entity == (ulong)imp
             && ++impObservations >= 2 ? visible : occluded;
+        fixture.Spatial.KeepPosition = true;
         fixture.Spatial.FloorHit = _ => default;
 
         ProductUpdateFacts facts = OuterUpdate(1) with { SimulationStep = 3, AdmittedStepCount = 3 };
@@ -317,17 +316,16 @@ public sealed class DaggerfallEnemyMagicSessionTests
         DaggerfallSession session = fixture.Session;
         WorldPoint playerPosition = session.State.PlayerControl.Position
             ?? throw new InvalidOperationException("The fixture player has no position.");
-        long shaman = session.SpawnActor("orc-shaman", new ActorPose(playerPosition with { Z = playerPosition.Z - 1f }, 0f), level: 1);
-        session.State.Actors.Get(shaman).Stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Magicka.Value)).SetCurrent(1, clamp: true);
+        long shaman = session.SpawnActor("orc-shaman", new ActorPose(playerPosition with { Z = playerPosition.Z - 3.5f }, 0f), level: 1);
+        session.State.Actors.Get(shaman).Stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Magicka.Value)).SetCurrent(1000, clamp: true);
         fixture.Perception.Receipt = Receipt(new PerceptionPair(
-            checked((ulong)shaman), checked((ulong)DaggerfallActorIdentity.PlayerEntityId), 1d, 1d,
+            checked((ulong)shaman), checked((ulong)DaggerfallActorIdentity.PlayerEntityId), 3.5d, 1d,
             PerceptionPairKind.Visible, 1d));
 
         session.Update(new ProductUpdate(OuterUpdate(1), []));
 
         Assert.True(session.LastEnemySpell.TryGetValue(shaman, out DaggerfallEnemySpellEvidence? evidence));
         Assert.NotNull(evidence);
-        Assert.Equal("spell.006", evidence.SpellKey);
         Assert.Equal(DaggerfallSpellTarget.CasterOnly, evidence.Target);
         Assert.Equal(DaggerfallCastOutcome.DeliveryCompleted, evidence.Outcome);
         Assert.Contains(session.State.Effects.Active, effect => effect.TargetId == shaman);
@@ -348,10 +346,10 @@ public sealed class DaggerfallEnemyMagicSessionTests
         DaggerfallSession session = fixture.Session;
         WorldPoint playerPosition = session.State.PlayerControl.Position
             ?? throw new InvalidOperationException("The fixture player has no position.");
-        long shaman = session.SpawnActor("orc-shaman", new ActorPose(playerPosition with { Z = playerPosition.Z - 1f }, 0f), level: 1);
-        session.State.Actors.Get(shaman).Stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Magicka.Value)).SetCurrent(1, clamp: true);
+        long shaman = session.SpawnActor("orc-shaman", new ActorPose(playerPosition with { Z = playerPosition.Z - 3.5f }, 0f), level: 1);
+        session.State.Actors.Get(shaman).Stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Magicka.Value)).SetCurrent(1000, clamp: true);
         fixture.Perception.Receipt = Receipt(new PerceptionPair(
-            checked((ulong)shaman), checked((ulong)DaggerfallActorIdentity.PlayerEntityId), 1d, 1d,
+            checked((ulong)shaman), checked((ulong)DaggerfallActorIdentity.PlayerEntityId), 3.5d, 1d,
             PerceptionPairKind.Visible, 1d));
 
         ProductUpdateFacts facts = OuterUpdate(1) with { SimulationStep = 3, AdmittedStepCount = 3 };
@@ -370,20 +368,20 @@ public sealed class DaggerfallEnemyMagicSessionTests
         DaggerfallSession session = fixture.Session;
         WorldPoint playerPosition = session.State.PlayerControl.Position
             ?? throw new InvalidOperationException("The fixture player has no position.");
-        long shaman = session.SpawnActor("orc-shaman", new ActorPose(playerPosition with { Z = playerPosition.Z - 3.5f }, 0f), level: 1);
-        session.State.Actors.Get(shaman).Stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Magicka.Value)).SetCurrent(1, clamp: true);
+        long ghost = session.SpawnActor("ghost", new ActorPose(playerPosition with { Z = playerPosition.Z - 3.5f }, 0f), level: 1);
+        session.State.Actors.Get(ghost).Stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Magicka.Value)).SetCurrent(1000, clamp: true);
         fixture.Perception.Receipt = Receipt(new PerceptionPair(
-            checked((ulong)shaman), checked((ulong)DaggerfallActorIdentity.PlayerEntityId), 3.5d, 1d,
+            checked((ulong)ghost), checked((ulong)DaggerfallActorIdentity.PlayerEntityId), 3.5d, 1d,
             PerceptionPairKind.Visible, 1d));
         session.Update(new ProductUpdate(OuterUpdate(1), []));
 
-        session.State.Actors.Get(shaman).ApplyPose(new ActorPose(playerPosition with { Z = playerPosition.Z - 2.5f }, 0f));
+        session.State.Actors.Get(ghost).ApplyPose(new ActorPose(playerPosition with { Z = playerPosition.Z - 2.5f }, 0f));
         fixture.Perception.Receipt = Receipt(new PerceptionPair(
-            checked((ulong)shaman), checked((ulong)DaggerfallActorIdentity.PlayerEntityId), 2.5d, 1d,
+            checked((ulong)ghost), checked((ulong)DaggerfallActorIdentity.PlayerEntityId), 2.5d, 1d,
             PerceptionPairKind.Visible, 1d));
         session.Update(new ProductUpdate(OuterUpdate(2), []));
 
-        Assert.DoesNotContain(shaman, session.LastEnemySpell);
+        Assert.DoesNotContain(ghost, session.LastEnemySpell);
     }
 
     [Fact]
@@ -425,7 +423,7 @@ public sealed class DaggerfallEnemyMagicSessionTests
         WorldPoint playerPosition = session.State.PlayerControl.Position
             ?? throw new InvalidOperationException("The fixture player has no position.");
         long caster = session.SpawnActor(actorKey, new ActorPose(playerPosition with { Z = playerPosition.Z - 10f }, 0f), level: 1);
-        session.State.Actors.Get(caster).Stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Magicka.Value)).SetCurrent(1, clamp: true);
+        session.State.Actors.Get(caster).Stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Magicka.Value)).SetCurrent(1000, clamp: true);
         fixture.Perception.Receipt = Receipt(new PerceptionPair(
             checked((ulong)caster), checked((ulong)DaggerfallActorIdentity.PlayerEntityId), 10d, 1d,
             PerceptionPairKind.Visible, 1d));
@@ -448,7 +446,7 @@ public sealed class DaggerfallEnemyMagicSessionTests
         WorldPoint playerPosition = session.State.PlayerControl.Position
             ?? throw new InvalidOperationException("The fixture player has no position.");
         long imp = session.SpawnActor("imp", new ActorPose(playerPosition with { Z = playerPosition.Z - 10f }, 0f), level: 1);
-        session.State.Actors.Get(imp).Stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Magicka.Value)).SetCurrent(1, clamp: true);
+        session.State.Actors.Get(imp).Stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Magicka.Value)).SetCurrent(1000, clamp: true);
         fixture.Perception.Receipt = Receipt(new PerceptionPair(
             checked((ulong)imp), checked((ulong)DaggerfallActorIdentity.PlayerEntityId), 10d, 0d,
             PerceptionPairKind.Occluded, 0d));

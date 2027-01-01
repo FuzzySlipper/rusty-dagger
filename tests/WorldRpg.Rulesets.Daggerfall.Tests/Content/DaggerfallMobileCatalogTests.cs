@@ -86,16 +86,18 @@ public sealed class DaggerfallMobileCatalogTests
     }
 
     [Fact]
-    public void ReadsAMobilesTacticDefaultingToLegacyAndRefusesABlankOne()
+    public void ReadsAMobilesTacticDefaultingToIntelligentAndRefusesABlankOne()
     {
-        // The first opt-ins: two class enemies weigh their kit with authored tendencies, and the bear is a beast; every other
-        // mobile fights with the legacy tactic and authors no tendencies.
+        // Under DEC-14, the legacy tactic is retired: every mobile uses intelligent by default (animals inherit beast).
         var read = DaggerfallBaseContent.Read(Payload()).Mobiles.Mobiles;
         Assert.Equal(("intelligent", new DaggerfallTacticTendencies(.6d, .8d)), (read[130].Tactic, read[130].Tendencies));
         Assert.Equal(("intelligent", new DaggerfallTacticTendencies(.4d, .3d)), (read[142].Tactic, read[142].Tendencies));
         Assert.Equal(("beast", (DaggerfallTacticTendencies?)null), (read[4].Tactic, read[4].Tendencies));
-        Assert.All(read.Values.Where(mobile => mobile.DonorId is not (130 or 142 or 4)), mobile =>
-            Assert.Equal((DaggerfallMobileDefinition.LegacyTactic, (DaggerfallTacticTendencies?)null), (mobile.Tactic, mobile.Tendencies)));
+        Assert.All(read.Values.Where(mobile => mobile.DonorId is not (130 or 142)), mobile =>
+        {
+            Assert.Contains(mobile.Tactic, new[] { "intelligent", "beast" });
+            Assert.Null(mobile.Tendencies);
+        });
 
         JsonObject payload = TestPayload.Sections("actorTemplateCreatures");
         JsonObject ratTemplate = payload["actorTemplateCreatures"]!["templates"]!.AsArray().First(t => t!["id"]!.GetValue<string>() == "rat")!.AsObject();
