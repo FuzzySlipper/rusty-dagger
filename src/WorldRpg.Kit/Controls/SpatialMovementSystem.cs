@@ -1,5 +1,9 @@
 using System.Numerics;
 using Rusty.Engine;
+using RustyWorlds.Actors;
+using RustyWorlds.Between;
+using RustyWorlds.Places;
+using RustyWorlds.Walking;
 
 namespace WorldRpg.Kit.Controls;
 
@@ -86,6 +90,7 @@ public readonly record struct CharacterStepControls(
 /// <summary>Owns one Engine spatial session and persistent character continuation.</summary>
 public sealed class SpatialMovementSystem : IDisposable
 {
+    private const string RecoveryPlace = "spatial";
     private readonly ISpatialService _spatial;
     private readonly IContentService _contentService;
     private ContentReference? _content;
@@ -93,6 +98,8 @@ public sealed class SpatialMovementSystem : IDisposable
     private readonly CharacterControllerConfig _baseController;
     private CharacterControllerConfig _controller;
     private readonly SpatialSession _session;
+    private readonly WalkGround _ground;
+    private readonly BodyRecovery _recovery;
     private ulong? _latestGeneration;
     private CharacterContinuationCheckpoint? _latestCheckpoint;
     private CharacterContinuationCheckpoint? _restoredCheckpoint;
@@ -102,7 +109,7 @@ public sealed class SpatialMovementSystem : IDisposable
 
     /// <summary>
     /// Whether the player is held where the Engine cannot step them free, with no clear spot in reach
-    /// (<see cref="CharacterPenetration"/>): set by the first such refused step, which reports it, and cleared when a
+    /// (<see cref="BodyRecovery"/>): set by the first such refused step, which reports it, and cleared when a
     /// step is accepted or the player is relocated.
     /// </summary>
     public bool IsHeldInCollision => _heldInCollision;
@@ -165,6 +172,8 @@ public sealed class SpatialMovementSystem : IDisposable
                 finally { resolved?.Dispose(); }
             }
             _session = session;
+            _ground = new WalkGround(new Barriers(_spatial, _session));
+            _recovery = new BodyRecovery(RecoveryRulesFor(_baseController));
         }
         catch { session.Dispose(); throw; }
     }
@@ -172,7 +181,7 @@ public sealed class SpatialMovementSystem : IDisposable
     /// <summary>
     /// Submits the current control state to the Engine and applies its receipt in the admitted update order. Null, with
     /// no receipt applied, when the Engine refuses a body its recovery cannot free: the player is then stood clear or
-    /// held (<see cref="CharacterPenetration"/>).
+    /// held through Rusty Worlds <see cref="BodyRecovery"/>.
     /// </summary>
     public CharacterStepReceipt? Step(PlayerControlState player, ProductUpdateState update, CharacterStepEnvironment? environment = null, CharacterStepControls? controls = null)
     {
@@ -246,12 +255,17 @@ public sealed class SpatialMovementSystem : IDisposable
         {
             receipt = _spatial.ProposeCharacterStep(request);
         }
-        catch (EngineCallException failure) when (CharacterPenetration.IsUnresolved(failure))
+        catch (EngineCallException failure) when (BodyRecovery.IsUnresolvedPenetration(failure))
         {
-            StandClear(player, position, motion.Stance, config, stepEnvironment, failure);
+            StandClear(player, position, motion, config, stepEnvironment, failure, update.DeltaSeconds);
             return null;
         }
         _heldInCollision = false;
+        _recovery.NoteHealthy(
+            new Spot(RecoveryPlace, receipt.Transform.Translation - Vector3.UnitY * CentreToFeet(config, receipt.Motion.Stance), receipt.Transform.Rotation),
+            BodyOf(config, receipt.Motion.Stance),
+            receipt.Motion.Stance,
+            receipt.Motion.Grounded);
         _latestGeneration = receipt.Generation;
         // Population may admit direct Engine character steps after the player. Capture the
         // player's full native continuation at this boundary so a later save never asks the
@@ -779,26 +793,74 @@ public sealed class SpatialMovementSystem : IDisposable
         _latestCheckpoint = null;
         _restoredCheckpoint = null;
         _heldInCollision = false;
+        _recovery.Invalidate(
+            new Spot(RecoveryPlace, position.ToVector() - Vector3.UnitY * CentreToFeet(_controller, kept)),
+            BodyOf(_controller, kept),
+            kept);
     }
 
     /// <summary>
-    /// The Engine refused the player's step for a body its recovery cannot free. The player is stood at the nearest clear
-    /// spot in reach, in the stance they had, and steps on from there next update; with none clear they stay where they
-    /// are, reported once until a step is accepted or the player is moved.
+    /// The Engine refused the player's step for a body its recovery cannot free. Delegates bounded stuck-body recovery
+    /// to Rusty Worlds <see cref="BodyRecovery"/>; with none clear, holds the player where they are and reports once.
     /// </summary>
-    private void StandClear(PlayerControlState player, WorldPoint position, CharacterStance stance,
-        CharacterControllerConfig config, CharacterStepEnvironment environment, EngineCallException failure)
+    private void StandClear(PlayerControlState player, WorldPoint position, CharacterMotion motion,
+        CharacterControllerConfig config, CharacterStepEnvironment environment, EngineCallException failure, float deltaSeconds)
     {
-        if (CharacterPenetration.NearestClearCentre(_spatial, _session, config, stance, position.ToVector(), environment) is { } clear)
+        if (config.Recovery.MaximumDistance > 0f)
         {
-            WorldPoint stood = WorldPoint.From(clear);
-            Relocate(player, stood, stance);
-            Console.Error.WriteLine($"The player is stood clear at {stood}, out of collision at {position}: {failure.Message}");
-            return;
+            float centreToFeet = CentreToFeet(config, motion.Stance);
+            BodySize body = BodyOf(config, motion.Stance);
+            Spot current = new(RecoveryPlace, position.ToVector() - Vector3.UnitY * centreToFeet);
+            RecoveryResult result = _recovery.Recover(
+                _ground,
+                current,
+                motion,
+                body,
+                config.Shape.ContactSkin,
+                static spot => spot.Feet,
+                static feet => new Spot(RecoveryPlace, feet),
+                environment.Obstacles,
+                collidersPending: false,
+                failure: failure,
+                elapsedSeconds: deltaSeconds);
+            if (result.Moved && result.Spot is Spot chosen)
+            {
+                WorldPoint stood = WorldPoint.From(chosen.Feet + Vector3.UnitY * centreToFeet);
+                Relocate(player, stood, motion.Stance);
+                Console.Error.WriteLine($"The player is stood clear at {stood}, out of collision at {position}: {failure.Message}");
+                return;
+            }
         }
         if (_heldInCollision) return;
         _heldInCollision = true;
         Console.Error.WriteLine($"The player stays at {position}, with no clear spot within {config.Recovery.MaximumDistance} m: {failure.Message}");
+    }
+
+    internal static RecoveryRules RecoveryRulesFor(CharacterControllerConfig config)
+    {
+        float reach = MathF.Max(0f, config.Recovery.MaximumDistance);
+        return new RecoveryRules
+        {
+            MaxNearbyDistance = MathF.Max(reach, 1.25f),
+            MaxUpDistance = MathF.Max(reach, 3f),
+            MaxRememberedDistance = MathF.Max(reach, 6f),
+            RequireFloor = false,
+            RetrySeconds = 0f,
+        };
+    }
+
+    internal static BodySize BodyOf(in CharacterControllerConfig config, CharacterStance stance)
+    {
+        CharacterShapeConfig shape = config.Shape;
+        float height = stance == CharacterStance.Crouched ? shape.CrouchedHeight : shape.StandingHeight;
+        return new BodySize(shape.Radius, height);
+    }
+
+    internal static float CentreToFeet(in CharacterControllerConfig config, CharacterStance stance)
+    {
+        CharacterShapeConfig shape = config.Shape;
+        float height = stance == CharacterStance.Crouched ? shape.CrouchedHeight : shape.StandingHeight;
+        return height * .5f + shape.ContactSkin + shape.ClearancePadding;
     }
 
     /// <summary>Captures the Engine-owned continuation only at a completed proposal boundary.</summary>

@@ -99,6 +99,7 @@ internal sealed class DaggerfallSwimmingPolicy : IActorMaker<ConditionState, str
     private readonly Harm _harm;
     private readonly Bodies _bodies;
     private readonly Airway _airway;
+    private readonly InWater _inWater;
     private readonly ActorId _playerId;
     private readonly Actor _playerActor;
     private readonly Stat _breathMax;
@@ -132,6 +133,18 @@ internal sealed class DaggerfallSwimmingPolicy : IActorMaker<ConditionState, str
             Consequence = AirConsequence.Immediate("drowning"),
             MayAdvanceUnseen = (_, under) => under || _swimming ? "You cannot rest under water." : null,
         });
+        _inWater = new InWater(new SwimTuning
+        {
+            WadeDepth = 0f,
+            Speed = _tuning.Speed,
+            Acceleration = _tuning.Acceleration,
+            Drag = _tuning.Drag,
+            GravityScale = _tuning.GravityScale,
+            Buoyancy = _tuning.Buoyancy,
+            DiveBuoyancy = _tuning.Buoyancy,
+            RiseBuoyancy = _tuning.Buoyancy,
+            MaxAboveSurface = float.MaxValue / 4f,
+        });
 
         WorldsActorOrigin origin = WorldsActorOrigin.Seeded(Place, "player");
         _playerId = _ledger.Know(origin);
@@ -145,6 +158,7 @@ internal sealed class DaggerfallSwimmingPolicy : IActorMaker<ConditionState, str
 
     internal bool IsSwimming => _swimming;
     internal bool HeadSubmerged => _headSubmerged;
+    internal InWater Water => _inWater;
 
     internal int CurrentBreath
     {
@@ -211,22 +225,15 @@ internal sealed class DaggerfallSwimmingPolicy : IActorMaker<ConditionState, str
         return null;
     }
 
-    /// <summary>Builds one product movement request; Engine resolves capsule immersion and accepted mode.</summary>
+    /// <summary>Builds one product movement request via Rusty Worlds <see cref="InWater.Prepare"/>; Engine resolves capsule immersion and accepted mode.</summary>
     internal CharacterMovementRequest Movement(CharacterWaterVolume volume, float verticalIntent)
     {
         volume.Validate();
         if (!float.IsFinite(verticalIntent)) throw new ArgumentOutOfRangeException(nameof(verticalIntent));
-        return new(
-            CharacterMovementMode.Swimming,
-            Math.Clamp(verticalIntent, -1f, 1f),
-            _tuning.Speed,
-            _tuning.Acceleration,
-            _tuning.Drag,
-            volume.Minimum,
-            volume.Maximum,
-            _tuning.GravityScale,
-            _tuning.Buoyancy,
-            0f);
+        Vector3 feet = new((volume.Minimum.X + volume.Maximum.X) * .5f, volume.Minimum.Y, (volume.Minimum.Z + volume.Maximum.Z) * .5f);
+        WaterFact water = WaterFact.Still(volume.Maximum.Y, MathF.Min(volume.Minimum.Y, volume.Maximum.Y - 1f));
+        SwimPlan plan = _inWater.Prepare(water, feet, new BodySize(.35f, 1.8f), verticalIntent, 1f / 60f, default);
+        return plan.Movement with { Minimum = volume.Minimum, Maximum = volume.Maximum };
     }
 
     /// <summary>
@@ -248,6 +255,7 @@ internal sealed class DaggerfallSwimmingPolicy : IActorMaker<ConditionState, str
         _swimming = accepted.Movement.Mode == CharacterMovementMode.Swimming;
         _headSubmerged = _swimming && accepted.Movement.HeadSubmerged;
         _waterBreathing = waterBreathing;
+        _inWater.Place(_headSubmerged ? WaterState.Submerged : _swimming ? WaterState.Swimming : WaterState.Dry, _headSubmerged);
         if (_swimming)
         {
             // Every minute occupied by accepted swimming reaches the existing persisted cadence
@@ -310,6 +318,7 @@ internal sealed class DaggerfallSwimmingPolicy : IActorMaker<ConditionState, str
         _headSubmerged = saved.HeadSubmerged;
         _waterBreathing = false;
         _drownedThisStep = false;
+        _inWater.Place(saved.HeadSubmerged ? WaterState.Submerged : saved.Swimming ? WaterState.Swimming : WaterState.Dry, saved.HeadSubmerged);
         _activeWaterTrigger = saved.ActiveWaterTrigger;
         _overlapping.Clear();
         if (saved.ActiveWaterTrigger is ulong active) _overlapping.Add(active);

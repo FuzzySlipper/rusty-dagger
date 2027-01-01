@@ -1,6 +1,10 @@
 using System.Numerics;
 using Rusty.Engine;
 using Rusty.Engine.Entities;
+using RustyWorlds.Actors;
+using RustyWorlds.Between;
+using RustyWorlds.Places;
+using RustyWorlds.Walking;
 using WorldRpg.Kit.Controls;
 
 namespace WorldRpg.Kit.Actors;
@@ -18,12 +22,14 @@ public sealed class ActorMotor(ISpatialService spatial, SpatialSession session, 
     /// <summary>How far a body told to go further shifts and still counts as standing where it was, in metres.</summary>
     private const float HardlyMoved = .00031622776f;
 
+    private const string RecoveryPlace = "actor-motor";
     private readonly ISpatialService _spatial = spatial ?? throw new ArgumentNullException(nameof(spatial));
     private readonly SpatialSession _session = session ?? throw new ArgumentNullException(nameof(session));
     private readonly CharacterControllerConfig _characterControllerConfig = controller;
     private readonly Func<ActorState, CharacterStepEnvironment>? _environmentProvider = environment;
     private readonly Func<ActorState, CharacterShapeConfig?>? _shapes = shapes;
-    // Actors held in collision with no clear spot in reach, each reported once until it steps (CharacterPenetration).
+    private readonly WalkGround _ground = new(new Barriers(spatial, session));
+    // Actors held in collision with no clear spot in reach, each reported once until it steps (BodyRecovery).
     private readonly HashSet<EntityId> _heldInCollision = [];
 
     /// <summary>The capsule an actor walks in.</summary>
@@ -114,7 +120,7 @@ public sealed class ActorMotor(ISpatialService spatial, SpatialSession session, 
                 _session, before.Position.ToVector() + centerOffset, motion, environment.Support,
                 environment.Obstacles, environment.MeshInstances, controller, command));
         }
-        catch (EngineCallException failure) when (CharacterPenetration.IsUnresolved(failure))
+        catch (EngineCallException failure) when (BodyRecovery.IsUnresolvedPenetration(failure))
         {
             StandClear(actor, motion, environment, failure);
             return new ActorStep(NavigationPathOutcome.StartBlocked, goal, actor.Pose.Position.ToVector(), null, Straight: true);
@@ -142,7 +148,7 @@ public sealed class ActorMotor(ISpatialService spatial, SpatialSession session, 
     /// <summary>
     /// One step of an actor thrown at <paramref name="velocity"/>, or falling once it stops. The Engine
     /// character controller owns collision and gravity; a flying actor drifts without falling. Null when
-    /// the actor is wedged and cannot move: it is then stood clear or held (<see cref="CharacterPenetration"/>).
+    /// the actor is wedged and cannot move: it is then stood clear or held (<see cref="BodyRecovery"/>).
     /// </summary>
     public CharacterStepReceipt? Throw(ActorState actor, Vector3 velocity, ActorNavigationMode mode, float stepSeconds)
     {
@@ -166,7 +172,7 @@ public sealed class ActorMotor(ISpatialService spatial, SpatialSession session, 
                 _session, before.Position.ToVector() + centerOffset, motion, environment.Support,
                 environment.Obstacles, environment.MeshInstances, controller, command));
         }
-        catch (EngineCallException failure) when (CharacterPenetration.IsUnresolved(failure))
+        catch (EngineCallException failure) when (BodyRecovery.IsUnresolvedPenetration(failure))
         {
             StandClear(actor, motion, environment, failure);
             return null;
@@ -207,16 +213,31 @@ public sealed class ActorMotor(ISpatialService spatial, SpatialSession session, 
     {
         ActorPose before = actor.Pose;
         CharacterControllerConfig controller = ControllerFor(actor);
-        Vector3 centerOffset = CenterOffset(controller, motion);
-        if (CharacterPenetration.NearestClearCentre(_spatial, _session, controller, motion.Stance,
-                before.Position.ToVector() + centerOffset, environment) is { } clear)
+        if (controller.Recovery.MaximumDistance > 0f)
         {
-            actor.Actor.Store.Set(actor.Actor.Entity, EngineComponentTypes.CharacterMotion,
-                default(CharacterMotion) with { Stance = motion.Stance, PeakY = clear.Y, FallOriginY = clear.Y });
-            actor.ApplyPose(new ActorPose(WorldPoint.From(clear - centerOffset), before.HeadingYawRadians));
-            _heldInCollision.Remove(actor.Actor.Entity);
-            Console.Error.WriteLine($"Actor {actor.DurableId} is stood clear at {actor.Pose.Position}, out of collision at {before.Position}: {failure.Message}");
-            return;
+            BodyRecovery recovery = new(SpatialMovementSystem.RecoveryRulesFor(controller));
+            RecoveryResult result = recovery.Recover(
+                _ground,
+                new Spot(RecoveryPlace, before.Position.ToVector()),
+                motion,
+                SpatialMovementSystem.BodyOf(controller, motion.Stance),
+                controller.Shape.ContactSkin,
+                static spot => spot.Feet,
+                static feet => new Spot(RecoveryPlace, feet),
+                environment.Obstacles,
+                collidersPending: false,
+                failure: failure);
+            if (result.Moved && result.Spot is Spot chosen)
+            {
+                Vector3 centerOffset = CenterOffset(controller, motion);
+                Vector3 clearCentre = chosen.Feet + centerOffset;
+                actor.Actor.Store.Set(actor.Actor.Entity, EngineComponentTypes.CharacterMotion,
+                    default(CharacterMotion) with { Stance = motion.Stance, PeakY = clearCentre.Y, FallOriginY = clearCentre.Y });
+                actor.ApplyPose(new ActorPose(WorldPoint.From(chosen.Feet), before.HeadingYawRadians));
+                _heldInCollision.Remove(actor.Actor.Entity);
+                Console.Error.WriteLine($"Actor {actor.DurableId} is stood clear at {actor.Pose.Position}, out of collision at {before.Position}: {failure.Message}");
+                return;
+            }
         }
         if (_heldInCollision.Add(actor.Actor.Entity))
             Console.Error.WriteLine($"Actor {actor.DurableId} stays at {before.Position}, with no clear spot within "

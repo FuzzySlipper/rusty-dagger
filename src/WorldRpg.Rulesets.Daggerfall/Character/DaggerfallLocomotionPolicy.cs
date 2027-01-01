@@ -3,6 +3,7 @@ using System.Text.Json;
 using Rusty.Engine;
 using Rusty.Engine.Input;
 using Rusty.Engine.Mechanics;
+using RustyWorlds.Moving;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.World;
@@ -18,13 +19,15 @@ internal interface IDaggerfallRide
     double MovementSpeed(double liveSpeed, double classicToEngineRatio);
 }
 
-/// <summary>Ruleset-owned classic walk, run, crouch and fatigue policy over Engine character-controller receipts.</summary>
-internal sealed class DaggerfallLocomotionPolicy
+/// <summary>Ruleset-owned classic walk, run, crouch and fatigue policy over Rusty Worlds <see cref="OnFoot"/> and Engine character-controller receipts.</summary>
+internal sealed class DaggerfallLocomotionPolicy : IMoveRules
 {
+    private const float ReferenceStepSeconds = 1f / 60f;
     private static readonly StatId Speed = StatId.Parse(DaggerfallMechanicsIds.Speed.Value);
     private static readonly StatId Running = StatId.Parse(DaggerfallMechanicsIds.Running.Value);
     private static readonly TrackId Fatigue = TrackId.Parse(DaggerfallMechanicsIds.Fatigue.Value);
     private readonly DaggerfallLocomotionTuning _tuning;
+    private readonly OnFoot _onFoot;
     private bool _jumpInFlight;
     private bool _pendingJump;
     // A crouch press observed since the last step: each press flips it, and the next step turns the body's stance by it.
@@ -38,16 +41,48 @@ internal sealed class DaggerfallLocomotionPolicy
     private double _idleFatigueFactor = 1d;
     private float _athleticsJumpBonus;
 
-    internal DaggerfallLocomotionPolicy(DaggerfallLocomotionTuning tuning) =>
+    // Step-local character speed inputs read by IMoveRules.Speeds during OnFoot.Prepare.
+    private int _stepSpeed;
+    private int _stepRunningSkill;
+    private bool _stepCrouching;
+
+    internal DaggerfallLocomotionPolicy(DaggerfallLocomotionTuning tuning)
+    {
         _tuning = (tuning ?? throw new ArgumentNullException(nameof(tuning))).Validate();
+        _onFoot = new OnFoot(
+            new MoveTuning
+            {
+                WalkSpeed = WalkSpeed(50),
+                SprintSpeed = RunSpeed(50, 0, crouching: false),
+                CrouchedSpeed = CrouchSpeed(50),
+                CrouchedSprintSpeed = RunSpeed(50, 0, crouching: true),
+                StrideLength = 0f,
+                KeepSprintWhenStopped = false,
+                SprintNeedsForward = false,
+            },
+            this);
+    }
+
+    internal OnFoot OnFoot => _onFoot;
 
     /// <summary>Focus and product-mode changes must not leave an unseen physical release driving a later movement step.</summary>
-    internal void Neutralize() { _pendingJump = false; _pendingCrouchToggle = false; ObservedInput = default; }
+    internal void Neutralize()
+    {
+        _pendingJump = false;
+        _pendingCrouchToggle = false;
+        ObservedInput = default;
+        _onFoot.ReleaseInput();
+    }
 
     internal void Observe(in DaggerfallLocomotionInput input)
     {
         // A clear drops what waits for a step; a press after it in the same update still counts.
-        if (input.Cleared) { _pendingJump = false; _pendingCrouchToggle = false; }
+        if (input.Cleared)
+        {
+            _pendingJump = false;
+            _pendingCrouchToggle = false;
+            _onFoot.ReleaseInput();
+        }
         ObservedInput = input;
         _pendingCrouchToggle ^= ObservedInput.CrouchPressed;
         _pendingJump |= ObservedInput.JumpPressed;
@@ -56,14 +91,20 @@ internal sealed class DaggerfallLocomotionPolicy
     internal bool HasPendingJump => _pendingJump;
 
     /// <summary>A crouch press waits for a step to turn the body's stance.</summary>
-    internal bool HasPendingStanceChange => _pendingCrouchToggle;
+    internal bool HasPendingStanceChange => _pendingCrouchToggle || _onFoot.AboutTo;
+
+    MoveSpeeds IMoveRules.Speeds(in MoveContext context)
+    {
+        float groundSpeed = context.Sprinting
+            ? RunSpeed(_stepSpeed, _stepRunningSkill, _stepCrouching)
+            : _stepCrouching ? CrouchSpeed(_stepSpeed) : WalkSpeed(_stepSpeed);
+        return MoveSpeeds.Uniform(groundSpeed);
+    }
 
     /// <summary>
-    /// Builds one Engine command from the observed controls and live player mechanics. Crouch is a toggle, as the
-    /// donor's <c>PlayerHeightChanger</c> has it: a press asks for the stance the body (in <paramref name="stance"/>) is not
-    /// in, and a step with no press asks for the one it is in. So a crouch outlasts the key, a restored or kept stance is
-    /// the toggle's state, and a stand the Engine refused for want of headroom is dropped, not asked again, as the donor
-    /// drops a <c>DoStanding</c> that <c>CanStand</c> refuses. A mount drops the crouch, as the donor's mounting stands the rider.
+    /// Builds one Engine command via Rusty Worlds <see cref="OnFoot.Prepare"/> from observed controls and live player mechanics.
+    /// Crouch is a toggle, as the donor's <c>PlayerHeightChanger</c> has it: a press asks for the stance the body is not in,
+    /// and a stand the Engine refused for want of headroom is dropped (<c>waitIfBlocked: false</c>). A mount drops crouch.
     /// </summary>
     internal DaggerfallLocomotionStep BeginStep(StatsComponent stats, bool canMove,
         IDaggerfallRide? ride = null, bool enhancedJumping = false, bool slowfall = false, CharacterStance stance = CharacterStance.Standing)
@@ -77,13 +118,28 @@ internal sealed class DaggerfallLocomotionPolicy
         // The donor never refuses a run or a jump for fatigue; an empty pool is the exhaustion owner's.
         bool onFoot = ride?.IsOnFoot ?? true;
         bool running = canMove && onFoot && held.RunHeld;
-        bool crouching = onFoot && (stance == CharacterStance.Crouched) != toggled;
-        int speed = stats.GetStat(Speed).ValueInt;
-        int runningSkill = stats.GetStat(Running).ValueInt;
+
+        if (_onFoot.Stance != stance || _onFoot.WantsCrouch != (stance == CharacterStance.Crouched))
+            _onFoot.Place(stance);
+        if (!onFoot)
+            _onFoot.Crouch(false);
+        else if (toggled)
+            _onFoot.ToggleCrouch(waitIfBlocked: false);
+        _onFoot.Sprint(running);
+
+        _stepSpeed = stats.GetStat(Speed).ValueInt;
+        _stepRunningSkill = stats.GetStat(Running).ValueInt;
+        _stepCrouching = onFoot && _onFoot.WantsCrouch;
         int jumpingSkill = stats.GetStat(StatId.Parse(DaggerfallMechanicsIds.Jumping.Value)).ValueInt;
+
+        CharacterMotion motionBefore = default(CharacterMotion) with { Stance = stance };
+        Vector2 wish = running ? new Vector2(0f, held.Forward != 0f ? held.Forward : 1f) : new Vector2(0f, held.Forward);
+        MovePlan plan = _onFoot.Prepare(default, motionBefore, wish, SurfaceGrip.Normal, ReferenceStepSeconds, aside: !onFoot);
+
         float groundSpeed = !onFoot
-            ? (float)ride!.MovementSpeed(speed, _tuning.ClassicToEngineSpeedRatio)
-            : running ? RunSpeed(speed, runningSkill, crouching) : crouching ? CrouchSpeed(speed) : WalkSpeed(speed);
+            ? (float)ride!.MovementSpeed(_stepSpeed, _tuning.ClassicToEngineSpeedRatio)
+            : plan.Config.Ground.ForwardSpeed;
+        bool crouching = onFoot && plan.CrouchRequested;
         CharacterStepControls controls = new(
             JumpPressed: canMove && onFoot && !slowfall && jumpPressed,
             JumpHeld: canMove && onFoot && !slowfall && held.JumpHeld,
@@ -93,10 +149,11 @@ internal sealed class DaggerfallLocomotionPolicy
             StrafeSpeed: groundSpeed,
             JumpSpeed: JumpSpeed(jumpingSkill, crouching, enhancedJumping));
         return new(controls, running, canMove && onFoot && !slowfall && (jumpPressed || held.JumpHeld),
-            held.Forward, held.CrouchHeld, UpHeld: held.JumpHeld, DownHeld: held.CrouchHeld, SprintHeld: held.RunHeld);
+            held.Forward, held.CrouchHeld, UpHeld: held.JumpHeld, DownHeld: held.CrouchHeld, SprintHeld: held.RunHeld,
+            MovePlan: plan, HasMovePlan: true);
     }
 
-    /// <summary>Charges and records only accepted Engine motion, never an input request that Engine kept grounded or blocked.</summary>
+    /// <summary>Charges and records only accepted Engine motion, settled through Rusty Worlds <see cref="OnFoot.Settle"/>.</summary>
     internal DaggerfallLanding? CompleteStep(DaggerfallLocomotionStep step, CharacterMotion before, CharacterStepReceipt? receipt, double gameSeconds, StatsComponent stats, Action<DaggerfallSkillUse> recordSkillUse, bool swimming = false)
     {
         ArgumentNullException.ThrowIfNull(stats);
@@ -104,7 +161,12 @@ internal sealed class DaggerfallLocomotionPolicy
         if (!double.IsFinite(gameSeconds) || gameSeconds <= 0d) throw new ArgumentOutOfRangeException(nameof(gameSeconds));
         if (receipt is not { } accepted) return null;
 
-        bool moved = accepted.Displacement.X != 0f || accepted.Displacement.Z != 0f;
+        MovePlan plan = step.HasMovePlan
+            ? step.MovePlan with { SteppingAside = step.MovePlan.SteppingAside || swimming || step.Climbing }
+            : _onFoot.Prepare(default, before, Vector2.Zero, SurfaceGrip.Normal, ReferenceStepSeconds, aside: swimming || step.Climbing);
+        MoveStep settled = _onFoot.Settle(plan, before, accepted, ReferenceStepSeconds);
+
+        bool moved = settled.Travelled > 0f || accepted.Displacement.X != 0f || accepted.Displacement.Z != 0f;
         if (step.Climbing)
             _climbingGameSeconds += gameSeconds;
         if (step.Running && !step.Climbing && moved)
@@ -125,7 +187,7 @@ internal sealed class DaggerfallLocomotionPolicy
             _jumpInFlight = true;
             recordSkillUse(new DaggerfallSkillUse(DaggerfallMechanicsIds.Jumping.Value, DaggerfallSkillUseReason.Jumping, DaggerfallSkillUseOutcome.Accepted));
         }
-        if (accepted.Motion.Grounded || accepted.Motion.Wedged) _jumpInFlight = false; // Either can be jumped from.
+        if (settled.Grounded || settled.Wedged) _jumpInFlight = false; // Either can be jumped from.
         return !before.Grounded && accepted.Motion.Grounded && before.PeakY > accepted.Transform.Translation.Y
             ? new DaggerfallLanding(before.PeakY - accepted.Transform.Translation.Y)
             : null;
@@ -258,7 +320,7 @@ internal readonly record struct DaggerfallLocomotionInput(float Forward = 0f, bo
 
 internal readonly record struct DaggerfallLocomotionStep(CharacterStepControls Controls, bool Running, bool JumpRequested,
     float ForwardIntent = 0f, bool CrouchHeld = false, bool Climbing = false, bool UpHeld = false, bool DownHeld = false,
-    bool SprintHeld = false, bool Galloping = false);
+    bool SprintHeld = false, bool Galloping = false, MovePlan MovePlan = default, bool HasMovePlan = false);
 
 /// <summary>
 /// One actual airborne-to-supported transition reported by the Engine character controller.
