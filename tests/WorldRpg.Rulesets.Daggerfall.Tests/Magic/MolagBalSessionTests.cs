@@ -209,7 +209,7 @@ public sealed class MolagBalSessionTests
             FinishEquipmentDelay(Session);
             Magicka(Session, Enemy).Maximum.BaseValue = 100;
             var health = Session.State.Actors.Get(Enemy).Stats.GetTrack(TrackId.Parse("health")); health.Maximum.BaseValue = 1000; health.SetCurrent(1000);
-            Session.State.Kit.Rules.RegisterAction(definitions.RequireActor(new DaggerfallActorId("player")).ActionId!, Attack);
+            Session.State.Rules.RegisterAction(definitions.RequireActor(new DaggerfallActorId("player")).ActionId!, Attack);
         }
         private EngineContextFake Engine()
         {

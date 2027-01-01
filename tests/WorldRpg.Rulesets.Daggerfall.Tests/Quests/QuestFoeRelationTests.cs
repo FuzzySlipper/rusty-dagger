@@ -7,6 +7,7 @@ using WorldRpg.Rulesets.Daggerfall.Modules.Behavior;
 using WorldRpg.Rulesets.Daggerfall.World;
 using Xunit;
 using static WorldRpg.Rulesets.Daggerfall.Tests.TestSessions;
+using WorldRpg.Rulesets.Daggerfall.Facts;
 
 namespace WorldRpg.Rulesets.Daggerfall.Tests;
 
@@ -180,7 +181,7 @@ public sealed class QuestFoeRelationTests
         long[] ids = f.Session.State.Quests.Capture().Instances.Single().Resources.Single(r => r.SelectedFoe is not null).Binding.ActorIds;
         Assert.Equal(2, ids.Length);
         Assert.All(ids, id => Assert.True(f.Session.State.Quests.IsFoeRestrained(id)));
-        f.Session.State.Kit.Rules.RegisterAction(f.Session.DefinitionsByActor[1].ActionId!, new OneDamage());
+        f.Session.State.Rules.RegisterAction(f.Session.DefinitionsByActor[1].ActionId!, new OneDamage());
         f.Session.Strike(new(1, ids[0], 1, 10000, .125));
         Assert.False(f.Session.State.Quests.IsFoeRestrained(ids[0]));
         Assert.True(f.Session.State.Quests.IsFoeRestrained(ids[1]));

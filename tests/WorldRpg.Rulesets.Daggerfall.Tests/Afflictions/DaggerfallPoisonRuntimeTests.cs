@@ -12,6 +12,7 @@ using WorldRpg.Kit.Controls;
 using WorldRpg.Rulesets.Daggerfall.Modules.Combat;
 using WorldRpg.Kit.Combat;
 using Xunit;
+using WorldRpg.Rulesets.Daggerfall.Facts;
 
 namespace WorldRpg.Rulesets.Daggerfall.Tests;
 

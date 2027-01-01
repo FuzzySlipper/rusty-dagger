@@ -279,7 +279,7 @@ public sealed class ItemCastTriggerSessionTests
         using var f = new SanguineRoseSessionTests.Fixture(magicItemKey: "magic-item.0046");
         var s = f.Session; Equip(s, f.Item, weapon: true);
         var contribution = new Attack(damage);
-        s.State.Kit.Rules.RegisterAction(TestPayload.Definitions.RequireActor(new DaggerfallActorId("player")).ActionId!, contribution);
+        s.State.Rules.RegisterAction(TestPayload.Definitions.RequireActor(new DaggerfallActorId("player")).ActionId!, contribution);
         long sequence = s.Casting.NextSequence; int condition = f.Condition;
         if (hit) s.Strike(new(1, f.Enemy, 1, 10000, .125));
         else s.ResolveExplicitMelee(new(1, f.Enemy, 1, 10000, .125));
@@ -299,7 +299,7 @@ public sealed class ItemCastTriggerSessionTests
     {
         using var f = new SanguineRoseSessionTests.Fixture(magicItemKey: "magic-item.0046");
         var s = f.Session; Equip(s, f.Item, weapon: true);
-        s.State.Kit.Rules.RegisterAction(TestPayload.Definitions.RequireActor(new DaggerfallActorId("player")).ActionId!, new Attack(5));
+        s.State.Rules.RegisterAction(TestPayload.Definitions.RequireActor(new DaggerfallActorId("player")).ActionId!, new Attack(5));
         var facts = new FactBuffer<IProductFact>();
         long next = s.Casting.NextSequence;
         Assert.True(s.State.Kit.AttackExecution.Start(new(1, f.Enemy, 1, 1000, .125, true), facts));

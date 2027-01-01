@@ -28,6 +28,7 @@ internal sealed class DaggerfallState(
     DaggerfallQuestInstances quests,
     DaggerfallQuestTrainingState questTraining,
     GameplayServices<IProductFact> kit,
+    CombatResolution rules,
     DaggerfallEffects effects,
     DaggerfallRacialOverrides racialOverrides,
     DaggerfallSkillUseReactions skillUses,
@@ -61,6 +62,8 @@ internal sealed class DaggerfallState(
     DaggerfallDialogueWorldState? dialogueWorld = null)
 {
     internal GameplayServices<IProductFact> Kit { get; } = kit;
+    /// <summary>Daggerfall harm and contribution resolution backed by Rusty Worlds <c>HitSteps</c>.</summary>
+    internal CombatResolution Rules { get; } = rules;
     /// <summary>Compiled Daggerfall effect policy powered by Rusty Worlds' <c>Bodies</c>.</summary>
     internal DaggerfallEffects Effects { get; } = effects;
     /// <summary>Classic skill-use attribution and counters over the player's Kit progression state.</summary>

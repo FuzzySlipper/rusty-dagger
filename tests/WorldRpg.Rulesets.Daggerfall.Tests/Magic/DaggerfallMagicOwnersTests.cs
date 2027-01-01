@@ -135,7 +135,7 @@ public sealed class DaggerfallMagicOwnersTests
     {
         DaggerfallEquipmentMoves moves = new(f.Items.Inventory, f.Items.Equipment, f.Items.Definitions, itemInstances: f.Items.Instances);
         return new(f.Items.Inventory, f.Items.Instances, new DaggerfallItemConditionService(f.Items.Definitions, f.Items.Instances, moves),
-            f.Items.Definitions.Magic, f.Items.Stats, f.Actors.Player.Actor, new DaggerfallVitalityConsequences(new WorldRpg.Kit.Combat.CombatResolution()),
+            f.Items.Definitions.Magic, f.Items.Stats, f.Actors.Player.Actor, new DaggerfallVitalityConsequences(new WorldRpg.Rulesets.Daggerfall.Facts.CombatResolution()),
             RandomMinimum.Create(), facts, presentation, _ => "Magic item", restored);
     }
 }

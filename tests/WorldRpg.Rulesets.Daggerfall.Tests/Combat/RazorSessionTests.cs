@@ -11,6 +11,7 @@ using WorldRpg.Rulesets.Daggerfall.Policies;
 using Xunit;
 using static WorldRpg.Rulesets.Daggerfall.Tests.TestSessions;
 using EquipmentSlotId = WorldRpg.Kit.Inventory.EquipmentSlotId;
+using WorldRpg.Rulesets.Daggerfall.Facts;
 
 namespace WorldRpg.Rulesets.Daggerfall.Tests;
 
@@ -46,7 +47,7 @@ public sealed class RazorSessionTests
         using var restored = DaggerfallSession.Restore(Engine().Context, composition, session.CaptureSave());
         Assert.Equal(100, Assert.Single(restored.SpellTargets.MagicProfile(enemy).ActiveResistances).Chance);
         FinishEquipmentDelay(restored);
-        restored.State.Kit.Rules.RegisterAction(definitions.RequireActor(new DaggerfallActorId("player")).ActionId!, new CertainStrike());
+        restored.State.Rules.RegisterAction(definitions.RequireActor(new DaggerfallActorId("player")).ActionId!, new CertainStrike());
         restored.Strike(new(1, enemy, 1, 1, .125));
         Assert.False(restored.State.Actors.Get(enemy).IsDefeated);
         Assert.True(restored.State.ItemInstances.RequireUnique(identity.Value).CurrentCondition > 1300);
@@ -60,7 +61,7 @@ public sealed class RazorSessionTests
         else restored.State.Effects.AdvanceElapsedRounds(20);
         Assert.Empty(restored.SpellTargets.MagicProfile(enemy).ActiveResistances);
         using var unprotected = DaggerfallSession.Restore(Engine().Context, composition, restored.CaptureSave());
-        unprotected.State.Kit.Rules.RegisterAction(definitions.RequireActor(new DaggerfallActorId("player")).ActionId!, new CertainStrike());
+        unprotected.State.Rules.RegisterAction(definitions.RequireActor(new DaggerfallActorId("player")).ActionId!, new CertainStrike());
         unprotected.State.Kit.AttackExecution.ObserveTimeline(1, 1);
         unprotected.Strike(new(1, enemy, 1, 1000, .125));
         Assert.True(unprotected.State.Actors.Get(enemy).IsDefeated);
@@ -101,7 +102,7 @@ public sealed class RazorSessionTests
         }
         using var restored = DaggerfallSession.Restore(Engine().Context, composition, save);
         FinishEquipmentDelay(restored);
-        restored.State.Kit.Rules.RegisterAction(definitions.RequireActor(new DaggerfallActorId("player")).ActionId!, new CertainStrike());
+        restored.State.Rules.RegisterAction(definitions.RequireActor(new DaggerfallActorId("player")).ActionId!, new CertainStrike());
         var before = restored.State.Progression.Experience;
         restored.Strike(new ExplicitMeleeRequest(1, enemy, 1, 1, .125));
         Assert.True(restored.State.Actors.Get(enemy).IsDefeated);

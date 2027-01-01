@@ -1,5 +1,6 @@
 using System.Text.Json;
 using WorldRpg.Kit.Combat;
+using WorldRpg.Rulesets.Daggerfall.Facts;
 
 namespace WorldRpg.Rulesets.Daggerfall.Modules.Combat;
 

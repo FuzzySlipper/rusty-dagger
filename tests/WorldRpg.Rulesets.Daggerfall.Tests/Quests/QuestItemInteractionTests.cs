@@ -10,6 +10,7 @@ using WorldRpg.Kit.Combat;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Rulesets.Daggerfall.Modules.Interaction;
 using static WorldRpg.Rulesets.Daggerfall.Tests.TestSessions;
+using WorldRpg.Rulesets.Daggerfall.Facts;
 
 namespace WorldRpg.Rulesets.Daggerfall.Tests;
 
@@ -250,7 +251,7 @@ public sealed class QuestItemInteractionTests
         using var f = new SanguineRoseSessionTests.Fixture(definitions: definitions);
         Start(f, definitions); Advance(f.Session);
         long foe = Quest(f.Session).Resources.Single(r => r.Symbol == "enemy").Binding.ActorIds.Single();
-        f.Session.State.Kit.Rules.RegisterAction(f.Session.DefinitionsByActor[1].ActionId!, new Kill());
+        f.Session.State.Rules.RegisterAction(f.Session.DefinitionsByActor[1].ActionId!, new Kill());
         f.Session.Strike(new(1, foe, 1, 10000, .125));
         Assert.True(f.Session.Corpses.ContainsKey(foe));
         Advance(f.Session);

@@ -22,7 +22,7 @@ public sealed class StrikeEnchantmentSessionTests
         DaggerfallEnemyGroup group = parameter switch { 0 => DaggerfallEnemyGroup.Undead, 1 => DaggerfallEnemyGroup.Daedra, 2 => DaggerfallEnemyGroup.Humanoid, _ => DaggerfallEnemyGroup.Animals };
         long target = Spawn(f, group);
         var health = Health(s, target); health.Maximum.BaseValue = 100; health.SetCurrent(100); double before = health.Current;
-        s.State.Kit.Rules.RegisterAction(s.DefinitionsByActor[1].ActionId!, new Strike(10));
+        s.State.Rules.RegisterAction(s.DefinitionsByActor[1].ActionId!, new Strike(10));
         s.Strike(new(1, target, 1, 10000, .125));
         Assert.Equal(type == 4 ? 15d : 5d, before - health.Current);
         long other = Spawn(f, group == DaggerfallEnemyGroup.Animals ? DaggerfallEnemyGroup.Undead : DaggerfallEnemyGroup.Animals);
@@ -39,7 +39,7 @@ public sealed class StrikeEnchantmentSessionTests
         s.State.ItemInstances.ReplaceUnique(source.Id,
             s.State.ItemInstances.RequireUnique(source.Id) with { PoisonVariant = 130 });
         var health = Health(s, f.Enemy); double before = health.Current;
-        s.State.Kit.Rules.RegisterAction(s.DefinitionsByActor[1].ActionId!, new Strike(0));
+        s.State.Rules.RegisterAction(s.DefinitionsByActor[1].ActionId!, new Strike(0));
         s.Strike(new(1, f.Enemy, 1, 10000, .125));
         Assert.Equal(5d, before - health.Current); // Only PotentVs: the physical strike contributes zero.
         Assert.Equal(130, s.State.ItemInstances.RequireUnique(source.Id).PoisonVariant);
@@ -61,7 +61,7 @@ public sealed class StrikeEnchantmentSessionTests
         int condition = s.State.ItemInstances.RequireUnique(source.Id).CurrentCondition;
         var health = Health(s, 1); double before = health.Current;
         s.AdvanceElapsedTime(60);
-        s.State.Kit.Rules.RegisterAction(s.DefinitionsByActor[1].ActionId!, new Strike(0));
+        s.State.Rules.RegisterAction(s.DefinitionsByActor[1].ActionId!, new Strike(0));
         s.State.Kit.AttackExecution.Start(new(1, null, 1, 9000, .125, false), new FactBuffer<IProductFact>()); Assert.Equal(before, health.Current);
         s.Strike(new(1, f.Enemy, 1, 10000, .125));
         Assert.Equal(before - 8, health.Current);
@@ -103,7 +103,7 @@ public sealed class StrikeEnchantmentSessionTests
         var source = Add(f, 6, 1); Equip(s, source.Item);
         var player = Health(s, 1); player.SetCurrent(player.Maximum.Value - 2);
         var enemy = Health(s, f.Enemy); enemy.SetCurrent(2);
-        s.State.Kit.Rules.RegisterAction(s.DefinitionsByActor[1].ActionId!, new Strike(10));
+        s.State.Rules.RegisterAction(s.DefinitionsByActor[1].ActionId!, new Strike(10));
         s.Strike(new(1, f.Enemy, 1, 10000, .125));
         Assert.Equal(player.Maximum.Value, player.Current); Assert.True(s.State.Actors.Get(f.Enemy).IsDefeated);
         using var restored = f.Restore(); Assert.True(restored.State.Actors.Get(f.Enemy).IsDefeated);
@@ -161,7 +161,7 @@ public sealed class StrikeEnchantmentSessionTests
     {
         using var f = new SanguineRoseSessionTests.Fixture(); var s = f.Session;
         var source = Add(f, 21, 0); Equip(s, source.Item); Health(s, 1).SetCurrent(8);
-        s.State.Kit.Rules.RegisterAction(s.DefinitionsByActor[1].ActionId!, new Strike(0));
+        s.State.Rules.RegisterAction(s.DefinitionsByActor[1].ActionId!, new Strike(0));
         s.Strike(new(1, f.Enemy, 1, 10000, .125)); Assert.Equal(0, Health(s, 1).Current);
         s.AdvanceElapsedTime(60, resting: true); Assert.Equal(0, Health(s, 1).Current);
         using var restored = f.Restore(); Assert.Equal(0, Health(restored, 1).Current);

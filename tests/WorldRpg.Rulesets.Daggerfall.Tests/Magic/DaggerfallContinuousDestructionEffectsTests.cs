@@ -7,6 +7,7 @@ using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Policies;
 using Xunit;
 using static WorldRpg.Rulesets.Daggerfall.Tests.TestSessions;
+using WorldRpg.Rulesets.Daggerfall.Facts;
 
 namespace WorldRpg.Rulesets.Daggerfall.Tests;
 
@@ -218,12 +219,12 @@ public sealed class DaggerfallContinuousDestructionEffectsTests
 
     private static void Resist(DaggerfallSession s)
     {
-        s.State.Actors.Player.Actor.Get<WorldRpg.Kit.Combat.CombatContributions>().Rules.Add(new ResistMagic());
+        s.State.Actors.Player.Actor.Get<WorldRpg.Rulesets.Daggerfall.Facts.CombatContributions>().Rules.Add(new ResistMagic());
     }
 
-    private sealed class ResistMagic:WorldRpg.Kit.Combat.ICombatContribution
+    private sealed class ResistMagic:WorldRpg.Rulesets.Daggerfall.Facts.ICombatContribution
     {
-        public void Mitigate(WorldRpg.Kit.Combat.MitigationEvent interaction)
+        public void Mitigate(WorldRpg.Rulesets.Daggerfall.Facts.MitigationEvent interaction)
         { if (interaction.Channel==WorldRpg.Rulesets.Daggerfall.DaggerfallHarmChannels.Magic) interaction.Resisted+=4; }
     }
 

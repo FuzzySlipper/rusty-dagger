@@ -5,6 +5,7 @@ using WorldRpg.Kit.Controls;
 using WorldRpg.Kit.Combat;
 using WorldRpg.Rulesets.Daggerfall.Modules.Combat;
 using WorldRpg.Rulesets.Daggerfall.World;
+using WorldRpg.Rulesets.Daggerfall.Facts;
 
 namespace WorldRpg.Rulesets.Daggerfall;
 

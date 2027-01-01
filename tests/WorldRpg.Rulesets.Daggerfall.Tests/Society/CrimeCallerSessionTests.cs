@@ -9,6 +9,7 @@ using WorldRpg.Rulesets.Daggerfall.Crime;
 using WorldRpg.Rulesets.Daggerfall.Modules.Interaction;
 using Xunit;
 using static WorldRpg.Rulesets.Daggerfall.Tests.TestSessions;
+using WorldRpg.Rulesets.Daggerfall.Facts;
 
 namespace WorldRpg.Rulesets.Daggerfall.Tests;
 

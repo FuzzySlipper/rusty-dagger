@@ -797,7 +797,7 @@ public sealed class PlayerAttackSessionTests
         using DaggerfallSession disposable = session;
         session.State.WeaponDrawn = true;
         session.Touches(HoldActor(1));
-        session.State.Kit.Rules.RegisterAction(session.DefinitionsByActor[1].ActionId!, new TheBlowItself());
+        session.State.Rules.RegisterAction(session.DefinitionsByActor[1].ActionId!, new TheBlowItself());
         Track health = session.State.Actors.Get(HoldActor(1)).Stats.GetTrack(TrackId.Parse("health"));
         health.Maximum.BaseValue = 1000;
         health.SetCurrent(1000);
@@ -829,7 +829,7 @@ public sealed class PlayerAttackSessionTests
             ulong step = 1;
             session.State.WeaponDrawn = true;
             session.Touches(HoldActor(1));
-            session.State.Kit.Rules.RegisterAction(session.DefinitionsByActor[1].ActionId!, new TheBlowItself());
+            session.State.Rules.RegisterAction(session.DefinitionsByActor[1].ActionId!, new TheBlowItself());
             Track health = session.State.Actors.Get(HoldActor(1)).Stats.GetTrack(TrackId.Parse("health"));
             health.Maximum.BaseValue = 1000;
             health.SetCurrent(1000);
@@ -858,7 +858,7 @@ public sealed class PlayerAttackSessionTests
         using DaggerfallSession disposable = session;
         session.State.WeaponDrawn = true;
         session.Touches(HoldActor(1));
-        session.State.Kit.Rules.RegisterAction(session.DefinitionsByActor[1].ActionId!, new TheBlowItself());
+        session.State.Rules.RegisterAction(session.DefinitionsByActor[1].ActionId!, new TheBlowItself());
         session.State.Actors.Player.Stats.GetStat(StatId.Parse("strength")).BaseValue = 60; // classic damage floors at zero; stage a swing this fixture can rely on
         Track health = session.State.Actors.Get(HoldActor(1)).Stats.GetTrack(TrackId.Parse("health"));
         health.Maximum.BaseValue = 1000;
@@ -913,7 +913,7 @@ public sealed class PlayerAttackSessionTests
         Track stamina = session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("stamina"));
         double before = stamina.Current;
         int spent = 0;
-        session.State.Kit.Rules.RegisterAction(session.DefinitionsByActor[1].ActionId!, new CountingBlow(() => spent++));
+        session.State.Rules.RegisterAction(session.DefinitionsByActor[1].ActionId!, new CountingBlow(() => spent++));
 
         session.Update(new ProductUpdate(OuterUpdate(step++), [Down("kick")]));
         Assert.Equal(before - DaggerfallTuning.Defaults.Attacks.KickStaminaCost, stamina.Current);

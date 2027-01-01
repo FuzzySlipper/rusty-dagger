@@ -5,6 +5,7 @@ using WorldRpg.Rulesets.Daggerfall.Content;
 using Rusty.Engine;
 using Xunit;
 using static WorldRpg.Rulesets.Daggerfall.Tests.TestSessions;
+using WorldRpg.Rulesets.Daggerfall.Facts;
 
 namespace WorldRpg.Rulesets.Daggerfall.Tests;
 
@@ -75,7 +76,7 @@ public sealed class ItemSoulEffectsSessionTests
         using var f = new SanguineRoseSessionTests.Fixture(); var s = f.Session;
         Trap(s, f.Enemy, 100); AddGem(s, f, "melee-gem");
         var health = s.State.Actors.Get(f.Enemy).Stats.GetTrack(TrackId.Parse("health")); health.SetCurrent(1);
-        s.State.Kit.Rules.RegisterAction(s.DefinitionsByActor[1].ActionId!, new LethalStrike());
+        s.State.Rules.RegisterAction(s.DefinitionsByActor[1].ActionId!, new LethalStrike());
         s.Strike(new(1, f.Enemy, 1, 10000, .125)); f.Update();
         Assert.True(s.State.Actors.Get(f.Enemy).IsDefeated);
         Assert.DoesNotContain(s.State.Effects.Active, effect => effect.Definition.Key == "soul-trap");

@@ -4,6 +4,7 @@ using Rusty.Engine.Mechanics;
 using WorldRpg.Kit.Combat;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using Xunit;
+using WorldRpg.Rulesets.Daggerfall.Facts;
 
 namespace WorldRpg.Rulesets.Daggerfall.Tests;
 
@@ -41,7 +42,7 @@ public sealed class EnemySetupSessionTests
         Assert.NotEmpty(equipment.Read().Assignments);
         var items = s.State.ActorInventories.InventoryFor(id)!.Read().UniqueItems.Select(item => item.Definition.Value).ToArray();
         Assert.NotEmpty(items);
-        s.State.Kit.Rules.RegisterAction(s.DefinitionsByActor[1].ActionId!, new LethalStrike());
+        s.State.Rules.RegisterAction(s.DefinitionsByActor[1].ActionId!, new LethalStrike());
         s.Strike(new(1, id, 1, 10000, .125));
         f.Update();
         var corpse = Assert.Single(DaggerfallSavePayload.Read(s.CaptureSave()).Corpses, row => row.ActorId == id);

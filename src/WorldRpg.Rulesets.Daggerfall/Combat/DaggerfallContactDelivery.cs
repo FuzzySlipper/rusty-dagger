@@ -1,5 +1,6 @@
 using System.Numerics;
 using Rusty.Engine;
+using RustyWorlds.Actors;
 using WorldRpg.Kit.Combat;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Kit.Facts;
@@ -12,22 +13,10 @@ using PreparedPhysicalAttack = WorldRpg.Rulesets.Daggerfall.Modules.Combat.Dagge
 namespace WorldRpg.Rulesets.Daggerfall.Modules.Combat;
 
 /// <summary>
-/// Physical delivery by contact. There is no to-hit roll: a blow that physically connects has hit, and the
-/// target's mitigation decides what it takes.
-/// <list type="bullet">
-/// <item>The player's swing sweeps an authored arc through its hit window and lands on the first actor body in its
-/// path. An enemy's swing waits for its hit frame and reaches every actor body its swing volume touches there, which may
-/// be an actor it was not aimed at, or several.</item>
-/// <item>An arrow flies segment by segment each admitted step from the shooter's eye, and harms the first
-/// actor body it meets; world geometry stops it. An enemy archer leads a moving target and holds a shot
-/// another body or the world would stop.</item>
-/// </list>
-/// The player's raised guard answers a blow before anything else does (<see cref="DaggerfallContactGuard"/>).
-/// Dodging is deflection and records a use on each blow that connects with the player; Critical Strike, with a held enchantment's attack-chance shift, is a
-/// chance of bonus damage on a power attack or a chain finisher; a target that hasn't noticed the player takes a
-/// backstab by Backstabbing; a monster's natural
-/// attack lands the slots that clear the player's reflexes; armour absorbs; and a whiff or a negated blow runs no
-/// Strikes payload.
+/// Physical delivery by contact, resolved along Rusty Worlds <see cref="HitSteps{TOf}"/> (admission/contact,
+/// guard between <see cref="HitSteps{TOf}.May"/> and <see cref="HitSteps{TOf}.Meets"/>, noticed/backstab,
+/// aside/deflection, strength/damage roll, critical, armour/absorption, harm application, stays/fatigue drain,
+/// and push/stagger). There is no to-hit roll: a blow that physically connects has hit, and mitigation decides what it takes.
 /// </summary>
 internal sealed class DaggerfallContactDelivery(IDaggerfallPhysicalHarmOperations ops, DaggerfallContactTuning tuning)
 {
@@ -40,6 +29,124 @@ internal sealed class DaggerfallContactDelivery(IDaggerfallPhysicalHarmOperation
     private const double TurnedFlies = .7d;
     private readonly List<DeferredAttackImpact> _released = [];
     private readonly List<Shot> _shots = [];
+    private HitSteps<ConnectPass>? _hitSteps;
+
+    private sealed class ConnectPass(AttackRequest request, PreparedPhysicalAttack attack, Combatant attacker, Combatant target,
+        DaggerfallAdmittedAttack admission, CombatParticipants participants, ExplicitMeleeRequest key,
+        DaggerfallAttackDefinition weapon, int body, DaggerfallPhysicalHarm harm, HarmChannelId channel,
+        bool enemy, FactBuffer<IProductFact> facts)
+    {
+        internal AttackRequest Request { get; } = request;
+        internal PreparedPhysicalAttack Attack { get; } = attack;
+        internal Combatant Attacker { get; } = attacker;
+        internal Combatant Target { get; } = target;
+        internal DaggerfallAdmittedAttack Admission { get; } = admission;
+        internal CombatParticipants Participants { get; } = participants;
+        internal ExplicitMeleeRequest Key { get; } = key;
+        internal DaggerfallAttackDefinition Weapon { get; } = weapon;
+        internal int Body { get; } = body;
+        internal DaggerfallPhysicalHarm Harm { get; set; } = harm;
+        internal HarmChannelId Channel { get; } = channel;
+        internal bool Enemy { get; } = enemy;
+        internal FactBuffer<IProductFact> Facts { get; } = facts;
+        internal bool ContactDenied { get; set; }
+        internal bool Backstab { get; set; }
+        internal NegationEvent? PreNegation { get; set; }
+        internal DaggerfallMonsterHit[] Slots { get; set; } = [];
+        internal MitigationEvent? Mitigation { get; set; }
+        internal bool HarmApplied { get; set; }
+    }
+
+    private HitSteps<ConnectPass> Steps => _hitSteps ??= new HitSteps<ConnectPass>
+    {
+        Allows = (ref Impact<ConnectPass> hit) =>
+        {
+            ConnectPass p = hit.Of;
+            if (!ops.Rules.Contact(p.Participants, true).Contact)
+            {
+                p.ContactDenied = true;
+                hit.Spare("no-contact");
+            }
+        },
+        Noticed = (ref Impact<ConnectPass> hit) =>
+        {
+            ConnectPass p = hit.Of;
+            p.Backstab = p.Attacker.Id == PlayerId && ops.TargetUnaware(p.Target.Id);
+            if (p.Attacker.Id == PlayerId) ops.AlertTarget(p.Target.Id);
+        },
+        Aside = (ref Impact<ConnectPass> hit) =>
+        {
+            ConnectPass p = hit.Of;
+            p.Harm = p.Harm with { Guarded = hit.Stops };
+            p.PreNegation = ops.Rules.Negate(p.Participants, p.Channel, value => ops.Mitigation.Negate(value, p.Harm));
+            if (p.PreNegation.Negation == HarmNegation.Immune && !p.Enemy)
+                p.Facts.Append(new AttackRejectedFact(AttackRejection.InsufficientWeaponMaterial));
+            if (p.PreNegation.Negated)
+                hit.TurnAside(1f, p.PreNegation.Negation.ToString());
+        },
+        Strength = (ref Impact<ConnectPass> hit) =>
+        {
+            ConnectPass p = hit.Of;
+            if (p.PreNegation is { Negated: true }) return;
+            Action<DamageEvent> roll;
+            if ((p.Attacker.Definition.Capabilities.UsesNaturalArmor || (p.Attacker.Definition.TemplateId is null && p.Attacker.Definition.Kind == DaggerfallActorKinds.Monster))
+                && p.Weapon.Skill == DaggerfallMechanicsIds.HandToHand.Value)
+            {
+                (int total, DaggerfallMonsterHit[] slots) = MonsterSlots(p.Key, p.Attacker, p.Target, p.Enemy);
+                p.Slots = slots;
+                roll = value => value.Damage = Math.Max(0, total);
+            }
+            else
+            {
+                int damageModifier = p.Attacker.Id == PlayerId ? ops.PlayerDamageModifier(p.Weapon) : 0;
+                Action<DamageEvent> rolled = ops.DamageRoll(p.Key, p.Attacker, p.Target, p.Weapon, p.Enemy, damageModifier);
+                double scale = p.Admission.DamageMultiplier * (p.Backstab ? ops.BackstabMultiplier(p.Attacker) : 1d);
+                roll = value =>
+                {
+                    rolled(value);
+                    value.Damage = (int)Math.Round(value.Damage * scale, MidpointRounding.AwayFromZero);
+                    if (p.Admission.MayCritical && ops.Draw(p.Key, p.Attacker.Id, p.Target.Id, CriticalSalt, 1, 100, p.Enemy) <= CriticalChance(p.Attacker))
+                        value.Damage = (int)Math.Round(value.Damage * tuning.CriticalDamageMultiplier, MidpointRounding.AwayFromZero);
+                };
+            }
+            DamageEvent damage = ops.Rules.Damage(p.Participants, roll);
+            hit.Harm = damage.Damage;
+        },
+        Armour = (ref Impact<ConnectPass> hit) =>
+        {
+            ConnectPass p = hit.Of;
+            if (p.PreNegation is { Negated: true }) return;
+            p.Mitigation = ops.Rules.Mitigate(p.Participants, p.Channel, (int)Math.Round(hit.Harm, MidpointRounding.AwayFromZero),
+                value => ops.Mitigation.Mitigate(value, p.Harm));
+            if (p.Mitigation.Negation != HarmNegation.None)
+                hit.TurnAside(1f, p.Mitigation.Negation.ToString());
+            hit.Harm = p.Mitigation.Damage;
+        },
+        Harm = (ref Impact<ConnectPass> hit) =>
+        {
+            ConnectPass p = hit.Of;
+            if (p.PreNegation is { Negated: true } || p.Mitigation is null || p.Mitigation.Negation != HarmNegation.None) return;
+            if (p.Backstab) ops.RecordSkillUse(new DaggerfallSkillUse("backstabbing", DaggerfallSkillUseReason.BackstabbingOpportunity, DaggerfallSkillUseOutcome.Accepted));
+            PreparedPhysicalAttack connected = p.Attack with
+            {
+                Outcome = new AttackOutcome(Hit: true, Allowed: true, Damage: p.Mitigation.Damage),
+                Body = p.Body,
+                MonsterHits = p.Slots,
+                WeaponPoison = p.Admission.WeaponPoison,
+                Mitigated = new DaggerfallHarmMitigation(p.Mitigation.Deflected, p.Mitigation.Absorbed),
+            };
+            ops.ApplyConnectedHarm(p.Request with { TargetId = p.Target.Id }, p.Target.Id, connected, p.Facts);
+            hit.Lost = p.Mitigation.Damage;
+            p.HarmApplied = true;
+        },
+        Stays = (ref Impact<ConnectPass> hit) =>
+        {
+            ConnectPass p = hit.Of;
+            if (!p.HarmApplied || p.Mitigation is null) return;
+            if (p.Weapon.Skill == DaggerfallMechanicsIds.HandToHand.Value && !p.Enemy)
+                ops.DrainFatigue(p.Request, p.Target.Id, p.Mitigation.Damage, p.Facts);
+        },
+    };
 
     /// <summary>Whether a player's projectile is released or in flight.</summary>
     public bool HasPlayerFlight => _released.Any(shot => shot.Request.AttackerId == PlayerId) || _shots.Any(shot => shot.Release.Request.AttackerId == PlayerId);
@@ -229,84 +336,61 @@ internal sealed class DaggerfallContactDelivery(IDaggerfallPhysicalHarmOperation
         if (enemy && targetId == PlayerId)
             ops.RecordSkillUse(new DaggerfallSkillUse(DaggerfallMechanicsIds.Dodging.Value, DaggerfallSkillUseReason.DodgingEnemyAttack, DaggerfallSkillUseOutcome.Attempted));
         CombatParticipants participants = ops.Participants(attacker.Id, targetId, admission.Action ?? attacker.Definition.ActionId ?? "attack");
-        if (!ops.Rules.Contact(participants, true).Contact) return null;
-        // Whatever the blow then does, its target now knows who struck it.
-        bool backstab = attacker.Id == PlayerId && ops.TargetUnaware(targetId);
-        if (attacker.Id == PlayerId) ops.AlertTarget(targetId);
-        // Every connect trains the player's weapon skill, whatever the target then does to the blow; the
-        // shared application credits a blow that lands, so only a negated connect is credited here.
-        string? playerSkill = attacker.Id == PlayerId ? admission.Attack.Skill : null;
-        void CreditNegatedConnect() { if (playerSkill is not null) ops.RecordPlayerWeaponHit(playerSkill); }
-        // Force doesn't need the blow to hurt: a kick that armour stops still shoves.
-        void Strike() { if (admission.PlayerAttack is { } attack) ops.Strike(request, targetId, attack, facts); }
-        void StrikeKick() { if (admission.PlayerAttack == DaggerfallAttackIds.Kick) Strike(); }
-        void Negated(HarmNegation how) => facts.Append(new AttackNegatedFact(attacker.Id, targetId, how, enemy, request.Generation, request.SimulationStep) { Feedback = attack.Feedback });
         ExplicitMeleeRequest key = new(attacker.Id, targetId, request.Generation, request.SimulationStep, request.FixedDeltaSeconds);
         DaggerfallAttackDefinition weapon = admission.Attack;
         int body = DaggerfallFormulaPolicy.CalculateStruckBodyPart(ops.Draw(key, attacker.Id, targetId, CombatRandomKey.BodySalt, 0, 19, enemy));
         DaggerfallPhysicalHarm harm = new(attacker.Id, targetId, target.Definition, weapon.Skill, weapon.Material, body, request.Generation, request.SimulationStep);
         HarmChannelId channel = DaggerfallHarmChannels.ForWeaponSkill(weapon.Skill);
+
+        ConnectPass pass = new(request, attack, attacker, target, admission, participants, key, weapon, body, harm, channel, enemy, facts);
+        Impact<ConnectPass> impact = new() { Of = pass };
+        if (!Steps.May(ref impact)) return null;
+
+        // Every connect trains the player's weapon skill, whatever the target then does to the blow; the
+        // shared application credits a blow that lands, so only a negated connect is credited here.
+        string? playerSkill = attacker.Id == PlayerId ? admission.Attack.Skill : null;
+        void CreditNegatedConnect() { if (playerSkill is not null) ops.RecordPlayerWeaponHit(playerSkill); }
+        // Force doesn't need the blow to hurt: a kick that armour stops still shoves.
+        void Strike() { if (admission.PlayerAttack is { } playerAttack) ops.Strike(request, targetId, playerAttack, facts); }
+        void StrikeKick() { if (admission.PlayerAttack == DaggerfallAttackIds.Kick) Strike(); }
+        void Negated(HarmNegation how) => facts.Append(new AttackNegatedFact(attacker.Id, targetId, how, enemy, request.Generation, request.SimulationStep) { Feedback = attack.Feedback });
+
+        // Guard runs strictly after HitSteps.May (so invalid/immune blows never tire the guard) and before HitSteps.Meets.
         DaggerfallGuardAnswer? guarded = targetId == PlayerId && ops.StrikePose(PlayerId) is DaggerfallStrikePose stands
-            // A blow is judged by where its striker stands and a shot by the way it comes; one from nowhere known comes from ahead.
             ? ops.Mitigation.Guard(harm, channel, stands, flies is { } way ? stands.Eye - way : ops.StrikePose(attacker.Id)?.Eye ?? stands.Eye + stands.Forward,
                 shot: admission.Ranged, weapon: ops.PlayerHoldsWeapon) : null;
-        // What a blow at a raised guard came to, once its harm is told.
         void Guarded()
         {
             if (guarded is not { } answer) return;
             facts.Append(new BlowMetGuardFact(attacker.Id, answer, admission.Ranged, request.Generation, request.SimulationStep) { Feedback = attack.Feedback });
             if (answer.Broke) facts.Append(new PlayerGuardBrokeFact(ByBlow: true, request.Generation, request.SimulationStep));
         }
-        if (guarded is { Stops: >= 1d }) { Guarded(); return guarded; }
-        harm = harm with { Guarded = guarded?.Stops ?? 0d };
-        NegationEvent negation = ops.Rules.Negate(participants, channel, value => ops.Mitigation.Negate(value, harm));
-        if (negation.Negation == HarmNegation.Immune && !enemy)
-            facts.Append(new AttackRejectedFact(AttackRejection.InsufficientWeaponMaterial));
-        if (negation.Negated)
+        if (guarded is { Stops: >= 1d })
         {
-            CreditNegatedConnect();
-            // Immunity is reported by the material refusal above; a deflection is a negation the player sees and hears.
-            if (negation.Negation != HarmNegation.Immune) Negated(negation.Negation);
-            StrikeKick();
+            if (attacker.Id == PlayerId) ops.AlertTarget(targetId);
             Guarded();
             return guarded;
         }
 
-        DaggerfallMonsterHit[] slots = [];
-        Action<DamageEvent> roll;
-        if ((attacker.Definition.Capabilities.UsesNaturalArmor || (attacker.Definition.TemplateId is null && attacker.Definition.Kind == DaggerfallActorKinds.Monster))
-            && weapon.Skill == DaggerfallMechanicsIds.HandToHand.Value)
+        impact.Stops = (float)(guarded?.Stops ?? 0d);
+        Steps.Meets(ref impact, new Doing(), new ReelValues());
+
+        if (pass.PreNegation is { Negated: true } pre)
         {
-            (int total, slots) = MonsterSlots(key, attacker, target, enemy);
-            roll = value => value.Damage = Math.Max(0, total);
+            CreditNegatedConnect();
+            if (pre.Negation != HarmNegation.Immune) Negated(pre.Negation);
+            StrikeKick();
+            Guarded();
+            return guarded;
         }
-        else
+        if (pass.Mitigation is { Negation: not HarmNegation.None } post)
         {
-            int damageModifier = attacker.Id == PlayerId ? ops.PlayerDamageModifier(weapon) : 0;
-            Action<DamageEvent> rolled = ops.DamageRoll(key, attacker, target, weapon, enemy, damageModifier);
-            double scale = admission.DamageMultiplier * (backstab ? ops.BackstabMultiplier(attacker) : 1d);
-            roll = value =>
-            {
-                rolled(value);
-                value.Damage = (int)Math.Round(value.Damage * scale, MidpointRounding.AwayFromZero);
-                if (admission.MayCritical && ops.Draw(key, attacker.Id, targetId, CriticalSalt, 1, 100, enemy) <= CriticalChance(attacker))
-                    value.Damage = (int)Math.Round(value.Damage * tuning.CriticalDamageMultiplier, MidpointRounding.AwayFromZero);
-            };
+            CreditNegatedConnect();
+            Negated(post.Negation);
+            StrikeKick();
+            Guarded();
+            return guarded;
         }
-        DamageEvent damage = ops.Rules.Damage(participants, roll);
-        MitigationEvent mitigation = ops.Rules.Mitigate(participants, channel, damage.Damage, value => ops.Mitigation.Mitigate(value, harm));
-        if (mitigation.Negation != HarmNegation.None) { CreditNegatedConnect(); Negated(mitigation.Negation); StrikeKick(); Guarded(); return guarded; }
-        if (backstab) ops.RecordSkillUse(new DaggerfallSkillUse("backstabbing", DaggerfallSkillUseReason.BackstabbingOpportunity, DaggerfallSkillUseOutcome.Accepted));
-        PreparedPhysicalAttack connected = attack with
-        {
-            Outcome = new AttackOutcome(Hit: true, Allowed: true, Damage: mitigation.Damage),
-            Body = body,
-            MonsterHits = slots,
-            WeaponPoison = admission.WeaponPoison,
-            Mitigated = new DaggerfallHarmMitigation(mitigation.Deflected, mitigation.Absorbed),
-        };
-        ops.ApplyConnectedHarm(request with { TargetId = targetId }, targetId, connected, facts);
-        if (weapon.Skill == DaggerfallMechanicsIds.HandToHand.Value && !enemy) ops.DrainFatigue(request, targetId, mitigation.Damage, facts);
         Strike();
         Guarded();
         return guarded;

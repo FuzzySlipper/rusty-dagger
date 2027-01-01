@@ -6,6 +6,7 @@ using WorldRpg.Kit.World;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using Xunit;
 using static WorldRpg.Rulesets.Daggerfall.Tests.TestSessions;
+using WorldRpg.Rulesets.Daggerfall.Facts;
 
 namespace WorldRpg.Rulesets.Daggerfall.Tests;
 
@@ -178,7 +179,7 @@ public sealed class AzurasStarSessionTests
     {
         var f = new SanguineRoseSessionTests.Fixture(magicItemKey: "magic-item.0009");
         foreach (string action in new[] { f.Session.DefinitionsByActor[1].ActionId!, f.Session.DefinitionsByActor[f.Enemy].ActionId! }.Distinct())
-            f.Session.State.Kit.Rules.RegisterAction(action, new LethalStrike());
+            f.Session.State.Rules.RegisterAction(action, new LethalStrike());
         return f;
     }
     private static void Trap(DaggerfallSession s, long target)

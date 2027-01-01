@@ -4,6 +4,7 @@ using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Modules.Combat;
+using WorldRpg.Rulesets.Daggerfall.Facts;
 
 namespace WorldRpg.Rulesets.Daggerfall.Tests;
 
@@ -43,7 +44,7 @@ internal sealed class MagicCastFixture : IDisposable
             magicka.SetCurrent(10_000);
         }
         Effects = new(Actors, new DaggerfallEffectCatalog(DaggerfallRestorationEffects.Definitions(RandomMinimum.Create(), _ => 1,
-            new DaggerfallVitalityConsequences(new WorldRpg.Kit.Combat.CombatResolution()))));
+            new DaggerfallVitalityConsequences(new WorldRpg.Rulesets.Daggerfall.Facts.CombatResolution()))));
 
         DaggerfallSpellMaker maker = Items.SpellMaker(Effects.Catalog);
         DaggerfallServiceProvider provider = Items.Provider("make-spells", 40, 64, 0);

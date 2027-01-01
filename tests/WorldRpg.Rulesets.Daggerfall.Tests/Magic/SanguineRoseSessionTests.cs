@@ -12,6 +12,7 @@ using WorldRpg.Rulesets.Daggerfall.World;
 using Xunit;
 using static WorldRpg.Rulesets.Daggerfall.Tests.TestSessions;
 using KitUniqueInventoryItem = WorldRpg.Kit.Inventory.UniqueInventoryItem;
+using WorldRpg.Rulesets.Daggerfall.Facts;
 
 namespace WorldRpg.Rulesets.Daggerfall.Tests;
 
@@ -138,7 +139,7 @@ public sealed class SanguineRoseSessionTests
         var senses = f.Session.State.Actors.Get(f.Enemy).Actor.Get<DaggerfallEnemyPerceptionMemory>();
         senses.Pacified = false; senses.ForcedHostile = true;
         f.Perception.Responder = request => f.Respond(request, combat: true);
-        f.Session.State.Kit.Rules.RegisterAction(f.Session.DefinitionsByActor[ally].ActionId!, new ForceHit());
+        f.Session.State.Rules.RegisterAction(f.Session.DefinitionsByActor[ally].ActionId!, new ForceHit());
         // The Daedroth casts at whatever it pursues, as any caster does; with no magicka its spell is refused and it strikes.
         f.Session.State.Actors.Get(ally).Stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Magicka.Value)).SetCurrent(0, clamp: true);
         f.Session.Touches(f.Enemy);

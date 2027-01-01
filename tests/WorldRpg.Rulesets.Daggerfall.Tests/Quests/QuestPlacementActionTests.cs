@@ -7,6 +7,7 @@ using WorldRpg.Rulesets.Daggerfall.World;
 using Xunit;
 using Rusty.Engine;
 using static WorldRpg.Rulesets.Daggerfall.Tests.TestSessions;
+using WorldRpg.Rulesets.Daggerfall.Facts;
 
 namespace WorldRpg.Rulesets.Daggerfall.Tests;
 
@@ -160,7 +161,7 @@ public sealed class QuestPlacementActionTests
         var actor = state.Actors.Get(f.Enemy);
         if (corpse)
         {
-            state.Kit.Rules.RegisterAction(f.Session.DefinitionsByActor[1].ActionId!, new DefeatingHit());
+            state.Rules.RegisterAction(f.Session.DefinitionsByActor[1].ActionId!, new DefeatingHit());
             actor.Stats.GetTrack(Rusty.Engine.Mechanics.TrackId.Parse("health")).SetCurrent(1);
             f.Session.Strike(new(1, f.Enemy, 1, 10000, .125));
             f.Update();

@@ -571,7 +571,7 @@ internal sealed partial class DaggerfallSession
                     (id, generation) => _combat!.Execution.Interrupt(id, generation)),
                 StrikeAim.PassesThrough, _activities) { PlayerCurse = () => racialOverrides.Current };
             _equipmentMoves.Changed += _combat.EquipmentChanged;
-            GameplayServices<IProductFact> kit = new(actors, _combat.Targeting, _combat.Attacks, _combat.Execution, _combat.Rules, inventory, equipmentCoordinator);
+            GameplayServices<IProductFact> kit = new(actors, _combat.Targeting, _combat.Attacks, _combat.Execution, inventory, equipmentCoordinator);
             DaggerfallFlyerPerches perches = new(id => authored.TryGetValue(id, out DaggerfallActorDefinition? flyer) && flyer.Capabilities.Perches,
                 tuning.Flight);
             _enemyBehavior = new DaggerfallEnemyBehaviorModule(
@@ -736,6 +736,7 @@ internal sealed partial class DaggerfallSession
                 quests: quests,
                 questTraining: questTraining,
                 kit: kit,
+                rules: _combat.Rules,
                 effects: effects,
                 racialOverrides: racialOverrides,
                 skillUses: skillUses,

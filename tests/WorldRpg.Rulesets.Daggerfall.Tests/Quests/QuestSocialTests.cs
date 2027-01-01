@@ -6,6 +6,7 @@ using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Crime;
 using WorldRpg.Rulesets.Daggerfall.World;
 using Xunit;
+using WorldRpg.Rulesets.Daggerfall.Facts;
 
 namespace WorldRpg.Rulesets.Daggerfall.Tests;
 
@@ -114,7 +115,7 @@ public sealed class QuestSocialTests
         var session = f.Session;
         var player = session.State.PlayerControl.Position!.Value;
         long guard = session.SpawnActor(defs.Actors.Values.Single(a => a.MobileId == 146).Id.Value, new(new(player.X, player.Y, player.Z - 1), MathF.PI));
-        session.State.Kit.Rules.RegisterAction(session.DefinitionsByActor[guard].ActionId!, new ForceHit());
+        session.State.Rules.RegisterAction(session.DefinitionsByActor[guard].ActionId!, new ForceHit());
         SetTask(session, "hostile"); Advance(session);
         f.Perception.Responder = request => Receipt(request.Observers.ToArray().SelectMany(observer => request.Targets.ToArray()
             .Select(target => new PerceptionPair(observer.Entity, target.Entity, Vector3.Distance(observer.Origin, target.Center), 1, PerceptionPairKind.Visible, 1))).ToArray());

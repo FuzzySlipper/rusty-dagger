@@ -2,6 +2,7 @@ using Rusty.Engine.Mechanics;
 using WorldRpg.Rulesets.Daggerfall.Modules.Combat;
 using WorldRpg.Rulesets.Daggerfall.World;
 using Xunit;
+using WorldRpg.Rulesets.Daggerfall.Facts;
 
 namespace WorldRpg.Rulesets.Daggerfall.Tests;
 
@@ -37,7 +38,7 @@ public sealed class DaggerfallSpellSalesTests
     {
         using GuildMakerFixture f = new();
         DaggerfallEffectCatalog effects = new(DaggerfallRestorationEffects.Definitions(RandomMinimum.Create(), _ => 1,
-            new DaggerfallVitalityConsequences(new WorldRpg.Kit.Combat.CombatResolution())));
+            new DaggerfallVitalityConsequences(new WorldRpg.Rulesets.Daggerfall.Facts.CombatResolution())));
         DaggerfallSpellMaker maker = f.SpellMaker(effects);
         DaggerfallServiceProvider provider = f.Provider("make-spells", 40, 64, 0);
         Assert.Contains(maker.Effects, effect => effect.Key == "free-action");

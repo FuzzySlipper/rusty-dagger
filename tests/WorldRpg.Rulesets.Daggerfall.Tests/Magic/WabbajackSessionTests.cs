@@ -196,7 +196,7 @@ public sealed class WabbajackSessionTests
             Session.State.ItemInstances.RegisterUnique(Source, created.Metadata);
             Assert.Equal(EquipmentMoveOutcome.Applied, Session.EquipmentMoves.MoveToSlot(Item, new EquipmentSlotId("right-hand")).Outcome);
             FinishEquipmentDelay(Session);
-            Session.State.Kit.Rules.RegisterAction(definitions.RequireActor(new("player")).ActionId!, new Strike(damages, allowed));
+            Session.State.Rules.RegisterAction(definitions.RequireActor(new("player")).ActionId!, new Strike(damages, allowed));
         }
         internal EngineContextFake Engine(DaggerfallSiteProfile? additional = null)
         {

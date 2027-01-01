@@ -9,6 +9,7 @@ using WorldRpg.Rulesets.Daggerfall.Presentation;
 using WorldRpg.Rulesets.Daggerfall.World;
 using Xunit;
 using static WorldRpg.Rulesets.Daggerfall.Tests.TestSessions;
+using WorldRpg.Rulesets.Daggerfall.Facts;
 
 namespace WorldRpg.Rulesets.Daggerfall.Tests;
 
@@ -199,16 +200,16 @@ public sealed class VampirismSessionTests
         var fatigue = s.State.Actors.Player.Stats.GetTrack(TrackId.Parse("fatigue")); fatigue.SetCurrent(fatigue.Maximum.Value);
         var player = s.State.PlayerControl.Position!.Value; var enemy = s.State.Actors.Get(f.Enemy);
         enemy.ApplyPose(new(new WorldPoint(player.X,player.Y,player.Z-0.1f),0));
-        s.State.Kit.Rules.RegisterAction(s.DefinitionsByActor[1].ActionId!, new OneDamage());
+        s.State.Rules.RegisterAction(s.DefinitionsByActor[1].ActionId!, new OneDamage());
         s.ResolveExplicitMelee(new(1,f.Enemy,1,10000,.125));
         Assert.Equal(hungry,s.State.RacialOverrides.Current!.State.Vampire!.LastFedMinute);
         s.Strike(new(1,f.Enemy,1,20000,.125));
         Assert.True(Minute(s) == s.State.RacialOverrides.Current!.State.Vampire!.LastFedMinute, s.Presentation.LastOutcome);
     }
 
-    private sealed class OneDamage : WorldRpg.Kit.Combat.ICombatContribution
+    private sealed class OneDamage : WorldRpg.Rulesets.Daggerfall.Facts.ICombatContribution
     {
-        public void Damage(WorldRpg.Kit.Combat.DamageEvent value) => value.Damage=1;
+        public void Damage(WorldRpg.Rulesets.Daggerfall.Facts.DamageEvent value) => value.Damage=1;
     }
 
     private static long Minute(DaggerfallSession s)

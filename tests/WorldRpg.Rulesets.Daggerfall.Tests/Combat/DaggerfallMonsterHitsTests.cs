@@ -11,6 +11,7 @@ using WorldRpg.Rulesets.Daggerfall.World;
 using Rusty.Engine.Entities;
 using WorldRpg.Kit;
 using Xunit;
+using WorldRpg.Rulesets.Daggerfall.Facts;
 
 namespace WorldRpg.Rulesets.Daggerfall.Tests;
 

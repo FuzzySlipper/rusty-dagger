@@ -7,6 +7,7 @@ using WorldRpg.Kit.World;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Modules.Loot;
 using Xunit;
+using WorldRpg.Rulesets.Daggerfall.Facts;
 
 namespace WorldRpg.Rulesets.Daggerfall.Tests;
 
@@ -63,7 +64,7 @@ public sealed class QuestFoeLifecycleTests
         var health = actor.Stats.GetTrack(TrackId.Parse("health"));
         Assert.True(health.Maximum.Value > 1);
         health.SetCurrent(terminal ? 1 : health.Maximum.Value);
-        f.Session.State.Kit.Rules.RegisterAction(f.Session.DefinitionsByActor[1].ActionId!, new OneDamage());
+        f.Session.State.Rules.RegisterAction(f.Session.DefinitionsByActor[1].ActionId!, new OneDamage());
         f.Session.Strike(new(1, id, 1, 10000, .125));
         Assert.Equal(!terminal, Resource(f.Session).FoeInjured);
         Assert.Equal(terminal ? 1 : 0, Resource(f.Session).DefeatedFoeIds.Length);
@@ -164,7 +165,7 @@ public sealed class QuestFoeLifecycleTests
         using var f = new SanguineRoseSessionTests.Fixture(definitions: definitions, prepareInputs: QuestWorldAdmissionTests.WithMarker);
         Start(f, definitions); f.Update();
         long id = Resource(f.Session).Binding.ActorIds.Single();
-        f.Session.State.Kit.Rules.RegisterAction(f.Session.DefinitionsByActor[1].ActionId!, new OneDamage());
+        f.Session.State.Rules.RegisterAction(f.Session.DefinitionsByActor[1].ActionId!, new OneDamage());
         f.Session.Strike(new(1, id, 1, 10000, .125));
         f.Update(); f.Update();
         Assert.Single(f.Session.State.Quests.Capture().Messages.Deliveries, value => value.MessageId == 100);

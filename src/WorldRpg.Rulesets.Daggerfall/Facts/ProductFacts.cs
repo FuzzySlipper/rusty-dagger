@@ -122,7 +122,7 @@ internal readonly record struct DaggerfallHarmMitigation(int Deflected, int Abso
 /// A blow that connected and the target negated whole before any damage, by deflecting it or absorbing all of it.
 /// Classic never negates a connected blow this way; its miss is the to-hit roll.
 /// </summary>
-internal sealed record AttackNegatedFact(long AttackerId, long TargetId, WorldRpg.Kit.Combat.HarmNegation Negation, bool EnemyAttack,
+internal sealed record AttackNegatedFact(long AttackerId, long TargetId, WorldRpg.Rulesets.Daggerfall.Facts.HarmNegation Negation, bool EnemyAttack,
     ulong OriginatingGeneration, ulong OriginatingSimulationStep) : IProductFact
 { internal DaggerfallStrikeFeedback Feedback { get; init; } = DaggerfallStrikeFeedback.Unarmed; }
 /// <summary>

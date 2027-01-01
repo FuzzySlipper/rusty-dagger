@@ -9,6 +9,7 @@ using WorldRpg.Rulesets.Daggerfall.Modules.Behavior;
 using Xunit;
 using static WorldRpg.Rulesets.Daggerfall.Tests.TestSessions;
 using EquipmentSlotId = WorldRpg.Kit.Inventory.EquipmentSlotId;
+using WorldRpg.Rulesets.Daggerfall.Facts;
 
 namespace WorldRpg.Rulesets.Daggerfall.Tests;
 
@@ -51,7 +52,7 @@ public sealed class NamiraSessionTests
             save = session.CaptureSave();
         }
         using var restored = DaggerfallSession.Restore(Engine(out var appearance, out var perception).Context, composition, save);
-        restored.State.Kit.Rules.RegisterAction(definitions.RequireActor(inputs.Project.Actors[enemy].ActorId).ActionId!, new CertainStrike());
+        restored.State.Rules.RegisterAction(definitions.RequireActor(inputs.Project.Actors[enemy].ActorId).ActionId!, new CertainStrike());
         perception.Receipt = Receipt(new PerceptionPair(checked((ulong)enemy), 1, 1d, 1d, PerceptionPairKind.Visible, 1d));
         restored.Touches(DaggerfallActorIdentity.PlayerEntityId);
         restored.FacesPlayer(enemy);
