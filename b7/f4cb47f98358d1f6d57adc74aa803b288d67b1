@@ -1,0 +1,15 @@
+scripts/route.py main: passed
+rusty-dagger verify at b7f4cb47f98358d1f6d57adc74aa803b288d67b1 passed in 46.8 min
+verify on den-k8, 46.8 min, pass: /home/agent/dev/rusty-dagger/local/build/route/main-b7f4cb47f983-20261231T210001/verify.log
+    lane: run 34e88e8401aa8b1f16848d4c26dd3f23 of verify on den-k8 at b7f4cb47f98358d1f6d57adc74aa803b288d67b1 (0 s)
+    lane: tooling took 13 s, peak memory 44 MiB
+    skipped authoring/tools/paper-doll tests: local/art/reference/items is absent; run `dotnet run --project src/Daggerfall.Source.Tool -- export-items`
+    Passed!  - Failed:     0, Passed:    13, Skipped:     0, Total:    13, Duration: 410 ms - WorldRpg.Architecture.Tests.dll (net10.0)
+    Passed!  - Failed:     0, Passed:   549, Skipped:     0, Total:   549, Duration: 13 m 48 s - Daggerfall.Import.Tests.dll (net10.0)
+    Passed!  - Failed:     0, Passed:  5416, Skipped:     8, Total:  5424, Duration: 28 m 34 s - WorldRpg.Rulesets.Daggerfall.Tests.dll (net10.0)
+    Passed!  - Failed:     0, Passed:   387, Skipped:     0, Total:   387, Duration: 8 s - WorldRpg.Kit.Tests.dll (net10.0)
+    Passed!  - Failed:     0, Passed:    69, Skipped:     0, Total:    69, Duration: 109 ms - WorldRpg.Host.Tests.dll (net10.0)
+    Passed!  - Failed:     0, Passed:   171, Skipped:     0, Total:   171, Duration: 1 m 27 s - WorldRpg.Politics.Tests.dll (net10.0)
+    play-smoke 25.4s passed: mode Playing, drawn cameras 1, characterStepCalls 2, voxelResidencyCalls 0, music cue started
+    Verified Engine pair 0.1.0-dev.91b48602c0b9: CoreCLR. Use --aot for the NativeAOT fidelity publish.
+    lane: verify took 2773 s, peak memory 11988 MiB
