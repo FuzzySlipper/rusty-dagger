@@ -31,12 +31,14 @@ internal sealed class DaggerfallHazards(DaggerfallHazardTuning tuning, ActorsSta
     private DaggerfallSiteProfile? _fireInputs;
     private Vector3[] _fireSpots = [];
 
+    internal RustyWorlds.Living.Zones Zones => _fires.Zones;
+
     internal void Step(double seconds)
     {
         Vector3[] fires = FireSpots();
         if (playerPosition() is WorldPoint player)
         {
-            int burn = _fires.BurnPlayer(_fires.Near(toProfile(player.ToVector()), fires), seconds, FireFelt(actors.Player.Stats));
+            int burn = _fires.StepPlayer(toProfile(player.ToVector()), fires, seconds, FireFelt(actors.Player.Stats));
             if (burn > 0)
             {
                 Burn(actors.Player.Actor, burn);

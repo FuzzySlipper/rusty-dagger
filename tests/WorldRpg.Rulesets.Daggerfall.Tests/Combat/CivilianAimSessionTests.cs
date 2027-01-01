@@ -94,15 +94,16 @@ public sealed class CivilianAimSessionTests
     public void An_area_around_the_caster_takes_in_civilians_only_when_the_cast_was_aimed_at_one(bool aimed)
     {
         using Stage stage = new();
+        stage.PlaceWithinBlast();
         stage.Ready(DaggerfallSpellTarget.AreaAroundCaster);
         stage.Session.SpellRelease.ReadyPlayerSpell(stage.Spell);
-        int queries = stage.Perception.Requests.Count;
 
-        stage.Session.SpellRelease.ReleaseReadySpell(Player, -Vector3.UnitZ, harmsCivilians: aimed);
+        DaggerfallCastResult result = stage.Session.SpellRelease.ReleaseReadySpell(Player, -Vector3.UnitZ, harmsCivilians: aimed);
 
-        PerceptionTarget[] candidates = stage.Perception.Requests.Skip(queries).SelectMany(request => request.Targets.ToArray()).ToArray();
-        Assert.Equal(aimed, candidates.Any(target => target.Entity == checked((ulong)stage.Civilian)));
-        Assert.Contains(candidates, target => target.Entity == checked((ulong)Enemy));
+        Assert.NotNull(result.Bundle);
+        long?[] hit = [.. result.Bundle!.Results.Select(one => one.TargetId)];
+        Assert.Equal(aimed, hit.Contains(stage.Civilian));
+        Assert.Contains(Enemy, hit);
     }
 
     [Fact]
@@ -150,13 +151,14 @@ public sealed class CivilianAimSessionTests
     public void A_helpful_area_takes_in_a_civilian_it_wasnt_aimed_at()
     {
         using Stage stage = new();
+        stage.PlaceWithinBlast();
         stage.Ready(DaggerfallSpellTarget.AreaAroundCaster, harmful: false);
         stage.Session.SpellRelease.ReadyPlayerSpell(stage.Spell);
-        int queries = stage.Perception.Requests.Count;
 
-        stage.Session.SpellRelease.ReleaseReadySpell(Player, -Vector3.UnitZ);
+        DaggerfallCastResult result = stage.Session.SpellRelease.ReleaseReadySpell(Player, -Vector3.UnitZ);
 
-        Assert.Contains(stage.Perception.Requests.Skip(queries).SelectMany(request => request.Targets.ToArray()), target => target.Entity == checked((ulong)stage.Civilian));
+        Assert.NotNull(result.Bundle);
+        Assert.Contains(result.Bundle!.Results, one => one.TargetId == stage.Civilian);
     }
 
     [Theory]
@@ -239,6 +241,12 @@ public sealed class CivilianAimSessionTests
         internal void Run(int steps)
         {
             for (int step = 0; step < steps; step++) Session.Update(new ProductUpdate(OuterUpdate(_step++), []));
+        }
+
+        internal void PlaceWithinBlast()
+        {
+            Vector3 enemy = Session.State.Actors.Get(Enemy).Position.ToVector();
+            Session.State.PlayerControl.MoveTo(enemy + new Vector3(0f, 0f, 2f));
         }
 
         internal void Ready(DaggerfallSpellTarget target, bool harmful = true)

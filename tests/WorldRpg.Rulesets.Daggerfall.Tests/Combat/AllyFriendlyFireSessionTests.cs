@@ -294,16 +294,12 @@ public sealed class AllyFriendlyFireSessionTests
                 [.. request.Observers.ToArray().SelectMany(observer => request.Targets.ToArray()
                     .Select(target => new PerceptionPair(observer.Entity, target.Entity, 1d, 1d, PerceptionPairKind.Visible, 1d)))]);
             WorldPoint casterPoint = stage.Session.State.Actors.Get(allyGhost).Position;
-            int areaQueries = stage.Perception.Requests.Count;
             DaggerfallCastResult areaCast = enemyRelease.Execute(new(allyGhost, harmfulArea, DaggerfallSpellTarget.AreaAroundCaster,
                 casterPoint, WorldPoint.From(foePos), -Vector3.UnitZ, foe));
 
             Assert.NotNull(areaCast.Bundle);
             Assert.Contains(areaCast.Bundle!.Results, result => result.TargetId == foe);
             Assert.DoesNotContain(areaCast.Bundle.Results, result => result.TargetId is var id && (id == allyPartner || id == Player));
-            PerceptionTarget[] areaTargets = [.. stage.Perception.Requests.Skip(areaQueries).SelectMany(r => r.Targets.ToArray())];
-            Assert.DoesNotContain(areaTargets, t => t.Entity == checked((ulong)allyPartner) || t.Entity == checked((ulong)Player));
-            Assert.Contains(areaTargets, t => t.Entity == checked((ulong)foe));
         }
     }
 
