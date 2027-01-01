@@ -75,28 +75,6 @@ internal sealed record DaggerfallEffectArt(string Replaces, string Path, Content
     DaggerfallArtRect? Slot);
 
 /// <summary>
-/// The walking test figure the developer command draws every walking person as: one compiled parts rig per view
-/// (<see cref="DaggerfallPeopleRigView"/>, by view name), its standing height in rig units, the clips every view
-/// holds, its walk and idle among them, its layer stack, and its view sets by name (<c>4</c>, <c>8</c>): which view
-/// a camera sees from each direction around it.
-/// </summary>
-internal sealed record DaggerfallPeopleRig(string Name, float Height, string Walk, string Idle, float CrossfadeSeconds, IReadOnlySet<string> Clips,
-    PartsRigLayerStack Layers, IReadOnlyDictionary<string, DaggerfallPeopleRigView> Views,
-    IReadOnlyDictionary<string, IReadOnlyList<DaggerfallPeopleRigDirection>> Directions)
-{
-    /// <summary>The figure seen from view set <paramref name="set"/>, its pages sampled by <paramref name="filter"/> and lit as <paramref name="material"/>.</summary>
-    internal PartsRigFigure Figure(string set, TextureFilter filter, SpriteMaterialDescriptor material) => new($"{Name} {set}",
-        [.. Directions[set].Select(direction => PartsRigFigureView.AtCamera(Views[direction.View].Model.Path, direction.Angle, direction.Mirror))],
-        Height, Walk, Idle, Clips, Layers, CrossfadeSeconds, filter, material);
-}
-
-/// <summary>One view's compiled rig: its model document and the pages beside it.</summary>
-internal sealed record DaggerfallPeopleRigView(DaggerfallArtFile Model, IReadOnlyList<DaggerfallArtFile> Pages);
-
-/// <summary>A direction of a view set: the view a camera <paramref name="Angle"/> degrees around the figure sees (0 in front, 90 at its left), mirrored or not.</summary>
-internal sealed record DaggerfallPeopleRigDirection(string Label, float Angle, string View, bool Mirror);
-
-/// <summary>
 /// The gsplat townspeople walking people draw as: their clip packs by the clip each carries (PINOC motions on the Mixamo
 /// rig, one clip a pack, named as the pack is listed), each a path in the animations container
 /// (<see cref="DaggerfallAnimations"/>), not in the pack; the walks a walker may walk (<paramref name="Walks"/>), the softer
@@ -594,8 +572,8 @@ internal sealed class DaggerfallArtReplacements
                 ? bySource
                 : null;
 
-    /// <summary>The walking test figure, when the set has one.</summary>
-    internal DaggerfallPeopleRig? PeopleRig { get; private init; }
+    /// <summary>The Rusty Worlds <c>motion-bank-runtime/1</c> manifest (<c>bank.runtime.json</c>) for townspeople/actor crowds, when the set ships one.</summary>
+    internal DaggerfallArtFile? MotionBank { get; private init; }
 
     /// <summary>The gsplat townspeople, when the set has them.</summary>
     internal DaggerfallSplatPeople? SplatPeople { get; private init; }
@@ -688,7 +666,7 @@ internal sealed class DaggerfallArtReplacements
         Dictionary<string, DaggerfallHeraldryArt> heraldry = new(StringComparer.Ordinal);
         DaggerfallNoticeBoardArt? noticeBoard = null;
         List<DaggerfallTownDressingPiece> townDressing = [];
-        DaggerfallPeopleRig? peopleRig = null;
+        DaggerfallArtFile? motionBank = null;
         DaggerfallSplatPeople? splatPeople = null;
         DaggerfallSplatEnemies? splatEnemies = null;
         DaggerfallTitleScene? titleScene = null;
@@ -946,7 +924,7 @@ internal sealed class DaggerfallArtReplacements
                         throw new InvalidOperationException($"Content pack '{packId}' names two {name} sprites for {replaces.Value.Item1}/{replaces.Value.Item2}.");
                     }
                 }
-            if (section.TryGetProperty("peopleRig", out JsonElement rig)) peopleRig = PeopleRig(rig);
+            if (section.TryGetProperty("motionBank", out JsonElement bank)) motionBank = File(bank, "The people motion bank manifest");
             if (section.TryGetProperty("splatPeople", out JsonElement splats)) splatPeople = SplatPeople(splats);
             if (section.TryGetProperty("splatEnemies", out JsonElement enemySplats)) splatEnemies = SplatEnemies(enemySplats);
             if (section.TryGetProperty("treeSnow", out JsonElement snowShader)) treeSnow = File(snowShader, "The trees' snow shader");
@@ -1092,27 +1070,7 @@ internal sealed class DaggerfallArtReplacements
         }
 
         return new DaggerfallArtReplacements(byClassic, tints, effects, glow, meshes, surfaces, scenery, people)
-        { EffectWisp = wisp, PeopleByAssetId = peopleByAssetId, GroundCover = groundCover, Trees = trees, TreeSnow = treeSnow, Sea = sea, TravelMap = travelMap, Heraldry = heraldry, NoticeBoard = noticeBoard, TownDressing = townDressing, PeopleRig = peopleRig, SplatPeople = splatPeople, SplatEnemies = splatEnemies, Models = models, TitleScene = titleScene };
-
-        DaggerfallPeopleRig PeopleRig(JsonElement rig)
-        {
-            string name = rig.GetProperty("figure").GetString()!;
-            float height = rig.GetProperty("height").GetSingle(), crossfade = rig.GetProperty("crossfade").GetSingle();
-            string walk = rig.GetProperty("walk").GetString()!, idle = rig.GetProperty("idle").GetString()!;
-            HashSet<string> clips = [.. rig.GetProperty("clips").EnumerateArray().Select(clip => clip.GetString()!)];
-            Dictionary<string, DaggerfallPeopleRigView> views = rig.GetProperty("views").EnumerateObject().ToDictionary(view => view.Name,
-                view => new DaggerfallPeopleRigView(File(view.Value.GetProperty("model"), $"People rig {name}'s {view.Name} model"),
-                    [.. view.Value.GetProperty("pages").EnumerateArray().Select(page => File(page, $"People rig {name}'s {view.Name} pages"))]), StringComparer.Ordinal);
-            Dictionary<string, IReadOnlyList<DaggerfallPeopleRigDirection>> directions = rig.GetProperty("directions").EnumerateObject().ToDictionary(set => set.Name,
-                set => (IReadOnlyList<DaggerfallPeopleRigDirection>)[.. set.Value.EnumerateArray().Select(direction => new DaggerfallPeopleRigDirection(
-                    direction.GetProperty("label").GetString()!, direction.GetProperty("angle").GetSingle(), direction.GetProperty("view").GetString()!,
-                    direction.TryGetProperty("mirror", out JsonElement mirror) && mirror.GetBoolean()))], StringComparer.Ordinal);
-            if (!float.IsFinite(height) || height <= 0 || !float.IsFinite(crossfade) || crossfade < 0 || !clips.Contains(walk) || !clips.Contains(idle))
-                throw new InvalidOperationException($"Content pack '{packId}' states people rig '{name}' without a height, a crossfade, or its walk and idle among its clips.");
-            if (directions.Count == 0 || directions.Values.Any(set => set.Count == 0 || set.Any(direction => !views.ContainsKey(direction.View) || !float.IsFinite(direction.Angle))))
-                throw new InvalidOperationException($"Content pack '{packId}' states a view set of people rig '{name}' that is empty or names a view it lacks.");
-            return new(name, height, walk, idle, crossfade, clips, PartsRigLayerStack.Read(rig.GetProperty("layers")), views, directions);
-        }
+        { EffectWisp = wisp, PeopleByAssetId = peopleByAssetId, GroundCover = groundCover, Trees = trees, TreeSnow = treeSnow, Sea = sea, TravelMap = travelMap, Heraldry = heraldry, NoticeBoard = noticeBoard, TownDressing = townDressing, MotionBank = motionBank, SplatPeople = splatPeople, SplatEnemies = splatEnemies, Models = models, TitleScene = titleScene };
 
         // The boxes a splat character (WHO) is hit by, each on a joint of its body, or null when it states none.
         IReadOnlyList<DaggerfallSplatHitBox>? HitBody(string who, JsonElement character)

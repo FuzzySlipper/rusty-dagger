@@ -246,13 +246,10 @@ public sealed class GuardPostsAndLiegeLiveryTests
         DaggerfallArtReplacements art = DaggerfallPeopleSwitchTests.Art();
         AnimationRecorder animation = AnimationRecorder.Create();
         animation.Clips = DaggerfallPeopleSwitchTests.Clips(art.SplatPeople!);
-        PartsRigsRecorder rigs = PartsRigsRecorder.Create();
         DaggerfallPeopleStage stage = new(session.State.Actors, _ => true, session.State.PlayerControl, (at, _) => WorldPoint.From(at));
         using DaggerfallPeopleSwitch people = new(
-            art.PeopleRig,
             art.SplatPeople,
             DaggerfallPeopleSwitchTests.Shipped(),
-            () => rigs.Service,
             new(() => animation.Service),
             () => new ContentFake([]),
             1.3f,

@@ -11,6 +11,9 @@ public static class ActorHeading
     /// <summary>The unit horizontal direction a yaw faces.</summary>
     public static Vector3 Forward(float yawRadians) => new(MathF.Sin(yawRadians), 0f, -MathF.Cos(yawRadians));
 
+    /// <summary>The rotation that turns a +Z-facing actor mesh/figure to face <paramref name="headingYawRadians"/>.</summary>
+    public static Quaternion Facing(float headingYawRadians) => Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathF.PI - headingYawRadians);
+
     /// <summary>The yaw that faces a horizontal direction; the direction's vertical part is ignored.</summary>
     public static float Yaw(Vector3 direction) => MathF.Atan2(direction.X, -direction.Z);
 

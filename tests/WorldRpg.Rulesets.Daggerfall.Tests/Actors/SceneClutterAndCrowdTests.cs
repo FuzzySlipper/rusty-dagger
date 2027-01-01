@@ -261,10 +261,8 @@ public sealed class SceneClutterAndCrowdTests
         AnimationRecorder animation = AnimationRecorder.Create();
         animation.Clips = DaggerfallPeopleSwitchTests.Clips(art.SplatPeople!);
         using DaggerfallPeopleSwitch peopleSwitch = new(
-            art.PeopleRig,
             art.SplatPeople,
             DaggerfallPeopleSwitchTests.Shipped(),
-            () => PartsRigsRecorder.Create().Service,
             new(() => animation.Service),
             () => new ContentFake([]),
             walkerSpeed: 1.3f,

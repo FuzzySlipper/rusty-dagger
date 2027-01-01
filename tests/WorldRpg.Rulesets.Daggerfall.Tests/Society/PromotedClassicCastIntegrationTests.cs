@@ -340,10 +340,8 @@ public sealed class PromotedClassicCastIntegrationTests
         //    while the generic 182/23 occupant stays untouched on its generic billboard visual.
         List<string> splatWarnings = [];
         using DaggerfallPeopleSwitch peopleSwitch = new(
-            baseSplats.PeopleRig,
             art.SplatPeople,
             DaggerfallPeopleSwitchTests.Shipped(),
-            () => PartsRigsRecorder.Create().Service,
             new(() => animation.Service),
             () => content,
             walkerSpeed: 1.3F,

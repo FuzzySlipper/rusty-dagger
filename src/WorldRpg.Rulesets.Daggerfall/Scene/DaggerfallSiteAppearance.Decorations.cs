@@ -292,7 +292,7 @@ internal sealed partial class DaggerfallSiteAppearance
     private Transform AnimalPose(DecorationVisual decoration, float scale)
     {
         Transform pose = Compose(worldAppearance.Transform, new Transform(Foot(decoration.Definition),
-            PartsRigFigure.Facing(StableHash.Fnv1a64(decoration.Definition.Id) % 360 * MathF.PI / 180), new Vector3(scale)));
+            ActorHeading.Facing(StableHash.Fnv1a64(decoration.Definition.Id) % 360 * MathF.PI / 180), new Vector3(scale)));
         return openGround(pose.Translation) is float ground && MathF.Abs(ground - pose.Translation.Y) <= AnimalGroundReach
             ? pose with { Translation = pose.Translation with { Y = ground } }
             : pose;

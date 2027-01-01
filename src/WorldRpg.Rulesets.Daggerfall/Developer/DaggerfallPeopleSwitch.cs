@@ -1,6 +1,7 @@
 using System.Numerics;
 using Rusty.Engine;
 using Rusty.Engine.Debugging;
+using RustyWorlds.Presentation;
 using WorldRpg.Kit;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Ai;
@@ -12,34 +13,22 @@ using WorldRpg.Rulesets.Daggerfall.Presentation;
 namespace WorldRpg.Rulesets.Daggerfall;
 
 /// <summary>
-/// How people whose look the art set draws as a gsplat townsperson character draw, through every site appearance: by
-/// default as that character (<see cref="DaggerfallSplatPeople.ForLook"/>), while the refreshed art draws, walking while
-/// they walk and idling while they stand. Townsperson art without a character is said once as a warning, and its wearers
-/// draw their sprites. The developer switches draw every walker as one
-/// figure instead and back: people.rig as the art set's parts-rig test figure (<see cref="DaggerfallPeopleRig"/>) in one
-/// of its view sets, people.splat ID as one gsplat character, people.splat own as their own characters again, and off
-/// as their sprites. The gsplat people draw in the tuning's look until people.splat-look changes it for the run; a character
-/// with a hybrid body draws it, in the tuning's hybrid look, while the tuning (or people.splat-hybrid, for the run) says so. One
-/// figure is in use at a time. people.spawn stands a few walkers in front of the player as a gsplat character of their
-/// own, whatever the rest are drawn as. The rig crowd is made on its first use, and a gsplat character is opened on its
-/// first use and kept for the session. It shows a spawned walker as its character and the rest as the crowd in use, and
-/// settles every crowd it made, so one put aside lets go of its walkers. Each walker drawn as a character walks one of the
-/// art set's walks and stands in one of its idles, picked by its name seed with a rate about 1 that its clips play at and
-/// it walks at, and a phase they start at (<see cref="SplatGait"/>), so the same seed walks alike after a load. A character in a long skirt walks the
-/// art set's skirt walks instead, softer, with its skirt pushed open by the legs: by the tuning (or people.splat-pace for
-/// the run) its walkers go at their walk's own pace, slower than the rest, or the walk plays faster to keep the walkers' pace.
-/// The characters' clips are read from the animations container (<see cref="DaggerfallAnimations"/>); without it every
-/// walker draws its sprite and the gsplat switches are refused.
-/// A walker drawn as a character whose eyes are marked blinks on its own clock from its name seed, by the tuning, until
-/// people.splat-blinks off; the characters without eyes are said once, when the crowd is made.
-/// A walker drawn as a character is hit by the boxes on its joints where its skeleton was drawn (<see cref="Posed"/>),
-/// plain or hybrid body alike; a character stating none is said once, and its walkers keep their actor's box.
+/// How people whose look the art set draws as a Rusty Worlds <see cref="MotionBank"/> or gsplat townsperson character
+/// draw, through every site appearance: by default as their own character (<see cref="MotionBank"/> cast binding first,
+/// then <see cref="DaggerfallSplatPeople.ForLook"/>), while the refreshed art draws, walking while they walk and idling
+/// while they stand. Townsperson art without a character is said once as a warning, and its wearers draw their sprites.
+/// The developer switches draw every walker as one figure instead and back: people.splat ID as one character,
+/// people.splat own as their own characters again, and off as their sprites. The gsplat people draw in the tuning's look
+/// until people.splat-look changes it for the run; a character with a hybrid body draws it, in the tuning's hybrid look,
+/// while the tuning (or people.splat-hybrid, for the run) says so. One figure is in use at a time. people.spawn stands a
+/// few walkers in front of the player as a character of their own, whatever the rest are drawn as. Characters open on
+/// first use and are kept for the session. Each walker walks one of its character's walks and stands in one of its idles,
+/// picked by its name seed with a rate about 1 that its clips play at and it walks at, and a phase they start at
+/// (<see cref="SplatGait"/>), so the same seed walks alike after a load.
 /// </summary>
-/// <param name="rig">The art set's people rig, or null when it carries none.</param>
 /// <param name="splats">The art set's gsplat townspeople, or null when it carries none.</param>
 /// <param name="clips">The animations container the gsplat townspeople's clips are read from, or null when it is not installed.</param>
-/// <param name="partsRigs">The Engine's parts rigs, which the rig figure draws through.</param>
-/// <param name="objects">What draws the gsplat characters, shared with the enemies: an object passes between the two.</param>
+/// <param name="objects">What draws the animated characters, shared with the enemies: an object passes between the two.</param>
 /// <param name="content">The product content the gsplat characters' bodies are read from.</param>
 /// <param name="walkerSpeed">How fast a townsperson walks, in metres a second, which a character's stride keeps pace with.</param>
 /// <param name="tuning">How the gsplat people draw.</param>
@@ -50,17 +39,13 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <param name="seed">A walker's stable seed, by actor, which picks its gait.</param>
 /// <param name="refreshed">Whether the refreshed art draws; while the classic art does, walkers draw their sprites.</param>
 /// <param name="warn">Says what the walkers draw that the art set did not mean them to.</param>
-internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, DaggerfallSplatPeople? splats, DaggerfallAnimations? clips, Func<IPartsRigsService> partsRigs,
+/// <param name="motionBank">Optional Rusty Worlds <see cref="MotionBank"/> driving shared plain-mesh/multi-part actor crowds (DEC-14).</param>
+internal sealed class DaggerfallPeopleSwitch(DaggerfallSplatPeople? splats, DaggerfallAnimations? clips,
     SplatObjects objects, Func<IContentService> content, float walkerSpeed, DaggerfallSplatPeopleTuning tuning, ActorsState actors,
-    DaggerfallPeopleStage stage, IReadOnlyCollection<int> townspeople, Func<long, string?> look, Func<long, int> seed, Func<bool> refreshed, Action<string> warn)
+    DaggerfallPeopleStage stage, IReadOnlyCollection<int> townspeople, Func<long, string?> look, Func<long, int> seed, Func<bool> refreshed, Action<string> warn,
+    MotionBank? motionBank = null)
     : IWalkerCrowd, IDisposable, IDeveloperPeopleCommands
 {
-    /// <summary>The rig pages are painted far finer than a classic person's pixels, so they are sampled smooth.</summary>
-    private const TextureFilter Filter = TextureFilter.Linear;
-
-    /// <summary>The figure takes the light around it as a person's sprite does, and casts her shape into the sun's shadow.</summary>
-    private static readonly SpriteMaterialDescriptor Material = DaggerfallSiteAppearance.CastingSprite;
-
     /// <summary>Spawned walkers stand this far apart, in the first of these rows ahead that has clear ground.</summary>
     private const float SpawnSpacing = 1.5F;
     private static readonly Transform Unplaced = new(Vector3.Zero, Quaternion.Identity, Vector3.One);
@@ -69,6 +54,8 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
     /// <summary>The characters' opened bodies, by character, colour variant (0 its own, then its variants) and whether it is the hybrid body.</summary>
     private readonly Dictionary<(string Id, int Variant, bool Hybrid), (RenderResource Body, SplatWalk[] Walks, string[] Idles, SplatSkirtRig? Skirt, SplatHitBox[]? HitBody)> bodies = [];
     private readonly Dictionary<(string Id, int Variant, bool Hybrid, string LiveryKey), (Appearance Appearance, SplatFigure Figure, Color? Tint)> characters = [];
+    /// <summary>Opened Rusty Worlds <see cref="MotionBank"/> figures, keyed by resolved body id (appearances owned by <paramref name="motionBank"/>).</summary>
+    private readonly Dictionary<string, SplatFigure> motionBankFigures = new(StringComparer.Ordinal);
     /// <summary>How the gsplat people's plain bodies are finished: the tuning's look until a developer sets another for the run.</summary>
     private DaggerfallSplatLook look = tuning.Look;
     /// <summary>How their hybrid bodies are finished, the same way.</summary>
@@ -89,11 +76,10 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
     private bool slow = tuning.SkirtsSlow;
     /// <summary>Whether walkers drawn as a character with eyes blink: the default, until people.splat-blinks off.</summary>
     private bool blinking = true;
-    private PartsRigCrowd? rigCrowd;
     private SplatCrowd? splatCrowd;
 
-    /// <summary>Whether walkers draw as the characters of their own townsperson art: the default, until people.rig or people.splat off.</summary>
-    private bool own = splats is not null && clips is not null;
+    /// <summary>Whether walkers draw as the characters of their own townsperson art: the default, until people.splat off.</summary>
+    private bool own = motionBank is not null || (splats is not null && clips is not null);
 
     /// <summary>Whether this session has given way to its replacement: its walkers draw their sprites from then on.</summary>
     private bool yielded;
@@ -124,7 +110,6 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
 
     public void Publishing()
     {
-        rigCrowd?.Publishing();
         splatCrowd?.Publishing();
     }
 
@@ -133,39 +118,41 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
 
     public void Settle()
     {
-        rigCrowd?.Settle();
         splatCrowd?.Settle();
         if (letGo) LetGo();
-    }
-
-    public DebugCommandResult Rig(string set)
-    {
-        if (set == "off") return Off();
-        if (rig is null) return DaggerfallDeveloperReplies.Refused("The art set carries no people rig.");
-        if (!rig.Directions.ContainsKey(set))
-            return DaggerfallDeveloperReplies.Refused($"People rig {rig.Name} has no view set '{set}'; it has {string.Join(", ", rig.Directions.Keys.Order(StringComparer.Ordinal))}, or off.");
-        PartsRigFigure figure = rig.Figure(set, Filter, Material);
-        (rigCrowd ??= new(partsRigs)).Use(figure);
-        splatCrowd?.Use(null);
-        own = false;
-        letGo = true;
-        Crowd = rigCrowd;
-        return DebugCommandResult.Success($"Walking people draw as {rig.Name} seen from {figure.Views.Count} directions; {Walking().Length} walk here now.");
     }
 
     public DebugCommandResult Splat(string character)
     {
         if (character == "off") return Off();
-        if (Unplayable() is { } refused) return refused;
-        letGo = false;
-        if (character == "own")
+        if (motionBank is not null && motionBank.Manifest.TryResolveBodyId(character) is { } bankBodyId)
         {
-            rigCrowd?.Use(null);
+            letGo = false;
+            SplatFigure bankFigure = OpenMotionBank(bankBodyId);
+            Splats().Use(bankFigure);
+            Crowd = splatCrowd;
+            return DebugCommandResult.Success($"Walking people draw as MotionBank {bankFigure.Name}; {Walking().Length} walk here now.");
+        }
+        if (character == "own" && motionBank is not null)
+        {
+            letGo = false;
             own = true;
             Splats().Use(null);
             Crowd = splatCrowd;
             ActorState[] walking = Walking();
-            int sprites = walking.Count(walker => ResolveCrowdCharacterId(walker.DurableId) is null);
+            int sprites = walking.Count(walker => ResolveMotionBankBodyId(walker.DurableId) is null && ResolveCrowdCharacterId(walker.DurableId) is null);
+            return DebugCommandResult.Success($"Walking people draw as their townsperson characters, lit; {walking.Length} walk here now" +
+                (sprites == 0 ? "." : $", {sprites} of them as sprites, wearing art without a character."));
+        }
+        if (Unplayable() is { } refused) return refused;
+        letGo = false;
+        if (character == "own")
+        {
+            own = true;
+            Splats().Use(null);
+            Crowd = splatCrowd;
+            ActorState[] walking = Walking();
+            int sprites = walking.Count(walker => ResolveMotionBankBodyId(walker.DurableId) is null && ResolveCrowdCharacterId(walker.DurableId) is null);
             return DebugCommandResult.Success($"Walking people draw as the gsplat characters of their townsperson art, lit; {walking.Length} walk here now" +
                 (sprites == 0 ? "." : $", {sprites} of them as sprites, wearing art without a character."));
         }
@@ -173,7 +160,6 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
             return DaggerfallDeveloperReplies.Refused($"The art set has no gsplat character '{character}'; it has {string.Join(", ", splats.Characters.Keys.Order(StringComparer.Ordinal))}, own or off.");
         SplatFigure figure = Open(splats, character, person, 0);
         Splats().Use(figure);
-        rigCrowd?.Use(null);
         Crowd = splatCrowd;
         return DebugCommandResult.Success($"Walking people draw as gsplat {figure.Name}, lit; {Walking().Length} walk here now.");
     }
@@ -342,8 +328,8 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
     public void Dispose()
     {
         List<Exception>? failures = null;
-        // The walkers' instances and rigs go before the characters they draw, and the characters before their clips.
-        foreach (IDisposable? owned in new IDisposable?[] { rigCrowd, splatCrowd }
+        // The walkers' instances go before the characters they draw, and the characters before their clips.
+        foreach (IDisposable? owned in new IDisposable?[] { splatCrowd, motionBank }
             .Concat(characters.Values.Select(opened => (IDisposable)opened.Appearance))
             .Concat(bodies.Values.Select(opened => (IDisposable)opened.Body))
             .Concat(packs.Values))
@@ -351,10 +337,10 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
             try { owned?.Dispose(); }
             catch (Exception exception) { (failures ??= []).Add(exception); }
         }
+        motionBankFigures.Clear();
         characters.Clear();
         bodies.Clear();
         packs.Clear();
-        rigCrowd = null;
         splatCrowd = null;
         Crowd = null;
         if (failures is { Count: > 0 }) throw new AggregateException(failures);
@@ -362,7 +348,6 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
 
     private DebugCommandResult Off()
     {
-        rigCrowd?.Use(null);
         splatCrowd?.Use(null);
         own = false;
         letGo = true;
@@ -417,31 +402,39 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
     ];
 
     /// <summary>
-    /// The gsplat crowd, made on its first use, drawing each walker as its own character while <see cref="own"/>. As it is
+    /// The animated crowd, made on its first use, drawing each walker as its own character while <see cref="own"/>. As it is
     /// made it says which townsperson art has no character.
     /// </summary>
     private SplatCrowd Splats()
     {
         if (splatCrowd is not null) return splatCrowd;
-        int[] missing = [.. townspeople.Where(archive => !splats!.ByArchive.ContainsKey(archive)).Distinct().Order()];
-        if (missing.Length != 0)
-            warn($"Townsperson art {string.Join(", ", missing)} has no gsplat character; walkers wearing it draw their sprites.");
-        string[] blind = [.. splats!.Characters.Where(character => character.Value is { Archive: not null, Eyes: null, Clips: null }).Select(character => character.Key).Order(StringComparer.Ordinal)];
-        if (blind.Length != 0)
-            warn($"Gsplat character{(blind.Length == 1 ? "" : "s")} {string.Join(", ", blind)} {(blind.Length == 1 ? "has" : "have")} no eyes marked, so walkers drawn as them don't blink.");
+        if (splats is not null)
+        {
+            int[] missing = [.. townspeople.Where(archive => !splats.ByArchive.ContainsKey(archive) && motionBank?.Manifest.TryResolveBodyId($"npc-{archive}") is null).Distinct().Order()];
+            if (missing.Length != 0)
+                warn($"Townsperson art {string.Join(", ", missing)} has no gsplat character; walkers wearing it draw their sprites.");
+            string[] blind = [.. splats.Characters.Where(character => character.Value is { Archive: not null, Eyes: null, Clips: null }).Select(character => character.Key).Order(StringComparer.Ordinal)];
+            if (blind.Length != 0)
+                warn($"Gsplat character{(blind.Length == 1 ? "" : "s")} {string.Join(", ", blind)} {(blind.Length == 1 ? "has" : "have")} no eyes marked, so walkers drawn as them don't blink.");
+        }
         splatCrowd = new(objects, seed, tuning.GaitJitter, actor => actors.TryGet(actor, out ActorState? walker) ? walker.Position.ToVector() : null);
         splatCrowd.UseOwn(Own);
         splatCrowd.Blink(blinking ? tuning.Blinks : null);
         return splatCrowd;
     }
 
-    /// <summary>Whether actor <paramref name="actor"/>'s look is a classic townsperson's record (<c>npc-</c> and one of their archives) or a gsplat townsperson's.</summary>
+    /// <summary>Whether actor <paramref name="actor"/>'s look is a classic townsperson's record (<c>npc-</c> and one of their archives), a MotionBank cast/body, or a gsplat townsperson's.</summary>
     private bool LooksLikeTownsperson(long actor) =>
         look(actor) is { } record
         && (record.StartsWith("npc-", StringComparison.Ordinal)
                 && int.TryParse(record.AsSpan(4), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int archive)
                 && townspersonArt.Contains(archive)
+            || motionBank?.Manifest.TryResolveBodyId(record) is not null
             || splats?.ForLook(record) is not null);
+
+    /// <summary>The Rusty Worlds <see cref="MotionBank"/> body id resolving actor <paramref name="actor"/>'s look, or null.</summary>
+    private string? ResolveMotionBankBodyId(long actor) =>
+        motionBank is not null && look(actor) is { } record ? motionBank.Manifest.TryResolveBodyId(record) : null;
 
     /// <summary>The gsplat character actor <paramref name="actor"/>'s look draws as, with the townsperson archive it states, or null.</summary>
     private (string Id, int? Archive)? ResolveCrowdCharacter(long actor) =>
@@ -451,11 +444,21 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
 
     /// <summary>
     /// Walker <paramref name="actor"/>'s own character, opened on its first use, while walkers draw as their own and the
-    /// refreshed art draws; null (its sprite) when its art has no character or the character would not open.
+    /// refreshed art draws; prefers Rusty Worlds <see cref="MotionBank"/> bodies before legacy gsplat characters, returning
+    /// null (its sprite) when its art has no character or the character would not open.
     /// </summary>
     private SplatFigure? Own(long actor)
     {
         if (!own || !refreshed()) return null;
+        if (ResolveMotionBankBodyId(actor) is { } bankBodyId && !broken.Contains($"mb:{bankBodyId}"))
+        {
+            try { return OpenMotionBank(bankBodyId); }
+            catch (Exception exception)
+            {
+                broken.Add($"mb:{bankBodyId}");
+                warn($"MotionBank character {bankBodyId} would not open, so walkers using it draw their sprites: {exception.Message}");
+            }
+        }
         if (ResolveCrowdCharacter(actor) is not { } resolved || broken.Contains(resolved.Id)) return null;
         (string liveryKey, Color? liveryTint) = actors.TryGet(actor, out ActorState? state)
             && state.Actor.TryGet<ActorRenderComponent>(out ActorRenderComponent? render)
@@ -601,6 +604,51 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
         objects.Engine.SetSplatAppearance(style.Request(appearance, tintVec, palette));
         if (person.PaintSlot is { } slot && tintVec != Vector3.One)
             objects.Engine.UpdateAnimatedMeshMaterialFactors(new(appearance, new[] { MeshMaterialFactors.Tint(slot, new(tintVec.X, tintVec.Y, tintVec.Z, 1F)) }));
+    }
+
+    /// <summary>
+    /// Opens (or returns cached) a Rusty Worlds <see cref="MotionBank"/> body as a crowd figure, deriving walk playback
+    /// rate from each walk clip's pre-measured <c>StrideM / DurationSec</c> in <c>bank.runtime.json</c> (DEC-14).
+    /// </summary>
+    private SplatFigure OpenMotionBank(string bodyId)
+    {
+        if (motionBankFigures.TryGetValue(bodyId, out SplatFigure? cached))
+            return cached;
+        MotionBankLoadedBody loaded = motionBank!.OpenBody(bodyId, loadFar: false);
+        MotionBankBodyLevel near = loaded.Near;
+
+        List<SplatWalk> walks = [];
+        List<string> idles = [];
+        foreach (MotionBankLoadedClip clip in near.Clips.Values.OrderBy(c => c.Name, StringComparer.Ordinal))
+        {
+            bool isWalk = clip.Name.Contains("walk", StringComparison.OrdinalIgnoreCase)
+                || clip.Name.Contains("stroll", StringComparison.OrdinalIgnoreCase)
+                || (clip.Meta is { StrideM: > 0.1f, DurationSec: > 0f } && !clip.Name.Contains("run", StringComparison.OrdinalIgnoreCase));
+            bool isIdle = clip.Name.Contains("idle", StringComparison.OrdinalIgnoreCase)
+                || clip.Name.Contains("stand", StringComparison.OrdinalIgnoreCase);
+
+            if (isWalk)
+            {
+                float clipSpeed = clip.Meta is { StrideM: > 0.05f, DurationSec: > 0.05f } meta
+                    ? meta.StrideM / meta.DurationSec
+                    : walkerSpeed;
+                walks.Add(new SplatWalk(clip.Name, 1F, walkerSpeed / clipSpeed));
+            }
+            if (isIdle)
+                idles.Add(clip.Name);
+        }
+
+        if (walks.Count == 0 && near.Clips.Count > 0)
+        {
+            string fallback = near.Clips.Keys.Order(StringComparer.Ordinal).First();
+            walks.Add(new SplatWalk(fallback, 1F, 1F));
+        }
+        if (idles.Count == 0 && near.Clips.Count > 0)
+            idles.Add(near.Clips.Keys.Order(StringComparer.Ordinal).First());
+
+        SplatFigure figure = new(bodyId, near.Appearance, [.. walks], [.. idles], tuning.CrossfadeSeconds);
+        motionBankFigures.Add(bodyId, figure);
+        return figure;
     }
 
     private ContentReference Reference(DaggerfallArtFile file) => content().ResolveReference(new ContentResolveRequest(file.Path, file.Sha256));

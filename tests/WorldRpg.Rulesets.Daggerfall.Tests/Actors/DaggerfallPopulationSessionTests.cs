@@ -162,6 +162,7 @@ public sealed class DaggerfallPopulationSessionTests
         Assert.DoesNotContain(captured.RestoredNpcs().Entries, entry => entry.DurableId == sourceId);
 
         // Back in its own town it is the same person: off the street by night (sheltering indoors), walking by day.
+        session.LocalWeather.State.Force(DaggerfallWeatherKind.Sunny);
         Assert.True(session.TryTransitionTo(fixture.Source.ProfileKey));
         Assert.False(session.State.Npcs.TryGet(sourceId, out DaggerfallNpc? night) && night.Presence == DaggerfallNpcPresence.Active);
         session.AdvanceElapsedTime(12 * 60 * 60);
@@ -411,6 +412,7 @@ public sealed class DaggerfallPopulationSessionTests
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
 
         using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, composition);
+        session.LocalWeather.State.Force(DaggerfallWeatherKind.Sunny);
         session.AdvanceElapsedTime(8 * 60 * 60);
 
         // Transitioning into the neighboring exterior during daytime admits the untouched town as a resident
@@ -541,6 +543,7 @@ public sealed class DaggerfallPopulationSessionTests
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
 
         using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, composition);
+        session.LocalWeather.State.Force(DaggerfallWeatherKind.Sunny);
         session.AdvanceElapsedTime(8 * 60 * 60);
         Assert.True(session.TryTransitionTo(source.ProfileKey));
         Assert.True(session.Exterior.HoldsResidentLocation(resident.ProfileKey));
@@ -579,6 +582,7 @@ public sealed class DaggerfallPopulationSessionTests
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
 
         using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, composition);
+        session.LocalWeather.State.Force(DaggerfallWeatherKind.Sunny);
         session.AdvanceElapsedTime(8 * 60 * 60);
 
         ArchetypeProfile civilian = definitions.People.RequireArchetype(DaggerfallArchetypeIds.Civilian);
@@ -930,64 +934,6 @@ public sealed class DaggerfallPopulationSessionTests
             // tilemap instead of turning this population profile into an empty-media test double.
             terrainTextures: source.TerrainTextures,
             population: population);
-    }
-
-    [Fact]
-    public void People_rig_draws_every_walking_civilian_as_the_test_figure_facing_its_way_and_off_draws_its_own_art_again()
-    {
-        // The art set's people rig alone: the rest of the refreshed set has no bearing on the switch.
-        using JsonDocument payload = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(TestData.RepositoryRoot, "content/worldrpg/packs/daggerfall.art-replacements/payload.json")));
-        DaggerfallArtReplacements art = DaggerfallArtReplacements.Read(System.Text.Encoding.UTF8.GetBytes(
-            """{"artReplacements": {"images": [], "peopleRig": """ + payload.RootElement.GetProperty("artReplacements").GetProperty("peopleRig").GetRawText() + "}}"),
-            "daggerfall.art-replacements");
-        using ResidentPopulationFixture fixture = ResidentPopulationFixture.Create(art);
-        DaggerfallSession session = fixture.Session;
-        session.AdvanceElapsedTime(8 * 60 * 60);
-        session.Update(new ProductUpdate(OuterUpdate(2), []));
-        PartsRigsRecorder rigs = fixture.Engine.PartsRigs;
-        ActorState[] civilians = [.. session.State.Actors.All.Where(actor => actor.Actor.TypeId.Value == DaggerfallActorKinds.Civilian)];
-        Assert.NotEmpty(civilians);
-
-        Assert.False(session.Commands<IDeveloperPeopleCommands>().Rig("6").Succeeded);
-        Assert.True(session.Commands<IDeveloperPeopleCommands>().Rig("4").Succeeded);
-        Assert.Equal(["front", "side", "back"], rigs.Loaded.Select(path => Path.GetFileName(Path.GetDirectoryName(path))));
-        session.Update(new ProductUpdate(OuterUpdate(3), []));
-
-        AppearanceFact[] snapshot = fixture.Appearance.Snapshots[^1];
-        NormalizedBillboardSprite sprite = fixture.Source.BillboardSprites.Values.First(value => value.TexturePath == "sprite/population.png");
-        foreach (ActorState civilian in civilians)
-        {
-            AppearanceFact fact = Assert.Single(snapshot, fact => fact.ObjectId == DaggerfallPresentationObjectIds.Gameplay(civilian.DurableId, "Actor"));
-            PartsRigAppearanceRequest request = Assert.Single(rigs.Appearances, pair => pair.Appearance == fact.Appearance).Request;
-            // Four views: the front, the side mirrored for a camera at her left (+x), the back, and the side at her right.
-            Assert.Equal([(0F, false), (90F, true), (180F, false), (-90F, false)],
-                request.Views.ToArray().Select(view => (MathF.Round(float.RadiansToDegrees(view.Heading), 3), view.Mirror)));
-            // She takes the light as a person's sprite does and casts her shape into the sun's shadow.
-            Assert.Equal(DaggerfallSiteAppearance.LitSprite with { Shadow = SpriteShadowPolicy.CastAndReceive }, request.Material);
-            // She is as tall as her own sprite, and faces where she heads.
-            Assert.Equal(sprite.Size.Y / art.PeopleRig!.Height, request.Scale, 5);
-            Assert.True(Vector3.Distance(Vector3.Transform(Vector3.UnitZ, fact.Transform.Rotation), ActorHeading.Forward(civilian.HeadingYawRadians)) < 1e-4F);
-            // She walks while she moves to a waypoint and idles otherwise, with the attention layer over both.
-            PartsRigPlayRequest body = Assert.Single(rigs.Plays, play => play.ObjectId == fact.ObjectId && play.Track == 0);
-            Assert.Equal(IWalkerCrowd.Walks(civilian.Wander.State) ? "walk" : "idle", body.Clip);
-            Assert.Contains(rigs.Plays, play => play.ObjectId == fact.ObjectId && play.Track == 2 && play.Clip == "attention" && play.Looping);
-        }
-
-        // The eight-direction set adds the three-quarter views, each with its mirrored twin.
-        Assert.True(session.Commands<IDeveloperPeopleCommands>().Rig("8").Succeeded);
-        session.Update(new ProductUpdate(OuterUpdate(4), []));
-        AppearanceFact eight = fixture.Appearance.Snapshots[^1].First(fact => fact.ObjectId == DaggerfallPresentationObjectIds.Gameplay(civilians[0].DurableId, "Actor"));
-        Assert.Equal([0F, 45F, 90F, 135F, 180F, -135F, -90F, -45F], Assert.Single(rigs.Appearances, pair => pair.Appearance == eight.Appearance).Request.Views.ToArray()
-            .Select(view => MathF.Round(float.RadiansToDegrees(view.Heading), 3)));
-
-        // Off draws her own sprite again, and the figure's appearances and rigs are released once no snapshot draws them.
-        Assert.True(session.Commands<IDeveloperPeopleCommands>().Rig("off").Succeeded);
-        session.Update(new ProductUpdate(OuterUpdate(5), []));
-        session.Update(new ProductUpdate(OuterUpdate(6), []));
-        AppearanceFact own = fixture.Appearance.Snapshots[^1].First(fact => fact.ObjectId == DaggerfallPresentationObjectIds.Gameplay(civilians[0].DurableId, "Actor"));
-        Assert.DoesNotContain(rigs.Appearances, pair => pair.Appearance == own.Appearance);
-        Assert.Equal(rigs.Appearances.Count, rigs.ReleasedAppearances.Count);
-        Assert.Equal(5, rigs.ReleasedRigs);
     }
 
     [Fact]

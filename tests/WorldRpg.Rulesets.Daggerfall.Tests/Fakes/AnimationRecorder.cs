@@ -55,6 +55,7 @@ internal class AnimationRecorder : DispatchProxy
         nameof(IAnimationService.CreateAnimatedMeshAppearance) => NewAppearance(),
         nameof(IAnimationService.ReadJoints) => new ReadOnlyMemory<AnimationJointInfo>(Joints),
         nameof(IAnimationService.ReadClips) => new ReadOnlyMemory<AnimationClipInfo>(Clips),
+        nameof(IAnimationService.ReadMorphTargets) => ReadOnlyMemory<AnimationMorphTarget>.Empty,
         nameof(IAnimationService.ReadMeshInfo) => MeshInfo,
         nameof(IAnimationService.SampleModelJointPose) => ModelPose(((AnimationModelPoseSampleRequest)args![0]!).Placement),
         nameof(IAnimationService.SampleJointPose) => new ReadOnlyMemory<JointPose>(new JointPose[Joints.Length]),

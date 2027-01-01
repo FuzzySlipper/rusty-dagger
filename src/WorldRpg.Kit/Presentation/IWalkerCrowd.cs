@@ -5,7 +5,7 @@ namespace WorldRpg.Kit.Presentation;
 
 /// <summary>
 /// Draws walkers as one figure in place of their own art, while a figure is in use: each walker a snapshot shows gets
-/// the figure's appearance, faces where it heads (the figure's front is +z, <see cref="PartsRigFigure.Facing"/>), walks
+/// the figure's appearance, faces where it heads (the figure's front is +z, <see cref="Actors.ActorHeading.Facing"/>), walks
 /// while its wander state moves and stands otherwise.
 /// </summary>
 public interface IWalkerCrowd

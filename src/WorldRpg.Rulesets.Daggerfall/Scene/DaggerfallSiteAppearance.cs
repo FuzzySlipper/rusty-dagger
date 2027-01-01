@@ -640,7 +640,7 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
         {
             // Lay the figure supine along the bed's axis on top of the mattress (or low floor mat when no bed mesh exists).
             // Both rigged figures and non-billboarded sleeping sprites (BillboardMode.None) honor this full 3D orientation.
-            Quaternion bedFacing = PartsRigFigure.Facing(actor.HeadingYawRadians);
+            Quaternion bedFacing = ActorHeading.Facing(actor.HeadingYawRadians);
             Quaternion sleepRotation = Quaternion.Normalize(bedFacing * Quaternion.CreateFromAxisAngle(Vector3.UnitX, -MathF.PI * 0.5f));
             Vector3 bedAxis = ActorHeading.Forward(actor.HeadingYawRadians);
             float lift = sleepingOnBed ? SleepingBedHeightMeters : SleepingFloorHeightMeters;
@@ -650,7 +650,7 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
         }
 
         // A corpse mesh lies along its creature's heading; a billboard turns to the camera on its own.
-        Quaternion rotation = isRigged ? PartsRigFigure.Facing(actor.HeadingYawRadians)
+        Quaternion rotation = isRigged ? ActorHeading.Facing(actor.HeadingYawRadians)
             : actor.IsDefeated && isCorpseMesh
             ? Quaternion.CreateFromAxisAngle(Vector3.UnitY, -actor.HeadingYawRadians) : Quaternion.Identity;
         Vector3 scale = isCorpseMesh ? new Vector3(corpseMeshScale) : Vector3.One;

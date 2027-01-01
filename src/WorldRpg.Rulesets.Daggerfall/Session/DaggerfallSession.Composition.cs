@@ -1915,11 +1915,14 @@ internal sealed partial class DaggerfallSession
                 warnPeople($"The art set does not depict look {string.Join(", ", undepicted)}, so actors wearing it draw their sprites.");   // Scene
             // One for both: an object passes from one to the other when a place's people get the numbers of a gone one's animals.
             SplatObjects splatObjects = new(() => _engine.Animation);                              // Developer
-            _people = new DaggerfallPeopleSwitch(composition.ArtReplacements?.PeopleRig, composition.ArtReplacements?.SplatPeople, composition.Animations,
-                () => _engine.PartsRigs, splatObjects, () => _engine.Content, _tuning.CivilianWander.MovementSpeedUnitsPerSecond, _tuning.SplatPeople,
+            RustyWorlds.Presentation.MotionBank? peopleMotionBank = composition.ArtReplacements?.MotionBank is { } motionBankFile
+                ? RustyWorlds.Presentation.MotionBank.Open(engine, motionBankFile.Path)
+                : null;                                                                            // Developer
+            _people = new DaggerfallPeopleSwitch(composition.ArtReplacements?.SplatPeople, composition.Animations,
+                splatObjects, () => _engine.Content, _tuning.CivilianWander.MovementSpeedUnitsPerSecond, _tuning.SplatPeople,
                 State.Actors, peopleStage, [.. definitions.Catalogs.Races.SelectMany(race => race.Townspeople.Values.SelectMany(archives => archives))],
                 ActorLook,
-                id => Population.Seed(id), () => DrawnArt is not null, warnPeople);   // Developer
+                id => Population.Seed(id), () => DrawnArt is not null, warnPeople, peopleMotionBank);   // Developer
             _enemySplats = new DaggerfallEnemySplatSwitch(composition.ArtReplacements?.SplatEnemies, composition.Animations,
                 splatObjects, () => _engine.Content, _tuning.SplatPeople, _tuning.EnemyBehavior.ChaseSpeedUnitsPerSecond, () => DrawnArt is not null, warnPeople,
                 new SplatFalls(() => _engine.Dynamics, () => _spatial.Session, _tuning.DeathFalls.Ragdoll,
