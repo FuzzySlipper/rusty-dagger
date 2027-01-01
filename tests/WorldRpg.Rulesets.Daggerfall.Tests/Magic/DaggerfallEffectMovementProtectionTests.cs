@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Rusty.Engine.Entities;
 using Rusty.Engine.Mechanics;
+using RustyWorlds.Living;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using Xunit;
@@ -16,10 +17,10 @@ public sealed class DaggerfallEffectMovementProtectionTests
         actors.CreatePlayer(DaggerfallActorIdentity.PlayerEntityId, new EntityTypeId("player"), Stats(), "health", DaggerfallActorFactory.PlayerCapabilities);
         DaggerfallEffectCatalog catalog = new(
         [
-            new DaggerfallEffectDefinition("feather-fall", "feather-fall", DaggerfallEffectStacking.Stack, 1, 1,
+            new DaggerfallEffectDefinition("feather-fall", "feather-fall", SecondDose.Beside,
                 MovementProtection: new DaggerfallMovementProtection(PreventsFallDamage: true)),
         ]);
-        using DaggerfallEffectLifecycle effects = new(actors, catalog);
+        using DaggerfallEffects effects = new(actors, catalog);
         DaggerfallEffectRequest request = new("fall-protection", "feather-fall", "spell", null,
             DaggerfallActorIdentity.PlayerEntityId, "test", null, null, 1, 2, EmptyState());
 
@@ -38,10 +39,10 @@ public sealed class DaggerfallEffectMovementProtectionTests
         actors.CreatePlayer(DaggerfallActorIdentity.PlayerEntityId, new EntityTypeId("player"), Stats(), "health", DaggerfallActorFactory.PlayerCapabilities);
         DaggerfallEffectCatalog catalog = new(
         [
-            new DaggerfallEffectDefinition("water-breathing", "water-breathing", DaggerfallEffectStacking.RefreshDuration, 1, 1,
+            new DaggerfallEffectDefinition("water-breathing", "water-breathing", new SecondDose(Keeps.New, Keeps.Had),
                 MovementProtection: new DaggerfallMovementProtection(PreventsFallDamage: false, GrantsWaterBreathing: true)),
         ]);
-        using DaggerfallEffectLifecycle effects = new(actors, catalog);
+        using DaggerfallEffects effects = new(actors, catalog);
         DaggerfallEffectRequest request = new("water-breathing", "water-breathing", "spell", null,
             DaggerfallActorIdentity.PlayerEntityId, "test", null, null, 1, 2, EmptyState());
 

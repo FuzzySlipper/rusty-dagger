@@ -268,10 +268,6 @@ internal sealed partial class DaggerfallSession
         bool resting = false, bool idleFatigue = true)
     {
         bool ordinaryPlay = kind == DaggerfallCalendarAdvanceKind.OrdinaryPlay;
-        // Paid temple blessings own an absolute calendar deadline rather than a generic magic-round
-        // lifetime. Observe it before every other consumer so a boundary reached inside a minute is
-        // visible immediately and rest/travel cannot outrun the blessing through catch-up limits.
-        _ = DaggerfallTempleBlessingEffects.ExpireDue(State.Effects, _time);                      // Economy
         _locomotion.SetAthletics(
             _passives.PlayerSpecials.Athleticism,
             State.HeldEnchantments.Talents.Athleticism);                                          // Character
@@ -394,57 +390,90 @@ internal sealed partial class DaggerfallSession
             Presentation.SetOutcome(line);                                                        // UiProjection
     }
 
-    /// <summary>
-    /// The career's passive rounds in an interval: every fourth magic round regenerates or harms the player, as the
-    /// career and where the player stands decide, until the player falls.
-    /// </summary>
-    private void AdvancePassiveRounds(long roundBefore, long minutes)
-    {
-        DaggerfallCalendar calendar = _time.Calendar;
-        DaggerfallPassiveRounds rounds = _passives.Rounds(roundBefore, minutes, DaggerfallEffectLifecycle.MaximumElapsedCatchupRounds,
-            vampire: State.RacialOverrides.Current?.IsVampire == true, InHolyPlace,
-            dark: !calendar.IsDay || (!Expedition.Open && _activeProfileKey.Kind == DaggerfallWorldProfileKind.Dungeon),
-            // On the expedition map the party is under the sky wherever the body was left, unless it lodges indoors.
-            sunlight: Expedition.Open ? calendar.IsDay && Expedition.UnderSky : InSunlight(),
-            swimming: State.Swimming.IsSwimming);                                                 // Character
-        var player = State.Actors.Player;
-        for (long round = 0; round < rounds.Count && !player.IsDefeated; round++)
-        {
-            if (rounds.Regenerates) _vitality.RestoreSpellTrack(player.Actor, TrackId.Parse("health"), 1);                  // Condition
-            if (rounds.Damage > 0) AppendEffectDamage(new(_vitality.ResolvePassiveDamage(player.Actor, rounds.Damage)));   // Condition
-        }
-    }
-
     /// <summary>The career's magery penalty on maximum magicka, in the light where the player is.</summary>
     private void RefreshPassiveMagery() =>
         _passives.RefreshMagery(State.Actors.Player.Stats, State.Actors.Player.Actor.Entity, dark: !InSunlight());   // Character
 
     /// <summary>
-    /// The round's list: the calendar minutes of one interval as magic rounds. A normal game minute of ordinary play
-    /// is one ordinary round; several minutes, ordinary or elapsed, keep the donor's bounded catch-up inside each
-    /// owner.
+    /// The round's list: advances Worlds' <c>Bodies</c> clock across the full interval with no two-day cap,
+    /// interleaves healing and harm minute-by-minute, evaluates sunlight and full moon while they shine, and
+    /// advances worn-item triggers across the whole stretch.
     /// </summary>
     private void AdvanceRounds(DaggerfallCalendar before, DaggerfallCalendar after, bool ordinaryPlay, bool resting)
     {
+        double targetClockMinutes = _time.AbsoluteGameSeconds / DaggerfallCalendar.SecondsPerMinute;
         long minuteBefore = before.MinuteNumber;
         long minutes = after.MinuteNumber - minuteBefore;
-        if (minutes <= 0) return;
-
-        long roundBefore = State.Effects.MagicRounds;
-        AdvancePassiveRounds(roundBefore, minutes);                                               // Character
-        _lycanthropy.AdvanceRound(after);                                                         // Afflictions
-        _lycanthropy.Refresh();                                                                   // Afflictions
-        if (ordinaryPlay && minutes == 1)
+        if (minutes <= 0)
         {
-            State.Effects.AdvanceOrdinaryRound();                                                 // Magic
-            State.HeldEnchantments.AdvanceRounds(1);                                              // Magic
-            _itemCastTriggers.AdvanceRounds(1, synthetic: false, roundBefore: roundBefore);       // Magic
+            // Sub-minute intervals still expire Worlds timed effects whose deadline falls inside the minute (e.g. temple blessings).
+            State.Effects.AdvanceTo(targetClockMinutes, trackCalendarDays: true);                 // Magic
             return;
         }
 
-        _ = State.Effects.AdvanceElapsedRounds(minutes);                                          // Magic
-        State.HeldEnchantments.AdvanceRounds(checked((int)Math.Min(minutes, int.MaxValue)), synthetic: !ordinaryPlay && !resting);   // Magic
-        _itemCastTriggers.AdvanceRounds(minutes, synthetic: !ordinaryPlay && !resting, resting: resting, roundBefore: roundBefore);   // Magic
+        long roundBefore = State.Effects.MagicRounds;
+        _lycanthropy.AdvanceRound(before, after);                                                 // Afflictions
+        _lycanthropy.Refresh();                                                                   // Afflictions
+
+        bool synthetic = !ordinaryPlay && !resting;
+        bool exposedToSky = Expedition.Open
+            ? Expedition.UnderSky
+            : DaggerfallHeldEnchantments.InSunlight(isDay: true, _activeProfileKey.Kind, State.Crime.InPrison);
+        bool inDungeon = !Expedition.Open && _activeProfileKey.Kind == DaggerfallWorldProfileKind.Dungeon;
+        bool vampire = State.RacialOverrides.Current?.IsVampire == true;
+        bool holy = (vampire || _passives.PlayerSpecials.HolyDamage) && InHolyPlace();
+        bool hasPassives = _passives.HasActiveWork(vampire, holy, exposedToSky, State.Swimming.IsSwimming);
+        bool hasHeldPeriodic = State.HeldEnchantments.HasPeriodicWork;
+
+        static bool IsDayAtMinute(long minute) =>
+            DaggerfallCalendar.FromAbsoluteSeconds(minute * DaggerfallCalendar.SecondsPerMinute).IsDay;
+        bool SunlightAt(long minute) => exposedToSky && IsDayAtMinute(minute);
+        bool DarkAt(long minute) => inDungeon || !IsDayAtMinute(minute);
+
+        if (!hasPassives && !hasHeldPeriodic)
+        {
+            State.Effects.AdvanceTo(targetClockMinutes, trackCalendarDays: true);                 // Magic
+            State.Effects.AdvanceMagicRoundCounter(minutes);                                      // Magic
+            State.HeldEnchantments.AdvanceRounds(minutes, synthetic: synthetic, sunlightAt: SunlightAt);   // Magic
+        }
+        else
+        {
+            var player = State.Actors.Player;
+            for (long offset = 0; offset < minutes; offset++)
+            {
+                long minute = minuteBefore + offset + 1;
+                long round = roundBefore + offset;
+                State.Effects.AdvanceTo(minute, trackCalendarDays: true);                         // Magic
+                State.Effects.AdvanceMagicRoundCounter(1);                                        // Magic
+                if (hasPassives && !player.IsDefeated && round % 4 == 0)
+                {
+                    bool sunlight = SunlightAt(minute);
+                    bool dark = DarkAt(minute);
+                    DaggerfallPassiveRounds beat = _passives.Beat(vampire, holy, dark, sunlight, State.Swimming.IsSwimming);   // Character
+                    if (beat.Regenerates) _vitality.RestoreSpellTrack(player.Actor, TrackId.Parse("health"), 1);               // Condition
+                    if (beat.Damage > 0) AppendEffectDamage(new(_vitality.ResolvePassiveDamage(player.Actor, beat.Damage)));   // Condition
+                }
+                if (hasHeldPeriodic)
+                    State.HeldEnchantments.AdvanceOneRound(minute, SunlightAt(minute), synthetic);   // Magic
+                else
+                    State.HeldEnchantments.AdvanceRounds(1, synthetic: synthetic);                   // Magic
+
+                if (player.IsDefeated)
+                {
+                    long remaining = minutes - (offset + 1);
+                    if (remaining > 0)
+                    {
+                        State.Effects.AdvanceTo(targetClockMinutes, trackCalendarDays: true);     // Magic
+                        State.Effects.AdvanceMagicRoundCounter(remaining);                        // Magic
+                        State.HeldEnchantments.AdvanceRounds(remaining, synthetic: synthetic);    // Magic
+                    }
+                    break;
+                }
+            }
+            State.Effects.AdvanceTo(targetClockMinutes, trackCalendarDays: true);                 // Magic
+        }
+
+        _itemCastTriggers.AdvanceRounds(minutes, synthetic: synthetic, resting: resting, roundBefore: roundBefore);   // Magic
     }
 
     /// <summary>The stationed people in the scene, present in the world.</summary>
@@ -1696,7 +1725,7 @@ internal sealed partial class DaggerfallSession
         DaggerfallContinuousDestructionEffects.EndOnDeath(State.Effects, died.ActorId);           // Magic
         DaggerfallConcealmentEffects.End(State.Effects, died.ActorId);                            // Magic
         foreach (var light in State.Effects.Active.Where(effect => effect.Definition.Key == DaggerfallIllusionEffects.LightKey
-            && effect.Context.Target.Value == (ulong)died.ActorId).ToArray()) State.Effects.Cancel(light.Context.Instance); // Magic
+            && effect.TargetId == died.ActorId).ToArray()) State.Effects.Cancel(light.Instance); // Magic
         // A corpse rests on the floor: a flyer killed in the air, or a walker on a marker above the floor, falls to it.
         if (died.ActorId != DaggerfallActorIdentity.PlayerEntityId && State.Actors.TryGet(died.ActorId, out ActorState fallen))
         {

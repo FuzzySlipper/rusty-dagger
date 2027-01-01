@@ -38,7 +38,7 @@ internal sealed class DaggerfallPoisoning
     /// <param name="definitions">The careers a site actor's tolerance is read from.</param>
     /// <param name="combat">The harm pipeline whose negation decides a throw.</param>
     /// <param name="draws">The saved draw ordinal.</param>
-    internal DaggerfallPoisoning(DaggerfallEffectLifecycle effects, IRandomService random, ActorsState actors,
+    internal DaggerfallPoisoning(DaggerfallEffects effects, IRandomService random, ActorsState actors,
         DaggerfallCharacterState character, DaggerfallItemInstances items,
         IReadOnlyDictionary<long, DaggerfallActorDefinition> actorDefinitions, DaggerfallDefinitions definitions,
         CombatResolution combat, long draws)

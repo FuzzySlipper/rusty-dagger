@@ -3,12 +3,12 @@ using System.Text.Json;
 using Rusty.Engine;
 using Rusty.Engine.Entities;
 using Rusty.Engine.Mechanics;
+using RustyWorlds.Living;
 using WorldRpg.Kit;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Kit.Inventory;
 using WorldRpg.Kit.World;
-using WorldRpg.Kit.Effects;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Modules.Combat;
 using WorldRpg.Rulesets.Daggerfall.Modules.Behavior;
@@ -38,18 +38,18 @@ public sealed class SiteTransitionSessionTests
         using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, composition);
         long target = HoldActor(1);
         DaggerfallParalysisEffectsTests.Start(session, "hostile-paralysis", 1, target, 100);
-        uint? remaining = Assert.Single(session.State.Effects.Active).Lifecycle.RemainingRounds;
+        uint? remaining = Assert.Single(session.State.Effects.Active).RemainingRounds;
         Assert.True(session.State.Actors.Get(target).Actor.Get<DaggerfallEnemyPerceptionMemory>().ForcedHostile);
         Assert.True(session.TryTransitionTo(destination.ProfileKey));
         Assert.True(session.TryTransitionTo(source.ProfileKey));
         var memory = session.State.Actors.Get(target).Actor.Get<DaggerfallEnemyPerceptionMemory>();
         Assert.True(memory.ForcedHostile); Assert.True(memory.HasEncounteredPlayer); Assert.False(memory.Pacified);
         Assert.True(session.State.Effects.ControlsFor(target).Movement);
-        Assert.Equal(remaining, Assert.Single(session.State.Effects.Active).Lifecycle.RemainingRounds);
+        Assert.Equal(remaining, Assert.Single(session.State.Effects.Active).RemainingRounds);
         using DaggerfallSession restored = DaggerfallSession.Restore(engine.Context, composition, session.CaptureSave());
         Assert.True(restored.State.Actors.Get(target).Actor.Get<DaggerfallEnemyPerceptionMemory>().ForcedHostile);
         Assert.True(restored.State.Effects.ControlsFor(target).PhysicalAttacks);
-        Assert.Equal(remaining, Assert.Single(restored.State.Effects.Active).Lifecycle.RemainingRounds);
+        Assert.Equal(remaining, Assert.Single(restored.State.Effects.Active).RemainingRounds);
     }
 
     [Fact]
@@ -375,8 +375,8 @@ public sealed class SiteTransitionSessionTests
             Assert.Equal(2, session.State.Effects.Active.Count);
             Assert.True(session.TryTransitionTo(destination.ProfileKey));
             DaggerfallActiveEffect retained = Assert.Single(session.State.Effects.Active);
-            Assert.Equal("inactive-caster-effect", retained.Context.Instance.Value);
-            Assert.Equal(dynamicActor, checked((long)retained.Context.Caster!.Value.Value));
+            Assert.Equal("inactive-caster-effect", retained.Instance.Value);
+            Assert.Equal(dynamicActor, retained.CasterId!.Value);
             Assert.False(session.State.Actors.TryGet(dynamicActor, out _));
             save = session.CaptureSave();
         }
@@ -400,35 +400,35 @@ public sealed class SiteTransitionSessionTests
         using DaggerfallSession restored = DaggerfallSession.Restore(resumedEngine.Context, new(definitions, source, DaggerfallTuning.Defaults, identity) { Effects = catalog, Profiles = profiles }, save);
 
         DaggerfallActiveEffect restoredRetained = Assert.Single(restored.State.Effects.Active);
-        Assert.Equal(dynamicActor, checked((long)restoredRetained.Context.Caster!.Value.Value));
+        Assert.Equal(dynamicActor, restoredRetained.CasterId!.Value);
         Assert.True(restored.TryTransitionTo(source.ProfileKey));
         Assert.Equal(2, restored.State.Effects.Active.Count);
-        DaggerfallActiveEffect effect = Assert.Single(restored.State.Effects.Active, value => value.Context.Instance.Value == "inactive-target-effect");
-        Assert.Equal(dynamicActor, checked((long)effect.Context.Target.Value));
-        Assert.Equal(DaggerfallActorIdentity.PlayerEntityId, checked((long)effect.Context.Caster!.Value.Value));
+        DaggerfallActiveEffect effect = Assert.Single(restored.State.Effects.Active, value => value.Instance.Value == "inactive-target-effect");
+        Assert.Equal(dynamicActor, effect.TargetId);
+        Assert.Equal(DaggerfallActorIdentity.PlayerEntityId, effect.CasterId!.Value);
         ActorState actor = restored.State.Actors.Get(dynamicActor);
         Assert.Contains(actor.Stats.GetStat(StatId.Parse("health-maximum")).Sources,
             source => source.Identity is EffectSourceIdentity effectSource && effectSource.Effect.Value == "inactive-target-effect");
 
         static DaggerfallEffectCatalog EffectCatalog() => new(
-        [new DaggerfallEffectDefinition("inactive-site-effect", "inactive-site-effect", DaggerfallEffectStacking.Stack, 1, 1,
+        [new DaggerfallEffectDefinition("inactive-site-effect", "inactive-site-effect", SecondDose.Beside,
             effect =>
             {
                 Stat maximum = effect.Target.Get<StatsComponent>().GetStat(StatId.Parse("health-maximum"));
-                EffectSourceIdentity identity = new(effect.Target.Entity, effect.Context.Instance, 1,
+                EffectSourceIdentity identity = new(effect.Target.Entity, effect.Instance, 1,
                     SourceDefinitionId.Parse("daggerfall.inactive-site-effect.health"));
                 maximum.SetSources(StatId.Parse("health-maximum"), maximum.Sources.Append(new StatSource(identity,
                     SourceDefinitionId.Parse("daggerfall.inactive-site-effect.health"), 0,
                     [new StatContributionDefinition(StatId.Parse("health-maximum"), StackingGroupId.Parse("daggerfall.inactive-site-effect.health"),
                         MechanicsStackingPolicy.Sum, new StatContribution.Add(5))])));
-                return [new DelegateActiveEffectContribution(() => maximum.RemoveSource(identity))];
+                return [() => maximum.RemoveSource(identity)];
             },
             Resume: effect =>
             {
                 Stat maximum = effect.Target.Get<StatsComponent>().GetStat(StatId.Parse("health-maximum"));
-                EffectSourceIdentity identity = new(effect.Target.Entity, effect.Context.Instance, 1,
+                EffectSourceIdentity identity = new(effect.Target.Entity, effect.Instance, 1,
                     SourceDefinitionId.Parse("daggerfall.inactive-site-effect.health"));
-                return [new DelegateActiveEffectContribution(() => maximum.RemoveSource(identity))];
+                return [() => maximum.RemoveSource(identity)];
             })]);
     }
 

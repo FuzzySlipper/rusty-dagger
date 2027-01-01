@@ -1,25 +1,25 @@
 using System.Text.Json;
 using Rusty.Engine.Entities;
 using Rusty.Engine.Mechanics;
+using RustyWorlds.Living;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Controls;
-using WorldRpg.Kit.Effects;
 using WorldRpg.Rulesets.Daggerfall;
 using Xunit;
 
 namespace WorldRpg.Rulesets.Daggerfall.Tests;
 
-public sealed class DaggerfallEffectLifecycleTests
+public sealed class DaggerfallEffectsTests
 {
     [Fact]
-    public void Applies_daggerfall_like_kind_stack_replace_and_reject_policy()
+    public void Applies_daggerfall_like_kind_beside_replace_and_reject_policy()
     {
         using ActorsState actors = Actors();
-        DaggerfallEffectLifecycle effects = new(actors, new DaggerfallEffectCatalog(
+        using DaggerfallEffects effects = new(actors, new DaggerfallEffectCatalog(
         [
-            Definition("stack", "shared", DaggerfallEffectStacking.Stack, 2),
-            Definition("replace", "shared", DaggerfallEffectStacking.Replace, 1),
-            Definition("reject", "shared", DaggerfallEffectStacking.Reject, 1),
+            Definition("stack", "shared", SecondDose.Beside),
+            Definition("replace", "shared", SecondDose.Replaces),
+            Definition("reject", "shared", SecondDose.Nothing),
         ]));
         List<DaggerfallEffectOutcome> outcomes = [];
         effects.Completed += outcomes.Add;
@@ -29,9 +29,9 @@ public sealed class DaggerfallEffectLifecycleTests
         Assert.Equal(2, effects.Active.Count);
 
         Assert.Equal(DaggerfallEffectAdmissionOutcome.Replaced, effects.Start(Request("three", "replace", "spell-c", 5)));
-        Assert.Equal("three", Assert.Single(effects.Active).Lifecycle.Context.Instance.Value);
+        Assert.Equal("three", Assert.Single(effects.Active).Instance.Value);
         Assert.Equal(DaggerfallEffectAdmissionOutcome.Rejected, effects.Start(Request("four", "reject", "spell-d", 5)));
-        Assert.Equal("three", Assert.Single(effects.Active).Lifecycle.Context.Instance.Value);
+        Assert.Equal("three", Assert.Single(effects.Active).Instance.Value);
         Assert.Equal(
             [DaggerfallEffectOutcomeKind.Started, DaggerfallEffectOutcomeKind.Started,
                 DaggerfallEffectOutcomeKind.Replaced, DaggerfallEffectOutcomeKind.Rejected],
@@ -43,12 +43,12 @@ public sealed class DaggerfallEffectLifecycleTests
     {
         using ActorsState actors = Actors();
         ActorState target = actors.Get(2);
-        DaggerfallEffectLifecycle effects = new(actors, new DaggerfallEffectCatalog(
-        [Definition("fortify", "fortify", DaggerfallEffectStacking.Stack, 2,
-            effect =>
+        using DaggerfallEffects effects = new(actors, new DaggerfallEffectCatalog(
+        [Definition("fortify", "fortify", SecondDose.Beside,
+            _ =>
             {
                 StatModifierHandle handle = target.Stats.GetStat(StatId.Parse("health-maximum")).AddModifier(10);
-                return [new DelegateActiveEffectContribution(() => target.Stats.GetStat(StatId.Parse("health-maximum")).RemoveModifier(handle))];
+                return [() => target.Stats.GetStat(StatId.Parse("health-maximum")).RemoveModifier(handle)];
             })]));
 
         Assert.Equal(100d, target.Stats.GetStat(StatId.Parse("health-maximum")).Value);
@@ -67,13 +67,13 @@ public sealed class DaggerfallEffectLifecycleTests
         using ActorsState actors = Actors();
         ActorState target = actors.Get(2);
         int rounds = 0;
-        DaggerfallEffectLifecycle effects = new(actors, new DaggerfallEffectCatalog(
-        [Definition("cure", "cure", DaggerfallEffectStacking.Stack, 1,
+        using DaggerfallEffects effects = new(actors, new DaggerfallEffectCatalog(
+        [Definition("cure", "cure", SecondDose.Beside,
             effect =>
             {
                 Stat stat = effect.Target.Get<StatsComponent>().GetStat(StatId.Parse("health-maximum"));
                 StatModifierHandle handle = stat.AddModifier(10);
-                return [new DelegateActiveEffectContribution(() => stat.RemoveModifier(handle))];
+                return [() => stat.RemoveModifier(handle)];
             },
             _ => rounds++)]));
         List<DaggerfallEffectOutcome> outcomes = [];
@@ -87,7 +87,6 @@ public sealed class DaggerfallEffectLifecycleTests
         effects.AdvanceOrdinaryRound();
 
         Assert.Empty(effects.Active);
-        Assert.Empty(target.Effects.Effects);
         Assert.Equal(100d, target.Stats.GetStat(StatId.Parse("health-maximum")).Value);
         Assert.Equal(1, rounds);
         Assert.Equal(
@@ -97,36 +96,38 @@ public sealed class DaggerfallEffectLifecycleTests
     }
 
     [Fact]
-    public void Refresh_duration_retains_incumbent_payload_stacks_and_reversible_contribution()
+    public void Second_dose_sum_time_retains_incumbent_payload_stacks_and_reversible_contribution()
     {
         using ActorsState actors = Actors();
         ActorState target = actors.Get(2);
-        DaggerfallEffectDefinition definition = Definition("refresh", "refresh", DaggerfallEffectStacking.RefreshDuration, 0,
+        DaggerfallEffectDefinition definition = Definition("refresh", "refresh", new SecondDose(Keeps.Sum, Keeps.Had),
             effect =>
             {
                 double amount = effect.Settings == "strong" ? 10 : 1;
                 Stat stat = effect.Target.Get<StatsComponent>().GetStat(StatId.Parse("health-maximum"));
                 StatModifierHandle handle = stat.AddModifier(amount);
-                return [new DelegateActiveEffectContribution(() => stat.RemoveModifier(handle))];
-            }, maximumStacks: 2);
-        DaggerfallEffectLifecycle effects = new(actors, new DaggerfallEffectCatalog([definition]));
+                return [() => stat.RemoveModifier(handle)];
+            });
+        using DaggerfallEffects effects = new(actors, new DaggerfallEffectCatalog([definition]));
 
         _ = effects.Start(new DaggerfallEffectRequest("first", "refresh", "scroll-a", null, 2, "weak", "magic", null, 1, 5, State()));
         Assert.Equal(101d, target.Stats.GetStat(StatId.Parse("health-maximum")).Value);
+        Assert.Equal((uint)4, Assert.Single(effects.Active).RemainingRounds);
+
         Assert.Equal(DaggerfallEffectAdmissionOutcome.Refreshed,
             effects.Start(new DaggerfallEffectRequest("incoming", "refresh", "scroll-b", null, 2, "strong", "fire", null, 2, 9, State())));
 
         DaggerfallActiveEffect active = Assert.Single(effects.Active);
-        Assert.Equal("first", active.Lifecycle.Context.Instance.Value);
-        Assert.Equal("scroll-a", active.Context.Source.Key);
+        Assert.Equal("first", active.Instance.Value);
+        Assert.Equal("scroll-a", active.Source);
         Assert.Equal("weak", active.Settings);
         Assert.Equal("magic", active.Element);
-        Assert.Equal((uint)9, active.Lifecycle.RemainingRounds);
-        Assert.Equal((ushort)1, active.Lifecycle.Effect.Stacks);
+        Assert.Equal((uint)13, active.RemainingRounds);
+        Assert.Equal((ushort)1, active.Stacks);
         Assert.Equal(101d, target.Stats.GetStat(StatId.Parse("health-maximum")).Value);
         DaggerfallActiveEffectSave saved = Assert.Single(effects.Capture());
-        Assert.Equal(("scroll-a", "weak", "magic", (uint)9, (ushort)1),
-            (saved.Source, saved.Settings, saved.Element, saved.RemainingRounds, saved.Stacks));
+        Assert.Equal(("scroll-a", "weak", "magic", 13d, (ushort)1),
+            (saved.Source, saved.Settings, saved.Element, saved.Lasts, saved.Stacks));
 
         Assert.Equal(1, effects.CancelSource("scroll-a"));
         Assert.Equal(100d, target.Stats.GetStat(StatId.Parse("health-maximum")).Value);
@@ -137,8 +138,8 @@ public sealed class DaggerfallEffectLifecycleTests
     {
         using ActorsState actors = Actors(includeSecondTarget: true);
         int applied = 0;
-        DaggerfallEffectLifecycle effects = new(actors, new DaggerfallEffectCatalog(
-        [Definition("duplicate", "duplicate", DaggerfallEffectStacking.Stack, 2,
+        using DaggerfallEffects effects = new(actors, new DaggerfallEffectCatalog(
+        [Definition("duplicate", "duplicate", SecondDose.Beside,
             _ =>
             {
                 applied++;
@@ -151,7 +152,6 @@ public sealed class DaggerfallEffectLifecycleTests
 
         Assert.Equal(1, applied);
         Assert.Single(effects.Active);
-        Assert.Empty(actors.Get(3).Effects.Effects);
     }
 
     [Fact]
@@ -159,13 +159,13 @@ public sealed class DaggerfallEffectLifecycleTests
     {
         using ActorsState actors = Actors();
         ActorState target = actors.Get(2);
-        DaggerfallEffectLifecycle effects = new(actors, new DaggerfallEffectCatalog(
-        [Definition("target", "target", DaggerfallEffectStacking.Stack, 1,
+        using DaggerfallEffects effects = new(actors, new DaggerfallEffectCatalog(
+        [Definition("target", "target", SecondDose.Beside,
             effect =>
             {
                 Stat stat = effect.Target.Get<StatsComponent>().GetStat(StatId.Parse("health-maximum"));
                 StatModifierHandle handle = stat.AddModifier(5);
-                return [new DelegateActiveEffectContribution(() => stat.RemoveModifier(handle))];
+                return [() => stat.RemoveModifier(handle)];
             })]));
 
         _ = effects.Start(Request("target", "target", "spell", 3));
@@ -180,9 +180,8 @@ public sealed class DaggerfallEffectLifecycleTests
     {
         using ActorsState actors = Actors(includeSecondTarget: true);
         int removed = 0;
-        DaggerfallEffectLifecycle effects = new(actors, new DaggerfallEffectCatalog(
-        [Definition("bound", "bound", DaggerfallEffectStacking.Stack, 3,
-            _ => [new DelegateActiveEffectContribution(() => removed++)]) ]));
+        using DaggerfallEffects effects = new(actors, new DaggerfallEffectCatalog(
+        [Definition("bound", "bound", SecondDose.Beside, _ => [() => removed++])]));
 
         _ = effects.Start(new DaggerfallEffectRequest("caster-bound", "bound", "spell", 3, 2, "classic", "magic", null, 1, 5, State()));
         Assert.Equal(1, effects.CancelActorReferences(3));
@@ -196,82 +195,82 @@ public sealed class DaggerfallEffectLifecycleTests
     }
 
     [Fact]
-    public void Expires_after_initial_and_elapsed_rounds_with_donor_catchup_bound()
+    public void Runs_all_elapsed_rounds_without_a_two_day_cap_and_expires_cleanly()
     {
         using ActorsState actors = Actors();
         ActorState target = actors.Get(2);
         int rounds = 0;
-        DaggerfallEffectLifecycle effects = new(actors, new DaggerfallEffectCatalog(
-        [Definition("timer", "timer", DaggerfallEffectStacking.Stack, 1,
+        using DaggerfallEffects effects = new(actors, new DaggerfallEffectCatalog(
+        [Definition("timer", "timer", SecondDose.Beside,
             effect =>
             {
                 Stat stat = effect.Target.Get<StatsComponent>().GetStat(StatId.Parse("health-maximum"));
                 StatModifierHandle handle = stat.AddModifier(5);
-                return [new DelegateActiveEffectContribution(() => stat.RemoveModifier(handle))];
+                return [() => stat.RemoveModifier(handle)];
             },
             _ => rounds++)]));
 
-        _ = effects.Start(Request("timer", "timer", "spell", DaggerfallEffectLifecycle.MaximumElapsedCatchupRounds + 2));
+        const uint duration = 10_002; // Well past the retired 2,880-round two-day cap.
+        _ = effects.Start(Request("timer", "timer", "spell", duration));
         Assert.Equal(1, rounds); // Start performs the first magic round.
         Assert.Equal(105d, target.Stats.GetStat(StatId.Parse("health-maximum")).Value);
-        Assert.Equal(DaggerfallEffectLifecycle.MaximumElapsedCatchupRounds,
-            effects.AdvanceElapsedRounds(10_000));
-        Assert.Equal(1 + (int)DaggerfallEffectLifecycle.MaximumElapsedCatchupRounds, rounds);
+
+        Assert.Equal(10_000L, effects.AdvanceElapsedRounds(10_000));
+        Assert.Equal(10_001, rounds);
         Assert.Single(effects.Active);
 
         effects.AdvanceOrdinaryRound();
         Assert.Empty(effects.Active);
-        Assert.Empty(target.Effects.Effects);
         Assert.Equal(100d, target.Stats.GetStat(StatId.Parse("health-maximum")).Value);
-        Assert.Equal(2 + (int)DaggerfallEffectLifecycle.MaximumElapsedCatchupRounds, rounds);
+        Assert.Equal(10_002, rounds);
     }
 
     [Fact]
     public void Restores_after_fresh_actor_reconstruction_without_replaying_start_round()
     {
         DaggerfallActiveEffectSave[] saved;
+        double clock;
         int originalRounds = 0;
         using (ActorsState originalActors = Actors())
         {
-            DaggerfallEffectLifecycle original = new(originalActors, new DaggerfallEffectCatalog([RestoreDefinition(originalActors, () => originalRounds++)]));
+            using DaggerfallEffects original = new(originalActors, new DaggerfallEffectCatalog([RestoreDefinition(originalActors, () => originalRounds++)]));
             _ = original.Start(Request("restore-instance", "restore", "spell", 4));
             saved = original.Capture();
+            clock = original.ClockMinutes;
             Assert.Equal(110d, originalActors.Get(2).Stats.GetStat(StatId.Parse("health-maximum")).Value);
         }
 
         using ActorsState restoredActors = Actors();
         int restoredRounds = 0;
-        DaggerfallEffectLifecycle restored = new(restoredActors, new DaggerfallEffectCatalog([RestoreDefinition(restoredActors, () => restoredRounds++)]));
+        using DaggerfallEffects restored = new(restoredActors, new DaggerfallEffectCatalog([RestoreDefinition(restoredActors, () => restoredRounds++)]), clock);
         restored.Restore(saved);
 
         Assert.Equal(1, originalRounds);
         Assert.Equal(0, restoredRounds);
         Assert.Equal(110d, restoredActors.Get(2).Stats.GetStat(StatId.Parse("health-maximum")).Value);
-        Assert.Equal((uint)3, Assert.Single(restored.Active).Lifecycle.RemainingRounds);
+        Assert.Equal((uint)3, Assert.Single(restored.Active).RemainingRounds);
         Assert.Equal("payload", Assert.Single(restored.Active).State.GetProperty("state").GetString());
         Assert.True(restored.Cancel(EffectInstanceId.Parse("restore-instance")));
         Assert.Equal(100d, restoredActors.Get(2).Stats.GetStat(StatId.Parse("health-maximum")).Value);
 
         static DaggerfallEffectDefinition RestoreDefinition(ActorsState actors, Action magicRound)
         {
-            IEnumerable<IActiveEffectContribution> Contribute(DaggerfallActiveEffect effect)
+            IEnumerable<Action> Contribute(DaggerfallActiveEffect effect)
             {
-                ActorState target = actors.Get(checked((long)effect.Context.Target.Value));
+                ActorState target = actors.Get(effect.TargetId);
                 StatModifierHandle handle = target.Stats.GetStat(StatId.Parse("health-maximum")).AddModifier(10);
-                return [new DelegateActiveEffectContribution(() => target.Stats.GetStat(StatId.Parse("health-maximum")).RemoveModifier(handle))];
+                return [() => target.Stats.GetStat(StatId.Parse("health-maximum")).RemoveModifier(handle)];
             }
 
-            return Definition("restore", "restore", DaggerfallEffectStacking.Stack, 1,
-                Contribute, _ => magicRound(), Contribute);
+            return Definition("restore", "restore", SecondDose.Beside, Contribute, _ => magicRound(), Contribute);
         }
-
     }
 
-    private static DaggerfallEffectDefinition Definition(string key, string likeKind, DaggerfallEffectStacking stacking,
-        ushort maximumInstances, Func<DaggerfallActiveEffect, IEnumerable<IActiveEffectContribution>>? apply = null,
+    private static DaggerfallEffectDefinition Definition(string key, string likeKind, SecondDose second,
+        Func<DaggerfallActiveEffect, IEnumerable<Action>>? apply = null,
         Action<DaggerfallActiveEffect>? magicRound = null,
-        Func<DaggerfallActiveEffect, IEnumerable<IActiveEffectContribution>>? resume = null,
-        ushort maximumStacks = 1) => new(key, likeKind, stacking, maximumInstances, maximumStacks, apply, magicRound, resume);
+        Func<DaggerfallActiveEffect, IEnumerable<Action>>? resume = null) =>
+        new(key, likeKind, second, apply, magicRound, resume);
 
     private static DaggerfallEffectRequest Request(string instance, string effectKey, string source, uint rounds) => new(
         instance, effectKey, source, null, 2, "classic", "magic", null, 1, rounds, State());

@@ -2,6 +2,7 @@ using System.Text.Json;
 using Rusty.Engine;
 using Rusty.Engine.Entities;
 using Rusty.Engine.Mechanics;
+using RustyWorlds.Living;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Modules;
@@ -358,14 +359,12 @@ public sealed class DaggerfallPerceptionPolicyTests
             new DaggerfallEffectDefinition(
                 "typed-concealment",
                 "typed-concealment",
-                DaggerfallEffectStacking.Stack,
-                1,
-                1,
+                SecondDose.Beside,
                 Perception: new DaggerfallPerceptionEffectState(
                     Invisible: true,
                     ComprehendLanguagesBonus: 7)),
         ]);
-        using DaggerfallEffectLifecycle effects = new(actors, catalog);
+        using DaggerfallEffects effects = new(actors, catalog);
         using JsonDocument state = JsonDocument.Parse("{}");
         DaggerfallEffectRequest request = new(
             "typed-concealment-instance",

@@ -1,6 +1,7 @@
 using System.Numerics;
 using Rusty.Engine;
 using Rusty.Engine.Mechanics;
+using RustyWorlds.Living;
 using WorldRpg.Kit;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Kit.Combat;
@@ -46,24 +47,24 @@ public sealed class DaggerfallCureEffectsTests
         Assert.True(s.State.Poisons.Afflict(s.State.Actors.Get(HoldActor(1)).Actor, (int)DaggerfallPoisonVariant.NuxVomica));
         Paralyze(s, "paralysis.one", HoldActor(1), 1); Paralyze(s, "paralysis.two", HoldActor(2), 1); Paralyze(s, "paralysis.other", 1, HoldActor(1));
         s.AdvanceElapsedTime(60);
-        var selected = s.State.Effects.Active.Where(e => e.Context.Target.Value == 1 && Matches(e, subtype))
-            .Select(e => e.Context.Instance.Value).ToArray();
-        var retained = s.State.Effects.Active.Where(e => e.Context.Target.Value != 1 || !Matches(e, subtype))
-            .Select(e => e.Context.Instance.Value).ToArray();
+        var selected = s.State.Effects.Active.Where(e => e.TargetId == 1 && Matches(e, subtype))
+            .Select(e => e.Instance.Value).ToArray();
+        var retained = s.State.Effects.Active.Where(e => e.TargetId != 1 || !Matches(e, subtype))
+            .Select(e => e.Instance.Value).ToArray();
         Assert.NotEmpty(selected);
         List<DaggerfallEffectOutcome> outcomes = []; s.State.Effects.Completed += outcomes.Add;
         var bundle = Cast(s, key);
         Assert.Equal(DaggerfallCastOutcome.Applied, Assert.Single(bundle.Results).Outcome);
-        Assert.Equal(retained.Order(), s.State.Effects.Active.Select(e => e.Context.Instance.Value).Order());
+        Assert.Equal(retained.Order(), s.State.Effects.Active.Select(e => e.Instance.Value).Order());
         Assert.Equal(selected.Order(), outcomes.Where(o => o.Kind == DaggerfallEffectOutcomeKind.Cured).Select(o => o.Instance).Order());
         Assert.Equal(subtype != 2, s.State.Effects.ControlsFor(1).Movement);
         Assert.True(s.State.Effects.ControlsFor(HoldActor(1)).Movement);
         Assert.Equal(subtype != 1, s.State.Poisons.IsAfflicted(s.State.Actors.Player.Actor));
         Assert.True(s.State.Poisons.IsAfflicted(s.State.Actors.Get(HoldActor(1)).Actor));
         using var restored = f.Restore(s.CaptureSave());
-        Assert.Equal(retained.Order(), restored.State.Effects.Active.Select(e => e.Context.Instance.Value).Order());
+        Assert.Equal(retained.Order(), restored.State.Effects.Active.Select(e => e.Instance.Value).Order());
         restored.AdvanceElapsedTime(120);
-        Assert.DoesNotContain(restored.State.Effects.Active, e => e.Context.Target.Value == 1 && Matches(e, subtype));
+        Assert.DoesNotContain(restored.State.Effects.Active, e => e.TargetId == 1 && Matches(e, subtype));
         Assert.Equal(subtype != 2, restored.State.Effects.ControlsFor(1).Movement);
         Assert.Equal(DaggerfallCastOutcome.NoMatch, Assert.Single(Cast(restored, key).Results).Outcome);
     }
@@ -113,7 +114,7 @@ public sealed class DaggerfallCureEffectsTests
         s.AdvanceElapsedTime(11 * 60);
         Assert.True(endurance.Value < baseEndurance);
         var poison = Assert.Single(s.State.Effects.Active);
-        DaggerfallPoisonArms.CompleteCourse(poison, DaggerfallPoisonArms.State(poison), () => s.State.Character.Career);
+        Assert.True(s.State.Effects.Expire(poison.Instance));
         Assert.True(s.State.Poisons.HasPersistingDamage(s.State.Actors.Player.Actor));
         // A completed damaging source and a live drug must both be selected by the same cure.
         Assert.True(s.State.Poisons.Afflict(s.State.Actors.Player.Actor, (int)DaggerfallPoisonVariant.Indulcet));
@@ -140,7 +141,7 @@ public sealed class DaggerfallCureEffectsTests
                 actor => session!.State.Poisons.Cure(actor),
                 target => DaggerfallParalysisEffects.Cure(session!.State.Effects, target)),
             // The test participant delivers a normal cast on the second admitted round.
-            new("scheduled-caller", "scheduled-caller", DaggerfallEffectStacking.Stack, 1, 1,
+            new("scheduled-caller", "scheduled-caller", SecondDose.Beside,
                 MagicRound: effect =>
                 {
                     if (++rounds != 2) return;
@@ -200,13 +201,13 @@ public sealed class DaggerfallCureEffectsTests
         var casting = CastingFor(s, spell, 100); Assert.Equal(DaggerfallCastOutcome.Ready, casting.Ready(1, spell.Key).Outcome);
         var bundle = casting.Release(1, true).Bundle!; casting.Deliver(bundle, [1]);
         Assert.Equal(DaggerfallCastOutcome.ChanceFailed, Assert.Single(bundle.Results).Outcome);
-        Assert.Equal("retained", Assert.Single(s.State.Effects.Active).Context.Instance.Value);
+        Assert.Equal("retained", Assert.Single(s.State.Effects.Active).Instance.Value);
     }
 
     private static bool Matches(DaggerfallActiveEffect effect, int subtype) => subtype switch
     {
-        0 => effect.Context.Source.Key is "monster" or "quest",
-        1 => effect.Context.Source.Key == DaggerfallPoisonRuntime.SourceKey,
+        0 => effect.Source is "monster" or "quest",
+        1 => effect.Source == DaggerfallPoisonRuntime.SourceKey,
         2 => effect.Definition.Key == "paralyze",
         _ => false,
     };

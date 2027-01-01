@@ -128,11 +128,22 @@ public sealed class DomainOrderLawTests
             if (declarations.Length == 0) continue;
             foreach (Match name in Regex.Matches(text, @"\b[A-Z][A-Za-z0-9_]*\b"))
             {
+                if (IsExternalQualified(text, name.Index)) continue;
                 if (!folders.TryGetValue(name.Value, out string? declared) || declared == folder) continue;
                 Match within = declarations.LastOrDefault(declaration => declaration.Index <= name.Index) ?? declarations[0];
                 yield return new(within.Groups["name"].Value, folder, name.Value, declared);
             }
         }
+    }
+
+    private static bool IsExternalQualified(string text, int index)
+    {
+        if (index <= 0 || text[index - 1] != '.') return false;
+        int start = index - 1;
+        while (start > 0 && (char.IsLetterOrDigit(text[start - 1]) || text[start - 1] is '_' or '.')) start--;
+        ReadOnlySpan<char> qualifier = text.AsSpan(start, index - start);
+        return qualifier.StartsWith("RustyWorlds.", StringComparison.Ordinal)
+            || qualifier.StartsWith("Rusty.", StringComparison.Ordinal);
     }
 
     private static readonly Regex TopLevelDeclaration = new(

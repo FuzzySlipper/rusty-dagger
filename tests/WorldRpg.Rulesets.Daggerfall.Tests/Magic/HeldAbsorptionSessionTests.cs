@@ -62,7 +62,7 @@ public sealed class HeldAbsorptionSessionTests
             restored.State.Equipment.Unequip(assignment.Item);
         Assert.Equal(15,Defense(restored).AbsorptionChance);
         Assert.Empty(Defense(restored).AbsorptionItems ?? []);
-        restored.State.Effects.Cure(Assert.Single(restored.State.Effects.Active).Context.Instance);
+        restored.State.Effects.Cure(Assert.Single(restored.State.Effects.Active).Instance);
         Assert.Equal(0,Defense(restored).AbsorptionChance);
     }
 
@@ -130,10 +130,10 @@ public sealed class HeldAbsorptionSessionTests
         var effect = Assert.Single(s.State.Effects.Active.Where(value => value.Definition.Spell?.UntilHealed == true));
         var state = DaggerfallAttributeDrainEffects.Read(effect.State, 0);
         Assert.Equal(new DaggerfallCastOrigin(1, id, DaggerfallCastSource.ItemHeld), state.Cast.Origin);
-        Assert.Null(effect.Context.Caster); Assert.Null(effect.Context.Item);
-        Assert.Null(effect.Lifecycle.RemainingRounds);
+        Assert.Null(effect.CasterId); Assert.Null(effect.ItemId);
+        Assert.Null(effect.RemainingRounds);
         s.State.Equipment.Unequip(item);
-        Assert.Contains(s.State.Effects.Active, value => value.Context.Instance == effect.Context.Instance);
+        Assert.Contains(s.State.Effects.Active, value => value.Instance == effect.Instance);
         using var restored = f.Restore(s.CaptureSave());
         var resumed = Assert.Single(restored.State.Effects.Active.Where(value => value.Definition.Spell?.UntilHealed == true));
         Assert.Equal(state, DaggerfallAttributeDrainEffects.Read(resumed.State, 0));

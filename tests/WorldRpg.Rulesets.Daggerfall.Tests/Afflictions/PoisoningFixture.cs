@@ -33,8 +33,10 @@ internal sealed class PoisoningFixture : IDisposable
         if (siteActorLevel is int level)
             actorDefinitions[SiteActor] = definitions.RequireActor(new DaggerfallActorId("nymph")) with { Level = level };
         IRandomService random = RandomMaximum.Create();
-        Effects = new(Actors, new DaggerfallEffectCatalog(DaggerfallPoisonEffects.Definitions(
-            random, Vitality, () => career)));
+        DaggerfallEffects? effects = null;
+        effects = new(Actors, new DaggerfallEffectCatalog(DaggerfallPoisonEffects.Definitions(
+            () => effects!, random, Vitality, () => career)));
+        Effects = effects;
         Poisoning = new DaggerfallPoisoning(Effects, random, Actors, Character, Items, actorDefinitions, definitions,
             new CombatResolution(), draws);
     }
@@ -43,7 +45,7 @@ internal sealed class PoisoningFixture : IDisposable
 
     internal ActorsState Actors { get; } = new();
     internal DaggerfallVitalityConsequences Vitality { get; } = new(new CombatResolution());
-    internal DaggerfallEffectLifecycle Effects { get; }
+    internal DaggerfallEffects Effects { get; }
     internal DaggerfallCharacterState Character { get; }
     internal DaggerfallItemInstances Items { get; } = new();
     internal DaggerfallPoisoning Poisoning { get; }

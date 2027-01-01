@@ -6,7 +6,6 @@ using WorldRpg.Kit;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Combat;
 using WorldRpg.Kit.Controls;
-using WorldRpg.Kit.Effects;
 using WorldRpg.Kit.Facts;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Facts;
@@ -27,7 +26,7 @@ public sealed class DaggerfallParalysisEffectsTests
         Start(s, "short", 1, 1, 2); Start(s, "long", 1, 1, 5);
         Assert.Equal(new ActorControlRestrictions(true,true), s.State.Effects.ControlsFor(1));
         s.State.Effects.AdvanceElapsedRounds(1);
-        Assert.Equal("long", Assert.Single(s.State.Effects.Active).Context.Instance.Value);
+        Assert.Equal("long", Assert.Single(s.State.Effects.Active).Instance.Value);
         Assert.True(s.State.Effects.ControlsFor(1).Movement);
         Start(s, "other", 1, 1, 10);
         s.State.Effects.Cancel(EffectInstanceId.Parse("long"));
@@ -44,7 +43,7 @@ public sealed class DaggerfallParalysisEffectsTests
         long caster = s.SpawnActor("rat", new ActorPose(new WorldPoint(10,0,10), 0));
         Start(s, "caster", caster, 1, 10); Start(s, "retained", 1, 1, 10);
         s.RetireActor(caster);
-        Assert.Equal("retained", Assert.Single(s.State.Effects.Active).Context.Instance.Value);
+        Assert.Equal("retained", Assert.Single(s.State.Effects.Active).Instance.Value);
         var item = s.State.Inventory.Read().UniqueItems.First();
         ulong itemId = s.State.Inventory.GetDurableItemId(item.Entity).Value;
         Start(s, "item", 1, 1, 10, itemId);
@@ -64,9 +63,9 @@ public sealed class DaggerfallParalysisEffectsTests
     {
         using Fixture f = new(); var s = f.Session;
         Start(s, "one", 1, 1, 10); Start(s, "two", 1, 1, 20);
-        var before = s.State.Effects.Active.Select(effect => effect.Lifecycle.RemainingRounds).ToArray();
+        var before = s.State.Effects.Active.Select(effect => effect.RemainingRounds).ToArray();
         using var restored = f.Restore(s.CaptureSave());
-        Assert.Equal(before, restored.State.Effects.Active.Select(effect => effect.Lifecycle.RemainingRounds));
+        Assert.Equal(before, restored.State.Effects.Active.Select(effect => effect.RemainingRounds));
         Assert.True(restored.State.Effects.ControlsFor(1).Movement);
         Assert.True(restored.State.Effects.Cure(EffectInstanceId.Parse("one")));
         Assert.True(restored.State.Effects.ControlsFor(1).Movement);
@@ -152,7 +151,7 @@ public sealed class DaggerfallParalysisEffectsTests
         Assert.Equal(DaggerfallCastOutcome.Ready, casting.Ready(1, spell.Key).Outcome);
         var bundle = casting.Release(1,true).Bundle!; casting.Deliver(bundle,[s.State.Actors.All.First().DurableId]);
         Assert.Equal(75, Assert.Single(bundle.Results).SavePercent);
-        Assert.Equal(7u, Assert.Single(s.State.Effects.Active).Lifecycle.RemainingRounds);
+        Assert.Equal(7u, Assert.Single(s.State.Effects.Active).RemainingRounds);
     }
 
     [Theory]
@@ -205,7 +204,7 @@ public sealed class DaggerfallParalysisEffectsTests
         Assert.Equal(DaggerfallCastOutcome.Ready, s.SpellRelease.ReadyPlayerSpell("spell.047").Outcome);
         var bundle = s.Casting.Release(1,true).Bundle!; s.Casting.Deliver(bundle,[s.State.Actors.All.First().DurableId]);
         Assert.Equal(DaggerfallCastOutcome.ChanceFailed, Assert.Single(bundle.Results).Outcome);
-        Assert.Equal("player", Assert.Single(s.State.Effects.Active).Context.Instance.Value);
+        Assert.Equal("player", Assert.Single(s.State.Effects.Active).Instance.Value);
     }
 
     [Fact]

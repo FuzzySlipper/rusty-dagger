@@ -67,7 +67,7 @@ public sealed class DaggerfallRacialOverridesTests
         Assert.Throws<ArgumentException>(() => Restore(DaggerfallSavePayload.Encode(saved with
         { Character = saved.Character! with { SpellGrants = [saved.Character.SpellGrants![0] with { Kind = DaggerfallSpellGrantKind.Vampirism }] } })));
         Assert.Throws<ArgumentException>(() => Restore(DaggerfallSavePayload.Encode(saved with
-        { ActiveEffects = [saved.ActiveEffects[0] with { RemainingRounds = 1 }] })));
+        { ActiveEffects = [saved.ActiveEffects[0] with { Lasts = 1 }] })));
     }
 
     [Fact]

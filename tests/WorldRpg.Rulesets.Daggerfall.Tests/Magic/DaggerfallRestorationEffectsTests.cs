@@ -4,7 +4,6 @@ using System.Text.Json;
 using Rusty.Engine;
 using Rusty.Engine.Mechanics;
 using WorldRpg.Kit;
-using WorldRpg.Kit.Effects;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Policies;
 using Xunit;
@@ -24,10 +23,10 @@ public sealed class DaggerfallRestorationEffectsTests
         Assert.False(s.State.Effects.ControlsFor(1).Movement);
         Assert.True(s.State.Effects.MagicDefenseFor(1).PreventsParalysis);
         Start(s, "top-up", "free-action", Setting(26), 20);
-        Assert.Equal(29u, s.State.Effects.Active.Single(e => e.Definition.Key == "free-action").Lifecycle.RemainingRounds);
+        Assert.Equal(29u, s.State.Effects.Active.Single(e => e.Definition.Key == "free-action").RemainingRounds);
         using var restored = f.Restore(s.CaptureSave());
         Assert.False(restored.State.Effects.ControlsFor(1).PhysicalAttacks);
-        Assert.Equal(29u, restored.State.Effects.Active.Single(e => e.Definition.Key == "free-action").Lifecycle.RemainingRounds);
+        Assert.Equal(29u, restored.State.Effects.Active.Single(e => e.Definition.Key == "free-action").RemainingRounds);
         var spell = TestPayload.Definitions.Magic.Spells["spell.047"];
         Magicka(restored, HoldActor(1)).Maximum.BaseValue = 1; Magicka(restored, HoldActor(1)).SetCurrent(1);
         var casting = CastingFor(restored, spell, 1);
@@ -71,12 +70,12 @@ public sealed class DaggerfallRestorationEffectsTests
         Start(s, "same-settings-other-key", "regenerate", setting with { Key = "same" }, 10);
         Assert.Equal(30, health.Current);
         Assert.Single(s.State.Effects.Active);
-        Assert.Equal(16u, Assert.Single(s.State.Effects.Active).Lifecycle.RemainingRounds);
+        Assert.Equal(16u, Assert.Single(s.State.Effects.Active).RemainingRounds);
         Start(s, "different", "regenerate", setting with { MagnitudeBaseHigh = 2 }, 10);
         Assert.Equal(32, health.Current); Assert.Equal(2, s.State.Effects.Active.Count);
         using var restored = f.Restore(s.CaptureSave());
         Assert.Equal(32, Health(restored).Current);
-        var active = restored.State.Effects.Active.Single(e => e.Context.Instance.Value == "regen");
+        var active = restored.State.Effects.Active.Single(e => e.Instance.Value == "regen");
         Assert.Equal(4, DaggerfallRestorationEffects.ReadRegeneration(active.State).NextRound);
         restored.State.Effects.AdvanceOrdinaryRound(); Assert.Equal(39, Health(restored).Current);
         Health(restored).SetCurrent(Health(restored).Maximum.Value - 1);
@@ -156,7 +155,7 @@ public sealed class DaggerfallRestorationEffectsTests
         Assert.Single(s.State.Effects.Active);
         using var restored = f.Restore(s.CaptureSave()); Assert.Equal(15, restored.State.Effects.MagicDefenseFor(1).AbsorptionChance);
         restored.State.Progression.AdvanceTo(0, 10); Assert.Equal(60, restored.State.Effects.MagicDefenseFor(1).AbsorptionChance);
-        restored.State.Effects.Cure(Assert.Single(restored.State.Effects.Active).Context.Instance);
+        restored.State.Effects.Cure(Assert.Single(restored.State.Effects.Active).Instance);
         Assert.Equal(0, restored.State.Effects.MagicDefenseFor(1).AbsorptionChance);
     }
 
@@ -172,9 +171,9 @@ public sealed class DaggerfallRestorationEffectsTests
         // Only a held bundle is tied to its item; a used item's cast outlives the item breaking, as in the
         // donor, and ends when no item remains for it to name.
         s.State.ItemInstances.ReplaceUnique(id, s.State.ItemInstances.RequireUnique(id) with { CurrentCondition = 0 });
-        Assert.Contains(s.State.Effects.Active, e => e.Context.Instance.Value == "item");
+        Assert.Contains(s.State.Effects.Active, e => e.Instance.Value == "item");
         s.ItemLifetime.DestroyUnique(id);
-        Assert.DoesNotContain(s.State.Effects.Active, e => e.Context.Instance.Value == "item");
+        Assert.DoesNotContain(s.State.Effects.Active, e => e.Instance.Value == "item");
         Assert.True(s.State.Effects.ControlsFor(1).Movement);
         Assert.False(s.State.Effects.MagicDefenseFor(1).PreventsParalysis);
     }
@@ -198,11 +197,11 @@ public sealed class DaggerfallRestorationEffectsTests
         restored.State.ItemInstances.ReplaceUnique(first, restored.State.ItemInstances.RequireUnique(first) with { CurrentCondition = 0 });
         Assert.Equal(3, restored.State.Effects.Active.Count);
         restored.ItemLifetime.DestroyUnique(first);
-        Assert.DoesNotContain(restored.State.Effects.Active, e => e.Context.Instance.Value == "first-item");
-        Assert.Contains(restored.State.Effects.Active, e => e.Context.Instance.Value == "spell-source" && e.Lifecycle.RemainingRounds == 19);
-        Assert.Contains(restored.State.Effects.Active, e => e.Context.Instance.Value == "second-item" && e.Lifecycle.RemainingRounds == 29);
+        Assert.DoesNotContain(restored.State.Effects.Active, e => e.Instance.Value == "first-item");
+        Assert.Contains(restored.State.Effects.Active, e => e.Instance.Value == "spell-source" && e.RemainingRounds == 19);
+        Assert.Contains(restored.State.Effects.Active, e => e.Instance.Value == "second-item" && e.RemainingRounds == 29);
         restored.ItemLifetime.DestroyUnique(second);
-        Assert.Equal("spell-source", Assert.Single(restored.State.Effects.Active).Context.Instance.Value);
+        Assert.Equal("spell-source", Assert.Single(restored.State.Effects.Active).Instance.Value);
         Assert.True(restored.State.Effects.Cure(EffectInstanceId.Parse("spell-source"))); Assert.Empty(restored.State.Effects.Active);
     }
 

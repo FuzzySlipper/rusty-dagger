@@ -24,8 +24,8 @@ public sealed class DaggerfallAttributeDrainEffectsTests
         Start(s, "first", subtype, 7); Start(s, "second", subtype, 8, caster: HoldActor(2));
         Assert.Equal(50, stat.BaseValue); Assert.Equal(35, stat.Value);
         Assert.Single(stat.Sources); var incumbent = Assert.Single(s.State.Effects.Active);
-        Assert.Equal("first", incumbent.Context.Instance.Value);
-        Assert.Null(incumbent.Lifecycle.RemainingRounds); Assert.Null(incumbent.Context.Caster);
+        Assert.Equal("first", incumbent.Instance.Value);
+        Assert.Null(incumbent.RemainingRounds); Assert.Null(incumbent.CasterId);
         s.State.Effects.AdvanceElapsedRounds(100); Assert.Equal(35, stat.Value);
         Assert.Equal(0, Heal(s, (subtype + 1) % 8, 5)); Assert.Equal(35, stat.Value);
         Assert.Equal(4, Heal(s, subtype, 4)); Assert.Equal(39, stat.Value);
@@ -92,7 +92,7 @@ public sealed class DaggerfallAttributeDrainEffectsTests
         double value = Stat(s, 1, 0).Value;
         s.RetireActor(caster); s.State.Equipment.Unequip(new(item.Entity.Value, new(item.Definition.Value))); s.State.ItemInstances.ReplaceUnique(id, s.State.ItemInstances.RequireUnique(id) with { CurrentCondition = 0 });
         var effect = Assert.Single(s.State.Effects.Active);
-        Assert.Null(effect.Context.Caster); Assert.Null(effect.Context.Item);
+        Assert.Null(effect.CasterId); Assert.Null(effect.ItemId);
         Assert.Equal(new DaggerfallCastOrigin(caster, id, DaggerfallCastSource.ItemStrike), DaggerfallAttributeDrainEffects.Read(effect.State, 0).Cast.Origin);
         Assert.Equal(value, Stat(s, 1, 0).Value);
         using var restored = f.Restore(s.CaptureSave()); Assert.Equal(value, Stat(restored, 1, 0).Value);
@@ -114,7 +114,7 @@ public sealed class DaggerfallAttributeDrainEffectsTests
         Assert.True(diseaseLoss > 0); Assert.Equal(7, Heal(s, 2, 99));
         Assert.Equal(diseaseLoss, Stat(s, 1, 2).BaseValue - Stat(s, 1, 2).Value);
         DaggerfallDiseasePolicy.CureAllDiseases(s.State.Effects, 1); s.State.Poisons.Cure(s.State.Actors.Player.Actor);
-        Assert.Equal("strength", Assert.Single(s.State.Effects.Active).Context.Instance.Value);
+        Assert.Equal("strength", Assert.Single(s.State.Effects.Active).Instance.Value);
         Assert.Equal(7, Stat(s, 1, 0).BaseValue - Stat(s, 1, 0).Value);
     }
 
@@ -140,7 +140,7 @@ public sealed class DaggerfallAttributeDrainEffectsTests
         var bad = malformed switch
         {
             0 => effect with { State = DaggerfallAttributeDrainEffects.Encode(state with { Magnitude = 6 }) },
-            1 => effect with { RemainingRounds = 1 },
+            1 => effect with { Lasts = 1 },
             _ => effect with { CasterId = HoldActor(1) },
         };
         Assert.Throws<ArgumentException>(() => f.Restore(DaggerfallSavePayload.Encode(saved with { ActiveEffects = [bad] })));

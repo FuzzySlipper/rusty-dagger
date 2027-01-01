@@ -3,10 +3,10 @@ using System.Text.Json;
 using Rusty.Engine;
 using Rusty.Engine.Entities;
 using Rusty.Engine.Mechanics;
+using RustyWorlds.Living;
 using WorldRpg.Kit;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Combat;
-using WorldRpg.Kit.Effects;
 using WorldRpg.Kit.Progression;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Modules.Combat;
@@ -206,7 +206,7 @@ public sealed class DaggerfallDestructionEffectsTests
         internal ActorsState Actors { get; } = new();
         internal Actor Player { get; }
         internal DaggerfallCasting Casting { get; }
-        internal DaggerfallEffectLifecycle Effects { get; }
+        internal DaggerfallEffects Effects { get; }
         internal DaggerfallMagicCatalogSet Catalog { get; }
         internal List<DaggerfallEffectDamage> HealthResults { get; } = [];
         internal List<DaggerfallSpellTrackResult> TrackResults { get; } = [];
@@ -230,11 +230,11 @@ public sealed class DaggerfallDestructionEffectsTests
                 DaggerfallMagicCostMetadata.For(setting.Type, setting.SubType));
             Catalog = new(new Dictionary<string,DaggerfallSpellDefinition> { ["spell"] = spell }, new Dictionary<string,DaggerfallMagicItemDefinition>(),
                 new Dictionary<(int,int),DaggerfallMagicEffectCostDefinition> { [(setting.Type,setting.SubType)] = cost }, new Dictionary<string,DaggerfallEnchantmentSetting>());
-            DaggerfallEffectLifecycle effects = null!;
+            DaggerfallEffects effects = null!;
             var definitions = DaggerfallDestructionEffects.Definitions(new(new CombatResolution()), result => { HealthResults.Add(result); AfterHealth?.Invoke(); }, TrackResults.Add,
                 _ => Hostile, (source,targetId, _) => Attacks.Add((source,targetId)));
-            effects = new(Actors, new([..definitions, ..DaggerfallAlterationEffects.Definitions(effect => effects.Cancel(effect.Context.Instance)),
-                new("ward", "ward", DaggerfallEffectStacking.Stack, 10, 1, MagicDefense: _ => Defense)])); Effects = effects;
+            effects = new(Actors, new([..definitions, ..DaggerfallAlterationEffects.Definitions(effect => effects.Cancel(effect.Instance)),
+                new("ward", "ward", SecondDose.Beside, MagicDefense: _ => Defense)])); Effects = effects;
             Casting = new(Catalog, Effects, id => id == 1 ? Player : TargetPresent ? target : null, _ => Profile, _ => true, _ => {}, _ => {},
                 save is int value ? DaggerfallCastingTests.SaveDice.Create(value) : RandomMinimum.Create(), 1, playerKnowsSpell: _ => true);
         }

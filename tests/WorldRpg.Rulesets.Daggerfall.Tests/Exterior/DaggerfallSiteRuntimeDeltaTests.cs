@@ -61,6 +61,6 @@ public sealed class DaggerfallSiteRuntimeDeltaTests
     private static DaggerfallActiveEffectSave Effect(string instance, long? caster, long target)
     {
         using JsonDocument state = JsonDocument.Parse("{}");
-        return new(instance, "Test", "test", caster, target, "classic", null, null, null, 1, state.RootElement.Clone());
+        return new(instance, "Test", "test", caster, target, "classic", null, null, 1, state.RootElement.Clone(), 0, 1d, 1d, 0d, null, 0, true);
     }
 }

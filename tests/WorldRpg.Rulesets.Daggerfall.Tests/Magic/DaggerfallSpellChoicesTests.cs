@@ -21,7 +21,7 @@ public sealed class DaggerfallSpellChoicesTests
             DaggerfallPlayerVitals.Initial(player.Stats, TestPayload.Definitions.Catalogs.RequireCareer("class00"))),
             "health", DaggerfallActorFactory.PlayerCapabilities);
         PresentationState presentation = new("", 5d);
-        DaggerfallDispel dispel = new(new DaggerfallEffectLifecycle(actors, DaggerfallEffectCatalog.Empty), RandomMinimum.Create(),
+        DaggerfallDispel dispel = new(new DaggerfallEffects(actors, DaggerfallEffectCatalog.Empty), RandomMinimum.Create(),
             presentation, new DaggerfallDispelRequest("cast.7.1", 40));
 
         DaggerfallDispelView view = dispel.View!;

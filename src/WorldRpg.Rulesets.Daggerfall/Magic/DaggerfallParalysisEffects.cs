@@ -1,6 +1,6 @@
 using System.Text.Json;
 using Rusty.Engine.Mechanics;
-using WorldRpg.Kit.Effects;
+using RustyWorlds.Living;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Policies;
 
@@ -9,11 +9,11 @@ namespace WorldRpg.Rulesets.Daggerfall;
 internal static class DaggerfallParalysisEffects
 {
     internal static DaggerfallEffectDefinition Definition(Action<long, long, string> attacked) => new(
-        "paralyze", "paralyze", DaggerfallEffectStacking.Stack, ushort.MaxValue, 1,
+        "paralyze", "paralyze", SecondDose.Beside,
         Apply: effect =>
         {
             Validate(effect);
-            if (effect.Context.Caster is { } caster) attacked(checked((long)caster.Value), checked((long)effect.Context.Target.Value), effect.BundleId ?? effect.Context.Instance.Value);
+            if (effect.CasterId is long caster) attacked(caster, effect.TargetId, effect.BundleId ?? effect.Instance.Value);
             return [];
         }, Resume: effect =>
         {
@@ -26,15 +26,16 @@ internal static class DaggerfallParalysisEffects
             AllowedElements: DaggerfallMagicAllowedElements.Fire | DaggerfallMagicAllowedElements.Cold
                 | DaggerfallMagicAllowedElements.Poison | DaggerfallMagicAllowedElements.Shock | DaggerfallMagicAllowedElements.Magic,
             AllowedTargets: DaggerfallMagicAllowedTargets.Other),
-        ControlRestrictions: new(Movement: true, PhysicalAttacks: true));
+        ControlRestrictions: new(Movement: true, PhysicalAttacks: true),
+        Every: null);
 
-    internal static int Cure(DaggerfallEffectLifecycle effects, long targetId) => End(effects, targetId, cure: true);
-    internal static int EndOnDeath(DaggerfallEffectLifecycle effects, long targetId) => End(effects, targetId, cure: false);
+    internal static int Cure(DaggerfallEffects effects, long targetId) => End(effects, targetId, cure: true);
+    internal static int EndOnDeath(DaggerfallEffects effects, long targetId) => End(effects, targetId, cure: false);
 
-    private static int End(DaggerfallEffectLifecycle effects, long targetId, bool cure)
+    private static int End(DaggerfallEffects effects, long targetId, bool cure)
     {
         var matches = effects.Active.Where(effect => effect.Definition.Key == "paralyze"
-            && checked((long)effect.Context.Target.Value) == targetId).Select(effect => effect.Context.Instance).ToArray();
+            && effect.TargetId == targetId).Select(effect => effect.Instance).ToArray();
         foreach (var instance in matches)
             if (cure) effects.Cure(instance); else effects.Cancel(instance);
         return matches.Length;

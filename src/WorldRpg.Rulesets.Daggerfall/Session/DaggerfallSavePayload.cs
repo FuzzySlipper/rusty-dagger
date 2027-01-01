@@ -57,6 +57,10 @@ internal sealed record DaggerfallSavePayload(
     public DaggerfallSpellDefinition[] CustomSpells { get; init; } = [];
     [JsonRequired]
     public long MagicRounds { get; init; }
+    [JsonRequired]
+    public double EffectClockMinutes { get; init; }
+    [JsonRequired]
+    public long NextEffectNumber { get; init; }
     [JsonRequired] public DaggerfallInfectionsSave Infections { get; init; } = DaggerfallInfectionsSave.Empty;
     [JsonRequired] public DaggerfallSummoningSave Summoning { get; init; } = DaggerfallSummoningSave.Empty;
     public long NextCastSequence { get; init; } = 1;
@@ -1101,7 +1105,7 @@ internal sealed record DaggerfallSavePayload(
         if (racialEffects.Length > 1) throw new ArgumentException("Saved player has multiple racial overrides.");
         foreach (var racial in racialEffects)
         {
-            if (racial.TargetId != DaggerfallActorIdentity.PlayerEntityId || racial.RemainingRounds is not null || racial.ItemId is not null)
+            if (racial.TargetId != DaggerfallActorIdentity.PlayerEntityId || racial.Lasts is not null || racial.ItemId is not null)
                 throw new ArgumentException("Saved racial override must be a permanent player effect.");
             var state = DaggerfallRacialOverrides.Read(racial.State);
             string[] required = state.Vampire is { } vampire
@@ -1206,6 +1210,10 @@ internal sealed record DaggerfallSavePayload(
         ArgumentNullException.ThrowIfNull(ActorInventories);
         ArgumentNullException.ThrowIfNull(Variables);
         Variables.Validate();
+        if (!double.IsFinite(EffectClockMinutes) || EffectClockMinutes < 0d)
+            throw new ArgumentOutOfRangeException(nameof(EffectClockMinutes), "Saved effect clock minutes must be finite and non-negative.");
+        if (NextEffectNumber < 0)
+            throw new ArgumentOutOfRangeException(nameof(NextEffectNumber), "Saved next effect number cannot be negative.");
         ArgumentNullException.ThrowIfNull(ActiveEffects);
         ArgumentNullException.ThrowIfNull(Infections);
         Infections.Validate();
@@ -1616,7 +1624,7 @@ internal sealed record DaggerfallSavePayload(
             {
                 if (!uniqueItems.TryGetValue(item, out var metadata)) throw new ArgumentException($"Saved effect instance '{effect.Instance}' names missing item {item}.");
                 if (effect.BundleKind == DaggerfallEffectBundleKind.HeldMagicItem
-                    && (effect.CasterId is null || effect.TargetId != effect.CasterId || effect.RemainingRounds is not null
+                    && (effect.CasterId is null || effect.TargetId != effect.CasterId || effect.Lasts is not null
                         || metadata.HeldCast is null && magic.TryEnchantments(metadata, out var payloads) && payloads.Any(value => value.Type == 1)
                         || metadata.HeldCast is { } held && (effect.CasterId != held.CasterId || !held.ActiveEffectInstances.Contains(effect.Instance))))
                     throw new ArgumentException($"Saved held effect '{effect.Instance}' has no matching held source or lifetime.");

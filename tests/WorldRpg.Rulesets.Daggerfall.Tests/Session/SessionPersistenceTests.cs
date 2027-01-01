@@ -3,9 +3,9 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Rusty.Engine;
 using Rusty.Engine.Mechanics;
+using RustyWorlds.Living;
 using WorldRpg.Kit;
 using WorldRpg.Kit.Actors;
-using WorldRpg.Kit.Effects;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Modules.Combat;
 using WorldRpg.Rulesets.Daggerfall.World;
@@ -448,15 +448,15 @@ public sealed class SessionPersistenceTests
         _ = elapsed.AdvanceElapsedTime(elapsedAdvance.RemainingSeconds);
         DaggerfallActiveEffect normalEffect = Assert.Single(normal.State.Effects.Active);
         DaggerfallActiveEffect elapsedEffect = Assert.Single(elapsed.State.Effects.Active);
-        Assert.Equal(normalEffect.Lifecycle.RemainingRounds, elapsedEffect.Lifecycle.RemainingRounds);
+        Assert.Equal(normalEffect.RemainingRounds, elapsedEffect.RemainingRounds);
         Assert.Equal(normalEffect.State.GetProperty("ticks").GetInt32(), elapsedEffect.State.GetProperty("ticks").GetInt32());
-        Assert.Equal((uint)3, elapsedEffect.Lifecycle.RemainingRounds);
+        Assert.Equal((uint)3, elapsedEffect.RemainingRounds);
         Assert.Equal(3, normalEffect.State.GetProperty("ticks").GetInt32());
 
         RulesetSavePayload payload = elapsed.CaptureSave();
         DaggerfallSavePayload captured = DaggerfallSavePayload.Read(payload);
         DaggerfallActiveEffectSave saved = Assert.Single(captured.ActiveEffects);
-        Assert.Equal((uint)3, saved.RemainingRounds);
+        Assert.Equal(5d, saved.Lasts);
         Assert.Equal(3, saved.State.GetProperty("ticks").GetInt32());
 
         string root = TestData.RepositoryRoot;
@@ -471,17 +471,17 @@ public sealed class SessionPersistenceTests
         using DaggerfallSession restored = DaggerfallSession.Restore(engine.Context, new(definitions, inputs, DaggerfallTuning.Defaults, identity) { Effects = TimedEffectCatalog() }, payload);
 
         DaggerfallActiveEffect resumed = Assert.Single(restored.State.Effects.Active);
-        Assert.Equal((uint)3, resumed.Lifecycle.RemainingRounds);
+        Assert.Equal((uint)3, resumed.RemainingRounds);
         Assert.Equal(3, resumed.State.GetProperty("ticks").GetInt32());
         _ = restored.AdvanceElapsedTime(60);
-        Assert.Equal((uint)2, resumed.Lifecycle.RemainingRounds);
+        Assert.Equal((uint)2, resumed.RemainingRounds);
         Assert.Equal(4, resumed.State.GetProperty("ticks").GetInt32());
 
         static ProductUpdateFacts MinuteUpdate(ulong step) =>
             new(ProductLifecycleState.Running, 1, 1, step, step, 60, 1, 0, 5d);
 
         static DaggerfallEffectCatalog TimedEffectCatalog() => new(
-        [new DaggerfallEffectDefinition("timed", "timed", DaggerfallEffectStacking.Stack, 1, 1,
+        [new DaggerfallEffectDefinition("timed", "timed", SecondDose.Beside,
             MagicRound: effect => effect.State = TimedState(effect.State.GetProperty("ticks").GetInt32() + 1))]);
 
         static DaggerfallEffectRequest TimedEffectRequest() => new(
@@ -558,7 +558,7 @@ public sealed class SessionPersistenceTests
             Assert.Equal("session-effect-instance", source.Effect.Value);
             DaggerfallActiveEffect restoredEffect = Assert.Single(restored.State.Effects.Active);
             Assert.Equal(("session-source", "session-settings", (uint)3),
-                (restoredEffect.Context.Source.Key, restoredEffect.Settings, restoredEffect.Lifecycle.RemainingRounds));
+                (restoredEffect.Source, restoredEffect.Settings, restoredEffect.RemainingRounds));
             Assert.True(restored.State.Effects.Cancel(EffectInstanceId.Parse("session-effect-instance")));
             Assert.Equal(baseMaximum, maximum.Value);
             Assert.Equal(baseMaximum, health.Current);
@@ -567,7 +567,7 @@ public sealed class SessionPersistenceTests
         Assert.Equal(2, removals);
 
         static DaggerfallEffectCatalog EffectCatalog(Action magicRound, Action applied, Action resumed, Action removed) => new(
-        [new DaggerfallEffectDefinition("session-effect", "session-effect", DaggerfallEffectStacking.Stack, 1, 1,
+        [new DaggerfallEffectDefinition("session-effect", "session-effect", SecondDose.Beside,
             effect =>
             {
                 applied();
@@ -596,16 +596,16 @@ public sealed class SessionPersistenceTests
 
         static EffectSourceIdentity EffectIdentity(DaggerfallActiveEffect effect) => new(
             effect.Target.Entity,
-            effect.Context.Instance,
+            effect.Instance,
             1,
             SourceDefinitionId.Parse("daggerfall.session-effect.health"));
 
-        static IActiveEffectContribution Remove(Stat maximum, EffectSourceIdentity identity, Action removed) =>
-            new DelegateActiveEffectContribution(() =>
+        static Action Remove(Stat maximum, EffectSourceIdentity identity, Action removed) =>
+            () =>
             {
                 Assert.True(maximum.RemoveSource(identity));
                 removed();
-            });
+            };
 
         static DaggerfallEffectRequest SessionEffectRequest()
         {

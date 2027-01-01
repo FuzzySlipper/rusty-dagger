@@ -27,7 +27,7 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <param name="activeProfile">The site profile the player is in.</param>
 internal sealed class DaggerfallEnemySenses(ActorsState actors, PlayerControlState player, DaggerfallDefinitions content,
     IReadOnlyDictionary<long, DaggerfallActorDefinition> definitions, Func<long, string?> foeTeam, Func<long, bool> isPacified,
-    Func<IReadOnlyDictionary<long, DaggerfallEnemyPerceptionDecision>> lastPerception, DaggerfallEffectLifecycle effects,
+    Func<IReadOnlyDictionary<long, DaggerfallEnemyPerceptionDecision>> lastPerception, DaggerfallEffects effects,
     DaggerfallLocomotionPolicy locomotion, Func<bool> weaponDrawn, Func<bool> playerHoldsBow, Func<long> minute,
     IRandomService random, Func<DaggerfallWorldProfileKey> activeProfile, DaggerfallEncounterRuntime encounters,
     Func<Vector3, Vector3, double, bool>? soundReaches = null)
@@ -58,7 +58,7 @@ internal sealed class DaggerfallEnemySenses(ActorsState actors, PlayerControlSta
         float yaw = targetId == DaggerfallActorIdentity.PlayerEntityId ? player.YawRadians : target.HeadingYawRadians;
         bool backTurned = Vector3.Dot(ActorHeading.Forward(yaw), towardActor) < 0;
         int Level(long id) => id == DaggerfallActorIdentity.PlayerEntityId ? actors.Player.Progression.Level : definitions[id].Level ?? 1;
-        bool paralyzed = effects.Active.Any(effect => effect.Definition.Key == "paralyze" && effect.Context.Target.Value == checked((ulong)targetId));
+        bool paralyzed = effects.Active.Any(effect => effect.Definition.Key == "paralyze" && effect.TargetId == targetId);
         return new(Level(actorId), Level(targetId), paralyzed, backTurned,
             targetId == DaggerfallActorIdentity.PlayerEntityId && (!weaponDrawn() || playerHoldsBow()));
     }

@@ -28,7 +28,7 @@ internal sealed class DaggerfallState(
     DaggerfallQuestInstances quests,
     DaggerfallQuestTrainingState questTraining,
     GameplayServices<IProductFact> kit,
-    DaggerfallEffectLifecycle effects,
+    DaggerfallEffects effects,
     DaggerfallRacialOverrides racialOverrides,
     DaggerfallSkillUseReactions skillUses,
     DaggerfallLevelUpState levelUps,
@@ -61,8 +61,8 @@ internal sealed class DaggerfallState(
     DaggerfallDialogueWorldState? dialogueWorld = null)
 {
     internal GameplayServices<IProductFact> Kit { get; } = kit;
-    /// <summary>Compiled Daggerfall effect policy over the attached per-actor Engine effect components.</summary>
-    internal DaggerfallEffectLifecycle Effects { get; } = effects;
+    /// <summary>Compiled Daggerfall effect policy powered by Rusty Worlds' <c>Bodies</c>.</summary>
+    internal DaggerfallEffects Effects { get; } = effects;
     /// <summary>Classic skill-use attribution and counters over the player's Kit progression state.</summary>
     internal DaggerfallSkillUseReactions SkillUses { get; } = skillUses;
     /// <summary>One durable, staged classic level-up allocation opened by ordinary rest eligibility.</summary>

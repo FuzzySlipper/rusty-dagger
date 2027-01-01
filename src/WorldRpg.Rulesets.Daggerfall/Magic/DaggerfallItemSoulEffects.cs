@@ -1,8 +1,8 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Rusty.Engine;
+using RustyWorlds.Living;
 using WorldRpg.Kit.Combat;
-using WorldRpg.Kit.Effects;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Policies;
 
@@ -24,36 +24,38 @@ internal sealed record DaggerfallSoulTrapState([property: JsonRequired] Daggerfa
 
 internal static class DaggerfallItemSoulEffects
 {
-    internal static bool WasSoulCaptured(DaggerfallEffectLifecycle effects, long target) =>
-        effects.Active.Any(effect => effect.Definition.Key == "soul-trap"
-            && checked((long)effect.Context.Target.Value) == target && Read(effect).Captured);
+    private static readonly SecondDose ExtendTimeKeepStrength = new(Keeps.Sum, Keeps.Had);
 
-    internal static void EndOnDeath(DaggerfallEffectLifecycle effects, long target)
+    internal static bool WasSoulCaptured(DaggerfallEffects effects, long target) =>
+        effects.Active.Any(effect => effect.Definition.Key == "soul-trap"
+            && effect.TargetId == target && Read(effect).Captured);
+
+    internal static void EndOnDeath(DaggerfallEffects effects, long target)
     {
         foreach (var instance in effects.Active.Where(effect => effect.Definition.Key == "soul-trap"
-            && checked((long)effect.Context.Target.Value) == target).Select(effect => effect.Context.Instance).ToArray())
+            && effect.TargetId == target).Select(effect => effect.Instance).ToArray())
             effects.Cancel(instance);
     }
 
     internal static IEnumerable<DaggerfallEffectDefinition> Definitions(Action<DaggerfallCreateItemRequest> requestItem,
         Func<long, int?> monsterMobile, Func<int, bool> captureSoul, IRandomService random, Action<long, string, bool> outcome)
     {
-        yield return new("create-item", "create-item", DaggerfallEffectStacking.Stack, ushort.MaxValue, 1,
+        yield return new("create-item", "create-item", SecondDose.Beside,
             Apply: effect => { DaggerfallMysticismEffects.Read(effect, 2, -1); return []; },
             MagicRound: effect =>
             {
-                if (effect.Context.Target.Value != DaggerfallActorIdentity.PlayerEntityId) effect.InitialOutcome = DaggerfallEffectAdmissionOutcome.NoMatch;
-                else requestItem(new(effect.Context.Instance.Value, effect.Lifecycle.RemainingRounds ?? 1));
+                if (effect.TargetId != DaggerfallActorIdentity.PlayerEntityId) effect.InitialOutcome = DaggerfallEffectAdmissionOutcome.NoMatch;
+                else requestItem(new(effect.Instance.Value, Math.Max(1u, effect.RemainingRounds ?? 1u)));
                 effect.ExpireAfterCurrentRound = true;
             }, Resume: _ => throw new ArgumentException("Create Item is an immediate paid selection."),
             Spell: new(2, -1, SpellMaker: true, SupportsDuration: true, AllowedTargets: DaggerfallMagicAllowedTargets.CasterOnly), ShowSpellIcon: false);
-        yield return new("soul-trap", "soul-trap", DaggerfallEffectStacking.RefreshDuration, 1, 1,
+        yield return new("soul-trap", "soul-trap", ExtendTimeKeepStrength,
             Apply: effect => Attach(effect, monsterMobile, captureSoul, random, outcome),
             Resume: effect => Attach(effect, monsterMobile, captureSoul, random, outcome, resumed: true),
             Spell: new(12, -1, SpellMaker: true, SupportsDuration: true, AllowedElements: DaggerfallMagicAllowedElements.Fire | DaggerfallMagicAllowedElements.Cold
                 | DaggerfallMagicAllowedElements.Poison | DaggerfallMagicAllowedElements.Shock | DaggerfallMagicAllowedElements.Magic,
                 AllowedTargets: DaggerfallMagicAllowedTargets.Other, CreateState: state => Serialize(new(state))),
-            ExtendIncumbentDuration: true, IncumbentSettingsMatch: (_, _) => true, ShowSpellIcon: false);
+            IncumbentSettingsMatch: (_, _) => true, ShowSpellIcon: false, Every: null);
     }
     private static JsonElement Serialize(DaggerfallSoulTrapState state) => JsonSerializer.SerializeToElement(state, DaggerfallMagicJson.Default.DaggerfallSoulTrapState);
     private static DaggerfallSoulTrapState Read(DaggerfallActiveEffect effect)
@@ -63,11 +65,11 @@ internal static class DaggerfallItemSoulEffects
             || state.Attempts < 0) throw new ArgumentException("Soul Trap state does not match its compiled effect.");
         return state;
     }
-    private static IEnumerable<IActiveEffectContribution> Attach(DaggerfallActiveEffect effect, Func<long, int?> monster,
+    private static IEnumerable<Action> Attach(DaggerfallActiveEffect effect, Func<long, int?> monster,
         Func<int, bool> capture, IRandomService random, Action<long, string, bool> outcome, bool resumed = false)
     {
         Read(effect);
-        long target = checked((long)effect.Context.Target.Value);
+        long target = effect.TargetId;
         if (monster(target) is not int)
         {
             if (resumed) throw new ArgumentException("Saved Soul Trap target is not an eligible creature.");
@@ -78,7 +80,7 @@ internal static class DaggerfallItemSoulEffects
         var rules = effect.Target.Get<CombatContributions>();
         var contribution = new SoulTrapContribution(effect, monster, capture, random, outcome);
         rules.Rules.Add(contribution);
-        return [new DelegateActiveEffectContribution(() => rules.Rules.Remove(contribution))];
+        return [() => rules.Rules.Remove(contribution)];
     }
     private sealed class SoulTrapContribution(DaggerfallActiveEffect effect, Func<long, int?> monster, Func<int, bool> capture,
         IRandomService random, Action<long, string, bool> outcome) : ICombatContribution
@@ -86,16 +88,16 @@ internal static class DaggerfallItemSoulEffects
         public void Defeating(DefeatEvent interaction)
         {
             if (interaction.Participants.Target.Entity != effect.Target.Entity) return;
-            if (monster(checked((long)effect.Context.Target.Value)) is not int mobile) return;
+            if (monster(effect.TargetId) is not int mobile) return;
             var state = Read(effect);
             effect.State = Serialize(state with { Attempts = checked(state.Attempts + 1) });
             bool success = random.DrawKeyed(new(DaggerfallRandomKey.Seed, "daggerfall.soul-trap.v1",
-                $"{effect.Context.Instance.Value}:attempt:{state.Attempts}", 1, 100)).Value
+                $"{effect.Instance.Value}:attempt:{state.Attempts}", 1, 100)).Value
                 <= DaggerfallMagicAdmissionPolicy.CalculateEffectChance(state.Cast.Settings, state.Cast.CasterLevel);
             bool filled = success && capture(mobile);
             effect.State = Serialize(state with { Attempts = checked(state.Attempts + 1), Captured = filled });
             if (success && !filled) interaction.RetainedHealth = Math.Max(interaction.MinimumHealth, 1);
-            outcome(checked((long)effect.Context.Target.Value), filled ? "Soul trapped." : success ? "No empty soul gem; the creature remains alive." : "Soul trap failed.", !success || filled);
+            outcome(effect.TargetId, filled ? "Soul trapped." : success ? "No empty soul gem; the creature remains alive." : "Soul trap failed.", !success || filled);
         }
     }
 }

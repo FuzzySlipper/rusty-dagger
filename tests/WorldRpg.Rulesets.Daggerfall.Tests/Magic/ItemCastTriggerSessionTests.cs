@@ -21,12 +21,12 @@ public sealed class ItemCastTriggerSessionTests
     {
         using var f = new SanguineRoseSessionTests.Fixture(magicItemKey: "magic-item.0035");
         var s = f.Session;
-        Assert.DoesNotContain(s.State.Effects.Active, value => value.Context.Item?.Value == f.Source);
+        Assert.DoesNotContain(s.State.Effects.Active, value => value.ItemId == f.Source);
         double strength = Stat(s, "strength").Value;
         Equip(s, f.Item);
         var active = Assert.Single(s.State.Effects.Capture(), value => value.ItemId == f.Source);
         Assert.Equal(DaggerfallEffectBundleKind.HeldMagicItem, active.BundleKind);
-        Assert.Null(active.RemainingRounds);
+        Assert.Null(active.Lasts);
         Assert.True(Stat(s, "strength").Value > strength);
         int condition = f.Condition;
         Assert.True(condition < 1500);

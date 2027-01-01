@@ -21,7 +21,7 @@ public sealed class DaggerfallThaumaturgyEffectsTests
         Assert.Equal((22, -1), Binding(definitions, "spell-resistance"));
 
         using ActorsState actors = Actors();
-        using DaggerfallEffectLifecycle effects = new(actors, new DaggerfallEffectCatalog(definitions));
+        using DaggerfallEffects effects = new(actors, new DaggerfallEffectCatalog(definitions));
         Start(effects, "levitate", 14, -1, target: 1);
         Start(effects, "water-walking", 31, -1, target: 2);
 
@@ -41,7 +41,7 @@ public sealed class DaggerfallThaumaturgyEffectsTests
     {
         DaggerfallEffectDefinition[] definitions = DaggerfallThaumaturgyEffects.Definitions().ToArray();
         using ActorsState actors = Actors();
-        using DaggerfallEffectLifecycle effects = new(actors, new DaggerfallEffectCatalog(definitions));
+        using DaggerfallEffects effects = new(actors, new DaggerfallEffectCatalog(definitions));
         Start(effects, "spell-reflection", 21, -1, target: 2, chance: 100, rounds: 2);
         Start(effects, "spell-resistance", 22, -1, target: 2, chance: 100, rounds: 2);
 
@@ -51,7 +51,7 @@ public sealed class DaggerfallThaumaturgyEffectsTests
 
         DaggerfallActiveEffectSave[] saved = effects.Capture();
         using ActorsState restoredActors = Actors();
-        using DaggerfallEffectLifecycle restored = new(restoredActors, new DaggerfallEffectCatalog(definitions));
+        using DaggerfallEffects restored = new(restoredActors, new DaggerfallEffectCatalog(definitions));
         restored.Restore(saved);
         Assert.Equal(100, restored.MagicDefenseFor(2).ReflectionChance);
         Assert.Equal(100, restored.MagicDefenseFor(2).AllResistanceChance);
@@ -67,7 +67,7 @@ public sealed class DaggerfallThaumaturgyEffectsTests
         return (binding.Type, binding.SubType);
     }
 
-    private static void Start(DaggerfallEffectLifecycle effects, string key, int type, int subtype,
+    private static void Start(DaggerfallEffects effects, string key, int type, int subtype,
         long target, int chance = 100, uint rounds = 5)
     {
         DaggerfallSpellEffectDefinition setting = new(key, type, subtype, 20, 0, 1, chance, 0, 1, 0, 0, 0, 0, 0);

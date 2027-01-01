@@ -2,6 +2,7 @@ using System.Numerics;
 using System.Text.Json;
 using Rusty.Engine;
 using Rusty.Engine.Mechanics;
+using RustyWorlds.Living;
 using WorldRpg.Kit;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Kit.Inventory;
@@ -369,7 +370,7 @@ public sealed class SpatialMovementSessionTests
         SpatialFake spatial = SpatialFake.Create(releases);
         EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
         DaggerfallEffectCatalog effects = new([
-            new DaggerfallEffectDefinition("levitation-test", "levitation-test", DaggerfallEffectStacking.Stack, 1, 1,
+            new DaggerfallEffectDefinition("levitation-test", "levitation-test", SecondDose.Beside,
                 MovementProtection: new DaggerfallMovementProtection(false, GrantsLevitation: true)),
         ]);
         using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, new(definitions, inputs, DaggerfallTuning.Defaults) { Effects = effects });

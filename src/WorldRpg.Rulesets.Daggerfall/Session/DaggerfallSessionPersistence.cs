@@ -41,7 +41,7 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
     private readonly FirstPersonCameraSystem _camera;
     private readonly DaggerfallWorldTime _time;
     private readonly DaggerfallSiteContext _site;
-    private readonly DaggerfallEffectLifecycle _effects;
+    private readonly DaggerfallEffects _effects;
     private readonly Func<DaggerfallDoorRuntime> _doors;
     private readonly DaggerfallLocomotionPolicy _locomotion;
     private readonly DaggerfallClimbingPolicy _climbing;
@@ -86,7 +86,7 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
     internal Func<IReadOnlySet<long>> BanishedActors { get; set; } = () => new HashSet<long>();
     internal DaggerfallSessionPersistence(DaggerfallState state, DaggerfallCorpseLootModule corpses, DaggerfallGroundContainers groundContainers, DaggerfallEquipmentMoves pack, DaggerfallBookNotebook notebook,
         DaggerfallUniqueItemAllocator uniqueItems, FirstPersonCameraSystem camera, DaggerfallWorldTime time, DaggerfallSiteContext site,
-        DaggerfallEffectLifecycle effects, Func<DaggerfallDoorRuntime> doors, DaggerfallLocomotionPolicy locomotion,
+        DaggerfallEffects effects, Func<DaggerfallDoorRuntime> doors, DaggerfallLocomotionPolicy locomotion,
         DaggerfallClimbingPolicy climbing, DaggerfallSwimmingPolicy swimming, DaggerfallDungeonText dungeonText,
         Func<DaggerfallPropertyStorageKey, DaggerfallInventorySave> capturePropertyStorage, Func<DaggerfallExpeditionSave> expedition, IReadOnlyDictionary<long, DaggerfallActorDefinition> actorDefinitions, Func<long> nextCastSequence)
     {
@@ -179,6 +179,8 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
         {
             CustomSpells = State.Character.CaptureConstructedSpells(),
             MagicRounds = State.Effects.MagicRounds,
+            EffectClockMinutes = State.Effects.ClockMinutes,
+            NextEffectNumber = State.Effects.NextEffectNumber,
             Infections = Infections(),
             NextCastSequence = _nextCastSequence(),
             Pack = _pack.CaptureLayout(),
@@ -273,7 +275,7 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
                 actorInventories.TryGetValue(actor.DurableId, out DaggerfallActorInventorySave? inv) ? inv : null,
                 out bool inventoryIsDefault);
             bool hasCorpseOrEffect = _corpseLoot.HasCorpse(actor.DurableId)
-                || State.Effects.Active.Any(e => e.Context.Target.Value == checked((ulong)actor.DurableId));
+                || State.Effects.Active.Any(e => e.TargetId == actor.DurableId);
             if (sparse.IsEmptyBaseline && inventoryIsDefault && !hasCorpseOrEffect)
             {
                 prunedDeterministicIds.Add(actor.DurableId);
@@ -1046,7 +1048,7 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
         if (effects is { Length: > 0 })
         {
             _effects.Restore(effects);
-            _ = DaggerfallTempleBlessingEffects.ExpireDue(_effects, _time);
+            _ = DaggerfallTempleBlessingEffects.ValidateAndExpireDue(_effects, _time);
         }
     }
 
@@ -1058,7 +1060,7 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
         _corpseLoot.Restore(delta.Corpses, CorpseIdentities(delta.Corpses));
         LayCorpses(delta.Corpses);
         _effects.Restore(delta.Effects);
-        _ = DaggerfallTempleBlessingEffects.ExpireDue(_effects, _time);
+        _ = DaggerfallTempleBlessingEffects.ValidateAndExpireDue(_effects, _time);
     }
 
     private void LayCorpses(IEnumerable<DaggerfallCorpseSave> corpses)
@@ -1235,7 +1237,7 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
         // Actors, their shared stats/tracks, and item identities exist before active effects rebuild
         // their reversible contributions. Resume deliberately does not replay an initial magic round.
         _effects.Restore(saved.ActiveEffects);
-        _ = DaggerfallTempleBlessingEffects.ExpireDue(_effects, _time);
+        _ = DaggerfallTempleBlessingEffects.ValidateAndExpireDue(_effects, _time);
         _camera.Update(State.PlayerControl);
         // Enemy behavior, perception leases, held input, pending loot, facts,
         // presentation effects and a swing still waiting for its damage frame are

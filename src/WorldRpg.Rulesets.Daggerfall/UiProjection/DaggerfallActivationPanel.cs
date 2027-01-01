@@ -13,7 +13,7 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <param name="dialogue">The conversation the player is in, which activation rebuilds with each site.</param>
 /// <param name="building">The interior building the player stands in.</param>
 internal sealed class DaggerfallActivationPanel(DaggerfallActivationPresentation view,
-    Func<DaggerfallDialogueService?> dialogue, DaggerfallBanking banking, DaggerfallEffectLifecycle effects,
+    Func<DaggerfallDialogueService?> dialogue, DaggerfallBanking banking, DaggerfallEffects effects,
     DaggerfallSkillTrainingService training, DaggerfallTavernService tavern, Func<DaggerfallInteriorBuilding?> building,
     DaggerfallEconomyPanels economy, DaggerfallSpellbookPanel spellbook, DaggerfallServiceCounter counter)
 {

@@ -1,9 +1,9 @@
-using WorldRpg.Kit.Combat;
 using Rusty.Engine;
 using Rusty.Engine.Entities;
 using Rusty.Engine.Mechanics;
+using RustyWorlds.Living;
 using WorldRpg.Kit.Actors;
-using WorldRpg.Kit.Effects;
+using WorldRpg.Kit.Combat;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Modules.Combat;
 using WorldRpg.Rulesets.Daggerfall.Policies;
@@ -18,28 +18,31 @@ namespace WorldRpg.Rulesets.Daggerfall;
 internal static class DaggerfallPoisonEffects
 {
     internal static IEnumerable<DaggerfallEffectDefinition> Definitions(
+        Func<DaggerfallEffects> effects,
         IRandomService random,
         DaggerfallVitalityConsequences vitality,
         Func<DaggerfallCareerDefinition> playerCareer, Action<long>? symptomsActed = null)
     {
+        ArgumentNullException.ThrowIfNull(effects);
         ArgumentNullException.ThrowIfNull(random);
         ArgumentNullException.ThrowIfNull(vitality);
         ArgumentNullException.ThrowIfNull(playerCareer);
         return DaggerfallPoisonArchetypes.All.Select(archetype => new DaggerfallEffectDefinition(
             archetype.Key,
-            archetype.Key,
-            DaggerfallEffectStacking.Stack,
-            ushort.MaxValue,
-            1,
-            // The arms are stat sources the effect owns, so ending the poison is one cleanup action whether
-            // it ended by completing, by a superseding dose, or by a cure.
-            Apply: effect => [new DelegateActiveEffectContribution(() => DaggerfallPoisonArms.RemoveArms(effect, playerCareer))],
+            "poison",
+            SecondDose.LongerOne,
+            // The arms are stat sources the effect owns, so ending the poison cleans them on cure/cancel
+            // while OnEnded preserves persisting negative attribute damage across RanOut and Replaced.
+            Apply: effect => [() => DaggerfallPoisonArms.RemoveArms(effect, playerCareer)],
             MagicRound: effect => DaggerfallPoisonArms.AdvanceMinute(effect, archetype, random, vitality, playerCareer, symptomsActed),
             Resume: effect =>
             {
                 DaggerfallPoisonArms.Resume(effect, DaggerfallPoisonArms.State(effect));
-                return [new DelegateActiveEffectContribution(() => DaggerfallPoisonArms.RemoveArms(effect, playerCareer))];
-            }));
+                return [() => DaggerfallPoisonArms.RemoveArms(effect, playerCareer)];
+            },
+            Every: 1,
+            RunInitialRound: false,
+            OnEnded: (effect, why) => DaggerfallPoisonArms.HandleEnded(effects(), effect, why, playerCareer)));
     }
 }
 

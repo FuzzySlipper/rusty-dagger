@@ -87,7 +87,7 @@ internal sealed class DaggerfallSiteCrossing : IDaggerfallExteriorSite
     /// <param name="footIndoors">Puts the player on foot as an interior is entered (Travel's transport).</param>
     /// <param name="captureActor">One dynamic actor's state as a delta (its id, definition and the frame offset it moves by).</param>
     internal DaggerfallSiteCrossing(IEngineContext engine, IRandomService random, ActorsState actors, DaggerfallNpcRegistry npcs, PlayerControlState player,
-        DaggerfallEffectLifecycle effects, Action footIndoors, DaggerfallDefinitions definitions,
+        DaggerfallEffects effects, Action footIndoors, DaggerfallDefinitions definitions,
         DaggerfallSiteTuning tuning, DaggerfallWorldTime time, DaggerfallSiteContext site, SpatialMovementSystem spatial,
         FirstPersonCameraSystem camera, DaggerfallSiteAudioBundles? audioBundles, DaggerfallActorRoster roster,
         IDaggerfallSiteDeltas siteDeltas, Func<long, string, Vector3, DaggerfallSiteRuntimeDelta> captureActor,

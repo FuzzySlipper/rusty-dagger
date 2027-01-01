@@ -127,7 +127,7 @@ internal sealed class DaggerfallExteriorWorld : IDaggerfallWaterSurface
     private readonly ActorsState _actors;
     private readonly DaggerfallNpcRegistry _npcs;
     private readonly PlayerControlState _player;
-    private readonly DaggerfallEffectLifecycle _effects;
+    private readonly DaggerfallEffects _effects;
     private readonly DaggerfallDefinitions _definitions;
     private readonly DaggerfallSiteTuning _tuning;
     private readonly IRandomService _random;
@@ -191,7 +191,7 @@ internal sealed class DaggerfallExteriorWorld : IDaggerfallWaterSurface
     private Vector3? _artifactFrameCompensation;
 
     internal DaggerfallExteriorWorld(IEngineContext engine, IRandomService random, ActorsState actors, DaggerfallNpcRegistry npcs, PlayerControlState player,
-        DaggerfallEffectLifecycle effects, DaggerfallDefinitions definitions,
+        DaggerfallEffects effects, DaggerfallDefinitions definitions,
         DaggerfallSiteTuning tuning, DaggerfallWorldTime time, DaggerfallSiteContext site, SpatialMovementSystem spatial,
         FirstPersonCameraSystem camera, DaggerfallSiteAudioBundles? audioBundles, DaggerfallActorRoster roster,
         IDaggerfallSiteDeltas siteDeltas, DaggerfallGroundContainers groundContainers, IDaggerfallExteriorSite active,

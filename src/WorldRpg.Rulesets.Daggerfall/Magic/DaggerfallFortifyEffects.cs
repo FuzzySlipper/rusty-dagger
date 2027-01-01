@@ -1,6 +1,6 @@
 using System.Text.Json;
 using Rusty.Engine.Mechanics;
-using WorldRpg.Kit.Effects;
+using RustyWorlds.Living;
 using WorldRpg.Rulesets.Daggerfall.Content;
 
 namespace WorldRpg.Rulesets.Daggerfall;
@@ -9,13 +9,14 @@ namespace WorldRpg.Rulesets.Daggerfall;
 internal static class DaggerfallFortifyEffects
 {
     private const string SourceDefinition = "daggerfall.attribute-fortify";
+    private static readonly SecondDose ExtendTimeKeepStrength = new(Keeps.Sum, Keeps.Had);
     internal static string Key(int subtype) => $"fortify-{DaggerfallMechanicsIds.Attributes[subtype].Value}";
     internal static IEnumerable<DaggerfallEffectDefinition> Definitions(Func<DaggerfallCareerDefinition> career)
     {
         for (int subtype = 0; subtype < DaggerfallMechanicsIds.Attributes.Length; subtype++)
         {
             int selected = subtype;
-            yield return new(Key(selected), Key(selected), DaggerfallEffectStacking.Stack, ushort.MaxValue, 1,
+            yield return new(Key(selected), Key(selected), ExtendTimeKeepStrength,
                 Apply: effect =>
                 {
                     var state = Read(effect.State, selected);
@@ -33,9 +34,10 @@ internal static class DaggerfallFortifyEffects
                     return Cleanup(effect, selected, career);
                 },
                 Spell: new(9, selected, SpellMaker: true, SupportsDuration: true, SupportsMagnitude: true),
-                ExtendIncumbentDuration: true,
                 IncumbentSettingsMatch: (prior, incoming) =>
-                    Read(prior, selected).Settings with { Key = "settings" } == Read(incoming, selected).Settings with { Key = "settings" });
+                    Read(prior, selected).Settings with { Key = "settings" } == Read(incoming, selected).Settings with { Key = "settings" },
+                ReadStrength: payload => Read(payload, selected).Amount,
+                Every: null);
         }
     }
 
@@ -50,12 +52,12 @@ internal static class DaggerfallFortifyEffects
     private static Stat StatFor(DaggerfallActiveEffect effect, int subtype) =>
         effect.Target.Get<StatsComponent>().GetStat(StatId.Parse(DaggerfallMechanicsIds.Attributes[subtype].Value));
     private static EffectSourceIdentity Identity(DaggerfallActiveEffect effect) => new(effect.Target.Entity,
-        effect.Context.Instance, 1, SourceDefinitionId.Parse(SourceDefinition));
-    private static IEnumerable<IActiveEffectContribution> Cleanup(DaggerfallActiveEffect effect, int subtype, Func<DaggerfallCareerDefinition> career) =>
-        [new DelegateActiveEffectContribution(() => { StatFor(effect, subtype).RemoveSource(Identity(effect)); Refresh(effect, career); })];
+        effect.Instance, 1, SourceDefinitionId.Parse(SourceDefinition));
+    private static IEnumerable<Action> Cleanup(DaggerfallActiveEffect effect, int subtype, Func<DaggerfallCareerDefinition> career) =>
+        [() => { StatFor(effect, subtype).RemoveSource(Identity(effect)); Refresh(effect, career); }];
     private static void Refresh(DaggerfallActiveEffect effect, Func<DaggerfallCareerDefinition> career)
     {
-        if (effect.Context.Target.Value == checked((ulong)DaggerfallActorIdentity.PlayerEntityId))
+        if (effect.TargetId == DaggerfallActorIdentity.PlayerEntityId)
             DaggerfallStatModifiers.RefreshPlayerDerivedMaxima(effect.Target.Get<StatsComponent>(), career());
     }
     private static void VerifySources(DaggerfallActiveEffect effect, int subtype, int amount)

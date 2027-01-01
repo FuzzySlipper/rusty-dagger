@@ -9,7 +9,7 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// and the player's vital tracks to their maxima.
 /// </summary>
 internal sealed class DaggerfallTransformationHealing(DaggerfallDiseases diseases, DaggerfallPoisoning poisoning,
-    DaggerfallEffectLifecycle effects, ActorsState actors, DaggerfallCharacterState character)
+    DaggerfallEffects effects, ActorsState actors, DaggerfallCharacterState character)
 {
     internal void Heal()
     {

@@ -73,12 +73,35 @@ internal sealed class DaggerfallCareerPassives(DaggerfallCharacterState characte
     }
 
     /// <summary>
-    /// The passive rounds of <paramref name="minutes"/> magic rounds after <paramref name="roundBefore"/>, at most
-    /// <paramref name="catchupRounds"/> of them. Regeneration follows the career in this dark and water; sunlight
-    /// harms a career that suffers it, or a vampire, on the expedition map as in the world; a holy
-    /// place harms a career that suffers it, or a vampire. <paramref name="inHolyPlace"/> is asked only when that harm applies.
+    /// Whether any career or vampire passive regeneration, sun damage, or holy damage can occur in this environment.
     /// </summary>
-    internal DaggerfallPassiveRounds Rounds(long roundBefore, long minutes, long catchupRounds, bool vampire,
+    internal bool HasActiveWork(bool vampire, bool holyPlace, bool exposedToSky, bool swimming)
+    {
+        DaggerfallCareerSpecials specials = PlayerSpecials;
+        bool canRegen = specials.Regeneration != 0
+            && (specials.Regeneration != 4 || swimming);
+        bool canSun = (specials.SunDamage || vampire) && exposedToSky;
+        bool canHoly = (specials.HolyDamage || vampire) && holyPlace;
+        return canRegen || canSun || canHoly;
+    }
+
+    /// <summary>One passive beat's regeneration and sun/holy damage at the exact light and shelter of that minute.</summary>
+    internal DaggerfallPassiveRounds Beat(bool vampire, bool holyPlace, bool dark, bool sunlight, bool swimming)
+    {
+        DaggerfallCareerSpecials specials = PlayerSpecials;
+        bool regenerates = specials.Regeneration != 0 && specials.Regenerates(dark, swimming);
+        int damage = ((specials.SunDamage || vampire) && sunlight ? 12 : 0)
+            + ((specials.HolyDamage || vampire) && holyPlace ? 12 : 0);
+        return regenerates || damage > 0 ? new(1, regenerates, damage) : DaggerfallPassiveRounds.None;
+    }
+
+    /// <summary>
+    /// The passive rounds of <paramref name="minutes"/> magic rounds after <paramref name="roundBefore"/>, with no
+    /// two-day catch-up limit. Regeneration follows the career in this dark and water; sunlight harms a career that
+    /// suffers it, or a vampire, on the expedition map as in the world; a holy place harms a career that suffers it,
+    /// or a vampire. <paramref name="inHolyPlace"/> is asked only when that harm applies.
+    /// </summary>
+    internal DaggerfallPassiveRounds Rounds(long roundBefore, long minutes, bool vampire,
         Func<bool> inHolyPlace, bool dark, bool sunlight, bool swimming)
     {
         DaggerfallCareerSpecials specials = PlayerSpecials;
@@ -87,8 +110,7 @@ internal sealed class DaggerfallCareerPassives(DaggerfallCharacterState characte
         bool holyDamage = (specials.HolyDamage || vampire) && inHolyPlace();
         if (!regeneration && !sunDamage && !holyDamage) return DaggerfallPassiveRounds.None;
         long first = (4 - roundBefore % 4) % 4;
-        long end = Math.Min(minutes, catchupRounds);
-        return new(end > first ? (end - first + 3) / 4 : 0,
+        return new(minutes > first ? (minutes - first + 3) / 4 : 0,
             regeneration && specials.Regenerates(dark, swimming),
             (sunDamage && sunlight ? 12 : 0) + (holyDamage ? 12 : 0));
     }

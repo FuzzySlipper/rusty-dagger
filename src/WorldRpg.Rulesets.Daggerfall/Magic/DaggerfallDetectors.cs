@@ -16,7 +16,7 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <param name="definitionOf">A site actor's definition, when it has one.</param>
 /// <param name="treasure">The ground piles, then the corpses that can be searched: each container's id, owner and position.</param>
 /// <param name="nearbyContacts">The candidates within a radius of a point (strictly, when exclusive), with their distances.</param>
-internal sealed class DaggerfallDetectors(DaggerfallEffectLifecycle effects, ActorsState actors, DaggerfallContainers containers,
+internal sealed class DaggerfallDetectors(DaggerfallEffects effects, ActorsState actors, DaggerfallContainers containers,
     double maximumDistance, Func<WorldPoint?> playerPosition, Func<long, bool> gameplayActive, Func<long, DaggerfallActorDefinition?> definitionOf,
     Func<IEnumerable<(long Id, EntityId Owner, WorldPoint Position)>> treasure,
     Func<WorldPoint, IEnumerable<KeyValuePair<long, WorldPoint>>, double, Dictionary<long, double>> nearbyContacts,
@@ -25,7 +25,7 @@ internal sealed class DaggerfallDetectors(DaggerfallEffectLifecycle effects, Act
     internal IReadOnlyList<DaggerfallDetectorView> Read()
     {
         if (playerPosition() is not WorldPoint origin) return [];
-        var sources = effects.Active.Where(effect => effect.Context.Target.Value == DaggerfallActorIdentity.PlayerEntityId
+        var sources = effects.Active.Where(effect => effect.TargetId == DaggerfallActorIdentity.PlayerEntityId
             && effect.Definition.Detection != DaggerfallDetection.None).ToArray();
         if (sources.Length == 0) return [];
         Dictionary<DaggerfallDetection, IReadOnlyList<DaggerfallDetectionFact>> resolved = [];
@@ -33,7 +33,7 @@ internal sealed class DaggerfallDetectors(DaggerfallEffectLifecycle effects, Act
         {
             var kind = source.Definition.Detection;
             if (!resolved.TryGetValue(kind, out var contacts)) resolved[kind] = contacts = Resolve(kind, origin);
-            return new DaggerfallDetectorView(source.Context.Instance.Value, kind.ToString().ToLowerInvariant(), contacts);
+            return new DaggerfallDetectorView(source.Instance.Value, kind.ToString().ToLowerInvariant(), contacts);
         }).ToArray();
     }
 
@@ -48,13 +48,13 @@ internal sealed class DaggerfallDetectors(DaggerfallEffectLifecycle effects, Act
         }
         else
         {
-            var magical = effects.Active.Select(effect => effect.Context.Target.Value).ToHashSet();
+            var magical = effects.Active.Select(effect => effect.TargetId).ToHashSet();
             foreach (var actor in actors.All.Where(actor => !actor.IsDefeated && gameplayActive(actor.DurableId)))
             {
                 if (definitionOf(actor.DurableId) is null) continue;
                 bool enemy = actor.Actor.TryGet<ActorHarmPolicy>(out ActorHarmPolicy? harm) ? harm.IsCombatant : true;
                 bool civilian = harm?.IsLawProtectedCivilian ?? false;
-                if (kind == DaggerfallDetection.Enemy ? enemy : (enemy || civilian) && magical.Contains(checked((ulong)actor.DurableId)))
+                if (kind == DaggerfallDetection.Enemy ? enemy : (enemy || civilian) && magical.Contains(actor.DurableId))
                     positions.Add(actor.DurableId, actor.Position);
             }
         }

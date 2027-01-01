@@ -19,7 +19,7 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <param name="positions">Where the player and every gameplay-active actor stand now.</param>
 /// <param name="queryVisibility">The Engine's perception query.</param>
 internal sealed class DaggerfallSpellTargets(DaggerfallDefinitions definitions, ActorsState actors, DaggerfallCharacterState character,
-    DaggerfallEffectLifecycle effects, SpatialMovementSystem spatial, Func<long, bool> gameplayActive,
+    DaggerfallEffects effects, SpatialMovementSystem spatial, Func<long, bool> gameplayActive,
     Func<long, DaggerfallActorDefinition?> definitionOf, Func<IReadOnlyDictionary<long, WorldPoint>> positions,
     Func<PerceptionQueryRequest, PerceptionReadoutResult> queryVisibility)
 {

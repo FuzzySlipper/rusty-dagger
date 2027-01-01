@@ -11,7 +11,7 @@ internal sealed record DaggerfallItemStrikeSource(ulong ItemId, string? Enchantm
 
 /// <summary>Item trigger policy; casting, equipment, calendar, condition and effects keep their one owners.</summary>
 internal sealed partial class DaggerfallItemCastTriggers(DaggerfallMagicCatalogSet magic, DaggerfallItemInstances instances,
-    DaggerfallCasting casting, DaggerfallEffectLifecycle effects, EntityDirectory entities,
+    DaggerfallCasting casting, DaggerfallEffects effects, EntityDirectory entities,
     Func<long, MechanicsEquipmentCoordinator?> equipmentFor, DaggerfallItemConditionService condition,
     Func<long> minuteIndex, Action<long, DaggerfallItemConditionResult>? worn = null,
     Func<long, DaggerfallEnemyGroup?>? enemyGroup = null, Action<long, int>? damageSource = null,
@@ -157,7 +157,7 @@ internal sealed partial class DaggerfallItemCastTriggers(DaggerfallMagicCatalogS
     internal void AdvanceRounds(long rounds, bool synthetic, bool resting = false, long roundBefore = 0)
     {
         Refresh();
-        int count = checked((int)Math.Min(Math.Max(0, rounds), DaggerfallEffectLifecycle.MaximumElapsedCatchupRounds));
+        long count = Math.Max(0, rounds);
         foreach (var entry in instances.UniqueItems.Where(value => value.Value.HeldCast is not null).ToArray())
         {
             var held = entry.Value.HeldCast!;
@@ -166,7 +166,7 @@ internal sealed partial class DaggerfallItemCastTriggers(DaggerfallMagicCatalogS
             {
                 int cadence = resting ? 60 : 4;
                 long ticks = (roundBefore + count + cadence - 1) / cadence - (roundBefore + cadence - 1) / cadence;
-                if (ticks > 0) Wear(held.CasterId, item, checked((int)ticks));
+                if (ticks > 0) Wear(held.CasterId, item, checked((int)Math.Min(ticks, int.MaxValue)));
             }
             if (held.CasterId == DaggerfallActorIdentity.PlayerEntityId
                 && minuteIndex() - held.LastRerollMinute >= RerollMinutes && Available(entry.Key))

@@ -23,7 +23,7 @@ public sealed class DaggerfallDetectionEffectsTests
         Assert.Equal(DaggerfallCastOutcome.Applied, Assert.Single(Cast(s, setting).Results).Outcome);
         Assert.Equal(DaggerfallCastOutcome.Refreshed, Assert.Single(Cast(s, Setting(subtype, 2)).Results).Outcome);
         var active = Assert.Single(s.State.Effects.Active);
-        Assert.Equal(11u, active.Lifecycle.RemainingRounds);
+        Assert.Equal(11u, active.RemainingRounds);
         Assert.Equal(10, active.State.Deserialize(DaggerfallMagicJson.Default.DaggerfallCastEffectState)!.Settings.DurationBase);
         Assert.Equal(39, active.Definition.Spell!.Type);
         Assert.Equal(subtype, active.Definition.Spell.SubType);
@@ -34,7 +34,7 @@ public sealed class DaggerfallDetectionEffectsTests
             Setting(subtype, 10), new Dictionary<string, int> { ["thaumaturgy"] = 50 }).Gold);
         using var restored = f.Restore(s.CaptureSave());
         Assert.Equal(Assert.Single(s.Detectors.Read()).Source, Assert.Single(restored.Detectors.Read()).Source);
-        Assert.Equal(11u, Assert.Single(restored.State.Effects.Active).Lifecycle.RemainingRounds);
+        Assert.Equal(11u, Assert.Single(restored.State.Effects.Active).RemainingRounds);
         restored.State.Effects.AdvanceElapsedRounds(11); Assert.Empty(restored.Detectors.Read());
     }
     [Fact]
@@ -126,7 +126,7 @@ public sealed class DaggerfallDetectionEffectsTests
         s.State.Effects.AdvanceElapsedRounds(1);
         Assert.Equal(new[] { "enemy", "treasure" }, s.Detectors.Read().Select(v => v.Kind).Order());
         var enemy = s.State.Effects.Active.Single(effect => effect.Definition.Detection == DaggerfallDetection.Enemy);
-        s.State.Effects.Cancel(enemy.Context.Instance); s.PublishInitial();
+        s.State.Effects.Cancel(enemy.Instance); s.PublishInitial();
         Assert.Equal("treasure", Assert.Single(s.Detectors.Read()).Kind);
         var snapshot = (Dictionary<string, object?>)f.Engine.Published()!;
         Assert.Single((object?[])snapshot["detectors"]!);

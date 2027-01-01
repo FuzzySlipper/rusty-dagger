@@ -8,12 +8,12 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// A door the player activates while an Open or Lock spell waits on them: the spell opens or locks it instead of the
 /// hand, at the player's level, and is spent. Door operation, so Interiors', over Magic's effects.
 /// </summary>
-internal sealed class DaggerfallDoorSpells(DaggerfallEffectLifecycle effects, DaggerfallItemInstances instances, Func<int> playerLevel)
+internal sealed class DaggerfallDoorSpells(DaggerfallEffects effects, DaggerfallItemInstances instances, Func<int> playerLevel)
 {
     /// <summary>Returns null only when ordinary activation should own this door.</summary>
     internal DaggerfallActivationOutcome? Activate(DaggerfallDoorRuntime doors, DaggerfallRdbDoorId id)
     {
-        var ready = effects.Active.Where(effect => effect.Context.Target.Value == DaggerfallActorIdentity.PlayerEntityId
+        var ready = effects.Active.Where(effect => effect.TargetId == DaggerfallActorIdentity.PlayerEntityId
                 && effect.Definition.DoorMagic != DaggerfallDoorMagic.None
                 && !(doors.ExteriorBuildingOf(id) is not null && effect.Definition.DoorMagic == DaggerfallDoorMagic.Lock))
             .OrderBy(effect => effect.Definition.DoorMagic).FirstOrDefault(); // Lock precedes Open, regardless of cast order.
@@ -39,8 +39,8 @@ internal sealed class DaggerfallDoorSpells(DaggerfallEffectLifecycle effects, Da
         }
         else
         {
-            bool skeletonKey = ready.Context.Item is { } item && instances.ContainsUnique(item.Value)
-                && instances.RequireUnique(item.Value).Enchantment == DaggerfallMagicItemIds.SkeletonKey;
+            bool skeletonKey = ready.ItemId is ulong item && instances.ContainsUnique(item)
+                && instances.RequireUnique(item).Enchantment == DaggerfallMagicItemIds.SkeletonKey;
             result = doors.OpenByMagic(id, level, skeletonKey);
             applied = result == DaggerfallDoorOperationResult.Started;
             message = result switch
@@ -51,7 +51,7 @@ internal sealed class DaggerfallDoorSpells(DaggerfallEffectLifecycle effects, Da
                 _ => "The lock is too strong for your Open spell.",
             };
         }
-        effects.Cancel(ready.Context.Instance);
+        effects.Cancel(ready.Instance);
         return new(applied, message);
     }
 }

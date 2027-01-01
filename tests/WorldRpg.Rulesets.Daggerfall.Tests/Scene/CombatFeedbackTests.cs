@@ -4,6 +4,7 @@ using System.Numerics;
 using SourceSoundNames = global::Daggerfall.Import.Arena2.DaggerfallSoundNames;
 using System.Text.Json;
 using Rusty.Engine;
+using RustyWorlds.Living;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Rulesets.Daggerfall.Content;
@@ -351,8 +352,8 @@ public sealed class CombatFeedbackTests
         using ActorsState actors = ActorsWithNpc(11, HealthyMechanics(), new(2, 0, 3));
         using DaggerfallSiteAppearance presentation = new(MediaContent(releases), appearance, MediaInputs(classic: ClassicEffects()));
         DaggerfallEffectCatalog catalog = new([
-            new("sparkle", "sparkle", DaggerfallEffectStacking.Stack, 1, 1, Feedback: DaggerfallEffectFeedback.MagicSparkle)]);
-        using DaggerfallEffectLifecycle effects = new(actors, catalog);
+            new("sparkle", "sparkle", SecondDose.Beside, Feedback: DaggerfallEffectFeedback.MagicSparkle)]);
+        using DaggerfallEffects effects = new(actors, catalog);
         List<DaggerfallEffectOutcome> outcomes = [];
         effects.Completed += outcome => { outcomes.Add(outcome); presentation.ReactEffectOutcome(outcome, actors, null, 1, 2); };
         DaggerfallEffectRequest request = new("sparkle-a", "sparkle", "spell-a", 1, 11, "settings", "magic", null, 1, 2, JsonSerializer.SerializeToElement(new { }));
@@ -363,7 +364,7 @@ public sealed class CombatFeedbackTests
         var saved = effects.Capture();
         using ActorsState restoredActors = ActorsWithNpc(11, HealthyMechanics(), new(2, 0, 3));
         using DaggerfallSiteAppearance restoredPresentation = new(MediaContent(releases), new AppearanceFake(releases), MediaInputs(classic: ClassicEffects()));
-        using DaggerfallEffectLifecycle restoredEffects = new(restoredActors, catalog);
+        using DaggerfallEffects restoredEffects = new(restoredActors, catalog);
         restoredEffects.Completed += outcome => restoredPresentation.ReactEffectOutcome(outcome, restoredActors, null, 1, 2);
         restoredEffects.Restore(saved);
         Assert.Single(restoredEffects.Active);

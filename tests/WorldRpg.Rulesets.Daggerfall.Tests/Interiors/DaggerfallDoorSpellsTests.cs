@@ -40,7 +40,7 @@ public sealed class DaggerfallDoorSpellsTests
     {
         private readonly ActorsState _actors = new();
         private readonly EntityDirectory _store = new();
-        internal DaggerfallEffectLifecycle Effects { get; }
+        internal DaggerfallEffects Effects { get; }
         internal DaggerfallDoorRuntime Doors { get; }
         internal DaggerfallDoorSpells Spells { get; }
         internal DaggerfallRdbDoorId Door { get; } = new("S0000007.RDB", 1, 1, 3);

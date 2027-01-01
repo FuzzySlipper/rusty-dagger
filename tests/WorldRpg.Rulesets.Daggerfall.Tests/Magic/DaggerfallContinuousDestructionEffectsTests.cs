@@ -3,7 +3,6 @@ using System.Text.Json;
 using Rusty.Engine;
 using Rusty.Engine.Mechanics;
 using WorldRpg.Kit;
-using WorldRpg.Kit.Effects;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Policies;
 using Xunit;
@@ -26,14 +25,14 @@ public sealed class DaggerfallContinuousDestructionEffectsTests
         restored.State.Effects.AdvanceElapsedRounds(3);
         Assert.Equal(1000-4*perRound,Track(restored,1,trackName).Current);
         Assert.Equal(track.Current,Track(restored,1,trackName).Current);
-        Assert.Equal(6u,Assert.Single(restored.State.Effects.Active).Lifecycle.RemainingRounds);
+        Assert.Equal(6u,Assert.Single(restored.State.Effects.Active).RemainingRounds);
         Assert.Equal(4,DaggerfallPeriodicCast.Read(Assert.Single(restored.State.Effects.Active).State,1,subtype).NextRound);
         Start(restored,"duration-topup",subtype,5,magnitude:99);
         Assert.Equal(1000-4*perRound,Track(restored,1,trackName).Current);
         var incumbent = Assert.Single(restored.State.Effects.Active);
-        Assert.Equal(11u,incumbent.Lifecycle.RemainingRounds);
+        Assert.Equal(11u,incumbent.RemainingRounds);
         Assert.Equal(2,DaggerfallPeriodicCast.Read(incumbent.State,1,subtype).Cast.Settings.MagnitudeBaseLow);
-        restored.State.Effects.Cure(incumbent.Context.Instance);
+        restored.State.Effects.Cure(incumbent.Instance);
         restored.State.Effects.AdvanceElapsedRounds(100);
         Assert.Equal(1000-4*perRound,Track(restored,1,trackName).Current); Assert.Empty(restored.State.Effects.Active);
     }
@@ -111,7 +110,7 @@ public sealed class DaggerfallContinuousDestructionEffectsTests
             Assert.Equal(DaggerfallCastOutcome.Ready,casting.Ready(1,spell.Key).Outcome);
             var bundle=casting.Release(1,true).Bundle!;casting.Deliver(bundle,[HoldActor(1)]);
             Assert.Equal(DaggerfallCastOutcome.Applied,Assert.Single(bundle.Results).Outcome);
-            var instance=Assert.Single(s.State.Effects.Active);s.State.Effects.Cancel(instance.Context.Instance);
+            var instance=Assert.Single(s.State.Effects.Active);s.State.Effects.Cancel(instance.Instance);
         }
     }
 
@@ -124,7 +123,7 @@ public sealed class DaggerfallContinuousDestructionEffectsTests
         int pool=DaggerfallAlterationEffects.ReadShield(shield.State).Remaining;
         Start(s,"health",0,100);Assert.Equal(10,Track(s,1,"health").Current);
         Assert.Equal(pool-2,DaggerfallAlterationEffects.ReadShield(shield.State).Remaining);
-        s.State.Effects.Cure(shield.Context.Instance);
+        s.State.Effects.Cure(shield.Instance);
         Start(s,"fatigue",1,100);Start(s,"magicka",2,100);
         Track(s,1,"health").SetCurrent(1);
         s.State.Effects.AdvanceOrdinaryRound();s.Update(new WorldRpg.Kit.Controls.ProductUpdateState(.125f));
@@ -159,7 +158,7 @@ public sealed class DaggerfallContinuousDestructionEffectsTests
         s.State.ItemInstances.ReplaceUnique(itemId,s.State.ItemInstances.RequireUnique(itemId) with {CurrentCondition=0});
         Assert.Equal(2,s.State.Effects.Active.Count);
         s.State.ItemInstances.RemoveUnique(itemId);
-        Assert.Equal("other",Assert.Single(s.State.Effects.Active).Context.Instance.Value);
+        Assert.Equal("other",Assert.Single(s.State.Effects.Active).Instance.Value);
         s.RetireActor(target);Assert.Empty(s.State.Effects.Active);
     }
 

@@ -77,12 +77,12 @@ public sealed class QuestItemLifecycleTests
         });
         var slot = f.Composition.Definitions.EquipmentSlots.Values.First(value => value.AllowedClassifications.Intersect(definition.Equipment!.Classifications).Any());
         Assert.Equal(EquipmentMoveOutcome.Applied, f.Session.EquipmentMoves.MoveToSlot(f.Item, new(slot.Id.Value)).Outcome);
-        Assert.Contains(state.Effects.Active, value => value.Context.Item?.Value == f.Source);
+        Assert.Contains(state.Effects.Active, value => value.ItemId == f.Source);
         Assert.Equal(DaggerfallQuestItemResult.Changed, state.Quests.TakeItem("items", "gift"));
-        Assert.DoesNotContain(state.Effects.Active, value => value.Context.Item?.Value == f.Source);
+        Assert.DoesNotContain(state.Effects.Active, value => value.ItemId == f.Source);
         Assert.Null(state.ItemInstances.RequireUnique(f.Source).HeldCast);
         using var restored = f.Restore();
-        Assert.DoesNotContain(restored.State.Effects.Active, value => value.Context.Item?.Value == f.Source);
+        Assert.DoesNotContain(restored.State.Effects.Active, value => value.ItemId == f.Source);
     }
 
     [Theory]

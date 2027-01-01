@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Rusty.Engine.Mechanics;
-using WorldRpg.Kit.Effects;
+using RustyWorlds.Living;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Policies;
 using WorldRpg.Rulesets.Daggerfall.World;
@@ -19,6 +19,7 @@ internal static class DaggerfallMolagBalEffects
     private const int BonusMinutes = 12;
     private static readonly StatId Strength = StatId.Parse(DaggerfallMechanicsIds.Strength.Value);
     private static readonly StatId MagickaMaximum = StatId.Parse(DaggerfallMechanicsIds.MagickaMaximum.Value);
+    private static readonly SecondDose RefreshTimeKeepStrength = new(Keeps.New, Keeps.Had);
 
     internal static long Minute(DaggerfallCalendar calendar) => calendar.ToAbsoluteSeconds() / 60;
     internal static JsonElement Encode(DaggerfallMolagBalState state) =>
@@ -26,7 +27,7 @@ internal static class DaggerfallMolagBalEffects
 
     internal static DaggerfallEffectDefinition Definition(Func<DaggerfallCalendar> calendar,
         Func<DaggerfallCareerDefinition> career, Func<long, ulong, bool> equipped) =>
-        new(Key, Key, DaggerfallEffectStacking.RefreshDuration, 1, 1,
+        new(Key, Key, RefreshTimeKeepStrength,
             Apply: effect =>
             {
                 ValidateOwner(effect, equipped); Update(effect, Read(effect.State), career);
@@ -57,21 +58,21 @@ internal static class DaggerfallMolagBalEffects
             MagicRound: effect =>
             {
                 // The donor expires on the first round strictly after last strike + 12 minutes.
-                if (!equipped(checked((long)effect.Context.Target.Value), effect.Context.Item!.Value.Value)
+                if (!equipped(effect.TargetId, effect.ItemId!.Value)
                     || Stats(effect).GetTrack(TrackId.Parse("health")).Current <= 0
                     || Minute(calendar()) > Read(effect.State).LastStrikeMinute + BonusMinutes)
                     effect.ExpireAfterCurrentRound = true;
             }, SourceScopedIncumbent: true, ShowSpellIcon: false);
 
-    internal static void Reconcile(DaggerfallEffectLifecycle effects, Func<long, ulong, bool> equipped)
+    internal static void Reconcile(DaggerfallEffects effects, Func<long, ulong, bool> equipped)
     {
         foreach (var effect in effects.Active.Where(effect => effect.Definition.Key == Key).ToArray())
-            if (!equipped(checked((long)effect.Context.Target.Value), effect.Context.Item!.Value.Value)
+            if (!equipped(effect.TargetId, effect.ItemId!.Value)
                 || Stats(effect).GetTrack(TrackId.Parse("health")).Current <= 0)
-                effects.Cancel(effect.Context.Instance);
+                effects.Cancel(effect.Instance);
     }
 
-    internal static void EndOnDeath(DaggerfallEffectLifecycle effects, long actor) =>
+    internal static void EndOnDeath(DaggerfallEffects effects, long actor) =>
         Reconcile(effects, (owner, _) => owner != actor);
 
     internal static DaggerfallMolagBalState Read(JsonElement payload)
@@ -91,13 +92,13 @@ internal static class DaggerfallMolagBalEffects
 
     private static void ValidateOwner(DaggerfallActiveEffect effect, Func<long, ulong, bool> equipped)
     {
-        if (effect.Context.Item is not { } item || effect.Context.Caster?.Value != effect.Context.Target.Value
-            || !equipped(checked((long)effect.Context.Target.Value), item.Value))
+        if (effect.ItemId is not ulong item || effect.CasterId != effect.TargetId
+            || !equipped(effect.TargetId, item))
             throw new ArgumentException("A Mace bonus requires its living wielder and equipped source item.");
     }
     private static StatsComponent Stats(DaggerfallActiveEffect effect) => effect.Target.Get<StatsComponent>();
     private static EffectSourceIdentity Identity(DaggerfallActiveEffect effect) =>
-        new(effect.Target.Entity, effect.Context.Instance, 1, SourceDefinitionId.Parse(SourceDefinition));
+        new(effect.Target.Entity, effect.Instance, 1, SourceDefinitionId.Parse(SourceDefinition));
 
     private static void Update(DaggerfallActiveEffect effect, DaggerfallMolagBalState state,
         Func<DaggerfallCareerDefinition> career)
@@ -120,16 +121,16 @@ internal static class DaggerfallMolagBalEffects
         + stat.Sources.Where(source => source.Definition.Value == SourceDefinition)
             .Sum(source => source.Contributions.Sum(contribution => ((StatContribution.Add)contribution.Contribution).Amount));
 
-    private static IEnumerable<IActiveEffectContribution> Cleanup(DaggerfallActiveEffect effect, Func<DaggerfallCareerDefinition> career) =>
-        [new DelegateActiveEffectContribution(() =>
+    private static IEnumerable<Action> Cleanup(DaggerfallActiveEffect effect, Func<DaggerfallCareerDefinition> career) =>
+        [() =>
         {
             var stats = Stats(effect); var strength = stats.GetStat(Strength);
             strength.RemoveSource(Identity(effect)); strength.Maximum = StrengthMaximum(strength);
             stats.GetStat(MagickaMaximum).RemoveSource(Identity(effect)); Refresh(effect, career);
-        })];
+        }];
     private static void Refresh(DaggerfallActiveEffect effect, Func<DaggerfallCareerDefinition> career)
     {
-        if (effect.Context.Target.Value == checked((ulong)DaggerfallActorIdentity.PlayerEntityId))
+        if (effect.TargetId == DaggerfallActorIdentity.PlayerEntityId)
             DaggerfallStatModifiers.RefreshPlayerDerivedMaxima(Stats(effect), career());
     }
     private static void VerifySource(DaggerfallActiveEffect effect, StatId id, double amount)

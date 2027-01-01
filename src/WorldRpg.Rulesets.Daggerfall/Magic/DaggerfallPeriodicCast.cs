@@ -28,7 +28,7 @@ internal static class DaggerfallPeriodicCast
         var state = Read(effect.State, type, subtype);
         int draw = 0;
         int Roll(int low, int high) => checked((int)random.DrawKeyed(new(0, randomScope,
-            $"{drawPrefix}{effect.Context.Instance.Value}:round:{state.NextRound}:draw:{++draw}", low, high)).Value);
+            $"{drawPrefix}{effect.Instance.Value}:round:{state.NextRound}:draw:{++draw}", low, high)).Value);
         int amount = DaggerfallMagicAdmissionPolicy.RollEffectMagnitude(state.Cast.Settings, state.Cast.CasterLevel, Roll);
         effect.State = Encode(state with { NextRound = checked(state.NextRound + 1) });
         return (int)(amount * (state.Cast.SavePercent / 100f));

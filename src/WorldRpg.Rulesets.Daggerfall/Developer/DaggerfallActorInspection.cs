@@ -27,7 +27,7 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <param name="activities">What each actor is doing now.</param>
 internal sealed class DaggerfallActorInspection(ActorsState actors, PlayerControlState player, DaggerfallActorRoster roster,
     DaggerfallEnemySenses senses, DaggerfallEnemyBehaviorModule behavior, DaggerfallEnemyMagicModule magic,
-    DaggerfallCasting casting, DaggerfallCombatRules combat, DaggerfallEffectLifecycle effects,
+    DaggerfallCasting casting, DaggerfallCombatRules combat, DaggerfallEffects effects,
     Func<long, EquipmentRead?> equipment, Func<long, string?> team, Func<ulong?> step, DaggerfallActorActivities activities,
     DaggerfallDefinitions? definitions = null, DaggerfallNpcRegistry? npcs = null, DaggerfallNames? names = null,
     Func<ulong>? worldSocialSeed = null, DaggerfallSocialState? socialState = null,
@@ -236,7 +236,7 @@ internal sealed class DaggerfallActorInspection(ActorsState actors, PlayerContro
         w.WriteEndObject();
 
         w.WriteStartArray("effects");
-        foreach (DaggerfallActiveEffect effect in effects.Active.Where(effect => effect.Context.Target.Value == checked((ulong)id)))
+        foreach (DaggerfallActiveEffect effect in effects.Active.Where(effect => effect.TargetId == id))
         {
             w.WriteStartObject(); w.WriteString("key", effect.Definition.Key); w.WriteString("settings", effect.Settings);
             w.WriteString("element", effect.Element); w.WriteNumber("stacks", effect.Stacks); w.WriteEndObject();

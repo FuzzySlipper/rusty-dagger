@@ -64,7 +64,7 @@ public sealed class DaggerfallHitConsequencesTests
         var state = DaggerfallTransformationInfectionPolicy.Read(infection);
         Assert.Equal((DaggerfallInfectionKind)expectedKind, state.Kind);
         Assert.Equal(enemy, state.OriginActorId);
-        Assert.Null(infection.Context.Caster);
+        Assert.Null(infection.CasterId);
         Impact(s, enemy);
         Assert.Single(s.State.Effects.Active);
         s.BanishActor(enemy);
@@ -86,7 +86,7 @@ public sealed class DaggerfallHitConsequencesTests
         Assert.True(s.State.Kit.AttackExecution.Start(new(enemy, 1, 7, 13, .125, true), Facts(s)));
         Impact(s, enemy);
         Assert.NotEmpty(s.State.Effects.Active);
-        Assert.All(s.State.Effects.Active, effect => { Assert.StartsWith("disease-", effect.Definition.Key); Assert.Null(effect.Context.Caster); });
+        Assert.All(s.State.Effects.Active, effect => { Assert.StartsWith("disease-", effect.Definition.Key); Assert.Null(effect.CasterId); });
         int count = s.State.Effects.Active.Count;
         Impact(s, enemy);
         Assert.Equal(count, s.State.Effects.Active.Count);
@@ -108,7 +108,7 @@ public sealed class DaggerfallHitConsequencesTests
         Impact(s, enemy);
         var paralysis = Assert.Single(s.State.Effects.Active);
         Assert.Equal("paralyze", paralysis.Definition.Key);
-        Assert.Equal("spell.spell.062", paralysis.Context.Source.Key);
+        Assert.Equal("spell.spell.062", paralysis.Source);
         Assert.True(s.State.Effects.ControlsFor(1).PhysicalAttacks);
         Assert.Equal(magicka, s.State.Actors.Get(enemy).Stats.GetTrack(TrackId.Parse("magicka")).Current);
         int sequence = checked((int)s.Casting.NextSequence);
@@ -116,7 +116,7 @@ public sealed class DaggerfallHitConsequencesTests
         Impact(s, enemy, step: 30);
         Assert.Equal(sequence, s.Casting.NextSequence);
         Assert.Single(s.State.Effects.Active);
-        s.State.Effects.Cancel(paralysis.Context.Instance);
+        s.State.Effects.Cancel(paralysis.Instance);
         s.State.Actors.Player.Stats.GetStat(StatId.Parse("immunity-paralysis")).BaseValue = 1;
         var result = s.Casting.TriggerMonsterParalysis(enemy, 1);
         Assert.Equal(DaggerfallCastOutcome.Immune, Assert.Single(result.Bundle!.Results).Outcome);
@@ -241,8 +241,8 @@ public sealed class DaggerfallHitConsequencesTests
         Impact(s, actor);
         Assert.True(s.State.Poisons.IsAfflicted(s.State.Actors.Player.Actor));
         Assert.Null(s.State.ItemInstances.RequireUnique(id).PoisonVariant);
-        var poison = Assert.Single(s.State.Effects.Active, effect => effect.Context.Source.Key == "poison");
-        Assert.Null(poison.Context.Item);
+        var poison = Assert.Single(s.State.Effects.Active, effect => effect.Source == "poison");
+        Assert.Null(poison.ItemId);
         s.BanishActor(actor);
         Assert.False(s.State.ItemInstances.ContainsUnique(id));
         Assert.True(s.State.Poisons.IsAfflicted(s.State.Actors.Player.Actor));

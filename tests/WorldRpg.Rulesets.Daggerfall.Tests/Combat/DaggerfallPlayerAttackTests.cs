@@ -12,7 +12,7 @@ public sealed class DaggerfallPlayerAttackTests
 {
     private static DaggerfallPlayerAttack Attack(DaggerfallCombatFixture f, Func<bool> drawn, DaggerfallInputRefusals? refusals = null) => new(DaggerfallAttackTuning.Default, f.Rules, f.Actors,
         new PlayerControlState(new WorldPoint(0f, 0f, 0f), 0f, 0f), () => default, drawn,
-        new DaggerfallEffectLifecycle(f.Actors, new DaggerfallEffectCatalog([])), f.Rules.Attacks, null!, null!, null!, () => null, null!, null!,
+        new DaggerfallEffects(f.Actors, new DaggerfallEffectCatalog([])), f.Rules.Attacks, null!, null!, null!, () => null, null!, null!,
         f.Definitions, f.Facts, _ => { }, _ => { }, refusals ?? new());
 
     private static void Stat(DaggerfallCombatFixture f, string stat, int value)

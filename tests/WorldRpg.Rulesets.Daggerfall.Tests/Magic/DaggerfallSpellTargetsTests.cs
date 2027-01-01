@@ -22,7 +22,7 @@ public sealed class DaggerfallSpellTargetsTests
                 new ActorPose(new WorldPoint(id, 0f, 0f), 0f), "health", DaggerfallActorFactory.NonPlayerCapabilities);
         DaggerfallActorDefinition npc = items.Definitions.RequireActor(new("player")) with { Kind = DaggerfallActorKinds.StaticNpc };
         HashSet<long> active = [1, 2, 3];
-        DaggerfallSpellTargets targets = new(items.Definitions, actors, items.Character, new DaggerfallEffectLifecycle(actors, DaggerfallEffectCatalog.Empty),
+        DaggerfallSpellTargets targets = new(items.Definitions, actors, items.Character, new DaggerfallEffects(actors, DaggerfallEffectCatalog.Empty),
             null!, active.Contains, id => id == 3 ? npc : null, () => new Dictionary<long, WorldPoint>(), _ => throw new InvalidOperationException("No query without candidates."));
 
         Assert.True(targets.IsEligible(2));

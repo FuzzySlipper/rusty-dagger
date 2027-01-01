@@ -3,7 +3,7 @@ using WorldRpg.Rulesets.Daggerfall.Content;
 namespace WorldRpg.Rulesets.Daggerfall;
 
 /// <summary>A quest giving the player a disease or curing one, by the quest sources' disease ids.</summary>
-internal sealed class DaggerfallQuestDiseases(DaggerfallDefinitions definitions, DaggerfallDiseases diseases, DaggerfallEffectLifecycle effects, long player)
+internal sealed class DaggerfallQuestDiseases(DaggerfallDefinitions definitions, DaggerfallDiseases diseases, DaggerfallEffects effects, long player)
 {
     // Quests-Diseases numeric IDs are source identities, not the runtime enum's ordering.
     private static readonly DaggerfallClassicDisease[] QuestDiseases = [
@@ -40,7 +40,7 @@ internal sealed class DaggerfallQuestDiseases(DaggerfallDefinitions definitions,
         // Source quest exposure bypasses saving throws, while the disease owner retains level-one immunity.
         string prefix = $"quest:{instance.InstanceId}:disease:{operation.SourceLine}";
         int occurrence = 0;
-        while (effects.Active.Any(effect => effect.Context.Instance.Value == $"{prefix}:{occurrence}")) occurrence++;
+        while (effects.Active.Any(effect => effect.Instance.Value == $"{prefix}:{occurrence}")) occurrence++;
         diseases.Inflict(new($"{prefix}:{occurrence}", instance.SourceFile, null,
             player, [disease], BypassSavingThrows: true));
     }

@@ -40,7 +40,7 @@ internal sealed class DaggerfallActorRoster
     private readonly DaggerfallActorInventories _actorInventories;
     private readonly DaggerfallCharacterState _character;
     private readonly DaggerfallContainers _containers;
-    private readonly DaggerfallEffectLifecycle _effects;
+    private readonly DaggerfallEffects _effects;
     private readonly InventoryStore _inventoryStore;
     private readonly DaggerfallItemInstances _itemInstances;
     private readonly DaggerfallNpcRegistry _npcs;
@@ -79,7 +79,7 @@ internal sealed class DaggerfallActorRoster
     /// <param name="appearance">The active site's appearance.</param>
     /// <param name="closeLoot">Closes an open loot window on an actor that leaves.</param>
     internal DaggerfallActorRoster(ActorsState actors, DaggerfallActorInventories actorInventories, DaggerfallCharacterState character,
-        DaggerfallContainers containers, DaggerfallEffectLifecycle effects, InventoryStore inventoryStore,
+        DaggerfallContainers containers, DaggerfallEffects effects, InventoryStore inventoryStore,
         DaggerfallItemInstances itemInstances, DaggerfallNpcRegistry npcs, DaggerfallDefinitions definitions, IRandomService random,
         DaggerfallMechanicsState mechanics, DurableIdentityAllocator identities, DaggerfallUniqueItemAllocator uniqueItems,
         Dictionary<long, DaggerfallActorDefinition> definitionsByActor,

@@ -2,8 +2,8 @@ using System.Numerics;
 using System.Text.Json;
 using Rusty.Engine;
 using Rusty.Engine.Mechanics;
+using RustyWorlds.Living;
 using WorldRpg.Kit;
-using WorldRpg.Kit.Effects;
 using WorldRpg.Kit.Progression;
 using WorldRpg.Kit.World;
 using WorldRpg.Rulesets.Daggerfall.Content;
@@ -365,21 +365,19 @@ public sealed class DungeonSpellFlightSessionTests
 
         private static DaggerfallEffectCatalog EffectsFor(DaggerfallSpellDefinition spell)
         {
-            IEnumerable<IActiveEffectContribution> Apply(DaggerfallActiveEffect effect)
+            IEnumerable<Action> Apply(DaggerfallActiveEffect effect)
             {
                 DaggerfallCastEffectState state = effect.State.Deserialize(DaggerfallMagicJson.Default.DaggerfallCastEffectState)!;
                 Stat maximum = effect.Target.Get<StatsComponent>().GetStat(StatId.Parse("health-maximum"));
                 var handle = maximum.AddModifier(Math.Max(1, state.Amount));
-                return [new DelegateActiveEffectContribution(() => maximum.RemoveModifier(handle))];
+                return [() => maximum.RemoveModifier(handle)];
             }
 
             DaggerfallEffectDefinition[] definitions = spell.Effects.DistinctBy(effect => (effect.Type, effect.SubType))
                 .Select(effect => new DaggerfallEffectDefinition(
                     $"compiled-dungeon-{effect.Type}-{effect.SubType}",
                     $"compiled-dungeon-{effect.Type}-{effect.SubType}",
-                    DaggerfallEffectStacking.Stack,
-                    20,
-                    1,
+                    SecondDose.Beside,
                     Apply,
                     Resume: Apply,
                     Feedback: DaggerfallEffectFeedback.MagicSparkle,

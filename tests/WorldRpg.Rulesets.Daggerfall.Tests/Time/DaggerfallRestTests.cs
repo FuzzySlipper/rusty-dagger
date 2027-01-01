@@ -133,6 +133,22 @@ public sealed class DaggerfallRestTests
         Assert.Equal("You must feed before you can rest.", hungry.Message);
     }
 
+    [Fact]
+    public void Cannot_rest_or_loiter_under_water()
+    {
+        Fixture f = new();
+        f.World.Site = Site(DaggerfallSiteKind.DungeonKeep);
+        foreach (DaggerfallRestMode mode in new[] { DaggerfallRestMode.Timed, DaggerfallRestMode.UntilHealed, DaggerfallRestMode.Loiter })
+        {
+            f.World.IsUnderWater = true;
+            DaggerfallRestEligibility eligibility = f.Rest.Eligibility(mode, f.Stats, f.World);
+            Assert.False(eligibility.Allowed);
+            Assert.Equal("You cannot rest under water.", eligibility.Message);
+            f.World.IsUnderWater = false;
+            Assert.True(f.Rest.Eligibility(mode, f.Stats, f.World).Allowed);
+        }
+    }
+
     private static DaggerfallSiteRecord Site(DaggerfallSiteKind kind) =>
         new(SiteId, "Test", 0, 0, 0, 0, kind, true);
 
@@ -178,6 +194,7 @@ public sealed class DaggerfallRestTests
         public bool QuestPromptPending { get; set; }
         public bool PlayerDefeated { get; set; }
         public bool HasPosition { get; set; } = true;
+        public bool IsUnderWater { get; set; }
         public DaggerfallWorldProfileKey Profile { get; set; } = Exterior;
         public DaggerfallSiteRecord? Site { get; set; }
         public bool InteriorPrivilege { get; set; }

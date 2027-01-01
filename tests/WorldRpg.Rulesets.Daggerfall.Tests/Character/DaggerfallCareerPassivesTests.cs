@@ -83,11 +83,11 @@ public sealed class DaggerfallCareerPassivesTests
     [InlineData(0, 5, 2)]
     [InlineData(1, 4, 1)]
     [InlineData(1, 2, 0)]
-    [InlineData(3, 10_000, 720)]
-    public void A_passive_round_falls_on_every_fourth_magic_round_within_the_catch_up(long roundBefore, long minutes, long count)
+    [InlineData(3, 10_000, 2500)]
+    public void A_passive_round_falls_on_every_fourth_magic_round_with_no_two_day_cap(long roundBefore, long minutes, long count)
     {
         var f = new Fixture([new("regenerate-health", "general")]);
-        DaggerfallPassiveRounds rounds = f.Passives.Rounds(roundBefore, minutes, 2 * 24 * 60, vampire: false,
+        DaggerfallPassiveRounds rounds = f.Passives.Rounds(roundBefore, minutes, vampire: false,
             () => throw new InvalidOperationException("No holy harm applies."), dark: false, sunlight: true, swimming: false);
         Assert.Equal(new DaggerfallPassiveRounds(count, true, 0), rounds);
     }
@@ -96,9 +96,9 @@ public sealed class DaggerfallCareerPassivesTests
     public void Sunlight_and_holy_places_harm_a_vampire()
     {
         var f = new Fixture([]);
-        Assert.Equal(DaggerfallPassiveRounds.None, f.Passives.Rounds(0, 8, 2880, vampire: false, () => true, false, true, false));
-        Assert.Equal(new DaggerfallPassiveRounds(2, false, 24), f.Passives.Rounds(0, 8, 2880, vampire: true, () => true, false, true, false));
+        Assert.Equal(DaggerfallPassiveRounds.None, f.Passives.Rounds(0, 8, vampire: false, () => true, false, true, false));
+        Assert.Equal(new DaggerfallPassiveRounds(2, false, 24), f.Passives.Rounds(0, 8, vampire: true, () => true, false, true, false));
         // Sun damage that applies out of the sun still counts its rounds, harmlessly.
-        Assert.Equal(new DaggerfallPassiveRounds(2, false, 0), f.Passives.Rounds(0, 8, 2880, vampire: true, () => false, true, false, false));
+        Assert.Equal(new DaggerfallPassiveRounds(2, false, 0), f.Passives.Rounds(0, 8, vampire: true, () => false, true, false, false));
     }
 }

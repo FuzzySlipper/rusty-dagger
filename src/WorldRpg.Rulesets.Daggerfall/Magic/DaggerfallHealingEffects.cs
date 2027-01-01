@@ -1,6 +1,6 @@
 using System.Text.Json;
 using Rusty.Engine.Mechanics;
-using WorldRpg.Kit.Effects;
+using RustyWorlds.Living;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Modules.Combat;
 using WorldRpg.Rulesets.Daggerfall.Policies;
@@ -15,7 +15,7 @@ internal static class DaggerfallHealingEffects
     internal static JsonElement SpellPointState(int amount) => JsonSerializer.SerializeToElement(
         new DaggerfallSpellPointHealingState(amount), DaggerfallMagicJson.Default.DaggerfallSpellPointHealingState);
 
-    internal static IEnumerable<DaggerfallEffectDefinition> Definitions(Func<DaggerfallEffectLifecycle> effects,
+    internal static IEnumerable<DaggerfallEffectDefinition> Definitions(Func<DaggerfallEffects> effects,
         Func<DaggerfallCareerDefinition> career, DaggerfallVitalityConsequences vitality)
     {
         for (int subtype = 0; subtype < 10; subtype++)
@@ -23,7 +23,7 @@ internal static class DaggerfallHealingEffects
             int selected = subtype;
             string key = subtype < 8 ? $"heal-{DaggerfallAttributeDrainEffects.Attributes[subtype].Value}"
                 : subtype == 8 ? "heal-health" : "heal-fatigue";
-            yield return new(key, key, DaggerfallEffectStacking.Stack, ushort.MaxValue, 1,
+            yield return new(key, key, SecondDose.Beside,
                 Apply: effect => Validate(effect, selected), Resume: CannotResume,
                 MagicRound: effect =>
                 {
@@ -32,8 +32,8 @@ internal static class DaggerfallHealingEffects
                     var state = Read(effect);
                     if (selected < 8)
                     {
-                        long target = checked((long)effect.Context.Target.Value);
-                        bool matching = effects().Active.Any(active => active.Context.Target == effect.Context.Target
+                        long target = effect.TargetId;
+                        bool matching = effects().Active.Any(active => active.TargetId == target
                             && DaggerfallAttributeDrainEffects.IsAttributeDamage(active.Definition, selected));
                         DaggerfallAttributeDrainEffects.Heal(effects(), target, DaggerfallAttributeDrainEffects.Attributes[selected], state.Amount, career);
                         if (!matching) effect.InitialOutcome = DaggerfallEffectAdmissionOutcome.NoMatch;
@@ -45,11 +45,11 @@ internal static class DaggerfallHealingEffects
         }
         // HealSpellPoints is PotionMaker-only in the donor and has no ClassicKey. Recipe/drinking owners
         // supply the computed magnitude to this named self-targeted compiled definition.
-        yield return new("heal-spell-points", "heal-spell-points", DaggerfallEffectStacking.Stack, ushort.MaxValue, 1,
+        yield return new("heal-spell-points", "heal-spell-points", SecondDose.Beside,
             Apply: effect =>
             {
                 var state = effect.State.Deserialize(DaggerfallMagicJson.Default.DaggerfallSpellPointHealingState);
-                if (state is null || state.Amount < 0 || effect.Context.Caster != effect.Context.Target || effect.Element != "Magic")
+                if (state is null || state.Amount < 0 || effect.CasterId != effect.TargetId || effect.Element != "Magic")
                     throw new ArgumentException("Spell-point healing requires a non-negative Magic self-targeted potion payload.");
                 return [];
             }, Resume: CannotResume, MagicRound: effect =>
@@ -68,12 +68,12 @@ internal static class DaggerfallHealingEffects
         effect.InitialOutcome = DaggerfallEffectAdmissionOutcome.TargetUnavailable;
         return false;
     }
-    private static IEnumerable<IActiveEffectContribution> CannotResume(DaggerfallActiveEffect _) =>
+    private static IEnumerable<Action> CannotResume(DaggerfallActiveEffect _) =>
         throw new ArgumentException("Immediate healing cannot remain active in a current save.");
     private static DaggerfallCastEffectState Read(DaggerfallActiveEffect effect) =>
         effect.State.Deserialize(DaggerfallMagicJson.Default.DaggerfallCastEffectState)
             ?? throw new ArgumentException("Healing cast state is missing.");
-    private static IEnumerable<IActiveEffectContribution> Validate(DaggerfallActiveEffect effect, int subtype)
+    private static IEnumerable<Action> Validate(DaggerfallActiveEffect effect, int subtype)
     {
         var state = Read(effect);
         if (state.Settings is not { Type: 10 } setting || setting.SubType != subtype || state.CasterLevel < 1

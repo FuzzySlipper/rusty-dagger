@@ -280,18 +280,13 @@ public sealed class DaggerfallHeldEnchantmentTests
     }
 
     [Fact]
-    public void A_very_long_interval_regenerates_no_further_than_the_effect_cap()
+    public void A_very_long_interval_regenerates_to_full_without_overflow_or_two_day_cap()
     {
-        // The donor bounds elapsed catch-up, and the effect lifecycle's cap is that same bound, so a
-        // held payload cannot out-heal the effects running beside it.
         using Fixture fixture = new();
         int maximum = fixture.HealthMaximum();
         fixture.EquipEnchanted("iron-cuirass", 9002, "magic-item.0051", equip: true);
         fixture.Refresh();
 
-        // The bound is the donor's own two days of minutes, and it is the lifecycle's bound, not a
-        // second number: doubling it or changing the shared constant must fail here.
-        Assert.Equal(2880u, DaggerfallEffectLifecycle.MaximumElapsedCatchupRounds);
         fixture.SetHealth(1);
         fixture.AdvanceRounds(minutes: int.MaxValue);
         Assert.Equal(maximum, fixture.Health());

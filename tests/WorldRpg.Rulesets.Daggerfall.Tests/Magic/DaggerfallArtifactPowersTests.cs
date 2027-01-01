@@ -44,7 +44,7 @@ public sealed class DaggerfallArtifactPowersTests
             _actors.CreatePlayer(1, new EntityTypeId("player"), _items.Stats, "health", DaggerfallActorFactory.PlayerCapabilities);
             DaggerfallEquipmentMoves moves = new(_items.Inventory, _items.Equipment, _items.Definitions, itemInstances: _items.Instances);
             Powers = new(_items.Definitions, _items.Instances, _items.Inventory, new DaggerfallItemConditionService(_items.Definitions, _items.Instances, moves),
-                new DaggerfallEffectLifecycle(_actors, DaggerfallEffectCatalog.Empty), _actors, RandomMinimum.Create(), () => DaggerfallCalendar.Start,
+                new DaggerfallEffects(_actors, DaggerfallEffectCatalog.Empty), _actors, RandomMinimum.Create(), () => DaggerfallCalendar.Start,
                 () => Player, _items.Equipment, null!, id => id == 1 ? _actors.Player.Actor : null, _ => null,
                 (_, _, _) => [], _ => true, (_, _, _, _, _, _) => null, (definition, _, _) => { Spawned.Add(definition); return 2; },
                 _ => false, (id, _) => new(DaggerfallWabbajackOutcome.InvalidTarget, id));

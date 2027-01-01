@@ -83,7 +83,7 @@ public sealed class DaggerfallMagicOwnersTests
     public void Detect_Enemy_senses_monsters_within_its_distance_nearest_first_and_nothing_without_a_player()
     {
         using MagicCastFixture f = new();
-        DaggerfallEffectLifecycle effects = new(f.Actors, new DaggerfallEffectCatalog(DaggerfallDetectionEffects.Definitions()));
+        DaggerfallEffects effects = new(f.Actors, new DaggerfallEffectCatalog(DaggerfallDetectionEffects.Definitions()));
         WorldPoint? player = new WorldPoint(0f, 0f, 0f);
         DaggerfallDetectors detectors = new(effects, f.Actors, f.Items.Containers, 20d, () => player, _ => true,
             id => id == MagicCastFixture.Monster ? f.MonsterDefinition : null, () => [],

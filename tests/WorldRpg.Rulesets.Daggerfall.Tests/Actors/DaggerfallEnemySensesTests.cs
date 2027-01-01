@@ -33,7 +33,7 @@ public sealed class DaggerfallEnemySensesTests
                 Definitions[id] = Monster;
             }
             Senses = new DaggerfallEnemySenses(Actors, Player, definitions, Definitions, id => id == Ally ? "player-ally" : null, id => id == Pacified,
-                () => LastPerception, new DaggerfallEffectLifecycle(Actors, new DaggerfallEffectCatalog([])),
+                () => LastPerception, new DaggerfallEffects(Actors, new DaggerfallEffectCatalog([])),
                 new DaggerfallLocomotionPolicy(DaggerfallLocomotionTuning.Classic), () => WeaponDrawn, () => false, () => 600,
                 Random.Service, () => Profile, new DaggerfallEncounterRuntime(definitions, Random.Service));
         }

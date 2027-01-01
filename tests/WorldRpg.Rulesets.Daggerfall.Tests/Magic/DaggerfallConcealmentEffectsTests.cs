@@ -23,7 +23,7 @@ public sealed class DaggerfallConcealmentEffectsTests
         var effect = Assert.Single(s.State.Effects.Active); var projected = s.State.Effects.PerceptionFor(1);
         Assert.Equal(type == 13, projected.Invisible); Assert.Equal(type == 23, projected.Blending); Assert.Equal(type == 24, projected.Shade);
         Assert.NotEqual(DaggerfallConcealment.None, projected.Concealment);
-        Assert.Equal(DaggerfallEffectAdmissionOutcome.Refreshed, Start(s, "extend", type, subtype, 20)); Assert.Equal(29u, effect.Lifecycle.RemainingRounds);
+        Assert.Equal(DaggerfallEffectAdmissionOutcome.Refreshed, Start(s, "extend", type, subtype, 20)); Assert.Equal(29u, effect.RemainingRounds);
         s.PublishInitial(); var slot = Assert.Single(s.Slots.Read(), row => row.Owner == "magic.concealment"); Assert.Equal(subtype == 1, slot.Label.StartsWith("True "));
         using var restored = f.Restore(s.CaptureSave()); Assert.Equal(projected, restored.State.Effects.PerceptionFor(1));
         restored.State.Effects.AdvanceElapsedRounds(29); Assert.Equal(default, restored.State.Effects.PerceptionFor(1));
@@ -61,8 +61,8 @@ public sealed class DaggerfallConcealmentEffectsTests
         var spell = new DaggerfallSpellDefinition("attack.test", 1, false, "Attack", 4, 1, 0, 0, [setting]);
         var casting = Casting(s, spell); Fund(s); Assert.Equal(DaggerfallCastOutcome.Ready, casting.Ready(1, spell.Key).Outcome);
         var bundle = casting.Release(1, true).Bundle!; casting.Deliver(bundle, [HoldActor(1)]); Assert.Equal(DaggerfallCastOutcome.Applied, Assert.Single(bundle.Results).Outcome);
-        Assert.DoesNotContain(s.State.Effects.Active, effect => effect.Context.Instance.Value == "normal");
-        Assert.Contains(s.State.Effects.Active, effect => effect.Context.Instance.Value == "true");
+        Assert.DoesNotContain(s.State.Effects.Active, effect => effect.Instance.Value == "normal");
+        Assert.Contains(s.State.Effects.Active, effect => effect.Instance.Value == "true");
         if (type == 4 && subtype == 0) Assert.Equal(1000, target.GetTrack(TrackId.Parse("health")).Current);
         Assert.Equal(DaggerfallConcealment.InvisibleTrue, s.State.Effects.PerceptionFor(1).Concealment);
     }
@@ -120,8 +120,8 @@ public sealed class DaggerfallConcealmentEffectsTests
         Start(s, "source-normal", 13, 0, 10); Start(s, "source-true", 13, 1, 10);
         Start(s, "target-normal", 23, 0, 10, target: HoldActor(1));
         DaggerfallConcealmentEffects.AfterPhysicalHit(s.State.Effects, new AttackHitFact(1, HoldActor(1), damage, 0, 0, false, 1, 1));
-        Assert.Equal(damage == 0, s.State.Effects.Active.Any(effect => effect.Context.Instance.Value == "source-normal"));
-        Assert.Contains(s.State.Effects.Active, effect => effect.Context.Instance.Value == "source-true");
+        Assert.Equal(damage == 0, s.State.Effects.Active.Any(effect => effect.Instance.Value == "source-normal"));
+        Assert.Contains(s.State.Effects.Active, effect => effect.Instance.Value == "source-true");
         Assert.True(s.State.Effects.PerceptionFor(HoldActor(1)).Blending);
     }
 

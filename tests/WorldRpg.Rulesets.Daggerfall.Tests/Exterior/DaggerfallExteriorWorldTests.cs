@@ -57,7 +57,7 @@ public sealed class DaggerfallExteriorWorldTests
         DaggerfallActorAssembly assembled = DaggerfallActorFactory.Create(random, definitions, inputs, saved: null);
         using ActorsState actors = assembled.Actors;
         using SpatialMovementSystem spatial = new(spatialFake.Service, content, null, tuning.Spatial);
-        DaggerfallEffectLifecycle effects = new(actors, new DaggerfallEffectCatalog([]));
+        DaggerfallEffects effects = new(actors, new DaggerfallEffectCatalog([]));
         DurableIdentityAllocator identities = new(DurableIdentityKind.Actor, 10_000);
         DaggerfallUniqueItemAllocator uniqueItems = new(DaggerfallUniqueItemAllocator.DefaultFirstEntityId,
             authored: DaggerfallActorFactory.AdmittedAuthoredEntityIds(inputs, assembled.PlayerDefinition.Loadout));

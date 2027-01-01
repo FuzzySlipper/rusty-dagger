@@ -1,8 +1,8 @@
 using System.Text.Json;
-using WorldRpg.Kit.Effects;
-using WorldRpg.Rulesets.Daggerfall.Presentation;
 using Rusty.Engine;
+using RustyWorlds.Living;
 using WorldRpg.Rulesets.Daggerfall.Content;
+using WorldRpg.Rulesets.Daggerfall.Presentation;
 
 namespace WorldRpg.Rulesets.Daggerfall;
 
@@ -50,7 +50,7 @@ internal static class DaggerfallTransformationInfectionPolicy
         {
             DaggerfallInfectionKind selected = kind;
             yield return new(Key(kind), kind == DaggerfallInfectionKind.Vampire ? "infection-vampire" : "infection-lycanthropy",
-                DaggerfallEffectStacking.Reject, 1, 1,
+                SecondDose.Nothing,
                 Apply: effect => Validate(effect, selected), Resume: effect => Validate(effect, selected),
                 MagicRound: progress, ShowSpellIcon: false);
         }
@@ -63,10 +63,10 @@ internal static class DaggerfallTransformationInfectionPolicy
     internal static void Write(DaggerfallActiveEffect effect, DaggerfallInfectionState state) =>
         effect.State = JsonSerializer.SerializeToElement(state.Validate(), DaggerfallAfflictionJson.Default.DaggerfallInfectionState);
 
-    private static IEnumerable<IActiveEffectContribution> Validate(DaggerfallActiveEffect effect, DaggerfallInfectionKind kind)
+    private static IEnumerable<Action> Validate(DaggerfallActiveEffect effect, DaggerfallInfectionKind kind)
     {
         DaggerfallInfectionState state = Read(effect);
-        if (state.Kind != kind || effect.Context.Target.Value != (ulong)DaggerfallActorIdentity.PlayerEntityId)
+        if (state.Kind != kind || effect.TargetId != DaggerfallActorIdentity.PlayerEntityId)
             throw new ArgumentException("Transformation infection must match its player-only disease definition.");
         return [];
     }
@@ -78,7 +78,7 @@ internal static class DaggerfallTransformationInfectionPolicy
             ?? throw new ArgumentException("Infection state is missing.")).Validate();
         long elapsed = day - state.StartingDay;
         if (effect.EffectKey != Key(state.Kind) || effect.TargetId != DaggerfallActorIdentity.PlayerEntityId
-            || effect.RemainingRounds is not null || effect.CasterId is not null || effect.ItemId is not null
+            || effect.Lasts is not null || effect.CasterId is not null || effect.ItemId is not null
             || effect.BundleKind != DaggerfallEffectBundleKind.None || elapsed < 0
             || state.Stage != DaggerfallInfectionStage.Incubating && elapsed <= 0
             || state.Stage is DaggerfallInfectionStage.DeathPending or DaggerfallInfectionStage.ReadyForTransformation && elapsed <= 3)

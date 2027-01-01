@@ -42,7 +42,7 @@ public sealed class DaggerfallMonsterHitsTests
         }
 
         internal ActorsState Actors { get; } = new();
-        internal DaggerfallEffectLifecycle Effects { get; }
+        internal DaggerfallEffects Effects { get; }
         internal PresentationState Presentation { get; } = new("Ready", 5d);
         internal List<(long Attacker, long Target)> Paralyzed { get; } = [];
         internal DaggerfallMonsterHits Hits { get; }

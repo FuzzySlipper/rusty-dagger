@@ -20,7 +20,7 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <param name="combat">The harm pipeline whose negation decides a throw.</param>
 /// <param name="presentation">Where the player is told the symptoms acted.</param>
 /// <param name="definitions">The internal text that line is read from.</param>
-internal sealed class DaggerfallDiseases(DaggerfallEffectLifecycle effects, ActorsState actors, IRandomService random,
+internal sealed class DaggerfallDiseases(DaggerfallEffects effects, ActorsState actors, IRandomService random,
     DaggerfallWorldTime time, DaggerfallCharacterState character, CombatResolution combat,
     PresentationState presentation, DaggerfallDefinitions definitions)
 {

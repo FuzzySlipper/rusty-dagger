@@ -72,14 +72,14 @@ internal sealed class DaggerfallIdentify(MechanicsInventoryCoordinator inventory
     /// <summary>The spell lands on the player: its magicka is refunded and the choice opens at the spell's chance and cost.</summary>
     internal void Request(DaggerfallActiveEffect effect, DaggerfallCastEffectState state)
     {
-        if (effect.Context.Target.Value != DaggerfallActorIdentity.PlayerEntityId
-            || (effect.Context.Item is { } source && !SourceAvailable(source.Value)))
+        if (effect.TargetId != DaggerfallActorIdentity.PlayerEntityId
+            || (effect.ItemId is ulong source && !SourceAvailable(source)))
         { effect.InitialOutcome = DaggerfallEffectAdmissionOutcome.NoMatch; return; }
         int cost = Math.Max(5, DaggerfallMagicCostPolicy.CalculateEffectCosts(magic, state.Settings,
             new[] { "destruction", "restoration", "illusion", "alteration", "thaumaturgy", "mysticism" }
                 .ToDictionary(key => key, key => DaggerfallCasting.Read(playerStats, key))).SpellPoints);
         vitality.RestoreSpellTrack(player, TrackId.Parse("magicka"), cost);
-        _pending = new(effect.Context.Instance.Value, DaggerfallMagicAdmissionPolicy.CalculateEffectChance(state.Settings, state.CasterLevel), cost, effect.Context.Item?.Value);
+        _pending = new(effect.Instance.Value, DaggerfallMagicAdmissionPolicy.CalculateEffectChance(state.Settings, state.CasterLevel), cost, effect.ItemId);
     }
 
     internal void Choose(string revision, string? key)

@@ -1,7 +1,7 @@
 using System.Text.Json;
-using Rusty.Engine.Mechanics;
 using Rusty.Engine.Entities;
-using WorldRpg.Kit.Effects;
+using Rusty.Engine.Mechanics;
+using RustyWorlds.Living;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Policies;
 
@@ -13,6 +13,7 @@ internal sealed record DaggerfallAttributeDrainState(DaggerfallCastEffectState C
 internal static class DaggerfallAttributeDrainEffects
 {
     private const string SourceDefinition = "daggerfall.attribute-drain";
+    private static readonly SecondDose KeepTimeSumStrength = new(Keeps.Had, Keeps.Sum);
     internal static readonly DaggerfallStatId[] Attributes = DaggerfallMechanicsIds.Attributes;
 
     internal static string Key(int subtype) => $"drain-{Attributes[subtype].Value}";
@@ -20,7 +21,7 @@ internal static class DaggerfallAttributeDrainEffects
         JsonSerializer.SerializeToElement(state, DaggerfallMagicJson.Default.DaggerfallAttributeDrainState);
 
     /// <summary>The accepted artifact strike already supplied its save; retain only historical provenance.</summary>
-    internal static void DrainArtifactStrength(DaggerfallEffectLifecycle effects, string instance,
+    internal static void DrainArtifactStrength(DaggerfallEffects effects, string instance,
         long caster, long target, ulong item, int amount)
     {
         if (amount is < 1 or > 6) throw new ArgumentOutOfRangeException(nameof(amount));
@@ -34,7 +35,7 @@ internal static class DaggerfallAttributeDrainEffects
         DefinitionsFor(7, career, attacked, null);
 
     internal static IEnumerable<DaggerfallEffectDefinition> TransferDefinitions(Func<DaggerfallCareerDefinition> career,
-        Action<long, long, string> attacked, Func<long, Actor?> actor, Func<DaggerfallEffectLifecycle> effects) =>
+        Action<long, long, string> attacked, Func<long, Actor?> actor, Func<DaggerfallEffects> effects) =>
         DefinitionsFor(11, career, attacked, incoming =>
         {
             if (incoming.Cast.Origin?.CasterId is not long casterId) return;
@@ -50,13 +51,13 @@ internal static class DaggerfallAttributeDrainEffects
         {
             int selected = subtype;
             string key = type == 7 ? Key(selected) : $"transfer-{Attributes[selected].Value}";
-            yield return new(key, key, DaggerfallEffectStacking.RefreshDuration, 1, 1,
+            yield return new(key, key, KeepTimeSumStrength,
                 Apply: effect =>
                 {
                     var incoming = Read(effect.State, selected, type);
                     Update(effect, incoming with { Magnitude = Bounded(effect, selected, incoming.Magnitude) }, selected, career);
                     if (incoming.Cast.Origin?.CasterId is long casterId)
-                        attacked(casterId, checked((long)effect.Context.Target.Value), effect.BundleId ?? effect.Context.Instance.Value);
+                        attacked(casterId, effect.TargetId, effect.BundleId ?? effect.Instance.Value);
                     healCaster?.Invoke(incoming);
                     return Cleanup(effect, selected, career);
                 },
@@ -72,7 +73,7 @@ internal static class DaggerfallAttributeDrainEffects
                     var incumbent = Read(effect.State, selected, effect.Definition.Spell!.Type);
                     Update(effect, incumbent with { Magnitude = Bounded(effect, selected, (long)incumbent.Magnitude + incoming.Magnitude) }, selected, career);
                     if (incoming.Cast.Origin?.CasterId is long casterId)
-                        attacked(casterId, checked((long)effect.Context.Target.Value), effect.BundleId ?? effect.Context.Instance.Value);
+                        attacked(casterId, effect.TargetId, effect.BundleId ?? effect.Instance.Value);
                     healCaster?.Invoke(incoming);
                 },
                 Spell: new(type, selected, SpellMaker: true, SupportsMagnitude: true, UntilHealed: true,
@@ -81,12 +82,14 @@ internal static class DaggerfallAttributeDrainEffects
                     AllowedTargets: DaggerfallMagicAllowedTargets.Other,
                     CreateState: cast => Encode(new(cast, cast.Amount))), ShowSpellIcon: false,
                 IncumbentDefinitionMatch: incoming => incoming.Spell is { } binding && binding.SubType == selected
-                    && (type == 7 ? binding.Type is 7 or 11 : binding.Type == 11));
+                    && (type == 7 ? binding.Type is 7 or 11 : binding.Type == 11),
+                ReadStrength: payload => Read(payload, selected, type).Magnitude,
+                Every: null);
         }
     }
 
     /// <summary>Matching healing consumes only this drain, leaving disease/poison and other attributes untouched.</summary>
-    internal static int Heal(DaggerfallEffectLifecycle effects, long targetId, DaggerfallStatId attribute, int amount,
+    internal static int Heal(DaggerfallEffects effects, long targetId, DaggerfallStatId attribute, int amount,
         Func<DaggerfallCareerDefinition> career)
     {
         if (amount < 0) throw new ArgumentOutOfRangeException(nameof(amount));
@@ -94,15 +97,20 @@ internal static class DaggerfallAttributeDrainEffects
         if (subtype < 0) throw new ArgumentException("Drain healing requires an attribute.", nameof(attribute));
         int remaining = amount;
         // Match the admitted bundle order: consume each matching source without healing another attribute.
-        foreach (var effect in effects.Active.Where(effect => effect.Context.Target.Value == checked((ulong)targetId)
+        foreach (var effect in effects.Active.Where(effect => effect.TargetId == targetId
             && IsAttributeDamage(effect.Definition, subtype)).OrderBy(effect => effect.BundleSequence)
-            .ThenBy(effect => effect.Context.Instance.Value, StringComparer.Ordinal).ToArray())
+            .ThenBy(effect => effect.Instance.Value, StringComparer.Ordinal).ToArray())
         {
             if (remaining == 0) break;
             var state = Read(effect.State, subtype, effect.Definition.Spell!.Type);
             int healed = Math.Min(remaining, state.Magnitude);
-            if (state.Magnitude == healed) effects.Cure(effect.Context.Instance);
-            else Update(effect, state with { Magnitude = state.Magnitude - healed }, subtype, career);
+            if (state.Magnitude == healed) effects.Cure(effect.Instance);
+            else
+            {
+                int left = state.Magnitude - healed;
+                Update(effect, state with { Magnitude = left }, subtype, career);
+                effects.Strengthen(effect.Instance, left);
+            }
             remaining -= healed;
         }
         return amount - remaining;
@@ -131,7 +139,7 @@ internal static class DaggerfallAttributeDrainEffects
         checked((int)Math.Min(magnitude, Math.Max(0, StatFor(effect, subtype).BaseValue - 1)));
     private static Stat StatFor(DaggerfallActiveEffect effect, int subtype) => effect.Target.Get<StatsComponent>().GetStat(StatId.Parse(Attributes[subtype].Value));
     private static EffectSourceIdentity Identity(DaggerfallActiveEffect effect) => new(effect.Target.Entity,
-        effect.Context.Instance, 1, SourceDefinitionId.Parse(SourceDefinition));
+        effect.Instance, 1, SourceDefinitionId.Parse(SourceDefinition));
 
     private static void Update(DaggerfallActiveEffect effect, DaggerfallAttributeDrainState state, int subtype, Func<DaggerfallCareerDefinition> career)
     {
@@ -145,11 +153,11 @@ internal static class DaggerfallAttributeDrainEffects
         Refresh(effect, career);
     }
 
-    private static IEnumerable<IActiveEffectContribution> Cleanup(DaggerfallActiveEffect effect, int subtype, Func<DaggerfallCareerDefinition> career) =>
-        [new DelegateActiveEffectContribution(() => { StatFor(effect, subtype).RemoveSource(Identity(effect)); Refresh(effect, career); })];
+    private static IEnumerable<Action> Cleanup(DaggerfallActiveEffect effect, int subtype, Func<DaggerfallCareerDefinition> career) =>
+        [() => { StatFor(effect, subtype).RemoveSource(Identity(effect)); Refresh(effect, career); }];
     private static void Refresh(DaggerfallActiveEffect effect, Func<DaggerfallCareerDefinition> career)
     {
-        if (effect.Context.Target.Value == checked((ulong)DaggerfallActorIdentity.PlayerEntityId))
+        if (effect.TargetId == DaggerfallActorIdentity.PlayerEntityId)
             DaggerfallStatModifiers.RefreshPlayerDerivedMaxima(effect.Target.Get<StatsComponent>(), career());
     }
 

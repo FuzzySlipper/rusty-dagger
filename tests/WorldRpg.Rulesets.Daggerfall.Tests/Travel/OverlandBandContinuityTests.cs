@@ -4,7 +4,6 @@ using Rusty.Engine.Mechanics;
 using WorldRpg.Kit;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Controls;
-using WorldRpg.Kit.Effects;
 using WorldRpg.Kit.Inventory;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Modules.Behavior;
@@ -495,7 +494,7 @@ public sealed class OverlandBandContinuityTests
         Assert.Equal(77UL, restoredBandStack.Quantity);
         Assert.True(restoredTraveller.Actor.Get<DaggerfallEnemyPerceptionMemory>().ForcedHostile);
         Assert.Equal("bandits", restoredTraveller.Actor.Get<FactionComponent>().TeamOverride);
-        Assert.Contains(restored.State.Effects.Active, e => e.Context.Instance.Value == "band-fortify-str" && e.Context.Target.Value == (ulong)travellerId);
+        Assert.Contains(restored.State.Effects.Active, e => e.Instance.Value == "band-fortify-str" && e.TargetId == travellerId);
         Assert.Equal(fortifiedStrength, restoredTraveller.Stats.GetStat(StatId.Parse("strength")).Value);
         Assert.True(restored.State.Effects.Cancel(EffectInstanceId.Parse("band-fortify-str")));
         Assert.Equal(baseStrength, restoredTraveller.Stats.GetStat(StatId.Parse("strength")).Value);
@@ -593,7 +592,7 @@ public sealed class OverlandBandContinuityTests
         Assert.Equal(18, atDest.Stats.GetTrack(TrackId.Parse("health")).Current);
         Assert.Equal(64UL, Assert.Single(restoredBeforeDestVisit.State.ActorInventories.InventoryFor(travellerId)!.Read().Stacks).Quantity);
         Assert.True(atDest.Actor.Get<DaggerfallEnemyPerceptionMemory>().ForcedHostile);
-        Assert.Contains(restoredBeforeDestVisit.State.Effects.Active, e => e.Context.Instance.Value == "remote-arrival-fortify" && e.Context.Target.Value == (ulong)travellerId);
+        Assert.Contains(restoredBeforeDestVisit.State.Effects.Active, e => e.Instance.Value == "remote-arrival-fortify" && e.TargetId == travellerId);
         Assert.Equal(fortifiedStrength, atDest.Stats.GetStat(StatId.Parse("strength")).Value);
 
         // Part B: Dispatch back home (Origin) while player remains at Destination, arrive remotely at home, save/reload, then return home!
@@ -631,7 +630,7 @@ public sealed class OverlandBandContinuityTests
         Assert.Equal(18, backHome.Stats.GetTrack(TrackId.Parse("health")).Current);
         Assert.Equal(64UL, Assert.Single(restoredBeforeHomeReturn.State.ActorInventories.InventoryFor(travellerId)!.Read().Stacks).Quantity);
         Assert.True(backHome.Actor.Get<DaggerfallEnemyPerceptionMemory>().ForcedHostile);
-        Assert.Contains(restoredBeforeHomeReturn.State.Effects.Active, e => e.Context.Instance.Value == "remote-arrival-fortify" && e.Context.Target.Value == (ulong)travellerId);
+        Assert.Contains(restoredBeforeHomeReturn.State.Effects.Active, e => e.Instance.Value == "remote-arrival-fortify" && e.TargetId == travellerId);
         Assert.True(restoredBeforeHomeReturn.State.Effects.Cancel(EffectInstanceId.Parse("remote-arrival-fortify")));
         Assert.Equal(baseStrength, backHome.Stats.GetStat(StatId.Parse("strength")).Value);
     }

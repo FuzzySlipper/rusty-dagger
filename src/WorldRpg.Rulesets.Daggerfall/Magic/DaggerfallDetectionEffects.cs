@@ -1,5 +1,5 @@
 using System.Text.Json;
-using WorldRpg.Kit.Effects;
+using RustyWorlds.Living;
 using WorldRpg.Rulesets.Daggerfall.Policies;
 
 namespace WorldRpg.Rulesets.Daggerfall;
@@ -17,6 +17,8 @@ internal sealed record DaggerfallDetectorView(string Source, string Kind, IReadO
 
 internal static class DaggerfallDetectionEffects
 {
+    private static readonly SecondDose ExtendTimeKeepStrength = new(Keeps.Sum, Keeps.Had);
+
     internal static string Key(int subtype) => subtype switch
     { 0 => "detect-magic", 1 => "detect-enemy", 2 => "detect-treasure", _ => throw new ArgumentOutOfRangeException(nameof(subtype)) };
     internal static IEnumerable<DaggerfallEffectDefinition> Definitions()
@@ -25,14 +27,15 @@ internal static class DaggerfallDetectionEffects
         {
             int variant = subtype;
             string key = Key(variant);
-            yield return new(key, key, DaggerfallEffectStacking.Stack, ushort.MaxValue, 1,
+            yield return new(key, key, ExtendTimeKeepStrength,
                 Apply: effect => Validate(effect, variant), Resume: effect => Validate(effect, variant),
                 Spell: new(39, variant, SpellMaker: true, SupportsDuration: true, AllowedTargets: DaggerfallMagicAllowedTargets.CasterOnly),
-                ExtendIncumbentDuration: true, IncumbentSettingsMatch: (_, _) => true,
-                Detection: variant == 0 ? DaggerfallDetection.Magic : variant == 1 ? DaggerfallDetection.Enemy : DaggerfallDetection.Treasure);
+                IncumbentSettingsMatch: (_, _) => true,
+                Detection: variant == 0 ? DaggerfallDetection.Magic : variant == 1 ? DaggerfallDetection.Enemy : DaggerfallDetection.Treasure,
+                Every: null);
         }
     }
-    private static IEnumerable<IActiveEffectContribution> Validate(DaggerfallActiveEffect effect, int subtype)
+    private static IEnumerable<Action> Validate(DaggerfallActiveEffect effect, int subtype)
     {
         var state = effect.State.Deserialize(DaggerfallMagicJson.Default.DaggerfallCastEffectState);
         if (state?.Settings is not { } settings || settings.Type != 39 || settings.SubType != subtype || state.CasterLevel < 1

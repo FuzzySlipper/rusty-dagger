@@ -6,7 +6,7 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <param name="paralyze">Paralyzes a target as a monster's hit does: the attacker, then the target.</param>
 /// <param name="region">The region the player is in now, where an infection is caught.</param>
 internal sealed class DaggerfallMonsterHits(DaggerfallDiseases diseases, DaggerfallTransformationInfections infections,
-    DaggerfallEffectLifecycle effects, Action<long, long> paralyze, Func<int> region)
+    DaggerfallEffects effects, Action<long, long> paralyze, Func<int> region)
 {
     internal void Deliver(DaggerfallMonsterHitExposure hit)
     {
@@ -21,7 +21,7 @@ internal sealed class DaggerfallMonsterHits(DaggerfallDiseases diseases, Daggerf
         if (consequence == DaggerfallMonsterHitConsequence.Paralysis)
         {
             if (!effects.Active.Any(effect => effect.Definition.Key == "paralyze"
-                && checked((long)effect.Context.Target.Value) == hit.Target))
+                && effect.TargetId == hit.Target))
                 paralyze(hit.Attacker, hit.Target);
             return;
         }

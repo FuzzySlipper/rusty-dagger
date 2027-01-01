@@ -2,10 +2,10 @@ using System.Text.Json;
 using Rusty.Engine;
 using Rusty.Engine.Entities;
 using Rusty.Engine.Mechanics;
+using RustyWorlds.Living;
 using WorldRpg.Kit;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Combat;
-using WorldRpg.Kit.Effects;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Policies;
 
@@ -131,16 +131,16 @@ internal static class DaggerfallDiseasePolicy
         return Data.Values.Select(data => new DaggerfallEffectDefinition(
             data.Key,
             data.Key,
-            DaggerfallEffectStacking.Stack,
-            ushort.MaxValue,
-            1,
+            SecondDose.Beside,
             Apply: effect => [Removal(effect, playerCareer)],
             MagicRound: effect => AdvanceDisease(effect, data, random, currentDay, playerCareer, selectedCombat, damageApplied, conditionTrack, symptomsActed),
             Resume: effect =>
             {
                 VerifyRestoredAttributeContributions(effect, ReadState(effect.State));
                 return [Removal(effect, playerCareer)];
-            }));
+            },
+            Every: 1,
+            RunInitialRound: false));
     }
 
     /// <summary>
@@ -150,7 +150,7 @@ internal static class DaggerfallDiseasePolicy
     /// DFU's later same-disease suppression.
     /// </summary>
     internal static DaggerfallDiseaseAdmission InflictDisease(
-        DaggerfallEffectLifecycle effects,
+        DaggerfallEffects effects,
         ActorsState actors,
         IRandomService random,
         Func<long> currentDay,
@@ -159,7 +159,7 @@ internal static class DaggerfallDiseasePolicy
 
     /// <summary>Applies FORM-06 using the selected player's published career tolerance.</summary>
     internal static DaggerfallDiseaseAdmission InflictDisease(
-        DaggerfallEffectLifecycle effects,
+        DaggerfallEffects effects,
         ActorsState actors,
         IRandomService random,
         Func<long> currentDay,
@@ -235,33 +235,33 @@ internal static class DaggerfallDiseasePolicy
         DaggerfallCareerTolerances.Tolerance(career, DaggerfallCareerTolerances.Disease);
 
     /// <summary>Cures every live instance of one classic disease on the named target; direct vital loss remains while attribute sources are removed.</summary>
-    internal static int CureDisease(DaggerfallEffectLifecycle effects, long targetId, DaggerfallClassicDisease disease)
+    internal static int CureDisease(DaggerfallEffects effects, long targetId, DaggerfallClassicDisease disease)
     {
         ArgumentNullException.ThrowIfNull(effects);
         string key = Data[disease].Key;
         EffectInstanceId[] instances = effects.Active
-            .Where(effect => effect.Context.Target.Value == checked((ulong)targetId) && effect.Definition.Key == key)
-            .Select(effect => effect.Context.Instance)
+            .Where(effect => effect.TargetId == targetId && effect.Definition.Key == key)
+            .Select(effect => effect.Instance)
             .ToArray();
         foreach (EffectInstanceId instance in instances) _ = effects.Cure(instance);
         return instances.Length;
     }
 
     /// <summary>Whether the named target has the disease now.</summary>
-    internal static bool Afflicts(DaggerfallEffectLifecycle effects, long targetId, DaggerfallClassicDisease disease) =>
-        effects.Active.Any(effect => effect.Context.Target.Value == checked((ulong)targetId) && effect.Definition.Key == Data[disease].Key);
+    internal static bool Afflicts(DaggerfallEffects effects, long targetId, DaggerfallClassicDisease disease) =>
+        effects.Active.Any(effect => effect.TargetId == targetId && effect.Definition.Key == Data[disease].Key);
 
     /// <summary>The effect a disease acts as on whoever has it.</summary>
     internal static string EffectKey(DaggerfallClassicDisease disease) => Data[disease].Key;
 
     /// <summary>Cures all currently compiled ordinary and staged transformation diseases on the named target.</summary>
-    internal static int CureAllDiseases(DaggerfallEffectLifecycle effects, long targetId)
+    internal static int CureAllDiseases(DaggerfallEffects effects, long targetId)
     {
         ArgumentNullException.ThrowIfNull(effects);
         HashSet<string> keys = Data.Values.Select(value => value.Key).ToHashSet(StringComparer.Ordinal);
         EffectInstanceId[] instances = effects.Active
-            .Where(effect => effect.Context.Target.Value == checked((ulong)targetId) && (keys.Contains(effect.Definition.Key) || DaggerfallTransformationInfectionPolicy.IsInfection(effect.Definition.Key)))
-            .Select(effect => effect.Context.Instance)
+            .Where(effect => effect.TargetId == targetId && (keys.Contains(effect.Definition.Key) || DaggerfallTransformationInfectionPolicy.IsInfection(effect.Definition.Key)))
+            .Select(effect => effect.Instance)
             .ToArray();
         foreach (EffectInstanceId instance in instances) _ = effects.Cure(instance);
         return instances.Length;
@@ -272,34 +272,34 @@ internal static class DaggerfallDiseasePolicy
     /// under the quest and permanent-transformation owner; a temple cannot silently complete that
     /// separate chain by treating its staged infection as a normal illness.
     /// </summary>
-    internal static int CountOrdinaryDiseases(DaggerfallEffectLifecycle effects, long targetId)
+    internal static int CountOrdinaryDiseases(DaggerfallEffects effects, long targetId)
     {
         ArgumentNullException.ThrowIfNull(effects);
         HashSet<string> keys = Data.Values.Select(value => value.Key).ToHashSet(StringComparer.Ordinal);
-        return effects.Active.Count(effect => effect.Context.Target.Value == checked((ulong)targetId)
+        return effects.Active.Count(effect => effect.TargetId == targetId
             && keys.Contains(effect.Definition.Key));
     }
 
     /// <summary>Removes ordinary disease effects while leaving transformation infections quest-owned.</summary>
-    internal static int CureOrdinaryDiseases(DaggerfallEffectLifecycle effects, long targetId)
+    internal static int CureOrdinaryDiseases(DaggerfallEffects effects, long targetId)
     {
         ArgumentNullException.ThrowIfNull(effects);
         HashSet<string> keys = Data.Values.Select(value => value.Key).ToHashSet(StringComparer.Ordinal);
         EffectInstanceId[] instances = effects.Active
-            .Where(effect => effect.Context.Target.Value == checked((ulong)targetId)
+            .Where(effect => effect.TargetId == targetId
                 && keys.Contains(effect.Definition.Key))
-            .Select(effect => effect.Context.Instance)
+            .Select(effect => effect.Instance)
             .ToArray();
         foreach (EffectInstanceId instance in instances) _ = effects.Cure(instance);
         return instances.Length;
     }
 
     /// <summary>Counts current ordinary and transformation disease effects for a provider quote.</summary>
-    internal static int CountAfflictions(DaggerfallEffectLifecycle effects, long targetId)
+    internal static int CountAfflictions(DaggerfallEffects effects, long targetId)
     {
         ArgumentNullException.ThrowIfNull(effects);
         HashSet<string> keys = Data.Values.Select(value => value.Key).ToHashSet(StringComparer.Ordinal);
-        return effects.Active.Count(effect => effect.Context.Target.Value == checked((ulong)targetId)
+        return effects.Active.Count(effect => effect.TargetId == targetId
             && (keys.Contains(effect.Definition.Key) || DaggerfallTransformationInfectionPolicy.IsInfection(effect.Definition.Key)));
     }
 
@@ -323,9 +323,9 @@ internal static class DaggerfallDiseasePolicy
         for (long day = checked(state.LastDay + 1); day <= today; day++)
             state = ApplyDailyDamage(effect, data, state,
                 playerCareer, combat, damageApplied, conditionTrack,
-                Draw(random, $"daily:{effect.Context.Instance.Value}:{day}", data.MinimumDamage, data.MaximumDamage));
+                Draw(random, $"daily:{effect.Instance.Value}:{day}", data.MinimumDamage, data.MaximumDamage));
 
-        symptomsActed?.Invoke(checked((long)effect.Context.Target.Value));
+        symptomsActed?.Invoke(effect.TargetId);
         int? symptoms = state.DaysOfSymptomsLeft is int remaining
             ? daysPast >= remaining ? 0 : checked(remaining - (int)daysPast)
             : null;
@@ -361,8 +361,8 @@ internal static class DaggerfallDiseasePolicy
         losses[id.Value] = checked(losses.GetValueOrDefault(id.Value) + checked(multiplier * amount));
     }
 
-    private static IActiveEffectContribution Removal(DaggerfallActiveEffect effect, Func<DaggerfallCareerDefinition> playerCareer) =>
-        new DelegateActiveEffectContribution(() => RemoveAttributeContributions(effect, playerCareer));
+    private static Action Removal(DaggerfallActiveEffect effect, Func<DaggerfallCareerDefinition> playerCareer) =>
+        () => RemoveAttributeContributions(effect, playerCareer);
 
     private static void ApplyAttributeContributions(DaggerfallActiveEffect effect, StatsComponent stats, IReadOnlyDictionary<string, int> losses,
         Func<DaggerfallCareerDefinition> playerCareer)
@@ -419,14 +419,14 @@ internal static class DaggerfallDiseasePolicy
                 || sources[0].Contributions[0].Stat != StatId.Parse(attribute.Value)
                 || add.Amount != -loss)
             {
-                throw new ArgumentException($"Restored disease '{effect.Context.Instance.Value}' has attribute contributions that do not match its durable disease state.");
+                throw new ArgumentException($"Restored disease '{effect.Instance.Value}' has attribute contributions that do not match its durable disease state.");
             }
         }
     }
 
     private static EffectSourceIdentity AttributeSourceIdentity(DaggerfallActiveEffect effect) => new(
         effect.Target.Entity,
-        effect.Context.Instance,
+        effect.Instance,
         1,
         SourceDefinitionId.Parse($"daggerfall.{effect.Definition.Key}.attributes"));
 
@@ -435,7 +435,7 @@ internal static class DaggerfallDiseasePolicy
 
     private static void RefreshPlayerDerivedMaxima(DaggerfallActiveEffect effect, StatsComponent stats, DaggerfallCareerDefinition career)
     {
-        if (effect.Context.Target.Value == checked((ulong)DaggerfallActorIdentity.PlayerEntityId))
+        if (effect.TargetId == DaggerfallActorIdentity.PlayerEntityId)
             DaggerfallStatModifiers.RefreshPlayerDerivedMaxima(stats, career);
     }
 
@@ -445,7 +445,7 @@ internal static class DaggerfallDiseasePolicy
         int damage = checked(data.Health * amount);
         if (damage == 0) return;
         Track health = stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Health.Value));
-        ApplyHitEvent applied = combat.ApplyToHealth(new CombatParticipants(effect.Source, effect.Target, $"effect:{data.Key}"), damage, health);
+        ApplyHitEvent applied = combat.ApplyToHealth(new CombatParticipants(effect.SourceActor, effect.Target, $"effect:{data.Key}"), damage, health);
         damageApplied?.Invoke(new DaggerfallEffectDamage(applied.Result));
     }
 

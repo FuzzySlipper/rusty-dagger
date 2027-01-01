@@ -1,8 +1,8 @@
 using System.Text.Json;
 using Rusty.Engine;
 using Rusty.Engine.Mechanics;
+using RustyWorlds.Living;
 using WorldRpg.Kit.Actors;
-using WorldRpg.Kit.Effects;
 using WorldRpg.Kit.Presentation;
 using WorldRpg.Rulesets.Daggerfall.World;
 
@@ -95,13 +95,28 @@ internal sealed class DaggerfallLycanthropy(DaggerfallRacialOverrides overrides,
         return false;
     }
 
-    /// <summary>One magic round of the interval ending at <paramref name="after"/>: a full moon forces the change.</summary>
+    /// <summary>
+    /// Checks every calendar day crossed in the interval ending at <paramref name="after"/>: a full moon
+    /// forces the change whenever it shines during the stretch, not only when the stretch ends under one.
+    /// </summary>
+    internal void AdvanceRound(DaggerfallCalendar before, DaggerfallCalendar after)
+    {
+        if (overrides.Current is not { State.BeastForm: false, IsVampire: false } || hircinesRing()) return;
+        if (after.MinuteNumber <= before.MinuteNumber) return;
+        for (long day = before.DayNumber; day <= after.DayNumber; day++)
+        {
+            DaggerfallCalendar date = DaggerfallCalendar.FromAbsoluteSeconds(day * DaggerfallCalendar.SecondsPerDay);
+            if (!date.IsFullMoon) continue;
+            long firstMinute = Math.Clamp(Math.Max(before.MinuteNumber + 1, day * DaggerfallCalendar.HoursPerDay * DaggerfallCalendar.MinutesPerHour),
+                before.MinuteNumber + 1, after.MinuteNumber);
+            Morph(forced: true, transitionMinute: firstMinute);
+            return;
+        }
+    }
+
     internal void AdvanceRound(DaggerfallCalendar after)
     {
         if (overrides.Current is not { State.BeastForm: false, IsVampire: false } || hircinesRing()) return;
-        // The donor's magic round reads the current date, and an elapsed catch-up runs its rounds
-        // after the clock has moved: an interval forces the change only when it ends under a full
-        // moon. Rest and travel deliver minute slices, so they observe every moon they cross.
         if (after.IsFullMoon) Morph(forced: true, transitionMinute: after.MinuteNumber);
     }
 

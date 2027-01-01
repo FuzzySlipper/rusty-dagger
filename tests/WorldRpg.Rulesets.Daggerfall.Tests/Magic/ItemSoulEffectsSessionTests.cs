@@ -50,7 +50,7 @@ public sealed class ItemSoulEffectsSessionTests
         Assert.Single(s.State.Effects.Active, effect => effect.Definition.Key == "soul-trap");
         long humanoid = s.SpawnActor(TestPayload.Definitions.Actors.Values.First(value => value.Kind == DaggerfallActorKinds.EnemyClass).Id.Value, new(new(2, 0, 2), 0));
         Trap(s, humanoid, 100);
-        Assert.DoesNotContain(s.State.Effects.Active, effect => effect.Context.Target.Value == (ulong)humanoid);
+        Assert.DoesNotContain(s.State.Effects.Active, effect => effect.TargetId == humanoid);
     }
     [Fact]
     public void Conjured_item_transferred_to_inactive_site_expires_on_canonical_materialization_before_save_or_presentation()
@@ -138,7 +138,7 @@ public sealed class ItemSoulEffectsSessionTests
         Assert.Equal(0, trap.State.Deserialize(DaggerfallMagicJson.Default.DaggerfallSoulTrapState)!.Attempts);
         s.State.Effects.Start(new("extend", "soul-trap", "spell.other", 1, target, "soul-trap", "Magic", null, 1, 7,
             JsonSerializer.SerializeToElement(new DaggerfallSoulTrapState(new(Setting(12, 0), 1, 0, 100)), DaggerfallMagicJson.Default.DaggerfallSoulTrapState)));
-        Assert.Equal(16u, trap.Lifecycle.RemainingRounds);
+        Assert.Equal(16u, trap.RemainingRounds);
         using var restored = f.Restore(); actor = restored.State.Actors.Get(target).Actor; health = actor.Get<StatsComponent>().GetTrack(TrackId.Parse("health"));
         var tethered = new CombatResolution().ApplyToHealth(new(restored.State.Actors.Player.Actor, actor, "terminal"), 100, health, HealthApplicationMode.Terminal).Result;
         Assert.False(tethered.Defeated); Assert.Equal(1d, health.Current);

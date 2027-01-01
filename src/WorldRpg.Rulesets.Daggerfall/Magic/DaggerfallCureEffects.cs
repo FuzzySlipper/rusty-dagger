@@ -1,6 +1,6 @@
 using System.Text.Json;
 using Rusty.Engine.Entities;
-using WorldRpg.Kit.Effects;
+using RustyWorlds.Living;
 
 namespace WorldRpg.Rulesets.Daggerfall;
 
@@ -13,11 +13,11 @@ internal static class DaggerfallCureEffects
         foreach (var (key, subtype) in new[] { ("cure-disease", 0), ("cure-poison", 1), ("cure-paralyzation", 2) })
         {
             int selected = subtype;
-            yield return new(key, key, DaggerfallEffectStacking.Stack, ushort.MaxValue, 1,
+            yield return new(key, key, SecondDose.Beside,
                 Apply: effect => Validate(effect, selected), Resume: effect => Validate(effect, selected),
                 MagicRound: effect =>
                 {
-                    long target = checked((long)effect.Context.Target.Value);
+                    long target = effect.TargetId;
                     bool cured = selected switch
                     {
                         0 => cureDiseases(target) > 0,
@@ -32,7 +32,7 @@ internal static class DaggerfallCureEffects
         }
     }
 
-    private static IEnumerable<IActiveEffectContribution> Validate(DaggerfallActiveEffect effect, int subtype)
+    private static IEnumerable<Action> Validate(DaggerfallActiveEffect effect, int subtype)
     {
         var state = effect.State.Deserialize(DaggerfallMagicJson.Default.DaggerfallCastEffectState);
         if (state?.Settings is not { Type: 3 } settings || settings.SubType != subtype || state.CasterLevel < 1

@@ -65,7 +65,7 @@ internal sealed class DaggerfallTempleServiceRuntime
     private readonly DaggerfallServiceTransactions _transactions;
     private readonly DaggerfallNpcRegistry _npcs;
     private readonly DaggerfallSocialState _social;
-    private readonly DaggerfallEffectLifecycle _effects;
+    private readonly DaggerfallEffects _effects;
     private readonly DaggerfallPoisonRuntime _poisons;
     private readonly ActorsState _actors;
     private readonly IRandomService _random;
@@ -77,7 +77,7 @@ internal sealed class DaggerfallTempleServiceRuntime
         DaggerfallServiceTransactions transactions,
         DaggerfallNpcRegistry npcs,
         DaggerfallSocialState social,
-        DaggerfallEffectLifecycle effects,
+        DaggerfallEffects effects,
         DaggerfallPoisonRuntime poisons,
         ActorsState actors,
         IRandomService random,
@@ -204,10 +204,12 @@ internal sealed class DaggerfallTempleServiceRuntime
                 Element: null,
                 ItemId: null,
                 Stacks: 1,
-                // Blessings expire from their absolute calendar state. They do not borrow the
-                // generic magic-round catch-up cap, which is policy for donor spell effects.
                 RemainingRounds: null,
-                State: DaggerfallTempleBlessingEffects.Encode(state)));
+                State: DaggerfallTempleBlessingEffects.Encode(state))
+            {
+                DurationMinutes = quote.DurationMinutes,
+                Strength = quote.Magnitude,
+            });
             if (started is not (DaggerfallEffectAdmissionOutcome.Started or DaggerfallEffectAdmissionOutcome.Replaced))
                 throw new InvalidOperationException($"Temple blessing admission unexpectedly returned {started} after payment.");
         }

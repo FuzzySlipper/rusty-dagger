@@ -269,10 +269,12 @@ internal sealed partial class DaggerfallSession
             _vitality = new DaggerfallVitalityConsequences(combatRules);
             // One catalog answers every effect family this ruleset compiles, so a saved effect names the
             // definition that has to interpret it rather than the family that happened to start it.
-            DaggerfallEffectLifecycle effects = null!;
+            DaggerfallEffects effects = null!;
+            double initialEffectClock = saved?.EffectClockMinutes ?? (_time.AbsoluteGameSeconds / DaggerfallCalendar.SecondsPerMinute);
             effects = new(actors, composition.Effects ?? new DaggerfallEffectCatalog(
             [
-                .. DaggerfallAlterationEffects.Definitions(effect => effects.Cancel(effect.Context.Instance)),
+                .. DaggerfallAlterationEffects.Definitions(effect => effects.Cancel(effect.Instance),
+                    (effect, strength) => effects.Strengthen(effect.Instance, strength)),
                 .. DaggerfallThaumaturgyEffects.Definitions(),
                 DaggerfallParalysisEffects.Definition(ReactToSpellAttack),
                 .. DaggerfallCureEffects.Definitions(
@@ -315,16 +317,16 @@ internal sealed partial class DaggerfallSession
                 .. DaggerfallTransformationInfectionPolicy.Definitions(effect => Infections!.Advance(effect)),
                 .. DaggerfallDiseasePolicy.Definitions(
                     _random,
-                    () => _time.Calendar.DayNumber,
+                    () => effects.CurrentDayNumber ?? _time.Calendar.DayNumber,
                     () => character.Career,
                     combatRules,
-                    AppendEffectDamage, (effect,track,amount)=>_vitality.AdjustConditionTrack(effect.Source,effect.Target,track,amount), target => _diseases!.SymptomsActed(target)),
-                .. DaggerfallPoisonEffects.Definitions(_random, _vitality, () => character.Career, target => _diseases!.SymptomsActed(target)),
+                    AppendEffectDamage, (effect,track,amount)=>_vitality.AdjustConditionTrack(effect.SourceActor,effect.Target,track,amount), target => _diseases!.SymptomsActed(target)),
+                .. DaggerfallPoisonEffects.Definitions(() => effects, _random, _vitality, () => character.Career, target => _diseases!.SymptomsActed(target)),
                 DaggerfallTempleBlessingEffects.Definition(social, () => character.Career, actors.Player.DurableId),
-            ]));
+            ]), initialEffectClock);
             DaggerfallRacialOverrides racialOverrides = new(effects, character, definitions, previous => _vampirism!.Ended(previous));
             character.UseRaceOverride(racialOverrides.ApplyToBirthRace);
-            effects.RestoreMagicRounds(saved?.MagicRounds ?? 0);
+            effects.RestoreClock(initialEffectClock, saved?.MagicRounds ?? 0, saved?.NextEffectNumber ?? 0);
             Infections = new(effects, () => _time.Calendar.DayNumber, Cinematics, composition.VideosEnabled,
                 message => Presentation.SetOutcome(message), saved?.Infections);
             partiallyConstructed.Add(Infections);
@@ -1352,7 +1354,7 @@ internal sealed partial class DaggerfallSession
                 Crimes,
                 interior => Holdings.OwnsInterior(interior),
                 () => State.Effects.Active.Any(e =>
-                    e.Context.Target.Value == checked((ulong)DaggerfallActorIdentity.PlayerEntityId)
+                    e.TargetId == DaggerfallActorIdentity.PlayerEntityId
                     && e.Definition.Perception.Concealment != DaggerfallConcealment.None),
                 () => CarriedLight.Burning || State.Effects.Active.Any(e => e.Definition.Key == DaggerfallIllusionEffects.LightKey),
                 message => Presentation.SetOutcome(message));

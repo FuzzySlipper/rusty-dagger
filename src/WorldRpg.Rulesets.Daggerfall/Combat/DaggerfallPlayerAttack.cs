@@ -24,7 +24,7 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <param name="strikeWorld">A swing admitted along a look meets the world: the environment's actions and doors.</param>
 /// <param name="refusals">Where a press that did nothing says why.</param>
 internal sealed class DaggerfallPlayerAttack(DaggerfallAttackTuning tuning, DaggerfallCombatRules combat, ActorsState actors,
-    PlayerControlState control, Func<LookReceipt> look, Func<bool> weaponDrawn, DaggerfallEffectLifecycle effects,
+    PlayerControlState control, Func<LookReceipt> look, Func<bool> weaponDrawn, DaggerfallEffects effects,
     IAttackCapabilities<IProductFact> attacks, DaggerfallContactGuard guard, DaggerfallStrikeAim aim, ActorContact contact,
     Func<CharacterStepEnvironment?> environment, DaggerfallCasting casting, DaggerfallSpellRelease spellRelease,
     DaggerfallDefinitions definitions, FactBuffer<IProductFact> facts, Action<DaggerfallCastOutcome> reportCast,

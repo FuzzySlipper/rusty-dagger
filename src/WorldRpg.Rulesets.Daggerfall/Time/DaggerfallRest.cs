@@ -47,6 +47,9 @@ internal interface IDaggerfallRestSurroundings
     /// <summary>Outside: whether the player stands in the site's own exterior cell.</summary>
     bool InSiteCell { get; }
 
+    /// <summary>The player is swimming or submerged in water.</summary>
+    bool IsUnderWater => false;
+
     /// <summary>
     /// Selects the resting encounter for a calendar minute, queueing it for placement; true when it brings a foe.
     /// </summary>
@@ -82,6 +85,7 @@ internal sealed class DaggerfallRest(DaggerfallWorldTime time, DaggerfallRestTun
             return new(false, Message: "Something approaches. Move or turn to let the encounter arrive before resting.");
         if (surroundings.EnemyNearby) return new(false, Message: "Enemies are too close to rest.");
         if (!surroundings.HasPosition) return new(false, Message: "You cannot rest before the player has a world position.");
+        if (surroundings.IsUnderWater) return new(false, Message: "You cannot rest under water.");
         DaggerfallWorldProfileKey profile = surroundings.Profile;
         if (profile.LogicalId.Length == 0) return new(false, Message: "You cannot rest without an admitted world profile.");
         // The donor's loiter never asks where the player is (DaggerfallRestWindow.CanRest guards only

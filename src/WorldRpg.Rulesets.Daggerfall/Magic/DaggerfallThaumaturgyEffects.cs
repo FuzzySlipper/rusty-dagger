@@ -1,4 +1,5 @@
 using System.Text.Json;
+using RustyWorlds.Living;
 using WorldRpg.Rulesets.Daggerfall.Policies;
 
 namespace WorldRpg.Rulesets.Daggerfall;
@@ -6,6 +7,8 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <summary>Compiled Thaumaturgy movement and spell-defense effects over the shared effect/cast owners.</summary>
 internal static class DaggerfallThaumaturgyEffects
 {
+    private static readonly SecondDose ExtendTimeKeepStrength = new(Keeps.Sum, Keeps.Had);
+
     internal static IEnumerable<DaggerfallEffectDefinition> Definitions()
     {
         yield return Movement(
@@ -31,25 +34,24 @@ internal static class DaggerfallThaumaturgyEffects
 
     private static DaggerfallEffectDefinition Movement(string key, int type,
         DaggerfallMagicAllowedTargets target, DaggerfallMovementProtection protection) =>
-        new(key, key, DaggerfallEffectStacking.RefreshDuration, 1, 1,
+        new(key, key, ExtendTimeKeepStrength,
             Apply: effect => ValidateEffect(effect, type, -1),
             Resume: effect => ValidateEffect(effect, type, -1),
             MovementProtection: protection,
             Spell: new(type, -1, SpellMaker: true, SupportsDuration: true, AllowedTargets: target),
-            ExtendIncumbentDuration: true,
-            IncumbentSettingsMatch: (_, _) => true);
+            IncumbentSettingsMatch: (_, _) => true,
+            Every: null);
 
     private static DaggerfallEffectDefinition Defense(string key, int type, bool reflection) =>
-        new(key, key, DaggerfallEffectStacking.RefreshDuration, 1, 1,
+        new(key, key, ExtendTimeKeepStrength,
             Apply: effect => ValidateEffect(effect, type, -1),
             Resume: effect => ValidateEffect(effect, type, -1),
             Spell: new(type, -1, SpellMaker: true, SupportsDuration: true),
             MagicDefense: effect => DefenseFor(effect, reflection),
-            ExtendIncumbentDuration: true,
-            IncumbentSettingsMatch: (_, _) => true);
+            IncumbentSettingsMatch: (_, _) => true,
+            Every: null);
 
-    private static IEnumerable<WorldRpg.Kit.Effects.IActiveEffectContribution> ValidateEffect(
-        DaggerfallActiveEffect effect, int type, int subtype)
+    private static IEnumerable<Action> ValidateEffect(DaggerfallActiveEffect effect, int type, int subtype)
     {
         DaggerfallCastEffectState? state = effect.State.Deserialize(DaggerfallMagicJson.Default.DaggerfallCastEffectState);
         if (state?.Settings is not { Type: var actualType, SubType: var actualSubtype }

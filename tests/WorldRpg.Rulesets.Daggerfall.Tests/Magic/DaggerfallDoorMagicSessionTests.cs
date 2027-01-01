@@ -19,12 +19,12 @@ public sealed class DaggerfallDoorMagicSessionTests
         Assert.Equal(DaggerfallCastOutcome.Applied, f.Cast(s, lockDoor: true));
         s.Update(new ProductUpdate(OuterUpdate(++f.Step), []));
         Assert.Contains(s.Slots.Read(), slot => slot.Label == "Ready to lock");
-        var effect = Assert.Single(s.State.Effects.Active); Assert.Null(effect.Lifecycle.RemainingRounds);
+        var effect = Assert.Single(s.State.Effects.Active); Assert.Null(effect.RemainingRounds);
         s.State.Effects.AdvanceElapsedRounds(200);
         Assert.Equal(DaggerfallCastOutcome.IncumbentRejected, f.Cast(s, lockDoor: true));
         Assert.Same(effect, Assert.Single(s.State.Effects.Active));
         using var restored = f.Restore(s.CaptureSave(), maximumRandom: true);
-        Assert.Equal(effect.Context.Instance, Assert.Single(restored.State.Effects.Active).Context.Instance);
+        Assert.Equal(effect.Instance, Assert.Single(restored.State.Effects.Active).Instance);
         f.Interact(restored, f.Door.Id);
         Assert.Equal(restored.State.Progression.Level, restored.Sites.Projection.Doors.Read(f.Door.Id).LockValue);
         Assert.Empty(restored.State.Effects.Active);
@@ -161,7 +161,7 @@ public sealed class DaggerfallDoorMagicSessionTests
     {
         using Fixture f = new(); f.Cast(f.Session, lockDoor: true);
         var saved = DaggerfallSavePayload.Read(f.Session.CaptureSave());
-        var invalid = saved with { ActiveEffects = [saved.ActiveEffects.Single() with { RemainingRounds = 1 }] };
+        var invalid = saved with { ActiveEffects = [saved.ActiveEffects.Single() with { Lasts = 1 }] };
         Assert.Throws<ArgumentException>(() => f.Restore(DaggerfallSavePayload.Encode(invalid)));
     }
 

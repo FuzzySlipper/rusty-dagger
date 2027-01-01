@@ -104,7 +104,7 @@ internal sealed class DaggerfallLiveSpell(long sequence, long? casterId, ulong? 
 }
 
 /// <summary>Ruleset casting coordination over canonical actors, costs, effects, draws and facts.</summary>
-internal sealed partial class DaggerfallCasting(DaggerfallMagicCatalogSet catalog, DaggerfallEffectLifecycle effects,
+internal sealed partial class DaggerfallCasting(DaggerfallMagicCatalogSet catalog, DaggerfallEffects effects,
     Func<long, Actor?> resolveActor, Func<long, DaggerfallMagicTargetProfile> profile,
     Func<ulong, bool> itemAvailable, Action<DaggerfallSkillUse> recordSkill,
     Action<DaggerfallCastResult> completed, IRandomService random, long playerId, long nextSequence = 1,
@@ -189,7 +189,7 @@ internal sealed partial class DaggerfallCasting(DaggerfallMagicCatalogSet catalo
             || !TryDefinitions(spell, out DaggerfallEffectDefinition[] definitions)) return false;
         foreach (DaggerfallEffectDefinition definition in definitions)
         {
-            if (!effects.Active.Any(active => checked((long)active.Context.Target.Value) == targetId
+            if (!effects.Active.Any(active => active.TargetId == targetId
                 && active.Definition.LikeKind == definition.LikeKind)) return false;
         }
         return definitions.Length > 0;
@@ -592,7 +592,7 @@ internal sealed partial class DaggerfallCasting(DaggerfallMagicCatalogSet catalo
                     }))
                 {
                     string? actual = incumbent == DaggerfallEffectAdmissionOutcome.Refreshed
-                        ? effects.IncumbentFor(definition, targetId, preliminary, operationalCaster, operationalItem, bundleKind)!.Context.Instance.Value : null;
+                        ? effects.FindIncumbent(targetId, definition, bundleKind, operationalCaster, operationalItem, preliminary)!.Instance.Value : null;
                     bundle.Results.Add(new(i, targetId, incumbent == DaggerfallEffectAdmissionOutcome.Refreshed
                         ? DaggerfallCastOutcome.Refreshed : DaggerfallCastOutcome.IncumbentRejected, permanentPercent, Instance: actual));
                     continue;
@@ -626,7 +626,7 @@ internal sealed partial class DaggerfallCasting(DaggerfallMagicCatalogSet catalo
                     _ => DaggerfallCastOutcome.Applied,
                 };
                 if (admission == DaggerfallEffectAdmissionOutcome.Refreshed)
-                    instance = effects.IncumbentFor(definition, targetId, payload, operationalCaster, operationalItem, bundleKind)!.Context.Instance.Value;
+                    instance = effects.FindIncumbent(targetId, definition, bundleKind, operationalCaster, operationalItem, payload)!.Instance.Value;
                 bundle.Results.Add(new(i, targetId, outcome, percent, outcome is DaggerfallCastOutcome.NoMatch or DaggerfallCastOutcome.SourceUnavailable or DaggerfallCastOutcome.TargetUnavailable ? null : instance));
                 continue;
             }

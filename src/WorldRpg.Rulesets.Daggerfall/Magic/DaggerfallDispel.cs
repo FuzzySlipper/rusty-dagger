@@ -11,7 +11,7 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// player cast it and otherwise at the spell's chance. Its pending request is saved; the banishing spells end nearby
 /// undead or daedra at theirs.
 /// </summary>
-internal sealed class DaggerfallDispel(DaggerfallEffectLifecycle effects, IRandomService random, PresentationState presentation,
+internal sealed class DaggerfallDispel(DaggerfallEffects effects, IRandomService random, PresentationState presentation,
     DaggerfallDispelRequest? restored)
 {
     internal DaggerfallDispelRequest? Pending { get; private set; } = restored;
@@ -30,9 +30,9 @@ internal sealed class DaggerfallDispel(DaggerfallEffectLifecycle effects, IRando
         if (bundleId is null) { Pending = null; presentation.SetOutcome("Dispel cancelled."); return; }
         var selected = DaggerfallMysticismEffects.Dispellable(effects).Where(effect => DaggerfallMysticismEffects.Bundle(effect) == bundleId).ToArray();
         if (selected.Length == 0) { presentation.SetOutcome("That effect bundle is no longer active."); return; }
-        bool success = selected.Any(effect => effect.Context.Caster?.Value == DaggerfallActorIdentity.PlayerEntityId)
+        bool success = selected.Any(effect => effect.CasterId == DaggerfallActorIdentity.PlayerEntityId)
             || random.DrawKeyed(new(0, "daggerfall.dispel.v1", request.Instance, 1, 100)).Value <= request.Chance;
-        if (success) foreach (var effect in selected) effects.Cancel(effect.Context.Instance);
+        if (success) foreach (var effect in selected) effects.Cancel(effect.Instance);
         Pending = null;
         presentation.SetOutcome(success ? "Dispel succeeded." : "Dispel failed.");
     }
@@ -53,7 +53,7 @@ internal sealed class DaggerfallDispel(DaggerfallEffectLifecycle effects, IRando
         {
             if (liveDefinition(id) is not { } definition) continue;
             if (DaggerfallFormulaPolicy.EnemyGroupFor(definition) != (daedra ? DaggerfallEnemyGroup.Daedra : DaggerfallEnemyGroup.Undead)) continue;
-            if (random.DrawKeyed(new(0, "daggerfall.dispel.v1", $"{effect.Context.Instance.Value}:actor:{id}", 1, 100)).Value > chance) continue;
+            if (random.DrawKeyed(new(0, "daggerfall.dispel.v1", $"{effect.Instance.Value}:actor:{id}", 1, 100)).Value > chance) continue;
             banish(id); removed++;
         }
         if (removed == 0) effect.InitialOutcome = DaggerfallEffectAdmissionOutcome.NoMatch;

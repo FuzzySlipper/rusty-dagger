@@ -2,6 +2,7 @@ using System.Text.Json;
 using Rusty.Engine;
 using Rusty.Engine.Entities;
 using Rusty.Engine.Mechanics;
+using RustyWorlds.Living;
 using WorldRpg.Kit;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Combat;
@@ -176,7 +177,7 @@ public sealed class DaggerfallTransferEffectsTests
         internal ActorsState Actors { get; } = new();
         internal Actor Player { get; }
         internal DaggerfallCasting Casting { get; }
-        internal DaggerfallEffectLifecycle Effects { get; }
+        internal DaggerfallEffects Effects { get; }
         internal DaggerfallSpellEffectDefinition Setting { get; }
         internal List<DaggerfallSpellTransferResult> Results { get; } = [];
         internal List<(long, long)> Attacks { get; } = [];
@@ -192,10 +193,10 @@ public sealed class DaggerfallTransferEffectsTests
             var row = new DaggerfallMagicEffectCostDefinition(11, subtype, 1, "destruction", 1, 1, 0, 0, DaggerfallMagicCostMetadata.For(11, subtype));
             var catalog = new DaggerfallMagicCatalogSet(new Dictionary<string, DaggerfallSpellDefinition> { ["spell"] = spell }, new Dictionary<string, DaggerfallMagicItemDefinition>(),
                 new Dictionary<(int, int), DaggerfallMagicEffectCostDefinition> { [(11, subtype)] = row }, new Dictionary<string, DaggerfallEnchantmentSetting>());
-            DaggerfallEffectLifecycle effects = null!;
+            DaggerfallEffects effects = null!;
             effects = new(Actors, new([.. DaggerfallTransferEffects.Definitions(new(new CombatResolution()), Results.Add, _ => Hostile, (a, b, _) => Attacks.Add((a, b))),
-                .. DaggerfallAlterationEffects.Definitions(effect => effects.Cancel(effect.Context.Instance)),
-                new("ward", "ward", DaggerfallEffectStacking.Stack, 10, 1, MagicDefense: _ => Defense)])); Effects = effects;
+                .. DaggerfallAlterationEffects.Definitions(effect => effects.Cancel(effect.Instance)),
+                new("ward", "ward", SecondDose.Beside, MagicDefense: _ => Defense)])); Effects = effects;
             var profile = new DaggerfallMagicTargetProfile(50, new(DaggerfallMagicTolerance.Normal, DaggerfallMagicTolerance.CriticalWeakness,
                 DaggerfallMagicTolerance.Normal, DaggerfallMagicTolerance.Normal, DaggerfallMagicTolerance.Normal, DaggerfallMagicTolerance.Normal, DaggerfallMagicTolerance.Normal), null, 0, 0, 0, new(0, 0, 0, 0, 0), []);
             Casting = new(catalog, Effects, id => id == 1 ? Player : id == 2 ? target : null, _ => profile, _ => true, _ => { }, _ => { }, RandomMinimum.Create(), 1, playerKnowsSpell: _ => true);

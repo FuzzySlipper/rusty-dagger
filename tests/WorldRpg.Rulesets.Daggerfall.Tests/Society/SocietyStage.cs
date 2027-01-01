@@ -71,7 +71,7 @@ internal sealed class SocietyStage : IDisposable
     internal DaggerfallDefinitions Definitions { get; }
     internal ActorsState Actors { get; } = new();
     internal DaggerfallCharacterState Character { get; }
-    internal DaggerfallEffectLifecycle Effects { get; }
+    internal DaggerfallEffects Effects { get; }
     internal DaggerfallRacialOverrides Overrides { get; }
     internal DaggerfallSkillUseReactions SkillUses { get; }
     internal DaggerfallSiteRecord Site { get; }

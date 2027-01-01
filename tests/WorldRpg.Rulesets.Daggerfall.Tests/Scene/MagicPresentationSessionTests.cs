@@ -77,7 +77,7 @@ public sealed class MagicPresentationSessionTests
         using Fixture f = new(); var s = f.Session; Fund(s);
         s.State.Character.LearnSpell("spell.023"); s.SpellRelease.ReadyPlayerSpell("spell.023"); s.SpellRelease.ReleaseReadySpell(1,Vector3.UnitZ);
         var effect = Assert.Single(s.State.Effects.Active);
-        s.State.Effects.Cure(effect.Context.Instance); f.Update();
+        s.State.Effects.Cure(effect.Instance); f.Update();
         Assert.Equal(0,EffectCount(Visual(s))); Assert.Empty(s.HudFrames.ReadActiveEffects());
         s.SpellRelease.ReadyPlayerSpell("spell.023");s.SpellRelease.ReleaseReadySpell(1,Vector3.UnitZ);f.Update();Assert.Equal(1,EffectCount(Visual(s)));
         s.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health")).SetCurrent(0);s.PublishInitial();

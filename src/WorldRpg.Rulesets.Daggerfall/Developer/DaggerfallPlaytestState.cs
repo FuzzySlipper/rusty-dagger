@@ -34,7 +34,7 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <param name="lootReach">The reach a target without its own is used at.</param>
 /// <param name="floorY">The floor under the player, or null where it is not loaded or there is none.</param>
 internal sealed class DaggerfallPlaytestState(Func<ProductMode> mode, ActorsState actors,
-    DaggerfallEffectLifecycle effects, DaggerfallCombatRules combat, Func<bool> weaponDrawn, DaggerfallPlayerAttack playerAttack, DaggerfallContactGuard guard,
+    DaggerfallEffects effects, DaggerfallCombatRules combat, Func<bool> weaponDrawn, DaggerfallPlayerAttack playerAttack, DaggerfallContactGuard guard,
     AttackExecution<IProductFact> attackExecution, TargetingService targeting, Func<ulong?> generation, Func<ulong?> step,
     DaggerfallEncumbrancePolicy encumbrance, PlayerControlState player, PlayerInputSystem input, FirstPersonCameraSystem camera,
     PresentationState presentation, DaggerfallActivation activation, DaggerfallActivationPanel activationPanel, DaggerfallLootPresentation loot,

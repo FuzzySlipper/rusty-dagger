@@ -23,13 +23,13 @@ public sealed class AlterationMobilitySessionTests
         Cast(f.Session, type);
         var effect = Assert.Single(f.Session.State.Effects.Active);
         Assert.Equal(effectKey, effect.Definition.Key);
-        uint rounds = effect.Lifecycle.RemainingRounds!.Value;
+        uint rounds = effect.RemainingRounds!.Value;
         Cast(f.Session, type);
         Assert.Same(effect, Assert.Single(f.Session.State.Effects.Active));
-        Assert.True(effect.Lifecycle.RemainingRounds > rounds);
+        Assert.True(effect.RemainingRounds > rounds);
         using var restored = new Fixture(f.Session.CaptureSave());
-        Assert.Equal(effect.Lifecycle.RemainingRounds, Assert.Single(restored.Session.State.Effects.Active).Lifecycle.RemainingRounds);
-        restored.Session.AdvanceElapsedTime((effect.Lifecycle.RemainingRounds!.Value + 1) * 60);
+        Assert.Equal(effect.RemainingRounds, Assert.Single(restored.Session.State.Effects.Active).RemainingRounds);
+        restored.Session.AdvanceElapsedTime((effect.RemainingRounds!.Value + 1) * 60);
         Assert.DoesNotContain(restored.Session.State.Effects.Active, value => value.Definition.Key == effectKey);
         Assert.False(Capability(restored.Session, type));
     }
@@ -43,7 +43,7 @@ public sealed class AlterationMobilitySessionTests
         Cast(f.Session, 27);
         f.Session.Update(new ProductUpdate(OuterUpdate(2), []));
         Assert.Equal(initial + DaggerfallLocomotionTuning.Classic.JumpBaseSpeed * .6f, f.Spatial.StepRequests[^1].Config.Vertical.JumpSpeed, 4);
-        f.Session.State.Effects.Cancel(Assert.Single(f.Session.State.Effects.Active).Context.Instance);
+        f.Session.State.Effects.Cancel(Assert.Single(f.Session.State.Effects.Active).Instance);
         f.Session.Update(new ProductUpdate(OuterUpdate(3), []));
         Assert.Equal(initial, f.Spatial.StepRequests[^1].Config.Vertical.JumpSpeed);
     }
@@ -66,7 +66,7 @@ public sealed class AlterationMobilitySessionTests
         using var restored = new Fixture(f.Session.CaptureSave());
         restored.Spatial.StepResult = Descending;
         if (!expireBeforeFirstStep) restored.Session.Update(new ProductUpdate(OuterUpdate(2), []));
-        uint rounds = Assert.Single(restored.Session.State.Effects.Active).Lifecycle.RemainingRounds!.Value;
+        uint rounds = Assert.Single(restored.Session.State.Effects.Active).RemainingRounds!.Value;
         restored.Session.AdvanceElapsedTime((rounds + 1) * 60);
         float expiryHeight = restored.Session.State.PlayerControl.Position!.Value.Y;
         double health = restored.Session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health")).Current;
@@ -141,7 +141,7 @@ public sealed class AlterationMobilitySessionTests
         Assert.False(f.Session.State.Actors.Player.IsDefeated);
         using var restored = new Fixture(f.Session.CaptureSave());
         restored.Spatial.MovementFact = f.Spatial.MovementFact;
-        restored.Session.State.Effects.Cancel(Assert.Single(restored.Session.State.Effects.Active).Context.Instance);
+        restored.Session.State.Effects.Cancel(Assert.Single(restored.Session.State.Effects.Active).Instance);
         restored.Session.Update(new ProductUpdate(OuterUpdate(2) with { FixedDeltaSeconds = 10 }, []));
         Assert.True(restored.Session.State.Actors.Player.IsDefeated);
     }
@@ -159,7 +159,7 @@ public sealed class AlterationMobilitySessionTests
         Cast(f.Session, 28);
         f.Session.Update(new ProductUpdate(OuterUpdate(50), []));
         Assert.Equal(ordinary * 2, f.Spatial.StepRequests[^1].Motion.ControlledVelocity.Y, 4);
-        f.Session.State.Effects.Cancel(Assert.Single(f.Session.State.Effects.Active).Context.Instance);
+        f.Session.State.Effects.Cancel(Assert.Single(f.Session.State.Effects.Active).Instance);
         f.Session.Update(new ProductUpdate(OuterUpdate(51), []));
         Assert.Equal(ordinary, f.Spatial.StepRequests[^1].Motion.ControlledVelocity.Y);
     }

@@ -1,10 +1,10 @@
 using System.Text.Json;
+using Rusty.Engine;
 using Rusty.Engine.Entities;
 using Rusty.Engine.Mechanics;
-using Rusty.Engine;
+using RustyWorlds.Living;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.World;
-using WorldRpg.Kit.Effects;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Modules.Combat;
 using WorldRpg.Rulesets.Daggerfall.Policies;
@@ -44,15 +44,15 @@ internal sealed class DaggerfallPoisonRuntime
     /// <summary>The settings string a poison effect carries; the archetype is named by the effect key.</summary>
     internal const string Settings = "classic";
 
-    private readonly DaggerfallEffectLifecycle _effects;
+    private readonly DaggerfallEffects _effects;
     private readonly Func<int, int, int> _roll;
     private readonly Func<DaggerfallCareerDefinition> _playerCareer;
     private long _draws;
 
-    /// <param name="effects">The lifecycle that owns every poison's instance, contributions and save entry.</param>
+    /// <param name="effects">The Worlds-backed effect owner for every poison's instance, contributions and save entry.</param>
     /// <param name="roll">Draws an inclusive lower and upper bound, the way an archetype window is written.</param>
     /// <param name="playerCareer">The career whose derived maxima follow an attribute change; read only for the player.</param>
-    internal DaggerfallPoisonRuntime(DaggerfallEffectLifecycle effects, Func<int, int, int> roll, Func<DaggerfallCareerDefinition> playerCareer)
+    internal DaggerfallPoisonRuntime(DaggerfallEffects effects, Func<int, int, int> roll, Func<DaggerfallCareerDefinition> playerCareer)
     {
         _effects = effects ?? throw new ArgumentNullException(nameof(effects));
         _roll = roll ?? throw new ArgumentNullException(nameof(roll));
@@ -63,8 +63,7 @@ internal sealed class DaggerfallPoisonRuntime
     internal int Count => Active.Count;
 
     /// <summary>How many poison effects belong to one durable actor for a cure quote.</summary>
-    internal int CountFor(long actorId) => Active.Count(effect =>
-        effect.Context.Target.Value == checked((ulong)actorId));
+    internal int CountFor(long actorId) => Active.Count(effect => effect.TargetId == actorId);
 
     /// <summary>Whether an actor carries a poison or the damage one left behind.</summary>
     internal bool IsAfflicted(Actor actor) => Active.Any(effect => SameActor(effect.Target, actor));
@@ -76,9 +75,19 @@ internal sealed class DaggerfallPoisonRuntime
     internal DaggerfallPoisonAffliction? Affliction(Actor actor)
     {
         DaggerfallActiveEffect? effect = Active.FirstOrDefault(candidate => SameActor(candidate.Target, actor)
+            && candidate.SameOverride is null
             && DaggerfallPoisonArms.State(candidate).Affliction.Phase != DaggerfallPoisonPhase.Complete)
             ?? Active.FirstOrDefault(candidate => SameActor(candidate.Target, actor));
-        return effect is null ? null : DaggerfallPoisonArms.State(effect).Affliction;
+        if (effect is null) return null;
+        DaggerfallPoisonState state = DaggerfallPoisonArms.State(effect);
+        if (effect.SameOverride is not null || state.Affliction.Phase == DaggerfallPoisonPhase.Complete)
+            return state.Affliction;
+        if (!effect.HasBegun)
+        {
+            int onsetLeft = Math.Max(1, (int)Math.Ceiling(effect.WorldsEffect.Begins - _effects.ClockMinutes) + 1);
+            return new DaggerfallPoisonAffliction(state.Affliction.Archetype, onsetLeft, state.Affliction.MinutesRemaining);
+        }
+        return state.Affliction;
     }
 
     /// <summary>Whether an actor carries attribute damage a poison left on it.</summary>
@@ -87,27 +96,17 @@ internal sealed class DaggerfallPoisonRuntime
 
     /// <summary>
     /// Afflicts an actor with one classic variant. An actor already carrying a running poison keeps the worse
-    /// of the two rather than being poisoned twice: the donor's incumbent rule lets the longer affliction win,
-    /// which is what stops a second scratch from shortening a poison already running.
+    /// of the two via Worlds' <see cref="SecondDose.LongerOne"/>: a shorter dose does nothing, while a longer
+    /// one replaces the running poison without healing attribute damage it already dealt.
     /// </summary>
     internal bool Afflict(Actor actor, int variant, ulong? itemId = null)
     {
         ArgumentNullException.ThrowIfNull(actor);
         if (!DaggerfallPoisonArchetypes.TryResolve(variant, out DaggerfallPoisonArchetype archetype)) return false;
-        DaggerfallPoisonAffliction applying = new(
-            archetype,
-            _roll(archetype.MinimumOnsetMinutes, archetype.MaximumOnsetMinutes),
-            _roll(archetype.MinimumDurationMinutes, archetype.MaximumDurationMinutes));
-        DaggerfallActiveEffect? running = Active.FirstOrDefault(effect => SameActor(effect.Target, actor)
-            && DaggerfallPoisonArms.State(effect).Affliction.Phase != DaggerfallPoisonPhase.Complete);
-        if (running is not null)
-        {
-            DaggerfallPoisonState incumbent = DaggerfallPoisonArms.State(running);
-            if (!incumbent.Affliction.SupersededBy(applying)) return false;
-            // The older poison stops where it stands and whatever it helped with comes back off, but the
-            // damage it already did stays on the actor: taking a second poison must not heal the first.
-            DaggerfallPoisonArms.CompleteCourse(running, incumbent, _playerCareer);
-        }
+        int onset = _roll(archetype.MinimumOnsetMinutes, archetype.MaximumOnsetMinutes);
+        int duration = _roll(archetype.MinimumDurationMinutes, archetype.MaximumDurationMinutes);
+        // Worlds' after/lasts tracks the onset delay; the state carries the active ticks left once onset passes.
+        DaggerfallPoisonAffliction applying = new(archetype, 0, duration);
 
         // The ordinal continues past every poison already carrying one, so a dose applied after a reload
         // cannot repeat an ordinal a restored poison is still drawing from. Two arms of one poison never
@@ -115,25 +114,27 @@ internal sealed class DaggerfallPoisonRuntime
         _draws = Math.Max(_draws, Active.Select(effect => DaggerfallPoisonArms.State(effect).Draw).DefaultIfEmpty(0).Max()) + 1;
         DaggerfallPoisonState state = new(
             applying,
-            Admitted: false,
+            Admitted: true,
             Draw: _draws,
             new Dictionary<string, int>(StringComparer.Ordinal));
+        // Worlds' after/lasts models the exact course: first tick at max(1, onset), lasting duration minutes.
+        double after = Math.Max(0, onset - 1);
         DaggerfallEffectAdmissionOutcome started = _effects.Start(new DaggerfallEffectRequest(
             InstanceFor(archetype),
             archetype.Key,
             SourceKey,
             CasterId: null,
-            // The lifecycle keys its effects by durable actor identity, not by the runtime entity value:
-            // they agree only for the player, who happens to be entity one.
             checked((long)actor.Get<DurableEntityIdentity>().Identity.Value),
             Settings,
             Element: null,
             ItemId: itemId,
             Stacks: 1,
-            // The poison's own state owns its course: the lifecycle must not expire an effect whose arms are
-            // still holding damage, which is why the course is minutes in state rather than remaining rounds.
             RemainingRounds: null,
-            DaggerfallPoisonState.Write(state)));
+            DaggerfallPoisonState.Write(state))
+        {
+            DurationMinutes = duration,
+            AfterMinutes = after,
+        });
         return started is DaggerfallEffectAdmissionOutcome.Started or DaggerfallEffectAdmissionOutcome.Replaced;
     }
 
@@ -143,13 +144,13 @@ internal sealed class DaggerfallPoisonRuntime
         ArgumentNullException.ThrowIfNull(actor);
         bool cured = false;
         foreach (DaggerfallActiveEffect effect in Active.Where(candidate => SameActor(candidate.Target, actor)).ToArray())
-            cured |= _effects.Cure(effect.Lifecycle.Context.Instance);
+            cured |= _effects.Cure(effect.Instance);
         return cured;
     }
 
     /// <summary>The live poison effects, in the lifecycle's own stable instance order.</summary>
     private IReadOnlyList<DaggerfallActiveEffect> Active => _effects.Active
-        .Where(effect => effect.Lifecycle.Context.Source.Key == SourceKey)
+        .Where(effect => effect.Source == SourceKey)
         .ToArray();
 
     /// <summary>
@@ -166,7 +167,7 @@ internal sealed class DaggerfallPoisonRuntime
         long next = 1;
         foreach (DaggerfallActiveEffect effect in Active)
         {
-            string instance = effect.Lifecycle.Context.Instance.Value;
+            string instance = effect.Instance.Value;
             if (instance.StartsWith(prefix, StringComparison.Ordinal)
                 && long.TryParse(instance[prefix.Length..], out long ordinal))
             {
@@ -303,17 +304,7 @@ internal static class DaggerfallPoisonArms
         Func<DaggerfallCareerDefinition> playerCareer, Action<long>? symptomsActed = null)
     {
         DaggerfallPoisonState state = DaggerfallPoisonState.Read(effect.State, archetype);
-        if (!state.Admitted)
-        {
-            Write(effect, state with { Admitted = true });
-            return;
-        }
-
-        if (state.Affliction.Phase == DaggerfallPoisonPhase.Complete)
-        {
-            CompleteCourse(effect, state, playerCareer);
-            return;
-        }
+        if (state.Affliction.Phase == DaggerfallPoisonPhase.Complete) return;
 
         IReadOnlyList<DaggerfallPoisonEffect> arms = state.Affliction.AdvanceMinute();
         Dictionary<string, int> totals = new(state.Totals, StringComparer.Ordinal);
@@ -324,18 +315,63 @@ internal static class DaggerfallPoisonArms
             if (amount != 0) Apply(effect, arm, amount, totals, vitality, playerCareer);
         }
 
-        if (arms.Count > 0) symptomsActed?.Invoke(checked((long)effect.Context.Target.Value));
+        if (arms.Count > 0) symptomsActed?.Invoke(effect.TargetId);
         DaggerfallPoisonState advanced = new(state.Affliction, Admitted: true, draw, totals);
         Write(effect, advanced);
-        if (state.Affliction.Phase == DaggerfallPoisonPhase.Complete) CompleteCourse(effect, advanced, playerCareer);
+    }
+
+    /// <summary>
+    /// Handles a poison ending in Worlds <see cref="Bodies"/>: on <see cref="Ending.RanOut"/> or
+    /// <see cref="Ending.Replaced"/>, positive drug arms come off while persisting negative attribute damage
+    /// moves into a non-ticking residue effect until cured; on cure or cancellation, all stat sources come off.
+    /// </summary>
+    internal static void HandleEnded(
+        DaggerfallEffects effects,
+        DaggerfallActiveEffect effect,
+        Ending why,
+        Func<DaggerfallCareerDefinition> playerCareer)
+    {
+        if (why is Ending.RanOut or Ending.Replaced && effect.SameOverride is null)
+        {
+            DaggerfallPoisonState state = State(effect);
+            DaggerfallPoisonState completed = CompleteCourse(effect, state, playerCareer);
+            if (completed.Totals.Count > 0)
+            {
+                // Ownership of the persisting attribute stat sources transfers to the residue effect.
+                effect.CleanedUp = true;
+                effect.Cleanups.Clear();
+                _ = effects.Start(new DaggerfallEffectRequest(
+                    effect.Instance.Value,
+                    effect.Definition.Key,
+                    effect.Source,
+                    effect.CasterId,
+                    effect.TargetId,
+                    effect.Settings,
+                    effect.Element,
+                    effect.ItemId,
+                    effect.Stacks,
+                    RemainingRounds: null,
+                    DaggerfallPoisonState.Write(completed))
+                {
+                    BundleId = effect.BundleId,
+                    BundleSequence = effect.BundleSequence,
+                    BundleName = effect.BundleName,
+                    BundleKind = effect.BundleKind,
+                    SameOverride = $"poison.residue.{effect.Instance.Value}",
+                    SecondOverride = SecondDose.Beside,
+                    SuppressPeriodic = true,
+                });
+                return;
+            }
+        }
+        DaggerfallEffects.RunCleanups(effect);
     }
 
     /// <summary>
     /// A poison whose course has ended: a drug's helping arms come back off, and attribute damage stays where
-    /// the donor leaves it. Once nothing of the poison is left on the actor, the effect that owned it goes
-    /// too, which is what releases a residue a cure has emptied.
+    /// the donor leaves it.
     /// </summary>
-    internal static void CompleteCourse(DaggerfallActiveEffect effect, DaggerfallPoisonState state, Func<DaggerfallCareerDefinition> playerCareer)
+    internal static DaggerfallPoisonState CompleteCourse(DaggerfallActiveEffect effect, DaggerfallPoisonState state, Func<DaggerfallCareerDefinition> playerCareer)
     {
         state.Affliction.Cure();
         Dictionary<string, int> remaining = new(state.Totals, StringComparer.Ordinal);
@@ -350,12 +386,9 @@ internal static class DaggerfallPoisonArms
             }
         }
 
-        Write(effect, state with { Totals = remaining });
-        if (remaining.Count == 0)
-        {
-            // The lifecycle ends the effect after this round, which runs its cleanup exactly once.
-            effect.ExpireAfterCurrentRound = true;
-        }
+        DaggerfallPoisonState completed = state with { Totals = remaining };
+        Write(effect, completed);
+        return completed;
     }
 
     /// <summary>
@@ -380,7 +413,7 @@ internal static class DaggerfallPoisonArms
                 || sources[0].Contributions[0].Stat != StatId.Parse(attribute.Value)
                 || checked((int)add.Amount) != total)
             {
-                throw new ArgumentException($"Restored poison '{effect.Context.Instance.Value}' has attribute contributions that do not match its durable poison state.");
+                throw new ArgumentException($"Restored poison '{effect.Instance.Value}' has attribute contributions that do not match its durable poison state.");
             }
         }
     }
@@ -439,7 +472,7 @@ internal static class DaggerfallPoisonArms
     /// </summary>
     private static void RefreshPlayerDerivedMaxima(DaggerfallActiveEffect effect, StatsComponent stats, Func<DaggerfallCareerDefinition> playerCareer)
     {
-        if (effect.Context.Target.Value != checked((ulong)DaggerfallActorIdentity.PlayerEntityId)) return;
+        if (effect.TargetId != DaggerfallActorIdentity.PlayerEntityId) return;
         DaggerfallStatModifiers.RefreshPlayerDerivedMaxima(stats, playerCareer());
     }
 
@@ -465,10 +498,10 @@ internal static class DaggerfallPoisonArms
                 vitality.RestoreSpellTrack(effect.Target,TrackId.Parse("health"),amount);
                 return;
             case DaggerfallPoisonTarget.Fatigue:
-                vitality.AdjustConditionTrack(effect.Source,effect.Target, TrackId.Parse(DaggerfallMechanicsIds.Fatigue.Value), arm.IsPositive ? amount : -amount);
+                vitality.AdjustConditionTrack(effect.SourceActor,effect.Target, TrackId.Parse(DaggerfallMechanicsIds.Fatigue.Value), arm.IsPositive ? amount : -amount);
                 return;
             case DaggerfallPoisonTarget.Magicka:
-                vitality.AdjustConditionTrack(effect.Source,effect.Target, TrackId.Parse(DaggerfallMechanicsIds.Magicka.Value), arm.IsPositive ? amount : -amount);
+                vitality.AdjustConditionTrack(effect.SourceActor,effect.Target, TrackId.Parse(DaggerfallMechanicsIds.Magicka.Value), arm.IsPositive ? amount : -amount);
                 return;
             case DaggerfallPoisonTarget.Attribute:
                 Accumulate(effect, AttributeId(arm.Attribute!), amount, totals, playerCareer);
@@ -482,7 +515,7 @@ internal static class DaggerfallPoisonArms
     {
         string key = DaggerfallPoisonRandomKey.For(
             checked((long)effect.Target.Entity.Value),
-            effect.Context.Instance.Value,
+            effect.Instance.Value,
             ordinal,
             arm.Target == DaggerfallPoisonTarget.Attribute
                 ? $"{arm.Attribute}:{(arm.IsPositive ? "help" : "harm")}"
@@ -501,7 +534,7 @@ internal static class DaggerfallPoisonArms
     /// </summary>
     private static EffectSourceIdentity IdentityFor(DaggerfallActiveEffect effect) => new(
         effect.Target.Entity,
-        effect.Context.Instance,
+        effect.Instance,
         1,
         SourceDefinitionId.Parse(AttributeSource));
 

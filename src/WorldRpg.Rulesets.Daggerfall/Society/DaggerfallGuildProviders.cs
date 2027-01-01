@@ -80,7 +80,7 @@ internal sealed class DaggerfallGuildProviders(
     DaggerfallKnightlyOrderClaimRuntime knightlyClaims,
     DaggerfallGuildAdmission admission,
     ActorsState actors,
-    DaggerfallEffectLifecycle effects,
+    DaggerfallEffects effects,
     DaggerfallCharacterState character,
     DaggerfallDefinitions definitions,
     IRandomService random,
@@ -383,7 +383,7 @@ internal sealed class DaggerfallGuildProviders(
             messages.Add(message);
         }
         bool restore = services.Evaluate(guild!.FactionId, DaggerfallConcreteGuildService.FreeHealing, day).CanUse
-            && effects.Active.Any(effect => effect.Context.Target.Value == (ulong)actors.Player.DurableId
+            && effects.Active.Any(effect => effect.TargetId == actors.Player.DurableId
                 && effect.Definition.Spell is { Type: 7 or 11 });
         if (restore) messages.Add("Would you like the temple to restore your damaged attributes?");
         return new(true, DaggerfallGuildProviderDenial.None, string.Join("\n", messages), Options: restore

@@ -23,7 +23,7 @@ public sealed class DaggerfallMysticismEffectsTests
         var applied = Cast(s, Setting(19, -1, 100));
         Assert.Equal(DaggerfallCastOutcome.Applied, Assert.Single(applied.Results).Outcome);
         Assert.True(s.State.Effects.MagicDefenseFor(1).BlocksCasting);
-        s.State.Effects.Cancel(Assert.Single(s.State.Effects.Active).Context.Instance);
+        s.State.Effects.Cancel(Assert.Single(s.State.Effects.Active).Instance);
         Assert.False(s.State.Effects.MagicDefenseFor(1).BlocksCasting);
     }
     [Fact]
@@ -39,7 +39,7 @@ public sealed class DaggerfallMysticismEffectsTests
         void Silence(string id) => s.State.Effects.Start(new(id, "silence", "spell.foreign", HoldActor(1), 1, "silence", "Magic", null, 1, 10,
             JsonSerializer.SerializeToElement(new DaggerfallCastEffectState(Setting(19, -1, 100), 1, 0, 100), DaggerfallMagicJson.Default.DaggerfallCastEffectState)));
         Silence("silence-one"); Silence("silence-two");
-        Assert.Equal(19u, Assert.Single(s.State.Effects.Active).Lifecycle.RemainingRounds);
+        Assert.Equal(19u, Assert.Single(s.State.Effects.Active).RemainingRounds);
         double before = track.Current;
         Assert.Equal(DaggerfallCastOutcome.Silenced, casting.Release(1, true).Outcome);
         Assert.Equal(DaggerfallCastOutcome.Silenced, casting.Ready(1, spell.Key).Outcome);
@@ -48,7 +48,7 @@ public sealed class DaggerfallMysticismEffectsTests
         Assert.True(restored.State.Effects.MagicDefenseFor(1).BlocksCasting);
         restored.State.Effects.AdvanceElapsedRounds(19);
         Assert.False(restored.State.Effects.MagicDefenseFor(1).BlocksCasting);
-        Assert.True(s.State.Effects.Cure(Assert.Single(s.State.Effects.Active).Context.Instance));
+        Assert.True(s.State.Effects.Cure(Assert.Single(s.State.Effects.Active).Instance));
         Assert.False(s.State.Effects.MagicDefenseFor(1).BlocksCasting);
         Assert.Equal(DaggerfallCastOutcome.Ready, casting.Ready(1, spell.Key).Outcome);
     }
@@ -137,7 +137,7 @@ public sealed class DaggerfallMysticismEffectsTests
         using Fixture f = new(); var s = f.Session;
         Cast(s, Setting(44, -1, 15)); Assert.Equal(15, s.State.Effects.PerceptionFor(1).ComprehendLanguagesBonus);
         Cast(s, Setting(44, -1, 90)); Assert.Equal(15, s.State.Effects.PerceptionFor(1).ComprehendLanguagesBonus);
-        var active = Assert.Single(s.State.Effects.Active); Assert.Equal(19u, active.Lifecycle.RemainingRounds);
+        var active = Assert.Single(s.State.Effects.Active); Assert.Equal(19u, active.RemainingRounds);
         using var restored = f.Restore(s.CaptureSave()); Assert.Equal(15, restored.State.Effects.PerceptionFor(1).ComprehendLanguagesBonus);
         restored.State.Effects.AdvanceElapsedRounds(19); Assert.Equal(0, restored.State.Effects.PerceptionFor(1).ComprehendLanguagesBonus);
     }
@@ -185,7 +185,7 @@ public sealed class DaggerfallMysticismEffectsTests
         s.DispelChoice.Choose("stale", view.Options[0].Id); Assert.NotNull(s.DispelChoice.View);
         s.DispelChoice.Choose(view.Revision, view.Options[0].Id); Assert.Equal(2, s.State.Effects.Active.Count); Assert.Null(s.DispelChoice.View);
         Cast(s, Setting(6, 0, 100)); s.DispelChoice.Choose(s.DispelChoice.View!.Revision, view.Options[0].Id);
-        Assert.Equal("other-target", Assert.Single(s.State.Effects.Active).Context.Instance.Value);
+        Assert.Equal("other-target", Assert.Single(s.State.Effects.Active).Instance.Value);
     }
     [Fact]
     public void Authored_banishment_is_absent_in_current_save_and_never_respawns_on_site_return()

@@ -23,7 +23,7 @@ public sealed class DaggerfallAttributeTransferEffectsTests
         Cast(s, subtype, 8); Assert.Equal(42, Stat(s, HoldActor(1), subtype).Value); Assert.Equal(46, Stat(s, 1, subtype).Value);
         Cast(s, subtype, 5, DaggerfallCastOutcome.Refreshed); Assert.Equal(37, Stat(s, HoldActor(1), subtype).Value); Assert.Equal(50, Stat(s, 1, subtype).Value);
         Assert.Equal(50, Stat(s, 1, subtype).BaseValue); Assert.Empty(Stat(s, 1, subtype).Sources);
-        var transferred = Assert.Single(s.State.Effects.Active); Assert.Null(transferred.Context.Caster); Assert.Null(transferred.Lifecycle.RemainingRounds);
+        var transferred = Assert.Single(s.State.Effects.Active); Assert.Null(transferred.CasterId); Assert.Null(transferred.RemainingRounds);
         Assert.Equal(1, DaggerfallAttributeDrainEffects.Read(transferred.State, subtype, 11).Cast.Origin!.CasterId);
         // New damage after the accepted heal must remain when loading; Resume cannot heal a second time.
         Start(s, "later-drain", 7, subtype, 6, target: 1, caster: HoldActor(1));
@@ -57,7 +57,7 @@ public sealed class DaggerfallAttributeTransferEffectsTests
         using Fixture f = new(); var s = f.Session;
         Stat(s, HoldActor(1), 0).BaseValue = 50;
         Start(s, "drain-first", 7, 0, 5); Start(s, "transfer-second", 11, 0, 7);
-        var first = Assert.Single(s.State.Effects.Active); Assert.Equal("drain-first", first.Context.Instance.Value); Assert.Equal(7, first.Definition.Spell!.Type);
+        var first = Assert.Single(s.State.Effects.Active); Assert.Equal("drain-first", first.Instance.Value); Assert.Equal(7, first.Definition.Spell!.Type);
         Assert.Equal(38, Stat(s, HoldActor(1), 0).Value); Heal(s, HoldActor(1), 0, 100);
         Start(s, "transfer-first", 11, 0, 7); Start(s, "drain-second", 7, 0, 5);
         Assert.Equal(2, s.State.Effects.Active.Count); Assert.Equal(38, Stat(s, HoldActor(1), 0).Value);
@@ -99,7 +99,7 @@ public sealed class DaggerfallAttributeTransferEffectsTests
         var equipped = s.State.Inventory.Read().UniqueItems.Single(value => s.State.Inventory.GetDurableItemId(value.Entity).Value == item);
         s.State.Equipment.Unequip(new(equipped.Entity.Value, new(equipped.Definition.Value)));
         s.State.ItemInstances.ReplaceUnique(item, s.State.ItemInstances.RequireUnique(item) with { CurrentCondition = 0 }); s.RetireActor(caster);
-        var effect = Assert.Single(s.State.Effects.Active); Assert.Null(effect.Context.Caster); Assert.Null(effect.Context.Item);
+        var effect = Assert.Single(s.State.Effects.Active); Assert.Null(effect.CasterId); Assert.Null(effect.ItemId);
         using var restored = f.Restore(s.CaptureSave()); Assert.Equal(caster, DaggerfallAttributeDrainEffects.Read(Assert.Single(restored.State.Effects.Active).State, 0, 11).Cast.Origin!.CasterId);
         restored.State.Effects.CancelActorReferences(HoldActor(1)); Assert.Empty(restored.State.Effects.Active);
     }
@@ -118,7 +118,7 @@ public sealed class DaggerfallAttributeTransferEffectsTests
             id => id == 1 ? s.State.Actors.Player.Actor : s.State.Actors.TryGet(id, out var actor) ? actor.Actor : null, s.SpellTargets.MagicProfile, _ => true, _ => { }, _ => { },
             RandomMaximum.Create(), 1, nextSequence: Interlocked.Increment(ref _sequence), playerKnowsSpell: _ => true, casterLevel: _ => 1);
         Assert.Equal(DaggerfallCastOutcome.Ready, casting.Ready(1, spell.Key).Outcome); var bundle = casting.Release(1, true).Bundle!; casting.Deliver(bundle, [HoldActor(1)]);
-        Assert.Equal(expected, Assert.Single(bundle.Results).Outcome); Assert.True(Assert.Single(s.State.Effects.Active.Where(effect => (ulong)effect.Context.Target.Value == (ulong)HoldActor(1))).BundleSequence > 0);
+        Assert.Equal(expected, Assert.Single(bundle.Results).Outcome); Assert.True(Assert.Single(s.State.Effects.Active.Where(effect => (ulong)effect.TargetId == (ulong)HoldActor(1))).BundleSequence > 0);
     }
     private sealed class Fixture : IDisposable
     {

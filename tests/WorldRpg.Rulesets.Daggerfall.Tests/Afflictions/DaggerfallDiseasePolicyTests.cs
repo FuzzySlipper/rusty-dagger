@@ -31,7 +31,7 @@ public sealed class DaggerfallDiseasePolicyTests
         using ActorsState actors = Actors(level: 2);
         long day = 100;
         IRandomService random = Random(100, 0, 18, 10);
-        DaggerfallEffectLifecycle effects = new(actors, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(random, () => day, () => Career())));
+        DaggerfallEffects effects = new(actors, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(random, () => day, () => Career())));
 
         Assert.Equal(DaggerfallDiseaseAdmission.Started, DaggerfallDiseasePolicy.InflictDisease(
             effects, actors, random, () => day, Exposure("blood", DaggerfallClassicDisease.BloodRot)));
@@ -62,7 +62,7 @@ public sealed class DaggerfallDiseasePolicyTests
         CombatContributions ward = new();
         ward.Rules.Add(new ApplyingContribution(interaction => interaction.Damage -= 4));
         actors.Player.Actor.Add(ward);
-        DaggerfallEffectLifecycle effects = new(actors, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(random, () => day, () => Career(), combat)));
+        DaggerfallEffects effects = new(actors, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(random, () => day, () => Career(), combat)));
 
         Assert.Equal(DaggerfallDiseaseAdmission.Started, DaggerfallDiseasePolicy.InflictDisease(
             effects, actors, random, () => day, Exposure("combat-disease", DaggerfallClassicDisease.BloodRot)));
@@ -82,7 +82,7 @@ public sealed class DaggerfallDiseasePolicyTests
         long day = 100;
         IRandomService random = Random(100, 0, 18, 10);
         List<DaggerfallEffectDamage> applied = [];
-        DaggerfallEffectLifecycle effects = new(actors, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(
+        DaggerfallEffects effects = new(actors, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(
             random, () => day, () => Career(), new CombatResolution(), applied.Add)));
 
         Assert.Equal(DaggerfallDiseaseAdmission.Started, DaggerfallDiseasePolicy.InflictDisease(
@@ -105,7 +105,7 @@ public sealed class DaggerfallDiseasePolicyTests
         using ActorsState actors = Actors(level: 2);
         long day = 30;
         IRandomService random = Random(100, 0, 3, 100, 0, 3, 5, 5);
-        DaggerfallEffectLifecycle effects = new(actors, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(random, () => day, () => Career())));
+        DaggerfallEffects effects = new(actors, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(random, () => day, () => Career())));
 
         Assert.Equal(DaggerfallDiseaseAdmission.Started, DaggerfallDiseasePolicy.InflictDisease(
             effects, actors, random, () => day, Exposure("caliron-one", DaggerfallClassicDisease.CalironsCurse)));
@@ -136,7 +136,7 @@ public sealed class DaggerfallDiseasePolicyTests
         using ActorsState actors = Actors(level: 2);
         long day = 10;
         IRandomService random = Random(100, 0, 3, 5, 5, 5);
-        DaggerfallEffectLifecycle effects = new(actors, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(random, () => day, () => Career())));
+        DaggerfallEffects effects = new(actors, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(random, () => day, () => Career())));
         _ = DaggerfallDiseasePolicy.InflictDisease(effects, actors, random, () => day, Exposure("finite", DaggerfallClassicDisease.CalironsCurse));
 
         for (int symptom = 0; symptom < 3; symptom++)
@@ -156,7 +156,7 @@ public sealed class DaggerfallDiseasePolicyTests
         using ActorsState actors = Actors(level: 2);
         long day = 9;
         IRandomService random = Random(100, 0, 5, 5);
-        DaggerfallEffectLifecycle effects = new(actors, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(random, () => day, () => Career())));
+        DaggerfallEffects effects = new(actors, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(random, () => day, () => Career())));
         _ = DaggerfallDiseasePolicy.InflictDisease(effects, actors, random, () => day, Exposure("cholera", DaggerfallClassicDisease.Cholera));
 
         day += 2;
@@ -191,7 +191,7 @@ public sealed class DaggerfallDiseasePolicyTests
         IRandomService random = Random(100, 0);
         using (ActorsState levelOne = Actors(level: 1))
         {
-            DaggerfallEffectLifecycle effects = new(levelOne, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(random, () => day, () => Career())));
+            DaggerfallEffects effects = new(levelOne, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(random, () => day, () => Career())));
             Assert.Equal(DaggerfallDiseaseAdmission.LevelOneImmune, DaggerfallDiseasePolicy.InflictDisease(
                 effects, levelOne, random, () => day, Exposure("level-one", DaggerfallClassicDisease.BrainFever)));
             Assert.Empty(effects.Active);
@@ -200,7 +200,7 @@ public sealed class DaggerfallDiseasePolicyTests
         using (ActorsState immune = Actors(level: 2))
         {
             immune.Player.Stats.GetStat(StatId.Parse(DaggerfallMechanicsIds.ImmunityDisease.Value)).BaseValue = 1;
-            DaggerfallEffectLifecycle effects = new(immune, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(random, () => day, () => Career())));
+            DaggerfallEffects effects = new(immune, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(random, () => day, () => Career())));
             Assert.Equal(DaggerfallDiseaseAdmission.Immune, DaggerfallDiseasePolicy.InflictDisease(
                 effects, immune, random, () => day, Exposure("immune", DaggerfallClassicDisease.BrainFever)));
             Assert.Empty(effects.Active);
@@ -208,7 +208,7 @@ public sealed class DaggerfallDiseasePolicyTests
 
         using (ActorsState resisted = Actors(level: 2))
         {
-            DaggerfallEffectLifecycle effects = new(resisted, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(Random(1), () => day, () => Career())));
+            DaggerfallEffects effects = new(resisted, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(Random(1), () => day, () => Career())));
             Assert.Equal(DaggerfallDiseaseAdmission.Resisted, DaggerfallDiseasePolicy.InflictDisease(
                 effects, resisted, Random(1), () => day, Exposure("resisted", DaggerfallClassicDisease.BrainFever)));
             Assert.Empty(effects.Active);
@@ -216,7 +216,7 @@ public sealed class DaggerfallDiseasePolicyTests
 
         using (ActorsState nonPlayer = Actors(level: 2, secondTarget: true))
         {
-            DaggerfallEffectLifecycle effects = new(nonPlayer, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(random, () => day, () => Career())));
+            DaggerfallEffects effects = new(nonPlayer, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(random, () => day, () => Career())));
             Assert.Equal(DaggerfallDiseaseAdmission.TargetIsNotPlayer, DaggerfallDiseasePolicy.InflictDisease(
                 effects, nonPlayer, random, () => day, Exposure("other", DaggerfallClassicDisease.BrainFever) with { TargetId = 2 }));
             Assert.Empty(effects.Active);
@@ -278,7 +278,7 @@ public sealed class DaggerfallDiseasePolicyTests
                 immunity: Flag(DaggerfallDiseaseCareerTolerance.Immune),
                 low: Flag(DaggerfallDiseaseCareerTolerance.LowTolerance),
                 critical: Flag(DaggerfallDiseaseCareerTolerance.CriticalWeakness));
-            DaggerfallEffectLifecycle effects = new(actors, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(random, () => day, () => career)));
+            DaggerfallEffects effects = new(actors, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(random, () => day, () => career)));
             DaggerfallDiseaseAdmission disease = DaggerfallDiseasePolicy.InflictDisease(effects, actors, random, () => day,
                 Exposure("one-rule", DaggerfallClassicDisease.BrainFever) with { RaceTolerance = race ? tolerance : DaggerfallDiseaseCareerTolerance.Normal },
                 career);
@@ -317,11 +317,12 @@ public sealed class DaggerfallDiseasePolicyTests
     {
         DaggerfallActiveEffectSave[] active;
         DaggerfallStatsSave stats;
+        double clock;
         long day = 55;
         using (ActorsState original = Actors(level: 2))
         {
             IRandomService random = Random(100, 0, 5);
-            DaggerfallEffectLifecycle effects = new(original, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(random, () => day, () => Career())));
+            DaggerfallEffects effects = new(original, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(random, () => day, () => Career())));
             _ = DaggerfallDiseasePolicy.InflictDisease(effects, original, random, () => day, Exposure("brain", DaggerfallClassicDisease.BrainFever));
             day++;
             effects.AdvanceOrdinaryRound();
@@ -329,13 +330,14 @@ public sealed class DaggerfallDiseasePolicyTests
             Assert.Equal(50, BaseAttribute(original, DaggerfallMechanicsIds.Willpower));
             stats = DaggerfallStatsSaveBoundary.Capture(original.Player.Stats, original.Player.Actor.Entity);
             active = effects.Capture();
+            clock = effects.ClockMinutes;
         }
 
         using ActorsState restored = Actors(level: 2);
         DaggerfallRestoredStats rebuilt = DaggerfallStatsSaveBoundary.Restore(stats, restored.Player.Actor.Entity);
         restored.Player.Actor.Replace(rebuilt.Component);
         IRandomService resumedRandom = Random(5);
-        DaggerfallEffectLifecycle resumed = new(restored, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(resumedRandom, () => day, () => Career())));
+        DaggerfallEffects resumed = new(restored, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(resumedRandom, () => day, () => Career())), clock);
         resumed.Restore(active);
 
         Assert.Equal(45, Attribute(restored, DaggerfallMechanicsIds.Willpower));
@@ -370,7 +372,7 @@ public sealed class DaggerfallDiseasePolicyTests
         IRandomService random = symptomDays == 0
             ? Random(100, 0, dailyDamage)
             : Random(100, 0, symptomDays, dailyDamage);
-        DaggerfallEffectLifecycle effects = new(actors, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(random, () => day, () => Career())));
+        DaggerfallEffects effects = new(actors, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(random, () => day, () => Career())));
 
         Assert.Equal(DaggerfallDiseaseAdmission.Started,
             DaggerfallDiseasePolicy.InflictDisease(effects, actors, random, () => day, Exposure($"cure-{diseaseName}", disease)));
@@ -404,7 +406,7 @@ public sealed class DaggerfallDiseasePolicyTests
         long day = 35;
         DaggerfallClassicDisease disease = Enum.Parse<DaggerfallClassicDisease>(diseaseName);
         IRandomService random = disease == DaggerfallClassicDisease.WizardFever ? Random(100, 0, 3) : Random(100, 0);
-        DaggerfallEffectLifecycle effects = new(actors, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(random, () => day, () => Career())));
+        DaggerfallEffects effects = new(actors, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(random, () => day, () => Career())));
 
         Assert.Equal(DaggerfallDiseaseAdmission.Started,
             DaggerfallDiseasePolicy.InflictDisease(effects, actors, random, () => day,
@@ -430,25 +432,27 @@ public sealed class DaggerfallDiseasePolicyTests
         DaggerfallClassicDisease disease = Enum.Parse<DaggerfallClassicDisease>(diseaseName);
         DaggerfallActiveEffectSave[] active;
         DaggerfallStatsSave stats;
+        double clock;
         long day = 40;
         using (ActorsState original = Actors(level: 2))
         {
             IRandomService random = symptomDays == 0
                 ? Random(100, 0, dailyDamage)
                 : Random(100, 0, symptomDays, dailyDamage);
-            DaggerfallEffectLifecycle effects = new(original, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(random, () => day, () => Career())));
+            DaggerfallEffects effects = new(original, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(random, () => day, () => Career())));
             _ = DaggerfallDiseasePolicy.InflictDisease(effects, original, random, () => day, Exposure($"restore-{diseaseName}", disease));
             day++;
             effects.AdvanceOrdinaryRound();
             stats = DaggerfallStatsSaveBoundary.Capture(original.Player.Stats, original.Player.Actor.Entity);
             active = effects.Capture();
+            clock = effects.ClockMinutes;
         }
 
         using ActorsState restored = Actors(level: 2);
         DaggerfallRestoredStats rebuilt = DaggerfallStatsSaveBoundary.Restore(stats, restored.Player.Actor.Entity);
         restored.Player.Actor.Replace(rebuilt.Component);
         IRandomService resumedRandom = Random(dailyDamage);
-        DaggerfallEffectLifecycle resumed = new(restored, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(resumedRandom, () => day, () => Career())));
+        DaggerfallEffects resumed = new(restored, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(resumedRandom, () => day, () => Career())), clock);
         resumed.Restore(active);
 
         DaggerfallActiveEffect restoredEffect = Assert.Single(resumed.Active);
@@ -467,7 +471,7 @@ public sealed class DaggerfallDiseasePolicyTests
         using ActorsState actors = Actors(level: 2);
         long day = 70;
         IRandomService random = Random(100, 0, 100, 0, 5, 5, 5, 5, 5, 5);
-        DaggerfallEffectLifecycle effects = new(actors, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(random, () => day, () => Career())));
+        DaggerfallEffects effects = new(actors, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(random, () => day, () => Career())));
         _ = DaggerfallDiseasePolicy.InflictDisease(effects, actors, random, () => day, Exposure("dementia-catchup", DaggerfallClassicDisease.Dementia));
         _ = DaggerfallDiseasePolicy.InflictDisease(effects, actors, random, () => day, Exposure("leprosy-overlap", DaggerfallClassicDisease.Leprosy));
 
@@ -491,7 +495,7 @@ public sealed class DaggerfallDiseasePolicyTests
         using ActorsState actors = Actors(level: 2);
         long day = 80;
         IRandomService random = Random(100, 0, 3, 2, 2, 2);
-        DaggerfallEffectLifecycle effects = new(actors, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(random, () => day, () => Career())));
+        DaggerfallEffects effects = new(actors, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(random, () => day, () => Career())));
         _ = DaggerfallDiseasePolicy.InflictDisease(effects, actors, random, () => day, Exposure("wizard-catchup", DaggerfallClassicDisease.WizardFever));
 
         day += 3;
@@ -508,12 +512,12 @@ public sealed class DaggerfallDiseasePolicyTests
         using ActorsState actors = Actors(level: 2);
         long day = 1;
         IRandomService random = Random(100, 0);
-        DaggerfallEffectLifecycle source = new(actors, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(random, () => day, () => Career())));
+        DaggerfallEffects source = new(actors, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(random, () => day, () => Career())));
         _ = DaggerfallDiseasePolicy.InflictDisease(source, actors, random, () => day, Exposure("malformed", DaggerfallClassicDisease.BrainFever));
         DaggerfallActiveEffectSave saved = Assert.Single(source.Capture()) with { State = Json("{}") };
 
         using ActorsState restoredActors = Actors(level: 2);
-        DaggerfallEffectLifecycle restored = new(restoredActors, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(Random(), () => day, () => Career())));
+        DaggerfallEffects restored = new(restoredActors, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(Random(), () => day, () => Career())));
         Assert.Throws<ArgumentException>(() => restored.Restore([saved]));
         Assert.Empty(restored.Active);
     }
@@ -551,7 +555,7 @@ public sealed class DaggerfallDiseasePolicyTests
         using ActorsState actors = Actors(level: 2);
         long day = 4;
         IRandomService random = symptoms == 0 ? Random(100, 0, damage) : Random(100, 0, symptoms, damage);
-        DaggerfallEffectLifecycle effects = new(actors, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(random, () => day, () => Career())));
+        DaggerfallEffects effects = new(actors, new DaggerfallEffectCatalog(DaggerfallDiseasePolicy.Definitions(random, () => day, () => Career())));
         _ = DaggerfallDiseasePolicy.InflictDisease(effects, actors, random, () => day, Exposure($"matrix-{disease}-{damage}", disease));
         day++;
         effects.AdvanceOrdinaryRound();

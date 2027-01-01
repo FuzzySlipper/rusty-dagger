@@ -18,7 +18,7 @@ internal sealed class MagicCastFixture : IDisposable
     internal GuildMakerFixture Items { get; } = new();
     internal ActorsState Actors { get; } = new();
     internal DaggerfallActorDefinition MonsterDefinition { get; }
-    internal DaggerfallEffectLifecycle Effects { get; }
+    internal DaggerfallEffects Effects { get; }
     internal DaggerfallSpellTargets Targets { get; }
     internal DaggerfallCasting Casting { get; }
     internal string SpellKey { get; }

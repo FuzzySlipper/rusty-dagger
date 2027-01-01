@@ -224,7 +224,7 @@ public sealed class DaggerfallActorRosterTests
                 UniqueItems, Actors.Player.Progression, DaggerfallTuning.Defaults.LootInteraction, character, Identities);
             DaggerfallTuning tuning = DaggerfallTuning.Defaults;
             Roster = new DaggerfallActorRoster(Actors, new DaggerfallActorInventories(Actors, items, slots), character, containers,
-                new DaggerfallEffectLifecycle(Actors, new DaggerfallEffectCatalog([])), Store, Instances, new DaggerfallNpcRegistry(), Definitions,
+                new DaggerfallEffects(Actors, new DaggerfallEffectCatalog([])), Store, Instances, new DaggerfallNpcRegistry(), Definitions,
                 RandomMinimum.Create(), new DaggerfallMechanicsState(), Identities, UniqueItems,
                 new Dictionary<long, DaggerfallActorDefinition>(), [],
                 new DaggerfallActorGrounding(fake.Service, _spatial, tuning.EnemyBehavior.SpawnGroundProbeLift, tuning.EnemyBehavior.SpawnGroundProbeDistance),

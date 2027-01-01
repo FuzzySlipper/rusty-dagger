@@ -45,7 +45,7 @@ internal interface IDaggerfallTransformationConsumer
 /// <summary>Staged Daggerfall policy over the canonical effect, calendar and cinematic owners.</summary>
 internal sealed class DaggerfallTransformationInfections : IDisposable
 {
-    private readonly DaggerfallEffectLifecycle _effects;
+    private readonly DaggerfallEffects _effects;
     private readonly Func<long> _day;
     private readonly DaggerfallCinematicPresentation? _presentation;
     private readonly bool _videosEnabled;
@@ -55,7 +55,7 @@ internal sealed class DaggerfallTransformationInfections : IDisposable
     private string? _consuming;
     private IDaggerfallTransformationConsumer? _consumer;
 
-    internal DaggerfallTransformationInfections(DaggerfallEffectLifecycle effects, Func<long> day,
+    internal DaggerfallTransformationInfections(DaggerfallEffects effects, Func<long> day,
         DaggerfallCinematicPresentation? presentation, bool videosEnabled, Action<string> report,
         DaggerfallInfectionsSave? saved = null)
     {
@@ -104,7 +104,7 @@ internal sealed class DaggerfallTransformationInfections : IDisposable
         if (openingActive) return;
         if (_playingInstance is { } playing)
         {
-            var effect = _effects.Active.FirstOrDefault(value => value.Context.Instance.Value == playing);
+            var effect = _effects.Active.FirstOrDefault(value => value.Instance.Value == playing);
             if (effect is null) { StopOwnedMedia(); return; }
             var result = _presentation?.TakeResult();
             if (result is null) return;
@@ -121,12 +121,12 @@ internal sealed class DaggerfallTransformationInfections : IDisposable
                 var outcome = _consumer.Consume(Transition(effect, state));
                 outcome.Validate();
                 if (!outcome.Applied) { Set(effect, state with { Unavailable = outcome.Unavailable }); continue; }
-                _consuming = effect.Context.Instance.Value;
-                try { _effects.Cancel(effect.Context.Instance); }
+                _consuming = effect.Instance.Value;
+                try { _effects.Cancel(effect.Instance); }
                 finally { _consuming = null; }
                 // The permanent racial owner now excludes every other infection.
                 foreach (var other in _effects.Active.Where(value => DaggerfallTransformationInfectionPolicy.IsInfection(value.Definition.Key)).ToArray())
-                    _effects.Cancel(other.Context.Instance);
+                    _effects.Cancel(other.Instance);
                 return;
             }
             string? media = DaggerfallTransformationInfectionPolicy.PendingMedia(state);
@@ -141,7 +141,7 @@ internal sealed class DaggerfallTransformationInfections : IDisposable
             {
                 if (_presentation is null) throw new InvalidOperationException("Admitted cinematic content is unavailable.");
                 _presentation.Play(media);
-                _playingInstance = effect.Context.Instance.Value;
+                _playingInstance = effect.Instance.Value;
             }
             catch (Exception error) when (error is ArgumentException or InvalidOperationException or KeyNotFoundException or IOException)
             { Set(effect, state with { Unavailable = error.Message }); }
@@ -151,7 +151,7 @@ internal sealed class DaggerfallTransformationInfections : IDisposable
 
     internal bool Retry(string instance)
     {
-        var effect = _effects.Active.FirstOrDefault(value => value.Context.Instance.Value == instance
+        var effect = _effects.Active.FirstOrDefault(value => value.Instance.Value == instance
             && DaggerfallTransformationInfectionPolicy.IsInfection(value.Definition.Key));
         if (effect is null) return false;
         var state = DaggerfallTransformationInfectionPolicy.Read(effect);
@@ -161,7 +161,7 @@ internal sealed class DaggerfallTransformationInfections : IDisposable
     }
     internal DaggerfallInfectionsSave Capture() => new([.. _last.Values.OrderBy(value => value.Kind)]);
     private static DaggerfallInfectionTransition Transition(DaggerfallActiveEffect effect, DaggerfallInfectionState state) =>
-        new(effect.Context.Instance.Value, state.Kind, state.StartingDay, state.InfectionRegion);
+        new(effect.Instance.Value, state.Kind, state.StartingDay, state.InfectionRegion);
     private void Set(DaggerfallActiveEffect effect, DaggerfallInfectionState state)
     {
         var before = DaggerfallTransformationInfectionPolicy.Read(effect);

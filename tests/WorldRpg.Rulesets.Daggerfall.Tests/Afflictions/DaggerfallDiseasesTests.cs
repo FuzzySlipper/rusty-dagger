@@ -35,7 +35,7 @@ public sealed class DaggerfallDiseasesTests
         }
 
         internal ActorsState Actors { get; } = new();
-        internal DaggerfallEffectLifecycle Effects { get; }
+        internal DaggerfallEffects Effects { get; }
         internal PresentationState Presentation { get; } = new("Ready", 5d);
         internal DaggerfallDiseases Diseases { get; }
 

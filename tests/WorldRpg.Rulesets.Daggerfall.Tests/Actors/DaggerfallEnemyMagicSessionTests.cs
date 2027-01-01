@@ -330,7 +330,7 @@ public sealed class DaggerfallEnemyMagicSessionTests
         Assert.Equal("spell.006", evidence.SpellKey);
         Assert.Equal(DaggerfallSpellTarget.CasterOnly, evidence.Target);
         Assert.Equal(DaggerfallCastOutcome.DeliveryCompleted, evidence.Outcome);
-        Assert.Contains(session.State.Effects.Active, effect => effect.Context.Target.Value == checked((ulong)shaman));
+        Assert.Contains(session.State.Effects.Active, effect => effect.TargetId == shaman);
         Assert.Null(session.State.Actors.Get(shaman).Attack.Pending);
         int activeEffects = session.State.Effects.Active.Count;
 

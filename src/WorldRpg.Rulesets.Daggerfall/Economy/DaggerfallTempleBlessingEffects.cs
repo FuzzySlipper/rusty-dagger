@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Rusty.Engine.Mechanics;
-using WorldRpg.Kit.Effects;
+using RustyWorlds.Living;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Policies;
 using WorldRpg.Rulesets.Daggerfall.World;
@@ -53,9 +53,8 @@ internal sealed record DaggerfallTempleBlessingState(
 }
 
 /// <summary>
-/// The one shared active-effect implementation for all seven paid temple blessings. Stat and
-/// legal contributions are installed through their current readers, so save/restore and expiry
-/// remove only this blessing's source while unrelated effects remain active.
+/// The one shared active-effect implementation for all seven paid temple blessings, timed directly
+/// by Rusty Worlds' <see cref="Bodies"/> clock with <see cref="SecondDose.Replaces"/>.
 /// </summary>
 internal static class DaggerfallTempleBlessingEffects
 {
@@ -63,11 +62,10 @@ internal static class DaggerfallTempleBlessingEffects
     private const string SourceDefinition = "daggerfall.temple-blessing";
 
     /// <summary>
-    /// Removes blessings whose absolute calendar expiry has arrived. This is called by the one
-    /// session calendar fan-out for every admitted interval, including intervals that do not cross
-    /// a minute boundary, and delegates the removal to the canonical effect lifecycle.
+    /// Validates restored blessings against the current world time and retires any already past due.
+    /// During ordinary play and elapsed time, Worlds' <see cref="Bodies"/> expires blessings at their exact second.
     /// </summary>
-    internal static int ExpireDue(DaggerfallEffectLifecycle effects, DaggerfallWorldTime time)
+    internal static int ValidateAndExpireDue(DaggerfallEffects effects, DaggerfallWorldTime time)
     {
         ArgumentNullException.ThrowIfNull(effects);
         ArgumentNullException.ThrowIfNull(time);
@@ -77,7 +75,7 @@ internal static class DaggerfallTempleBlessingEffects
         {
             DaggerfallTempleBlessingState state = Read(effect.State).ValidateAt(now);
             if (state.ExpiresAtGameSecond <= now)
-                due.Add(effect.Lifecycle.Context.Instance);
+                due.Add(effect.Instance);
         }
         int expired = 0;
         foreach (EffectInstanceId instance in due)
@@ -96,12 +94,13 @@ internal static class DaggerfallTempleBlessingEffects
         return new(
             Key,
             Key,
-            DaggerfallEffectStacking.Replace,
-            MaximumInstances: 1,
-            MaximumStacks: 1,
+            SecondDose.Replaces,
             Apply: effect => Apply(effect, social, career, playerId),
             Resume: effect => Apply(effect, social, career, playerId),
-            ShowSpellIcon: false);
+            ShowSpellIcon: false,
+            ReadStrength: static payload => Read(payload).Magnitude,
+            Every: null,
+            RunInitialRound: false);
     }
 
     internal static JsonElement Encode(DaggerfallTempleBlessingState state) =>
@@ -111,21 +110,21 @@ internal static class DaggerfallTempleBlessingEffects
         (state.Deserialize(DaggerfallTempleBlessingJson.Default.DaggerfallTempleBlessingState)
             ?? throw new ArgumentException("Temple blessing effect has no state.")).Validate();
 
-    private static IEnumerable<IActiveEffectContribution> Apply(
+    private static IEnumerable<Action> Apply(
         DaggerfallActiveEffect effect,
         DaggerfallSocialState social,
         Func<DaggerfallCareerDefinition> career,
         long playerId)
     {
         DaggerfallTempleBlessingState state = Read(effect.State);
-        if (effect.Context.Target.Value != checked((ulong)playerId))
+        if (effect.TargetId != playerId)
             throw new ArgumentException("Temple blessing effects target only the player.");
 
         MechanicsSourceIdentity identity = Identity(effect);
         if (state.Target == DaggerfallTempleBlessingTarget.LegalReputation)
         {
             social.SetRegionalReputationSource(state.Region, identity, state.Magnitude);
-            return [new DelegateActiveEffectContribution(() => social.RemoveRegionalReputationSource(state.Region, identity))];
+            return [() => social.RemoveRegionalReputationSource(state.Region, identity)];
         }
 
         DaggerfallStatId statId = StatFor(state.Target);
@@ -138,16 +137,16 @@ internal static class DaggerfallTempleBlessingEffects
                     StackingGroupId.Parse($"daggerfall.temple-blessing.{statId.Value}"),
                     MechanicsStackingPolicy.Sum, new StatContribution.Add(state.Magnitude))])]);
         RefreshMaxima(effect, career, playerId);
-        return [new DelegateActiveEffectContribution(() =>
+        return [() =>
         {
             stat.RemoveSource(identity);
             RefreshMaxima(effect, career, playerId);
-        })];
+        }];
     }
 
     private static void RefreshMaxima(DaggerfallActiveEffect effect, Func<DaggerfallCareerDefinition> career, long playerId)
     {
-        if (effect.Context.Target.Value == checked((ulong)playerId))
+        if (effect.TargetId == playerId)
             DaggerfallStatModifiers.RefreshPlayerDerivedMaxima(effect.Target.Get<StatsComponent>(), career());
     }
 
@@ -164,8 +163,7 @@ internal static class DaggerfallTempleBlessingEffects
 
     private static EffectSourceIdentity Identity(DaggerfallActiveEffect effect) => new(
         effect.Target.Entity,
-        effect.Context.Instance,
+        effect.Instance,
         1,
         SourceDefinitionId.Parse(SourceDefinition));
 }
-

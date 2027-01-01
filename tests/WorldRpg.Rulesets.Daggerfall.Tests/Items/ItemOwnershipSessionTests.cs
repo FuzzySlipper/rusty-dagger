@@ -29,7 +29,7 @@ public sealed class ItemOwnershipSessionTests
         ItemCastTriggerSessionTests.Equip(s, f.Item);
         f.Update();
         Assert.NotNull(s.State.ItemInstances.RequireUnique(f.Source).HeldCast);
-        Assert.Contains(s.State.Effects.Active, effect => effect.Context.Item?.Value == f.Source);
+        Assert.Contains(s.State.Effects.Active, effect => effect.ItemId == f.Source);
         var wagon = s.State.Wagon.EnsureCreated();
 
         // Only the Engine unequips and moves it; no owner stamps the move.
@@ -40,7 +40,7 @@ public sealed class ItemOwnershipSessionTests
         Assert.Equal((DaggerfallItemOwner.Wagon(wagon.Id), (DaggerfallHeldCastState?)null), (moved.Owner, moved.HeldCast));
         s.State.ItemInstances.ReplaceUnique(f.Source, moved with { Identified = true });
         f.Update();
-        Assert.DoesNotContain(s.State.Effects.Active, effect => effect.Context.Item?.Value == f.Source);
+        Assert.DoesNotContain(s.State.Effects.Active, effect => effect.ItemId == f.Source);
         using var restored = f.Restore();
         var reloaded = restored.State.ItemInstances.RequireUnique(f.Source);
         Assert.Equal((DaggerfallItemOwner.Wagon(wagon.Id), (DaggerfallHeldCastState?)null, true), (reloaded.Owner, reloaded.HeldCast, reloaded.Identified));

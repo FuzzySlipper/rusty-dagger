@@ -21,10 +21,10 @@ public sealed class NormalLightSessionTests
         Assert.Equal(15f, light.Descriptor.Range);
         Assert.Equal(1f, light.Descriptor.Intensity);
         var active = Assert.Single(f.Session.State.Effects.Active);
-        uint rounds = active.Lifecycle.RemainingRounds!.Value;
+        uint rounds = active.RemainingRounds!.Value;
         Cast(f.Session);
         Assert.Same(active, Assert.Single(f.Session.State.Effects.Active));
-        Assert.True(active.Lifecycle.RemainingRounds > rounds);
+        Assert.True(active.RemainingRounds > rounds);
         f.Session.Update(new ProductUpdate(OuterUpdate(2), []));
         Assert.Equal(initial + 1, f.Graphics.LightRequests.Count);
         Assert.Contains(f.Graphics.LightUpdates, update => update.Replacement.LogicalId == light.LogicalId);
@@ -33,7 +33,7 @@ public sealed class NormalLightSessionTests
         restored.Session.Update(new ProductUpdate(OuterUpdate(1), []));
         Assert.Equal(initial + 1, restored.Graphics.LightRequests.Count);
         int disposed = restored.Graphics.DisposedLights;
-        uint remaining = Assert.Single(restored.Session.State.Effects.Active).Lifecycle.RemainingRounds!.Value;
+        uint remaining = Assert.Single(restored.Session.State.Effects.Active).RemainingRounds!.Value;
         restored.Session.AdvanceElapsedTime((remaining + 1) * 60);
         restored.Session.Update(new ProductUpdate(OuterUpdate(3), []));
         Assert.Empty(restored.Session.State.Effects.Active);
@@ -52,7 +52,7 @@ public sealed class NormalLightSessionTests
         Cast(f.Session);
         f.Session.Update(new ProductUpdate(OuterUpdate(1), []));
         int disposed = f.Graphics.DisposedLights;
-        f.Session.State.Effects.Cancel(Assert.Single(f.Session.State.Effects.Active).Context.Instance);
+        f.Session.State.Effects.Cancel(Assert.Single(f.Session.State.Effects.Active).Instance);
         f.Session.Update(new ProductUpdate(OuterUpdate(2), []));
         Assert.Equal(disposed + 1, f.Graphics.DisposedLights);
     }

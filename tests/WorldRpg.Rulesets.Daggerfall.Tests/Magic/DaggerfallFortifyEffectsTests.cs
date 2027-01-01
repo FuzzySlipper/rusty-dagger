@@ -19,7 +19,7 @@ public sealed class DaggerfallFortifyEffectsTests
         Assert.Equal(DaggerfallEffectAdmissionOutcome.Started, Start(s, "first", subtype, 7, 10));
         Assert.Equal(57, stat.Value); Assert.Equal(50, stat.BaseValue); Assert.Single(stat.Sources);
         Assert.Equal(DaggerfallEffectAdmissionOutcome.Refreshed, Start(s, "same", subtype, 99, 10, settingsAmount: 7, caster: HoldActor(2)));
-        var effect = Assert.Single(s.State.Effects.Active); Assert.Equal("first", effect.Context.Instance.Value); Assert.Equal(19u, effect.Lifecycle.RemainingRounds);
+        var effect = Assert.Single(s.State.Effects.Active); Assert.Equal("first", effect.Instance.Value); Assert.Equal(19u, effect.RemainingRounds);
         Assert.Equal(57, stat.Value); Assert.Single(stat.Sources);
         Assert.Equal(DaggerfallEffectAdmissionOutcome.Started, Start(s, "different", subtype, 3, 10));
         Assert.Equal(60, stat.Value); Assert.Equal(2, stat.Sources.Count());
@@ -45,7 +45,7 @@ public sealed class DaggerfallFortifyEffectsTests
         Assert.Equal(100, stat.Maximum); Assert.Single(stat.Sources);
         Start(s, "other", (subtype + 1) % 8, 3, 10);
         Assert.True(s.State.Effects.Cancel(EffectInstanceId.Parse(bundle.Results[0].Instance!))); Assert.Equal(95, stat.Value); Assert.Empty(stat.Sources);
-        Assert.Equal("other", Assert.Single(s.State.Effects.Active).Context.Instance.Value);
+        Assert.Equal("other", Assert.Single(s.State.Effects.Active).Instance.Value);
         var row = TestPayload.Definitions.Magic.RequireEffectCost(spell.Effects[0]); Assert.Equal("restoration", row.School);
         Assert.Equal(new DaggerfallMagicEffectComponentCost(0, 28, 100), row.RegularComponents!.Duration);
         Assert.Equal(new DaggerfallMagicEffectComponentCost(0, 40, 120), row.RegularComponents.Magnitude);
@@ -72,9 +72,9 @@ public sealed class DaggerfallFortifyEffectsTests
         s.State.Effects.Start(new("drain", "drain-strength", "drain", null, 1, "drain", "Magic", null, 1, null,
             DaggerfallAttributeDrainEffects.Encode(new(new(new("drain", 7, 0, 0, 0, 1, 0, 0, 1, 8, 8, 0, 0, 1), 1, 8, 100, new(HoldActor(1), null, DaggerfallCastSource.Spell)), 8))));
         Start(s, "buff", 0, 7, 10); Assert.Equal(49, Stat(s, 1, 0).Value);
-        s.State.Effects.CancelSource("fortify"); Assert.Equal(42, Stat(s, 1, 0).Value); Assert.Equal("drain", Assert.Single(s.State.Effects.Active).Context.Instance.Value);
+        s.State.Effects.CancelSource("fortify"); Assert.Equal(42, Stat(s, 1, 0).Value); Assert.Equal("drain", Assert.Single(s.State.Effects.Active).Instance.Value);
         long target = s.SpawnActor("rat", new(new(11, 0, 11), 0)); Start(s, "retired", 0, 3, 10, target: target); s.RetireActor(target);
-        Assert.DoesNotContain(s.State.Effects.Active, effect => effect.Context.Target.Value == (ulong)target);
+        Assert.DoesNotContain(s.State.Effects.Active, effect => effect.TargetId == target);
         long caster = s.SpawnActor("rat", new(new(11, 0, 11), 0)); Start(s, "source-retired", 0, 3, 10, caster: caster);
         s.RetireActor(caster); Assert.Equal(42, Stat(s, 1, 0).Value); Assert.Single(Stat(s, 1, 0).Sources);
     }

@@ -36,7 +36,7 @@ public sealed class DaggerfallQuestDiseasesTests
 
         internal DaggerfallDefinitions Definitions { get; } = TestPayload.Definitions;
         internal ActorsState Actors { get; } = new();
-        internal DaggerfallEffectLifecycle Effects { get; }
+        internal DaggerfallEffects Effects { get; }
         internal DaggerfallQuestDiseases Diseases { get; }
         internal string Pox => Definitions.QuestSources.Tables.Diseases.Lookup.First(pair => pair.Value == 0).Key;
 
@@ -54,7 +54,7 @@ public sealed class DaggerfallQuestDiseasesTests
         Assert.False(stage.Diseases.Knows("MissingDisease"));
         stage.Diseases.Apply(instance, Operation(DaggerfallQuestTaskOperationKind.MakePcDiseased, stage.Pox));
         Assert.Single(stage.Effects.Active, effect => effect.Definition.Key == "disease-witches-pox"
-            && effect.Context.Instance.Value == "quest:quest:1:disease:1:0");
+            && effect.Instance.Value == "quest:quest:1:disease:1:0");
 
         stage.Diseases.Apply(instance, Operation(DaggerfallQuestTaskOperationKind.CurePcDisease, stage.Pox));
         Assert.DoesNotContain(stage.Effects.Active, effect => effect.Definition.Key == "disease-witches-pox");

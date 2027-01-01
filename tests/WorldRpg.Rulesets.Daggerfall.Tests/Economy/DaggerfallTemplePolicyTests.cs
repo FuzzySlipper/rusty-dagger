@@ -160,7 +160,7 @@ public sealed class DaggerfallTemplePolicyTests
         DaggerfallActiveEffect active = Assert.Single(session.State.Effects.Active);
         DaggerfallTempleBlessingState state = DaggerfallTempleBlessingEffects.Read(active.State);
         Assert.Equal(119d, state.ExpiresAtGameSecond);
-        Assert.Null(active.Lifecycle.RemainingRounds);
+        Assert.Equal(1d, active.RemainingMinutes);
         Assert.Equal(before + 2, Stat(session, DaggerfallMechanicsIds.Speed.Value));
 
         session.AdvanceElapsedTime(59);
@@ -186,7 +186,7 @@ public sealed class DaggerfallTemplePolicyTests
         Assert.True(session.State.TempleServices.CommitDonation(quote).Accepted);
         DaggerfallTempleBlessingState state = DaggerfallTempleBlessingEffects.Read(Assert.Single(session.State.Effects.Active).State);
         Assert.Equal(120d, state.ExpiresAtGameSecond);
-        Assert.Null(Assert.Single(session.State.Effects.Active).Lifecycle.RemainingRounds);
+        Assert.Equal(2d, Assert.Single(session.State.Effects.Active).RemainingMinutes);
 
         session.AdvanceElapsedTime(119);
         Assert.Single(session.State.Effects.Active);
@@ -212,7 +212,7 @@ public sealed class DaggerfallTemplePolicyTests
         session.AdvanceElapsedTime(30);
         RulesetSavePayload save = session.CaptureSave();
         DaggerfallActiveEffectSave savedEffect = Assert.Single(DaggerfallSavePayload.Read(save).ActiveEffects);
-        Assert.Null(savedEffect.RemainingRounds);
+        Assert.Equal(1d, savedEffect.Lasts);
         Assert.Equal(60d, DaggerfallTempleBlessingEffects.Read(savedEffect.State).ExpiresAtGameSecond);
 
         using DaggerfallSession restored = fixture.Restore(save);
@@ -318,8 +318,8 @@ public sealed class DaggerfallTemplePolicyTests
         Assert.Equal(before, Stat(session, DaggerfallMechanicsIds.Speed.Value));
         Assert.DoesNotContain(session.State.Effects.Active, effect => effect.Definition.Key == DaggerfallTempleBlessingEffects.Key);
         DaggerfallActiveEffect unrelated = Assert.Single(session.State.Effects.Active, effect => effect.Definition.Key == "resist-fire");
-        Assert.Equal((uint)DaggerfallEffectLifecycle.MaximumElapsedCatchupRounds - DaggerfallCalendar.HoursPerDay * DaggerfallCalendar.MinutesPerHour,
-            unrelated.Lifecycle.RemainingRounds);
+        Assert.Equal((uint)(4000 - DaggerfallCalendar.HoursPerDay * DaggerfallCalendar.MinutesPerHour),
+            unrelated.RemainingRounds);
     }
 
     [Fact]
@@ -390,7 +390,7 @@ public sealed class DaggerfallTemplePolicyTests
                 Assert.True(replacementRefusal.Accepted, replacementRefusal.Message);
                 Assert.True(session.State.TempleServices.CommitDonation(replacement).Accepted);
                 Assert.Equal(baseRegional + 2, session.State.Social.RegionalReputation(region));
-                Assert.True(session.State.Effects.Cancel(Assert.Single(session.State.Effects.Active).Lifecycle.Context.Instance));
+                Assert.True(session.State.Effects.Cancel(Assert.Single(session.State.Effects.Active).Instance));
                 Assert.Equal(baseRegional, session.State.Social.RegionalReputation(region));
             }
         }
@@ -444,7 +444,7 @@ public sealed class DaggerfallTemplePolicyTests
         _ = session.State.Effects.Start(new(
             "unrelated-duration", "resist-fire", "spell.unrelated", null,
             DaggerfallActorIdentity.PlayerEntityId, settings.Key, "Magic", null, 1,
-            DaggerfallEffectLifecycle.MaximumElapsedCatchupRounds + 1U, state));
+            4001u, state));
     }
 
     private sealed record DonationContext(DaggerfallServiceProvider Provider, DaggerfallInteriorBuilding Building);

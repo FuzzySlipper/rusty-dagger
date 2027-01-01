@@ -338,34 +338,86 @@ internal sealed partial class DaggerfallHeldEnchantments : IDisposable
         _conditionPayloads = false;
     }
 
+    /// <summary>Whether any worn item currently has a periodic payload (regeneration, wear/repair, wearer damage, or strike rounds).</summary>
+    internal bool HasPeriodicWork
+    {
+        get
+        {
+            if (!_entities.Store.IsAlive(_actor)) return false;
+            Refresh();
+            return _regenerationTotal > 0 || _conditionPayloads || HasPeriodicStrikeEnchantment();
+        }
+    }
+
+    private bool HasPeriodicStrikeEnchantment()
+    {
+        foreach (WorldRpg.Kit.Inventory.EquipmentAssignment assignment in _equipment.Read().Assignments.DistinctBy(value => value.Item.EntityId))
+        {
+            if (!TryEnchantments(assignment, out IReadOnlyList<DaggerfallMagicEnchantmentDefinition> enchantments)) continue;
+            if (enchantments.Any(e => e.Type == DaggerfallEnchantmentSettings.VampiricType && e.Param == 0)) return true;
+        }
+        return false;
+    }
+
     /// <summary>
-    /// Applies what the worn items do on the rounds that just elapsed. One magic round is one game
-    /// minute, and the beat is the donor's: it counts rounds since the session started or a save was
-    /// restored, and reads the count before the round it is serving, so the first round after either is
-    /// itself a beat. A catch-up interval therefore regenerates for every fourth round it covered
-    /// rather than once.
+    /// Applies what the worn items do on the rounds that just elapsed, with no two-day catch-up limit.
     /// </summary>
     /// <param name="minutes">How many magic rounds that interval covered.</param>
-    internal void AdvanceRounds(int minutes, bool synthetic = false)
+    /// <param name="synthetic">Whether the interval is a synthetic elapsed jump.</param>
+    /// <param name="sunlightAt">Optional per-minute sunlight predicate; falls back to the current sunlight check.</param>
+    internal void AdvanceRounds(long minutes, bool synthetic = false, Func<long, bool>? sunlightAt = null)
     {
         if (minutes <= 0 || !_entities.Store.IsAlive(_actor)) return;
         Refresh();
-        int rounds = Math.Min(minutes, checked((int)DaggerfallEffectLifecycle.MaximumElapsedCatchupRounds));
+        bool hasStrike = HasPeriodicStrikeEnchantment();
+        // Fast path when no worn item carries a periodic payload, or when only uniform regeneration applies.
+        if (_regenerationTotal == 0 && !_conditionPayloads && !hasStrike)
+        {
+            _roundsSinceStart += minutes;
+            return;
+        }
+        if (!_conditionPayloads && !hasStrike && sunlightAt is null)
+        {
+            if (_stats.GetTrack(TrackId.Parse("health")).Current > 0)
+            {
+                long first = (RoundsPerRegeneration - (_roundsSinceStart % RoundsPerRegeneration)) % RoundsPerRegeneration;
+                long ticks = minutes > first ? (minutes - first + RoundsPerRegeneration - 1) / RoundsPerRegeneration : 0;
+                if (ticks > 0) RegenerateHealth(ticks, _playerInSunlight());
+            }
+            _roundsSinceStart += minutes;
+            return;
+        }
         long endMinute = _calendar().ToAbsoluteSeconds() / 60;
-        bool sunlight = _playerInSunlight();
-        for (int round = 1; round <= rounds; round++)
+        Func<long, bool> inSun = sunlightAt ?? (_ => _playerInSunlight());
+        for (long round = 1; round <= minutes; round++)
         {
             if (_stats.GetTrack(TrackId.Parse("health")).Current <= 0) break;
             if ((_roundsSinceStart + round - 1) % RoundsPerRegeneration != 0) continue;
+            long minute = endMinute - minutes + round;
+            bool sunlight = inSun(minute);
             RegenerateHealth(1, sunlight);
             if (_conditionPayloads) ApplyWornPayloads(1, sunlight);
-            ApplyStrikeEnchantmentRound(endMinute - rounds + round, synthetic);
+            ApplyStrikeEnchantmentRound(minute, synthetic);
         }
-        _roundsSinceStart += rounds;
+        _roundsSinceStart += minutes;
+    }
+
+    /// <summary>Advances one single magic round at <paramref name="minute"/>, used for minute-by-minute interleaving.</summary>
+    internal void AdvanceOneRound(long minute, bool sunlight, bool synthetic)
+    {
+        if (!_entities.Store.IsAlive(_actor)) return;
+        Refresh();
+        long round = _roundsSinceStart;
+        _roundsSinceStart++;
+        if (_stats.GetTrack(TrackId.Parse("health")).Current <= 0) return;
+        if (round % RoundsPerRegeneration != 0) return;
+        RegenerateHealth(1, sunlight);
+        if (_conditionPayloads) ApplyWornPayloads(1, sunlight);
+        ApplyStrikeEnchantmentRound(minute, synthetic);
     }
 
     /// <summary>Raises health for the regeneration sources a beat's sunlight leaves active.</summary>
-    private void RegenerateHealth(int ticks, bool sunlight)
+    private void RegenerateHealth(long ticks, bool sunlight)
     {
         int sources = _regeneration[AlwaysRegenerates]
             + _regeneration[sunlight ? SunlightRegenerates : DarknessRegenerates];
@@ -374,10 +426,10 @@ internal sealed partial class DaggerfallHeldEnchantments : IDisposable
         Track health = _stats.GetTrack(TrackId.Parse(DaggerfallMechanicsIds.Health.Value));
         long maximum = checked((long)health.Maximum.Value);
         long current = checked((long)health.Current);
-        long restored = Math.Min(maximum, checked(current + checked((long)ticks * sources * RegeneratedHealthPerTick)));
-        // A wearer already at full health is not a change, and the donor's IncreaseHealth clamps there.
-        if (restored == current) return;
-        health.SetCurrent(restored, clamp: true);
+        long needed = maximum - current;
+        if (needed <= 0) return;
+        long gain = ticks >= needed ? needed : Math.Min(needed, ticks * sources * RegeneratedHealthPerTick);
+        health.SetCurrent(current + gain, clamp: true);
     }
 
     /// <summary>

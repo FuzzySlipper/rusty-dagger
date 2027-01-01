@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Rusty.Engine.Mechanics;
-using WorldRpg.Kit.Effects;
+using RustyWorlds.Living;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Policies;
 
@@ -48,11 +48,11 @@ internal sealed record DaggerfallRacialOverrideView(string Source, DaggerfallRac
 /// The single racial override is an ordinary permanent Kit/Engine effect. This owner supplies
 /// Daggerfall selection, compound-race meaning and source removal; it stores no second race graph.
 /// </summary>
-internal sealed class DaggerfallRacialOverrides(DaggerfallEffectLifecycle effects, DaggerfallCharacterState character, DaggerfallDefinitions definitions, Action<DaggerfallRacialOverrideView>? onRemoved = null)
+internal sealed class DaggerfallRacialOverrides(DaggerfallEffects effects, DaggerfallCharacterState character, DaggerfallDefinitions definitions, Action<DaggerfallRacialOverrideView>? onRemoved = null)
 {
     internal const string EffectKey = "racial-override";
     private DaggerfallActiveEffect? Active => effects.Active.SingleOrDefault(effect => effect.Definition.Key == EffectKey);
-    internal DaggerfallRacialOverrideView? Current => Active is { } effect ? new(effect.Context.Instance.Value, Read(effect.State)) : null;
+    internal DaggerfallRacialOverrideView? Current => Active is { } effect ? new(effect.Instance.Value, Read(effect.State)) : null;
 
     internal bool Select(DaggerfallRacialKind kind, string source, long minute, bool replace = false, int? vampireClan = null)
     {
@@ -62,10 +62,10 @@ internal sealed class DaggerfallRacialOverrides(DaggerfallEffectLifecycle effect
         string[] spells = state.Vampire is { } vampire ? DaggerfallVampirismPolicy.GrantedSpells(definitions.Magic, vampire.Clan) : ["spell.085"];
         if (Active is { } incumbent)
         {
-            if (incumbent.Context.Instance.Value == source) return Read(incumbent.State).Kind == kind && Read(incumbent.State).Vampire?.Clan == vampireClan;
+            if (incumbent.Instance.Value == source) return Read(incumbent.State).Kind == kind && Read(incumbent.State).Vampire?.Clan == vampireClan;
             if (!replace) return false;
-            var previous = new DaggerfallRacialOverrideView(incumbent.Context.Instance.Value, Read(incumbent.State));
-            effects.Cancel(incumbent.Context.Instance);
+            var previous = new DaggerfallRacialOverrideView(incumbent.Instance.Value, Read(incumbent.State));
+            effects.Cancel(incumbent.Instance);
             onRemoved?.Invoke(previous);
         }
         bool applied = effects.Start(new(source, EffectKey, EffectKey, DaggerfallActorIdentity.PlayerEntityId,
@@ -79,9 +79,9 @@ internal sealed class DaggerfallRacialOverrides(DaggerfallEffectLifecycle effect
 
     internal bool Remove(string source)
     {
-        if (Active is not { } effect || effect.Context.Instance.Value != source) return false;
+        if (Active is not { } effect || effect.Instance.Value != source) return false;
         var previous = new DaggerfallRacialOverrideView(source, Read(effect.State));
-        if (!effects.Cure(effect.Context.Instance)) return false;
+        if (!effects.Cure(effect.Instance)) return false;
         onRemoved?.Invoke(previous);
         return true;
     }
@@ -126,16 +126,16 @@ internal sealed class DaggerfallRacialOverrides(DaggerfallEffectLifecycle effect
             CriticalWeaknessFlags = birthRace.CriticalWeaknessFlags & ~Immunities,
         };
 
-    internal static DaggerfallEffectDefinition Definition(DaggerfallCharacterState character, DaggerfallLycanthropyTuning? tuning = null, DaggerfallVampirismTuning? vampirism = null) => new(EffectKey, EffectKey, DaggerfallEffectStacking.Reject, 1, 1,
-        Apply: effect => Attach(effect, character, tuning ?? DaggerfallLycanthropyTuning.Classic, vampirism ?? DaggerfallVampirismTuning.Classic), Resume: effect => Attach(effect, character, tuning ?? DaggerfallLycanthropyTuning.Classic, vampirism ?? DaggerfallVampirismTuning.Classic), ShowSpellIcon: false);
+    internal static DaggerfallEffectDefinition Definition(DaggerfallCharacterState character, DaggerfallLycanthropyTuning? tuning = null, DaggerfallVampirismTuning? vampirism = null) => new(EffectKey, EffectKey, SecondDose.Nothing,
+        Apply: effect => Attach(effect, character, tuning ?? DaggerfallLycanthropyTuning.Classic, vampirism ?? DaggerfallVampirismTuning.Classic), Resume: effect => Attach(effect, character, tuning ?? DaggerfallLycanthropyTuning.Classic, vampirism ?? DaggerfallVampirismTuning.Classic), ShowSpellIcon: false, Every: null);
 
-    private static IEnumerable<IActiveEffectContribution> Attach(DaggerfallActiveEffect effect, DaggerfallCharacterState character, DaggerfallLycanthropyTuning tuning, DaggerfallVampirismTuning vampirism)
+    private static IEnumerable<Action> Attach(DaggerfallActiveEffect effect, DaggerfallCharacterState character, DaggerfallLycanthropyTuning tuning, DaggerfallVampirismTuning vampirism)
     {
-        if (effect.Context.Target.Value != (ulong)DaggerfallActorIdentity.PlayerEntityId)
+        if (effect.TargetId != DaggerfallActorIdentity.PlayerEntityId)
             throw new ArgumentException("Racial override is only defined for the player.");
         var state = Read(effect.State);
         var stats = effect.Target.Get<StatsComponent>();
-        var identity = new EffectSourceIdentity(effect.Target.Entity, effect.Context.Instance, 1, SourceDefinitionId.Parse(EffectKey));
+        var identity = new EffectSourceIdentity(effect.Target.Entity, effect.Instance, 1, SourceDefinitionId.Parse(EffectKey));
         string[] attributes = state.Vampire is { } vampire
             ? [.. new[] { "strength", "intelligence", "willpower", "agility", "endurance", "personality", "speed", "luck" }.Where(key => key != "intelligence" || vampire.Clan == 157)]
             : ["strength", "agility", "endurance", "speed"];
@@ -154,12 +154,12 @@ internal sealed class DaggerfallRacialOverrides(DaggerfallEffectLifecycle effect
                     [new(id, StackingGroupId.Parse($"daggerfall.racial-override.{key}"), MechanicsStackingPolicy.Sum, new StatContribution.Add(amount))])]);
         }
         DaggerfallStatModifiers.RefreshPlayerDerivedMaxima(stats, character.Career);
-        return [new DelegateActiveEffectContribution(() =>
+        return [() =>
         {
             foreach (string key in attributes.Concat(skills).Append("health-maximum")) stats.GetStat(StatId.Parse(key)).RemoveSource(identity);
             DaggerfallStatModifiers.RefreshPlayerDerivedMaxima(stats, character.Career);
-            character.RemoveSpellGrants(effect.Context.Instance.Value);
-        })];
+            character.RemoveSpellGrants(effect.Instance.Value);
+        }];
     }
     internal static DaggerfallRacialOverrideState Read(JsonElement state) =>
         (state.Deserialize(DaggerfallAfflictionJson.Default.DaggerfallRacialOverrideState)

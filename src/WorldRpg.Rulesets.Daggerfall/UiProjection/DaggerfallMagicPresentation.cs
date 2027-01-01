@@ -17,23 +17,24 @@ internal sealed record DaggerfallActiveEffectView(string Id, string Name, string
 /// <summary>The player's active-effect list, rebuilt from canonical active effects including restored sources.</summary>
 internal static class DaggerfallMagicPresentation
 {
-    internal static IReadOnlyList<DaggerfallActiveEffectView> Read(DaggerfallEffectLifecycle effects, PlayerActorState player,
+    internal static IReadOnlyList<DaggerfallActiveEffectView> Read(DaggerfallEffects effects, PlayerActorState player,
         Func<ulong, string> itemName, IReadOnlyDictionary<string, string> diseaseNames)
     {
         if (player.IsDefeated) return [];
         List<DaggerfallActiveEffectView> rows = [];
-        foreach (var effect in effects.Active.Where(effect => effect.Context.Target.Value == checked((ulong)player.DurableId)
+        foreach (var effect in effects.Active.Where(effect => effect.TargetId == player.DurableId
             && effect.Definition.ShowSpellIcon && effect.Definition.DoorMagic == DaggerfallDoorMagic.None
             && effect.Definition.Perception.Concealment == DaggerfallConcealment.None))
         {
-            // One magic round is one game minute.
-            long? seconds = effect.Lifecycle.RemainingRounds is uint rounds ? checked((long)rounds * DaggerfallCalendar.SecondsPerMinute) : null;
+            long? seconds = effect.RemainingMinutes is double minutes
+                ? checked((long)Math.Max(0L, Math.Ceiling(minutes * DaggerfallCalendar.SecondsPerMinute - 1e-6)))
+                : null;
             string remaining = seconds is long value ? DaggerfallCalendar.DescribeDuration(value) + " remaining" : "Active until removed";
-            string? source = effect.Context.Item is { } item ? itemName(item.Value) : null;
+            string? source = effect.ItemId is ulong item ? itemName(item) : null;
             // A disease has a name of its own; a spell's effect is called what its key says.
             string name = diseaseNames.GetValueOrDefault(effect.Definition.Key) ?? DaggerfallEffectCatalog.Label(effect.Definition.Key);
             string detail = $"{name}. {(source is null ? "" : $"From {source}. ")}{remaining}.";
-            rows.Add(new(effect.Context.Instance.Value, name, effect.BundleName ?? name, source, seconds, remaining, detail));
+            rows.Add(new(effect.Instance.Value, name, effect.BundleName ?? name, source, seconds, remaining, detail));
         }
         return rows;
     }

@@ -43,7 +43,7 @@ internal sealed class CurseFixture : IDisposable
     internal DaggerfallCharacterState Character { get; }
     internal KeyedRandomFake Random { get; }
     internal DaggerfallWorldTime Time { get; }
-    internal DaggerfallEffectLifecycle Effects { get; }
+    internal DaggerfallEffects Effects { get; }
     internal DaggerfallRacialOverrides Overrides { get; }
     internal PresentationState Presentation { get; } = new("Ready", 5d);
     internal RecordedQuests Quests { get; } = new();

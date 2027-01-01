@@ -37,7 +37,7 @@ internal sealed record DaggerfallCorruptionOrigin(long ActorId, ulong ItemId)
 /// <param name="protectedTarget">Whether a quest protects an actor from being copied or transformed.</param>
 /// <param name="transform">Turns a site actor into the mobile given.</param>
 internal sealed class DaggerfallArtifactPowers(DaggerfallDefinitions definitions, DaggerfallItemInstances instances,
-    MechanicsInventoryCoordinator inventory, DaggerfallItemConditionService itemCondition, DaggerfallEffectLifecycle effects,
+    MechanicsInventoryCoordinator inventory, DaggerfallItemConditionService itemCondition, DaggerfallEffects effects,
     ActorsState actors, IRandomService random, Func<DaggerfallCalendar> calendar, Func<WorldPoint?> playerPosition,
     MechanicsEquipmentCoordinator playerEquipment, DaggerfallActorInventories actorInventories,
     Func<long, Actor?> actorOf, Func<long, DaggerfallActorDefinition?> definitionOf,

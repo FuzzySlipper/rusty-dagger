@@ -24,7 +24,7 @@ internal sealed record DaggerfallSpawnRequest(string Operation, string RandomSco
 /// operation and random scope, when the site can show it and has clear ground; false otherwise.
 /// </param>
 internal sealed class DaggerfallItemSouls(DaggerfallSoulGems gems, DaggerfallDefinitions definitions, DaggerfallItemInstances instances,
-    DaggerfallHeldEnchantments held, DaggerfallEffectLifecycle effects, FactBuffer<IProductFact> facts, PresentationState presentation,
+    DaggerfallHeldEnchantments held, DaggerfallEffects effects, FactBuffer<IProductFact> facts, PresentationState presentation,
     Func<long, DaggerfallActorDefinition?> definitionOf, Func<DaggerfallItemOwner, WorldPoint?> holderPosition,
     Func<DaggerfallSpawnRequest, bool> spawnHostile)
 {

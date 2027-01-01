@@ -28,7 +28,7 @@ public sealed class DaggerfallHealingEffectsTests
         using var restored = f.Restore(s.CaptureSave()); Assert.Equal(44, Stat(restored, subtype).Value);
         restored.State.Effects.AdvanceElapsedRounds(100); Assert.Equal(44, Stat(restored, subtype).Value);
         Assert.Equal(DaggerfallCastOutcome.Applied, Heal(restored, subtype, 99)); Assert.Equal(50, Stat(restored, subtype).Value);
-        Assert.Equal("other", Assert.Single(restored.State.Effects.Active).Context.Instance.Value);
+        Assert.Equal("other", Assert.Single(restored.State.Effects.Active).Instance.Value);
         Assert.Equal(DaggerfallCastOutcome.NoMatch, Heal(restored, subtype, 1));
         var row = TestPayload.Definitions.Magic.RequireEffectCost(spell.Effects[0]);
         Assert.Equal("restoration", row.School); Assert.Equal(new DaggerfallMagicEffectComponentCost(0, 40, 28), row.RegularComponents!.Magnitude);
@@ -101,7 +101,7 @@ public sealed class DaggerfallHealingEffectsTests
         var save = DaggerfallSavePayload.Read(s.CaptureSave());
         // An instant family cannot be forged into a resumable save by retaining an ordinary lifecycle record.
         Drain(s, "saved", 0, 1); var active = Assert.Single(DaggerfallSavePayload.Read(s.CaptureSave()).ActiveEffects);
-        var instant = active with { EffectKey = "heal-health", RemainingRounds = 1,
+        var instant = active with { EffectKey = "heal-health", Lasts = 1,
             State = JsonSerializer.SerializeToElement(new DaggerfallCastEffectState(Setting(8, 10), 1, 10, 100), DaggerfallMagicJson.Default.DaggerfallCastEffectState) };
         Assert.Throws<ArgumentException>(() => f.Restore(DaggerfallSavePayload.Encode(save with { ActiveEffects = [instant] })));
     }

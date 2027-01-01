@@ -1,5 +1,5 @@
 using System.Text.Json;
-using WorldRpg.Kit.Effects;
+using RustyWorlds.Living;
 using WorldRpg.Kit.Presentation;
 using WorldRpg.Rulesets.Daggerfall.Policies;
 
@@ -11,12 +11,12 @@ internal enum DaggerfallDoorMagic { None, Lock, Open }
 internal static class DaggerfallDoorMagicEffects
 {
     private const string PresentationOwner = "magic.door-ready";
-    internal static void Publish(DaggerfallEffectLifecycle effects, long target, PresentationSlots slots)
+    internal static void Publish(DaggerfallEffects effects, long target, PresentationSlots slots)
     {
         slots.RetireOwner(PresentationOwner);
-        foreach (var effect in effects.Active.Where(effect => effect.Context.Target.Value == checked((ulong)target)
+        foreach (var effect in effects.Active.Where(effect => effect.TargetId == target
             && effect.Definition.DoorMagic != DaggerfallDoorMagic.None))
-            slots.Publish(new(PresentationOwner, effect.Context.Instance.Value,
+            slots.Publish(new(PresentationOwner, effect.Instance.Value,
                 effect.Definition.DoorMagic == DaggerfallDoorMagic.Lock ? "Ready to lock" : "Ready to open",
                 "Activate a door to use the spell.", 30));
     }
@@ -27,18 +27,18 @@ internal static class DaggerfallDoorMagicEffects
         {
             int variant = type;
             string key = kind == DaggerfallDoorMagic.Lock ? "lock" : "open";
-            yield return new(key, key, DaggerfallEffectStacking.Reject, 1, 1,
+            yield return new(key, key, SecondDose.Nothing,
                 Apply: effect => Validate(effect, variant), Resume: effect => Validate(effect, variant),
                 Spell: new(type, -1, SpellMaker: true, RollChanceOnCast: true, AllowedTargets: DaggerfallMagicAllowedTargets.CasterOnly,
                     UntilTriggered: true, BypassItemChance: kind == DaggerfallDoorMagic.Open),
-                ShowSpellIcon: false, DoorMagic: kind);
+                ShowSpellIcon: false, DoorMagic: kind, Every: null);
         }
     }
 
-    private static IEnumerable<IActiveEffectContribution> Validate(DaggerfallActiveEffect effect, int type)
+    private static IEnumerable<Action> Validate(DaggerfallActiveEffect effect, int type)
     {
         var state = effect.State.Deserialize(DaggerfallMagicJson.Default.DaggerfallCastEffectState);
-        if (state?.Settings is not { } settings || settings.Type != type || settings.SubType != -1
+        if (effect.WorldsEffect.Lasts is not null || state?.Settings is not { } settings || settings.Type != type || settings.SubType != -1
             || state.CasterLevel < 1 || state.Amount != 0 || state.SavePercent != 100)
             throw new ArgumentException("Ready door magic state does not match its compiled operation.");
         return [];

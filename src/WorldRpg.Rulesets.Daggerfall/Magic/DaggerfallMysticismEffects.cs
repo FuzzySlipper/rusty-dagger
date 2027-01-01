@@ -1,7 +1,7 @@
-using WorldRpg.Rulesets.Daggerfall.Content;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using WorldRpg.Kit.Effects;
+using RustyWorlds.Living;
+using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Policies;
 
 namespace WorldRpg.Rulesets.Daggerfall;
@@ -20,15 +20,17 @@ internal sealed record DaggerfallDispelView(string Revision, IReadOnlyList<Dagge
 
 internal static class DaggerfallMysticismEffects
 {
+    private static readonly SecondDose ExtendTimeKeepStrength = new(Keeps.Sum, Keeps.Had);
+
     internal static IEnumerable<DaggerfallEffectDefinition> Definitions(Func<long, int> level,
         Action<DaggerfallDispelRequest> requestDispel, Action<DaggerfallActiveEffect, bool> banish,
         Action<long, long, string>? attacked = null, Action<string>? requestTeleport = null)
     {
-        yield return new("silence", "silence", DaggerfallEffectStacking.RefreshDuration, 1, 1,
+        yield return new("silence", "silence", ExtendTimeKeepStrength,
             Apply: effect =>
             {
                 Read(effect, 19, -1);
-                if (effect.Context.Caster is { } caster) attacked?.Invoke(checked((long)caster.Value), checked((long)effect.Context.Target.Value), effect.BundleId ?? effect.Context.Instance.Value);
+                if (effect.CasterId is long caster) attacked?.Invoke(caster, effect.TargetId, effect.BundleId ?? effect.Instance.Value);
                 return [];
             }, Resume: effect => Validate(effect, 19, -1),
             Spell: new(19, -1, SpellMaker: true, SupportsDuration: true, RollChanceOnCast: true,
@@ -36,29 +38,29 @@ internal static class DaggerfallMysticismEffects
                     | DaggerfallMagicAllowedElements.Poison | DaggerfallMagicAllowedElements.Shock | DaggerfallMagicAllowedElements.Magic,
                 AllowedTargets: DaggerfallMagicAllowedTargets.All),
             MagicDefense: _ => new(0, 0, [], BlocksCasting: true),
-            ExtendIncumbentDuration: true, IncumbentSettingsMatch: (_, _) => true);
-        yield return new("teleport", "teleport", DaggerfallEffectStacking.Stack, ushort.MaxValue, 1,
+            IncumbentSettingsMatch: (_, _) => true, Every: null);
+        yield return new("teleport", "teleport", SecondDose.Beside,
             Apply: effect =>
             {
                 Read(effect, 43, -1);
-                if (effect.Context.Target.Value != DaggerfallActorIdentity.PlayerEntityId || requestTeleport is null)
+                if (effect.TargetId != DaggerfallActorIdentity.PlayerEntityId || requestTeleport is null)
                     effect.InitialOutcome = DaggerfallEffectAdmissionOutcome.NoMatch;
-                else requestTeleport(effect.Context.Instance.Value);
+                else requestTeleport(effect.Instance.Value);
                 return [];
             }, Resume: _ => throw new ArgumentException("Teleport is an immediate paid choice, not an ongoing effect."),
             Spell: new(43, -1, SpellMaker: true, AllowedTargets: DaggerfallMagicAllowedTargets.CasterOnly), ShowSpellIcon: false);
-        yield return new("comprehend-languages", "comprehend-languages", DaggerfallEffectStacking.Stack, ushort.MaxValue, 1,
+        yield return new("comprehend-languages", "comprehend-languages", ExtendTimeKeepStrength,
             Apply: effect => Validate(effect, 44, -1), Resume: effect => Validate(effect, 44, -1),
             Spell: new(44, -1, SpellMaker: true, SupportsDuration: true, AllowedTargets: DaggerfallMagicAllowedTargets.CasterOnly),
-            ExtendIncumbentDuration: true, IncumbentSettingsMatch: (_, _) => true,
+            IncumbentSettingsMatch: (_, _) => true,
             LivePerception: effect => new(ComprehendLanguagesBonus: DaggerfallMagicAdmissionPolicy.CalculateEffectChance(
-                Read(effect, 44, -1).Settings, level(checked((long)effect.Context.Target.Value)))));
-        yield return new("dispel-magic", "dispel-magic", DaggerfallEffectStacking.Stack, ushort.MaxValue, 1,
+                Read(effect, 44, -1).Settings, level(effect.TargetId))), Every: null);
+        yield return new("dispel-magic", "dispel-magic", SecondDose.Beside,
             Apply: effect =>
             {
                 var state = Read(effect, 6, 0);
-                if (effect.Context.Target.Value != DaggerfallActorIdentity.PlayerEntityId) effect.InitialOutcome = DaggerfallEffectAdmissionOutcome.NoMatch;
-                else requestDispel(new(effect.Context.Instance.Value, DaggerfallMagicAdmissionPolicy.CalculateEffectChance(state.Settings, state.CasterLevel)));
+                if (effect.TargetId != DaggerfallActorIdentity.PlayerEntityId) effect.InitialOutcome = DaggerfallEffectAdmissionOutcome.NoMatch;
+                else requestDispel(new(effect.Instance.Value, DaggerfallMagicAdmissionPolicy.CalculateEffectChance(state.Settings, state.CasterLevel)));
                 return [];
             }, Resume: _ => throw new ArgumentException("Dispel Magic is an immediate request, not an ongoing effect."),
             Spell: new(6, 0, SpellMaker: true, AllowedTargets: DaggerfallMagicAllowedTargets.CasterOnly), ShowSpellIcon: false);
@@ -66,7 +68,7 @@ internal static class DaggerfallMysticismEffects
         {
             int variant = subtype;
             yield return new(variant == 1 ? "dispel-undead" : "dispel-daedra", variant == 1 ? "dispel-undead" : "dispel-daedra",
-                DaggerfallEffectStacking.Stack, ushort.MaxValue, 1,
+                SecondDose.Beside,
                 Apply: effect => { Read(effect, 6, variant); banish(effect, variant == 2); return []; },
                 Resume: _ => throw new ArgumentException("Creature dispel is an immediate action, not an ongoing effect."),
                 Spell: new(6, variant, SpellMaker: true, AllowedTargets: DaggerfallMagicAllowedTargets.CasterOnly));
@@ -80,13 +82,13 @@ internal static class DaggerfallMysticismEffects
             throw new ArgumentException("Mysticism state does not match its admitted compiled variant.");
         return state;
     }
-    private static IEnumerable<IActiveEffectContribution> Validate(DaggerfallActiveEffect effect, int type, int subtype)
+    private static IEnumerable<Action> Validate(DaggerfallActiveEffect effect, int type, int subtype)
     { Read(effect, type, subtype); return []; }
-    internal static string Bundle(DaggerfallActiveEffect effect) => effect.BundleId ?? effect.Context.Source.Key;
-    internal static DaggerfallActiveEffect[] Dispellable(DaggerfallEffectLifecycle effects) => effects.Active.Where(effect =>
-        effect.Context.Target.Value == DaggerfallActorIdentity.PlayerEntityId
+    internal static string Bundle(DaggerfallActiveEffect effect) => effect.BundleId ?? effect.Source;
+    internal static DaggerfallActiveEffect[] Dispellable(DaggerfallEffects effects) => effects.Active.Where(effect =>
+        effect.TargetId == DaggerfallActorIdentity.PlayerEntityId
             && effect.BundleKind is DaggerfallEffectBundleKind.Spell or DaggerfallEffectBundleKind.HeldMagicItem)
         .GroupBy(Bundle).Where(bundle => bundle.Any(effect => effect.Definition.ShowSpellIcon
-            && (effect.Lifecycle.RemainingRounds is not null || effect.Context.Item is not null)))
+            && (effect.RemainingRounds is not null || effect.ItemId is not null)))
         .SelectMany(bundle => bundle).ToArray();
 }

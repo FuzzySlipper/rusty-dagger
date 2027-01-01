@@ -5,9 +5,9 @@ using System.Reflection;
 using Rusty.Engine;
 using Rusty.Engine.Entities;
 using Rusty.Engine.Mechanics;
+using RustyWorlds.Living;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Controls;
-using WorldRpg.Kit.Effects;
 using WorldRpg.Kit.Progression;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Policies;
@@ -331,7 +331,7 @@ public sealed class DaggerfallCastingTests
         bundle = h.Casting.Release(1, true).Bundle!; h.ItemPresent = false;
         Assert.Equal(DaggerfallCastOutcome.DeliveryCompleted, h.Casting.Deliver(bundle, [2]).Outcome);
         h.ItemPresent = true;
-        foreach (var effect in h.Effects.Active.ToArray()) h.Effects.Cancel(effect.Context.Instance);
+        foreach (var effect in h.Effects.Active.ToArray()) h.Effects.Cancel(effect.Instance);
         bundle = h.Release(); h.Casting.ClearTransient();
         Assert.Equal(DaggerfallCastOutcome.AlreadyDelivered, h.Casting.Deliver(bundle, [2]).Outcome);
         Assert.Null(h.Casting.ReadyFor(1));
@@ -367,9 +367,9 @@ public sealed class DaggerfallCastingTests
         Assert.Equal(DaggerfallCastOutcome.Silenced, silent.Casting.Ready(1,"spell").Outcome);
         Assert.Empty(silent.Uses);
         Assert.Equal(DaggerfallCastOutcome.Ready, silent.Casting.Ready(1,"spell",42).Outcome);
-        using Harness refresh = new(range:0,stacking:DaggerfallEffectStacking.RefreshDuration);
+        using Harness refresh = new(range:0,second:new SecondDose(Keeps.Sum, Keeps.Had));
         bundle = refresh.Release(); refresh.Casting.Deliver(bundle,[1]);
-        string instance = Assert.Single(refresh.Effects.Active).Context.Instance.Value;
+        string instance = Assert.Single(refresh.Effects.Active).Instance.Value;
         bundle = refresh.Release(); refresh.Casting.Deliver(bundle,[1]);
         var result = Assert.Single(bundle.Results);
         Assert.Equal(DaggerfallCastOutcome.Refreshed,result.Outcome); Assert.Equal(instance,result.Instance);
@@ -399,7 +399,7 @@ public sealed class DaggerfallCastingTests
         var active = Assert.Single(h.Effects.Active);
         var state = active.State.Deserialize(DaggerfallMagicJson.Default.DaggerfallCastEffectState)!;
         Assert.Equal(75,state.SavePercent); Assert.Equal(expectedAmount,state.Amount);
-        Assert.Equal(remaining,active.Lifecycle.RemainingRounds);
+        Assert.Equal(remaining,active.RemainingRounds);
     }
 
     public class SaveDice : DispatchProxy
@@ -420,7 +420,7 @@ public sealed class DaggerfallCastingTests
     [Fact]
     public void Held_bundles_keep_independent_item_and_finite_spell_lifetimes_without_replacing_readiness()
     {
-        using Harness h = new(range: 0, stacking: DaggerfallEffectStacking.RefreshDuration);
+        using Harness h = new(range: 0, second: new SecondDose(Keeps.Sum, Keeps.Had));
         var ordinary = h.Release(); h.Casting.Deliver(ordinary, [1]);
         h.Casting.Ready(1, "spell");
         var ready = h.Casting.ReadyFor(1);
@@ -430,7 +430,7 @@ public sealed class DaggerfallCastingTests
         Assert.Equal(DaggerfallCastOutcome.DeliveryCompleted, second.Outcome);
         Assert.Equal(ready, h.Casting.ReadyFor(1));
         Assert.Equal(3, h.Effects.Active.Count);
-        Assert.All(h.Effects.Capture().Where(value => value.BundleKind == DaggerfallEffectBundleKind.HeldMagicItem), value => Assert.Null(value.RemainingRounds));
+        Assert.All(h.Effects.Capture().Where(value => value.BundleKind == DaggerfallEffectBundleKind.HeldMagicItem), value => Assert.Null(value.Lasts));
         var captured = h.Effects.Capture();
         foreach (var effect in captured) h.Effects.Cancel(Rusty.Engine.Mechanics.EffectInstanceId.Parse(effect.Instance));
         h.Effects.Restore(captured);
@@ -474,7 +474,7 @@ public sealed class DaggerfallCastingTests
         internal Actor Player { get; }
         internal Actor Target { get; }
         internal DaggerfallMagicCatalogSet Catalog { get; }
-        internal DaggerfallEffectLifecycle Effects { get; }
+        internal DaggerfallEffects Effects { get; }
         internal DaggerfallCasting Casting { get; }
         internal List<DaggerfallSkillUse> Uses { get; } = [];
         internal List<DaggerfallCastResult> Completed { get; } = [];
@@ -485,7 +485,7 @@ public sealed class DaggerfallCastingTests
             new(DaggerfallMagicTolerance.Normal, DaggerfallMagicTolerance.CriticalWeakness, DaggerfallMagicTolerance.Normal,
                 DaggerfallMagicTolerance.Normal, DaggerfallMagicTolerance.Normal, DaggerfallMagicTolerance.Normal, DaggerfallMagicTolerance.Normal),
             null, 0, 0, 0, new(0,0,0,0,0), []);
-        internal Harness(int range = 1, int count = 1, bool bind = true, bool paralysis = false, bool chance = false, bool magnitude = true, DaggerfallEffectStacking stacking = DaggerfallEffectStacking.Stack, IRandomService? random = null)
+        internal Harness(int range = 1, int count = 1, bool bind = true, bool paralysis = false, bool chance = false, bool magnitude = true, SecondDose? second = null, IRandomService? random = null)
         {
             Player = Actors.CreatePlayer(1, new EntityTypeId("player"), Stats(), "health", DaggerfallActorFactory.PlayerCapabilities).Actor;
             Target = Actors.CreateActor(2, new EntityTypeId("target"), Stats(), new(new(0,0,0),0f), "health", DaggerfallActorFactory.NonPlayerCapabilities).Actor;
@@ -498,16 +498,16 @@ public sealed class DaggerfallCastingTests
                 new(new(0,10,1),null,null));
             Catalog = new(new Dictionary<string,DaggerfallSpellDefinition> { ["spell"] = spell, ["spell.001"] = spell }, new Dictionary<string,DaggerfallMagicItemDefinition>(),
                 new Dictionary<(int,int),DaggerfallMagicEffectCostDefinition> { [(99,-1)] = row }, new Dictionary<string,DaggerfallEnchantmentSetting>());
-            IEnumerable<IActiveEffectContribution> Apply(DaggerfallActiveEffect effect)
+            IEnumerable<Action> Apply(DaggerfallActiveEffect effect)
             {
                 var state = effect.State.Deserialize(DaggerfallMagicJson.Default.DaggerfallCastEffectState)!;
                 Stat maximum = effect.Target.Get<StatsComponent>().GetStat(StatId.Parse("health-maximum"));
                 var handle = maximum.AddModifier(state.Amount);
-                return [new DelegateActiveEffectContribution(() => maximum.RemoveModifier(handle))];
+                return [() => maximum.RemoveModifier(handle)];
             }
-            var definition = new DaggerfallEffectDefinition("compiled", "compiled", stacking, 20, 1,
+            var definition = new DaggerfallEffectDefinition("compiled", "compiled", second ?? SecondDose.Beside,
                 Apply, _ => Rounds++, Apply, Spell: new(99,-1,SupportsDuration:true,RollChanceOnCast:chance,SupportsMagnitude:magnitude,IsParalysis:paralysis));
-            var defense = new DaggerfallEffectDefinition("defense","defense",DaggerfallEffectStacking.Stack,20,1,MagicDefense:_ => Defense);
+            var defense = new DaggerfallEffectDefinition("defense","defense",SecondDose.Beside,MagicDefense:_ => Defense);
             Effects = new(Actors, new(bind ? [definition,defense] : new[] { defense }));
             Casting = new(Catalog, Effects, id => id == 1 ? SourcePresent ? Player : null : TargetPresent && Actors.TryGet(id,out var actor) ? actor.Actor : null,
                 _ => Profile, _ => ItemPresent, Uses.Add, Completed.Add, random ?? RandomMinimum.Create(), 1, playerKnowsSpell:_ => Known);

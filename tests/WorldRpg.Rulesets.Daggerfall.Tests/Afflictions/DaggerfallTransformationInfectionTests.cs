@@ -130,7 +130,7 @@ public sealed class DaggerfallTransformationInfectionTests
         Assert.Throws<ArgumentException>(() => DaggerfallSavePayload.Encode(save with { ActiveEffects = [active with { BundleKind = DaggerfallEffectBundleKind.HeldMagicItem }] }));
         var stuck = State(s) with { Unavailable = "Impossible incubating failure." };
         Assert.Throws<ArgumentException>(() => DaggerfallSavePayload.Encode(save with { ActiveEffects = [active with { State = JsonSerializer.SerializeToElement(stuck, DaggerfallAfflictionJson.Default.DaggerfallInfectionState) }] }));
-        Assert.True(s.State.Effects.Cancel(Assert.Single(s.State.Effects.Active).Context.Instance));
+        Assert.True(s.State.Effects.Cancel(Assert.Single(s.State.Effects.Active).Instance));
         using var restored = f.Restore(s.CaptureSave());
         Assert.Equal(DaggerfallInfectionCleanup.Cancelled, Assert.Single(DaggerfallSavePayload.Read(restored.CaptureSave()).Infections.LastOutcomes).Outcome);
     }
@@ -203,7 +203,7 @@ public sealed class DaggerfallTransformationInfectionTests
     {
         using Fixture f = new(videos: false); var s = f.Session;
         s.Infections.Inflict(Exposure("hit-infection", DaggerfallInfectionKind.Werewolf) with { CasterId = HoldActor(1) });
-        Assert.Null(Assert.Single(s.State.Effects.Active).Context.Caster);
+        Assert.Null(Assert.Single(s.State.Effects.Active).CasterId);
         Assert.Equal(HoldActor(1), State(s).OriginActorId);
         s.BanishActor(HoldActor(1));
         Assert.Single(s.State.Effects.Active);

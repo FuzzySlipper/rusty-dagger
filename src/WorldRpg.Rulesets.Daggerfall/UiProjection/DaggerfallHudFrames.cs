@@ -45,7 +45,7 @@ internal sealed class DaggerfallHudFrames(DaggerfallHudProjection hud, ActorsSta
     PlayerControlState player, PresentationSlots slots, DaggerfallInventoryPresentation inventoryUi, DaggerfallEconomyPanels economy,
     DaggerfallLootPresentation loot, DaggerfallCharacterPresentation characterUi, DaggerfallDefinitions definitions,
     Func<DaggerfallTextContext> currentText, DaggerfallPlayerOptions options, PlayerControls controls, DaggerfallActivationPanel activation,
-    DaggerfallSwimmingPolicy swimming, DaggerfallEffectLifecycle effects, DaggerfallQuestInstances quests,
+    DaggerfallSwimmingPolicy swimming, DaggerfallEffects effects, DaggerfallQuestInstances quests,
     DaggerfallQuestTextContext questTexts, DaggerfallWorldTime time, DaggerfallBookNotebook notebook, DaggerfallTransportPolicy transport,
     MechanicsInventoryCoordinator pack, Func<DaggerfallTransportAccessContext> transportAccess, DaggerfallPropertyState property,
     DaggerfallWagonStorage wagon, DaggerfallDungeonText dungeonText, DaggerfallDeathScreen death, DaggerfallRestPanel rest,

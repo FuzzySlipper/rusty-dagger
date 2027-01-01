@@ -2,7 +2,7 @@ using System.Numerics;
 using System.Text.Json;
 using Rusty.Engine;
 using Rusty.Engine.Mechanics;
-using WorldRpg.Kit.Effects;
+using RustyWorlds.Living;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Policies;
 using Xunit;
@@ -182,23 +182,23 @@ public sealed class CastingSessionTests
             Spell = TestPayload.Definitions.Magic.Spells[key];
             // The fixture supplies compiled contributions, never a second gameplay implementation.
             // Actual spell family bodies remain owned by their explicit follow-up tasks.
-            IEnumerable<IActiveEffectContribution> Apply(DaggerfallActiveEffect effect)
+            IEnumerable<Action> Apply(DaggerfallActiveEffect effect)
             {
                 var state = effect.State.Deserialize(DaggerfallMagicJson.Default.DaggerfallCastEffectState)!;
                 Stat strength = effect.Target.Get<StatsComponent>().GetStat(StatId.Parse("strength"));
                 var handle = strength.AddModifier(Math.Max(1,state.Amount));
-                return [new DelegateActiveEffectContribution(() => strength.RemoveModifier(handle))];
+                return [() => strength.RemoveModifier(handle)];
             }
-            IEnumerable<IActiveEffectContribution> Resume(DaggerfallActiveEffect effect)
+            IEnumerable<Action> Resume(DaggerfallActiveEffect effect)
             {
                 Stat strength = effect.Target.Get<StatsComponent>().GetStat(StatId.Parse("strength"));
                 var handles = effect.Target.Get<DaggerfallRestoredStats>().ModifierHandles["strength"];
                 var handle = Assert.Single(handles);
-                return [new DelegateActiveEffectContribution(() => strength.RemoveModifier(handle))];
+                return [() => strength.RemoveModifier(handle)];
             }
             var definitions = Spell.Effects.DistinctBy(effect => (effect.Type,effect.SubType)).Select(effect =>
                 new DaggerfallEffectDefinition($"compiled-{effect.Type}-{effect.SubType}", $"compiled-{effect.Type}-{effect.SubType}",
-                    DaggerfallEffectStacking.Stack, 20, 1, Apply, _ => Rounds++, Resume, Feedback:DaggerfallEffectFeedback.MagicSparkle,
+                    SecondDose.Beside, Apply, _ => Rounds++, Resume, Feedback:DaggerfallEffectFeedback.MagicSparkle,
                     Spell:new(effect.Type,effect.SubType,SupportsDuration:true,SupportsMagnitude:!paralysis,IsParalysis:paralysis))).ToArray();
             Composition = new(TestPayload.Definitions, ReadInputs(TestData.RepositoryRoot), DaggerfallTuning.Defaults) { Effects = new(definitions) };
             InitialEngine = Engine();

@@ -4,6 +4,7 @@ using System.Text.Json;
 using Rusty.Engine;
 using Rusty.Engine.Entities;
 using Rusty.Engine.Mechanics;
+using RustyWorlds.Living;
 using WorldRpg.Kit;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Controls;
@@ -191,7 +192,7 @@ public sealed class ActorLifecycleSessionTests
     public void Retiring_a_dynamic_caster_cancels_its_effect_on_another_actor_before_save()
     {
         DaggerfallEffectCatalog catalog = new(
-        [new DaggerfallEffectDefinition("retire-bound", "retire-bound", DaggerfallEffectStacking.Stack, 1, 1)]);
+        [new DaggerfallEffectDefinition("retire-bound", "retire-bound", SecondDose.Beside)]);
         using DaggerfallSession session = FreshSession(catalog);
         long caster = session.SpawnActor("rat", new ActorPose(new WorldPoint(10, 0, 10), 0f));
         using JsonDocument state = JsonDocument.Parse("{\"bound\":true}");

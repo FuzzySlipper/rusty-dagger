@@ -28,11 +28,13 @@ public sealed class DaggerfallPoisonRuntimeTests
     /// archetype minimum; the onset and duration rolls are the caller's, and the top of the window keeps
     /// each course long enough for its whole window to be spent.
     /// </summary>
-    private static (DaggerfallPoisonRuntime Poison, DaggerfallEffectLifecycle Effects) Runtime(DaggerfallCombatFixture fixture)
+    private static (DaggerfallPoisonRuntime Poison, DaggerfallEffects Effects) Runtime(DaggerfallCombatFixture fixture)
     {
         DaggerfallCareerDefinition career = fixture.Definitions.Catalogs.RequireCareer("class00");
-        DaggerfallEffectLifecycle effects = new(fixture.Actors, new DaggerfallEffectCatalog(
+        DaggerfallEffects effects = null!;
+        effects = new(fixture.Actors, new DaggerfallEffectCatalog(
             DaggerfallPoisonEffects.Definitions(
+                () => effects,
                 fixture.Random,
                 new DaggerfallVitalityConsequences(new CombatResolution()),
                 () => career)));
@@ -40,7 +42,7 @@ public sealed class DaggerfallPoisonRuntimeTests
     }
 
     /// <summary>Passes minutes the way the session does: one ordinary round per minute.</summary>
-    private static void Tick(DaggerfallEffectLifecycle effects, int minutes)
+    private static void Tick(DaggerfallEffects effects, int minutes)
     {
         for (int minute = 0; minute < minutes; minute++) effects.AdvanceOrdinaryRound();
     }
@@ -70,7 +72,7 @@ public sealed class DaggerfallPoisonRuntimeTests
     {
         using DaggerfallCombatFixture fixture = new("nymph", playerHealth: 200d);
         Actor player = fixture.Actors.Player.Actor;
-        (DaggerfallPoisonRuntime poison, DaggerfallEffectLifecycle effects) = Runtime(fixture);
+        (DaggerfallPoisonRuntime poison, DaggerfallEffects effects) = Runtime(fixture);
         double before = Track(player, DaggerfallMechanicsIds.Health);
 
         Assert.True(poison.Afflict(player, 128));
@@ -116,7 +118,7 @@ public sealed class DaggerfallPoisonRuntimeTests
         // completed poison is still active, holding the sources a cure has to take off.
         using DaggerfallCombatFixture fixture = new("nymph", playerHealth: 200d);
         Actor victim = AttributedActor(fixture);
-        (DaggerfallPoisonRuntime poison, DaggerfallEffectLifecycle effects) = Runtime(fixture);
+        (DaggerfallPoisonRuntime poison, DaggerfallEffects effects) = Runtime(fixture);
         double strength = Stat(victim, DaggerfallMechanicsIds.Strength);
 
         Assert.True(poison.Afflict(victim, 131));
@@ -144,7 +146,7 @@ public sealed class DaggerfallPoisonRuntimeTests
         // while the harm it did stands.
         using DaggerfallCombatFixture fixture = new("nymph", playerHealth: 200d);
         Actor victim = AttributedActor(fixture);
-        (DaggerfallPoisonRuntime poison, DaggerfallEffectLifecycle effects) = Runtime(fixture);
+        (DaggerfallPoisonRuntime poison, DaggerfallEffects effects) = Runtime(fixture);
         double luck = Stat(victim, DaggerfallMechanicsIds.Luck);
         double fatigue = Track(victim, DaggerfallMechanicsIds.Fatigue);
 
@@ -168,7 +170,7 @@ public sealed class DaggerfallPoisonRuntimeTests
         // everything else.
         using DaggerfallCombatFixture fixture = new("nymph", playerHealth: 200d);
         Actor victim = AttributedActor(fixture);
-        (DaggerfallPoisonRuntime poison, DaggerfallEffectLifecycle effects) = Runtime(fixture);
+        (DaggerfallPoisonRuntime poison, DaggerfallEffects effects) = Runtime(fixture);
         double strength = Stat(victim, DaggerfallMechanicsIds.Strength);
 
         Assert.True(poison.Afflict(victim, 131));
@@ -225,7 +227,7 @@ public sealed class DaggerfallPoisonRuntimeTests
         // strength and harms intelligence, so a completion that withdrew both would be visible here.
         using DaggerfallCombatFixture fixture = new("nymph", playerHealth: 200d);
         Actor victim = AttributedActor(fixture);
-        (DaggerfallPoisonRuntime poison, DaggerfallEffectLifecycle effects) = Runtime(fixture);
+        (DaggerfallPoisonRuntime poison, DaggerfallEffects effects) = Runtime(fixture);
         double strength = Stat(victim, DaggerfallMechanicsIds.Strength);
         double intelligence = Stat(victim, DaggerfallMechanicsIds.Intelligence);
 
@@ -633,7 +635,7 @@ public sealed class DaggerfallPoisonRuntimeTests
         // have more left to give and must take over — the incumbent's own remaining time is what it is judged by.
         using DaggerfallCombatFixture fixture = new("nymph", playerHealth: 200d);
         Actor player = fixture.Actors.Player.Actor;
-        (DaggerfallPoisonRuntime poison, DaggerfallEffectLifecycle effects) = Runtime(fixture);
+        (DaggerfallPoisonRuntime poison, DaggerfallEffects effects) = Runtime(fixture);
 
         Assert.True(poison.Afflict(player, 128));
         Tick(effects, 11);
@@ -684,7 +686,7 @@ public sealed class DaggerfallPoisonRuntimeTests
         // no live effect holds so the refusal is the only reason either restore can fail.
         using DaggerfallCombatFixture fixture = new("nymph", playerHealth: 200d);
         Actor victim = AttributedActor(fixture);
-        (DaggerfallPoisonRuntime poison, DaggerfallEffectLifecycle effects) = Runtime(fixture);
+        (DaggerfallPoisonRuntime poison, DaggerfallEffects effects) = Runtime(fixture);
         Assert.True(poison.Afflict(victim, 129));
         Assert.Single(effects.Active);
 
@@ -721,7 +723,7 @@ public sealed class DaggerfallPoisonRuntimeTests
     /// <summary>Restores one crafted poison entry into a fresh lifecycle over the same actors.</summary>
     private static void RestoreInto(DaggerfallCombatFixture fixture, DaggerfallActiveEffectSave entry)
     {
-        (_, DaggerfallEffectLifecycle effects) = Runtime(fixture);
+        (_, DaggerfallEffects effects) = Runtime(fixture);
         effects.Restore([entry]);
     }
 
@@ -738,9 +740,15 @@ public sealed class DaggerfallPoisonRuntimeTests
             "classic",
             Element: null,
             ItemId: null,
-            RemainingRounds: null,
             Stacks: 1,
-            document.RootElement.Clone());
+            State: document.RootElement.Clone(),
+            EffectNumber: 1,
+            Strength: 1d,
+            FirstStrength: 1d,
+            Begins: 0d,
+            Lasts: null,
+            Times: 0,
+            Begun: true);
     }
 
     [Fact]
