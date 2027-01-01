@@ -227,11 +227,10 @@ internal sealed partial class DaggerfallSession
         else if (_mode == ProductMode.Title && !_newGameInitialized && Music.Scored)
             Music.Advance(DaggerfallMusicContext.Title, _time.Calendar.DayNumber, _activeProfileKey.Site);   // Scene
         UpdatePlayerTime(facts);                                                                  // Session: player time's hand-off, below
-        // Play time counts the time the world runs in play; menus, the title and held moments do not.
+        // Play time is counted by Worlds Clock.Played; autosave tracks playing steps here.
         if (_mode == ProductMode.Playing && !_arrivalUnseen && facts.LifecycleState == ProductLifecycleState.Running
             && double.IsFinite(facts.FixedDeltaSeconds) && facts.FixedDeltaSeconds > 0)
         {
-            _playSeconds += facts.FixedDeltaSeconds * facts.AdmittedStepCount;                    // Session
             _autosave.Passed(facts.FixedDeltaSeconds * facts.AdmittedStepCount);                  // Session
         }
         bool ambientPlaying = _mode == ProductMode.Playing && !_interactions.HoldsWorldOpen && !_arrivalUnseen && Cinematics?.ActiveSource is null
@@ -346,7 +345,7 @@ internal sealed partial class DaggerfallSession
         bool completeTimeIncrease = true)
     {
         DaggerfallCalendar calendarBefore = _time.Calendar;
-        DaggerfallCalendarAdvance advance = _time.AdvanceInterval(gameSeconds, consequences ?? []);   // Time
+        DaggerfallCalendarAdvance advance = _time.AdvanceInterval(gameSeconds, consequences ?? [], resting ? "resting" : "passing time");   // Time
         AdvanceCalendar(calendarBefore,
             deferSkillAdvancement ? DaggerfallCalendarAdvanceKind.ElapsedDeferringSkills : DaggerfallCalendarAdvanceKind.Elapsed,
             resting: resting, idleFatigue: idleFatigue);                                          // Session: the calendar's list
@@ -369,7 +368,7 @@ internal sealed partial class DaggerfallSession
     private void AdvanceQuestTime(long gameSeconds, bool idleFatigue = true)
     {
         DaggerfallCalendar calendarBefore = _time.Calendar;
-        var advance = _time.AdvanceInterval(gameSeconds, []);                                     // Time
+        var advance = _time.AdvanceInterval(gameSeconds, [], "quest");                                     // Time
         AdvanceCalendar(calendarBefore, DaggerfallCalendarAdvanceKind.QuestAction, idleFatigue: idleFatigue);   // Session: the calendar's list
         if (advance.AppliedSeconds > 0) CompleteTimeIncrease();                                   // Session: the increase's end, below
     }
@@ -726,7 +725,7 @@ internal sealed partial class DaggerfallSession
         Activation.Aim(_mode == ProductMode.Playing && !_interactions.HoldsWorldOpen
             ? _input.ResolveCurrentLook(State.PlayerControl) : null);                              // Interiors: the prompt's target, its building discovered
         HudFrames.Publish(new DaggerfallHudSession(_mode, _newGameInitialized, LatestPanelRequest, _saveSlots, _saveSlotDiagnostic, _bundleChoice.Offered,
-            _quit.View(_mode, _playSeconds, () => _autosave.SavesOnQuitting), _autosave.Shows));   // UiProjection
+            _quit.View(_mode, _time.Played, () => _autosave.SavesOnQuitting), _autosave.Shows));   // UiProjection
         _appearance.UpdateRightHandEquipment(State.Equipment.Read(), State.WeaponDrawn);         // Scene
         Vector3 facing = ActorHeading.Forward(State.PlayerControl.YawRadians);
         Vector3? candlePosition = !State.Actors.Player.IsDefeated && State.PlayerControl.Position is { } playerPosition
@@ -1637,56 +1636,74 @@ internal sealed partial class DaggerfallSession
         && !State.Swimming.IsSwimming && !_climbing.IsAttached;
 
     /// <summary>
-    /// Player time's hand-off: what the world needs time for this update, read from the domain that knows each part,
-    /// for Time's owner to select the world's rate from.
+    /// Registers every world hold, open screen, player activity and speed change once on Rusty Worlds'
+    /// <see cref="RustyWorlds.Time.PlayTime"/> so one place decides both the Engine gameplay rate and why the world is held.
     /// </summary>
-    private void UpdatePlayerTime(ProductUpdateFacts facts)
+    private void ComposePlayerTime()
     {
-        bool presentation = PresentationNeedsTime;
-        bool playing = _mode == ProductMode.Playing && !_interactions.HoldsWorldOpen && !_groundless && !_arrivalUnseen
-            && !State.Actors.Player.IsDefeated && !Law.ModalOpen && !Summoning.PendingOffer
-            && State.Quests.PendingOffer is null && DispelChoice.Pending is null
-            && !IdentifyChoice.Open && CreateItemChoice.Pending is null;
-        CharacterMotion motion = State.PlayerControl.Motion;
-        // Slowfall uses Engine vertical drive too, but it is still passive descent. Only
-        // the ruleset's actual hover/support modes let an idle airborne player hold time.
-        bool falling = Falling;
-        // Ignore numerical controller residue smaller than a centimetre per second.
-        bool movement = _input.ObservedPlanarIntent != Vector2.Zero || _locomotion.HasPendingJump
-            || _locomotion.ObservedInput.JumpHeld
-            || (_locomotion.ObservedInput.CrouchHeld && (_spatial.IsVerticalDriven || State.Swimming.IsSwimming))
-            || _locomotion.HasPendingStanceChange
-            // Ground adhesion retains downward controller velocity while standing. Only planar
-            // momentum needs settling here; airborne gravity is covered by falling above.
-            || falling || new Vector2(motion.ControlledVelocity.X, motion.ControlledVelocity.Z).LengthSquared() > .0001f
-            || motion.Given().LengthSquared() > .0001f;
-        bool action = _playerTime.WorldActionPending || _input.HasPendingActions || _guard.WantsTime || PlayerAttack.Clock.Busy || !_combat.PlayerWeaponReady
-            || State.Actors.Player.Attack.ReadyAtStep > facts.SimulationStep
+        RustyWorlds.Time.PlayTime play = _playerTime.Play;
+        play.Holds("game paused", () => _mode == ProductMode.Paused);
+        play.Holds("game dead", () => _mode == ProductMode.Dead && !_deathScreen.Fading);
+        play.Holds("game modal", () => _mode == ProductMode.Modal && !PresentationNeedsTime);
+        play.Holds("defeated", () => _mode == ProductMode.Playing && State.Actors.Player.IsDefeated && !PresentationNeedsTime);
+        play.Holds("ground still loading", () => _mode == ProductMode.Playing && _groundless && !PresentationNeedsTime);
+        play.Holds("the arrival is first shown", () => _mode == ProductMode.Playing && _arrivalUnseen && !PresentationNeedsTime);
+        play.Holds("an offer waits for an answer", () => _mode == ProductMode.Playing && !PresentationNeedsTime
+            && (Summoning.PendingOffer || State.Quests.PendingOffer is not null));
+        play.Holds("the court waits for an answer", () => _mode == ProductMode.Playing && !PresentationNeedsTime && Law.ModalOpen);
+        play.Holds("a spell choice is open", () => _mode == ProductMode.Playing && !PresentationNeedsTime
+            && (DispelChoice.Pending is not null || IdentifyChoice.Open || CreateItemChoice.Pending is not null));
+        foreach (DaggerfallInteractionScreen screen in Enum.GetValues<DaggerfallInteractionScreen>())
+        {
+            if (!DaggerfallOpenInteractions.HoldsWorld(screen)) continue;
+            DaggerfallInteractionScreen captured = screen;
+            play.Screen($"{DaggerfallInputRefusals.Words(captured.ToString())} open",
+                () => _mode == ProductMode.Playing && !PresentationNeedsTime && _interactions.IsOpen(captured),
+                RustyWorlds.Time.Behind.Held);
+        }
+
+        play.Takes("presentation", () => PresentationNeedsTime);
+        play.Takes("movement", () =>
+        {
+            CharacterMotion motion = State.PlayerControl.Motion;
+            // Ignore numerical controller residue smaller than a centimetre per second.
+            return _input.ObservedPlanarIntent != Vector2.Zero || _locomotion.HasPendingJump
+                || _locomotion.ObservedInput.JumpHeld
+                || (_locomotion.ObservedInput.CrouchHeld && (_spatial.IsVerticalDriven || State.Swimming.IsSwimming))
+                || _locomotion.HasPendingStanceChange
+                || Falling || new Vector2(motion.ControlledVelocity.X, motion.ControlledVelocity.Z).LengthSquared() > .0001f
+                || motion.Given().LengthSquared() > .0001f;
+        }, canAct: true);
+        play.Takes("player action", () =>
+            _playerTime.WorldActionPending || _input.HasPendingActions || _guard.WantsTime || PlayerAttack.Clock.Busy || !_combat.PlayerWeaponReady
+            || State.Actors.Player.Attack.ReadyAtStep > _lastObservedSimulationStep
             || _combat.HasPlayerRangedFlight
             || Casting.PendingRangedFlights.Any(flight => flight.CasterId == DaggerfallActorIdentity.PlayerEntityId)
             || _doors.AnyMoving
-            || _sites.Projection.Motion.IsMoving;
-        if (_playerTime.Update(ActionDrivenPlay, new(presentation, playing, movement, action),
-                StrikeFeel.TimeRate))                                                             // Time
+            || _sites.Projection.Motion.IsMoving);
+        play.Changes("strike feel", () => StrikeFeel.TimeRate);
+    }
+
+    /// <summary>
+    /// Player time's hand-off: updates the latest simulation step and asks Rusty Worlds <see cref="RustyWorlds.Time.PlayTime"/>
+    /// for the Engine gameplay rate.
+    /// </summary>
+    private void UpdatePlayerTime(ProductUpdateFacts facts)
+    {
+        _lastObservedSimulationStep = facts.SimulationStep;
+        if (_playerTime.Update(ActionDrivenPlay))                                                 // Time
             PublishPresentation();                                                                // UiProjection
     }
 
     /// <summary>
-    /// Why the world held this update's input, in the input readout's words: explicit elapsed time, a mode, ground not
-    /// yet live, a question waiting for its answer, a cinematic, or the open screens that hold the world.
+    /// Why the world held this update's input, read directly from Rusty Worlds <see cref="RustyWorlds.Time.PlayTime.HeldBy"/>.
     /// </summary>
     private string WorldHold(bool elapsedSubmitted, bool playing) =>
         elapsedSubmitted ? "time passing"
-        : _mode != ProductMode.Playing ? $"game {_mode.ToString().ToLowerInvariant()}"
-        : _groundless ? "ground still loading"
-        : _arrivalUnseen ? "the arrival is first shown"
-        : Summoning.PendingOffer || State.Quests.PendingOffer is not null ? "an offer waits for an answer"
-        : Law.ModalOpen ? "the court waits for an answer"
         : Cinematics?.ActiveSource is not null ? "a cinematic is playing"
-        : DispelChoice.Pending is not null || IdentifyChoice.Open || CreateItemChoice.Pending is not null ? "a spell choice is open"
-        : _interactions.HoldsWorldOpen ? string.Join(", ", Enum.GetValues<DaggerfallInteractionScreen>().Where(_interactions.IsOpen)
-            .Select(screen => DaggerfallInputRefusals.Words(screen.ToString()))) + " open"
-        : playing ? "world held" : "play not running";
+        : _playerTime.Play.HeldBy
+            ?? (_mode != ProductMode.Playing ? $"game {_mode.ToString().ToLowerInvariant()}"
+                : playing ? "world held" : "play not running");
 
     /// <summary>
     /// The title or a cinematic plays on world time, whatever holds play: its pictures and sound stop with Engine time,
@@ -2060,8 +2077,7 @@ internal sealed partial class DaggerfallSession
         // could ask for the hold, and the Engine must stop admitting steps for the world it no longer runs. A pause
         // holds a playing cinematic too, since nothing is forwarded to show it.
         if (mode != ProductMode.Playing)
-            _playerTime.Update(ActionDrivenPlay, new(mode != ProductMode.Paused && PresentationNeedsTime, false, false, false),
-                StrikeFeel.TimeRate);                                                             // Time
+            _playerTime.Update(ActionDrivenPlay);                                                 // Time
         PublishPresentation();                                                                    // UiProjection
     }
 

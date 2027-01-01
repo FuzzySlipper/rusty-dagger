@@ -1272,7 +1272,7 @@ internal sealed partial class DaggerfallSession : IAutosavingGameSession, IModeA
 
     private SaveSlotRequest? _saveSlotRequest;
     private IReadOnlyList<SaveSlotSummary> _saveSlots = [];
-    private double _playSeconds;
+    private ulong _lastObservedSimulationStep;
     private string? _saveSlotDiagnostic;
 
     /// <summary>Takes a structured named-slot action for the Host to perform.</summary>
@@ -1386,7 +1386,7 @@ internal sealed partial class DaggerfallSession : IAutosavingGameSession, IModeA
     /// <summary>The game as it stands is kept: a quit now loses no play.</summary>
     public void ReportKept()
     {
-        _quit.Kept(_playSeconds);
+        _quit.Kept(_time.Played);
         _autosave.SavedByHand();
         PublishPresentation();
     }
@@ -1409,7 +1409,7 @@ internal sealed partial class DaggerfallSession : IAutosavingGameSession, IModeA
 
     public SessionAutosave? TakeAutosave() => _autosave.Fetch();
 
-    public SessionAutosave? TakeQuittingSave() => _quit.Changed(_mode, _playSeconds) ? _autosave.OnQuitting() : null;
+    public SessionAutosave? TakeQuittingSave() => _quit.Changed(_mode, _time.Played) ? _autosave.OnQuitting() : null;
 
     public void ReportAutosave(bool written)
     {

@@ -1,30 +1,51 @@
+using RustyWorlds.Time;
+
 namespace WorldRpg.Rulesets.Daggerfall.World;
 
 /// <summary>
-/// The world's clock: a calendar and the fraction of a game second not yet applied to it.
+/// The world's clock: Tamriel's <see cref="DaggerfallCalendar"/> and sub-second carry, driven by Rusty Worlds'
+/// <see cref="RustyWorlds.Time.Clock"/>. Ordinary play steps the clock at <see cref="GameSecondsPerRealSecond"/>
+/// (also advancing <see cref="Played"/>); rest, travel, prison, training and quest intervals pass through Worlds
+/// <see cref="Passage"/>s on the same clock.
 /// </summary>
-/// <remarks>
-/// The clock is advanced by whoever owns the admitted update, with the duration that update was
-/// admitted for and the tuning that says how many game seconds a real second buys. It keeps no timer,
-/// schedules nothing and never advances itself: the fraction is here so that a scale which does not
-/// divide evenly does not lose time, which is why it is persisted beside the date.
-/// </remarks>
-internal sealed class DaggerfallWorldTime(
-    DaggerfallCalendar calendar,
-    double remainderSeconds,
-    double gameSecondsPerRealSecond)
+internal sealed class DaggerfallWorldTime : ITimeRules
 {
-    private double _remainder = remainderSeconds;
+    private double _remainder;
+
+    internal DaggerfallWorldTime(
+        DaggerfallCalendar calendar,
+        double remainderSeconds,
+        double gameSecondsPerRealSecond,
+        double initialPlayedSeconds = 0d,
+        IEnumerable<Timed>? listeners = null)
+    {
+        if (!double.IsFinite(gameSecondsPerRealSecond) || gameSecondsPerRealSecond <= 0d)
+            throw new ArgumentOutOfRangeException(nameof(gameSecondsPerRealSecond));
+        if (!double.IsFinite(initialPlayedSeconds) || initialPlayedSeconds < 0d)
+            throw new ArgumentOutOfRangeException(nameof(initialPlayedSeconds));
+
+        Calendar = calendar;
+        _remainder = remainderSeconds;
+        GameSecondsPerRealSecond = gameSecondsPerRealSecond;
+        Clock = new Clock(this, listeners ?? [], new ClockState(calendar.ToAbsoluteSeconds() + remainderSeconds, initialPlayedSeconds))
+        {
+            Pace = gameSecondsPerRealSecond,
+        };
+    }
+
+    /// <summary>Shared Rusty Worlds clock backing both play time and elapsed passages (in game seconds).</summary>
+    internal Clock Clock { get; }
 
     /// <summary>How many game seconds one admitted real second buys, from the corpus's tuning.</summary>
-    internal double GameSecondsPerRealSecond { get; } = gameSecondsPerRealSecond > 0d && double.IsFinite(gameSecondsPerRealSecond)
-        ? gameSecondsPerRealSecond
-        : throw new ArgumentOutOfRangeException(nameof(gameSecondsPerRealSecond));
+    internal double GameSecondsPerRealSecond { get; }
 
-    internal DaggerfallCalendar Calendar { get; private set; } = calendar;
+    internal DaggerfallCalendar Calendar { get; private set; }
 
     /// <summary>The part of a game second not yet applied to the calendar.</summary>
     internal double RemainderSeconds => _remainder;
+
+    /// <summary>Total admitted play seconds tracked by Worlds <see cref="Clock.Played"/> (untouched by rest/travel/prison).</summary>
+    internal double Played => Clock.Played;
 
     /// <summary>The current admitted game time, including the fraction carried between calendar seconds.</summary>
     internal double AbsoluteGameSeconds => Calendar.ToAbsoluteSeconds() + _remainder;
@@ -38,26 +59,13 @@ internal sealed class DaggerfallWorldTime(
     }
 
     /// <summary>
-    /// Advances by an interval its owner supplies in game seconds, stopping at the first consequence.
+    /// Advances by an interval its owner supplies in game seconds through a Worlds <see cref="Passage"/>,
+    /// stopping at the first consequence.
     /// </summary>
-    /// <remarks>
-    /// This is the one operation every kind of elapsed time goes through. Ordinary play arrives as an
-    /// admitted real duration and is scaled; rest, travel and prison arrive as game seconds their owner
-    /// already decided - the donor's rest raises <c>minutesPerTick * 60</c>, its travel the journey's
-    /// minutes, its training three hours - so the two paths meet here in the unit the calendar counts.
-    /// Integral elapsed intervals preserve the unapplied fraction from ordinary play. Only a later
-    /// fractional update can complete that second; rounding it here would advance unrequested time.
-    /// <para>
-    /// What the caller gets back is where the advance stopped, which consequence stopped it and how
-    /// much of the interval is still theirs. Applying the consequence and resuming is the caller's
-    /// work: nothing here dispatches anything.
-    /// </para>
-    /// </remarks>
-    /// <param name="gameSeconds">The interval, in game seconds.</param>
-    /// <param name="consequences">The deadlines the caller owns, as an identity and game seconds from now.</param>
     internal DaggerfallCalendarAdvance AdvanceInterval(
         long gameSeconds,
-        IReadOnlyList<(int Identity, long SecondsFromNow)> consequences)
+        IReadOnlyList<(int Identity, long SecondsFromNow)> consequences,
+        string doing = "passing time")
     {
         ArgumentNullException.ThrowIfNull(consequences);
         if (gameSeconds < 0)
@@ -69,15 +77,22 @@ internal sealed class DaggerfallWorldTime(
         // whole. In particular, applying the ordinary-update tolerance here could turn a zero
         // interval into a calendar tick and leave a negative, unsaveable remainder.
         DaggerfallCalendarAdvance advance = Calendar.AdvanceToFirstConsequence(gameSeconds, consequences);
-        Calendar = advance.Calendar;
+        if (advance.AppliedSeconds > 0)
+        {
+            Clock.Begin(doing, advance.AppliedSeconds);
+            _ = Clock.Pass();
+            Calendar = advance.Calendar;
+        }
         return advance;
     }
 
-    /// <summary>Advances the clock by an admitted real duration at the given scale.</summary>
+    /// <summary>Advances the clock by an admitted real duration at the given scale through Worlds <see cref="Clock.Step"/>.</summary>
     internal void Advance(double realSeconds)
     {
         if (!double.IsFinite(realSeconds) || realSeconds < 0d) throw new ArgumentOutOfRangeException(nameof(realSeconds));
+        if (realSeconds == 0d) return;
 
+        _ = Clock.Step(realSeconds);
         _remainder += realSeconds * GameSecondsPerRealSecond;
         // Three tenths of a second, three times, then a tenth is a whole second by arithmetic but not
         // in binary floating point: the floor is taken with a tolerance, or the clock would lose the

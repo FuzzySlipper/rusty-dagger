@@ -180,7 +180,8 @@ internal sealed partial class DaggerfallSession
                     ? new DaggerfallCalendar(restored.Year, restored.Month, restored.Day, restored.Hour, restored.Minute, restored.Second)
                     : DaggerfallCalendar.Start with { Hour = definitions.NewGame.StartHour },
                 saved?.Calendar?.RemainderSeconds ?? 0d,
-                tuning.Time.GameSecondsPerRealSecond);
+                tuning.Time.GameSecondsPerRealSecond,
+                saved?.PlaySeconds ?? 0d);
             DaggerfallWeatherState weather = new(_random, tuning.Weather, _time.Calendar, saved?.Weather);
             // New games use the bundle site; current saves carry their explicit site state.
             _site = saved?.Site is { } restoredSite
@@ -1472,7 +1473,6 @@ internal sealed partial class DaggerfallSession
             CreateItemChoice = new DaggerfallCreateItem(definitions, _random, State.Inventory, State.ItemInstances, State.Encumbrance,
                 _uniqueItems, State.Character, () => _time.Calendar, Presentation, saved?.PendingCreateItem);
             DispelChoice = new DaggerfallDispel(State.Effects, _random, Presentation, saved?.PendingDispel);
-            _playSeconds = saved?.PlaySeconds ?? 0;
             IdentifyChoice = new DaggerfallIdentify(State.Inventory, State.ItemInstances, _itemCondition, definitions.Magic,
                 State.Actors.Player.Stats, State.Actors.Player.Actor, _vitality, _random, _facts, Presentation,
                 item => _inventoryUi.DescribeItem($"unique:{item.Entity.Value}", item.Definition.Value, 1, owner: DaggerfallItemOwner.Player).Label,
@@ -1494,7 +1494,7 @@ internal sealed partial class DaggerfallSession
             _persistence.PendingCreateItem = () => CreateItemChoice.Pending;
             _persistence.PendingDispel = () => DispelChoice.Pending;
             _persistence.PendingTeleport = () => TeleportChoice.Pending;
-            _persistence.PlaySeconds = () => _playSeconds;
+            _persistence.PlaySeconds = () => _time.Played;
             _persistence.GameSeed = () => _random.Seed;
             _persistence.WorldSocialSeed = () => _worldSocialSeed;
             _persistence.OfficeLedger = OfficeLedger.Capture;
@@ -1951,6 +1951,7 @@ internal sealed partial class DaggerfallSession
                 new DaggerfallBoardInspection(() => PoliticalBoard, () => _time.Calendar, () => Expedition),
                 new DaggerfallDeveloperQuests(QuestWork, State.Quests, State.Npcs, State.Actors, State.PlayerControl),
             ];                                                                                     // Developer
+            ComposePlayerTime();
             _roster.BindScheduleStaticSuppression(SuppressedStaticSlotsFor);
             if (restore is not null)
                 _persistence.Restore(restore, _sites, _roster, _encounters, _heldEnchantments,

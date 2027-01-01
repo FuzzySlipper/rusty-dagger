@@ -10,5 +10,5 @@ internal sealed partial class DaggerfallSession : ISaveDescribingGameSession
         State.Progression.Level,
         _site.ActiveSite?.Name,
         $"{_time.Calendar.DescribeDate()}, {_time.Calendar.DescribeTime()}",
-        _playSeconds);
+        _time.Played);
 }
