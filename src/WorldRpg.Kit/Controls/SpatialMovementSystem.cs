@@ -848,6 +848,7 @@ public sealed class SpatialMovementSystem : IDisposable
             MaxUpDistance = MathF.Max(reach, 3f),
             MaxRememberedDistance = MathF.Max(reach, 6f),
             RequireFloor = false,
+            AllowWideSidewaysExit = true,
             RetrySeconds = 0f,
         };
     }
@@ -863,7 +864,7 @@ public sealed class SpatialMovementSystem : IDisposable
     {
         CharacterShapeConfig shape = config.Shape;
         float height = stance == CharacterStance.Crouched ? shape.CrouchedHeight : shape.StandingHeight;
-        return height * .5f + shape.ContactSkin + shape.ClearancePadding;
+        return height * .5f + MathF.Max(shape.ContactSkin, .005f);
     }
 
     /// <summary>Captures the Engine-owned continuation only at a completed proposal boundary.</summary>

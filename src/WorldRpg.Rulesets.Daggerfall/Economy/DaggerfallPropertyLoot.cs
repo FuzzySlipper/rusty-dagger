@@ -196,7 +196,7 @@ internal sealed class DaggerfallPropertyLoot : IOwnerRules, IRosterRules, IActor
 
     private Owner CurrentBuildingOwner()
     {
-        if (_building() is not { } interior) return Owner.Nobody;
+        if (_building() is not { } interior) return Owner.Of("building:unowned");
         return Owner.Of($"building:{interior.BlockX}/{interior.BlockY}/{interior.Building.Index}");
     }
 
