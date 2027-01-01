@@ -20,6 +20,9 @@ def lean(j, b):
         "hair.scalp": 0.5,
         "hair.beard": 1,
         "garment.collar": 0.7,
+        "garment.collar.sleevelets": 0.3,
+        "garment.collar.tails": 0.4,
+        "garment.plate": 0.5,
         "garment.hose": 0.2,
         "garment.shirt": 0.12,
         "garment.tunic": 0.12,
@@ -61,8 +64,9 @@ def lean(j, b):
     return j, bytes(buf)
 
 
-def pack(j, b):
-    """garments, skin and eyes as one primitive on one 4096 sheet; hair keeps its own"""
+def pack(j, b, floor=0):
+    """garments, skin and eyes as one primitive on one 4096 sheet; hair keeps its own. `floor` is the share of its paint that
+    shows however dark it is."""
     buf = bytearray(b)
     S = 4096
     C = 512
@@ -93,11 +97,12 @@ def pack(j, b):
         )
         parts.append((im.size[0], n, p, q, (j["textures"][t["index"]]["source"] if t else None, r), im, r))
 
-    # one sheet for all: when it would run over, the shirt gives way first, then boots and collars
+    # one sheet for all: when it would run over, a fighter's leg plates give way first, then the shirt, boots and collars
     def cells():
         return sum((max(s_, C) // C) ** 2 for s_ in {x[4]: x[0] for x in sorted(parts, key=lambda x: x[0])}.values())
 
-    for name in ("garment.shirt", "garment.boots", "garment.collar", "garment.shorts"):
+    legs = ("garment.plate.cuisses", "garment.plate.cops", "garment.hose", "garment.plate.bracers")
+    for name in (*legs, "garment.shirt", "garment.boots", "garment.collar", "garment.shorts"):
         if cells() > (S // C) ** 2:
             hit = {x[4] for x in parts if x[1]["name"].startswith(name)}
             parts = [
@@ -144,8 +149,21 @@ def pack(j, b):
         j["textures"].append({"source": len(j["images"]) - 1})
         return {"index": len(j["textures"]) - 1}
 
+    lit = {}
+    if floor:
+        dim = atlas.resize((1024, 1024), Image.LANCZOS)
+        # what has its colour in its points instead shows the middle of that
+        bare = {}
+        for _, _, p, _, key, _, _ in parts:
+            if key[0] is None and "COLOR_0" in p["attributes"]:
+                bare.setdefault(key, []).append(read(j, bytes(buf), p["attributes"]["COLOR_0"])[:, :3].astype(float))
+        for key, c in bare.items():
+            x, y, s = (round(v * 1024) for v in slot[key])
+            dim.paste(tuple(int(v * 255) for v in np.concatenate(c).mean(0) ** (1 / 2.2)), (x, y, x + s, y + s))
+        lit = {"emissiveFactor": [floor] * 3, "emissiveTexture": add(dim)}
     j["materials"].append(
         {
+            **lit,
             "name": "packed",
             "doubleSided": True,
             "pbrMetallicRoughness": {

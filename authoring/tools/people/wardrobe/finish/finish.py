@@ -2,12 +2,14 @@
 triangles, one packed material beside the hair, one mesh, its idle and walk -> DIR/ID.glb, a mesh final for splat-finals.py."""
 
 import copy
+import io
 import json
 import os
 import sys
 from pathlib import Path
 
 import numpy as np
+from PIL import Image
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation as Ro
 
@@ -16,9 +18,17 @@ from glb import append, bare, open_glb, prune, read, write
 from pack import lean, pack
 
 CLIPS = Path(os.environ["WARDROBE_CLIPS"])
+# What a fighter plays of the clips in the file their recipe names, by the game's own names.
+FIGHT = {"idle": "Standing-Idle", "walk": "Walk", "run": "Meshy-Run"} | {
+    k: k
+    for k in ("combat-idle", "hurt", "death", "attack-sword", "attack-sword-2", "attack-melee", "attack-cast", "attack-bow")
+}
+# The clips in which a staff is carried upright. Its bearer faces a fight standing, not in a swordsman's crouch.
+CARRIED = ("idle", "combat-idle", "mage-idle", "walk", "run")
+STAFF = FIGHT | dict.fromkeys(("combat-idle", "mage-idle"), FIGHT["idle"])
 # How many rounds of a clip make the one that ships, so its blinks do not come at every step.
 TILE = {"walk": 4}
-BLINKS = {"idle": (1.4, 3.7), "walk": (2.2,)}
+BLINKS = {"idle": (1.4, 3.7), "walk": (2.2,), "combat-idle": (1.9, 4.4), "mage-idle": (2.3, 5.1)}
 
 
 def rest(j):
@@ -241,6 +251,93 @@ def anims(src, b, j, buf, L, stand):
         j["animations"].append(A)
 
 
+def fight(src, b, j, buf, L, man):
+    """a fighter's clips, carried from the body they were made on"""
+    j["animations"] = []
+    f = man["fight"]
+    for name, made in (STAFF if "hold" in f else FIGHT).items():
+        T, out = retarget.carry(
+            src, b, CLIPS / f"fight-{f['clips']}.glb", f.get("open", 0), name=made, hold=f.get("hold") if name in CARRIED else None
+        )
+        A = {"name": name, "channels": [], "samplers": []}
+
+        def add(node, path, t, v):
+            t = append(j, buf, np.asarray(t, "<f4").reshape(-1, 1), 5126, "SCALAR", with_bounds=True)
+            v = append(j, buf, v.astype("<f4"), 5126, "VEC4" if path == "rotation" else "VEC3")
+            A["samplers"].append({"input": t, "output": v, "interpolation": "LINEAR"})
+            A["channels"].append({"sampler": len(A["samplers"]) - 1, "target": {"node": node, "path": path}})
+
+        for node, cs in out.items():
+            for path, v in cs:
+                add(node, path, T, v)
+        end = float(T[-1])
+        keys = [(0, 0)]
+        for x in BLINKS.get(name, ()):
+            keys += [(x - 0.1, 0), (x, 1), (x + 0.04, 1), (x + 0.18, 0)]
+        keys += [(end * 0.5, 0), (end * 0.8, 1), (end, 1)] if name == "death" else [(end, 0)]
+        for node, turn, q0 in L.values():
+            add(node, "rotation", [t for t, _ in keys], (q0 * Ro.from_rotvec(np.array([[float(x)] for _, x in keys]) * turn)).as_quat())
+        j["animations"].append(A)
+
+
+def armed(j, b, clips, size):
+    """puts the weapon of the body a fighter's clips were made on into this one's right hand, as that one holds it"""
+    wj, wb = open_glb(CLIPS / f"fight-{clips}.glb")
+    buf = bytearray(b)
+    n, _, P0, _ = retarget.world(j, b)
+    sn, _, sP0, _ = retarget.world(wj, wb)
+    (at, F), (held, sF) = retarget.fist(P0, n), retarget.fist(sP0, sn)
+    # the middle of the handle where that fist is on it
+    handle = [p for p in wj["meshes"][0]["primitives"] if wj["materials"][p["material"]]["name"] == "trim"]
+    shaft = np.concatenate([read(wj, wb, p["attributes"]["POSITION"]) for p in handle]).astype(float)
+    mid = shaft.mean(0)
+    along = np.linalg.svd(shaft - mid, full_matrices=False)[2][0]
+    held = mid + along * ((held - mid) @ along)
+    bone = j["skins"][0]["joints"].index(n["hand_r"])
+    for m in wj["meshes"]:
+        for p in m["primitives"]:
+            a = p["attributes"]
+            V = (read(wj, wb, a["POSITION"]).astype(float) - held) * size @ sF @ F.T + at
+            N = read(wj, wb, a["NORMAL"]).astype(float) @ sF @ F.T
+            I = read(wj, wb, p["indices"]).ravel().astype("<u4")
+            w = np.zeros((len(V), 4), "<f4")
+            w[:, 0] = 1
+            view = wj["materials"][p["material"]]["pbrMetallicRoughness"]["baseColorTexture"]["index"]
+            view = wj["bufferViews"][wj["images"][wj["textures"][view]["source"]]["bufferView"]]
+            pic = wb[view.get("byteOffset", 0) :][: view["byteLength"]]
+            pic = np.asarray(Image.open(io.BytesIO(pic)).convert("RGB"), float) / 255
+            uv = (read(wj, wb, a["TEXCOORD_0"]) % 1 * [pic.shape[1] - 1, pic.shape[0] - 1]).astype(int)
+            j["materials"].append({"name": "weapon", "pbrMetallicRoughness": {"metallicFactor": 0, "roughnessFactor": 0.45}})
+            j["meshes"].append(
+                {
+                    "primitives": [
+                        {
+                            "attributes": {
+                                "POSITION": append(j, buf, V.astype("<f4"), 5126, "VEC3", with_bounds=True),
+                                "NORMAL": append(j, buf, N.astype("<f4"), 5126, "VEC3"),
+                                "COLOR_0": append(j, buf, worked(V, N, pic[uv[:, 1], uv[:, 0]] ** 2.2), 5126, "VEC4"),
+                                "JOINTS_0": append(j, buf, np.array([[bone, 0, 0, 0]] * len(V), "<u2"), 5123, "VEC4"),
+                                "WEIGHTS_0": append(j, buf, w, 5126, "VEC4"),
+                            },
+                            "indices": append(j, buf, I, 5125, "SCALAR"),
+                            "material": len(j["materials"]) - 1,
+                        }
+                    ]
+                }
+            )
+            j["nodes"].append({"name": "weapon", "mesh": len(j["meshes"]) - 1, "skin": 0})
+    return bytes(buf)
+
+
+def worked(V, N, base):
+    """a weapon's own colour, lighter on its edges and mottled where it is worn"""
+    _, near = cKDTree(V).query(V, min(24, len(V)))
+    bend = 1 - np.einsum("vkc,vc->vk", N[near], N).mean(1)
+    rough = np.sin(V @ [91, 47, 63]) * np.sin(V @ [37, 83, -59]) * np.sin(V @ [-53, 29, 101])
+    k = 0.82 + 0.9 * np.clip(bend * 2.2, 0, 0.7) + 0.16 * rough + 0.14 * N[:, 1]
+    return np.c_[np.clip(base * k[:, None], 0, 1), np.ones(len(V))].astype("<f4")
+
+
 def onemesh(j):
     """every primitive under the body's node, the body's own first"""
     nm = [n for n in j["nodes"] if "mesh" in n]
@@ -313,10 +410,15 @@ def main(who, book, folder):
     moved = tuck(shaped, moved)
     figure = bare(shaped)
     figure, moved = lean(figure, moved)
-    figure, moved = pack(figure, moved)
+    if man.get("fight", {}).get("weapon"):
+        moved = armed(figure, moved, man["fight"]["clips"], man["fight"]["weapon"])
+    figure, moved = pack(figure, moved, man.get("light", {}).get("floor", 0))
     onemesh(figure)
     buf = bytearray(moved)
-    anims(src, blob, figure, buf, eyelids, man["stand"])
+    if "fight" in man:
+        fight(src, blob, figure, buf, eyelids, man)
+    else:
+        anims(src, blob, figure, buf, eyelids, man["stand"])
     tidy(figure)
     write(folder / f"{who}.glb", figure, bytes(buf))
 

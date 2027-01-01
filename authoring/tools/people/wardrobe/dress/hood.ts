@@ -422,6 +422,35 @@ export async function hood(ctx: any, o: any) {
   // A band stops where the edge turns under at the shoulder.
   const end = o.rim ? Math.round(0.86 * m) : m,
     edge = (k: number): [number, (w: number) => number] => (k <= end ? [end - k, w => w] : [k - end, w => n - w]);
+  // The peak runs out into an empty point that flops over to one side.
+  const tail = new Sheet();
+  if (o.tail) {
+    const top = shell.p[shell.id(n / 2, 0)],
+      to = o.lean ?? -0.4,
+      bend = curve([
+        add(top, [0, -0.045, 0.06]),
+        add(top, [0, 0.004, -0.004]),
+        add(top, [to * 0.25 * o.tail, 0.006, -0.42 * o.tail]),
+        add(top, [to * 0.7 * o.tail, -0.34 * o.tail, -0.68 * o.tail]),
+        add(top, [to * o.tail, -0.86 * o.tail, -0.72 * o.tail]),
+      ]);
+    tail.panel(
+      16,
+      20,
+      [0.02, 0.02, 0.96, 0.96],
+      (u, v) => {
+        const a = unit(sub(bend(Math.min(1, v + 0.03)), bend(Math.max(0, v - 0.03)))),
+          x = unit(cross([0, 1, 0.3], a)),
+          y = cross(a, x),
+          q = u * TAU,
+          r = mix(0.056, 0.003, Math.pow(v, 0.75)) * (1 + 0.14 * Math.sin(3 * q + 9 * v) * Math.sin(Math.PI * v));
+        return add(add(bend(v), x, Math.cos(q) * r * 0.72), y, Math.sin(q) * r);
+      },
+      true,
+      null,
+      (p, _, v) => sub(p, bend(v)),
+    );
+  }
   const band = o.rim ? new Sheet() : s,
     broad = o.rim ? 0.024 : 0.004,
     sides: [number, number][] = [
@@ -445,6 +474,10 @@ export async function hood(ctx: any, o: any) {
   const under = [ctx.meshes["body.skin"], ...tops(ctx)];
   wear(ctx, "garment.collar.hood", s, under, o.color);
   if (o.rim) wear(ctx, "garment.collar.rim", band, under, o.rim);
+  if (o.tail) {
+    wear(ctx, "garment.collar.tail", tail, under, o.color);
+    turns(ctx, "garment.collar.tail", 0, neck, chin);
+  }
   turns(ctx, "garment.collar.hood", caped ? panel.p.length : 0, neck, chin);
   if (o.rim) turns(ctx, "garment.collar.rim", 0, neck, chin);
 }

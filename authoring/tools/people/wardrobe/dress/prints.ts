@@ -36,6 +36,18 @@ const KINDS: Record<string, (q: Place, o: any, ctx: any) => Ink> = {
     if (line(x) || line(y)) return "color";
     return o.second && band(x) && band(y) ? "second" : null;
   },
+  /** rows of overlapping scales: the second dye along the lower rim of each, where metal catches light */
+  scales: (q, o, ctx) => {
+    const wide = TAU / o.count,
+      y = q.p[1] / o.size + 400,
+      row = Math.floor(y),
+      x = q.t / wide + (row & 1 ? 0.5 : 0) + 400,
+      dx = (x - Math.floor(x)) * 2 - 1,
+      // how far down this scale its rounded end comes here
+      end = 1 - Math.sqrt(Math.max(0, 1 - dx * dx * 0.96)),
+      h = y - row - 0.62 * end;
+    return h < 0 ? null : h < 0.2 ? "second" : h > 0.72 || Math.abs(dx) > 0.9 ? null : "color";
+  },
   /** teeth standing on the hem */
   points: (q, o) => (q.up < (o.at ?? 0) + o.deep * tooth(q.t, o.count) ? "color" : null),
   zigzag: (q, o) => (Math.abs(q.up - o.at - o.deep * tooth(q.t, o.count)) < o.wide / 2 ? "color" : null),

@@ -4,7 +4,8 @@ import { buckle, lacing, collar as turned } from "./trims";
 import { beard } from "./beard";
 import { hood, mantle, tops } from "./hood";
 import { curls } from "./cut";
-import { bootTop, bracers, cuffs, fur, gloves, wraps } from "./limbs";
+import { bootTop, bracers, cuffs, fur, gloves, sleevelets, wraps } from "./limbs";
+import { cops, cuirass, cuisses, helm, pauldrons, staff, tails } from "./armour";
 import { brooch, cloak, pendant, stays } from "./extras";
 import {
   V,
@@ -421,7 +422,7 @@ export function hang(ctx: any, wide: number, share: number) {
     for (const m of [
       ...tops(ctx),
       ...low.filter(m => /skirt/.test(m.name)),
-      ...(Object.values(ctx.meshes).filter((m: any) => /\.belt\.|pouch/.test(m.name)) as any[]),
+      ...(Object.values(ctx.meshes).filter((m: any) => /\.belt\.|pouch|tails/.test(m.name)) as any[]),
     ]) {
       const a = m.geometry.attributes,
         k = a.skinIndex.itemSize,
@@ -493,19 +494,28 @@ export function hang(ctx: any, wide: number, share: number) {
     cut(ctx.meshes["body.skin"], hip[1] + 0.1, Math.max(foot + 0.16, hem + 0.07));
   } else cut(ctx.meshes["body.skin"], hip[1] + 0.12, hip[1] - 0.1);
 }
-/** Drop the skin that cloth covers well away from any opening: nobody sees it, and a moving arm would bring it through. */
-export function unseen(ctx: any, keep = 0.055) {
-  const g = ctx.meshes["body.skin"].geometry,
-    P = g.attributes.position,
-    N = g.attributes.normal,
-    I = g.index.array,
-    names = Object.keys(ctx.meshes).filter(
+/** Drop the skin that cloth covers, and the cloth that a breastplate covers, well away from any opening: nobody sees it, and a
+ * moving arm would bring it through. */
+export function unseen(ctx: any) {
+  const plate = Object.keys(ctx.meshes).filter(k => /cuirass/.test(k));
+  if (plate.length) for (const m of tops(ctx)) bury(ctx, m, plate, 0.03);
+  bury(
+    ctx,
+    ctx.meshes["body.skin"],
+    Object.keys(ctx.meshes).filter(
       k =>
         /^garment\./.test(k) &&
         !/\.(lining|sole|laces|stitching|buttons|strap|sash)/.test(k) &&
         !/belt|pouch|chemise|turned/.test(k) &&
         k !== "garment.collar.hood",
     ),
+  );
+}
+function bury(ctx: any, m: any, names: string[], keep = 0.055) {
+  const g = m.geometry,
+    P = g.attributes.position,
+    N = g.attributes.normal,
+    I = g.index.array,
     q = 0.03,
     cells = new Map<string, number[][]>();
   for (const k of names) {
@@ -609,8 +619,12 @@ export function unseen(ctx: any, keep = 0.055) {
   console.log("unseen skin: triangles", I.length / 3, "->", left.length / 3);
   g.setIndex(left);
 }
-/** A leather bag with a flap, hung from the belt on two loops. */
+/** A leather bag with a flap, hung from the belt on two loops; `pair` hangs another across from it. */
 export function satchel(ctx: any, o: any) {
+  bag(ctx, o, "garment.strap.satchel");
+  if (o.pair) bag(ctx, { ...o, turn: -o.turn }, "garment.strap.satchel.other");
+}
+function bag(ctx: any, o: any, name: string) {
   const s = new Sheet(),
     L = slope(ctx, o.turn, 0.06, 0.17),
     k = o.size ?? 1,
@@ -704,8 +718,8 @@ export function satchel(ctx: any, o: any) {
       0.3,
     ]);
   }
-  wear(ctx, "garment.strap.satchel", s, L.on, o.color);
-  carried(ctx, "garment.strap.satchel", L.p(0.09));
+  wear(ctx, name, s, L.on, o.color);
+  carried(ctx, name, L.p(0.09));
 }
 const mix3 = (a: V, b: V, k: number): V => [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)];
 /** The short skirt of a jacket, flaring from under the belt. */
@@ -846,6 +860,13 @@ export const PIECES: any = {
   belt,
   sash,
   stays,
+  tails,
+  cuirass,
+  pauldrons,
+  cuisses,
+  cops,
+  helm,
+  sleevelets,
   bracers,
   gloves,
   fur,
@@ -856,6 +877,7 @@ export const PIECES: any = {
   hood,
   brooch,
   pendant,
+  staff,
   pouch,
   satchel,
   plainShoes,

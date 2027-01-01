@@ -211,6 +211,10 @@ writes its own comparison in `local/art/review/flora/trials/506-11/`.
   `splat-finals.py`, above. Never paint a build by hand: the next one starts from the
   recipe. Fix a fault in the shared rules (`dress/` for body and clothes, `finish/light.py` for paint), and keep a
   person's own numbers for what is theirs alone. Run the dressing code only through `dress/run.mjs`, whose header says why.
+  A fighter's recipe has a `fight`: `clips` names the `fight-NAME.glb` beside the other clips, whose skeleton, strikes and
+  weapon are an earlier finished body's; `weapon` is the size its weapon is drawn at, or `hold` stands a staff (the `staff`
+  piece) in the right fist. The right hand is closed on it in every clip, so the payload's `heldArm` isn't wanted.
+  `light.floor` is the share of its paint that shows in the dark: it adds to the scene's light, so keep it to a few hundredths.
 - `authoring/tools/people/splat-variants.py` makes colour variants of a splat walker (the townspeople are wardrobe meshes now
   and take none; `splat-heraldry.py` uses its labels and recolouring): `label ID`
   finds each garment named in `authoring/specs/people/garment-variants.json` (SAM3 on the lab ComfyUI), `make ID`

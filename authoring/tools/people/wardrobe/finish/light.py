@@ -23,7 +23,7 @@ nb.set_num_threads(6)
 CT = {5120: "i1", 5121: "u1", 5122: "<i2", 5123: "<u2", 5125: "<u4", 5126: "<f4"}
 NC = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
 re_eye = re.compile("^(eye|teeth)", re.I)
-re_hard = re.compile(r"boot|belt|strap|pouch|satchel|sole|button|stud")
+re_hard = re.compile(r"boot|belt|strap|pouch|satchel|sole|button|stud|plate")
 ease = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 unit = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
 lum = lambda c: c @ np.array([0.30, 0.59, 0.11], "f4")
@@ -1045,6 +1045,34 @@ def paint(alb, t, kind, o, spec, bounce, cool):
     return np.clip(r, 0, 1)
 
 
+def mirrored(Ng, soft):
+    """what a beaten plate shows, 0..1: the bright sky in what faces up, a dark horizon across it, the warm ground below, and
+    its edges rubbed bright; `soft` is the face around each place"""
+    eye = np.array([0, 0.12, 1.0]) * np.where(Ng[:, 2:] < 0, -1, 1) + Ng * [0.9, 0, 0]
+    eye = unit(eye)
+    up = 2 * (Ng * eye).sum(1) * Ng[:, 1] - eye[:, 1]
+    t = np.interp(up, [-1, -0.45, -0.12, 0.02, 0.16, 0.5, 1], [0.34, 0.46, 0.38, 0.24, 0.52, 0.72, 0.95])
+    edge = (Ng - soft) @ np.array([-0.35, 0.8, 0.3])
+    return np.clip(t + 0.9 * np.clip(edge, -0.3, 0.45), 0, 1)
+
+
+def steel(a, t, p, seed):
+    """a tone over plate: cold in the dark and near white in the light, mottled by the forge, with scratches and a little rust"""
+    k = (a / max(float(lum(a).mean()), 1e-3)) * np.clip(float(lum(a).mean()) / 0.27, 0.5, 1.5)
+    stops = np.array([[0.030, 0.031, 0.036], [0.155, 0.16, 0.18], [0.36, 0.37, 0.39], [0.74, 0.745, 0.74]])
+    m = noise(p * 26, seed + 71)
+    n = noise(p * 75, seed + 72)
+    t = np.clip(t + 0.07 * m + 0.05 * n, 0, 1)
+    c = np.stack([np.interp(t, [0, 0.34, 0.66, 1], stops[:, i]) for i in range(3)], 1) * k
+    hue = noise(p * 17, seed + 73)[:, None]
+    c = c * (1 + np.clip(hue, 0, 1) * [-0.07, 0.03, -0.02] + np.clip(-hue, 0, 1) * [0.07, 0.01, -0.06])
+    cut = line(noise(p * 21, seed + 74) * 3.4 + p[:, 1] * 9, p[:, 0] * 4, seed + 75)
+    cut = ease(0.90, 0.97, np.abs(cut) / max(float(np.abs(cut).max()), 1e-3)) * (noise(p * 33, seed + 76) > 0.12)
+    c = c * (1 - 0.62 * cut[:, None])
+    rust = ease(0.42, 0.66, noise(p * 48, seed + 77) * 0.7 + noise(p * 130, seed + 78) * 0.45)[:, None] * 0.75
+    return np.clip(c * (1 - rust) + np.array([0.20, 0.072, 0.032]) * (0.35 + 1.1 * t[:, None]) * rust, 0, 1)
+
+
 def hair(parts, B, W, j, b, occ, seed, o, sheen=1.0):
     """the head's hair as one painted mass: a picture laid on the head like a cap, its strands following the locks, lit from above with a band of sheen; the locks themselves drawn in toward one smooth outline"""
     H = [q for q in parts if q["n"] in ("hair.main", "hair.scalp")]
@@ -1401,6 +1429,7 @@ def run(v, book, folder):
         M = mixv(q["M"])
         skin = nm == "Character"
         cloth = nm.startswith("garment.") and not re_hard.search(nm)
+        metal = ".plate." in nm
         kind = "skin" if skin else "cloth"
         # creases and muscle bend the light, not the mesh
         if skin or cloth:
@@ -1438,7 +1467,7 @@ def run(v, book, folder):
         sky /= tot * 0.62
         key = np.zeros(len(k), "f4")
         front = ease(-0.30, 0.30, Ng[:, 2])
-        if skin:
+        if skin or metal:
             # hollows and ridges of the features, from the difference between each place and its surroundings
             g_ = np.zeros((s0 * s0, 3), "f4")
             g_[k] = Ng
@@ -1448,7 +1477,9 @@ def run(v, book, folder):
                 np.stack([gaussian_filter(g_[:, c].reshape(s0, s0), s0 / 1024 * 7) for c in range(3)], -1)
                 / np.maximum(gaussian_filter(on_.reshape(s0, s0), s0 / 1024 * 7), 1e-3)[..., None]
             )
-            relief = ((Ng - soft.reshape(-1, 3)[k]) @ np.array([-0.30, 0.85, 0.35])) * head
+            soft = soft.reshape(-1, 3)[k]
+        if skin:
+            relief = ((Ng - soft) @ np.array([-0.30, 0.85, 0.35])) * head
         for z, wt in ((1, front), (-1, 1 - front)):
             K = np.array([-0.24, 0.86, 0.46 * z])
             K /= np.linalg.norm(K)
@@ -1497,8 +1528,12 @@ def run(v, book, folder):
         )
         amt = o.get("amount", 1.0) * (1 if skin or cloth else 0.7)
         tone = want + (tone - want) * amt
+        if metal:
+            tone = mirrored(Ng, soft) * (0.35 + 0.65 * np.clip(sky * 1.1, 0, 1)) * 0.62 + 0.38 * tone
         if skin:
-            tone = np.where(head > 0.5, want + 0.06 + (tone - want) * o.get("face", 1.2) - 0.0, tone)
+            tone = np.where(head > 0.5, want + 0.06 + (tone - want) * o.get("face", 1.2), tone)
+            # a hood's shade, deepest at the brow
+            tone = tone - o.get("shade", 0) * head * ease(B["head"][1] - 0.03, B["head"][1] + 0.09, p0[:, 1])
         if skin or cloth:
             sl = np.clip(gl[:, 0] * o.get("line_" + kind, 0.9 if skin else 0.6), 0, 1) * np.clip(-lift, 0, 1)
             tone = tone - (0.30 if skin else 0.26) * sl * (1 - head if skin else 1)
@@ -1589,15 +1624,18 @@ def run(v, book, folder):
         if cloth:
             r = mend(r, p0, n0, k, S)
         r = np.clip(r, 0, 1.02)
-        col = paint(
-            a,
-            r * (1 - 0.10 * head) if skin else r,
-            kind,
-            o,
-            s * o.get("gloss_" + kind, 1.0) * ((1 - 0.55 * head) if skin else 1),
-            bounce * (1 if skin else 0.45),
-            lum(a.mean(0)[None])[0] > 0.42 or a.mean(0)[2] > a.mean(0)[0],
-        )
+        if metal:
+            col = steel(a, r, p0, seed)
+        else:
+            col = paint(
+                a,
+                r * (1 - 0.10 * head) if skin else r,
+                kind,
+                o,
+                s * o.get("gloss_" + kind, 1.0) * ((1 - 0.55 * head) if skin else 1),
+                bounce * (1 if skin else 0.45),
+                lum(a.mean(0)[None])[0] > 0.42 or a.mean(0)[2] > a.mean(0)[0],
+            )
         if skin:
             la = lum(a)
             fm = np.median(la[head > 0.5])

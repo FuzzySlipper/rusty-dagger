@@ -41,8 +41,7 @@ const CHEEK: Line = [
     [288, 662],
     [309, 620],
     [314, 530],
-  ],
-  END = 314;
+  ];
 /** Finds the skin, its normal and its bones at a place on the face tile. */
 function face(skin: any) {
   const { position: P, normal: N, uv: U, skinIndex: J, skinWeight: W } = skin.geometry.attributes,
@@ -88,11 +87,15 @@ function face(skin: any) {
     throw Error("no skin for the beard at " + x + ", " + y);
   };
 }
-/** `long` is how full it grows below the chin, `grey` the share of silver locks. */
+/** `long` is how full it grows below the chin, `grey` the share of silver locks, `wide` how far it grows along the jaw: all of
+ * it is 314, a goatee about 90. */
 export function beard(ctx: any, o: any) {
   const skin = ctx.meshes["body.skin"],
     at = face(skin),
     long = o.long ?? 0.5,
+    END = o.wide ?? 314,
+    /** a goatee is kept short, and stops under the chin */
+    short = o.wide ? 0.55 : 1,
     rand = dice((ctx.seed ?? 1) + 90),
     phase = rand() * 6.28,
     wave = (x: number, y: number) =>
@@ -133,7 +136,7 @@ export function beard(ctx: any, o: any) {
   const jaw = (x: number, t: number): Root => {
     const a = Math.abs(x),
       top = along(CHEEK, a),
-      low = along(JAW, a),
+      low = along(JAW, a) - (o.wide ? 45 : 0),
       y = top + (low - top) * t + 2.9 * wave(x, top) * (1 - t) * ease(5, 32, low - top),
       rim = ease(0, 27, y - top) * ease(0, 32, low - y) * ease(END, END - 28, a),
       centre = 1 - ease(27, 204, a),
@@ -188,7 +191,7 @@ export function beard(ctx: any, o: any) {
       flow = wave(x, r.y),
       wide = (lip ? 0.002 : 0.0029) * (thin ? 0.36 : 1) * (0.72 + rand() * 0.54),
       length =
-        (lip ? 0.0038 + 0.005 * ease(0, 65, a) : 0.021 + (0.007 * chin + 0.014 * long) * low) *
+        (lip ? 0.0038 + 0.005 * ease(0, 65, a) : short * (0.021 + (0.007 * chin + 0.014 * long) * low)) *
         (0.63 + 0.53 * rand()) *
         (0.88 + flow * 0.21),
       move = lip

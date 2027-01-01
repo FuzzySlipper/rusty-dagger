@@ -18,7 +18,7 @@ import {
   sub,
   wear,
 } from "./shapes";
-import { isTop } from "./cut";
+import { armWeight, isTop } from "./cut";
 import { BufferAttribute, BufferGeometry, MeshStandardMaterial, SkinnedMesh } from "three";
 const TAU = 2 * Math.PI,
   SIDES = ["l", "r"] as const,
@@ -83,7 +83,7 @@ const shin = (ctx: any, x: string) => {
 export function bracers(ctx: any, o: any) {
   const s = new Sheet(),
     tops = Object.keys(ctx.meshes).filter(k => isTop(k)),
-    on = [skinOf(ctx), ...tops.map(k => ctx.meshes[k])];
+    on = [skinOf(ctx), ...[...tops, "garment.collar.sleevelets"].map(k => ctx.meshes[k]).filter(Boolean)];
   SIDES.forEach((x, i) => {
     const { f, L } = forearm(ctx, x),
       side = x === "l" ? 1 : -1;
@@ -101,7 +101,7 @@ export function bracers(ctx: any, o: any) {
           : 0.004 + 0.0025 * (ease(0.1, 0.03, u) + ease(0.9, 0.97, u)) + 0.007 * ease(0.25, 0, u),
     );
   });
-  wear(ctx, "garment.strap.bracers", s, on, o.color);
+  wear(ctx, o.plate ? "garment.plate.bracers" : "garment.strap.bracers", s, on, o.color);
 }
 /** Bindings crossed up the shin from the ankle. */
 export function wraps(ctx: any, o: any) {
@@ -195,12 +195,81 @@ export function fur(ctx: any, o: any) {
   });
   wear(ctx, "garment.collar.fur", s, on, o.color);
 }
+/** A skin-tight layer: the body's own surface where `along` lies between `from` and `to`, stood off by `lift`, so it bends as
+ * the skin does. The skin further than `edge` inside it is left out. */
+function shell(
+  ctx: any,
+  name: string,
+  along: Float64Array,
+  from: number,
+  to: number,
+  edge: number,
+  lift: (along: number) => number,
+  color: string,
+) {
+  const g = skinOf(ctx).geometry,
+    A = g.attributes,
+    I = g.index.array,
+    k = A.skinIndex.itemSize,
+    mine: number[] = [],
+    left: number[] = [];
+  for (let i = 0; i < I.length; i += 3) {
+    const v = [I[i], I[i + 1], I[i + 2]];
+    if (v.every(q => along[q] > from && along[q] < to)) mine.push(...v);
+    if (!v.every(q => along[q] > from + edge && along[q] < to - edge)) left.push(...v);
+  }
+  const used = [...new Set(mine)],
+    at = new Map(used.map((v, i) => [v, i])),
+    pos = new Float32Array(used.length * 3),
+    uv = new Float32Array(used.length * 2),
+    lo = [9, 9],
+    hi = [-9, -9];
+  used.forEach((v, i) => {
+    const N: V = [A.normal.getX(v), A.normal.getY(v), A.normal.getZ(v)];
+    pos.set(add([A.position.getX(v), A.position.getY(v), A.position.getZ(v)], N, lift(along[v])), i * 3);
+    const t = [A.uv.getX(v), A.uv.getY(v)];
+    uv.set(t, i * 2);
+    for (const c of [0, 1]) {
+      lo[c] = Math.min(lo[c], t[c]);
+      hi[c] = Math.max(hi[c], t[c]);
+    }
+  });
+  for (let i = 0; i < uv.length; i++) uv[i] = 0.01 + (0.98 * (uv[i] - lo[i % 2])) / (hi[i % 2] - lo[i % 2]);
+  const b = new BufferGeometry(),
+    take = (a: any) =>
+      new a.array.constructor(used.flatMap(v => Array.from({ length: k }, (_, c) => a.array[v * k + c])));
+  b.setAttribute("position", new BufferAttribute(pos, 3));
+  b.setAttribute("uv", new BufferAttribute(uv, 2));
+  b.setAttribute("skinIndex", new BufferAttribute(take(A.skinIndex), k));
+  b.setAttribute("skinWeight", new BufferAttribute(take(A.skinWeight), k, A.skinWeight.normalized));
+  b.setIndex(mine.map(v => at.get(v)!));
+  b.computeVertexNormals();
+  const m = new SkinnedMesh(b, new MeshStandardMaterial({ color, roughness: 0.7, side: 2 }));
+  m.name = name;
+  ctx.meshes[name] = m;
+  g.setIndex(left);
+}
+/** Ruched cloth drawn up each arm from below the elbow to the middle of the upper arm, in shares of each bone. */
+export function sleevelets(ctx: any, o: any) {
+  const { position: P } = skinOf(ctx).geometry.attributes,
+    w = armWeight(ctx, skinOf(ctx)),
+    along = new Float64Array(P.count).fill(-1);
+  for (let i = 0; i < P.count; i++) {
+    if (w[i] < 0.9) continue;
+    const p: V = [P.getX(i), P.getY(i), P.getZ(i)],
+      A = ctx.cut.arms[p[0] > 0 ? 0 : 1],
+      s = dot(sub(p, A.F1.c), A.F1.a);
+    along[i] = s < A.L1 ? s / A.L1 : 1 + dot(sub(p, A.F2.c), A.F2.a) / A.L2;
+  }
+  const from = o.from ?? 0.5,
+    to = 1 + (o.to ?? 0.3);
+  shell(ctx, "garment.collar.sleevelets", along, from, to, 0.08, a => 0.0035 + 0.0035 * Math.sin((a - from) * 46) ** 2, o.color);
+}
 /** Gloves are the hand's own surface, thickened, with a gauntlet over the end of the sleeve. The hand inside is left out. */
 export function gloves(ctx: any, o: any) {
   const skin = skinOf(ctx),
     g = skin.geometry,
     A = g.attributes,
-    I = g.index.array,
     n = A.position.count,
     along = new Float64Array(n).fill(-1),
     L = SIDES.map(x => forearm(ctx, x)),
@@ -218,44 +287,7 @@ export function gloves(ctx: any, o: any) {
       q = L[p[0] > 0 ? 0 : 1];
     along[i] = dot(sub(p, q.f.c), q.f.a) / q.L;
   }
-  const mine: number[] = [],
-    left: number[] = [];
-  for (let i = 0; i < I.length; i += 3) {
-    const v = [I[i], I[i + 1], I[i + 2]];
-    if (v.every(q => along[q] > from)) mine.push(...v);
-    if (!v.every(q => along[q] > from + 0.05)) left.push(...v);
-  }
-  const used = [...new Set(mine)],
-    to = new Map(used.map((v, i) => [v, i])),
-    pos = new Float32Array(used.length * 3),
-    uv = new Float32Array(used.length * 2),
-    lo = [9, 9],
-    hi = [-9, -9];
-  used.forEach((v, i) => {
-    const p = at3(v),
-      N: V = [A.normal.getX(v), A.normal.getY(v), A.normal.getZ(v)];
-    pos.set(add(p, N, 0.0024), i * 3);
-    const t = [A.uv.getX(v), A.uv.getY(v)];
-    uv.set(t, i * 2);
-    for (const c of [0, 1]) {
-      lo[c] = Math.min(lo[c], t[c]);
-      hi[c] = Math.max(hi[c], t[c]);
-    }
-  });
-  for (let i = 0; i < uv.length; i++) uv[i] = 0.01 + (0.98 * (uv[i] - lo[i % 2])) / (hi[i % 2] - lo[i % 2]);
-  const b = new BufferGeometry(),
-    take = (a: any) =>
-      new a.array.constructor(used.flatMap(v => Array.from({ length: k }, (_, c) => a.array[v * k + c])));
-  b.setAttribute("position", new BufferAttribute(pos, 3));
-  b.setAttribute("uv", new BufferAttribute(uv, 2));
-  b.setAttribute("skinIndex", new BufferAttribute(take(A.skinIndex), k));
-  b.setAttribute("skinWeight", new BufferAttribute(take(A.skinWeight), k, A.skinWeight.normalized));
-  b.setIndex(mine.map(v => to.get(v)!));
-  b.computeVertexNormals();
-  const m = new SkinnedMesh(b, new MeshStandardMaterial({ color: o.color, roughness: 0.7, side: 2 }));
-  m.name = "garment.strap.gloves";
-  ctx.meshes[m.name] = m;
-  g.setIndex(left);
+  shell(ctx, "garment.strap.gloves", along, from, 9, 0.05, () => 0.0024, o.color);
   const s = new Sheet(),
     on = [
       skin,

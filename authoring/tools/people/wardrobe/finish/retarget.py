@@ -1,4 +1,5 @@
-"""A classic villager's standing clip (Mixamo joints) carried onto a parahuman's own skeleton, bone direction by bone direction."""
+"""A clip made on another skeleton (Mixamo's joints, or another parahuman's) carried onto a parahuman's own, bone direction by
+bone direction."""
 
 from pathlib import Path
 
@@ -60,83 +61,144 @@ def world(j, b, anim=None, T=None):
     return {q.get("name"): i for i, q in enumerate(N)}, R, P, par
 
 
-def carry(j, b, clip, open_=0.0, close=0.0):
-    """times, {node:(path,values)} of clip on j's skeleton; open_ turns the upper arms out from the body, in degrees"""
+SIDES = (("l", "Left"), ("r", "Right"))
+FINGERS = ("index", "middle", "ring", "pinky", "thumb")
+
+
+def joints():
+    """each parahuman joint a clip turns, with the one its bone points at, and its name on Mixamo's skeleton"""
+    M = {"pelvis": ("Hips", None), "spine_01": ("Spine", None), "spine_02": ("Spine1", None), "spine_03": ("Spine2", None)}
+    M |= {"spine_04": ("Spine2", None), "neck_01": ("Neck", None), "head": ("Head", None)}
+    for x, S in SIDES:
+        for t, s, to in (
+            ("clavicle", "Shoulder", None),
+            ("upperarm", "Arm", "lowerarm"),
+            ("lowerarm", "ForeArm", "hand"),
+            ("hand", "Hand", "middle_01"),
+            ("thigh", "UpLeg", "calf"),
+            ("calf", "Leg", "foot"),
+            ("foot", "Foot", None),
+            ("ball", "ToeBase", None),
+        ):
+            M[f"{t}_{x}"] = (S + s, to and f"{to}_{x}")
+        for f in FINGERS:
+            for k in (1, 2, 3):
+                M[f"{f}_0{k}_{x}"] = (f"{S}Hand{f.capitalize()}{k}", f"{f}_0{k + 1}_{x}")
+    return M
+
+
+def hand(x, P, n):
+    """hand x at rest: the way its fingers point, the way its palm faces, and across it"""
+    h = P[n["hand_" + x]][0]
+    f = P[n["middle_01_" + x]][0] - h
+    f /= np.linalg.norm(f)
+    u = np.cross(P[n["index_01_" + x]][0] - h, P[n["pinky_01_" + x]][0] - h)
+    u -= f * (u @ f)
+    u /= np.linalg.norm(u)
+    return np.stack([f, u, np.cross(f, u)], 1)
+
+
+def palm(x, P, n, sP, sn):
+    """the turn that lays hand x of one skeleton at rest on the other's, palm to palm"""
+    return Ro.from_matrix(hand(x, sP, sn) @ hand(x, P, n).T)
+
+
+def onto(u, v):
+    """the least turn that lays one way on another"""
+    u, v = (q / np.linalg.norm(q) for q in (np.asarray(u, float), np.asarray(v, float)))
+    q = np.r_[np.cross(u, v), 1 + u @ v]
+    return Ro.from_quat(q / np.linalg.norm(q))
+
+
+def fist(P, n):
+    """the middle of what the closed right hand holds, at rest, and the hand's own frame: ahead, out of the palm, to the index finger"""
+    F = hand("r", P, n)
+    return P[n["middle_01_r"]][0] + F @ [-0.004, 0.026, 0] * np.linalg.norm(P[n["middle_01_r"]][0] - P[n["hand_r"]][0]) / 0.095, F
+
+
+def grip(want, tn, R0, P0):
+    """closes the right hand on what it holds"""
+    _, F = fist(P0, tn)
+    H = want[tn["hand_r"]][0] * R0[tn["hand_r"]].inv()
+    ahead, out, up = F.T
+    for f in FINGERS[:4]:
+        a = 0
+        for k, by in ((1, 66), (2, 94), (3, 58)):
+            a += by
+            i = tn[f"{f}_0{k}_r"]
+            want[i] = (H * Ro.from_rotvec(np.cross(ahead, out) * np.radians(a)) * R0[i], want[i][1])
+    for k, way in ((1, 0.75 * ahead + 0.6 * out + 0.45 * up), (2, 0.55 * ahead + 0.85 * out - 0.1 * up), (3, 0.1 * ahead + 0.7 * out - 0.75 * up)):
+        i = tn[f"thumb_0{k}_r"]
+        u = P0[tn[f"thumb_0{min(k, 2) + 1}_r"]][0] - P0[tn[f"thumb_0{min(k, 2)}_r"]][0]
+        want[i] = (H * onto(u, way) * R0[i], want[i][1])
+
+
+def staff(want, tn, par, R0, P0, hold):
+    """sets the right arm so that its fist stands a staff upright beside the body, turning only as the chest turns about"""
+    up, low, fist = (tn[k + "_r"] for k in ("upperarm", "lowerarm", "hand"))
+    chest = tn["spine_04"]
+    ahead = (want[chest][0] * R0[chest].inv()).apply([0, 0, 1])
+    turn = Ro.from_rotvec(np.arctan2(ahead[:, 0], ahead[:, 2])[:, X] * np.array([0, 1.0, 0]))
+    a = onto(P0[low][0] - P0[up][0], hold["upper"])
+    b = onto(a.apply(P0[fist][0] - P0[low][0]), hold["fore"]) * a
+    f = np.array(hold["fore"], float) * [1, 0, 1]
+    f /= np.linalg.norm(f)
+    u = np.cross([0, 1, 0], f)
+    c = Ro.from_matrix(np.stack([f, u, np.cross(f, u)], 1) @ hand("r", P0, tn).T)
+    was = want[fist][0]
+    for i, q in ((up, a), (low, b), (fist, c)):
+        want[i] = (turn * q * R0[i], want[i][1])
+    for i in list(want):
+        if i != fist and fist in ancestors(par, i):
+            want[i] = (want[fist][0] * was.inv() * want[i][0], want[i][1])
+
+
+def ancestors(par, i):
+    while i in par:
+        i = par[i]
+        yield i
+
+
+def carry(j, b, clip, open_=0.0, close=0.0, name=None, hold=None):
+    """times, {node:(path,values)} of a clip on j's skeleton, the file's first one unless it is named; open_ turns the upper arms
+    out from the body, in degrees. A named clip keeps its own way over the ground and its feet's own rise; the other stands. With
+    `hold` the right arm carries a staff upright: the ways its upper arm and forearm point."""
     sj, sb = open_glb(clip)
-    a = sj["animations"][0]
+    a = next(q for q in sj["animations"] if name in (None, q["name"]))
     T = read(sj, sb, a["samplers"][0]["input"]).ravel().astype(float)
+    if name:
+        end = max(read(sj, sb, s["input"]).max() for s in a["samplers"])
+        T = np.linspace(0, end, round(float(end) * 30) + 1)
     T = np.arange(0, T.max() + 1e-4, 1 / 30) if len(T) < 3 else T
     sn, sR0, sP0, _ = world(sj, sb)
     _, sR, sP, _ = world(sj, sb, a, T)
     tn, tR0, tP0, par = world(j, b)
-    m = "mixamorig:"
-    M = [
-        ("pelvis", "Hips", 0),
-        ("spine_01", "Spine", 0),
-        ("spine_02", "Spine1", 0),
-        ("spine_03", "Spine2", 0),
-        ("spine_04", "Spine2", 0),
-        ("neck_01", "Neck", 0),
-        ("head", "Head", 0),
-    ]
-    for x, S in (("l", "Left"), ("r", "Right")):
-        M += [
-            ("clavicle_" + x, S + "Shoulder", 0),
-            ("upperarm_" + x, S + "Arm", ("lowerarm_" + x, S + "ForeArm")),
-            ("lowerarm_" + x, S + "ForeArm", ("hand_" + x, S + "Hand")),
-            ("hand_" + x, S + "Hand", ("middle_01_" + x, S + "HandMiddle1")),
-            ("thigh_" + x, S + "UpLeg", ("calf_" + x, S + "Leg")),
-            ("calf_" + x, S + "Leg", ("foot_" + x, S + "Foot")),
-            ("foot_" + x, S + "Foot", 0),
-            ("ball_" + x, S + "ToeBase", 0),
-        ]
-        for f in ("index", "middle", "ring", "pinky", "thumb"):
-            for k in (1, 2, 3):
-                F = S + "Hand" + f.capitalize()
-                M.append((f"{f}_0{k}_{x}", F + str(k), (f"{f}_0{k + 1}_{x}" if k < 3 else None, F + str(k + 1))))
+    mixamo = "mixamorig:Hips" in sn
+    M = {t: (sn["mixamorig:" + s if mixamo else t], to) for t, (s, to) in joints().items()}
     want = {}
-    for t, s, d in M:
-        i, k = tn[t], sn[m + s]
+    for t, (k, to) in M.items():
+        i = tn[t]
         D = sR[k] * sR0[k].inv()
         A = Ro.identity()
-        if d and d[0] in tn:
-            u = tP0[tn[d[0]]][0] - tP0[i][0]
-            v = sP0[sn[m + d[1]]][0] - sP0[k][0]
-            u /= np.linalg.norm(u)
-            v /= np.linalg.norm(v)
-            c = np.cross(u, v)
-            q = np.r_[c, 1 + u @ v]
-            A = Ro.from_quat(q / np.linalg.norm(q))
+        if to in tn:
+            u = tP0[tn[to]][0] - tP0[i][0]
+            v = sP0[M[to][0]][0] - sP0[k][0]
+            A = onto(u, v)
             if t[:5] == "hand_":
-                # the whole hand is laid on the source's, palm to palm, not only its direction
-                y = t[-1]
-                S = {"l": "Left", "r": "Right"}[y]
-
-                def frame(P, h, a, b2, c):
-                    f = P[c][0] - P[h][0]
-                    f /= np.linalg.norm(f)
-                    n = np.cross(P[a][0] - P[h][0], P[b2][0] - P[h][0])
-                    n -= f * (n @ f)
-                    n /= np.linalg.norm(n)
-                    return np.stack([f, n, np.cross(f, n)], 1)
-
-                A = Ro.from_matrix(
-                    frame(sP0, k, *(sn[m + S + "Hand" + q + "1"] for q in ("Index", "Pinky", "Middle")))
-                    @ frame(tP0, i, *(tn[q + "_01_" + y] for q in ("index", "pinky", "middle"))).T
-                )
-                print("    hand", y, "laid by deg", round(np.degrees(A.magnitude())))
-            elif d[1][-1].isdigit():
+                A = palm(t[-1], tP0, tn, sP0, {n: q for n, (q, _) in M.items()})
+            elif "_0" in t:
                 H = want[tn["hand_" + t[-1]]][1]
-                u = H.apply(u)
-                c = np.cross(u, v)
-                q = np.r_[c, 1 + u @ v]
-                A = Ro.from_quat(q / np.linalg.norm(q)) * H
-        elif d:
+                A = onto(H.apply(u), v) * H
+        elif to:
             A = want[par[i]][1]  # a last finger joint is laid as the one before it
         W = D * A * tR0[i]
         if t[:8] == "upperarm" and open_:
             W = Ro.from_euler("z", (1 if t[-1] == "l" else -1) * open_, degrees=True) * W
         want[i] = (W, A)
+    if hold:
+        staff(want, tn, par, tR0, tP0, hold)
+    if name:
+        grip(want, tn, tR0, tP0)
     # lower arm and hand follow an opened upper arm
     if open_:
         for x, sg in (("l", 1), ("r", -1)):
@@ -208,10 +270,10 @@ def carry(j, b, clip, open_=0.0, close=0.0):
                 )
             ]
     p = tn["pelvis"]
-    k = sn[m + "Hips"]
+    k = M["pelvis"][0]
     s = tP0[p][0, 1] / sP0[k][0, 1]
     mv = (sP[k] - sP0[k][0]) * s
-    mv[:, [0, 2]] -= mv[:, [0, 2]].mean(0)
+    mv[:, [0, 2]] -= mv[:, [0, 2]].mean(0) if name is None else mv[0, [0, 2]]
 
     def feet(mv):
         P = {}
@@ -231,7 +293,8 @@ def carry(j, b, clip, open_=0.0, close=0.0):
             [pos(tn[f])[:, 1] - tP0[tn[f]][0, 1] for f in ("foot_l", "foot_r", "ball_l", "ball_r")]
         )
 
-    mv[:, 1] -= feet(mv)
+    low = feet(mv)
+    mv[:, 1] -= low if name is None else low.min()
     pr = R[par[p]]
     out[p].append(("translation", np.array(j["nodes"][p].get("translation", [0, 0, 0]), float) + pr.inv().apply(mv)))
     for i in out:
@@ -243,7 +306,7 @@ def carry(j, b, clip, open_=0.0, close=0.0):
     gap = max(Ro.from_quat(v[0][1][-1]).inv().__mul__(Ro.from_quat(v[0][1][0])).magnitude() for v in out.values())
     print(
         "   carried",
-        Path(clip).stem,
+        name or Path(clip).stem,
         "seconds",
         round(T[-1], 2),
         "joints",

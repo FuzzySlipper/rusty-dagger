@@ -22,7 +22,8 @@ import {
 } from "./shapes";
 const TAU = 2 * Math.PI,
   ARM = /arm|hand|index|middle|ring|pinky|thumb|bicep|elbow|delt|forearm/;
-const armWeight = (ctx: any, m: any) => {
+/** How much of each point belongs to an arm. */
+export const armWeight = (ctx: any, m: any) => {
   const yes = ctx.skin.skeleton.bones.map((b: any) => ARM.test(b.name)),
     a = m.geometry.attributes,
     k = a.skinIndex.itemSize,
@@ -73,6 +74,9 @@ function smoothSeams(g: any) {
 }
 export const isTop = (n: string) => /^garment\.(shirt|tunic|top|robe)(\.lining)?$/.test(n),
   isLow = (n: string) => /^garment\.([a-z-]*skirt)(\.lining)?$/.test(n);
+/** Trousers hang from the belt as a skirt does, and a shirt is tucked into either. */
+const isLegs = (n: string) => /^garment\.(trousers|breeches)$/.test(n),
+  waisted = (ctx: any) => Object.keys(ctx.meshes).some(n => isLow(n) || isLegs(n));
 export function beltLine(ctx: any) {
   const m = ctx.meshes["garment.belt"];
   if (!m) return joint(ctx, "pelvis")[1] + 0.09;
@@ -150,7 +154,8 @@ export function cut(ctx: any, o: any) {
     pel = joint(ctx, "pelvis"),
     neck = joint(ctx, "neck_01"),
     sh = joint(ctx, "upperarm_l"),
-    y0 = beltLine(ctx),
+    // `drop` wears the belt lower on the hips
+    y0 = beltLine(ctx) - (o.drop ?? 0),
     axis: V = [0, 0, pel[2] + 0.018],
     f = upright(axis);
   const sw = armWeight(ctx, skin),
@@ -180,7 +185,7 @@ export function cut(ctx: any, o: any) {
   const seed = ctx.seed ?? 1,
     fold = folds(seed, o.folds ?? 18),
     gap = o.gap ?? 0.007,
-    low = Object.keys(meshes).some(isLow),
+    low = waisted(ctx),
     half = o.half ?? 0.021,
     ring = loop(env, y0, half, o.cinch ?? -0.002);
   for (const n of Object.keys(meshes)) {
@@ -407,6 +412,20 @@ export function cut(ctx: any, o: any) {
       blendWeights(m, w);
     }
   }
+  // The band of the trousers lies flat under the strap, and nothing of it stands over it.
+  for (const n of Object.keys(meshes).filter(isLegs)) {
+    const P = (meshes[n].geometry = refineGarment(meshes[n].geometry, 1)).attributes.position;
+    for (let i = 0; i < P.count; i++) {
+      const x = P.getX(i) - axis[0],
+        z = P.getZ(i) - axis[2],
+        r = Math.hypot(x, z),
+        y = P.getY(i),
+        k = ease(y0 - half - 0.07, y0 - half, y),
+        q = mix(r, ring(Math.atan2(x, z)) - 0.002, k) / (r || 1);
+      P.setXYZ(i, axis[0] + x * q, Math.min(y, y0 + half * 0.45), axis[2] + z * q);
+    }
+    done(meshes[n]);
+  }
   ctx.cut = { y0, half, ring, axis, fold, env, arms, o };
   for (const n of Object.keys(meshes)) if (isTop(n) || isLow(n)) shears(ctx, meshes[n], o);
   // Drawers never hang out below a tunic, nor stand outside its belt.
@@ -465,7 +484,7 @@ function shears(ctx: any, m: any, o: any) {
     if (q.lining) lined(ctx, m, q);
   }
   const h = o.hem,
-    low = Object.keys(ctx.meshes).some(isLow);
+    low = waisted(ctx);
   if (h && (isLow(m.name) || !low)) {
     const w = armWeight(ctx, m);
     let foot = 9;
