@@ -29,6 +29,8 @@ authoring/tools/fp-arms/grips.py check                                          
 
 - Needs Blender 5, the `rusty` CLI, and `asset-studio` and `rusty-parahuman` beside this checkout (or `ASSET_STUDIO`,
   `RUSTY_PARAHUMAN`). Blender's own output is in `local/build/fp-arms/*.log`.
+  Compile `asset-studio` (`go build -o bin/studio ./cmd/studio && pnpm build:packages`) after pulling it: its commands run
+  what was last compiled, and with an old grip solver the build stops at a hand that "closes" along the handle.
 - A clip is named by its FBX file stem. To add one, name it in the definition and build again. A name ending
   `.mirrored` bakes the clip the other way round.
 - The build writes `local/build/fp-arms/measure.json` (shoulder, palm, grips, holds, `bowSeat`, suggested marks). Copy
