@@ -389,6 +389,8 @@ internal sealed partial class DaggerfallSession
                     ? faction.EffectiveTeam
                     : null)
                 ?? QuestFoes.Team(actorId);
+            DaggerfallWorldsActors worldsActors = new(definitions.CreatureFactions);
+            partiallyConstructed.Add(worldsActors);
             bool IsPlayerAllied(long actorId) => EffectiveActorTeam(actorId) == "player-ally";
             _placement = new DaggerfallActorPlacement(actors, assembled.PlayerControl, npcs.IsGameplayActive, authored, EffectiveTeamOverride,
                 id => _enemyBehavior!.IsPacified(id), id => quests.AllowsFoeInfighting(id), id => quests.IsFoeRestrained(id),
@@ -417,11 +419,20 @@ internal sealed partial class DaggerfallSession
                         teamB),
                 isProvoked: id => _enemyBehavior!.IsProvoked(id, _time.Calendar.MinuteNumber),
                 isForcedHostile: id => _enemyBehavior!.IsForcedHostile(id),
-                bodies: id => BodyCapsule(definitions.Actors.GetValueOrDefault(new DaggerfallActorId(id))));  // Actors: a body places where its capsule fits
+                bodies: id => BodyCapsule(definitions.Actors.GetValueOrDefault(new DaggerfallActorId(id))),
+                worldsActors: worldsActors);  // Actors: a body places where its capsule fits
             _senses = new DaggerfallEnemySenses(actors, assembled.PlayerControl, definitions, authored, EffectiveTeamOverride,
                 id => _enemyBehavior!.IsPacified(id), () => _enemyBehavior!.LastPerception, effects, _locomotion,
                 () => State!.WeaponDrawn, () => _combat!.PlayerHoldsBow(), () => _time.Calendar.MinuteNumber, _random,
-                () => _activeProfileKey, _encounters, (from, to, metres) => IndoorNavigation.SoundReaches(from, to, metres));
+                () => _activeProfileKey, _encounters, (from, to, metres) => IndoorNavigation.SoundReaches(from, to, metres),
+                worldsActors: worldsActors,
+                ambientLight: () =>
+                {
+                    if (effects.Active.Any(effect => effect.Definition.Key == DaggerfallIllusionEffects.LightKey)) return 1f;
+                    if (_activeProfileKey.Kind is DaggerfallWorldProfileKind.Dungeon or DaggerfallWorldProfileKind.Interior) return 0.75f;
+                    return Math.Clamp((float)_tuning.Weather.Daylight(_time.Calendar, LocalWeather?.Current ?? DaggerfallWeatherKind.Sunny), 0.15f, 1f);
+                },
+                weather: () => LocalWeather?.Current ?? DaggerfallWeatherKind.Sunny);
             WorldEncounters = new DaggerfallWorldEncounters(_encounters, _placement, definitions, assembled.PlayerControl,
                 () => actors.Player.Progression.Level, () => State!.Swimming.IsSwimming, () => State!.Transport.OnShip, () => _activeProfileKey,
                 () => _site.TryFind(_activeProfileKey.Site, out DaggerfallSiteRecord site) ? site : null,
@@ -510,7 +521,8 @@ internal sealed partial class DaggerfallSession
             _reactions = new ActorReactions(motor);
             // Those who have gone indoors still stand where they went in, but out of the world.
             ActorCrowd crowd = new(actors.Live, actor => WalkBody(authored.GetValueOrDefault(actor.DurableId)), actor => npcs.IsGameplayActive(actor.DurableId));
-            WalkGround walkGround = new(new Barriers(engine.Spatial, _spatial.Session, shut));
+            Barriers worldBarriers = new(engine.Spatial, _spatial.Session, shut);
+            WalkGround walkGround = new(worldBarriers);
             // One off its grid that didn't walk there, or after someone who is off it, makes for the nearest ground the grid covers
             // on its own side of every wall. It walks there: nobody is ever set down.
             Footing footing = new(walkGround, [WildNavigation.Grid, IndoorNavigation.Grid], new(Rings: 6, Level: 1F), within: 0F, againAfter: 0);
@@ -599,7 +611,10 @@ internal sealed partial class DaggerfallSession
                 gameMinute: () => _time.Calendar.MinuteNumber, sight: sight, perches: perches, occluders: () => _doors.ShutOccluders(),
                 bodyRadius: id => BodyRadius(authored.GetValueOrDefault(id)),                      // Actors: each melee body's room in the circle
                 drift: new DaggerfallSpectreDrift(Steps, tuning.SpectreDrift, id => authored.TryGetValue(id, out DaggerfallActorDefinition? drifter)
-                    && drifter.Capabilities.Movement == ActorMovementMedium.Spectral && drifter.DefaultHarm == ActorHarmPolicyKind.Protected));
+                    && drifter.Capabilities.Movement == ActorMovementMedium.Spectral && drifter.DefaultHarm == ActorHarmPolicyKind.Protected),
+                noticing: new DaggerfallEnemyNoticing(worldBarriers),
+                worldsActors: worldsActors,
+                effectiveTeam: EffectiveActorTeam);
             HashSet<ulong> authoredEntityIds = DaggerfallActorFactory.AdmittedAuthoredEntityIds(inputs, playerDefinition.Loadout);
             if (restore is null)
             {

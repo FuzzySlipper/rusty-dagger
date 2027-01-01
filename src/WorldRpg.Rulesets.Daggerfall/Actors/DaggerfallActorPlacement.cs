@@ -54,10 +54,12 @@ internal sealed class DaggerfallActorPlacement(ActorsState actors, PlayerControl
     Func<string?, string?, bool>? boardConditionDrivesClash = null,
     Func<long, bool>? isProvoked = null,
     Func<long, bool>? isForcedHostile = null,
-    Func<string, CharacterShapeConfig?>? bodies = null)
+    Func<string, CharacterShapeConfig?>? bodies = null,
+    Modules.Behavior.DaggerfallWorldsActors? worldsActors = null)
 {
     private readonly IActorSight _sight = sight ?? PoseSight.Instance;
     private readonly DaggerfallCreatureFactionSet _creatureFactions = creatureFactions ?? DaggerfallCreatureFactionSet.ClassicDefault;
+    private readonly Modules.Behavior.DaggerfallWorldsActors _worldsActors = worldsActors ?? new Modules.Behavior.DaggerfallWorldsActors(creatureFactions ?? DaggerfallCreatureFactionSet.ClassicDefault);
     private readonly Func<long, bool> _isUnderLairTruce = isUnderLairTruce ?? (_ => false);
     private readonly Action<long> _liftLairTruce = liftLairTruce ?? (_ => { });
     private readonly Func<long, bool> _joinsFactionInfighting = joinsFactionInfighting ?? (_ => false);
@@ -109,16 +111,17 @@ internal sealed class DaggerfallActorPlacement(ActorsState actors, PlayerControl
             if (!allowsFoeInfighting(id) || pair.Distance >= best) continue;
             string? targetTeam = EffectiveTeam(id);
 
-            // Classic quest foe-infighting opt-in (existing contract, unchanged).
+            // Classic quest foe-infighting opt-in routed through Rusty Worlds Sides.
             bool questEligible = questInfighting
                 && (joinsInfighting(observerId) || joinsInfighting(id))
-                && _creatureFactions.AreTeamsHostile(team, targetTeam, observerPacified);
+                && _worldsActors.AreInfightingHostile(observerId, team, id, targetTeam, observerPacified);
 
-            // Creature-faction relations under LairTruce: natural enemies may fight once neither side is held
+            // Creature-faction relations under LairTruce: natural enemies (Worlds Sides Attitude.Hostile) may fight once neither side is held
             // under static-dungeon LairTruce, when driven by overland/staged clash membership or a regional board-game condition.
             // Luring an already-alerted enemy into close sight (<= LairTruceLureRadius) of a dormant natural enemy lifts its truce.
             bool factionEligible = false;
-            if (!questEligible && creatureInfightingPossible && _creatureFactions.AreNaturalEnemies(team, targetTeam))
+            if (!questEligible && creatureInfightingPossible
+                && _worldsActors.AreHostile(observerId, team, id, targetTeam))
             {
                 bool clashDriven = observerClash || _joinsFactionInfighting(id) || _boardConditionDrivesClash(team, targetTeam);
                 if (clashDriven)

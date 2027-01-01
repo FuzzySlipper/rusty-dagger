@@ -65,6 +65,14 @@ internal sealed class DaggerfallEnemyBehaviorModule
     private readonly DaggerfallFlyerPerches? _perches;
     /// <summary>The protected spectres' drift, which they take in place of a fight.</summary>
     private readonly DaggerfallSpectreDrift? _drift;
+    /// <summary>Rusty Worlds Noticing + Knowledge owner backing enemy senses and pack cries (DEC-14).</summary>
+    private readonly DaggerfallEnemyNoticing _noticing;
+    /// <summary>Rusty Worlds Ledger / Roster / Sides bridge backing actor sides and sleeping-when-far (DEC-14).</summary>
+    private readonly DaggerfallWorldsActors? _worldsActors;
+    private readonly Func<long, string?>? _effectiveTeam;
+    private float _currentDeltaSeconds = 1f / 60f;
+    private WorldPoint _currentPlayerPosition;
+    private const float SleepingDistanceMetres = 115f;
 
     internal DaggerfallEnemyBehaviorModule(
         IPerceptionService perception,
@@ -83,9 +91,14 @@ internal sealed class DaggerfallEnemyBehaviorModule
         Func<ActorState, bool>? openBlockedDoor = null, Func<long, bool>? questRestrained = null, Func<long, long, double, (double Reach, bool Ranged)?>? attackAtDistance = null,
         ActorReactions? reactions = null, Func<long>? gameMinute = null, IActorSight? sight = null,
         DaggerfallFlyerPerches? perches = null, Func<ReadOnlyMemory<SpatialEntityCollider>>? occluders = null,
-        Func<long, float>? bodyRadius = null, DaggerfallSpectreDrift? drift = null)
+        Func<long, float>? bodyRadius = null, DaggerfallSpectreDrift? drift = null,
+        DaggerfallEnemyNoticing? noticing = null, DaggerfallWorldsActors? worldsActors = null,
+        Func<long, string?>? effectiveTeam = null)
     {
         _drift = drift;
+        _noticing = noticing ?? new DaggerfallEnemyNoticing();
+        _worldsActors = worldsActors;
+        _effectiveTeam = effectiveTeam;
         _perches = perches;
         _gameMinute = gameMinute ?? (() => 0L);
         _reactions = reactions;
@@ -314,8 +327,10 @@ internal sealed class DaggerfallEnemyBehaviorModule
         DaggerfallEnemyPerceptionMemory memory = Senses(actor);
         memory.ProvokedUntilMinute = gameMinute + 1;
         memory.Detected = memory.HasEncounteredPlayer = true;
+        memory.AwarenessProgress = 1f;
         memory.LairTruce = false;
         memory.Reengage();
+        _noticing.Touch(actorId, DaggerfallActorIdentity.PlayerEntityId, _currentPlayerPosition.ToVector());
         ActorMadeHostile?.Invoke(actorId);
     }
 
@@ -409,6 +424,7 @@ internal sealed class DaggerfallEnemyBehaviorModule
     {
         _drift?.Rebase(delta);
         _pursuit.MoveOrigin(delta);
+        _noticing.MoveOrigin(delta);
         foreach (ActorState actor in _actors.All) actor.Pursuit.MoveOrigin(delta);
     }
 
@@ -420,6 +436,8 @@ internal sealed class DaggerfallEnemyBehaviorModule
             Senses(actor).Clear();
             actor.Pursuit.ForgetTarget();
         }
+        _noticing.Clear();
+        _worldsActors?.ClearActive();
         _lastDecisions.Clear();
         _lastSources.Clear();
         _lastTargetDistances.Clear();
@@ -435,9 +453,15 @@ internal sealed class DaggerfallEnemyBehaviorModule
         ArgumentNullException.ThrowIfNull(player);
         ArgumentNullException.ThrowIfNull(facts);
         if (player.Position is not WorldPoint playerPosition) return;
+        _currentDeltaSeconds = deltaSeconds > 0f ? deltaSeconds : 1f / 60f;
+        _currentPlayerPosition = playerPosition;
+        _noticing.Step(_currentDeltaSeconds);
+        _worldsActors?.Step(_currentDeltaSeconds);
 
         Dictionary<long, EnemyBehaviorEvidence> evidence = [];
         Dictionary<long, DaggerfallEnemyPerceptionDecision> perceptions = [];
+        Vector3 playerVec = playerPosition.ToVector();
+        float sleepDistanceSq = SleepingDistanceMetres * SleepingDistanceMetres;
         foreach (ActorState actor in _actors.All.OrderBy(value => value.DurableId))
         {
             if (actor.IsDefeated) _lastTargetDistances.Remove(actor.DurableId);
@@ -454,6 +478,23 @@ internal sealed class DaggerfallEnemyBehaviorModule
                     && _reactions?.Holds(actor.DurableId) != true)
                     _drift.Step(actor, _movementPolicy(actor.DurableId).NavigationMode, generation, simulationStep, deltaSeconds);
                 continue;
+            }
+            // Sleeping-when-far via Rusty Worlds Roster: distant unengaged enemies outside sight distance rest asleep.
+            if (!actor.IsDefeated && _worldsActors is not null)
+            {
+                DaggerfallEnemyPerceptionMemory mem = Senses(actor);
+                bool farAway = Vector3.DistanceSquared(actor.Position.ToVector(), playerVec) > sleepDistanceSq
+                    && !mem.Detected && !mem.ForcedHostile && !Overrides.IsHostile(actor.DurableId)
+                    && Overrides.Target(actor.DurableId) is null && Overrides.ForcedState(actor.DurableId) is null
+                    && _shouldFollowPlayer?.Invoke(actor.DurableId) != true;
+                _worldsActors.Sync(actor.DurableId, _effectiveTeam?.Invoke(actor.DurableId), actor.Position.ToVector(), actor.HeadingYawRadians,
+                    mem.ForcedHostile || Overrides.IsHostile(actor.DurableId), mem.Pacified, sleeping: farAway);
+                if (farAway && _worldsActors.IsAsleep(actor.DurableId))
+                {
+                    actor.Pursuit.TransitionTo(PursuitState.Idle);
+                    evidence.Add(actor.DurableId, new(actor.DurableId, EnemyBehaviorState.Idle, null, null));
+                    continue;
+                }
             }
             _gates = Trace.Open(actor.DurableId);
             _tracedMotor = null;
@@ -916,11 +957,37 @@ internal sealed class DaggerfallEnemyBehaviorModule
             context = context with { EnemyHostile = true, TargetPacified = false };
         DaggerfallEnemyPerceptionSource source = new(
             SeesThroughInvisibility: context.EnemySeesThroughInvisibility);
-        DaggerfallEnemyPerceptionDecision decision = DaggerfallPerceptionPolicy.Evaluate(memory, pair,
-            source, context, context.RollPercent);
+        bool wasDetected = memory.Detected;
+        DaggerfallEnemyPerceptionDecision decision = _noticing.Evaluate(actorId, memory, pair, context, _currentDeltaSeconds);
         // Forced hostility overrides a pacification for the run without changing the saved disposition.
         if (forcedHostile && decision.Pacified) decision = decision with { Pacified = false };
         decision = decision with { TargetId = targetId };
+        // Pack call-out: when an enemy first spots its target in sight, nearby same-team allies hear the cry via Worlds Noticing + Knowledge.
+        if (decision.InSight && !wasDetected && !decision.Pacified && !memory.CalledPack && _effectiveTeam is not null)
+        {
+            memory.CalledPack = true;
+            string? callerTeam = _effectiveTeam(actorId);
+            if (!string.IsNullOrWhiteSpace(callerTeam))
+            {
+                IReadOnlyList<long> alerted = _noticing.CallPack(actorId, actor.Position.ToVector(), targetId, _currentPlayerPosition.ToVector(),
+                    _actors.All.Where(other => other.DurableId != actorId && other.DurableId != DaggerfallActorIdentity.PlayerEntityId && !other.IsDefeated)
+                        .Select(other =>
+                        {
+                            DaggerfallEnemyPerceptionMemory otherMem = Senses(other);
+                            bool sameSide = string.Equals(_effectiveTeam(other.DurableId), callerTeam, StringComparison.Ordinal);
+                            bool eligible = sameSide && !otherMem.Pacified && !otherMem.LairTruce && !otherMem.Detected
+                                && (!other.Actor.TryGet<ActorHarmPolicy>(out ActorHarmPolicy? h) || h.IsCombatant);
+                            return (other.DurableId, other.Position.ToVector(), eligible);
+                        }));
+                foreach (long allyId in alerted)
+                    if (_actors.TryGet(allyId, out ActorState ally))
+                        Senses(ally).AlertedByPack = true;
+            }
+        }
+        else if (!decision.Detected)
+        {
+            memory.CalledPack = false;
+        }
         _lastDecisions[actorId] = decision;
         _gates?.Add(PerceptionGate(decision, pair));
         _lastSources[actorId] = source;

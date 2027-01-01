@@ -9,6 +9,7 @@ using WorldRpg.Rulesets.Daggerfall.Modules;
 using WorldRpg.Rulesets.Daggerfall.Modules.Behavior;
 using WorldRpg.Rulesets.Daggerfall.Modules.Encounters;
 using WorldRpg.Rulesets.Daggerfall.Policies;
+using WorldRpg.Rulesets.Daggerfall.World;
 
 namespace WorldRpg.Rulesets.Daggerfall;
 
@@ -30,9 +31,14 @@ internal sealed class DaggerfallEnemySenses(ActorsState actors, PlayerControlSta
     Func<IReadOnlyDictionary<long, DaggerfallEnemyPerceptionDecision>> lastPerception, DaggerfallEffects effects,
     DaggerfallLocomotionPolicy locomotion, Func<bool> weaponDrawn, Func<bool> playerHoldsBow, Func<long> minute,
     IRandomService random, Func<DaggerfallWorldProfileKey> activeProfile, DaggerfallEncounterRuntime encounters,
-    Func<Vector3, Vector3, double, bool>? soundReaches = null)
+    Func<Vector3, Vector3, double, bool>? soundReaches = null,
+    DaggerfallWorldsActors? worldsActors = null,
+    Func<float>? ambientLight = null,
+    Func<DaggerfallWeatherKind>? weather = null)
 {
-    /// <summary>Whether an actor fights the player now: combatant harm policy, hostile faction team (with quest overrides), and not pacified.</summary>
+    private readonly DaggerfallWorldsActors _worldsActors = worldsActors ?? new DaggerfallWorldsActors(content.CreatureFactions);
+
+    /// <summary>Whether an actor fights the player now: combatant harm policy, hostile side via Rusty Worlds <see cref="RustyWorlds.Actors.Sides"/>, and not pacified.</summary>
     internal bool IsHostile(long actorId, DaggerfallActorDefinition definition)
     {
         if (!definition.Capabilities.IsCombatEncounter
@@ -44,7 +50,7 @@ internal sealed class DaggerfallEnemySenses(ActorsState actors, PlayerControlSta
         if (!combatant || isPacified(actorId)) return false;
         string? effectiveTeam = foeTeam(actorId)
             ?? (actor is not null && actor.Actor.TryGet<FactionComponent>(out FactionComponent? faction) ? faction.EffectiveTeam : definition.Team);
-        return content.CreatureFactions.AreTeamsHostile(effectiveTeam, "player-ally", observerPacified: false);
+        return _worldsActors.AreHostile(actorId, effectiveTeam, DaggerfallActorIdentity.PlayerEntityId, "player-ally", observerPacified: false);
     }
 
     /// <summary>What EnemyMotor reads of an actor and its target: their levels, a paralysed target, a turned back, an open guard.</summary>
@@ -113,6 +119,9 @@ internal sealed class DaggerfallEnemySenses(ActorsState actors, PlayerControlSta
         Func<bool>? soundCarries = soundReaches is not null && player.Position is { } listener
             ? () => soundReaches(enemyAt, listener.ToVector(), DaggerfallPerceptionQueryDefaults.StealthMaximumDistance)
             : null;
+        bool crouched = player.Motion.Stance == CharacterStance.Crouched;
+        float light = ambientLight?.Invoke() ?? 1f;
+        DaggerfallWeatherKind currentWeather = weather?.Invoke() ?? DaggerfallWeatherKind.Sunny;
         return new DaggerfallEnemyPerceptionContext(
             GameMinute: now,
             StealthSkill: stealth,
@@ -131,11 +140,11 @@ internal sealed class DaggerfallEnemySenses(ActorsState actors, PlayerControlSta
             ComprehendLanguagesBonus: perceptionEffects.ComprehendLanguagesBonus,
             Noise: horizontalSpeed,
             RollPercent: rollPercent,
-            IsWithinClassicSpawnRange: player.Position is { } playerPosition && DaggerfallClassicSpawnRange.Update(
-                actors.Get(actorId).Actor.Get<DaggerfallEnemyPerceptionMemory>(),
-                actors.Get(actorId).Position, playerPosition,
-                kind is not DaggerfallWorldProfileKind.Exterior),
-            SoundCarries: soundCarries).Validate();
+            IsWithinClassicSpawnRange: true,
+            SoundCarries: soundCarries,
+            TargetCrouched: crouched,
+            AmbientLight: light,
+            Weather: currentWeather).Validate();
     }
 
     /// <summary>

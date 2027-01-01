@@ -36,7 +36,7 @@ internal sealed class DaggerfallSpellTargets : IRosterRules, IActorMaker<string,
     private readonly ActorsState _actors;
     private readonly DaggerfallCharacterState _character;
     private readonly DaggerfallEffects _effects;
-    private readonly SpatialMovementSystem _spatial;
+    private readonly SpatialMovementSystem? _spatial;
     private readonly Func<long, bool> _gameplayActive;
     private readonly Func<long, DaggerfallActorDefinition?> _definitionOf;
     private readonly Func<IReadOnlyDictionary<long, WorldPoint>> _positions;
@@ -46,8 +46,8 @@ internal sealed class DaggerfallSpellTargets : IRosterRules, IActorMaker<string,
     private readonly Ledger<string, string> _ledger;
     private readonly Roster _roster;
     private readonly Harm _harm;
-    private readonly Strikes _strikes;
-    private readonly Blasts _blasts;
+    private readonly Strikes? _strikes;
+    private readonly Blasts? _blasts;
     private readonly Dictionary<long, ActorId> _byDaggerId = [];
     private readonly Dictionary<ActorId, long> _byWorldId = [];
     private readonly List<long> _blastHits = [];
@@ -61,7 +61,7 @@ internal sealed class DaggerfallSpellTargets : IRosterRules, IActorMaker<string,
     private IReadOnlyDictionary<long, WorldPoint>? _activePositions;
 
     internal DaggerfallSpellTargets(DaggerfallDefinitions definitions, ActorsState actors, DaggerfallCharacterState character,
-        DaggerfallEffects effects, SpatialMovementSystem spatial, Func<long, bool> gameplayActive,
+        DaggerfallEffects effects, SpatialMovementSystem? spatial, Func<long, bool> gameplayActive,
         Func<long, DaggerfallActorDefinition?> definitionOf, Func<IReadOnlyDictionary<long, WorldPoint>> positions,
         Func<PerceptionQueryRequest, PerceptionReadoutResult> queryVisibility)
     {
@@ -79,11 +79,14 @@ internal sealed class DaggerfallSpellTargets : IRosterRules, IActorMaker<string,
         _ledger = new Ledger<string, string>(this);
         _roster = new Roster(_blastStore, _ledger, this);
         _harm = new Harm(_ledger, _roster, this);
-        _strikes = new Strikes(_ledger, _roster, _harm, new Barriers(_spatial.Spatial, _spatial.Session), this);
-        _blasts = new Blasts(_strikes, this);
+        if (_spatial is not null)
+        {
+            _strikes = new Strikes(_ledger, _roster, _harm, new Barriers(_spatial.Spatial, _spatial.Session), this);
+            _blasts = new Blasts(_strikes, this);
+        }
     }
 
-    internal Blasts Blasts => _blasts;
+    internal Blasts? Blasts => _blasts;
 
     internal DaggerfallMagicTargetProfile MagicProfile(long id) => DaggerfallMagicProfiles.Create(
         (CastActor(id) ?? throw new ArgumentException($"Casting actor {id} is unavailable.")).Get<StatsComponent>(),
@@ -121,9 +124,21 @@ internal sealed class DaggerfallSpellTargets : IRosterRules, IActorMaker<string,
         _activePositions = live;
         try
         {
-            ActorId? by = caster is long cid && _byDaggerId.TryGetValue(cid, out ActorId wid) ? wid : null;
-            Charge charge = new(new Attack("spell-blast", (float)radius, 0f, 0f) { As = Reaching.Blow }) { Even = true };
-            _blasts.GoesOff(new Burst(charge, Place, center, by));
+            if (_blasts is null)
+            {
+                foreach ((long id, WorldPoint point) in live)
+                {
+                    if ((excludeCaster && id == caster) || !IsEligible(id) || passes?.Invoke(id) == true) continue;
+                    double d = Vector3.Distance(center, point.ToVector());
+                    if (exclusive ? d < radius : d <= radius) _blastHits.Add(id);
+                }
+            }
+            else
+            {
+                ActorId? by = caster is long cid && _byDaggerId.TryGetValue(cid, out ActorId wid) ? wid : null;
+                Charge charge = new(new Attack("spell-blast", (float)radius, 0f, 0f) { As = Reaching.Blow }) { Even = true };
+                _blasts.GoesOff(new Burst(charge, Place, center, by));
+            }
             _blastHits.Sort();
             return [.. _blastHits];
         }
@@ -140,7 +155,7 @@ internal sealed class DaggerfallSpellTargets : IRosterRules, IActorMaker<string,
     {
         var candidates = candidatePositions.Select(pair => new PerceptionTarget(checked((ulong)pair.Key), pair.Value.ToVector())).ToArray();
         if (candidates.Length == 0) return [];
-        PerceptionQueryRequest request = new(_spatial.Session,
+        PerceptionQueryRequest request = new(_spatial?.Session!,
             new[] { new PerceptionObserver(checked((ulong)observer), center, Vector3.UnitZ, radius, -1d, 1d) }, candidates,
             ReadOnlyMemory<SpatialEntityCollider>.Empty, 0, 64);
         Dictionary<long, double> contacts = [];
