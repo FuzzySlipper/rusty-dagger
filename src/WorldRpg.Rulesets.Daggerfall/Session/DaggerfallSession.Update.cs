@@ -1063,11 +1063,14 @@ internal sealed partial class DaggerfallSession
             Options.ExteriorExtrude); // Scene
         _people.LightFor(site.Inputs.ProfileKind);                                                // Developer
         _enemySplats.LightFor(site.Inputs.ProfileKind);                                           // Developer
+        (double weatherX, double weatherZ) = LocalWeather.WorldMetres;
+        if (outside) LocalWeather.State.ShowAt(weatherX, weatherZ);                               // Exterior
         _weatherPresentation.Update(site.Inputs, site.WorldOffset, site.Lighting, site.Appearance, _time.Calendar.Sky,
             _tuning.Weather.Daylight(_time.Calendar, conditions.Kind), _tuning.Weather.Sunlight(_time.Calendar.Season, conditions.Kind),
             LocalWeather.Climate, conditions,
             LocalWeather.SkyVariant, player, sheltered, seconds, playing, _horizon.FogDensity, !_classicArt,
-            _overland.Open ? (float)_overland.Haze(LocalWeather.State.ForClimate(Expedition.Policy.Climate(Expedition.Party))) : null); // Scene
+            _overland.Open ? (float)_overland.Haze(LocalWeather.State.ForClimate(Expedition.Policy.Climate(Expedition.Party))) : null,
+            LocalWeather.State.CurrentGameSeconds, weatherX, weatherZ); // Scene
     }
 
     /// <summary>

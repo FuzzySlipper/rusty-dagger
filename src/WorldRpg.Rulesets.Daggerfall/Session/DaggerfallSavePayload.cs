@@ -1204,8 +1204,6 @@ internal sealed record DaggerfallSavePayload(
         Weather.Validate();
         ArgumentNullException.ThrowIfNull(Summoning);
         Summoning.Validate();
-        if (Weather.NextDay != checked(new DaggerfallCalendar(Calendar.Year, Calendar.Month, Calendar.Day, Calendar.Hour, Calendar.Minute, Calendar.Second).DayNumber + 1))
-            throw new ArgumentException("Saved weather boundary does not follow the saved calendar day.");
         ArgumentNullException.ThrowIfNull(Site);
         ArgumentNullException.ThrowIfNull(ActorInventories);
         ArgumentNullException.ThrowIfNull(Variables);

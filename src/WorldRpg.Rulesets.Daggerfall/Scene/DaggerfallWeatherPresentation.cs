@@ -1,5 +1,6 @@
 using System.Numerics;
 using Rusty.Engine;
+using RustyWorlds.Weather;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.World;
 
@@ -26,10 +27,11 @@ internal sealed class DaggerfallWeatherPresentation : IDisposable
 
     internal DaggerfallWeatherPresentation(IEngineContext engine, IRandomService random, DaggerfallSkyMedia? media,
         DaggerfallAmbientTuning tuning, DaggerfallHorizonTuning horizon,
-        DaggerfallPresentationAudioTuning audioTuning, Func<DaggerfallWorldProfileKey, string, AudioClip?> openClip)
+        DaggerfallPresentationAudioTuning audioTuning, Func<DaggerfallWorldProfileKey, string, AudioClip?> openClip,
+        Lightning? lightning = null)
     {
         _engine = engine; _media = media; _tuning = tuning.Validate(); _horizon = horizon;
-        _ambient = new(engine.Audio, random, tuning, openClip, audioTuning);
+        _ambient = new(engine.Audio, random, tuning, openClip, audioTuning, lightning);
     }
 
     /// <summary>Shows the weather over the active site, whose profile, frame offset, lighting and appearance it draws on.</summary>
@@ -39,13 +41,15 @@ internal sealed class DaggerfallWeatherPresentation : IDisposable
     /// panoramas are classic art's alone, and a player's data leaves them out.</param>
     internal void Update(DaggerfallSiteProfile inputs, Vector3 worldOffset, DaggerfallSiteLighting lighting, DaggerfallSiteAppearance appearance,
         DaggerfallSkyTime sky, float daylight, float sunlight, int climate, DaggerfallWeatherConditions conditions, int variant, Vector3 player, bool sheltered,
-        double seconds, bool playing, float? horizonFog, bool cleared, float? mapHaze = null)
+        double seconds, bool playing, float? horizonFog, bool cleared, float? mapHaze = null,
+        double? worldClockSeconds = null, double worldX = 0d, double worldZ = 0d)
     {
         DaggerfallWeatherKind weather = conditions.Kind;
         var zones = inputs.AmbientZones.Where(zone => zone.Contains(player - worldOffset)).ToArray();
         bool castle = zones.Any(zone => zone.Kind == DaggerfallAmbientZoneKind.Castle);
         bool special = zones.Any(zone => zone.Kind == DaggerfallAmbientZoneKind.SpecialArea);
-        _ambient.Update(new(inputs.ProfileKey, weather, !sky.IsDay, sheltered, castle, special), player, seconds, playing);
+        _ambient.Update(new(inputs.ProfileKey, weather, !sky.IsDay, sheltered, castle, special), player, seconds, playing,
+            worldClockSeconds, worldX, worldZ);
         // Moons stand with the cleared sky: the classic's painted one has none, and thick weather closes over them.
         bool moons = _media is not null && horizonFog is not null && weather is DaggerfallWeatherKind.Sunny or DaggerfallWeatherKind.Cloudy or DaggerfallWeatherKind.Overcast;
         if (moons) _moons ??= new(_engine, _media!, _horizon);

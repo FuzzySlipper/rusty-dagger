@@ -100,6 +100,7 @@ internal class EngineContextFake : DispatchProxy
     internal bool MapLandVisible => ((HeightfieldServiceFake)(object)heightfield).MapVisible;
     private readonly IHeightfieldService heightfield = ServiceProxy<IHeightfieldService, HeightfieldServiceFake>.Create();
     private readonly IVegetationService vegetation = ServiceProxy<IVegetationService, VegetationServiceFake>.Create();
+    private readonly IWeatherService weather = ServiceProxy<IWeatherService, WeatherServiceFake>.Create();
     /// <summary>Whether refreshed flora's field has been made and draws, as the last call left it.</summary>
     internal bool FloraVisible => ((VegetationServiceFake)(object)vegetation).Visible;
     /// <summary>The flora layers set, in order.</summary>
@@ -181,6 +182,7 @@ internal class EngineContextFake : DispatchProxy
         "get_WorldOrigin" => worldOrigin,
         "get_Heightfield" => heightfield,
         "get_Vegetation" => vegetation,
+        "get_Weather" => weather,
         "get_AuthoredContent" => authored,
         "get_PartsRigs" => PartsRigs.Service,
         "get_Dynamics" => Dynamics.Service,
@@ -214,6 +216,25 @@ internal class EngineContextFake : DispatchProxy
                     return null;
                 default: throw new NotSupportedException(method?.Name);
             }
+        }
+    }
+
+    /// <summary>A weather service fake recording SetFronts / DrawAtOnce and returning clear air on Ask.</summary>
+    private class WeatherServiceFake : DispatchProxy
+    {
+        protected override object? Invoke(MethodInfo? method, object?[]? arguments)
+        {
+            if (method?.Name == nameof(IWeatherService.Ask))
+            {
+                WeatherAskRequest request = (WeatherAskRequest)arguments![0]!;
+                if (arguments.Length == 2 && arguments[1] is Memory<WeatherAir> buffer)
+                {
+                    buffer.Span[..request.Places.Length].Clear();
+                    return (ReadOnlyMemory<WeatherAir>)buffer[..request.Places.Length];
+                }
+                return new WeatherAir[request.Places.Length];
+            }
+            return null;
         }
     }
 

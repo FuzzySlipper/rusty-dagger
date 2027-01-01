@@ -1,3 +1,4 @@
+using RustyWorlds.Weather;
 using WorldRpg.Rulesets.Daggerfall.World;
 using Xunit;
 
@@ -28,29 +29,58 @@ public sealed class DaggerfallWeatherTests
     }
 
     [Fact]
-    public void Date_changing_interval_selects_once_at_final_season_and_restore_draws_nothing()
+    public void Moving_worlds_fronts_change_over_time_vary_by_place_and_restore_without_extra_draws()
     {
-        var random = KeyedRandomFake.Create(99);
-        var calendar = new DaggerfallCalendar(405, 10, 29, 23, 59, 0);
+        var random = KeyedRandomFake.Create(42);
+        var calendar = new DaggerfallCalendar(405, 5, 10, 8, 0, 0);
         var weather = new DaggerfallWeatherState(random.Service, DaggerfallWeatherTuning.Classic, calendar);
-        Assert.Equal(6, random.Requests.Count(request => !request.Key.EndsWith(":sky", StringComparison.Ordinal) && !request.Key.EndsWith(":wind", StringComparison.Ordinal)));
-        weather.Advance(calendar, 0);
-        Assert.Equal(6, random.Requests.Count(request => !request.Key.EndsWith(":sky", StringComparison.Ordinal) && !request.Key.EndsWith(":wind", StringComparison.Ordinal)));
-        calendar = calendar.Advance(DaggerfallCalendar.SecondsPerDay * 10L, out _);
-        weather.Advance(calendar, 240);
-        Assert.Equal(12, random.Requests.Count(request => !request.Key.EndsWith(":sky", StringComparison.Ordinal) && !request.Key.EndsWith(":wind", StringComparison.Ordinal)));
-        Assert.Equal(DaggerfallWeatherKind.Snow, weather.ForClimate(226));
-        Assert.Equal(calendar.DayNumber + 1, weather.Capture().NextDay);
+        int initialDraws = random.Requests.Count;
+        Assert.Equal(3, initialDraws); // seed lo, seed hi, prevailing wind
+
+        // Across 10 days of moving fronts in Woodlands/Rainforest, more than one weather kind passes overhead.
+        HashSet<DaggerfallWeatherKind> observedOverTime = [];
+        for (int h = 0; h < 240; h += 4)
+        {
+            calendar = calendar.Advance(DaggerfallCalendar.SecondsPerMinute * 60L * 4L, out _);
+            weather.Advance(calendar, 4d);
+            observedOverTime.Add(weather.At(2 * 400_000d, 0d));
+        }
+        Assert.True(observedOverTime.Count >= 2, "Moving fronts should vary weather across time.");
+        Assert.Equal(initialDraws, random.Requests.Count);
+
+        // Save and restore reproduces exact fronts with zero additional random draws.
         var saved = weather.Capture();
-        int drawsBeforeRestore = random.Requests.Count;
+        int beforeRestore = random.Requests.Count;
         var restored = new DaggerfallWeatherState(random.Service, DaggerfallWeatherTuning.Classic, calendar, saved);
-        Assert.Equal(12, random.Requests.Count(request => !request.Key.EndsWith(":sky", StringComparison.Ordinal) && !request.Key.EndsWith(":wind", StringComparison.Ordinal)));
-        Assert.Equal(drawsBeforeRestore, random.Requests.Count);
-        Assert.Equal(saved.Climates, restored.Capture().Climates);
-        Assert.Equal(saved.SkyVariants, restored.Capture().SkyVariants);
-        Assert.Equal(saved.NextDay, restored.Capture().NextDay);
-        saved.Climates[1] = DaggerfallWeatherKind.Sunny;
-        Assert.Equal(DaggerfallWeatherKind.Snow, restored.ForClimate(226));
+        Assert.Equal(beforeRestore, random.Requests.Count);
+        Assert.Equal(weather.At(2 * 400_000d, 0d), restored.At(2 * 400_000d, 0d));
+        Assert.Equal(weather.Conditions(226), restored.Conditions(226));
+        Assert.Equal(weather.SkyVariant(226), restored.SkyVariant(226));
+    }
+
+    [Fact]
+    public void Forced_weather_uses_worlds_pushed_fronts_drives_lightning_and_survives_save()
+    {
+        var calendar = new DaggerfallCalendar(405, 5, 10, 8, 0, 0);
+        var weather = new DaggerfallWeatherState(RandomMinimum.Create(), DaggerfallWeatherTuning.Classic, calendar);
+        weather.Force(DaggerfallWeatherKind.Thunder);
+        Assert.Equal(DaggerfallWeatherKind.Thunder, weather.ForClimate(226));
+        Assert.Equal(DaggerfallWeatherKind.Thunder, weather.At(12_000d, -8_000d));
+
+        // Worlds Lightning produces deterministic strikes under the forced Thunder front.
+        List<Strike> strikes = [];
+        weather.Lightning.Between(0d, 0d, 15_000d, weather.CurrentGameSeconds, weather.CurrentGameSeconds + 3600d, strikes);
+        Assert.NotEmpty(strikes);
+
+        var saved = weather.Capture();
+        Assert.Equal(DaggerfallWeatherKind.Thunder, saved.ForcedKind);
+        var restored = new DaggerfallWeatherState(RandomMinimum.Create(), DaggerfallWeatherTuning.Classic, calendar, saved);
+        Assert.Equal(DaggerfallWeatherKind.Thunder, restored.ForClimate(226));
+
+        // After 24h the forced front expires and natural fronts resume.
+        calendar = calendar.Advance(DaggerfallCalendar.SecondsPerDay + 60L, out _);
+        restored.Advance(calendar, 24.02d);
+        Assert.Null(restored.Capture().ForcedKind);
     }
 
     [Fact]
@@ -126,13 +156,13 @@ public sealed class DaggerfallWeatherTests
     }
 
     [Fact]
-    public void Malformed_current_weather_or_wrong_calendar_boundary_refuses_restore()
+    public void Malformed_weather_save_or_tuning_refuses_restore()
     {
         var calendar = DaggerfallCalendar.Start;
         Assert.Throws<ArgumentException>(() => new DaggerfallWeatherState(RandomMinimum.Create(),
-            DaggerfallWeatherTuning.Classic, calendar, new([], calendar.DayNumber + 1)));
+            DaggerfallWeatherTuning.Classic, calendar, new(0UL, [], new float[6], 0)));
         Assert.Throws<ArgumentException>(() => new DaggerfallWeatherState(RandomMinimum.Create(),
-            DaggerfallWeatherTuning.Classic, calendar, new(new DaggerfallWeatherKind[6], calendar.DayNumber)));
+            DaggerfallWeatherTuning.Classic, calendar, new(0UL, new float[6], new float[6], 0) { ForcedKind = DaggerfallWeatherKind.Rain }));
         var malformed = DaggerfallWeatherTuning.Classic with { Odds = [] };
         Assert.Throws<ArgumentException>(() => malformed.Validate());
     }

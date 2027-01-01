@@ -46,7 +46,6 @@ public sealed class WorldTimeSessionTests
             Calendar = new DaggerfallCalendarSave(406, 3, 12, 12, 0, 0, 0d),
             Site = new DaggerfallSiteSave(new DaggerfallSiteIdSave(17, 4), null, []),
             RegionalPrices = baseline.RegionalPrices with { LastAdvancedDay = new DaggerfallCalendar(406, 3, 12, 12, 0, 0).DayNumber },
-            Weather = baseline.Weather with { NextDay = new DaggerfallCalendar(406, 3, 12, 12, 0, 0).DayNumber + 1 },
         };
         List<string> releases = [];
         ContentFake content = new(releases);
@@ -83,7 +82,6 @@ public sealed class WorldTimeSessionTests
             Calendar = new DaggerfallCalendarSave(start.Year, start.Month, start.Day, start.Hour, start.Minute, start.Second, 0d),
             Site = new DaggerfallSiteSave(new DaggerfallSiteIdSave(17, 4), null, []),
             RegionalPrices = baseline.RegionalPrices with { LastAdvancedDay = start.DayNumber },
-            Weather = baseline.Weather with { NextDay = start.DayNumber + 1 },
         };
         List<string> releases = [];
         ContentFake content = new(releases);
@@ -122,7 +120,6 @@ public sealed class WorldTimeSessionTests
             Calendar = new DaggerfallCalendarSave(406, 3, 11, 23, 30, 0, 0d),
             Site = new DaggerfallSiteSave(new DaggerfallSiteIdSave(17, 4), null, []),
             RegionalPrices = baseline.RegionalPrices with { LastAdvancedDay = new DaggerfallCalendar(406, 3, 11, 23, 30, 0).DayNumber },
-            Weather = baseline.Weather with { NextDay = new DaggerfallCalendar(406, 3, 11, 23, 30, 0).DayNumber + 1 },
         };
         List<string> releases = [];
         ContentFake content = new(releases);
@@ -153,7 +150,6 @@ public sealed class WorldTimeSessionTests
             Calendar = new DaggerfallCalendarSave(406, 3, 12, 12, 0, 0, 0d),
             Site = new DaggerfallSiteSave(new DaggerfallSiteIdSave(17, 179), null, []),
             RegionalPrices = baseline.RegionalPrices with { LastAdvancedDay = new DaggerfallCalendar(406, 3, 12, 12, 0, 0).DayNumber },
-            Weather = baseline.Weather with { NextDay = new DaggerfallCalendar(406, 3, 12, 12, 0, 0).DayNumber + 1 },
         };
         List<string> releases = [];
         ContentFake content = new(releases);

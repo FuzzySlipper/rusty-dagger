@@ -182,7 +182,14 @@ internal sealed partial class DaggerfallSession
                 saved?.Calendar?.RemainderSeconds ?? 0d,
                 tuning.Time.GameSecondsPerRealSecond,
                 saved?.PlaySeconds ?? 0d);
-            DaggerfallWeatherState weather = new(_random, tuning.Weather, _time.Calendar, saved?.Weather);
+            DaggerfallWeatherState weather = new(_random, tuning.Weather, _time.Calendar, saved?.Weather,
+                engine.Weather, (worldX, worldZ) =>
+                {
+                    int px = Math.Clamp((int)Math.Floor(worldX / DaggerfallWorldGrid.HorizontalSize), 0, definitions.Grids.Climate.Width - 1);
+                    int py = Math.Clamp((int)Math.Floor(worldZ / DaggerfallWorldGrid.HorizontalSize), 0, definitions.Grids.Climate.Height - 1);
+                    int value = definitions.Grids.ClimateAtWorldPixel(px, py).Value;
+                    return value is >= 223 and <= 232 ? value : 223;
+                });
             // New games use the bundle site; current saves carry their explicit site state.
             _site = saved?.Site is { } restoredSite
                 ? new World.DaggerfallSiteContext(
@@ -1589,7 +1596,7 @@ internal sealed partial class DaggerfallSession
             engine.CameraView.SetToneMapping(new(ToneMappingOperator.Rolloff, 1));
             engine.CameraView.SetBloom(new(1, tuning.SiteLighting.Bloom));
             _weatherPresentation = new DaggerfallWeatherPresentation(engine, _random, composition.Sky, tuning.Ambient, tuning.Horizon, tuning.PresentationAudio,
-                (profile, clip) => audioBundles?.Require(profile).OpenClip(engine.Audio, clip));
+                (profile, clip) => audioBundles?.Require(profile).OpenClip(engine.Audio, clip), LocalWeather.State.Lightning);
             partiallyConstructed.Add(_weatherPresentation);
             _interiorLook = new DaggerfallInteriorLook(engine, composition.Data, tuning.SiteLighting);
             partiallyConstructed.Add(_interiorLook);

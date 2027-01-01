@@ -410,7 +410,7 @@ public sealed class DaggerfallWeatherSessionTests
             var before = DaggerfallSavePayload.Read(session.CaptureSave()).Weather;
             session.AdvanceElapsedTime(DaggerfallCalendar.SecondsPerDay*10L);
             var after = DaggerfallSavePayload.Read(session.CaptureSave()).Weather;
-            Assert.Equal(before.Climates,after.Climates); Assert.True(after.NextDay > before.NextDay);
+            Assert.Equal(before.Seed, after.Seed); Assert.Equal(before.WindDegrees, after.WindDegrees);
             save = session.CaptureSave();
         }
         var resumed = Engine(exterior,interior);
@@ -418,8 +418,8 @@ public sealed class DaggerfallWeatherSessionTests
         {
             restored.PublishInitial();
             Assert.True(restored.LocalWeather.IsRaining);
-            Assert.Equal(DaggerfallSavePayload.Read(save).Weather.Climates,DaggerfallSavePayload.Read(restored.CaptureSave()).Weather.Climates);
-            Assert.Equal(DaggerfallSavePayload.Read(save).Weather.SkyVariants,DaggerfallSavePayload.Read(restored.CaptureSave()).Weather.SkyVariants);
+            Assert.Equal(DaggerfallSavePayload.Read(save).Weather.Seed, DaggerfallSavePayload.Read(restored.CaptureSave()).Weather.Seed);
+            Assert.Equal(DaggerfallSavePayload.Read(save).Weather.WindDegrees, DaggerfallSavePayload.Read(restored.CaptureSave()).Weather.WindDegrees);
             restored.ApplyProductMode(ProductMode.Playing); restored.Update(Update(7));
             Assert.Equal(PrecipitationShape.Streak, resumed.Engine.Precipitation.Last().Shape);
             Assert.True(resumed.Engine.Precipitation.Last().Drops > 0);

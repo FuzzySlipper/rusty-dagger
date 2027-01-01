@@ -41,7 +41,7 @@ public sealed class DaggerfallAmbientPresentationTests
     }
 
     [Fact]
-    public void Castle_suppresses_dungeon_one_shots_and_lightning_delay_uses_only_admitted_time()
+    public void Castle_suppresses_dungeon_one_shots_and_worlds_thunder_uses_only_admitted_time()
     {
         var audio = AudioRecorder.Create();
         using var owner = new DaggerfallAmbientPresentation(audio.Service, RandomMinimum.Create(),
@@ -51,15 +51,23 @@ public sealed class DaggerfallAmbientPresentationTests
         Assert.Empty(audio.Emits);
         owner.Update(dungeon, Vector3.Zero, 5, true);
         Assert.Single(audio.Emits);
+
         var storm = Context(DaggerfallWorldProfileKind.Exterior, DaggerfallWeatherKind.Thunder);
-        owner.Update(storm, Vector3.Zero, 5, true);
-        Assert.Single(audio.Emits);
+        // Paused storm never emits thunder or flashes.
         owner.Update(storm, Vector3.Zero, 100, false);
         Assert.Single(audio.Emits);
-        owner.Update(storm, Vector3.Zero, .01, true);
-        Assert.Equal(DaggerfallAmbientTuning.Classic.FlashIntensity, owner.FlashIntensity);
-        owner.Update(storm, Vector3.Zero, 1, true);
-        Assert.Equal(2, audio.Emits.Count); Assert.Equal(0, owner.FlashIntensity);
+        Assert.Equal(0f, owner.FlashIntensity);
+
+        // Stepping through admitted storm seconds triggers Worlds Lightning flashes and delayed Thunder claps.
+        bool sawFlash = false;
+        for (int i = 0; i < 60 && (audio.Emits.Count < 2 || !sawFlash); i++)
+        {
+            owner.Update(storm, Vector3.Zero, 1d, true);
+            if (owner.FlashIntensity > 0f) sawFlash = true;
+        }
+        Assert.True(sawFlash, "Expected at least one Worlds Lightning flash during thunderstorm.");
+        Assert.True(audio.Emits.Count >= 2, "Expected distance-delayed Worlds Thunder clap audio.");
+
         owner.Update(dungeon, Vector3.Zero, 0, true);
         Assert.Equal(audio.Voices.Count, audio.ReleasedVoices);
         owner.Dispose();
