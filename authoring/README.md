@@ -216,7 +216,7 @@ writes its own comparison in `local/art/review/flora/trials/506-11/`.
   A fighter's recipe has a `fight`: `clips` names the `fight-NAME.glb` beside the other clips, whose skeleton, strikes and
   weapon are an earlier finished body's; `weapon` is the size its weapon is drawn at, `arm` takes the
   weapon of another `fight-NAME.glb` instead, or `hold` stands a staff (the `staff`
-  piece) in the right fist. The right hand is closed on it in every clip, so the payload's `heldArm` isn't wanted.
+  piece) in the right fist, and its bearer's second strike is `staff-strike.glb`, beside the others. The right hand is closed on it in every clip, so the payload's `heldArm` isn't wanted.
   `light.floor` is the share of its paint that shows in the dark: it adds to the scene's light, so keep it to a few hundredths.
   `tall` is how many times the body's own height they stand.
   A helm takes a `crest` (`wings`, `ram` or `crescent`, in its own `color`) and hides the hair, so long hair below one is

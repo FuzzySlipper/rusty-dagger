@@ -25,7 +25,9 @@ FIGHT = {"idle": "Standing-Idle", "walk": "Walk", "run": "Meshy-Run"} | {
 }
 # The clips in which a staff is carried upright. Its bearer faces a fight standing, not in a swordsman's crouch.
 CARRIED = ("idle", "combat-idle", "mage-idle", "walk", "run")
-STAFF = FIGHT | dict.fromkeys(("combat-idle", "mage-idle"), FIGHT["idle"])
+STAFF = FIGHT | dict.fromkeys(("combat-idle", "mage-idle"), FIGHT["idle"]) | {"attack-melee-2": "attack-melee-2"}
+# The clips in a file of their own: a staff's second strike, which none of the bodies the others were made on has.
+APART = {"attack-melee-2": "staff-strike"}
 # How many rounds of a clip make the one that ships, so its blinks do not come at every step.
 TILE = {"walk": 4}
 BLINKS = {"idle": (1.4, 3.7), "walk": (2.2,), "combat-idle": (1.9, 4.4), "mage-idle": (2.3, 5.1)}
@@ -257,7 +259,12 @@ def fight(src, b, j, buf, L, man):
     f = man["fight"]
     for name, made in (STAFF if "hold" in f else FIGHT).items():
         T, out = retarget.carry(
-            src, b, CLIPS / f"fight-{f['clips']}.glb", f.get("open", 0), name=made, hold=f.get("hold") if name in CARRIED else None
+            src,
+            b,
+            CLIPS / f"{APART.get(name, 'fight-' + f['clips'])}.glb",
+            f.get("open", 0),
+            name=made,
+            hold=f.get("hold") if name in CARRIED else None,
         )
         A = {"name": name, "channels": [], "samplers": []}
 

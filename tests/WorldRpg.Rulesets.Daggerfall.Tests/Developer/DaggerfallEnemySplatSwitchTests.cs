@@ -61,7 +61,10 @@ public sealed class DaggerfallEnemySplatSwitchTests
             Assert.True(enemy.PaintedMesh, $"{id} has more than its hybrid body");
             Assert.True(enemy.PaintSlot is not null, $"{id} states no paint slot");
             Assert.All(ownClips, clip => Assert.True(enemy.Clips!.ContainsKey(clip), $"{id} missing its own {clip}"));
-            Assert.All(["attack-sword", "attack-sword-2"], clip => Assert.True(enemy.Strikes!.ContainsKey(clip), $"{id}'s {clip} is unmarked"));
+            // The two strikes its role takes turns with.
+            string[] blows = enemy.Role is "staff" or "caster" ? ["attack-melee", "attack-melee-2"] : ["attack-sword", "attack-sword-2"];
+            Assert.All(blows, clip => Assert.True(enemy.Strikes!.ContainsKey(clip), $"{id} has no marked {clip}"));
+            Assert.NotEqual(enemy.Clips![blows[0]].Sha256, enemy.Clips[blows[1]].Sha256);
         }
 
         // A creature (creature-NNN) is the classic monster of mobile NNN, of either gender, the domestic animals apart. A humanoid

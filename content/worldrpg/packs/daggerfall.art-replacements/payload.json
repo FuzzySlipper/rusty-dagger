@@ -169382,6 +169382,15 @@
         "contact": 0.333
        }
       },
+      "attack-melee-2": {
+       "path": "splat-finals/npc-458/attack-melee-2.glb",
+       "byteLength": 162488,
+       "sha256": "d0ad9abdd0db29aaef47b8670404e2363e37fbd82136934d5b48ed2fed29372c",
+       "strike": {
+        "coil": 0.192,
+        "contact": 0.317
+       }
+      },
       "attack-cast": {
        "path": "splat-finals/npc-458/attack-cast.glb",
        "byteLength": 159916,
@@ -173180,6 +173189,15 @@
         "contact": 0.333
        }
       },
+      "attack-melee-2": {
+       "path": "splat-finals/npc-467/attack-melee-2.glb",
+       "byteLength": 162508,
+       "sha256": "0582ff9c874bed28601efc7f0bc6f5f3f8dac471d955b50360e020cab1ca55a5",
+       "strike": {
+        "coil": 0.192,
+        "contact": 0.317
+       }
+      },
       "attack-cast": {
        "path": "splat-finals/npc-467/attack-cast.glb",
        "byteLength": 159936,
@@ -173778,6 +173796,15 @@
        "strike": {
         "coil": 0.247,
         "contact": 0.333
+       }
+      },
+      "attack-melee-2": {
+       "path": "splat-finals/npc-468/attack-melee-2.glb",
+       "byteLength": 162500,
+       "sha256": "545a06316578c6265037507fa11da5ee99c7cb218736439aec831e277f06b933",
+       "strike": {
+        "coil": 0.192,
+        "contact": 0.317
        }
       },
       "attack-cast": {
