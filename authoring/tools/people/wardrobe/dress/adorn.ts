@@ -7,7 +7,7 @@ import { carried, lowers, trunk } from "./pieces";
 import { tops } from "./hood";
 const TAU = 2 * Math.PI;
 /** A smooth way through points. */
-const through = (q: V[]) => (v: number): V => {
+export const through = (q: V[]) => (v: number): V => {
   const x = clamp(v) * (q.length - 1),
     i = Math.min(q.length - 2, Math.floor(x)),
     t = x - i,
@@ -17,7 +17,7 @@ const through = (q: V[]) => (v: number): V => {
   ) as V;
 };
 /** Something round that tapers along a way. */
-function horn(s: Sheet, way: (v: number) => V, r: (v: number) => number, box: number[], rows = 26) {
+export function horn(s: Sheet, way: (v: number) => V, r: (v: number) => number, box: number[], rows = 26, bone: string | null = null) {
   s.panel(
     12,
     rows,
@@ -30,7 +30,7 @@ function horn(s: Sheet, way: (v: number) => V, r: (v: number) => number, box: nu
       return add(add(way(v), x, Math.cos(q) * r(v)), y, Math.sin(q) * r(v));
     },
     false,
-    null,
+    bone,
     (p, _, v) => sub(p, way(v)),
   );
 }

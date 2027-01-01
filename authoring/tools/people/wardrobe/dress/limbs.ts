@@ -20,6 +20,9 @@ import {
   unit,
 } from "./shapes";
 import { armWeight, done, isTop } from "./cut";
+import { plate } from "./armour";
+import { fringe, locks } from "./fur";
+import { buckle } from "./trims";
 import { refineGarment } from "@src/nedo";
 import { BufferAttribute, BufferGeometry, MeshStandardMaterial, SkinnedMesh } from "three";
 const TAU = 2 * Math.PI,
@@ -44,6 +47,8 @@ function cuff(
   box: number[],
   thick: (t: number, u: number) => number,
   rows = 22,
+  /** how far short of `to` its edge is torn off */
+  torn: (t: number) => number = () => 0,
 ) {
   const out = reach(on, f, from - 0.01, to + 0.01, far, 26, 48);
   s.panel(
@@ -60,7 +65,7 @@ function cuff(
               ? -0.004
               : thick(u * TAU, k) * 0.35
             : thick(u * TAU, k),
-        l = mix(from, to, k);
+        l = mix(from, to - torn(u * TAU), k);
       return at(f, u * TAU, out(u * TAU, l) + inn, l);
     },
     false,
@@ -81,14 +86,38 @@ const shin = (ctx: any, x: string) => {
     b = joint(ctx, "foot_" + x);
   return { f: frame(a, sub(b, a)), L: len(sub(b, a)) };
 };
-/** Bracers: a stiff plate or wound leather from below the elbow to the wrist, over any sleeve. */
+/** Bracers: a stiff plate or wound leather from below the elbow to the wrist, over any sleeve. `steel` straps a plate along the back of
+ * leather ones, and `fur` lines them. */
 export function bracers(ctx: any, o: any) {
   const s = new Sheet(),
     tops = Object.keys(ctx.meshes).filter(k => isTop(k)),
-    on = [skinOf(ctx), ...[...tops, "garment.collar.sleevelets"].map(k => ctx.meshes[k]).filter(Boolean)];
+    on = [skinOf(ctx), ...[...tops, "garment.collar.sleevelets"].map(k => ctx.meshes[k]).filter(Boolean)],
+    steel = new Sheet(),
+    lining = locks();
   SIDES.forEach((x, i) => {
     const { f, L } = forearm(ctx, x),
       side = x === "l" ? 1 : -1;
+    if (o.steel || o.fur) {
+      const from = L * (o.from ?? 0.38),
+        to = L * (o.to ?? 0.9),
+        out = reach(on.map(m => half(m, side)), f, from - 0.02, to + 0.02, 0.1, 26, 48),
+        // the back of the forearm looks away from the body
+        back = Math.atan2(dot([side, 0.25, 0], f.v), dot([side, 0.25, 0], f.u));
+      if (o.steel)
+        plate(steel, {
+          f,
+          from: back - 1.05,
+          to: back + 1.05,
+          lo: t => from + 0.012 + 0.012 * ease(0.5, 1, Math.abs(t - back)),
+          hi: t => to - 0.012 - 0.006 * ease(0.5, 1, Math.abs(t - back)),
+          r: (t, s, v) => out(t, s) + 0.0095 + 0.004 * ease(0.3, 0, v) + 0.003 * Math.exp(-(((t - back) / 0.14) ** 2)),
+          rim: 0.0035,
+          columns: 20,
+          rows: 12,
+          box: [0.01 + 0.5 * i, 0.01, 0.48, 0.94],
+        });
+      if (o.fur) for (const [s, way] of [[from + 0.008, -1], [to - 0.008, 1]]) fringe(lining, f, t => out(t, s), s, way, o.fur, 31 + i + way);
+    }
     cuff(
       s,
       f,
@@ -104,6 +133,8 @@ export function bracers(ctx: any, o: any) {
     );
   });
   wear(ctx, o.plate ? "garment.plate.bracers" : "garment.strap.bracers", s, on, o.color);
+  if (o.steel) wear(ctx, "garment.plate.bracers", steel, on, o.steel);
+  if (o.fur) lining.wear(ctx, "hair.lining", on);
 }
 /** Bindings crossed up the shin from the ankle. */
 export function wraps(ctx: any, o: any) {
@@ -171,7 +202,8 @@ export function bootTop(ctx: any) {
   }
   return top;
 }
-/** The tops of tall boots folded down, wide at the lower edge; on bare legs, the same `at` metres up. */
+/** The tops of tall boots folded down, wide at the lower edge, and hanging in `ragged` tongues if asked; on bare legs, the same `at`
+ * metres up. */
 export function cuffs(ctx: any, o: any) {
   const s = new Sheet(),
     on = [skinOf(ctx), ...boots(ctx).map(k => ctx.meshes[k])],
@@ -187,10 +219,29 @@ export function cuffs(ctx: any, o: any) {
       l + (o.deep ?? 0.105),
       0.12,
       [0.01 + 0.5 * i, 0.01, 0.48, 0.98],
-      (t, u) => 0.004 + 0.021 * ease(0, 0.9, u) + 0.0025 * Math.sin(3 * t + 2 * i) * u + 0.004 * ease(0.15, 0, u),
+      (t, u) => 0.004 + (o.ragged ? 0.02 * u : 0.021 * ease(0, 0.9, u)) + 0.0025 * Math.sin(3 * t + 2 * i) * u + 0.004 * ease(0.15, 0, u),
+      22,
+      t => (o.ragged ?? 0) * (0.7 * Math.abs(Math.sin(2.5 * t + i)) ** 0.8 + 0.3 * Math.abs(Math.sin(6.5 * t + 1.3 + 2 * i))),
     );
   });
   wear(ctx, "garment.strap.cuffs", s, on, o.color);
+}
+/** A strap with a buckle round each ankle of a boot. */
+export function ankles(ctx: any, o: any) {
+  const s = new Sheet(),
+    on = [skinOf(ctx), ...boots(ctx).map(k => ctx.meshes[k])];
+  SIDES.forEach((x, i) => {
+    const { f, L } = shin(ctx, x),
+      side = x === "l" ? 1 : -1,
+      own = on.map(m => half(m, side)),
+      from = L - (o.up ?? 0.045),
+      out = reach(own, f, from - 0.02, from + 0.045, 0.12, 10, 48),
+      t = 0.55 * side,
+      face = unit(sub(at(f, t, 1, 0), f.c));
+    cuff(s, f, own, from, from + 0.026, 0.12, [0.01 + 0.5 * i, 0.01, 0.48, 0.5], () => 0.0055, 6);
+    buckle(s, at(f, t, out(t, from + 0.013) + 0.005, from + 0.013), face, f.a, 0.03, 0.034, 0.0028, [0.01 + 0.5 * i, 0.6, 0.48, 0.2]);
+  });
+  wear(ctx, "garment.strap.ankles", s, on, o.color);
 }
 /** A thick roll of fur round the top of each boot. */
 export function fur(ctx: any, o: any) {

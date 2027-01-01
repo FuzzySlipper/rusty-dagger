@@ -17,7 +17,7 @@ function front(ctx: any) {
   };
 }
 /** A cloak hung from the shoulders. It falls straight from whatever stands out furthest, and leaves the arms free. `deep` is how
- * heavily it folds. */
+ * heavily it folds, and `off` how much further out it hangs. */
 export function cloak(ctx: any, o: any) {
   const { axis } = ctx.cut,
     neck = joint(ctx, "neck_01"),
@@ -53,14 +53,14 @@ export function cloak(ctx: any, o: any) {
       return at(
         f,
         t,
-        mix(g(j), g(j + 1), q - j) + 0.008 + 0.022 * v + deep * (0.003 + 0.019 * v) * (fold + 0.7) - inn,
+        mix(g(j), g(j + 1), q - j) + 0.008 + (o.off ?? 0) * v ** 0.5 + 0.022 * v + deep * (0.003 + 0.019 * v) * (fold + 0.7) - inn,
         mix(y1, y0, v) + 0.012 * v * Math.sin(3 * t + w[2]),
       );
     };
   const away = (k: number) => (p: V) => [p[0] * k, 0, (p[2] - axis[2]) * k] as V;
   s.panel(110, rows, [0.01, 0.01, 0.98, 0.6], (u, v) => P(u, v), false, null, away(1));
-  s.panel(110, rows, [0.01, 0.63, 0.98, 0.35], (u, v) => P(u, v, 0.004), false, null, away(-1));
-  wear(ctx, "garment.collar.cloak", s, [ctx.meshes["body.skin"]], o.color);
+  s.panel(110, rows, [0.01, 0.63, 0.98, 0.35], (u, v) => P(u, v, 0.004 + 0.011 * ease(0, 0.06, Math.min(u, 1 - u, 1 - v))), false, null, away(-1));
+  wear(ctx, "garment.collar.cloak", s, Object.values(ctx.meshes).filter((m: any) => /^body\.skin$|^garment\.[a-z]*skirt$/.test(m.name)) as any[], o.color);
   // It swings with the back and a little with both legs, never with one alone.
   const g = ctx.meshes["garment.collar.cloak"].geometry,
     names = ctx.skin.skeleton.bones.map((b: any) => b.name),
@@ -128,8 +128,8 @@ export function stays(ctx: any, o: any) {
   }
   wear(ctx, "garment.strap.stays", s, tops(ctx), o.color);
 }
-/** A round clasp pinned to whatever lies outermost at that place, given in metres from the base of the neck; with an `x`, one
- * on either side. */
+/** A round clasp pinned to whatever lies outermost at that place, given in metres from the base of the neck; `x` is
+ * how far towards their left, and a `pair` has one on either side. */
 export function brooch(ctx: any, o: any) {
   const s = new Sheet(),
     n = joint(ctx, "neck_01"),
@@ -137,7 +137,7 @@ export function brooch(ctx: any, o: any) {
     z = front(ctx),
     e = 0.02,
     r = o.size ?? 0.021;
-  for (const x of o.x ? [-o.x, o.x] : [0]) {
+  for (const x of o.pair ? [-o.x, o.x] : [o.x ?? 0]) {
     const here = z(x, y, 0.02),
       out: V = [(z(x - e, y, 0.02) - z(x + e, y, 0.02)) / (2 * e), (z(x, y - e, 0.02) - z(x, y + e, 0.02)) / (2 * e), 1];
     s.lathe(

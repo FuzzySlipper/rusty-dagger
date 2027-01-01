@@ -50,6 +50,16 @@ const KINDS: Record<string, (q: Place, o: any, ctx: any) => Ink | [Ink, number]>
     if (h < 0 || Math.abs(dx) > 0.93) return null;
     return ["second", worn * (h < 0.13 ? 1.3 : mix(0.95, 0.3, ease(0.1, 0.85, h)) * (1 + 0.35 * Math.exp(-(((dx + 0.25) / 0.22) ** 2))))];
   },
+  /** rivets in rows all over, `size` apart, each with the shadow it throws in the second dye */
+  studs: (q, o) => {
+    const wide = TAU / o.count,
+      y = q.p[1] / o.size + 400,
+      x = q.t / wide + 400.5,
+      dx = (x - Math.floor(x) - 0.5) * wide * 0.16,
+      dy = (y - Math.floor(y) - 0.5) * o.size;
+    if (Math.hypot(dx, dy) < 0.0062) return ["color", 1 + 0.5 * clamp((dy - 0.5 * dx) / 0.005, -1, 1)];
+    return Math.hypot(dx, dy + 0.0035) < 0.0078 ? "second" : null;
+  },
   /** teeth standing on the hem */
   points: (q, o) => (q.up < (o.at ?? 0) + o.deep * tooth(q.t, o.count) ? "color" : null),
   zigzag: (q, o) => (Math.abs(q.up - o.at - o.deep * tooth(q.t, o.count)) < o.wide / 2 ? "color" : null),

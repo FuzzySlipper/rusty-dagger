@@ -235,7 +235,7 @@ export function cuirass(ctx: any, o: any) {
     ];
   });
 }
-/** A dome over each shoulder with narrower plates riding under it, down the arm. */
+/** A dome over each shoulder, or the `only` one, with narrower plates riding under it, down the arm. */
 export function pauldrons(ctx: any, o: any) {
   const s = new Sheet(),
     size = o.size ?? 1,
@@ -247,6 +247,7 @@ export function pauldrons(ctx: any, o: any) {
     ].slice(0, 1 + (o.lames ?? 2)),
     list = [skinOf(ctx), ...Object.values(ctx.meshes).filter((m: any) => isTop(m.name) || /cuirass/.test(m.name))] as any[];
   SIDES.forEach((x, i) => {
+    if (o.only && o.only[0] !== x) return;
     const side = x === "l" ? 1 : -1,
       a = joint(ctx, "upperarm_" + x),
       b = joint(ctx, "lowerarm_" + x),
@@ -547,7 +548,8 @@ export function helm(ctx: any, o: any) {
   for (const k of ["hair.main", "hair"]) delete ctx.meshes[k];
   if (o.crest) crests(ctx, o.crest, e => at(f, e * 1.45, r(e * 1.45, 0.05) - 0.002, 0.05));
 }
-/** Cloth tied on under the belt: a broad ragged piece from hip to hip behind, and a narrow one in front. */
+/** Cloth or leather tied on under the belt: a broad ragged piece from hip to hip behind and a narrow one in front, or as many
+ * `strips` all the way round. `stiff` leather hardly folds, and `studs` is the metal of the rivets down their edges. */
 export function tails(ctx: any, o: any) {
   const s = new Sheet(),
     // `edge` binds them in a border of that colour, cut whole and to a point
@@ -555,7 +557,8 @@ export function tails(ctx: any, o: any) {
     { axis, y0, ring, half } = ctx.cut,
     f = upright(axis),
     on = [...tops(ctx), ...lowers(ctx), ...(ctx.meshes["garment.hose"] ? [ctx.meshes["garment.hose"]] : [])],
-    deep = Math.max(o.back.drop, o.front?.drop ?? 0),
+    nails = new Sheet(),
+    deep = o.strips ? 1.12 * o.strips.drop : Math.max(o.back.drop, o.front?.drop ?? 0),
     rows = 40,
     out = reach(
       on.map(m => trunk(ctx, m)).map(cloth),
@@ -593,7 +596,7 @@ export function tails(ctx: any, o: any) {
         i = Math.floor(c),
         tear = mix(rag[i % 64], rag[(i + 1) % 64], ease(0.2, 0.8, c - i)),
         dn = v * drop * (o.edge ? 1 - 0.13 * Math.abs(k) : 1 - 0.16 * tear * ease(0.7, 1, v) - 0.1 * Math.abs(k) ** 3),
-        fold = Math.sin(folds * Math.PI * u + w[0] + 0.8 * v) * 0.62 + Math.sin(folds * 1.7 * Math.PI * u + w[1] - v) * 0.38,
+        fold = (1 - (o.stiff ?? 0)) * (Math.sin(folds * Math.PI * u + w[0] + 0.8 * v) * 0.62 + Math.sin(folds * 1.7 * Math.PI * u + w[1] - v) * 0.38),
         free = ease(half * 0.8, half + 0.04, dn);
       return at(
         f,
@@ -602,8 +605,17 @@ export function tails(ctx: any, o: any) {
         y0 - dn,
       );
     };
-    s.panel(64, 36, box, (u, v) => P(u, v, 0), false, null, p => [p[0], 0, p[2] - axis[2]]);
-    s.panel(64, 36, inside, (u, v) => P(u, v, 0.004), false, null, p => [-p[0], 0, axis[2] - p[2]]);
+    const over = o.strips ? 12 : 64;
+    s.panel(over, 36, box, (u, v) => P(u, v, 0), false, null, p => [p[0], 0, p[2] - axis[2]]);
+    s.panel(over, 36, inside, (u, v) => P(u, v, 0.004), false, null, p => [-p[0], 0, axis[2] - p[2]]);
+    if (o.studs) {
+      const broad = 2 * wide * 0.15,
+        places: [V, V][] = [],
+        nail = (u: number, v: number) => places.push([P(u, v, -0.0015), unit([Math.sin(mid + (u * 2 - 1) * wide), 0.1, Math.cos(mid + (u * 2 - 1) * wide)])]);
+      for (let dn = half + 0.03; dn < drop * 0.8; dn += 0.046) for (const e of [-1, 1]) nail(0.5 + e * (0.5 - 0.016 / broad), dn / drop);
+      if (!o.strips) for (let x = 0.05; x < broad - 0.04; x += 0.05) nail((x + 0.016) / broad, 0.82 * (1 - 0.1 * Math.abs((2 * x) / broad - 1) ** 3));
+      rivets(nails, places, 0.0062);
+    }
     if (!o.edge) return;
     const side = 0.016 / (2 * wide * 0.15),
       foot = 0.018 / drop,
@@ -615,9 +627,15 @@ export function tails(ctx: any, o: any) {
       bound.panel(3, 36, [x + (mid ? 0.2 : 0), 0.01, 0.08, 0.9], (u, v) => P(q(u), v, -0.002), false, null, out);
     bound.panel(64, 2, [0.41, mid ? 0.01 : 0.11, 0.58, 0.08], (u, v) => P(u, 1 - foot + v * foot, -0.0025), false, null, out);
   };
-  piece(Math.PI, o.back.wide ?? 2.1, 1.02, o.back.drop, 13, [0.01, 0.01, 0.62, 0.58], [0.01, 0.61, 0.62, 0.38]);
+  if (o.strips) {
+    const { count, drop } = o.strips;
+    // every other one hangs under its neighbours
+    for (let k = 0; k < count; k++)
+      piece((k / count) * TAU, (Math.PI / count) * 0.97, 1, drop * mix(0.86, 1.1, r()), 1, [(k % 8) / 8 + 0.004, k < 8 ? 0.005 : 0.505, 0.117, 0.24], [(k % 8) / 8 + 0.004, k < 8 ? 0.255 : 0.755, 0.117, 0.24]);
+  } else piece(Math.PI, o.back.wide ?? 2.1, 1.02, o.back.drop, 13, [0.01, 0.01, 0.62, 0.58], [0.01, 0.61, 0.62, 0.38]);
   if (o.front) piece(o.front.turn ?? 0, o.front.wide ?? 0.42, 1.15, o.front.drop, 5, [0.65, 0.01, 0.34, 0.58], [0.65, 0.61, 0.34, 0.38]);
   wear(ctx, "garment.collar.tails", s, on, o.color);
+  if (o.studs) wear(ctx, "garment.plate.nails", nails, on, o.studs);
   if (o.edge) wear(ctx, "garment.plate.binding", bound, on, o.edge);
 }
 /** A round shield of planks on the left forearm, its face to the back of the hand, with an iron rim, boss and star. */

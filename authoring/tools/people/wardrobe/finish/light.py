@@ -1051,6 +1051,20 @@ def paint(alb, t, kind, o, spec, bounce, cool):
     return np.clip(r, 0, 1)
 
 
+def scarred(a, p, B, way):
+    """an old cut across the face, through the points of `way`, in half the distance between the eyes from between them"""
+    eye = B["eye.L"]
+    q = (p[:, :2] - [0, eye[1]]) / abs(eye[0])
+    far = np.full(len(p), 9.0)
+    for u, v in zip(np.array(way[:-1], float), np.array(way[1:], float)):
+        t = np.clip(((q - u) @ (v - u)) / ((v - u) @ (v - u)), 0, 1)
+        far = np.minimum(far, np.linalg.norm(q - u - t[:, None] * (v - u), axis=1))
+    far = np.where(p[:, 2] > eye[2] - 0.01, far, 9)[:, None]
+    skin = np.median(a[far[:, 0] < 0.4], 0)
+    line, lip = np.exp(-((far / 0.05) ** 2)), np.exp(-(((far - 0.1) / 0.045) ** 2))
+    return a * (1 - 0.25 * lip) * (1 - line) + (0.5 * skin + [0.42, 0.32, 0.27]) * line
+
+
 def deathly(a, p, B, o):
     """a face that is not alive: `lips` in that colour, and `sunk` the colour round the eyes, in the cheeks and at the temples"""
     dye = lambda c: np.array([int(c[i : i + 2], 16) for i in (1, 3, 5)], "f4") / 255
@@ -1648,6 +1662,8 @@ def run(v, book, folder):
         a = alb[k] * (np.array(o.get("skin", [1, 1, 1]), "f4") if skin else 1)
         if skin and ("lips" in o or "sunk" in o):
             a = deathly(a, p0, B, o)
+        if skin and "scar" in o:
+            a = scarred(a, p0, B, o["scar"])
         # laid as strokes: broad ones block in the planes, small ones pick out the forms
         size = o.get("size", 1.0) * (1 if not skin else 0.62)
         r = tone.copy()
@@ -1717,7 +1733,7 @@ def run(v, book, folder):
         b = b + C.astype("<f4").tobytes()
         return len(j["accessors"]) - 1
 
-    pic, new = hair(parts, B, W, j, b, occ, seed, o) if any(q["n"].startswith("hair") for q in parts) else (None, [])
+    pic, new = hair(parts, B, W, j, b, occ, seed, o) if any(q["n"] in ("hair.main", "hair.scalp") for q in parts) else (None, [])
     if new:
         f = io.BytesIO()
         pic.save(f, "PNG", compress_level=1)

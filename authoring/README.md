@@ -220,8 +220,9 @@ writes its own comparison in `local/art/review/flora/trials/506-11/`.
   `light.floor` is the share of its paint that shows in the dark: it adds to the scene's light, so keep it to a few hundredths.
   `tall` is how many times the body's own height they stand.
   A helm takes a `crest` (`wings`, `ram` or `crescent`, in its own `color`) and hides the hair, so long hair below one is
-  the `mane` piece. A cuirass can stop `short` metres above the belt; `pauldrons` take `spikes`, a staff its own `ball`
-  colour, which shines if it has a `glow`, `tails` an `edge` colour. A `shield` rides on the left forearm. `tassets` hang plates from the belt. A `cloak` hangs in folds `deep` times as
+  the `mane` piece. A cuirass can stop `short` metres above the belt; `pauldrons` take `spikes` or sit on the `only` shoulder named, `bracers` take a `steel` plate and a
+  `fur` lining, a staff its own `ball`
+  colour, which shines if it has a `glow`, `tails` an `edge` colour, `studs`, or `strips` all the way round. A `shield` rides on the left forearm. `tassets` hang plates from the belt. A `cloak` hangs in folds `deep` times as
   deep, and a larger `open` keeps its front edges off a raised arm. Print layers lie in order, later over earlier. If
   the cloth solve refuses a tunic for repeated triangles, its sleeves are too short: lengthen them and trim with
   `cut.sleeveless`.
@@ -233,6 +234,10 @@ writes its own comparison in `local/art/review/flora/trials/506-11/`.
   A vampire's `light` has `lips` and `sunk` (the colour round the eyes and in the cheeks), and an `iris` that shines; `fangs`
   is a piece. Its `lift`, below 1, keeps black leather black where the paint would bleach it. Gaunt faces come from
   `features`: `buccal` down, `cheekWidth` and `cheekHeight` up.
+  An orc has a `race`, moved on the face before anything is fitted to it, in millimetres: `bite` (the lower jaw pushed out),
+  `brow`, `ears` (how far they draw out to a point) and `jaw` (the share it widens by). `tusks`, `crest` (shaved sides, plaited
+  rows and hanging braids) and `pelt` (a fur mantle) are pieces; give a `crest` the hair style `bald`. npc-503 and npc-504 are
+  the pattern for every other orc. `light.scar` draws an old cut through the points it lists.
   The bones are BodyParts3D's, share-alike: a body made with them is named in `THIRD_PARTY_NOTICES.md`.
 - `authoring/tools/people/splat-variants.py` makes colour variants of a splat walker (the townspeople are wardrobe meshes now
   and take none; `splat-heraldry.py` uses its labels and recolouring): `label ID`

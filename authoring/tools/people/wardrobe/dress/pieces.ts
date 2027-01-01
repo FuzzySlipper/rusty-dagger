@@ -4,9 +4,10 @@ import { buckle, lacing, collar as turned } from "./trims";
 import { beard } from "./beard";
 import { hood, mantle, tops } from "./hood";
 import { curls } from "./cut";
-import { bootTop, bracers, cuffs, fur, gloves, sleevelets, slouch, wraps } from "./limbs";
+import { ankles, bootTop, bracers, cuffs, fur, gloves, sleevelets, slouch, wraps } from "./limbs";
 import { cops, cuirass, cuisses, helm, pauldrons, shield, staff, tails } from "./armour";
 import { mane, tassets } from "./adorn";
+import { crest, pelt, tusks } from "./fur";
 import { brooch, cloak, fangs, pendant, stays } from "./extras";
 import {
   V,
@@ -440,7 +441,7 @@ export function hang(ctx: any, wide: number, share: number) {
     for (const m of [
       ...tops(ctx),
       ...low.filter(m => /skirt/.test(m.name)),
-      ...(Object.values(ctx.meshes).filter((m: any) => /\.belt\.|pouch|tails|binding/.test(m.name)) as any[]),
+      ...(Object.values(ctx.meshes).filter((m: any) => /\.belt\.|pouch|tails|nails|binding|\.under$/.test(m.name)) as any[]),
     ]) {
       const a = m.geometry.attributes,
         k = a.skinIndex.itemSize,
@@ -892,14 +893,18 @@ export const PIECES: any = {
   slouch,
   fur,
   cuffs,
+  ankles,
   wraps,
   cloak,
   mantle,
   hood,
   mane,
+  pelt,
+  crest,
   brooch,
   pendant,
   fangs,
+  tusks,
   staff,
   shield,
   pouch,

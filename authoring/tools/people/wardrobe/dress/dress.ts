@@ -18,6 +18,7 @@ import { PIECES, hang, unseen } from "./pieces";
 import { cleanSkin, cut, ground, isLow, isTop } from "./cut";
 import { pattern } from "./prints";
 import { looseSheet } from "@src/cloth/tailor";
+import { race } from "./race";
 import { neutral } from "@study/sequences";
 const s = process.env.ASSET_STUDIO!,
   g = globalThis as any;
@@ -107,8 +108,10 @@ const identity = JSON.stringify({
   bodies: [build, build],
   texturing: true,
 });
-g.reshape = (points: any, _b: any, _m: any, animate: any) =>
-  man.look ? animate(points, { ...neutral, ...man.look }).points : points;
+g.reshape = (points: any, _b: any, head: any, animate: any) => {
+  if (man.race) points = race(points, head, man.race);
+  return man.look ? animate(points, { ...neutral, ...man.look }).points : points;
+};
 console.time("all");
 const castle = baker(s, s + "/workspace/metahuman-faces"),
   pair = castle.recipe(identity),
@@ -245,7 +248,7 @@ g.tailor = async (skin: any, fit: any, out: any, maps: Map<any, Uint8Array>) => 
     await PIECES[k](ctx, { ...book.pieces?.[k], ...o, color });
     for (const n of Object.keys(meshes))
       if (!had.has(n) && k !== "laces" && !/^garment\.(collar\.|hose)/.test(n))
-        own[n] = /plate\.(orb|crest|binding|boss)|strap\.(ball|cops|hilt)/.test(n) ? "#" + (meshes as any)[n].material.color.getHexString() : color;
+        own[n] = /plate\.(orb|crest|binding|boss|nails|bracers)|strap\.(ball|cops|hilt)/.test(n) ? "#" + (meshes as any)[n].material.color.getHexString() : color;
   }
   {
     const [wide, share] = man.hang ?? (params["outfit.bottom"] === "long-skirt" ? [0.27, 0.8] : [0.21, 0.84]);

@@ -3,7 +3,7 @@
 import io
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageOps
 
 from glb import append, compact, read, thin
 
@@ -27,6 +27,9 @@ def lean(j, b, most={}):
         "hair.scalp": 0.5,
         "hair.beard": 1,
         "hair.mane": 1,
+        "hair.pelt": 1,
+        "hair.crest": 0.35,
+        "hair.lining": 1,
         "garment.collar": 0.7,
         "garment.collar.sleevelets": 0.3,
         "garment.collar.tails": 0.4,
@@ -36,6 +39,8 @@ def lean(j, b, most={}):
         "garment.strap.bandage": 0.6,
         "garment.hose": 0.2,
         "garment.shirt": 0.12,
+        "garment.trousers": 0.15,
+        "garment.boots": 0.22,
         "garment.tunic": 0.12,
         "garment.skirt": 0.12,
         "garment.longskirt": 0.12,
@@ -146,7 +151,13 @@ def pack(j, b, floor=0, glow={}):
             at = tuple(np.argwhere(free)[0])
         y, x = at
         free[y : y + k, x : x + k] = False
-        atlas.paste(im, (x * C, y * C))
+        # a border of its own colours, so that from afar nothing of its neighbour shows at a seam
+        m = size // 64
+        atlas.paste(ImageOps.expand(im.resize((size - 2 * m,) * 2, Image.LANCZOS), m), (x * C, y * C))
+        for a, c in (((m, 0, m + 1, size), (0, 0)), ((size - m - 1, 0, size - m, size), (size - m, 0))):
+            atlas.paste(atlas.crop((a[0] + x * C, y * C, a[2] + x * C, y * C + size)).resize((m, size)), (c[0] + x * C, y * C))
+        for a, c in ((m, 0), (size - m - 1, size - m)):
+            atlas.paste(atlas.crop((x * C, a + y * C, x * C + size, a + 1 + y * C)).resize((size, m)), (x * C, c + y * C))
         orm.paste((255, int(r * 255), 0), (x * 64, y * 64, (x + k) * 64, (y + k) * 64))
         slot[key] = (x * C / S, y * C / S, size / S)
 
@@ -203,7 +214,7 @@ def pack(j, b, floor=0, glow={}):
         P = rd(a["POSITION"])
         N = len(P)
         x, y, s = slot[key]
-        u = np.clip(rd(a["TEXCOORD_0"]) if "TEXCOORD_0" in a else np.zeros((N, 2)), 0, 1) * s + [x, y]
+        u = np.clip(rd(a["TEXCOORD_0"]) if "TEXCOORD_0" in a else np.zeros((N, 2)), 0, 1) * s * (31 / 32) + [x + s / 64, y + s / 64]
         c = np.ones((N, 4), "f4")
         if "COLOR_0" in a:
             v = rd(a["COLOR_0"]).astype("f4")
