@@ -58,6 +58,11 @@ public sealed class DaggerfallEnemySplatSwitchTests
                 Assert.All(requiredClips, clip => Assert.True(enemy.Fits.ContainsKey(clip), $"{id} missing fit for {clip}"));
                 continue;
             }
+            FinishedMesh(id, enemy);
+        }
+
+        void FinishedMesh(string id, DaggerfallSplatEnemy enemy)
+        {
             Assert.True(enemy.PaintedMesh, $"{id} has more than its hybrid body");
             Assert.True(enemy.PaintSlot is not null, $"{id} states no paint slot");
             Assert.All(ownClips, clip => Assert.True(enemy.Clips!.ContainsKey(clip), $"{id} missing its own {clip}"));
@@ -67,9 +72,9 @@ public sealed class DaggerfallEnemySplatSwitchTests
             Assert.NotEqual(enemy.Clips![blows[0]].Sha256, enemy.Clips[blows[1]].Sha256);
         }
 
-        // A creature (creature-NNN) is the classic monster of mobile NNN, of either gender, the domestic animals apart. A humanoid
-        // one, on the Mixamo bones, has its gaussians and core bodies and every combat clip fitted; one on its own rig its gaussians
-        // and its own walk.
+        // A creature (creature-NNN) is the classic monster of mobile NNN, of either gender, the domestic animals apart. The undead
+        // are finished meshes as the classes are (#13408). Another humanoid one, on the Mixamo bones, has its gaussians and core
+        // bodies and every combat clip fitted; one on its own rig its gaussians and its own walk.
         string[] creatures = [.. enemies.Characters.Where(pair => pair.Key.StartsWith("creature-", StringComparison.Ordinal) && pair.Value.Scenery is null)
             .Select(pair => pair.Key)];
         Assert.NotEmpty(creatures);
@@ -80,6 +85,11 @@ public sealed class DaggerfallEnemySplatSwitchTests
             Assert.Equal(id, enemies.Resolve(mobileId, null));
             Assert.Equal(id, enemies.Resolve(mobileId, "Female"));
             DaggerfallSplatEnemy creature = enemies.Characters[id];
+            if (creature.PaintedMesh)
+            {
+                FinishedMesh(id, creature);
+                continue;
+            }
             if (creature.Clips is { } own)
             {
                 Assert.True(creature.Bodies.ContainsKey("gaussians"), $"{id} missing its gaussians");
