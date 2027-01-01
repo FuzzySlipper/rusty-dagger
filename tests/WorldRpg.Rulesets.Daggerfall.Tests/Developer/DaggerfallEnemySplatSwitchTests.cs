@@ -238,12 +238,18 @@ public sealed class DaggerfallEnemySplatSwitchTests
         Assert.Null(sw.Show(500, 50, 0, null, null, Doing(ActorActivityKind.Dead, 1), true, null, null));
     }
 
-    /// <summary>Den #12934: the orc strikes in the two blows its content names, one after the other, and rests in its section's idle between them.</summary>
-    [Fact]
-    public void The_orc_takes_turns_between_the_two_blows_named_for_it()
+    /// <summary>
+    /// Den #12934: an enemy strikes in the two blows its content names, one after the other, and rests in its section's idle
+    /// between them; the orc, for whom none are named, takes turns between his two sword strokes.
+    /// </summary>
+    [Theory]
+    [InlineData(null, null, "attack-sword-2", "attack-sword")]
+    [InlineData("attack-melee", "attack-sword", "attack-sword", "attack-melee")]
+    public void An_enemy_takes_turns_between_its_two_blows(string? one, string? two, string first, string second)
     {
         DaggerfallSplatEnemies enemies = Art().SplatEnemies!;
-        Assert.Equal(["attack-overhead", "attack-side"], enemies.Characters["creature-007"].Blows!);
+        Assert.Null(enemies.Characters["creature-007"].Blows);
+        if (one is not null) enemies = With(enemies, "creature-007", orc => orc with { Blows = [one, two!] });
         AnimationRecorder animation = AnimationRecorder.Create();
         animation.Clips = Clips(enemies);
         using DaggerfallEnemySplatSwitch sw = Switch(enemies, animation);
@@ -255,8 +261,11 @@ public sealed class DaggerfallEnemySplatSwitchTests
             sw.Settle();
             played.Add(animation.Playbacks[^1].Clip);
         }
-        Assert.Equal(["combat-idle", "attack-side", "combat-idle", "attack-overhead"], played);
+        Assert.Equal(["combat-idle", first, "combat-idle", second], played);
     }
+
+    private static DaggerfallSplatEnemies With(DaggerfallSplatEnemies enemies, string id, Func<DaggerfallSplatEnemy, DaggerfallSplatEnemy> change) =>
+        enemies with { Characters = new Dictionary<string, DaggerfallSplatEnemy>(enemies.Characters, StringComparer.Ordinal) { [id] = change(enemies.Characters[id]) } };
 
     /// <summary>
     /// Den #11473: every strike clip states where it coils and makes contact, and a strike carrying its beats plays its clip
@@ -574,16 +583,15 @@ public sealed class DaggerfallEnemySplatSwitchTests
     }
 
     /// <summary>
-    /// The orc shaman, his staff painted in his right hand (#11370: it swung back over his shoulder in the shared run), holds
-    /// that arm as painted while he rests: each joint from the shoulder to the hand at its rest turn within its parent, the
-    /// shoulder part way. The Giant, with no staff painted in hand, is posed by its clips alone.
+    /// An enemy whose content names a held arm (#11370: a staff painted in hand swung back over the shoulder in the shared run)
+    /// holds that arm as painted while it rests: each joint from the shoulder to the hand at its rest turn within its parent,
+    /// the shoulder part way. The orc shaman, whose own clips hold his staff, is posed by them alone.
     /// </summary>
     [Fact]
     public void An_enemy_with_a_staff_painted_in_hand_holds_that_arm_at_its_rest_turns()
     {
-        DaggerfallSplatEnemies enemies = Art().SplatEnemies!;
-        Assert.Equal("Right", enemies.Characters["creature-021"].HeldArm);
-        Assert.Null(enemies.Characters["creature-016"].HeldArm);
+        DaggerfallSplatEnemies enemies = With(Art().SplatEnemies!, "creature-016", giant => giant with { HeldArm = "Right" });
+        Assert.Null(enemies.Characters["creature-021"].HeldArm);
         AnimationRecorder animation = AnimationRecorder.Create();
         animation.Clips = Clips(enemies);
         string[] names = ["Hips", "Spine2", "RightShoulder", "RightArm", "RightForeArm", "RightHand"];
