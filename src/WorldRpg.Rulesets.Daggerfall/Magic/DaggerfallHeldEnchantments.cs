@@ -354,7 +354,9 @@ internal sealed partial class DaggerfallHeldEnchantments : IDisposable
         foreach (WorldRpg.Kit.Inventory.EquipmentAssignment assignment in _equipment.Read().Assignments.DistinctBy(value => value.Item.EntityId))
         {
             if (!TryEnchantments(assignment, out IReadOnlyList<DaggerfallMagicEnchantmentDefinition> enchantments)) continue;
-            if (enchantments.Any(e => e.Type == DaggerfallEnchantmentSettings.VampiricType && e.Param == 0)) return true;
+            if (enchantments.Any(e =>
+                (e.Type == DaggerfallEnchantmentSettings.VampiricType && e.Param == 0)
+                || (e.Type == DaggerfallEnchantmentSettings.HealthLeechType && e.Param is 1 or 2))) return true;
         }
         return false;
     }
