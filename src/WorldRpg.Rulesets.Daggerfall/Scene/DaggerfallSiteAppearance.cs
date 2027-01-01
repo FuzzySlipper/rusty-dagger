@@ -929,6 +929,7 @@ internal sealed partial class DaggerfallSiteAppearance : IDisposable
         heldItem = item;
         heldShield = shield;
         heldArms = heldArt?.ArmsOf(equipment);
+        SyncHeldHands(selected, item, shield, weaponDrawn);
         if (viewmodel?.Weapon.ResourceId == selected?.ResourceId)
         {
             if (!sameItem) RefreshHeld();

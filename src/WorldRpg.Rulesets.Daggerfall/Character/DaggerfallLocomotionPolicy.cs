@@ -65,6 +65,11 @@ internal sealed class DaggerfallLocomotionPolicy : IMoveRules
 
     internal OnFoot OnFoot => _onFoot;
 
+    /// <summary>The resolved <see cref="MoveStep"/> from the last accepted step, for first-person <see cref="RustyWorlds.Holding.BodyMotion"/>.</summary>
+    internal MoveStep LastMoveStep { get; private set; }
+    internal float LastWalkSpeed { get; private set; } = 4.5f;
+    internal float LastSprintSpeed { get; private set; } = 6.5f;
+
     /// <summary>Focus and product-mode changes must not leave an unseen physical release driving a later movement step.</summary>
     internal void Neutralize()
     {
@@ -159,12 +164,19 @@ internal sealed class DaggerfallLocomotionPolicy : IMoveRules
         ArgumentNullException.ThrowIfNull(stats);
         ArgumentNullException.ThrowIfNull(recordSkillUse);
         if (!double.IsFinite(gameSeconds) || gameSeconds <= 0d) throw new ArgumentOutOfRangeException(nameof(gameSeconds));
-        if (receipt is not { } accepted) return null;
+        if (receipt is not { } accepted)
+        {
+            LastMoveStep = default;
+            return null;
+        }
 
         MovePlan plan = step.HasMovePlan
             ? step.MovePlan with { SteppingAside = step.MovePlan.SteppingAside || swimming || step.Climbing }
             : _onFoot.Prepare(default, before, Vector2.Zero, SurfaceGrip.Normal, ReferenceStepSeconds, aside: swimming || step.Climbing);
         MoveStep settled = _onFoot.Settle(plan, before, accepted, ReferenceStepSeconds);
+        LastMoveStep = settled;
+        LastWalkSpeed = plan.CrouchRequested ? CrouchSpeed(_stepSpeed) : WalkSpeed(_stepSpeed);
+        LastSprintSpeed = RunSpeed(_stepSpeed, _stepRunningSkill, plan.CrouchRequested);
 
         bool moved = settled.Travelled > 0f || accepted.Displacement.X != 0f || accepted.Displacement.Z != 0f;
         if (step.Climbing)

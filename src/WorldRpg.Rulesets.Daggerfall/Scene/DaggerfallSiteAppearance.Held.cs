@@ -1,5 +1,7 @@
 using System.Numerics;
 using Rusty.Engine;
+using RustyWorlds.Actors;
+using RustyWorlds.Holding;
 using WorldRpg.Kit.Inventory;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Modules.Combat;
@@ -22,6 +24,16 @@ internal sealed partial class DaggerfallSiteAppearance
         Func<UniqueInventoryItem, (int? Template, string Metal, bool Enchanted)> ItemOf, Func<EquipmentRead, (int Template, string Metal)?> ShieldOf,
         Func<EquipmentRead, string> ArmsOf)? heldArt;
     private DaggerfallHeldViewmodel? held;
+    // Shared Rusty Worlds held-hand selection, draw/stow and two-handed yield state for right weapon + left shield.
+    private readonly HeldHands heldHands = new(static item => item is null
+        ? HeldItemSpec.Empty
+        : item.StartsWith("two-handed:", StringComparison.Ordinal)
+            ? new HeldItemSpec { Occupies = Hands.Both, LowerSeconds = .12f, RaiseSeconds = .18f }
+            : new HeldItemSpec { Occupies = Hands.Right, LowerSeconds = .10f, RaiseSeconds = .14f });
+    private readonly Doing heldDoing = new();
+
+    /// <summary>The Rusty Worlds <see cref="HeldHands"/> tracking drawn/stowed right-hand weapon and left-hand shield state.</summary>
+    internal HeldHands HeldHands => heldHands;
     // The item the hands wield, which the 3D weapon is drawn for; null for bare hands and a beast's claws.
     private UniqueInventoryItem? heldItem;
     // The shield on the off arm, which the 3D weapon draws too; null for none.
@@ -204,10 +216,47 @@ internal sealed partial class DaggerfallSiteAppearance
     /// <summary>Knocks the held arms this far from their clip, in camera space.</summary>
     internal void JoltHeld(Vector3 move) => held?.Jolt(move);
 
+    // Synchronizes Worlds HeldHands with the currently drawn weapon and equipped off-hand shield.
+    private void SyncHeldHands(NormalizedClassicWeapon? selected, UniqueInventoryItem? item, (int Template, string Metal)? shield, bool weaponDrawn)
+    {
+        string? rightKey = selected is null
+            ? null
+            : $"{(IsTwoHandedDrawing(selected, item) ? "two-handed:" : "one-handed:")}{selected.ResourceId}:{item?.EntityId ?? 0}";
+        string? leftKey = shield is { } carried ? $"shield:{carried.Template}:{carried.Metal}" : null;
+
+        if (!weaponDrawn || rightKey is null)
+        {
+            heldHands.Stow(Hands.Right);
+            heldHands.Stow(Hands.Left);
+            return;
+        }
+        heldHands.Select(Hands.Right, rightKey);
+        heldHands.Draw(Hands.Right);
+        if (leftKey is not null)
+        {
+            heldHands.Select(Hands.Left, leftKey);
+            heldHands.Draw(Hands.Left);
+        }
+        else
+        {
+            heldHands.Select(Hands.Left, null);
+        }
+    }
+
+    private bool IsTwoHandedDrawing(NormalizedClassicWeapon weapon, UniqueInventoryItem? item)
+    {
+        if (heldArt is not { } chosen) return false;
+        var (template, metal, _) = item is { } wielded ? chosen.ItemOf(wielded) : (null, DaggerfallHeldDrawing.Steel, false);
+        if (chosen.Art.Drawing(weapon.ResourceId, template, metal) is not { } drawing) return false;
+        return chosen.Art.Document.Families.TryGetValue(drawing.Family, out DaggerfallHeldFamily? family)
+            && (family.Bow is not null || family.MovesLeft(null));
+    }
+
     // The world seconds this update admitted, on which the arms' clips and the mount's gaits play.
     private void StepHeld(ProductUpdateFacts update)
     {
         float seconds = (float)(update.FixedDeltaSeconds * update.AdmittedStepCount);
+        heldHands.Step(seconds, heldDoing);
         held?.Step(seconds);
         StepMount(seconds);
     }

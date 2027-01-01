@@ -1,4 +1,8 @@
 using System.Numerics;
+using Rusty.Engine.FirstPerson;
+using RustyWorlds.Actors;
+using RustyWorlds.Holding;
+using RustyWorlds.Moving;
 using WorldRpg.Kit.Combat;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Rulesets.Daggerfall.Facts;
@@ -7,19 +11,20 @@ using WorldRpg.Rulesets.Daggerfall.Modules.Combat;
 namespace WorldRpg.Rulesets.Daggerfall;
 
 /// <summary>
-/// The weight of a fight on screen. The view follows each attack along the path the rules sweep: it leans the other way
-/// through the wind-up, goes with the cut, holds its finish and eases back. A landed blow jolts it along the cut and stops
-/// it, by how little the target gave; a turned one throws it and the weapon back; a miss carries through. A blow the
-/// player takes knocks the view and the arms away from where it came. World time catches for an instant as a blow meets
-/// its target, unless another owner, such as a playtest, has slowed or held it. Only the drawn view moves, never the aim
-/// or what a swing meets, and all of it scales with the player's camera motion setting; the arms and the catch do not.
+/// The weight of a fight and first-person gait on screen, built over Rusty Worlds <see cref="BodyMotion"/>.
+/// <see cref="BodyMotion"/> drives walking/sprinting eye bob, hand sway, and landing dip from <see cref="OnFoot"/>'s
+/// resolved <see cref="MoveStep"/> and records resolved <see cref="BlowCue"/> outcomes; Daggerfall layers its
+/// weapon-arc view lean, directional recoil, and hitstop timing on top. Only the drawn view moves, never the aim
+/// or what a swing meets, and all view motion scales with the player's camera motion setting.
 /// </summary>
 /// <param name="worldRate">The rate world time runs at now.</param>
 /// <param name="weapon">The skill and item template of the weapon in hand.</param>
 /// <param name="standing">Where an actor stands, or null when it is not here.</param>
 /// <param name="cameraMotion">The player's camera motion setting, 0 for none to 1.</param>
+/// <param name="gait">Optional resolved locomotion step and speeds for Worlds <see cref="BodyMotion"/> gait bob/sway.</param>
 internal sealed class DaggerfallStrikeFeel(DaggerfallAttackTuning tuning, FirstPersonCameraSystem camera, PlayerControlState player, Func<double> worldRate,
-    Func<(string Skill, int? Template)> weapon, Func<long, Vector3?> standing, Func<double> cameraMotion)
+    Func<(string Skill, int? Template)> weapon, Func<long, Vector3?> standing, Func<double> cameraMotion,
+    Func<(MoveStep Move, float WalkSpeed, float SprintSpeed)>? gait = null)
 {
     // An attack motion the view follows: which way it cuts (right and up; none for a thrust), the lean at the cut's end,
     // and where the view leaned as it began.
@@ -31,20 +36,33 @@ internal sealed class DaggerfallStrikeFeel(DaggerfallAttackTuning tuning, FirstP
     }
 
     private readonly DaggerfallStrikeFeelTuning feel = tuning.Feel;
+    private readonly BodyMotion _bodyMotion = new(amounts: new MotionAmounts
+    {
+        EyeBob = .25f,
+        HandSway = .35f,
+        LandingDip = .30f,
+        IdleBreath = 0f,
+        ViewBlow = 0f,
+        HandBlow = 0f,
+        HitstopScale = 0f,
+    });
     private Motion? _motion;
     private ViewLean _swing;
     private ViewLean _knock;
     private Vector3 _arms;
     private int _hitStopSteps;
 
+    /// <summary>The Rusty Worlds <see cref="BodyMotion"/> driving gait bob, hand sway, landing dip and blow cues.</summary>
+    internal BodyMotion BodyMotion => _bodyMotion;
+
     /// <summary>Whether a landed blow is catching world time now.</summary>
     internal bool HitStopped => _hitStopSteps > 0;
 
     /// <summary>The rate the blow asks world time to run at.</summary>
-    internal double TimeRate => _hitStopSteps > 0 ? feel.HitStopRate : 1d;
+    internal double TimeRate => _hitStopSteps > 0 ? feel.HitStopRate : _bodyMotion.HitstopRate;
 
-    /// <summary>How far blows have knocked the held arms from their clip, in camera space.</summary>
-    internal Vector3 Arms => _arms;
+    /// <summary>How far blows and gait sway have moved the held arms from their clip, in camera space.</summary>
+    internal Vector3 Arms => _arms + _bodyMotion.RightHand.Position;
 
     /// <summary>An attack motion began: the view follows it from wherever it leans.</summary>
     internal void Begin(PlayerAttackMotionFact motion) => Begin(motion.Attack, motion.Timing);
@@ -64,6 +82,8 @@ internal sealed class DaggerfallStrikeFeel(DaggerfallAttackTuning tuning, FirstP
         ViewLean full = cut != default ? Along(feel.Swing, cut)
             : new(swung is DaggerfallAttackIds.Kick or DaggerfallAttackIds.Shot or DaggerfallAttackIds.Cast ? feel.Swing.PitchDegrees : -feel.Swing.PitchDegrees, 0d, 0d);
         _motion = new(drawing ? DaggerfallAttackIds.ShotDraw : attack, timing, weight, cut, full * weight.Heft, _swing);
+        if (attack is DaggerfallAttackIds.Shot or DaggerfallAttackIds.Cast)
+            _bodyMotion.Trigger(new BlowCue(BlowOutcome.Fired, attack == DaggerfallAttackIds.Cast ? Hands.Left : Hands.Right, Vector3.UnitZ, (float)weight.Heft));
     }
 
     /// <summary>The attack ended, or a guard cut it: the view settles.</summary>
@@ -74,6 +94,8 @@ internal sealed class DaggerfallStrikeFeel(DaggerfallAttackTuning tuning, FirstP
     {
         DaggerfallStrikeWeight weight = feel.For(struck.Attack, weapon().Skill);
         Catch(weight);
+        Vector3 dir = _motion is { Cut: var cut } && cut != default ? Vector3.Normalize(new Vector3(cut.X, cut.Y, 0f)) : -Vector3.UnitZ;
+        _bodyMotion.Trigger(new BlowCue(BlowOutcome.HitFlesh, Hands.Right, dir, (float)weight.Heft, struck.Reaction.Level == DaggerfallStrikeLevel.Knockdown));
         // An arrow lands after the bow has let it go, so it moves no one but its target.
         if (struck.Attack == DaggerfallAttackIds.Shot || _motion is not { } motion) return;
         double carry = struck.Reaction.Level switch { DaggerfallStrikeLevel.Knockdown => feel.KnockdownCarry, DaggerfallStrikeLevel.Stagger => feel.StaggerCarry, _ => feel.LandedCarry };
@@ -88,6 +110,8 @@ internal sealed class DaggerfallStrikeFeel(DaggerfallAttackTuning tuning, FirstP
         // A kick shoves whatever it meets, and Landed answers that; an arrow and a spell have left the hands.
         if (_motion is not { } motion || motion.Attack is DaggerfallAttackIds.Kick or DaggerfallAttackIds.Shot or DaggerfallAttackIds.Cast) return;
         Catch(motion.Weight);
+        Vector3 dir = motion.Cut != default ? Vector3.Normalize(new Vector3(-motion.Cut.X, -motion.Cut.Y, 0f)) : Vector3.UnitZ;
+        _bodyMotion.Trigger(new BlowCue(BlowOutcome.Parried, Hands.Right, dir, (float)motion.Weight.Heft));
         Stop(motion, 0d);
         Knock(motion.Cut != default ? Along(feel.Turned, -motion.Cut) : new(feel.Turned.PitchDegrees, 0d, 0d), motion.Weight.Heft);
         _arms += Back(motion.Cut, feel.TurnedArms * motion.Weight.Heft);
@@ -98,6 +122,7 @@ internal sealed class DaggerfallStrikeFeel(DaggerfallAttackTuning tuning, FirstP
     {
         double hard = Math.Clamp(healthLost / Math.Max(1d, health) / feel.TakenFullShare, feel.TakenLeast, 1d);
         (float side, float ahead) = From(attacker);
+        _bodyMotion.Trigger(new BlowCue(BlowOutcome.Hurt, Hands.Both, new Vector3(-side, 0f, ahead), (float)hard));
         Shake(side, ahead, hard);
         _arms += new Vector3(-side * .6f, -.4f, ahead * .7f) * (float)(feel.TakenArms * hard);
     }
@@ -111,6 +136,7 @@ internal sealed class DaggerfallStrikeFeel(DaggerfallAttackTuning tuning, FirstP
     {
         if (answer.Stops <= 0d) return;
         (float side, float ahead) = From(attacker);
+        _bodyMotion.Trigger(new BlowCue(BlowOutcome.Blocked, Hands.Both, new Vector3(-side, 0f, ahead), (float)answer.Stops));
         if (answer.Stops >= 1d) Shake(side, ahead, feel.TakenLeast * feel.GuardedScale);
         _arms += (answer.Perfect ? new Vector3(side * .6f, .3f, -.9f) : new Vector3(-side * .3f, -.3f, .9f) * (answer.Stops < 1d ? 1.6f : 1f)) * (float)feel.GuardedArms;
     }
@@ -118,6 +144,7 @@ internal sealed class DaggerfallStrikeFeel(DaggerfallAttackTuning tuning, FirstP
     /// <summary>The player's guard broke: the arms are beaten down, and the view goes with them.</summary>
     internal void GuardBroke()
     {
+        _bodyMotion.Trigger(new BlowCue(BlowOutcome.Hurt, Hands.Both, Vector3.UnitZ, 1f));
         Knock(new(-feel.Taken.PitchDegrees, 0d, 0d), 1d);
         _arms += new Vector3(.2f, -1f, .4f) * (float)feel.BrokenArms;
     }
@@ -139,9 +166,18 @@ internal sealed class DaggerfallStrikeFeel(DaggerfallAttackTuning tuning, FirstP
         return (side, ahead);
     }
 
-    /// <summary>One admitted step: the view follows the attack, knocks settle and the catch counts down.</summary>
+    /// <summary>One admitted step: gait bob/sway via Worlds <see cref="BodyMotion"/>, attack lean, knock settle and hitstop countdown.</summary>
     internal void Step(double seconds)
     {
+        if (gait is not null && seconds > 0d)
+        {
+            (MoveStep move, float walkSpeed, float sprintSpeed) = gait();
+            ActionCalm calm = new(
+                RightActing: _motion is not null && _motion.Attack != DaggerfallAttackIds.Cast,
+                LeftActing: _motion is { Attack: DaggerfallAttackIds.Cast },
+                Crouched: player.Motion.Stance == Rusty.Engine.CharacterStance.Crouched);
+            _bodyMotion.Step(move, MathF.Max(.1f, walkSpeed), MathF.Max(.1f, sprintSpeed), (float)seconds, calm);
+        }
         if (_motion is { } motion)
         {
             motion.Seconds += seconds;
@@ -152,7 +188,9 @@ internal sealed class DaggerfallStrikeFeel(DaggerfallAttackTuning tuning, FirstP
         _knock *= left;
         _arms *= (float)left;
         if (_hitStopSteps > 0) _hitStopSteps--;
-        camera.Lean = (_swing + _knock) * cameraMotion();
+        ViewOffset gaitView = _bodyMotion.ViewOffset;
+        ViewLean gaitLean = new(gaitView.PitchDegrees, gaitView.YawDegrees, gaitView.RollDegrees);
+        camera.Lean = (_swing + _knock + gaitLean) * cameraMotion();
     }
 
     // Where the view leans now, met target or not.
