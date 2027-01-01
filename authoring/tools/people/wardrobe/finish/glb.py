@@ -179,3 +179,26 @@ def prune(j):
     j["images"] = [j["images"][o] for o in used]
     for t in j["textures"]:
         t["source"] = mm[t["source"]]
+
+
+def grown(j, buf, k):
+    """makes a finished figure `k` times as large: its surface, its joints and every clip that moves them"""
+    for n in j["nodes"]:
+        if "translation" in n:
+            n["translation"] = [v * k for v in n["translation"]]
+    places = {p["attributes"]["POSITION"] for m in j["meshes"] for p in m["primitives"]}
+    places |= {
+        a["samplers"][c["sampler"]]["output"]
+        for a in j["animations"]
+        for c in a["channels"]
+        if c["target"]["path"] == "translation"
+    }
+    for i in places | {s["inverseBindMatrices"] for s in j["skins"]}:
+        a = j["accessors"][i]
+        v = read(j, bytes(buf), i).astype("<f4")
+        v[:, slice(None) if i in places else slice(12, 15)] *= k
+        at = j["bufferViews"][a["bufferView"]].get("byteOffset", 0) + a.get("byteOffset", 0)
+        buf[at : at + v.nbytes] = v.tobytes()
+        for side in ("min", "max"):
+            if side in a and i in places:
+                a[side] = getattr(v, side)(0).tolist()

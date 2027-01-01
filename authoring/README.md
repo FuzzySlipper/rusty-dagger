@@ -197,7 +197,9 @@ writes its own comparison in `local/art/review/flora/trials/506-11/`.
 - The wardrobe builds townspeople as whole meshes from recipes: a MetaHuman body and face, clothes cut and settled on it, and
   paint laid by rules. `authoring/specs/people/wardrobe.json` holds the recipes; edit it on the Hub's **Wardrobe** tab or by
   hand. Bodies are the project's own in the Studio's **Body Library** (`parahuman-bodies.json`): sculpt them there, and
-  whoever wears one shows as changed. A recipe follows the person's approved concept art, which it names, not the classic
+  whoever wears one shows as changed. Give a strong build its size in the arms and shoulders (deltoid, biceps, triceps) and
+  keep shoulder span, upper mass and lats low: together those turn the chest into a wedge. A recipe follows the person's
+  approved concept art, which it names, not the classic
   sprite. Then build on the tab or here:
 
   ```bash
@@ -215,6 +217,7 @@ writes its own comparison in `local/art/review/flora/trials/506-11/`.
   weapon are an earlier finished body's; `weapon` is the size its weapon is drawn at, or `hold` stands a staff (the `staff`
   piece) in the right fist. The right hand is closed on it in every clip, so the payload's `heldArm` isn't wanted.
   `light.floor` is the share of its paint that shows in the dark: it adds to the scene's light, so keep it to a few hundredths.
+  `tall` is how many times the body's own height they stand.
 - `authoring/tools/people/splat-variants.py` makes colour variants of a splat walker (the townspeople are wardrobe meshes now
   and take none; `splat-heraldry.py` uses its labels and recolouring): `label ID`
   finds each garment named in `authoring/specs/people/garment-variants.json` (SAM3 on the lab ComfyUI), `make ID`

@@ -4,7 +4,7 @@ import { buckle, lacing, collar as turned } from "./trims";
 import { beard } from "./beard";
 import { hood, mantle, tops } from "./hood";
 import { curls } from "./cut";
-import { bootTop, bracers, cuffs, fur, gloves, sleevelets, wraps } from "./limbs";
+import { bootTop, bracers, cuffs, fur, gloves, sleevelets, slouch, wraps } from "./limbs";
 import { cops, cuirass, cuisses, helm, pauldrons, staff, tails } from "./armour";
 import { brooch, cloak, pendant, stays } from "./extras";
 import {
@@ -491,7 +491,7 @@ export function hang(ctx: any, wide: number, share: number) {
     let hem = 9;
     for (const m of low.filter(m => /skirt/.test(m.name)))
       for (let i = 1, p = cloth(m).p; i < p.length; i += 3) hem = Math.min(hem, p[i]);
-    cut(ctx.meshes["body.skin"], hip[1] + 0.1, Math.max(foot + 0.16, hem + 0.07));
+    cut(ctx.meshes["body.skin"], hip[1] + 0.1, Math.max(foot + 0.1, hem + 0.07));
   } else cut(ctx.meshes["body.skin"], hip[1] + 0.12, hip[1] - 0.1);
 }
 /** Drop the skin that cloth covers, and the cloth that a breastplate covers, well away from any opening: nobody sees it, and a
@@ -869,6 +869,7 @@ export const PIECES: any = {
   sleevelets,
   bracers,
   gloves,
+  slouch,
   fur,
   cuffs,
   wraps,

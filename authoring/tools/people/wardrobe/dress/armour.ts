@@ -321,11 +321,13 @@ export function cuisses(ctx: any, o: any) {
       out = reach(on, f, a - 0.01, b + 0.01, 0.15, 20, 48);
     plate(s, {
       f,
-      from: -1.75,
-      to: 1.75,
+      // no further round than the front, or a swinging thigh puts it through what hangs at the side
+      from: -1.3,
+      to: 1.3,
       lo: () => a,
       hi: () => b,
-      r: (t, y) => out(t, y) + 0.01 + 0.006 * Math.exp(-Math.abs(t) / 0.12),
+      // the top lies close to the leg, so a raised thigh slides it under the hem above
+      r: (t, y) => out(t, y) + mix(0.002, 0.01, ease(a, a + 0.06, y)) + 0.006 * Math.exp(-Math.abs(t) / 0.12),
       columns: 32,
       rows: 14,
       box: [0.01 + 0.5 * i, 0.01, 0.48, 0.94],
@@ -412,14 +414,14 @@ export function helm(ctx: any, o: any) {
     f = upright(C),
     rx = (hi[0] - lo[0]) / 2 + 0.011,
     rz = (hi[2] - lo[2]) / 2 + 0.017,
-    ry = hi[1] - C[1] + 0.05,
+    ry = hi[1] - C[1] + 0.06,
     chin = head[1] - 0.012,
     brow = eye[1] + 0.02 - C[1],
     opening = 0.66,
     oval = (t: number) => 1 / Math.hypot(Math.sin(t) / rx, Math.cos(t) / rz),
     foot = (t: number) => {
       const a = Math.abs(near(t)),
-        arch = brow + 0.012 * bell(a - 0.34, 0.2) - 0.006 * bell(a, 0.1),
+        arch = brow + 0.016 * bell(a - 0.36, 0.17) - 0.012 * bell(a, 0.12),
         cheek = mix(chin - 0.004, chin - 0.022, ease(opening, 1.25, a)) - C[1],
         nape = neck[1] + 0.05 - C[1];
       return mix(mix(arch, cheek, ease(opening - 0.02, opening + 0.03, a)), nape, ease(1.5, 2.2, a));
@@ -427,20 +429,21 @@ export function helm(ctx: any, o: any) {
     r = (t: number, y: number) => {
       const a = Math.abs(near(t)),
         k = clamp(y / ry),
-        skull = y > 0 ? Math.pow(Math.max(0, 1 - Math.pow(k, 1.9)), 0.62) : 1,
+        skull = y > 0 ? Math.pow(Math.max(0, 1 - Math.pow(k, 1.75)), 0.68) : 1,
         down = clamp(-y / 0.13),
         band = bell(y - 0.026, 0.008) * 0.004;
       return (
         oval(t) * skull +
         band +
-        down * mix(-0.008, 0.002, ease(0.9, 1.6, a)) +
+        // the cheeks are drawn in to the jaw
+        down * mix(-0.024, -0.004, ease(1.5, 2.2, a)) +
         // the nape sweeps out
-        0.032 * ease(0.35, 1.1, down) * ease(1.6, 2.4, a) +
+        0.026 * ease(0.35, 1.1, down) * ease(1.8, 2.5, a) +
         0.006 * Math.exp(-a / 0.09) * (y > 0.026 ? 1 : 0)
       );
     };
   // The cheek plates come forward below the eyes, towards the mouth.
-  const shut = (t: number, y: number) => t * (1 - 0.3 * ease(-0.005, -0.075, y) * ease(1.5, 0.6, Math.abs(t))),
+  const shut = (t: number, y: number) => t * (1 - 0.42 * ease(-0.012, -0.07, y) * ease(1.6, 0.6, Math.abs(t))),
     shell = (t: number, y: number, h: number) => at(f, shut(t, y), r(shut(t, y), y) + h, y);
   // Its columns crowd where the edge of the face opening drops.
   const turn = (u: number) => {
@@ -481,7 +484,7 @@ export function helm(ctx: any, o: any) {
     nb = tip - C[1] - 0.004,
     guard = (u: number, v: number, h: number): V => {
       const y = mix(brow + 0.03, nb, v),
-        w = (mix(0.011, 0.0165, v) + 0.006 * bell(v, 0.2)) * Math.sqrt(Math.max(0.05, 1 - Math.pow(v, 9))),
+        w = mix(0.004, 0.0165, ease(0, 0.45, v)) * Math.sqrt(Math.max(0.05, 1 - Math.pow(v, 9))),
         x = (u * 2 - 1) * w;
       return [x, C[1] + y, C[2] + mix(r(0, brow + 0.03) + 0.002, nz, ease(0, 0.75, v)) + h - 0.35 * Math.abs(x)];
     };
@@ -496,7 +499,7 @@ export function helm(ctx: any, o: any) {
   // A low comb, notched like a saw towards the back.
   const comb = 46,
     crest = (q: number, h: number): V => {
-      const t = mix(0.5, 2.75, q),
+      const t = mix(0.95, 2.75, q),
         d: V = [0, Math.sin(t), Math.cos(t)],
         y = Math.pow(Math.max(0, d[1]), 0.9) * ry,
         z = d[2] > 0 ? r(0, y) : -r(Math.PI, y);

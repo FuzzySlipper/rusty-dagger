@@ -1,6 +1,6 @@
 // Patterned cloth. A pattern is laid in the figure's own measure (round the body, up from the hem, along the sleeve or the
 // leg), so it meets itself behind and stays true on any body and any cut.
-import { type V, clamp, cloth, dot, ease, joint, sub } from "./shapes";
+import { type V, clamp, cloth, dot, ease, joint, mix, sub } from "./shapes";
 import { noise } from "./cut";
 const TAU = 2 * Math.PI,
   turnOf = (x: number, z: number) => Math.atan2(x, z),
@@ -18,8 +18,8 @@ interface Place {
   v: number;
 }
 type Ink = "color" | "second" | null;
-/** Each pattern says which of its two dyes a place takes, or neither. */
-const KINDS: Record<string, (q: Place, o: any, ctx: any) => Ink> = {
+/** Each pattern says which of its two dyes a place takes, or neither; scales also how light they are there. */
+const KINDS: Record<string, (q: Place, o: any, ctx: any) => Ink | [Ink, number]> = {
   plain: () => "color",
   stripes: (q, o) => (odd((q.t / TAU) * o.count * 2 + 40.5) ? "color" : o.second ? "second" : null),
   hoops: (q, o) => (odd(q.p[1] / o.size) ? "color" : o.second ? "second" : null),
@@ -36,17 +36,19 @@ const KINDS: Record<string, (q: Place, o: any, ctx: any) => Ink> = {
     if (line(x) || line(y)) return "color";
     return o.second && band(x) && band(y) ? "second" : null;
   },
-  /** rows of overlapping scales: the second dye along the lower rim of each, where metal catches light */
+  /** rows of overlapping pointed scales in the second dye, each dark at its root under the row above and bright at its lip */
   scales: (q, o, ctx) => {
     const wide = TAU / o.count,
       y = q.p[1] / o.size + 400,
       row = Math.floor(y),
       x = q.t / wide + (row & 1 ? 0.5 : 0) + 400,
       dx = (x - Math.floor(x)) * 2 - 1,
-      // how far down this scale its rounded end comes here
-      end = 1 - Math.sqrt(Math.max(0, 1 - dx * dx * 0.96)),
-      h = y - row - 0.62 * end;
-    return h < 0 ? null : h < 0.2 ? "second" : h > 0.72 || Math.abs(dx) > 0.9 ? null : "color";
+      // how far down this scale its pointed end comes here
+      end = Math.pow(Math.abs(dx), 1.35),
+      h = y - row - 0.62 * end,
+      worn = 0.85 + 0.3 * noise(Math.floor(x) * 3.1, row * 2.7, 0.5, 8);
+    if (h < 0 || Math.abs(dx) > 0.93) return null;
+    return ["second", worn * (h < 0.13 ? 1.3 : mix(0.95, 0.3, ease(0.1, 0.85, h)) * (1 + 0.35 * Math.exp(-(((dx + 0.25) / 0.22) ** 2))))];
   },
   /** teeth standing on the hem */
   points: (q, o) => (q.up < (o.at ?? 0) + o.deep * tooth(q.t, o.count) ? "color" : null),
@@ -131,8 +133,9 @@ export function pattern(ctx: any, m: any, layers: any[], rgb: (dye: string) => n
           : q.rise < (o.above ?? -9) || q.rise > (o.below ?? 9)
       )
         return;
-      const ink = KINDS[o.kind](q, o, ctx);
-      if (ink) out = inks[i][ink] as number[];
+      const ink = KINDS[o.kind](q, o, ctx),
+        [dye, k] = Array.isArray(ink) ? ink : [ink, 1];
+      if (dye) out = (inks[i][dye] as number[]).map(c => Math.min(1, c * k));
     });
     return out;
   };

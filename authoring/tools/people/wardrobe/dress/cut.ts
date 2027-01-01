@@ -7,6 +7,7 @@ import {
   add,
   Near,
   clamp,
+  clear,
   cloth,
   dice,
   dot,
@@ -48,7 +49,7 @@ const part = (m: any, w: Float32Array, want: (x: number, i: number) => boolean) 
     if ([0, 1, 2].every(c => want(w[t[i + c]], t[i + c]))) q.push(t[i], t[i + 1], t[i + 2]);
   return { p, t: q };
 };
-const done = (m: any) => {
+export const done = (m: any) => {
   m.geometry.attributes.position.needsUpdate = true;
   m.geometry.computeVertexNormals();
   smoothSeams(m.geometry);
@@ -424,6 +425,11 @@ export function cut(ctx: any, o: any) {
         q = mix(r, ring(Math.atan2(x, z)) - 0.002, k) / (r || 1);
       P.setXYZ(i, axis[0] + x * q, Math.min(y, y0 + half * 0.45), axis[2] + z * q);
     }
+    // below the strap the hips stand out further than the belt's line, and the cloth goes over them
+    const over = P.array.slice();
+    clear({ p: over }, meshes["body.skin"], 0.004);
+    for (let i = 0; i < over.length; i++)
+      P.array[i] = mix(P.array[i], over[i], ease(y0 - half, y0 - half - 0.012, P.getY(Math.floor(i / 3))));
     done(meshes[n]);
   }
   ctx.cut = { y0, half, ring, axis, fold, env, arms, o };

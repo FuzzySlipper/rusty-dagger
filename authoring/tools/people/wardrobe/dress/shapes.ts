@@ -329,8 +329,8 @@ export class Near {
     return best;
   }
 }
-/** Keep a laid-on piece this far off a garment. */
-export function clear(s: Sheet, m: any, gap: number, most = 0.05, passes = 2) {
+/** Keep a piece this far off what it is laid over. */
+export function clear(s: { p: { [i: number]: number; length: number } }, m: any, gap: number, most = 0.05, passes = 2) {
   const p = m.geometry.attributes.position.array,
     n = m.geometry.attributes.normal.array,
     near = new Near(p);

@@ -2408,10 +2408,10 @@
       "body": "lean",
       "concept": "466",
       "cut": {
-        "blouse": 0.03,
-        "chest": 0.75,
+        "blouse": 0.018,
+        "chest": 0.5,
         "folds": 16,
-        "puff": 0.014,
+        "puff": 0.008,
         "sleeveless": 0.035
       },
       "dials": {
@@ -2426,7 +2426,10 @@
       },
       "face": "Lorenzo",
       "features": {
-        "browHeight": 0.6
+        "browDepth": 2.2,
+        "browHeight": -2,
+        "cheekDepth": -1,
+        "socketDepth": 2.5
       },
       "fight": {
         "clips": "shortsword",
@@ -2444,7 +2447,7 @@
       "iris": "#4a5a4a",
       "light": {
         "floor": 0.04,
-        "shade": 0.3,
+        "shade": 0.4,
         "skin": [
           0.95,
           0.92,
@@ -2452,7 +2455,8 @@
         ]
       },
       "look": {
-        "scowl": 0.95
+        "blink": 0.2,
+        "scowl": 0.5
       },
       "name": "Thief: green hood, bare arms, teal trousers",
       "pieces": {
@@ -2468,12 +2472,9 @@
           "color": "brown"
         },
         "hood": {
-          "back": 0.12,
           "color": "#475a24",
-          "front": 0.14,
-          "full": 0.03,
+          "cowl": 0.5,
           "peak": 0.06,
-          "side": 0.42,
           "slack": 0.24,
           "tail": 0.13
         },
@@ -2485,25 +2486,31 @@
         },
         "sleevelets": {
           "color": "#25222c"
+        },
+        "slouch": {
+          "deep": 0.012
         }
       },
-      "set": {},
+      "set": {
+        "outfit.fullness": 0.28
+      },
       "skin": "#bb7f59",
       "stand": {
         "clip": "idle",
         "open": 5
       },
+      "tall": 1.01,
       "wear": [
         "trousers"
       ]
     },
     "468": {
-      "body": "solid",
+      "body": "lean",
       "concept": "468",
       "cut": {
         "blouse": 0.014,
-        "chest": 0.6,
-        "folds": 16,
+        "chest": 0.45,
+        "folds": 20,
         "sleeveFlare": 0.014,
         "sleeveGap": 0.016
       },
@@ -2519,7 +2526,9 @@
       },
       "face": "Victor",
       "features": {
-        "browHeight": 0.5
+        "browDepth": 1.2,
+        "browHeight": -0.9,
+        "socketDepth": 2
       },
       "fight": {
         "clips": "shortsword",
@@ -2544,7 +2553,7 @@
       "iris": "#4a3a2a",
       "light": {
         "floor": 0.04,
-        "shade": 0.26,
+        "shade": 0.34,
         "skin": [
           0.95,
           0.92,
@@ -2552,7 +2561,8 @@
         ]
       },
       "look": {
-        "scowl": 0.95
+        "blink": 0.12,
+        "scowl": 0.7
       },
       "name": "Mage: teal hood and robe, staff",
       "pieces": {
@@ -2569,20 +2579,19 @@
           "to": 0.95
         },
         "hood": {
-          "back": 0.06,
           "color": "#142f36",
-          "front": 0.16,
-          "full": 0.03,
+          "cowl": 0.5,
           "peak": 0.075,
-          "side": 0.34,
           "slack": 0.24
         },
         "plainShoes": {},
         "staff": {
-          "color": "#8a5330"
+          "color": "#8a5330",
+          "metal": "#aab1be"
         }
       },
       "set": {
+        "outfit.fullness": 0.42,
         "outfit.hemLength": -0.06,
         "outfit.neckline": "crew",
         "outfit.sleeveLength": 0.45
@@ -2592,6 +2601,7 @@
         "clip": "idle",
         "open": 5
       },
+      "tall": 1.03,
       "wear": [
         "skirt"
       ]
@@ -2602,7 +2612,7 @@
       "cut": {
         "blouse": 0,
         "chest": 0.1,
-        "deep": 0.008,
+        "deep": 0.005,
         "drop": 0.035,
         "folds": 12,
         "hem": {
@@ -2626,7 +2636,7 @@
       },
       "face": "Bruce",
       "features": {
-        "browHeight": 0.5
+        "browHeight": -0.6
       },
       "fight": {
         "clips": "waraxe",
@@ -2676,7 +2686,7 @@
         },
         "cuisses": {
           "color": "#7b818d",
-          "from": 0.5
+          "from": 0.56
         },
         "helm": {
           "color": "#8a909c"
@@ -2687,6 +2697,9 @@
         "pauldrons": {
           "color": "#8a909c",
           "size": 1.06
+        },
+        "slouch": {
+          "deep": 0.014
         },
         "tails": {
           "back": {
@@ -2702,25 +2715,27 @@
       "prints": {
         "hose": [
           {
-            "color": "#1d1f24",
-            "count": 22,
+            "color": "#0e1014",
+            "count": 18,
             "kind": "scales",
-            "second": "#7d838e",
-            "size": 0.018
+            "second": "#5d6577",
+            "size": 0.022
           }
         ],
         "top": [
           {
-            "color": "#1d1f24",
-            "count": 46,
+            "color": "#0e1014",
+            "count": 30,
             "kind": "scales",
-            "second": "#7d838e",
-            "size": 0.03
+            "second": "#5d6577",
+            "size": 0.044
           }
         ]
       },
       "set": {
-        "outfit.hemLength": 0.07,
+        "outfit.fullness": 0.12,
+        "outfit.hemFlare": 0,
+        "outfit.hemLength": -0.06,
         "outfit.neckline": "crew",
         "outfit.sleeveLength": 0.62
       },
@@ -2729,6 +2744,7 @@
         "clip": "idle",
         "open": 8
       },
+      "tall": 1.04,
       "wear": [
         "tunic",
         "boots"

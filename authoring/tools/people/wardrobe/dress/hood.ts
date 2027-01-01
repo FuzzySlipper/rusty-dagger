@@ -292,8 +292,8 @@ function curve(q: V[]) {
     return mix3(l[i - 1], l[i], k);
   };
 }
-/** A panel as it fell, with a lining where one is asked for. */
-function faces(s: Sheet, c: Panel, outer: number[], inner?: number[]) {
+/** A panel as it fell, with a lining where one is asked for, `deep` inside it towards its lower edge. */
+function faces(s: Sheet, c: Panel, outer: number[], inner?: number[], deep = 0.005) {
   s.panel(c.n, c.m, outer, (u, v) => c.p[c.id(Math.round(u * c.n), Math.round(v * c.m))], true);
   if (!inner) return;
   s.panel(c.n, c.m, inner, (u, v) => {
@@ -301,14 +301,21 @@ function faces(s: Sheet, c: Panel, outer: number[], inner?: number[]) {
       j = Math.round(v * c.m);
     // Inside is straight down at the crown seam, where the two sides meet.
     const side = Math.min(1, j / 3);
-    return add(add(c.p[c.id(i, j)], c.out(i, j), -0.005 * side), [0, 1, 0], -0.004 * (1 - side));
+    return add(add(c.p[c.id(i, j)], c.out(i, j), -mix(0.005, deep, ease(0.5, 0.72, v)) * side), [0, 1, 0], -0.004 * (1 - side));
   });
 }
 
 /** A hood worn up, sewn to a cape. */
 export async function hood(ctx: any, o: any) {
-  const { c, on, high, neck, head, panel } = cape(ctx, o),
-    floor = new Ground();
+  const { c, on, high, neck, head, panel: flat } = cape(ctx, o),
+    floor = new Ground(),
+    // instead of a cape, `cowl` winds a scarf of slack cloth round the throat that sags this far down the chest
+    panel = o.cowl
+      ? rolls(on, high, [1.1, 3.9, 5.2], 0, t => {
+          const front = ((1 + Math.cos(t)) / 2) ** 2;
+          return { wide: o.cowl * mix(0.62, 1, front), full: mix(0.7, 1.25, front), stand: 0.012 };
+        })
+      : flat;
   floor.round((t, e) => on(t, e, 0), -0.7, 1.4, 96, 40);
   // The hood falls on the cape as that came to lie. One sewn straight to the neckline has none.
   const caped = o.cape !== false;
@@ -417,7 +424,8 @@ export async function hood(ctx: any, o: any) {
         }
   const s = new Sheet();
   if (caped) faces(s, panel, [0.01, 0.01, 0.98, 0.42]);
-  faces(s, shell, [0.01, 0.44, 0.98, 0.35], [0.01, 0.8, 0.98, 0.15]);
+  // on a cowl it folds sharply, and a lining close under it would come through
+  faces(s, shell, [0.01, 0.44, 0.98, 0.35], [0.01, 0.8, 0.98, 0.15], o.cowl ? 0.012 : undefined);
   // The edge round the face, down one side and up the other: a rolled hem, or a band of another colour turned over it.
   // A band stops where the edge turns under at the shoulder.
   const end = o.rim ? Math.round(0.86 * m) : m,
@@ -529,41 +537,55 @@ function turns(ctx: any, name: string, from: number, neck: V, chin: number) {
   }
 }
 
+/** A loose band of cloth round the neck, sunk into three folds one below the other. It is pinned along both edges, so no edge
+ * stands off. By turn: how far down it reaches in radians, how full its folds are, and how high it stands at the neck. */
+function rolls(
+  on: (t: number, e: number, lift: number) => V,
+  high: (t: number) => number,
+  w: number[],
+  gap: number,
+  shape: (t: number) => { wide: number; full: number; stand: number },
+) {
+  const n = 88,
+    turn = (u: number) => mix(gap, TAU - gap, u),
+    lines = Array.from({ length: n + 1 }, (_, i) => {
+      const t = turn((i % n) / n + (gap && i === n ? 1 : 0)),
+        { wide, full, stand } = shape(t),
+        foot = on(t, high(t) + 0.02, 0.012),
+        q: V[] = [foot, add(add(foot, dir(t, 0), 0.02), [0, 1, 0], stand)];
+      for (let k = 1; k <= 3; k++) {
+        const x = (k - 0.35 + 0.18 * Math.sin(2 * t + w[k - 1])) / 3.4;
+        q.push(
+          on(t, high(t) - wide * x, 0.012),
+          on(t, high(t) - wide * (x + 0.15), 0.017 + full * (0.013 + 0.005 * Math.sin(3 * t + w[k - 1]))),
+        );
+      }
+      return curve([...q, on(t, high(t) - wide * 1.08, 0.013)]);
+    }),
+    band = new Panel(
+      n,
+      28,
+      (u, v) => lines[Math.round(u * n)](v),
+      (_, v) => [0.02, 0.16 * ease(0, 0.2, v) * (1 - ease(0.85, 1, v))],
+      gap ? undefined : (i, j) => [i % n, j],
+    );
+  for (let i = 0; i <= n; i++) for (const j of [0, band.m]) band.pinned.add(band.id(i, j));
+  return band;
+}
+
 /** A cape with its hood thrown back: a wide loose band round the neck that has sunk into folds one behind the other. */
 export async function mantle(ctx: any, o: any) {
   const { panel, on, high } = cape(ctx, o),
     floor = new Ground(),
     r = dice((o.seed ?? 3) + 8),
-    w = [r() * 6, r() * 6, r() * 6],
-    n = 88;
+    w = [r() * 6, r() * 6, r() * 6];
   floor.round((t, e) => on(t, e, 0), -0.7, 1.4, 96, 40);
   await drape(ctx, panel, floor, 6e-4);
   floor.net(panel.n, panel.m, (i, j) => panel.p[panel.id(i, panel.m - j)]);
-  const turn = (u: number) => mix(o.gap ? 0.12 : 0, TAU - (o.gap ? 0.12 : 0), u),
-    lines = Array.from({ length: n + 1 }, (_, i) => {
-      const t = turn((i % n) / n + (o.gap && i === n ? 1 : 0)),
-        back = (1 - Math.cos(t)) / 2,
-        near = ease(0, 0.5, Math.abs(turn0(t))),
-        wide = (o.cowl ?? 1) * mix(0.2, 0.52, near),
-        foot = on(t, high(t) + 0.02, 0.012),
-        q: V[] = [foot, add(add(foot, dir(t, 0), 0.02), [0, 1, 0], mix(0.012, 0.042, near) + 0.006 * back)];
-      for (let k = 1; k <= 3; k++) {
-        const x = (k - 0.35 + 0.18 * Math.sin(2 * t + w[k - 1])) / 3.4;
-        q.push(
-          on(t, high(t) - wide * x, 0.012),
-          on(t, high(t) - wide * (x + 0.15), 0.017 + near * (0.013 + 0.005 * Math.sin(3 * t + w[k - 1]))),
-        );
-      }
-      return curve([...q, on(t, high(t) - wide * 1.08, 0.013)]);
-    });
-  const band = new Panel(
-    n,
-    28,
-    (u, v) => lines[Math.round(u * n)](v),
-    (_, v) => [0.02, 0.16 * ease(0, 0.2, v) * (1 - ease(0.85, 1, v))],
-    o.gap ? undefined : (i, j) => [i % n, j],
-  );
-  for (let i = 0; i <= n; i++) for (const j of [0, band.m]) band.pinned.add(band.id(i, j));
+  const band = rolls(on, high, w, o.gap ? 0.12 : 0, t => {
+    const near = ease(0, 0.5, Math.abs(turn0(t)));
+    return { wide: (o.cowl ?? 1) * mix(0.2, 0.52, near), full: near, stand: mix(0.012, 0.042, near) + 0.006 * ((1 - Math.cos(t)) / 2) };
+  });
   await drape(ctx, band, floor, 1.5e-3);
   const s = new Sheet();
   faces(s, panel, [0.01, 0.01, 0.98, 0.52]);

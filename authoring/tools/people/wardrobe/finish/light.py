@@ -16,6 +16,7 @@ import numpy as np
 from PIL import Image
 from scipy.ndimage import distance_transform_edt, gaussian_filter
 from scipy.spatial import cKDTree
+from scipy.spatial.transform import Rotation as Ro
 
 # Three people are painted at once.
 nb.set_num_threads(6)
@@ -1324,6 +1325,19 @@ def hair(parts, B, W, j, b, occ, seed, o, sheen=1.0):
     return pic, new
 
 
+def upheld(parts):
+    """stands a staff upright and clear of its bearer, as the clips carry it: at rest it lies across the palm"""
+    own = [q for q in parts if re.search("staff|orb", q["n"])]
+    if not own:
+        return
+    wood, orb = (next(q for q in own if end in q["n"]) for end in ("staff", "orb"))
+    c = wood["X"].mean(0)
+    turn = Ro.align_vectors([[0, 1, 0]], [unit(orb["X"].mean(0) - c)])[0].as_matrix()
+    for q in own:
+        q["X"] = (q["X"] - c) @ turn.T + c + [-0.3, 0, 0.2]
+        q["M"] = turn @ q["M"]
+
+
 def run(v, book, folder):
     t0 = time.time()
     man = json.loads(Path(book).read_text())["people"][v]
@@ -1365,6 +1379,7 @@ def run(v, book, folder):
                 N=acc(j, b, a["NORMAL"]).astype("f8"),
             )
         )
+    upheld(parts)
     fresh = {}
     waist = next((q for q in parts if ".belt." in q["n"] or "sash" in q["n"]), None)
     y0 = float(np.median(waist["P"][:, 1])) if waist else float(B["spine_01"][1])

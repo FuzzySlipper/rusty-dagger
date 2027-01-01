@@ -244,7 +244,8 @@ g.tailor = async (skin: any, fit: any, out: any, maps: Map<any, Uint8Array>) => 
       color = dye(o.color ?? "brown");
     await PIECES[k](ctx, { ...book.pieces?.[k], ...o, color });
     for (const n of Object.keys(meshes))
-      if (!had.has(n) && k !== "laces" && !/^garment\.(collar\.|hose|plate\.orb)/.test(n)) own[n] = color;
+      if (!had.has(n) && k !== "laces" && !/^garment\.(collar\.|hose)/.test(n))
+        own[n] = /plate\.orb|strap\.cops/.test(n) ? "#" + (meshes as any)[n].material.color.getHexString() : color;
   }
   {
     const [wide, share] = man.hang ?? (params["outfit.bottom"] === "long-skirt" ? [0.27, 0.8] : [0.21, 0.84]);

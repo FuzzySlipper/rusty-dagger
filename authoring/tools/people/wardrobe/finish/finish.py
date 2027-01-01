@@ -14,7 +14,7 @@ from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation as Ro
 
 import retarget
-from glb import append, bare, open_glb, prune, read, write
+from glb import append, bare, grown, open_glb, prune, read, write
 from pack import lean, pack
 
 CLIPS = Path(os.environ["WARDROBE_CLIPS"])
@@ -419,6 +419,8 @@ def main(who, book, folder):
         fight(src, blob, figure, buf, eyelids, man)
     else:
         anims(src, blob, figure, buf, eyelids, man["stand"])
+    if "tall" in man:
+        grown(figure, buf, man["tall"])
     tidy(figure)
     write(folder / f"{who}.glb", figure, bytes(buf))
 

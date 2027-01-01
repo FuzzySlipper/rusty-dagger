@@ -17,8 +17,10 @@ import {
   reach,
   sub,
   wear,
+  unit,
 } from "./shapes";
-import { armWeight, isTop } from "./cut";
+import { armWeight, done, isTop } from "./cut";
+import { refineGarment } from "@src/nedo";
 import { BufferAttribute, BufferGeometry, MeshStandardMaterial, SkinnedMesh } from "three";
 const TAU = 2 * Math.PI,
   SIDES = ["l", "r"] as const,
@@ -127,6 +129,38 @@ export function wraps(ctx: any, o: any) {
     );
   });
   wear(ctx, "garment.strap.wraps", s, on, o.color);
+}
+/** Soft leather sunk into creases: deep ones round the ankle, slacker ones up the shaft, none on the foot. */
+export function slouch(ctx: any, o: any) {
+  const m = ctx.meshes["garment.boots"],
+    top = bootTop(ctx),
+    deep = o.deep ?? 0.009;
+  m.geometry = refineGarment(m.geometry, 1);
+  const P = m.geometry.attributes.position;
+  for (const [i, x] of SIDES.entries()) {
+    const { f, L } = shin(ctx, x),
+      from = (f.c[1] - top) / -f.a[1];
+    for (let v = 0; v < P.count; v++) {
+      const p: V = [P.getX(v), P.getY(v), P.getZ(v)];
+      if (p[0] > 0 !== (x === "l")) continue;
+      const d = sub(p, f.c),
+        l = dot(d, f.a),
+        out = add(d, f.a, -l),
+        t = Math.atan2(dot(out, f.v), dot(out, f.u)),
+        k = l / L,
+        // each crease runs aslant and dies away round the leg
+        line = (pitch: number, lean: number, turn: number) => {
+          const q = l / pitch + lean * Math.sin(t + turn + 2 * i);
+          return (1 - Math.abs(Math.sin(Math.PI * q))) ** 1.6 * (0.55 + 0.45 * Math.sin(t * 2 + turn + Math.floor(q) * 2.4));
+        },
+        ankle = Math.exp(-(((k - 0.86) / 0.12) ** 2)),
+        shaft = 0.55 * ease(from, from + 0.05, l) * ease(0.95, 0.75, k),
+        h = deep * (ankle + shaft) * ease(1.02, 0.95, k) * (1 - 0.6 * line(0.041, 0.42, 0.6) - 0.5 * line(0.067, -0.5, 2.1));
+      const q = add(p, unit(out), Math.max(0, h));
+      P.setXYZ(v, q[0], q[1], q[2]);
+    }
+  }
+  done(m);
 }
 /** How high the boots reach. */
 export function bootTop(ctx: any) {
