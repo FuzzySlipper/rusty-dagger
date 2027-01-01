@@ -214,10 +214,17 @@ writes its own comparison in `local/art/review/flora/trials/506-11/`.
   recipe. Fix a fault in the shared rules (`dress/` for body and clothes, `finish/light.py` for paint), and keep a
   person's own numbers for what is theirs alone. Run the dressing code only through `dress/run.mjs`, whose header says why.
   A fighter's recipe has a `fight`: `clips` names the `fight-NAME.glb` beside the other clips, whose skeleton, strikes and
-  weapon are an earlier finished body's; `weapon` is the size its weapon is drawn at, or `hold` stands a staff (the `staff`
+  weapon are an earlier finished body's; `weapon` is the size its weapon is drawn at, `arm` takes the
+  weapon of another `fight-NAME.glb` instead, or `hold` stands a staff (the `staff`
   piece) in the right fist. The right hand is closed on it in every clip, so the payload's `heldArm` isn't wanted.
   `light.floor` is the share of its paint that shows in the dark: it adds to the scene's light, so keep it to a few hundredths.
   `tall` is how many times the body's own height they stand.
+  A helm takes a `crest` (`wings`, `ram` or `crescent`, in its own `color`) and hides the hair, so long hair below one is
+  the `mane` piece. A cuirass can stop `short` metres above the belt; `pauldrons` take `spikes`, a staff its own `ball`
+  colour, `tails` an `edge` colour. `tassets` hang plates from the belt. A `cloak` hangs in folds `deep` times as
+  deep, and a larger `open` keeps its front edges off a raised arm. Print layers lie in order, later over earlier. If
+  the cloth solve refuses a tunic for repeated triangles, its sleeves are too short: lengthen them and trim with
+  `cut.sleeveless`.
 - `authoring/tools/people/splat-variants.py` makes colour variants of a splat walker (the townspeople are wardrobe meshes now
   and take none; `splat-heraldry.py` uses its labels and recolouring): `label ID`
   finds each garment named in `authoring/specs/people/garment-variants.json` (SAM3 on the lab ComfyUI), `make ID`

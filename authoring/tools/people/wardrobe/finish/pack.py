@@ -19,6 +19,7 @@ def lean(j, b):
         "hair.main": 0.42,
         "hair.scalp": 0.5,
         "hair.beard": 1,
+        "hair.mane": 1,
         "garment.collar": 0.7,
         "garment.collar.sleevelets": 0.3,
         "garment.collar.tails": 0.4,
@@ -97,12 +98,14 @@ def pack(j, b, floor=0):
         )
         parts.append((im.size[0], n, p, q, (j["textures"][t["index"]]["source"] if t else None, r), im, r))
 
-    # one sheet for all: when it would run over, a fighter's leg plates give way first, then the shirt, boots and collars
+    # one sheet for all: when it would run over, a fighter's small pieces and leg plates give way first, then the shirt, boots
+    # and collars, and at the last everything worn
     def cells():
         return sum((max(s_, C) // C) ** 2 for s_ in {x[4]: x[0] for x in sorted(parts, key=lambda x: x[0])}.values())
 
+    small = tuple("garment." + k for k in ("plate.tasset", "plate.crest", "plate.binding", "strap"))
     legs = ("garment.plate.cuisses", "garment.plate.cops", "garment.hose", "garment.plate.bracers")
-    for name in (*legs, "garment.shirt", "garment.boots", "garment.collar", "garment.shorts"):
+    for name in (*small, *legs, "garment.shirt", "garment.boots", "garment.collar", "garment.shorts", "garment.plate", "garment"):
         if cells() > (S // C) ** 2:
             hit = {x[4] for x in parts if x[1]["name"].startswith(name)}
             parts = [

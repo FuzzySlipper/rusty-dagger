@@ -472,7 +472,9 @@ function shears(ctx: any, m: any, o: any) {
     trim(m, i => {
       const p = at(i),
         A = arms[p[0] > 0 ? 0 : 1];
-      return Math.max(o.sleeveless - dot(sub(p, A.F1.c), A.F1.a), 0.1 * (0.3 - w[i]));
+      // Under the arm the cut runs close to the chest, or what is left of the sleeve stands out in shards when the arm moves.
+      const near = mix(0.3, 0.1, ease(0.02, 0.07, A.F1.c[1] - p[1]));
+      return Math.max(o.sleeveless - dot(sub(p, A.F1.c), A.F1.a), 0.1 * (near - w[i]));
     });
   }
   // A skirt wrapped round and open below, from `top` under the belt to `wide` either way at the hem, about `turn` from the front.

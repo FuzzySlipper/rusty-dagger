@@ -1733,6 +1733,134 @@
         "skirt"
       ]
     },
+    "399": {
+      "body": "fighter",
+      "concept": "399",
+      "cut": {
+        "blouse": 0,
+        "chest": 0.1,
+        "deep": 0.005,
+        "drop": 0.035,
+        "folds": 12,
+        "hem": {
+          "count": 22,
+          "deep": 0.02
+        },
+        "sleeveGap": 0.006,
+        "waist": 0.05
+      },
+      "dials": {
+        "age": 0.6,
+        "dirt": 0.25,
+        "stubble": 0.4,
+        "wear": 0.6
+      },
+      "dye": {
+        "accent": "brown",
+        "bottom": "#2a2c32",
+        "shoe": "#4a2a1c",
+        "top": "#2a2c32"
+      },
+      "face": "Mikel",
+      "features": {
+        "browHeight": -0.6
+      },
+      "fight": {
+        "clips": "shortsword",
+        "open": 6,
+        "weapon": 0.95
+      },
+      "hair": {
+        "style.hairColor": "#2c2019",
+        "style.hairStyle": "short",
+        "style.hairVolume": 0.4
+      },
+      "hang": [
+        0.1,
+        0.95
+      ],
+      "iris": "#54616a",
+      "light": {
+        "floor": 0.04,
+        "skin": [
+          0.95,
+          0.92,
+          0.9
+        ]
+      },
+      "look": {
+        "scowl": 0.9
+      },
+      "name": "City watch: full mail and plate",
+      "pieces": {
+        "belt": {
+          "color": "#6d7480"
+        },
+        "cops": {
+          "color": "#8a909c"
+        },
+        "cuffs": {
+          "color": "#6a3626"
+        },
+        "cuirass": {
+          "color": "#8a909c"
+        },
+        "cuisses": {
+          "color": "#7b818d"
+        },
+        "helm": {
+          "color": "#8a909c",
+          "saw": false
+        },
+        "hose": {
+          "color": "#2a2c32"
+        },
+        "pauldrons": {
+          "color": "#8a909c",
+          "size": 1.06
+        },
+        "slouch": {
+          "deep": 0.014
+        }
+      },
+      "prints": {
+        "hose": [
+          {
+            "color": "#0e1014",
+            "count": 18,
+            "kind": "scales",
+            "second": "#5d6577",
+            "size": 0.022
+          }
+        ],
+        "top": [
+          {
+            "color": "#0e1014",
+            "count": 30,
+            "kind": "scales",
+            "second": "#5d6577",
+            "size": 0.044
+          }
+        ]
+      },
+      "set": {
+        "outfit.fullness": 0.12,
+        "outfit.hemFlare": 0,
+        "outfit.hemLength": -0.06,
+        "outfit.neckline": "crew",
+        "outfit.sleeveLength": 1.35
+      },
+      "skin": "#bd7f58",
+      "stand": {
+        "clip": "idle",
+        "open": 8
+      },
+      "tall": 1.0,
+      "wear": [
+        "tunic",
+        "boots"
+      ]
+    },
     "451": {
       "body": "strong",
       "concept": "451",
@@ -2404,6 +2532,992 @@
         "skirt"
       ]
     },
+    "457": {
+      "body": "huntress",
+      "concept": "457",
+      "cut": {
+        "blouse": 0,
+        "chest": 0.12,
+        "deep": 0.007,
+        "drop": 0.05,
+        "folds": 16,
+        "sleeveless": 0.0,
+        "waist": 0.04
+      },
+      "dials": {
+        "age": 0.15,
+        "lips": 1.3,
+        "stubble": 0
+      },
+      "dye": {
+        "accent": "brown",
+        "bottom": "#1d4a52",
+        "shoe": "#7a4520",
+        "top": "#1d4a52"
+      },
+      "face": "Etta",
+      "features": {
+        "browHeight": 0.6,
+        "eyeSize": 2,
+        "jawWidth": -1.5,
+        "lidOpening": -0.3,
+        "lowerLip": 9,
+        "upperLip": 9
+      },
+      "fight": {
+        "clips": "dagger",
+        "open": 4,
+        "weapon": 0.95
+      },
+      "hair": {
+        "style.hairColor": "#3a2018",
+        "style.hairStyle": "short",
+        "style.hairVolume": 0.5
+      },
+      "hang": [
+        0,
+        0
+      ],
+      "iris": "#3f6f5a",
+      "light": {
+        "floor": 0.04,
+        "shade": 0.38,
+        "skin": [
+          0.95,
+          0.92,
+          0.9
+        ]
+      },
+      "look": {
+        "scowl": 0.2
+      },
+      "name": "Spellsword: green hood, teal tunic, dagger",
+      "pieces": {
+        "belt": {
+          "color": "brown"
+        },
+        "bracers": {
+          "color": "bark",
+          "from": 0.3,
+          "to": 0.95
+        },
+        "cuffs": {
+          "color": "#8f5826"
+        },
+        "hood": {
+          "color": "#3f5e1e",
+          "cowl": 0.5,
+          "peak": 0.06,
+          "slack": 0.24,
+          "tail": 0.12
+        },
+        "hose": {
+          "color": "#3b3a36"
+        },
+        "pouch": {
+          "color": "brown",
+          "turn": -0.75
+        },
+        "slouch": {
+          "deep": 0.012
+        },
+        "tails": {
+          "back": {
+            "drop": 0.42,
+            "wide": 0.5
+          },
+          "color": "#1d4a52",
+          "edge": "#9098a4",
+          "front": {
+            "drop": 0.42,
+            "wide": 0.36
+          }
+        }
+      },
+      "prints": {
+        "top": [
+          {
+            "color": "#163b43",
+            "kind": "bodice"
+          },
+          {
+            "below": 0,
+            "color": "#33251a",
+            "kind": "plain"
+          }
+        ]
+      },
+      "set": {
+        "outfit.fullness": 0.16,
+        "outfit.hemFlare": 0,
+        "outfit.hemLength": 0.0,
+        "outfit.neckline": "scoop",
+        "outfit.sleeveLength": 0.2
+      },
+      "skin": "#c68a68",
+      "stand": {
+        "clip": "idle",
+        "open": 5
+      },
+      "tall": 1.0,
+      "wear": [
+        "tunic",
+        "boots"
+      ]
+    },
+    "458": {
+      "body": "lean",
+      "concept": "458",
+      "cut": {
+        "blouse": 0.012,
+        "chest": 0.4,
+        "folds": 22,
+        "sleeveless": 0.03
+      },
+      "dials": {
+        "age": 0.65,
+        "stubble": 0.6
+      },
+      "dye": {
+        "accent": "brown",
+        "bottom": "#1f4450",
+        "shoe": "#835730",
+        "top": "#1f4450"
+      },
+      "face": "Dominic",
+      "features": {
+        "browDepth": 1.5,
+        "browHeight": -1,
+        "socketDepth": 2
+      },
+      "fight": {
+        "clips": "shortsword",
+        "hold": {
+          "fore": [
+            -0.42,
+            0.05,
+            0.85
+          ],
+          "upper": [
+            -0.3,
+            -0.94,
+            0.12
+          ]
+        }
+      },
+      "hair": {
+        "style.hairColor": "#2b2522",
+        "style.hairStyle": "short",
+        "style.hairVolume": 0.4
+      },
+      "hang": [
+        0,
+        0
+      ],
+      "iris": "#55606a",
+      "light": {
+        "floor": 0.04,
+        "shade": 0.38,
+        "skin": [
+          0.95,
+          0.92,
+          0.9
+        ]
+      },
+      "look": {
+        "blink": 0.1,
+        "scowl": 0.75
+      },
+      "name": "Spellsword: blue hood and cape, green kilt, staff",
+      "pieces": {
+        "belt": {
+          "color": "brown"
+        },
+        "bracers": {
+          "color": "#4a2a1c",
+          "from": 0.3,
+          "to": 0.95
+        },
+        "cloak": {
+          "color": "#1e3648",
+          "deep": 2,
+          "drop": 0.72,
+          "narrow": -0.05,
+          "open": 2.05
+        },
+        "cuffs": {
+          "color": "#936635"
+        },
+        "hood": {
+          "color": "#203a50",
+          "cowl": 0.55,
+          "peak": 0.06,
+          "slack": 0.24
+        },
+        "hose": {
+          "color": "#2a2c32"
+        },
+        "satchel": {
+          "color": "brown",
+          "size": 0.7,
+          "turn": -0.8
+        },
+        "slouch": {
+          "deep": 0.013
+        },
+        "staff": {
+          "color": "#5a3422",
+          "metal": "#9aa0ac"
+        }
+      },
+      "prints": {
+        "hose": [
+          {
+            "color": "#0e1014",
+            "count": 18,
+            "kind": "scales",
+            "second": "#5d6577",
+            "size": 0.022
+          }
+        ],
+        "top": [
+          {
+            "below": 0,
+            "color": "#42552a",
+            "kind": "plain"
+          }
+        ]
+      },
+      "set": {
+        "outfit.fullness": 0.42,
+        "outfit.hemLength": 0.1,
+        "outfit.sleeveLength": 0.2
+      },
+      "skin": "#b9795a",
+      "stand": {
+        "clip": "idle",
+        "open": 5
+      },
+      "tall": 1.02,
+      "wear": [
+        "tunic",
+        "boots"
+      ]
+    },
+    "459": {
+      "body": "shieldmaiden",
+      "concept": "459",
+      "cut": {
+        "blouse": 0,
+        "chest": 0.1,
+        "deep": 0.005,
+        "drop": 0.035,
+        "folds": 12,
+        "hem": {
+          "count": 22,
+          "deep": 0.02
+        },
+        "sleeveless": -0.02,
+        "waist": 0.05
+      },
+      "dials": {
+        "age": 0.15,
+        "lips": 1.3,
+        "stubble": 0
+      },
+      "dye": {
+        "accent": "brown",
+        "bottom": "#3a343a",
+        "shoe": "#465222",
+        "top": "#3a343a"
+      },
+      "face": "Jelena",
+      "features": {
+        "browHeight": 0.6,
+        "eyeSize": 2,
+        "jawWidth": -1.5,
+        "lidOpening": -0.3,
+        "lowerLip": 9,
+        "upperLip": 9
+      },
+      "fight": {
+        "clips": "warhammer",
+        "open": 6,
+        "weapon": 0.85
+      },
+      "hair": {
+        "style.hairColor": "#17141a",
+        "style.hairStyle": "short",
+        "style.hairVolume": 0.5
+      },
+      "hang": [
+        0.1,
+        0.95
+      ],
+      "iris": "#4e6a72",
+      "light": {
+        "floor": 0.04,
+        "shade": 0.38,
+        "skin": [
+          0.95,
+          0.92,
+          0.9
+        ]
+      },
+      "look": {
+        "scowl": 0.3
+      },
+      "name": "Sorceress: winged helm, dark plate, warhammer",
+      "pieces": {
+        "belt": {
+          "color": "#6d7480"
+        },
+        "bracers": {
+          "color": "#747a86",
+          "from": 0.2,
+          "plate": true,
+          "to": 0.92
+        },
+        "cops": {
+          "color": "#747a86"
+        },
+        "cuffs": {
+          "color": "#566427"
+        },
+        "cuirass": {
+          "color": "#7d828c"
+        },
+        "helm": {
+          "color": "#8a909c",
+          "crest": {
+            "color": "#a4abb6",
+            "kind": "wings"
+          },
+          "saw": false
+        },
+        "hose": {
+          "color": "#5a4c4a"
+        },
+        "mane": {
+          "long": 0.3
+        },
+        "pauldrons": {
+          "color": "#747a86",
+          "size": 1.0
+        },
+        "slouch": {
+          "deep": 0.012
+        },
+        "tails": {
+          "back": {
+            "drop": 0.3,
+            "wide": 0.35
+          },
+          "color": "#1f6a66",
+          "front": {
+            "drop": 0.34,
+            "wide": 0.24
+          }
+        },
+        "tassets": {
+          "color": "#747a86",
+          "drop": 0.2
+        }
+      },
+      "set": {
+        "outfit.fullness": 0.12,
+        "outfit.hemFlare": 0,
+        "outfit.hemLength": -0.08,
+        "outfit.neckline": "crew",
+        "outfit.sleeveLength": 0.45
+      },
+      "skin": "#c08058",
+      "stand": {
+        "clip": "idle",
+        "open": 5
+      },
+      "tall": 1.0,
+      "wear": [
+        "tunic",
+        "boots"
+      ]
+    },
+    "460": {
+      "body": "fighter",
+      "concept": "460",
+      "cut": {
+        "blouse": 0,
+        "chest": 0.1,
+        "deep": 0.005,
+        "drop": 0.035,
+        "folds": 12,
+        "hem": {
+          "count": 22,
+          "deep": 0.02
+        },
+        "sleeveless": -0.02,
+        "waist": 0.05
+      },
+      "dials": {
+        "age": 0.7,
+        "dirt": 0.3,
+        "stubble": 0.35,
+        "wear": 0.7
+      },
+      "dye": {
+        "accent": "brown",
+        "bottom": "#2a2c32",
+        "shoe": "#2f6a64",
+        "top": "#2a2c32"
+      },
+      "face": "Jorge",
+      "features": {
+        "browDepth": 1,
+        "browHeight": -0.8
+      },
+      "fight": {
+        "clips": "broadsword",
+        "open": 6,
+        "weapon": 0.9
+      },
+      "hair": {
+        "style.hairColor": "#3a2418",
+        "style.hairStyle": "short",
+        "style.hairVolume": 0.4
+      },
+      "hang": [
+        0.1,
+        0.95
+      ],
+      "iris": "#5a5044",
+      "light": {
+        "floor": 0.04,
+        "shade": 0.38,
+        "skin": [
+          0.95,
+          0.92,
+          0.9
+        ]
+      },
+      "look": {
+        "scowl": 0.9
+      },
+      "name": "Sorcerer: ram-horned helm, spiked plate, green tails",
+      "pieces": {
+        "belt": {
+          "color": "brown"
+        },
+        "bracers": {
+          "color": "#6d7480",
+          "from": 0.3,
+          "plate": true,
+          "to": 0.92
+        },
+        "cops": {
+          "color": "#8a909c"
+        },
+        "cuffs": {
+          "color": "#3b7d75"
+        },
+        "cuirass": {
+          "color": "#8a909c"
+        },
+        "cuisses": {
+          "color": "#6d7480",
+          "from": 0.5
+        },
+        "helm": {
+          "color": "#6d7480",
+          "crest": {
+            "color": "#a8762f",
+            "kind": "ram"
+          },
+          "saw": false
+        },
+        "hose": {
+          "color": "#2a2c32"
+        },
+        "pauldrons": {
+          "color": "#6d7480",
+          "size": 1.06,
+          "spikes": 3
+        },
+        "sleevelets": {
+          "color": "#43582a",
+          "from": 0.35,
+          "to": 0.75
+        },
+        "slouch": {
+          "deep": 0.012
+        },
+        "tails": {
+          "back": {
+            "drop": 0.44,
+            "wide": 0.5
+          },
+          "color": "#4b6122",
+          "front": {
+            "drop": 0.44,
+            "wide": 0.34
+          }
+        },
+        "tassets": {
+          "color": "#6d7480",
+          "drop": 0.19
+        }
+      },
+      "prints": {
+        "hose": [
+          {
+            "color": "#0e1014",
+            "count": 18,
+            "kind": "scales",
+            "second": "#5d6577",
+            "size": 0.022
+          }
+        ],
+        "top": [
+          {
+            "color": "#0e1014",
+            "count": 30,
+            "kind": "scales",
+            "second": "#5d6577",
+            "size": 0.044
+          }
+        ]
+      },
+      "set": {
+        "outfit.fullness": 0.12,
+        "outfit.hemFlare": 0,
+        "outfit.hemLength": -0.06,
+        "outfit.neckline": "crew",
+        "outfit.sleeveLength": 0.45
+      },
+      "skin": "#bd7f58",
+      "stand": {
+        "clip": "idle",
+        "open": 5
+      },
+      "tall": 1.03,
+      "wear": [
+        "tunic",
+        "boots"
+      ]
+    },
+    "461": {
+      "body": "huntress",
+      "concept": "461",
+      "cut": {
+        "chest": 0.12,
+        "folds": 14,
+        "puff": 0.006,
+        "sleeveless": 0.0,
+        "waist": 0.06
+      },
+      "dials": {
+        "age": 0.15,
+        "lips": 1.3,
+        "stubble": 0
+      },
+      "dye": {
+        "accent": "brown",
+        "bottom": "#70391e",
+        "shoe": "#62301c",
+        "top": "#2b4d55"
+      },
+      "face": "Celeste",
+      "features": {
+        "browHeight": 0.6,
+        "eyeSize": 2,
+        "jawWidth": -1.5,
+        "lidOpening": -0.3,
+        "lowerLip": 9,
+        "upperLip": 9
+      },
+      "fight": {
+        "arm": "blade",
+        "clips": "dagger",
+        "open": 4,
+        "weapon": 0.95
+      },
+      "hair": {
+        "style.hairColor": "#2a1a16",
+        "style.hairStyle": "short",
+        "style.hairVolume": 0.5
+      },
+      "hang": [
+        0,
+        0
+      ],
+      "iris": "#6b5a3a",
+      "light": {
+        "floor": 0.04,
+        "shade": 0.38,
+        "skin": [
+          0.95,
+          0.92,
+          0.9
+        ]
+      },
+      "look": {
+        "scowl": 0.2
+      },
+      "name": "Rogue: helm, green cloak, laced bodice",
+      "pieces": {
+        "belt": {
+          "color": "brown",
+          "half": 0.026
+        },
+        "bracers": {
+          "color": "#6d7480",
+          "from": 0.35,
+          "plate": true,
+          "to": 0.92
+        },
+        "brooch": {
+          "color": "iron",
+          "y": -0.075
+        },
+        "cloak": {
+          "color": "#40581f",
+          "deep": 2.2,
+          "drop": 0.34,
+          "narrow": -0.06,
+          "open": 1.8
+        },
+        "cuffs": {
+          "color": "#7a4022"
+        },
+        "helm": {
+          "color": "#6d7480",
+          "saw": false
+        },
+        "mane": {
+          "long": 0.15
+        },
+        "mantle": {
+          "back": -0.06,
+          "color": "#40581f",
+          "front": -0.05,
+          "side": 0.02
+        },
+        "satchel": {
+          "color": "brown",
+          "size": 0.85,
+          "turn": 0.8
+        },
+        "slouch": {
+          "deep": 0.014
+        },
+        "stays": {
+          "color": "black",
+          "count": 7
+        },
+        "tails": {
+          "back": {
+            "drop": 0.24,
+            "wide": 2.1
+          },
+          "color": "#465f24",
+          "front": {
+            "drop": 0.2,
+            "wide": 0.9
+          }
+        }
+      },
+      "prints": {
+        "top": [
+          {
+            "color": "#223e46",
+            "kind": "bodice"
+          }
+        ]
+      },
+      "set": {
+        "outfit.fullness": 0.2,
+        "outfit.neckline": "scoop"
+      },
+      "skin": "#c68a68",
+      "stand": {
+        "clip": "idle",
+        "open": 5
+      },
+      "tall": 1.01,
+      "wear": [
+        "trousers"
+      ]
+    },
+    "462": {
+      "body": "fighter",
+      "concept": "462",
+      "cut": {
+        "blouse": 0.014,
+        "chest": 0.35,
+        "folds": 16,
+        "hem": {
+          "count": 14,
+          "deep": 0.03
+        },
+        "sleeveless": 0.0
+      },
+      "dials": {
+        "age": 0.5,
+        "dirt": 0.2,
+        "stubble": 0.35,
+        "wear": 0.5
+      },
+      "dye": {
+        "accent": "brown",
+        "bottom": "#21444c",
+        "shoe": "#444f26",
+        "top": "#21444c"
+      },
+      "face": "Trey",
+      "features": {
+        "browHeight": -0.6
+      },
+      "fight": {
+        "clips": "shortsword",
+        "open": 4,
+        "weapon": 0.9
+      },
+      "hair": {
+        "style.hairColor": "#4a2c1a",
+        "style.hairStyle": "short",
+        "style.hairVolume": 0.4
+      },
+      "hang": [
+        0,
+        0
+      ],
+      "iris": "#5f5a44",
+      "light": {
+        "floor": 0.04,
+        "shade": 0.38,
+        "skin": [
+          0.95,
+          0.92,
+          0.9
+        ]
+      },
+      "look": {
+        "scowl": 0.7
+      },
+      "name": "Rogue: pointed helm, green cloak, mail hose",
+      "pieces": {
+        "belt": {
+          "color": "brown"
+        },
+        "bracers": {
+          "color": "#8a909c",
+          "from": 0.25,
+          "plate": true,
+          "to": 0.9
+        },
+        "brooch": {
+          "color": "iron",
+          "y": -0.08
+        },
+        "cloak": {
+          "color": "#40591f",
+          "deep": 2.2,
+          "drop": 0.3,
+          "narrow": -0.06,
+          "open": 1.8
+        },
+        "cops": {
+          "color": "#8a909c"
+        },
+        "cuffs": {
+          "color": "#4e5c26"
+        },
+        "helm": {
+          "color": "#8a909c",
+          "saw": false
+        },
+        "hose": {
+          "color": "#2a2c32"
+        },
+        "mantle": {
+          "back": -0.06,
+          "color": "#40591f",
+          "front": -0.04,
+          "side": 0.04
+        },
+        "satchel": {
+          "color": "brown",
+          "pair": true,
+          "size": 0.8,
+          "turn": -0.85
+        },
+        "slouch": {
+          "deep": 0.013
+        }
+      },
+      "prints": {
+        "hose": [
+          {
+            "color": "#0e1014",
+            "count": 18,
+            "kind": "scales",
+            "second": "#5d6577",
+            "size": 0.022
+          }
+        ]
+      },
+      "set": {
+        "outfit.fullness": 0.3,
+        "outfit.hemLength": 0.02,
+        "outfit.neckline": "scoop",
+        "outfit.sleeveLength": 0.2
+      },
+      "skin": "#bb7b54",
+      "stand": {
+        "clip": "idle",
+        "open": 5
+      },
+      "tall": 1.01,
+      "wear": [
+        "tunic",
+        "boots"
+      ]
+    },
+    "463": {
+      "body": "huntress",
+      "concept": "463",
+      "cut": {
+        "blouse": 0,
+        "chest": 0.12,
+        "deep": 0.007,
+        "drop": 0.05,
+        "folds": 16,
+        "sleeveless": 0.0,
+        "waist": 0.04
+      },
+      "dials": {
+        "age": 0.15,
+        "lips": 1.3,
+        "stubble": 0
+      },
+      "dye": {
+        "accent": "brown",
+        "bottom": "#34461f",
+        "shoe": "#34471f",
+        "top": "#34461f"
+      },
+      "face": "Lani",
+      "features": {
+        "browHeight": 0.6,
+        "eyeSize": 2,
+        "jawWidth": -1.5,
+        "lidOpening": -0.3,
+        "lowerLip": 9,
+        "upperLip": 9
+      },
+      "fight": {
+        "arm": "longsword",
+        "clips": "dagger",
+        "open": 4,
+        "weapon": 0.9
+      },
+      "hair": {
+        "style.hairColor": "#17141a",
+        "style.hairStyle": "short",
+        "style.hairVolume": 0.5
+      },
+      "hang": [
+        0,
+        0
+      ],
+      "iris": "#5b4a34",
+      "light": {
+        "floor": 0.04,
+        "shade": 0.38,
+        "skin": [
+          0.95,
+          0.92,
+          0.9
+        ]
+      },
+      "look": {
+        "scowl": 0.2
+      },
+      "name": "Archer: helm, laced green tunic, sword",
+      "pieces": {
+        "belt": {
+          "color": "brown",
+          "half": 0.026
+        },
+        "bracers": {
+          "color": "#4a505c",
+          "from": 0.25,
+          "plate": true,
+          "to": 0.92
+        },
+        "cuffs": {
+          "color": "#3f5622"
+        },
+        "helm": {
+          "color": "#6d7480",
+          "saw": false
+        },
+        "hose": {
+          "color": "#3a342c"
+        },
+        "mane": {
+          "long": 0.32
+        },
+        "satchel": {
+          "color": "brown",
+          "pair": true,
+          "size": 0.9,
+          "turn": -0.8
+        },
+        "slouch": {
+          "deep": 0.012
+        },
+        "stays": {
+          "color": "cream",
+          "count": 8
+        },
+        "tails": {
+          "back": {
+            "drop": 0.42,
+            "wide": 0.5
+          },
+          "color": "#3a4c52",
+          "front": {
+            "drop": 0.42,
+            "wide": 0.4
+          }
+        }
+      },
+      "prints": {
+        "top": [
+          {
+            "color": "#2b3b1a",
+            "kind": "bodice"
+          }
+        ]
+      },
+      "set": {
+        "outfit.fullness": 0.16,
+        "outfit.hemFlare": 0,
+        "outfit.hemLength": 0.0,
+        "outfit.neckline": "scoop",
+        "outfit.sleeveLength": 0.2
+      },
+      "skin": "#bf835f",
+      "stand": {
+        "clip": "idle",
+        "open": 5
+      },
+      "tall": 1.02,
+      "wear": [
+        "tunic",
+        "boots"
+      ]
+    },
     "466": {
       "body": "lean",
       "concept": "466",
@@ -2502,6 +3616,114 @@
       "tall": 1.01,
       "wear": [
         "trousers"
+      ]
+    },
+    "467": {
+      "body": "huntress",
+      "concept": "467",
+      "cut": {
+        "chest": 0.12,
+        "deep": 0.015,
+        "flare": 0.1,
+        "folds": 20,
+        "sleeveless": 0.0
+      },
+      "dials": {
+        "age": 0.15,
+        "lips": 1.3,
+        "stubble": 0
+      },
+      "dye": {
+        "accent": "brown",
+        "bottom": "#2f3f22",
+        "shoe": "#8a4f24",
+        "top": "#35482a"
+      },
+      "face": "Vivian",
+      "features": {
+        "browHeight": 0.6,
+        "eyeSize": 2,
+        "jawWidth": -1.5,
+        "lidOpening": -0.3,
+        "lowerLip": 9,
+        "upperLip": 9
+      },
+      "fight": {
+        "clips": "dagger",
+        "hold": {
+          "fore": [
+            -0.42,
+            0.05,
+            0.85
+          ],
+          "upper": [
+            -0.3,
+            -0.94,
+            0.12
+          ]
+        }
+      },
+      "hair": {
+        "style.hairColor": "#3a2018",
+        "style.hairStyle": "short",
+        "style.hairVolume": 0.5
+      },
+      "iris": "#4e6a72",
+      "light": {
+        "floor": 0.04,
+        "shade": 0.38,
+        "skin": [
+          0.95,
+          0.92,
+          0.9
+        ]
+      },
+      "look": {
+        "scowl": 0.25
+      },
+      "name": "Mage: pale hood and capelet, green gown, gilt staff",
+      "pieces": {
+        "belt": {
+          "color": "brown"
+        },
+        "bracers": {
+          "color": "#6a3020",
+          "from": 0.6,
+          "to": 0.97
+        },
+        "brooch": {
+          "color": "brass",
+          "y": -0.075
+        },
+        "hood": {
+          "back": 0.02,
+          "color": "#8fb3ac",
+          "front": 0.03,
+          "peak": 0.1,
+          "side": 0.04,
+          "slack": 0.24
+        },
+        "plainShoes": {},
+        "staff": {
+          "ball": "#efe6c4",
+          "color": "#4e3226",
+          "metal": "#a87c2c"
+        }
+      },
+      "set": {
+        "outfit.hemLength": -0.06,
+        "outfit.neckline": "scoop",
+        "outfit.shoes": "laced-boots",
+        "outfit.sleeveLength": 0.2
+      },
+      "skin": "#c99072",
+      "stand": {
+        "clip": "idle",
+        "open": 5
+      },
+      "tall": 1.03,
+      "wear": [
+        "skirt"
       ]
     },
     "468": {
@@ -2604,6 +3826,168 @@
       "tall": 1.03,
       "wear": [
         "skirt"
+      ]
+    },
+    "469": {
+      "body": "shieldmaiden",
+      "concept": "469",
+      "cut": {
+        "blouse": 0,
+        "chest": 0.12,
+        "deep": 0.007,
+        "drop": 0.05,
+        "folds": 16,
+        "hem": {
+          "count": 22,
+          "deep": 0.02
+        },
+        "sleeveless": -0.02,
+        "waist": 0.04
+      },
+      "dials": {
+        "age": 0.15,
+        "lips": 1.3,
+        "stubble": 0
+      },
+      "dye": {
+        "accent": "brown",
+        "bottom": "#6a3818",
+        "shoe": "#465a24",
+        "top": "#6a3818"
+      },
+      "face": "Ada",
+      "features": {
+        "browHeight": 0.6,
+        "eyeSize": 2,
+        "jawWidth": -1.5,
+        "lidOpening": -0.3,
+        "lowerLip": 9,
+        "upperLip": 9
+      },
+      "fight": {
+        "clips": "battleaxe",
+        "open": 6,
+        "weapon": 0.95
+      },
+      "hair": {
+        "style.hairColor": "#17141a",
+        "style.hairStyle": "short",
+        "style.hairVolume": 0.5
+      },
+      "hang": [
+        0.1,
+        0.95
+      ],
+      "iris": "#5d6a70",
+      "light": {
+        "floor": 0.04,
+        "shade": 0.38,
+        "skin": [
+          0.95,
+          0.92,
+          0.9
+        ]
+      },
+      "look": {
+        "scowl": 0.35
+      },
+      "name": "Warrior: horned helm, steel over leather, axe",
+      "pieces": {
+        "belt": {
+          "color": "#3a3c44",
+          "half": 0.026
+        },
+        "bracers": {
+          "color": "#8a909c",
+          "from": 0.25,
+          "plate": true,
+          "to": 0.92
+        },
+        "cops": {
+          "color": "#6d7480"
+        },
+        "cuffs": {
+          "color": "#526428"
+        },
+        "cuirass": {
+          "color": "#8a909c",
+          "short": 0.13
+        },
+        "helm": {
+          "color": "#8a909c",
+          "crest": {
+            "color": "#c08a34",
+            "kind": "crescent"
+          },
+          "saw": false
+        },
+        "hose": {
+          "color": "#6d7c84"
+        },
+        "mane": {
+          "long": 0.24
+        },
+        "pauldrons": {
+          "color": "#8a909c",
+          "size": 1.0,
+          "spikes": 2
+        },
+        "slouch": {
+          "deep": 0.012
+        },
+        "stays": {
+          "color": "black",
+          "count": 6
+        },
+        "tails": {
+          "back": {
+            "drop": 0.42,
+            "wide": 1.5
+          },
+          "color": "#8a4318",
+          "front": {
+            "drop": 0.36,
+            "wide": 0.3
+          }
+        },
+        "tassets": {
+          "color": "#6d7480",
+          "drop": 0.22
+        }
+      },
+      "prints": {
+        "top": [
+          {
+            "below": 0,
+            "color": "#14161b",
+            "kind": "plain"
+          },
+          {
+            "below": 0,
+            "color": "#0e1014",
+            "count": 30,
+            "kind": "scales",
+            "second": "#5d6577",
+            "size": 0.044
+          }
+        ]
+      },
+      "set": {
+        "outfit.fullness": 0.12,
+        "outfit.hemFlare": 0,
+        "outfit.hemLength": -0.04,
+        "outfit.neckline": "crew",
+        "outfit.sleeveLength": 0.45
+      },
+      "skin": "#c68a68",
+      "stand": {
+        "clip": "idle",
+        "open": 5
+      },
+      "tall": 1.01,
+      "wear": [
+        "tunic",
+        "boots"
       ]
     },
     "470": {
@@ -2748,6 +4132,245 @@
       "wear": [
         "tunic",
         "boots"
+      ]
+    },
+    "471": {
+      "body": "huntress",
+      "concept": "471",
+      "cut": {
+        "blouse": 0,
+        "chest": 0.12,
+        "deep": 0.007,
+        "drop": 0.05,
+        "folds": 16,
+        "sleeveless": 0.0,
+        "waist": 0.04
+      },
+      "dials": {
+        "age": 0.15,
+        "lips": 1.3,
+        "stubble": 0
+      },
+      "dye": {
+        "accent": "brown",
+        "bottom": "#4a4a26",
+        "shoe": "#8a4f24",
+        "top": "#4a4a26"
+      },
+      "face": "Tuya",
+      "features": {
+        "browHeight": 0.6,
+        "eyeSize": 2,
+        "jawWidth": -1.5,
+        "lidOpening": -0.3,
+        "lowerLip": 9,
+        "upperLip": 9
+      },
+      "fight": {
+        "arm": "blade",
+        "clips": "dagger",
+        "open": 4,
+        "weapon": 0.95
+      },
+      "hair": {
+        "style.hairColor": "#17141a",
+        "style.hairStyle": "short",
+        "style.hairVolume": 0.5
+      },
+      "hang": [
+        0,
+        0
+      ],
+      "iris": "#4a4034",
+      "light": {
+        "floor": 0.04,
+        "shade": 0.38,
+        "skin": [
+          0.95,
+          0.92,
+          0.9
+        ]
+      },
+      "look": {
+        "scowl": 0.2
+      },
+      "name": "Nightblade: teal hood, olive leather, blade",
+      "pieces": {
+        "belt": {
+          "color": "brown"
+        },
+        "bracers": {
+          "color": "bark",
+          "from": 0.25,
+          "to": 0.95,
+          "wound": true
+        },
+        "cuffs": {
+          "color": "#a0622c"
+        },
+        "hood": {
+          "color": "#1f5a66",
+          "cowl": 0.5,
+          "peak": 0.08,
+          "slack": 0.24
+        },
+        "hose": {
+          "color": "#33302c"
+        },
+        "satchel": {
+          "color": "bark",
+          "pair": true,
+          "size": 0.85,
+          "turn": -0.95
+        },
+        "slouch": {
+          "deep": 0.012
+        },
+        "tails": {
+          "back": {
+            "drop": 0.36,
+            "wide": 0.95
+          },
+          "color": "#465a24",
+          "front": {
+            "drop": 0.44,
+            "wide": 0.5
+          }
+        }
+      },
+      "prints": {
+        "top": [
+          {
+            "color": "#3e3f20",
+            "kind": "bodice"
+          },
+          {
+            "below": 0,
+            "color": "#3a2418",
+            "kind": "plain"
+          }
+        ]
+      },
+      "set": {
+        "outfit.fullness": 0.16,
+        "outfit.hemFlare": 0,
+        "outfit.hemLength": 0.0,
+        "outfit.neckline": "scoop",
+        "outfit.sleeveLength": 0.2
+      },
+      "skin": "#c18562",
+      "stand": {
+        "clip": "idle",
+        "open": 5
+      },
+      "tall": 1.03,
+      "wear": [
+        "tunic",
+        "boots"
+      ]
+    },
+    "472": {
+      "body": "fighter",
+      "concept": "472",
+      "cut": {
+        "blouse": 0.016,
+        "chest": 0.45,
+        "folds": 16,
+        "puff": 0.008,
+        "sleeveless": 0.035
+      },
+      "dials": {
+        "age": 0.7,
+        "stubble": 0.4
+      },
+      "dye": {
+        "accent": "brown",
+        "bottom": "#6a3a20",
+        "shoe": "#4c5f28",
+        "top": "#3d5460"
+      },
+      "face": "Walter",
+      "features": {
+        "browDepth": 2,
+        "browHeight": -1.6,
+        "socketDepth": 2
+      },
+      "fight": {
+        "clips": "shortsword",
+        "open": 5,
+        "weapon": 0.85
+      },
+      "hair": {
+        "style.hairColor": "#3a2a1e",
+        "style.hairStyle": "short",
+        "style.hairVolume": 0.4
+      },
+      "hang": [
+        0,
+        0
+      ],
+      "iris": "#5a6048",
+      "light": {
+        "floor": 0.04,
+        "shade": 0.38,
+        "skin": [
+          0.95,
+          0.92,
+          0.9
+        ]
+      },
+      "look": {
+        "blink": 0.1,
+        "scowl": 0.7
+      },
+      "name": "Battlemage: green hood and cloak, bare arms",
+      "pieces": {
+        "belt": {
+          "color": "#4a505c",
+          "half": 0.026
+        },
+        "cloak": {
+          "color": "#425a24",
+          "deep": 2.2,
+          "drop": 0.34,
+          "narrow": -0.06,
+          "open": 1.8
+        },
+        "cuffs": {
+          "color": "#4a5c28"
+        },
+        "gloves": {
+          "color": "#425a24",
+          "from": 0.45
+        },
+        "hood": {
+          "color": "#425a24",
+          "cowl": 0.55,
+          "peak": 0.05,
+          "slack": 0.24,
+          "tail": 0.1
+        },
+        "satchel": {
+          "color": "#4a505c",
+          "pair": true,
+          "size": 0.75,
+          "turn": -0.9
+        },
+        "slouch": {
+          "deep": 0.014
+        }
+      },
+      "set": {
+        "outfit.fullness": 0.34
+      },
+      "skin": "#b9764e",
+      "stand": {
+        "clip": "idle",
+        "open": 5
+      },
+      "tall": 1.0,
+      "wear": [
+        "trousers"
       ]
     }
   },

@@ -6,6 +6,7 @@ import { hood, mantle, tops } from "./hood";
 import { curls } from "./cut";
 import { bootTop, bracers, cuffs, fur, gloves, sleevelets, slouch, wraps } from "./limbs";
 import { cops, cuirass, cuisses, helm, pauldrons, staff, tails } from "./armour";
+import { mane, tassets } from "./adorn";
 import { brooch, cloak, pendant, stays } from "./extras";
 import {
   V,
@@ -47,7 +48,7 @@ function slope(ctx: any, t: number, a: number, b: number) {
   return { on, d, t, n, down, p: (dn: number): V => at(f, t, r + lean * (dn - a), y0 - dn) };
 }
 /** A stiff thing hung on cloth goes wherever that one place of the cloth goes. */
-function carried(ctx: any, name: string, q: V) {
+export function carried(ctx: any, name: string, q: V) {
   let best: any = null,
     d = 9;
   for (const m of [...tops(ctx), ...lowers(ctx)]) {
@@ -422,7 +423,7 @@ export function hang(ctx: any, wide: number, share: number) {
     for (const m of [
       ...tops(ctx),
       ...low.filter(m => /skirt/.test(m.name)),
-      ...(Object.values(ctx.meshes).filter((m: any) => /\.belt\.|pouch|tails/.test(m.name)) as any[]),
+      ...(Object.values(ctx.meshes).filter((m: any) => /\.belt\.|pouch|tails|binding/.test(m.name)) as any[]),
     ]) {
       const a = m.geometry.attributes,
         k = a.skinIndex.itemSize,
@@ -865,6 +866,7 @@ export const PIECES: any = {
   pauldrons,
   cuisses,
   cops,
+  tassets,
   helm,
   sleevelets,
   bracers,
@@ -876,6 +878,7 @@ export const PIECES: any = {
   cloak,
   mantle,
   hood,
+  mane,
   brooch,
   pendant,
   staff,

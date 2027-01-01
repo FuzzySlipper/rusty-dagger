@@ -1327,7 +1327,7 @@ def hair(parts, B, W, j, b, occ, seed, o, sheen=1.0):
 
 def upheld(parts):
     """stands a staff upright and clear of its bearer, as the clips carry it: at rest it lies across the palm"""
-    own = [q for q in parts if re.search("staff|orb", q["n"])]
+    own = [q for q in parts if re.search("staff|orb|ball", q["n"])]
     if not own:
         return
     wood, orb = (next(q for q in own if end in q["n"]) for end in ("staff", "orb"))

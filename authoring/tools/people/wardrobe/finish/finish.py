@@ -280,9 +280,11 @@ def fight(src, b, j, buf, L, man):
         j["animations"].append(A)
 
 
-def armed(j, b, clips, size):
-    """puts the weapon of the body a fighter's clips were made on into this one's right hand, as that one holds it"""
-    wj, wb = open_glb(CLIPS / f"fight-{clips}.glb")
+def armed(j, b, fight):
+    """puts the weapon of the body a fighter's clips were made on into this one's right hand, as that one holds it, or the weapon
+    of another such body, `arm`"""
+    wj, wb = open_glb(CLIPS / f"fight-{fight.get('arm', fight['clips'])}.glb")
+    size = fight["weapon"]
     buf = bytearray(b)
     n, _, P0, _ = retarget.world(j, b)
     sn, _, sP0, _ = retarget.world(wj, wb)
@@ -411,7 +413,7 @@ def main(who, book, folder):
     figure = bare(shaped)
     figure, moved = lean(figure, moved)
     if man.get("fight", {}).get("weapon"):
-        moved = armed(figure, moved, man["fight"]["clips"], man["fight"]["weapon"])
+        moved = armed(figure, moved, man["fight"])
     figure, moved = pack(figure, moved, man.get("light", {}).get("floor", 0))
     onemesh(figure)
     buf = bytearray(moved)

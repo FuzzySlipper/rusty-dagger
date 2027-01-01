@@ -16,7 +16,8 @@ function front(ctx: any) {
     return z;
   };
 }
-/** A cloak hung from the shoulders. It falls straight from whatever stands out furthest, and leaves the arms free. */
+/** A cloak hung from the shoulders. It falls straight from whatever stands out furthest, and leaves the arms free. `deep` is how
+ * heavily it folds. */
 export function cloak(ctx: any, o: any) {
   const { axis } = ctx.cut,
     neck = joint(ctx, "neck_01"),
@@ -31,6 +32,7 @@ export function cloak(ctx: any, o: any) {
     out = reach(on.map(cloth), f, y0, y1, 0.5, rows, 96),
     r = dice((ctx.seed ?? 1) + 40),
     w = [r() * 6, r() * 6, r() * 6],
+    deep = o.deep ?? 1,
     far: number[][] = [];
   for (let j = 0; j <= rows; j++)
     far.push(
@@ -51,7 +53,7 @@ export function cloak(ctx: any, o: any) {
       return at(
         f,
         t,
-        mix(g(j), g(j + 1), q - j) + 0.008 + 0.022 * v + (0.003 + 0.019 * v) * (fold + 0.7) - inn,
+        mix(g(j), g(j + 1), q - j) + 0.008 + 0.022 * v + deep * (0.003 + 0.019 * v) * (fold + 0.7) - inn,
         mix(y1, y0, v) + 0.012 * v * Math.sin(3 * t + w[2]),
       );
     };

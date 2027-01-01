@@ -26,6 +26,7 @@ import {
 import { armWeight, isTop } from "./cut";
 import { lowers, trunk } from "./pieces";
 import { tops } from "./hood";
+import { crests, spikes } from "./adorn";
 const TAU = 2 * Math.PI,
   SIDES = ["l", "r"] as const,
   /** -pi..pi */
@@ -49,7 +50,7 @@ interface Plate {
   box: number[];
 }
 /** Each end of a plate goes over a rolled edge and back in, so it never looks like paper. */
-function plate(s: Sheet, p: Plate) {
+export function plate(s: Sheet, p: Plate) {
   const columns = p.columns ?? 40,
     rows = p.rows ?? 16,
     rim = p.rim ?? 0.004,
@@ -113,7 +114,7 @@ function rivets(s: Sheet, places: [V, V][], size = 0.0052) {
   );
 }
 /** Straps a finished plate to bones: each point is given the shares they have of it. */
-function strapped(ctx: any, name: string, share: (p: V) => [string, number][]) {
+export function strapped(ctx: any, name: string, share: (p: V) => [string, number][]) {
   const g = ctx.meshes[name].geometry,
     { position: P, skinIndex: J, skinWeight: W } = g.attributes,
     k = J.itemSize,
@@ -140,14 +141,15 @@ const skinOf = (ctx: any) => ctx.meshes["body.skin"],
         q.push(t[i], t[i + 1], t[i + 2]);
     return { p, t: q };
   };
-/** Breast and back in one shell: a keel down the front, the chest beaten out over it, and a point over the belt. */
+/** Breast and back in one shell: a keel down the front, the chest beaten out over it, and a point over the belt, or `short` metres
+ * above it. */
 export function cuirass(ctx: any, o: any) {
   const s = new Sheet(),
     { axis, y0, half } = ctx.cut,
     f = upright(axis),
     neck = joint(ctx, "neck_01"),
     sh = joint(ctx, "upperarm_l"),
-    low = y0 + half + 0.006,
+    low = y0 + half + 0.006 + (o.short ?? 0),
     chest = sh[1] - 0.075,
     out = reach(
       // the sides of the chest that go with the arms stand wide of the ribs
@@ -283,6 +285,18 @@ export function pauldrons(ctx: any, o: any) {
           return [at(f, t, r(t, 0, v) + 0.001, y), sub(at(f, t, 1, 0), f.c)] as [V, V];
         }),
       );
+      if (o.spikes && !j)
+        spikes(
+          s,
+          // a row round the point of the shoulder and one fewer under it
+          Array.from({ length: 2 * o.spikes - 1 }, (_, k): [V, V] => {
+            const low = k >= o.spikes ? 1 : 0,
+              t = (k - low * o.spikes - (o.spikes - 1 - low) / 2) * 0.62,
+              v = low ? 0.34 : 0.68;
+            return [at(f, t, r(t, 0, v) - 0.002, mix(l.from, l.to, v)), add(sub(at(f, t, 1, 0), f.c), f.a, low ? 0.1 : 0.4)];
+          }),
+          0.058,
+        );
     });
   });
   wear(ctx, "garment.plate.pauldrons", s, [skinOf(ctx), ...tops(ctx)], o.color);
@@ -530,10 +544,13 @@ export function helm(ctx: any, o: any) {
   wear(ctx, "garment.plate.helm", s, [skinOf(ctx)], o.color);
   strapped(ctx, "garment.plate.helm", () => [["head", 1]]);
   for (const k of ["hair.main", "hair"]) delete ctx.meshes[k];
+  if (o.crest) crests(ctx, o.crest, e => at(f, e * 1.45, r(e * 1.45, 0.05) - 0.002, 0.05));
 }
 /** Cloth tied on under the belt: a broad ragged piece from hip to hip behind, and a narrow one in front. */
 export function tails(ctx: any, o: any) {
   const s = new Sheet(),
+    // `edge` binds them in a border of that colour, cut whole and to a point
+    bound = new Sheet(),
     { axis, y0, ring, half } = ctx.cut,
     f = upright(axis),
     on = [...tops(ctx), ...lowers(ctx), ...(ctx.meshes["garment.hose"] ? [ctx.meshes["garment.hose"]] : [])],
@@ -574,7 +591,7 @@ export function tails(ctx: any, o: any) {
         c = u * folds * 2.3,
         i = Math.floor(c),
         tear = mix(rag[i % 64], rag[(i + 1) % 64], ease(0.2, 0.8, c - i)),
-        dn = v * drop * (1 - 0.16 * tear * ease(0.7, 1, v) - 0.1 * Math.abs(k) ** 3),
+        dn = v * drop * (o.edge ? 1 - 0.13 * Math.abs(k) : 1 - 0.16 * tear * ease(0.7, 1, v) - 0.1 * Math.abs(k) ** 3),
         fold = Math.sin(folds * Math.PI * u + w[0] + 0.8 * v) * 0.62 + Math.sin(folds * 1.7 * Math.PI * u + w[1] - v) * 0.38,
         free = ease(half * 0.8, half + 0.04, dn);
       return at(
@@ -586,10 +603,21 @@ export function tails(ctx: any, o: any) {
     };
     s.panel(64, 36, box, (u, v) => P(u, v, 0), false, null, p => [p[0], 0, p[2] - axis[2]]);
     s.panel(64, 36, inside, (u, v) => P(u, v, 0.004), false, null, p => [-p[0], 0, axis[2] - p[2]]);
+    if (!o.edge) return;
+    const side = 0.016 / (2 * wide * 0.15),
+      foot = 0.018 / drop,
+      out = (p: V): V => [p[0], 0, p[2] - axis[2]];
+    for (const [q, x] of [
+      [(u: number) => u * side, 0.01],
+      [(u: number) => 1 - side + u * side, 0.11],
+    ] as const)
+      bound.panel(3, 36, [x + (mid ? 0.2 : 0), 0.01, 0.08, 0.9], (u, v) => P(q(u), v, -0.002), false, null, out);
+    bound.panel(64, 2, [0.41, mid ? 0.01 : 0.11, 0.58, 0.08], (u, v) => P(u, 1 - foot + v * foot, -0.0025), false, null, out);
   };
   piece(Math.PI, o.back.wide ?? 2.1, 1.02, o.back.drop, 13, [0.01, 0.01, 0.62, 0.58], [0.01, 0.61, 0.62, 0.38]);
   if (o.front) piece(o.front.turn ?? 0, o.front.wide ?? 0.42, 1.15, o.front.drop, 5, [0.65, 0.01, 0.34, 0.58], [0.65, 0.61, 0.34, 0.38]);
   wear(ctx, "garment.collar.tails", s, on, o.color);
+  if (o.edge) wear(ctx, "garment.plate.binding", bound, on, o.edge);
 }
 /** A staff in the right fist, its head a ball in a cage of four ribs. It is laid across the palm of the hand at rest; the clips
  * stand it upright (retarget.py). */
@@ -651,11 +679,15 @@ export function staff(ctx: any, o: any) {
     ],
     [0.01, 0.23, 0.3, 0.2],
   );
-  const ball = 12;
-  turned(
-    Array.from({ length: ball + 1 }, (_, i) => {
-      const q = (i / ball - 0.5) * Math.PI;
-      return [mid + 0.046 * Math.sin(q), Math.max(0.0004, 0.046 * Math.cos(q))] as [number, number];
+  // the ball is of the same metal unless it has a colour of its own
+  const ball = o.ball ? new Sheet() : metal;
+  ball.lathe(
+    f,
+    14,
+    Array.from({ length: 13 }, (_, i): [number, number, number] => {
+      const q = (i / 12 - 0.5) * Math.PI,
+        r = Math.max(0.0004, 0.046 * Math.cos(q));
+      return [mid + 0.046 * Math.sin(q), r, r];
     }),
     [0.33, 0.01, 0.34, 0.42],
   );
@@ -696,6 +728,7 @@ export function staff(ctx: any, o: any) {
   for (const [name, s, color] of [
     ["garment.strap.staff", wood, o.color],
     ["garment.plate.orb", metal, o.metal ?? "#8a909c"],
+    ...(o.ball ? [["garment.strap.ball", ball, o.ball] as const] : []),
   ] as const) {
     s.rigid = Array.from({ length: s.p.length / 3 }, () => "hand_r");
     wear(ctx, name, s, [skinOf(ctx)], color);
