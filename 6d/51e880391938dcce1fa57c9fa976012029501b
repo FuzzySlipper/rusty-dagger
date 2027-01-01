@@ -1,0 +1,13 @@
+scripts/route.py main: FAILED (product): scripts/verify.sh failed
+rusty-dagger verify at 6d51e880391938dcce1fa57c9fa976012029501b FAILED in 36.9 min
+verify on den-k8, 36.9 min, FAIL: /home/agent/dev/rusty-dagger/local/build/route/main-6d51e8803919-20270101T030002/verify.log
+    lane: run 8ced67173169d8abff8e458591cc8952 of verify on den-k8 at 6d51e880391938dcce1fa57c9fa976012029501b (0 s)
+    lane: tooling took 13 s, peak memory 44 MiB
+    skipped authoring/tools/paper-doll tests: local/art/reference/items is absent; run `dotnet run --project src/Daggerfall.Source.Tool -- export-items`
+    Passed!  - Failed:     0, Passed:    13, Skipped:     0, Total:    13, Duration: 486 ms - WorldRpg.Architecture.Tests.dll (net10.0)
+    skipped suite tests/Daggerfall.Import.Tests: nothing it runs changed since its last green run on this machine (stamp 243ec1e087fa); --import runs it
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.StrikeEnchantmentSessionTests.Timed_leech_uses_strict_day_week_thresholds_suppresses_synthetic_time_and_rebinds_age_after_save(parameter: 1, interval: 1440) [2 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.StrikeEnchantmentSessionTests.Timed_leech_uses_strict_day_week_thresholds_suppresses_synthetic_time_and_rebinds_age_after_save(parameter: 2, interval: 10080) [2 s]
+    Failed!  - Failed:     2, Passed:  5427, Skipped:     8, Total:  5437, Duration: 33 m 41 s - WorldRpg.Rulesets.Daggerfall.Tests.dll (net10.0)
+    lane: verify took 2138 s, peak memory 12859 MiB
+    lane: verify failed (exit 1)
