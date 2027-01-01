@@ -11,8 +11,8 @@ namespace WorldRpg.Rulesets.Daggerfall;
 
 /// <summary>
 /// Draws enemies, people and monsters, as their shipped skinned-splat characters (<see cref="DaggerfallSplatEnemies"/>) in place of
-/// classic directional sprites, supporting live variant switching (<c>gaussians</c>, <c>core</c>, <c>cards</c>,
-/// <c>cards-core</c>, <c>hybrid</c>: the splats over a skinned base mesh), classic sprite fallback (<c>enemies.splat off</c>),
+/// classic directional sprites, supporting live variant switching (<c>gaussians</c>, <c>core</c>,
+/// <c>hybrid</c>: the splats over a skinned base mesh), classic sprite fallback (<c>enemies.splat off</c>),
 /// and developer clip inspection. They draw their hybrid bodies where they have one while the tuning's
 /// <c>splatPeople.hybrid</c> says so, and their gaussians otherwise or where that body will not open, in the tuning's look for each. Each drawn one is hit
 /// by the boxes on its joints where its skeleton was drawn (<see cref="Posed"/>), stood where <paramref name="standing"/> says its actor stands now; a sprite keeps its actor's box. With
@@ -41,7 +41,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
     : IEnemySplatCrowd, IPosedActorBodies, IDisposable, IDeveloperEnemySplatCommands
 {
     private static readonly Transform Unplaced = new(Vector3.Zero, Quaternion.Identity, Vector3.One);
-    private static readonly string[] Variants = ["gaussians", "core", "cards", "cards-core", Hybrid];
+    private static readonly string[] Variants = ["gaussians", "core", Hybrid];
     private const string Hybrid = "hybrid";
 
     private readonly Dictionary<(string Id, string Variant), (RenderResource Body, SplatSkirtRig? Skirt, Dictionary<string, string> Clips, SplatHitBox[]? HitBody,
@@ -498,6 +498,8 @@ internal sealed class DaggerfallEnemySplatSwitch(
                 : enemy.Palette.ToArray())
             : ReadOnlyMemory<Color>.Empty;
         objects.Engine.SetSplatAppearance(style.Request(appearance, tintVec, palette));
+        if (enemy.PaintSlot is { } slot && tintVec != Vector3.One)
+            objects.Engine.UpdateAnimatedMeshMaterialFactors(new(appearance, new[] { MeshMaterialFactors.Tint(slot, new(tintVec.X, tintVec.Y, tintVec.Z, 1F)) }));
     }
 
     /// <summary>The clip pack <paramref name="clipFile"/> names, opened once and shared by every body that plays it.</summary>

@@ -66,6 +66,9 @@ class MeshFinals(unittest.TestCase):
         np.testing.assert_array_equal(parts['index'], accessor(primitive['indices']).ravel())
         np.testing.assert_array_equal(np.eye(4), accessor(gltf['skins'][0]['inverseBindMatrices']).reshape(4, 4))
 
+    def test_a_mesh_bodys_paint_slot_is_its_own_primitives_place_among_the_materials_drawn(self):
+        self.assertEqual(1, finals.paint_slot({'meshes': [{'primitives': [{'material': 3}, {'material': 1}, {}]}]}))
+
 
 class Strikes(unittest.TestCase):
     def clip(self, folder, way):

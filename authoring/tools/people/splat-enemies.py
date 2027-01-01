@@ -4,7 +4,7 @@
 Takes characters from ready.json (local/art/generated/people/dagger-characters: 09-game approved by Patch) and writes, for each,
 
   content/worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/ID.glb     its gaussians body (ready.json engine_glb)
-  media/splat-enemies/ID.core.glb, ID-cards.glb, ID-cards.core.glb                   its other bodies, where the final has them
+  media/splat-enemies/ID.core.glb                                                    its opaque core alone, where the final has it
 
 and its entry in payload.json's artReplacements.splatEnemies.characters, under the People or Creatures record its pipeline
 serves (authoring/cms/links.json: the look content names, npc-017 for pipeline 017): name, role, the classic mobiles it draws for, its
@@ -267,10 +267,10 @@ def main():
         if not own_rig and (missing := sorted(set(people.skin_joints(source)) - set(extra))):
             raise SystemExit(f'{cid} has joints the clip packs do not name, so the Engine would not bind them: {", ".join(missing)}')
         bodies = {}
-        for variant, suffix in (('gaussians', '.glb'), ('core', '.core.glb'), ('cards', '-cards.glb'), ('cards-core', '-cards.core.glb')):
+        for variant, suffix in (('gaussians', '.glb'), ('core', '.core.glb')):
             found = source.with_name(f'{pipeline}{suffix}')
             if not found.exists():
-                (MEDIA / f'{cid}{suffix}').unlink(missing_ok=True)   # a body its final no longer has (a refit without cards)
+                (MEDIA / f'{cid}{suffix}').unlink(missing_ok=True)   # a body its final no longer has (a refit without a core)
                 continue
             target = MEDIA / f'{cid}{suffix}'
             shutil.copyfile(found, target)

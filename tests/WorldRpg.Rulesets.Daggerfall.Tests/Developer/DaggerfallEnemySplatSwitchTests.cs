@@ -12,8 +12,8 @@ using Xunit;
 namespace WorldRpg.Rulesets.Daggerfall.Tests;
 
 /// <summary>
-/// <see cref="DaggerfallEnemySplatSwitch"/> built without the session: shipped human enemy splats, all four geometry
-/// variants (<c>gaussians</c>, <c>core</c>, <c>cards</c>, <c>cards-core</c>), combat clip playback, livery tinting,
+/// <see cref="DaggerfallEnemySplatSwitch"/> built without the session: shipped human enemy splats, the geometry
+/// variants (<c>gaussians</c>, <c>core</c>, <c>hybrid</c>), combat clip playback, livery tinting,
 /// and classic sprite fallback.
 /// </summary>
 public sealed class DaggerfallEnemySplatSwitchTests
@@ -44,24 +44,24 @@ public sealed class DaggerfallEnemySplatSwitchTests
             Assert.True(enemies.Characters.ContainsKey(female), $"Mobile {mobileId} Female -> {female}");
         }
 
-        // Every one on the shared clips carries the bodies the game draws (the hybrid: its splats over a skinned base mesh;
-        // gaussians and core, the variants a developer compares it with) and the core combat clip fits. The billboard cards are
-        // a comparison variant a refit need not rebuild (npc-467, 2026-12-02). A finished one (#12345) has its hybrid alone and
-        // fights in clips made on its own skeleton, each strike marked where it lands.
-        string[] requiredVariants = ["gaussians", "core", "hybrid"];
+        // The classes' fifteen are finished meshes (#12345, #13403): the hybrid body alone, its paint's slot stated for a livery to
+        // tint, and clips made on its own skeleton to fight in, each strike marked where it lands. The other two carry the shared
+        // combat clips' fits and the bodies the game draws (the hybrid: its splats over a skinned base mesh; gaussians and core,
+        // the variants a developer compares it with).
         string[] requiredClips = ["combat-idle", "mage-idle", "run", "attack-sword", "attack-sword-2", "attack-melee", "attack-melee-2", "attack-cast", "attack-bow", "hurt", "death"];
         string[] ownClips = ["idle", "combat-idle", "run", "attack-sword", "attack-sword-2", "attack-cast", "attack-bow", "hurt", "death"];
         foreach ((string id, DaggerfallSplatEnemy enemy) in humans)
         {
-            if (enemy.Clips is { } made)
+            if (id is "npc-075" or "npc-503")
             {
-                Assert.True(enemy.Bodies.ContainsKey("hybrid"), $"{id} missing its hybrid");
-                Assert.All(ownClips, clip => Assert.True(made.ContainsKey(clip), $"{id} missing its own {clip}"));
-                Assert.All(["attack-sword", "attack-sword-2"], clip => Assert.True(enemy.Strikes!.ContainsKey(clip), $"{id}'s {clip} is unmarked"));
+                Assert.All(["gaussians", "core", "hybrid"], variant => Assert.True(enemy.Bodies.ContainsKey(variant), $"{id} missing variant {variant}"));
+                Assert.All(requiredClips, clip => Assert.True(enemy.Fits.ContainsKey(clip), $"{id} missing fit for {clip}"));
                 continue;
             }
-            Assert.All(requiredVariants, variant => Assert.True(enemy.Bodies.ContainsKey(variant), $"{id} missing variant {variant}"));
-            Assert.All(requiredClips, clip => Assert.True(enemy.Fits.ContainsKey(clip), $"{id} missing fit for {clip}"));
+            Assert.True(enemy.PaintedMesh, $"{id} has more than its hybrid body");
+            Assert.True(enemy.PaintSlot is not null, $"{id} states no paint slot");
+            Assert.All(ownClips, clip => Assert.True(enemy.Clips!.ContainsKey(clip), $"{id} missing its own {clip}"));
+            Assert.All(["attack-sword", "attack-sword-2"], clip => Assert.True(enemy.Strikes!.ContainsKey(clip), $"{id}'s {clip} is unmarked"));
         }
 
         // A creature (creature-NNN) is the classic monster of mobile NNN, of either gender, the domestic animals apart. A humanoid
@@ -514,12 +514,12 @@ public sealed class DaggerfallEnemySplatSwitchTests
         animation.Clips = Clips(enemies);
         using DaggerfallEnemySplatSwitch sw = Switch(enemies, animation);
 
-        // The city guard (mobile 146, npc-399) draws his hybrid body by default, in the tuning's hybrid look: on a 2 px grid,
+        // The giant (mobile 16) draws his hybrid body by default, in the tuning's hybrid look: on a 2 px grid,
         // keeping 0.05 of his paint in the dark, casting as its base mesh, his splats drawing over it by the surface and close
         // bias, their material read, light wrapped.
-        Appearance? hybrid = sw.Show(200, 10, 146, "Male", null, Doing(ActorActivityKind.Idle, 0), false, null, null)?.Appearance;
+        Appearance? hybrid = sw.Show(200, 10, 16, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null)?.Appearance;
         Assert.NotNull(hybrid);
-        Assert.Equal([enemies.Characters["npc-399"].Bodies["hybrid"].Path], animation.OpenedPaths);
+        Assert.Equal([enemies.Characters["creature-016"].Bodies["hybrid"].Path], animation.OpenedPaths);
         SplatAppearanceRequest look = animation.Splats[^1];
         Assert.Equal((2U, .05F, SplatShadowCaster.None, .03F, .08F, true, .6F),
             (look.PixelGrid, look.LightFloor, look.ShadowCaster, look.SurfaceBias, look.CloseBias, look.Material, look.DiffuseWrap));
@@ -528,9 +528,9 @@ public sealed class DaggerfallEnemySplatSwitchTests
 
         // His gaussians draw in the plain look.
         Assert.True(sw.EnemiesSplatVariant("gaussians").Succeeded);
-        Appearance? gaussians = sw.Show(200, 10, 146, "Male", null, Doing(ActorActivityKind.Idle, 0), false, null, null)?.Appearance;
+        Appearance? gaussians = sw.Show(200, 10, 16, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null)?.Appearance;
         Assert.NotSame(hybrid, gaussians);
-        Assert.Equal(enemies.Characters["npc-399"].Bodies["gaussians"].Path, animation.OpenedPaths[^1]);
+        Assert.Equal(enemies.Characters["creature-016"].Bodies["gaussians"].Path, animation.OpenedPaths[^1]);
         look = animation.Splats[^1];
         Assert.Equal((3U, .05F, SplatShadowCaster.Ellipsoids, 0F, false, .6F),
             (look.PixelGrid, look.LightFloor, look.ShadowCaster, look.SurfaceBias, look.Material, look.DiffuseWrap));
@@ -538,12 +538,12 @@ public sealed class DaggerfallEnemySplatSwitchTests
         sw.Settle();
         Assert.Equal(1, animation.ReleasedAppearances);
 
-        // Switching to cards-core opens the cards-core GLB and disposes the superseded gaussians appearance after Settle.
-        Assert.True(sw.EnemiesSplatVariant("cards-core").Succeeded);
-        Appearance? cardsCore = sw.Show(200, 10, 146, "Male", null, Doing(ActorActivityKind.Idle, 0), false, null, null)?.Appearance;
-        Assert.NotNull(cardsCore);
-        Assert.NotSame(gaussians, cardsCore);
-        Assert.Equal(enemies.Characters["npc-399"].Bodies["cards-core"].Path, animation.OpenedPaths[^1]);
+        // Switching to core opens the core GLB and disposes of the superseded gaussians appearance after Settle.
+        Assert.True(sw.EnemiesSplatVariant("core").Succeeded);
+        Appearance? core = sw.Show(200, 10, 16, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null)?.Appearance;
+        Assert.NotNull(core);
+        Assert.NotSame(gaussians, core);
+        Assert.Equal(enemies.Characters["creature-016"].Bodies["core"].Path, animation.OpenedPaths[^1]);
         sw.Publishing();
         sw.Settle();
         Assert.Equal(2, animation.ReleasedAppearances);
@@ -553,7 +553,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
 
         // enemies.splat off drops back to classic sprites (null) and releases the active instance (2 total including ReplaceInstance) & appearance.
         Assert.True(sw.EnemiesSplat("off").Succeeded);
-        Assert.Null(sw.Show(200, 10, 146, "Male", null, Doing(ActorActivityKind.Idle, 0), false, null, null));
+        Assert.Null(sw.Show(200, 10, 16, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
         sw.Publishing();
         Assert.Equal(3, animation.ReleasedInstances);
         sw.Settle();
@@ -608,15 +608,15 @@ public sealed class DaggerfallEnemySplatSwitchTests
         using DaggerfallEnemySplatSwitch sw = Switch(enemies, animation);
         Assert.True(sw.EnemiesSplatVariant("gaussians").Succeeded);
         Appearance? rat = sw.Show(300, 30, 0, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null)?.Appearance;
-        Assert.NotNull(sw.Show(301, 31, 146, "Male", null, Doing(ActorActivityKind.Idle, 0), false, null, null));
+        Assert.NotNull(sw.Show(301, 31, 16, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
         sw.Publishing();
         sw.Settle();
 
-        // Back on hybrid, the guard's gaussians go once a snapshot drew his hybrid body; the rat, with no hybrid body,
+        // Back on hybrid, the giant's gaussians go once a snapshot drew his hybrid body; the rat, with no hybrid body,
         // still draws its gaussians, so they stay open.
         Assert.True(sw.EnemiesSplatVariant("hybrid").Succeeded);
         Assert.Same(rat, sw.Show(300, 30, 0, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null)?.Appearance);
-        Assert.NotNull(sw.Show(301, 31, 146, "Male", null, Doing(ActorActivityKind.Idle, 0), false, null, null));
+        Assert.NotNull(sw.Show(301, 31, 16, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null));
         sw.Publishing();
         sw.Settle();
         Assert.Equal(1, animation.ReleasedAppearances);
@@ -790,6 +790,10 @@ public sealed class DaggerfallEnemySplatSwitchTests
         Assert.Single(animation.OpenedPaths); // Same body GLB shared across liveries.
         Assert.Equal(new Vector3(blue.R, blue.G, blue.B), animation.Splats[0].Multiplier);
         Assert.Equal(new Vector3(red.R, red.G, red.B), animation.Splats[1].Multiplier);
+        // He is a mesh, whose paint the splat look doesn't reach: each livery tints its slot on its own appearance.
+        uint paint = enemies.Characters["npc-399"].PaintSlot!.Value;
+        Assert.Equal([blueGuard, redGuard], animation.FactorUpdates.Select(update => update.Appearance));
+        Assert.Equal([MeshMaterialFactors.Tint(paint, blue), MeshMaterialFactors.Tint(paint, red)], animation.FactorUpdates.Select(update => Assert.Single(update.Factors.ToArray())));
 
         // enemies.splat-shadow core, enemies.splat-look and enemies.splat-fade update active appearances.
         Assert.True(sw.EnemiesSplatShadow("core").Succeeded);

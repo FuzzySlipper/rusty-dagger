@@ -143,12 +143,13 @@ internal sealed record DaggerfallSplatPeople(IReadOnlyDictionary<string, Daggerf
 /// fills what they leave open and casts the shadow, the boxes on its joints it is hit by where it is drawn, either
 /// body, or null to be hit as its actor's box, and its colour variants, which its walkers wear by their seed beside it.
 /// One on a skeleton of its own brings its clips (<paramref name="Clips"/>: its <c>walk</c> and <c>idle</c>, made on its joints
-/// and played unfitted, its fits stating only the speed its walk travels), and may have its hybrid body alone.
+/// and played unfitted, its fits stating only the speed its walk travels), and may have its hybrid body alone. One that is a
+/// mesh without splats states the material slot its paint is in (<paramref name="PaintSlot"/>), which a livery tints.
 /// </summary>
 internal sealed record DaggerfallSplatPerson(string Name, int? Archive, DaggerfallArtFile? Body, IReadOnlyDictionary<string, DaggerfallSplatClipFit> Fits,
     IReadOnlyList<Color> Palette, SplatSkirt? Skirt = null, SplatEyes? Eyes = null, DaggerfallArtFile? Hybrid = null,
     IReadOnlyList<DaggerfallSplatHitBox>? HitBody = null, IReadOnlyList<DaggerfallSplatVariant>? Variants = null,
-    IReadOnlyDictionary<string, DaggerfallArtFile>? Clips = null)
+    IReadOnlyDictionary<string, DaggerfallArtFile>? Clips = null, uint? PaintSlot = null)
 {
     /// <summary>Whether its hybrid body is its only one: finished as cards over a mesh that carries the paint itself.</summary>
     internal bool PaintedMesh => Body is null && Hybrid is not null;
@@ -208,7 +209,7 @@ internal sealed record DaggerfallSplatHitBox(string Joint, Vector3 Centre, Quate
 }
 
 /// <summary>
-/// One shipped splat enemy character with its optional geometry variants (gaussians, core, cards, cards-core, hybrid) and
+/// One shipped splat enemy character with its optional geometry variants (gaussians, core, hybrid) and
 /// either the shared combat clips fitted to its Mixamo bones (<paramref name="Fits"/>) or, for a creature on its own rig,
 /// its own clip packs by the name the crowd plays (<paramref name="Clips"/>), which are made on its joints and play unfitted
 /// (a fit then states only the speed a move travels);
@@ -222,14 +223,15 @@ internal sealed record DaggerfallSplatHitBox(string Joint, Vector3 Centre, Quate
 /// or walk does (<paramref name="Move"/>): King Lysandus's spectre hovers and drifts (#11505). A fitted one that strikes in
 /// blows other than its role's names the two it takes turns with (<paramref name="Blows"/>, #12934). A revealing one
 /// states what the game's modesty setting covers (<paramref name="Modesty"/>, as asset-pipeline marked it in its GLB's
-/// asset.extras.modesty), or none.
+/// asset.extras.modesty), or none. One that is a mesh without splats states the material slot its paint is in
+/// (<paramref name="PaintSlot"/>), which a livery tints.
 /// </summary>
 internal sealed record DaggerfallSplatEnemy(string Name, string Role, IReadOnlyList<DaggerfallSplatEnemyBinding> Bindings,
     IReadOnlyDictionary<string, DaggerfallArtFile> Bodies, IReadOnlyDictionary<string, DaggerfallSplatClipFit> Fits,
     IReadOnlyList<Color> Palette, SplatSkirt? Skirt = null, IReadOnlyDictionary<string, DaggerfallArtFile>? Clips = null, float Scale = 1F,
     IReadOnlyList<(int Archive, int Record)>? Scenery = null, IReadOnlyList<DaggerfallSplatHitBox>? HitBody = null, string? HeldArm = null,
     IReadOnlyDictionary<string, DaggerfallStrikeMarks>? Strikes = null, string? Rest = null, SplatModesty? Modesty = null, string? Move = null,
-    IReadOnlyList<string>? Blows = null)
+    IReadOnlyList<string>? Blows = null, uint? PaintSlot = null)
 {
     /// <summary>Whether it has a clip named <paramref name="clip"/> to play.</summary>
     internal bool Plays(string clip) => Clips?.ContainsKey(clip) ?? Fits.ContainsKey(clip);
@@ -1128,6 +1130,9 @@ internal sealed class DaggerfallArtReplacements
             static Vector3 Point(JsonElement point) => new(point[0].GetSingle(), point[1].GetSingle(), point[2].GetSingle());
         }
 
+        // The material slot a mesh body's paint is in, or null for a body of splats.
+        static uint? PaintSlot(JsonElement character) => character.TryGetProperty("paintSlot", out JsonElement slot) ? slot.GetUInt32() : null;
+
         DaggerfallSplatPeople SplatPeople(JsonElement splats)
         {
             Dictionary<string, DaggerfallArtFile> clips = splats.GetProperty("clips").EnumerateObject()
@@ -1157,7 +1162,7 @@ internal sealed class DaggerfallArtReplacements
                             throw new InvalidOperationException($"Content pack '{packId}' gives splat person {who} {(variantHybrid is null ? "no" : "a")} hybrid body, where {character.Name} has {(hybridBody is null ? "none" : "one")}.");
                         return new DaggerfallSplatVariant(name, File(variant.GetProperty("body"), $"Splat person {who}'s body"), variantHybrid, Palette(who, variant));
                     })] : null,
-                    OwnClips($"splat person {character.Name}", character.Value));
+                    OwnClips($"splat person {character.Name}", character.Value), PaintSlot(character.Value));
                 if (person.Variants?.GroupBy(variant => variant.Name).FirstOrDefault(named => named.Count() > 1) is { } twice)
                     throw new InvalidOperationException($"Content pack '{packId}' gives splat person {character.Name} two variants named {twice.Key}.");
                 if (person.Clips is { } own && !(own.ContainsKey("walk") && own.ContainsKey("idle")))
@@ -1291,7 +1296,7 @@ internal sealed class DaggerfallArtReplacements
                     own is null ? null : Strikes($"splat enemy {character.Name}'s", character.Value.GetProperty("clips")),
                     Stated("rest", character.Name, character.Value, own, fits), Modesty(character.Name, character.Value),
                     own is null ? Stated("move", character.Name, character.Value, own, fits) : null,
-                    own is null ? Blows(character.Name, character.Value, fits) : null);
+                    own is null ? Blows(character.Name, character.Value, fits) : null, PaintSlot(character.Value));
             }, StringComparer.Ordinal);
             return new(clips, splats.GetProperty("joint").GetString()!, splats.GetProperty("producer").GetString()!,
                 splats.GetProperty("license").GetString()!, characters, strikes);

@@ -599,6 +599,8 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallPeopleRig? rig, Daggerfal
                 : own.ToArray())
             : ReadOnlyMemory<Color>.Empty;
         objects.Engine.SetSplatAppearance(style.Request(appearance, tintVec, palette));
+        if (person.PaintSlot is { } slot && tintVec != Vector3.One)
+            objects.Engine.UpdateAnimatedMeshMaterialFactors(new(appearance, new[] { MeshMaterialFactors.Tint(slot, new(tintVec.X, tintVec.Y, tintVec.Z, 1F)) }));
     }
 
     private ContentReference Reference(DaggerfallArtFile file) => content().ResolveReference(new ContentResolveRequest(file.Path, file.Sha256));

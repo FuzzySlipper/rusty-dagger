@@ -225,6 +225,12 @@ def clip_entry(name, pack):
     return people.entry(pack, people.ANIMATIONS) | marks
 
 
+def paint_slot(gltf):
+    """The Engine's slot for the paint of a mesh body, whose own primitive is its first: the material's place among those drawn."""
+    drawn = {primitive['material'] for mesh in gltf['meshes'] for primitive in mesh['primitives'] if 'material' in primitive}
+    return sorted(drawn).index(gltf['meshes'][0]['primitives'][0]['material'])
+
+
 def publish(folder, art, references_, rusty, scratch):
     """Writes one final's body and clips, and its character into the payload's art; returns what it did, or raises LeftOut."""
     cid = folder.name
@@ -298,6 +304,8 @@ def publish(folder, art, references_, rusty, scratch):
     character |= {'clips': packs, 'fits': fits, 'palette': palette(*people.read_glb(body)), 'hitBody': hit_body.fit(body)}
     if worn := skirt(gltf):
         character['skirt'] = worn
+    if not manifest:
+        character['paintSlot'] = paint_slot(gltf)
     (walkers if walker else fighters)[walker or cid] = character
     return (f'{"townsperson " + walker if walker else character["role"]}; {", ".join(f"{name} ({clip})" for name, clip in plays.items())}'
             + (f'; billboards {", ".join(f"{a}-{r}" for a, r in flats[cid])}' if 'scenery' in character else ''))
