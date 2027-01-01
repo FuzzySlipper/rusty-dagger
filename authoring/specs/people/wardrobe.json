@@ -4412,7 +4412,7 @@
       "look": {
         "scowl": 0.9
       },
-      "skin": "#668433",
+      "skin": "#5a752b",
       "iris": "#8a5a1c",
       "dials": {
         "age": 0.55,
@@ -4474,11 +4474,11 @@
           "half": 0.027
         },
         "cuirass": {
-          "color": "#5d5e62",
+          "color": "#3d3f45",
           "short": 0.13
         },
         "pauldrons": {
-          "color": "#68696d",
+          "color": "#484a51",
           "size": 1.02,
           "only": "right"
         },
@@ -4487,7 +4487,7 @@
           "from": 0.3,
           "to": 0.92,
           "wound": true,
-          "steel": "#68696d",
+          "steel": "#484a51",
           "fur": {
             "color": "#c9a878",
             "dark": "#54371f"
@@ -4718,11 +4718,11 @@
           "half": 0.025
         },
         "cuirass": {
-          "color": "#5d5e62",
+          "color": "#3d3f45",
           "short": 0.13
         },
         "pauldrons": {
-          "color": "#68696d",
+          "color": "#484a51",
           "size": 1.04,
           "only": "right",
           "lames": 1
@@ -4732,7 +4732,7 @@
           "from": 0.3,
           "to": 0.92,
           "wound": true,
-          "steel": "#68696d",
+          "steel": "#484a51",
           "fur": {
             "color": "#b59a80",
             "dark": "#4a3628"
