@@ -901,7 +901,7 @@ internal sealed partial class DaggerfallSession : IAutosavingGameSession, IModeA
     bool IDaggerfallRestSurroundings.QuestPromptPending => State.Quests.Messages.Pending is not null;
     bool IDaggerfallRestSurroundings.PlayerDefeated => State.Actors.Player.IsDefeated;
     bool IDaggerfallRestSurroundings.HasPosition => State.PlayerControl.Position is not null;
-    bool IDaggerfallRestSurroundings.IsUnderWater => State.Swimming.HeadSubmerged || State.Swimming.IsSwimming;
+    bool IDaggerfallRestSurroundings.IsUnderWater => State.Swimming.RefusesUnseen() is not null;
     DaggerfallWorldProfileKey IDaggerfallRestSurroundings.Profile => _activeProfileKey;
     DaggerfallSiteRecord? IDaggerfallRestSurroundings.Site =>
         _site.TryFind(_activeProfileKey.Site, out DaggerfallSiteRecord site) ? site : null;

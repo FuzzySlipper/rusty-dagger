@@ -1,6 +1,14 @@
 using System.Numerics;
 using System.Text.Json;
 using Rusty.Engine;
+using Rusty.Engine.Entities;
+using Rusty.Engine.Mechanics;
+using RustyWorlds.Actors;
+using RustyWorlds.Living;
+using RustyWorlds.Moving;
+using RustyWorlds.Places;
+using RustyWorlds.Walking;
+using WorldsActorOrigin = RustyWorlds.Actors.ActorOrigin;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Rulesets.Daggerfall.Policies;
 
@@ -69,28 +77,106 @@ internal readonly record struct DaggerfallSwimmingStep(
 }
 
 /// <summary>
-/// Daggerfall swimming policy over the Engine's movement facts and trigger admission. The policy
-/// retains only continuation values that the ruleset owns; water geometry and overlap remain Engine
-/// and world projection responsibilities.
+/// Daggerfall swimming policy over the Engine's movement facts, trigger admission, and Rusty Worlds'
+/// <see cref="Airway"/> and <see cref="Bodies"/> breath gauge. Water geometry and overlap remain Engine and world
+/// projection responsibilities.
 /// </summary>
-internal sealed class DaggerfallSwimmingPolicy
+internal sealed class DaggerfallSwimmingPolicy : IActorMaker<ConditionState, string>, IRosterRules, IHarmRules, IBodyRules
 {
+    private const string Place = "daggerfall-airway";
+    private static readonly StatId HealthMaxStat = StatId.Parse("health-max");
+    private static readonly TrackId HealthTrack = TrackId.Parse("health");
+    private static readonly StatId BreathMaxStat = StatId.Parse("breath-max");
+    private static readonly TrackId BreathTrack = TrackId.Parse("breath");
+    private static readonly GaugeMark BreathDepleted = new("depleted", 0d, 1e-6d);
+    private static readonly GaugeKind BreathGauge = new("breath", BreathTrack) { Marks = [BreathDepleted] };
+
     private readonly DaggerfallSwimmingTuning _tuning;
     private readonly List<ulong> _overlapping = [];
+    private readonly EntityStore _store = new();
+    private readonly Ledger<ConditionState, string> _ledger;
+    private readonly Roster _roster;
+    private readonly Harm _harm;
+    private readonly Bodies _bodies;
+    private readonly Airway _airway;
+    private readonly ActorId _playerId;
+    private readonly Actor _playerActor;
+    private readonly Stat _breathMax;
+    private readonly Track _breathTrack;
+
     private ulong? _activeWaterTrigger;
     private bool _swimming;
     private bool _headSubmerged;
-    private int _currentBreath;
-    private double _breathSeconds;
+    private bool _waterBreathing;
+    private bool _drownedThisStep;
+    private double _now;
 
-    internal DaggerfallSwimmingPolicy(DaggerfallSwimmingTuning tuning) => _tuning = (tuning ?? throw new ArgumentNullException(nameof(tuning))).Validate();
+    internal DaggerfallSwimmingPolicy(DaggerfallSwimmingTuning tuning)
+    {
+        _tuning = (tuning ?? throw new ArgumentNullException(nameof(tuning))).Validate();
+        _store.Register(EngineComponentTypes.Transform);
+        _breathMax = new Stat(1, 1, 10_000);
+        _breathTrack = new Track(_breathMax, 1d, 0d, TrackMaximumChangePolicy.PreserveCurrent);
+
+        _ledger = new Ledger<ConditionState, string>(this);
+        _roster = new Roster(_store, _ledger, this, 0d);
+        _harm = new Harm(_ledger, _roster, this);
+        _bodies = new Bodies(_ledger, _roster, _harm, this);
+        _airway = new Airway(new AirRules
+        {
+            Air = BreathGauge,
+            Depleted = BreathDepleted,
+            DrainRate = 1d / _tuning.BreathSecondsPerPoint,
+            InstantRefill = true,
+            NeedsAir = (_, _) => !_waterBreathing,
+            Consequence = AirConsequence.Immediate("drowning"),
+            MayAdvanceUnseen = (_, under) => under || _swimming ? "You cannot rest under water." : null,
+        });
+
+        WorldsActorOrigin origin = WorldsActorOrigin.Seeded(Place, "player");
+        _playerId = _ledger.Know(origin);
+        _roster.Belong(Place, [new Placing(origin, new Spot(Place, Vector3.Zero))]);
+        _roster.Step(0d);
+        if (!_roster.TryGet(_playerId, out Actor? actor))
+            throw new InvalidOperationException("Failed to admit swimming airway body.");
+        _playerActor = actor;
+        _bodies.Live(_playerId, _playerActor, _now);
+    }
 
     internal bool IsSwimming => _swimming;
     internal bool HeadSubmerged => _headSubmerged;
-    internal int CurrentBreath => _currentBreath;
-    internal DaggerfallBreathRead? ReadBreath(int endurance, bool waterBreathing) =>
-        !_headSubmerged || waterBreathing ? null : new(_currentBreath,
-            Math.Max(1, DaggerfallFormulaPolicy.MaxBreath(endurance)), _currentBreath < (endurance >> 3) + 4);
+
+    internal int CurrentBreath
+    {
+        get
+        {
+            if (!_headSubmerged || _waterBreathing || !_airway.IsSubmerged(_playerId)) return 0;
+            double remaining = _breathTrack.Current;
+            return remaining <= 1e-9d ? 0 : (int)Math.Ceiling(remaining - 1e-9d);
+        }
+    }
+
+    private double BreathSeconds
+    {
+        get
+        {
+            int current = CurrentBreath;
+            if (current <= 0) return 0d;
+            double elapsed = (current - _breathTrack.Current) * _tuning.BreathSecondsPerPoint;
+            return elapsed > 1e-12d ? elapsed : 0d;
+        }
+    }
+
+    internal DaggerfallBreathRead? ReadBreath(int endurance, bool waterBreathing)
+    {
+        if (!_headSubmerged || waterBreathing) return null;
+        int current = CurrentBreath;
+        return new(current, Math.Max(1, DaggerfallFormulaPolicy.MaxBreath(endurance)), current < (endurance >> 3) + 4);
+    }
+
+    /// <summary>Whether resting/waiting/fast-forward is refused underwater, delegated to Worlds <see cref="Airway.RefusesUnseen"/>.</summary>
+    internal string? RefusesUnseen() => _airway.RefusesUnseen(_playerId, _playerActor);
+
     internal ulong? ActiveWaterTrigger => _activeWaterTrigger;
 
     /// <summary>Applies Engine enter/exit facts to the current water identity without retaining geometry.</summary>
@@ -144,9 +230,9 @@ internal sealed class DaggerfallSwimmingPolicy
     }
 
     /// <summary>
-    /// Settles the accepted Engine movement. Breath is initialized only when the head first needs air,
-    /// is advanced by elapsed admitted real seconds, and is reset when the head leaves the water. A
-    /// terminal consequence is requested once when the cadence reaches zero.
+    /// Settles the accepted Engine movement through Rusty Worlds <see cref="Airway"/> and <see cref="Bodies"/>.
+    /// Breath starts full when the head first needs air, drains at the classic cadence in admitted real seconds,
+    /// refills immediately upon surfacing or water breathing, and requests a terminal consequence once depleted.
     /// </summary>
     internal DaggerfallSwimmingStep Complete(CharacterStepReceipt? receipt, bool waterBreathing, int endurance,
         double realSeconds, double gameSeconds, long gameMinute, Action<DaggerfallSkillUse> recordSkillUse,
@@ -161,6 +247,7 @@ internal sealed class DaggerfallSwimmingPolicy
 
         _swimming = accepted.Movement.Mode == CharacterMovementMode.Swimming;
         _headSubmerged = _swimming && accepted.Movement.HeadSubmerged;
+        _waterBreathing = waterBreathing;
         if (_swimming)
         {
             // Every minute occupied by accepted swimming reaches the existing persisted cadence
@@ -173,37 +260,46 @@ internal sealed class DaggerfallSwimmingPolicy
             }
         }
 
-        if (!_headSubmerged || waterBreathing)
+        _drownedThisStep = false;
+        int maximumBreath = Math.Max(1, DaggerfallFormulaPolicy.MaxBreath(endurance));
+        bool needsBreath = _headSubmerged && !waterBreathing;
+
+        if (!needsBreath)
         {
-            // The donor keeps no stale breath pool after surfacing or while water breathing is active;
-            // removing the effect underwater therefore starts a fresh admitted deep breath.
-            _currentBreath = 0;
-            _breathSeconds = 0d;
+            ReviveAirwayBody();
+            _breathMax.BaseValue = maximumBreath;
+            _airway.SetSubmerged(_playerId, false, _bodies, _roster, _harm);
+            _breathTrack.SetCurrent(maximumBreath, clamp: true);
             return new DaggerfallSwimmingStep(_swimming, _headSubmerged, false, gameSeconds);
         }
 
-        int maximumBreath = Math.Max(1, DaggerfallFormulaPolicy.MaxBreath(endurance));
-        if (_currentBreath <= 0) _currentBreath = maximumBreath;
-        _breathSeconds = checked(_breathSeconds + realSeconds);
-        bool drowning = false;
-        while (_breathSeconds >= _tuning.BreathSecondsPerPoint && _currentBreath > 0)
+        bool wasSubmerged = _airway.IsSubmerged(_playerId);
+        if (!wasSubmerged || _breathTrack.Current <= 1e-9d)
         {
-            _breathSeconds -= _tuning.BreathSecondsPerPoint;
-            _currentBreath--;
+            ReviveAirwayBody();
+            _breathMax.BaseValue = maximumBreath;
+            _breathTrack.SetCurrent(maximumBreath, clamp: true);
+            if (!wasSubmerged) _airway.SetSubmerged(_playerId, true, _bodies, _roster, _harm);
         }
-        if (_currentBreath <= 0)
+        else
         {
-            _currentBreath = 0;
-            drowning = true;
+            _breathMax.BaseValue = maximumBreath;
         }
+
+        _bodies.Live(_playerId, _playerActor, _now);
+        _now += realSeconds;
+        _bodies.Happen(_now);
+        _bodies.Live(_playerId, _playerActor, _now);
+        _roster.Step(_now);
+        bool drowning = _drownedThisStep || _breathTrack.Current <= 1e-9d;
         return new DaggerfallSwimmingStep(_swimming, _headSubmerged, drowning, gameSeconds);
     }
 
     internal DaggerfallSwimmingSave Capture() => new DaggerfallSwimmingSave(
         _swimming,
         _headSubmerged,
-        _currentBreath,
-        _breathSeconds,
+        CurrentBreath,
+        BreathSeconds,
         _activeWaterTrigger).Validate();
 
     internal void Restore(DaggerfallSwimmingSave saved)
@@ -212,12 +308,66 @@ internal sealed class DaggerfallSwimmingPolicy
         saved.Validate();
         _swimming = saved.Swimming;
         _headSubmerged = saved.HeadSubmerged;
-        _currentBreath = saved.CurrentBreath;
-        _breathSeconds = saved.BreathSeconds;
+        _waterBreathing = false;
+        _drownedThisStep = false;
         _activeWaterTrigger = saved.ActiveWaterTrigger;
         _overlapping.Clear();
         if (saved.ActiveWaterTrigger is ulong active) _overlapping.Add(active);
+
+        ReviveAirwayBody();
+        if (saved.HeadSubmerged && saved.CurrentBreath > 0)
+        {
+            _breathMax.BaseValue = Math.Max(1, saved.CurrentBreath);
+            double remaining = Math.Max(0d, saved.CurrentBreath - saved.BreathSeconds / _tuning.BreathSecondsPerPoint);
+            _breathTrack.SetCurrent(remaining, clamp: true);
+            _airway.Restore(new AirwayState([_playerId]));
+        }
+        else
+        {
+            _airway.Restore(null);
+            _breathTrack.SetCurrent(_breathTrack.MaximumValue, clamp: true);
+        }
     }
+
+    private void ReviveAirwayBody()
+    {
+        if (_ledger.FateOf(_playerId) == Fate.Down) _harm.Heal(_playerId, 1d, "surfaced");
+    }
+
+    // --- RustyWorlds Living / Moving.Airway bridge ---
+
+    void IActorMaker<ConditionState, string>.Make(ActorId who, Actor actor, WorldsActorOrigin origin, ConditionState? kept, string? notes)
+    {
+        StatsComponent stats = new();
+        Stat healthMax = new(1, 1, 1);
+        stats.AddStat(HealthMaxStat, healthMax);
+        stats.AddTrack(HealthTrack, new Track(healthMax, 1d, 0d, TrackMaximumChangePolicy.PreserveCurrent));
+        stats.AddStat(BreathMaxStat, _breathMax);
+        stats.AddTrack(BreathTrack, _breathTrack);
+        actor.Add(stats);
+        Condition.Give(actor, kept, static name => throw new InvalidOperationException($"Unexpected effect kind '{name}'."), [BreathGauge]);
+    }
+
+    ConditionState? IActorMaker<ConditionState, string>.Read(ActorId who, Actor actor, WorldsActorOrigin origin) => Condition.Read(actor);
+
+    Ground IRosterRules.GroundAt(in Spot spot) => Ground.Ready;
+    Spot? IRosterRules.Room(ActorId who, in Spot near, BodySize body) => near;
+    void IRosterRules.CatchUp(ActorId who, Actor actor, in Lapse lapse) => _bodies.CatchUp(who, actor, lapse);
+
+    TrackId IHarmRules.Health => HealthTrack;
+    bool IHarmRules.Protects(ActorId who, WorldsActorOrigin origin) => true;
+    Fate IHarmRules.WithoutHealth(ActorId who, Actor actor, Fate was, in Blow blow) => Fate.Down;
+
+    void IHarmRules.FateChanged(in FateChange change, Actor actor)
+    {
+        _bodies.FateChanged(change, actor);
+        if (change.Is == Fate.Down && change.Cause == "drowning") _drownedThisStep = true;
+    }
+
+    double IBodyRules.Mends(ActorId who, Actor actor) => 0d;
+    double IBodyRules.Rate(ActorId who, Actor actor, GaugeKind gauge, double at) => _airway.Rate(who, actor, gauge);
+    void IBodyRules.Reached(ActorId who, Actor actor, GaugeKind gauge, GaugeMark mark) => _airway.Reached(who, actor, gauge, mark, _bodies, _harm);
+    void IBodyRules.Recovered(ActorId who, Actor actor, GaugeKind gauge, GaugeMark mark) => _airway.Recovered(who, actor, gauge, mark, _bodies);
 }
 
 internal sealed record DaggerfallBreathRead(int Current, int Maximum, bool Low);
