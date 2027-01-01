@@ -7,7 +7,7 @@ import { curls } from "./cut";
 import { bootTop, bracers, cuffs, fur, gloves, sleevelets, slouch, wraps } from "./limbs";
 import { cops, cuirass, cuisses, helm, pauldrons, shield, staff, tails } from "./armour";
 import { mane, tassets } from "./adorn";
-import { brooch, cloak, pendant, stays } from "./extras";
+import { brooch, cloak, fangs, pendant, stays } from "./extras";
 import {
   V,
   Sheet,
@@ -141,6 +141,23 @@ export function pouch(ctx: any, o: any) {
   );
   wear(ctx, "garment.strap.pouch", s, L.on, o.color);
   carried(ctx, "garment.strap.pouch", L.p(0.08));
+}
+/** A sheathed dagger thrust through the belt at `turn`, its foot swung `lean` to the side; `second` is its hilt's colour. */
+export function dagger(ctx: any, o: any) {
+  const sheath = new Sheet(),
+    hilt = new Sheet(),
+    L = slope(ctx, o.turn, 0.045, 0.16),
+    across = unit(cross(L.down, L.n)),
+    ax = frame(add(L.p(0.03), L.n, 0.012), unit(add(L.down, across, o.lean ?? 0.35)), L.n),
+    side = unit(cross(ax.a, ax.u));
+  // along it, half its width, half its depth
+  sheath.lathe(ax, 12, [[-0.02, 0.012, 0.006], [-0.018, 0.018, 0.0095], [-0.004, 0.018, 0.0095], [-0.002, 0.015, 0.007], [0.14, 0.012, 0.006], [0.143, 0.0145, 0.0085], [0.185, 0.008, 0.006], [0.2, 0.004, 0.004], [0.201, 0.0005, 0.0005]], [0.02, 0.02, 0.96, 0.96]);
+  hilt.lathe(ax, 12, [[-0.125, 0.0005, 0.0005], [-0.123, 0.01, 0.008], [-0.112, 0.013, 0.01], [-0.104, 0.007, 0.006], [-0.07, 0.0095, 0.0075], [-0.034, 0.0075, 0.006], [-0.02, 0.0075, 0.006]], [0.02, 0.02, 0.96, 0.6]);
+  hilt.tube([-1, -0.5, 0, 0.5, 1].map(k => add(add(ax.c, ax.a, -0.026 - 0.007 * k * k), side, 0.034 * k)), 0.0052, 8, [0.02, 0.66, 0.96, 0.3], null);
+  for (const [name, s, color] of [["garment.strap.sheath", sheath, o.color], ["garment.strap.hilt", hilt, o.second ?? "#8a4a20"]] as const) {
+    wear(ctx, name, s, L.on, color);
+    carried(ctx, name, L.p(0.08));
+  }
 }
 /** The part of a garment that belongs to the trunk, so a belt never catches on a sleeve. */
 export function trunk(ctx: any, m: any) {
@@ -539,7 +556,8 @@ function bury(ctx: any, m: any, names: string[], keep = 0.055) {
     }
   }
   const hit = (o: number[], d: number[], far: number) => {
-    for (let s = 0; s <= far; s += q * 0.4) {
+    // short steps: cloth lies a few millimetres off the skin, and a long one goes past the corner of its cell
+    for (let s = 0; s <= far; s += q * 0.05) {
       const l = cells.get(o.map((v, i) => Math.floor((v + d[i] * s) / q)).join(","));
       if (l)
         for (const t of l) {
@@ -881,9 +899,11 @@ export const PIECES: any = {
   mane,
   brooch,
   pendant,
+  fangs,
   staff,
   shield,
   pouch,
+  dagger,
   satchel,
   plainShoes,
   laces,

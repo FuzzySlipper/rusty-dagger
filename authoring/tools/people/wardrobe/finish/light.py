@@ -586,7 +586,10 @@ def sleeve_creases(L, rng, out):
 
 def folds(p, name, B, o, y0, seed, CR={}):
     """millimetres of cloth: the creases drawn by the rules above over a few broad swells"""
-    low = bool(re.search("skirt", name))
+    low = bool(re.search("skirt|cloak", name))
+    if "cloak" in name:
+        # it hangs from the shoulders, and no belt gathers it
+        y0 = float(B["neck_01"][1]) - 0.05
     k = o.get("creases", 1.0)
     axis = B["spine_02"]
     ph = np.arctan2(p[:, 0], p[:, 2] - axis[2])
@@ -756,7 +759,7 @@ def strokes(P, N, dirn, length, width, rng, step, k=44, stray=0.16):
     w = cell.max(0).astype("i8") + 1
     key = (cell[:, 0].astype("i8") * w[1] + cell[:, 1]) * w[2] + cell[:, 2]
     _, f, inv = np.unique(key, return_index=True, return_inverse=True)
-    _, near = cKDTree(C).query(P[f], k=k, workers=6)
+    _, near = cKDTree(C).query(P[f], k=min(k, len(C)), workers=6)
     near = near.astype("i4")
     D = dirn[s]
     a = rng.normal(0, stray, len(s))[:, None]
@@ -1032,8 +1035,10 @@ def paint(alb, t, kind, o, spec, bounce, cool):
             * (np.array([0.96, 0.97, 1.03]) * (1 - pale) + np.array([1.04, 0.96, 0.93]) * pale)
         )
         dye = np.clip(a / m, 0.25, 1) * (1 - 0.45 * pale) + 0.45 * pale
+        # `lift`: how far light bleaches a dye; black leather keeps its black
+        dye = dye * o.get("lift", 1.0)
         lite = a + (1 - a) * np.array([0.26, 0.245, 0.19]) * (0.35 + 0.8 * L) * dye * (0.74 + 0.26 * pale)
-        top = lite + (1 - lite) * np.array([0.46, 0.43, 0.34]) * (0.45 + 0.55 * dye)
+        top = lite + (1 - lite) * np.array([0.46, 0.43, 0.34]) * (0.45 * o.get("lift", 1.0) + 0.55 * dye)
     s = [0, 0.40, 0.72, 1.0]
     c = [deep, half, lite, top]
     r = np.zeros_like(a)
@@ -1044,6 +1049,24 @@ def paint(alb, t, kind, o, spec, bounce, cool):
     r = r + bounce[:, None] * np.array([0.16, 0.075, 0.03]) * (0.4 + L)
     r = r + (1 - r) * spec[:, None] * (np.array([0.62, 0.44, 0.30]) if kind == "skin" else np.array([0.35, 0.33, 0.27]))
     return np.clip(r, 0, 1)
+
+
+def deathly(a, p, B, o):
+    """a face that is not alive: `lips` in that colour, and `sunk` the colour round the eyes, in the cheeks and at the temples"""
+    dye = lambda c: np.array([int(c[i : i + 2], 16) for i in (1, 3, 5)], "f4") / 255
+    eye = B["eye.L"]
+    # in half the distance between the eyes, so it fits any face
+    x, y = np.abs(p[:, 0]) / abs(eye[0]), (p[:, 1] - eye[1]) / abs(eye[0])
+    face = ease(-4.6, -3.9, y) * (x < 4)
+    if "sunk" in o:
+        place = lambda u, v, w, h, lean=0: np.exp(-((((x - u) + lean * (y - v)) / w) ** 2 + ((y - v) / h) ** 2))
+        k = np.maximum(0.75 * place(1, -0.12, 0.62, 0.5), np.maximum(0.55 * place(1.5, -1.65, 0.34, 0.8, 0.35), 0.4 * place(2.0, 0.9, 0.4, 0.6)))
+        k = (k * face * ease(0.2, 0.5, lum(a)))[:, None]
+        a = a * (1 - k) + a * dye(o["sunk"]) * 1.25 * k
+    if "lips" in o:
+        k = (ease(0.12, 0.2, a[:, 0] - a[:, 1]) * face * ease(-1.0, -1.3, y) * ease(1.3, 1.0, x))[:, None]
+        a = a * (1 - k) + k * dye(o["lips"]) * (0.7 + 0.3 * lum(a) / 0.5)[:, None]
+    return a
 
 
 def mirrored(Ng, soft):
@@ -1623,6 +1646,8 @@ def run(v, book, folder):
                 else 0
             )
         a = alb[k] * (np.array(o.get("skin", [1, 1, 1]), "f4") if skin else 1)
+        if skin and ("lips" in o or "sunk" in o):
+            a = deathly(a, p0, B, o)
         # laid as strokes: broad ones block in the planes, small ones pick out the forms
         size = o.get("size", 1.0) * (1 if not skin else 0.62)
         r = tone.copy()

@@ -2,6 +2,7 @@
 
 import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -10,6 +11,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).with_name("wardrobe") / "finish"))
 os.environ.setdefault("WARDROBE_CLIPS", "/nowhere")
 import remains
+from glb import append, open_glb, read, write
 
 
 def sheet(n):
@@ -53,6 +55,19 @@ class RemainsTests(unittest.TestCase):
         for i, (a, b) in enumerate(placed):
             for c, d in placed[:i]:
                 self.assertTrue((b < c).any() or (d < a).any())
+
+    def test_a_face_keeps_its_blink_through_a_file(self):
+        j = dict(asset={"version": "2.0"}, bufferViews=[], accessors=[], materials=[], skins=[{"inverseBindMatrices": 3}])
+        buf = bytearray()
+        rng = np.random.default_rng(1)
+        # one array nothing uses comes first, so every number moves when the file is written
+        unused, face, blink, _ = (append(j, buf, rng.random((n, k)).astype("<f4"), 5126, t) for n, k, t in ((9, 3, "VEC3"), (5, 3, "VEC3"), (5, 3, "VEC3"), (1, 16, "MAT4")))
+        j["meshes"] = [{"primitives": [{"attributes": {"POSITION": face}, "targets": [{"POSITION": blink}]}]}]
+        want = read(j, bytes(buf), blink)
+        with tempfile.TemporaryDirectory() as d:
+            write(Path(d) / "face.glb", j, bytes(buf))
+            k, b = open_glb(Path(d) / "face.glb")
+        np.testing.assert_array_equal(want, read(k, b, k["meshes"][0]["primitives"][0]["targets"][0]["POSITION"]))
 
 
 if __name__ == "__main__":

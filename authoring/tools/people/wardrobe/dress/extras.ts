@@ -1,5 +1,5 @@
 // A cloak down the back, and the small things laid on finished clothes: bodice laces, a brooch, a pendant.
-import { type V, Sheet, at, cloth, dice, ease, frame, joint, mix, reach, upright, wear } from "./shapes";
+import { type V, Sheet, at, cloth, dice, ease, frame, joint, mix, reach, sub, upright, wear } from "./shapes";
 import { tops } from "./hood";
 import { trunk } from "./pieces";
 const TAU = 2 * Math.PI;
@@ -128,34 +128,80 @@ export function stays(ctx: any, o: any) {
   }
   wear(ctx, "garment.strap.stays", s, tops(ctx), o.color);
 }
-/** A round clasp pinned to whatever lies outermost at that place, given in metres from the base of the neck. */
+/** A round clasp pinned to whatever lies outermost at that place, given in metres from the base of the neck; with an `x`, one
+ * on either side. */
 export function brooch(ctx: any, o: any) {
   const s = new Sheet(),
     n = joint(ctx, "neck_01"),
-    x = o.x ?? 0,
     y = n[1] + (o.y ?? -0.07),
     z = front(ctx),
     e = 0.02,
-    here = z(x, y, 0.02),
-    out: V = [(z(x - e, y, 0.02) - z(x + e, y, 0.02)) / (2 * e), (z(x, y - e, 0.02) - z(x, y + e, 0.02)) / (2 * e), 1],
     r = o.size ?? 0.021;
-  s.lathe(
-    frame([x, y, here + 0.001], out, [0, 1, 0]),
-    18,
-    [
-      [-0.003, r, r],
-      [0.003, r, r],
-      [0.0055, r * 0.86, r * 0.86],
-      [0.0035, r * 0.7, r * 0.7],
-      [0.0065, r * 0.42, r * 0.42],
-      [0.0085, r * 0.05, r * 0.05],
-    ],
-    [0.02, 0.02, 0.96, 0.96],
-  );
+  for (const x of o.x ? [-o.x, o.x] : [0]) {
+    const here = z(x, y, 0.02),
+      out: V = [(z(x - e, y, 0.02) - z(x + e, y, 0.02)) / (2 * e), (z(x, y - e, 0.02) - z(x, y + e, 0.02)) / (2 * e), 1];
+    s.lathe(
+      frame([x, y, here + 0.001], out, [0, 1, 0]),
+      18,
+      [
+        [-0.003, r, r],
+        [0.003, r, r],
+        [0.0055, r * 0.86, r * 0.86],
+        [0.0035, r * 0.7, r * 0.7],
+        [0.0065, r * 0.42, r * 0.42],
+        [0.0085, r * 0.05, r * 0.05],
+      ],
+      [0.02, 0.02, 0.96, 0.96],
+    );
+  }
   const on = Object.values(ctx.meshes).filter((m: any) =>
     /^garment\.(collar\.(mantle|hood)|tunic|shirt)$/.test(m.name),
   );
   wear(ctx, "garment.strap.brooch", s, on as any[], o.color);
+}
+/** Two long eyeteeth that come out from under the upper lip and lie over the lower one. */
+export function fangs(ctx: any, o: any) {
+  const s = new Sheet(),
+    skin = cloth(ctx.meshes["body.skin"]).p,
+    x = o.x ?? 0.0125,
+    long = o.long ?? 0.011;
+  let teeth: ArrayLike<number> = [],
+    lo = 9,
+    hi = -9;
+  ctx.skin.traverse((m: any) => {
+    if (/^teeth/.test(m.name)) teeth = cloth(m).p;
+  });
+  for (let i = 1; i < teeth.length; i += 3) {
+    lo = Math.min(lo, teeth[i]);
+    hi = Math.max(hi, teeth[i]);
+  }
+  // the lips meet a little above the middle of both rows and the gums
+  const mouth = mix(lo, hi, 0.54),
+    face = (d: number, y: number) => {
+      let z = -9;
+      for (let i = 0; i < skin.length; i += 3)
+        if (Math.hypot(skin[i] - d, skin[i + 1] - y) < 0.004) z = Math.max(z, skin[i + 2]);
+      return z;
+    };
+  for (const d of [-x, x]) {
+    const root: V = [d, mouth + 0.0025, face(d, mouth + 0.004) - 0.003],
+      tip: V = [d * 0.97, mouth - long + 0.0025, face(d, mouth - long + 0.0025) + 0.0008],
+      way = sub(tip, root),
+      L = Math.hypot(...way);
+    s.lathe(
+      frame(root, way, [0, 0, 1]),
+      8,
+      [
+        [0, 0.0018, 0.0016],
+        [0.35 * L, 0.0017, 0.0015],
+        [0.7 * L, 0.001, 0.001],
+        [L, 0.0002, 0.0002],
+      ],
+      [d > 0 ? 0.02 : 0.52, 0.02, 0.46, 0.96],
+      "head",
+    );
+  }
+  wear(ctx, "garment.strap.fangs", s, [ctx.meshes["body.skin"]], o.color);
 }
 /** A looped cross on a cord round the neck. */
 export function pendant(ctx: any, o: any) {

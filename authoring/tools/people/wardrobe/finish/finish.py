@@ -15,7 +15,7 @@ from scipy.spatial.transform import Rotation as Ro
 
 import retarget
 from glb import append, bare, grown, open_glb, prune, read, write
-from pack import MOST, lean, pack
+from pack import MOST, TORN, lean, pack
 
 CLIPS = Path(os.environ["WARDROBE_CLIPS"])
 # What a fighter plays of the clips in the file their recipe names, by the game's own names.
@@ -410,25 +410,49 @@ def tidy(j):
     j["scene"] = 0
 
 
+def irises(j, b):
+    """the ring of each eye between pupil and white as a part of its own, so that it can shine"""
+    buf = bytearray(b)
+    for n in [n for n in j["nodes"] if "mesh" in n and n["name"].startswith("eye")]:
+        p = j["meshes"][n["mesh"]]["primitives"][0]
+        P = read(j, b, p["attributes"]["POSITION"])[:, :2]
+        tri = read(j, b, p["indices"]).reshape(-1, 3)
+        lo, hi = P[tri].min((0, 1)), P[tri].max((0, 1))
+        out = np.linalg.norm(P - (lo + hi) / 2, axis=1)[tri].mean(1) / ((hi[1] - lo[1]) / 2)
+        ring = (out > 0.17) & (out < 0.4)
+        add = lambda t: append(j, buf, t.astype("<u4").ravel(), 5125, "SCALAR")
+        # a roughness no other part has gives it a place of its own on the sheet
+        j["materials"].append({"name": "iris", "pbrMetallicRoughness": {"roughnessFactor": 0.31}})
+        j["meshes"].append({"primitives": [p | {"indices": add(tri[ring]), "material": len(j["materials"]) - 1}]})
+        p["indices"] = add(tri[~ring])
+        j["nodes"].append(n | {"name": "iris." + n["name"][3], "mesh": len(j["meshes"]) - 1})
+    return bytes(buf)
+
+
 def main(who, book, folder):
     man = json.loads(Path(book).read_text())["people"][who]
     folder = Path(folder)
     src, blob = open_glb(folder / "lit.glb")
     # the blink shapes are read off the figure before they are dropped
     shaped = copy.deepcopy(src)
-    if "remains" in man:
+    dead = man.get("remains", {})
+    if "bones" in dead:
         moved, eyelids = blob, {}
     else:
         moved, eyelids = lids(shaped, blob)
         moved = tuck(shaped, moved)
     figure = bare(shaped)
-    dead = man.get("remains", {})
     # bones alone are all there is to see; under skin they may be fewer
-    figure, moved = lean(figure, moved, MOST if "flesh" in dead else MOST | {"garment.bone": 42000} if dead else {})
+    most = MOST if "flesh" in dead else MOST | {"garment.bone": 42000} if "bones" in dead else dict.fromkeys(dead.get("rags", []), TORN)
+    figure, moved = lean(figure, moved, most)
+    shine = man.get("light", {}).get("iris")
+    if shine:
+        moved = irises(figure, moved)
     if man.get("fight", {}).get("weapon"):
         moved = armed(figure, moved, man["fight"])
     staff = man["pieces"].get("staff", {})
     glow = {"garment.strap.ball": staff["ball"]} if staff.get("glow") else {}
+    glow |= {"iris.L": shine, "iris.R": shine} if shine else {}
     figure, moved = pack(figure, moved, man.get("light", {}).get("floor", 0), glow)
     onemesh(figure)
     buf = bytearray(moved)

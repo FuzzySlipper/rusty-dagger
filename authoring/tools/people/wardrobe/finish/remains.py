@@ -1,4 +1,4 @@
-"""remains.py ID BOOK DIR: what the dead have left. DIR/pigment.glb -> DIR/laid.glb: a skeleton under the clothes, the skin gone or
+"""remains.py ID BOOK DIR: what the dead have left, and the torn cloth of anyone else. DIR/pigment.glb -> DIR/laid.glb: a skeleton under the clothes, the skin gone or
 withered onto it and holed, cloth in tatters and bandages wound round it, as the recipe's `remains` says. Its light is painted on
 afterwards (light.py)."""
 
@@ -575,15 +575,16 @@ def main(who, book, folder):
     o = man["remains"]
     seed = man.get("seed") or int(who)
     fig = Figure(Path(folder) / "pigment.glb")
-    fig.drop(["eye", "teeth", "hair", *o.get("strip", [])])
-    S = bones(fig, o.get("bones", {}), seed)
+    if "bones" in o:
+        fig.drop(["eye", "teeth", "hair", *o.get("strip", [])])
+        S = bones(fig, o["bones"], seed)
     for name, how in o.get("rags", {}).items():
         tatter(fig, name, how, seed)
     if "flesh" in o:
         body = flesh(fig, S, o["flesh"], seed)
         if "bandage" in o:
             bandage(fig, body, S, o["bandage"], seed)
-    else:
+    elif "bones" in o:
         fig.drop(["Character"])
     prune(fig.j)
     write(Path(folder) / "laid.glb", fig.j, bytes(fig.b))

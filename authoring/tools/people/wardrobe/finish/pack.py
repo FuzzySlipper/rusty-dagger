@@ -11,6 +11,8 @@ from glb import append, compact, read, thin
 # what the finer parts of the dead (remains.py) may have at most
 MOST = {"Character": 12000, "garment.bone": 18000, "garment.boots.lining.flesh": 3500, "garment.strap.bandage": 11000}
 MOST |= {"garment.collar": 5000}
+# and cloth the living wear torn
+TORN = 5000
 
 
 def lean(j, b, most={}):

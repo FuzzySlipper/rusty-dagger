@@ -4651,7 +4651,7 @@
       ]
     },
     "creature-028": {
-      "body": "huntress",
+      "body": "revenant",
       "concept": "creature-028",
       "cut": {
         "blouse": 0,
@@ -4670,14 +4670,20 @@
       },
       "dye": {
         "accent": "brown",
-        "bottom": "#121816",
-        "shoe": "#4c2216",
-        "top": "#121816"
+        "bottom": "#161114",
+        "shoe": "#30120c",
+        "top": "#161114"
       },
-      "face": "Vivian",
+      "face": "Jelena",
       "features": {
-        "browHeight": 0.6,
-        "jawWidth": -1.5
+        "browHeight": 1.4,
+        "browDepth": 0.8,
+        "buccal": -4.5,
+        "cheekHeight": 2,
+        "cheekWidth": 2.5,
+        "chinLength": 1.5,
+        "jawWidth": -3,
+        "socketDepth": 1.5
       },
       "fight": {
         "claws": true,
@@ -4692,23 +4698,31 @@
         0,
         0
       ],
-      "iris": "#a33a2a",
+      "iris": "#8e2412",
       "light": {
         "floor": 0.04,
-        "shade": 0.3,
+        "shade": 0.34,
         "skin": [
-          0.98,
           0.97,
-          1.0
-        ]
+          0.98,
+          1.03
+        ],
+        "mid_cloth": 0.34,
+        "lips": "#8e0f18",
+        "sunk": "#8a6c84",
+        "iris": "#4a0c07",
+        "lift": 0.42,
+        "gloss_skin": 0.55
       },
       "look": {
-        "scowl": 0.4
+        "scowl": 0.7,
+        "blink": 0.06,
+        "smile": 0.3
       },
       "name": "Vampire: dark hood and cloak, black leather, tall boots",
       "pieces": {
         "belt": {
-          "color": "#3a2c26"
+          "color": "#6a4a1e"
         },
         "bracers": {
           "color": "#3a2422",
@@ -4717,70 +4731,95 @@
           "wound": true
         },
         "brooch": {
-          "color": "#b8622a",
-          "y": -0.075
+          "color": "#c08a2a",
+          "y": -0.075,
+          "size": 0.027
         },
         "cloak": {
-          "color": "#211e26",
-          "deep": 2.2,
-          "drop": 0.3,
+          "color": "#1c1820",
+          "deep": 2.4,
+          "drop": 0.14,
           "narrow": -0.06,
           "open": 1.8
         },
         "cuffs": {
-          "color": "#4c2216"
+          "color": "#30120c",
+          "deep": 0.11
         },
         "hood": {
           "back": 0.02,
-          "color": "#211e26",
-          "front": 0.03,
-          "peak": 0.09,
+          "color": "#1c1820",
+          "front": 0.055,
+          "peak": 0.12,
           "side": 0.06,
           "slack": 0.24
         },
         "hose": {
-          "color": "#1a171d"
+          "color": "#141216"
         },
         "slouch": {
           "deep": 0.012
         },
         "stays": {
-          "color": "#7c6a52",
-          "count": 6
+          "color": "#9a7434",
+          "count": 7
         },
         "tails": {
           "back": {
             "drop": 0.5,
             "wide": 0.6
           },
-          "color": "#2b231f",
+          "color": "#161216",
           "front": {
-            "drop": 0.62,
-            "wide": 0.32
+            "drop": 0.6,
+            "wide": 0.2
           }
+        },
+        "fangs": {
+          "color": "#fff4e0"
         }
       },
       "seed": 28,
       "set": {
-        "outfit.fullness": 0.16,
+        "outfit.fullness": 0.06,
         "outfit.hemFlare": 0,
-        "outfit.hemLength": 0.0,
+        "outfit.hemLength": -0.14,
         "outfit.neckline": "scoop",
         "outfit.sleeveLength": 0.2
       },
-      "skin": "#dcc8c2",
+      "skin": "#e6dad8",
       "stand": {
         "clip": "idle",
-        "open": 5
+        "open": 12
       },
       "tall": 1.03,
       "wear": [
         "tunic",
         "boots"
-      ]
+      ],
+      "prints": {
+        "top": [
+          {
+            "above": 0.02,
+            "color": "#5a2f1c",
+            "count": 3,
+            "kind": "seams",
+            "step": 0.42,
+            "wide": 0.005
+          }
+        ]
+      },
+      "remains": {
+        "rags": {
+          "garment.collar.cloak": {
+            "hem": 0.22,
+            "holes": 0.3
+          }
+        }
+      }
     },
     "creature-030": {
-      "body": "man",
+      "body": "ancient",
       "concept": "creature-030",
       "cut": {
         "blouse": 0,
@@ -4788,8 +4827,8 @@
         "deep": 0.008,
         "folds": 18,
         "hem": {
-          "count": 14,
-          "deep": 0.03
+          "count": 10,
+          "deep": 0.045
         },
         "puffs": [
           {
@@ -4800,26 +4839,32 @@
           }
         ],
         "sleeve": 0.08,
-        "sleeveGap": 0.016,
+        "sleeveGap": 0.022,
         "waist": 0.05
       },
       "dials": {
         "age": 0.6,
         "flush": 0.2,
-        "stubble": 0.1
+        "stubble": 0.1,
+        "lips": 2.0
       },
       "dye": {
-        "accent": "#8a4a20",
+        "accent": "#843a14",
         "bottom": "#122c25",
-        "shoe": "#1b1c21",
-        "top": "#6f9a8b"
+        "shoe": "#121318",
+        "top": "#4f7468"
       },
-      "face": "Victor",
+      "face": "Lorenzo",
       "features": {
-        "browDepth": 1.6,
+        "browDepth": 2.5,
         "browHeight": -1,
-        "jawWidth": -1.5,
-        "socketDepth": 2
+        "buccal": -5,
+        "cheekHeight": 2,
+        "cheekWidth": 3,
+        "chinLength": 3,
+        "chinDepth": 2,
+        "jawWidth": -3,
+        "socketDepth": 2.5
       },
       "fight": {
         "claws": true,
@@ -4835,82 +4880,124 @@
         0,
         0
       ],
-      "iris": "#a33a2a",
+      "iris": "#8e2412",
       "light": {
         "floor": 0.04,
-        "shade": 0.36,
+        "shade": 0.4,
         "skin": [
-          0.98,
           0.97,
-          1.0
-        ]
+          0.98,
+          1.03
+        ],
+        "mid_cloth": 0.38,
+        "lips": "#8a2a30",
+        "sunk": "#7c6478",
+        "iris": "#4a0c07",
+        "lift": 0.5,
+        "gloss_skin": 0.55
       },
       "look": {
-        "blink": 0.1,
-        "scowl": 0.9
+        "scowl": 0.9,
+        "blink": 0.05,
+        "smile": 0.35
       },
       "name": "Vampire Ancient: brown hood and cloak, green jerkin, pale sleeves",
       "pieces": {
         "belt": {
-          "color": "#5a2f15",
-          "half": 0.026
+          "color": "#3c1e0e",
+          "half": 0.03
         },
         "bracers": {
-          "color": "#122c25",
+          "color": "#0c1f1a",
           "from": 0.72,
           "to": 0.97
         },
         "brooch": {
-          "color": "#b8622a",
-          "y": -0.075
+          "color": "#c8702a",
+          "y": -0.085,
+          "x": 0.062,
+          "size": 0.024
         },
         "cloak": {
-          "color": "#35290f",
-          "deep": 2.2,
-          "drop": 0.3,
+          "color": "#22170c",
+          "deep": 2.6,
+          "drop": 0.16,
           "narrow": -0.06,
           "open": 1.9,
           "rise": 0.05
         },
         "fur": {
-          "color": "#8a5a30"
+          "color": "#5e3418"
         },
         "hood": {
-          "color": "#35290f",
+          "color": "#2a1f0e",
           "cowl": 0.5,
           "peak": 0.07,
-          "slack": 0.24
+          "slack": 0.24,
+          "front": 0.045
         },
         "hose": {
-          "color": "#1c181a"
-        },
-        "satchel": {
-          "color": "#6a3a20",
-          "size": 0.7,
-          "turn": -0.9
+          "color": "#151214"
         },
         "slouch": {
           "deep": 0.012
+        },
+        "dagger": {
+          "color": "#4a2614",
+          "second": "#a85a20",
+          "turn": 1.15,
+          "lean": 0.35
+        },
+        "fangs": {
+          "color": "#fff4e0"
+        },
+        "studs": {
+          "color": "#b8642a",
+          "count": 7
         }
       },
       "prints": {
         "top": [
           {
             "above": -9,
-            "color": "#122c25",
+            "color": "#0c1f1a",
             "kind": "plain"
           },
           {
+            "above": -9,
+            "color": "#843a14",
+            "count": 10,
+            "deep": 0.045,
+            "at": 0.014,
+            "kind": "points"
+          },
+          {
             "above": -0.5,
-            "color": "#122c25",
+            "color": "#0c1f1a",
             "kind": "bodice",
             "panel": 0.022,
             "scoop": 0.03,
-            "second": "#8a4318",
+            "second": "#843a14",
             "strap": 0.03
           },
           {
-            "color": "#dfeadf",
+            "above": -0.5,
+            "color": "#843a14",
+            "count": 10,
+            "deep": 0.045,
+            "at": 0.014,
+            "kind": "points"
+          },
+          {
+            "above": -0.5,
+            "color": "#843a14",
+            "count": 2,
+            "kind": "seams",
+            "step": 0.62,
+            "wide": 0.008
+          },
+          {
+            "color": "#b9c6bc",
             "count": 7,
             "from": 0.06,
             "kind": "stripes",
@@ -4922,20 +5009,28 @@
       "seed": 30,
       "set": {
         "outfit.fullness": 0.3,
-        "outfit.hemLength": -0.12,
+        "outfit.hemLength": -0.2,
         "outfit.neckline": "crew",
         "outfit.sleeveLength": 1.35
       },
-      "skin": "#cdb9b2",
+      "skin": "#d6c8c4",
       "stand": {
         "clip": "idle",
-        "open": 6
+        "open": 12
       },
       "tall": 1.06,
       "wear": [
         "tunic",
         "boots"
-      ]
+      ],
+      "remains": {
+        "rags": {
+          "garment.collar.cloak": {
+            "hem": 0.22,
+            "holes": 0.25
+          }
+        }
+      }
     },
     "creature-032": {
       "body": "gaunt",

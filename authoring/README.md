@@ -227,8 +227,12 @@ writes its own comparison in `local/art/review/flora/trials/506-11/`.
   `cut.sleeveless`.
   The dead have `remains`, laid between the dressing and the paint (`finish/remains.py`): `bones` puts a whole skeleton on the
   figure's joints; `flesh` is what skin they `keep`, drawn in onto the bones, holed, and `worn` most at the places it names
-  (without `flesh` there is no skin); `strip` drops clothes the dresser needed, `rags` tears a garment, `bandage` winds linen
+  (without `flesh` there is no skin); `strip` drops clothes the dresser needed, `rags` tears a garment (on the living too, who
+  have no `bones`), `bandage` winds linen
   over all of them or only the parts `on` lists. Who fights bare-handed has `claws` in their `fight`, and the clips of any weapon.
+  A vampire's `light` has `lips` and `sunk` (the colour round the eyes and in the cheeks), and an `iris` that shines; `fangs`
+  is a piece. Its `lift`, below 1, keeps black leather black where the paint would bleach it. Gaunt faces come from
+  `features`: `buccal` down, `cheekWidth` and `cheekHeight` up.
   The bones are BodyParts3D's, share-alike: a body made with them is named in `THIRD_PARTY_NOTICES.md`.
 - `authoring/tools/people/splat-variants.py` makes colour variants of a splat walker (the townspeople are wardrobe meshes now
   and take none; `splat-heraldry.py` uses its labels and recolouring): `label ID`

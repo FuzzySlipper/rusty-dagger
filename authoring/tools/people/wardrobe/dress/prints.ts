@@ -78,6 +78,14 @@ const KINDS: Record<string, (q: Place, o: any, ctx: any) => Ink | [Ink, number]>
     if (q.p[1] > top && !strap) return null;
     return o.second && front && x < (o.panel ?? 0.05) * (0.75 + 0.5 * ease(0, 0.2, q.rise)) ? "second" : "color";
   },
+  /** `count` seams a side that stand close at the belt and spread over the chest and the hips */
+  seams: (q, o) => {
+    if (q.sleeve) return null;
+    const t = Math.min(Math.abs(q.t), Math.PI - Math.abs(q.t)),
+      far = 0.55 + 1.5 * Math.max(0, q.rise) + 0.9 * Math.max(0, -q.rise);
+    for (let k = 1; k <= o.count; k++) if (Math.abs(t - o.step * k * far) * 0.14 < o.wide / 2) return "color";
+    return null;
+  },
   /** the outer edge of a hood's or mantle's cape: a strip of its texture, over body and sleeves alike */
   edge: (q, o) => (q.v > o.strip[0] && q.v < o.strip[1] ? "color" : null),
 };

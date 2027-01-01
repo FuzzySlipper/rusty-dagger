@@ -29,6 +29,7 @@ def write(path, j, blob):
     for m in j["meshes"]:
         for p in m["primitives"]:
             used |= set(p["attributes"].values()) | ({p["indices"]} if "indices" in p else set())
+            used |= {a for t in p.get("targets", []) for a in t.values()}
     for s in j["skins"]:
         used.add(s["inverseBindMatrices"])
     samplers = [s for a in j.get("animations", []) for s in a["samplers"]]
@@ -60,6 +61,8 @@ def write(path, j, blob):
             p["attributes"] = {k: amap[v] for k, v in p["attributes"].items()}
             if "indices" in p:
                 p["indices"] = amap[p["indices"]]
+            if "targets" in p:
+                p["targets"] = [{k: amap[v] for k, v in t.items()} for t in p["targets"]]
     for s in j["skins"]:
         s["inverseBindMatrices"] = amap[s["inverseBindMatrices"]]
     for s in samplers:
