@@ -2,6 +2,7 @@ using System.Numerics;
 using Rusty.Engine;
 using Rusty.Engine.Entities;
 using Rusty.Engine.Mechanics;
+using RustyWorlds.Loading;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Kit.Presentation;
 using WorldRpg.Rulesets.Daggerfall.Content;
@@ -33,29 +34,32 @@ public sealed class LoadingScreenSessionTests
         DaggerfallWorldProfileKey dungeon = DaggerfallWorldProfileIds.Dungeon(PrivateersHold);
         (DaggerfallSitePortal entrance, _, EntityId entity) = Assert.Single(session.Sites.Projection.Portals.All,
             portal => portal.Portal.DestinationLogicalProfile == dungeon.LogicalId);
-        Assert.False(loading.IsLoading);
+        Assert.False(loading.IsOpen);
 
         // The update that takes the entrance shows the screen; the player is still outside.
         run.Use(entrance, entity);
-        Assert.Equal(new LoadingState("Entering Privateer's Hold", "Reading Privateer's Hold", 0, 2, 0d), loading.Current);
+        Assert.Equal(new LoadingFacts("Entering Privateer's Hold", "Reading Privateer's Hold", 0d), loading.Facts);
         Assert.Equal(island, session.Sites.ActiveProfile);
         // That update's snapshot carries the screen, so the page shows it before any slow work runs.
-        Assert.Equal("Reading Privateer's Hold", run.PublishedLoading()!["label"]);
+        Assert.Equal("Reading Privateer's Hold", run.PublishedLoading()!["says"]);
 
-        // The next reads the dungeon, the one after enters it.
+        // The next reads the dungeon, the one after enters it and starts waiting for the first picture.
         run.Step();
-        Assert.Equal(new LoadingState("Entering Privateer's Hold", "Entering Privateer's Hold", 1, 2, .5d), loading.Current);
+        Assert.Equal(new LoadingFacts("Entering Privateer's Hold", "Entering Privateer's Hold", .5d), loading.Facts);
         Assert.Equal(island, session.Sites.ActiveProfile);
-        Assert.Equal("Entering Privateer's Hold", run.PublishedLoading()!["label"]);
+        Assert.Equal("Entering Privateer's Hold", run.PublishedLoading()!["says"]);
         run.Step();
         Assert.Equal(dungeon, session.Sites.ActiveProfile);
-        Assert.Equal(1d, loading.Current!.Fraction);
-        Assert.Equal(1d, run.PublishedLoading()!["fraction"]);
+        Assert.Null(loading.Facts!.Share);
+        // The second look confirms the first picture is drawn and fills the bar for one frame.
+        run.Step();
+        Assert.Equal(1d, loading.Facts!.Share);
+        Assert.Equal(1d, run.PublishedLoading()!["share"]);
 
         // Then the screen clears, and that update is the session's own again.
         run.Step();
-        Assert.Null(loading.Current);
-        Assert.False(loading.IsLoading);
+        Assert.Null(loading.Facts);
+        Assert.False(loading.IsOpen);
         Assert.Null(run.PublishedLoading());
     }
 
@@ -77,22 +81,22 @@ public sealed class LoadingScreenSessionTests
         Assert.Equal(DaggerfallWorldProfileIds.Exterior(destination.Id), run.Session.Sites.ActiveProfile);
         double arrived = PlaySeconds();
 
-        // The ground stands, but the scene does not show yet: the screen stays, measured by what is still pending,
+        // The ground stands, but the scene does not show yet: FirstPicture holds the screen while batch 7 is pending,
         // and no update reaches the world, whatever a later batch (ground streaming in) opens meanwhile.
         for (int update = 0; update < 5; update++) run.Step();
-        Assert.Equal(new LoadingState(title, title, 1, 2, .5d), loading.Current);
+        Assert.Equal(new LoadingFacts(title, title, null), loading.Facts);
         run.Appearance.Preparation = new(6, 8, 30, 0);
         run.Step();
-        Assert.Equal(new LoadingState(title, title, 1, 2, (1d + .75d) / 2d), loading.Current);
+        Assert.Equal(new LoadingFacts(title, title, null), loading.Facts);
         Assert.Equal(arrived, PlaySeconds());
 
         // Batch 7 is drawn: a full bar for the frame that shows the scene under the screen, then the update that
         // clears it, which shows the scene uncovered and takes no step; only the one after runs the world.
         run.Appearance.Preparation = new(7, 8, 30, 0);
         run.Step();
-        Assert.Equal(new LoadingState(title, title, 2, 2, 1d), loading.Current);
+        Assert.Equal(new LoadingFacts(title, title, 1d), loading.Facts);
         run.Step();
-        Assert.Null(loading.Current);
+        Assert.Null(loading.Facts);
         Assert.Equal(arrived, PlaySeconds());
         run.Step();
         Assert.True(PlaySeconds() > arrived);
@@ -127,9 +131,9 @@ public sealed class LoadingScreenSessionTests
         Assert.True(Pending(), "The rat's hit on the player is pending.");
 
         run.Use(entrance, entity);
-        Assert.Equal(new LoadingState("Entering Privateer's Hold", "Reading Privateer's Hold", 0, 2, 0d), loading.Current);
+        Assert.Equal(new LoadingFacts("Entering Privateer's Hold", "Reading Privateer's Hold", 0d), loading.Facts);
         Assert.Equal(island, session.Sites.ActiveProfile);
-        Assert.Equal("Reading Privateer's Hold", run.PublishedLoading()!["label"]);
+        Assert.Equal("Reading Privateer's Hold", run.PublishedLoading()!["says"]);
         run.FinishLoading();
         Assert.Equal(dungeon, session.Sites.ActiveProfile);
     }
@@ -145,20 +149,22 @@ public sealed class LoadingScreenSessionTests
         DaggerfallWorldProfileKey island = DaggerfallWorldProfileIds.Exterior(PrivateersHold);
 
         run.AcceptJourney(destination);
-        Assert.Equal(new LoadingState($"Entering {destination.Name}", $"Reading {destination.Name}", 0, 2, 0d), loading.Current);
+        Assert.Equal(new LoadingFacts($"Entering {destination.Name}", $"Reading {destination.Name}", 0d), loading.Facts);
         Assert.Equal(island, session.Sites.ActiveProfile);
         Assert.True(session.Expedition.Open);
-        Assert.Equal($"Reading {destination.Name}", run.PublishedLoading()!["label"]);
+        Assert.Equal($"Reading {destination.Name}", run.PublishedLoading()!["says"]);
 
-        // The destination is read; then the player arrives and the map closes.
+        // The destination is read; then the player arrives and the map closes, and FirstPicture finishes on its second look.
         run.Step();
-        Assert.Equal($"Entering {destination.Name}", loading.Current!.Label);
+        Assert.Equal($"Entering {destination.Name}", loading.Facts!.Says);
         Assert.Equal(island, session.Sites.ActiveProfile);
         run.Step();
         Assert.False(session.Expedition.Open);
         Assert.Equal(DaggerfallWorldProfileIds.Exterior(destination.Id), session.Sites.ActiveProfile);
         run.Step();
-        Assert.Null(loading.Current);
+        Assert.Equal(1d, loading.Facts!.Share);
+        run.Step();
+        Assert.Null(loading.Facts);
     }
 
     [Fact]
@@ -203,15 +209,15 @@ public sealed class LoadingScreenSessionTests
         Assert.False(GroundLive());
         Assert.False(TownLive());
         // The placements still parse, so the bar moves unmeasured, and nobody is stood: there is no ground yet.
-        Assert.Equal(new LoadingState(title, arriving, 1, 2, null), loading.Current);
-        Assert.Null(run.PublishedLoading()!["fraction"]);
+        Assert.Equal(new LoadingFacts(title, arriving, null), loading.Facts);
+        Assert.Null(run.PublishedLoading()!["share"]);
         Assert.Empty(probes);
 
         // Composing: the bar counts the share of the town's cells composed, within the arrival's half.
         spatial.DeferredCompose = (250, 1000);
         run.Step();
-        Assert.Equal(new LoadingState(title, arriving, 1, 2, (1d + .25d) / 2d), loading.Current);
-        Assert.Equal((1d + .25d) / 2d, run.PublishedLoading()!["fraction"]);
+        Assert.Equal(new LoadingFacts(title, arriving, (1d + .25d) / 2d), loading.Facts);
+        Assert.Equal((1d + .25d) / 2d, run.PublishedLoading()!["share"]);
         Assert.Empty(probes);
 
         // The placements live but no ground yet: nobody is stood.
@@ -219,16 +225,17 @@ public sealed class LoadingScreenSessionTests
         run.Step();
         Assert.Empty(probes);
 
-        // Live: the arrival is stood on it, and the screen keeps its full bar for one update before play resumes.
+        // Live: the arrival is stood on it; FirstPicture takes its second look, then keeps its full bar for one update before play resumes.
         spatial.HeightfieldColliderReady = true;
         run.Step();
         Assert.True(GroundLive());
         Assert.True(TownLive());
         Assert.NotEmpty(probes);
         Assert.All(probes, Assert.True);
-        Assert.Equal(new LoadingState(title, arriving, 2, 2, 1d), loading.Current);
         run.Step();
-        Assert.Null(loading.Current);
+        Assert.Equal(new LoadingFacts(title, arriving, 1d), loading.Facts);
+        run.Step();
+        Assert.Null(loading.Facts);
         Assert.Equal(waited, spatial.SynchronousWaitsOnDeferred);
     }
 
@@ -248,7 +255,7 @@ public sealed class LoadingScreenSessionTests
         run.FinishLoading();
 
         // The ground stands, the town does not: the arrival failed and says why.
-        Assert.Null(run.Loading!.Current);
+        Assert.Null(run.Loading!.Facts);
         Assert.Equal(DaggerfallWorldProfileIds.Exterior(destination.Id), session.Sites.ActiveProfile);
         Assert.Contains("the Engine refused its collision", session.Presentation.LastOutcome);
         ulong[] town = [.. spatial.ContentResidencyRequests.Skip(placements).Single(request => request.Deferred)
@@ -307,7 +314,7 @@ public sealed class LoadingScreenSessionTests
         run.FinishLoading();
 
         // The arrival is committed, but the town's placements never left: it failed, and says why.
-        Assert.Null(run.Loading!.Current);
+        Assert.Null(run.Loading!.Facts);
         Assert.Equal(DaggerfallWorldProfileIds.Exterior(destination.Id), session.Sites.ActiveProfile);
         Assert.Contains("the Engine refused its collision", session.Presentation.LastOutcome);
         Assert.DoesNotContain(spatial.ContentResidencyRequests.Skip(requests), request => request.Deferred);
@@ -346,7 +353,7 @@ public sealed class LoadingScreenSessionTests
         run.FinishLoading();
 
         // The screen cleared on the refusal and says why; the player is at the destination with no ground under them.
-        Assert.Null(run.Loading!.Current);
+        Assert.Null(run.Loading!.Facts);
         Assert.Equal(DaggerfallWorldProfileIds.Exterior(destination.Id), session.Sites.ActiveProfile);
         Assert.Contains("the Engine refused its collision", session.Presentation.LastOutcome);
         Assert.Empty(probes);

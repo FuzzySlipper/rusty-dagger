@@ -39,7 +39,7 @@ public sealed class CharacterQuickStartTests
         // The new game is built on the updates after this one, while no session updates: the title's session
         // publishes the loading screen the Host put up, so the client is not left on the title meanwhile.
         Dictionary<string, object?> loading = Assert.IsType<Dictionary<string, object?>>(Assert.IsType<Dictionary<string, object?>>(engine.Published())["loading"]);
-        Assert.Equal(("Starting a new game", "Building the world"), (loading["title"], loading["label"]));
+        Assert.Equal(("Starting a new game", "Building the world"), (loading["title"], loading["says"]));
         FinishLoading(product, 2);
 
         DaggerfallSession game = RunningSession(product);

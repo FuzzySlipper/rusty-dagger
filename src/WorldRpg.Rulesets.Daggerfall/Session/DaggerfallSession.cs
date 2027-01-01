@@ -1425,7 +1425,7 @@ internal sealed partial class DaggerfallSession : IAutosavingGameSession, IModeA
         ("not playing", () => _mode is not (ProductMode.Playing or ProductMode.Modal or ProductMode.Paused)
             || _openingCinematics.IsActive || Cinematics?.ActiveSource is not null),
         ("dead", () => State.Actors.Player.IsDefeated),
-        ("loading", () => _loading is { IsLoading: true } || _groundless || _arrivalUnseen || State.PlayerControl.Position is null),
+        ("loading", () => _loading is { IsOpen: true } || _groundless || _arrivalUnseen || State.PlayerControl.Position is null),
         ("under arrest, in court or in prison", () => Law.ModalOpen),
         ("talking", () => _interactions.IsOpen(DaggerfallInteractionScreen.Dialogue) || _interactions.IsOpen(DaggerfallInteractionScreen.DungeonText)),
         ("asked something", () => Summoning.PendingOffer || State.Quests.PendingOffer is not null || DispelChoice.Pending is not null

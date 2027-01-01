@@ -1,5 +1,7 @@
 using Rusty.Engine;
 using Rusty.Engine.Mechanics;
+using RustyWorlds.Loading;
+using RustyWorlds.Presentation;
 using System.Globalization;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Crime;
@@ -124,7 +126,7 @@ internal sealed class DaggerfallHudProjection(IUiService ui, IReadOnlyList<Dagge
         uint[] rows = resources.Select(resource => ResourceRow(builder, player, resource)).ToArray();
         (string Key, uint Value)[] fields =
         [
-            ("loading", frame.Loading?.Write(builder) ?? builder.Null()),
+            ("loading", frame.Loading is { } loading ? LoadingPage.Write(builder, loading) : builder.Null()),
             ("timeControl", builder.Object(("enabled", builder.Boolean(frame.ActionDrivenTime)), ("held", builder.Boolean(frame.TimeHeld)))),
             ("legal", frame.Legal is not { } legal ? builder.Null() : builder.Object(
                 ("revision", builder.String(legal.Revision)), ("phase", builder.String(legal.Phase)),

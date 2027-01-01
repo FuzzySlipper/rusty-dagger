@@ -2,6 +2,7 @@ using System.Numerics;
 using Rusty.Engine;
 using Rusty.Engine.Interaction;
 using Rusty.Engine.Mechanics;
+using RustyWorlds.Loading;
 using WorldRpg.Kit;
 using WorldRpg.Kit.Presentation;
 using WorldRpg.Kit.Targeting;
@@ -280,7 +281,7 @@ public sealed class ExteriorBuildingDoorSessionTests
         else { f.AdvanceToHour(6); f.Interact(Residence); f.ContinueGreeting(); }
 
         List<float> swung = [];
-        for (int step = 0; step < 300 && !f.Loading!.IsLoading; step++)
+        for (int step = 0; step < 300 && !f.Loading!.IsOpen; step++)
         {
             Assert.Equal(f.Exterior.ProfileKey, session.Sites.ActiveProfile);
             swung.Add(Assert.Single(session.Sites.Projection.Doors.Ajar, door => door.Id == f.DoorOf(Residence)).Progress);
@@ -289,12 +290,12 @@ public sealed class ExteriorBuildingDoorSessionTests
             // The greeting was read once; pressing on asks for no second one.
             Assert.Null(session.DungeonText.Projection);
         }
-        Assert.True(f.Loading!.IsLoading);
+        Assert.True(f.Loading!.IsOpen);
         Assert.True(swung.Distinct().Count() > 10, string.Join(", ", swung));
         Assert.Equal(swung.Order(), swung);
         Assert.InRange(swung[^1], DaggerfallTuning.Defaults.HouseDoors.SwungToEnter - .05F, DaggerfallTuning.Defaults.HouseDoors.SwungToEnter + .05F);
 
-        for (int step = 0; step < 8 && f.Loading.IsLoading; step++) f.Step();
+        for (int step = 0; step < 8 && f.Loading.IsOpen; step++) f.Step();
         Assert.Equal(f.InteriorOf(Residence), session.Sites.ActiveProfile);
         Assert.Equal(picked ? 1 : 0, session.State.Crime.Incidents.Count(i => i.Crime == DaggerfallCrimeKind.BreakingAndEntering));
 
@@ -325,14 +326,14 @@ public sealed class ExteriorBuildingDoorSessionTests
         float held = Swung();
         for (int step = 0; step < 100; step++) f.Step();
         Assert.Equal(held, Swung());
-        Assert.False(f.Loading!.IsLoading);
+        Assert.False(f.Loading!.IsOpen);
         f.Send("{\"action\":\"menu\",\"open\":false}");
         f.Step(); f.Step();
         Assert.True(Swung() > held);
 
         session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("health")).SetCurrent(0);
         for (int step = 0; step < 100; step++) f.Step();
-        Assert.False(f.Loading.IsLoading);
+        Assert.False(f.Loading.IsOpen);
         Assert.Equal(f.Exterior.ProfileKey, session.Sites.ActiveProfile);
     }
 
@@ -344,7 +345,7 @@ public sealed class ExteriorBuildingDoorSessionTests
         f.AdvanceToHour(6); f.Interact(Residence); f.ContinueGreeting(); f.Step();
         f.Session.State.PlayerControl.MoveTo(f.Session.State.PlayerControl.Position!.Value.ToVector() + (20F * Vector3.UnitZ));
         for (int step = 0; step < 400; step++) f.Step();
-        Assert.False(f.Loading!.IsLoading);
+        Assert.False(f.Loading!.IsOpen);
         Assert.Equal(f.Exterior.ProfileKey, f.Session.Sites.ActiveProfile);
         Assert.DoesNotContain(f.Session.Sites.Projection.Doors.Ajar, door => door.Id == f.DoorOf(Residence));
     }
@@ -411,7 +412,7 @@ public sealed class ExteriorBuildingDoorSessionTests
 
         internal Fixture(DaggerfallDefinitions? definitions = null, IRandomService? random = null, bool loadingScreen = false)
         {
-            Loading = loadingScreen ? new LoadingScreen(() => Session?.PublishLoading()) : null;
+            Loading = loadingScreen ? new LoadingScreen() : null;
             foreach (DaggerfallSiteBuildingId building in new[] { Residence, GeneralStore, MagesGuild })
             {
                 DaggerfallRdbDoorDefinition door = Exterior.Doors.First(value => value.ExteriorBuilding == building);
@@ -471,7 +472,17 @@ public sealed class ExteriorBuildingDoorSessionTests
         /// <summary>One update with nothing pressed, which staged work takes instead of the session as the host gives it.</summary>
         internal void Step()
         {
-            if (Loading?.Advance() != true) Session.Update(new ProductUpdate(OuterUpdate(++_step), []));
+            if (Loading is { } loading)
+            {
+                bool wasOpen = loading.IsOpen;
+                if (loading.Update())
+                {
+                    Session.PublishLoading();
+                    return;
+                }
+                if (wasOpen) Session.PublishLoading();
+            }
+            Session.Update(new ProductUpdate(OuterUpdate(++_step), []));
         }
 
         internal void Send(string action) => Session.Update(new ProductUpdate(OuterUpdate(++_step), [Ui(action)]));

@@ -1210,7 +1210,7 @@ test('the loading screen draws its title, phase and bar, measured or moving, and
     assert.equal(screen.open, false);
 
     // A journey of two measured phases: the screen opens on the first at an empty bar.
-    f.loading({ title: 'Travelling to Daggerfall', label: 'Reading Daggerfall', step: 0, steps: 2, fraction: 0 });
+    f.loading({ title: 'Travelling to Daggerfall', says: 'Reading Daggerfall', share: 0, trouble: null, key: '' });
     assert.equal(screen.open, true);
     assert.equal(screen.querySelector('#dagger-loading-title').textContent, 'Travelling to Daggerfall');
     assert.equal(screen.querySelector('.dagger-loading-label').textContent, 'Reading Daggerfall');
@@ -1218,14 +1218,14 @@ test('the loading screen draws its title, phase and bar, measured or moving, and
     assert.equal(bar.getAttribute('aria-valuenow'), '0');
     assert.equal(bar.querySelector('.dagger-loading-fill').style.width, '0%');
     // The bar advances with the phases.
-    f.loading({ title: 'Travelling to Daggerfall', label: 'Travelling to Daggerfall', step: 1, steps: 2, fraction: 0.5 });
+    f.loading({ title: 'Travelling to Daggerfall', says: 'Travelling to Daggerfall', share: 0.5, trouble: null, key: '' });
     assert.equal(screen.querySelector('.dagger-loading-label').textContent, 'Travelling to Daggerfall');
     assert.equal(bar.getAttribute('aria-valuenow'), '50');
-    assert.equal(bar.getAttribute('aria-valuetext'), 'Travelling to Daggerfall, step 2 of 2');
+    assert.equal(bar.getAttribute('aria-valuetext'), 'Travelling to Daggerfall, 50%');
     assert.equal(bar.querySelector('.dagger-loading-fill').style.width, '50%');
 
     // Work that measures nothing shows a moving bar with its phase, never a made-up percentage.
-    f.loading({ title: 'Entering the Temple of Kynareth', label: 'Entering the Temple of Kynareth', step: 0, steps: 1, fraction: null });
+    f.loading({ title: 'Entering the Temple of Kynareth', says: 'Entering the Temple of Kynareth', share: null, trouble: null, key: '' });
     assert.equal(bar.classList.contains('is-indeterminate'), true);
     assert.equal(bar.hasAttribute('aria-valuenow'), false);
     assert.equal(bar.getAttribute('aria-valuetext'), 'Entering the Temple of Kynareth');
@@ -1243,7 +1243,7 @@ test('the loading screen takes focus and holds every key and pad press until the
     developer.liveDebug = true; developer.shells.length = 0;
     f.publish({ mode: 'playing' });
     assert.equal(f.modes.at(-1), 'gameplay');
-    f.loading({ title: 'Entering Privateer\'s Hold', label: 'Reading Privateer\'s Hold', step: 0, steps: 2, fraction: 0 });
+    f.loading({ title: 'Entering Privateer\'s Hold', says: 'Reading Privateer\'s Hold', share: 0, trouble: null, key: '' });
     const screen = f.root.querySelector('.dagger-loading');
     assert.equal(f.modes.at(-1), 'interface', 'The screen holds the cursor, so play takes no input under it.');
     assert.equal(document.activeElement, screen, 'Focus rests on the screen, which has no controls.');
@@ -1281,7 +1281,7 @@ test('a loading screen over an open menu holds the menu shortcuts of the pad and
     key('Escape');
     const menu = f.root.querySelector('.dagger-menu');
     assert.equal(menu.open, true);
-    f.loading({ title: 'Loading the saved game', label: 'Restoring the saved world', step: 0, steps: 2, fraction: 0 });
+    f.loading({ title: 'Loading the saved game', says: 'Restoring the saved world', share: 0, trouble: null, key: '' });
     const screen = f.root.querySelector('.dagger-loading');
     const panel = menu.className;
     const sent = f.actions.length;
@@ -5621,7 +5621,7 @@ test('session replacement during loading waits until loading clears to send art-
     // The DOM must NOT spend its art-request cooldown while loading is open.
     f.publish({
       mode: 'playing',
-      loading: { title: 'Starting a new game', label: 'Entering the world', step: 1, steps: 2, fraction: 0.5 },
+      loading: { title: 'Starting a new game', says: 'Entering the world', share: 0.5, trouble: null, key: '' },
       uiArtRevision: 'r2',
       uiArtDemandedRevision: 'r2.1',
     });

@@ -70,7 +70,8 @@ export function mountProductUi(root: HTMLElement, context: RustyApplicationUiCon
 
   // A playing cinematic takes any key or press first, so the HUD listens before navigation does.
   const hud = mountHud(shell, send, keys);
-  const loading = mountLoading(shell);
+  const loading = mountLoading(shell, () =>
+    context.intents?.claim('worlds.loading', { kind: 'product-payload', contract: 'worlds.loading.v1', data: { act: 'go-on' } }));
   // These run before navigation, which would otherwise take the key. The developer
   // key opens the developer tools from play, outside every game surface; a text field keeps the character.
   const onKeyDown = (event: KeyboardEvent): void => {

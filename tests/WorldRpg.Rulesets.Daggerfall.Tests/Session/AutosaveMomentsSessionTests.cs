@@ -128,7 +128,7 @@ public sealed class AutosaveMomentsSessionTests
             portal => portal.Portal.DestinationLogicalProfile == dungeon.LogicalId);
         session.MakeDue();
         run.Use(entrance, entity);
-        Assert.True(run.Loading!.IsLoading);
+        Assert.True(run.Loading!.IsOpen);
         session.AssertWaits("loading");
         run.FinishLoading();
         Assert.Equal(dungeon, session.Sites.ActiveProfile);

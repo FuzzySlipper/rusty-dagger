@@ -1,6 +1,7 @@
 using System.Numerics;
 using Rusty.Engine;
 using Rusty.Engine.Entities;
+using RustyWorlds.Loading;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Kit.Presentation;
@@ -556,7 +557,7 @@ internal sealed class DaggerfallExteriorWorld : IDaggerfallWaterSurface
     /// the Engine kept none of it, so the arrival waits, still to be stood, while <see cref="RecoverArrivalGround"/>
     /// hands it over again.
     /// </summary>
-    internal LoadingProgress AwaitArrivalCollision()
+    internal LoadingShare AwaitArrivalCollision()
     {
         DaggerfallDeferredCollisionReading reading = _deferredCollision?.Poll() ?? DaggerfallDeferredCollisionReading.Live;
         switch (reading.State)
@@ -565,17 +566,17 @@ internal sealed class DaggerfallExteriorWorld : IDaggerfallWaterSurface
                 _awaitingGround = true;
                 throw new DaggerfallArrivalCollisionRefusedException();
             case DaggerfallDeferredCollisionState.Preparing:
-                return reading.Fraction is { } fraction ? LoadingProgress.Measured(fraction) : LoadingProgress.Unmeasured;
+                return reading.Fraction is { } fraction ? LoadingShare.Of(fraction) : LoadingShare.Unknown;
         }
         if (_groundAwaited)
         {
-            LoadingProgress ground = AwaitGroundCollider();
+            LoadingShare ground = AwaitGroundCollider();
             if (!ground.Done) return ground;
         }
         // What a handover that threw left held is not live either: RecoverArrivalGround hands it over again.
-        if (CollisionPending) return LoadingProgress.Unmeasured;
+        if (CollisionPending) return LoadingShare.Unknown;
         FinishArrival();
-        return LoadingProgress.Finished;
+        return LoadingShare.Over;
     }
 
     /// <summary>Stands the arrival and whoever was placed with it, now that what they stand on is live.</summary>
@@ -612,13 +613,13 @@ internal sealed class DaggerfallExteriorWorld : IDaggerfallWaterSurface
     /// How far the ground under the player and the walkers has come. The tiles arrive over updates, so this also keeps
     /// them coming; a tile the Engine refused would leave someone standing on nothing, so it fails the arrival instead.
     /// </summary>
-    internal LoadingProgress AwaitGroundCollider()
+    internal LoadingShare AwaitGroundCollider()
     {
         UpdateGroundCollider();
         if (_groundCollider is not { } collider)
         {
             _groundAwaited = false;
-            return LoadingProgress.Finished;
+            return LoadingShare.Over;
         }
         HeightfieldColliderReadout read = collider.Read();
         if (read.RefusedTiles != 0)
@@ -626,12 +627,12 @@ internal sealed class DaggerfallExteriorWorld : IDaggerfallWaterSurface
             _awaitingGround = true;
             throw new DaggerfallArrivalCollisionRefusedException();
         }
-        if (!read.Ready) return LoadingProgress.Measured(read.ResidentTiles / Math.Max(1d, read.ResidentTiles + read.PendingTiles));
+        if (!read.Ready) return LoadingShare.Of(read.ResidentTiles / Math.Max(1d, read.ResidentTiles + read.PendingTiles));
         bool arrived = _groundAwaited;
         _groundAwaited = false;
         // Staged collision still on its way has the last word: AwaitArrivalCollision finishes the arrival after it.
         if (arrived && !CollisionPending) FinishArrival();
-        return LoadingProgress.Finished;
+        return LoadingShare.Over;
     }
 
     /// <summary>Lets go of the ground, which dies with the spatial session it stands in.</summary>

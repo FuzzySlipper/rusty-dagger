@@ -3,9 +3,10 @@ using Rusty.Engine.Debugging;
 using Rusty.Engine.Persistence;
 using Rusty.Engine.Interaction;
 using System.Runtime.ExceptionServices;
+using RustyWorlds.Loading;
+using RustyWorlds.Presentation;
 using RustyWorlds.Saving;
 using WorldRpg.Kit;
-using WorldRpg.Kit.Presentation;
 
 namespace WorldRpg.Host;
 
@@ -67,7 +68,8 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
     private IDebugCommandModuleRegistrar? _debugCommands;
     // The one loading screen, kept across session replacement: slow work the Host or its session accepts is
     // acknowledged on it at once and run one phase per admitted update.
-    private readonly LoadingScreen _loading;
+    private readonly LoadingScreen _loading = new();
+    private double _hostElapsedSeconds = 1d / 60d;
     private ResolvedCompositionIdentity? _compositionIdentity;
     private bool _started;
     private bool _shutdown;
@@ -107,7 +109,6 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
         _launchNamed = launchNamed;
         // Each change of the loading screen is published by whichever session is current then: a new game or a
         // load replaces the session part-way through its work.
-        _loading = new LoadingScreen(() => (_session as ILoadingScreenSession)?.PublishLoading());
         _session = OpenGame(bundle);
     }
 
@@ -310,7 +311,7 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
     public ProductMode Mode => _mode;
 
     /// <summary>What the loading screen shows while staged slow work runs, or null when nothing is loading.</summary>
-    public LoadingState? Loading => _loading.Current;
+    public LoadingFacts? Loading => _loading.Facts;
 
     /// <summary>
     /// Recent mode decisions, oldest first and capped at <see cref="ModeHistoryLimit"/>. The
@@ -435,7 +436,7 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
         (ResolvedGameComposition Composition, IGameRuleset Selected, IGameSession Session)? opened = null;
         // Composing the chosen game builds its whole session, so the choice is acknowledged on the loading screen
         // and the game is read and opened on the updates after. A game that cannot open leaves this one running.
-        _loading.Start($"Opening {title}", [
+        OpenLoading($"Opening {title}", [
             new($"Reading {title}", () =>
             {
                 (ResolvedGameComposition composition, IGameRuleset selected) = ResolveSelection(_context, _explicitRuleset, requested, _installed);
@@ -447,16 +448,16 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
                 AdoptBundle(requested, opened!.Value);
                 _bundleStart = request.Start;
             }),
-        ], error =>
+        ], failed =>
         {
             // Until the chosen game is adopted the one that asked still runs. After, it is retired, and the chosen game
             // runs and hears what failed.
             if (ReferenceEquals(_session, choosing))
             {
                 opened?.Session.Dispose();
-                choosing.ReportBundleOutcome($"The game '{title}' could not be opened: {error.Message}");
+                choosing.ReportBundleOutcome($"The game '{title}' could not be opened: {failed.Why.Message}");
             }
-            else (_session as IGameBundleChoiceSession)?.ReportBundleOutcome(error.Message);
+            else (_session as IGameBundleChoiceSession)?.ReportBundleOutcome(failed.Why.Message);
         });
     }
 
@@ -564,11 +565,11 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
             return Apply(ProductMode.Playing, "the entry screen asked for ordinary play", closesEntryScreen: true);
 
         ProductModeChange? began = null;
-        if (NewGamePhases(change => began = change) is { } phases)
+        if (NewGamePhases(change => began = change, staged: false) is { } phases)
         {
             try
             {
-                LoadingScreen.RunNow(phases);
+                RunNow(phases);
             }
             catch (ArgumentException error)
             {
@@ -592,26 +593,26 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
     /// </summary>
     private void BeginFromEntryScreen()
     {
-        if (NewGamePhases(_ => { }) is not { } phases)
+        if (NewGamePhases(_ => { }, staged: true) is not { } phases)
         {
             Begin();
             return;
         }
-        _loading.Start("Starting a new game", phases, error =>
+        OpenLoading("Starting a new game", phases, failed =>
         {
             // A character the ruleset cannot begin is refused, as a direct Begin refuses it; anything else
             // faults the update as it did before the work was staged.
-            if (error is not ArgumentException) ExceptionDispatchInfo.Throw(error);
-            Record(new(_mode, _mode, ProductModeChangeOutcome.Refused, error.Message));
+            if (failed.Why is not ArgumentException) ExceptionDispatchInfo.Throw(failed.Why);
+            Record(new(_mode, _mode, ProductModeChangeOutcome.Refused, failed.Why.Message));
         });
     }
 
     /// <summary>
-    /// The new game a committed character begins, as the loading screen's phases: the ruleset builds the world
+    /// The new game a committed character begins, as the loading screen's steps: the ruleset builds the world
     /// and its loadout, then the Host adopts it and starts the opening sequence. Null when Begin has no new game
     /// to build (not at the title, or no committed character yet).
     /// </summary>
-    private IReadOnlyList<LoadingPhase>? NewGamePhases(Action<ProductModeChange> began)
+    private IReadOnlyList<LoadingStep>? NewGamePhases(Action<ProductModeChange> began, bool staged)
     {
         if (_mode != ProductMode.Title
             || _session is not ICharacterCreationSession { RequiresCharacterInitialization: true, HasCommittedCharacter: true } creation)
@@ -628,16 +629,16 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
             {
                 ReplaceSession(created!, ProductMode.Title, "the product initialized the committed character");
                 began(StartEntry());
-            }, AwaitArrival),
+            }, staged ? AwaitArrival : null),
         ];
     }
 
     /// <summary>How far the session's arrival (its ground and drawn scene) has come, if it has any to wait for.</summary>
-    private LoadingProgress AwaitArrival()
+    private LoadingShare AwaitArrival()
     {
-        LoadingProgress progress = _session is IArrivalSession arriving ? arriving.AwaitArrival() : LoadingProgress.Finished;
-        if (progress == LoadingProgress.Finished) WarmUpSave();
-        return progress;
+        LoadingShare share = _session is IArrivalSession arriving ? arriving.AwaitArrival(_hostElapsedSeconds) : LoadingShare.Over;
+        if (share.Done) WarmUpSave();
+        return share;
     }
 
     /// <summary>Starts the entry screen's opening sequence, or goes straight to play when the session has none.</summary>
@@ -685,7 +686,7 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
     /// </summary>
     public void Restart()
     {
-        if (RestartPhases() is { } phases) LoadingScreen.RunNow(phases);
+        if (RestartPhases() is { } phases) RunNow(phases);
     }
 
     /// <summary>
@@ -694,14 +695,14 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
     /// </summary>
     public void QuitToTitle()
     {
-        if (QuitToTitlePhases() is { } phases) LoadingScreen.RunNow(phases);
+        if (QuitToTitlePhases() is { } phases) RunNow(phases);
     }
 
     /// <summary>
-    /// <see cref="Restart"/> as the loading screen's phases: the fresh session is built, then adopted. Null, with the
+    /// <see cref="Restart"/> as the loading screen's steps: the fresh session is built, then adopted. Null, with the
     /// refusal recorded, when there is nothing to restart.
     /// </summary>
-    private IReadOnlyList<LoadingPhase>? RestartPhases(Action? adopted = null)
+    private IReadOnlyList<LoadingStep>? RestartPhases(Action? adopted = null)
     {
         // Replacing a session that has not begun would be the same run started twice, and it would put
         // the entry screen behind the world without the client having asked to leave it.
@@ -716,10 +717,10 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
     }
 
     /// <summary>
-    /// <see cref="QuitToTitle"/> as the loading screen's phases: the title's session is built, then the running one
+    /// <see cref="QuitToTitle"/> as the loading screen's steps: the title's session is built, then the running one
     /// retires for it. Null, with the refusal recorded, when the product is already at the title.
     /// </summary>
-    private IReadOnlyList<LoadingPhase>? QuitToTitlePhases(Action? adopted = null)
+    private IReadOnlyList<LoadingStep>? QuitToTitlePhases(Action? adopted = null)
     {
         if (RefusesReplacement("the product is already at the title")) return null;
         return ReplacementPhases("Opening the title", "Leaving the world", replacement =>
@@ -738,10 +739,10 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
     }
 
     /// <summary>
-    /// A fresh session from the same composition in two phases: building it (<paramref name="building"/>), then
+    /// A fresh session from the same composition in two steps: building it (<paramref name="building"/>), then
     /// adopting it in place of the running one, which retires (<paramref name="adopting"/>).
     /// </summary>
-    private IReadOnlyList<LoadingPhase> ReplacementPhases(string building, string adopting, Action<IGameSession> adopt)
+    private IReadOnlyList<LoadingStep> ReplacementPhases(string building, string adopting, Action<IGameSession> adopt)
     {
         IGameSession? replacement = null;
         return
@@ -838,8 +839,26 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
         // Nothing goes on between the last save and the end.
         if (_quitting) return ProductUpdateResult.None;
         if (_mode == ProductMode.Paused) return ProductUpdateResult.None;
+        if (double.IsFinite(update.Facts.HostElapsedSeconds) && update.Facts.HostElapsedSeconds >= 0d)
+            _hostElapsedSeconds = update.Facts.HostElapsedSeconds;
         // Staged slow work takes the whole update: the session neither steps nor reads input until it is done.
-        if (_loading.Advance()) return ProductUpdateResult.None;
+        if (_loading.IsOpen)
+        {
+            foreach (ProductInputEvent ev in update.Input)
+                if (LoadingPage.Asks(ev) && _loading.GoOn())
+                {
+                    (_session as IArrivalSession)?.LeaveArrival();
+                    PublishLoading();
+                    return ProductUpdateResult.None;
+                }
+        }
+        bool wasLoading = _loading.IsOpen;
+        if (_loading.Update())
+        {
+            PublishLoading();
+            return ProductUpdateResult.None;
+        }
+        if (wasLoading) PublishLoading();
         bool begin = _mode == ProductMode.Title
             && _session is IEntryScreenSession entry
             && entry.RequestsBegin(update.Input);
@@ -961,12 +980,29 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
     }
 
     /// <summary>
-    /// Puts a session replacement on the loading screen; a refused one (null phases) was already recorded. A phase
+    /// Puts a session replacement on the loading screen; a refused one (null steps) was already recorded. A step
     /// that throws faults the update, as the replacement did before it was staged.
     /// </summary>
-    private void StageReplacement(string title, IReadOnlyList<LoadingPhase>? phases)
+    private void StageReplacement(string title, IReadOnlyList<LoadingStep>? steps)
     {
-        if (phases is not null) _loading.Start(title, phases, ExceptionDispatchInfo.Throw);
+        if (steps is not null) OpenLoading(title, steps, failed => ExceptionDispatchInfo.Throw(failed.Why));
+    }
+
+    private void OpenLoading(string title, IReadOnlyList<LoadingStep> steps, Action<LoadingFailure> failed)
+    {
+        if (_loading.Open(title, steps, failed)) PublishLoading();
+    }
+
+    private void PublishLoading() => (_session as ILoadingScreenSession)?.PublishLoading();
+
+    private static void RunNow(IReadOnlyList<LoadingStep> steps)
+    {
+        foreach (LoadingStep step in steps)
+        {
+            step.Do();
+            if (step.Waits?.Invoke() is { Done: false })
+                throw new InvalidOperationException($"'{step.Says}' handed off work that needs later updates; stage it on a loading screen.");
+        }
     }
 
     private void HonorSaveSlotRequest(ISaveRequestingGameSession requesting, SaveSlotRequest request)
@@ -1138,7 +1174,7 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
     /// </summary>
     private void SaveOnClosing()
     {
-        if (!_started || _quitting || _brokeDown || _loading.IsLoading || _session is not IAutosavingGameSession saving) return;
+        if (!_started || _quitting || _brokeDown || _loading.IsOpen || _session is not IAutosavingGameSession saving) return;
         try
         {
             if (saving.TakeQuittingSave() is not { } last) return;
@@ -1264,19 +1300,19 @@ public sealed class WorldRpgProduct : IEngineProduct, IDebugCommandModuleSource
         // Restoring builds the saved world, so the request is acknowledged on the loading screen and the save is
         // restored and adopted on the updates after. A save that fails to restore leaves this game running and says why.
         IGameSession? restored = null;
-        _loading.Start("Loading the saved game", [
+        OpenLoading("Loading the saved game", [
             new("Restoring the saved world", () =>
             {
                 YieldToReplacement();
                 restored = saveable.CreateSession(SessionContext(Composition), payload);
             }),
             new("Entering the world", () => AdoptLoadedGame(restored!), AwaitArrival),
-        ], error =>
+        ], failed =>
         {
             // Until the restored game is adopted the one that asked still runs. After, it is retired, and what failed is
             // the arrival of the game that replaced it, which hears of it.
-            if (ReferenceEquals(_session, requesting)) requesting.ReportSaveOutcome($"Load failed: {error.Message}");
-            else (_session as ISaveRequestingGameSession)?.ReportSaveOutcome(error.Message);
+            if (ReferenceEquals(_session, requesting)) requesting.ReportSaveOutcome($"Load failed: {failed.Why.Message}");
+            else (_session as ISaveRequestingGameSession)?.ReportSaveOutcome(failed.Why.Message);
         });
     }
 

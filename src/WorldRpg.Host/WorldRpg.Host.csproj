@@ -66,6 +66,7 @@
       <ExcludeAssets Condition="'$(RustyEngineUseSourceDevelopment)' == 'true'">compile;runtime</ExcludeAssets>
     </PackageReference>
     <RustyEngineProductInputIntent Include="dagger.ui" Value="payload:dagger.ui.action.v1" />
+    <RustyEngineProductInputIntent Include="worlds.loading" Value="payload:worlds.loading.v1" />
   </ItemGroup>
 
 

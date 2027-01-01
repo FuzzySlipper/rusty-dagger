@@ -62,6 +62,8 @@ internal sealed partial class DaggerfallSession
     private ProductUpdateResult AdmittedUpdate(ProductUpdate update)
     {
         ProductUpdateFacts facts = update.Facts;
+        if (double.IsFinite(facts.HostElapsedSeconds) && facts.HostElapsedSeconds >= 0d)
+            _lastHostElapsedSeconds = facts.HostElapsedSeconds;
         ReadOnlySpan<ProductInputEvent> input = update.Input;
         foreach (var appearance in _sites.Appearances) appearance.BeginAdmittedUpdate();         // Scene
         if (double.IsFinite(facts.FixedDeltaSeconds) && facts.FixedDeltaSeconds > 0)

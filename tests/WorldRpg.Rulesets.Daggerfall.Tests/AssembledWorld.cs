@@ -3,6 +3,7 @@ using System.Text.Json;
 using Rusty.Engine;
 using Rusty.Engine.Entities;
 using Rusty.Engine.Mechanics;
+using RustyWorlds.Loading;
 using WorldRpg.Kit;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Controls;
@@ -141,7 +142,7 @@ internal sealed class AssembledWorldRun : IDisposable
         EngineContextFake engine = EngineContextFake.Create(content, Spatial.Service,
             Appearance, _perception.Service, random: random ?? LodgingRandom.Create());
         // A run with a loading screen stages the player's slow world changes on it, as the host's does.
-        Loading = loadingScreen ? new LoadingScreen(() => Session?.PublishLoading()) : null;
+        Loading = loadingScreen ? new LoadingScreen() : null;
         Scripted = engine;
         DaggerfallSessionComposition composition = new(world.Definitions, world.Source, DaggerfallTuning.Defaults, world.Identity)
             { Profiles = world.Profiles, Sky = world.Sky, Blocks = world.Blocks, Loading = Loading };
@@ -161,8 +162,8 @@ internal sealed class AssembledWorldRun : IDisposable
     /// <summary>Gives staged work the updates it runs on, as the host does, until the loading screen clears.</summary>
     internal void FinishLoading()
     {
-        for (int update = 0; update < 8 && Loading is { IsLoading: true }; update++) Step();
-        Assert.False(Loading?.IsLoading ?? false);
+        for (int update = 0; update < 10 && Loading is { IsOpen: true }; update++) Step();
+        Assert.False(Loading?.IsOpen ?? false);
     }
 
     /// <summary>A new game over a real Engine's content, spatial, graphics and world origin; only perception stays scripted.</summary>
@@ -269,7 +270,16 @@ internal sealed class AssembledWorldRun : IDisposable
     internal void Step()
     {
         // While work is staged the host gives the update to the loading screen, not the session.
-        if (Loading?.Advance() == true) return;
+        if (Loading is { } loading)
+        {
+            bool wasOpen = loading.IsOpen;
+            if (loading.Update())
+            {
+                Session.PublishLoading();
+                return;
+            }
+            if (wasOpen) Session.PublishLoading();
+        }
         Session.Update(new ProductUpdate(OuterUpdate(++_step), []));
     }
 

@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using Rusty.Engine;
 using Rusty.Engine.Debugging;
+using RustyWorlds.Loading;
 using WorldRpg.Kit.Presentation;
 
 namespace WorldRpg.Kit;
@@ -421,7 +422,11 @@ public interface IArrivalSession
     /// How far the arrival has come: the ground around it stood and the scene it shows drawn. Each call also lets it
     /// come further.
     /// </summary>
-    Presentation.LoadingProgress AwaitArrival();
+    /// <param name="elapsedSeconds">Host elapsed seconds since the previous update, for first-picture patience.</param>
+    LoadingShare AwaitArrival(double elapsedSeconds);
+
+    /// <summary>Called when the player continues past a stalled arrival wait.</summary>
+    void LeaveArrival() { }
 }
 
 /// <summary>Optional ruleset seam for recognizing its own entry-screen action.</summary>

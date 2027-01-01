@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Numerics;
 using Rusty.Engine;
 using Rusty.Engine.Heightfields;
-using WorldRpg.Kit.Presentation;
+using RustyWorlds.Loading;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.World;
 
@@ -294,12 +294,12 @@ internal sealed class DaggerfallHorizon : IDisposable
     }
 
     /// <summary>How far the ground around an arrival has come: a loading screen holds until it stands, so nobody watches it stream in.</summary>
-    internal LoadingProgress GroundProgress()
+    internal LoadingShare GroundProgress()
     {
-        if (_near is null || !_nearSeen) return LoadingProgress.Finished;
+        if (_near is null || !_nearSeen) return LoadingShare.Over;
         HeightfieldReadout read = _engine.Heightfield.Read(_near);
-        return read.Settled ? LoadingProgress.Finished
-            : LoadingProgress.Measured(read.ResidentTiles / Math.Max(1d, read.ResidentTiles + read.PendingTiles));
+        return read.Settled ? LoadingShare.Over
+            : LoadingShare.Of(read.ResidentTiles / Math.Max(1d, read.ResidentTiles + read.PendingTiles));
     }
 
     /// <summary>Lets go of the heightfields, whose materials are about to change; the next showing makes them anew.</summary>

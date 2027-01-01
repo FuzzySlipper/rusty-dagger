@@ -1,6 +1,7 @@
 using System.Reflection;
 using Rusty.Engine;
 using Rusty.Engine.Persistence;
+using RustyWorlds.Loading;
 using WorldRpg.Host;
 using WorldRpg.Kit;
 using WorldRpg.Kit.Presentation;
@@ -467,7 +468,7 @@ public sealed class WorldRpgProductSaveLoadTests
         // The accepting update shows the screen and restores nothing yet.
         session.ArmSlotRequest(new(SaveSlotOperation.Load, "slot-1"));
         product.Update(Update(2));
-        Assert.Equal(new LoadingState("Loading the saved game", "Restoring the saved world", 0, 2, 0d), product.Loading);
+        Assert.Equal(new LoadingFacts("Loading the saved game", "Restoring the saved world", 0d), product.Loading);
         Assert.Null(ruleset.Replacement);
 
         // The next update restores the save; the session it replaces neither steps nor reads input meanwhile.
@@ -475,13 +476,13 @@ public sealed class WorldRpgProductSaveLoadTests
         Assert.NotNull(ruleset.Replacement);
         Assert.Same(session, ruleset.Current);
         Assert.False(session.Disposed);
-        Assert.Equal(new LoadingState("Loading the saved game", "Entering the world", 1, 2, .5d), product.Loading);
+        Assert.Equal(new LoadingFacts("Loading the saved game", "Entering the world", .5d), product.Loading);
 
         // Then it is adopted, and the screen stays up, full, for the update that draws it.
         product.Update(Update(4));
         Assert.True(session.Disposed);
         Assert.Equal(ProductMode.Playing, product.Mode);
-        Assert.Equal(new LoadingState("Loading the saved game", "Entering the world", 2, 2, 1d), product.Loading);
+        Assert.Equal(new LoadingFacts("Loading the saved game", "Entering the world", 1d), product.Loading);
         Assert.Equal(sessionUpdates + 1, session.Updates);
         Assert.Equal(0, ruleset.Replacement!.Updates);
 
@@ -528,7 +529,7 @@ public sealed class WorldRpgProductSaveLoadTests
         ruleset.CreateFailure = "the game's content could not be read";
         title.ArmBundleRequest(new GameBundleId("test.second"));
         product.Update(Update(1));
-        Assert.Equal(new LoadingState("Opening test.second", "Reading test.second", 0, 2, 0d), product.Loading);
+        Assert.Equal(new LoadingFacts("Opening test.second", "Reading test.second", 0d), product.Loading);
         Assert.Same(title, ruleset.RequireCurrent());
         product.Update(Update(2));
         Assert.Null(product.Loading);
@@ -853,7 +854,7 @@ public sealed class WorldRpgProductSaveLoadTests
         internal string? ArrivalFailure { get; init; }
         internal string? PublishFailure { get; init; }
 
-        public LoadingProgress AwaitArrival() => ArrivalFailure is { } failure ? throw new InvalidOperationException(failure) : LoadingProgress.Finished;
+        public LoadingShare AwaitArrival(double elapsedSeconds) => ArrivalFailure is { } failure ? throw new InvalidOperationException(failure) : LoadingShare.Over;
 
         /// <summary>Whether the Host offered Quit, and how often it said the game as it stands is kept.</summary>
         internal bool? QuitAvailable { get; private set; }

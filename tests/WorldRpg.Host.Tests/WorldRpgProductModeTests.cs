@@ -5,6 +5,7 @@ using Rusty.Engine;
 using Rusty.Engine.Debugging;
 using Rusty.Engine.Persistence;
 using Rusty.Engine.Interaction;
+using RustyWorlds.Loading;
 using WorldRpg.Host;
 using WorldRpg.Kit;
 using WorldRpg.Kit.Presentation;
@@ -184,7 +185,7 @@ public sealed class WorldRpgProductModeTests
 
         // The update that asks shows the screen and builds nothing.
         product.Update(Semantic("{\"action\":\"begin\"}"));
-        Assert.Equal(new LoadingState("Starting a new game", "Building the world", 0, 2, 0d), product.Loading);
+        Assert.Equal(new LoadingFacts("Starting a new game", "Building the world", 0d), product.Loading);
         Assert.Equal(0, ruleset.NewGames);
         int updates = ruleset.Updates;
 
@@ -192,12 +193,12 @@ public sealed class WorldRpgProductModeTests
         product.Update(Update(2));
         Assert.Equal(1, ruleset.NewGames);
         Assert.Equal(0, ruleset.StartupRequests);
-        Assert.Equal(new LoadingState("Starting a new game", "Entering the world", 1, 2, .5d), product.Loading);
+        Assert.Equal(new LoadingFacts("Starting a new game", "Entering the world", .5d), product.Loading);
         product.Update(Update(3));
         Assert.True(ruleset.Replaced!.Disposed);
         Assert.Equal(1, ruleset.StartupRequests);
         Assert.Equal(ProductMode.Playing, product.Mode);
-        Assert.Equal(1d, product.Loading!.Fraction);
+        Assert.Equal(1d, product.Loading!.Share);
         Assert.Equal(updates, ruleset.Updates);
 
         // The screen clears on the update after, which is the new game's first.

@@ -54,7 +54,7 @@ public sealed class WorldRpgPlayerDefeatOutcomeTests
         Assert.Equal(1, ruleset.Created);
         Assert.False(defeated.Disposed);
         product.Update(Update(2));
-        Assert.Equal("Leaving the world", product.Loading?.Label);
+        Assert.Equal("Leaving the world", product.Loading?.Says);
         Assert.Equal(2, ruleset.Created);
         Assert.False(defeated.Disposed);
         RunLoading(product);

@@ -112,7 +112,10 @@ internal sealed partial class DaggerfallSession
             _playerTime = new World.DaggerfallPlayerTime(engine.GameplayTime);
             _composition = composition;
             _loading = composition.Loading;
-            _drawn = new DrawnScene(engine.Graphics.ReadResourcePreparation);
+            _picture = new RustyWorlds.Loading.FirstPicture(engine.Graphics.ReadResourcePreparation, stands =>
+                engine.Diagnostics.Publish(new DiagnosticsPublishRequest(DiagnosticsSeverity.Warning, DiagnosticsDisposition.Accepted,
+                    "worldrpg.daggerfall", "loading.picture.standstill",
+                    stands.InWords(_site?.ActiveSite?.Name ?? _activeProfileKey.LogicalId), string.Empty)));
             _newGameInitialized = saved is not null;
             _tuning = tuning;
             _viewLight = new(tuning.SiteLighting);
