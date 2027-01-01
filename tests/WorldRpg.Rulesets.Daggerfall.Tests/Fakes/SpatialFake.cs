@@ -180,7 +180,7 @@ internal class SpatialFake : DispatchProxy
         // routes on them here.
         nameof(ISpatialService.DefaultCollisionNavigationConfig) => default(CollisionNavigationConfig) with { GridId = 1, CellSize = 1, ChunkSize = 16, MaximumCells = 65_536 },
         nameof(ISpatialService.ReplaceCollisionNavigation) => DeriveCollisionNavigation((CollisionNavigationReplaceRequest)arguments![0]!),
-        nameof(ISpatialService.ReadCollisionNavigation) => new CollisionNavigationReadout(false, false, default),
+        nameof(ISpatialService.ReadCollisionNavigation) => new CollisionNavigationReadout(false, false, default, 0),
         nameof(ISpatialService.ExplainCollisionNavigationColumn) => default(CollisionNavigationColumnResult),
         nameof(ISpatialService.ClearNavigation) => ClearNavigation((NavigationClearRequest)arguments![0]!),
         // Shut doors close nothing here, where nothing routes.
