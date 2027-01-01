@@ -14,7 +14,7 @@ from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation as Ro
 
 import retarget
-from glb import append, bare, grown, open_glb, prune, read, write
+from glb import append, bare, built, grown, open_glb, prune, read, write
 from pack import MOST, TORN, lean, pack
 
 CLIPS = Path(os.environ["WARDROBE_CLIPS"])
@@ -290,7 +290,7 @@ def fight(src, b, j, buf, L, man):
 
 def armed(j, b, fight):
     """puts the weapon of the body a fighter's clips were made on into this one's right hand, as that one holds it, or the weapon
-    of another such body, `arm`"""
+    of another such body, `arm`, its colours darkened by `tint`"""
     wj, wb = open_glb(CLIPS / f"fight-{fight.get('arm', fight['clips'])}.glb")
     size = fight["weapon"]
     buf = bytearray(b)
@@ -325,7 +325,7 @@ def armed(j, b, fight):
                             "attributes": {
                                 "POSITION": append(j, buf, V.astype("<f4"), 5126, "VEC3", with_bounds=True),
                                 "NORMAL": append(j, buf, N.astype("<f4"), 5126, "VEC3"),
-                                "COLOR_0": append(j, buf, worked(V, N, pic[uv[:, 1], uv[:, 0]] ** 2.2), 5126, "VEC4"),
+                                "COLOR_0": append(j, buf, worked(V, N, pic[uv[:, 1], uv[:, 0]] ** 2.2 * fight.get("tint", 1)), 5126, "VEC4"),
                                 "JOINTS_0": append(j, buf, np.array([[bone, 0, 0, 0]] * len(V), "<u2"), 5123, "VEC4"),
                                 "WEIGHTS_0": append(j, buf, w, 5126, "VEC4"),
                             },
@@ -433,6 +433,8 @@ def main(who, book, folder):
     man = json.loads(Path(book).read_text())["people"][who]
     folder = Path(folder)
     src, blob = open_glb(folder / "lit.glb")
+    if "build" in man:
+        blob = built(src, blob, **man["build"])
     # the blink shapes are read off the figure before they are dropped
     shaped = copy.deepcopy(src)
     dead = man.get("remains", {})

@@ -27,7 +27,7 @@ import {
 import { armWeight, isTop } from "./cut";
 import { lowers, trunk } from "./pieces";
 import { tops } from "./hood";
-import { crests, spikes } from "./adorn";
+import { crests, horn, spikes, through } from "./adorn";
 const TAU = 2 * Math.PI,
   SIDES = ["l", "r"] as const,
   /** -pi..pi */
@@ -238,6 +238,8 @@ export function cuirass(ctx: any, o: any) {
 /** A dome over each shoulder, or the `only` one, with narrower plates riding under it, down the arm. */
 export function pauldrons(ctx: any, o: any) {
   const s = new Sheet(),
+    // `tips` gives the spikes a metal of their own
+    tips = o.tips ? new Sheet() : s,
     size = o.size ?? 1,
     // along the arm from its joint; how far each stands off at its two ends; how much of the arm it goes round
     lames = [
@@ -289,7 +291,7 @@ export function pauldrons(ctx: any, o: any) {
       );
       if (o.spikes && !j)
         spikes(
-          s,
+          tips,
           // a row round the point of the shoulder and one fewer under it
           Array.from({ length: 2 * o.spikes - 1 }, (_, k): [V, V] => {
             const low = k >= o.spikes ? 1 : 0,
@@ -297,12 +299,13 @@ export function pauldrons(ctx: any, o: any) {
               v = low ? 0.34 : 0.68;
             return [at(f, t, r(t, 0, v) - 0.002, mix(l.from, l.to, v)), add(sub(at(f, t, 1, 0), f.c), f.a, low ? 0.1 : 0.4)];
           }),
-          0.058,
+          o.long ?? 0.058,
         );
     });
   });
   wear(ctx, "garment.plate.pauldrons", s, [skinOf(ctx), ...tops(ctx)], o.color);
-  strapped(ctx, "garment.plate.pauldrons", p => {
+  if (o.tips) wear(ctx, "garment.plate.spikes", tips, [skinOf(ctx), ...tops(ctx)], o.tips);
+  for (const name of o.tips ? ["pauldrons", "spikes"] : ["pauldrons"]) strapped(ctx, "garment.plate." + name, p => {
     const x = p[0] > 0 ? "l" : "r",
       a = joint(ctx, "upperarm_" + x),
       b = joint(ctx, "lowerarm_" + x),
@@ -416,7 +419,8 @@ export function helm(ctx: any, o: any) {
   let nose = -9,
     tip = 0;
   for (let i = 0; i < skin.length; i += 3) {
-    if (skin[i + 1] > eye[1] - 0.01)
+    // an orc's ears stand out further than the skull does, and come through the helm
+    if (skin[i + 1] > eye[1] + (o.ears ? 0.056 : -0.01))
       for (let d = 0; d < 3; d++) {
         lo[d] = Math.min(lo[d], skin[i + d]);
         hi[d] = Math.max(hi[d], skin[i + d]);
@@ -632,7 +636,8 @@ export function tails(ctx: any, o: any) {
     // every other one hangs under its neighbours
     for (let k = 0; k < count; k++)
       piece((k / count) * TAU, (Math.PI / count) * 0.97, 1, drop * mix(0.86, 1.1, r()), 1, [(k % 8) / 8 + 0.004, k < 8 ? 0.005 : 0.505, 0.117, 0.24], [(k % 8) / 8 + 0.004, k < 8 ? 0.255 : 0.755, 0.117, 0.24]);
-  } else piece(Math.PI, o.back.wide ?? 2.1, 1.02, o.back.drop, 13, [0.01, 0.01, 0.62, 0.58], [0.01, 0.61, 0.62, 0.38]);
+  }
+  if (!o.strips || o.back?.wide) piece(Math.PI, o.back.wide ?? 2.1, 1.02, o.back.drop, 13, [0.01, 0.01, 0.62, 0.58], [0.01, 0.61, 0.62, 0.38]);
   if (o.front) piece(o.front.turn ?? 0, o.front.wide ?? 0.42, 1.15, o.front.drop, 5, [0.65, 0.01, 0.34, 0.58], [0.65, 0.61, 0.34, 0.38]);
   wear(ctx, "garment.collar.tails", s, on, o.color);
   if (o.studs) wear(ctx, "garment.plate.nails", nails, on, o.studs);
@@ -695,7 +700,7 @@ export function shield(ctx: any, o: any) {
     wear(ctx, name, s, [skinOf(ctx)], color);
   }
 }
-/** A staff in the right fist, its head a ball in a cage of four ribs. It is laid across the palm of the hand at rest; the clips
+/** A staff in the right fist, its head a ball in a cage of four ribs, or in `claws`. It is laid across the palm of the hand at rest; the clips
  * stand it upright (retarget.py). */
 export function staff(ctx: any, o: any) {
   const wood = new Sheet(),
@@ -721,7 +726,23 @@ export function staff(ctx: any, o: any) {
         k = r * (1 + 0.07 * Math.sin(i * 1.9) + 0.05 * Math.sin(i * 4.3));
       return [s, k, k];
     });
-  wood.lathe(f, 12, knots, [0.02, 0.02, 0.96, 0.96]);
+  const claws = o.head === "claws";
+  if (claws)
+    // a root, twisted as it grew
+    wood.panel(
+      18,
+      90,
+      [0.02, 0.02, 0.96, 0.96],
+      (u, v) => {
+        const q = u * TAU,
+          s = mix(low + 0.05, top, v);
+        return at(f, q, r * (1 + 0.16 * Math.sin(2 * q + 23 * s) + 0.1 * Math.sin(3 * q - 31 * s) + 0.22 * Math.max(0, Math.sin(17 * s + 1.1 * Math.sin(q))) ** 6), s);
+      },
+      false,
+      null,
+      round(f),
+    );
+  else wood.lathe(f, 12, knots, [0.02, 0.02, 0.96, 0.96]);
   // the iron foot, then the socket below the head
   const turned = (rows: [number, number][], box: number[]) =>
     metal.lathe(
@@ -755,9 +776,9 @@ export function staff(ctx: any, o: any) {
     ],
     [0.01, 0.23, 0.3, 0.2],
   );
-  // the ball is of the same metal unless it has a colour of its own
+  // the ball is of the same metal unless it has a colour of its own; claws may close on nothing
   const ball = o.ball ? new Sheet() : metal;
-  ball.lathe(
+  if (o.ball || !claws) ball.lathe(
     f,
     14,
     Array.from({ length: 13 }, (_, i): [number, number, number] => {
@@ -767,7 +788,13 @@ export function staff(ctx: any, o: any) {
     }),
     [0.33, 0.01, 0.34, 0.42],
   );
-  for (const k of [0, 1, 2, 3])
+  if (claws)
+    for (let k = 0; k < 5; k++) {
+      const q = (k / 5) * TAU,
+        high = 0.25 + 0.05 * Math.sin(k * 2.3);
+      horn(metal, through([at(f, q, 0.008, top), at(f, q + 0.2, 0.05, top + 0.07), at(f, q + 0.35, 0.078, top + 0.15), at(f, q + 0.4, 0.062, top + 0.15 + 0.5 * (high - 0.1)), at(f, q + 0.5, 0.03, top + high)]), v => mix(0.014, 0.0012, v ** 1.2) * (1 + 0.08 * Math.sin(v * 40 + k)), [0.69, 0.01 + 0.09 * k, 0.3, 0.08], 22);
+    }
+  for (const k of claws ? [] : [0, 1, 2, 3])
     metal.tube(
       Array.from({ length: 17 }, (_, i) => {
         const q = mix(-1.35, 1.5, i / 16),
@@ -778,7 +805,7 @@ export function staff(ctx: any, o: any) {
       7,
       [0.69, 0.01 + 0.11 * k, 0.3, 0.1],
     );
-  metal.tube(
+  if (!claws) metal.tube(
     Array.from({ length: 29 }, (_, i) => at(f, (i / 28) * TAU, R, mid)),
     0.0072,
     7,
@@ -786,7 +813,7 @@ export function staff(ctx: any, o: any) {
     null,
     true,
   );
-  for (const k of [0, 1, 2, 3, 4]) {
+  for (const k of claws ? [] : [0, 1, 2, 3, 4]) {
     const d = k === 4 ? f.a : sub(at(f, (k * Math.PI) / 2, 1, 0), f.c),
       g = frame(add(add(f.c, f.a, mid), d, R), d, k === 4 ? f.u : f.a);
     metal.lathe(

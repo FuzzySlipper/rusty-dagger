@@ -20,6 +20,7 @@ import {
   unit,
 } from "./shapes";
 import { armWeight, done, isTop } from "./cut";
+import { spikes } from "./adorn";
 import { plate } from "./armour";
 import { fringe, locks } from "./fur";
 import { buckle } from "./trims";
@@ -116,6 +117,16 @@ export function bracers(ctx: any, o: any) {
           rows: 12,
           box: [0.01 + 0.5 * i, 0.01, 0.48, 0.94],
         });
+      // a row of them down the back of the arm
+      if (o.spikes)
+        spikes(
+          steel,
+          Array.from({ length: o.spikes }, (_, k): [V, V] => {
+            const s = mix(from, to, (k + 1) / (o.spikes + 1));
+            return [at(f, back, out(back, s) + 0.012, s), sub(at(f, back, 1, 0), f.c)];
+          }),
+          o.long ?? 0.034,
+        );
       if (o.fur) for (const [s, way] of [[from + 0.008, -1], [to - 0.008, 1]]) fringe(lining, f, t => out(t, s), s, way, o.fur, 31 + i + way);
     }
     cuff(
@@ -202,15 +213,20 @@ export function bootTop(ctx: any) {
   }
   return top;
 }
-/** The tops of tall boots folded down, wide at the lower edge, and hanging in `ragged` tongues if asked; on bare legs, the same `at`
- * metres up. */
+/** The tops of tall boots folded down, wide at the lower edge, and hanging in `ragged` tongues or topped with `fur` if asked; on bare
+ * legs, the same `at` metres up. */
 export function cuffs(ctx: any, o: any) {
   const s = new Sheet(),
     on = [skinOf(ctx), ...boots(ctx).map(k => ctx.meshes[k])],
-    top = o.at ?? bootTop(ctx);
+    top = o.at ?? bootTop(ctx),
+    lining = locks();
   SIDES.forEach((x, i) => {
     const { f } = shin(ctx, x),
       l = (f.c[1] - top) / -f.a[1];
+    if (o.fur) {
+      const out = reach(on.map(m => half(m, x === "l" ? 1 : -1)), f, l - 0.03, l + 0.04, 0.12, 8, 48);
+      for (const [d, way] of [[0.006, -1], [0.004, 1], [0.022, 1]]) fringe(lining, f, t => out(t, l + d) + 0.006, l + d, way, { count: 44, ...o.fur }, 51 + 3 * i + way + 100 * d);
+    }
     cuff(
       s,
       f,
@@ -225,6 +241,7 @@ export function cuffs(ctx: any, o: any) {
     );
   });
   wear(ctx, "garment.strap.cuffs", s, on, o.color);
+  if (o.fur) lining.wear(ctx, "hair.cuffs", on);
 }
 /** A strap with a buckle round each ankle of a boot. */
 export function ankles(ctx: any, o: any) {

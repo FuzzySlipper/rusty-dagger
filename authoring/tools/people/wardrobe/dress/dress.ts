@@ -15,10 +15,12 @@ import { existsSync, mkdirSync, readFileSync as read, rmSync, writeFileSync as w
 import { gunzipSync, gzipSync } from "node:zlib";
 import { paintEyes } from "./trims";
 import { PIECES, hang, unseen } from "./pieces";
+import { tops } from "./hood";
 import { cleanSkin, cut, ground, isLow, isTop } from "./cut";
 import { pattern } from "./prints";
 import { looseSheet } from "@src/cloth/tailor";
 import { race } from "./race";
+import { bared } from "./harness";
 import { neutral } from "@study/sequences";
 const s = process.env.ASSET_STUDIO!,
   g = globalThis as any;
@@ -232,12 +234,14 @@ g.tailor = async (skin: any, fit: any, out: any, maps: Map<any, Uint8Array>) => 
     flat,
     seed,
     settle,
+    bare: man.bare,
   };
   cut(ctx, {
     ...book.cut,
     half: man.pieces?.belt?.half ?? man.pieces?.sash?.half ?? (man.pieces?.sash ? 0.034 : 0.021),
     ...man.cut,
   });
+  if (man.bare) bared(ctx);
   const own: any = {};
   const worn = man.pieces ?? {};
   for (const k of Object.keys(worn)) if (!PIECES[k]) throw Error("no piece " + k);
@@ -248,11 +252,12 @@ g.tailor = async (skin: any, fit: any, out: any, maps: Map<any, Uint8Array>) => 
     await PIECES[k](ctx, { ...book.pieces?.[k], ...o, color });
     for (const n of Object.keys(meshes))
       if (!had.has(n) && k !== "laces" && !/^garment\.(collar\.|hose)/.test(n))
-        own[n] = /plate\.(orb|crest|binding|boss|nails|bracers)|strap\.(ball|cops|hilt)/.test(n) ? "#" + (meshes as any)[n].material.color.getHexString() : color;
+        own[n] = /plate\.(orb|crest|binding|boss|spikes|nails|bracers)|strap\.(ball|cops|hilt|cord|sockets)/.test(n) ? "#" + (meshes as any)[n].material.color.getHexString() : color;
   }
   {
     const [wide, share] = man.hang ?? (params["outfit.bottom"] === "long-skirt" ? [0.27, 0.8] : [0.21, 0.84]);
     hang(ctx, wide, share);
+    if (man.bare) for (const m of tops(ctx)) delete ctx.meshes[m.name];
     // the dead lose clothes and skin later (finish/remains.py), and what was under either shows
     if (!man.remains?.bones) unseen(ctx);
   }

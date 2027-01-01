@@ -4869,6 +4869,398 @@
         "weapon": 1
       }
     },
+    "creature-007": {
+      "body": "orcbrute",
+      "concept": "creature-007",
+      "face": "Victor",
+      "seed": 7,
+      "name": "Orc: bare chest in crossed straps, spiked pauldrons, open helm",
+      "bare": true,
+      "race": {
+        "bite": 6.5,
+        "jaw": 0.11,
+        "brow": 5.5,
+        "ears": 34
+      },
+      "features": {
+        "browHeight": -2,
+        "browDepth": 4,
+        "forehead": -3,
+        "noseWidth": 3,
+        "noseLength": -2,
+        "tipAngle": 8,
+        "noseTip": -1.5,
+        "bridge": -1.5,
+        "mouthWidth": 3.5,
+        "muzzle": 3.5,
+        "jawWidth": 5,
+        "chinDepth": 1.5,
+        "lowerLip": 8,
+        "upperLip": -8,
+        "socketDepth": 3,
+        "eyeSize": -5,
+        "earFlare": 8,
+        "earSize": 8,
+        "skullWidth": -2,
+        "masseter": 4,
+        "chinLength": -1
+      },
+      "look": {
+        "scowl": 0.8
+      },
+      "skin": "#5d7329",
+      "iris": "#9a3a14",
+      "dials": {
+        "age": 0.3,
+        "stubble": 0,
+        "flush": 0.25,
+        "lips": 0.5,
+        "sallow": 0.6,
+        "brows": 0.4,
+        "wear": 0.7,
+        "dirt": 0.4
+      },
+      "hair": {
+        "style.hairStyle": "bald",
+        "style.hairColor": "#17141a"
+      },
+      "wear": [
+        "tunic"
+      ],
+      "set": {
+        "outfit.fullness": 0.2,
+        "outfit.hemLength": -0.2,
+        "outfit.neckline": "crew",
+        "outfit.sleeveLength": 0.45,
+        "outfit.shoes": "barefoot"
+      },
+      "dye": {
+        "accent": "brown",
+        "bottom": "#2a1a12",
+        "shoe": "bark",
+        "top": "#3a2a20"
+      },
+      "cut": {
+        "blouse": 0,
+        "chest": 0.1,
+        "deep": 0.004,
+        "folds": 12,
+        "sleeveless": -0.02,
+        "waist": 0.05
+      },
+      "hang": [
+        0.1,
+        0.95
+      ],
+      "pieces": {
+        "belt": {
+          "color": "#54301f",
+          "half": 0.03
+        },
+        "helm": {
+          "color": "#47494e",
+          "ears": true,
+          "saw": false
+        },
+        "pauldrons": {
+          "color": "#53555a",
+          "size": 1.04,
+          "lames": 0,
+          "spikes": 2,
+          "long": 0.06,
+          "tips": "#5a3a24"
+        },
+        "straps": {
+          "color": "#5a3020",
+          "metal": "#53555a",
+          "wide": 0.034
+        },
+        "bracers": {
+          "color": "#54301f",
+          "from": 0.3,
+          "to": 0.92,
+          "wound": true,
+          "steel": "#53555a",
+          "spikes": 1,
+          "fur": {
+            "color": "#a0562c",
+            "dark": "#3a1a0e"
+          }
+        },
+        "tusks": {
+          "color": "#e8d9b0",
+          "long": 0.026,
+          "thick": 0.0076,
+          "inner": 0.5
+        },
+        "tassets": {
+          "color": "#53555a",
+          "drop": 0.25,
+          "turn": 0.95
+        },
+        "tails": {
+          "stiff": 0.7,
+          "color": "#566a60",
+          "strips": {
+            "count": 9,
+            "drop": 0.36
+          },
+          "back": {
+            "drop": 0.58,
+            "wide": 0.7
+          },
+          "front": {
+            "drop": 0.6,
+            "wide": 0.34
+          }
+        },
+        "wraps": {
+          "color": "#3e261b",
+          "from": 0.24
+        },
+        "cuffs": {
+          "at": 0.41,
+          "color": "#33201a",
+          "deep": 0.1,
+          "ragged": 0.05
+        }
+      },
+      "remains": {
+        "rags": {
+          "garment.collar.tails": {
+            "hem": 0.14,
+            "holes": 0.22
+          }
+        }
+      },
+      "light": {
+        "gloss_cloth": 0.5,
+        "lift": 0.5,
+        "floor": 0.04,
+        "shade": 0.36,
+        "skin": [
+          1,
+          1,
+          1
+        ],
+        "lift_skin": 0.6,
+        "torso": 1
+      },
+      "stand": {
+        "clip": "idle",
+        "open": 15
+      },
+      "tall": 1.0,
+      "fight": {
+        "clips": "broadsword",
+        "arm": "blade",
+        "open": 15,
+        "weapon": 1.25,
+        "tint": 0.5
+      },
+      "build": {
+        "broad": 1.24,
+        "head": 1.22
+      }
+    },
+    "creature-012": {
+      "body": "orcbrute",
+      "concept": "creature-012",
+      "face": "Bruce",
+      "seed": 12,
+      "name": "Orc sergeant: bull-horned helm, studded leather, paired pauldrons, warhammer",
+      "race": {
+        "bite": 6.5,
+        "jaw": 0.11,
+        "brow": 5.5,
+        "ears": 30
+      },
+      "features": {
+        "browHeight": -3,
+        "browDepth": 4,
+        "forehead": -3,
+        "noseWidth": 3,
+        "noseLength": -2,
+        "tipAngle": 8,
+        "noseTip": -1.5,
+        "bridge": -1.5,
+        "mouthWidth": 3.5,
+        "muzzle": 2.5,
+        "jawWidth": 5,
+        "chinDepth": 1.5,
+        "lowerLip": 8,
+        "upperLip": -8,
+        "socketDepth": 3,
+        "eyeSize": -5,
+        "earFlare": 8,
+        "earSize": 8,
+        "skullWidth": -2,
+        "masseter": 4
+      },
+      "look": {
+        "scowl": 0.8
+      },
+      "skin": "#566e28",
+      "iris": "#8a5a1c",
+      "dials": {
+        "age": 0.7,
+        "stubble": 0,
+        "flush": 0.25,
+        "lips": 0.5,
+        "sallow": 0.6,
+        "brows": 0.4,
+        "wear": 0.7,
+        "dirt": 0.25
+      },
+      "hair": {
+        "style.hairStyle": "bald",
+        "style.hairColor": "#17141a"
+      },
+      "wear": [
+        "trousers"
+      ],
+      "set": {
+        "outfit.fullness": 0.5
+      },
+      "dye": {
+        "accent": "brown",
+        "bottom": "#25272b",
+        "shoe": "#4a2717",
+        "top": "#4a2a1c"
+      },
+      "cut": {
+        "blouse": 0,
+        "chest": 0.1,
+        "deep": 0.005,
+        "folds": 14,
+        "sleeveless": 0.01,
+        "waist": 0.05
+      },
+      "hang": [
+        0.1,
+        0.95
+      ],
+      "prints": {
+        "top": [
+          {
+            "kind": "studs",
+            "color": "#aeb4bf",
+            "second": "#1e100a",
+            "count": 22,
+            "size": 0.05
+          }
+        ]
+      },
+      "pieces": {
+        "belt": {
+          "color": "#5a3020",
+          "half": 0.032
+        },
+        "helm": {
+          "color": "#47494e",
+          "ears": true,
+          "saw": false,
+          "crest": {
+            "kind": "bull",
+            "color": "#6e5638"
+          }
+        },
+        "cuirass": {
+          "color": "#47494e",
+          "short": 0.13
+        },
+        "pauldrons": {
+          "color": "#53555a",
+          "size": 1.06,
+          "lames": 2,
+          "spikes": 1,
+          "long": 0.095
+        },
+        "bracers": {
+          "color": "#54301f",
+          "from": 0.3,
+          "to": 0.92,
+          "wound": true,
+          "steel": "#53555a",
+          "fur": {
+            "color": "#b98a54",
+            "dark": "#4a2c18"
+          }
+        },
+        "tusks": {
+          "color": "#e8d9b0",
+          "long": 0.025,
+          "thick": 0.0074,
+          "inner": 0.45
+        },
+        "tassets": {
+          "color": "#53555a",
+          "drop": 0.24
+        },
+        "tails": {
+          "color": "#8d8a74",
+          "back": {
+            "drop": 0.5,
+            "wide": 0.75
+          },
+          "front": {
+            "drop": 0.54,
+            "wide": 0.3
+          }
+        },
+        "cuffs": {
+          "color": "#5c3520",
+          "deep": 0.12,
+          "ragged": 0.06,
+          "fur": {
+            "color": "#b98a54",
+            "dark": "#4a2c18",
+            "long": 0.05
+          }
+        },
+        "ankles": {
+          "color": "#3e2418"
+        },
+        "slouch": {
+          "deep": 0.013
+        }
+      },
+      "remains": {
+        "rags": {
+          "garment.collar.tails": {
+            "hem": 0.12,
+            "holes": 0.12
+          }
+        }
+      },
+      "light": {
+        "gloss_cloth": 0.5,
+        "lift": 0.5,
+        "floor": 0.04,
+        "shade": 0.36,
+        "skin": [
+          1,
+          1,
+          1
+        ],
+        "lift_skin": 0.6
+      },
+      "stand": {
+        "clip": "idle",
+        "open": 15
+      },
+      "tall": 1.0,
+      "fight": {
+        "clips": "warhammer",
+        "open": 15,
+        "weapon": 1.1,
+        "tint": 0.45
+      },
+      "build": {
+        "broad": 1.24,
+        "head": 1.22
+      }
+    },
     "creature-015": {
       "body": "gaunt",
       "concept": "creature-015",
@@ -5145,6 +5537,552 @@
       "wear": [
         "tunic"
       ]
+    },
+    "creature-021": {
+      "body": "orcshaman",
+      "concept": "creature-021",
+      "face": "Lorenzo",
+      "seed": 21,
+      "name": "Orc shaman: bones on a cord, hide kilt, fur, claw-headed staff",
+      "bare": true,
+      "race": {
+        "bite": 6,
+        "jaw": 0.07,
+        "brow": 5,
+        "ears": 46
+      },
+      "features": {
+        "browHeight": -2,
+        "browDepth": 4,
+        "forehead": -3,
+        "noseWidth": 3,
+        "noseLength": 0,
+        "tipAngle": 8,
+        "noseTip": -1.5,
+        "bridge": -1.5,
+        "mouthWidth": 3.5,
+        "muzzle": 2.5,
+        "jawWidth": 2,
+        "chinDepth": 1.5,
+        "lowerLip": 8,
+        "upperLip": -8,
+        "socketDepth": 3,
+        "eyeSize": -5,
+        "earFlare": 8,
+        "earSize": 8,
+        "skullWidth": -2,
+        "masseter": 1,
+        "buccal": -4,
+        "cheekWidth": 2,
+        "cheekHeight": 2,
+        "chinLength": 1
+      },
+      "look": {
+        "scowl": 0.8
+      },
+      "skin": "#667a38",
+      "iris": "#b0401a",
+      "dials": {
+        "age": 1,
+        "stubble": 0,
+        "flush": 0.25,
+        "lips": 0.5,
+        "sallow": 0.7,
+        "brows": 0.4,
+        "wear": 0.7,
+        "dirt": 0.4
+      },
+      "hair": {
+        "style.hairStyle": "bald",
+        "style.hairColor": "#17141a"
+      },
+      "wear": [
+        "tunic"
+      ],
+      "set": {
+        "outfit.fullness": 0.2,
+        "outfit.hemLength": -0.2,
+        "outfit.neckline": "crew",
+        "outfit.sleeveLength": 0.45,
+        "outfit.shoes": "barefoot"
+      },
+      "dye": {
+        "accent": "brown",
+        "bottom": "#2a1a12",
+        "shoe": "bark",
+        "top": "#4a2a1c"
+      },
+      "cut": {
+        "blouse": 0,
+        "chest": 0.1,
+        "deep": 0.004,
+        "folds": 12,
+        "sleeveless": -0.02,
+        "waist": 0.05
+      },
+      "hang": [
+        0.1,
+        0.95
+      ],
+      "pieces": {
+        "belt": {
+          "color": "#4a2a1c",
+          "half": 0.022,
+          "fur": {
+            "color": "#a0562c",
+            "dark": "#3a1a0e",
+            "long": 0.05
+          }
+        },
+        "pelt": {
+          "color": "#8f5a30",
+          "dark": "#2a130a",
+          "end": "#6a2e16",
+          "deep": [
+            [
+              0,
+              0.01
+            ],
+            [
+              50,
+              0.06
+            ],
+            [
+              90,
+              0.17
+            ],
+            [
+              130,
+              0.2
+            ],
+            [
+              180,
+              0.24
+            ],
+            [
+              230,
+              0.2
+            ],
+            [
+              270,
+              0.17
+            ],
+            [
+              310,
+              0.06
+            ]
+          ]
+        },
+        "bracers": {
+          "color": "#54301f",
+          "from": 0.3,
+          "to": 0.92,
+          "wound": true,
+          "fur": {
+            "color": "#a0562c",
+            "dark": "#3a1a0e",
+            "long": 0.034
+          }
+        },
+        "crest": {
+          "rows": 4,
+          "wide": 0.03,
+          "high": 0.012,
+          "from": -0.5,
+          "tail": 0.16,
+          "lean": -0.05,
+          "off": 0.01,
+          "front": [
+            [
+              1,
+              0.12
+            ],
+            [
+              -1,
+              0.12
+            ]
+          ],
+          "out": 0.085
+        },
+        "bones": {
+          "color": "#d8c8a0",
+          "cord": "#4a1a12",
+          "belt": 0.13,
+          "drop": 0.16
+        },
+        "tusks": {
+          "color": "#e8d9b0",
+          "long": 0.024,
+          "thick": 0.007,
+          "inner": 0.5
+        },
+        "tails": {
+          "stiff": 0.6,
+          "color": "#54291a",
+          "strips": {
+            "count": 9,
+            "drop": 0.44
+          },
+          "front": {
+            "drop": 0.56,
+            "wide": 0.34
+          },
+          "back": {
+            "drop": 0.5
+          }
+        },
+        "wraps": {
+          "color": "#43261a",
+          "from": 0.22
+        },
+        "cuffs": {
+          "at": 0.42,
+          "color": "#4a2a1c",
+          "deep": 0.05,
+          "fur": {
+            "color": "#a0562c",
+            "dark": "#3a1a0e",
+            "long": 0.05
+          }
+        },
+        "staff": {
+          "color": "#33221c",
+          "metal": "#2c2422",
+          "head": "claws",
+          "thick": 0.018
+        }
+      },
+      "remains": {
+        "rags": {
+          "garment.collar.tails": {
+            "hem": 0.12,
+            "holes": 0.25
+          }
+        }
+      },
+      "light": {
+        "gloss_cloth": 0.5,
+        "lift": 0.5,
+        "floor": 0.04,
+        "shade": 0.36,
+        "skin": [
+          1,
+          1,
+          1
+        ],
+        "lift_skin": 0.6,
+        "torso": 1,
+        "daub": {
+          "color": "#b8a888",
+          "wide": 0.2,
+          "ways": [
+            [
+              [
+                1,
+                2.1
+              ],
+              [
+                1.05,
+                1.25
+              ]
+            ],
+            [
+              [
+                1.05,
+                0.55
+              ],
+              [
+                1.15,
+                -1.1
+              ]
+            ],
+            [
+              [
+                0,
+                -2.3
+              ],
+              [
+                0,
+                -3.1
+              ]
+            ]
+          ]
+        }
+      },
+      "stand": {
+        "clip": "idle",
+        "open": 10
+      },
+      "tall": 1.0,
+      "fight": {
+        "clips": "shortsword",
+        "hold": {
+          "fore": [
+            -0.42,
+            0.05,
+            0.85
+          ],
+          "upper": [
+            -0.3,
+            -0.94,
+            0.12
+          ]
+        },
+        "open": 10
+      },
+      "build": {
+        "broad": 1.15,
+        "head": 1.2
+      }
+    },
+    "creature-024": {
+      "body": "orclord",
+      "concept": "creature-024",
+      "face": "Walter",
+      "seed": 24,
+      "name": "Orc warlord: bull horns, red cloak, full plate and furs, great axe",
+      "race": {
+        "bite": 7.5,
+        "jaw": 0.13,
+        "brow": 6,
+        "ears": 32
+      },
+      "features": {
+        "browHeight": -2,
+        "browDepth": 5,
+        "forehead": -3,
+        "noseWidth": 3,
+        "noseLength": -2,
+        "tipAngle": 8,
+        "noseTip": -1.5,
+        "bridge": -1.5,
+        "mouthWidth": 3.5,
+        "muzzle": 2.5,
+        "jawWidth": 6,
+        "chinDepth": 3,
+        "lowerLip": 8,
+        "upperLip": -8,
+        "socketDepth": 3,
+        "eyeSize": -5,
+        "earFlare": 8,
+        "earSize": 8,
+        "skullWidth": -2,
+        "masseter": 4
+      },
+      "look": {
+        "scowl": 0.8
+      },
+      "skin": "#4c6624",
+      "iris": "#b0401a",
+      "dials": {
+        "age": 0.9,
+        "stubble": 0,
+        "flush": 0.25,
+        "lips": 0.5,
+        "sallow": 0.6,
+        "brows": 0.4,
+        "wear": 0.7,
+        "dirt": 0.25
+      },
+      "hair": {
+        "style.hairStyle": "bald",
+        "style.hairColor": "#17141a"
+      },
+      "wear": [
+        "trousers"
+      ],
+      "set": {
+        "outfit.fullness": 0.5
+      },
+      "dye": {
+        "accent": "brown",
+        "bottom": "#1d1f22",
+        "shoe": "#3a2218",
+        "top": "#4a2a1c"
+      },
+      "cut": {
+        "blouse": 0,
+        "chest": 0.1,
+        "deep": 0.005,
+        "folds": 14,
+        "sleeveless": 0.01,
+        "waist": 0.05
+      },
+      "hang": [
+        0.1,
+        0.95
+      ],
+      "prints": {
+        "top": [
+          {
+            "kind": "studs",
+            "color": "#c9a24a",
+            "second": "#1e100a",
+            "count": 22,
+            "size": 0.05
+          }
+        ]
+      },
+      "pieces": {
+        "belt": {
+          "color": "#5a3020",
+          "half": 0.034
+        },
+        "helm": {
+          "color": "#3c3e43",
+          "ears": true,
+          "saw": false,
+          "crest": {
+            "kind": "bull",
+            "size": 1.3,
+            "color": "#5c452c"
+          }
+        },
+        "cuirass": {
+          "color": "#3c3e43"
+        },
+        "pauldrons": {
+          "color": "#47494f",
+          "size": 1.1,
+          "lames": 2,
+          "spikes": 2,
+          "long": 0.07
+        },
+        "cops": {
+          "color": "#47494f"
+        },
+        "bracers": {
+          "color": "#54301f",
+          "from": 0.26,
+          "to": 0.92,
+          "wound": true,
+          "steel": "#47494f",
+          "fur": {
+            "color": "#9a6c3e",
+            "dark": "#3a2212"
+          }
+        },
+        "cloak": {
+          "color": "#62110d",
+          "deep": 2.8,
+          "drop": 0.2,
+          "narrow": -0.3,
+          "open": 1.95,
+          "rise": 0.04
+        },
+        "pelt": {
+          "color": "#a87c48",
+          "dark": "#2e1a0e",
+          "end": "#6e3c1c",
+          "deep": [
+            [
+              0,
+              0.02
+            ],
+            [
+              45,
+              0.08
+            ],
+            [
+              90,
+              0.16
+            ],
+            [
+              135,
+              0.17
+            ],
+            [
+              180,
+              0.18
+            ],
+            [
+              225,
+              0.17
+            ],
+            [
+              270,
+              0.16
+            ],
+            [
+              320,
+              0.1
+            ]
+          ]
+        },
+        "tusks": {
+          "color": "#e8d9b0",
+          "long": 0.031,
+          "thick": 0.0088,
+          "inner": 0.5
+        },
+        "tassets": {
+          "color": "#47494f",
+          "drop": 0.3
+        },
+        "tails": {
+          "color": "#24403c",
+          "edge": "#a07a32",
+          "back": {
+            "drop": 0.5,
+            "wide": 0.75
+          },
+          "front": {
+            "drop": 0.58,
+            "wide": 0.3
+          }
+        },
+        "cuffs": {
+          "color": "#4a2c1c",
+          "deep": 0.12,
+          "ragged": 0.05,
+          "fur": {
+            "color": "#a87c48",
+            "dark": "#3a2212",
+            "long": 0.055
+          }
+        },
+        "ankles": {
+          "color": "#2e1d16"
+        },
+        "slouch": {
+          "deep": 0.013
+        }
+      },
+      "remains": {
+        "rags": {
+          "garment.collar.cloak": {
+            "hem": 0.2,
+            "holes": 0.2
+          }
+        }
+      },
+      "light": {
+        "gloss_cloth": 0.5,
+        "lift": 0.5,
+        "floor": 0.04,
+        "shade": 0.36,
+        "skin": [
+          1,
+          1,
+          1
+        ],
+        "lift_skin": 0.6
+      },
+      "stand": {
+        "clip": "idle",
+        "open": 17
+      },
+      "tall": 1.02,
+      "fight": {
+        "clips": "battleaxe",
+        "open": 17,
+        "weapon": 1.15,
+        "tint": 0.4
+      },
+      "build": {
+        "broad": 1.28,
+        "head": 1.24
+      }
     },
     "creature-028": {
       "body": "revenant",

@@ -1,5 +1,5 @@
-"""A fighter's right hand closes on what it holds, a staff stands upright in it whichever way the chest turns, and a tall
-figure is the same figure larger."""
+"""A fighter's right hand closes on what it holds, a staff stands upright in it whichever way the chest turns, a tall
+figure is the same figure larger, and a broad one still stands on its own joints."""
 
 import sys
 import unittest
@@ -10,7 +10,7 @@ from scipy.spatial.transform import Rotation as Ro
 
 sys.path.insert(0, str(Path(__file__).with_name("wardrobe") / "finish"))
 import retarget
-from glb import append, grown, read
+from glb import append, built, grown, read
 
 # A right arm held out from the body, its fingers pointing away from it and its palm down.
 REST = {
@@ -87,6 +87,40 @@ class FightTests(unittest.TestCase):
         np.testing.assert_array_equal(read(j, bytes(buf), moved), steps * 2)
         np.testing.assert_array_equal(read(j, bytes(buf), turned), turns)
         np.testing.assert_array_equal(read(j, bytes(buf), j["skins"][0]["inverseBindMatrices"]).reshape(4, 4)[3], [0, -2, 0, 1])
+
+    def test_a_broad_figure_still_rests_on_its_joints(self):
+        j, buf = {"bufferViews": [], "accessors": []}, bytearray()
+        turn = Ro.from_euler("xyz", [20, 30, 40], degrees=True)
+        hip, head = np.eye(4), np.eye(4)
+        hip[:3, :3], hip[:3, 3], head[:3, 3] = turn.as_matrix(), [0.2, 1, 0], [0.2, 1.6, 0.1]
+        local = np.linalg.inv(hip) @ head
+        points = np.array([[0.5, 1, 0.3], [0.2, 1.8, 0.1]], "<f4")
+        binds = np.array([np.linalg.inv(m).T for m in (hip, head)], "<f4").reshape(2, 16)
+        still = np.array([local[:3, 3]] * 2, "<f4")
+        surface, normal, bind, moved = (
+            append(j, buf, v, 5126, kind) for v, kind in ((points, "VEC3"), (np.eye(3, dtype="<f4")[:2], "VEC3"), (binds, "MAT4"), (still, "VEC3"))
+        )
+        weights = append(j, buf, np.array([[1, 0, 0, 0]] * 2, "<f4"), 5126, "VEC4")
+        joints = append(j, buf, np.array([[0, 0, 0, 0], [1, 0, 0, 0]], "<u2"), 5123, "VEC4")
+        j["nodes"] = [
+            {"name": "pelvis", "children": [1], "translation": [0.2, 1, 0], "rotation": turn.as_quat().tolist()},
+            {"name": "head", "translation": local[:3, 3].tolist(), "rotation": turn.inv().as_quat().tolist()},
+        ]
+        attributes = {"POSITION": surface, "NORMAL": normal, "WEIGHTS_0": weights, "JOINTS_0": joints}
+        j["meshes"] = [{"primitives": [{"attributes": attributes}]}]
+        j["skins"] = [{"joints": [0, 1], "inverseBindMatrices": bind}]
+        j["animations"] = [{"samplers": [{"output": moved}], "channels": [{"sampler": 0, "target": {"node": 1, "path": "translation"}}]}]
+        b = built(j, bytes(buf), broad=1.5, head=1.2)
+        world = np.eye(4)
+        for n, inverse in zip(j["nodes"], read(j, b, bind).reshape(2, 4, 4).transpose(0, 2, 1)):
+            own = np.eye(4)
+            own[:3, :3], own[:3, 3] = Ro.from_quat(n["rotation"]).as_matrix(), n["translation"]
+            world = world @ own
+            np.testing.assert_allclose(world @ inverse, np.eye(4), atol=1e-5)
+        out = read(j, b, surface)
+        np.testing.assert_allclose(out[0], [0.75, 1, 0.45], atol=1e-5)
+        np.testing.assert_allclose(out[1], [0.3, 1.6 + 0.2 * 1.2, 0.15], atol=1e-5, err_msg="the head grows from the neck")
+        np.testing.assert_allclose(read(j, b, moved)[0], j["nodes"][1]["translation"], atol=1e-5)
 
 
 if __name__ == "__main__":

@@ -243,6 +243,58 @@ def lump(t, th, t0, th0, lt, lth, h):
     return h * np.exp(-(((t - t0) / lt) ** 2) - ((((th - th0 + 180) % 360) - 180) / lth) ** 2)
 
 
+TORSO = {
+    1: (
+        # grooves: a way, how deep and how broad in millimetres
+        [
+            ([(0.06, 0.29), (0.39, 0.32), (0.62, 0.285), (0.80, 0.17)], 7, 12),
+            ([(0, 0.10), (0, 0.30)], 2.4, 11),
+            ([(0, 0.32), (0, 0.76)], 4.5, 7),
+            ([(0.03, 0.47), (0.31, 0.45)], 3.6, 7),
+            ([(0.03, 0.59), (0.31, 0.575)], 3.6, 7),
+            ([(0.03, 0.71), (0.29, 0.70)], 3, 7),
+            ([(0.37, 0.36), (0.40, 0.55), (0.31, 0.80)], 5, 12),
+            ([(0.68, 0.34), (0.50, 0.42)], 3.6, 8),
+            ([(0.72, 0.43), (0.53, 0.51)], 3.6, 8),
+            ([(0.72, 0.52), (0.55, 0.60)], 3.2, 8),
+        ],
+        # and swellings: where, how large and how high
+        [((0.42, 0.19), (0.26, 0.10), 5), ((0.17, 0.40), (0.11, 0.05), 3.5), ((0.17, 0.53), (0.11, 0.045), 3.5), ((0.17, 0.645), (0.11, 0.045), 3)],
+    ),
+    -1: (
+        [
+            ([(0, -0.06), (0, 0.85)], 7, 11),
+            ([(0.27, 0.0), (0.29, 0.15), (0.42, 0.28)], 4.5, 12),
+            ([(0.42, 0.28), (0.78, 0.20)], 3.6, 11),
+            ([(0.13, 0.40), (0.34, 0.54), (0.50, 0.76)], 4.5, 13),
+        ],
+        [((0.15, 0.66), (0.08, 0.20), 4), ((0.54, 0.10), (0.17, 0.10), 5), ((0.50, 0.42), (0.17, 0.13), 4.5)],
+    ),
+}
+
+
+def torso(p, B):
+    """millimetres of muscle over a bare chest and back, by how far out towards the shoulder and how far down to the hips"""
+    wide, top = B["upperarm_l"][:2]
+    tall = top - B["pelvis"][1]
+    q = np.stack([np.abs(p[:, 0]) / wide, (top - p[:, 1]) / tall], 1)
+    size = np.array([wide, tall])
+    on = ease(1.0, 0.84, q[:, 0]) * ease(0.95, 0.8, q[:, 1]) * ease(-0.14, -0.04, q[:, 1])
+    h = np.zeros(len(p), "f4")
+    for side, (grooves, swells) in TORSO.items():
+        way = on * ease(-0.012, 0.02, side * (p[:, 2] - B["spine_04"][2]))
+        for line, deep, broad in grooves:
+            pts = np.array(line) * size
+            far = np.full(len(p), 9.0)
+            for u, v in zip(pts[:-1], pts[1:]):
+                t = np.clip(((q * size - u) @ (v - u)) / ((v - u) @ (v - u)), 0, 1)
+                far = np.minimum(far, np.linalg.norm(q * size - u - t[:, None] * (v - u), axis=1))
+            h -= way * deep * np.exp(-((far / (1e-3 * broad)) ** 2))
+        for c, r, high in swells:
+            h += way * high * np.exp(-(((q - c) / r) ** 2).sum(1))
+    return h
+
+
 def muscle(p, B, o):
     """millimetres of muscle, bone and tendon by the joints"""
     h = np.zeros(len(p), "f4")
@@ -365,7 +417,7 @@ def muscle(p, B, o):
             e = np.linalg.norm(q - np.outer(np.clip(q @ v, 0, L), v), axis=1)
             m = ease(-0.05, 0.1, t) * ease(1.1, 0.9, t)
             h += d * A * m * (np.exp(-((e / r) ** 2)) - 0.55 * np.exp(-(((e - 2.3 * r) / (1.1 * r)) ** 2)))
-    return h
+    return h + o.get("torso", 0) * torso(p, B)
 
 
 def ring(ph, f, y, s):
@@ -1019,8 +1071,10 @@ def paint(alb, t, kind, o, spec, bounce, cool):
         fair = np.clip((float(L.mean()) - 0.12) / 0.35, 0, 1)
         deep = np.power(a, 1.5 - 0.25 * fair) * (0.17 + 0.17 * fair) * np.array([1.18, 0.76, 0.72])
         half = np.power(a, 1.15) * (0.68 + 0.08 * fair) * np.array([1.12, 0.85, 0.76])
-        lite = a + (1 - a) * np.array([0.30, 0.215, 0.15]) * (0.55 + 0.6 * L)
-        top = lite + (1 - lite) * np.array([0.50, 0.40, 0.30])
+        # `lift_skin`: how far light bleaches it
+        lift = o.get("lift_skin", 1.0)
+        lite = a + (1 - a) * np.array([0.30, 0.215, 0.15]) * (0.55 + 0.6 * L) * lift
+        top = lite + (1 - lite) * np.array([0.50, 0.40, 0.30]) * lift
     else:
         # each pigment of a patterned cloth is lit as its own dye
         m = a.max(1, keepdims=True)
@@ -1063,6 +1117,20 @@ def scarred(a, p, B, way):
     skin = np.median(a[far[:, 0] < 0.4], 0)
     line, lip = np.exp(-((far / 0.05) ** 2)), np.exp(-(((far - 0.1) / 0.045) ** 2))
     return a * (1 - 0.25 * lip) * (1 - line) + (0.5 * skin + [0.42, 0.32, 0.27]) * line
+
+
+def daubed(a, p, B, o):
+    """paint drawn on the skin with two fingers, along the same sort of ways as a scar and the same on both sides of the face"""
+    eye = B["eye.L"]
+    q = np.stack([np.abs(p[:, 0]), p[:, 1] - eye[1]], 1) / abs(eye[0])
+    far = np.full(len(p), 9.0)
+    for way in o["ways"]:
+        for u, v in zip(np.array(way[:-1], float), np.array(way[1:], float)):
+            t = np.clip(((q - u) @ (v - u)) / ((v - u) @ (v - u)), 0, 1)
+            far = np.minimum(far, np.linalg.norm(q - u - t[:, None] * (v - u), axis=1))
+    far = np.where(p[:, 2] > eye[2] - 0.05, far, 9) + 0.05 * noise(p * 160, 91)
+    k = ease(o.get("wide", 0.17), 0.6 * o.get("wide", 0.17), far) * ease(-0.55, 0.15, noise(p * [420, 90, 420], 92))
+    return a * (1 - 0.88 * k[:, None]) + 0.88 * k[:, None] * np.array([int(o["color"][i : i + 2], 16) / 255 for i in (1, 3, 5)])
 
 
 def deathly(a, p, B, o):
@@ -1664,6 +1732,8 @@ def run(v, book, folder):
             a = deathly(a, p0, B, o)
         if skin and "scar" in o:
             a = scarred(a, p0, B, o["scar"])
+        if skin and "daub" in o:
+            a = daubed(a, p0, B, o["daub"])
         # laid as strokes: broad ones block in the planes, small ones pick out the forms
         size = o.get("size", 1.0) * (1 if not skin else 0.62)
         r = tone.copy()

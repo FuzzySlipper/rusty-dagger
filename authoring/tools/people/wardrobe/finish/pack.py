@@ -30,6 +30,8 @@ def lean(j, b, most={}):
         "hair.pelt": 1,
         "hair.crest": 0.35,
         "hair.lining": 1,
+        "hair.cuffs": 1,
+        "hair.belt": 1,
         "garment.collar": 0.7,
         "garment.collar.sleevelets": 0.3,
         "garment.collar.tails": 0.4,

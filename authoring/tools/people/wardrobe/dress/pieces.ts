@@ -7,7 +7,8 @@ import { curls } from "./cut";
 import { ankles, bootTop, bracers, cuffs, fur, gloves, sleevelets, slouch, wraps } from "./limbs";
 import { cops, cuirass, cuisses, helm, pauldrons, shield, staff, tails } from "./armour";
 import { mane, tassets } from "./adorn";
-import { crest, pelt, tusks } from "./fur";
+import { crest, fringe, locks, pelt, tusks } from "./fur";
+import { bones, straps } from "./harness";
 import { brooch, cloak, fangs, pendant, stays } from "./extras";
 import {
   V,
@@ -212,7 +213,8 @@ export const lowers = (ctx: any) =>
   Object.values(ctx.meshes).filter((m: any) =>
     /^garment\.(skirt|longskirt|trousers|jeans|breeches|shorts|bottom)$|^garment\.[a-z-]*skirt$/.test(m.name),
   ) as any[];
-/** A strap that lies on the gathered cloth, with a buckle and a hanging end. It takes the place of the Studio's belt. */
+/** A strap that lies on the gathered cloth, with a buckle and a hanging end, or edged with `fur`. It takes the place of the
+ * Studio's belt. */
 export function belt(ctx: any, o: any) {
   const { y0: y, axis, ring: taut, half } = ctx.cut,
     on = [...tops(ctx), ...lowers(ctx)].map(m => trunk(ctx, m)),
@@ -242,6 +244,11 @@ export function belt(ctx: any, o: any) {
   const ring = (t: number, d = 0, e = 1): V => at(f, t, taut(t) + e * thick, mid(t) + d),
     out = reach(on.map(cloth), f, y - 0.22, y - half, 0.34, 30, 72);
   const strap = () => wear(ctx, "garment.belt.strap", s, on, o.color);
+  if (o.fur) {
+    const fur = locks();
+    for (const [d, way] of [[-0.6, -1], [0.2, -1], [0.7, 1]]) fringe(fur, f, t => taut(t) + thick, y + d * half, way, { count: 110, ...o.fur }, 71 + 10 * d);
+    fur.wear(ctx, "hair.belt", on);
+  }
   if (o.plain) {
     strap();
     delete ctx.meshes["garment.belt"];
@@ -511,7 +518,8 @@ export function hang(ctx: any, wide: number, share: number) {
     for (const m of low.filter(m => /skirt/.test(m.name)))
       for (let i = 1, p = cloth(m).p; i < p.length; i += 3) hem = Math.min(hem, p[i]);
     cut(ctx.meshes["body.skin"], hip[1] + 0.1, Math.max(foot + 0.1, hem + 0.07));
-  } else cut(ctx.meshes["body.skin"], hip[1] + 0.12, hip[1] - 0.1);
+  } else if (ctx.bare) cut(ctx.meshes["body.skin"], ctx.cut.y0, hip[1] + 0.03);
+  else cut(ctx.meshes["body.skin"], hip[1] + 0.12, hip[1] - 0.1);
 }
 /** Drop the skin that cloth covers, and the cloth that a breastplate covers, well away from any opening: nobody sees it, and a
  * moving arm would bring it through. */
@@ -882,6 +890,7 @@ export const PIECES: any = {
   stays,
   tails,
   cuirass,
+  straps,
   pauldrons,
   cuisses,
   cops,
@@ -903,6 +912,7 @@ export const PIECES: any = {
   crest,
   brooch,
   pendant,
+  bones,
   fangs,
   tusks,
   staff,

@@ -6,12 +6,14 @@ import { horn, through } from "./adorn";
 import { tops } from "./hood";
 const TAU = 2 * Math.PI,
   skinOf = (ctx: any) => ctx.meshes["body.skin"],
-  worn = (ctx: any) => [skinOf(ctx), ...tops(ctx), ...Object.values(ctx.meshes).filter((m: any) => /cuirass/.test(m.name))] as any[];
+  worn = (ctx: any) => [skinOf(ctx), ...tops(ctx), ...Object.values(ctx.meshes).filter((m: any) => /cuirass|cloak/.test(m.name))] as any[];
 /** Locks laid one by one, each vertex with its own light. */
 class Locks {
   s = new Sheet();
   rgb: number[] = [];
   out: number[] = [];
+  /** where the tufts begin that move as their roots do */
+  rooted: number[] = [];
   /** Colours what was added since, and gives the way it faces. */
   paint(tint: (i: number) => number[], out: V) {
     const n = this.s.p.length / 3;
@@ -50,6 +52,10 @@ class Locks {
     const m = wear(ctx, name, this.s, on),
       N = m.geometry.attributes.normal;
     m.geometry.setAttribute("color", new BufferAttribute(Float32Array.from(this.rgb), 3));
+    for (const q of ["skinIndex", "skinWeight"]) {
+      const { array, itemSize } = m.geometry.attributes[q];
+      for (const i of this.rooted) for (let v = 0; v < 12; v++) array.copyWithin((i + v) * itemSize, (i + 1) * itemSize, (i + 2) * itemSize);
+    }
     // fur takes the light as the mass it is, hardly as single locks
     for (let i = 0; i < N.count; i++)
       N.setXYZ(i, ...unit(add(mul([N.getX(i), N.getY(i), N.getZ(i)], 0.45), this.out.slice(3 * i, 3 * i + 3) as V)));
@@ -67,6 +73,7 @@ export function fringe(l: Locks, f: Frame, r: (t: number) => number, s: number, 
     for (let i = 0; i < n; i++) {
       const t = ((i + 0.5 * row + 0.5 * q()) / n) * TAU,
         out = unit(sub(at(f, t, 1, 0), f.c));
+      l.rooted.push(l.s.p.length / 3);
       l.tuft(
         at(f, t, r(t) + 0.001, s - way * 0.006 * row),
         unit(add(add(mul(f.a, way), out, 0.35 + 0.5 * q()), cross(f.a, out), q() - 0.5)),

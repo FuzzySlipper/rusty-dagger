@@ -54,6 +54,8 @@ export function spikes(s: Sheet, places: [V, V][], long: number) {
 const CRESTS: Record<string, V[]> = {
   // up and over from the temples and down, with the tips turned out, as a ram's
   ram: [[-0.016, 0.012, 0], [0.022, 0.034, 0], [0.058, 0.034, 0.004], [0.083, 0.008, 0.01], [0.092, -0.026, 0.014], [0.108, -0.04, 0.016], [0.128, -0.026, 0.016]],
+  // straight out, then up, with the tips drawn in, as a bull's
+  bull: [[-0.016, 0, 0], [0.036, -0.004, 0.002], [0.082, 0.006, 0.008], [0.112, 0.036, 0.014], [0.114, 0.074, 0.018], [0.096, 0.1, 0.018]],
   // up in a narrow crescent
   crescent: [[-0.014, -0.004, 0], [0.022, 0.012, 0], [0.04, 0.044, 0.004], [0.037, 0.082, 0.008], [0.018, 0.118, 0.01]],
 };
@@ -93,9 +95,10 @@ export function crests(ctx: any, o: any, side: (e: number) => V) {
         }
       s.lathe(frame(to([-0.004, 0, 0]), [e, 0, 0]), 14, [[0, 0.024, 0.024], [0.008, 0.023, 0.023], [0.014, 0.014, 0.014], [0.017, 0.0006, 0.0006]], [0.01 + k, 0.97, 0.4, 0.02]);
     } else {
-      const points = CRESTS[o.kind];
+      const points = CRESTS[o.kind],
+        size = o.size ?? 1;
       if (!points) throw Error("no crest " + o.kind);
-      horn(s, through(points.map(to)), v => mix(o.kind === "ram" ? 0.025 : 0.0175, 0.0012, Math.pow(clamp(v), 1.35)) * (1 + 0.07 * Math.sin(v * 74) * (1 - v)), [0.01 + k, 0.01, 0.48, 0.96], 60);
+      horn(s, through(points.map(p => to(mul(p, size)))), v => size * mix(o.kind === "crescent" ? 0.0175 : 0.025, 0.0012, Math.pow(clamp(v), 1.35)) * (1 + 0.07 * Math.sin(v * 74) * (1 - v)), [0.01 + k, 0.01, 0.48, 0.96], 60);
     }
   }
   wear(ctx, "garment.plate.crest", s, [ctx.meshes["body.skin"]], o.color);
