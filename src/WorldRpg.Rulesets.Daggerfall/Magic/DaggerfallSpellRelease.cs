@@ -1,5 +1,7 @@
 using System.Numerics;
 using Rusty.Engine;
+using RustyWorlds.Actors;
+using RustyWorlds.Between;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Combat;
 using WorldRpg.Kit.Controls;
@@ -101,31 +103,55 @@ internal sealed class DaggerfallSpellRelease(DaggerfallCasting casting, Daggerfa
             casting.RestoreReadySpell(chosen with { Cost = casting.AvailableSpellCost(player, chosen.SpellKey) ?? chosen.Cost });
     }
 
+    /// <summary>Maps a Daggerfall spell target mode onto a Rusty Worlds <see cref="Cast"/> descriptor.</summary>
+    internal static Cast CastFor(DaggerfallSpellTarget target, bool harmful, double radius = 4d) => target switch
+    {
+        DaggerfallSpellTarget.CasterOnly => new Cast(CastTo.Oneself) { Harms = harmful, Holds = float.PositiveInfinity, HandsFree = true },
+        DaggerfallSpellTarget.ByTouch => new Cast(CastTo.Somebody) { Harms = harmful, Holds = float.PositiveInfinity, HandsFree = true },
+        DaggerfallSpellTarget.AreaAroundCaster => new Cast(CastTo.Around)
+        {
+            Harms = harmful,
+            Holds = float.PositiveInfinity,
+            HandsFree = true,
+            Bursts = new Charge(new Attack("spell-blast", (float)radius, 0f, 0f) { As = Reaching.Blow }) { Even = true },
+        },
+        DaggerfallSpellTarget.AreaAtRange => new Cast(CastTo.Line)
+        {
+            Harms = harmful,
+            Holds = float.PositiveInfinity,
+            HandsFree = true,
+            Bursts = new Charge(new Attack("spell-blast", (float)radius, 0f, 0f) { As = Reaching.Blow }) { Even = true },
+        },
+        _ => new Cast(CastTo.Line) { Harms = harmful, Holds = float.PositiveInfinity, HandsFree = true },
+    };
+
     /// <summary>Releases the ready source at its live position. Ranged bundles await Engine collision delivery.</summary>
     internal DaggerfallCastResult ReleaseReadySpell(long casterId, Vector3 direction, bool harmsCivilians = false)
     {
         if (casting.ReadyFor(casterId) is not { } ready) return new(DaggerfallCastOutcome.Unready);
-        var target = DaggerfallMagicCostPolicy.TargetForRangeType(definitions.Magic.Spells[ready.SpellKey].RangeType);
+        DaggerfallSpellDefinition spell = definitions.Magic.Spells[ready.SpellKey];
+        var target = DaggerfallMagicCostPolicy.TargetForRangeType(spell.RangeType);
+        Cast cast = CastFor(target, spell.Effects.Any(DaggerfallMagicHarm.Harms));
         if (!positions().TryGetValue(casterId, out var origin)) return casting.Release(casterId, false);
         Vector3 eye = origin.ToVector() + Vector3.UnitY * eyeHeight;
         DaggerfallTouchReach reach = default;
-        if (target == DaggerfallSpellTarget.ByTouch)
+        if (cast.To == CastTo.Somebody)
         {
             if (!DaggerfallSpellTargets.ValidDirection(direction)) return casting.Release(casterId, false);
             reach = touch(new(casterId, eye, Vector3.Normalize(direction), Admitted: null));
         }
-        DaggerfallCastResult release = casting.Release(casterId, target != DaggerfallSpellTarget.ByTouch || reach.Releases,
+        DaggerfallCastResult release = casting.Release(casterId, cast.To != CastTo.Somebody || reach.Releases,
             eye, DaggerfallSpellTargets.ValidDirection(direction) ? Vector3.Normalize(direction) : null);
         if (release.Bundle is not { } bundle) return release;
         bundle.HarmsCivilians = harmsCivilians;
         if (casterId == actors.Player.DurableId && ready.Source == DaggerfallCastSource.Spell)
             _lastPlayerSpell = ready.SpellKey;
         Func<long, bool>? passes = SpellPasses(bundle);
-        switch (target)
+        switch (cast.To)
         {
-            case DaggerfallSpellTarget.CasterOnly: return casting.Deliver(bundle, [casterId]);
-            case DaggerfallSpellTarget.ByTouch: return casting.Deliver(bundle, [.. reach.Targets.Where(id => passes?.Invoke(id) != true)]);
-            case DaggerfallSpellTarget.AreaAroundCaster: return casting.Deliver(bundle, targets.Area(casterId, origin.ToVector(), true, passes: passes));
+            case CastTo.Oneself: return casting.Deliver(bundle, [casterId]);
+            case CastTo.Somebody: return casting.Deliver(bundle, [.. reach.Targets.Where(id => passes?.Invoke(id) != true)]);
+            case CastTo.Around: return casting.Deliver(bundle, targets.Area(casterId, origin.ToVector(), true, cast.Bursts?.With.Reach ?? 4d, passes: passes));
             default: return release;
         }
     }

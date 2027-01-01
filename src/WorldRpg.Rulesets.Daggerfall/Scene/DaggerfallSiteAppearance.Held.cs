@@ -30,10 +30,13 @@ internal sealed partial class DaggerfallSiteAppearance
         : item.StartsWith("two-handed:", StringComparison.Ordinal)
             ? new HeldItemSpec { Occupies = Hands.Both, LowerSeconds = .12f, RaiseSeconds = .18f }
             : new HeldItemSpec { Occupies = Hands.Right, LowerSeconds = .10f, RaiseSeconds = .14f });
-    private readonly Doing heldDoing = new();
+    private Func<Doing?>? heldDoingProvider;
 
     /// <summary>The Rusty Worlds <see cref="HeldHands"/> tracking drawn/stowed right-hand weapon and left-hand shield state.</summary>
     internal HeldHands HeldHands => heldHands;
+
+    /// <summary>Binds Worlds <see cref="HeldHands"/> to the player's live <see cref="Doing"/> attack/cast timeline.</summary>
+    internal void UseHeldDoing(Func<Doing?> doing) => heldDoingProvider = doing ?? throw new ArgumentNullException(nameof(doing));
     // The item the hands wield, which the 3D weapon is drawn for; null for bare hands and a beast's claws.
     private UniqueInventoryItem? heldItem;
     // The shield on the off arm, which the 3D weapon draws too; null for none.
@@ -256,7 +259,7 @@ internal sealed partial class DaggerfallSiteAppearance
     private void StepHeld(ProductUpdateFacts update)
     {
         float seconds = (float)(update.FixedDeltaSeconds * update.AdmittedStepCount);
-        heldHands.Step(seconds, heldDoing);
+        heldHands.Step(seconds, heldDoingProvider?.Invoke());
         held?.Step(seconds);
         StepMount(seconds);
     }

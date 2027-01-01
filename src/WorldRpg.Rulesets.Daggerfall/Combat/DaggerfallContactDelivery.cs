@@ -1,6 +1,7 @@
 using System.Numerics;
 using Rusty.Engine;
 using RustyWorlds.Actors;
+using RustyWorlds.Between;
 using WorldRpg.Kit.Combat;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Kit.Facts;
@@ -248,6 +249,18 @@ internal sealed class DaggerfallContactDelivery(IDaggerfallPhysicalHarmOperation
         foreach (Shot shot in _shots) shot.Position += delta;
     }
 
+    /// <summary>Builds a Rusty Worlds <see cref="Attack"/> descriptor for a physical melee swing or ranged bow shot.</summary>
+    internal Attack AttackFor(DaggerfallAdmittedAttack? admission, double reach, bool ranged = false) => new(
+        admission?.PlayerAttack ?? admission?.Action ?? admission?.Attack.Skill ?? (ranged ? "shot" : "strike"),
+        (float)Math.Max(0.1d, reach),
+        0f,
+        0f)
+    {
+        Speed = (admission?.Ranged ?? ranged) ? (float)tuning.ProjectileSpeed : 0f,
+        Heavy = admission?.PlayerAttack is not null && DaggerfallStrikeTuning.Heavy(admission.PlayerAttack),
+        As = Reaching.Blow,
+    };
+
     /// <summary>An arrow's start: the shooter's muzzle, aimed along the player's look or at a named target's eye.</summary>
     private Shot? Launch(DeferredAttackImpact release, ulong? releaseStep = null)
     {
@@ -258,7 +271,8 @@ internal sealed class DaggerfallContactDelivery(IDaggerfallPhysicalHarmOperation
         if (!float.IsFinite(aim.LengthSquared()) || aim.LengthSquared() <= 1e-6f) return null;
         var attack = (PreparedPhysicalAttack)release.Attack;
         double range = attack.Admission?.Attack.Reach ?? ops.ReachOf(request.AttackerId) ?? tuning.DefaultRange;
-        return new Shot(release, pose.Muzzle, Vector3.Normalize(aim), range, releaseStep ?? request.SimulationStep);
+        Attack worldsAttack = AttackFor(attack.Admission, range, attack.IsRanged);
+        return new Shot(release, worldsAttack, pose.Muzzle, Vector3.Normalize(aim), worldsAttack.Reach, releaseStep ?? request.SimulationStep);
     }
 
     /// <summary>
@@ -438,9 +452,10 @@ internal sealed class DaggerfallContactDelivery(IDaggerfallPhysicalHarmOperation
     private static void Whiff(AttackRequest request, PreparedPhysicalAttack attack, FactBuffer<IProductFact> facts) =>
         facts.Append(new AttackWhiffedFact(request.AttackerId, request.TargetId, request.AttackerId != PlayerId, request.Generation, request.SimulationStep) { Feedback = attack.Feedback });
 
-    private sealed class Shot(DeferredAttackImpact release, Vector3 position, Vector3 direction, double remaining, ulong releaseStep)
+    private sealed class Shot(DeferredAttackImpact release, Attack attack, Vector3 position, Vector3 direction, double remaining, ulong releaseStep)
     {
         internal DeferredAttackImpact Release { get; } = release;
+        internal Attack Attack { get; } = attack;
         internal Vector3 Position { get; set; } = position;
         internal Vector3 Direction { get; set; } = direction;
         /// <summary>How it goes on since the player struck it out of the air, in metres a second; null in its own flight.</summary>

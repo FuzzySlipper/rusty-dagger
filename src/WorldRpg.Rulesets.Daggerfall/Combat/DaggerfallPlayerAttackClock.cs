@@ -53,26 +53,23 @@ internal interface IDaggerfallPlayerAttacks
 internal readonly record struct DaggerfallAttackClockReading(string? Attack, string Phase, double Seconds, double? Duration, string? Waiting, int Chain);
 
 /// <summary>
-/// The player's attack as the rules time it. With a bow a press draws, and the arrow leaves once it is drawn and let go.
-/// Otherwise a press released before the power threshold is a fast attack and one
-/// held past it charges a power attack, which holds until release. A press during a recovery chains the next fast
-/// attack at once, and one made earlier in a swing waits for the recovery; a swing that runs out, or a guard raised in
-/// its recovery, resets the chain.
-/// The hit window opens as the windup ends and the attack sweeps through it, with or without anything drawing it, and
-/// the blow resolves when it meets something or the window closes. A cast is a commitment: it can start from a swing's
-/// recovery, as the next fast attack can, its spell releases as its windup ends, and no attack starts until it has
-/// recovered. The clock is advanced by admitted steps only, so held time holds it, and it is transient: a save or a
-/// site change retires what is in progress.
+/// The player's attack and cast clock, backed by Rusty Worlds <see cref="Doing"/> and <see cref="BlowTimes"/>.
+/// With a bow a press draws, and the arrow leaves once it is drawn and let go. Otherwise a press released before the
+/// power threshold is a fast attack and one held past it charges a power attack, which holds until release.
+/// A press during a recovery chains the next fast attack at once, and one made earlier in a swing waits for the
+/// recovery; a swing that runs out, or a guard raised in its recovery, resets the chain.
 /// </summary>
 internal sealed class DaggerfallPlayerAttackClock(DaggerfallAttackTuning tuning, IDaggerfallPlayerAttacks attacks)
 {
-    private sealed record Playing(string Attack, DaggerfallAttackTiming? Timing, bool Delivers)
+    private sealed record Playing(string Attack, Hands Hand, DaggerfallAttackTiming? Timing, bool Delivers)
     {
         internal double Seconds { get; set; }
         internal bool Landed { get; set; }
-        internal bool InRecovery => Timing is { } timing && Seconds >= timing.Windup + timing.Commit;
+        internal bool InRecovery(Doing doing) => Timing is { } timing
+            && (doing.Of(Hand).Is is DoingIs.Recovery or DoingIs.Free || Seconds >= timing.Windup + timing.Commit);
     }
 
+    private readonly Doing _doing = new();
     private Playing? _playing;
     private bool _held;
     // How long the unresolved press has been down; null with no press waiting.
@@ -87,6 +84,9 @@ internal sealed class DaggerfallPlayerAttackClock(DaggerfallAttackTuning tuning,
     // What a drawn shot or charged power attack plays when let go, as it started.
     private (string Attack, DaggerfallAttackTiming Timing)? _release;
 
+    /// <summary>The Rusty Worlds <see cref="Doing"/> timeline backing player attacks and casts.</summary>
+    internal Doing Doing => _doing;
+
     /// <summary>Whether a motion is playing or a press is waiting to become one.</summary>
     internal bool Busy => _playing is not null || _press is not null || _kick || _cast;
 
@@ -94,21 +94,25 @@ internal sealed class DaggerfallPlayerAttackClock(DaggerfallAttackTuning tuning,
     internal bool Casting => _cast || _playing is { Attack: DaggerfallAttackIds.Cast };
 
     /// <summary>Whether a new attack could start this step.</summary>
-    internal bool Free => _playing is null or { InRecovery: true, Attack: not (DaggerfallAttackIds.Shot or DaggerfallAttackIds.Cast) };
+    internal bool Free => _playing is null
+        || _playing.Attack is not (DaggerfallAttackIds.Shot or DaggerfallAttackIds.Cast) && _playing.InRecovery(_doing);
 
     /// <summary>
     /// What the arms are at, as a guard sees it. A swing's recovery leaves them free, and a guard cuts it short as the next
     /// fast attack can. A charge, a press still waiting, and a swing up to <paramref name="commits"/> of its wind-up give
     /// way to a guard asked for only now. From there a swing holds them until its recovery, and a cast and a shot to their end.
     /// </summary>
-    internal GuardHands Hands(double commits) => _playing switch
+    internal GuardHands Hands(double commits)
     {
-        { Attack: DaggerfallAttackIds.Shot or DaggerfallAttackIds.Cast } => GuardHands.Taken,
-        null or { InRecovery: true } => _press is not null || _kick || _cast ? GuardHands.GiveWay : GuardHands.Free,
-        { Attack: DaggerfallAttackIds.PowerIn or DaggerfallAttackIds.PowerHold or DaggerfallAttackIds.ShotDraw } => GuardHands.GiveWay,
-        { Timing: { } timing, Seconds: var seconds } when seconds <= commits * timing.Windup => GuardHands.GiveWay,
-        _ => GuardHands.Taken,
-    };
+        if (_playing is { Attack: DaggerfallAttackIds.Shot or DaggerfallAttackIds.Cast }) return GuardHands.Taken;
+        if (_playing is null || _playing.InRecovery(_doing))
+            return _press is not null || _kick || _cast ? GuardHands.GiveWay : GuardHands.Free;
+        if (_playing.Attack is DaggerfallAttackIds.PowerIn or DaggerfallAttackIds.PowerHold or DaggerfallAttackIds.ShotDraw)
+            return GuardHands.GiveWay;
+        if (_playing.Timing is { } timing && _playing.Seconds <= commits * timing.Windup)
+            return GuardHands.GiveWay;
+        return GuardHands.Taken;
+    }
 
     /// <summary>A guard rose: what the clock was at is over and the chain resets, and a button still down is no new press.</summary>
     internal void GiveWay()
@@ -146,6 +150,7 @@ internal sealed class DaggerfallPlayerAttackClock(DaggerfallAttackTuning tuning,
         if (_playing is not { Attack: DaggerfallAttackIds.PowerIn or DaggerfallAttackIds.PowerHold or DaggerfallAttackIds.ShotDraw }) return;
         attacks.Dropped("Attack", _playing.Attack == DaggerfallAttackIds.ShotDraw ? "input cleared while drawing" : "input cleared while charging");
         _playing = null;
+        _doing.State = default;
         attacks.Rest();
     }
 
@@ -165,9 +170,14 @@ internal sealed class DaggerfallPlayerAttackClock(DaggerfallAttackTuning tuning,
         { Attack: DaggerfallAttackIds.PowerIn } => "charging",
         { Attack: DaggerfallAttackIds.PowerHold } => "holding",
         { Attack: DaggerfallAttackIds.ShotDraw } => "drawing",
-        { Timing: { } timing, Seconds: var seconds } when seconds < timing.Windup => "wind-up",
-        { Timing: { } timing, Seconds: var seconds } when seconds < timing.Windup + timing.Commit => "swing",
-        _ => "recovery",
+        var p when p.Timing is { } timing => _doing.Of(p.Hand).Is switch
+        {
+            DoingIs.Warning or DoingIs.Committed => "wind-up",
+            DoingIs.Strike => "swing",
+            DoingIs.Recovery or DoingIs.Free => "recovery",
+            _ => p.Seconds < timing.Windup ? "wind-up" : p.Seconds < timing.Windup + timing.Commit ? "swing" : "recovery",
+        },
+        _ => "ready",
     }, _playing?.Seconds ?? 0d, _playing?.Timing?.Duration,
         _cast ? "cast" : _kick ? "kick" : _press is not null ? _held ? "attack held" : "attack" : null, _chain);
 
@@ -183,16 +193,19 @@ internal sealed class DaggerfallPlayerAttackClock(DaggerfallAttackTuning tuning,
     /// <summary>A cast was requested this step.</summary>
     internal void PressCast() => _cast = true;
 
-    /// <summary>Advances one admitted step: the motion in progress, then whatever the input now starts.</summary>
+    /// <summary>Advances one admitted step: the motion in progress on Worlds <see cref="Doing"/>, then whatever the input now starts.</summary>
     internal void Step(double seconds)
     {
         bool struck = false;
         if (_playing is { } playing)
         {
             playing.Seconds += seconds;
+            if (playing.Timing is not null) StepDoing((float)seconds);
             if (playing.Delivers && !playing.Landed && playing.Seconds >= playing.Timing!.Value.Windup)
             {
-                double cycle = Math.Min(1d, (playing.Seconds - playing.Timing.Value.Windup) / playing.Timing.Value.Commit);
+                double cycle = playing.Timing.Value.Commit > 0d
+                    ? Math.Min(1d, (playing.Seconds - playing.Timing.Value.Windup) / playing.Timing.Value.Commit)
+                    : 1d;
                 if (attacks.Sweep(cycle) || cycle >= 1d)
                 {
                     playing.Landed = struck = true;
@@ -209,6 +222,7 @@ internal sealed class DaggerfallPlayerAttackClock(DaggerfallAttackTuning tuning,
                 else
                 {
                     _playing = null;
+                    _doing.State = default;
                     _chain = 0;
                     if (Waiting) _restOwed = true;
                     else attacks.Rest();
@@ -221,6 +235,17 @@ internal sealed class DaggerfallPlayerAttackClock(DaggerfallAttackTuning tuning,
         if (_cast) StartCast();
         else if (_kick) StartKick();
         else if (_press is double press && (!_held || press >= tuning.PowerThresholdSeconds && !attacks.Winded || attacks.Shot is not null)) StartPressed(!_held);
+    }
+
+    private void StepDoing(float seconds)
+    {
+        for (float left = seconds; left > 1e-6f;)
+        {
+            DoingStep step = _doing.Step(left);
+            if (step.Ends) _doing.Next();
+            if (step.Left >= left) break;
+            left = step.Left;
+        }
     }
 
     /// <summary>Whether a press or kick is about to start a motion, so the rest between them is skipped.</summary>
@@ -248,8 +273,9 @@ internal sealed class DaggerfallPlayerAttackClock(DaggerfallAttackTuning tuning,
             if (!attacks.ShotReady) { Begin(DaggerfallAttackIds.Shot, shot.Release, delivers: true); return; }
             _restOwed = false;
             _release = (DaggerfallAttackIds.Shot, shot.Release);
-            _playing = new(DaggerfallAttackIds.ShotDraw, Scaled(DaggerfallAttackIds.ShotDraw, new(shot.Draw, 0d, 0d)), Delivers: false);
-            attacks.Motion(DaggerfallAttackIds.ShotDraw, _playing.Timing);
+            DaggerfallAttackTiming drawTiming = Scaled(DaggerfallAttackIds.ShotDraw, new(shot.Draw, 0d, 0d));
+            StartMotion(DaggerfallAttackIds.ShotDraw, RustyWorlds.Actors.Hands.Right, drawTiming, delivers: false);
+            attacks.Motion(DaggerfallAttackIds.ShotDraw, drawTiming);
             return;
         }
         DaggerfallWeaponClassAttacks weapon = tuning.For(attacks.WeaponSkill);
@@ -262,14 +288,16 @@ internal sealed class DaggerfallPlayerAttackClock(DaggerfallAttackTuning tuning,
         _pressSpent = true;
         _chain = 0;
         _release = (DaggerfallAttackIds.PowerOut, weapon.PowerRelease);
-        _playing = new(DaggerfallAttackIds.PowerIn, Scaled(DaggerfallAttackIds.PowerIn, new(weapon.PowerCharge, 0d, 0d)), Delivers: false);
-        attacks.Motion(DaggerfallAttackIds.PowerIn, _playing.Timing);
+        DaggerfallAttackTiming chargeTiming = Scaled(DaggerfallAttackIds.PowerIn, new(weapon.PowerCharge, 0d, 0d));
+        StartMotion(DaggerfallAttackIds.PowerIn, RustyWorlds.Actors.Hands.Right, chargeTiming, delivers: false);
+        attacks.Motion(DaggerfallAttackIds.PowerIn, chargeTiming);
     }
 
     private void Charged()
     {
         if (!_held) { Loose(); return; }
-        _playing = new(DaggerfallAttackIds.PowerHold, null, Delivers: false);
+        _doing.State = default;
+        _playing = new(DaggerfallAttackIds.PowerHold, RustyWorlds.Actors.Hands.Right, null, Delivers: false);
         attacks.Motion(DaggerfallAttackIds.PowerHold, null);
     }
 
@@ -285,13 +313,27 @@ internal sealed class DaggerfallPlayerAttackClock(DaggerfallAttackTuning tuning,
         _restOwed = false;
         if (!attacks.Start(attack))
         {
-            if (_playing is { Attack: DaggerfallAttackIds.PowerIn or DaggerfallAttackIds.PowerHold or DaggerfallAttackIds.ShotDraw }) { _playing = null; attacks.Rest(); }
+            if (_playing is { Attack: DaggerfallAttackIds.PowerIn or DaggerfallAttackIds.PowerHold or DaggerfallAttackIds.ShotDraw })
+            {
+                _playing = null;
+                _doing.State = default;
+                attacks.Rest();
+            }
             else if (owed) attacks.Rest();
             return false;
         }
-        _playing = new(attack, Scaled(attack, timing), delivers);
-        attacks.Motion(attack, _playing.Timing);
+        Hands hand = attack == DaggerfallAttackIds.Cast ? RustyWorlds.Actors.Hands.Left : RustyWorlds.Actors.Hands.Right;
+        DaggerfallAttackTiming scaled = Scaled(attack, timing);
+        StartMotion(attack, hand, scaled, delivers);
+        attacks.Motion(attack, scaled);
         return true;
+    }
+
+    private void StartMotion(string attack, Hands hand, DaggerfallAttackTiming timing, bool delivers)
+    {
+        _doing.State = default;
+        _doing.Begin(new BlowTimes((float)timing.Windup, (float)timing.Commit, (float)timing.Recovery), hand);
+        _playing = new(attack, hand, timing, delivers);
     }
 
     private DaggerfallAttackTiming Scaled(string attack, DaggerfallAttackTiming timing)
@@ -309,6 +351,7 @@ internal sealed class DaggerfallPlayerAttackClock(DaggerfallAttackTuning tuning,
         DropWaiting(reason);
         bool playing = _playing is not null || _restOwed;
         _playing = null;
+        _doing.State = default;
         _restOwed = false;
         _chain = 0;
         if (playing) attacks.Rest();
