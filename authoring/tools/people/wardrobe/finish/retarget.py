@@ -133,6 +133,25 @@ def grip(want, tn, R0, P0):
         want[i] = (H * onto(u, way) * R0[i], want[i][1])
 
 
+def clawed(want, tn, R0, P0):
+    """opens both hands, the fingers spread and hooked"""
+    for x in "lr":
+        F = hand(x, P0, tn)
+        ahead, out, _ = F.T
+        # out of the palm and toward the first finger
+        side = P0[tn["index_01_" + x]][0] - P0[tn["pinky_01_" + x]][0]
+        out = out * np.sign(np.cross(side, ahead) @ out) * (1 if x == "r" else -1)
+        H = want[tn["hand_" + x]][0] * R0[tn["hand_" + x]].inv()
+        for f, wide, more in (("index", 9, 0), ("middle", 2, 4), ("ring", -6, 7), ("pinky", -14, 10)):
+            a = 0
+            for k, by in ((1, 8), (2, 28), (3, 24)):
+                a += by + more * (k == 1)
+                i = tn[f"{f}_0{k}_{x}"]
+                turn = Ro.from_rotvec(np.cross(ahead, out) * np.radians(a))
+                fan = Ro.from_rotvec(np.cross(ahead, side / np.linalg.norm(side)) * np.radians(wide))
+                want[i] = (H * fan * turn * R0[i], want[i][1])
+
+
 def staff(want, tn, par, R0, P0, hold):
     """sets the right arm so that its fist stands a staff upright beside the body, turning only as the chest turns about"""
     up, low, fist = (tn[k + "_r"] for k in ("upperarm", "lowerarm", "hand"))
@@ -159,10 +178,10 @@ def ancestors(par, i):
         yield i
 
 
-def carry(j, b, clip, open_=0.0, close=0.0, name=None, hold=None):
+def carry(j, b, clip, open_=0.0, close=0.0, name=None, hold=None, claws=False):
     """times, {node:(path,values)} of a clip on j's skeleton, the file's first one unless it is named; open_ turns the upper arms
     out from the body, in degrees. A named clip keeps its own way over the ground and its feet's own rise; the other stands. With
-    `hold` the right arm carries a staff upright: the ways its upper arm and forearm point."""
+    `hold` the right arm carries a staff upright: the ways its upper arm and forearm point. With `claws` the hands are empty."""
     sj, sb = open_glb(clip)
     a = next(q for q in sj["animations"] if name in (None, q["name"]))
     T = read(sj, sb, a["samplers"][0]["input"]).ravel().astype(float)
@@ -197,7 +216,9 @@ def carry(j, b, clip, open_=0.0, close=0.0, name=None, hold=None):
         want[i] = (W, A)
     if hold:
         staff(want, tn, par, tR0, tP0, hold)
-    if name:
+    if claws:
+        clawed(want, tn, tR0, tP0)
+    elif name:
         grip(want, tn, tR0, tP0)
     # lower arm and hand follow an opened upper arm
     if open_:

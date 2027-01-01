@@ -4372,6 +4372,871 @@
       "wear": [
         "trousers"
       ]
+    },
+    "creature-015": {
+      "body": "gaunt",
+      "concept": "creature-015",
+      "cut": {
+        "blouse": 0,
+        "chest": 0.1,
+        "deep": 0.004,
+        "drop": 0.05,
+        "folds": 12,
+        "sleeveless": -0.02,
+        "waist": 0.05
+      },
+      "dye": {
+        "accent": "brown",
+        "bottom": "brown",
+        "shoe": "bark",
+        "top": "brown"
+      },
+      "face": "Victor",
+      "fight": {
+        "clips": "waraxe",
+        "weapon": 0.85
+      },
+      "hair": {
+        "style.hairStyle": "short",
+        "style.hairVolume": 0.3
+      },
+      "iris": "#55606a",
+      "light": {
+        "floor": 0.04,
+        "skin": [
+          0.95,
+          0.92,
+          0.9
+        ]
+      },
+      "name": "Skeletal Warrior: axe and round shield",
+      "pieces": {
+        "shield": {
+          "color": "#b5511f",
+          "metal": "#5d6470"
+        }
+      },
+      "remains": {
+        "bones": {
+          "color": "#e2d9c0",
+          "skull": 1.1,
+          "stout": 1.14
+        },
+        "strip": [
+          "garment.tunic",
+          "garment.shorts",
+          "garment.belt"
+        ]
+      },
+      "seed": 15,
+      "set": {
+        "outfit.fullness": 0.12,
+        "outfit.hemFlare": 0,
+        "outfit.hemLength": -0.04,
+        "outfit.neckline": "crew",
+        "outfit.shoes": "barefoot",
+        "outfit.sleeveLength": 0.45
+      },
+      "skin": "#a9794f",
+      "stand": {
+        "clip": "idle",
+        "open": 5
+      },
+      "tall": 1.03,
+      "wear": [
+        "tunic"
+      ]
+    },
+    "creature-017": {
+      "body": "lean",
+      "concept": "creature-017",
+      "cut": {
+        "blouse": 0,
+        "chest": 0.1,
+        "deep": 0.004,
+        "drop": 0.05,
+        "folds": 12,
+        "sleeveless": -0.02,
+        "waist": 0.05
+      },
+      "dye": {
+        "accent": "brown",
+        "bottom": "brown",
+        "shoe": "bark",
+        "top": "brown"
+      },
+      "face": "Victor",
+      "fight": {
+        "claws": true,
+        "clips": "dagger"
+      },
+      "hair": {
+        "style.hairStyle": "short",
+        "style.hairVolume": 0.3
+      },
+      "iris": "#55606a",
+      "light": {
+        "floor": 0.04,
+        "skin": [
+          0.95,
+          0.92,
+          0.9
+        ]
+      },
+      "name": "Zombie: withered and holed, ragged green kilt",
+      "pieces": {
+        "sash": {
+          "color": "#10180c"
+        },
+        "tails": {
+          "back": {
+            "drop": 0.44,
+            "wide": 2.2
+          },
+          "color": "#10180c",
+          "front": {
+            "drop": 0.5,
+            "wide": 1.0
+          }
+        }
+      },
+      "remains": {
+        "bones": {
+          "color": "#b98c5c",
+          "jaw": 9
+        },
+        "flesh": {
+          "deep": 0.016,
+          "holes": 0.3,
+          "inside": "#2c1610",
+          "keep": [
+            "hands",
+            "feet",
+            "arms",
+            "legs",
+            "trunk",
+            "head"
+          ],
+          "stain": "#5c4a22",
+          "thick": 0.005,
+          "worn": {
+            "belly": 1.3,
+            "cheek": 0.5,
+            "chest": 0.25,
+            "eyes": 1.6,
+            "mouth": 0.7,
+            "nose": 1.2
+          }
+        },
+        "rags": {
+          "garment.collar.tails": {
+            "hem": 0.14,
+            "holes": 0.5
+          }
+        },
+        "strip": [
+          "garment.tunic",
+          "garment.shorts",
+          "garment.belt"
+        ]
+      },
+      "seed": 17,
+      "set": {
+        "outfit.fullness": 0.12,
+        "outfit.hemFlare": 0,
+        "outfit.hemLength": -0.04,
+        "outfit.neckline": "crew",
+        "outfit.shoes": "barefoot",
+        "outfit.sleeveLength": 0.45
+      },
+      "skin": "#a98458",
+      "stand": {
+        "clip": "idle",
+        "open": 5
+      },
+      "tall": 1.03,
+      "wear": [
+        "tunic"
+      ]
+    },
+    "creature-019": {
+      "body": "lean",
+      "concept": "creature-019",
+      "cut": {
+        "blouse": 0,
+        "chest": 0.1,
+        "deep": 0.004,
+        "drop": 0.05,
+        "folds": 12,
+        "sleeveless": -0.02,
+        "waist": 0.05
+      },
+      "dye": {
+        "accent": "brown",
+        "bottom": "brown",
+        "shoe": "bark",
+        "top": "brown"
+      },
+      "face": "Victor",
+      "fight": {
+        "claws": true,
+        "clips": "dagger"
+      },
+      "hair": {
+        "style.hairStyle": "short",
+        "style.hairVolume": 0.3
+      },
+      "iris": "#55606a",
+      "light": {
+        "floor": 0.04,
+        "skin": [
+          0.95,
+          0.92,
+          0.9
+        ]
+      },
+      "name": "Mummy: wound in old linen",
+      "pieces": {},
+      "remains": {
+        "bandage": {
+          "color": "#cdbfae",
+          "gaps": 0.2
+        },
+        "bones": {
+          "color": "#b0804f"
+        },
+        "flesh": {
+          "deep": 0.016,
+          "holes": 0.34,
+          "inside": "#20120c",
+          "keep": [
+            "hands",
+            "feet",
+            "arms",
+            "legs",
+            "trunk",
+            "head"
+          ],
+          "stain": "#4a3018",
+          "thick": 0.005,
+          "worn": {
+            "eyes": 1.6,
+            "mouth": 0.5,
+            "nose": 1.2
+          }
+        },
+        "strip": [
+          "garment.tunic",
+          "garment.shorts",
+          "garment.belt"
+        ]
+      },
+      "seed": 19,
+      "set": {
+        "outfit.fullness": 0.12,
+        "outfit.hemFlare": 0,
+        "outfit.hemLength": -0.04,
+        "outfit.neckline": "crew",
+        "outfit.shoes": "barefoot",
+        "outfit.sleeveLength": 0.45
+      },
+      "skin": "#8a5c36",
+      "stand": {
+        "clip": "idle",
+        "open": 5
+      },
+      "tall": 1.03,
+      "wear": [
+        "tunic"
+      ]
+    },
+    "creature-028": {
+      "body": "huntress",
+      "concept": "creature-028",
+      "cut": {
+        "blouse": 0,
+        "chest": 0.12,
+        "deep": 0.006,
+        "drop": 0.03,
+        "folds": 16,
+        "sleeveless": 0.0,
+        "waist": 0.03
+      },
+      "dials": {
+        "age": 0.1,
+        "flush": 0.2,
+        "lips": 2.2,
+        "stubble": 0
+      },
+      "dye": {
+        "accent": "brown",
+        "bottom": "#121816",
+        "shoe": "#4c2216",
+        "top": "#121816"
+      },
+      "face": "Vivian",
+      "features": {
+        "browHeight": 0.6,
+        "jawWidth": -1.5
+      },
+      "fight": {
+        "claws": true,
+        "clips": "dagger"
+      },
+      "hair": {
+        "style.hairColor": "#16131a",
+        "style.hairStyle": "short",
+        "style.hairVolume": 0.5
+      },
+      "hang": [
+        0,
+        0
+      ],
+      "iris": "#a33a2a",
+      "light": {
+        "floor": 0.04,
+        "shade": 0.3,
+        "skin": [
+          0.98,
+          0.97,
+          1.0
+        ]
+      },
+      "look": {
+        "scowl": 0.4
+      },
+      "name": "Vampire: dark hood and cloak, black leather, tall boots",
+      "pieces": {
+        "belt": {
+          "color": "#3a2c26"
+        },
+        "bracers": {
+          "color": "#3a2422",
+          "from": 0.45,
+          "to": 0.95,
+          "wound": true
+        },
+        "brooch": {
+          "color": "#b8622a",
+          "y": -0.075
+        },
+        "cloak": {
+          "color": "#211e26",
+          "deep": 2.2,
+          "drop": 0.3,
+          "narrow": -0.06,
+          "open": 1.8
+        },
+        "cuffs": {
+          "color": "#4c2216"
+        },
+        "hood": {
+          "back": 0.02,
+          "color": "#211e26",
+          "front": 0.03,
+          "peak": 0.09,
+          "side": 0.06,
+          "slack": 0.24
+        },
+        "hose": {
+          "color": "#1a171d"
+        },
+        "slouch": {
+          "deep": 0.012
+        },
+        "stays": {
+          "color": "#7c6a52",
+          "count": 6
+        },
+        "tails": {
+          "back": {
+            "drop": 0.5,
+            "wide": 0.6
+          },
+          "color": "#2b231f",
+          "front": {
+            "drop": 0.62,
+            "wide": 0.32
+          }
+        }
+      },
+      "seed": 28,
+      "set": {
+        "outfit.fullness": 0.16,
+        "outfit.hemFlare": 0,
+        "outfit.hemLength": 0.0,
+        "outfit.neckline": "scoop",
+        "outfit.sleeveLength": 0.2
+      },
+      "skin": "#dcc8c2",
+      "stand": {
+        "clip": "idle",
+        "open": 5
+      },
+      "tall": 1.03,
+      "wear": [
+        "tunic",
+        "boots"
+      ]
+    },
+    "creature-030": {
+      "body": "man",
+      "concept": "creature-030",
+      "cut": {
+        "blouse": 0,
+        "chest": 0.12,
+        "deep": 0.008,
+        "folds": 18,
+        "hem": {
+          "count": 14,
+          "deep": 0.03
+        },
+        "puffs": [
+          {
+            "from": 0.1,
+            "gathers": 9,
+            "out": 0.022,
+            "to": 0.44
+          }
+        ],
+        "sleeve": 0.08,
+        "sleeveGap": 0.016,
+        "waist": 0.05
+      },
+      "dials": {
+        "age": 0.6,
+        "flush": 0.2,
+        "stubble": 0.1
+      },
+      "dye": {
+        "accent": "#8a4a20",
+        "bottom": "#122c25",
+        "shoe": "#1b1c21",
+        "top": "#6f9a8b"
+      },
+      "face": "Victor",
+      "features": {
+        "browDepth": 1.6,
+        "browHeight": -1,
+        "jawWidth": -1.5,
+        "socketDepth": 2
+      },
+      "fight": {
+        "claws": true,
+        "clips": "shortsword",
+        "open": 5
+      },
+      "hair": {
+        "style.hairColor": "#1b1719",
+        "style.hairStyle": "short",
+        "style.hairVolume": 0.4
+      },
+      "hang": [
+        0,
+        0
+      ],
+      "iris": "#a33a2a",
+      "light": {
+        "floor": 0.04,
+        "shade": 0.36,
+        "skin": [
+          0.98,
+          0.97,
+          1.0
+        ]
+      },
+      "look": {
+        "blink": 0.1,
+        "scowl": 0.9
+      },
+      "name": "Vampire Ancient: brown hood and cloak, green jerkin, pale sleeves",
+      "pieces": {
+        "belt": {
+          "color": "#5a2f15",
+          "half": 0.026
+        },
+        "bracers": {
+          "color": "#122c25",
+          "from": 0.72,
+          "to": 0.97
+        },
+        "brooch": {
+          "color": "#b8622a",
+          "y": -0.075
+        },
+        "cloak": {
+          "color": "#35290f",
+          "deep": 2.2,
+          "drop": 0.3,
+          "narrow": -0.06,
+          "open": 1.9,
+          "rise": 0.05
+        },
+        "fur": {
+          "color": "#8a5a30"
+        },
+        "hood": {
+          "color": "#35290f",
+          "cowl": 0.5,
+          "peak": 0.07,
+          "slack": 0.24
+        },
+        "hose": {
+          "color": "#1c181a"
+        },
+        "satchel": {
+          "color": "#6a3a20",
+          "size": 0.7,
+          "turn": -0.9
+        },
+        "slouch": {
+          "deep": 0.012
+        }
+      },
+      "prints": {
+        "top": [
+          {
+            "above": -9,
+            "color": "#122c25",
+            "kind": "plain"
+          },
+          {
+            "above": -0.5,
+            "color": "#122c25",
+            "kind": "bodice",
+            "panel": 0.022,
+            "scoop": 0.03,
+            "second": "#8a4318",
+            "strap": 0.03
+          },
+          {
+            "color": "#dfeadf",
+            "count": 7,
+            "from": 0.06,
+            "kind": "stripes",
+            "on": "sleeves",
+            "to": 0.44
+          }
+        ]
+      },
+      "seed": 30,
+      "set": {
+        "outfit.fullness": 0.3,
+        "outfit.hemLength": -0.12,
+        "outfit.neckline": "crew",
+        "outfit.sleeveLength": 1.35
+      },
+      "skin": "#cdb9b2",
+      "stand": {
+        "clip": "idle",
+        "open": 6
+      },
+      "tall": 1.06,
+      "wear": [
+        "tunic",
+        "boots"
+      ]
+    },
+    "creature-032": {
+      "body": "gaunt",
+      "concept": "creature-032",
+      "cut": {
+        "blouse": 0,
+        "chest": 0.1,
+        "deep": 0.004,
+        "drop": 0.05,
+        "folds": 12,
+        "sleeveless": -0.02,
+        "waist": 0.05
+      },
+      "dye": {
+        "accent": "brown",
+        "bottom": "brown",
+        "shoe": "bark",
+        "top": "brown"
+      },
+      "face": "Victor",
+      "fight": {
+        "clips": "shortsword",
+        "hold": {
+          "fore": [
+            -0.42,
+            0.05,
+            0.85
+          ],
+          "upper": [
+            -0.3,
+            -0.94,
+            0.12
+          ]
+        }
+      },
+      "hair": {
+        "style.hairStyle": "short",
+        "style.hairVolume": 0.3
+      },
+      "iris": "#55606a",
+      "light": {
+        "floor": 0.04,
+        "skin": [
+          0.95,
+          0.92,
+          0.9
+        ]
+      },
+      "name": "Lich: iron pauldrons, red cloak, staff",
+      "pieces": {
+        "belt": {
+          "color": "#3a2c26",
+          "half": 0.013
+        },
+        "cloak": {
+          "color": "#4c0e0a",
+          "deep": 2.2,
+          "drop": 0.36,
+          "narrow": -0.06,
+          "open": 1.9
+        },
+        "mantle": {
+          "back": -0.06,
+          "color": "#560f0b",
+          "front": -0.1,
+          "side": -0.09
+        },
+        "pauldrons": {
+          "color": "#3a3f49",
+          "size": 1.12
+        },
+        "staff": {
+          "ball": "#e8f2ff",
+          "color": "#4a2c20",
+          "glow": true,
+          "metal": "#4c525e"
+        },
+        "tails": {
+          "back": {
+            "drop": 0.3,
+            "wide": 0.3
+          },
+          "color": "#26222a",
+          "front": {
+            "drop": 0.48,
+            "wide": 0.5
+          }
+        }
+      },
+      "remains": {
+        "bones": {
+          "color": "#cfae74",
+          "skull": 1.1,
+          "stout": 1.1
+        },
+        "rags": {
+          "garment.collar.cloak": {
+            "hem": 0.16,
+            "holes": 0.35
+          },
+          "garment.collar.tails": {
+            "hem": 0.14,
+            "holes": 0.3
+          }
+        },
+        "strip": [
+          "garment.tunic",
+          "garment.shorts"
+        ]
+      },
+      "seed": 32,
+      "set": {
+        "outfit.fullness": 0.12,
+        "outfit.hemFlare": 0,
+        "outfit.hemLength": -0.04,
+        "outfit.neckline": "crew",
+        "outfit.shoes": "barefoot",
+        "outfit.sleeveLength": 0.45
+      },
+      "skin": "#a9794f",
+      "stand": {
+        "clip": "idle",
+        "open": 5
+      },
+      "tall": 1.03,
+      "wear": [
+        "tunic"
+      ]
+    },
+    "creature-033": {
+      "body": "lean",
+      "concept": "creature-033",
+      "cut": {
+        "blouse": 0,
+        "chest": 0.1,
+        "deep": 0.004,
+        "drop": 0.05,
+        "folds": 12,
+        "sleeveless": -0.02,
+        "waist": 0.05
+      },
+      "dye": {
+        "accent": "brown",
+        "bottom": "brown",
+        "shoe": "#6a3a24",
+        "top": "brown"
+      },
+      "face": "Victor",
+      "fight": {
+        "clips": "shortsword",
+        "hold": {
+          "fore": [
+            -0.42,
+            0.05,
+            0.85
+          ],
+          "upper": [
+            -0.3,
+            -0.94,
+            0.12
+          ]
+        }
+      },
+      "hair": {
+        "style.hairStyle": "short",
+        "style.hairVolume": 0.3
+      },
+      "iris": "#55606a",
+      "light": {
+        "floor": 0.04,
+        "skin": [
+          0.95,
+          0.92,
+          0.9
+        ]
+      },
+      "name": "Ancient Lich: green hood, plate and ragged skirt, staff",
+      "pieces": {
+        "belt": {
+          "color": "#7a4220"
+        },
+        "bracers": {
+          "color": "#4d5460",
+          "from": 0.6,
+          "plate": true,
+          "to": 0.95
+        },
+        "cloak": {
+          "color": "#262d10",
+          "deep": 2.2,
+          "drop": 0.34,
+          "narrow": -0.06,
+          "open": 1.9
+        },
+        "cuffs": {
+          "at": 0.36,
+          "color": "#6d8d7a",
+          "deep": 0.08
+        },
+        "cuirass": {
+          "color": "#434954",
+          "short": 0.17
+        },
+        "hood": {
+          "color": "#262d10",
+          "cowl": 0.5,
+          "peak": 0.07,
+          "slack": 0.24
+        },
+        "pauldrons": {
+          "color": "#3a3f49",
+          "size": 1.05
+        },
+        "staff": {
+          "ball": "#ffa53c",
+          "color": "#4a2c20",
+          "glow": true,
+          "metal": "#4a3524"
+        },
+        "tails": {
+          "back": {
+            "drop": 0.44,
+            "wide": 2.2
+          },
+          "color": "#272f10",
+          "front": {
+            "drop": 0.44,
+            "wide": 1.0
+          }
+        },
+        "tassets": {
+          "color": "#434954",
+          "drop": 0.19
+        }
+      },
+      "remains": {
+        "bandage": {
+          "color": "#6a3a24",
+          "gaps": 0,
+          "loose": 0,
+          "on": [
+            "shins"
+          ],
+          "shins": [
+            0.3,
+            0.97
+          ],
+          "wide": 0.045
+        },
+        "bones": {
+          "color": "#c99f68",
+          "skull": 0.97,
+          "stout": 1.1
+        },
+        "flesh": {
+          "deep": 0.012,
+          "holes": 0.34,
+          "inside": "#2c1a10",
+          "keep": [
+            "hands",
+            "arms",
+            "legs",
+            "feet"
+          ],
+          "thick": 0.005
+        },
+        "rags": {
+          "garment.collar.cloak": {
+            "edge": "#8fb39c",
+            "hem": 0.16,
+            "holes": 0.15
+          },
+          "garment.collar.tails": {
+            "edge": "#8fb39c",
+            "hem": 0.14,
+            "holes": 0.15
+          }
+        },
+        "strip": [
+          "garment.tunic",
+          "garment.shorts"
+        ]
+      },
+      "seed": 33,
+      "set": {
+        "outfit.fullness": 0.12,
+        "outfit.hemFlare": 0,
+        "outfit.hemLength": -0.04,
+        "outfit.neckline": "crew",
+        "outfit.shoes": "barefoot",
+        "outfit.sleeveLength": 0.45
+      },
+      "skin": "#b98557",
+      "stand": {
+        "clip": "idle",
+        "open": 5
+      },
+      "tall": 1.03,
+      "wear": [
+        "tunic"
+      ]
     }
   },
   "pieces": {

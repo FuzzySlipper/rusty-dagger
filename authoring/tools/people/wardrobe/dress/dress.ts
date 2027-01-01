@@ -245,12 +245,13 @@ g.tailor = async (skin: any, fit: any, out: any, maps: Map<any, Uint8Array>) => 
     await PIECES[k](ctx, { ...book.pieces?.[k], ...o, color });
     for (const n of Object.keys(meshes))
       if (!had.has(n) && k !== "laces" && !/^garment\.(collar\.|hose)/.test(n))
-        own[n] = /plate\.(orb|crest|binding)|strap\.(ball|cops)/.test(n) ? "#" + (meshes as any)[n].material.color.getHexString() : color;
+        own[n] = /plate\.(orb|crest|binding|boss)|strap\.(ball|cops)/.test(n) ? "#" + (meshes as any)[n].material.color.getHexString() : color;
   }
   {
     const [wide, share] = man.hang ?? (params["outfit.bottom"] === "long-skirt" ? [0.27, 0.8] : [0.21, 0.84]);
     hang(ctx, wide, share);
-    unseen(ctx);
+    // the dead lose clothes and skin later (finish/remains.py), and what was under either shows
+    if (!man.remains) unseen(ctx);
   }
   for (const m of new Set(Object.values(meshes)) as Set<any>)
     if (m.name !== "hair.main" && m.name !== "hair.scalp")

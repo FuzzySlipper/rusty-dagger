@@ -15,7 +15,7 @@ from scipy.spatial.transform import Rotation as Ro
 
 import retarget
 from glb import append, bare, grown, open_glb, prune, read, write
-from pack import lean, pack
+from pack import MOST, lean, pack
 
 CLIPS = Path(os.environ["WARDROBE_CLIPS"])
 # What a fighter plays of the clips in the file their recipe names, by the game's own names.
@@ -265,6 +265,7 @@ def fight(src, b, j, buf, L, man):
             f.get("open", 0),
             name=made,
             hold=f.get("hold") if name in CARRIED else None,
+            claws=f.get("claws", False),
         )
         A = {"name": name, "channels": [], "samplers": []}
 
@@ -350,7 +351,7 @@ def worked(V, N, base):
 def onemesh(j):
     """every primitive under the body's node, the body's own first"""
     nm = [n for n in j["nodes"] if "mesh" in n]
-    host = next(n for n in nm if n["name"] == "Character")
+    host = j["nodes"][j["scenes"][j.get("scene", 0)]["nodes"][0]]
     ps = []
     for n in nm:
         if n is host:
@@ -415,13 +416,20 @@ def main(who, book, folder):
     src, blob = open_glb(folder / "lit.glb")
     # the blink shapes are read off the figure before they are dropped
     shaped = copy.deepcopy(src)
-    moved, eyelids = lids(shaped, blob)
-    moved = tuck(shaped, moved)
+    if "remains" in man:
+        moved, eyelids = blob, {}
+    else:
+        moved, eyelids = lids(shaped, blob)
+        moved = tuck(shaped, moved)
     figure = bare(shaped)
-    figure, moved = lean(figure, moved)
+    dead = man.get("remains", {})
+    # bones alone are all there is to see; under skin they may be fewer
+    figure, moved = lean(figure, moved, MOST if "flesh" in dead else MOST | {"garment.bone": 42000} if dead else {})
     if man.get("fight", {}).get("weapon"):
         moved = armed(figure, moved, man["fight"])
-    figure, moved = pack(figure, moved, man.get("light", {}).get("floor", 0))
+    staff = man["pieces"].get("staff", {})
+    glow = {"garment.strap.ball": staff["ball"]} if staff.get("glow") else {}
+    figure, moved = pack(figure, moved, man.get("light", {}).get("floor", 0), glow)
     onemesh(figure)
     buf = bytearray(moved)
     if "fight" in man:

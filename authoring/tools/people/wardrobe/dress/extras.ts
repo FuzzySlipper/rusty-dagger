@@ -23,7 +23,7 @@ export function cloak(ctx: any, o: any) {
     neck = joint(ctx, "neck_01"),
     hip = joint(ctx, "thigh_l"),
     f = upright(axis),
-    y1 = neck[1] - 0.05,
+    y1 = neck[1] - 0.05 + (o.rise ?? 0),
     y0 = joint(ctx, "foot_l")[1] + (o.drop ?? 0.16),
     rows = 48,
     on = Object.values(ctx.meshes)

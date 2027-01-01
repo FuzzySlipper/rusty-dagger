@@ -41,6 +41,15 @@ text sits beside them:
   (https://github.com/google/fonts/tree/main/ofl/almendra): `Almendra-OFL.txt`. Its bold weight ships whole,
   only compressed to WOFF2, so it keeps its name.
 
+## Skeletons
+
+The bones of the Skeletal Warrior, Zombie, Mummy, Lich and Ancient Lich bodies are made from **BodyParts3D**, © The Database
+Center for Life Science, licensed under
+[CC Attribution-Share Alike 2.1 Japan](https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en), taken from O. Case's
+collection of it (https://doi.org/10.5281/zenodo.22727173). They were thinned, fitted to our figures' joints, mirrored and
+painted. Those bodies (`creature-015`, `-017`, `-019`, `-032` and `-033` in the art pack's `media/splat-enemies/`) are shared
+under the same licence.
+
 ## Daggerfall Unity
 
 [Daggerfall Unity](https://github.com/Interkarma/daggerfall-unity) is this project's behaviour and

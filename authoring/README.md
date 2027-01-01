@@ -221,10 +221,15 @@ writes its own comparison in `local/art/review/flora/trials/506-11/`.
   `tall` is how many times the body's own height they stand.
   A helm takes a `crest` (`wings`, `ram` or `crescent`, in its own `color`) and hides the hair, so long hair below one is
   the `mane` piece. A cuirass can stop `short` metres above the belt; `pauldrons` take `spikes`, a staff its own `ball`
-  colour, `tails` an `edge` colour. `tassets` hang plates from the belt. A `cloak` hangs in folds `deep` times as
+  colour, which shines if it has a `glow`, `tails` an `edge` colour. A `shield` rides on the left forearm. `tassets` hang plates from the belt. A `cloak` hangs in folds `deep` times as
   deep, and a larger `open` keeps its front edges off a raised arm. Print layers lie in order, later over earlier. If
   the cloth solve refuses a tunic for repeated triangles, its sleeves are too short: lengthen them and trim with
   `cut.sleeveless`.
+  The dead have `remains`, laid between the dressing and the paint (`finish/remains.py`): `bones` puts a whole skeleton on the
+  figure's joints; `flesh` is what skin they `keep`, drawn in onto the bones, holed, and `worn` most at the places it names
+  (without `flesh` there is no skin); `strip` drops clothes the dresser needed, `rags` tears a garment, `bandage` winds linen
+  over all of them or only the parts `on` lists. Who fights bare-handed has `claws` in their `fight`, and the clips of any weapon.
+  The bones are BodyParts3D's, share-alike: a body made with them is named in `THIRD_PARTY_NOTICES.md`.
 - `authoring/tools/people/splat-variants.py` makes colour variants of a splat walker (the townspeople are wardrobe meshes now
   and take none; `splat-heraldry.py` uses its labels and recolouring): `label ID`
   finds each garment named in `authoring/specs/people/garment-variants.json` (SAM3 on the lab ComfyUI), `make ID`

@@ -55,6 +55,20 @@ class FightTests(unittest.TestCase):
         self.assertLess(points @ frame[:, 0], 0, "the last joint points back at the wrist")
         self.assertGreater((middle - self.places[self.names["middle_01_r"]][0]) @ frame[:, 1], 0, "what it holds lies on the palm's side")
 
+    def test_claws_are_hooked_but_open(self):
+        left = {name.replace("_r", "_l"): (-x, y, z) for name, (x, y, z) in REST.items() if name.endswith("_r")}
+        names = {name: i for i, name in enumerate(REST | left)}
+        places = {names[name]: np.array([at], float) for name, at in (REST | left).items()}
+        rests = {i: Ro.identity() for i in places}
+        want = {i: (Ro.identity(1), None) for i in places}
+        retarget.clawed(want, names, rests, places)
+        for side, out in (("r", -1), ("l", 1)):
+            last = want[names["middle_03_" + side]][0].apply([out, 0, 0])[0]
+            self.assertLess(last[1], -0.5, "the tips hook toward the palm")
+            self.assertGreater(last[0] * out, 0, "and no further than a right angle")
+            spread = [want[names[f"{f}_01_{side}"]][0].apply([out, 0, 0])[0][2] for f in ("index", "pinky")]
+            self.assertGreater(spread[0], spread[1], "the fingers fan apart")
+
     def test_a_taller_figure_moves_as_it_did_only_larger(self):
         j, buf = {"bufferViews": [], "accessors": []}, bytearray()
         points, steps = np.array([[0, 1, 2], [3, 4, 5]], "<f4"), np.array([[0, 1, 0], [0, 1.5, 0]], "<f4")

@@ -5,7 +5,7 @@ import { beard } from "./beard";
 import { hood, mantle, tops } from "./hood";
 import { curls } from "./cut";
 import { bootTop, bracers, cuffs, fur, gloves, sleevelets, slouch, wraps } from "./limbs";
-import { cops, cuirass, cuisses, helm, pauldrons, staff, tails } from "./armour";
+import { cops, cuirass, cuisses, helm, pauldrons, shield, staff, tails } from "./armour";
 import { mane, tassets } from "./adorn";
 import { brooch, cloak, pendant, stays } from "./extras";
 import {
@@ -882,6 +882,7 @@ export const PIECES: any = {
   brooch,
   pendant,
   staff,
+  shield,
   pouch,
   satchel,
   plainShoes,

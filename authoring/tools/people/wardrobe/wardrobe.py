@@ -67,6 +67,7 @@ def make(book, who, py):
     env = os.environ | {"ASSET_STUDIO": str(STUDIO), "WARDROBE_CLIPS": str(CLIPS), "WARDROBE_BODIES": str(BODIES), "OMP_NUM_THREADS": "4"}
     steps = {
         "dress": ["node", "--max-old-space-size=5500", HERE / "dress/run.mjs", who, BOOK, out, "full"],
+        "remains": [py, HERE / "finish/remains.py", who, BOOK, out],
         "light": [py, HERE / "finish/light.py", who, BOOK, out],
         "finish": [py, HERE / "finish/finish.py", who, BOOK, out],
         "pictures": [sys.executable, HERE / "view/pictures.py", out / f"{who}.glb", out],
@@ -74,6 +75,8 @@ def make(book, who, py):
     took = []
     with (out / "build.log").open("w") as log:
         for name, command in steps.items():
+            if name == "remains" and name not in book["people"][who]:
+                continue
             t = time.time()
             print(f"== {name}", file=log, flush=True)
             # the dresser reads the Studio's data from where it stands

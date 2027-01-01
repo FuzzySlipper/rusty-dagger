@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """splat-finals: every finished NPC body, cards over a mesh or a mesh alone, into the art pack, each on its own skeleton with its own clips.
 
-A final is a folder npc-NNN in FINALS (Asset Studio's scripts/sync_splat_finals.py files them, approved by Patch): a
+A final is a folder npc-NNN or creature-NNN in FINALS (Asset Studio's scripts/sync_splat_finals.py files them, approved by Patch): a
 *.bbsplat.json and the three files it names, the `core` (the skinned mesh, whose clips are made on its joints), the `body` (its
 billboard cards) and their `atlas`. This packs them into the one GLB the Engine draws with asset-studio's pack_engine_glb.py
 (ASSET_STUDIO, default ~/dev/asset-studio). A mesh final has no *.bbsplat.json: its npc-NNN.glb is the whole of it, a skinned
@@ -14,7 +14,7 @@ Where a final goes follows from its id:
   a townsperson   the splatPeople character of that id, or of the classic archive NNN: its walkers walk and stand in the final's
                   own walk and idle, in place of the body, fits, eyes and colour variants it had
   a fighter       the splatEnemies character that binds a mobile: keeps its name, role and bindings, and fights in the final's
-                  own clips. One without an attack clip keeps the body it has
+                  own clips, at the `scale` it had. One without an attack clip keeps the body it has
   anyone else     a `static` splatEnemies character, who stands or sits in the final's idle. It draws whoever content names
                   npc-NNN as their look, and, by its `scenery`, everyone placed as one of its classic billboards
 
@@ -244,8 +244,8 @@ def publish(folder, art, references_, rusty, scratch):
         raise LeftOut('it has no skeleton')
 
     walkers, fighters = art['splatPeople']['characters'], art['splatEnemies']['characters']
-    number = int(cid.removeprefix('npc-'))
-    walker = cid if cid in walkers else next((k for k, c in walkers.items() if c.get('archive') == number), None)
+    archive = int(cid.removeprefix('npc-')) if cid.startswith('npc-') else None
+    walker = cid if cid in walkers else next((k for k, c in walkers.items() if archive and c.get('archive') == archive), None)
     before = walkers[walker] if walker else fighters.get(cid)
     fights = not walker and bool(before and before['bindings'])
 
@@ -299,6 +299,8 @@ def publish(folder, art, references_, rusty, scratch):
     else:
         character |= {'role': before['role'] if before else 'static', 'bindings': before['bindings'] if before else [],
                       'bodies': {'hybrid': people.entry(out)}}
+        if before and 'scale' in before:
+            character['scale'] = before['scale']
         if not fights and flats.get(cid):
             character['scenery'] = [{'archive': archive, 'record': record} for archive, record in flats[cid]]
     character |= {'clips': packs, 'fits': fits, 'palette': palette(*people.read_glb(body)), 'hitBody': hit_body.fit(body)}
@@ -313,7 +315,7 @@ def publish(folder, art, references_, rusty, scratch):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument('--finals', type=Path, default=FINALS, help='the finals, a folder npc-NNN each')
+    parser.add_argument('--finals', type=Path, default=FINALS, help='the finals, a folder npc-NNN or creature-NNN each')
     args = parser.parse_args()
     if args.finals.resolve().is_relative_to(PACK.resolve()):
         raise SystemExit(f'{args.finals} is inside the art pack: ship art would refuse these sources, and a release would pack them. '
@@ -324,7 +326,7 @@ def main():
     art = payload['artReplacements']
     before = media(art)
     shutil.rmtree(people.ANIMATIONS / CLIP_FOLDER, ignore_errors=True)
-    folders = sorted(folder for folder in args.finals.glob('npc-*') if folder.is_dir())
+    folders = sorted(folder for folder in args.finals.iterdir() if re.fullmatch(r'(npc|creature)-\d+', folder.name) and folder.is_dir())
     if not folders:
         raise SystemExit(f'{args.finals} holds no finals')
     known, rusty, left = references(), hybrids.pinned_rusty(), []

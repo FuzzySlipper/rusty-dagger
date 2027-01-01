@@ -171,11 +171,11 @@ export function bootTop(ctx: any) {
   }
   return top;
 }
-/** The tops of tall boots folded down, wide at the lower edge. */
+/** The tops of tall boots folded down, wide at the lower edge; on bare legs, the same `at` metres up. */
 export function cuffs(ctx: any, o: any) {
   const s = new Sheet(),
     on = [skinOf(ctx), ...boots(ctx).map(k => ctx.meshes[k])],
-    top = bootTop(ctx);
+    top = o.at ?? bootTop(ctx);
   SIDES.forEach((x, i) => {
     const { f } = shin(ctx, x),
       l = (f.c[1] - top) / -f.a[1];

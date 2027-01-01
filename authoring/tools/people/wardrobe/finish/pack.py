@@ -8,8 +8,13 @@ from PIL import Image
 from glb import append, compact, read, thin
 
 
-def lean(j, b):
-    """thins each part to its share of the figure's triangles"""
+# what the finer parts of the dead (remains.py) may have at most
+MOST = {"Character": 12000, "garment.bone": 18000, "garment.boots.lining.flesh": 3500, "garment.strap.bandage": 11000}
+MOST |= {"garment.collar": 5000}
+
+
+def lean(j, b, most={}):
+    """thins each part to its share of the figure's triangles, and to no more than `most` says"""
     buf = bytearray(b)
     want = []
     share = {
@@ -24,6 +29,9 @@ def lean(j, b):
         "garment.collar.sleevelets": 0.3,
         "garment.collar.tails": 0.4,
         "garment.plate": 0.5,
+        "garment.bone": 0.75,
+        "garment.boots.lining.flesh": 0.12,
+        "garment.strap.bandage": 0.6,
         "garment.hose": 0.2,
         "garment.shirt": 0.12,
         "garment.tunic": 0.12,
@@ -36,6 +44,7 @@ def lean(j, b):
         "garment.collar.mantle": 0.55,
         "garment.collar.hood": 0.55,
     }
+    of = lambda table, name, other: table.get(max((k for k in table if name.startswith(k)), key=len, default=None), other)
     for n in j["nodes"]:
         if "mesh" in n:
             p = j["meshes"][n["mesh"]]["primitives"][0]
@@ -48,9 +57,7 @@ def lean(j, b):
             want.append(
                 (
                     p,
-                    j["accessors"][p["indices"]]["count"]
-                    // 3
-                    * share.get(max((k for k in share if n["name"].startswith(k)), key=len, default=None), 0.30),
+                    min(j["accessors"][p["indices"]]["count"] // 3 * of(share, n["name"], 0.30), of(most, n["name"], 1e9)),
                     0.03
                     if n["name"].startswith("hair")
                     else 0.0012
@@ -65,9 +72,9 @@ def lean(j, b):
     return j, bytes(buf)
 
 
-def pack(j, b, floor=0):
+def pack(j, b, floor=0, glow={}):
     """garments, skin and eyes as one primitive on one 4096 sheet; hair keeps its own. `floor` is the share of its paint that
-    shows however dark it is."""
+    shows however dark it is; the parts in `glow` shine in the colour given there."""
     buf = bytearray(b)
     S = 4096
     C = 512
@@ -163,7 +170,14 @@ def pack(j, b, floor=0):
         for key, c in bare.items():
             x, y, s = (round(v * 1024) for v in slot[key])
             dim.paste(tuple(int(v * 255) for v in np.concatenate(c).mean(0) ** (1 / 2.2)), (x, y, x + s, y + s))
-        lit = {"emissiveFactor": [floor] * 3, "emissiveTexture": add(dim)}
+        if glow:
+            # the share goes into the picture itself, beside what shines in full
+            dim = dim.point([round(255 * (v / 255) * floor ** (1 / 2.2)) for v in range(256)] * 3)
+            for _, n, _, _, key, _, _ in parts:
+                if n["name"] in glow:
+                    x, y, s = (round(v * 1024) for v in slot[key])
+                    dim.paste(glow[n["name"]], (x, y, x + s, y + s))
+        lit = {"emissiveFactor": [1 if glow else floor] * 3, "emissiveTexture": add(dim)}
     j["materials"].append(
         {
             **lit,
@@ -180,7 +194,7 @@ def pack(j, b, floor=0):
     A = {k: [] for k in ("POSITION", "NORMAL", "TEXCOORD_0", "COLOR_0", "JOINTS_0", "WEIGHTS_0")}
     I = []
     base_ = 0
-    host = None
+    host = j["nodes"][j["scenes"][j.get("scene", 0)]["nodes"][0]]
     rd = lambda a: read(j, bytes(buf), a)
     for size, n, p, q, key, im, r in parts:
         a = p["attributes"]
@@ -212,11 +226,8 @@ def pack(j, b, floor=0):
             A[k].append(np.asarray(v))
         I.append(rd(p["indices"]).astype(int).ravel() + base_)
         base_ += N
-        if n["name"] == "Character":
-            host = n
-        else:
-            n.pop("mesh")
-            n.pop("skin", None)
+        n.pop("mesh")
+        n.pop("skin", None)
     at = {
         k: append(
             j,
@@ -235,13 +246,8 @@ def pack(j, b, floor=0):
         )
         for k, v in A.items()
     }
-    j["meshes"][host["mesh"]]["primitives"] = [
-        {
-            "attributes": at,
-            "indices": append(j, buf, np.concatenate(I).astype("<u4"), 5125, "SCALAR"),
-            "material": mi,
-            "mode": 4,
-        }
-    ]
+    I = append(j, buf, np.concatenate(I).astype("<u4"), 5125, "SCALAR")
+    j["meshes"].append({"primitives": [{"attributes": at, "indices": I, "material": mi, "mode": 4}]})
+    host |= {"mesh": len(j["meshes"]) - 1, "skin": 0}
     print("   draws", sum("mesh" in n for n in j["nodes"]), "verts", base_, "atlas cells free", int(free.sum()))
     return j, bytes(buf)

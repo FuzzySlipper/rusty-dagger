@@ -104,19 +104,10 @@ def bare(j):
     return j
 
 
-def thin(j, b, buf, want):
-    """fewer triangles on the vertices there are: (primitive, triangles wanted, largest error) each"""
-    e = lambda x: base64.b64encode(np.ascontiguousarray(x).tobytes()).decode()
-    ps = []
-    q = []
-    for p, target, err in want:
-        a = p["attributes"]
-        P = read(j, b, a["POSITION"]).astype("<f4")
-        n = read(j, b, a["NORMAL"]).astype("<f4")
-        u = read(j, b, a["TEXCOORD_0"]).astype("<f4") if "TEXCOORD_0" in a else np.zeros((len(P), 2), "<f4")
-        I = read(j, bytes(buf), p["indices"]).astype("<u4").ravel()
-        q.append(dict(p=e(P), i=e(I), a=e(np.concatenate([n, u], 1)), target=target, error=err))
-        ps.append(p)
+def fewer(q):
+    """the triangles left of each mesh thin.mjs is given"""
+    e = lambda x, t: base64.b64encode(np.ascontiguousarray(x, t).tobytes()).decode()
+    q = [x | {"p": e(x["p"], "<f4"), "i": e(x["i"], "<u4"), "a": e(x["a"], "<f4")} for x in q]
     done = subprocess.run(
         ["node", Path(__file__).with_name("thin.mjs"), STUDIO],
         input=json.dumps(q),
@@ -124,9 +115,30 @@ def thin(j, b, buf, want):
         check=True,
         stdout=subprocess.PIPE,
     )
-    r = json.loads(done.stdout)
-    for p, x in zip(ps, r):
-        I = np.frombuffer(base64.b64decode(x["i"]), "<u4")
+    return [np.frombuffer(base64.b64decode(x["i"]), "<u4") for x in json.loads(done.stdout)]
+
+
+def simplify(meshes, want):
+    """{name: (points, triangles)} with no more triangles each than `want` says"""
+    q = [dict(p=P, i=T, a=np.zeros((len(P), 5)), target=want[k], error=0.05) for k, (P, T) in meshes.items()]
+    out = {}
+    for (k, (P, _)), T in zip(meshes.items(), fewer(q)):
+        use, T = np.unique(T, return_inverse=True)
+        out[k] = P[use], T.reshape(-1, 3)
+    return out
+
+
+def thin(j, b, buf, want):
+    """fewer triangles on the vertices there are: (primitive, triangles wanted, largest error) each"""
+    q = []
+    for p, target, err in want:
+        a = p["attributes"]
+        P = read(j, b, a["POSITION"])
+        n = read(j, b, a["NORMAL"])
+        u = read(j, b, a["TEXCOORD_0"]) if "TEXCOORD_0" in a else np.zeros((len(P), 2))
+        I = read(j, bytes(buf), p["indices"]).ravel()
+        q.append(dict(p=P, i=I, a=np.concatenate([n, u], 1), target=target, error=err))
+    for (p, *_), I in zip(want, fewer(q)):
         p["indices"] = append(j, buf, I, 5125, "SCALAR")
 
 

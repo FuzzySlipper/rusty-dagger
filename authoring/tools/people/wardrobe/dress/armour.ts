@@ -16,6 +16,7 @@ import {
   joint,
   len,
   mix,
+  mul,
   reach,
   round,
   sub,
@@ -618,6 +619,63 @@ export function tails(ctx: any, o: any) {
   if (o.front) piece(o.front.turn ?? 0, o.front.wide ?? 0.42, 1.15, o.front.drop, 5, [0.65, 0.01, 0.34, 0.58], [0.65, 0.61, 0.34, 0.38]);
   wear(ctx, "garment.collar.tails", s, on, o.color);
   if (o.edge) wear(ctx, "garment.plate.binding", bound, on, o.edge);
+}
+/** A round shield of planks on the left forearm, its face to the back of the hand, with an iron rim, boss and star. */
+export function shield(ctx: any, o: any) {
+  const wood = new Sheet(),
+    iron = new Sheet(),
+    elbow = joint(ctx, "lowerarm_l"),
+    wrist = joint(ctx, "hand_l"),
+    along = unit(sub(wrist, elbow)),
+    palm = cross(sub(joint(ctx, "index_01_l"), wrist), sub(joint(ctx, "pinky_01_l"), wrist)),
+    // the palm's own way out is down or in at rest, never up
+    back = mul(palm, palm[1] > 0 ? 1 : -1),
+    face = unit(add(back, along, -dot(back, along))),
+    R = o.size ?? 0.29,
+    c = add(add(elbow, along, len(sub(wrist, elbow)) * (o.at ?? 0.62)), face, 0.062),
+    f = frame(c, face, along),
+    // it swells a little to the middle
+    lift = (r: number) => 0.035 * (1 - (r / R) ** 2),
+    disc = (s: Sheet, rows: [number, number][], box: number[], sides = 56) => s.lathe(f, sides, rows.map(([h, r]): [number, number, number] => [h, r, r]), box);
+  // the planks' front and back lie flat on the sheet, so that the grain runs straight across
+  for (const [side, x] of [
+    [1, 0.01],
+    [-1, 0.51],
+  ] as const)
+    wood.panel(40, 40, [x, 0.01, 0.48, 0.98], (u, v) => {
+      const a = u * 2 - 1,
+        b = v * 2 - 1,
+        // a square's points drawn onto a disc
+        X = a * Math.sqrt(1 - (b * b) / 2),
+        Y = b * Math.sqrt(1 - (a * a) / 2),
+        r = R * Math.hypot(X, Y);
+      return add(add(add(c, f.u, X * R), f.v, Y * R), f.a, lift(r) + side * 0.006);
+    }, false, null, () => mul(f.a, side));
+  disc(iron, [[-0.012, R - 0.034], [-0.013, R], [-0.006, R + 0.011], [0.006, R + 0.011], [0.016, R], [0.019, R - 0.018], [0.016, R - 0.036]], [0.01, 0.01, 0.98, 0.2]);
+  disc(iron, [[0.036, 0.09], [0.044, 0.086], [0.046, 0.07], [0.07, 0.058], [0.088, 0.036], [0.095, 0.001]], [0.01, 0.23, 0.98, 0.25], 28);
+  for (const k of [0, 1, 2, 3]) {
+    const q = (k * Math.PI) / 2,
+      P = (s: number, w: number, h: number) => at(f, q + w / Math.max(s, 0.01), s, lift(s) + h);
+    iron.panel(4, 8, [0.01 + 0.25 * k, 0.5, 0.23, 0.2], (u, v) => {
+      const s = mix(0.07, R * 0.68, v),
+        w = (u * 2 - 1) * 0.02 * (1 - v);
+      return P(s, w, 0.008 + 0.009 * (1 - Math.abs(u * 2 - 1)) * (1 - 0.6 * v));
+    }, false, null, () => f.a);
+  }
+  rivets(iron, Array.from({ length: 12 }, (_, k): [V, V] => [at(f, ((k + 0.5) / 12) * TAU, R - 0.012, 0.018), f.a]), 0.008);
+  // two straps hold the arm
+  for (const s of [-0.1, 0.07])
+    iron.tube(Array.from({ length: 9 }, (_, i): V => {
+      const a = (i / 8) * Math.PI;
+      return add(add(add(c, f.u, s), f.v, Math.cos(a) * 0.055), f.a, 0.02 - 0.1 * Math.sin(a));
+    }), 0.007, 6, [0.01 + (s > 0 ? 0.5 : 0), 0.72, 0.48, 0.12]);
+  for (const [name, s, color] of [
+    ["garment.strap.shield", wood, o.color],
+    ["garment.plate.boss", iron, o.metal ?? "#6d7480"],
+  ] as const) {
+    s.rigid = Array.from({ length: s.p.length / 3 }, () => "lowerarm_l");
+    wear(ctx, name, s, [skinOf(ctx)], color);
+  }
 }
 /** A staff in the right fist, its head a ball in a cage of four ribs. It is laid across the palm of the hand at rest; the clips
  * stand it upright (retarget.py). */

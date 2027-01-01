@@ -24,7 +24,7 @@ nb.set_num_threads(6)
 CT = {5120: "i1", 5121: "u1", 5122: "<i2", 5123: "<u2", 5125: "<u4", 5126: "<f4"}
 NC = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
 re_eye = re.compile("^(eye|teeth)", re.I)
-re_hard = re.compile(r"boot|belt|strap|pouch|satchel|sole|button|stud|plate")
+re_hard = re.compile(r"boot|belt|strap|pouch|satchel|sole|button|stud|plate|bone")
 ease = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 unit = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
 lum = lambda c: c @ np.array([0.30, 0.59, 0.11], "f4")
@@ -1342,11 +1342,11 @@ def run(v, book, folder):
     t0 = time.time()
     man = json.loads(Path(book).read_text())["people"][v]
     o = man.get("light", {})
-    j, b = load(Path(folder) / "pigment.glb")
+    j, b = load(Path(folder) / ("laid.glb" if "remains" in man else "pigment.glb"))
     B = Body(j, b)
     W = worlds(j, b, "Standing-Idle", 1.0)
     sk = j["skins"]
-    seed = man.get("seed", int(v))
+    seed = man.get("seed") or int(v)
     rng = np.random.default_rng(seed)
     parts = []
     for n in j["nodes"]:
@@ -1445,6 +1445,7 @@ def run(v, book, folder):
         skin = nm == "Character"
         cloth = nm.startswith("garment.") and not re_hard.search(nm)
         metal = ".plate." in nm
+        bone = ".bone" in nm
         kind = "skin" if skin else "cloth"
         # creases and muscle bend the light, not the mesh
         if skin or cloth:
@@ -1541,7 +1542,7 @@ def run(v, book, folder):
             want * np.clip((tone - lo) / (mid - lo), 0, 1.0),
             want + (0.96 - want) * np.clip((tone - mid) / (hi - mid), 0, 1.1),
         )
-        amt = o.get("amount", 1.0) * (1 if skin or cloth else 0.7)
+        amt = o.get("amount", 1.0) * (1 if skin or cloth or bone else 0.7)
         tone = want + (tone - want) * amt
         if metal:
             tone = mirrored(Ng, soft) * (0.35 + 0.65 * np.clip(sky * 1.1, 0, 1)) * 0.62 + 0.38 * tone
@@ -1653,7 +1654,7 @@ def run(v, book, folder):
             )
         if skin:
             la = lum(a)
-            fm = np.median(la[head > 0.5])
+            fm = np.median(la[head > 0.5]) if (head > 0.5).any() else 1.0
             drawn = np.clip(la / fm, 0.12, 1.15)
             col = col * (1 - head[:, None] * (1 - np.power(drawn, 1.15)[:, None]))
         half = 1 - np.abs(np.clip(r, 0, 1) * 2 - 1)
@@ -1691,16 +1692,17 @@ def run(v, book, folder):
         b = b + C.astype("<f4").tobytes()
         return len(j["accessors"]) - 1
 
-    pic, new = hair(parts, B, W, j, b, occ, seed, o)
-    f = io.BytesIO()
-    pic.save(f, "PNG", compress_level=1)
-    f = f.getvalue()
-    b = b + b"\0" * (-len(b) % 4)
-    j["bufferViews"].append({"buffer": 0, "byteOffset": len(b), "byteLength": len(f)})
-    b = b + f + b"\0" * (-len(f) % 4)
-    j["images"].append({"mimeType": "image/png", "bufferView": len(j["bufferViews"]) - 1})
-    j["textures"].append({"source": len(j["images"]) - 1})
-    ht = len(j["textures"]) - 1
+    pic, new = hair(parts, B, W, j, b, occ, seed, o) if any(q["n"].startswith("hair") for q in parts) else (None, [])
+    if new:
+        f = io.BytesIO()
+        pic.save(f, "PNG", compress_level=1)
+        f = f.getvalue()
+        b = b + b"\0" * (-len(b) % 4)
+        j["bufferViews"].append({"buffer": 0, "byteOffset": len(b), "byteLength": len(f)})
+        b = b + f + b"\0" * (-len(f) % 4)
+        j["images"].append({"mimeType": "image/png", "bufferView": len(j["bufferViews"]) - 1})
+        j["textures"].append({"source": len(j["images"]) - 1})
+        ht = len(j["textures"]) - 1
     for q, P2, N2, uv, C in new:
         a = q["p"]["attributes"]
         a.pop("TANGENT", None)
@@ -1725,7 +1727,7 @@ def run(v, book, folder):
             }
         )
         q["p"]["material"] = len(j["materials"]) - 1
-    print(f"  {v} hair painted, {time.time() - t0:.1f} s", flush=True)
+    print(f"  {v} {len(new)} parts of hair painted, {time.time() - t0:.1f} s", flush=True)
     for q in parts:
         a = q["p"]["attributes"]
         if q["n"].lower().startswith("eye") and "COLOR_0" in a and a["COLOR_0"] not in over:
