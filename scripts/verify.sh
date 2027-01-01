@@ -153,7 +153,8 @@ dotnet test tests/WorldRpg.Architecture.Tests/WorldRpg.Architecture.Tests.csproj
 import_stamp=local/build/verify/import-suite.stamp
 import_inputs() {
   find src/Daggerfall.Import src/Daggerfall.Import.Tool src/Daggerfall.Source.Tool content \
-      tests/Daggerfall.Import.Tests tests/Shared tests/SharedEngine \( -name bin -o -name obj \) -prune -o -type f -print \
+      tests/Daggerfall.Import.Tests tests/Shared tests/SharedEngine \
+      \( -name bin -o -name obj -o -path content/worldrpg/packs/daggerfall.art-replacements/media \) -prune -o -type f -print \
     | LC_ALL=C sort | xargs sha256sum
   sha256sum src/ImporterRevision.targets tests/Directory.Build.props Directory.Build.props
   # The corpus and the imported data by name, size and modification time.

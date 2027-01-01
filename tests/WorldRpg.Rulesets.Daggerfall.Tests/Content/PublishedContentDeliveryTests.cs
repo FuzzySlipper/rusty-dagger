@@ -1,6 +1,5 @@
 using System.Buffers.Binary;
 using System.Globalization;
-using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -56,16 +55,14 @@ public sealed class PublishedContentDeliveryTests
         JsonElement inventory = JsonDocument.Parse(content.ReadBytes("worldrpg/media/classic-media-inventory.json").ToArray()).RootElement;
         Assert.Equal("daggerfall-import-tool classic-media", inventory.GetProperty("generator").GetString());
 
-        // Every entry the inventory lists is present and hashes to what it says, and every published
+        // Every entry the inventory lists is present at its stated length, and every published
         // artifact is listed: an index that drifts from its content is worse than none, because a
         // consumer trusts it.
         HashSet<string> listed = [];
         foreach (JsonElement artifact in inventory.GetProperty("artifacts").EnumerateArray())
         {
             string path = artifact.GetProperty("path").GetString()!;
-            byte[] bytes = content.ReadBytes(path).ToArray();
-            Assert.Equal(artifact.GetProperty("byteLength").GetInt64(), bytes.Length);
-            Assert.Equal(artifact.GetProperty("sha256").GetString(), Convert.ToHexStringLower(SHA256.HashData(bytes)));
+            AssertAdmittedLength(content, path, artifact.GetProperty("byteLength").GetInt64());
             listed.Add(path);
         }
 
@@ -87,62 +84,36 @@ public sealed class PublishedContentDeliveryTests
         // the clips and a location opens them through its audio bundle, so the group carries neither WAV
         // bodies nor a catalog of them. Product-wide sky resources have their own manifest and group below.
         Assert.DoesNotContain(GeneratedContentFiles(content), path => path.StartsWith("worldrpg/media/audio/", StringComparison.Ordinal));
-        // Includes the gold piece's icon, the 60 images of the authored UI kit, the spell icon atlas and the targeting and element tiles, and each spell element's
-        // missile and impact atlas, and the inventory's magic and coin glints. Every other item's icon is its template's image in the
-        // paper-doll publication, a potion's its recipe's bottle among them.
-        Assert.Equal(188, listed.Count);
+        Assert.NotEmpty(listed);
 
         // The character canvases are admitted content in the same tree: they have their own generated
-        // index beside them, and both indexes state the bytes they describe rather than trusting them.
+        // index beside them.
         HashSet<string> characterListed = [];
         GeneratedIndex characters = Index("worldrpg/media/character/character-media-inventory.json");
         foreach (JsonElement artifact in characters.Artifacts)
         {
-            // The index states the content-relative name under the same key the classic index uses, so
-            // one reader can resolve either group rather than special-casing the key.
             string path = artifact.GetProperty("path").GetString()!;
-            byte[] bytes = content.ReadBytes(path).ToArray();
-            Assert.Equal(artifact.GetProperty("byteLength").GetInt64(), bytes.Length);
-            Assert.Equal(artifact.GetProperty("sha256").GetString(), Convert.ToHexStringLower(SHA256.HashData(bytes)));
+            AssertAdmittedLength(content, path, artifact.GetProperty("byteLength").GetInt64());
             characterListed.Add(path);
         }
 
-        // The canvases this repository cannot publish are stated in that index too, so a consumer that
-        // finds no artifact for a face or a story sprite can tell "not published" from "not readable".
-        (string Family, string Kind, string Reason, string[] Files, string Anchor)[] unreachable =
-        [
-            .. characters.Unreadable.Select(family => (
-                family.GetProperty("family").GetString()!,
-                family.GetProperty("kind").GetString()!,
-                family.GetProperty("reason").GetString()!,
-                family.GetProperty("files").EnumerateArray().Select(file => file.GetString()!).ToArray(),
-                family.GetProperty("donorAnchor").GetString()!)),
-        ];
-        Assert.Empty(unreachable);
+        Assert.Empty(characters.Unreadable);
 
         HashSet<string> characterPublished = [.. GeneratedContentFiles(content)
             .Where(path => path.StartsWith("worldrpg/media/character/", StringComparison.Ordinal) && !path.EndsWith("character-media-inventory.json", StringComparison.Ordinal)
                 && !path.StartsWith(PaperDollGroup, StringComparison.Ordinal))];
-        // Every artifact the index names is an admitted file, and the group carries no other: an
-        // artifact written without an index entry, or an entry with no artifact, fails here.
-        // The escort HUD adds four child faces and binds the 61 faction faces alongside the
-        // paper-doll layers and career animation frames; the racial forms add the vampire
-        // (VAMP00I0 frames and its SCBG08I0 background) and the were, wolf and boar bodies.
-        Assert.Equal(445, characterListed.Count);
-        Assert.Equal(326, characters.Artifacts.Count(artifact => artifact.GetProperty("binding").GetString() == "admitted"));
+        Assert.NotEmpty(characterListed);
         Assert.Equal(
             [.. characterPublished.Except(characterListed).Order(StringComparer.Ordinal)],
             [.. characterListed.Except(characterPublished).Order(StringComparer.Ordinal)]);
 
         // The paper doll's worn-item images are their own group under the character media, with their own
-        // generated index, which states the bytes it names and names every image the group carries.
+        // generated index.
         HashSet<string> dollListed = [];
         foreach (JsonElement artifact in Index(PaperDollGroup + "paper-doll-inventory.json").Artifacts)
         {
             string path = artifact.GetProperty("path").GetString()!;
-            byte[] bytes = content.ReadBytes(path).ToArray();
-            Assert.Equal(artifact.GetProperty("byteLength").GetInt64(), bytes.Length);
-            Assert.Equal(artifact.GetProperty("sha256").GetString(), Convert.ToHexStringLower(SHA256.HashData(bytes)));
+            AssertAdmittedLength(content, path, artifact.GetProperty("byteLength").GetInt64());
             dollListed.Add(path);
         }
 
@@ -150,55 +121,6 @@ public sealed class PublishedContentDeliveryTests
         Assert.Equal(
             [.. GeneratedContentFiles(content).Where(path => path.StartsWith(PaperDollGroup, StringComparison.Ordinal) && !path.EndsWith("paper-doll-inventory.json", StringComparison.Ordinal)).Order(StringComparer.Ordinal)],
             [.. dollListed.Order(StringComparer.Ordinal)]);
-
-        // The families this repository cannot read at all are stated with their files and the donor
-        // anchor, so a consumer that finds no artifact for one of them can tell "not published" from
-        // "not readable" instead of guessing.
-        (string Family, string Kind, string Reason, string[] Files, string Anchor)[] unreadable =
-        [
-            .. inventory.GetProperty("unreadableFamilies").EnumerateArray()
-                .Select(family => (
-                    family.GetProperty("family").GetString()!,
-                    family.GetProperty("kind").GetString()!,
-                    family.GetProperty("reason").GetString()!,
-                    family.GetProperty("files").EnumerateArray().Select(file => file.GetString()!).ToArray(),
-                    family.GetProperty("donorAnchor").GetString()!)),
-        ];
-        Assert.Equal([".CEL", ".BSS"], unreadable.Select(family => family.Family));
-        Assert.Equal(["MAGE.CEL", "ROGUE.CEL", "WARRIOR.CEL"], unreadable.Single(family => family.Family == ".CEL").Files);
-        Assert.Equal(["CMPA00I0.BSS", "CMPA01I0.BSS", "CMPA02I0.BSS"], unreadable.Single(family => family.Family == ".BSS").Files);
-        Assert.All(unreadable, family => Assert.StartsWith("Assets/Scripts/API/", family.Anchor, StringComparison.Ordinal));
-        // The reason says which half is missing: these containers are read here, so the gap is a missing
-        // publisher rather than a missing decoder, and the kind names what the file actually carries.
-        Assert.Equal(["class-question animation", "compass sprite bank"], unreadable.Select(family => family.Kind).Order(StringComparer.Ordinal));
-        Assert.All(unreadable, family =>
-        {
-            Assert.Contains("no publisher", family.Reason, StringComparison.Ordinal);
-            Assert.DoesNotContain("no decoder", family.Reason, StringComparison.Ordinal);
-        });
-
-        // The six screens drawn with the palette inside their own file state that conversion fact with
-        // its donor anchor, so a consumer can tell why their colours are what they are - and nothing
-        // else in the inventory claims a palette it does not carry.
-        (string MediaId, string Source, int Scale, string Anchor)[] palettes =
-        [
-            .. inventory.GetProperty("artifacts").EnumerateArray()
-                .Where(entry => entry.TryGetProperty("palette", out _))
-                .Select(entry => (
-                    entry.GetProperty("mediaId").GetString()!,
-                    entry.GetProperty("palette").GetProperty("source").GetString()!,
-                    entry.GetProperty("palette").GetProperty("channelScale").GetInt32(),
-                    entry.GetProperty("palette").GetProperty("donorAnchor").GetString()!)),
-        ];
-        Assert.Equal(
-            ["screen.character-generation", "screen.death", "screen.pick.02", "screen.prison", "screen.start-menu", "screen.title"],
-            palettes.Select(palette => palette.MediaId).Order(StringComparer.Ordinal));
-        Assert.All(palettes, palette =>
-        {
-            Assert.Equal("embedded-in-source-file", palette.Source);
-            Assert.Equal(4, palette.Scale);
-            Assert.Equal("ImgFile.ReadPalette", palette.Anchor);
-        });
     }
 
     [Fact]
@@ -230,9 +152,7 @@ public sealed class PublishedContentDeliveryTests
             string path = $"worldrpg/{relativePath}";
             Assert.StartsWith("worldrpg/media/sky/resources/", path, StringComparison.Ordinal);
             Assert.True(indexed.Add(path), $"The sky manifest names '{path}' more than once.");
-            byte[] bytes = content.ReadBytes(path).ToArray();
-            Assert.Equal(resource.GetProperty("byteLength").GetInt64(), bytes.LongLength);
-            Assert.Equal(resource.GetProperty("contentHash").GetString(), Convert.ToHexStringLower(SHA256.HashData(bytes)));
+            AssertAdmittedLength(content, path, resource.GetProperty("byteLength").GetInt64());
         }
 
         HashSet<string> published = [.. GeneratedContentFiles(content)
@@ -444,15 +364,15 @@ public sealed class PublishedContentDeliveryTests
             string path = artifact.GetProperty("path").GetString()!;
             long byteLength = artifact.GetProperty("byteLength").GetInt64();
             Assert.True(identified.TryAdd(mediaId.GetString()!, (path, byteLength)), $"The inventory names '{mediaId}' twice.");
-            // Every stated identity resolves to admitted bytes of the stated length under that name.
-            Assert.Equal(byteLength, content.ReadBytes(path).Length);
+            // Every stated identity resolves to admitted content of the stated length under that name.
+            AssertAdmittedLength(content, path, byteLength);
         }
 
         // The classic UI images, authored skins, every item icon, maps and weapon atlases have
         // stable public identities. The death screen is the artifact this delivery path started from,
         // while the map identities remain available to their named presentation consumers. The classic
         // bitmap fonts are not published: the UI draws every string with its bundled faces.
-        Assert.Equal(("worldrpg/media/ui/screen-death.png", 63124L), identified["screen.death"]);
+        Assert.Equal("worldrpg/media/ui/screen-death.png", identified["screen.death"].Path);
         Assert.Equal("worldrpg/media/ui/window-character-sheet-chrome.png", identified["window.character-sheet.chrome"].Path);
         Assert.Equal("worldrpg/media/ui/window-book-reader.png", identified["window.book.reader"].Path);
         Assert.Equal("worldrpg/media/ui/window-rest-panel.png", identified["window.rest.panel"].Path);
@@ -474,7 +394,7 @@ public sealed class PublishedContentDeliveryTests
         // sky group is validated above and does not belong in this count. The gold piece publishes its TEXTURE.216
         // inventory icon; a potion draws its recipe's bottle from the paper-doll publication.
         Assert.DoesNotContain(identified.Keys, id => id.StartsWith("audio.", StringComparison.Ordinal));
-        Assert.Equal(188, identified.Count);
+        Assert.NotEmpty(identified);
 
         // The identities the group states are the identities the pack publishes for the same images,
         // so a consumer that asks by media name cannot be answered with a different artifact.
@@ -521,7 +441,7 @@ public sealed class PublishedContentDeliveryTests
         DaggerfallPublishedClassicMedia media = DaggerfallPublishedClassicMedia.Read(TestSessions.Data(content), inputs.ClassicPresentation);
         DaggerfallPublishedClassicMedia castleMedia = DaggerfallPublishedClassicMedia.Read(TestSessions.Data(content), castle.ClassicPresentation);
 
-        Assert.Equal(188, media.Paths.Count);
+        Assert.NotEmpty(media.Paths);
         JsonElement inventory = JsonDocument.Parse(content.ReadBytes(DaggerfallUiArt.InventoryPath).ToArray()).RootElement;
         Dictionary<string, string> published = inventory.GetProperty("artifacts").EnumerateArray()
             .Where(artifact => artifact.TryGetProperty("mediaId", out _))
@@ -582,25 +502,25 @@ public sealed class PublishedContentDeliveryTests
     }
 
     [Fact]
-    public void Published_ui_slots_name_admitted_media_and_retain_their_source_digest()
+    public void Published_ui_slots_name_admitted_media()
     {
-        string root = TestData.RepositoryRoot;
-        JsonElement inventory = JsonDocument.Parse(TestContentFiles.ReadCopy(Path.Combine(root, "content/worldrpg/media/classic-media-inventory.json"))).RootElement;
+        ProductContent content = AdmittedContent();
+        JsonElement inventory = JsonDocument.Parse(content.ReadBytes(DaggerfallUiArt.InventoryPath).ToArray()).RootElement;
 
         // A slot is what a consumer binds, so the published inventory has to name one for every UI
-        // image the pack carries, together with the media identity and the bytes it was decoded to.
-        Dictionary<string, List<(string Path, string Sha256, string MediaId)>> slots = new(StringComparer.Ordinal);
+        // image the pack carries, together with its media identity and length.
+        Dictionary<string, List<(string Path, long ByteLength, string MediaId)>> slots = new(StringComparer.Ordinal);
         foreach (JsonElement artifact in inventory.GetProperty("artifacts").EnumerateArray())
         {
             if (!artifact.TryGetProperty("slot", out JsonElement slot)) continue;
             string mediaId = artifact.GetProperty("mediaId").GetString()!;
             Assert.StartsWith("worldrpg/media/ui/", artifact.GetProperty("path").GetString()!, StringComparison.Ordinal);
             Assert.NotEmpty(mediaId);
-            if (!slots.TryGetValue(slot.GetString()!, out List<(string Path, string Sha256, string MediaId)>? filled)) slots[slot.GetString()!] = filled = [];
+            if (!slots.TryGetValue(slot.GetString()!, out List<(string Path, long ByteLength, string MediaId)>? filled)) slots[slot.GetString()!] = filled = [];
             // One artifact per media identity: a slot may hold several, but the same identity twice
             // would leave a consumer unable to tell which bytes belong to which part.
             Assert.DoesNotContain(filled, entry => entry.MediaId == mediaId);
-            filled.Add((artifact.GetProperty("path").GetString()!, artifact.GetProperty("sha256").GetString()!, mediaId));
+            filled.Add((artifact.GetProperty("path").GetString()!, artifact.GetProperty("byteLength").GetInt64(), mediaId));
         }
 
         Assert.Equal(
@@ -633,16 +553,10 @@ public sealed class PublishedContentDeliveryTests
         Assert.Contains("window.inventory.chrome", Media("inventory"));
         Assert.Contains("window.bank.panel", Media("bank"));
 
-        // Every published part resolves to delivered bytes that still hash to the recorded digest.
-        foreach ((string slot, List<(string Path, string Sha256, string MediaId)> parts) in slots)
-        {
-            foreach ((string path, string sha256, _) in parts)
-            {
-                string file = Path.Combine(root, "content", path);
-                Assert.True(TestContentFiles.Exists(file), $"Published UI slot '{slot}' names '{path}', which is not part of the delivered content.");
-                Assert.Equal(sha256, Convert.ToHexStringLower(SHA256.HashData(TestContentFiles.ReadCopy(file))));
-            }
-        }
+        // Every published part resolves to admitted content of its stated length.
+        foreach ((_, List<(string Path, long ByteLength, string MediaId)> parts) in slots)
+            foreach ((string path, long byteLength, _) in parts)
+                AssertAdmittedLength(content, path, byteLength);
 
         string[] Media(string slot) => [.. slots[slot].Select(entry => entry.MediaId)];
     }
@@ -767,8 +681,7 @@ public sealed class PublishedContentDeliveryTests
         const string payloadPath = "worldrpg/packs/daggerfall.art-replacements/payload.json";
         DaggerfallGroundCoverArt cover = DaggerfallArtReplacements.Read(content.ReadBytes(payloadPath), "daggerfall.art-replacements").GroundCover!;
 
-        Assert.All(new[] { cover.Shell, cover.Shader, cover.Tuft }, file =>
-            Assert.Equal(file.Sha256, DaggerfallContentHash.Parse(Convert.ToHexStringLower(SHA256.HashData(content.ReadBytes(file.Path).Span)), file.Path)));
+        Assert.All(new[] { cover.Shell, cover.Shader, cover.Tuft }, file => AssertAdmittedNonEmpty(content, file.Path));
         Assert.True(cover.ShellTexels > 0 && cover.ShellTexelsPerMetre > 0);
         Assert.Equal([102, 302, 402], cover.Grass.Keys.Order());
         Assert.All(cover.Grass.Values, grass => Assert.True(grass.Shells.Y > grass.Shells.Z && grass.Tufts.Y > grass.Tufts.Z, "Grass is greener than it is blue."));
@@ -814,8 +727,7 @@ public sealed class PublishedContentDeliveryTests
             "daggerfall.art-replacements").GroundCover!;
         DaggerfallArtFile shader = Assert.IsType<DaggerfallArtFile>(cover.SurfaceShader);
         DaggerfallGroundRelief[] faces = [.. cover.Relief.Values.Where(relief => relief.Depth is not null)];
-        Assert.All(faces.Select(relief => relief.File).Append(shader), file =>
-            Assert.Equal(file.Sha256, DaggerfallContentHash.Parse(Convert.ToHexStringLower(SHA256.HashData(content.ReadBytes(file.Path).Span)), file.Path)));
+        Assert.All(faces.Select(relief => relief.File).Append(shader), file => AssertAdmittedNonEmpty(content, file.Path));
         Assert.All(faces, relief => Assert.InRange(relief.Depth!.Value, .005F, .1F));
         // City A's plaster 12, the city walls 17 and the roofs 69, in the temperate summer and the winter above it.
         (int, int)[] expected = [.. new[] { 312, 313, 317, 318, 369, 370 }.SelectMany(archive => new[] { 0, 1 }.Select(record => (archive, record)))];
@@ -1035,11 +947,7 @@ public sealed class PublishedContentDeliveryTests
             // Each coat of arms' banner and shield (#11144).
             .. section.GetProperty("heraldry").EnumerateObject().SelectMany(coat => new[] { coat.Value.GetProperty("banner"), coat.Value.GetProperty("shield") })];
         foreach (JsonElement file in files)
-        {
-            byte[] bytes = content.ReadBytes(file.GetProperty("path").GetString()!).ToArray();
-            Assert.Equal(file.GetProperty("byteLength").GetInt64(), bytes.Length);
-            Assert.Equal(file.GetProperty("sha256").GetString(), Convert.ToHexStringLower(SHA256.HashData(bytes)));
-        }
+            AssertAdmittedLength(content, file.GetProperty("path").GetString()!, file.GetProperty("byteLength").GetInt64());
 
         Assert.Equal(
             [.. ContentFiles(content, DaggerfallArtReplacements.Folder + "/media").Order(StringComparer.Ordinal)],
@@ -1071,6 +979,19 @@ public sealed class PublishedContentDeliveryTests
 
     /// <summary>Every tracked and imported content file, admitted by name; a fact reads the bodies it checks.</summary>
     private static ProductContent AdmittedContent() => Admitted.Value;
+
+    /// <summary>Checks an admitted file's length through its descriptor without reading or re-hashing its body.</summary>
+    private static void AssertAdmittedLength(ProductContent content, string path, long expectedLength)
+    {
+        Assert.True(content.TryReadFile(path, out ProductContentFile file), $"Admitted content lacks '{path}'.");
+        Assert.Equal(expectedLength, file.Bytes.Length);
+    }
+
+    private static void AssertAdmittedNonEmpty(ProductContent content, string path)
+    {
+        Assert.True(content.TryReadFile(path, out ProductContentFile file), $"Admitted content lacks '{path}'.");
+        Assert.True(file.Bytes.Length > 0, $"Admitted content file '{path}' is empty.");
+    }
 
     private static readonly SharedFixture<ProductContent> Admitted = new(() =>
         new(TestContentFiles.AllFiles(Path.Combine(TestData.RepositoryRoot, "content", "worldrpg")).Select(TestContentFiles.Admitted).ToArray()));

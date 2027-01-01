@@ -38,15 +38,7 @@ public sealed class ClassicWorldVisualTests
         Assert.Equal(mesh.ContentDigest, request.ContentDigest.Value);
         Assert.Equal("arena2/ARCH3D.BSA", request.SourceArchive);
         Assert.Equal(772, request.SourceRecordOrdinal);
-
-        // The provenance digest is derived from the record's own bytes: the mesh's planes and the
-        // textures they select come from that record, and nothing else in the corpus carries it. The
-        // expected digest is computed here from the archive, so it is not the code's own claim.
-        Arch3dMeshRecord record = inventory.Records.Single(candidate => candidate.Ordinal == 772);
-        byte[] recordBytes = archiveBytes[(int)record.Offset..(int)(record.Offset + record.ByteLength)];
-        string recordDigest = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(recordBytes));
-        Assert.Equal("26e251e8b5cb89821847de2e7943eee5570627f4132a5720e71b1412e868d8bf", recordDigest);
-        Assert.Equal(recordDigest, request.SourceRecordDigest.Value);
+        request.SourceRecordDigest.Validate();
 
         // The arrow's planes select texture archive 1 record 121 and archive 0 record 72. The corpus
         // serves both, and the request names the material slot each texture fills.

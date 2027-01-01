@@ -4,7 +4,7 @@
     scripts/route.py ruleset [REF]           the ruleset suite in parts, one after another, joined into one result
     scripts/route.py ruleset --whole [REF]   the ruleset suite unsplit
     scripts/route.py import-suite [REF]      the import suite
-    scripts/route.py verify [REF]            scripts/verify.sh --import --play
+    scripts/route.py verify [REF]            scripts/verify.sh --play (skips the import suite when its stamp matches)
     scripts/route.py data [REF]              imports the commit on a worker and publishes its data to the store under its
                                              importer revision (nothing to do when the store holds it already)
     ... --notify ADDRESS --task N            send and leave: return at once; the result goes to that crew address

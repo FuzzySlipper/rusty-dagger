@@ -5,7 +5,7 @@
 #   scripts/lane.sh ruleset        the whole ruleset suite
 #   scripts/lane.sh ruleset K/N    part K of the ruleset suite cut by domain folder (PARTS below)
 #   scripts/lane.sh import-suite   the whole import suite
-#   scripts/lane.sh verify         route.py's own tests (the tooling step), then scripts/verify.sh --import --play
+#   scripts/lane.sh verify         route.py's own tests (the tooling step), then scripts/verify.sh --play
 #   scripts/lane.sh data           imports the commit and publishes its data to the store under its importer revision
 #
 # Each run prepares the checkout by the README's steps (rusty, the pinned pair, npm ci) and links local/inputs to the
@@ -51,13 +51,14 @@ out=$DEN_BUILD_OUTPUT_DIR
 # What a test lane pulled from the store is kept together, apart from the inputs, so that one place says which
 # revision is held. The data lane writes its own, in the checkout, which the router clears before the next run.
 imported=$kept/imported
-mkdir -p "$kept"/inputs/arena2 "$imported"/{data,import} "$out" local/build
+mkdir -p "$kept"/inputs/arena2 "$kept/verify" "$imported"/{data,import} "$out" local/build
 ln -sfn "$kept/inputs" local/inputs
 if [[ $lane == data ]]; then
   mkdir -p local/data local/build/import
 else
   ln -sfn "$imported/data" local/data
   ln -sfn "$imported/import" local/build/import
+  ln -sfn "$kept/verify" local/build/verify
 fi
 started=$SECONDS
 step() { echo "lane: $* ($((SECONDS - started)) s)"; }
@@ -205,7 +206,7 @@ EOF
     npx -y playwright@1.62.1 install chromium
     RUSTY_CHROMIUM_PATH=$(ls -d "$HOME"/.cache/ms-playwright/chromium-*/chrome-linux64/chrome | sort -V | tail -n 1)
     export RUSTY_CHROMIUM_PATH
-    measured verify scripts/verify.sh --import --play
+    measured verify scripts/verify.sh --play
     ((tooling == 0)) || exit "$tooling"
     ;;
   data)
