@@ -1,0 +1,26 @@
+scripts/route.py main: FAILED (product): scripts/verify.sh failed
+rusty-dagger verify at 197a0733d91ed27e929cddd65ecaa31e26988a6c FAILED in 43.7 min
+verify on den-k8, 43.7 min, FAIL: /home/agent/dev/rusty-dagger/local/build/route/main-197a0733d91e-20270101T080003/verify.log
+    lane: run ab2cc44fc9e9291ac11c10899cec468e of verify on den-k8 at 197a0733d91ed27e929cddd65ecaa31e26988a6c (0 s)
+    lane: tooling took 13 s, peak memory 44 MiB
+    skipped authoring/tools/paper-doll tests: local/art/reference/items is absent; run `dotnet run --project src/Daggerfall.Source.Tool -- export-items`
+    Passed!  - Failed:     0, Passed:    13, Skipped:     0, Total:    13, Duration: 413 ms - WorldRpg.Architecture.Tests.dll (net10.0)
+    Passed!  - Failed:     0, Passed:   549, Skipped:     0, Total:   549, Duration: 13 m 38 s - Daggerfall.Import.Tests.dll (net10.0)
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.EnemyMotorSessionTests.Admitted_session_selects_retreat_or_strafe_and_goes_that_way(strafe: False) [1 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.EnemyMotorSessionTests.Admitted_session_selects_retreat_or_strafe_and_goes_that_way(strafe: True) [1 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.ContactRulesAcceptanceTests.An_archers_arrow_flies_to_the_first_body_it_meets_which_is_the_player [3 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.ContactRulesAcceptanceTests.An_enemy_swing_lands_on_the_player_its_volume_touches_once_its_wind_up_has_passed [3 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallActorInspectionTests.A_forced_state_replaces_the_motors_maneuver_and_clears(state: "retreat", expected: "Retreat") [2 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallActorInspectionTests.A_forced_state_replaces_the_motors_maneuver_and_clears(state: "Chase", expected: "Chase") [1 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallActorInspectionTests.A_forced_state_replaces_the_motors_maneuver_and_clears(state: "Idle", expected: "Idle") [1 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallActorInspectionTests.The_trace_records_each_gate_for_the_traced_actor_only_and_reads_back_the_ring [1 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallActorInspectionTests.A_freeze_holds_every_enemy_through_the_movement_restriction_and_clears [1 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallActorInspectionTests.Passive_takes_the_target_away_and_clears [1 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallActorInspectionTests.Forced_hostility_overrides_a_pacification_without_touching_the_saved_disposition_and_clears [978 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.GeneratedRangedEnemySessionTests.Last_arrow_remains_a_projectile_after_the_quiver_is_empty [2 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.GeneratedRangedEnemySessionTests.Generated_archer_uses_real_bow_and_quiver_only_inside_the_range_band(distance: 51.2000008, shoots: False) [2 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.SteppingAsideSessionEngineTests.One_who_steps_aside_is_drawn_walking_for_as_long_as_they_do_and_standing_afterwards [4 s]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.SteppingAsideSessionEngineTests.One_who_is_still_in_a_blow_holds_their_ground_until_it_is_over [3 s]
+    Failed!  - Failed:    15, Passed:  5413, Skipped:     8, Total:  5436, Duration: 26 m 51 s - WorldRpg.Rulesets.Daggerfall.Tests.dll (net10.0)
+    lane: verify took 2539 s, peak memory 12184 MiB
+    lane: verify failed (exit 1)
