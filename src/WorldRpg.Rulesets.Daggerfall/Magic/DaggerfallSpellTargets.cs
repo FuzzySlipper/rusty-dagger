@@ -46,8 +46,9 @@ internal sealed class DaggerfallSpellTargets : IRosterRules, IActorMaker<string,
     private readonly Ledger<string, string> _ledger;
     private readonly Roster _roster;
     private readonly Harm _harm;
-    private readonly Strikes? _strikes;
-    private readonly Blasts? _blasts;
+    private SpatialSession? _barriersSession;
+    private Strikes? _strikes;
+    private Blasts? _blasts;
     private readonly Dictionary<long, ActorId> _byDaggerId = [];
     private readonly Dictionary<ActorId, long> _byWorldId = [];
     private readonly List<long> _blastHits = [];
@@ -79,14 +80,26 @@ internal sealed class DaggerfallSpellTargets : IRosterRules, IActorMaker<string,
         _ledger = new Ledger<string, string>(this);
         _roster = new Roster(_blastStore, _ledger, this);
         _harm = new Harm(_ledger, _roster, this);
-        if (_spatial is not null)
+        EnsureBlasts();
+    }
+
+    internal Blasts? Blasts
+    {
+        get
         {
-            _strikes = new Strikes(_ledger, _roster, _harm, new Barriers(_spatial.Spatial, _spatial.Session), this);
-            _blasts = new Blasts(_strikes, this);
+            EnsureBlasts();
+            return _blasts;
         }
     }
 
-    internal Blasts? Blasts => _blasts;
+    private void EnsureBlasts()
+    {
+        if (_spatial is null) return;
+        if (_blasts is not null && ReferenceEquals(_barriersSession, _spatial.Session)) return;
+        _barriersSession = _spatial.Session;
+        _strikes = new Strikes(_ledger, _roster, _harm, new Barriers(_spatial.Spatial, _spatial.Session), this);
+        _blasts = new Blasts(_strikes, this);
+    }
 
     internal DaggerfallMagicTargetProfile MagicProfile(long id) => DaggerfallMagicProfiles.Create(
         (CastActor(id) ?? throw new ArgumentException($"Casting actor {id} is unavailable.")).Get<StatsComponent>(),
@@ -124,6 +137,7 @@ internal sealed class DaggerfallSpellTargets : IRosterRules, IActorMaker<string,
         _activePositions = live;
         try
         {
+            EnsureBlasts();
             if (_blasts is null)
             {
                 foreach ((long id, WorldPoint point) in live)
@@ -194,7 +208,7 @@ internal sealed class DaggerfallSpellTargets : IRosterRules, IActorMaker<string,
             foreach ((long id, _) in _byDaggerId)
             {
                 Vector3 feet = live.TryGetValue(id, out WorldPoint point)
-                    ? point.ToVector() - Vector3.UnitY * (BlastBodyHeight * .5f)
+                    ? point.ToVector()
                     : new Vector3(1e6f, 0f, 1e6f);
                 placings.Add(new Placing(WorldsActorOrigin.Seeded(Place, id.ToString(CultureInfo.InvariantCulture)), new Spot(Place, feet)));
             }
@@ -205,7 +219,7 @@ internal sealed class DaggerfallSpellTargets : IRosterRules, IActorMaker<string,
         {
             if (_roster.PresenceOf(actorId) == Presence.Away) continue;
             Vector3 feet = live.TryGetValue(id, out WorldPoint point)
-                ? point.ToVector() - Vector3.UnitY * (BlastBodyHeight * .5f)
+                ? point.ToVector()
                 : new Vector3(1e6f, 0f, 1e6f);
             _roster.Walk(actorId, feet, 0f);
         }
@@ -253,7 +267,7 @@ internal sealed class DaggerfallSpellTargets : IRosterRules, IActorMaker<string,
     Fate IHarmRules.WithoutHealth(ActorId who, Actor actor, Fate was, in Blow blow) => Fate.Down;
     void IHarmRules.FateChanged(in FateChange change, Actor actor) { }
 
-    void IActorMaker<string, string>.Make(ActorId who, Actor actor, WorldsActorOrigin origin, string? kept, string? notes) => actor.Add(BlastBody);
+    void IActorMaker<string, string>.Make(ActorId who, Actor actor, WorldsActorOrigin origin, string? kept, string? notes) => actor.Add(new Body(BlastBody));
     string? IActorMaker<string, string>.Read(ActorId who, Actor actor, WorldsActorOrigin origin) => null;
     Ground IRosterRules.GroundAt(in Spot spot) => Ground.Ready;
     Spot? IRosterRules.Room(ActorId who, in Spot near, BodySize body) => near;

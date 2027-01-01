@@ -143,24 +143,29 @@ public sealed class DaggerfallMysticismEffectsTests
     }
     [Theory]
     [InlineData(1)] [InlineData(2)]
-    public void Creature_dispel_queries_engine_distance_classifies_and_removes_without_death_or_loot(int subtype)
+    public void Creature_dispel_queries_blast_distance_classifies_and_removes_without_death_or_loot(int subtype)
     {
         using Fixture f = new(); var s = f.Session;
-        long undead = Spawn(s, DaggerfallEnemyGroup.Undead), daedra = Spawn(s, DaggerfallEnemyGroup.Daedra), rat = s.SpawnActor("rat", new(new(1, 0, 1), 0));
-        f.Perception.Receipt = Receipt(new PerceptionPair(1, (ulong)undead, 4, 1, PerceptionPairKind.Occluded, 0), new(1, (ulong)daedra, 5, 1, PerceptionPairKind.Visible, 1), new(1, (ulong)rat, 1, 1, PerceptionPairKind.Visible, 1));
+        var origin = s.State.PlayerControl.Position!.Value;
+        long undead = Spawn(s, DaggerfallEnemyGroup.Undead), daedra = Spawn(s, DaggerfallEnemyGroup.Daedra), rat = s.SpawnActor("rat", new(origin with { X = origin.X + 1 }, 0));
+        s.State.Actors.Get(undead).ApplyPose(new(origin with { X = origin.X + 4 }, 0));
+        s.State.Actors.Get(daedra).ApplyPose(new(origin with { Z = origin.Z + 5 }, 0));
+        s.State.Actors.Get(rat).ApplyPose(new(origin with { X = origin.X + 1 }, 0));
         Cast(s, Setting(6, subtype, 100)); long removed = subtype == 1 ? undead : daedra;
         Assert.False(s.State.Actors.TryGet(removed, out _)); Assert.True(s.State.Actors.TryGet(subtype == 1 ? daedra : undead, out _)); Assert.True(s.State.Actors.TryGet(rat, out _));
         Assert.DoesNotContain(DaggerfallSavePayload.Read(s.CaptureSave()).Corpses, corpse => corpse.ActorId == removed);
-        Assert.Empty(s.State.Effects.Active); Assert.Single(f.Perception.Requests);
+        Assert.Empty(s.State.Effects.Active);
         using var restored = f.Restore(s.CaptureSave()); Assert.False(restored.State.Actors.TryGet(removed, out _));
     }
     [Fact]
     public void Ineligible_out_of_range_and_failed_chance_are_no_match()
     {
-        using Fixture f = new(); var s = f.Session; long id = Spawn(s, DaggerfallEnemyGroup.Undead);
-        f.Perception.Receipt = Receipt(new PerceptionPair(1, (ulong)id, 14, 1, PerceptionPairKind.Visible, 1));
+        using Fixture f = new(); var s = f.Session;
+        var origin = s.State.PlayerControl.Position!.Value;
+        long id = Spawn(s, DaggerfallEnemyGroup.Undead);
+        s.State.Actors.Get(id).ApplyPose(new(origin with { X = origin.X + 14 }, 0));
         Assert.Equal(DaggerfallCastOutcome.NoMatch, Assert.Single(Cast(s, Setting(6, 1, 100)).Results).Outcome);
-        f.Perception.Receipt = Receipt(new PerceptionPair(1, (ulong)id, 1, 1, PerceptionPairKind.Visible, 1));
+        s.State.Actors.Get(id).ApplyPose(new(origin with { X = origin.X + 1 }, 0));
         Assert.Equal(DaggerfallCastOutcome.NoMatch, Assert.Single(Cast(s, Setting(6, 1, 0)).Results).Outcome);
         Assert.True(s.State.Actors.TryGet(id, out _));
     }

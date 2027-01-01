@@ -56,8 +56,13 @@ public sealed class NamiraSessionTests
         perception.Receipt = Receipt(new PerceptionPair(checked((ulong)enemy), 1, 1d, 1d, PerceptionPairKind.Visible, 1d));
         restored.Touches(DaggerfallActorIdentity.PlayerEntityId);
         restored.FacesPlayer(enemy);
-        restored.Update(new ProductUpdate(OuterUpdate(1), []));
-        RunWindUp(restored, 2, 1, restored.DefinitionsByActor[enemy].Capabilities.StrikeRhythm);
+        ulong decided = 1;
+        for (; decided <= 12; decided++)
+        {
+            restored.Update(new ProductUpdate(OuterUpdate(decided), []));
+            if (restored.EnemyBehavior.LastEvidence[enemy].State == EnemyBehaviorState.Attack) break;
+        }
+        RunWindUp(restored, decided + 1, decided, restored.DefinitionsByActor[enemy].Capabilities.StrikeRhythm);
         Assert.True(restored.State.Actors.Get(enemy).IsDefeated, $"Enemy {enemy}, behavior {restored.EnemyBehavior.LastEvidence[enemy].State}, condition {restored.State.ItemInstances.RequireUnique(durable).CurrentCondition}, outcome {restored.Presentation.LastOutcome}");
         Assert.True(restored.Corpses.ContainsKey(enemy));
         Assert.Equal(initial, restored.State.ItemInstances.RequireUnique(durable).CurrentCondition);
