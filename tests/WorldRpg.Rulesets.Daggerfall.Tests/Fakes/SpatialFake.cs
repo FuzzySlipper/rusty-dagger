@@ -17,7 +17,10 @@ internal class SpatialFake : DispatchProxy
     internal NavigationGridInfo[] NavigationGrids { get; set; } = [];
     internal Func<CharacterStepRequest, CharacterStepReceipt, CharacterStepReceipt>? StepResult { get; set; }
     internal bool KeepPosition { get; set; }
-    internal Func<CharacterStepRequest, CharacterMovementFact> MovementFact { get; set; } = _ => default;
+    internal Func<CharacterStepRequest, CharacterMovementFact> MovementFact { get; set; } = request =>
+        request.Command.Movement.Mode == CharacterMovementMode.Climbing
+            ? default(CharacterMovementFact) with { ClimbAttached = true }
+            : default;
     internal Func<SpatialCapsuleQueryRequest, SpatialHit> OverlapHit { get; set; } = _ => default;
     internal List<SpatialCapsuleQueryRequest> OverlapRequests { get; } = [];
     private SpatialHit Overlap(SpatialCapsuleQueryRequest request) { OverlapRequests.Add(request); return OverlapHit(request); }

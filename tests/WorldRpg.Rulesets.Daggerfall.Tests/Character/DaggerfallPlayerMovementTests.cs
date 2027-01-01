@@ -102,15 +102,22 @@ public sealed class DaggerfallPlayerMovementTests
     }
 
     [Theory]
-    [InlineData(.05f, true)]
-    [InlineData(-.05f, true)]
-    [InlineData(.07f, false)]
-    public void Only_a_wall_close_to_vertical_ahead_of_the_player_is_climbed(float normalY, bool climbed)
+    [InlineData(0.05f, true)]
+    [InlineData(-0.05f, true)]
+    [InlineData(0.85f, false)]
+    [InlineData(-0.40f, false)]
+    public void Only_a_climbable_non_overhanging_wall_ahead_of_the_player_is_climbed(float normalY, bool climbed)
     {
         using Stage stage = new();
-        stage.Spatial.FloorHit = _ => new SpatialHit { Present = true, Kind = SpatialHitKind.StaticMesh,
-            Normal = Vector3.Normalize(new Vector3(0f, normalY, 1f)), Distance = .2f };
-        ProductUpdateState update = new(DaggerfallTuning.Defaults.Climbing.StartCheckSeconds);
+        stage.Spatial.FloorHit = request => new SpatialHit
+        {
+            Present = true,
+            Kind = SpatialHitKind.StaticMesh,
+            Point = request.Origin + request.Direction * 0.4f,
+            Normal = new Vector3(0f, normalY, MathF.Sqrt(1f - normalY * normalY)),
+            Distance = 0.4f,
+        };
+        ProductUpdateState update = new(0.1f);
         DaggerfallPlayerStep step = Begun(stage, update);
         step.Locomotion = step.Locomotion with { ForwardIntent = 1f };
 
@@ -118,6 +125,8 @@ public sealed class DaggerfallPlayerMovementTests
 
         Assert.Equal(climbed, step.Climb.Climbing);
         Assert.Equal(climbed, step.Locomotion.Climbing);
+        if (climbed)
+            Assert.Equal(CharacterMovementMode.Climbing, step.Locomotion.Controls.Movement?.Mode);
     }
 
     /// <summary>
@@ -141,13 +150,19 @@ public sealed class DaggerfallPlayerMovementTests
     /// <summary>A climb stands a crouched player, as the donor's PlayerHeightChanger forces a climber standing; the crouch toggle stays otherwise.</summary>
     [Theory]
     [InlineData(.05f, false)]
-    [InlineData(.07f, true)]
+    [InlineData(.85f, true)]
     public void A_climb_stands_a_crouched_player(float normalY, bool crouchKept)
     {
         using Stage stage = new();
-        stage.Spatial.FloorHit = _ => new SpatialHit { Present = true, Kind = SpatialHitKind.StaticMesh,
-            Normal = Vector3.Normalize(new Vector3(0f, normalY, 1f)), Distance = .2f };
-        ProductUpdateState update = new(DaggerfallTuning.Defaults.Climbing.StartCheckSeconds);
+        stage.Spatial.FloorHit = request => new SpatialHit
+        {
+            Present = true,
+            Kind = SpatialHitKind.StaticMesh,
+            Point = request.Origin + request.Direction * 0.4f,
+            Normal = new Vector3(0f, normalY, MathF.Sqrt(1f - normalY * normalY)),
+            Distance = 0.4f,
+        };
+        ProductUpdateState update = new(0.1f);
         DaggerfallPlayerStep step = Begun(stage, update);
         step.Locomotion = step.Locomotion with
         {
@@ -286,7 +301,8 @@ public sealed class DaggerfallPlayerMovementTests
             _spatial = new SpatialMovementSystem(Spatial.Service, new ContentFake(releases), null, tuning.Spatial);
             Input = TestSessions.PlayerInput();
             Movement = new DaggerfallPlayerMovement(Input, _spatial, new DaggerfallLocomotionPolicy(tuning.Locomotion),
-                new DaggerfallClimbingPolicy(tuning.Climbing), new DaggerfallLevitationPolicy(), new DaggerfallSwimmingPolicy(tuning.Swimming), Control,
+                new DaggerfallClimbingPolicy(tuning.Climbing, new RustyWorlds.Moving.RayClimbHoldQuery(Spatial.Service, _spatial.Session)),
+                new DaggerfallLevitationPolicy(), new DaggerfallSwimmingPolicy(tuning.Swimming), Control,
                 Actors, character, new DaggerfallSkillUseReactions(Actors.Player.Progression, stats, definitions, () => character.Career),
                 Effects, new OnFoot(), RandomMinimum.Create(), tuning.Locomotion, tuning.Time.GameSecondsPerRealSecond, Presentation);
         }

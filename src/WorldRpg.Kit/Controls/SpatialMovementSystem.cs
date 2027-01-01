@@ -54,13 +54,6 @@ public readonly record struct CharacterStepEnvironment(
         ReadOnlyMemory<CharacterWaterVolume>.Empty);
 }
 
-/// <summary>Horizontal direction used by a call-local wall contact query.</summary>
-public enum CharacterWallProbeDirection
-{
-    Forward,
-    Backward,
-}
-
 /// <summary>Ruleset-selected controls and speeds for one Engine-owned character proposal.</summary>
 public readonly record struct CharacterStepControls(
     bool JumpPressed = false,
@@ -280,60 +273,6 @@ public sealed class SpatialMovementSystem : IDisposable
         _verticalDriven = verticalDriveSelected;
         player.Apply(receipt);
         return receipt;
-    }
-
-    /// <summary>
-    /// Queries the nearest admitted world hit along the player's horizontal facing direction.
-    /// The range is the configured capsule radius plus contact skin and recovery nudge; hit meaning and climbability
-    /// remain caller policy. A vertical offset can sample another height for edge detection.
-    /// </summary>
-    public bool TryProbeClimbWall(
-        PlayerControlState player,
-        CharacterWallProbeDirection direction,
-        out SpatialHit hit,
-        CharacterStepEnvironment? environment = null) => TryProbeClimbWall(player, direction, 0f, out hit, environment);
-
-    /// <summary>Queries at the capsule's lower edge, with configured skin and clearance padding.</summary>
-    public bool TryProbeClimbWallAtFeet(
-        PlayerControlState player,
-        CharacterWallProbeDirection direction,
-        out SpatialHit hit,
-        CharacterStepEnvironment? environment = null)
-    {
-        hit = default;
-        if (_disposed) return false;
-        ArgumentNullException.ThrowIfNull(player);
-        if (player.Position is null) return false;
-        CharacterShapeConfig shape = _controller.Shape;
-        float height = StanceHeight(player.Motion.Stance);
-        float feetOffset = -height * 0.5f + shape.ContactSkin + shape.ClearancePadding;
-        return TryProbeClimbWall(player, direction, feetOffset, out hit, environment);
-    }
-
-    /// <summary>Queries wall contact from a caller-selected height relative to the character center.</summary>
-    public bool TryProbeClimbWall(
-        PlayerControlState player,
-        CharacterWallProbeDirection direction,
-        float verticalOffset,
-        out SpatialHit hit,
-        CharacterStepEnvironment? environment = null)
-    {
-        hit = default;
-        if (_disposed) return false;
-        ArgumentNullException.ThrowIfNull(player);
-        if (player.Position is not WorldPoint position) return false;
-        if (!float.IsFinite(verticalOffset)) throw new ArgumentOutOfRangeException(nameof(verticalOffset));
-        if (direction is not CharacterWallProbeDirection.Forward and not CharacterWallProbeDirection.Backward)
-            throw new ArgumentOutOfRangeException(nameof(direction));
-        if (!float.IsFinite(player.YawRadians)) throw new ArgumentOutOfRangeException(nameof(player.YawRadians));
-
-        (float sinYaw, float cosYaw) = MathF.SinCos(player.YawRadians);
-        float directionSign = direction == CharacterWallProbeDirection.Forward ? 1f : -1f;
-        Vector3 facing = new(sinYaw * directionSign, 0f, -cosYaw * directionSign);
-        CharacterShapeConfig shape = _controller.Shape;
-        hit = CastRay(position.ToVector() + Vector3.UnitY * verticalOffset, facing,
-            shape.Radius + shape.ContactSkin + _controller.Recovery.NormalNudge, environment);
-        return hit.Present;
     }
 
     /// <summary>The height of the current controller's capsule in <paramref name="stance"/>.</summary>

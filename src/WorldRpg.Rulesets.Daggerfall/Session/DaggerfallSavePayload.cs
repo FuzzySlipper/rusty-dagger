@@ -156,7 +156,7 @@ internal sealed record DaggerfallSavePayload(
     public DaggerfallLocomotionSave Locomotion { get; init; } = new(0d);
     /// <summary>Current wall attachment and the donor check timers, independent of transient physical keys.</summary>
     [JsonRequired]
-    public DaggerfallClimbingSave Climbing { get; init; } = new(false, false, 0f, 0f);
+    public DaggerfallClimbingSave Climbing { get; init; } = new(false);
     /// <summary>Remaining equip delay for each hand after an ordinary equipment change.</summary>
     [JsonRequired]
     public DaggerfallHandEquipCountdown EquipCountdown { get; init; } = new(0, 0);

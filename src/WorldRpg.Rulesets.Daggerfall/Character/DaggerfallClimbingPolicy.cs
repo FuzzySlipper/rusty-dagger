@@ -1,177 +1,286 @@
+using System.Numerics;
 using System.Text.Json;
 using Rusty.Engine;
 using Rusty.Engine.Mechanics;
+using RustyWorlds.Moving;
+using RustyWorlds.Walking;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.Policies;
 
 namespace WorldRpg.Rulesets.Daggerfall;
 
-/// <summary>Classic wall attachment and hold policy; the Engine still solves every character movement.</summary>
-internal sealed class DaggerfallClimbingPolicy
+/// <summary>
+/// Wall climbing backed by Rusty Worlds <see cref="Climbing"/>, <see cref="ClimbHolds"/>,
+/// <see cref="RayClimbHoldQuery"/>, and <see cref="ClimbStamina"/> (DEC-14).
+/// Real surface hold scanning and climbing stamina replace the retired flat-wall timer rolls, while Daggerfall's
+/// Climbing skill, Luck, Khajiit claws, and Enhance Climbing spell improve grip, stamina drain efficiency, and climb speed.
+/// </summary>
+internal sealed class DaggerfallClimbingPolicy : IClimbRules
 {
-    private static readonly StatId Climbing = StatId.Parse(DaggerfallMechanicsIds.Climbing.Value);
-    private static readonly StatId Luck = StatId.Parse(DaggerfallMechanicsIds.Luck.Value);
+    private const float SkillCheckDistanceMetres = 1.5f;
+    private static readonly StatId ClimbingStat = StatId.Parse(DaggerfallMechanicsIds.Climbing.Value);
+    private static readonly StatId LuckStat = StatId.Parse(DaggerfallMechanicsIds.Luck.Value);
+
     private readonly DaggerfallClimbingTuning _tuning;
-    private float _startSeconds;
-    private float _holdSeconds;
-    private bool _attached;
+    private readonly ClimbStamina _stamina;
+    private readonly Climbing _climbing;
+
     private bool _rappelling;
-    private bool _slipping;
-    private bool _restoredAttachmentPending;
+    private float _climbedSinceSkillCheck;
     private long _operationSequence;
     private long _completedOperationSequence;
 
-    internal DaggerfallClimbingPolicy(DaggerfallClimbingTuning tuning) => _tuning = (tuning ?? throw new ArgumentNullException(nameof(tuning))).Validate();
+    // Per-step rule context read by IClimbRules callbacks inside Climbing.Prepare (single-threaded admitted update).
+    private float _stepEffectiveSkill;
+    private float _stepBaseSpeed;
+    private bool _stepEnhanced;
+    private bool _stepCanClimb;
 
-    internal bool IsAttached => _attached;
+    internal DaggerfallClimbingPolicy(DaggerfallClimbingTuning tuning, IClimbHoldQuery? holdQuery = null)
+    {
+        _tuning = (tuning ?? throw new ArgumentNullException(nameof(tuning))).Validate();
+        _stamina = new ClimbStamina(new ClimbStaminaTuning
+        {
+            Maximum = 100f,
+            ClimbDrainPerSecond = 10f,
+            HangDrainPerSecond = 5f,
+            RecoveryPerSecond = 18f,
+            TakeHoldShare = 0.2f,
+            PoorestGrip = 0.1f,
+        });
+        _climbing = new Climbing(
+            holdQuery ?? NullHoldQuery.Instance,
+            new ClimbTuning
+            {
+                Speed = 2.5f,
+                Reach = 0.6f,
+                TakeHoldWindowSeconds = 0.25f,
+                MovingIntentThreshold = 0.1f,
+                AllowCrouched = false,
+                ReleaseOnJump = true,
+                ReleaseOnGroundDescent = true,
+            },
+            this,
+            _stamina);
+    }
 
-    /// <summary>Uses current Engine contact observations and physical intent; a check is recorded only after the ordinary Engine step is accepted.</summary>
-    internal DaggerfallClimbStep BeginStep(DaggerfallLocomotionStep input, CharacterMotion motion,
-        bool wallAhead, bool wallAtFeet, bool wallBehind, bool canMove, StatsComponent stats, bool khajiit,
-        bool enhancedClimbing, float seconds, Func<int> rollHundred)
+    internal bool IsAttached => _climbing.Attached;
+    internal ClimbStamina Stamina => _stamina;
+    internal Climbing WorldsClimbing => _climbing;
+    internal float EffectiveGrip => _climbing.Grip;
+    internal ClimbStop LastStop => _climbing.Stop;
+
+    /// <summary>Computes Daggerfall's effective climbing skill (0..100) from Climbing skill, Luck, Khajiit claws, and Enhance Climbing.</summary>
+    internal static float EffectiveSkill(StatsComponent stats, bool khajiit, bool enhancedClimbing)
+    {
+        int skill = stats.GetStat(ClimbingStat).ValueInt;
+        int luck = stats.GetStat(LuckStat).ValueInt;
+        float effective = skill + (khajiit ? 30f : 0f) + (enhancedClimbing ? 30f : 0f) + ((luck - 50f) * 0.1f);
+        return Math.Clamp(effective, 0f, 100f);
+    }
+
+    /// <summary>Prepares one climbing step through Rusty Worlds <see cref="Climbing.Prepare"/> over real wall holds and stamina.</summary>
+    internal DaggerfallClimbStep BeginStep(
+        Vector3 feet,
+        BodySize body,
+        Vector3 forward,
+        DaggerfallLocomotionStep input,
+        CharacterMotion motion,
+        bool canMove,
+        StatsComponent stats,
+        bool khajiit,
+        bool enhancedClimbing,
+        float seconds)
     {
         ArgumentNullException.ThrowIfNull(stats);
-        ArgumentNullException.ThrowIfNull(rollHundred);
         if (!float.IsFinite(seconds) || seconds <= 0f) throw new ArgumentOutOfRangeException(nameof(seconds));
-        // The donor's climbing motor never lets go for fatigue; an empty pool is the exhaustion owner's.
+
         if (!canMove || input.CrouchHeld || input.JumpRequested)
         {
-            Detach();
-            return default;
-        }
-
-        bool forward = input.ForwardIntent > 0f;
-        bool backward = input.ForwardIntent < 0f;
-        if (_restoredAttachmentPending)
-        {
-            _restoredAttachmentPending = false;
-            if (_attached && ((_rappelling && wallBehind && backward) || (!_rappelling && (wallAhead || wallAtFeet) && forward)))
-                return Step(0f, true, false, false);
-        }
-        if (_attached && _rappelling && forward && wallAhead) _rappelling = false;
-        bool contact = _rappelling ? wallBehind : wallAhead || wallAtFeet;
-        bool intent = _rappelling ? backward : forward;
-        if (_attached && (!intent || !contact || (_slipping && motion.Grounded)))
-        {
-            Detach();
-            return default;
-        }
-
-        float speed = Math.Max(0f, input.Controls.ForwardSpeed.GetValueOrDefault()) / _tuning.SpeedDivisor
-            * (enhancedClimbing ? _tuning.EnhancedSpeedMultiplier : 1f);
-        if (_attached)
-        {
-            if (_rappelling) return Step(-speed, true, false, true);
-            _holdSeconds += seconds;
-            bool checkedHold = false;
-            float interval = _slipping ? _tuning.RegainCheckSeconds : _tuning.ContinueCheckSeconds;
-            if (_holdSeconds >= interval)
-            {
-                _holdSeconds = 0f;
-                checkedHold = true;
-                _slipping = !PassCheck(_slipping ? _tuning.RegainBaseChance : _tuning.ContinueBaseChance,
-                    stats, khajiit, enhancedClimbing, rollHundred);
-            }
-            return Step(_slipping ? null : speed, true, checkedHold, false);
-        }
-
-        // The donor's ledge backstep rappel attaches to a wall behind a falling player without a skill roll.
-        if (backward && !motion.Grounded && motion.ControlledVelocity.Y < 0f && wallBehind)
-        {
-            _attached = true;
-            _rappelling = true;
-            _slipping = false;
-            _holdSeconds = 0f;
-            return Step(-speed, true, false, true);
-        }
-
-        if (!forward || !wallAhead)
-        {
-            _startSeconds = 0f;
-            return default;
-        }
-
-        _startSeconds += seconds;
-        if (_startSeconds < _tuning.StartCheckSeconds) return default;
-        _startSeconds = 0f;
-        bool success = PassCheck(motion.Grounded ? _tuning.StartBaseChance : _tuning.GraspBaseChance,
-            stats, khajiit, enhancedClimbing, rollHundred);
-        if (success)
-        {
-            _attached = true;
             _rappelling = false;
-            _slipping = false;
-            _holdSeconds = 0f;
+            _climbing.Release();
+            _stepCanClimb = false;
+            ClimbPlan released = _climbing.Prepare(feet, body, forward, 0f, seconds, in motion, jumpPressed: input.JumpRequested, aside: true);
+            return new(released, 0f, seconds, false, checked(++_operationSequence));
         }
-        return Step(success ? speed : null, success, true, false);
+
+        _stepEffectiveSkill = EffectiveSkill(stats, khajiit, enhancedClimbing);
+        _stepEnhanced = enhancedClimbing;
+        float forwardSpeed = Math.Max(0f, input.Controls.ForwardSpeed.GetValueOrDefault());
+        _stepBaseSpeed = forwardSpeed > 0f
+            ? forwardSpeed / _tuning.SpeedDivisor * (enhancedClimbing ? _tuning.EnhancedSpeedMultiplier : 1f)
+            : 2.5f;
+        _stepCanClimb = true;
+
+        bool wantsForward = input.ForwardIntent > 0f;
+        bool wantsBackward = input.ForwardIntent < 0f;
+        bool startRappel = !_climbing.Attached && wantsBackward && !motion.Grounded && motion.ControlledVelocity.Y < 0f;
+
+        if (_climbing.Attached && _rappelling && wantsForward)
+            _rappelling = false;
+        else if (startRappel)
+            _rappelling = true;
+        else if (!_climbing.Attached)
+            _rappelling = false;
+
+        Vector3 probeForward = _rappelling ? -forward : forward;
+        float verticalIntent = _rappelling
+            ? (wantsBackward ? -1f : 0f)
+            : input.ForwardIntent != 0f
+                ? Math.Clamp(input.ForwardIntent, -1f, 1f)
+                : input.UpHeld ? 1f : input.DownHeld ? -1f : 0f;
+
+        // Walk-into-wall grab: moving forward into a climbable wall (or falling backward onto a ledge) opens Worlds' take-hold window.
+        if (!_climbing.Attached && (wantsForward || startRappel))
+            _climbing.RequestClimb();
+
+        // Letting go while grounded on a wall cleanly releases rather than gluing the player to the face.
+        if (_climbing.Attached && motion.Grounded && MathF.Abs(verticalIntent) < 0.05f)
+        {
+            _rappelling = false;
+            _climbing.Release();
+        }
+
+        ClimbPlan plan = _climbing.Prepare(feet, body, probeForward, verticalIntent, seconds, in motion, jumpPressed: input.JumpRequested);
+        return new(plan, verticalIntent, seconds, _rappelling && plan.Climbing, checked(++_operationSequence));
     }
 
-    internal void CompleteStep(DaggerfallClimbStep step, CharacterStepReceipt? receipt, Action<DaggerfallSkillUse> record)
+    /// <summary>Settles authoritative climbing attachment and stamina from the Engine's <see cref="CharacterStepReceipt"/>.</summary>
+    internal ClimbStep CompleteStep(DaggerfallClimbStep step, CharacterStepReceipt? receipt, Action<DaggerfallSkillUse> record)
     {
         ArgumentNullException.ThrowIfNull(record);
-        if (receipt is null || step.OperationId == 0 || step.OperationId <= _completedOperationSequence) return;
+        if (receipt is null || step.OperationId == 0 || step.OperationId <= _completedOperationSequence) return default;
         _completedOperationSequence = step.OperationId;
-        if (step.ChanceChecked)
+
+        ClimbPlan plan = step.Plan;
+        CharacterStepReceipt accepted = receipt.Value;
+        ClimbStep settled = _climbing.Settle(in plan, in accepted, step.VerticalIntent, step.Seconds);
+        if (!settled.Attached)
+        {
+            _rappelling = false;
+            _climbedSinceSkillCheck = 0f;
+            return settled;
+        }
+
+        if (settled.Grabbed)
+        {
             record(new DaggerfallSkillUse(DaggerfallMechanicsIds.Climbing.Value,
                 DaggerfallSkillUseReason.ClimbingCheck, DaggerfallSkillUseOutcome.Attempted));
-        if (step.Rappelling && receipt.Value.Displacement.Y < 0f)
+        }
+
+        if (step.Rappelling && settled.VerticalDelta < 0f)
+        {
             record(new DaggerfallSkillUse(DaggerfallMechanicsIds.Climbing.Value,
                 DaggerfallSkillUseReason.Rappelling, DaggerfallSkillUseOutcome.Accepted));
-        if (receipt.Value.Motion.Grounded && _slipping) Detach();
+        }
+        else if (settled.ClimbedMetres > 0f)
+        {
+            _climbedSinceSkillCheck += settled.ClimbedMetres;
+            if (_climbedSinceSkillCheck >= SkillCheckDistanceMetres)
+            {
+                _climbedSinceSkillCheck -= SkillCheckDistanceMetres;
+                record(new DaggerfallSkillUse(DaggerfallMechanicsIds.Climbing.Value,
+                    DaggerfallSkillUseReason.ClimbingCheck, DaggerfallSkillUseOutcome.Attempted));
+            }
+        }
+
+        return settled;
     }
 
-    internal DaggerfallClimbingSave Capture() => new(_attached, _slipping, _startSeconds, _holdSeconds, _rappelling);
+    /// <summary>Shifts cached climb rail coordinates when the exterior world origin rebases.</summary>
+    internal void MoveOrigin(Vector3 delta) => _climbing.MoveOrigin(delta);
+
+    internal DaggerfallClimbingSave Capture()
+    {
+        ClimbSaveState climb = _climbing.Read();
+        ClimbStaminaState stamina = _stamina.Read();
+        return new(climb.Attached, climb.TakeHoldSeconds, climb.LastGrip, (int)climb.LastStop,
+            stamina.Current, stamina.Maximum, stamina.Blocked, _rappelling);
+    }
 
     internal void Restore(DaggerfallClimbingSave saved)
     {
         ArgumentNullException.ThrowIfNull(saved);
         saved.Validate();
-        _attached = saved.Attached;
-        _slipping = saved.Slipping;
-        _rappelling = saved.Rappelling;
-        _startSeconds = saved.StartSeconds;
-        _holdSeconds = saved.HoldSeconds;
-        _restoredAttachmentPending = saved.Attached;
+        _stamina.Restore(new ClimbStaminaState(saved.StaminaCurrent, saved.StaminaMaximum, saved.StaminaBlocked));
+        _climbing.Restore(new ClimbSaveState(saved.Attached, saved.TakeHoldSeconds, saved.LastGrip, (ClimbStop)saved.LastStop));
+        _rappelling = saved.Attached && saved.Rappelling;
+        _climbedSinceSkillCheck = 0f;
     }
 
     internal void Detach()
     {
-        _attached = false;
-        _slipping = false;
+        _climbing.Place(attached: false);
         _rappelling = false;
-        _startSeconds = 0f;
-        _holdSeconds = 0f;
-        _restoredAttachmentPending = false;
+        _climbedSinceSkillCheck = 0f;
     }
 
-    private bool PassCheck(int baseChance, StatsComponent stats, bool khajiit, bool enhanced, Func<int> rollHundred)
+    // --- IClimbRules ---
+
+    bool IClimbRules.CanClimb(ClimbGrip grip, CharacterStance stance) => _stepCanClimb && stance != CharacterStance.Crouched;
+
+    bool IClimbRules.CanHold(in ClimbContext context) => _stepCanClimb;
+
+    float? IClimbRules.EffectiveGrip(in ClimbContext context)
     {
-        int chance = DaggerfallFormulaPolicy.CalculateClimbingChance(stats.GetStat(Climbing).ValueInt,
-            stats.GetStat(Luck).ValueInt, khajiit, enhanced, baseChance);
-        int roll = rollHundred();
-        if (roll is < 1 or > 100) throw new ArgumentOutOfRangeException(nameof(rollHundred));
-        return roll <= chance;
+        float skillScale = 0.35f + 0.65f * (_stepEffectiveSkill / 100f);
+        return Math.Clamp(context.Hold.Grip * skillScale, 0.1f, 1f);
     }
 
-    private DaggerfallClimbStep Step(float? verticalVelocity, bool climbing, bool checkedChance, bool rappelling) =>
-        new(verticalVelocity, climbing, checkedChance, rappelling, checked(++_operationSequence));
+    float? IClimbRules.DrainScale(in ClimbContext context)
+    {
+        float skillDrain = Math.Clamp(1.35f - 0.85f * (_stepEffectiveSkill / 100f), 0.35f, 1.35f);
+        return _stepEnhanced ? skillDrain * 0.5f : skillDrain;
+    }
+
+    float? IClimbRules.ClimbSpeed(in ClimbContext context)
+    {
+        float skillSpeed = 0.85f + 0.3f * (_stepEffectiveSkill / 100f);
+        return _stepBaseSpeed * skillSpeed;
+    }
+
+    private sealed class NullHoldQuery : IClimbHoldQuery
+    {
+        internal static NullHoldQuery Instance { get; } = new();
+        public ClimbHold FindHold(in ClimbQueryContext context) => ClimbHold.None(ClimbStop.NoFace);
+    }
 }
 
-internal readonly record struct DaggerfallClimbStep(float? VerticalVelocity, bool Climbing, bool ChanceChecked, bool Rappelling, long OperationId);
+internal readonly record struct DaggerfallClimbStep(
+    ClimbPlan Plan,
+    float VerticalIntent,
+    float Seconds,
+    bool Rappelling,
+    long OperationId)
+{
+    internal bool Climbing => Plan.Climbing;
+    internal CharacterMovementRequest? Movement => Plan.Climbing ? Plan.Movement : null;
+}
 
-internal sealed record DaggerfallClimbingSave(bool Attached, bool Slipping, float StartSeconds, float HoldSeconds, bool Rappelling = false)
+internal sealed record DaggerfallClimbingSave(
+    bool Attached,
+    float TakeHoldSeconds = 0f,
+    float LastGrip = 0f,
+    int LastStop = 0,
+    float StaminaCurrent = 100f,
+    float StaminaMaximum = 100f,
+    bool StaminaBlocked = false,
+    bool Rappelling = false)
 {
     internal void Validate()
     {
-        if (Slipping && !Attached || Rappelling && !Attached || Rappelling && Slipping
-            || !float.IsFinite(StartSeconds) || StartSeconds < 0f
-            || !float.IsFinite(HoldSeconds) || HoldSeconds < 0f)
+        if (Rappelling && !Attached
+            || !float.IsFinite(TakeHoldSeconds) || TakeHoldSeconds < 0f
+            || !float.IsFinite(LastGrip) || LastGrip < 0f || LastGrip > 1f
+            || !Enum.IsDefined((ClimbStop)LastStop)
+            || !float.IsFinite(StaminaMaximum) || StaminaMaximum <= 0f
+            || !float.IsFinite(StaminaCurrent) || StaminaCurrent < 0f || StaminaCurrent > StaminaMaximum)
             throw new ArgumentException("Saved climbing state is invalid.");
     }
 }
 
-/// <summary>Named donor climbing chances and intervals, in seconds and Engine world-speed units.</summary>
+/// <summary>Named climbing speed and scaling tuning, in seconds and Engine world-speed units.</summary>
 internal sealed record DaggerfallClimbingTuning(float StartCheckSeconds, float ContinueCheckSeconds,
     float RegainCheckSeconds, int StartBaseChance, int GraspBaseChance, int ContinueBaseChance,
     int RegainBaseChance, float SpeedDivisor, float EnhancedSpeedMultiplier)

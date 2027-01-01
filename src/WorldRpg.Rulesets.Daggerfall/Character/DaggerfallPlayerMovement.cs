@@ -1,6 +1,7 @@
 using System.Numerics;
 using Rusty.Engine;
 using Rusty.Engine.Mechanics;
+using RustyWorlds.Walking;
 using WorldRpg.Kit;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Controls;
@@ -83,7 +84,6 @@ internal sealed class DaggerfallPlayerMovement
     private readonly DaggerfallCharacterState _character;
     private readonly IDaggerfallMovementEffects _effects;
     private readonly IDaggerfallRide _ride;
-    private readonly IRandomService _random;
     private readonly DaggerfallLocomotionTuning _tuning;
     private readonly double _gameSecondsPerRealSecond;
     private readonly Action<DaggerfallSkillUse> _recordSkillUse;
@@ -110,7 +110,6 @@ internal sealed class DaggerfallPlayerMovement
         _character = character;
         _effects = effects;
         _ride = ride;
-        _random = random;
         _tuning = tuning;
         _gameSecondsPerRealSecond = gameSecondsPerRealSecond;
         _recordSkillUse = use => skillUses.Record(use);
@@ -156,20 +155,22 @@ internal sealed class DaggerfallPlayerMovement
             ? water.WaterAt(_swimming.ActiveVolume(player.Environment.WaterVolumes.Span), waterPoint.ToVector())
             : _swimming.ActiveVolume(player.Environment.WaterVolumes.Span);
         player.WaterWalking = _effects.GrantsWaterWalking(DaggerfallActorIdentity.PlayerEntityId);
-        bool wallAhead = _spatial.TryProbeClimbWall(_control, CharacterWallProbeDirection.Forward, out SpatialHit forwardHit, player.Environment)
-            && MathF.Abs(forwardHit.Normal.Y) <= ClimbWallNormalLimit;
-        bool wallAtFeet = _climbing.IsAttached
-            && _spatial.TryProbeClimbWallAtFeet(_control, CharacterWallProbeDirection.Forward, out SpatialHit footHit, player.Environment)
-            && MathF.Abs(footHit.Normal.Y) <= ClimbWallNormalLimit;
-        bool wallBehind = !player.MotionBefore.Grounded && player.Locomotion.ForwardIntent < 0f
-            && _spatial.TryProbeClimbWall(_control, CharacterWallProbeDirection.Backward, out SpatialHit rearHit, player.Environment)
-            && MathF.Abs(rearHit.Normal.Y) <= ClimbWallNormalLimit;
-        player.Climb = _climbing.BeginStep(player.Locomotion, player.MotionBefore, wallAhead, wallAtFeet, wallBehind,
+        CharacterShapeConfig shape = _spatial.CurrentController.Shape;
+        float stanceHeight = _spatial.StanceHeight(player.MotionBefore.Stance);
+        Vector3 feet = (player.PositionBefore?.ToVector() ?? Vector3.Zero) - Vector3.UnitY * (stanceHeight * 0.5f);
+        (float sinYaw, float cosYaw) = MathF.SinCos(_control.YawRadians);
+        Vector3 forward = new(sinYaw, 0f, -cosYaw);
+        player.Climb = _climbing.BeginStep(
+            feet,
+            new BodySize(shape.Radius, stanceHeight),
+            forward,
+            player.Locomotion,
+            player.MotionBefore,
             player.CanMove && _ride.IsOnFoot && player.ActiveWater is null,
-            _actors.Player.Stats, _character.Race.Id == "khajiit",
+            _actors.Player.Stats,
+            _character.Race.Id == "khajiit",
             _effects.EnhancesClimbing(DaggerfallActorIdentity.PlayerEntityId),
-            update.DeltaSeconds, () => checked((int)_random.DrawKeyed(new KeyedRngRequest(
-                DaggerfallRandomKey.Seed, "daggerfall.climbing.v1", $"generation:{generation}:step:{simulationStep}", 1, 100)).Value));
+            update.DeltaSeconds);
         player.Levitation = _levitation.Resolve(new DaggerfallLevitationContext(
             _effects.GrantsLevitation(DaggerfallActorIdentity.PlayerEntityId),
             Swimming: _swimming.IsSwimming && !player.WaterWalking,
@@ -182,7 +183,8 @@ internal sealed class DaggerfallPlayerMovement
         {
             Controls = player.Locomotion.Controls with
             {
-                VerticalVelocity = player.Climb.VerticalVelocity ?? player.Levitation.VerticalVelocity,
+                Movement = player.Climb.Movement ?? player.Locomotion.Controls.Movement,
+                VerticalVelocity = player.Climb.Climbing ? null : player.Levitation.VerticalVelocity,
                 CrouchRequested = !player.Levitation.IsLevitating && !player.Climb.Climbing && player.Locomotion.Controls.CrouchRequested,
             },
             Climbing = player.Climb.Climbing,

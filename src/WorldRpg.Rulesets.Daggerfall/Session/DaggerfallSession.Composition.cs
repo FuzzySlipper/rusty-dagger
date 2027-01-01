@@ -212,10 +212,10 @@ internal sealed partial class DaggerfallSession
             partiallyConstructed.Add(Options);
             _input = new PlayerInputSystem(_look, DaggerfallInput.Movement);
             _locomotion = new DaggerfallLocomotionPolicy(tuning.Locomotion);
-            _climbing = new DaggerfallClimbingPolicy(tuning.Climbing);
             // Location artifacts are admitted by the exterior's collision placement so an exterior map-pixel
             // transition can remove and re-admit one profile without replacing the whole session.
             _spatial = new SpatialMovementSystem(engine.Spatial, engine.Content, null, tuning.Spatial);
+            _climbing = new DaggerfallClimbingPolicy(tuning.Climbing, new RustyWorlds.Moving.RayClimbHoldQuery(engine.Spatial, _spatial.Session));
             _soundCover = new DaggerfallSoundCover(_spatial, _tuning.Camera.EyeHeight);
             _dungeonVisibility = new DaggerfallDungeonVisibility(_spatial, tuning.Spatial.CollisionVoxelSize);
             _grounding = new DaggerfallActorGrounding(engine.Spatial, _spatial,
