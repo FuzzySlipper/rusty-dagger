@@ -78,35 +78,37 @@ public sealed class SellswordDealHireTests
     }
 
     /// <summary>
-    /// Den #11224, #11225: the sellsword's spec names its look in content, npc-503, the orc Patch approved; every
-    /// sellsword is a male orc. It wears that look in the tavern, hired beside the party and after a reload, over its own
-    /// billboard.
+    /// Den #11224, #11225, #13428: the sellsword's spec names its looks in content, npc-503 for a man and npc-504 for a woman,
+    /// and each stands in some taverns. Either wears that look in the tavern, hired beside the party and after a reload, over
+    /// their own billboard.
     /// </summary>
-    [Fact]
-    public void An_orc_sellsword_draws_in_its_specs_look_in_the_tavern_beside_the_party_and_after_a_reload()
+    [Theory]
+    [InlineData(0, "female", "npc-504")]
+    [InlineData(3, "male", "npc-503")]
+    public void An_orc_sellsword_draws_in_its_specs_look_in_the_tavern_beside_the_party_and_after_a_reload(int place, string gender, string art)
     {
         using SourceBackedGuildBankSessionFixture fixture = SourceBackedGuildBankSessionFixture.Create();
-        DaggerfallSiteProfile tavern = fixture.AdmitProfile(CharingBuilding(15, faction: null));
+        DaggerfallSiteProfile tavern = fixture.AdmitProfile(CharingBuilding(15, faction: null, place));
         using DaggerfallSession town = fixture.Start(tavern);
         Offer(town, "orsinium", "daggerfall", "force:1/2", "coin:1/1");
         using DaggerfallSession dealt = fixture.Restore(town.CaptureSave());
         DaggerfallNpc orc = Assert.Single(dealt.State.Npcs.All, npc => npc.Role == "orc-sellsword" && npc.Presence == DaggerfallNpcPresence.Active);
-        AssertSellswordLook(dealt, orc);
+        AssertSellswordLook(dealt, orc, gender, art);
 
         dealt.State.Currency.ReceiveGold(500UL);
         DaggerfallPartyHireResult hired = dealt.PartyHire.Resolve(orc, DaggerfallDialogueTopic.HireCompanion);
         Assert.True(hired.Accepted, hired.Message);
-        AssertSellswordLook(dealt, orc);
+        AssertSellswordLook(dealt, orc, gender, art);
 
         using DaggerfallSession restored = fixture.Restore(dealt.CaptureSave());
         Assert.True(restored.PartyHire.TryGetStagedHiredRole(orc.DurableId, out _));
-        AssertSellswordLook(restored, orc);
+        AssertSellswordLook(restored, orc, gender, art);
     }
 
-    private static void AssertSellswordLook(DaggerfallSession session, DaggerfallNpc orc)
+    private static void AssertSellswordLook(DaggerfallSession session, DaggerfallNpc orc, string gender, string art)
     {
         ActorVisualSpec look = session.State.Actors.Get(orc.DurableId).Actor.Get<ActorRenderComponent>().Spec;
-        Assert.Equal((ActorVisualKind.Billboard, (int?)orc.Appearance.BillboardArchive, "male", "npc-503"),
+        Assert.Equal((ActorVisualKind.Billboard, (int?)orc.Appearance.BillboardArchive, gender, art),
             (look.Kind, look.Archive, look.Gender, look.LookId));
         Assert.NotNull(session.ActiveAppearance.SpriteFor(orc.DurableId));
     }
@@ -203,13 +205,13 @@ public sealed class SellswordDealHireTests
     }
 
     /// <summary>The interior of Charing's first building of <paramref name="type"/> (and office faction <paramref name="faction"/>).</summary>
-    private static DaggerfallWorldProfileKey CharingBuilding(int type, int? faction)
+    private static DaggerfallWorldProfileKey CharingBuilding(int type, int? faction, int place = 0)
     {
         DaggerfallSiteRecord charing = TestPayload.Definitions.Locations.Records.Single(record => record.Id == Charing);
         DaggerfallSiteBuildingSource building = charing.Exterior!.Buildings.Values
             .Where(value => value.Source.BuildingType == type && (faction is null || value.Source.FactionId == faction))
             .OrderBy(value => value.Id.BlockY).ThenBy(value => value.Id.BlockX).ThenBy(value => value.Id.Index)
-            .First();
+            .ElementAt(place);
         return DaggerfallWorldProfileIds.Interior(Charing, building.Id);
     }
 }

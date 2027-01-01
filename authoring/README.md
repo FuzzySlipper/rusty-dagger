@@ -210,7 +210,8 @@ writes its own comparison in `local/art/review/flora/trials/506-11/`.
   It needs the asset-studio checkout (`ASSET_STUDIO_ROOT`, default `~/dev/asset-studio`) and the clips in
   `/data/assets/splat-characters/wardrobe-clips/`. Each person lands in `local/art/generated/people/wardrobe/ID/` with
   pictures and a `build.log`. To ship one, copy its `ID.glb` over `npc-ID/npc-ID.glb` in the finals store and run
-  `splat-finals.py`, above. Never paint a build by hand: the next one starts from the
+  `splat-finals.py`, above. A fighter new to the game, such as a hire, is first stated in the payload's `splatEnemies` as
+  just a name, role and bindings; without that it ships as one who only stands. Never paint a build by hand: the next one starts from the
   recipe. Fix a fault in the shared rules (`dress/` for body and clothes, `finish/light.py` for paint), and keep a
   person's own numbers for what is theirs alone. Run the dressing code only through `dress/run.mjs`, whose header says why.
   A fighter's recipe has a `fight`: `clips` names the `fight-NAME.glb` beside the other clips, whose skeleton, strikes and

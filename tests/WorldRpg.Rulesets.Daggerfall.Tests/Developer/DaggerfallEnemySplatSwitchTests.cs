@@ -27,11 +27,11 @@ public sealed class DaggerfallEnemySplatSwitchTests
     {
         DaggerfallSplatEnemies enemies = Art().SplatEnemies!;
         // The human fighters are the people (npc-NNN) who fight: the enemy classes' fifteen, and King Lysandus's spectre
-        // (npc-075) and the orc sellsword hire (npc-503), whose looks name them. A static NPC only stands.
+        // (npc-075) and the orc sellsword hires (npc-503, npc-504), whose looks name them. A static NPC only stands.
         Dictionary<string, DaggerfallSplatEnemy> humans = enemies.Characters
             .Where(pair => pair.Key.StartsWith("npc-", StringComparison.Ordinal) && pair.Value.Role != "static").ToDictionary();
-        Assert.Equal(17, humans.Count);
-        Assert.Empty(humans["npc-503"].Bindings);
+        Assert.Equal(18, humans.Count);
+        Assert.All(["npc-503", "npc-504"], id => Assert.Empty(humans[id].Bindings));
 
         // Every Daggerfall human enemy mobile ID (128..146) maps cleanly for both Male and Female.
         for (int mobileId = 128; mobileId <= 146; mobileId++)
@@ -44,15 +44,15 @@ public sealed class DaggerfallEnemySplatSwitchTests
             Assert.True(enemies.Characters.ContainsKey(female), $"Mobile {mobileId} Female -> {female}");
         }
 
-        // The classes' fifteen are finished meshes (#12345, #13403): the hybrid body alone, its paint's slot stated for a livery to
-        // tint, and clips made on its own skeleton to fight in, each strike marked where it lands. The other two carry the shared
+        // The classes' fifteen and the two orcs are finished meshes (#12345, #13403, #13428): the hybrid body alone, its paint's slot stated for a livery to
+        // tint, and clips made on its own skeleton to fight in, each strike marked where it lands. The spectre carries the shared
         // combat clips' fits and the bodies the game draws (the hybrid: its splats over a skinned base mesh; gaussians and core,
         // the variants a developer compares it with).
         string[] requiredClips = ["combat-idle", "mage-idle", "run", "attack-sword", "attack-sword-2", "attack-melee", "attack-melee-2", "attack-cast", "attack-bow", "hurt", "death"];
         string[] ownClips = ["idle", "combat-idle", "run", "attack-sword", "attack-sword-2", "attack-cast", "attack-bow", "hurt", "death"];
         foreach ((string id, DaggerfallSplatEnemy enemy) in humans)
         {
-            if (id is "npc-075" or "npc-503")
+            if (id == "npc-075")
             {
                 Assert.All(["gaussians", "core", "hybrid"], variant => Assert.True(enemy.Bodies.ContainsKey(variant), $"{id} missing variant {variant}"));
                 Assert.All(requiredClips, clip => Assert.True(enemy.Fits.ContainsKey(clip), $"{id} missing fit for {clip}"));

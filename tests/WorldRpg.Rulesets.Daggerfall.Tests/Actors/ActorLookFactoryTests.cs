@@ -19,6 +19,7 @@ public sealed class ActorLookFactoryTests
     [InlineData("hire-road-guard", "Male", "npc-470")]
     [InlineData("hire-road-guard", "Female", "npc-469")]
     [InlineData("hire-orc-sellsword", "Male", "npc-503")]
+    [InlineData("hire-orc-sellsword", "Female", "npc-504")]
     public void A_registry_person_from_a_spec_with_a_look_wears_it_by_gender_over_its_own_billboard(string spec, string gender, string look)
     {
         ActorVisualSpec visual = Materialize(Npc(DaggerfallNpcKind.Static, gender), spec);

@@ -11,21 +11,21 @@ namespace WorldRpg.Rulesets.Daggerfall.Tests;
 public sealed class ActorLookContentTests
 {
     [Fact]
-    public void The_orc_sellsword_looks_like_the_orc_whatever_its_gender_and_specs_without_a_look_have_none()
+    public void A_spec_looks_as_its_gender_does_and_specs_without_a_look_have_none()
     {
         DaggerfallActorCatalog catalog = TestPayload.Definitions.ActorCatalog;
         DaggerfallActorLook look = Assert.IsType<DaggerfallActorLook>(catalog.Specs["hire-orc-sellsword"].Look);
-        Assert.Equal(("npc-503", "npc-503", "npc-503"), (look.For("male"), look.For("Female"), look.For("unspecified")));
+        Assert.Equal(("npc-503", "npc-504"), (look.For("male"), look.For("Female")));
         Assert.Null(catalog.Specs["town-fighters-guild-member"].Look);
         Assert.Same(look, TestPayload.Definitions.RequireActor(new DaggerfallActorId("hire-orc-sellsword")).Look);
-        Assert.Contains("npc-503", catalog.Looks);
+        Assert.All(["npc-503", "npc-504"], id => Assert.Contains(id, catalog.Looks));
     }
 
     /// <summary>Den #11231: every hire draws as a splat character of its role; a missing role takes the nearest for now.</summary>
     [Theory]
     [InlineData("hire-road-guard", "npc-470", "npc-469")]
     [InlineData("hire-mercenary", "npc-462", "npc-463")]
-    [InlineData("hire-orc-sellsword", "npc-503", "npc-503")]
+    [InlineData("hire-orc-sellsword", "npc-503", "npc-504")]
     [InlineData("hire-knight-retainer", "npc-470", "npc-469")]
     [InlineData("hire-battle-mage", "npc-472", "npc-471")]
     public void Every_hire_looks_like_a_splat_character_by_gender(string spec, string male, string female)

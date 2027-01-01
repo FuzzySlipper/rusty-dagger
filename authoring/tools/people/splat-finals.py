@@ -13,8 +13,9 @@ Where a final goes follows from its id:
 
   a townsperson   the splatPeople character of that id, or of the classic archive NNN: its walkers walk and stand in the final's
                   own walk and idle, in place of the body, fits, eyes and colour variants it had
-  a fighter       the splatEnemies character that binds a mobile: keeps its name, role and bindings, and fights in the final's
-                  own clips, at the `scale` it had. One without an attack clip keeps the body it has
+  a fighter       the splatEnemies character whose role is not `static`: keeps its name, role and bindings, and fights in the
+                  final's own clips, at the `scale` it had. One without an attack clip keeps the body it has. State a new one,
+                  such as a hire who binds no mobile, in the payload as just its name, role and bindings
   anyone else     a `static` splatEnemies character, who stands or sits in the final's idle. It draws whoever content names
                   npc-NNN as their look, and, by its `scenery`, everyone placed as one of its classic billboards
 
@@ -247,7 +248,7 @@ def publish(folder, art, references_, rusty, scratch):
     archive = int(cid.removeprefix('npc-')) if cid.startswith('npc-') else None
     walker = cid if cid in walkers else next((k for k, c in walkers.items() if archive and c.get('archive') == archive), None)
     before = walkers[walker] if walker else fighters.get(cid)
-    fights = not walker and bool(before and before['bindings'])
+    fights = not walker and bool(before and before['role'] != 'static')
 
     clips = {animation['name']: animation for animation in made.get('animations', [])}
     plays = {}

@@ -125,10 +125,17 @@
       "published": true,
       "displayName": "Orcish Sellsword",
       "role": "orc-sellsword",
-      "look": "npc-503",
+      "look": {
+        "male": "npc-503",
+        "female": "npc-504"
+      },
       "genders": [
         {
           "gender": "male",
+          "weight": 1
+        },
+        {
+          "gender": "female",
           "weight": 1
         }
       ],
@@ -145,16 +152,10 @@
           "weight": 8
         },
         {
-          "archive": 182,
-          "record": 20,
-          "gender": "Male",
+          "archive": 184,
+          "record": 18,
+          "gender": "Female",
           "weight": 8
-        },
-        {
-          "archive": 182,
-          "record": 59,
-          "gender": "Male",
-          "weight": 6
         }
       ],
       "hireTerms": {
