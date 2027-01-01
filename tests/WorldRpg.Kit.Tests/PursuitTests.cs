@@ -233,6 +233,7 @@ public sealed class PursuitTests
         var perception = PerceptionDouble.Create();
         var spatial = SpatialDouble.Create();
         spatial.Floor = 0f;
+        spatial.LeadsOn = true;
         using SpatialMovementSystem movement = new(spatial.Service, ContentDouble.Create().Service,
             new SpatialContentArtifact("spatial/test", new ContentSha256(1, 2, 3, 4), 1), new SpatialTuning(.5, 8, 8, 1));
         var attacks = new RecordingAttacks(1.5);
@@ -253,7 +254,7 @@ public sealed class PursuitTests
         Stands(0, 1.2f, 8);
         Assert.Equal(PursuitState.Idle, Update(new(0, 0, 8), 8, flyer with { Maneuver = PursuitState.Idle }));
         Stands(0, 1.2f, 0);
-        Assert.Equal(PursuitState.Retreat, Update(new(0, 0, 8), 8, flyer with { Maneuver = PursuitState.Retreat }));
+        Assert.Equal(PursuitState.Retreat, Update(new(0, 0, 8), 8, flyer with { Maneuver = PursuitState.Retreat, SpeedMultiplier = .1f }));
         Stands(0, 1.2f, -2);
         Assert.InRange(MathF.Abs(actor.HeadingYawRadians), .01f, Turning.RadiansPerSecond * .1f); // It turns to its target, behind it, as it backs off.
 
@@ -291,10 +292,10 @@ public sealed class PursuitTests
             spatial.Floor = floor;
             Assert.Equal(PursuitState.Chase, Update(new(0, .9f, 8), 8, ghost));
             Stands(0, .9f, 8);
-            Assert.Equal(PursuitState.Retreat, Update(new(0, .9f, 8), 8, ghost with { Maneuver = PursuitState.Retreat }, from: 2.5f));
+            Assert.Equal(PursuitState.Retreat, Update(new(0, .9f, 8), 8, ghost with { Maneuver = PursuitState.Retreat, SpeedMultiplier = .1f }, from: 2.5f));
             Stands(0, 2.5f, -2);
         }
-        Assert.Empty(spatial.NavigationRequests);
+        Assert.NotEmpty(spatial.NavigationRequests);
         Assert.Throws<ArgumentOutOfRangeException>(() => (flyer with { HoverHeight = -1f }).Validate());
     }
 
@@ -311,6 +312,7 @@ public sealed class PursuitTests
         perception.Pairs = new PerceptionPair[] { new(42, 1, 1, 1, PerceptionPairKind.Visible, 1) };
         var spatial = SpatialDouble.Create();
         spatial.Floor = 0f;
+        spatial.LeadsOn = true;
         using SpatialMovementSystem movement = new(spatial.Service, ContentDouble.Create().Service,
             new SpatialContentArtifact("spatial/test", new ContentSha256(1, 2, 3, 4), 1), new SpatialTuning(.5, 8, 8, 1));
         var attacks = new RecordingAttacks(1.5);

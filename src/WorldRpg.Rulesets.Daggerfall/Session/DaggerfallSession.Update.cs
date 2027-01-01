@@ -1730,11 +1730,17 @@ internal sealed partial class DaggerfallSession
     /// <summary>
     /// A death's consequences, after the quests' foes heard it (React): the held soul is captured, a dead player's open
     /// identify and item-making choices close, the effects that end on death end, a corpse rests on the floor, dead, and
-    /// becomes its loot container, and the kill's rewards are paid.
+    /// becomes its loot container, and the kill's rewards are paid. When an actor dies in an unloaded place (#12419),
+    /// it keeps its own place's saved coordinates (settling onto its own floor on return) and death reactions record
+    /// its own place rather than the player's current loaded place.
     /// </summary>
+    private DaggerfallWorldProfileKey? _unloadedDeathPlace;
+
     private void ReactToDeath(ActorDiedFact died)
     {
-        if (DaggerfallDamageFacts.DealerStood(died.KillerId, died.ActorId, State.Actors, State.PlayerControl) is { } from)
+        bool inUnloadedPlace = _unloadedDeathPlace is not null;
+        DaggerfallWorldProfileKey deathPlace = _unloadedDeathPlace ?? _activeProfileKey;
+        if (!inUnloadedPlace && DaggerfallDamageFacts.DealerStood(died.KillerId, died.ActorId, State.Actors, State.PlayerControl) is { } from)
             _enemySplats?.Struck(died.ActorId, from);                                             // Developer: a splat body falls away from the blow
         ItemSouls.CaptureHeldSoul(died);                                                          // Magic
         if (died.ActorId == DaggerfallActorIdentity.PlayerEntityId) { IdentifyChoice.Clear(); CreateItemChoice.Clear(); } // Magic
@@ -1746,27 +1752,35 @@ internal sealed partial class DaggerfallSession
         foreach (var light in State.Effects.Active.Where(effect => effect.Definition.Key == DaggerfallIllusionEffects.LightKey
             && effect.TargetId == died.ActorId).ToArray()) State.Effects.Cancel(light.Instance); // Magic
         // A corpse rests on the floor: a flyer killed in the air, or a walker on a marker above the floor, falls to it.
+        // An actor killed while in an unloaded place keeps its own place's coordinates and settles on its own floor on return (#12419).
         if (died.ActorId != DaggerfallActorIdentity.PlayerEntityId && State.Actors.TryGet(died.ActorId, out ActorState fallen))
         {
-            fallen.ApplyPose(new ActorPose(_grounding.RestingPosition(fallen.Position), fallen.HeadingYawRadians)); // Actors
+            if (!inUnloadedPlace)
+                fallen.ApplyPose(new ActorPose(_grounding.RestingPosition(fallen.Position), fallen.HeadingYawRadians)); // Actors
             fallen.Activity.Die(died.OriginatingGeneration, died.OriginatingSequence);           // Actors
-            _enemyBehavior.ObserveAllyFell(died.ActorId, fallen.Position);                        // Actors: nearby comrades witness the loss in Worlds Courage
-            _persistence.RecordActorDeath(fallen, _activeProfileKey, point => WorldPoint.From(_exterior.LocalToProfile(point.ToVector()))); // Session: ActorLedger Dead
-            OfficeLedger.ReactToDeath(died.ActorId, checked((int)_time.Calendar.DayNumber), _site.ActiveSite, _time.Calendar.MinuteNumber); // Society: OfficeLedger vacancy window & OfficeChanged
+            if (!inUnloadedPlace)
+                _enemyBehavior.ObserveAllyFell(died.ActorId, fallen.Position);                    // Actors: nearby comrades witness the loss in Worlds Courage
+            _persistence.RecordActorDeath(fallen, deathPlace,
+                inUnloadedPlace ? point => point : point => WorldPoint.From(_exterior.LocalToProfile(point.ToVector()))); // Session: ActorLedger Dead
+            DaggerfallSiteRecord? deathSite = inUnloadedPlace
+                ? (_site.TryFind(deathPlace.Site, out DaggerfallSiteRecord? unloadedSite) ? unloadedSite : null)
+                : _site.ActiveSite;
+            OfficeLedger.ReactToDeath(died.ActorId, checked((int)_time.Calendar.DayNumber), deathSite, _time.Calendar.MinuteNumber); // Society: OfficeLedger vacancy window & OfficeChanged
             CourierDispatches.ReactToCourierDeath(died.ActorId, _time.Calendar.MinuteNumber, checked((int)_time.Calendar.DayNumber)); // Society: slain board-game courier
             SocialConsequences.ReactToDeath(died, fallen, _time.Calendar.MinuteNumber);           // Society
             PartyHire.ClearContractOnDeath(died.ActorId);                                         // Dialogue: clear slain hire contract after death/betrayal split
             OverlandParties.ClearStagedPartyOnDeath(died.ActorId);                                // Travel: remove fallen companion portrait & staged role immediately
             FeudVendetta.ObserveActorDied(died.ActorId);                                          // Society: prune slain vendetta aggressor/hunter
             DaggerfallNpc? fallenNpc = State.Npcs.TryGet(died.ActorId, out DaggerfallNpc? regFallen) ? regFallen : null;
-            ShopContinuity.ReactToProprietorDeath(
-                died.ActorId, fallenNpc, _activeProfileKey, _sites.Projection.Inputs, checked((int)_time.Calendar.DayNumber)); // Society: shop bereavement & replacement
+            if (!inUnloadedPlace)
+                ShopContinuity.ReactToProprietorDeath(
+                    died.ActorId, fallenNpc, deathPlace, _sites.Projection.Inputs, checked((int)_time.Calendar.DayNumber)); // Society: shop bereavement & replacement
             Introductions.ObserveActorDied(died.ActorId, died.KillerId == DaggerfallActorIdentity.PlayerEntityId); // Society: void vouches from slain voucher
             if (ConditionCounterplay.ReactToDeath(died, fallen, _time.Calendar.MinuteNumber, checked((int)_time.Calendar.DayNumber)) is { } counterplay)
                 Presentation.SetOutcome(counterplay.OutcomeMessage);                              // Society, UiProjection
         }
         _corpseLoot.Create(died);                                                                 // Items
-        RestBodiesPastLimit();                                                                    // Items: the area's bodies past its limit rest
+        if (!inUnloadedPlace) RestBodiesPastLimit();                                              // Items: the area's bodies past its limit rest
         _rewards.React(died, _facts);                                                             // Character
     }
 
@@ -1814,6 +1828,7 @@ internal sealed partial class DaggerfallSession
             source.Value.ActorInventories.Where(value => value.EntityId == id).ToArray(),
             source.Value.Corpses.Where(value => value.ActorId == id).ToArray(), [],
             source.Value.Effects.Where(value => value.TargetId == id).ToArray());
+        _unloadedDeathPlace = source.Key;
         try
         {
             var materialized = _roster.MaterializeRetainedActor(saved, projectAppearance: false);  // Actors
@@ -1831,7 +1846,11 @@ internal sealed partial class DaggerfallSession
             });
             return true;
         }
-        finally { _roster.UnloadActor(id); }                                                      // Actors
+        finally
+        {
+            _unloadedDeathPlace = null;
+            _roster.UnloadActor(id);                                                              // Actors
+        }
     }
 
     /// <summary>

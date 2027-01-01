@@ -273,6 +273,21 @@ public sealed class ActorStepsTests
         });
     }
 
+    [Fact]
+    public void A_flyer_routes_around_obstacles_on_walker_grids_at_its_hover_height()
+    {
+        Run((steps, actor, _) =>
+        {
+            actor.ApplyPose(new ActorPose(new WorldPoint(-3f, 1.2f, 0f), 0f));
+            ActorNavigationRequest across = new(new WorldPoint(3f, 1.2f, 0f), .2f, 4096, ActorNavigationMode.Flying);
+            ActorStep first = steps.Step(actor, across, 1);
+            Assert.Equal((NavigationPathOutcome.Reached, Grid), (first.Outcome, first.Grid));
+            for (ulong at = 2; at < 60; at++) steps.Step(actor, across, at);
+            Assert.True(actor.Position.X > 2f, $"Flyer routed to {actor.Position}.");
+            Assert.InRange(actor.Position.Y, 1.0f, 1.4f);
+        }, closed: true);
+    }
+
     /// <summary>
     /// A walker in the middle of an open floor whose grid ends at x = 8, or with the cells about the walker closed. The floor
     /// goes on past the grid unless it is said to end sooner, and falls so many metres for each metre toward +x.

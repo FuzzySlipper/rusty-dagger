@@ -48,8 +48,12 @@ public sealed class ActorSteps(Wayfinder ways, ActorCrowd crowd, ActorMotor moto
     /// <summary>What moves the bodies of those that go straight.</summary>
     public ActorMotor Motor => motor;
 
-    /// <summary>The grids one that moves in a medium walks on toward a point: none but on foot.</summary>
-    public IReadOnlyList<ulong> Grids(ActorNavigationMode mode, in Walker walker, Vector3 toward) => mode == ActorNavigationMode.Ground ? grids(walker, toward) : [];
+    /// <summary>
+    /// The grids one moves on toward a point: ground, flying, water-walking, and swimming all take walker routes
+    /// via Rusty Worlds' <see cref="Wayfinder"/> (<see cref="WalkRequest.Height"/>), falling back to <see cref="ActorMotor"/>
+    /// automatically when off every grid.
+    /// </summary>
+    public IReadOnlyList<ulong> Grids(ActorNavigationMode mode, in Walker walker, Vector3 toward) => grids(walker, toward);
 
     /// <summary>
     /// An actor as a walker whose step is found next, everyone about gathered for it first.
@@ -129,11 +133,29 @@ public sealed class ActorSteps(Wayfinder ways, ActorCrowd crowd, ActorMotor moto
     {
         ArgumentNullException.ThrowIfNull(actor);
         request.Validate();
-        // One in the air or in water has no grids: its body makes for the goal itself.
-        bool straight = request.Mode != ActorNavigationMode.Ground;
         Walker walker = About(actor, simulationStep);
-        return Take(actor, request, ways.Step(walker, new WalkRequest(request.Target.ToVector(), request.MaximumStepUnits,
-            request.StepSeconds, straight ? [] : grids(walker, request.Target.ToVector()), request.MaximumVisited, simulationStep) { ToSpot = !request.ToSomeone }), straightToGoal: straight);
+        Vector3 target = request.Target.ToVector();
+        float? height = null;
+        Vector3 goal = target;
+        if (request.Mode is ActorNavigationMode.Flying or ActorNavigationMode.Swimming)
+        {
+            if (ways.Ground.FloorUnder(target, FloorAbove, 16f) is float floor)
+            {
+                height = MathF.Max(0f, target.Y - floor);
+                goal = target with { Y = floor };
+            }
+            else
+            {
+                height = 0f;
+            }
+        }
+        WalkStep walk = ways.Step(walker, new WalkRequest(goal, request.MaximumStepUnits,
+            request.StepSeconds, grids(walker, goal), request.MaximumVisited, simulationStep)
+        {
+            ToSpot = !request.ToSomeone,
+            Height = height,
+        });
+        return Take(actor, request, walk, straightToGoal: walk.Kind == WalkKind.Straight && request.Mode != ActorNavigationMode.Ground);
     }
 
     /// <summary>

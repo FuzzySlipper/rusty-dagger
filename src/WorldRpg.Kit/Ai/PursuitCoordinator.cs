@@ -492,8 +492,9 @@ public sealed class PursuitCoordinator<TFact> where TFact : IWorldRpgFact
             // One on foot that backs off or circles goes no further than this step.
             WorldPoint goal = aside && !flies ? WorldPoint.From(walk.Feet) : Goal(memory, target, policy, observed);
             if (Hovers(policy) && FloorUnder(goal) is float floor) goal = goal with { Y = floor + policy.HoverHeight };
+            bool straight = flies && !aside && walk.Kind == Worlds.WalkKind.Straight;
             went = _steps.Take(actor, new ActorNavigationRequest(goal, checked(tuning.ChaseSpeedUnitsPerSecond * deltaSeconds * policy.SpeedMultiplier),
-                tuning.NavigationMaximumVisited, policy.NavigationMode, deltaSeconds), walk, straightToGoal: flies && !aside);
+                tuning.NavigationMaximumVisited, policy.NavigationMode, deltaSeconds), walk, straightToGoal: straight);
         }
         return went;
     }

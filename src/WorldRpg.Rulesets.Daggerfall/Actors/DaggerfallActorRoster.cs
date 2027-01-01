@@ -2504,6 +2504,10 @@ internal sealed class DaggerfallActorRoster
                     throw new InvalidOperationException($"Restored dynamic actor '{saved.Definition}' has no admitted mobile {mobileId} presentation.");
                 (siteAppearance ?? Appearance).AddActor(saved.EntityId, sprite.ForGender(saved.Gender ?? "unspecified"), mobileId);
             }
+            // A corpse that died while its site was unloaded (e.g. a flyer killed mid-air off-stage, #12419)
+            // settles onto its own loaded place's floor on return rather than taking another scene's floor height.
+            if (projectAppearance && actor.IsDefeated)
+                actor.ApplyPose(new ActorPose(_grounding.RestingPosition(actor.Position), actor.HeadingYawRadians));
             // A retained NPC actor owns its pose again; the registry keeps identity and binding only.
             _npcs.ReleasePose(saved.EntityId);
             return actor;

@@ -1,6 +1,7 @@
 using Rusty.Engine;
 using Rusty.Engine.Mechanics;
 using WorldRpg.Kit;
+using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Kit.Combat;
 using WorldRpg.Kit.World;
@@ -252,6 +253,73 @@ public sealed class QuestFoeLifecycleTests
         Assert.DoesNotContain(save.ActorLedger, entry => entry.Combat?.DetachedCorpse?.ActorId == id);
         using var restored = f.Restore(profiles);
         Assert.Empty(Resource(restored).DefeatedFoeIds);
+    }
+
+    [Fact]
+    public void Quest_foe_killed_in_an_unloaded_place_keeps_its_own_position_and_settles_on_its_own_floor_on_return()
+    {
+        var definitions = QuestWorldAdmissionTests.Definitions(actions: ["place foe _enemy_ at _location_"],
+            taskBlocks: [["_command_ task:", "kill foe _enemy_"]]);
+        using var f = new SanguineRoseSessionTests.Fixture(definitions: definitions, prepareInputs: QuestWorldAdmissionTests.WithMarker);
+        var profiles = new DaggerfallSiteProfiles([f.Inputs, f.Castle]);
+        f.Session.AdmitSiteProfiles(profiles);
+        Start(f, definitions);
+        f.Update();
+        long id = Resource(f.Session).Binding.ActorIds.Single();
+
+        // Place the foe elevated in its home place (e.g. a hovering flyer at Y = 12 over floor Y = 10), then leave to Castle.
+        WorldPoint homeElevated = new(f.Session.State.Actors.Get(id).Position.X, 12f, f.Session.State.Actors.Get(id).Position.Z);
+        f.Session.State.Actors.Get(id).ApplyPose(new ActorPose(homeElevated, 0.5f));
+        Assert.True(f.Session.TryTransitionTo(f.Castle.ProfileKey));
+
+        // Castle has a floor at Y = 3f under the exact same (X, Z) coordinates.
+        f.Spatial.FloorHit = request => new SpatialHit
+        {
+            Present = true,
+            Kind = SpatialHitKind.StaticMesh,
+            Point = new(request.Origin.X, 3f, request.Origin.Z),
+            Normal = System.Numerics.Vector3.UnitY,
+            Distance = MathF.Abs(request.Origin.Y - 3f),
+        };
+
+        // Trigger kill foe while the player is in Castle: the unloaded foe must keep its own Y = 12 (never Castle's Y = 3).
+        var questSave = f.Session.State.Quests.Capture();
+        f.Session.State.Quests.Restore(questSave with
+        {
+            Instances = [questSave.Instances.Single() with
+            {
+                Tasks = questSave.Instances.Single().Tasks.Select(value => value.Symbol == "command" ? value with { IsSet = true } : value).ToArray(),
+            }],
+        });
+        f.Update();
+
+        // Check saved state before returning: retains Y = 12f at its own place and does NOT record death in Castle.
+        DaggerfallSavePayload captured = DaggerfallSavePayload.Read(f.Session.CaptureSave());
+        ActorLedgerEntry savedInHome = Assert.Single(captured.ActorLedger, entry => entry.DurableId == id);
+        Assert.Equal(f.Inputs.ProfileKey, savedInHome.Location?.Profile?.Require());
+        Assert.NotNull(savedInHome.Pose);
+        Assert.Equal(12f, savedInHome.Pose!.Y, 3);
+
+        // Save, restore, and return to home place (whose restored SpatialFake floor is Y = 0f): settles onto home's floor on return.
+        using var restored = f.Restore(profiles);
+        Assert.True(restored.TryTransitionTo(f.Inputs.ProfileKey));
+        ActorState returnedRestored = restored.State.Actors.Get(id);
+        Assert.True(returnedRestored.IsDefeated);
+        Assert.Equal(0f, returnedRestored.Position.Y, 3);
+
+        // Returning in the live session with home's floor at Y = 10f settles onto home's Y = 10f floor (not Castle's Y = 3f).
+        f.Spatial.FloorHit = request => new SpatialHit
+        {
+            Present = true,
+            Kind = SpatialHitKind.StaticMesh,
+            Point = new(request.Origin.X, 10f, request.Origin.Z),
+            Normal = System.Numerics.Vector3.UnitY,
+            Distance = MathF.Abs(request.Origin.Y - 10f),
+        };
+        Assert.True(f.Session.TryTransitionTo(f.Inputs.ProfileKey));
+        ActorState returned = f.Session.State.Actors.Get(id);
+        Assert.True(returned.IsDefeated);
+        Assert.Equal(10f, returned.Position.Y, 3);
     }
 
     private sealed class OneDamage : ICombatContribution
