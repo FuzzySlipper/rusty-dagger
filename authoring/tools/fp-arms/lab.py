@@ -7,6 +7,7 @@ The first-person animation lab: the game's arms, weapons and holds in Asset Stud
                                              guard's raise, hold, lower or parry
   lab.py trace ITEM CLIP [--out SPEC]        a draft camera-space spec that follows a clip the arms already play
   lab.py try [CLIP...]                       bakes them into the lab's arms, to preview and scrub at once
+  lab.py save CLIP --spec JSON               what Save in the FPS Lab tab does: writes the clip's spec and bakes it there
   lab.py bake [CLIP...]                      the lab's own clips onto the arms' skeleton
   lab.py merge CLIPS.glb                     puts them in place of the clips they are named after (build.sh runs it)
 
@@ -35,6 +36,7 @@ and only `merge` brings a finished clip up to the game's size.
 """
 import argparse
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -183,6 +185,8 @@ def rig_of(held, skeleton, clips, item, family=None):
         "socket": {"position": (own @ at / larger()).round(5).tolist(), "quaternion": glb.quaternion_of(own @ turn).round(6).tolist(), "scale": round(1 / larger(), 6)},
         "aim": {"origin": [0, 0, 0], "axis": [0, 0, -1], "up": [0, 1, 0], "muzzle": [0, 0, -tip]},
         "parts": {"primaryGrip": {"point": [0, 0, 0], "axis": [0, 0, -1], "facing": [0, 1, 0], "radiusM": .015, "lengthM": .12}, **off,
+                  # Where the hand is along it, for a layer that says `"posAt": "hand"`.
+                  **({} if old else {"custom": {"hand": {"point": [0, 0, round(look_of(held, item)[2][2], 5)]}}}),
                   "tip": {"point": [0, 0, -tip], "dir": [0, 0, -1]}, "pommel": {"point": [0, 0, butt], "dir": [0, 0, 1]},
                   "cuttingEdge": {"start": [0, 0, -.12], "end": [0, 0, -tip], "point": [0, 0, -(tip + .12) / 2], "dir": [0, 1, 0], "planeNormal": [1, 0, 0], "kind": "edge"}},
     }
@@ -207,12 +211,21 @@ def listing(held):
     for item in held_items(held):
         family, model, _, _ = look_of(held, item)
         weapons.append({"id": item, "label": f"{Path(model).stem.replace('-', ' ')} ({item})", "glb": near(ART / model), "weaponRig": near(LAB / f"rigs/{item}.weapon-rig.json"),
-                        "recipe": RECIPES[family], "defaultAnimation": held["families"][family]["strikes"]["fastA"]["clip"], "default": item == "120"})
-    return {"defaultTab": "fps", "viewportMode": "split", "fpsContext": near(CONTEXT), "camera": {**camera, "crosshair": True, "safeZone": True},
+                        # The hold is the game's own, so nothing is fitted again.
+                        "recipe": RECIPES[family], "autoGrip": False, "defaultAnimation": held["families"][family]["strikes"]["fastA"]["clip"], "default": item == "120"})
+    # The eye is the arms' own root. The studio's whole body, which the tab also offers, has its eye in its head.
+    return {"defaultTab": "fps", "viewportMode": "split", "fpsContext": near(CONTEXT), "camera": {**camera, "eyeAnchorM": None, "crosshair": True, "safeZone": True},
             "characters": [{"id": name, "label": name.replace("-", " "), "glb": near(LAB / f"arms/{name}.glb"), "camera": camera, "default": name == "male-leather"} for name in SETS],
             "weapons": weapons,
-            # Only the baked clips: a spec opened there would play on the studio's own body, with no free hand, shield or leg.
-            "animations": {"includeEmbedded": True, "embeddedPrefix": "FPP_", "default": held["families"]["sns"]["strikes"]["fastA"]["clip"]}}
+            "animations": {"includeEmbedded": True, "embeddedPrefix": "FPP_", "default": held["families"]["sns"]["strikes"]["fastA"]["clip"],
+                           "items": [editable(held, name, spec) for name, (_, spec) in specs().items() if weapon_layer(spec)]}}
+
+
+def editable(held, name, spec):
+    """A clip whose weapon keys the tab can edit, on the arms that play it: what its spec is made with, and who swings it."""
+    item, family = str(spec["heldItem"]), family_of(held, spec)
+    return {"id": name, "kind": "embedded", "clipName": name, "weaponId": item, "sharedWith": [i for i in held_items(held) if held["items"][i]["family"] == family],
+            "edit": {"weaponRig": str(ARMS_RIG.weapon(item).relative_to(ROOT)), "wrist": held["rig"].get("wrist"), "idle": held["families"][family]["idle"]["clip"]}}
 
 
 def setup():
@@ -920,7 +933,52 @@ def attempt(names):
     """Bakes specs straight into the lab's own arms, for `preview` and the FPS Lab tab, in seconds and with no build."""
     out = LAB / "baked"
     out.mkdir(parents=True, exist_ok=True)
-    put(LAB / "arms/male-leather.glb", bake(names, out))
+    made = bake(names, out)
+    with ProcessPoolExecutor(len(SETS)) as pool:
+        list(pool.map(put, [LAB / f"arms/{name}.glb" for name in SETS], [made] * len(SETS)))
+
+
+def written(spec):
+    """A spec as its file has it: a line for each key."""
+    keys = []
+
+    def held_back(value):
+        if isinstance(value, list):
+            return [held_back(v) for v in value]
+        if not isinstance(value, dict):
+            return value
+        return {k: [keys.append(x) or f"@{len(keys) - 1}@" for x in v] if k == "keys" else held_back(v) for k, v in value.items()}
+
+    text = json.dumps(held_back(spec), indent=1, ensure_ascii=False)
+    return re.sub(r'"@(\d+)@"', lambda m: json.dumps(keys[int(m[1])], ensure_ascii=False), text) + "\n"
+
+
+def save(name, edited):
+    """
+    Writes a spec the FPS Lab tab edited over the one it opened, and bakes it into the lab's arms. The tab shows an `idle` key
+    with the idle's own fields filled in: those that still match it are left to it again. A new idle takes its family along.
+    """
+    found, held = specs(), definition()
+    if name not in found or edited.get("name") != name:
+        raise SystemExit(f"{name}: no spec of this name to save")
+    path = found[name][0]
+    before = path.read_text()
+    layer, idle = weapon_layer(edited), held["families"][family_of(held, edited)]["idle"]["clip"]
+    start = weapon_layer(found[idle][1])["keys"][0] if idle in found and idle != name else {}
+    for key in layer["keys"]:
+        same = [f for f, v in start.items() if f not in ("t", "ease") and key.get(f) == v]
+        if key.get("idle") and same:
+            for field in same:
+                del key[field]
+        else:
+            key.pop("idle", None)
+    path.write_text(written(edited))
+    family = [n for n, (_, s) in found.items() if family_of(held, s) == family_of(held, edited)]
+    try:
+        attempt(family if name == idle else [name])
+    except BaseException:
+        path.write_text(before)
+        raise
 
 
 def main():
@@ -943,6 +1001,9 @@ def main():
     make.add_argument("--out", type=Path, default=LAB / "baked")
     quick = commands.add_parser("try")
     quick.add_argument("clips", nargs="*")
+    kept = commands.add_parser("save", help="what the FPS Lab tab runs")
+    kept.add_argument("clip")
+    kept.add_argument("--spec", type=json.loads, required=True)
     into = commands.add_parser("merge")
     into.add_argument("pack", type=Path)
     args = parser.parse_args()
@@ -954,6 +1015,8 @@ def main():
         trace(args.item, args.clip, args.out)
     elif args.command == "try":
         attempt(args.clips)
+    elif args.command == "save":
+        save(args.clip, args.spec)
     elif args.command == "bake":
         args.out.mkdir(parents=True, exist_ok=True)
         for name, path in bake(args.clips, args.out).items():

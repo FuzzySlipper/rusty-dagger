@@ -76,7 +76,7 @@ Dagger leans toward weight, with Kingdom Come: Deliverance 2 as the reference fo
 1. `check.py --strikes` lists what each strike lacks: a wind-up nobody sees, a slow cut, a finish out of view, and which
    light strikes of a family look alike as they hit.
 2. `lab.py setup`, then `lab.py preview 120 fastA` for the game's view of a strike at its beats. Asset Studio's **FPS
-   Lab** tab shows the same arms, weapons and clips to scrub (`studio serve` in this repository).
+   Lab** tab shows the same arms, weapons and clips to scrub (`studio serve` in this repository), and edits weapon keys.
 3. `lab.py trace 120 fastA` drafts a spec that follows the bought clip. Rework it, or start one from scratch in
    `authoring/motion/fps/` with `name` (the clip it replaces) and `heldItem` (the item it is made with). A weapon key's
    `forearm`, the way the arm runs from hand to elbow (`offForearm` for a two-hander's other arm), decides how much
@@ -95,6 +95,11 @@ Dagger leans toward weight, with Kingdom Come: Deliverance 2 as the reference fo
    that holds nothing names its `family` instead of a `heldItem`. The studio's own preview knows only the weapon part.
    `"solvedOn": "mpfb-57-fps"` solves a spec on the studio's older body and carries the result onto the arms. The specs made
    before the rig changed say so, which keeps them as they were. Leave it out of a new one.
+   **The FPS Lab tab** edits the weapon keys of any clip with a spec, on these arms: pick the clip, then drag the weapon in the
+   game's view or use the sliders under **Weapon Keys**. The shield, the leg and a free hand are keyed in the file only. **Save**
+   writes the spec, a draft in `local/authoring/fp-lab` before the tracked one, and bakes it into the lab's arms. It does not
+   reach the game before `build.sh`. A key that still matches the idle keeps its `idle`, and saving an idle bakes its whole family.
+   Between keys the picture can differ from the bake until you save.
 4. `lab.py try` bakes the specs straight into the lab's arms in seconds, to preview and scrub. `preview 120 hold
    --shield 110` shows a guard (`raise`, `hold`, `lower`, and a weapon's `parry`) behind a shield. The lab, like the FPS
    Lab tab, shows the shared clips, before each weapon's own hands are fitted.

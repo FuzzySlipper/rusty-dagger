@@ -55,6 +55,18 @@
   "pipelines": {"workspace": "local/art/generated/people/dagger-characters", "gpuHosts": ["den-m5", "den-nimo"]},
   "toolJobs": [
     {
+      "id": "fps-clip-save",
+      "label": "FPS Lab · Save one clip",
+      "command": ["python3", "authoring/tools/fp-arms/lab.py", "save"],
+      "lockKey": "fps-lab",
+      "lockMode": "queue",
+      "timeoutSeconds": 300,
+      "args": [
+        { "key": "clip", "kind": "string", "required": true, "pattern": "^[A-Za-z0-9_]+$" },
+        { "key": "spec", "kind": "string", "required": true, "flag": "--spec", "pattern": "^\\{" }
+      ]
+    },
+    {
       "id": "wardrobe-make",
       "label": "Wardrobe · Build one townsperson",
       "command": ["python3", "authoring/tools/people/wardrobe/wardrobe.py", "make"],
