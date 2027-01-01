@@ -1,3 +1,4 @@
+using RustyWorlds.Days;
 using WorldRpg.Rulesets.Daggerfall.Content;
 
 namespace WorldRpg.Rulesets.Daggerfall.World;
@@ -29,10 +30,10 @@ internal readonly record struct DaggerfallBuildingClosedNotice(bool GuildHall, i
 internal readonly record struct DaggerfallBuildingEntry(bool Unlocked, int LockValue, DaggerfallBuildingClosedNotice? Closed);
 
 /// <summary>
-/// Daggerfall's building-entry rule (the donor's <c>PlayerActivate.BuildingIsUnlocked</c>,
-/// <c>IsBuildingOpen</c>, <c>GetBuildingLockValue</c> and the closed notice of <c>ActivateBuilding</c>).
-/// A building's entrance is not the RMB door's own lock: it is locked or open by building type and
-/// hour, and a locked one resists at the building's quality over two.
+/// Daggerfall's building-entry rule backed by Rusty Worlds <see cref="OpeningHours"/> and
+/// <see cref="DayOverride"/> / <see cref="DayOverrides"/> for Tamriel holidays (DEC-14).
+/// A building's entrance is locked or open by building type, hour, and active holiday overrides,
+/// and a locked one resists at the building's quality over two.
 /// </summary>
 internal static class DaggerfallBuildingEntryPolicy
 {
@@ -48,17 +49,47 @@ internal static class DaggerfallBuildingEntryPolicy
     /// <summary>The calendar's holiday identity for Sun's Rest, when every shop is closed.</summary>
     internal const int SunsRestHoliday = 31;
 
-    // PlayerActivate.openHours/closeHours by source building type. Zero-to-zero is the always-locked
-    // House1; a close hour of 25 never closes.
+    // Canonical public opening hours by source building type (25 in source means always open; 0..0 is always closed).
     private static readonly int[] OpenHours = [7, 8, 9, 8, 0, 9, 10, 10, 9, 6, 9, 11, 9, 9, 0, 0, 10, 0, 6, 6, 6, 6, 6, 6, 0];
     private static readonly int[] CloseHours = [22, 16, 19, 15, 25, 21, 19, 20, 18, 23, 23, 23, 20, 20, 25, 25, 16, 0, 18, 18, 18, 18, 18, 18, 25];
 
-    /// <summary>The donor's public opening hours for a building type (<c>IsBuildingOpen</c>).</summary>
-    internal static bool IsOpenHour(int buildingType, int hour) =>
-        buildingType >= 0 && buildingType < OpenHours.Length
-        && hour >= OpenHours[buildingType] && hour < CloseHours[buildingType];
+    private static readonly OpeningHours[] ScheduleTable = BuildScheduleTable();
+    private static readonly DayOverrides EmptyOverrides = new();
+    private static readonly DayOverrides SunsRestOverrides = new(new DayOverride(
+        "suns-rest",
+        hoursFor: (buildingKey, _, _) =>
+            int.TryParse(buildingKey, out int bt) && DaggerfallNpcServiceFacts.IsShop(bt)
+                ? new HoursOverride(OpeningHours.Closed(), "Closed for Sun's Rest.")
+                : null));
 
-    /// <summary>Reads the donor's public opening and closing hours for a building type from the single authoritative table.</summary>
+    /// <summary>Rusty Worlds <see cref="OpeningHours"/> for <paramref name="buildingType"/>.</summary>
+    internal static OpeningHours OpeningHoursFor(int buildingType) =>
+        buildingType >= 0 && buildingType < ScheduleTable.Length
+            ? ScheduleTable[buildingType]
+            : OpeningHours.Closed();
+
+    /// <summary>Rusty Worlds <see cref="DayOverrides"/> active on Tamriel holiday <paramref name="holidayId"/>.</summary>
+    internal static DayOverrides HolidayOverrides(int holidayId) =>
+        holidayId == SunsRestHoliday ? SunsRestOverrides : EmptyOverrides;
+
+    /// <summary>Whether <paramref name="buildingType"/> is publicly open at <paramref name="hour"/> under Worlds' <see cref="OpeningHours"/>.</summary>
+    internal static bool IsOpenHour(int buildingType, int hour) =>
+        buildingType >= 0 && buildingType < ScheduleTable.Length
+        && ScheduleTable[buildingType].IsOpen(hour);
+
+    /// <summary>Whether <paramref name="buildingType"/> is publicly open at <paramref name="hour"/> on <paramref name="holidayId"/>.</summary>
+    internal static bool IsOpenAt(int buildingType, double hour, int holidayId)
+    {
+        if (buildingType < 0 || buildingType >= ScheduleTable.Length) return false;
+        OpeningHours effective = HolidayOverrides(holidayId).ResolveHours(
+            buildingType.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ScheduleTable[buildingType],
+            hour,
+            out _);
+        return effective.IsOpen(hour);
+    }
+
+    /// <summary>Reads the public opening and closing hours for a building type from the single authoritative table.</summary>
     internal static bool TryGetOpeningHours(int buildingType, out int openHour, out int closeHour)
     {
         if (buildingType >= 0 && buildingType < OpenHours.Length)
@@ -101,12 +132,25 @@ internal static class DaggerfallBuildingEntryPolicy
         if (facts.ActiveQuestBuilding && type is >= House1 and <= 22) return true;
         // Temporary shop/tavern bereavement or vacancy closure holds the exterior door shut regardless of hours.
         if (!string.IsNullOrWhiteSpace(facts.ClosedOverrideNotice)) return false;
-        if (type == GuildHall) return facts.GuildHallAccessAnytime || IsOpenHour(type, facts.Hour);
+        if (type == GuildHall) return facts.GuildHallAccessAnytime || IsOpenAt(type, facts.Hour, facts.HolidayId);
         // A Thieves Guild or Dark Brotherhood house admits only that guild's members.
         if (type == House2 && facts.FactionId != 0) return facts.GuildMember;
-        if (type is >= House1 and <= House4) return IsOpenHour(type, facts.Hour);
-        if (DaggerfallNpcServiceFacts.IsShop(type)) return facts.HolidayId != SunsRestHoliday && IsOpenHour(type, facts.Hour);
-        if (type is >= 0 and <= Palace) return IsOpenHour(type, facts.Hour);
+        if (type is >= House1 and <= House4) return IsOpenAt(type, facts.Hour, facts.HolidayId);
+        if (DaggerfallNpcServiceFacts.IsShop(type)) return IsOpenAt(type, facts.Hour, facts.HolidayId);
+        if (type is >= 0 and <= Palace) return IsOpenAt(type, facts.Hour, facts.HolidayId);
         return type == Ship && facts.OwnsShip;
+    }
+
+    private static OpeningHours[] BuildScheduleTable()
+    {
+        OpeningHours[] table = new OpeningHours[OpenHours.Length];
+        for (int i = 0; i < OpenHours.Length; i++)
+        {
+            int open = OpenHours[i], close = CloseHours[i];
+            table[i] = close >= 24 ? OpeningHours.AlwaysOpen()
+                : open == close ? OpeningHours.Closed()
+                : new OpeningHours(open, close);
+        }
+        return table;
     }
 }

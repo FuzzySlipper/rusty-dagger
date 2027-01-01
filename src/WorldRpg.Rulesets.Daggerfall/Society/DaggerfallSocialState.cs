@@ -137,7 +137,11 @@ internal sealed class DaggerfallSocialState : IDaggerfallReactionSources
         _catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
         _liege = liege ?? new DaggerfallRegionLiege(catalog, DaggerfallBoardSeatSet.Empty);
         _factionReputations = catalog.Factions.Values.ToDictionary(faction => faction.Id, faction => Clamp(faction.Reputation));
+        TownTalk = new DaggerfallTownTalk();
     }
+
+    /// <summary>Rusty Worlds Knowledge, Talk, Rumours, and Feelings backing town news, notice boards, and personal feelings (DEC-14).</summary>
+    internal DaggerfallTownTalk TownTalk { get; }
 
     /// <summary>The shape of the faction tree standing ripples through: each province's liege on the board.</summary>
     internal DaggerfallRegionLiege Liege => _liege;

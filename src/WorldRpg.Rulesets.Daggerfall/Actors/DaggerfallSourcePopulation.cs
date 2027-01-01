@@ -94,6 +94,8 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
     internal const float EmergeTimeoutSeconds = 6F;
     internal const float RetireFallbackAwayMeters = 30F;
     internal const float RetireTimeoutSeconds = 45F;
+    /// <summary>How long a retiring walker may stay blocked by a far or unreachable door before switching to the nearest reachable doorway (#13102).</summary>
+    internal const float BlockedReplanSeconds = 1.5F;
     /// <summary>
     /// How often a person looks whether they are shut in a house, in seconds of play. Each first looks at a time of their own
     /// within it, so a town filled in one go doesn't open its doors together.
@@ -141,6 +143,7 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
         internal float DoorCrossingSeconds { get; set; }
         internal int CrossingRetryCount { get; set; }
         internal float ElapsedSeconds { get; set; }
+        internal float BlockedSeconds { get; set; }
 
         internal void ApplyPlan(RetireDoorPlan plan)
         {
@@ -155,6 +158,7 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
             DoorCrossingSeconds = 0f;
             CrossingRetryCount = 0;
             ElapsedSeconds = 0f;
+            BlockedSeconds = 0f;
         }
     }
 
@@ -635,17 +639,35 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
                     GoIn(actor, retireState);
                     continue;
                 }
-                if (outOfRange || (!retireState.HasDoorTarget && reachedApproach))
+                if (actor.Wander.State == WanderState.Blocked)
+                    retireState.BlockedSeconds += Math.Max(0f, deltaSeconds);
+                else
+                    retireState.BlockedSeconds = 0f;
+
+                if (outOfRange)
                 {
                     _retiringWalkers.Remove(actor.DurableId);
                     actor.Wander.Unstage();
                     Hide(populationNpc);
                     actor.Wander.MarkUnloaded();
                 }
-                else if (retireState.ElapsedSeconds >= RetireTimeoutSeconds)
+                else if (!retireState.HasDoorTarget && reachedApproach)
                 {
-                    // Visible walker has not reached a doorway yet: replan instead of disappearing in plain sight.
+                    // Never vanish in plain sight: while still within visible range, walk further out of sight or try an alternate door (#13102).
                     retireState.ElapsedSeconds = 0f;
+                    retireState.BlockedSeconds = 0f;
+                    RetireDoorPlan nextPlan = TrySelectAlternateRetireDoorPlan(profile(), actor.Position, retireState.DoorPlaneLocal, retireState.TargetBuilding)
+                        ?? SelectRetireDoorPlan(activeSiteProfile, activeSiteProfile.Site!.Value, actor.DurableId, actor.Position);
+                    retireState.ApplyPlan(nextPlan);
+                    if (nextPlan.TargetBuilding is { } nextBuilding)
+                        _lastShelterBuildingByActor[actor.DurableId] = nextBuilding;
+                    actor.Wander.Stage([nextPlan.ApproachLocal]);
+                }
+                else if (retireState.BlockedSeconds >= BlockedReplanSeconds || retireState.ElapsedSeconds >= RetireTimeoutSeconds)
+                {
+                    // Visible walker is blocked by a far/unreachable door (or timed out): replan promptly instead of stalling 45 s (#13102).
+                    retireState.ElapsedSeconds = 0f;
+                    retireState.BlockedSeconds = 0f;
                     if (ShutInBehind(activeSiteProfile, actor.Position) is var (indoors, _))
                     {
                         _retiringWalkers.Remove(actor.DurableId);
@@ -806,18 +828,36 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
     private (RetireDoorPlan Door, WorldPoint Ground)? ShutInBehind(DaggerfallSiteProfile active, WorldPoint standing)
     {
         if (wayTo is null) return null;
-        (RetireDoorPlan Door, WorldPoint Ground)? behind = null;
-        foreach (RetireDoorPlan door in active.Doors
-            .Where(door => door.ExteriorBuilding is not null && door.Kind != DaggerfallDoorKind.Special)
-            .Select(door =>
-            {
-                (WorldPoint approach, WorldPoint plane, Vector3 outward) = ExteriorDoorGeometryLocal(door);
-                return BuildDoorPlan(approach, plane, outward, standing, door.ExteriorBuilding);
-            })
-            .Where(door => standing.HorizontalDistanceTo(door.DoorPlaneLocal) <= ShutInDoorRangeMeters)
-            .OrderBy(door => standing.HorizontalDistanceTo(door.DoorPlaneLocal))
-            .Take(ShutInDoors))
+        StreetDoor[] cachedDoors = EnsureDoorCache(active).All;
+        if (cachedDoors.Length == 0) return null;
+        float maxDistSq = ShutInDoorRangeMeters * ShutInDoorRangeMeters;
+        Span<int> topIndices = stackalloc int[ShutInDoors];
+        Span<float> topDists = stackalloc float[ShutInDoors];
+        int count = 0;
+        for (int i = 0; i < cachedDoors.Length; i++)
         {
+            StreetDoor candidate = cachedDoors[i];
+            if (candidate.Building is null) continue;
+            float dx = standing.X - candidate.DoorPlaneLocal.X;
+            float dz = standing.Z - candidate.DoorPlaneLocal.Z;
+            float distSq = (dx * dx) + (dz * dz);
+            if (distSq > maxDistSq) continue;
+            if (count == ShutInDoors && distSq >= topDists[count - 1]) continue;
+            int pos = count < ShutInDoors ? count++ : ShutInDoors - 1;
+            while (pos > 0 && distSq < topDists[pos - 1])
+            {
+                topDists[pos] = topDists[pos - 1];
+                topIndices[pos] = topIndices[pos - 1];
+                pos--;
+            }
+            topDists[pos] = distSq;
+            topIndices[pos] = i;
+        }
+        (RetireDoorPlan Door, WorldPoint Ground)? behind = null;
+        for (int i = 0; i < count; i++)
+        {
+            StreetDoor entry = cachedDoors[topIndices[i]];
+            RetireDoorPlan door = BuildDoorPlan(entry.ApproachLocal, entry.DoorPlaneLocal, entry.OutwardNormal, standing, entry.Building);
             WayOut way = WayToDoorstep(wayTo, standing, door.ApproachLocal, door.OutwardNormal);
             // With a way to any doorstep they are outdoors, and a doorstep nobody can walk to is not theirs.
             if (way.Open) return null;
@@ -976,9 +1016,39 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
             ? BuildDoorPlan(door.ApproachLocal, door.DoorPlaneLocal, door.OutwardNormal, actorLocal, door.Building) : null;
     }
 
+    private (DaggerfallWorldProfileKey Key, WorldPoint Origin, StreetDoor[] All, Dictionary<DaggerfallSiteBuildingId, StreetDoor[]> ByBuilding)? _cachedDoors;
+
+    private (StreetDoor[] All, Dictionary<DaggerfallSiteBuildingId, StreetDoor[]> ByBuilding) EnsureDoorCache(DaggerfallSiteProfile active)
+    {
+        WorldPoint origin = profileToLocal(default);
+        if (_cachedDoors is { } cached && cached.Key == active.ProfileKey && cached.Origin == origin)
+            return (cached.All, cached.ByBuilding);
+
+        List<StreetDoor> all = new(active.Doors.Count + active.Portals.Count);
+        Dictionary<DaggerfallSiteBuildingId, List<StreetDoor>> grouped = [];
+        foreach (DaggerfallRdbDoorDefinition door in active.Doors)
+        {
+            if (door.ExteriorBuilding is not { } building || door.Kind == DaggerfallDoorKind.Special) continue;
+            (WorldPoint approach, WorldPoint plane, Vector3 outward) = ExteriorDoorGeometryLocal(door);
+            StreetDoor entry = new(approach, plane, outward, building);
+            all.Add(entry);
+            if (!grouped.TryGetValue(building, out List<StreetDoor>? list))
+                grouped[building] = list = [];
+            list.Add(entry);
+        }
+        foreach (DaggerfallSitePortal portal in active.Portals)
+            all.Add(PortalDoor(portal, TryParsePortalBuilding(portal)));
+
+        StreetDoor[] allArray = [.. all];
+        Dictionary<DaggerfallSiteBuildingId, StreetDoor[]> byBuilding = new(grouped.Count);
+        foreach ((DaggerfallSiteBuildingId building, List<StreetDoor> list) in grouped)
+            byBuilding[building] = [.. list];
+        _cachedDoors = (active.ProfileKey, origin, allArray, byBuilding);
+        return (allArray, byBuilding);
+    }
+
     /// <summary>Every door of a town's houses, and the explicit doorway portals that synthetic profiles and transition portals have.</summary>
-    private IEnumerable<StreetDoor> StreetDoors(DaggerfallSiteProfile active) =>
-        HouseDoors(active).Concat(active.Portals.Select(portal => PortalDoor(portal, TryParsePortalBuilding(portal))));
+    private IEnumerable<StreetDoor> StreetDoors(DaggerfallSiteProfile active) => EnsureDoorCache(active).All;
 
     private IEnumerable<StreetDoor> HouseDoors(DaggerfallSiteProfile active)
     {
@@ -993,8 +1063,8 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
     /// <summary>The doors of one house, or its portals where it has no door.</summary>
     private StreetDoor[] DoorsOf(DaggerfallSiteProfile active, DaggerfallSiteId siteId, DaggerfallSiteBuildingId building)
     {
-        StreetDoor[] doors = [.. HouseDoors(active).Where(door => door.Building == building)];
-        if (doors.Length > 0) return doors;
+        if (EnsureDoorCache(active).ByBuilding.TryGetValue(building, out StreetDoor[]? doors) && doors.Length > 0)
+            return doors;
         string interior = DaggerfallWorldProfileIds.Interior(siteId, building).LogicalId;
         return [.. active.Portals.Where(portal => StringComparer.Ordinal.Equals(portal.DestinationLogicalProfile, interior)).Select(portal => PortalDoor(portal, building))];
     }
@@ -1005,11 +1075,24 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
         return new(plane, plane, portal.Normal is Vector3 normal ? HorizontalNormal(normal) : Vector3.Zero, building);
     }
 
-    /// <summary>Doors by how near they are, with the height between: one overhead is not near.</summary>
-    private static IEnumerable<StreetDoor> ByDistance(StreetDoor[] doors, WorldPoint from) =>
-        doors.OrderBy(door => Vector3.DistanceSquared(from.ToVector(), door.ApproachLocal.ToVector()));
-
-    private static StreetDoor? Nearest(StreetDoor[] doors, WorldPoint from) => doors.Length == 0 ? null : ByDistance(doors, from).First();
+    /// <summary>The closest door to <paramref name="from"/> without sorting the full town door list (#12926).</summary>
+    private static StreetDoor? Nearest(StreetDoor[] doors, WorldPoint from)
+    {
+        if (doors.Length == 0) return null;
+        Vector3 origin = from.ToVector();
+        int best = 0;
+        float bestDistSq = Vector3.DistanceSquared(origin, doors[0].ApproachLocal.ToVector());
+        for (int i = 1; i < doors.Length; i++)
+        {
+            float d = Vector3.DistanceSquared(origin, doors[i].ApproachLocal.ToVector());
+            if (d < bestDistSq)
+            {
+                bestDistSq = d;
+                best = i;
+            }
+        }
+        return doors[best];
+    }
 
     /// <summary>
     /// The nearest door someone has a way to, or else the nearest where that can't be told. Some houses have a second door on
@@ -1017,10 +1100,31 @@ internal sealed class DaggerfallSourcePopulation(DaggerfallNpcRegistry npcs, Act
     /// </summary>
     private StreetDoor? NearestWalkable(StreetDoor[] doors, WorldPoint from)
     {
+        if (doors.Length == 0) return null;
         if (wayTo is null) return Nearest(doors, from);
-        StreetDoor? untold = null;
-        foreach (StreetDoor door in ByDistance(doors, from).Take(WalkableDoors))
+        Vector3 origin = from.ToVector();
+        int take = Math.Min(WalkableDoors, doors.Length);
+        Span<int> topIndices = stackalloc int[take];
+        Span<float> topDists = stackalloc float[take];
+        int count = 0;
+        for (int i = 0; i < doors.Length; i++)
         {
+            float distSq = Vector3.DistanceSquared(origin, doors[i].ApproachLocal.ToVector());
+            if (count == take && distSq >= topDists[count - 1]) continue;
+            int pos = count < take ? count++ : take - 1;
+            while (pos > 0 && distSq < topDists[pos - 1])
+            {
+                topDists[pos] = topDists[pos - 1];
+                topIndices[pos] = topIndices[pos - 1];
+                pos--;
+            }
+            topDists[pos] = distSq;
+            topIndices[pos] = i;
+        }
+        StreetDoor? untold = null;
+        for (int i = 0; i < count; i++)
+        {
+            StreetDoor door = doors[topIndices[i]];
             WayOut way = WayToDoorstep(wayTo, from, door.ApproachLocal, door.OutwardNormal);
             if (way.Open) return door;
             if (way.Nearest is null) untold ??= door;

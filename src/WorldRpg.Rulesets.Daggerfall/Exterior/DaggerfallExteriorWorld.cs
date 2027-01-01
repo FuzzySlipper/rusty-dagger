@@ -1940,11 +1940,20 @@ internal sealed class DaggerfallExteriorWorld : IDaggerfallWaterSurface
         _exteriorEnvironment ??= new(_random, season);
         bool weatherChanged = _exteriorEnvironment.UpdateRain(_definitions.Grids.Climate.Values, raining ?? (_ => false));
         if (_exteriorEnvironment.Season == season && !weatherChanged) return;
-        // SetSeason invalidates the retained source facts before the next appearance admission.
-        // Retire their trigger references first so a failed rebuild cannot leave water from the
-        // previous season active against an uninitialized environment.
-        ReleaseExteriorWaterTriggers();
-        _exteriorEnvironment.SetSeason(season, weatherChanged);
+        if (_exteriorEnvironment.Season != season)
+        {
+            // SetSeason invalidates the retained source facts before the next appearance admission.
+            // Retire their trigger references first so a failed rebuild cannot leave water from the
+            // previous season active against an uninitialized environment.
+            ReleaseExteriorWaterTriggers();
+            _exteriorEnvironment.SetSeason(season, weatherChanged);
+        }
+        else
+        {
+            // Rain onset/offset never changes terrain tiles, water triggers, or nature archives (#12926):
+            // refresh ground variants in place so storm onset does not stall to rebuild all resident cells.
+            _exteriorEnvironment.RefreshRainVariants();
+        }
         if (_exteriorResidency is { IsInitialized: true } residency)
             ReconcileExteriorTerrainAppearance(residency);
     }

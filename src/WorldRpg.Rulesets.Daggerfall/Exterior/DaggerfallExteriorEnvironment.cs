@@ -217,6 +217,29 @@ internal sealed class DaggerfallExteriorEnvironment
         }
     }
 
+    /// <summary>
+    /// Updates resident cells' ground-texture season variants when rain starts or stops without discarding
+    /// terrain tiles, water volumes, or nature placements (none of which depend on rain; #12926).
+    /// </summary>
+    internal void RefreshRainVariants()
+    {
+        if (!_initialized || _season == DaggerfallExteriorSeason.Winter) return;
+        foreach (DaggerfallExteriorCellId cell in _cells.Keys.ToArray())
+        {
+            CellFacts held = _cells[cell];
+            DaggerfallExteriorSeason variantSeason = _rainingClimates.Contains(held.Variant.ClimateValue)
+                ? DaggerfallExteriorSeason.Rain
+                : _season;
+            if (held.Variant.Season == variantSeason) continue;
+            DaggerfallExteriorTerrainVariant updated = held.Variant with
+            {
+                Season = variantSeason,
+                GroundTextureArchive = DaggerfallClimateArchives.GroundTextureArchive(held.Variant.ClimateValue, variantSeason),
+            };
+            _cells[cell] = held with { Variant = updated };
+        }
+    }
+
     internal void Reconcile(
         IEnumerable<DaggerfallExteriorCellId> residentCells,
         DaggerfallExteriorWorldOrigin origin,

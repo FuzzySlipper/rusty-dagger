@@ -1,3 +1,5 @@
+using RustyWorlds.Actors;
+using RustyWorlds.Days;
 using WorldRpg.Kit.World;
 using WorldRpg.Rulesets.Daggerfall.Content;
 using WorldRpg.Rulesets.Daggerfall.World;
@@ -28,16 +30,40 @@ internal readonly record struct DaggerfallWeatherShelterElapsed(int PrecipElapse
 }
 
 /// <summary>
-/// Tracks live weather-sheltering onset separately for precipitating weather (<c>Rain</c>/<c>Thunder</c>/<c>Snow</c>)
-/// and severe weather (<c>Thunder</c>/<c>Snow</c>) so escalating from sustained rain to a thunderstorm preserves
-/// already-sheltered rain-sensitive walkers while still staggering rain-tolerant roles (<c>underworld-night</c>).
+/// Tracks live weather-sheltering onset through Rusty Worlds <see cref="WeatherShelter"/> and
+/// <see cref="WeatherReading"/> for precipitating weather (<c>Rain</c>/<c>Thunder</c>/<c>Snow</c>) and
+/// severe weather (<c>Thunder</c>/<c>Snow</c>), so escalating from sustained rain to a thunderstorm preserves
+/// already-sheltered rain-sensitive walkers while staggering rain-tolerant roles (<c>underworld-night</c>).
 /// </summary>
-internal sealed class DaggerfallWeatherShelterClock
+internal sealed class DaggerfallWeatherShelterClock : IWeatherShelterRules
 {
     private const long SettledSentinel = long.MinValue;
+    private readonly WeatherShelter _precipShelter;
+    private readonly WeatherShelter _severeShelter;
     private DaggerfallWeatherKind? _observed;
     private long? _precipStartedMinute;
     private long? _severeStartedMinute;
+    private WeatherReading _precipReading;
+    private WeatherReading _severeReading;
+
+    internal DaggerfallWeatherShelterClock()
+    {
+        _precipShelter = new WeatherShelter(this, _ => _precipReading)
+        {
+            Threshold = 0.25d,
+            MaxEnterJitter = 10d,
+            DayLength = DaggerfallNpcSchedulePolicy.MinutesPerDay,
+        };
+        _severeShelter = new WeatherShelter(this, _ => _severeReading)
+        {
+            Threshold = 0.5d,
+            MaxEnterJitter = 10d,
+            DayLength = DaggerfallNpcSchedulePolicy.MinutesPerDay,
+        };
+    }
+
+    internal WeatherShelter PrecipShelter => _precipShelter;
+    internal WeatherShelter SevereShelter => _severeShelter;
 
     internal static bool IsPrecipitating(DaggerfallWeatherKind weather) =>
         weather is DaggerfallWeatherKind.Rain or DaggerfallWeatherKind.Thunder or DaggerfallWeatherKind.Snow;
@@ -50,6 +76,10 @@ internal sealed class DaggerfallWeatherShelterClock
         _observed = null;
         _precipStartedMinute = null;
         _severeStartedMinute = null;
+        _precipReading = default;
+        _severeReading = default;
+        _precipShelter.Clear();
+        _severeShelter.Clear();
     }
 
     internal DaggerfallWeatherShelterElapsed Observe(DaggerfallWeatherKind current, long currentMinute)
@@ -63,6 +93,7 @@ internal sealed class DaggerfallWeatherShelterClock
             _observed = current;
             _precipStartedMinute = currentPrecip ? SettledSentinel : null;
             _severeStartedMinute = currentSevere ? SettledSentinel : null;
+            UpdateReadings(currentPrecip, currentSevere);
             return new(
                 currentPrecip ? int.MaxValue : 0,
                 currentSevere ? int.MaxValue : 0);
@@ -82,10 +113,24 @@ internal sealed class DaggerfallWeatherShelterClock
             _severeStartedMinute = currentMinute;
 
         _observed = current;
+        UpdateReadings(currentPrecip, currentSevere);
         return new(
             Elapsed(_precipStartedMinute, currentMinute),
             Elapsed(_severeStartedMinute, currentMinute));
     }
+
+    private void UpdateReadings(bool precip, bool severe)
+    {
+        _precipReading = precip
+            ? new WeatherReading(1d, _precipStartedMinute is long p && p != SettledSentinel ? p : null)
+            : default;
+        _severeReading = severe
+            ? new WeatherReading(1d, _severeStartedMinute is long s && s != SettledSentinel ? s : null)
+            : default;
+    }
+
+    bool IWeatherShelterRules.NeedsShelter(ActorId who, double at) => true;
+    InTown? IWeatherShelterRules.ShelterFor(ActorId who, double at) => null;
 
     private static int Elapsed(long? startedMinute, long currentMinute) => startedMinute switch
     {
@@ -301,9 +346,11 @@ internal static class DaggerfallNpcSchedulePolicy
             && buildingType is int bt
             && DaggerfallBuildingEntryPolicy.TryGetOpeningHours(bt, out _, out _))
         {
-            bool closedForHoliday = holidayId == DaggerfallBuildingEntryPolicy.SunsRestHoliday
-                && DaggerfallNpcServiceFacts.IsShop(bt);
-            isOpen = !closedForHoliday && DaggerfallBuildingEntryPolicy.IsOpenHour(bt, hour);
+            isOpen = !SocialVisits.IsOffDuty(
+                DaggerfallBuildingEntryPolicy.OpeningHoursFor(bt),
+                hour,
+                DaggerfallBuildingEntryPolicy.HolidayOverrides(holidayId),
+                bt.ToString(System.Globalization.CultureInfo.InvariantCulture));
         }
         else
         {
@@ -489,9 +536,9 @@ internal static class DaggerfallNpcSchedulePolicy
     {
         if (startMinute == 0 && endMinute >= MinutesPerDay)
             return true;
-        if (startMinute < endMinute)
-            return minuteOfDay >= startMinute && minuteOfDay < endMinute;
-        return minuteOfDay >= startMinute || minuteOfDay < endMinute;
+        int start = Math.Clamp(startMinute, 0, MinutesPerDay - 1);
+        int end = Math.Clamp(endMinute, 0, MinutesPerDay);
+        return new OpeningHours(start, end, MinutesPerDay).IsOpen(minuteOfDay);
     }
 
     internal static int NormalizeMinute(int minuteOfDay)

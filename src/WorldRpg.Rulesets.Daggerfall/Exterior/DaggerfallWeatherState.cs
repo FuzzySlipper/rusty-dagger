@@ -208,9 +208,22 @@ internal sealed class DaggerfallWeatherState
         Array.Fill(_snow, Math.Clamp(snow, 0f, 1f));
     }
 
+    private (double X, double Z, int Revision, double Bucket)? _lastShown;
+
     /// <summary>Feeds the moving weather fronts around <c>(worldX, worldZ)</c> to the Engine's <see cref="IWeatherService"/> via Worlds' <see cref="Skies"/>.</summary>
-    internal void ShowAt(double worldX, double worldZ) =>
-        _skies?.Show(worldX, worldZ, about: 80_000d, at: CurrentGameSeconds, ahead: 6d * SecondsPerHour);
+    internal void ShowAt(double worldX, double worldZ)
+    {
+        if (_skies is null) return;
+        double bucket = Math.Floor(_currentHours * 4d); // 15-minute buckets; fronts drift ~6 km per bucket vs 80 km radius
+        if (_lastShown is { } prev
+            && Math.Abs(prev.X - worldX) < 1000d
+            && Math.Abs(prev.Z - worldZ) < 1000d
+            && prev.Revision == _pushed.Revision
+            && prev.Bucket == bucket)
+            return;
+        _lastShown = (worldX, worldZ, _pushed.Revision, bucket);
+        _skies.Show(worldX, worldZ, about: 80_000d, at: CurrentGameSeconds, ahead: 6d * SecondsPerHour);
+    }
 
     /// <param name="calendar">The time now.</param>
     /// <param name="elapsedHours">The world time since the last advance, over which the weather worked on the ground.</param>

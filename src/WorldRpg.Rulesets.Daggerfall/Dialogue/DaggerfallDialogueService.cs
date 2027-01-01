@@ -1685,8 +1685,15 @@ internal sealed class DaggerfallDialogueService : IDaggerfallNpcActivationOwner
         IReadOnlyList<DaggerfallWordWavefrontSave> arrived = _wordSpread is not null
             ? _wordSpread.ArrivedNewsAt(site, nowMinute, nowDay)
             : [];
+        foreach (DaggerfallWordWavefrontSave wf in arrived)
+        {
+            if (!string.IsNullOrWhiteSpace(wf.Body))
+                _social.TownTalk.PublishTownNews(site.Id, wf.EventId, wf.Body, nowMinute);
+        }
+        _social.TownTalk.PersonSpeaksToPlayer(npc.DurableId, site.Id, nowMinute);
         bool HasArrivedOfficeWord(string officeKey) =>
-            arrived.Any(wf => wf.EventId.StartsWith($"office:{officeKey}|", StringComparison.Ordinal));
+            arrived.Any(wf => wf.EventId.StartsWith($"{DaggerfallWordSpread.OfficeProclamationPrefix}{officeKey}|", StringComparison.Ordinal)
+                || wf.EventId.StartsWith($"office:{officeKey}|", StringComparison.Ordinal));
 
         // 1. Local office status in the active hall or site (always known locally).
         if (TryFindLocalOfficeAtActiveProfile(npc, site) is { } localOffice)

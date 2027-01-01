@@ -806,19 +806,28 @@ internal sealed partial class DaggerfallSession : IAutosavingGameSession, IModeA
             : null;
     }
 
+    private readonly Dictionary<DaggerfallSiteId, DaggerfallSiteBuildingSource[]> _cachedResidencesBySite = [];
+
     private DaggerfallSiteBuildingId? ResolveHomeResidenceForWalker(DaggerfallSiteId siteId, string? familyId, string slotId)
     {
-        if (!_site.TryFind(siteId, out DaggerfallSiteRecord siteRecord)
-            || siteRecord.Exterior is not { Buildings.Count: > 0 } exterior)
-            return null;
-        DaggerfallSiteBuildingSource[] residences =
-        [
-            .. exterior.Buildings.Values
-                .Where(b => DaggerfallScheduleShelterResolver.IsResidenceBuildingType(b.Source.BuildingType))
-                .OrderBy(b => b.Id.BlockY)
-                .ThenBy(b => b.Id.BlockX)
-                .ThenBy(b => b.Id.Index),
-        ];
+        if (!_cachedResidencesBySite.TryGetValue(siteId, out DaggerfallSiteBuildingSource[]? residences))
+        {
+            if (!_site.TryFind(siteId, out DaggerfallSiteRecord siteRecord)
+                || siteRecord.Exterior is not { Buildings.Count: > 0 } exterior)
+            {
+                _cachedResidencesBySite[siteId] = [];
+                return null;
+            }
+            residences =
+            [
+                .. exterior.Buildings.Values
+                    .Where(b => DaggerfallScheduleShelterResolver.IsResidenceBuildingType(b.Source.BuildingType))
+                    .OrderBy(b => b.Id.BlockY)
+                    .ThenBy(b => b.Id.BlockX)
+                    .ThenBy(b => b.Id.Index),
+            ];
+            _cachedResidencesBySite[siteId] = residences;
+        }
         if (residences.Length == 0)
             return null;
         return DaggerfallScheduleShelterResolver.SelectFamilyResidence(_worldSocialSeed, siteId, familyId, slotId, residences).Id;

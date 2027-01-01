@@ -157,6 +157,7 @@ internal sealed class DaggerfallNoticeBoard(
             {
                 if (DaggerfallWordSpread.TryParseOfficeProclamationKey(arrived.EventId, out string officeKey))
                 {
+                    social.TownTalk.PublishTownNews(site.Id, arrived.EventId, arrived.Body ?? arrived.Headline ?? officeKey, currentMinute);
                     // Newest arrived proclamation wins per office key; skip if already rendered locally above.
                     if (!postedOfficeKeys.Add(officeKey))
                         continue;
@@ -175,6 +176,7 @@ internal sealed class DaggerfallNoticeBoard(
                 if (nonOfficeCount >= 3)
                     continue;
                 nonOfficeCount++;
+                social.TownTalk.PublishTownNews(site.Id, arrived.EventId, arrived.Body ?? arrived.Headline ?? arrived.EventId, currentMinute);
                 DaggerfallNoticeEntryKind wordKind = arrived.Kind == DaggerfallWordEventKind.NewsRumor
                     ? DaggerfallNoticeEntryKind.Decree
                     : DaggerfallNoticeEntryKind.SignRumor;
@@ -194,6 +196,7 @@ internal sealed class DaggerfallNoticeBoard(
 
         // 6. Classic Daggerfall sign-message rumours (rumor.IsSignMessage == true) rendered with live context.
         AddClassicSignRumors(entries, site, region, regionName, currentMinute);
+        social.TownTalk.PlayerReadsBoard(site.Id, currentMinute);
 
         return new(site.Id, site.Name, regionName, authorityName, entries);
     }
