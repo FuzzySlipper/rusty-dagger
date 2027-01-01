@@ -1,0 +1,13 @@
+scripts/route.py main: FAILED (product): scripts/verify.sh failed
+rusty-dagger verify at 6aa25e8138c9abc9306f5fe4bfca84afb07e38f1 FAILED in 44.8 min
+verify on den-k8, 44.8 min, FAIL: /home/agent/dev/rusty-dagger/local/build/route/main-6aa25e8138c9-20270101T050002/verify.log
+    lane: run dd747e63481f0605a6bf6458d2e76971 of verify on den-k8 at 6aa25e8138c9abc9306f5fe4bfca84afb07e38f1 (0 s)
+    lane: tooling took 13 s, peak memory 44 MiB
+    skipped authoring/tools/paper-doll tests: local/art/reference/items is absent; run `dotnet run --project src/Daggerfall.Source.Tool -- export-items`
+    Passed!  - Failed:     0, Passed:    13, Skipped:     0, Total:    13, Duration: 412 ms - WorldRpg.Architecture.Tests.dll (net10.0)
+    Passed!  - Failed:     0, Passed:   549, Skipped:     0, Total:   549, Duration: 13 m 40 s - Daggerfall.Import.Tests.dll (net10.0)
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.DaggerfallPropertyHoldingsTests.A_property_container_opens_private_outside_the_players_own_building_and_taking_from_it_is_a_reported_theft [198 ms]
+    Failed WorldRpg.Rulesets.Daggerfall.Tests.CityGateWaysEngineTests.The_player_a_gate_shuts_on_can_walk_out_of_it(outward: -3.4000001) [8 s]
+    Failed!  - Failed:     2, Passed:  5427, Skipped:     8, Total:  5437, Duration: 28 m 22 s - WorldRpg.Rulesets.Daggerfall.Tests.dll (net10.0)
+    lane: verify took 2612 s, peak memory 11893 MiB
+    lane: verify failed (exit 1)
