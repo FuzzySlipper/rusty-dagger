@@ -1,6 +1,12 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Numerics;
 using Rusty.Engine;
+using Rusty.Engine.Entities;
+using RustyWorlds.Actors;
+using RustyWorlds.Between;
+using RustyWorlds.Handling;
+using RustyWorlds.Walking;
 
 namespace WorldRpg.Rulesets.Daggerfall.Modules.Loot;
 
@@ -23,113 +29,96 @@ internal sealed record DaggerfallLooseItemSite(SpatialSession Collision, ulong C
 internal readonly record struct DaggerfallLooseItemReadout(long Id, Vector3 Foot, Quaternion Turn, Vector3 Velocity, bool Sleeping, float Kilograms, Vector3 Size, bool Carried);
 
 /// <summary>
-/// Loose items (dropped, or placed by a quest) as Engine Dynamics bodies near the player. Each is an upright box as wide and
-/// deep as its billboard is wide and as tall as it is tall, its rotation locked so the billboard always stands over it,
-/// weighing what its pile weighs, with the tuning's high friction and damping, so a pile stays put rather than creeping. A
-/// dropped item falls and settles; one the player comes near is made asleep where it rests. An item sleeps by the tuning's
-/// thresholds, sooner than the Engine's other bodies, so a slow creep stops rather than carrying it off. The player may carry one
-/// in front of the eye, driven toward where it is held by impulses on its own body, so it still collides and pushes the
-/// others, and drop or throw it. Nothing here is saved: the piles keep where each came to rest, and a body is made again,
-/// asleep, from that.
+/// Loose items (dropped, or placed by a quest) powered by Rusty Worlds <see cref="Carrying"/> over Engine Dynamics.
+/// Each pile is tracked as an upright cuboid matching its billboard size and pile weight. Worlds <see cref="Carrying"/>
+/// owns body residency, held-item driving, slip-on-lag, release, throwing, support waking, and out-of-bounds recovery;
+/// Daggerfall keeps simultaneous drop ring-spreading and pile weight/placement sync.
 /// </summary>
-internal sealed class DaggerfallLooseItems(IDynamicsService dynamics, DaggerfallLooseItemTuning tuning) : IDisposable
+internal sealed class DaggerfallLooseItems(IDynamicsService dynamics, ISpatialService spatial, DaggerfallLooseItemTuning tuning) : IDisposable, IRosterRules, ICarryRules
 {
-    private const uint ItemGroup = 1u << 3;
-    // A body beyond the radius by this much more, and asleep, is let go, so one at the edge does not come and go.
+    private const string Place = "daggerfall-loose";
     private const float RetireMargin = 2f;
     private const float MinimumHalfExtent = .03f;
-    // How far a body must move before its pile moves with it, in metres.
     private const float Stirs = .001f;
-    // A body this far below where it last rested has fallen through the floor: it goes back there, asleep.
     private const float LostFall = 30f;
-    // A pile this far from its body was moved by its owner (a quest placing it again): its body is made again there.
     private const float Placed = .05f;
-    // How many rings about the drop point items dropped together may be let go on.
     private const int DropRings = 4;
-    // How near another body counts as touching one that is removed, in metres.
-    private const float Touching = .05f;
-    private static readonly AxisLocks Upright = new(false, false, false, true, true, true);
+    private static readonly ActorId PlayerCarrier = new(1);
 
-    private readonly DaggerfallLooseItemTuning tuning = tuning.Validate();
-    private readonly Dictionary<long, Body> bodies = [];
-    // Items let go of while they moved, and those just dropped with the toss they leave the hand with: each body is made awake.
-    private readonly HashSet<long> woken = [];
-    private readonly Dictionary<long, Vector3> dropped = [];
-    private readonly List<DynamicsAction> actions = [];
-    // Bodies that touched one just removed, to be woken so the Engine settles them without it.
-    private readonly HashSet<long> unsupported = [];
-    // The pile contents the bodies were weighed at, and the collision the world was last stepped against.
-    private ulong? weighed;
-    private ulong? stepped;
-    private readonly Queue<double> costs = new();
-    private DynamicsWorld? world;
-    private Vector3 held;
-    private Vector3? player;
+    private readonly DaggerfallLooseItemTuning _tuning = tuning.Validate();
+    private readonly Dictionary<long, TrackedMeta> _tracked = [];
+    private readonly HashSet<long> _woken = [];
+    private readonly Dictionary<long, Vector3> _dropped = [];
+    private readonly Queue<double> _costs = new();
+    private readonly List<CarryPose> _poseBuffer = [];
 
-    private sealed class Body(DynamicsBody handle, Vector3 half, float mass, Vector2 size, Vector3 centre, bool sleeping)
+    private Carrying? _carrying;
+    private SpatialSession? _session;
+    private ulong? _weighed;
+    private Vector3? _playerFeet;
+    private int _currentStrength = 50;
+    private float _currentPlayerRadius = .35f;
+    private Func<Vector3, bool>? _currentCollides;
+    private DaggerfallLooseItemHand _lastHand = new(new(0, 1.6f, 0), Vector3.UnitZ, 50);
+
+    private sealed class TrackedMeta(string key, Vector2 size, Vector3 half, float mass, Vector3 foot)
     {
-        internal DynamicsBody Handle { get; } = handle;
+        internal string Key { get; } = key;
+        internal Vector2 Size { get; } = size;
         internal Vector3 Half { get; } = half;
         internal float Mass { get; set; } = mass;
-        /// <summary>The billboard size it was made for.</summary>
-        internal Vector2 Size { get; } = size;
-        internal Vector3 Centre { get; set; } = centre;
-        internal Quaternion Turn { get; set; } = Quaternion.Identity;
-        internal Vector3 Velocity { get; set; }
-        internal bool Sleeping { get; set; } = sleeping;
-        /// <summary>Whether, carried, it has come within the break distance of where it is held.</summary>
-        internal bool Reached { get; set; }
-        /// <summary>Where it last rested.</summary>
-        internal Vector3 Rest { get; set; } = centre;
+        internal Vector3 LastReportedFoot { get; set; } = foot;
     }
 
     /// <summary>The pile the player carries, or null.</summary>
-    internal long? Carried { get; private set; }
+    internal long? Carried => _carrying?.CarriedBy(PlayerCarrier) is string key && long.TryParse(key, CultureInfo.InvariantCulture, out long id) ? id : null;
 
     /// <summary>Why the carried item was last let go of by itself, once, or null.</summary>
     internal string? TakeNotice()
     {
-        string? notice = Notice;
-        Notice = null;
+        string? notice = _notice;
+        _notice = null;
         return notice;
     }
 
-    private string? Notice { get; set; }
+    private string? _notice;
 
     /// <summary>Whether the pile has a body now.</summary>
-    internal bool Holds(long id) => bodies.ContainsKey(id);
+    internal bool Holds(long id) => _tracked.ContainsKey(id);
 
     /// <summary>A pile just dropped from the inventory: its body is made awake, leaving the hand at <paramref name="velocity"/>.</summary>
-    internal void Drop(long id, Vector3 velocity) => dropped[id] = velocity;
+    internal void Drop(long id, Vector3 velocity) => _dropped[id] = velocity;
 
     /// <summary>
-    /// Takes hold of a pile's item, or says why not: it has no body, it is beyond the tuning's reach of the eye, or it
-    /// weighs more than the player's Strength can lift.
+    /// Takes hold of a pile's item through Rusty Worlds <see cref="Carrying.Lift"/>, or says why not:
+    /// it has no body, it is beyond reach, or it weighs more than the player's Strength can lift.
     /// </summary>
     internal string? Grab(long id, DaggerfallLooseItemHand hand)
     {
-        if (!bodies.TryGetValue(id, out Body? body)) return "That cannot be moved.";
-        if (Vector3.Distance(hand.Eye, body.Centre) > tuning.Reach) return "That is out of reach.";
-        if (body.Mass > tuning.CarryKilogramsPerStrength * hand.Strength) return "That is too heavy to lift.";
-        Carried = id;
-        body.Reached = false;
-        return null;
+        if (_carrying is null || !_tracked.TryGetValue(id, out TrackedMeta? meta)) return "That cannot be moved.";
+        _lastHand = hand;
+        _currentStrength = hand.Strength;
+        CarryResult result = _carrying.Lift(meta.Key, ToCarryHand(hand));
+        return result.Succeeded ? null : result.WhyNot ?? "That cannot be moved.";
     }
 
-    /// <summary>Lets the carried item go: it falls as it was moving.</summary>
-    internal void Release() => Carried = null;
+    /// <summary>Lets the carried item go through Rusty Worlds <see cref="Carrying.Release"/>.</summary>
+    internal void Release()
+    {
+        if (_carrying is null || Carried is null) return;
+        _ = _carrying.Release(ToCarryHand(_lastHand));
+    }
 
     /// <summary>
-    /// Throws the carried item along the look: an impulse of the tuning's per point of Strength, so a heavier item flies
-    /// slower, and none faster than the tuning's throw speed. False when nothing is carried.
+    /// Throws the carried item along the look through Rusty Worlds <see cref="Carrying.Throw"/>.
+    /// False when nothing is carried.
     /// </summary>
     internal bool Throw(DaggerfallLooseItemHand hand)
     {
-        if (Carried is not long id || !bodies.TryGetValue(id, out Body? body)) return false;
-        float impulse = Math.Min(tuning.ThrowImpulsePerStrength * hand.Strength, body.Mass * tuning.MaxThrowSpeed);
-        actions.Add(new(body.Handle, Vector3.Zero, Vector3.Zero, Vector3.Normalize(hand.Forward) * impulse, Vector3.Zero, true));
-        Carried = null;
-        return true;
+        if (_carrying is null || Carried is null) return false;
+        _lastHand = hand;
+        _currentStrength = hand.Strength;
+        return _carrying.Throw(ToCarryHand(hand)).Succeeded;
     }
 
     /// <summary>
@@ -138,126 +127,245 @@ internal sealed class DaggerfallLooseItems(IDynamicsService dynamics, Daggerfall
     /// </summary>
     internal void LetGo()
     {
-        foreach ((long id, Body body) in bodies)
+        if (_carrying is not null)
         {
-            if (!body.Sleeping) woken.Add(id);
-            body.Handle.Dispose();
+            foreach ((long id, TrackedMeta meta) in _tracked)
+                if (_carrying.TryGetPose(meta.Key, out CarryPose pose) && !pose.Sleeping)
+                    _woken.Add(id);
+            _carrying.Dispose();
+            _carrying = null;
         }
-        bodies.Clear();
-        actions.Clear();
-        Carried = null;
-        unsupported.Clear();
-        stepped = null;
-        world?.Dispose();
-        world = null;
+        _session = null;
+        _tracked.Clear();
     }
 
     /// <summary>
-    /// World seconds admitted: lets go of the bodies whose piles went or lie far off, makes bodies for the items near the
-    /// player where the collision under them stands, drives the carried item, steps the bodies while any moves, and tells
-    /// the site where each moved pile's foot now stands.
+    /// World seconds admitted: synchronizes loose piles with Worlds <see cref="Carrying"/>, steps carried/falling bodies,
+    /// and reports moved pile feet back to the site.
     /// </summary>
-    /// <param name="items">The loose items in the active site.</param>
-    /// <param name="feet">Where the player's feet stand.</param>
     internal void Step(float elapsed, DaggerfallLooseItemSite site, IReadOnlyList<DaggerfallLooseItem> items, Vector3 feet, DaggerfallLooseItemHand hand)
     {
-        player = feet;
+        _playerFeet = feet;
+        _lastHand = hand;
+        _currentStrength = hand.Strength;
+        _currentPlayerRadius = site.PlayerRadius;
+        _currentCollides = site.Collides;
+
+        if (!ReferenceEquals(_session, site.Collision))
+        {
+            LetGo();
+            _session = site.Collision;
+            _carrying = CreateCarrying(site.Collision);
+        }
+
         Dictionary<long, DaggerfallLooseItem> here = items.ToDictionary(item => item.Id);
-        foreach ((long id, Body body) in bodies.ToArray())
+        long? carriedId = Carried;
+
+        foreach ((long id, TrackedMeta meta) in _tracked.ToArray())
         {
-            if (!here.TryGetValue(id, out DaggerfallLooseItem item)) Remove(id);
-            else if (item.Size != body.Size)
+            if (!here.TryGetValue(id, out DaggerfallLooseItem item))
             {
-                // The art drawn changed, and the body is made again at its billboard's new size.
-                if (!body.Sleeping) woken.Add(id);
-                Remove(id);
+                RemoveTracked(id);
             }
-            else if (id != Carried && body.Sleeping && Vector3.Distance(item.Foot, feet) > tuning.ActivationRadius + RetireMargin) Remove(id, unsupporting: false);
-            else if (Vector3.Distance(item.Foot, body.Centre - Vector3.UnitY * body.Half.Y) > Placed) Remove(id);
+            else if (item.Size != meta.Size)
+            {
+                if (_carrying!.TryGetPose(meta.Key, out CarryPose pose) && !pose.Sleeping) _woken.Add(id);
+                RemoveTracked(id);
+            }
+            else if (_carrying!.TryGetPose(meta.Key, out CarryPose pose))
+            {
+                if (id != carriedId && pose.Sleeping && Vector3.Distance(item.Foot, feet) > _tuning.ActivationRadius + RetireMargin)
+                    RemoveTracked(id);
+                else if (Vector3.Distance(item.Foot, meta.LastReportedFoot) > Placed)
+                    RemoveTracked(id);
+            }
         }
-        foreach (long gone in dropped.Keys.Concat(woken).Where(id => !here.ContainsKey(id)).ToArray())
+
+        foreach (long gone in _dropped.Keys.Concat(_woken).Where(id => !here.ContainsKey(id)).ToArray())
         {
-            dropped.Remove(gone);
-            woken.Remove(gone);
+            _dropped.Remove(gone);
+            _woken.Remove(gone);
         }
+
+        List<CarriedObjectState>? pendingVelocityDrops = null;
         foreach (DaggerfallLooseItem item in items)
-            if (item.Size is Vector2 size && !bodies.ContainsKey(item.Id) && Vector3.Distance(item.Foot, feet) <= tuning.ActivationRadius
-                && site.Collides(item.Foot + Vector3.UnitY * Half(size).Y))
-                Create(item.Id, item.Foot, size, site);
-        if (Carried is long carried && !bodies.ContainsKey(carried)) Carried = null;
-        if (weighed != site.ContentsRevision) Weigh(site);
-        if (world is null || elapsed <= 0) return;
-        if (Carried is long holding) Drive(bodies[holding], hand, elapsed);
-        foreach (long id in unsupported)
-            if (bodies.TryGetValue(id, out Body? body)) actions.Add(new(body.Handle, Vector3.Zero, Vector3.Zero, Vector3.Zero, Vector3.Zero, true));
-        unsupported.Clear();
-        // While every body sleeps and nothing touched them or the collision under them, there is nothing to step.
-        if (actions.Count == 0 && stepped == site.CollisionVersion && bodies.Values.All(body => body.Sleeping)) return;
-        stepped = site.CollisionVersion;
+        {
+            if (item.Size is not Vector2 size || _tracked.ContainsKey(item.Id)) continue;
+            if (Vector3.Distance(item.Foot, feet) > _tuning.ActivationRadius) continue;
+            Vector3 half = Half(size);
+            Vector3 foot = item.Foot;
+            if (!site.Collides(foot + Vector3.UnitY * half.Y)) continue;
+
+            bool isDrop = _dropped.TryGetValue(item.Id, out Vector3 dropVelocity);
+            if (isDrop)
+            {
+                Vector3 centre = foot + Vector3.UnitY * half.Y;
+                if (Clear(centre, half, site) is not Vector3 clear) continue;
+                if (clear != centre)
+                {
+                    foot = clear - Vector3.UnitY * half.Y;
+                    site.Moved(item.Id, foot);
+                }
+                _dropped.Remove(item.Id);
+            }
+
+            bool awake = isDrop | _woken.Remove(item.Id);
+            string key = item.Id.ToString(CultureInfo.InvariantCulture);
+            float mass = Math.Max(site.Kilograms(item.Id), _tuning.MinimumKilograms);
+            _tracked.Add(item.Id, new TrackedMeta(key, size, half, mass, foot));
+
+            if (isDrop && dropVelocity.LengthSquared() > 1e-6f)
+            {
+                Spot spot = new(Place, foot);
+                (pendingVelocityDrops ??= []).Add(new CarriedObjectState(
+                    key, CarryPhase.Settling, spot, Quaternion.Identity, dropVelocity, Vector3.Zero, spot));
+            }
+            else
+            {
+                _carrying!.Track(key, new Spot(Place, foot), Quaternion.Identity, settled: !awake);
+            }
+        }
+
+        if (pendingVelocityDrops is not null)
+        {
+            CarryState state = _carrying!.Read();
+            _carrying.Restore(new CarryState(state.NextImpactId, [.. state.Objects, .. pendingVelocityDrops]));
+        }
+
+        if (_weighed != site.ContentsRevision)
+        {
+            _weighed = site.ContentsRevision;
+            foreach ((long id, TrackedMeta meta) in _tracked)
+            {
+                float mass = Math.Max(site.Kilograms(id), _tuning.MinimumKilograms);
+                if (MathF.Abs(mass - meta.Mass) < 1e-4f) continue;
+                meta.Mass = mass;
+                _carrying!.RefreshSpec(meta.Key);
+            }
+        }
+
+        if (_carrying is null || _tracked.Count == 0 || elapsed <= 0f) return;
 
         long start = Stopwatch.GetTimestamp();
-        uint steps = (uint)Math.Max(1, MathF.Ceiling(elapsed * tuning.StepsPerSecond));
-        long[] ids = [.. bodies.Keys];
-        // Bound again each step, the world meets a door opened since; the Engine skips the bind while nothing changed.
-        dynamics.BindWorldCollision(new(world, site.Collision));
-        DynamicsStepAndReadResult result = dynamics.StepAndRead(new(world, elapsed / steps, steps, actions.ToArray(),
-            ids.Select(id => bodies[id].Handle).ToArray()));
-        actions.Clear();
-        ReadOnlySpan<DynamicsBodyFact> facts = result.Bodies.Span;
-        for (int index = 0; index < ids.Length; index++) Settle(ids[index], bodies[ids[index]], facts[index].Readout, site.Moved);
-        costs.Enqueue(Stopwatch.GetElapsedTime(start).TotalMilliseconds);
-        while (costs.Count > 600) costs.Dequeue();
+        _carrying.Step(elapsed, ToCarryHand(hand), site.CollisionVersion);
+        _costs.Enqueue(Stopwatch.GetElapsedTime(start).TotalMilliseconds);
+        while (_costs.Count > 600) _costs.Dequeue();
+
+        foreach ((long id, TrackedMeta meta) in _tracked)
+        {
+            if (!_carrying.TryGetPose(meta.Key, out CarryPose pose)) continue;
+            if (Vector3.Distance(pose.Foot, meta.LastReportedFoot) > Stirs || (pose.Sleeping && pose.Foot != meta.LastReportedFoot))
+            {
+                meta.LastReportedFoot = pose.Foot;
+                site.Moved(id, pose.Foot);
+            }
+        }
+    }
+
+    /// <summary>Every body now, nearest the player first.</summary>
+    internal IReadOnlyList<DaggerfallLooseItemReadout> Read()
+    {
+        if (_carrying is null || _tracked.Count == 0) return [];
+        _carrying.ReadAll(_poseBuffer);
+        long? carriedId = Carried;
+        List<DaggerfallLooseItemReadout> results = new(_poseBuffer.Count);
+        foreach (CarryPose pose in _poseBuffer)
+        {
+            if (!long.TryParse(pose.Id, CultureInfo.InvariantCulture, out long id) || !_tracked.TryGetValue(id, out TrackedMeta? meta))
+                continue;
+            results.Add(new DaggerfallLooseItemReadout(
+                id,
+                pose.Foot,
+                pose.Rotation,
+                pose.LinearVelocity,
+                pose.Sleeping,
+                pose.Mass,
+                meta.Half * 2f,
+                carriedId == id));
+        }
+        results.Sort((a, b) =>
+        {
+            if (_playerFeet is Vector3 at)
+            {
+                int byDistance = Vector3.Distance(a.Foot, at).CompareTo(Vector3.Distance(b.Foot, at));
+                if (byDistance != 0) return byDistance;
+            }
+            return a.Id.CompareTo(b.Id);
+        });
+        return results;
+    }
+
+    /// <summary>How many loose items have bodies, how many are awake and how many dropped wait for room, what stepping them costs, and the nearest few.</summary>
+    internal string Describe()
+    {
+        IReadOnlyList<DaggerfallLooseItemReadout> read = Read();
+        string cost = _costs.Count == 0 ? "no steps yet" : $"over the last {_costs.Count} stepped updates a step took {_costs.Average():0.000} ms on average "
+            + $"(longest {_costs.Max():0.000})";
+        string nearest = string.Join("; ", read.Take(5).Select(item => $"pile {item.Id} {(item.Carried ? "carried" : item.Sleeping ? "asleep" : "awake")} at "
+            + $"<{item.Foot.X:0.00}, {item.Foot.Y:0.00}, {item.Foot.Z:0.00}> moving {item.Velocity.Length():0.00} m/s, {item.Kilograms:0.##} kg, "
+            + $"{item.Size.X:0.00} by {item.Size.Y:0.00} m"));
+        return $"{read.Count} loose items have bodies, {read.Count(item => !item.Sleeping)} awake{(Carried is long id ? $", pile {id} carried" : "")}"
+            + $"{(_dropped.Count > 0 ? $", {_dropped.Count} dropped waiting for room" : "")}; {cost}."
+            + (nearest.Length == 0 ? "" : $" Nearest the player: {nearest}.");
+    }
+
+    public void Dispose() => LetGo();
+
+    private Carrying CreateCarrying(SpatialSession session)
+    {
+        // Daggerfall uses 0 to mean "Engine's default sleep thresholds (0.1 m/s for 0.5 s)".
+        float sleepSpeed = _tuning.SleepSpeed == 0f ? .1f : _tuning.SleepSpeed;
+        float sleepSeconds = _tuning.SleepSeconds == 0f ? .5f : _tuning.SleepSeconds;
+        CarryTuning carryTuning = new()
+        {
+            ActivationRadius = _tuning.ActivationRadius,
+            RetireMargin = RetireMargin,
+            StepsPerSecond = _tuning.StepsPerSecond,
+            Reach = _tuning.Reach,
+            PlaceReach = MathF.Max(_tuning.Reach, 2.8f),
+            HoldDistance = _tuning.HoldDistance,
+            HoldDrop = 0f,
+            FollowSeconds = _tuning.FollowSeconds,
+            CarrySpeed = _tuning.CarrySpeed,
+            BreakDistance = _tuning.BreakDistance,
+            Friction = _tuning.Friction,
+            Restitution = _tuning.Restitution,
+            LinearDamping = _tuning.LinearDamping,
+            AngularDamping = 0f,
+            MinimumMass = _tuning.MinimumKilograms,
+            SleepSpeed = sleepSpeed,
+            SleepSeconds = sleepSeconds,
+            MaxFallBelowRest = LostFall,
+        };
+        return new Carrying(dynamics, new Barriers(spatial, session), this, this, carryTuning);
+    }
+
+    private void RemoveTracked(long id)
+    {
+        if (_tracked.Remove(id, out TrackedMeta? meta))
+            _carrying?.Remove(meta.Key);
     }
 
     private static Vector3 Half(Vector2 size) =>
         new(Math.Max(size.X / 2, MinimumHalfExtent), Math.Max(size.Y / 2, MinimumHalfExtent), Math.Max(size.X / 2, MinimumHalfExtent));
 
-    private void Create(long id, Vector3 foot, Vector2 size, DaggerfallLooseItemSite site)
-    {
-        world ??= dynamics.CreateWorld(new DynamicsWorldConfig(new Vector3(0, -9.81f, 0)));
-        Vector3 half = Half(size);
-        Vector3 centre = foot + Vector3.UnitY * half.Y;
-        if (dropped.ContainsKey(id))
-        {
-            // Items dropped together are let go side by side, not inside one another; one with no room yet waits for the
-            // others to fall clear.
-            if (Clear(centre, half, site) is not Vector3 clear) return;
-            if (clear != centre) site.Moved(id, clear - Vector3.UnitY * half.Y);
-            centre = clear;
-        }
-        float mass = Math.Max(site.Kilograms(id), tuning.MinimumKilograms);
-        bool awake = dropped.Remove(id, out Vector3 velocity) | woken.Remove(id);
-        DynamicsBody handle = dynamics.CreateCuboidBody(new(world, new DynamicsCuboidBodyConfig(new Transform(centre, Quaternion.Identity, Vector3.One), half,
-            Properties(mass, velocity, !awake))));
-        bodies.Add(id, new Body(handle, half, mass, size, centre, !awake) { Velocity = velocity });
-    }
-
-    private DynamicsBodyProperties Properties(float mass, Vector3 velocity, bool sleeping) => new(mass, default, velocity, Vector3.Zero, Upright,
-        tuning.LinearDamping, 0, 1, tuning.Friction, tuning.Restitution, ItemGroup, uint.MaxValue, true, sleeping, true,
-        new DynamicsSleepThresholds(tuning.SleepSpeed, tuning.SleepSeconds));
-
-    /// <summary>Weighs every body's pile again once any pile's contents changed, as part of one is taken.</summary>
-    private void Weigh(DaggerfallLooseItemSite site)
-    {
-        weighed = site.ContentsRevision;
-        foreach ((long id, Body body) in bodies)
-        {
-            float mass = Math.Max(site.Kilograms(id), tuning.MinimumKilograms);
-            if (MathF.Abs(mass - body.Mass) < 1e-4f) continue;
-            body.Mass = mass;
-            dynamics.UpdateBody(new(body.Handle, Properties(mass, body.Velocity, body.Sleeping)));
-        }
-    }
-
-    /// <summary>
-    /// Where a dropped item is let go clear of the bodies already made: the drop point, else the first free place on rings
-    /// about it, the first outside the player's body, that the item could move to from the drop point without meeting the
-    /// site's collision, or null while there is none.
-    /// </summary>
     private Vector3? Clear(Vector3 centre, Vector3 half, DaggerfallLooseItemSite site)
     {
-        bool Free(Vector3 at) => !bodies.Values.Any(body => MathF.Abs(body.Centre.X - at.X) < body.Half.X + half.X
-            && MathF.Abs(body.Centre.Y - at.Y) < body.Half.Y + half.Y && MathF.Abs(body.Centre.Z - at.Z) < body.Half.Z + half.Z);
+        bool Free(Vector3 at)
+        {
+            if (_carrying is null) return true;
+            foreach (TrackedMeta meta in _tracked.Values)
+            {
+                Vector3 otherCentre = _carrying.TryGetPose(meta.Key, out CarryPose pose)
+                    ? pose.Centre
+                    : meta.LastReportedFoot + Vector3.UnitY * meta.Half.Y;
+                if (MathF.Abs(otherCentre.X - at.X) < meta.Half.X + half.X
+                    && MathF.Abs(otherCentre.Y - at.Y) < meta.Half.Y + half.Y
+                    && MathF.Abs(otherCentre.Z - at.Z) < meta.Half.Z + half.Z)
+                    return false;
+            }
+            return true;
+        }
         if (Free(centre)) return centre;
         for (int ring = 1; ring <= DropRings; ring++)
             for (int step = 0; step < 8 * ring; step++)
@@ -269,86 +377,39 @@ internal sealed class DaggerfallLooseItems(IDynamicsService dynamics, Daggerfall
         return null;
     }
 
-    /// <summary>
-    /// Lets go of a pile's body. One taken or remade (<paramref name="unsupporting"/>) leaves the bodies it touched to be
-    /// woken, so one resting on it falls.
-    /// </summary>
-    private void Remove(long id, bool unsupporting = true)
+    private CarryHand ToCarryHand(in DaggerfallLooseItemHand hand)
     {
-        bodies.Remove(id, out Body? body);
-        body!.Handle.Dispose();
-        if (Carried == id) Carried = null;
-        if (!unsupporting) return;
-        foreach ((long other, Body near) in bodies)
-            if (MathF.Abs(near.Centre.X - body.Centre.X) <= near.Half.X + body.Half.X + Touching
-                && MathF.Abs(near.Centre.Y - body.Centre.Y) <= near.Half.Y + body.Half.Y + Touching
-                && MathF.Abs(near.Centre.Z - body.Centre.Z) <= near.Half.Z + body.Half.Z + Touching)
-                unsupported.Add(other);
+        Vector3 forward = hand.Forward.LengthSquared() > 1e-6f ? Vector3.Normalize(hand.Forward) : -Vector3.UnitZ;
+        float yaw = MathF.Atan2(forward.X, -forward.Z);
+        return new CarryHand(PlayerCarrier, hand.Eye, forward, _playerFeet ?? Vector3.Zero, yaw);
     }
 
-    /// <summary>Moves the carried item toward where it is held, closing the gap at the tuning's pace, its weight borne.</summary>
-    private void Drive(Body body, DaggerfallLooseItemHand hand, float elapsed)
+    // --- RustyWorlds IRosterRules / ICarryRules ---
+
+    Ground IRosterRules.GroundAt(in Spot spot) =>
+        _currentCollides is null || _currentCollides(spot.Feet + Vector3.UnitY * MinimumHalfExtent) ? Ground.Ready : Ground.Loading;
+
+    Spot? IRosterRules.Room(ActorId who, in Spot near, BodySize body) => near;
+    void IRosterRules.CatchUp(ActorId who, Actor actor, in Lapse lapse) { }
+
+    CarrySpec ICarryRules.SpecOf(string id)
     {
-        held = hand.Eye + Vector3.Normalize(hand.Forward) * tuning.HoldDistance;
-        Vector3 want = (held - body.Centre) / tuning.FollowSeconds;
-        if (want.Length() > tuning.CarrySpeed) want = Vector3.Normalize(want) * tuning.CarrySpeed;
-        Vector3 impulse = body.Mass * (want - body.Velocity) + body.Mass * 9.81f * elapsed * Vector3.UnitY;
-        actions.Add(new(body.Handle, Vector3.Zero, Vector3.Zero, impulse, Vector3.Zero, true));
-        body.Sleeping = false;
+        if (long.TryParse(id, CultureInfo.InvariantCulture, out long pileId) && _tracked.TryGetValue(pileId, out TrackedMeta? meta))
+            return new CarrySpec(meta.Half, meta.Mass, Hands.None, KeepUpright: true, HoldDistance: _tuning.HoldDistance);
+        return new CarrySpec(new Vector3(.1f, .1f, .1f), _tuning.MinimumKilograms, Hands.None, KeepUpright: true, HoldDistance: _tuning.HoldDistance);
     }
 
-    private void Settle(long id, Body body, DynamicsReadout readout, Action<long, Vector3> moved)
+    string? ICarryRules.WhyCannotLift(ActorId carrier, string id, in CarrySpec spec) =>
+        spec.Mass > _tuning.CarryKilogramsPerStrength * _currentStrength ? "That is too heavy to lift." : null;
+
+    float ICarryRules.ThrowImpulse(ActorId carrier, string id, in CarrySpec spec) => _tuning.ThrowImpulsePerStrength * _currentStrength;
+    float ICarryRules.MaxThrowSpeed(ActorId carrier, string id, in CarrySpec spec) => _tuning.MaxThrowSpeed;
+    float ICarryRules.ThrowLift(ActorId carrier, string id, in CarrySpec spec) => 0f;
+    float ICarryRules.CarrierRadius(ActorId carrier) => _currentPlayerRadius;
+
+    void ICarryRules.OnLostCarry(ActorId carrier, string id, CarryLostReason reason, string? message)
     {
-        Vector3 centre = readout.Transform.Translation;
-        body.Turn = readout.Transform.Rotation;
-        body.Velocity = readout.LinearVelocity;
-        body.Sleeping = readout.Sleeping;
-        if (centre.Y < body.Rest.Y - LostFall)
-        {
-            // Fallen through the floor, it would be lost below: it goes back where it last rested.
-            centre = body.Rest;
-            dynamics.Reset(new(body.Handle, new Transform(centre, Quaternion.Identity, Vector3.One), Vector3.Zero, Vector3.Zero, true));
-            (body.Sleeping, body.Velocity) = (true, Vector3.Zero);
-            if (Carried == id) Carried = null;
-        }
-        if (Vector3.Distance(centre, body.Centre) > Stirs)
-        {
-            body.Centre = centre;
-            moved(id, centre - Vector3.UnitY * body.Half.Y);
-        }
-        if (Carried == id)
-        {
-            // It is let go once it lags where it is held, having reached it: caught on something the hand moved past.
-            bool within = Vector3.Distance(centre, held) <= tuning.BreakDistance;
-            if (body.Reached && !within)
-            {
-                Carried = null;
-                Notice = "It slipped from your grasp.";
-            }
-            body.Reached |= within;
-        }
-        else if (body.Sleeping) body.Rest = body.Centre;
+        if (reason is CarryLostReason.LostReach or CarryLostReason.Blocked)
+            _notice = "It slipped from your grasp.";
     }
-
-    /// <summary>Every body now, nearest the player first.</summary>
-    internal IReadOnlyList<DaggerfallLooseItemReadout> Read() => [.. bodies
-        .OrderBy(entry => player is Vector3 at ? Vector3.Distance(entry.Value.Centre, at) : 0).ThenBy(entry => entry.Key)
-        .Select(entry => new DaggerfallLooseItemReadout(entry.Key, entry.Value.Centre - Vector3.UnitY * entry.Value.Half.Y, entry.Value.Turn, entry.Value.Velocity,
-            entry.Value.Sleeping, entry.Value.Mass, entry.Value.Half * 2, Carried == entry.Key))];
-
-    /// <summary>How many loose items have bodies, how many are awake and how many dropped wait for room, what stepping them costs, and the nearest few.</summary>
-    internal string Describe()
-    {
-        IReadOnlyList<DaggerfallLooseItemReadout> read = Read();
-        string cost = costs.Count == 0 ? "no steps yet" : $"over the last {costs.Count} stepped updates a step took {costs.Average():0.000} ms on average "
-            + $"(longest {costs.Max():0.000})";
-        string nearest = string.Join("; ", read.Take(5).Select(item => $"pile {item.Id} {(item.Carried ? "carried" : item.Sleeping ? "asleep" : "awake")} at "
-            + $"<{item.Foot.X:0.00}, {item.Foot.Y:0.00}, {item.Foot.Z:0.00}> moving {item.Velocity.Length():0.00} m/s, {item.Kilograms:0.##} kg, "
-            + $"{item.Size.X:0.00} by {item.Size.Y:0.00} m"));
-        return $"{read.Count} loose items have bodies, {read.Count(item => !item.Sleeping)} awake{(Carried is long id ? $", pile {id} carried" : "")}"
-            + $"{(dropped.Count > 0 ? $", {dropped.Count} dropped waiting for room" : "")}; {cost}."
-            + (nearest.Length == 0 ? "" : $" Nearest the player: {nearest}.");
-    }
-
-    public void Dispose() => LetGo();
 }

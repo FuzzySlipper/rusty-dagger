@@ -945,7 +945,7 @@ internal sealed partial class DaggerfallSession
             _itemOwnership = new DaggerfallItemOwnership(State.Actors, State.InventoryStore, actor => _corpseLoot.Corpses[actor].Owner);
             _itemLifetime = new DaggerfallItemLifetime(State.Actors.Entities, State.InventoryStore, State.ItemInstances, _uniqueItems, _itemOwnership);
             _groundContainers = new DaggerfallGroundContainers(State.Containers, State.ItemInstances, new DaggerfallPack(playerEntity, State.Encumbrance), _actorIdentities, activeProfile, questItemExits);
-            LooseItems = new DaggerfallLooseItems(engine.Dynamics, _tuning.LooseItems);
+            LooseItems = new DaggerfallLooseItems(engine.Dynamics, engine.Spatial, _tuning.LooseItems);
             Detectors = new DaggerfallDetectors(State.Effects, actors, State.Containers, _tuning.Detection.MaximumDistance,
                 () => assembled.PlayerControl.Position, npcs.IsGameplayActive, id => DefinitionsByActor.TryGetValue(id, out var definition) ? definition : null,
                 () => _groundContainers.All.Values.Select(ground => (ground.Id, ground.Owner, ground.Position))
@@ -2278,9 +2278,9 @@ internal sealed partial class DaggerfallSession
         IDaggerfallNpcActivationOwner people = ComposeDialogue();
         DaggerfallDoorActivationOwner door;
         DaggerfallActivationModule module = new(
-            new InteractionTargetingService(engine.Perception, _spatial, State.Actors.Entities, _sight.ActorOccluders, (float)_tuning.Camera.EyeHeight,
-                message => engine.Diagnostics.Publish(new DiagnosticsPublishRequest(DiagnosticsSeverity.Warning, DiagnosticsDisposition.Accepted,
-                    "daggerfall.activation", "activation.sight", message, string.Empty))),
+            engine.Perception,
+            _spatial,
+            State.Actors.Entities,
             reach,
             new DaggerfallActivationContributions(
                 new DaggerfallCorpseActivationOwner(() => _corpseLoot.Corpses.Keys,
@@ -2296,7 +2296,11 @@ internal sealed partial class DaggerfallSession
                     EnterPortal),
                 new DaggerfallGroundActivationOwner(() => _groundContainers.All.Values, PropertyLoot.InteractionPoint, id => _lootActions.OpenGround(id)),
                 npc: people,
-                noticeBoard: new DaggerfallNoticeBoardActivationOwner(_sites.Projection.NoticeBoards, label => NoticeBoardPanel.Open(label))));
+                noticeBoard: new DaggerfallNoticeBoardActivationOwner(_sites.Projection.NoticeBoards, label => NoticeBoardPanel.Open(label))),
+            _sight.ActorOccluders,
+            (float)_tuning.Camera.EyeHeight,
+            message => engine.Diagnostics.Publish(new DiagnosticsPublishRequest(DiagnosticsSeverity.Warning, DiagnosticsDisposition.Accepted,
+                "daggerfall.activation", "activation.sight", message, string.Empty)));
         Activation.Use(module, door);
     }
 

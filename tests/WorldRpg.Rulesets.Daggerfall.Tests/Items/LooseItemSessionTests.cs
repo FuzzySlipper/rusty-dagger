@@ -51,14 +51,14 @@ public sealed class LooseItemSessionTests
         DynamicsAction drive = Assert.Single(f.Engine.Dynamics.StepReads[^1].Actions.ToArray());
         Assert.True(drive.Wake);
 
-        // Attack throws it rather than swinging.
+        // Attack throws it rather than swinging; Worlds Carrying launches via Dynamics.Reset with the strength-scaled velocity.
         f.Press("attack");
         Assert.Null(s.LooseItems.Carried);
         Assert.Null(s.PlayerAttack.Clock.Current);
-        DynamicsAction thrown = f.Engine.Dynamics.StepReads[^1].Actions.ToArray()[^1];
+        DynamicsResetRequest thrown = f.Engine.Dynamics.Resets[^1];
         int strength = s.State.Actors.Player.Stats.GetStat(StatId.Parse("strength")).ValueInt;
         Assert.Equal(Math.Min(DaggerfallTuning.Defaults.LooseItems.ThrowImpulsePerStrength * strength, made.Body.Properties.Mass * DaggerfallTuning.Defaults.LooseItems.MaxThrowSpeed),
-            thrown.Impulse.Length(), 3);
+            thrown.LinearVelocity.Length() * made.Body.Properties.Mass, 3);
 
         Assert.Contains($"pile {pile} awake", s.LooseItems.Describe());
     }
@@ -85,7 +85,7 @@ public sealed class LooseItemSessionTests
             PopulateContent(content, inputs);
             SpatialFake spatial = SpatialFake.Create(releases);
             spatial.KeepPosition = true;
-            spatial.FloorHit = request => request.Direction.Y >= -.5F || !spatial.ContentResidencyRequests.Any(admission => admission.Admitted.Length > 0) ? default
+            spatial.FloorHit = request => request.Direction.Y > -.95F || !spatial.ContentResidencyRequests.Any(admission => admission.Admitted.Length > 0) ? default
                 : new SpatialHit { Present = true, Point = request.Origin with { Y = .25F }, Normal = Vector3.UnitY };
             PerceptionFake perception = PerceptionFake.Create();
             perception.Responder = request => Receipt([.. request.Targets.Span.ToArray().Select(target =>

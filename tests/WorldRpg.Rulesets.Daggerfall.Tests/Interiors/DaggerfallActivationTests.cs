@@ -1,6 +1,5 @@
 using System.Numerics;
 using Rusty.Engine;
-using WorldRpg.Kit.Targeting;
 using WorldRpg.Kit.World;
 using WorldRpg.Rulesets.Daggerfall.Modules.Interaction;
 using WorldRpg.Rulesets.Daggerfall.World;
@@ -42,7 +41,7 @@ public sealed class DaggerfallActivationTests
 
         DaggerfallActivationOutcome outcome = Assert.IsType<DaggerfallActivationOutcome>(activation.Activate(Look, out string? refusal));
         Assert.Equal(new DaggerfallActivationOutcome(false, "No eligible target within reach."), outcome);
-        Assert.Null(refusal);
+        Assert.Equal("NoCandidate", refusal);
         // A creature the swing selected is struck, not the door behind it; with no door in reach nothing is bashed.
         Assert.Null(activation.BashWithSwing(Look, creatureSelected: true));
         Assert.Null(activation.BashWithSwing(Look, creatureSelected: false));
@@ -52,7 +51,9 @@ public sealed class DaggerfallActivationTests
         new(stage.Owner, stage.Actors, stage.Player, () => stage.Doors, useReach: 2.5d, swingReach: 2.5d);
 
     private static DaggerfallActivationModule Module(DaggerfallDungeonActionsTests.Stage stage) => new(
-        new InteractionTargetingService(PerceptionFake.Create().Service, stage.Movement, stage.Entities),
+        PerceptionFake.Create().Service,
+        stage.Movement,
+        stage.Entities,
         DaggerfallTuning.Defaults.LootInteraction,
         new DaggerfallActivationContributions(new NoCorpses(), Door(stage)));
 

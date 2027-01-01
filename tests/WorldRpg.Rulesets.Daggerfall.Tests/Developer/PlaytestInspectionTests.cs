@@ -40,7 +40,7 @@ public sealed class PlaytestInspectionTests
         using ConditionSessionFixture fixture = new();
         var session = fixture.Session;
         var position = session.State.PlayerControl.Position;
-        var lastActivation = session.Activation.LastEvidence;
+        var lastActivation = session.Activation.LastUsed;
         var fatigue = session.State.Actors.Player.Stats.GetTrack(TrackId.Parse("fatigue"));
         double before = fatigue.Current;
         var module = session.Commands<InteractionDebugModule>();
@@ -54,7 +54,7 @@ public sealed class PlaytestInspectionTests
         Assert.Equal(DebugCommandStatus.InvalidArguments, session.Commands<SpatialInspectionDebugModule>().Jump(double.NaN, 0, 0).Status);
         Assert.Equal(position, session.State.PlayerControl.Position);
         Assert.Equal(before, fatigue.Current);
-        Assert.Same(lastActivation, session.Activation.LastEvidence);
+        Assert.Equal(lastActivation, session.Activation.LastUsed);
     }
 
     [Fact]
@@ -176,7 +176,7 @@ public sealed class PlaytestInspectionTests
         var position = session.State.PlayerControl.Position;
         var target = session.State.Actors.Player.Targeting.Current;
         var evidence = session.State.Kit.Targeting.LastEvidence;
-        var interaction = session.Activation.LastEvidence;
+        var interaction = session.Activation.LastUsed;
         using var before = JsonDocument.Parse(session.Commands<PlaytestDebugModule>().Observe().Message);
         double yaw = session.State.PlayerControl.YawRadians;
         Assert.Equal(DebugCommandStatus.Success, session.Commands<PlaytestDebugModule>().Look(45, 10).Status);
@@ -186,7 +186,7 @@ public sealed class PlaytestInspectionTests
         Assert.NotEqual(yaw, session.State.PlayerControl.YawRadians);
         Assert.Equal(target, session.State.Actors.Player.Targeting.Current);
         Assert.Same(evidence, session.State.Kit.Targeting.LastEvidence);
-        Assert.Same(interaction, session.Activation.LastEvidence);
+        Assert.Equal(interaction, session.Activation.LastUsed);
         Assert.Equal(DebugCommandStatus.Success, session.Commands<PlaytestTargetsDebugModule>().Targets().Status);
     }
 }

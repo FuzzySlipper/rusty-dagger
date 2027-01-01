@@ -166,7 +166,7 @@ public sealed class CrimeCallerSessionTests
         s.State.PlayerControl.YawRadians = 0; s.State.PlayerControl.PitchRadians = 0;
         s.Update(new ProductUpdate(OuterUpdate(2), [.. Tap("interact")]));
         Assert.Single(s.State.Crime.Attempts);
-        Assert.Equal(3.2d, s.Activation.LastEvidence!.Request.Observers.Span[0].MaximumDistance, precision: 6);
+        Assert.Equal(3.2d, s.Activation.Module!.LastQueryReach, precision: 6);
     }
 
     [Fact]

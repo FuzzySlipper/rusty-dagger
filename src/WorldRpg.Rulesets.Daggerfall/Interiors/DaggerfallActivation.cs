@@ -1,7 +1,7 @@
 using Rusty.Engine;
+using RustyWorlds.Handling;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Controls;
-using WorldRpg.Kit.Targeting;
 using WorldRpg.Rulesets.Daggerfall.Modules.Interaction;
 using WorldRpg.Rulesets.Daggerfall.World;
 
@@ -30,7 +30,8 @@ internal sealed class DaggerfallActivation(
     /// <summary>The active site's module, null until composition hands one over.</summary>
     internal DaggerfallActivationModule? Module { get; private set; }
 
-    internal InteractionTargetingEvidence? LastEvidence => Module?.LastEvidence;
+    internal Used? LastUsed => Module?.LastUsed;
+    internal string? LastRefusal => Module?.LastRefusal;
 
     /// <summary>What use would act on as the player aimed at the last publication, and what it would do; null with nothing to promise.</summary>
     internal DaggerfallActivationAim? Aimed { get; private set; }
@@ -80,7 +81,7 @@ internal sealed class DaggerfallActivation(
         try
         {
             outcome = module.Activate(actors.Player.Actor.Entity, player, look);
-            refusal = module.LastEvidence?.Use.Reason.ToString();
+            refusal = module.LastRefusal;
         }
         finally { dungeonActions.ClearPreflight(); }
         if (actionDoor is { } door && !directDoorActionsDispatched && dungeonActions.TriggerDoorDirect(door) is { } applied)

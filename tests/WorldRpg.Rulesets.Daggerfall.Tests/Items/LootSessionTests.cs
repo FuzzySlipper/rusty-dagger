@@ -798,8 +798,8 @@ public sealed class LootSessionTests
             // with empty contents, not an unregistered one.
             sourcePerception.Receipt = Receipt(new PerceptionPair(1, (ulong)HoldActor(1), 2.25d, .5d, PerceptionPairKind.Visible, 1d));
             Ui(original, "{\"action\":\"loot\"}", swing++);
-            var activation = Assert.IsType<InteractionTargetingEvidence>(original.Activation.LastEvidence);
-            Assert.Equal(Rusty.Engine.Interaction.InteractionReason.Ready, activation.Focus.Reason);
+            var activation = Assert.IsType<RustyWorlds.Handling.Used>(original.Activation.LastUsed);
+            Assert.Equal(RustyWorlds.Handling.UsedHow.Done, activation.How);
             Assert.Equal(ProductMode.Modal, original.PendingModeRequest);
             original.ApplyProductMode(ProductMode.Modal);
             for (ulong step = swing; step < swing + 30; step++)

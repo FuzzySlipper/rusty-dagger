@@ -23,6 +23,7 @@ internal class DynamicsRecorder : DispatchProxy
     internal List<DynamicsStepRequest> Steps { get; } = [];
     internal List<DynamicsCreateCuboidBodyRequest> Cuboids { get; } = [];
     internal List<DynamicsStepAndReadRequest> StepReads { get; } = [];
+    internal List<DynamicsResetRequest> Resets { get; } = [];
 
     internal static DynamicsRecorder Create()
     {
@@ -44,7 +45,10 @@ internal class DynamicsRecorder : DispatchProxy
         nameof(IDynamicsService.SetRagdollBlend) => Count(() => Blends.Add(((DynamicsRagdollBlendRequest)args![0]!).Blend)),
         nameof(IDynamicsService.Step) => Step((DynamicsStepRequest)args![0]!),
         nameof(IDynamicsService.CreateCuboidBody) => Cuboid((DynamicsCreateCuboidBodyRequest)args![0]!),
-        nameof(IDynamicsService.StepAndRead) => StepAndRead((DynamicsStepAndReadRequest)args![0]!),
+        nameof(IDynamicsService.StepAndRead) => StepAndRead((DynamicsStepAndReadRequest)args![0]!, args.Length > 1 ? (Memory<DynamicsBodyFact>)args[1]! : default),
+        nameof(IDynamicsService.ReadWorld) => default(DynamicsWorldResult),
+        nameof(IDynamicsService.Reset) => Count(() => Resets.Add((DynamicsResetRequest)args![0]!)),
+        nameof(IDynamicsService.UpdateBody) => null,
         _ => throw new NotSupportedException(method?.Name),
     };
 
@@ -73,7 +77,7 @@ internal class DynamicsRecorder : DispatchProxy
         return new DynamicsBody(new DynamicsBodyHandle(1000UL + (ulong)Cuboids.Count), () => ReleasedBodies++);
     }
 
-    private DynamicsStepAndReadResult StepAndRead(DynamicsStepAndReadRequest request)
+    private DynamicsStepAndReadResult StepAndRead(DynamicsStepAndReadRequest request, Memory<DynamicsBodyFact> buffer)
     {
         StepReads.Add(request);
         DynamicsBodyFact[] facts = [.. request.Bodies.ToArray().Select(body =>
@@ -82,6 +86,11 @@ internal class DynamicsRecorder : DispatchProxy
             return new DynamicsBodyFact(new DynamicsBodyReference(body.Handle.Value),
                 new DynamicsReadout(made.Transform, Vector3.Zero, Vector3.Zero, made.Properties.Sleeping, default, 0, default, default));
         })];
+        if (!buffer.IsEmpty)
+        {
+            facts.AsSpan().CopyTo(buffer.Span);
+            return new DynamicsStepAndReadResult(buffer[..facts.Length], (ulong)StepReads.Count, (uint)facts.Length, 0, default);
+        }
         return new DynamicsStepAndReadResult(facts, (ulong)StepReads.Count, (uint)facts.Length, 0, default);
     }
 

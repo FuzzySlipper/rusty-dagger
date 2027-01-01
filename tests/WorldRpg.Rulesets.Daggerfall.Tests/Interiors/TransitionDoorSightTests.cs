@@ -5,9 +5,9 @@ using Rusty.Engine.Interaction;
 using Rusty.Engine.Testing;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Controls;
-using WorldRpg.Kit.Targeting;
 using WorldRpg.Kit.World;
 using WorldRpg.Rulesets.Daggerfall.Content;
+using WorldRpg.Rulesets.Daggerfall.Modules.Interaction;
 using Xunit;
 using static WorldRpg.Rulesets.Daggerfall.Tests.TestSessions;
 
@@ -76,7 +76,7 @@ public sealed class TransitionDoorSightTests
             foreach (DaggerfallSitePortal portal in profile.Portals)
             {
                 Vector3 normal = Assert.NotNull(portal.Normal);
-                Vector3 sight = new InteractionTargetCandidate(new EntityId(1), new DurableIdentityReference(DurableIdentityKind.Resource, 1), 1,
+                Vector3 sight = new DaggerfallActivationTarget(DaggerfallActivationTargetKind.Portal, new DurableIdentityReference(DurableIdentityKind.Resource, 1), new EntityId(1), 1,
                     portal.Position, 0, SurfaceNormal: normal).SightPoint;
                 Vector3 front = portal.Position.ToVector() + (normal * Standoff);
                 PerceptionReadoutResult result = engine.Perception.QueryVisibility(new(spatial.Session,

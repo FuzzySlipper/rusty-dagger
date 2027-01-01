@@ -1,6 +1,8 @@
+using System.Globalization;
 using System.Numerics;
 using Rusty.Engine;
 using Rusty.Engine.Entities;
+using RustyWorlds.Handling;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Kit.World;
 using System.Runtime.CompilerServices;
@@ -91,10 +93,14 @@ internal sealed class DaggerfallDoorRuntime : IDisposable
     private const int LegacyNeutralBashStrength = 50;
     private const ulong BashRandomSeed = 0x444F4F52UL;
     private const string BashRandomScope = "daggerfall.door.bash.v1";
+    private static readonly Use OpenDoorUse = new(new Verb("open", "Open the door."), "Open");
+    private static readonly Use CloseDoorUse = new(new Verb("close", "Close the door."), "Close");
+    private static readonly Shape DoorLeafShape = new(new Extent(Vector3.Zero, Vector3.Zero));
     private readonly EntityDirectory _entities;
     private readonly EntityStore _store;
     private readonly string _profileId;
     private readonly IRandomService _random;
+    private readonly Doorways _doorways;
     private readonly Dictionary<DaggerfallRdbDoorId, Door> _doors = [];
     // An EntityStore registers a component family once for its lifetime. Multiple site projections
     // intentionally coexist while destination admission is being checked, so descriptor admission
@@ -116,6 +122,7 @@ internal sealed class DaggerfallDoorRuntime : IDisposable
         _store = entities.Store;
         _profileId = !string.IsNullOrWhiteSpace(profileId) ? profileId : throw new ArgumentException("A door runtime requires its world profile.", nameof(profileId));
         _random = random ?? throw new ArgumentNullException(nameof(random));
+        _doorways = new Doorways(null!, null!, null!, null!, _profileId);
         // These exact SDK component descriptors are registered before any door entity exists.
         // The actor store otherwise contains only product components, and an automatic descriptor
         // would not be usable by the named Engine projection adapters.
@@ -302,8 +309,7 @@ internal sealed class DaggerfallDoorRuntime : IDisposable
         door.LockValue = lockValue;
         if (locked)
         {
-            door.Motion = DaggerfallDoorMotion.Closed;
-            door.Progress = 0F;
+            door.Openable.Restore("shut");
             door.ResidentCloseDelaySeconds = 0F;
         }
         Apply(door);
@@ -335,7 +341,7 @@ internal sealed class DaggerfallDoorRuntime : IDisposable
                 chosen.ResidentCloseDelaySeconds = MathF.Max(chosen.ResidentCloseDelaySeconds, holdSeconds);
             return true;
         }
-        chosen.Motion = DaggerfallDoorMotion.Opening;
+        chosen.Openable.Open();
         chosen.ResidentCloseDelaySeconds = holdSeconds;
         Apply(chosen);
         SoundRequested?.Invoke(chosen.Definition, DaggerfallDoorOperationKind.Open);
@@ -429,7 +435,7 @@ internal sealed class DaggerfallDoorRuntime : IDisposable
             door.LockValue = 0; door.IsLocked = false;
             door.FailedLockpickingSkill = null;
         }
-        door.Motion = DaggerfallDoorMotion.Opening;
+        door.Openable.Open();
         door.ResidentCloseDelaySeconds = 0F;
         Apply(door);
         SoundRequested?.Invoke(door.Definition, DaggerfallDoorOperationKind.Open);
@@ -444,7 +450,7 @@ internal sealed class DaggerfallDoorRuntime : IDisposable
             return DaggerfallDoorOperationResult.SpecialDoor;
         if (door.Motion == DaggerfallDoorMotion.Closed || door.Motion == DaggerfallDoorMotion.Closing)
             return DaggerfallDoorOperationResult.AlreadyClosed;
-        door.Motion = DaggerfallDoorMotion.Closing;
+        door.Openable.Close();
         door.ResidentCloseDelaySeconds = 0F;
         // The linked action restores the authored lock at the same operation boundary, matching
         // DaggerfallAction.CloseDoor while its visual close tween continues.
@@ -551,7 +557,7 @@ internal sealed class DaggerfallDoorRuntime : IDisposable
                 return DaggerfallDoorOperationResult.AlreadyOpen;
             door.LockValue = 0; door.IsLocked = false;
             door.FailedLockpickingSkill = null;
-            if (decision.OpensAfterUnlock) door.Motion = DaggerfallDoorMotion.Opening;
+            if (decision.OpensAfterUnlock) door.Openable.Open();
             Apply(door);
             if (decision.OpensAfterUnlock) SoundRequested?.Invoke(door.Definition, DaggerfallDoorOperationKind.Open);
             return DaggerfallDoorOperationResult.Started;
@@ -577,7 +583,7 @@ internal sealed class DaggerfallDoorRuntime : IDisposable
             return DaggerfallDoorOperationResult.MagicallyHeld;
         door.LockValue = 0; door.IsLocked = false;
         door.FailedLockpickingSkill = null;
-        door.Motion = DaggerfallDoorMotion.Opening;
+        door.Openable.Open();
         Apply(door);
         SoundRequested?.Invoke(door.Definition, DaggerfallDoorOperationKind.Open);
         return DaggerfallDoorOperationResult.Started;
@@ -610,41 +616,33 @@ internal sealed class DaggerfallDoorRuntime : IDisposable
         return result;
     }
 
-    /// <summary>Advances the one admitted door motion phase before activation or character stepping reads it.</summary>
+    /// <summary>Advances the one admitted door motion phase via Rusty Worlds <see cref="Doorways.Step"/> before activation or character stepping reads it.</summary>
     internal void Advance(double deltaSeconds)
     {
         if (_disposed) return;
         if (!double.IsFinite(deltaSeconds) || deltaSeconds < 0d) throw new ArgumentOutOfRangeException(nameof(deltaSeconds));
         if (_suspended) return;
+        List<Door>? stepped = null;
         foreach (Door door in _doors.Values)
         {
-            float amount = checked((float)(deltaSeconds / door.Definition.OpenDurationSeconds));
-            switch (door.Motion)
+            if (door.Motion == DaggerfallDoorMotion.Open && door.ResidentCloseDelaySeconds > 0F)
             {
-                case DaggerfallDoorMotion.Opening:
-                    door.Progress = MathF.Min(1F, door.Progress + amount);
-                    if (door.Progress == 1F) door.Motion = DaggerfallDoorMotion.Open;
+                door.ResidentCloseDelaySeconds -= (float)deltaSeconds;
+                if (door.ResidentCloseDelaySeconds <= 0F)
+                {
+                    door.ResidentCloseDelaySeconds = 0F;
+                    door.Openable.Close();
                     Apply(door);
-                    break;
-                case DaggerfallDoorMotion.Open:
-                    if (door.ResidentCloseDelaySeconds > 0F)
-                    {
-                        door.ResidentCloseDelaySeconds -= (float)deltaSeconds;
-                        if (door.ResidentCloseDelaySeconds <= 0F)
-                        {
-                            door.ResidentCloseDelaySeconds = 0F;
-                            door.Motion = DaggerfallDoorMotion.Closing;
-                            Apply(door);
-                            SoundRequested?.Invoke(door.Definition, DaggerfallDoorOperationKind.Close);
-                        }
-                    }
-                    break;
-                case DaggerfallDoorMotion.Closing:
-                    door.Progress = MathF.Max(0F, door.Progress - amount);
-                    if (door.Progress == 0F) door.Motion = DaggerfallDoorMotion.Closed;
-                    Apply(door);
-                    break;
+                    SoundRequested?.Invoke(door.Definition, DaggerfallDoorOperationKind.Close);
+                }
             }
+            if (door.Motion is DaggerfallDoorMotion.Opening or DaggerfallDoorMotion.Closing)
+                (stepped ??= []).Add(door);
+        }
+        if (stepped is not null)
+        {
+            _doorways.Step((float)deltaSeconds);
+            foreach (Door door in stepped) Apply(door);
         }
     }
 
@@ -674,7 +672,10 @@ internal sealed class DaggerfallDoorRuntime : IDisposable
         _disposed = true;
         if (!_suspended)
             foreach (Door door in _doors.Values)
+            {
+                ((IStands)door.Openable).Gone();
                 _entities.Destroy(ReferenceFor(door.Definition.Id));
+            }
         _doors.Clear();
         _ordered = null;
         _obstacles = null;
@@ -691,7 +692,15 @@ internal sealed class DaggerfallDoorRuntime : IDisposable
             throw new ArgumentException($"Special door '{definition.Id}' cannot restore a lock.", nameof(saved));
         DurableIdentityReference identity = ReferenceFor(definition.Id);
         EntityId entity = _entities.Create(identity, new EntityTypeId("daggerfall.rdb-door"));
-        Door door = new(definition, entity, motion, progress, lockValue, saved?.BashAttempts ?? 0UL, saved?.FailedLockpickingSkill) { IsLocked = saved?.IsLocked ?? lockValue > 0 };
+        Openable openable = new(_doorways, OpenDoorUse, CloseDoorUse)
+        {
+            Takes = definition.OpenDurationSeconds,
+            NoHand = definition.Kind == DaggerfallDoorKind.Special ? "This door only responds to its mechanism." : null,
+        };
+        ((IStands)openable).Stood(new Usable(definition.Id.ToString(), new Actor(_store, entity), new Placed(definition.Position, 0f, DoorLeafShape)));
+        if (motion != DaggerfallDoorMotion.Closed || progress != 0F)
+            openable.Restore(FormatOpenableState(motion, progress));
+        Door door = new(definition, entity, openable, lockValue, saved?.BashAttempts ?? 0UL, saved?.FailedLockpickingSkill) { IsLocked = saved?.IsLocked ?? lockValue > 0 };
         try
         {
             _doors.Add(definition.Id, door);
@@ -778,21 +787,39 @@ internal sealed class DaggerfallDoorRuntime : IDisposable
         Revision++;
     }
 
+    private static string FormatOpenableState(DaggerfallDoorMotion motion, float progress) => motion switch
+    {
+        DaggerfallDoorMotion.Open => "open",
+        DaggerfallDoorMotion.Opening => $"opening {progress.ToString("R", CultureInfo.InvariantCulture)}",
+        DaggerfallDoorMotion.Closing => $"shutting {progress.ToString("R", CultureInfo.InvariantCulture)}",
+        _ => "shut",
+    };
+
     private static Transform Pose(Door door) => DaggerfallDoorPose.Swung(door.Definition, door.Progress);
 
     private void ThrowIfDisposed() { if (_disposed) throw new ObjectDisposedException(nameof(DaggerfallDoorRuntime)); }
 
-    private sealed class Door(DaggerfallRdbDoorDefinition definition, EntityId entity, DaggerfallDoorMotion motion, float progress, int lockValue, ulong bashAttempts, int? failedLockpickingSkill)
+    private sealed class Door(DaggerfallRdbDoorDefinition definition, EntityId entity, Openable openable, int lockValue, ulong bashAttempts, int? failedLockpickingSkill) : IHoldsShut
     {
         internal DaggerfallRdbDoorDefinition Definition { get; set; } = definition;
         internal EntityId Entity { get; set; } = entity;
-        internal DaggerfallDoorMotion Motion { get; set; } = motion;
-        internal float Progress { get; set; } = progress;
+        internal Openable Openable { get; } = openable;
+        internal DaggerfallDoorMotion Motion => Openable.State switch
+        {
+            Opened.Opening => DaggerfallDoorMotion.Opening,
+            Opened.Open or Opened.ForGood => DaggerfallDoorMotion.Open,
+            Opened.Shutting => DaggerfallDoorMotion.Closing,
+            _ => DaggerfallDoorMotion.Closed,
+        };
+        internal float Progress => Openable.Far;
         internal int LockValue { get; set; } = lockValue;
         internal bool IsLocked { get; set; } = lockValue > 0;
         internal ulong BashAttempts { get; set; } = bashAttempts;
         internal int? FailedLockpickingSkill { get; set; } = failedLockpickingSkill;
         /// <summary>Transient timer to close a door after a resident steps through during a schedule transition.</summary>
         internal float ResidentCloseDelaySeconds { get; set; }
+
+        public string? WhyShut(in Asking asking) =>
+            !IsLocked ? null : LockValue >= 20 ? "Magic holds the door fast." : "The door is locked.";
     }
 }

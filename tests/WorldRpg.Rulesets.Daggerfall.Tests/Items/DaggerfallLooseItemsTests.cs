@@ -342,7 +342,7 @@ public sealed class DaggerfallLooseItemsTests
         host.Call(engine =>
         {
             using SpatialMovementSystem spatial = new(engine.Spatial, engine.Content, null, new SpatialTuning(.5d, 8, 8, 1, new CharacterControllerTuning()));
-            using DaggerfallLooseItems items = new(engine.Dynamics, tuning ?? Tuning);
+            using DaggerfallLooseItems items = new(engine.Dynamics, engine.Spatial, tuning ?? Tuning);
             Room room = new(engine, spatial, items);
             room.Build();
             test(room);

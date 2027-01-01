@@ -1148,7 +1148,7 @@ public sealed class DaggerfallPopulationSessionTests
                 .Where(target => target.Kind == DaggerfallActivationTargetKind.Npc && target.SightHeight is not null
                     && session.State.Actors.Get(checked((long)target.Identity.Value)).Actor.TypeId.Value == DaggerfallActorKinds.Civilian))
             {
-                target.ToKitCandidate().Validate();
+                target.Validate();
                 heights[checked((long)target.Identity.Value)] = target.SightHeight!.Value;
             }
             return heights;

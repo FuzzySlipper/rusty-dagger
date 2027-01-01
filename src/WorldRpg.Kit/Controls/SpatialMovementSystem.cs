@@ -118,6 +118,9 @@ public sealed class SpatialMovementSystem : IDisposable
     public bool IsVerticalDriven => _verticalDriven;
     private bool _disposed;
 
+    /// <summary>The Engine-owned spatial service backing this session.</summary>
+    public ISpatialService Spatial => _spatial;
+
     /// <summary>The Engine-owned scene session that other named Engine services may query during this system's lifetime.</summary>
     public SpatialSession Session
     {
