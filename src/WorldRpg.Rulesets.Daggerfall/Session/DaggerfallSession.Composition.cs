@@ -1864,6 +1864,8 @@ internal sealed partial class DaggerfallSession
                 OfficeHolders,
                 OfficeLedger,
                 FeudVendetta.DescribeActiveVendetta);
+            WorldsUi = new DaggerfallWorldsUiShells(_notebook, ActivationPanel, () => _dialogue, State.Containers, State.Inventory,
+                definitions, State.ItemInstances, State.Encumbrance, State.Actors.Player, engine.Spatial, () => _spatial.Session);
             HudFrames = new DaggerfallHudFrames(_hud, State.Actors, Presentation, State.PlayerControl, Slots, _inventoryUi, EconomyPanels, _lootUi,
                 _characterUi, definitions, CurrentTextContext, Options, _input.Controls, ActivationPanel, State.Swimming, State.Effects, State.Quests, _questTexts, _time,
                 _notebook, State.Transport, State.Inventory, TransportAccess, State.Property, State.Wagon, DungeonText, _deathScreen, RestPanel,
@@ -1875,7 +1877,8 @@ internal sealed partial class DaggerfallSession
                 NoticeBoardPanel,
                 SocialJournal,
                 SpeechBubbles,
-                _tuning.Camera);
+                _tuning.Camera,
+                WorldsUi);
             DaggerfallHeldWorkbench heldWorkbench = new(composition.HeldArt, tuning.Attacks, tuning.Viewmodel.Style, () => _appearance, () =>
             {
                 if (!_inAdmittedUpdate && !_disposed) PublishPresentation();

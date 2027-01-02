@@ -1,3 +1,4 @@
+using RustyWorlds.Reading;
 using WorldRpg.Rulesets.Daggerfall.Content;
 
 namespace WorldRpg.Rulesets.Daggerfall.Presentation;
@@ -70,17 +71,90 @@ internal sealed record DaggerfallNotebookSave(DaggerfallReadableBook[] Books, Da
 
 internal sealed record DaggerfallNotebookActionResult(bool Applied, string Message);
 
-/// <summary>Durable player reading references and ordered personal notes; quest journals remain quest-owned.</summary>
-internal sealed class DaggerfallBookNotebook(DaggerfallDefinitions definitions, DaggerfallTextResolver text)
+/// <summary>Durable player reading references and ordered personal notes backed by Rusty Worlds <see cref="Journal"/> (DEC-14); quest journals remain quest-owned.</summary>
+internal sealed class DaggerfallBookNotebook
 {
+    private sealed class BookJournalRules(DaggerfallBookNotebook owner) : IJournalRules
+    {
+        public int MostLetters => 2048;
+        public IReadOnlyList<string> Headings { get; } = ["Books"];
+
+        public Text? Find(string id)
+        {
+            if (id.StartsWith("book:", StringComparison.Ordinal)
+                && int.TryParse(id.AsSpan("book:".Length), out int bookId)
+                && owner._books.TryGetValue(bookId, out DaggerfallReadableBook? book))
+            {
+                string words = string.Join("\f", book.Pages.Select(p =>
+                    string.IsNullOrEmpty(p.Heading) ? p.Text : $"{p.Heading}\n\n{p.Text}"));
+                return new Text(id, book.Title, words) { By = book.Author, Under = "Books" };
+            }
+            return null;
+        }
+    }
+
+    private readonly DaggerfallDefinitions definitions;
+    private readonly DaggerfallTextResolver text;
     private readonly Dictionary<int, DaggerfallReadableBook> _books = [];
     private readonly List<DaggerfallUserNote> _notes = [];
+    private readonly BookJournalRules _journalRules;
+    private Journal _worldsJournal;
+    private JournalView _worldsJournalView;
     private int? _activeBookId;
     private int _page;
     private ulong _nextNoteId;
     private ulong _revision;
 
+    internal DaggerfallBookNotebook(DaggerfallDefinitions definitions, DaggerfallTextResolver text)
+    {
+        this.definitions = definitions ?? throw new ArgumentNullException(nameof(definitions));
+        this.text = text ?? throw new ArgumentNullException(nameof(text));
+        _journalRules = new BookJournalRules(this);
+        _worldsJournal = new Journal(_journalRules);
+        _worldsJournalView = new JournalView(_worldsJournal);
+    }
+
+    /// <summary>Underlying Rusty Worlds <see cref="Journal"/> synchronized with opened books and personal notes.</summary>
+    internal Journal WorldsJournal => _worldsJournal;
+
+    /// <summary>Rusty Worlds <see cref="JournalView"/> driving <see cref="RustyWorlds.Presentation.JournalPage"/>.</summary>
+    internal JournalView WorldsView => _worldsJournalView;
+
     internal IReadOnlyList<DaggerfallUserNote> Notes => _notes;
+
+    private void RebuildWorldsJournal()
+    {
+        bool wasOpen = _worldsJournalView.IsOpen;
+        List<WasRead> read = [.. _books.Keys.Order().Select(id => new WasRead($"book:{id}", 0))];
+        List<Note> notes = [];
+        int last = 0;
+        for (int i = 0; i < _notes.Count; i++)
+        {
+            int num = i + 1;
+            notes.Add(new Note(num, _notes[i].Text));
+            last = num;
+        }
+        _worldsJournal = new Journal(_journalRules, new JournalState(read, notes, last));
+        _worldsJournalView = new JournalView(_worldsJournal);
+        if (wasOpen) _worldsJournalView.Open();
+    }
+
+    /// <summary>Applies note mutations made through Rusty Worlds <see cref="JournalView"/> back to the durable notebook.</summary>
+    internal void SyncFromWorldsJournal()
+    {
+        List<DaggerfallUserNote> updated = [];
+        foreach (Note note in _worldsJournal.Notes)
+        {
+            string id = $"note:{note.Number}";
+            if ((ulong)note.Number > _nextNoteId) _nextNoteId = (ulong)note.Number;
+            updated.Add(new DaggerfallUserNote(id, note.Words));
+        }
+        if (updated.Count == _notes.Count && updated.Zip(_notes).All(pair => pair.First == pair.Second))
+            return;
+        _notes.Clear();
+        _notes.AddRange(updated);
+        _revision++;
+    }
 
     /// <summary>A readable book's pages as the catalog's text renders them.</summary>
     internal static DaggerfallBookPage[] Pages(DaggerfallBookDefinition book, DaggerfallTextResolver text) => book.PageKeys.Select(key =>
@@ -101,6 +175,7 @@ internal sealed class DaggerfallBookNotebook(DaggerfallDefinitions definitions, 
         if (book.Disposition != DaggerfallBookDisposition.Read) throw new InvalidOperationException("This book's text is not supplied.");
         retained = new(book.BookId, book.Title, book.Author, Pages(book, text));
         _books.Add(book.BookId, retained);
+        _worldsJournal.Reads($"book:{book.BookId}", 0);
         Select(retained.BookId);
         return retained;
     }
@@ -173,6 +248,7 @@ internal sealed class DaggerfallBookNotebook(DaggerfallDefinitions definitions, 
         if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(text)) throw new ArgumentException("A note needs an identity and text.");
         if (_notes.Any(note => note.Id == id)) throw new ArgumentException("That note already exists.");
         _notes.Add(new(id, text));
+        RebuildWorldsJournal();
         _revision++;
     }
     private void Edit(string id, string text)
@@ -180,11 +256,13 @@ internal sealed class DaggerfallBookNotebook(DaggerfallDefinitions definitions, 
         int index = _notes.FindIndex(note => note.Id == id);
         if (index < 0 || string.IsNullOrWhiteSpace(text)) throw new ArgumentException("That note is not available.");
         _notes[index] = _notes[index] with { Text = text };
+        RebuildWorldsJournal();
         _revision++;
     }
     private void Remove(string id)
     {
         _notes.RemoveAt(_notes.FindIndex(note => note.Id == id) is int index and >= 0 ? index : throw new ArgumentException("That note is not available."));
+        RebuildWorldsJournal();
         _revision++;
     }
     private void Move(string id, int destination)
@@ -194,6 +272,7 @@ internal sealed class DaggerfallBookNotebook(DaggerfallDefinitions definitions, 
         // The DOM sends the desired final zero-based position. The donor's pixel-line destinations
         // are adapted here to that direct semantic value rather than copying its window hit testing.
         DaggerfallUserNote note = _notes[source]; _notes.RemoveAt(source); _notes.Insert(destination, note);
+        RebuildWorldsJournal();
         _revision++;
     }
 
@@ -219,6 +298,7 @@ internal sealed class DaggerfallBookNotebook(DaggerfallDefinitions definitions, 
             _activeBookId = active;
             _page = saved.Page;
         }
+        RebuildWorldsJournal();
         _revision++;
     }
 

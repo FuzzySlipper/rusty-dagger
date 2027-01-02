@@ -15,6 +15,9 @@ import { EDIT_TEXT_EVENT, mountLetterPicker } from './letter-picker.js';
 import { mountInputClaims } from './input-claims.js';
 import { mountInteraction } from './interaction.js';
 import { mountLoading } from './loading.js';
+import { mountWorldsJournal, WORLDS_JOURNAL_CONTRACT, WORLDS_JOURNAL_INTENT } from './worlds-journal.js';
+import { mountWorldsTalk, WORLDS_TALK_CONTRACT, WORLDS_TALK_INTENT } from './worlds-talk.js';
+import { mountWorldsPack, WORLDS_PACK_CONTRACT, WORLDS_PACK_INTENT } from './worlds-pack.js';
 import { mountMenu } from './menu.js';
 import { mountNavigation } from './navigation.js';
 import { mountPlayerOptions } from './player-options.js';
@@ -72,6 +75,12 @@ export function mountProductUi(root: HTMLElement, context: RustyApplicationUiCon
   const hud = mountHud(shell, send, keys);
   const loading = mountLoading(shell, () =>
     context.intents?.claim('worlds.loading', { kind: 'product-payload', contract: 'worlds.loading.v1', data: { act: 'go-on' } }));
+  const worldsJournal = mountWorldsJournal(shell, data =>
+    context.intents?.claim(WORLDS_JOURNAL_INTENT, { kind: 'product-payload', contract: WORLDS_JOURNAL_CONTRACT, data }));
+  const worldsTalk = mountWorldsTalk(shell, data =>
+    context.intents?.claim(WORLDS_TALK_INTENT, { kind: 'product-payload', contract: WORLDS_TALK_CONTRACT, data }));
+  const worldsPack = mountWorldsPack(shell, data =>
+    context.intents?.claim(WORLDS_PACK_INTENT, { kind: 'product-payload', contract: WORLDS_PACK_CONTRACT, data }));
   // These run before navigation, which would otherwise take the key. The developer
   // key opens the developer tools from play, outside every game surface; a text field keeps the character.
   const onKeyDown = (event: KeyboardEvent): void => {
@@ -149,12 +158,14 @@ export function mountProductUi(root: HTMLElement, context: RustyApplicationUiCon
   // A pointer lock the world held, lost in play, is the player asking for the menu: the browser and
   // the desktop shell spend Escape on releasing the lock, so this is what Escape does in play.
   const interaction = mountInteraction(context, { onLockLostInPlay: () => { if (!menu.dialog.open && !dead && !entry.isTitle()) menu.open(); } });
-  interaction.needsCursor(() => loading.open() || menu.dialog.open || radial.isOpen() || tutorial.isOpen() || dialogue.window.open || dialogue.summoningOffer.open
+  interaction.needsCursor(() => loading.open() || worldsJournal.open() || worldsTalk.open() || worldsPack.open()
+    || menu.dialog.open || radial.isOpen() || tutorial.isOpen() || dialogue.window.open || dialogue.summoningOffer.open
     || expedition.isOpen() || worldMap.isOpen() || developer.isOpen());
   // While the developer's input readout is on, a world act pressed while a surface holds the cursor is told to it.
   let projectedMode = '';
   const inputClaims = mountInputClaims(send, keys, () => interaction.mode() !== 'interface' ? null
-    : loading.open() ? 'loading screen' : developer.isOpen() ? 'developer tools' : menu.dialog.open ? 'menu' : radial.isOpen() ? 'radial'
+    : loading.open() ? 'loading screen' : worldsJournal.open() ? 'journal' : worldsTalk.open() ? 'talk' : worldsPack.open() ? 'pack'
+    : developer.isOpen() ? 'developer tools' : menu.dialog.open ? 'menu' : radial.isOpen() ? 'radial'
     : tutorial.isOpen() ? 'tutorial' : dialogue.window.open ? 'conversation' : dialogue.summoningOffer.open ? 'summoning offer'
     : !noticeBoard.root.hidden ? 'notice board'
     : worldMap.isOpen() ? 'world map' : expedition.isOpen() ? 'travel map'
@@ -166,6 +177,9 @@ export function mountProductUi(root: HTMLElement, context: RustyApplicationUiCon
   const surfaces = [
     // The loading screen sits above everything and has no back: the product closes it when the work is done.
     navigation.register({ name: 'loading', root: loading.dialog, layer: 110, isOpen: loading.open, initialFocus: loading.initialFocus }),
+    navigation.register({ name: 'worlds-journal', root: worldsJournal.dialog, layer: 88, isOpen: worldsJournal.open, back: worldsJournal.back }),
+    navigation.register({ name: 'worlds-talk', root: worldsTalk.dialog, layer: 87, isOpen: worldsTalk.open, back: worldsTalk.back }),
+    navigation.register({ name: 'worlds-pack', root: worldsPack.dialog, layer: 86, isOpen: worldsPack.open, back: worldsPack.back }),
     navigation.register({ name: 'select-list', root: selectList.dialog, layer: 105, isOpen: selectList.isOpen, back: selectList.close }),
     navigation.register({ name: 'confirm', root: confirmPrompt.dialog, layer: 100, isOpen: confirmPrompt.open, back: confirmPrompt.cancel }),
     navigation.register({ name: 'radial', root: radial.root, layer: 95, isOpen: radial.isOpen, back: radial.close }),
@@ -223,6 +237,9 @@ export function mountProductUi(root: HTMLElement, context: RustyApplicationUiCon
     const value = projection.value;
     const wasLoading = loading.open();
     loading.update(value.loading ?? null);
+    worldsJournal.update(value.worldsJournal ?? null);
+    worldsTalk.update(value.worldsTalk ?? null);
+    worldsPack.update(value.worldsPack ?? null);
     // A session declares its options as it is made: they are read with its first snapshot, and again after a load.
     if (!loading.open() && (wasLoading || !optionsRead)) { optionsRead = true; options.refresh(); }
     if (wasLoading && !loading.open()) {
@@ -337,6 +354,9 @@ export function mountProductUi(root: HTMLElement, context: RustyApplicationUiCon
     interaction.dispose();
     unsubscribe();
     hud.dispose();
+    worldsJournal.dispose();
+    worldsTalk.dispose();
+    worldsPack.dispose();
     expedition.dispose();
     worldMap.dispose();
     menu.dispose();

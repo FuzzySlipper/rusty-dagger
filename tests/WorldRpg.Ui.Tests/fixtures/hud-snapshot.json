@@ -1,5 +1,8 @@
 {
   "loading": null,
+  "worldsJournal": null,
+  "worldsTalk": null,
+  "worldsPack": null,
   "timeControl": {
     "enabled": false,
     "held": false

@@ -16,6 +16,9 @@ internal sealed class DaggerfallContainers(InventoryStore store, EntityDirectory
 {
     private readonly ItemContainers _containers = new(store, id => items[new InventoryItemId(id.Value)], new StackDetails(entities, instances));
 
+    /// <summary>Underlying Rusty Worlds <see cref="ItemContainers"/> store for shared pack presentation and edits.</summary>
+    internal ItemContainers Inner => _containers;
+
     /// <summary>Gives a live entity an inventory with no capacity limit, which its <see cref="Container"/> may still set.</summary>
     internal void Register(EntityId owner)
     {

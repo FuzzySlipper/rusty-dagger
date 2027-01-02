@@ -81,6 +81,8 @@ internal sealed record DaggerfallHudFrame(
     internal DaggerfallSocialJournalView? SocialJournal { get; init; }
     /// <summary>Active non-blocking comic speech bubbles anchored near speaking hostile/vendetta NPCs (Den #11164).</summary>
     internal IReadOnlyList<DaggerfallSpeechBubbleView>? SpeechBubbles { get; init; }
+    /// <summary>Rusty Worlds shared UI shells (<see cref="JournalPage"/>, <see cref="TalkPage"/>, <see cref="PackPage"/>; DEC-14).</summary>
+    internal DaggerfallWorldsUiShells? WorldsUi { get; init; }
 }
 
 /// <summary>Daggerfall's ordered HUD resource selection and wire projection.</summary>
@@ -127,6 +129,9 @@ internal sealed class DaggerfallHudProjection(IUiService ui, IReadOnlyList<Dagge
         (string Key, uint Value)[] fields =
         [
             ("loading", frame.Loading is { } loading ? LoadingPage.Write(builder, loading) : builder.Null()),
+            ("worldsJournal", frame.WorldsUi is { } worldsUi ? worldsUi.WriteJournal(builder) : builder.Null()),
+            ("worldsTalk", frame.WorldsUi is { } worldsTalkUi ? worldsTalkUi.WriteTalk(builder) : builder.Null()),
+            ("worldsPack", frame.WorldsUi is { } worldsPackUi ? worldsPackUi.WritePack(builder) : builder.Null()),
             ("timeControl", builder.Object(("enabled", builder.Boolean(frame.ActionDrivenTime)), ("held", builder.Boolean(frame.TimeHeld)))),
             ("legal", frame.Legal is not { } legal ? builder.Null() : builder.Object(
                 ("revision", builder.String(legal.Revision)), ("phase", builder.String(legal.Phase)),

@@ -1344,6 +1344,9 @@ internal sealed partial class DaggerfallSession : IAutosavingGameSession, IModeA
     /// <summary>The Dead screen as it is shown: its fade, effects and choices.</summary>
     internal DaggerfallDeathView DeathView => _deathScreen.View;
 
+    /// <summary>Rusty Worlds shared UI shells (<see cref="RustyWorlds.Presentation.JournalPage"/>, <see cref="RustyWorlds.Presentation.TalkPage"/>, <see cref="RustyWorlds.Presentation.PackPage"/>; DEC-14).</summary>
+    internal DaggerfallWorldsUiShells WorldsUi { get; }
+
     /// <summary>Lets the Host take one admitted replacement or named-slot request.</summary>
     public PlayerDefeatOutcomeRequest? TakePlayerDefeatOutcomeRequest() => _deathScreen.TakeOutcomeRequest();
 

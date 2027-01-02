@@ -6746,3 +6746,82 @@ test('non-blocking near-actor comic speech bubbles render during play without op
     assert.equal(layer.hidden, true);
   } finally { f.dispose(); }
 });
+
+test('Rusty Worlds shared journal, talk, and pack shells render in Daggerfall stone/parchment chrome and send their intents', () => {
+  const f = fixture();
+  try {
+    f.publish({
+      mode: 'playing',
+      worldsJournal: {
+        asked: 0,
+        lines: [{ id: 'book:1', name: 'Brief History of the Empire', under: 'Books' }],
+        chosen: 'book:1',
+        kind: 'text',
+        asks: false,
+        back: false,
+        text: null,
+        writing: null,
+        said: '',
+        keys: 'Arrows: move',
+      },
+      worldsTalk: {
+        who: 'Guard',
+        title: 'Guard',
+        chosen: 0,
+        topics: [{ id: 'news', label: '1', words: 'Tell me the news', whyNot: '', asked: false }],
+        said: '',
+        keys: '1-9: ask',
+      },
+      worldsPack: {
+        revision: 1,
+        sides: {
+          open: null,
+          own: {
+            title: 'Your pack',
+            holds: '12.5 / 40 kg',
+            load: { has: 12.5, most: 40 },
+            columns: 6,
+            hasPlaces: true,
+            sort: 'Sort',
+            places: [{ key: 'u:1', text: 'Iron Longsword', picture: '', count: 1, about: '4.5 kg' }],
+            marks: [''],
+            whyNot: [],
+          },
+        },
+        onOwn: true,
+        chosen: 0,
+        many: 1,
+        carried: null,
+        uses: [],
+        doing: 0,
+        filters: ['Weapons & armour'],
+        filter: -1,
+        said: '',
+        keys: 'Click: select',
+      },
+    });
+
+    const journal = f.root.querySelector('.dagger-worlds-journal');
+    const talk = f.root.querySelector('.dagger-worlds-talk');
+    const pack = f.root.querySelector('.dagger-worlds-pack');
+    assert.equal(journal.open, true);
+    assert.equal(journal.dataset.skin, 'parchment');
+    assert.equal(talk.open, true);
+    assert.equal(talk.dataset.skin, 'parchment');
+    assert.equal(pack.open, true);
+    assert.equal(pack.classList.contains('dagger-frame'), true);
+
+    journal.querySelector('[data-journal-id="book:1"]').click();
+    talk.querySelector('[data-talk-topic="news"]').click();
+    pack.querySelector('[data-pack-place="0"]').click();
+
+    assert.ok(f.actions.some(a => a.act === 'open'));
+    assert.ok(f.actions.some(a => a.act === 'choose' && a.id === 'news'));
+    assert.ok(f.actions.some(a => a.act === 'choose' && a.place === 0));
+
+    f.publish({ mode: 'playing', worldsJournal: null, worldsTalk: null, worldsPack: null });
+    assert.equal(journal.open, false);
+    assert.equal(talk.open, false);
+    assert.equal(pack.open, false);
+  } finally { f.dispose(); }
+});

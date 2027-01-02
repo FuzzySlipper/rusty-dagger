@@ -115,6 +115,8 @@ internal sealed partial class DaggerfallSession
             for (int index = 0; index < input.Length; index++)
                 if (ui.IsUiAction(index))
                     _dispatch.Admit(ui.ActionAt(index), phase, firstStep, opensInteraction, ref elapsedSubmitted);   // UiProjection: each to its owner
+                else if (phase != DaggerfallUiPhases.Dead)
+                    WorldsUi.TryHandle(input[index]);                                                     // UiProjection: Worlds shared shells
 
             if (elapsedSubmitted || !playing || _interactions.HoldsWorldOpen)
             {

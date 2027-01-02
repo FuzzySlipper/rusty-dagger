@@ -112,6 +112,12 @@ export interface DaggerHud {
   readonly timeControl?: { readonly enabled: boolean; readonly held: boolean };
   /** The host's loading screen while slow work runs (`loading.ts`), or null. */
   readonly loading?: unknown;
+  /** Rusty Worlds shared journal shell (`worlds-journal.ts`), or null while closed. */
+  readonly worldsJournal?: unknown;
+  /** Rusty Worlds shared talk shell (`worlds-talk.ts`), or null while closed. */
+  readonly worldsTalk?: unknown;
+  /** Rusty Worlds shared pack shell (`worlds-pack.ts`), or null while closed. */
+  readonly worldsPack?: unknown;
   readonly activation?: {
     readonly message: string; readonly applied: boolean; readonly dialogue?: DialogueProjection | null };
   /** The weapon the player holds, drawn or sheathed. */

@@ -60,7 +60,8 @@ internal sealed class DaggerfallHudFrames(DaggerfallHudProjection hud, ActorsSta
     DaggerfallNoticeBoardPanel? noticeBoardPanel = null,
     DaggerfallSocialJournalProjection? socialJournal = null,
     DaggerfallSpeechBubbles? speechBubbles = null,
-    FirstPersonCameraTuning? cameraTuning = null)
+    FirstPersonCameraTuning? cameraTuning = null,
+    DaggerfallWorldsUiShells? worldsUi = null)
 {
     private readonly IReadOnlyDictionary<string, string> _diseaseNames = DaggerfallQuestDiseases.Names(definitions);
 
@@ -120,6 +121,7 @@ internal sealed class DaggerfallHudFrames(DaggerfallHudProjection hud, ActorsSta
             SpeechBubbles = session.Mode == ProductMode.Playing && speechBubbles is not null && cameraTuning is not null
                 ? speechBubbles.Read(player, cameraTuning, actors)
                 : [],
+            WorldsUi = worldsUi,
         });
     }
 

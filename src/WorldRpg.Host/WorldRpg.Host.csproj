@@ -67,6 +67,9 @@
     </PackageReference>
     <RustyEngineProductInputIntent Include="dagger.ui" Value="payload:dagger.ui.action.v1" />
     <RustyEngineProductInputIntent Include="worlds.loading" Value="payload:worlds.loading.v1" />
+    <RustyEngineProductInputIntent Include="worlds.journal" Value="payload:worlds.journal.v1" />
+    <RustyEngineProductInputIntent Include="worlds.talk" Value="payload:worlds.talk.v1" />
+    <RustyEngineProductInputIntent Include="worlds.pack" Value="payload:worlds.pack.v1" />
   </ItemGroup>
 
 

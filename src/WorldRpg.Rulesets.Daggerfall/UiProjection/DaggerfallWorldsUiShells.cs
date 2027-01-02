@@ -1,0 +1,396 @@
+using System.Globalization;
+using System.Numerics;
+using Rusty.Engine;
+using Rusty.Engine.Entities;
+using Rusty.Engine.Mechanics;
+using RustyWorlds.Actors;
+using RustyWorlds.Between;
+using RustyWorlds.Containers;
+using RustyWorlds.Conversing;
+using RustyWorlds.Handling;
+using RustyWorlds.Playing;
+using RustyWorlds.Presentation;
+using RustyWorlds.Reading;
+using RustyWorlds.Walking;
+using WorldRpg.Kit.Actors;
+using WorldRpg.Kit.Inventory;
+using WorldRpg.Rulesets.Daggerfall.Content;
+using WorldRpg.Rulesets.Daggerfall.Modules.Interaction;
+using WorldRpg.Rulesets.Daggerfall.Presentation;
+using WorldsActorOrigin = RustyWorlds.Actors.ActorOrigin;
+
+namespace WorldRpg.Rulesets.Daggerfall;
+
+/// <summary>
+/// Owns Daggerfall's Rusty Worlds shared UI shells (<see cref="JournalPage"/>, <see cref="TalkPage"/>,
+/// and <see cref="PackPage"/>; DEC-14). Each shell writes its canonical projection into the HUD snapshot
+/// and dispatches its declared Engine input intent (<c>worlds.journal</c>, <c>worlds.talk</c>,
+/// <c>worlds.pack</c>) directly against Daggerfall's authoritative owners.
+/// </summary>
+internal sealed class DaggerfallWorldsUiShells
+{
+    private readonly DaggerfallBookNotebook _notebook;
+    private readonly DaggerfallActivationPanel _activation;
+    private readonly Func<DaggerfallDialogueService?> _dialogue;
+    private readonly DaggerfallContainers _containers;
+    private readonly MechanicsInventoryCoordinator _inventory;
+    private readonly DaggerfallDefinitions _definitions;
+    private readonly DaggerfallItemInstances _instances;
+    private readonly DaggerfallEncumbrancePolicy _encumbrance;
+    private readonly PlayerActorState _player;
+    private readonly ISpatialService _spatial;
+    private readonly Func<SpatialSession> _spatialSession;
+
+    private readonly JournalPage _journalPage = new();
+    private readonly TalkPage _talkPage = new();
+    private readonly TalkView _talkView;
+    private readonly PackPage _packPage;
+    private readonly DaggerfallTalkRules _talkRules;
+
+    private Search? _packSearch;
+    private SpatialSession? _packSession;
+    private string _journalSaid = "";
+    private string _talkSaid = "";
+    private string _packSaid = "";
+
+    internal DaggerfallWorldsUiShells(
+        DaggerfallBookNotebook notebook,
+        DaggerfallActivationPanel activation,
+        Func<DaggerfallDialogueService?> dialogue,
+        DaggerfallContainers containers,
+        MechanicsInventoryCoordinator inventory,
+        DaggerfallDefinitions definitions,
+        DaggerfallItemInstances instances,
+        DaggerfallEncumbrancePolicy encumbrance,
+        PlayerActorState player,
+        ISpatialService spatial,
+        Func<SpatialSession> spatialSession)
+    {
+        _notebook = notebook ?? throw new ArgumentNullException(nameof(notebook));
+        _activation = activation ?? throw new ArgumentNullException(nameof(activation));
+        _dialogue = dialogue ?? throw new ArgumentNullException(nameof(dialogue));
+        _containers = containers ?? throw new ArgumentNullException(nameof(containers));
+        _inventory = inventory ?? throw new ArgumentNullException(nameof(inventory));
+        _definitions = definitions ?? throw new ArgumentNullException(nameof(definitions));
+        _instances = instances ?? throw new ArgumentNullException(nameof(instances));
+        _encumbrance = encumbrance ?? throw new ArgumentNullException(nameof(encumbrance));
+        _player = player ?? throw new ArgumentNullException(nameof(player));
+        _spatial = spatial ?? throw new ArgumentNullException(nameof(spatial));
+        _spatialSession = spatialSession ?? throw new ArgumentNullException(nameof(spatialSession));
+
+        _talkRules = new DaggerfallTalkRules(_activation, _dialogue);
+        _talkView = new TalkView(_talkRules);
+        _packPage = new PackPage(new DaggerfallPackWords(this));
+    }
+
+    /// <summary>Rusty Worlds <see cref="JournalView"/> over the player's books and personal notes.</summary>
+    internal JournalView JournalView => _notebook.WorldsView;
+
+    /// <summary>Rusty Worlds <see cref="TalkView"/> over the active NPC conversation.</summary>
+    internal TalkView TalkView => _talkView;
+
+    /// <summary>Rusty Worlds <see cref="Search"/> over the player's carried pack.</summary>
+    internal Search PackSearch => EnsurePackSearch();
+
+    /// <summary>Opens the Worlds journal list (books and notes).</summary>
+    internal void OpenJournal()
+    {
+        _journalSaid = "";
+        _notebook.WorldsView.Open();
+    }
+
+    /// <summary>Opens the Worlds journal directly on a retained book.</summary>
+    internal Refusal? OpenBook(int bookId)
+    {
+        _journalSaid = "";
+        _notebook.Open(bookId);
+        _notebook.WorldsView.Open();
+        return _notebook.WorldsView.Open($"book:{bookId}");
+    }
+
+    /// <summary>Opens the Worlds talk shell for the active Daggerfall dialogue.</summary>
+    internal Refusal? OpenTalk()
+    {
+        _talkSaid = "";
+        DaggerfallDialogueView? active = _activation.View.Dialogue;
+        if (active is null)
+            return new Refusal(RefusalKind.AgainstTheRules, "You aren't talking to anyone.");
+        _talkRules.ResetAsked(active.TargetLabel);
+        return _talkView.Open(active.TargetLabel);
+    }
+
+    /// <summary>Opens the Worlds pack shell over the player's live inventory container.</summary>
+    internal Refusal? OpenPack()
+    {
+        _packSaid = "";
+        return EnsurePackSearch().ShowPack();
+    }
+
+    /// <summary>Closes any open Worlds UI shells.</summary>
+    internal void CloseAll()
+    {
+        if (_notebook.WorldsView.IsOpen) _notebook.WorldsView.Close();
+        if (_talkView.IsOpen) _talkView.Close();
+        if (_packSearch is { IsOpen: true }) _packSearch.Close();
+        _journalSaid = "";
+        _talkSaid = "";
+        _packSaid = "";
+    }
+
+    /// <summary>Writes the Worlds journal projection into <paramref name="values"/>, or null while closed.</summary>
+    internal uint WriteJournal(UiValueBuilder values)
+    {
+        _notebook.WorldsView.Look();
+        return _journalPage.Write(values, _notebook.WorldsView, _journalSaid, "Arrows: move · Enter: open · Esc: back");
+    }
+
+    /// <summary>Writes the Worlds talk projection into <paramref name="values"/>, or null while closed.</summary>
+    internal uint WriteTalk(UiValueBuilder values)
+    {
+        if (_talkView.IsOpen)
+        {
+            Refusal? lost = _talkView.Look();
+            if (lost is not null) _talkSaid = lost.Why;
+        }
+        return _talkPage.Write(values, _talkView, said: _talkSaid, keys: "1–9 or Enter: ask · Esc: leave");
+    }
+
+    /// <summary>Writes the Worlds pack projection into <paramref name="values"/>, or null while closed.</summary>
+    internal uint WritePack(UiValueBuilder values)
+    {
+        if (_packSearch is { IsOpen: true } search)
+        {
+            Refusal? changed = search.Update();
+            if (changed is not null) _packSaid = changed.Why;
+        }
+        return _packPage.Write(values, _packSearch, _packSaid, "Click: select · Drag: arrange · Esc: close");
+    }
+
+    /// <summary>Handles <c>worlds.journal</c>, <c>worlds.talk</c>, or <c>worlds.pack</c> input intents.</summary>
+    internal bool TryHandle(in ProductInputEvent input)
+    {
+        if (_journalPage.Do(_notebook.WorldsView, input, out Refusal? journalRefusal))
+        {
+            _journalSaid = journalRefusal?.Why ?? "";
+            _notebook.SyncFromWorldsJournal();
+            return true;
+        }
+        if (JournalPage.Intent.Matches(input))
+            return true;
+
+        if (_talkPage.Do(_talkView, input, out Refusal? talkRefusal))
+        {
+            _talkSaid = talkRefusal?.Why ?? "";
+            return true;
+        }
+
+        if (PackPage.Intent.Matches(input))
+        {
+            Search search = EnsurePackSearch();
+            if (_packPage.Do(search, input, out Refusal? packRefusal))
+                _packSaid = packRefusal?.Why ?? "";
+            return true;
+        }
+        return false;
+    }
+
+    private Search EnsurePackSearch()
+    {
+        SpatialSession current = _spatialSession();
+        if (_packSearch is not null && ReferenceEquals(_packSession, current))
+            return _packSearch;
+
+        _packSession = current;
+        EntityStore store = new();
+        store.Register(EngineComponentTypes.Transform);
+        PackRosterRules rosterRules = new();
+        PackActorMaker maker = new();
+        Ledger<object, object> ledger = new(maker);
+        Roster roster = new(store, ledger, rosterRules);
+        Things things = new(store, rosterRules, _ => { });
+        Barriers barriers = new(_spatial, current);
+        Contents contents = new(things, ledger, roster, _containers.Inner, new DaggerfallPackContentRules(this));
+        Uses uses = new(ledger, roster, barriers, new PackUseRules());
+
+        ActorId playerId = roster.Make(WorldsActorOrigin.Made("player"), new Spot("daggerfall", Vector3.Zero));
+        roster.Step(0);
+        if (roster.TryGet(playerId, out Actor? playerActor))
+        {
+            DaggerfallContainer packContainer = new(_inventory.Component.Owner);
+            HoldsThings pack = new(contents, packContainer, playerId)
+            {
+                Layout = new PackLayout(columns: 6, least: 24),
+            };
+            playerActor.Add(pack);
+        }
+
+        _packSearch = new Search(uses, contents, playerId, _ => null)
+        {
+            Filters =
+            [
+                new PackFilter("Weapons & armour", lot => CategoryOf(lot) == "weapons-armor"),
+                new PackFilter("Magic items", lot => CategoryOf(lot) == "magic-items"),
+                new PackFilter("Clothing & misc", lot => CategoryOf(lot) == DaggerfallInventoryPresentation.OtherCategory),
+                new PackFilter("Ingredients", lot => CategoryOf(lot) == "ingredients"),
+            ],
+        };
+        return _packSearch;
+    }
+
+    private string CategoryOf(in Lot lot)
+    {
+        if (!_definitions.TryResolveItem(new DaggerfallItemId(lot.Item.Value), out DaggerfallItemDefinition? def))
+            return DaggerfallInventoryPresentation.OtherCategory;
+        DaggerfallItemInstanceMetadata? meta = MetadataOf(lot);
+        return DaggerfallInventoryPresentation.Category(def, meta);
+    }
+
+    private DaggerfallItemInstanceMetadata? MetadataOf(in Lot lot)
+    {
+        try
+        {
+            if (lot.Unique is EntityId entity)
+                return _instances.RequireUnique(_containers.Entities.IdentityOf(entity).Value);
+            if (lot.Stack is InventoryStackId stack)
+                return _instances.RequireStack(DaggerfallItemOwner.Player, stack);
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+        return null;
+    }
+
+    private string LabelOf(in Lot lot)
+    {
+        if (!_definitions.TryResolveItem(new DaggerfallItemId(lot.Item.Value), out DaggerfallItemDefinition? def))
+            return lot.Item.Value;
+        DaggerfallItemInstanceMetadata? meta = MetadataOf(lot);
+        return meta is not null
+            ? DaggerfallItemNames.Label(_definitions, def, meta)
+            : def.Template?.Name ?? def.Id.Value;
+    }
+
+    private (double Has, double Most) PlayerLoadKilograms()
+    {
+        DaggerfallEncumbrance load = _encumbrance.Read();
+        return (load.CurrentKilograms, load.MaximumKilograms);
+    }
+
+    private sealed class DaggerfallTalkRules(DaggerfallActivationPanel activation, Func<DaggerfallDialogueService?> dialogue) : ITalkViewRules
+    {
+        private readonly HashSet<string> _asked = new(StringComparer.Ordinal);
+        private readonly List<(string TopicKey, DaggerfallDialogueTopicOption Option)> _indexed = [];
+        private string? _speaker;
+
+        internal void ResetAsked(string speaker)
+        {
+            if (!string.Equals(_speaker, speaker, StringComparison.Ordinal))
+            {
+                _speaker = speaker;
+                _asked.Clear();
+            }
+        }
+
+        public string Name(string id) => activation.View.Dialogue?.TargetLabel ?? id;
+
+        public void Topics(string id, List<TalkTopic> into)
+        {
+            _indexed.Clear();
+            DaggerfallDialogueView? current = activation.View.Dialogue;
+            if (current is null) return;
+            foreach (DaggerfallDialogueTopicOption option in current.Topics)
+            {
+                string topicId = string.IsNullOrEmpty(option.Key) ? option.Id : $"{option.Id}:{option.Key}";
+                _indexed.Add((topicId, option));
+                into.Add(new TalkTopic(topicId, option.Label)
+                {
+                    Asked = _asked.Contains(topicId),
+                });
+            }
+        }
+
+        public TalkReply Ask(string id, string topicId)
+        {
+            DaggerfallDialogueView? current = activation.View.Dialogue;
+            DaggerfallDialogueService? service = dialogue();
+            if (current is null || service is null)
+                return new TalkReply("") { Ends = true, Refused = new Refusal(RefusalKind.Changed, "The conversation has ended.") };
+            (string _, DaggerfallDialogueTopicOption option) = _indexed.FirstOrDefault(entry => entry.TopicKey == topicId);
+            if (option is null)
+                return new TalkReply("") { Refused = new Refusal(RefusalKind.Changed, "That topic is no longer offered.") };
+            _asked.Add(topicId);
+            DaggerfallActivationOutcome outcome = service.Ask(current.Revision, option.Id, amount: null, option.Key);
+            string reply = activation.View.Dialogue?.Reply ?? outcome.Message;
+            return new TalkReply(reply)
+            {
+                Ends = activation.View.Dialogue is null,
+                Refused = outcome.Applied ? null : new Refusal(RefusalKind.AgainstTheRules, outcome.Message),
+            };
+        }
+
+        public string? WhyLost(string id) =>
+            activation.View.Dialogue is null ? "The conversation has ended." : null;
+
+        public void Part(string id)
+        {
+            if (activation.View.Dialogue is { } current && dialogue() is { } service)
+                _ = service.End(current.Revision);
+            _asked.Clear();
+        }
+    }
+
+    private sealed class DaggerfallPackWords(DaggerfallWorldsUiShells owner) : IPackWords
+    {
+        public string Title(Search search, bool own) => own ? "Your pack" : "Container";
+
+        public string Call(in SearchLine line) => owner.LabelOf(line.Lot);
+
+        public string About(in SearchLine line)
+        {
+            if (!owner._definitions.TryResolveItem(new DaggerfallItemId(line.Lot.Item.Value), out DaggerfallItemDefinition? def))
+                return "";
+            DaggerfallItemInstanceMetadata? meta = owner.MetadataOf(line.Lot);
+            double kg = DaggerfallEncumbrancePolicy.UnitKilograms(def, meta) * line.Lot.Count;
+            return string.Create(CultureInfo.InvariantCulture, $"{kg:0.##} kg");
+        }
+
+        public string Holds(Search search, bool own)
+        {
+            if (!own) return "";
+            (double has, double most) = owner.PlayerLoadKilograms();
+            return string.Create(CultureInfo.InvariantCulture, $"{has:0.#} / {most:0.#} kg");
+        }
+
+        public (double Has, double Most)? Load(Search search, bool own) => own ? owner.PlayerLoadKilograms() : null;
+
+        public string Sort(Search search, bool own) => "Sort";
+    }
+
+    private sealed class DaggerfallPackContentRules(DaggerfallWorldsUiShells owner) : IContentRules
+    {
+        public string Write(Container container) => "";
+        public void Read(Container container, string written) { }
+        public string Call(in Lot lot) => owner.LabelOf(lot);
+        public void Warn(string what) { }
+    }
+
+    private sealed class PackActorMaker : IActorMaker<object, object>
+    {
+        public void Make(ActorId who, Actor actor, WorldsActorOrigin origin, object? kept, object? notes) { }
+        public object? Read(ActorId who, Actor actor, WorldsActorOrigin origin) => null;
+    }
+
+    private sealed class PackRosterRules : IRosterRules
+    {
+        public Ground GroundAt(in Spot spot) => default;
+        public Spot? Room(ActorId who, in Spot near, BodySize body) => near;
+        public void CatchUp(ActorId who, Actor actor, in Lapse lapse) { }
+    }
+
+    private sealed class PackUseRules : IUseRules
+    {
+        public void Told(in Used used) { }
+        public void Warn(string what) { }
+    }
+}
