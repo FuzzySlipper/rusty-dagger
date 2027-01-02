@@ -132,18 +132,25 @@ internal sealed class DaggerfallNavigationOverlay(ISpatialService engine, Spatia
     {
         foreach (DaggerfallDoorView door in doors.All)
         {
-            (Vector3 min, Vector3 max) = door.ClosedBounds;
-            Vector3 centre = (min + max) * .5F, extent = max - min;
+            RustyWorlds.Walking.Door leaf = door.ClosedLeaf;
+            Vector3 centre = (leaf.Min + leaf.Max) * .5F, extent = leaf.Max - leaf.Min;
             if (Vector2.Distance(new(centre.X, centre.Z), new(feet.X, feet.Z)) > Radius) continue;
             bool shut = door.Motion == DaggerfallDoorMotion.Closed;
-            // A shut door is a slab: its thin side faces the rooms it parts.
-            Vector3 normal = extent.X <= extent.Z ? Vector3.UnitX : Vector3.UnitZ;
-            Vector3 floor = centre with { Y = min.Y };
+            // A shut door is a slab: its thin side faces the rooms it parts, turned by ClosedLeaf.Turn.
+            Quaternion rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, -leaf.Turn);
+            Vector3 normal = Vector3.Transform(extent.X <= extent.Z ? Vector3.UnitX : Vector3.UnitZ, rotation);
+            Vector3 floor = centre with { Y = leaf.Min.Y };
             Vector3 near = floor - normal * DoorReach, far = floor + normal * DoorReach;
             NavigationStepResult through = engine.EvaluateNavigationStep(new NavigationStepRequest(spatial.Session, near, far, DoorReach * 4, 256, grid));
             bool passes = through.Outcome == NavigationPathOutcome.Reached;
             Color color = shut ? Ink.Refused : Ink.Ready;
-            items.Add(OverlayItem.WireBox(OverlayPlace.World, centre, extent * .5F, Quaternion.Identity, color, onTop: true));
+            items.Add(OverlayItem.WireBox(OverlayPlace.World, centre, extent * .5F, rotation, color, onTop: true));
+            if (door.Motion == DaggerfallDoorMotion.Open && door.StreetLeaf is null)
+            {
+                RustyWorlds.Walking.Door open = door.CurrentLeaf;
+                items.Add(OverlayItem.WireBox(OverlayPlace.World, (open.Min + open.Max) * .5F, (open.Max - open.Min) * .5F,
+                    Quaternion.CreateFromAxisAngle(Vector3.UnitY, -open.Turn), Ink.Unfocused, onTop: true));
+            }
             items.Add(OverlayItem.Segment(OverlayPlace.World, near + Vector3.UnitY * PathLift, far + Vector3.UnitY * PathLift,
                 passes ? shut ? Ink.Refused : Ink.Ready : Ink.Unfocused, onTop: true));
             items.Add(OverlayItem.Label(OverlayPlace.World, centre + Vector3.UnitY * (extent.Y * .5F + .3F),

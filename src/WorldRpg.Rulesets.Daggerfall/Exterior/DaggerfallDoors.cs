@@ -3,6 +3,7 @@ using System.Numerics;
 using Rusty.Engine;
 using Rusty.Engine.Entities;
 using RustyWorlds.Handling;
+using RustyWorlds.Walking;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Kit.World;
 using System.Runtime.CompilerServices;
@@ -72,6 +73,10 @@ internal readonly record struct DaggerfallDoorView(
     internal (Vector3 Min, Vector3 Max) Bounds { get; init; }
     /// <summary>The door's collider shut, in the site's frame, however far it stands open: the doorway it parts.</summary>
     internal (Vector3 Min, Vector3 Max) ClosedBounds { get; init; }
+    /// <summary>The door's turned leaf as it stands shut (thin for street doors), for walking, occlusion, and segmented upright boxes.</summary>
+    internal RustyWorlds.Walking.Door ClosedLeaf { get; init; }
+    /// <summary>The door's turned leaf at its current pose (closed, swinging, or open).</summary>
+    internal RustyWorlds.Walking.Door CurrentLeaf { get; init; }
     /// <summary>
     /// The flat leaf of a building's street door, shut: its middle and size, and its turn about the vertical in radians, from
     /// X toward Z. The source door is a plane in the wall, whose collider is as deep as it is wide. Null for any other door.
@@ -85,6 +90,9 @@ internal readonly record struct DaggerfallDoorView(
 /// </summary>
 internal sealed class DaggerfallDoorRuntime : IDisposable
 {
+    /// <summary>How thick a house's street door is to those who walk, in metres.</summary>
+    internal const float StreetDoorDepthMeters = .1F;
+
     private const int DungeonActionLockValue = 16;
     /// <summary>How long a door opened by someone going through stands open before it shuts behind them.</summary>
     private const float ResidentHoldSeconds = 2F;
@@ -169,10 +177,16 @@ internal sealed class DaggerfallDoorRuntime : IDisposable
     internal ReadOnlyMemory<SpatialEntityCollider> ShutOccluders()
     {
         if (_occluders is { } kept && kept.Revision == Revision) return kept.Colliders;
-        SpatialEntityCollider[] colliders = [.. All.Where(door => door.Motion == DaggerfallDoorMotion.Closed)
-            .Select(door => new SpatialEntityCollider(door.Entity.Value, door.Bounds.Min, door.Bounds.Max, 0, 0, true, false, false))];
-        _occluders = (Revision, colliders);
-        return colliders;
+        List<SpatialEntityCollider> colliders = [];
+        foreach (DaggerfallDoorView door in All)
+        {
+            if (door.Motion != DaggerfallDoorMotion.Closed) continue;
+            foreach ((Vector3 min, Vector3 max) in door.ClosedLeaf.Upright())
+                colliders.Add(new SpatialEntityCollider(door.Entity.Value, min, max, 0, 0, true, false, false));
+        }
+        SpatialEntityCollider[] built = [.. colliders];
+        _occluders = (Revision, built);
+        return built;
     }
 
     private (int Revision, SpatialEntityCollider[] Colliders)? _occluders;
@@ -409,12 +423,16 @@ internal sealed class DaggerfallDoorRuntime : IDisposable
         }
         return false;
 
-        // How far off the shut leaf is across the floor, squared.
+        // How far off the shut leaf is across the floor, squared (over segmented boxes for rotated doors).
         float ToLeaf(DaggerfallDoorView door)
         {
-            (Vector3 min, Vector3 max) = door.ClosedBounds;
-            float dx = Math.Clamp(position.X, min.X, max.X) - position.X, dz = Math.Clamp(position.Z, min.Z, max.Z) - position.Z;
-            return (dx * dx) + (dz * dz);
+            float best = float.PositiveInfinity;
+            foreach ((Vector3 min, Vector3 max) in door.ClosedLeaf.Upright())
+            {
+                float dx = Math.Clamp(position.X, min.X, max.X) - position.X, dz = Math.Clamp(position.Z, min.Z, max.Z) - position.Z;
+                best = MathF.Min(best, (dx * dx) + (dz * dz));
+            }
+            return best;
         }
     }
 
@@ -650,12 +668,24 @@ internal sealed class DaggerfallDoorRuntime : IDisposable
     {
         ThrowIfDisposed();
         if (_suspended) return CharacterStepEnvironment.Empty;
-        _obstacles ??= [.. _doors.Values.OrderBy(door => door.Entity.Value).Select(door =>
+        if (_obstacles is null)
         {
-            Transform pose = _store.Get(door.Entity, EngineComponentTypes.Transform);
-            SpatialCollider collider = _store.Get(door.Entity, EngineComponentTypes.SpatialCollider);
-            return new CharacterObstacle(door.Entity.Value, pose, collider.Min, collider.Max, collider.Enabled, Vector3.Zero, Vector3.Zero);
-        })];
+            List<CharacterObstacle> built = [];
+            foreach (Door door in _doors.Values.OrderBy(door => door.Entity.Value))
+            {
+                Transform pose = _store.Get(door.Entity, EngineComponentTypes.Transform);
+                SpatialCollider collider = _store.Get(door.Entity, EngineComponentTypes.SpatialCollider);
+                if (!collider.Enabled)
+                {
+                    built.Add(new CharacterObstacle(door.Entity.Value, pose, collider.Min, collider.Max, false, Vector3.Zero, Vector3.Zero));
+                    continue;
+                }
+                RustyWorlds.Walking.Door leaf = LeafBox(door.Entity, door.Definition, pose, shut: door.Motion == DaggerfallDoorMotion.Closed, streetThin: false);
+                foreach ((Vector3 min, Vector3 max) in leaf.Upright())
+                    built.Add(new CharacterObstacle(door.Entity.Value, pose, min - pose.Translation, max - pose.Translation, true, Vector3.Zero, Vector3.Zero));
+            }
+            _obstacles = [.. built];
+        }
         return new CharacterStepEnvironment(default, _obstacles);
     }
 
@@ -731,16 +761,33 @@ internal sealed class DaggerfallDoorRuntime : IDisposable
     {
         Transform pose = _store.Get(door.Entity, EngineComponentTypes.Transform);
         SpatialCollider collider = _store.Get(door.Entity, EngineComponentTypes.SpatialCollider);
-        (Vector3 min, Vector3 max) = Collider(DaggerfallDoorPose.Swung(door.Definition, 0F), door);
+        Transform closedPose = DaggerfallDoorPose.Swung(door.Definition, 0F);
+        (Vector3 min, Vector3 max) = Collider(closedPose, door);
         Vector3 across = Vector3.Transform(Vector3.UnitX, door.Definition.Rotation);
+        bool shut = door.Motion == DaggerfallDoorMotion.Closed;
         return new(door.Definition.Id, door.Entity, pose, door.Motion, door.Progress, door.LockValue, collider.Enabled, door.Definition.Kind)
         {
             IsLocked = door.IsLocked,
             Bounds = (pose.Translation + collider.Min, pose.Translation + collider.Max),
             ClosedBounds = (min, max),
+            ClosedLeaf = LeafBox(door.Entity, door.Definition, closedPose, shut, streetThin: true),
+            CurrentLeaf = LeafBox(door.Entity, door.Definition, pose, shut, streetThin: true),
             StreetLeaf = door.Definition.ExteriorBuilding is null ? null
                 : ((min + max) / 2F, door.Definition.BoundsMax.X - door.Definition.BoundsMin.X, max.Y - min.Y, MathF.Atan2(across.Z, across.X)),
         };
+    }
+
+    /// <summary>The door's exact turned leaf at <paramref name="pose"/> in site coordinates.</summary>
+    private static RustyWorlds.Walking.Door LeafBox(EntityId entity, DaggerfallRdbDoorDefinition definition, Transform pose, bool shut, bool streetThin)
+    {
+        Vector3 localMid = (definition.BoundsMin + definition.BoundsMax) * 0.5F;
+        Vector3 localHalf = (definition.BoundsMax - definition.BoundsMin) * 0.5F;
+        if (streetThin && definition.ExteriorBuilding is not null)
+            localHalf = localHalf with { Z = StreetDoorDepthMeters * 0.5F };
+        Vector3 worldMid = pose.Translation + Vector3.Transform(localMid, pose.Rotation);
+        Vector3 across = Vector3.Transform(Vector3.UnitX, pose.Rotation);
+        float turn = MathF.Atan2(across.Z, across.X);
+        return new(entity.Value, worldMid - localHalf, worldMid + localHalf, shut, turn);
     }
 
     /// <summary>The door's collider at a pose, in the site's frame.</summary>
@@ -775,10 +822,12 @@ internal sealed class DaggerfallDoorRuntime : IDisposable
     private void Apply(Door door)
     {
         Transform pose = Pose(door);
-        // DFU switches its collider to a trigger when opening starts, and restores solidity only
-        // after the closing tween completes. Motion is therefore the authoritative boundary,
-        // not merely a zero-valued interpolant at the first opening frame.
-        bool collisionEnabled = door.Motion == DaggerfallDoorMotion.Closed;
+        // Swinging doors (Opening/Closing) are triggers so nobody gets trapped mid-swing.
+        // Shut doors are always solid; fully open dungeon/interior leaves are also solid at their
+        // open pose so players and walkers agree on the open leaf, while street building doors
+        // remain open triggers for entering interiors.
+        bool collisionEnabled = door.Motion == DaggerfallDoorMotion.Closed
+            || (door.Motion == DaggerfallDoorMotion.Open && door.Definition.ExteriorBuilding is null);
         (Vector3 min, Vector3 max) = DaggerfallDoorPose.TranslationOffsetBounds(pose.Rotation, door.Definition.BoundsMin, door.Definition.BoundsMax);
         SpatialCollider collider = new(min, max, uint.MaxValue, uint.MaxValue, collisionEnabled, false, !collisionEnabled);
         _store.Set(door.Entity, EngineComponentTypes.Transform, pose);

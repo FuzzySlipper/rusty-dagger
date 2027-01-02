@@ -519,9 +519,11 @@ internal sealed partial class DaggerfallSession
             _condition = new DaggerfallPlayerCondition(_vitality, _tuning.Attacks.Stamina, _tuning.Rest, _random, DaggerfallRandomKey.Seed);
             _condition.Stamina.Refresh(actors.Player.Stats);
             _touch = new DaggerfallContactTouch(new(_contact, _spatial, () => _sites?.Exterior.CharacterEnvironment(assembled.PlayerControl.Motion)), _tuning.Contact);
-            ShutDoors shut = new(new DaggerfallWalkDoors(() => _sites.Projection.Doors));
+            DaggerfallWalkDoors walkDoors = new(() => _sites.Projection.Doors);
+            ShutDoors shut = new(walkDoors);
+            DaggerfallOpenDoorLeaves openLeaves = new(() => _sites.Projection.Doors);
             WildNavigation = new DaggerfallWildNavigation(engine.Spatial, _spatial, tuning.WildNavigation, shut);
-            IndoorNavigation = new DaggerfallIndoorNavigation(engine.Spatial, _spatial, tuning.IndoorNavigation, shut);
+            IndoorNavigation = new DaggerfallIndoorNavigation(engine.Spatial, _spatial, tuning.IndoorNavigation, shut, openLeaves, () => walkDoors.ShutCount);
             ActorMotor motor = new(engine.Spatial, _spatial.Session, _spatial.CurrentController,
                 actor => _exterior.CharacterEnvironment(actor.Actor.Store.Get(actor.Actor.Entity, EngineComponentTypes.CharacterMotion)),
                 actor => BodyCapsule(authored.GetValueOrDefault(actor.DurableId)));                    // Actors: a small body walks in its own capsule
@@ -541,6 +543,7 @@ internal sealed partial class DaggerfallSession
                 Crowd = _walkTogether,                                                                // Actors: everyone on foot walks together
                 KeepApart = new BodiesApart(crowd, new()),                                            // Actors: flyers keep their bodies apart
                 Footing = footing,
+                WayOut = new NearestOut(walkGround, [WildNavigation.Grid, IndoorNavigation.Grid], new(Rings: 6, Level: 1F)),
                 // One nothing joins to its goal asks again after 8 steps, then 16, up to about a second.
                 Backoff = new(First: 8, Most: 64),
             }), crowd, motor, Grids, WildNavigation.WalkerOffEveryGrid);

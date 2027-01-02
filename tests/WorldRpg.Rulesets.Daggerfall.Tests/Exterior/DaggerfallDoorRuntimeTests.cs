@@ -381,6 +381,97 @@ public sealed class DaggerfallDoorRuntimeTests
         Assert.Equal(DaggerfallDoorMotion.Opening, doors.Read(door.Id).Motion);
     }
 
+    [Fact]
+    public void A_45_degree_shut_door_uses_turned_leaf_and_segmented_obstacles_under_one_entity()
+    {
+        using EntityDirectory store = new();
+        DaggerfallRdbDoorDefinition angled = new(
+            new DaggerfallRdbDoorId("S0000999.RDB", 0, 0, 45),
+            new Vector3(10F, 0F, -10F),
+            Quaternion.CreateFromAxisAngle(Vector3.UnitY, 3F * MathF.PI / 4F), // 135 degrees
+            new Vector3(-.6F, 0F, -.075F),
+            new Vector3(.6F, 2.2F, .075F),
+            DaggerfallDoorKind.Normal);
+        DaggerfallRdbDoorDefinition straight = Door();
+        using DaggerfallDoorRuntime doors = new(store, Random(1), [angled, straight], "angled");
+
+        DaggerfallDoorView view = doors.Read(angled.Id);
+        DaggerfallDoorView straightView = doors.Read(straight.Id);
+        // Straight door keeps 1 exact box; 45-degree door carries its real turn and segments cleanly under one entity.
+        CharacterObstacle[] straightObstacles = doors.CharacterEnvironment().Obstacles.ToArray().Where(o => o.Entity == straightView.Entity.Value).ToArray();
+        CharacterObstacle[] angledObstacles = doors.CharacterEnvironment().Obstacles.ToArray().Where(o => o.Entity == view.Entity.Value).ToArray();
+        Assert.Single(straightObstacles);
+        Assert.True(angledObstacles.Length >= 6, $"Expected segmented leaf boxes for 45-degree door, got {angledObstacles.Length}.");
+        Assert.All(angledObstacles, obstacle => Assert.True(obstacle.CollisionEnabled));
+        Assert.Equal(angledObstacles.Length, doors.ShutOccluders().ToArray().Count(c => c.Entity == view.Entity.Value));
+
+        // WalkDoors hands the real turn to Rusty Worlds' walking.
+        DaggerfallWalkDoors walkDoors = new(() => doors);
+        RustyWorlds.Walking.Door walkLeaf = Assert.Single(walkDoors.All, d => d.Key == view.Entity.Value);
+        Assert.True(walkLeaf.Shut);
+        Assert.InRange(MathF.Abs(MathF.IEEERemainder(walkLeaf.Turn, MathF.PI / 2F)), .7F, .85F);
+
+        // The empty air corner of the old upright AABB (+0.35, -0.35 perpendicular to a 135-deg leaf whose along-axis is (-0.707, -0.707))
+        // is clear of every segment, while the leaf centre itself is inside at least one segment.
+        Vector3 centre = new(10F, 1F, -10F);
+        Vector3 airCorner = new(10.35F, 1F, -10.35F);
+        Assert.Contains(angledObstacles, o => Inside(o, centre));
+        Assert.DoesNotContain(angledObstacles, o => Inside(o, airCorner));
+
+        static bool Inside(CharacterObstacle o, Vector3 p)
+        {
+            Vector3 min = o.Transform.Translation + o.BoundsMin, max = o.Transform.Translation + o.BoundsMax;
+            return p.X >= min.X && p.X <= max.X && p.Y >= min.Y && p.Y <= max.Y && p.Z >= min.Z && p.Z <= max.Z;
+        }
+    }
+
+    [Fact]
+    public void An_open_dungeon_door_leaf_is_solid_when_open_non_solid_while_swinging_and_street_doors_stay_triggers()
+    {
+        using EntityDirectory store = new();
+        DaggerfallRdbDoorDefinition dungeon = Door();
+        DaggerfallRdbDoorDefinition street = new(
+            new DaggerfallRdbDoorId("CUSTAA00.RMB", 0, 0, 7),
+            new Vector3(12F, 0F, -4F),
+            Quaternion.Identity,
+            new Vector3(-.5F, 0F, -.1F),
+            new Vector3(.5F, 2F, .1F),
+            DaggerfallDoorKind.Normal)
+        {
+            LockSurface = DaggerfallLockInteractionSurface.Exterior,
+            ExteriorBuilding = new WorldRpg.Rulesets.Daggerfall.Content.DaggerfallSiteBuildingId(0, 0, 1),
+        };
+        using DaggerfallDoorRuntime doors = new(store, Random(1), [dungeon, street], "open-leaves");
+        DaggerfallOpenDoorLeaves openLeaves = new(() => doors);
+
+        Assert.Equal(0, openLeaves.OpenCount);
+        Assert.True(doors.Read(dungeon.Id).CollisionEnabled);
+        Assert.True(doors.Read(street.Id).CollisionEnabled);
+
+        // Opening: swinging doors stay non-solid so nobody is trapped mid-swing.
+        doors.Open(dungeon.Id, DaggerfallDoorOperationSource.Player);
+        doors.Open(street.Id, DaggerfallDoorOperationSource.Player);
+        Assert.False(doors.Read(dungeon.Id).CollisionEnabled);
+        Assert.False(doors.Read(street.Id).CollisionEnabled);
+        Assert.Equal(0, openLeaves.OpenCount);
+
+        // Fully open: dungeon leaf becomes solid (and reported to DaggerfallOpenDoorLeaves); street door remains an open trigger.
+        doors.Advance(2.0);
+        Assert.Equal(DaggerfallDoorMotion.Open, doors.Read(dungeon.Id).Motion);
+        Assert.Equal(DaggerfallDoorMotion.Open, doors.Read(street.Id).Motion);
+        Assert.True(doors.Read(dungeon.Id).CollisionEnabled);
+        Assert.False(doors.Read(street.Id).CollisionEnabled);
+        Assert.Equal(1, openLeaves.OpenCount);
+
+        // Closing: becomes non-solid while swinging, then solid again when shut.
+        doors.Close(dungeon.Id, DaggerfallDoorOperationSource.Player);
+        Assert.False(doors.Read(dungeon.Id).CollisionEnabled);
+        Assert.Equal(0, openLeaves.OpenCount);
+        doors.Advance(2.0);
+        Assert.True(doors.Read(dungeon.Id).CollisionEnabled);
+        Assert.Equal(0, openLeaves.OpenCount);
+    }
+
     private static DaggerfallRdbDoorDefinition Door(int startingLock = 0) => new(
         new DaggerfallRdbDoorId("S0000007.RDB", 1, 1, 3), new Vector3(2, 0, -4), Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathF.PI / 2F),
         new Vector3(-.5F, 0, -.1F), new Vector3(.5F, 2, .1F), DaggerfallDoorKind.Normal, startingLock);

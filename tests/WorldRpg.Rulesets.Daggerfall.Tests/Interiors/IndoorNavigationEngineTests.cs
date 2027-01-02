@@ -242,7 +242,8 @@ public sealed class IndoorNavigationEngineTests(ITestOutputHelper output)
                 {
                     HoldOthers(session, rat.DurableId);
                     rat.ApplyPose(new ActorPose(WorldPoint.From(from ? place : West with { Z = place.Z }), 0F));
-                    for (int step = 0; step < 400; step++, count++)
+                    // With the open door leaf solid, coming from south of the leaf detours round both the open leaf and the player standing west of it.
+                    for (int step = 0; step < 700; step++, count++)
                     {
                         Vector3 before = rat.Position.ToVector();
                         session.Steps.Step(rat, new ActorNavigationRequest(WorldPoint.From(goal), .05F, 65_536) { ToSomeone = !from }, count);
@@ -391,6 +392,109 @@ public sealed class IndoorNavigationEngineTests(ITestOutputHelper output)
             for (int step = 0; step < 300 && health.Current == unhurt; step++)
                 host.Call(_ => { HoldOthers(session, orc.DurableId); run.Step(); });
             Assert.True(health.Current < unhurt, "The player stood, and it didn't hit them.");
+        });
+    }
+
+    /// <summary>
+    /// An open dungeon door leaf is solid to both walkers and rays (#13017): a rat standing right where the door opens onto
+    /// it steps cleanly out onto open floor without getting trapped, and a rat approaching the doorway keeps out of the open
+    /// leaf while still passing through the doorway.
+    /// </summary>
+    [Fact]
+    public void An_open_dungeon_door_leaf_blocks_rays_and_frees_a_rat_the_door_opens_onto()
+    {
+        Run((host, run, _) =>
+        {
+            DaggerfallSession session = run.Session;
+            DaggerfallDoorView closed = Door(session);
+            // Put the player further west in the archer's room so a rat caught by the opening door must walk out of the leaf,
+            // rather than already standing within melee reach of the player.
+            host.Call(_ => session.State.PlayerControl.MoveTo(new Vector3(21.0F, 12.8F + .92F, -9.6F)));
+            Vector3 openSpot = new(25.05F, 12.8F, -10.28F);
+            ActorState rat = host.Call(_ => Beside(session, openSpot));
+
+            Open(host, run);
+            // Put the rat right into the open leaf's footprint after the swing settles, as if it stepped there just as the leaf latched.
+            host.Call(_ => rat.ApplyPose(new ActorPose(WorldPoint.From(openSpot), 0F)));
+            DaggerfallDoorView open = Door(session);
+            Assert.True(open.CollisionEnabled, "Open dungeon door leaf should be solid to body/ray queries.");
+            Assert.True(session.IndoorNavigation.OpenLeavesSolid >= 1);
+
+            // Ray from north to south across the open leaf strikes the door entity; ray through the doorway stays clear.
+            Vector3 leafMid = (open.Bounds.Min + open.Bounds.Max) * .5F;
+            SpatialHit hitLeaf = host.Call(_ => session.Spatial.CastRay(leafMid + new Vector3(0F, 0F, .8F), -Vector3.UnitZ, 2F,
+                session.Sites.Exterior.CharacterEnvironment(session.State.PlayerControl.Motion)));
+            Assert.True(hitLeaf.Present && hitLeaf.Entity == open.Entity.Value, $"Expected ray to hit open leaf entity {open.Entity.Value}, got {hitLeaf}.");
+
+            Vector3 doorwayMid = ((closed.ClosedBounds.Min + closed.ClosedBounds.Max) * .5F) with { Y = leafMid.Y };
+            SpatialHit throughDoorway = host.Call(_ => session.Spatial.CastRay(doorwayMid - Vector3.UnitX * .8F, Vector3.UnitX, 1.6F,
+                session.Sites.Exterior.CharacterEnvironment(session.State.PlayerControl.Motion)));
+            Assert.False(throughDoorway.Present, $"Open doorway should stay clear to rays, hit {throughDoorway}.");
+
+            // The rat inside the open leaf steps cleanly out onto open floor and reaches the player in the archer's room.
+            bool freed = false;
+            for (int step = 0; step < 540; step++)
+            {
+                host.Call(_ => { HoldOthers(session, rat.DurableId); run.Step(); });
+                Vector3 at = rat.Position.ToVector();
+                if (at.Z > open.Bounds.Max.Z + .2F || at.Z < open.Bounds.Min.Z - .2F || at.X < open.Bounds.Min.X - .2F)
+                    freed = true;
+            }
+            Assert.True(freed, $"Rat remained trapped in the open leaf at {rat.Position} (leaf {open.Bounds}).");
+            Assert.True(rat.Position.HorizontalDistanceTo(session.State.PlayerControl.Position!.Value) < 3.0F,
+                $"Rat never closed to melee reach on the player after leaving the open leaf: {rat.Position}.");
+
+            // Closing the door while a rat stands right in the doorway does not trap it or let it pass through the shut door.
+            host.Call(_ => rat.ApplyPose(new ActorPose(WorldPoint.From(doorwayMid with { Y = 12.8F }), 0F)));
+            Close(host, run);
+            for (int step = 0; step < 120; step++)
+                host.Call(_ => { HoldOthers(session, rat.DurableId); run.Step(); });
+            Vector3 afterClose = rat.Position.ToVector();
+            Assert.True(afterClose.X < closed.ClosedBounds.Min.X || afterClose.X > closed.ClosedBounds.Max.X,
+                $"Rat stayed lodged inside the shut door leaf at {afterClose} (closed {closed.ClosedBounds}).");
+        });
+    }
+
+    /// <summary>
+    /// Privateer's Hold contains a 45-degree rotated dungeon door (S0000999.RDB, 135 degrees). While shut, its thin turned leaf
+    /// blocks body obstacles, raycasts, sight occluders, and indoor walking, while the empty air corners of its upright AABB stay
+    /// open and every segmented obstacle maps back to that single door entity (#13017).
+    /// </summary>
+    [Fact]
+    public void A_45_degree_shut_dungeon_door_in_Privateers_Hold_blocks_its_thin_leaf_and_leaves_its_air_corners_open()
+    {
+        Run((host, run, _) =>
+        {
+            DaggerfallSession session = run.Session;
+            DaggerfallDoorView angled = session.Sites.Projection.Doors.All.First(door =>
+                door.Motion == DaggerfallDoorMotion.Closed
+                && MathF.Abs(MathF.IEEERemainder(door.ClosedLeaf.Turn, MathF.PI / 2F)) > .3F);
+
+            // Segmented obstacles and sight occluders all map to the single door entity.
+            CharacterStepEnvironment env = host.Call(_ => session.Sites.Exterior.CharacterEnvironment(session.State.PlayerControl.Motion));
+            CharacterObstacle[] pieces = env.Obstacles.ToArray().Where(o => o.Entity == angled.Entity.Value).ToArray();
+            Assert.True(pieces.Length >= 6, $"Expected segmented obstacles for 45-degree door {angled.Id}, got {pieces.Length}.");
+            Assert.Equal(pieces.Length, session.Sites.Projection.Doors.ShutOccluders().ToArray().Count(c => c.Entity == angled.Entity.Value));
+
+            // Compute leaf centre, along-leaf axis, and perpendicular normal from ClosedLeaf.Turn.
+            Vector3 mid = (angled.ClosedLeaf.Min + angled.ClosedLeaf.Max) * .5F;
+            (float sin, float cos) = MathF.SinCos(angled.ClosedLeaf.Turn);
+            Vector3 along = new(cos, 0F, sin);
+            Vector3 normal = new(-sin, 0F, cos);
+
+            // A ray straight through the leaf's centre hits this door entity.
+            SpatialHit leafHit = host.Call(_ => session.Spatial.CastRay(mid - normal * .7F, normal, 1.4F, env));
+            Assert.True(leafHit.Present && leafHit.Entity == angled.Entity.Value, $"Expected ray through 45-degree leaf to hit {angled.Entity.Value}, got {leafHit}.");
+
+            // A ray across the empty AABB corner (offset along the leaf and off to the side of the thin leaf, still inside the old upright AABB)
+            // does NOT hit this door entity.
+            Vector3 cornerPoint = mid + along * .35F + normal * .32F;
+            Assert.True(cornerPoint.X >= angled.ClosedBounds.Min.X && cornerPoint.X <= angled.ClosedBounds.Max.X
+                && cornerPoint.Z >= angled.ClosedBounds.Min.Z && cornerPoint.Z <= angled.ClosedBounds.Max.Z,
+                "Test point should lie inside the old upright AABB to prove the corner was freed.");
+            SpatialHit cornerHit = host.Call(_ => session.Spatial.CastRay(cornerPoint - along * .15F, along, .3F, env));
+            Assert.False(cornerHit.Present && cornerHit.Entity == angled.Entity.Value,
+                $"Air corner of 45-degree door {angled.Id} should not be blocked by the door, hit {cornerHit}.");
         });
     }
 

@@ -17,7 +17,7 @@ namespace WorldRpg.Rulesets.Daggerfall.World;
 /// middle, or after a while once collision has changed since, and cleared outdoors.
 /// </summary>
 internal sealed class DaggerfallIndoorNavigation(ISpatialService spatial, SpatialMovementSystem movement, DaggerfallDerivedNavigationTuning tuning,
-    ShutDoors doors)
+    ShutDoors doors, DaggerfallOpenDoorLeaves? openLeaves = null, Func<int>? shutDoorCount = null)
 {
     /// <summary>The indoor grid's id, beside the site's composed grid and the wild grid.</summary>
     internal const ulong GridId = 3;
@@ -25,7 +25,9 @@ internal sealed class DaggerfallIndoorNavigation(ISpatialService spatial, Spatia
     /// <summary>The most cells a sound route may visit: every cell within a stealth check's reach of the listener.</summary>
     internal const uint SoundVisited = 8192;
 
-    private readonly DaggerfallDerivedGrid _derived = new(spatial, movement, GridId, tuning, doors);
+    private readonly DaggerfallDerivedGrid _derived = openLeaves is null
+        ? new(spatial, movement, GridId, tuning, doors)
+        : new(spatial, movement, GridId, tuning, doors, openLeaves);
     private readonly List<ulong> _grids = [];
     private static readonly ulong[] Alone = [GridId];
 
@@ -45,7 +47,11 @@ internal sealed class DaggerfallIndoorNavigation(ISpatialService spatial, Spatia
     internal Vector3? Centre => _derived.Centre;
 
     /// <summary>How many doors stand shut on the grid now.</summary>
-    internal int DoorsShut => _derived.Grid.Solids;
+    internal int DoorsShut => !_derived.Grid.Usable || _derived.Grid.Solids == 0 ? 0
+        : shutDoorCount is not null ? shutDoorCount() : _derived.Grid.Solids;
+
+    /// <summary>How many open dungeon/interior door leaves are held solid on the grid now.</summary>
+    internal int OpenLeavesSolid => _derived.Grid.Usable && openLeaves is not null ? openLeaves.OpenCount : 0;
 
     internal DaggerfallDerivedNavigationTuning Tuning => tuning;
 
