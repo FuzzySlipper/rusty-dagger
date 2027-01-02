@@ -1,0 +1,11 @@
+scripts/route.py main: FAILED (product): scripts/verify.sh failed
+rusty-dagger verify at 358d8f85100bbbe3d9d677dc339140f4541e1acc FAILED in 14.9 min
+verify on den-nimo, 14.9 min, FAIL: /home/agent/dev/rusty-dagger/local/build/route/main-358d8f85100b-20270101T234202/verify.log
+    lane: run 880d24e94e49764e0374efab6c37c652 of verify on den-nimo at 358d8f85100bbbe3d9d677dc339140f4541e1acc (0 s)
+    lane: tooling took 13 s, peak memory 45 MiB
+    skipped authoring/tools/paper-doll tests: local/art/reference/items is absent; run `dotnet run --project src/Daggerfall.Source.Tool -- export-items`
+    Passed!  - Failed:     0, Passed:    13, Skipped:     0, Total:    13, Duration: 325 ms - WorldRpg.Architecture.Tests.dll (net10.0)
+    Failed Daggerfall.Import.Tests.SoundCatalogTests.Every_quest_sound_resolves_its_numeric_id_in_the_shared_publication [1 s]
+    Failed!  - Failed:     1, Passed:   549, Skipped:     0, Total:   550, Duration: 12 m 6 s - Daggerfall.Import.Tests.dll (net10.0)
+    lane: verify took 808 s, peak memory 7121 MiB
+    lane: verify failed (exit 1)
