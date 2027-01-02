@@ -14,8 +14,9 @@ internal sealed record DaggerfallTransportOptionPresentation(
     string Message,
     int TravelModifier);
 
-/// <summary>One wagon item key that a semantic UI action can select from the current projection.</summary>
-internal sealed record DaggerfallWagonItemPresentation(string Key, string Definition, string Quantity, string Label);
+/// <summary>One wagon item key that a semantic UI action can select from the current projection, with optional rich item details for PackPage.</summary>
+internal sealed record DaggerfallWagonItemPresentation(string Key, string Definition, string Quantity, string Label,
+    InventoryItemPresentation? Details = null);
 
 /// <summary>Remote wagon state projected without exposing Engine entities or handles.</summary>
 internal sealed record DaggerfallWagonPresentation(
@@ -48,9 +49,10 @@ internal static class DaggerfallTransportProjection
 {
     internal static DaggerfallTransportPresentation Read(DaggerfallTransportPolicy policy, InventoryView player,
         DaggerfallTransportAccessContext context, bool ownsShip, DaggerfallWagonStorage? wagon = null,
-        Func<string, string, ulong, string>? itemLabel = null)
+        Func<string, string, ulong, string>? itemLabel = null,
+        Func<string, string, ulong, InventoryItemPresentation>? describeItem = null)
     {
-        itemLabel ??= (_, definition, _) => DaggerfallIdLabel.For(definition);
+        itemLabel ??= (key, definition, quantity) => describeItem?.Invoke(key, definition, quantity).Label ?? DaggerfallIdLabel.For(definition);
         ArgumentNullException.ThrowIfNull(policy);
         ArgumentNullException.ThrowIfNull(player);
         context.Validate();
@@ -83,7 +85,7 @@ internal static class DaggerfallTransportProjection
             : new(wagon.Exists, wagonAccessible, wagon.Id, wagon.CurrentWeightClassicUnits,
                 wagon.Tuning.WagonCapacityClassicUnits, wagonContents?.StoreRevision,
                 wagonAccessible ? "Wagon storage is available." : "The wagon is unavailable here.",
-                WagonItems(wagonContents, itemLabel),
+                WagonItems(wagonContents, itemLabel, describeItem),
                 wagonAccessible ? wagon.RefusedDefinitions(player) : []);
         return new(policy.Mode, policy.OnShip, policy.CanRun, policy.TravelModifier(), policy.OceanMinutesPerMapPixel(),
             Array.AsReadOnly(options), wagonView) { Summary = Summary(policy) };
@@ -102,22 +104,30 @@ internal static class DaggerfallTransportProjection
             : $"Overland journeys take {share}% of the time they take on foot. ") + running;
     }
 
-    private static DaggerfallWagonItemPresentation[] WagonItems(InventoryView? contents, Func<string, string, ulong, string> itemLabel)
+    private static DaggerfallWagonItemPresentation[] WagonItems(InventoryView? contents, Func<string, string, ulong, string> itemLabel,
+        Func<string, string, ulong, InventoryItemPresentation>? describeItem)
     {
         if (contents is null) return [];
         DaggerfallWagonItemPresentation[] unique = contents.UniqueItems
             .OrderBy(item => item.Entity.Value)
-            .Select(item => new DaggerfallWagonItemPresentation(
-                $"unique:{item.Entity.Value.ToString(CultureInfo.InvariantCulture)}",
-                item.Definition.Value,
-                "1", itemLabel($"unique:{item.Entity.Value}", item.Definition.Value, 1)))
+            .Select(item =>
+            {
+                string key = $"unique:{item.Entity.Value.ToString(CultureInfo.InvariantCulture)}";
+                InventoryItemPresentation? details = describeItem?.Invoke(key, item.Definition.Value, 1);
+                return new DaggerfallWagonItemPresentation(key, item.Definition.Value, "1",
+                    details?.Label ?? itemLabel(key, item.Definition.Value, 1), details);
+            })
             .ToArray();
         DaggerfallWagonItemPresentation[] stacks = contents.Stacks
             .OrderBy(stack => stack.Id.Value, StringComparer.Ordinal)
-            .Select(stack => new DaggerfallWagonItemPresentation(
-                $"stack:{stack.Id.Value}",
-                stack.Definition.Value,
-                stack.Quantity.ToString(CultureInfo.InvariantCulture), itemLabel($"stack:{stack.Id.Value}", stack.Definition.Value, stack.Quantity)))
+            .Select(stack =>
+            {
+                string key = $"stack:{stack.Id.Value}";
+                InventoryItemPresentation? details = describeItem?.Invoke(key, stack.Definition.Value, stack.Quantity);
+                return new DaggerfallWagonItemPresentation(key, stack.Definition.Value,
+                    stack.Quantity.ToString(CultureInfo.InvariantCulture),
+                    details?.Label ?? itemLabel(key, stack.Definition.Value, stack.Quantity), details);
+            })
             .ToArray();
         return [.. unique, .. stacks];
     }

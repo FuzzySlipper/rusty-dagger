@@ -70,8 +70,11 @@ internal sealed class DaggerfallEquipmentMoves(
     DaggerfallItemInstances? itemInstances = null,
     Func<bool>? beastForm = null)
 {
-    /// <summary>How many places the pack grid has; an item past them waits in the overflow row.</summary>
-    internal const int GridCapacity = 80;
+    /// <summary>
+    /// How many places the durable pack grid accepts (multiple of 6, aligned with Rusty Worlds
+    /// <c>PackLayout</c>'s 10,000-cell ceiling so manual moves past row 13 persist cleanly across saves).
+    /// </summary>
+    internal const int GridCapacity = 9_996;
     private readonly InventoryGridLayout _layout = new(GridCapacity);
 
     private const string UniquePrefix = "unique:";

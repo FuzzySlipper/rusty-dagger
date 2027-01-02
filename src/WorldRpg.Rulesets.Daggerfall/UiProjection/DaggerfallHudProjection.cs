@@ -622,7 +622,28 @@ internal sealed class DaggerfallHudProjection(IUiService ui, IReadOnlyList<Dagge
             ("storeRevision", transport.Wagon.StoreRevision is ulong revision
                 ? builder.String(revision.ToString(CultureInfo.InvariantCulture)) : builder.Null()),
                 ("message", builder.String(transport.Wagon.Message)),
-                ("items", builder.Array(transport.Wagon.Items.Select(item => builder.Object(
+                ("items", builder.Array(transport.Wagon.Items.Select(item => item.Details is { } d ? builder.Object(
+                    ("key", builder.String(d.Key)),
+                    ("definition", builder.String(d.Definition)),
+                    ("label", builder.String(d.Label)),
+                    ("quantity", builder.String(d.Quantity)),
+                    ("icon", d.Icon is null ? builder.Null() : builder.String(d.Icon)),
+                    ("iconTint", Tint(builder, d.IconTint)),
+                    ("enchanted", builder.Boolean(d.Enchanted)),
+                    ("identified", builder.Boolean(d.Identified)),
+                    ("details", builder.String(d.Details)),
+                    ("detailsStateFacts", builder.Boolean(d.DetailsStateFacts)),
+                    ("notes", builder.Array(d.Notes.Select(builder.String).ToArray())),
+                    ("weight", builder.Number(d.Weight)),
+                    ("weightKilograms", builder.Number(d.WeightKilograms)),
+                    ("value", builder.Number(d.Value)),
+                    ("stackable", builder.Boolean(d.Stackable)),
+                    ("lit", d.Lit is bool lit ? builder.Boolean(lit) : builder.Null()),
+                    ("condition", d.Condition is { } condition ? builder.Object(("current", builder.Number(condition.Current)),
+                        ("maximum", builder.Number(condition.Maximum)), ("percentage", builder.Number(condition.Percentage)),
+                        ("broken", builder.Boolean(condition.Broken)), ("low", builder.Boolean(condition.Low))) : builder.Null()),
+                    ("stats", builder.Array((d.Stats ?? []).Select(stat => Stat(builder, stat)).ToArray())))
+                : builder.Object(
                     ("key", builder.String(item.Key)),
                     ("definition", builder.String(item.Definition)),
                     ("label", builder.String(item.Label)),

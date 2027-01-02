@@ -743,9 +743,14 @@ function renderSignature(
   ]);
 }
 
+function normalizePictureId(picture: string | null | undefined): string | null {
+  if (!picture) return null;
+  return picture.startsWith('product-content/') ? picture.slice('product-content/'.length) : picture;
+}
+
 function cellContentSignature(place: WorldsPackPlaceFacts | null, rich: InventoryItem | undefined): string {
   if (place === null) return 'empty';
-  const picture = rich?.icon ?? (place.picture || null);
+  const picture = rich?.icon ?? normalizePictureId(place.picture);
   const hasImg = picture !== null && image(picture) !== null;
   return JSON.stringify([
     place.key,
@@ -842,7 +847,7 @@ function renderPackCellContent(
   const label = rich?.label ?? place.text;
   const qty = place.count > 1 ? String(place.count) : rich && (rich.stackable || rich.quantity !== '1') ? rich.quantity : '';
   slot.setAttribute('aria-label', `${placeLabel}, ${label}${qty ? `, ${qty}` : ''}${rich?.lit === true ? ', lit' : ''}`);
-  const media = rich?.icon ?? (place.picture || null);
+  const media = rich?.icon ?? normalizePictureId(place.picture);
   if (media !== null && image(media) !== null) {
     const icon = document.createElement('img');
     icon.alt = '';

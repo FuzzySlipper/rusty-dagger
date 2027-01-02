@@ -203,6 +203,7 @@ export function mountInventory(
   updatePaperDoll(doll: PaperDoll | null | undefined): void;
   updateStorage(value: PropertyStorage | null): void;
   updateWagon(value: WagonProjection | null): void;
+  resetTab(): void;
   refresh(): void;
   release(): boolean;
   dispose(): void;
@@ -305,6 +306,37 @@ export function mountInventory(
   };
 
   let wagon: WagonProjection | null = null;
+  let lastPackValue: unknown = null;
+  let lastPackKeyMap: Readonly<Record<string, string>> | null = null;
+  const packItemsWithWagon = (): InventoryItem[] => {
+    const items: InventoryItem[] = [...(current?.items ?? [])];
+    for (const row of wagon?.items ?? []) {
+      items.push({
+        key: row.key,
+        definition: row.definition,
+        label: row.label,
+        quantity: String(row.quantity),
+        weight: row.weight ?? 0,
+        weightKilograms: row.weightKilograms,
+        value: row.value ?? 0,
+        details: row.details ?? '',
+        detailsStateFacts: row.detailsStateFacts,
+        notes: row.notes,
+        icon: row.icon ?? null,
+        iconTint: row.iconTint ?? null,
+        condition: row.condition ?? null,
+        identified: row.identified ?? true,
+        enchanted: row.enchanted ?? false,
+        lit: row.lit ?? null,
+        gridSlot: null,
+        equippedSlots: [],
+        compatibleSlots: [],
+        stackable: row.stackable ?? false,
+        stats: row.stats,
+      });
+    }
+    return items;
+  };
 
   const tip = document.createElement('div');
   tip.className = 'dagger-inventory-tip';
@@ -591,12 +623,20 @@ export function mountInventory(
     },
     updateWorldsPack(value: unknown, keyMap?: Readonly<Record<string, string>> | null): void {
       if (disposed) return;
-      worldsPack.update(value, current?.items, keyMap);
+      lastPackValue = value;
+      lastPackKeyMap = keyMap ?? null;
+      worldsPack.update(value, packItemsWithWagon(), keyMap);
       syncEquipmentWorn();
     },
     updatePaperDoll(value): void {
       if (disposed) return;
       redraw(doll, `${JSON.stringify(value ?? null)}|${heldRevision()}|${heldDemandedRevision()}`, () => drawDoll(value ?? null));
+    },
+    resetTab(): void {
+      if (disposed || tab === ALL_TAB) return;
+      tab = ALL_TAB;
+      if (current !== null) renderTabs(current);
+      applyTab();
     },
     refresh(): void {
       if (disposed || current === null) return;
@@ -618,6 +658,7 @@ export function mountInventory(
       if (current === null) return;
       renderTabs(current);
       applyTab();
+      if (lastPackValue !== null) worldsPack.update(lastPackValue, packItemsWithWagon(), lastPackKeyMap);
     },
     release(): boolean {
       return worldsPack.release();

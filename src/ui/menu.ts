@@ -222,7 +222,10 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
     reportMap(false);
     closeOptions();
     const previous = activePanel;
-    if (previous === 'inventory') host.askPack({ act: 'close' });
+    if (previous === 'inventory') {
+      inventoryView.resetTab();
+      host.askPack({ act: 'close' });
+    }
     activePanel = null;
     menu.classList.remove('has-inventory', 'has-character', 'has-spells', 'has-map', 'has-transport', 'has-rest', 'has-settings', 'has-debug');
     menu.dataset.size = 'narrow';
@@ -243,7 +246,10 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
   const closeMenu = (): void => {
     reportMap(false);
     closeOptions();
-    if (activePanel === 'inventory') host.askPack({ act: 'close' });
+    if (activePanel === 'inventory') {
+      inventoryView.resetTab();
+      host.askPack({ act: 'close' });
+    }
     activePanel = null;
     loadRequested = false;
     menu.close();
@@ -489,11 +495,11 @@ export function mountMenu(shell: HTMLElement, host: MenuHost): GameMenu {
       for (const control of shell.querySelectorAll<HTMLButtonElement>('[data-action="inventory"]')) control.disabled = inventorySuppressed;
       if (inventorySuppressed && activePanel === 'inventory') showHome();
       if (value.inventory) inventoryView.update(value.inventory);
+      inventoryView.updateWagon(isTransportProjection(value.transport) ? value.transport.wagon : null);
       inventoryView.updateWorldsPack(activePanel === 'inventory' ? (value.worldsPack ?? null) : null, value.worldsPackKeys ?? null);
       inventoryView.updatePaperDoll(value.character && isCharacterProjection(value.character) ? value.character.paperDoll ?? null : null);
       propertyView.update(value.property ?? null);
       inventoryView.updateStorage(value.property?.storage ?? null);
-      inventoryView.updateWagon(isTransportProjection(value.transport) ? value.transport.wagon : null);
       transportView.update(isTransportProjection(value.transport) ? value.transport : null);
       lastMap = value.map;
       mapView.update(isMapProjection(value.map) ? value.map : null, value.mapAbsence);

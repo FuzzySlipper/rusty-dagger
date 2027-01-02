@@ -643,4 +643,43 @@ public sealed class DaggerfallWorldsUiShellsTests
         Assert.True(session.WorldsUi.PackSearch.IsOpen);
         Assert.Null(session.WorldsUi.PackSearch.Showing);
     }
+
+    [Fact]
+    public void Pack_page_persists_manual_moves_past_cell_80_across_save_and_restore()
+    {
+        using var fixture = new ConditionSessionFixture(random: RandomMaximum.Create());
+        DaggerfallSession session = fixture.Session;
+        session.ApplyProductMode(ProductMode.Playing);
+
+        // Add enough distinct gold stacks so the 6-column PackLayout expands past cell 80 (84+ cells).
+        DaggerfallNewItem[] filler = Enumerable.Range(0, 78)
+            .Select(i => TestContainers.Gold($"worlds.overflow.gold.{i}", 1))
+            .ToArray();
+        session.State.Containers.Add(session.State.Inventory.Component.Owner, filler);
+
+        session.Update(new ProductUpdate(OuterUpdate(1), [WorldsIntent(PackPage.Intent, new { act = "open" })]));
+        Assert.True(session.WorldsUi.PackSearch.Mine.Places.Count >= 84,
+            $"Expected >= 84 places with 79+ unequipped lots, got {session.WorldsUi.PackSearch.Mine.Places.Count}");
+        int targetCell = 80;
+        Assert.Null(session.WorldsUi.PackSearch.Mine.Places[targetCell]);
+
+        var first = session.WorldsUi.PackSearch.Mine.Places.Select((line, idx) => (line, idx)).First(pair => pair.line is not null);
+        string movedKey = first.line!.Value.Lot.Key;
+        string? movedStack = first.line!.Value.Lot.Stack?.Value;
+
+        session.Update(new ProductUpdate(OuterUpdate(2), [WorldsIntent(PackPage.Intent,
+            new { act = "pick", own = true, place = first.idx, key = movedKey })]));
+        session.Update(new ProductUpdate(OuterUpdate(3), [WorldsIntent(PackPage.Intent,
+            new { act = "put", own = true, place = targetCell, key = (string?)null, carries = movedKey, dragged = true })]));
+        Assert.NotNull(session.WorldsUi.PackSearch.Mine.Places[targetCell]);
+        Assert.Equal(movedStack, session.WorldsUi.PackSearch.Mine.Places[targetCell]!.Value.Lot.Stack?.Value);
+
+        var saved = session.CaptureSave();
+        using DaggerfallSession restored = fixture.Restore(saved);
+        restored.ApplyProductMode(ProductMode.Playing);
+        restored.Update(new ProductUpdate(OuterUpdate(1), [WorldsIntent(PackPage.Intent, new { act = "open" })]));
+        Assert.True(restored.WorldsUi.PackSearch.Mine.Places.Count > targetCell);
+        Assert.NotNull(restored.WorldsUi.PackSearch.Mine.Places[targetCell]);
+        Assert.Equal(movedStack, restored.WorldsUi.PackSearch.Mine.Places[targetCell]!.Value.Lot.Stack?.Value);
+    }
 }

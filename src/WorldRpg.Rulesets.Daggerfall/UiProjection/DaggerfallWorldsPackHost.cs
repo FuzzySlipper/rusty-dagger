@@ -776,7 +776,7 @@ internal sealed class DaggerfallWorldsPackHost
     private static int FirstFreeGridSlot(InventoryPresentation current)
     {
         HashSet<int> used = [.. current.Items.Where(i => i.GridSlot is not null).Select(i => i.GridSlot!.Value)];
-        for (int i = 0; i < 256; i++)
+        for (int i = 0; i < DaggerfallEquipmentMoves.GridCapacity; i++)
             if (!used.Contains(i)) return i;
         return 0;
     }

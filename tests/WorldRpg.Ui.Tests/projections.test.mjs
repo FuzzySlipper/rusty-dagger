@@ -6487,3 +6487,113 @@ test('Worlds Pack allocates strictly increasing press numbers across embedded In
     assert.ok(secondUse.press > firstUse.press, `Expected strictly increasing press (${secondUse.press} > ${firstUse.press})`);
   } finally { f.dispose(); }
 });
+
+test('Wagon items retain rich icons, tints, magic glints, tooltips, and product-content picture fallback (#13454)', () => {
+  const f = fixture();
+  try {
+    const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==';
+    const wagonTransport = {
+      mode: 'cart', onShip: false, canRun: true, summary: 'Walk.', travelModifier: 192, oceanMinutesPerMapPixel: 255,
+      options: [{ id: 'cart', mode: 'cart', available: true, selected: true, label: 'Cart', message: 'Cart.', travelModifier: 192 }],
+      wagon: {
+        exists: true, accessible: true, id: 7, usedKilograms: 3, capacityKilograms: 750, storeRevision: '9', message: 'Available.',
+        items: [{
+          key: 'unique:9', definition: 'steel-longsword', label: 'Enchanted Steel Longsword', quantity: '1',
+          icon: 'item:wagon-sword', iconTint: { kind: 'metal', material: 'steel' }, enchanted: true, identified: true,
+          details: 'Stored in wagon.', weight: 3, weightKilograms: 3, value: 90, stackable: false, lit: null,
+          condition: { current: 90, maximum: 100, percentage: 90, broken: false }, stats: [],
+        }],
+        refusedDefinitions: [],
+      },
+    };
+    f.root.querySelector('[data-action="inventory"]').click();
+    f.publish({
+      uiArtRevision: 'wagon-art-1',
+      uiArt: { revision: 'wagon-art-1', images: [{ id: 'item:wagon-sword', image: png }, { id: 'item:wagon-fallback', image: png }] },
+      inventory: {
+        revision: '2', message: '', equipmentChange: null,
+        glints: { magic: png },
+        slots: [],
+        // Stored item is no longer in inventory.items — it lives only in transport.wagon.items.
+        items: [],
+      },
+      transport: wagonTransport,
+      worldsPack: {
+        revision: 1,
+        sides: {
+          open: {
+            title: 'Wagon', holds: '3 / 750 kg', load: { has: 3, most: 750 }, columns: 6, hasPlaces: true, sort: 'Sort wagon',
+            places: [
+              { key: '7/steel-longsword/#9', text: 'Enchanted Steel Longsword', picture: 'product-content/item:wagon-sword', count: 1, about: '3 kg' },
+              { key: '7/potion/stack.p', text: 'Potion', picture: 'product-content/item:wagon-fallback', count: 1, about: '0.5 kg' },
+            ],
+            marks: [], whyNot: ['', ''],
+          },
+          own: { title: 'Your pack', holds: '0 / 50 kg', load: { has: 0, most: 50 }, columns: 6, hasPlaces: true, sort: 'Sort pack', places: [null], marks: [], whyNot: [''] },
+        },
+        onOwn: false, chosen: 0, many: 1, carried: null,
+        uses: [{ verb: 'take', words: 'Take', whyNot: '', minded: false }],
+        doing: 0, said: '', keys: '',
+      },
+      worldsPackKeys: {
+        '7/steel-longsword/#9': 'unique:9',
+      },
+    });
+    const openSide = f.root.querySelector('.dagger-inventory-pack [data-pack-side="open"]');
+    const richSlot = openSide.querySelector('[data-pack-place="0"]');
+    assert.ok(richSlot.querySelector('img'), 'Expected rich wagon item icon');
+    assert.ok(richSlot.classList.contains('has-glint'), 'Expected enchanted wagon item magic glint');
+    richSlot.dispatchEvent(new window.Event('pointerover', { bubbles: true }));
+    const tip = f.root.querySelector('.dagger-inventory-pack .dagger-inventory-tip');
+    assert.equal(tip.hidden, false);
+    assert.match(tip.textContent, /Enchanted Steel Longsword/);
+
+    // Fallback slot with RustyWorlds `product-content/` prefix resolves bare media ID too.
+    const fallbackSlot = openSide.querySelector('[data-pack-place="1"]');
+    assert.ok(fallbackSlot.querySelector('img'), 'Expected product-content/ prefixed picture fallback to resolve');
+  } finally { f.dispose(); }
+});
+
+test('Reopening Inventory resets Wagon and category tab selection so tabs match unfiltered PackPage (#13454)', () => {
+  const f = fixture();
+  try {
+    const wagonTransport = {
+      mode: 'cart', onShip: false, canRun: true, summary: 'Walk.', travelModifier: 192, oceanMinutesPerMapPixel: 255,
+      options: [{ id: 'cart', mode: 'cart', available: true, selected: true, label: 'Cart', message: 'Cart.', travelModifier: 192 }],
+      wagon: { exists: true, accessible: true, id: 7, usedKilograms: 0, capacityKilograms: 750, storeRevision: '1', message: 'Available.', items: [], refusedDefinitions: [] },
+    };
+    f.publish({
+      inventory: {
+        revision: '1', message: '', equipmentChange: null, slots: [], items: [],
+        categories: [{ id: 'weapons-armor', label: 'Weapons & armour' }],
+      },
+      transport: wagonTransport,
+    });
+
+    // Open Inventory -> select Wagon -> close via Back -> reopen Inventory.
+    f.root.querySelector('[data-action="inventory"]').click();
+    f.root.querySelector('[data-inventory-tab="wagon"]').click();
+    assert.deepEqual(f.actions.at(-1), { action: 'wagon-open' });
+    assert.equal(f.root.querySelector('[data-inventory-tab="wagon"]').getAttribute('aria-selected'), 'true');
+
+    f.root.querySelector('[data-action="back"]').click();
+    f.root.querySelector('[data-action="inventory"]').click();
+    assert.equal(f.root.querySelector('[data-inventory-tab="all"]').getAttribute('aria-selected'), 'true');
+    assert.equal(f.root.querySelector('[data-inventory-tab="wagon"]').getAttribute('aria-selected'), 'false');
+
+    // Clicking Wagon again must immediately emit `wagon-open` rather than returning early.
+    const before = f.actions.length;
+    f.root.querySelector('[data-inventory-tab="wagon"]').click();
+    assert.deepEqual(f.actions.slice(before).at(-1), { action: 'wagon-open' });
+
+    // Same for category filter tab across Escape / closeMenu and reopen.
+    f.root.querySelector('[data-inventory-tab="weapons-armor"]').click();
+    assert.equal(f.root.querySelector('[data-inventory-tab="weapons-armor"]').getAttribute('aria-selected'), 'true');
+    f.pressEscape();
+    f.root.querySelector('[data-action="inventory"]').click();
+    assert.equal(f.root.querySelector('[data-inventory-tab="all"]').getAttribute('aria-selected'), 'true');
+    const beforeCat = f.actions.length;
+    f.root.querySelector('[data-inventory-tab="weapons-armor"]').click();
+    assert.deepEqual(f.actions.slice(beforeCat).at(-1), { act: 'filter', filter: 0 });
+  } finally { f.dispose(); }
+});

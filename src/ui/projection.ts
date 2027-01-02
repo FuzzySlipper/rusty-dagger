@@ -537,6 +537,20 @@ export interface TransportItemProjection {
   readonly definition: string;
   readonly label: string;
   readonly quantity: string | number;
+  readonly icon?: string | null;
+  readonly iconTint?: ArtTint | null;
+  readonly enchanted?: boolean;
+  readonly identified?: boolean;
+  readonly details?: string;
+  readonly detailsStateFacts?: boolean;
+  readonly notes?: readonly string[];
+  readonly weight?: number;
+  readonly weightKilograms?: number;
+  readonly value?: number;
+  readonly stackable?: boolean;
+  readonly lit?: boolean | null;
+  readonly condition?: InventoryItem['condition'];
+  readonly stats?: InventoryItem['stats'];
 }
 
 export interface WagonProjection {
