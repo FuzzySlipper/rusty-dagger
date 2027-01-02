@@ -469,7 +469,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
             "content/worldrpg/packs/daggerfall.art-replacements/payload.json")))!["artReplacements"]!["splatEnemies"]!;
         section["characters"]![figure]![key] = "dance";
         InvalidOperationException refused = Assert.Throws<InvalidOperationException>(() => DaggerfallArtReplacements.Read(Encoding.UTF8.GetBytes(
-            $"{{\"artReplacements\": {{\"images\": [], \"splatEnemies\": {section.ToJsonString()}}}}}"), "daggerfall.art-replacements"));
+            $"{{\"artReplacements\": {{\"images\": [], \"livingShader\": {LivingShader().ToJsonString()}, \"splatEnemies\": {section.ToJsonString()}}}}}"), "daggerfall.art-replacements"));
         Assert.Contains($"states splat enemy {figure}'s {key} clip dance", refused.Message, StringComparison.Ordinal);
     }
 
@@ -1029,10 +1029,10 @@ public sealed class DaggerfallEnemySplatSwitchTests
     [Fact]
     public void A_living_skin_without_its_shader_its_paints_slot_or_all_its_values_is_refused()
     {
-        Assert.Throws<InvalidOperationException>(() => Living(splats => splats.Remove("livingShader")));
-        Assert.Throws<InvalidOperationException>(() => Living(splats => splats["characters"]!["npc-399"]!.AsObject().Remove("paintSlot")));
-        Assert.Throws<InvalidOperationException>(() => Living(splats => splats["characters"]!["npc-399"]!["living"]!["values"]!.AsArray().RemoveAt(7)));
-        Assert.Throws<ArgumentOutOfRangeException>(() => Living(splats => splats["characters"]!["npc-399"]!["living"]!["pace"]![2] = 0));
+        Assert.Throws<InvalidOperationException>(() => Living(art => art.Remove("livingShader")));
+        Assert.Throws<InvalidOperationException>(() => Living(art => art["splatEnemies"]!["characters"]!["npc-399"]!.AsObject().Remove("paintSlot")));
+        Assert.Throws<InvalidOperationException>(() => Living(art => art["splatEnemies"]!["characters"]!["npc-399"]!["living"]!["values"]!.AsArray().RemoveAt(7)));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Living(art => art["splatEnemies"]!["characters"]!["npc-399"]!["living"]!["pace"]![2] = 0));
     }
 
     private const string Media = "worldrpg/packs/daggerfall.art-replacements/media/";
@@ -1041,16 +1041,19 @@ public sealed class DaggerfallEnemySplatSwitchTests
     private static DaggerfallArtReplacements Living(Action<JsonObject> change)
     {
         JsonObject splats = ShippedSection();
-        string sha = new('a', 64);
-        splats["livingShader"] = new JsonObject { ["path"] = $"{Media}living.wgsl", ["sha256"] = sha };
-        splats["characters"]!["npc-399"]!["living"] = new JsonObject
-        {
-            ["kind"] = "fire", ["paint"] = new JsonObject { ["path"] = $"{Media}paint.png", ["sha256"] = sha },
-            ["pace"] = new JsonArray(.3, .6, 3), ["values"] = new JsonArray([.. Enumerable.Range(0, 8).Select(n => new JsonArray(n, n, n, n))]),
-        };
-        change(splats);
-        return Read(splats);
+        splats["characters"]!["npc-399"]!["living"] = LivingSkin();
+        JsonObject art = new() { ["images"] = new JsonArray(), ["livingShader"] = LivingShader(), ["splatEnemies"] = splats.DeepClone() };
+        change(art);
+        return DaggerfallArtReplacements.Read(Encoding.UTF8.GetBytes(new JsonObject { ["artReplacements"] = art }.ToJsonString()), "daggerfall.art-replacements");
     }
+
+    internal static JsonObject LivingShader() => new() { ["path"] = $"{Media}living.wgsl", ["sha256"] = new string('a', 64) };
+
+    internal static JsonObject LivingSkin() => new()
+    {
+        ["kind"] = "fire", ["paint"] = new JsonObject { ["path"] = $"{Media}paint.png", ["sha256"] = new string('a', 64) },
+        ["pace"] = new JsonArray(.3, .6, 3), ["values"] = new JsonArray([.. Enumerable.Range(0, 8).Select(n => new JsonArray(n, n, n, n))]),
+    };
 
     private static DaggerfallEnemySplatSwitch Switch(DaggerfallSplatEnemies enemies, AnimationRecorder animation, IGraphicsService? graphics = null, Action<string>? warn = null) =>
         new(enemies, Shipped(enemies), new(() => animation.Service), () => new ContentFake([]), () => graphics ?? new AppearanceFake([]),
@@ -1075,5 +1078,5 @@ public sealed class DaggerfallEnemySplatSwitchTests
         "content/worldrpg/packs/daggerfall.art-replacements/payload.json")))!["artReplacements"]!["splatEnemies"]!.AsObject();
 
     private static DaggerfallArtReplacements Read(JsonObject splatEnemies) => DaggerfallArtReplacements.Read(Encoding.UTF8.GetBytes(
-        $"{{\"artReplacements\": {{\"images\": [], \"splatEnemies\": {splatEnemies.ToJsonString()}}}}}"), "daggerfall.art-replacements");
+        $"{{\"artReplacements\": {{\"images\": [], \"livingShader\": {LivingShader().ToJsonString()}, \"splatEnemies\": {splatEnemies.ToJsonString()}}}}}"), "daggerfall.art-replacements");
 }

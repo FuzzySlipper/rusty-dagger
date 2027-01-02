@@ -10,10 +10,10 @@ namespace WorldRpg.Kit.Presentation;
 /// which every walker draws as an instance of; the walks and idles a walker may play as it, each walker playing one of
 /// each (<see cref="Gait"/>); the crossfade between the two; its long skirt on joints of its own, which the legs push
 /// open, or null; its eyes, which blink, or null; and the boxes on its joints a walker drawn as it is hit by, or null
-/// to be hit as its actor's box.
+/// to be hit as its actor's box; and whether its skin lives (<see cref="LivingSkinState"/>), each walker's at a place of its own in time.
 /// </summary>
 public sealed record SplatFigure(string Name, Appearance Appearance, IReadOnlyList<SplatWalk> Walks, IReadOnlyList<string> Idles, float CrossfadeSeconds,
-    SplatSkirtRig? Skirt = null, SplatEyes? Eyes = null, IReadOnlyList<SplatHitBox>? HitBody = null)
+    SplatSkirtRig? Skirt = null, SplatEyes? Eyes = null, IReadOnlyList<SplatHitBox>? HitBody = null, bool Lives = false)
 {
     /// <summary>
     /// The gait a walker of stable <paramref name="seed"/> has as this figure: one of its walks and one of its idles, a
@@ -202,6 +202,8 @@ public sealed class SplatCrowd(SplatObjects objects, Func<long, int> seeds, floa
             // A new instance starts its clip at once; a walker that stops or sets off crossfades into the other. Either starts
             // at the walker's own phase, so walkers shown or setting off together are not in step.
             bool fades = walker.Played is not null;
+            if (!fades && walker.Figure.Lives)
+                Engine.SetInstanceParameter(new(walker.Instance, new LivingSkinState(StableHash.Mixed($"splat-skin/{walker.Seed}") % 10000 / 100F).Value));
             float speed = walker.Wanted == walker.Gait.Walk.Clip ? walker.Gait.WalkRate : walker.Gait.Rate;
             Engine.SetPlayback(new(walker.Instance, AnimationPlaybackKind.Play, walker.Wanted, AnimationLoopMode.Repeat, speed, 1F,
                 !fades, fades ? walker.Figure.CrossfadeSeconds : 0F, fades, walker.Gait.Phase));

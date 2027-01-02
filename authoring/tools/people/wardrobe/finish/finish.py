@@ -474,7 +474,9 @@ def main(who, book, folder):
     onemesh(figure)
     buf = bytearray(moved)
     if "living" in man:
-        living.alive(figure, buf, spans, man["living"], man["seed"])
+        living.alive(figure, buf, spans, man["living"], man.get("seed") or int(who))
+        # what the game's shader is told, which splat-finals.py moves into the payload
+        figure["asset"].setdefault("extras", {})["living"] = {k: man["living"][k] for k in ("kind", "values", "pace")}
     if "fight" in man:
         fight(src, blob, figure, buf, eyelids, man)
     else:
@@ -483,9 +485,6 @@ def main(who, book, folder):
         grown(figure, buf, man["tall"])
     tidy(figure)
     write(folder / f"{who}.glb", figure, bytes(buf))
-    if "living" in man:
-        # what the game's shader is told, which goes into the payload beside the figure
-        (folder / f"{who}.living.json").write_text(json.dumps({k: man["living"][k] for k in ("kind", "values", "pace")}))
 
 
 if __name__ == "__main__":

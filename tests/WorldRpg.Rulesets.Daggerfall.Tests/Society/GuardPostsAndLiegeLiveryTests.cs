@@ -252,6 +252,7 @@ public sealed class GuardPostsAndLiegeLiveryTests
             DaggerfallPeopleSwitchTests.Shipped(),
             new(() => animation.Service),
             () => new ContentFake([]),
+            () => new AppearanceFake([]),
             1.3f,
             DaggerfallSplatPeopleTuning.Default,
             session.State.Actors,

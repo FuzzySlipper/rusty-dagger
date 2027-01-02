@@ -265,7 +265,8 @@ writes its own comparison in `local/art/review/flora/trials/506-11/`.
   `kind`, the eight `values` the shader reads (`media/splat-enemies/living.wgsl` in the art pack, whose comments say what each is),
   the `pace` it flares, settles and goes out at, in seconds, and `heat`, patches that say how much of it shows where
   (none does in the parts that `cold` names). Such a body's
-  vertex colours are where its points are at rest, so no livery tints it, and only fighters draw one. The dungeon's bloom is far
+  vertex colours are where its points are at rest, so no livery tints it. The GLB carries the kind, values and pace, so copying it
+  ships them, and a townsperson may wear one as a fighter does. The dungeon's bloom is far
   stronger than a plain viewer's: judge the colours in the game.
   The bones are BodyParts3D's, share-alike: a body made with them is named in `THIRD_PARTY_NOTICES.md`.
 - `authoring/tools/people/splat-variants.py` makes colour variants of a splat walker (the townspeople are wardrobe meshes now

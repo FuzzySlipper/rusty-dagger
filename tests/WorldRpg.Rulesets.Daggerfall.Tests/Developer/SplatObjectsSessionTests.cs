@@ -22,7 +22,7 @@ public sealed class SplatObjectsSessionTests
         JsonNode section = JsonNode.Parse(File.ReadAllBytes(Path.Combine(TestData.RepositoryRoot,
             "content/worldrpg/packs/daggerfall.art-replacements/payload.json")))!["artReplacements"]!;
         DaggerfallArtReplacements art = DaggerfallArtReplacements.Read(Encoding.UTF8.GetBytes(
-            $"{{\"artReplacements\": {{\"images\": [], \"splatPeople\": {section["splatPeople"]!.ToJsonString()}, \"splatEnemies\": {section["splatEnemies"]!.ToJsonString()}}}}}"),
+            $"{{\"artReplacements\": {{\"images\": [], \"livingShader\": {section["livingShader"]!.ToJsonString()}, \"splatPeople\": {section["splatPeople"]!.ToJsonString()}, \"splatEnemies\": {section["splatEnemies"]!.ToJsonString()}}}}}"),
             "daggerfall.art-replacements");
         using SanguineRoseSessionTests.Fixture f = new(
             prepareComposition: composition => composition with { ArtReplacements = art, Animations = Shipped(art) },

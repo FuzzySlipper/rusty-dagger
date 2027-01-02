@@ -30,6 +30,7 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <param name="clips">The animations container the gsplat townspeople's clips are read from, or null when it is not installed.</param>
 /// <param name="objects">What draws the animated characters, shared with the enemies: an object passes between the two.</param>
 /// <param name="content">The product content the gsplat characters' bodies are read from.</param>
+/// <param name="graphics">What opens the living skins' materials.</param>
 /// <param name="walkerSpeed">How fast a townsperson walks, in metres a second, which a character's stride keeps pace with.</param>
 /// <param name="tuning">How the gsplat people draw.</param>
 /// <param name="actors">The actors, counted for who walks here now.</param>
@@ -41,7 +42,7 @@ namespace WorldRpg.Rulesets.Daggerfall;
 /// <param name="warn">Says what the walkers draw that the art set did not mean them to.</param>
 /// <param name="motionBank">Optional Rusty Worlds <see cref="MotionBank"/> driving shared plain-mesh/multi-part actor crowds (DEC-14).</param>
 internal sealed class DaggerfallPeopleSwitch(DaggerfallSplatPeople? splats, DaggerfallAnimations? clips,
-    SplatObjects objects, Func<IContentService> content, float walkerSpeed, DaggerfallSplatPeopleTuning tuning, ActorsState actors,
+    SplatObjects objects, Func<IContentService> content, Func<IGraphicsService> graphics, float walkerSpeed, DaggerfallSplatPeopleTuning tuning, ActorsState actors,
     DaggerfallPeopleStage stage, IReadOnlyCollection<int> townspeople, Func<long, string?> look, Func<long, int> seed, Func<bool> refreshed, Action<string> warn,
     MotionBank? motionBank = null)
     : IWalkerCrowd, IDisposable, IDeveloperPeopleCommands
@@ -54,6 +55,7 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallSplatPeople? splats, Dagg
     /// <summary>The characters' opened bodies, by character, colour variant (0 its own, then its variants) and whether it is the hybrid body.</summary>
     private readonly Dictionary<(string Id, int Variant, bool Hybrid), (RenderResource Body, SplatWalk[] Walks, string[] Idles, SplatSkirtRig? Skirt, SplatHitBox[]? HitBody)> bodies = [];
     private readonly Dictionary<(string Id, int Variant, bool Hybrid, string LiveryKey), (Appearance Appearance, SplatFigure Figure, Color? Tint)> characters = [];
+    private readonly DaggerfallLivingSkins living = new(graphics, content);
     /// <summary>Opened Rusty Worlds <see cref="MotionBank"/> figures, keyed by resolved body id (appearances owned by <paramref name="motionBank"/>).</summary>
     private readonly Dictionary<string, SplatFigure> motionBankFigures = new(StringComparer.Ordinal);
     /// <summary>How the gsplat people's plain bodies are finished: the tuning's look until a developer sets another for the run.</summary>
@@ -331,6 +333,7 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallSplatPeople? splats, Dagg
         // The walkers' instances go before the characters they draw, and the characters before their clips.
         foreach (IDisposable? owned in new IDisposable?[] { splatCrowd, motionBank }
             .Concat(characters.Values.Select(opened => (IDisposable)opened.Appearance))
+            .Append(living)
             .Concat(bodies.Values.Select(opened => (IDisposable)opened.Body))
             .Concat(packs.Values))
         {
@@ -371,6 +374,7 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallSplatPeople? splats, Dagg
             try { opened.Appearance.Dispose(); }
             catch (Exception exception) { (failures ??= []).Add(exception); }
         }
+        living.Keep(characters.Keys.Select(key => key.Id).ToHashSet(StringComparer.Ordinal));
         HashSet<(string Id, int Variant, bool Hybrid)> retainedBodies = [.. characters.Keys.Select(key => (key.Id, key.Variant, key.Hybrid))];
         foreach (var (id, openedBody) in bodies.Where(pair => !retainedBodies.Contains(pair.Key)).ToArray())
         {
@@ -571,11 +575,12 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallSplatPeople? splats, Dagg
         {
             appearance = engine.CreateAnimatedMeshAppearance(new(openedBody.Body));
             Finish(appearance, person, variant, drawsHybrid, tint);
+            if (person.Living is { } skin) living.Wear(engine, appearance, id, skin, person.PaintSlot!.Value);
             string body = (colours is null ? "" : $", {colours.Name}") + (drawsHybrid ? ", hybrid" : "");
             string figureLabel = string.IsNullOrEmpty(liveryKey)
                 ? $"{id} ({person.Name}{body})"
                 : $"{id} ({person.Name}{body}) [{liveryKey}]";
-            SplatFigure figure = new(figureLabel, appearance, openedBody.Walks, openedBody.Idles, tuning.CrossfadeSeconds, openedBody.Skirt, person.Eyes, openedBody.HitBody);
+            SplatFigure figure = new(figureLabel, appearance, openedBody.Walks, openedBody.Idles, tuning.CrossfadeSeconds, openedBody.Skirt, person.Eyes, openedBody.HitBody, person.Living is not null);
             characters.Add(cacheKey, (appearance, figure, tint));
             return figure;
         }
@@ -602,7 +607,7 @@ internal sealed class DaggerfallPeopleSwitch(DaggerfallSplatPeople? splats, Dagg
                 : own.ToArray())
             : ReadOnlyMemory<Color>.Empty;
         objects.Engine.SetSplatAppearance(style.Request(appearance, tintVec, palette));
-        if (person.PaintSlot is { } slot && tintVec != Vector3.One)
+        if (person.PaintSlot is { } slot && person.Living is null && tintVec != Vector3.One)
             objects.Engine.UpdateAnimatedMeshMaterialFactors(new(appearance, new[] { MeshMaterialFactors.Tint(slot, new(tintVec.X, tintVec.Y, tintVec.Z, 1F)) }));
     }
 

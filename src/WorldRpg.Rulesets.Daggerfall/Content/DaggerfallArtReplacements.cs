@@ -122,12 +122,13 @@ internal sealed record DaggerfallSplatPeople(IReadOnlyDictionary<string, Daggerf
 /// body, or null to be hit as its actor's box, and its colour variants, which its walkers wear by their seed beside it.
 /// One on a skeleton of its own brings its clips (<paramref name="Clips"/>: its <c>walk</c> and <c>idle</c>, made on its joints
 /// and played unfitted, its fits stating only the speed its walk travels), and may have its hybrid body alone. One that is a
-/// mesh without splats states the material slot its paint is in (<paramref name="PaintSlot"/>), which a livery tints.
+/// mesh without splats states the material slot its paint is in (<paramref name="PaintSlot"/>), which a livery tints, and how
+/// its skin lives (<paramref name="Living"/>) where it does.
 /// </summary>
 internal sealed record DaggerfallSplatPerson(string Name, int? Archive, DaggerfallArtFile? Body, IReadOnlyDictionary<string, DaggerfallSplatClipFit> Fits,
     IReadOnlyList<Color> Palette, SplatSkirt? Skirt = null, SplatEyes? Eyes = null, DaggerfallArtFile? Hybrid = null,
     IReadOnlyList<DaggerfallSplatHitBox>? HitBody = null, IReadOnlyList<DaggerfallSplatVariant>? Variants = null,
-    IReadOnlyDictionary<string, DaggerfallArtFile>? Clips = null, uint? PaintSlot = null)
+    IReadOnlyDictionary<string, DaggerfallArtFile>? Clips = null, uint? PaintSlot = null, DaggerfallLivingSkin? Living = null)
 {
     /// <summary>Whether its hybrid body is its only one: finished as cards over a mesh that carries the paint itself.</summary>
     internal bool PaintedMesh => Body is null && Hybrid is not null;
@@ -675,6 +676,7 @@ internal sealed class DaggerfallArtReplacements
         List<DaggerfallTownDressingPiece> townDressing = [];
         DaggerfallArtFile? motionBank = null;
         DaggerfallSplatPeople? splatPeople = null;
+        DaggerfallArtFile? livingShader = null;
         DaggerfallSplatEnemies? splatEnemies = null;
         DaggerfallTitleScene? titleScene = null;
         Dictionary<(int Archive, int Record), DaggerfallArtMesh> meshes = [];
@@ -932,6 +934,7 @@ internal sealed class DaggerfallArtReplacements
                     }
                 }
             if (section.TryGetProperty("motionBank", out JsonElement bank)) motionBank = File(bank, "The people motion bank manifest");
+            if (section.TryGetProperty("livingShader", out JsonElement lives)) livingShader = File(lives, "The living skins' shader");
             if (section.TryGetProperty("splatPeople", out JsonElement splats)) splatPeople = SplatPeople(splats);
             if (section.TryGetProperty("splatEnemies", out JsonElement enemySplats)) splatEnemies = SplatEnemies(enemySplats);
             if (section.TryGetProperty("treeSnow", out JsonElement snowShader)) treeSnow = File(snowShader, "The trees' snow shader");
@@ -1098,6 +1101,20 @@ internal sealed class DaggerfallArtReplacements
         // The material slot a mesh body's paint is in, or null for a body of splats.
         static uint? PaintSlot(JsonElement character) => character.TryGetProperty("paintSlot", out JsonElement slot) ? slot.GetUInt32() : null;
 
+        // How a figure's skin lives, or null for one that doesn't. One without the shader, its paint's slot or all its values would draw as the plain paint or not at all.
+        DaggerfallLivingSkin? Living(string who, JsonElement character)
+        {
+            if (!character.TryGetProperty("living", out JsonElement living)) return null;
+            if (livingShader is null || PaintSlot(character) is null)
+                throw new InvalidOperationException($"Content pack '{packId}' gives {who} a living skin without a livingShader or its paintSlot.");
+            Vector4[] values = [.. living.GetProperty("values").EnumerateArray().Select(value => new Vector4(value[0].GetSingle(), value[1].GetSingle(), value[2].GetSingle(), value[3].GetSingle()))];
+            if (values.Length != 8) throw new InvalidOperationException($"Content pack '{packId}' states {values.Length} values for {who}'s living skin, not 8.");
+            JsonElement pace = living.GetProperty("pace");
+            LivingSkinPace paced = new(pace[0].GetSingle(), pace[1].GetSingle(), pace[2].GetSingle());
+            paced.Validate();
+            return new(living.GetProperty("kind").GetString()!, livingShader, File(living.GetProperty("paint"), $"The {who}'s living paint"), values, paced);
+        }
+
         DaggerfallSplatPeople SplatPeople(JsonElement splats)
         {
             Dictionary<string, DaggerfallArtFile> clips = splats.GetProperty("clips").EnumerateObject()
@@ -1127,7 +1144,7 @@ internal sealed class DaggerfallArtReplacements
                             throw new InvalidOperationException($"Content pack '{packId}' gives splat person {who} {(variantHybrid is null ? "no" : "a")} hybrid body, where {character.Name} has {(hybridBody is null ? "none" : "one")}.");
                         return new DaggerfallSplatVariant(name, File(variant.GetProperty("body"), $"Splat person {who}'s body"), variantHybrid, Palette(who, variant));
                     })] : null,
-                    OwnClips($"splat person {character.Name}", character.Value), PaintSlot(character.Value));
+                    OwnClips($"splat person {character.Name}", character.Value), PaintSlot(character.Value), Living($"splat person {character.Name}", character.Value));
                 if (person.Variants?.GroupBy(variant => variant.Name).FirstOrDefault(named => named.Count() > 1) is { } twice)
                     throw new InvalidOperationException($"Content pack '{packId}' gives splat person {character.Name} two variants named {twice.Key}.");
                 if (person.Clips is { } own && !(own.ContainsKey("walk") && own.ContainsKey("idle")))
@@ -1261,7 +1278,7 @@ internal sealed class DaggerfallArtReplacements
                     own is null ? null : Strikes($"splat enemy {character.Name}'s", character.Value.GetProperty("clips")),
                     Stated("rest", character.Name, character.Value, own, fits), Modesty(character.Name, character.Value),
                     own is null ? Stated("move", character.Name, character.Value, own, fits) : null,
-                    own is null ? Blows(character.Name, character.Value, fits) : null, PaintSlot(character.Value), Living(character.Name, character.Value));
+                    own is null ? Blows(character.Name, character.Value, fits) : null, PaintSlot(character.Value), Living($"splat enemy {character.Name}", character.Value));
             }, StringComparer.Ordinal);
             return new(clips, splats.GetProperty("joint").GetString()!, splats.GetProperty("producer").GetString()!,
                 splats.GetProperty("license").GetString()!, characters, strikes);
@@ -1297,20 +1314,6 @@ internal sealed class DaggerfallArtReplacements
                 string[] blows = [.. stated.EnumerateArray().Select(blow => blow.GetString()!)];
                 return blows.Length == 2 && blows.All(blow => fits.ContainsKey(blow) && strikes.ContainsKey(blow)) ? blows
                     : throw new InvalidOperationException($"Content pack '{packId}' states splat enemy {id}'s blows [{string.Join(", ", blows)}], not two marked strike clips it is fitted to.");
-            }
-
-            // How its skin lives. One without its shader, its paint's slot or all its values would draw as the plain paint or not at all.
-            DaggerfallLivingSkin? Living(string id, JsonElement character)
-            {
-                if (!character.TryGetProperty("living", out JsonElement living)) return null;
-                if (!splats.TryGetProperty("livingShader", out JsonElement shader) || PaintSlot(character) is null)
-                    throw new InvalidOperationException($"Content pack '{packId}' gives splat enemy {id} a living skin without a livingShader or its paintSlot.");
-                Vector4[] values = [.. living.GetProperty("values").EnumerateArray().Select(value => new Vector4(value[0].GetSingle(), value[1].GetSingle(), value[2].GetSingle(), value[3].GetSingle()))];
-                if (values.Length != 8) throw new InvalidOperationException($"Content pack '{packId}' states {values.Length} values for splat enemy {id}'s living skin, not 8.");
-                JsonElement pace = living.GetProperty("pace");
-                LivingSkinPace paced = new(pace[0].GetSingle(), pace[1].GetSingle(), pace[2].GetSingle());
-                paced.Validate();
-                return new(living.GetProperty("kind").GetString()!, File(shader, "The living skins' shader"), File(living.GetProperty("paint"), $"Splat enemy {id}'s living paint"), values, paced);
             }
 
             // What the modesty setting covers, as asset-pipeline marked it: one to eight splat groups (1 to 255), each tinted

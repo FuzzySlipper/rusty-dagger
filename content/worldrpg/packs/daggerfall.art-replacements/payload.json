@@ -212929,11 +212929,6 @@
      ],
      "paintSlot": 3
     }
-   },
-   "livingShader": {
-    "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/living.wgsl",
-    "byteLength": 17405,
-    "sha256": "089d4dfde67ee4f26aec91cd6baf7ef2c3117f7a994206ad70e1ad1faafea5dd"
    }
   },
   "effectWisp": {
@@ -212941,6 +212936,11 @@
    "byteLength": 21105,
    "sha256": "c779308ff420a04b218925fc1fc52e47dce6e71abee056d32b1f1f81fb8259ae",
    "frames": 8
+  },
+  "livingShader": {
+   "path": "worldrpg/packs/daggerfall.art-replacements/media/splat-enemies/living.wgsl",
+   "byteLength": 17405,
+   "sha256": "089d4dfde67ee4f26aec91cd6baf7ef2c3117f7a994206ad70e1ad1faafea5dd"
   }
  }
 }

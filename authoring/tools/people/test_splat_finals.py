@@ -48,25 +48,62 @@ class LivingSkins(unittest.TestCase):
         data = before + picture + b'\0' * (-len(picture) % 4) + after
         views = [{'buffer': 0, 'byteOffset': 0, 'byteLength': 20}, {'buffer': 0, 'byteOffset': 20, 'byteLength': len(picture)},
                  {'buffer': 0, 'byteOffset': len(data) - 28, 'byteLength': 28}]
-        gltf = {'asset': {'version': '2.0'}, 'meshes': [{'primitives': [{'attributes': {}, 'material': 0}]}],
+        stated = {'kind': 'fire', 'values': [], 'pace': [1, 1, 1]}
+        gltf = {'asset': {'version': '2.0', 'extras': {'living': stated}}, 'meshes': [{'primitives': [{'attributes': {}, 'material': 0}]}],
                 'materials': [{'pbrMetallicRoughness': {'baseColorTexture': {'index': 0}}}], 'textures': [{'source': 0}],
                 'images': [{'bufferView': 1, 'mimeType': 'image/png'}], 'bufferViews': views, 'buffers': [{'byteLength': len(data)}]}
         with tempfile.TemporaryDirectory() as folder:
             folder = Path(folder)
-            body, shader = folder / 'body.glb', folder / 'living.wgsl'
-            shader.write_text('')
+            body, paint = folder / 'body.glb', folder / 'paint.png'
             finals.people.write_glb(body, gltf, data)
-            self.assertIsNone(finals.living(folder, 'creature-1', body, shader))
-            (folder / 'creature-1.living.json').write_text(json.dumps({'kind': 'fire', 'values': [], 'pace': [1, 1, 1]}))
-            with mock.patch.object(finals.people, 'entry', side_effect=lambda path: path.name):
-                stated = finals.living(folder, 'creature-1', body, shader)
-            self.assertEqual({'kind': 'fire', 'values': [], 'pace': [1, 1, 1], 'paint': 'creature-1.living.png'}, stated)
-            self.assertEqual(picture, (folder / 'creature-1.living.png').read_bytes())
+            self.assertEqual(stated, finals.living(body, paint))
+            self.assertEqual(picture, paint.read_bytes())
             left, binary = finals.people.read_glb(body)
+            self.assertIsNone(finals.living(body, folder / 'none.png'))
         part = [binary[v['byteOffset']:v['byteOffset'] + v['byteLength']] for v in left['bufferViews']]
         self.assertEqual((before, after), (part[0], part[2]))
         small = finals.Image.open(finals.io.BytesIO(part[1]))
         self.assertEqual(((4, 4), (200, 100, 0)), (small.size, small.getpixel((0, 0))))
+
+    def test_a_townspersons_skin_follows_their_glb_as_it_is_given_changed_and_taken_away(self):
+        sheet = finals.io.BytesIO()
+        finals.Image.new('RGBA', (8, 8), (200, 100, 0, 90)).save(sheet, 'PNG')
+        sheet = sheet.getvalue() + b'\0' * (-len(sheet.getvalue()) % 4)
+        parts = [np.array([[0, 0, 0], [1, 0, 0], [0, 2, 0]], '<f4').tobytes(), np.arange(3, dtype='<u4').tobytes(), np.eye(4, dtype='<f4').tobytes(), sheet]
+        views = [{'buffer': 0, 'byteOffset': sum(map(len, parts[:at])), 'byteLength': len(part)} for at, part in enumerate(parts)]
+        gltf = {'nodes': [{'name': 'pelvis', 'mesh': 0, 'skin': 0}], 'skins': [{'joints': [0], 'inverseBindMatrices': 2}],
+                'meshes': [{'primitives': [{'attributes': {'POSITION': 0}, 'indices': 1, 'material': 0}]}],
+                'materials': [{'pbrMetallicRoughness': {'baseColorTexture': {'index': 0}}}], 'textures': [{'source': 0}], 'images': [{'bufferView': 3}],
+                'accessors': [{'bufferView': 0, 'componentType': 5126, 'count': 3, 'type': 'VEC3'}, {'bufferView': 1, 'componentType': 5125, 'count': 3, 'type': 'SCALAR'},
+                              {'bufferView': 2, 'componentType': 5126, 'count': 1, 'type': 'MAT4'}],
+                'animations': [{'name': name, 'channels': [], 'samplers': []} for name in ('idle', 'walk')],
+                'bufferViews': views, 'buffers': [{'byteLength': sum(map(len, parts))}]}
+        art = {'splatPeople': {'characters': {'382': {'name': 'A man', 'archive': 382}}}, 'splatEnemies': {'characters': {}}}
+        with tempfile.TemporaryDirectory() as root:
+            root = Path(root)
+            folder, scratch = root / 'npc-382', root / 'scratch'
+            folder.mkdir()
+            scratch.mkdir()
+
+            def shipped(skin):
+                finals.people.write_glb(folder / 'npc-382.glb', gltf | {'asset': {'version': '2.0'} | ({'extras': {'living': skin}} if skin else {})}, b''.join(parts))
+                finals.publish(folder, art, ({}, {}), 'rusty', scratch)
+                return art['splatPeople']['characters']['382']
+
+            with mock.patch.multiple(finals, PACK=root, palette=mock.DEFAULT, clip_entry=lambda name, pack: name), \
+                    mock.patch.multiple(finals.people, ANIMATIONS=root, clip_pack=mock.DEFAULT, entry=lambda path, _=None: {'path': path.name}), \
+                    mock.patch.object(finals.hit_body, 'fit'), mock.patch.object(finals.stride, 'travel', return_value=1.2), \
+                    mock.patch.object(finals.subprocess, 'run', return_value=mock.Mock(returncode=0)):
+                self.assertNotIn('living', shipped(None))
+                for pace in ([1, 1, 1], [1, 2, 3]):
+                    skin = {'kind': 'fire', 'values': [], 'pace': pace}
+                    given = shipped(skin)
+                    self.assertEqual(skin | {'paint': {'path': '382.living.png'}}, given['living'])
+                    self.assertEqual({'idle', 'walk'}, set(given['clips']))
+                    self.assertEqual({'path': 'living.wgsl'}, art['livingShader'])
+                    self.assertIn('382.living.png', finals.media(art))
+                self.assertNotIn('living', shipped(None))
+                self.assertNotIn('382.living.png', finals.media(art))
 
 
 class MeshFinals(unittest.TestCase):
@@ -113,7 +150,7 @@ class Flyers(unittest.TestCase):
             (folder / 'creature-001.glb').touch()
             with mock.patch.multiple(finals, PACK=Path(scratch), rig=mock.DEFAULT, palette=mock.DEFAULT, paint_slot=mock.DEFAULT,
                                      clip_entry=lambda name, pack: name, without_clips=lambda core, _: core), \
-                    mock.patch.multiple(finals.people, ANIMATIONS=Path(scratch), clip_pack=mock.DEFAULT, entry=mock.DEFAULT, read_glb=lambda _: ({}, b'')), \
+                    mock.patch.multiple(finals.people, ANIMATIONS=Path(scratch), clip_pack=mock.DEFAULT, entry=mock.DEFAULT, read_glb=lambda _: ({'asset': {}}, b'')), \
                     mock.patch.multiple(finals.hit_body, read_glb=lambda _: (made, lambda _: np.zeros((1, 3))), fit=mock.DEFAULT), \
                     mock.patch.object(finals.stride, 'travel', side_effect=AssertionError('measured a flyer')), \
                     mock.patch.object(finals.subprocess, 'run', return_value=mock.Mock(returncode=0)):

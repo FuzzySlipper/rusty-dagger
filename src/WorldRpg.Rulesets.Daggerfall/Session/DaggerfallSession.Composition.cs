@@ -1929,7 +1929,7 @@ internal sealed partial class DaggerfallSession
                 ? RustyWorlds.Presentation.MotionBank.Open(engine, motionBankFile.Path)
                 : null;                                                                            // Developer
             _people = new DaggerfallPeopleSwitch(composition.ArtReplacements?.SplatPeople, composition.Animations,
-                splatObjects, () => _engine.Content, _tuning.CivilianWander.MovementSpeedUnitsPerSecond, _tuning.SplatPeople,
+                splatObjects, () => _engine.Content, () => _engine.Graphics, _tuning.CivilianWander.MovementSpeedUnitsPerSecond, _tuning.SplatPeople,
                 State.Actors, peopleStage, [.. definitions.Catalogs.Races.SelectMany(race => race.Townspeople.Values.SelectMany(archives => archives))],
                 ActorLook,
                 id => Population.Seed(id), () => DrawnArt is not null, warnPeople, peopleMotionBank);   // Developer

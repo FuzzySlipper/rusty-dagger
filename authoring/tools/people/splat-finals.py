@@ -26,7 +26,7 @@ Clips are exported from the core by the name the game plays each by (CLIPS, or a
 animations.rpak, with the speed a walk or run travels measured from its planted feet, unless it flies. A final is left out, and the reason
 said, when it has no skeleton or no idle, when its walk or run travels backwards, when its body's joints are not its core's,
 when it does not stand on y = 0, or when the Engine refuses it; whoever it would draw keeps what draws them today. A strike clip states where it coils and makes contact
-(strike_marks.py), and each body the boxes it is hit by (splat_hit_body.py). A strike clip that walks off is held over the
+(strike_marks.py), and each body the boxes it is hit by (splat_hit_body.py). A skin that lives says how in its GLB. A strike clip that walks off is held over the
 spot it begins on (held_in_place).
 
 The GLBs are art and never live in Git: commit the payload, then publish with `scripts/data-sync.sh ship art` and
@@ -182,15 +182,13 @@ def without_clips(core, scratch):
     return body
 
 
-def living(folder, cid, body, shader):
-    """How the skin of a final that states one (ID.living.json) lives, for the payload, or None. The game's shader draws it
-    from its paint as a picture of its own, so that comes out of the body, which keeps its mean colour in its place."""
-    stated = folder / f'{cid}.living.json'
-    if not stated.is_file():
-        return None
-    if not shader.is_file():
-        raise LeftOut(f'its skin lives, and there is no {shader.name}')
+def living(body, paint):
+    """How the skin of a body that lives does so (its asset.extras.living), taken out of it for the payload, or None. The game's
+    shader draws it from its paint as a picture of its own, so that comes out into `paint`, and the body keeps its mean colour."""
     gltf, binary = people.read_glb(body)
+    stated = gltf['asset'].get('extras', {}).pop('living', None)
+    if stated is None:
+        return None
     drawn = gltf['materials'][gltf['meshes'][0]['primitives'][0]['material']]['pbrMetallicRoughness']['baseColorTexture']['index']
     image = gltf['images'][gltf['textures'][drawn]['source']]
     view = gltf['bufferViews'][image['bufferView']]
@@ -198,7 +196,6 @@ def living(folder, cid, body, shader):
     sheet = Image.open(io.BytesIO(picture))
     if sheet.mode != 'RGBA':
         raise LeftOut(f'its skin lives, and its paint is {sheet.mode}, without the alpha that says where')
-    paint = shader.with_name(f'{cid}.living.png')
     paint.write_bytes(picture)
     mean = io.BytesIO()
     sheet.convert('RGB').resize((4, 4), Image.BOX).save(mean, 'PNG')
@@ -212,7 +209,7 @@ def living(folder, cid, body, shader):
     data += binary[end:]
     gltf['buffers'] = [{'byteLength': len(data)}]
     people.write_glb(body, gltf, data)
-    return json.loads(stated.read_text()) | {'paint': people.entry(paint)}
+    return stated
 
 
 def held_in_place(pack):
@@ -313,9 +310,8 @@ def publish(folder, art, references_, rusty, scratch):
     if abs(low) > FLOOR:
         raise LeftOut(f'its lowest point is {low:.2f} m, not on the floor')
     colours = palette(*people.read_glb(body))
-    shader = PACK / 'media/splat-enemies/living.wgsl'
-    if (skin := living(folder, cid, body, shader)) and walker:
-        raise LeftOut('its skin lives, which the game draws on fighters alone')
+    paint = scratch / f'{cid}.living.png'
+    skin = living(body, paint)
     check = subprocess.run([str(rusty), 'asset', 'check', str(body)], capture_output=True, text=True)
     if check.returncode:
         raise LeftOut(f'the Engine refuses it: {check.stdout[-800:]}{check.stderr[-400:]}')
@@ -323,6 +319,8 @@ def publish(folder, art, references_, rusty, scratch):
     out = PACK / (f'media/splat-people/hybrid/{walker}.glb' if walker else f'media/splat-enemies/{cid}.hybrid.glb')
     out.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(body, out)
+    if skin:
+        skin['paint'] = people.entry(Path(shutil.copyfile(paint, out.with_name(f'{walker or cid}.living.png'))))
     packs, fits = {}, {}
     for name, clip in plays.items():
         pack = people.ANIMATIONS / CLIP_FOLDER / cid / f'{name}.glb'
@@ -351,7 +349,7 @@ def publish(folder, art, references_, rusty, scratch):
         character['paintSlot'] = paint_slot(gltf)
     if skin:
         character['living'] = skin
-        art['splatEnemies']['livingShader'] = people.entry(shader)
+        art['livingShader'] = people.entry(PACK / 'media/splat-enemies/living.wgsl')
     (walkers if walker else fighters)[walker or cid] = character
     return (f'{"townsperson " + walker if walker else character["role"]}; {", ".join(f"{name} ({clip})" for name, clip in plays.items())}'
             + (f'; billboards {", ".join(f"{a}-{r}" for a, r in flats[cid])}' if 'scenery' in character else ''))

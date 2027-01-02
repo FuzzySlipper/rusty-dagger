@@ -344,6 +344,7 @@ public sealed class PromotedClassicCastIntegrationTests
             DaggerfallPeopleSwitchTests.Shipped(),
             new(() => animation.Service),
             () => content,
+            () => new AppearanceFake([]),
             walkerSpeed: 1.3F,
             DaggerfallSplatPeopleTuning.Default,
             session.State.Actors,
