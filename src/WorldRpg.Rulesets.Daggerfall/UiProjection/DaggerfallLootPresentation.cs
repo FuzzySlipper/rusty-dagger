@@ -23,13 +23,16 @@ internal sealed class DaggerfallLootPresentation(DaggerfallCorpseLootModule loot
     internal string Message { get; private set; } = "Aim at nearby loot and press F.";
     private string Token => _ground is long groundId ? $"ground:{groundId}:{_opening}" : $"{_actor}:{_opening}";
 
-    /// <summary>Live Engine container owner for the currently open corpse or ground container, or null when closed.</summary>
+    /// <summary>Live Engine container owner for the currently open corpse or ground container, or null when closed or an unregistered empty corpse.</summary>
     internal EntityId? OpenContainerOwner => _ground is long groundId
         ? ground is not null && ground.TryGet(groundId, out var container) ? container.Owner : null
-        : _actor is long actor && loot.Corpses.TryGetValue(actor, out var corpse) ? corpse.Owner : null;
+        : _actor is long actor && loot.Corpses.TryGetValue(actor, out var corpse) && corpse.IsRegistered ? corpse.Owner : null;
 
-    /// <summary>Unique token for the current open loot container, or null when no loot container is open.</summary>
-    internal string? OpenContainerToken => OpenContainerOwner is not null ? Token : null;
+    /// <summary>Unique token for the current open loot container (including unregistered empty corpses), or null when closed.</summary>
+    internal string? OpenContainerToken => (_ground is long groundId && ground is not null && ground.TryGet(groundId, out _))
+        || (_actor is long actor && loot.Corpses.ContainsKey(actor))
+        ? Token
+        : null;
 
     /// <summary>Display title of the currently open loot container, or null when closed.</summary>
     internal string? OpenContainerTitle => _ground is long groundId
