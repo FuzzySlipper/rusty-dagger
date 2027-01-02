@@ -1955,6 +1955,8 @@ internal sealed partial class DaggerfallSession
                 actor => State.Actors.TryGet(actor, out ActorState? standing) ? standing.Position.ToVector() : null);   // Developer
             _persistence.CorpseLay = _enemySplats.LaySave;                                       // Developer: a corpse keeps how its body lay
             _persistence.LayCorpse = _enemySplats.Lie;                                           // Developer
+            _persistence.UnsettledLooseItems = LooseItems.CaptureUnsettled;                      // Items: falling piles resume falling after load
+            _persistence.RestoreUnsettledLooseItems = LooseItems.RestoreUnsettled;               // Items
             DaggerfallActorInspection actorInspection = new(State.Actors, State.PlayerControl, _roster, _senses, _enemyBehavior, _enemyMagic,
                 Casting, _combat, State.Effects, id => State.Actors.TryGet(id, out _) ? actorInventories.EquipmentFor(id).Read() : null, EffectiveActorTeam,
                 () => _latestSimulationStep, _activities, definitions, State.Npcs, questNames, () => _worldSocialSeed,

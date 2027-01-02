@@ -73,14 +73,40 @@ public sealed class LooseItemSessionTests
         Assert.Contains("Nothing loose to carry there.", f.Session.Presentation.Messages);
     }
 
+    [Fact]
+    public void Saving_a_falling_dropped_item_restores_its_body_awake_in_the_session()
+    {
+        using Fixture f = new();
+        DaggerfallSession s = f.Session;
+        s.State.PlayerControl.MoveTo(new Vector3(10F, 1.2F, 10F));
+        InventoryStack stack = s.State.Inventory.Read().Stacks.First();
+        s.PublishInitial();
+
+        f.Submit(new { action = "inventory-drop", revision = f.Engine.PublishedNested("inventory", "revision"), item = $"stack:{stack.Id.Value}", amount = 1 });
+        f.Step();
+        long fallingPile = Assert.Single(s.LooseItems.Read()).Id;
+        Assert.False(s.LooseItems.Read().Single().Sleeping);
+
+        RulesetSavePayload save = s.CaptureSave();
+        DaggerfallSavePayload decoded = DaggerfallSavePayload.Read(save);
+        Assert.Contains(fallingPile, decoded.UnsettledLooseItems);
+
+        using Fixture restoredFixture = f.Restore(save);
+        restoredFixture.Session.PublishInitial();
+        restoredFixture.Step();
+        DynamicsCreateCuboidBodyRequest restoredBody = Assert.Single(restoredFixture.Engine.Dynamics.Cuboids);
+        Assert.False(restoredBody.Body.Properties.Sleeping);
+    }
+
     private sealed class Fixture : IDisposable
     {
         private readonly List<string> releases = [];
+        private readonly DaggerfallSiteProfile inputs;
         private ulong step;
 
-        internal Fixture()
+        internal Fixture(RulesetSavePayload? save = null, DaggerfallSiteProfile? sharedInputs = null)
         {
-            DaggerfallSiteProfile inputs = ReadInputs(TestData.RepositoryRoot);
+            inputs = sharedInputs ?? ReadInputs(TestData.RepositoryRoot);
             ContentFake content = new(releases);
             PopulateContent(content, inputs);
             SpatialFake spatial = SpatialFake.Create(releases);
@@ -91,11 +117,14 @@ public sealed class LooseItemSessionTests
             perception.Responder = request => Receipt([.. request.Targets.Span.ToArray().Select(target =>
                 new PerceptionPair(1, target.Entity, 1d, 1d, PerceptionPairKind.Visible, 1d))]);
             Engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases), perception.Service);
-            Session = DaggerfallSession.StartNew(Engine.Context, new(TestPayload.Definitions, inputs, DaggerfallTuning.Defaults));
+            DaggerfallSessionComposition composition = new(TestPayload.Definitions, inputs, DaggerfallTuning.Defaults);
+            Session = save is null ? DaggerfallSession.StartNew(Engine.Context, composition) : DaggerfallSession.Restore(Engine.Context, composition, save);
         }
 
         internal EngineContextFake Engine { get; }
         internal DaggerfallSession Session { get; }
+
+        internal Fixture Restore(RulesetSavePayload save) => new(save, inputs);
 
         internal void Submit(object action) => Session.Update(new ProductUpdate(OuterUpdate(++step), [Ui(JsonSerializer.Serialize(action))]));
 

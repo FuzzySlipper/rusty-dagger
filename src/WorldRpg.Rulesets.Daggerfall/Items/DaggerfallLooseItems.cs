@@ -90,6 +90,30 @@ internal sealed class DaggerfallLooseItems(IDynamicsService dynamics, ISpatialSe
     internal void Drop(long id, Vector3 velocity) => _dropped[id] = velocity;
 
     /// <summary>
+    /// Pile IDs that have not yet come to rest (awake dynamic bodies, carried items, freshly dropped items waiting for room,
+    /// or woken piles awaiting body creation). Saved so a falling pile finishes falling after loading instead of hanging asleep in mid-air.
+    /// </summary>
+    internal long[] CaptureUnsettled()
+    {
+        HashSet<long> unsettled = [.. _woken, .. _dropped.Keys];
+        if (_carrying is not null)
+        {
+            foreach ((long id, TrackedMeta meta) in _tracked)
+                if (_carrying.TryGetPose(meta.Key, out CarryPose pose) && !pose.Sleeping)
+                    unsettled.Add(id);
+        }
+        return [.. unsettled.Order()];
+    }
+
+    /// <summary>Marks piles saved while still in motion so their bodies are created awake on the next step.</summary>
+    internal void RestoreUnsettled(IEnumerable<long> ids)
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+        _woken.Clear();
+        foreach (long id in ids) _woken.Add(id);
+    }
+
+    /// <summary>
     /// Takes hold of a pile's item through Rusty Worlds <see cref="Carrying.Lift"/>, or says why not:
     /// it has no body, it is beyond reach, or it weighs more than the player's Strength can lift.
     /// </summary>

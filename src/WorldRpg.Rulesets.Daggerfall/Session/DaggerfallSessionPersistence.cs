@@ -60,6 +60,8 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
     /// <summary>How a dead body drawn as a splat character lies, which its corpse keeps; and lays a restored corpse's body so.</summary>
     internal Func<long, DaggerfallCorpseLaySave?> CorpseLay { get; set; } = _ => null;
     internal Action<long, DaggerfallCorpseLaySave> LayCorpse { get; set; } = (_, _) => { };
+    internal Func<long[]> UnsettledLooseItems { get; set; } = static () => [];
+    internal Action<long[]> RestoreUnsettledLooseItems { get; set; } = static _ => { };
     internal Func<DaggerfallWeatherSave> Weather { get; set; } = null!;
     internal Func<DaggerfallReadySpell?> ReadySpell {get;set;}=()=>null;
     internal Func<DaggerfallCreateItemRequest?> PendingCreateItem { get; set; } = () => null;
@@ -163,6 +165,9 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
             .Where(inv => !prunedDeterministicIds.Contains(inv.EntityId))
             .OrderBy(inv => inv.EntityId)
             .ToArray();
+        DaggerfallGroundContainerSave[] groundContainers = _groundContainers.Capture();
+        HashSet<long> savedGroundIds = [.. groundContainers.Select(ground => ground.Id)];
+        long[] unsettledLooseItems = [.. UnsettledLooseItems().Where(savedGroundIds.Contains).Distinct().Order()];
         return DaggerfallSavePayload.Encode(new DaggerfallSavePayload(
             player,
             actorLedger,
@@ -254,7 +259,8 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
             Notebook = _notebook.Capture(),
             QuestCustody = State.QuestItems.Custody.OrderBy(value => value.Id)
                 .Select(value => new DaggerfallQuestCustodySave(value.InstanceId, value.Id, State.Containers.Capture(value.Owner))).ToArray(),
-            GroundContainers = _groundContainers.Capture(),
+            GroundContainers = groundContainers,
+            UnsettledLooseItems = unsettledLooseItems,
         });
     }
 
@@ -1212,6 +1218,7 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
         ReloadPackLayout();
         ApplyActorInventories(saved.ActorInventories);
         _groundContainers.Restore(saved.GroundContainers);
+        RestoreUnsettledLooseItems(saved.UnsettledLooseItems);
         State.QuestItems.Restore(saved.QuestCustody);
         if (saved.Wagon is { } wagon) State.Wagon.Restore(wagon);
         State.Transport.Restore(saved.Transport);

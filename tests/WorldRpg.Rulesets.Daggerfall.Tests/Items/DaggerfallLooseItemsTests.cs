@@ -333,6 +333,64 @@ public sealed class DaggerfallLooseItemsTests
         });
     }
 
+    [Fact]
+    public void A_falling_item_saved_mid_air_finishes_falling_to_the_floor_after_load_while_a_resting_item_stays_put()
+    {
+        using EngineTestHost host = EngineTestHost.Create(new EngineTestHostOptions());
+        host.Call(engine =>
+        {
+            using SpatialMovementSystem spatial = new(engine.Spatial, engine.Content, null, new SpatialTuning(.5d, 8, 8, 1, new CharacterControllerTuning()));
+            Vector3 fallingSavedFoot;
+            Vector3 restingSavedFoot = new(2f, .5f, 1f);
+            long[] savedUnsettled;
+
+            using (DaggerfallLooseItems beforeSave = new(engine.Dynamics, engine.Spatial, Tuning))
+            {
+                Room room = new(engine, spatial, beforeSave);
+                room.Build();
+                room.Add(1, new(0f, .9f, 1f), 1f);
+                room.Add(2, restingSavedFoot, 1f);
+                beforeSave.Drop(1, new(1.5f, 0f, 0f));
+                // Step ~0.2 s (6 updates at 30 Hz): item 1 is mid-fall, item 2 rests asleep at y = 0.5 m.
+                room.Step(6);
+
+                DaggerfallLooseItemReadout falling = room.Read(1);
+                DaggerfallLooseItemReadout resting = room.Read(2);
+                Assert.False(falling.Sleeping);
+                Assert.True(falling.Foot.Y > .15f, $"Expected pile 1 still mid-air after 0.2s, got y={falling.Foot.Y:F3}.");
+                Assert.True(resting.Sleeping);
+
+                fallingSavedFoot = room.Piles[1].Foot;
+                restingSavedFoot = room.Piles[2].Foot;
+                savedUnsettled = beforeSave.CaptureUnsettled();
+                Assert.Equal([1L], savedUnsettled);
+            }
+
+            // Simulate loading into a fresh DaggerfallLooseItems instance with the saved pile positions and unsettled IDs.
+            using (DaggerfallLooseItems afterLoad = new(engine.Dynamics, engine.Spatial, Tuning))
+            {
+                afterLoad.RestoreUnsettled(savedUnsettled);
+                Room loaded = new(engine, spatial, afterLoad);
+                loaded.Build();
+                loaded.Add(1, fallingSavedFoot, 1f);
+                loaded.Add(2, restingSavedFoot, 1f);
+
+                int updates = loaded.StepUntilAsleep(1);
+                DaggerfallLooseItemReadout landed = loaded.Read(1);
+                DaggerfallLooseItemReadout stillResting = loaded.Read(2);
+
+                Assert.True(updates < 60, $"Restored falling item took {updates} updates to settle.");
+                Assert.InRange(landed.Foot.Y, -.02f, .02f);
+                Assert.True(landed.Sleeping);
+                Upright(landed);
+
+                Assert.True(stillResting.Sleeping);
+                Assert.True(Vector3.Distance(restingSavedFoot, stillResting.Foot) < 1e-4f,
+                    $"Resting item moved from {restingSavedFoot} to {stillResting.Foot}.");
+            }
+        });
+    }
+
     private static void Upright(DaggerfallLooseItemReadout item) =>
         Assert.True(MathF.Abs(Quaternion.Dot(item.Turn, Quaternion.Identity)) > .9999f, $"It turned to {item.Turn}.");
 

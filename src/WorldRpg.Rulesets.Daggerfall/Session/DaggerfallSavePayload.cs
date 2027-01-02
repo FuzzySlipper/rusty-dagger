@@ -178,6 +178,8 @@ internal sealed record DaggerfallSavePayload(
     /// <summary>Persistent player-dropped containers and their current Engine-backed contents.</summary>
     [JsonRequired]
     public DaggerfallGroundContainerSave[] GroundContainers { get; init; } = [];
+    /// <summary>Ground container IDs whose loose-item bodies had not come to rest when saved.</summary>
+    public long[] UnsettledLooseItems { get; init; } = [];
     /// <summary>Actual inventory owners retaining canonical taken quest items for reoffer.</summary>
     [JsonRequired]
     public DaggerfallQuestCustodySave[] QuestCustody { get; init; } = [];
@@ -1177,6 +1179,17 @@ internal sealed record DaggerfallSavePayload(
         ArgumentNullException.ThrowIfNull(Inventory);
         ArgumentNullException.ThrowIfNull(Corpses);
         ArgumentNullException.ThrowIfNull(GroundContainers);
+        ArgumentNullException.ThrowIfNull(UnsettledLooseItems);
+        if (UnsettledLooseItems.Length > 0)
+        {
+            HashSet<long> groundIds = [.. GroundContainers.Select(ground => ground.Id)];
+            HashSet<long> seenUnsettled = [];
+            foreach (long id in UnsettledLooseItems)
+            {
+                if (id <= 0 || !groundIds.Contains(id) || !seenUnsettled.Add(id))
+                    throw new ArgumentException($"Saved unsettled loose item '{id}' must uniquely reference a saved ground container.");
+            }
+        }
         ArgumentNullException.ThrowIfNull(QuestCustody);
         ArgumentNullException.ThrowIfNull(Services);
         Services.Validate();
