@@ -89,7 +89,7 @@ public sealed class DaggerfallEnemySplatSwitchTests
         }
 
         // A creature (creature-NNN) is the classic monster of mobile NNN, of either gender, the domestic animals apart. The undead
-        // are finished meshes as the classes are (#13408), and so are the orcs, the imp, the spriggan and the were-creatures (#13432, #13443, #13452). Another humanoid one, on the Mixamo bones, has its gaussians and core
+        // are finished meshes as the classes are (#13408), and so are the orcs, the imp, the spriggan, the were-creatures and the atronachs (#13432, #13443, #13452, #13458). Another humanoid one, on the Mixamo bones, has its gaussians and core
         // bodies and every combat clip fitted; one on its own rig its gaussians and its own walk.
         string[] creatures = [.. enemies.Characters.Where(pair => pair.Key.StartsWith("creature-", StringComparison.Ordinal) && pair.Value.Scenery is null)
             .Select(pair => pair.Key)];
