@@ -1872,7 +1872,12 @@ internal sealed partial class DaggerfallSession
             WorldsUi = new DaggerfallWorldsUiShells(_notebook, ActivationPanel, () => _dialogue, State.Containers, State.Inventory,
                 definitions, State.ItemInstances, State.Encumbrance, State.Actors.Player, engine.Spatial, () => _spatial.Session,
                 State.Quests, _questTexts, _time, SocialJournal,
-                openBank: revision => EconomyPanels.OpenCurrentBank(revision));
+                openBank: revision => EconomyPanels.OpenCurrentBank(revision),
+                inventoryUi: _inventoryUi,
+                lootUi: _lootUi,
+                lootActions: _lootActions,
+                currency: State.Currency,
+                suppressInventory: () => State.RacialOverrides.Current?.SuppressInventory == true);
             HudFrames = new DaggerfallHudFrames(_hud, State.Actors, Presentation, State.PlayerControl, Slots, _inventoryUi, EconomyPanels, _lootUi,
                 _characterUi, definitions, CurrentTextContext, Options, _input.Controls, ActivationPanel, State.Swimming, State.Effects, State.Quests, _questTexts, _time,
                 _notebook, State.Transport, State.Inventory, TransportAccess, State.Property, State.Wagon, DungeonText, _deathScreen, RestPanel,

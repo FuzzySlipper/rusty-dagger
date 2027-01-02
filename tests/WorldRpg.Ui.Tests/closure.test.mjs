@@ -108,6 +108,13 @@ function domLiterals() {
 const NON_DOM_ACTIONS = new Map([
   ['attack', 'The player attacks through the mapped "attack" input intent; the payload form is the direct-UI path the controls arbitration tests drive against interaction, and no DOM control offers it.'],
   ['bank-open', 'Bank services now open through Worlds Talk (worlds.talk service:bank); the direct action stays admitted for session tests.'],
+  ['inventory-drop', 'Pack item dropping now runs through Worlds Pack (worlds.pack drop verb); the direct action stays admitted for session tests.'],
+  ['inventory-inspect', 'Pack item inspection now runs through Worlds Pack (worlds.pack info verb); the direct action stays admitted for session tests.'],
+  ['inventory-move', 'Pack arrangement and equip/unequip now run through Worlds Pack (worlds.pack pick/put/equip/unequip); the direct action stays admitted for session tests.'],
+  ['inventory-sort', 'Pack sorting now runs through Worlds Pack (worlds.pack sort); the direct action stays admitted for session tests.'],
+  ['loot-close', 'Container/corpse looting now closes through Worlds Pack (worlds.pack close/back); the direct action stays admitted for session tests.'],
+  ['loot-take', 'Container/corpse looting now runs through Worlds Pack (worlds.pack take verb/drag); the direct action stays admitted for session tests.'],
+  ['loot-take-all', 'Container/corpse Take All now runs through Worlds Pack (worlds.pack take all); the direct action stays admitted for session tests.'],
   ['notebook-add', 'Notebook notes now run through Worlds Journal (worlds.journal); the direct action stays admitted for session tests.'],
   ['notebook-edit', 'Notebook notes now run through Worlds Journal (worlds.journal); the direct action stays admitted for session tests.'],
   ['notebook-move', 'Notebook notes now run through Worlds Journal (worlds.journal); the direct action stays admitted for session tests.'],
@@ -145,6 +152,7 @@ const UNREAD_WORDED_TIME = 'The ruleset words this time for the player in a fiel
 const UNREAD_CREATION = 'Character-creation draft internals: the draft shows final values and grant labels, while rolls, bonuses and grant identities stay the ruleset\'s draft state.';
 const UNREAD_WORLDS_TALK = 'Conversational talk fields are now rendered through hud.worldsTalk (RustyWorlds.Presentation.TalkPage); non-talk services remain on hud.activation.dialogue.';
 const UNREAD_WORLDS_JOURNAL = 'Journal, notebook, and social relations are now rendered through hud.worldsJournal (RustyWorlds.Presentation.JournalPage).';
+const UNREAD_WORLDS_PACK = 'Pack slots, item verbs, and container/corpse looting are now rendered through hud.worldsPack (RustyWorlds.Presentation.PackPage); Paper Doll, Bank, Storage, and Wagon remain on hud.inventory.';
 
 /**
  * HUD fields the DOM does not read, each with the reason that is deliberate. A field the DOM starts
@@ -165,6 +173,13 @@ const UNREAD_HUD_FIELDS = new Map([
   ['hud.cinematic.source', 'The Engine plays the video; the DOM offers only the skip, and the source names the playing film for diagnostics.'],
   ['hud.inventory.equipmentChange.rightHandDelayMilliseconds', 'Hand timing belongs to the Engine-rendered viewmodel; the DOM shows only the completed equip cue.'],
   ['hud.inventory.equipmentChange.leftHandDelayMilliseconds', 'Hand timing belongs to the Engine-rendered viewmodel; the DOM shows only the completed equip cue.'],
+  ['hud.inventory.gridCapacity', UNREAD_WORLDS_PACK],
+  ['hud.inventory.items[].canUse', UNREAD_WORLDS_PACK],
+  ['hud.inventory.items[].dropRefusal', UNREAD_WORLDS_PACK],
+  ['hud.inventory.items[].gridSlot', UNREAD_WORLDS_PACK],
+  ['hud.loot.container', UNREAD_WORLDS_PACK],
+  ['hud.loot.message', UNREAD_WORLDS_PACK],
+  ['hud.loot.revision', UNREAD_WORLDS_PACK],
   ['hud.inventory.bank.loan.dueMinute', UNREAD_WORDED_TIME],
   ['hud.character.creation.background.attributes[].rolled', UNREAD_CREATION],
   ['hud.character.creation.background.skills[].rolled', UNREAD_CREATION],
@@ -225,6 +240,11 @@ const UNREAD_HUD_FIELDS = new Map([
   ['hud.view.interaction', 'The DOM follows the product mode; interaction names the camera aim state for the Engine look owner.'],
   ['hud.slots[].owner', 'Rows arrive in the owner-published order and are keyed by id; owner names the publisher.'],
   ['hud.slots[].order', 'Rows arrive in the owner-published order and are keyed by id; owner names the publisher.'],
+  ['hud.worldsPack.sides.open.marks', 'Daggerfall containers have no hotbar slot marks.'],
+  ['hud.worldsPack.sides.open.places[].picture', 'Daggerfall draws item pictures with metal/dye tints and magic glints from uiArt via drawArt rather than static picture URLs.'],
+  ['hud.worldsPack.sides.worn.lines', 'Gold and encumbrance summary lines are drawn in the Daggerfall Inventory purse header beside the Paper Doll.'],
+  ['hud.worldsPack.sides.worn.places[].column', 'Daggerfall lays worn slots out around the layered Paper Doll by published equipment group.'],
+  ['hud.worldsPack.sides.worn.places[].row', 'Daggerfall lays worn slots out around the layered Paper Doll by published equipment group.'],
 ]);
 
 /** The interface the DOM reads every snapshot through. */

@@ -1,5 +1,6 @@
 using System.Globalization;
 using Rusty.Engine;
+using Rusty.Engine.Entities;
 using Rusty.Engine.Mechanics;
 using WorldRpg.Kit.Controls;
 using WorldRpg.Kit.Inventory;
@@ -17,9 +18,31 @@ internal sealed class DaggerfallLootPresentation(DaggerfallCorpseLootModule loot
 {
     private long? _actor;
     private long? _ground;
+    private bool _privateProperty;
     private ulong _opening;
     internal string Message { get; private set; } = "Aim at nearby loot and press F.";
     private string Token => _ground is long groundId ? $"ground:{groundId}:{_opening}" : $"{_actor}:{_opening}";
+
+    /// <summary>Live Engine container owner for the currently open corpse or ground container, or null when closed.</summary>
+    internal EntityId? OpenContainerOwner => _ground is long groundId
+        ? ground is not null && ground.TryGet(groundId, out var container) ? container.Owner : null
+        : _actor is long actor && loot.Corpses.TryGetValue(actor, out var corpse) ? corpse.Owner : null;
+
+    /// <summary>Unique token for the current open loot container, or null when no loot container is open.</summary>
+    internal string? OpenContainerToken => OpenContainerOwner is not null ? Token : null;
+
+    /// <summary>Display title of the currently open loot container, or null when closed.</summary>
+    internal string? OpenContainerTitle => _ground is long groundId
+        ? ground is not null && ground.TryGet(groundId, out var container)
+            ? container.PropertyPlacement is not null ? "Furniture" : container.TreasurePlacement is not null ? "Treasure — loot" : "Dropped items — loot"
+            : null
+        : _actor is long actor ? (actorName?.Invoke(actor) ?? DaggerfallIdLabel.For(loot.ContainerName(actor))) + " — loot" : null;
+
+    /// <summary>Whether taking from the currently open container is treated as theft.</summary>
+    internal bool OpenContainerIsPrivate => _ground is not null && _privateProperty;
+
+    /// <summary>Closes whichever loot container is currently open.</summary>
+    internal void CloseCurrent() { _actor = null; _ground = null; _privateProperty = false; }
 
     internal LootPresentation? Read()
     {
@@ -90,6 +113,7 @@ internal sealed class DaggerfallLootPresentation(DaggerfallCorpseLootModule loot
     {
         _actor = null;
         _ground = null;
+        _privateProperty = false;
     }
 
     /// <summary>
@@ -107,6 +131,7 @@ internal sealed class DaggerfallLootPresentation(DaggerfallCorpseLootModule loot
         if (ground?.Read(id) is null) { Message = "That container is no longer available."; return false; }
         _actor = null;
         _ground = id;
+        _privateProperty = privateProperty;
         _opening++;
         Message = privateProperty ? "Private property. Taking an item is theft." : "Choose an item to take.";
         return true;

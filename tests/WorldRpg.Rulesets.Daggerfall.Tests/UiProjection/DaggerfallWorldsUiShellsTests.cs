@@ -392,4 +392,120 @@ public sealed class DaggerfallWorldsUiShellsTests
         Dictionary<string, object?> textReturned = Assert.IsType<Dictionary<string, object?>>(Assert.IsType<Dictionary<string, object?>>(returned["worldsJournal"])["text"]);
         Assert.Equal(0, Convert.ToInt32(textReturned["spot"]));
     }
+
+    [Fact]
+    public void Pack_page_exposes_worn_gear_and_executes_live_info_unequip_equip_and_drop_verbs()
+    {
+        using var fixture = new ConditionSessionFixture(random: RandomMaximum.Create());
+        DaggerfallSession session = fixture.Session;
+        session.ApplyProductMode(ProductMode.Playing);
+
+        // Open Worlds Pack and confirm live worn gear slots and real Daggerfall item verbs publish.
+        session.Update(new ProductUpdate(OuterUpdate(1), [WorldsIntent(PackPage.Intent, new { act = "open" })]));
+        Assert.True(session.WorldsUi.PackSearch.IsOpen);
+        Dictionary<string, object?> opened = Assert.IsType<Dictionary<string, object?>>(fixture.Engine.Published());
+        Dictionary<string, object?> pack = Assert.IsType<Dictionary<string, object?>>(opened["worldsPack"]);
+        Dictionary<string, object?> sides = Assert.IsType<Dictionary<string, object?>>(pack["sides"]);
+        Dictionary<string, object?> worn = Assert.IsType<Dictionary<string, object?>>(sides["worn"]);
+        Assert.NotEmpty(Assert.IsType<object[]>(worn["places"]));
+        Assert.Contains(session.WorldsUi.PackSearch.Offered, use => use.Verb.Name == "info");
+
+        // Run Info verb on the first carried item and confirm its description lands in worldsPack.said.
+        var ownPlace = session.WorldsUi.PackSearch.Mine.Places.Select((line, idx) => (line, idx)).First(pair => pair.line is not null);
+        string ownKey = ownPlace.line!.Value.Lot.Key;
+        session.Update(new ProductUpdate(OuterUpdate(2), [WorldsIntent(PackPage.Intent,
+            new { act = "use", own = true, place = ownPlace.idx, key = ownKey, verb = "info", words = "Info", held = false, press = 1L })]));
+        Dictionary<string, object?> afterInfo = Assert.IsType<Dictionary<string, object?>>(fixture.Engine.Published());
+        string infoSaid = Assert.IsType<string>(Assert.IsType<Dictionary<string, object?>>(afterInfo["worldsPack"])["said"]);
+        Assert.False(string.IsNullOrWhiteSpace(infoSaid));
+
+        // Unequip a worn item through worlds.pack and confirm Engine equipment state updates.
+        var wornSlot = session.WorldsUi.PackSearch.Mine.Worn.FirstOrDefault(w => w.Line is not null);
+        if (wornSlot.Line is { } wornLine)
+        {
+            int wornBefore = session.State.Equipment.Read().Assignments.Count;
+            session.Update(new ProductUpdate(OuterUpdate(3), [WorldsIntent(PackPage.Intent,
+                new { act = "choose", own = true, place = -1, worn = wornSlot.Place.Id.Value, key = wornLine.Lot.Key })]));
+            Assert.Contains(session.WorldsUi.PackSearch.Offered, use => use.Verb.Name == "unequip");
+            session.Update(new ProductUpdate(OuterUpdate(4), [WorldsIntent(PackPage.Intent,
+                new { act = "use", own = true, place = -1, worn = wornSlot.Place.Id.Value, key = wornLine.Lot.Key, verb = "unequip", words = "Unequip", held = false, press = 2L })]));
+            Assert.True(session.State.Equipment.Read().Assignments.Count < wornBefore);
+        }
+
+        // Drop an unworn carried item through worlds.pack and verify a live ground pile opens on take.
+        var droppable = session.WorldsUi.PackSearch.Mine.Places.Select((line, idx) => (line, idx))
+            .First(pair => pair.line is { } l && l.Lot.Unique is not null);
+        string dropKey = droppable.line!.Value.Lot.Key;
+        session.Update(new ProductUpdate(OuterUpdate(5), [WorldsIntent(PackPage.Intent,
+            new { act = "choose", own = true, place = droppable.idx, key = dropKey })]));
+        session.Update(new ProductUpdate(OuterUpdate(6), [WorldsIntent(PackPage.Intent,
+            new { act = "use", own = true, place = droppable.idx, key = dropKey, verb = "drop", words = "Drop", held = false, press = 3L })]));
+        Dictionary<string, object?> afterDrop = Assert.IsType<Dictionary<string, object?>>(fixture.Engine.Published());
+        string dropSaid = Assert.IsType<string>(Assert.IsType<Dictionary<string, object?>>(afterDrop["worldsPack"])["said"]);
+        Assert.StartsWith("Dropped ", dropSaid, StringComparison.Ordinal);
+
+        // Close pack cleanly.
+        session.Update(new ProductUpdate(OuterUpdate(7), [WorldsIntent(PackPage.Intent, new { act = "close" })]));
+        Assert.False(session.WorldsUi.PackSearch.IsOpen);
+    }
+
+    [Fact]
+    public void Pack_page_opens_two_pane_loot_for_live_corpse_and_transfers_via_worlds_pack_take()
+    {
+        string root = TestData.RepositoryRoot;
+        DaggerfallSiteProfile inputs = ReadInputs(root);
+        List<string> releases = [];
+        ContentFake content = new(releases);
+        PopulateContent(content, inputs);
+        SpatialFake spatial = SpatialFake.Create(releases);
+        spatial.KeepPosition = true;
+        PerceptionFake perception = PerceptionFake.Create();
+        EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases), perception.Service);
+        using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, new(TestPayload.Definitions, inputs, DaggerfallTuning.Defaults));
+        session.ApplyProductMode(ProductMode.Playing);
+
+        // Defeat a nearby enemy, place gold on its live corpse container, and aim at it like a real player.
+        session.State.Actors.Get(HoldActor(1)).Stats.GetTrack(Rusty.Engine.Mechanics.TrackId.Parse("health")).SetCurrent(1, clamp: true);
+        session.State.Actors.Player.Stats.GetStat(Rusty.Engine.Mechanics.StatId.Parse("strength")).BaseValue = 60;
+        session.Strike(new(1, HoldActor(1), 1, 1, .125));
+        AimActivationAt(session, HoldActor(1));
+        var corpse = session.Corpses[HoldActor(1)];
+        Assert.True(corpse.IsRegistered);
+        session.State.Containers.Add(corpse.Owner, [TestContainers.Gold("worlds.pack.loot.gold", 25)]);
+        perception.Receipt = Receipt(new Rusty.Engine.PerceptionPair(1, (ulong)HoldActor(1), 2.25d, .5d, Rusty.Engine.PerceptionPairKind.Visible, 1d));
+        ulong goldBefore = session.State.Currency.Read().Gold;
+
+        // Open the corpse through the real player loot action and verify SyncPackLifecycle opens two-pane Worlds Pack.
+        session.Update(new ProductUpdate(OuterUpdate(1), [Ui("""{"action":"loot"}""")]));
+        Assert.NotNull(session.OpenLoot);
+        Assert.True(session.WorldsUi.PackSearch.IsOpen);
+        Assert.NotNull(session.WorldsUi.PackSearch.Showing);
+        Assert.NotEmpty(session.WorldsUi.PackSearch.Inside);
+
+        Dictionary<string, object?> lootFrame = Assert.IsType<Dictionary<string, object?>>(engine.Published());
+        Dictionary<string, object?> lootPack = Assert.IsType<Dictionary<string, object?>>(lootFrame["worldsPack"]);
+        Dictionary<string, object?> lootSides = Assert.IsType<Dictionary<string, object?>>(lootPack["sides"]);
+        Assert.NotNull(lootSides["open"]);
+
+        // Take the gold through worlds.pack use ("take").
+        var lootPlace = session.WorldsUi.PackSearch.Open.Places.Select((line, idx) => (line, idx))
+            .First(pair => pair.line is { } l && l.Lot.Stack?.Value == "worlds.pack.loot.gold");
+        session.Update(new ProductUpdate(OuterUpdate(2), [WorldsIntent(PackPage.Intent,
+            new { act = "choose", own = false, place = lootPlace.idx, key = lootPlace.line!.Value.Lot.Key })]));
+        int takeIndex = -1;
+        for (int i = 0; i < session.WorldsUi.PackSearch.Offered.Count; i++)
+        {
+            if (session.WorldsUi.PackSearch.Offered[i].Verb.Name == "take") { takeIndex = i; break; }
+        }
+        Assert.True(takeIndex >= 0, "Expected 'take' verb offered for corpse gold stack.");
+        string takeWords = session.WorldsUi.PackSearch.Says(takeIndex);
+        session.Update(new ProductUpdate(OuterUpdate(3), [WorldsIntent(PackPage.Intent,
+            new { act = "use", own = false, place = lootPlace.idx, key = lootPlace.line!.Value.Lot.Key, verb = "take", words = takeWords, held = false, press = 11L })]));
+        Assert.Equal(goldBefore + 25UL, session.State.Currency.Read().Gold);
+
+        // Closing Worlds Pack closes the live corpse loot container cleanly.
+        session.Update(new ProductUpdate(OuterUpdate(4), [WorldsIntent(PackPage.Intent, new { act = "close" })]));
+        Assert.False(session.WorldsUi.PackSearch.IsOpen);
+        Assert.Null(session.OpenLoot);
+    }
 }

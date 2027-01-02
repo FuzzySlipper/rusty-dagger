@@ -79,8 +79,10 @@ export function mountProductUi(root: HTMLElement, context: RustyApplicationUiCon
     context.intents?.claim(WORLDS_JOURNAL_INTENT, { kind: 'product-payload', contract: WORLDS_JOURNAL_CONTRACT, data }));
   const worldsTalk = mountWorldsTalk(shell, data =>
     context.intents?.claim(WORLDS_TALK_INTENT, { kind: 'product-payload', contract: WORLDS_TALK_CONTRACT, data }), send);
-  const worldsPack = mountWorldsPack(shell, data =>
-    context.intents?.claim(WORLDS_PACK_INTENT, { kind: 'product-payload', contract: WORLDS_PACK_CONTRACT, data }));
+  const askPack = (data: import('./worlds-pack.js').WorldsPackRequest): void => {
+    context.intents?.claim(WORLDS_PACK_INTENT, { kind: 'product-payload', contract: WORLDS_PACK_CONTRACT, data });
+  };
+  const worldsPack = mountWorldsPack(shell, askPack);
   // These run before navigation, which would otherwise take the key. The developer
   // key opens the developer tools from play, outside every game surface; a text field keeps the character.
   const onKeyDown = (event: KeyboardEvent): void => {
@@ -145,7 +147,7 @@ export function mountProductUi(root: HTMLElement, context: RustyApplicationUiCon
   // Diagnostic UI, mounted beside the game's shell so the game's skin and modal surfaces never shape it.
   const developer = mountDeveloperTools(root, context, { onChange: () => sync(true) });
   const menu = mountMenu(shell, { send, ask, sync, isDead: () => dead, register: surface => navigation.register(surface), context, options,
-    openDeveloper: () => { if (!developer.isOpen()) void developer.toggle(); }, openWorldMap: () => worldMap.open() });
+    openDeveloper: () => { if (!developer.isOpen()) void developer.toggle(); }, openWorldMap: () => worldMap.open(), askPack });
   const radial = mountRadial(shell, { send, keys, runMenuAction: action => menu.runAction(action), sync });
   let radialRevision: string | null = null;
   const tutorial = mountTutorial(shell, send, keys);
@@ -229,6 +231,7 @@ export function mountProductUi(root: HTMLElement, context: RustyApplicationUiCon
     death.refreshArt();
     entry.refreshArt();
     menu.refreshArt();
+    worldsPack.refresh();
     worldMap.refreshArt();
   };
 
@@ -239,7 +242,9 @@ export function mountProductUi(root: HTMLElement, context: RustyApplicationUiCon
     loading.update(value.loading ?? null);
     worldsJournal.update(value.worldsJournal ?? null);
     worldsTalk.update(value.worldsTalk ?? null, value.activation?.dialogue ?? null);
-    worldsPack.update(value.worldsPack ?? null);
+    const packItems = [...(value.inventory?.items ?? []), ...(value.loot?.items ?? [])];
+    const embedPackInMenu = menu.isInventoryOpen() && value.worldsPack?.sides?.open == null && value.loot == null;
+    worldsPack.update(value.worldsPack ?? null, packItems, dead || embedPackInMenu);
     // A session declares its options as it is made: they are read with its first snapshot, and again after a load.
     if (!loading.open() && (wasLoading || !optionsRead)) { optionsRead = true; options.refresh(); }
     if (wasLoading && !loading.open()) {

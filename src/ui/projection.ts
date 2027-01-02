@@ -1,16 +1,24 @@
 import type { ArtTint, UiArt, UiArtDemanded } from './art.js';
 import type { CharacterProjection } from './character.js';
-import type { InventoryProjection } from './inventory.js';
+import type { InventoryItem, InventoryProjection } from './inventory.js';
 import type { SpellIconAtlas, SpellSelectors } from './spell-icon.js';
 import type { LodgingProjection } from './lodging.js';
-import type { LootProjection } from './loot.js';
 import type { MapProjection } from './maps.js';
 import type { NoticeBoardProjection } from './notice-board.js';
 import type { PropertyProjection } from './property.js';
 import type { ExpeditionProjection } from './expedition.js';
 import type { WorldMapProjection } from './world-map.js';
 import type { HelpPage, TutorialOffer, TutorialPage } from './help.js';
+import type { WorldsPackFacts } from './worlds-pack.js';
 import type { WorldsTalkFacts } from './worlds-talk.js';
+
+export interface LootProjection {
+  readonly container: string;
+  readonly revision: string;
+  readonly title: string;
+  readonly items: readonly InventoryItem[];
+  readonly message: string;
+}
 
 /** The HUD snapshot the ruleset publishes and the semantic actions the UI sends back. */
 
@@ -193,8 +201,8 @@ export interface DaggerHud {
   readonly worldsJournal?: unknown;
   /** Rusty Worlds shared talk shell (`worlds-talk.ts`), or null while closed. */
   readonly worldsTalk?: WorldsTalkFacts | null;
-  /** Rusty Worlds shared pack shell (`worlds-pack.ts`), or null while closed. */
-  readonly worldsPack?: unknown;
+  /** Rusty Worlds shared pack/loot shell (`worlds-pack.ts`), or null while closed. */
+  readonly worldsPack?: WorldsPackFacts | null;
   readonly activation?: {
     readonly message: string; readonly applied: boolean; readonly dialogue?: DialogueProjection | null };
   /** The weapon the player holds, drawn or sheathed. */

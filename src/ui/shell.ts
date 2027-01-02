@@ -3,7 +3,7 @@
  * stylesheets assume. Each surface module finds its own elements here by class.
  */
 /** `skin.css` comes last: it draws every primitive from the kit, and screens only lay out. */
-const STYLESHEETS = ['styles.css', 'inventory.css', 'character.css', 'loot.css', 'skin.css'];
+const STYLESHEETS = ['styles.css', 'inventory.css', 'character.css', 'skin.css'];
 
 export function mountShell(root: HTMLElement): { shell: HTMLElement; dispose(): void } {
   const links = STYLESHEETS.map(name => {
@@ -134,7 +134,6 @@ const SHELL_MARKUP = `
         </div>
       </section>
       <div class="dagger-help-root" hidden></div>
-      <div class="dagger-loot-root" hidden></div>
       <section class="dagger-save-slots" hidden aria-label="Save slots">
         <p class="dagger-save-slots-diagnostic" role="status"></p>
         <label>Save name <input class="dagger-save-slots-label" maxlength="120" autocomplete="off"></label>
@@ -145,8 +144,6 @@ const SHELL_MARKUP = `
           <button data-action="delete-slot">Delete selected</button>
         </div>
       </section>
-      <button class="dagger-loot-take-all" type="button" hidden>Take all</button>
-      <button data-action="loot-exit" hidden>Exit loot</button>
       <button data-action="back">Back to menu</button>
       </div>
     </dialog>

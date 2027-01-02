@@ -196,6 +196,10 @@ internal sealed partial class DaggerfallSession
                     // A training interval admitted inside a step has already settled its own minutes.
                     _locomotion.AdvanceCalendarMinutes(minuteBefore, minuteAfter, State.Actors.Player.Stats,
                         swimmingFatigueApplies: SwimmingFatigueApplies);                          // Character, Condition
+                    // A step that opened a world-holding interaction skips ordinary sprite/impact playback below,
+                    // so publish presentation here so the HUD and Worlds shells reflect the opened screen immediately.
+                    if (_interactions.HoldsWorldOpen)
+                        PublishPresentation();                                                    // UiProjection
                 }
             }
         }
@@ -725,6 +729,7 @@ internal sealed partial class DaggerfallSession
         DaggerfallDoorMagicEffects.Publish(State.Effects, DaggerfallActorIdentity.PlayerEntityId, Slots);     // Magic
         _appearance.RetireUnavailableMagic(State.Actors, State.ItemInstances.ContainsUnique);    // Scene
         WorldsUi.SyncDialogueLifecycle();                                                         // UiProjection: Worlds Talk sync
+        WorldsUi.SyncPackLifecycle();                                                             // UiProjection: Worlds Pack/Loot sync
         Activation.Aim(_mode == ProductMode.Playing && !_interactions.HoldsWorldOpen
             ? _input.ResolveCurrentLook(State.PlayerControl) : null);                              // Interiors: the prompt's target, its building discovered
         HudFrames.Publish(new DaggerfallHudSession(_mode, _newGameInitialized, LatestPanelRequest, _saveSlots, _saveSlotDiagnostic, _bundleChoice.Offered,

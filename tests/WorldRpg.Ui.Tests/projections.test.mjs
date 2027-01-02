@@ -285,38 +285,94 @@ test('death closes retained dialogue and exposes a real fade consumer', () => {
   } finally { f.dispose(); }
 });
 
-test('loot offers only its panel Exit, which closes the projected container', () => {
+test('Worlds Loot opens standalone two-pane container transfer, takes items and Take All, and exits back to play', () => {
   const f = fixture();
   try {
     assert.equal(f.root.querySelector('.dagger-focus-close'), null, 'no unstyled duplicate close control is drawn over the HUD');
-    const loot = (container) => ({ container, revision: 'r1', title: 'Corpse', empty: false, message: '', items: [] });
-    f.publish({ mode: 'modal', loot: loot('first') });
-    f.publish({ mode: 'modal', loot: loot('second') });
-    const exit = f.root.querySelector('[data-action="loot-exit"]');
-    assert.equal(exit.hidden, false);
-    const before = f.actions.length;
-    exit.click();
-    assert.deepEqual(f.actions.slice(before).filter(action => action.action === 'loot-close'), [{ action: 'loot-close', container: 'second' }]);
-  } finally { f.dispose(); }
-});
+    const makeLootPack = (revision, openPlaces, said = 'Choose an item to take, or take everything.') => ({
+      revision,
+      sides: {
+        open: {
+          title: 'Rat — loot',
+          holds: `${openPlaces.filter(Boolean).length} items`,
+          load: null,
+          columns: 6,
+          hasPlaces: true,
+          sort: '',
+          places: openPlaces,
+          marks: [],
+          whyNot: [],
+        },
+        own: {
+          title: 'Your pack',
+          holds: '10 / 50 kg',
+          load: { has: 10, most: 50 },
+          columns: 6,
+          hasPlaces: true,
+          sort: 'Sort pack',
+          places: [{ key: 'stack:gold', text: 'Gold', picture: '', count: 25, about: '0.1 kg' }],
+          marks: [],
+          whyNot: [],
+        },
+      },
+      onOwn: false,
+      chosen: 0,
+      many: 12,
+      carried: null,
+      uses: [
+        { verb: 'take', words: 'Take 12', whyNot: '', minded: false },
+        { verb: 'take', words: 'Take everything', whyNot: '', minded: false },
+      ],
+      doing: 0,
+      filters: [],
+      filter: -1,
+      said,
+      keys: 'Click or drag: take · Esc: exit loot',
+    });
 
-test('loot from play closes back to play, and a container whose name repeats after a load opens again', () => {
-  const f = fixture();
-  try {
-    const loot = container => ({ container, revision: 'r1', title: 'Dropped items — loot', empty: false, message: '', items: [] });
-    const dialog = f.root.querySelector('.dagger-menu');
-    f.publish({ mode: 'modal', loot: loot('ground:1:1') });
+    const row = (key, overrides) => ({ key, definition: key, label: key, quantity: '1', weight: 1, value: 1, details: '', icon: null,
+      condition: null, identified: true, gridSlot: null, equippedSlots: [], compatibleSlots: [], ...overrides });
+    f.publish({
+      mode: 'modal',
+      inventory: { revision: '1', message: '', equipmentChange: null, slots: [], items: [row('stack:gold', { label: 'Gold', quantity: '25', stackable: true })] },
+      loot: { container: '2000:1', revision: '3', title: 'Rat — loot', message: 'Choose an item to take, or take everything.',
+        items: [row('stack:5', { label: 'Arrows', quantity: '12', stackable: true, weightKilograms: 0.1, value: 1 }), row('unique:9', { label: 'Dagger' })] },
+      worldsPack: makeLootPack(1, [
+        { key: 'stack:5', text: 'Arrows', picture: '', count: 12, about: '1.2 kg' },
+        { key: 'unique:9', text: 'Dagger', picture: '', count: 0, about: '1 kg' },
+      ]),
+    });
+
+    const dialog = f.root.querySelector('.dagger-worlds-pack');
     assert.equal(dialog.open, true);
-    assert.equal(f.root.querySelector('.dagger-loot-root').hidden, false);
-    // Taking the last item ends the container: the player returns to play, not to the game menu.
-    f.publish({ mode: 'playing', loot: null });
+    assert.equal(dialog.classList.contains('has-open'), true);
+    assert.equal(dialog.querySelector('#dagger-worlds-pack-title').textContent, 'Rat — loot');
+    assert.equal(dialog.querySelector('[data-pack-close]').textContent, 'Exit loot');
+    assert.equal(dialog.querySelector('.dagger-worlds-said').textContent, 'Choose an item to take, or take everything.');
+
+    // Quantity stepper sends worlds.pack more (-1 / +1).
+    dialog.querySelector('.dagger-worlds-amount button[aria-label="Fewer"]').click();
+    assert.ok(f.actions.some(a => a.act === 'more' && a.many === -1));
+
+    // Clicking Take and Take everything sends worlds.pack use with matching verb/words.
+    const useButtons = [...dialog.querySelectorAll('.dagger-worlds-use')];
+    useButtons[0].click();
+    assert.ok(f.actions.some(a => a.act === 'use' && a.verb === 'take' && a.words === 'Take 12' && a.key === 'stack:5'));
+    useButtons[1].click();
+    assert.ok(f.actions.some(a => a.act === 'use' && a.verb === 'take' && a.words === 'Take everything'));
+
+    // Empty loot shows its owner message once and Exit loot sends worlds.pack close.
+    const emptyMsg = 'Empty. This container remains open until Exit.';
+    f.publish({ mode: 'modal', worldsPack: makeLootPack(2, [], emptyMsg) });
+    assert.equal(dialog.querySelector('.dagger-worlds-said').textContent, emptyMsg);
+    dialog.querySelector('[data-pack-close]').click();
+    assert.ok(f.actions.some(a => a.act === 'close'));
+
+    // Closing returns to play; reopening after reload works cleanly.
+    f.publish({ mode: 'playing', loot: null, worldsPack: null });
     assert.equal(dialog.open, false);
-    // A loaded game counts its openings afresh, so the first opening repeats the name shown before the load.
-    f.publish({ mode: 'modal', loot: loot('ground:1:1') });
-    assert.equal(dialog.open, true, 'The repeated container opens its panel.');
-    // Back from loot opened in play returns to play.
-    f.pad('button-1');
-    assert.equal(dialog.open, false);
+    f.publish({ mode: 'modal', worldsPack: makeLootPack(3, [{ key: 'unique:9', text: 'Dagger', picture: '', count: 0, about: '1 kg' }]) });
+    assert.equal(dialog.open, true);
   } finally { f.dispose(); }
 });
 
@@ -496,15 +552,25 @@ test('the wagon, while the cart is near, is a tab of the inventory that stores a
 test('an item tooltip states each fact once: information text gives way to the row\'s fields and its notes', () => {
   const f = fixture();
   try {
-    f.publish({ inventory: { gridCapacity: 80,
-      revision: '1', message: '', equipmentChange: null, slots: [],
-      items: [{ key: 'unique:8', definition: 'book', label: 'The Real Barenziah', quantity: '1', weight: 1, weightKilograms: 0.25, value: 50,
-        details: 'The Real Barenziah by Anonymous\nWorth: 50 gold\nWeight: 0.25 kilograms', detailsStateFacts: true, notes: ['By Anonymous'], icon: null,
-        condition: { current: 75, maximum: 75, percentage: 100, broken: false }, identified: true,
-        gridSlot: 0, equippedSlots: [], compatibleSlots: [] }],
-    } });
-    f.root.querySelector('[data-inventory-item="unique:8"]').dispatchEvent(new window.Event('focusin', { bubbles: true }));
-    const tip = f.root.querySelector('.dagger-inventory-tip');
+    const item = { key: 'unique:8', definition: 'book', label: 'The Real Barenziah', quantity: '1', weight: 1, weightKilograms: 0.25, value: 50,
+      details: 'The Real Barenziah by Anonymous\nWorth: 50 gold\nWeight: 0.25 kilograms', detailsStateFacts: true, notes: ['By Anonymous'], icon: null,
+      condition: { current: 75, maximum: 75, percentage: 100, broken: false }, identified: true,
+      gridSlot: 0, equippedSlots: [], compatibleSlots: [] };
+    f.publish({
+      inventory: { revision: '1', message: '', equipmentChange: null, slots: [], items: [item] },
+      worldsPack: { revision: 1, sides: { open: null, own: { title: 'Your pack', holds: '0.25 / 50 kg', load: null, columns: 6, hasPlaces: true, sort: 'Sort pack',
+        places: [{ key: 'unique:8', text: 'The Real Barenziah', picture: '', count: 0, about: '0.25 kg' }], marks: [], whyNot: [] } },
+        onOwn: true, chosen: 0, many: 1, carried: null, uses: [], doing: 0, said: '', keys: '' },
+    });
+    f.root.querySelector('[data-action="inventory"]').click();
+    f.publish({
+      inventory: { revision: '1', message: '', equipmentChange: null, slots: [], items: [item] },
+      worldsPack: { revision: 1, sides: { open: null, own: { title: 'Your pack', holds: '0.25 / 50 kg', load: null, columns: 6, hasPlaces: true, sort: 'Sort pack',
+        places: [{ key: 'unique:8', text: 'The Real Barenziah', picture: '', count: 0, about: '0.25 kg' }], marks: [], whyNot: [] } },
+        onOwn: true, chosen: 0, many: 1, carried: null, uses: [], doing: 0, said: '', keys: '' },
+    });
+    f.root.querySelector('.dagger-inventory [data-pack-key="unique:8"]').dispatchEvent(new window.Event('focusin', { bubbles: true }));
+    const tip = f.root.querySelector('.dagger-inventory .dagger-worlds-pack-surface .dagger-inventory-tip');
     assert.equal(tip.querySelector('.dagger-inventory-tip-details').textContent, 'By Anonymous');
     assert.equal(tip.textContent.match(/Barenziah/g).length, 1, 'The name heads the tooltip once.');
     assert.equal(tip.textContent.match(/50 gold/g).length, 1, 'Worth is stated once.');
@@ -515,16 +581,20 @@ test('an item tooltip states each fact once: information text gives way to the r
 test('an enchanted item\'s tooltip states its condition and damage once and adds its enchantment', () => {
   const f = fixture();
   try {
-    f.publish({ inventory: { gridCapacity: 80,
-      revision: '1', message: '', equipmentChange: null, slots: [],
-      items: [{ key: 'unique:9', definition: 'longsword', label: 'Iron Longsword', quantity: '1', weight: 2, weightKilograms: 2, value: 450,
-        details: 'Condition: 60/80 (75%); Damage 2–16; Iron; Long Blade; Enchantment: Cast when used: Silence', detailsStateFacts: true,
-        notes: ['Enchantment: Cast when used: Silence'], stats: [{ label: 'Damage', text: '2–16', value: 9 }], icon: null,
-        condition: { current: 60, maximum: 80, percentage: 75, broken: false }, identified: true, enchanted: true,
-        gridSlot: 0, equippedSlots: [], compatibleSlots: [] }],
-    } });
-    f.root.querySelector('[data-inventory-item="unique:9"]').dispatchEvent(new window.Event('focusin', { bubbles: true }));
-    const tip = f.root.querySelector('.dagger-inventory-tip');
+    const item = { key: 'unique:9', definition: 'longsword', label: 'Iron Longsword', quantity: '1', weight: 2, weightKilograms: 2, value: 450,
+      details: 'Condition: 60/80 (75%); Damage 2–16; Iron; Long Blade; Enchantment: Cast when used: Silence', detailsStateFacts: true,
+      notes: ['Enchantment: Cast when used: Silence'], stats: [{ label: 'Damage', text: '2–16', score: 9 }], icon: null,
+      condition: { current: 60, maximum: 80, percentage: 75, broken: false }, identified: true, enchanted: true,
+      gridSlot: 0, equippedSlots: [], compatibleSlots: [] };
+    f.root.querySelector('[data-action="inventory"]').click();
+    f.publish({
+      inventory: { revision: '1', message: '', equipmentChange: null, slots: [], items: [item] },
+      worldsPack: { revision: 1, sides: { open: null, own: { title: 'Your pack', holds: '2 / 50 kg', load: null, columns: 6, hasPlaces: true, sort: 'Sort pack',
+        places: [{ key: 'unique:9', text: 'Iron Longsword', picture: '', count: 0, about: '2 kg' }], marks: [], whyNot: [] } },
+        onOwn: true, chosen: 0, many: 1, carried: null, uses: [], doing: 0, said: '', keys: '' },
+    });
+    f.root.querySelector('.dagger-inventory [data-pack-key="unique:9"]').dispatchEvent(new window.Event('focusin', { bubbles: true }));
+    const tip = f.root.querySelector('.dagger-inventory .dagger-worlds-pack-surface .dagger-inventory-tip');
     assert.equal(tip.querySelector('.dagger-inventory-tip-details').textContent, 'Enchantment: Cast when used: Silence');
     assert.equal(tip.textContent.match(/Condition/g).length, 1, 'Condition is stated once.');
     assert.equal(tip.textContent.match(/2–16/g).length, 1, 'Damage is stated once.');
@@ -569,17 +639,21 @@ test('a tooltip shown for a focused control goes when the screen holding the con
 test('an item tooltip shows published labels and values without internal template identities', () => {
   const f = fixture();
   try {
-    f.publish({ inventory: { gridCapacity: 80,
-      revision: '1', message: '', equipmentChange: null, slots: [],
-      items: [{ key: 'unique:7', definition: 'template-116-steel', label: 'Steel Broadsword', quantity: '1', weight: 12, weightKilograms: 3, value: 25,
-        details: 'A steel blade.', icon: null, condition: { current: 30, maximum: 60, percentage: 50, broken: false }, identified: false,
-        gridSlot: 0, equippedSlots: [], compatibleSlots: ['right-hand'], canEquip: false, equipRefusal: 'Your class cannot use long blade weapons.',
-        stats: [{ label: 'Damage', text: '2–16', score: 9 }],
-        comparison: { item: 'unique:3', label: 'Iron Dagger', slot: 'Right hand', stats: [{ label: 'Damage', text: '1–6', score: 3.5 }] } }],
-    } });
-    const item = f.root.querySelector('[data-inventory-item="unique:7"]');
+    const packOf = (rev, places) => ({ revision: rev, sides: { open: null, own: { title: 'Your pack', holds: '3 / 50 kg', load: null, columns: 6, hasPlaces: true, sort: 'Sort pack',
+      places, marks: [], whyNot: [] } }, onOwn: true, chosen: 0, many: 1, carried: null, uses: [], doing: 0, said: '', keys: '' });
+    f.root.querySelector('[data-action="inventory"]').click();
+    f.publish({
+      inventory: { revision: '1', message: '', equipmentChange: null, slots: [],
+        items: [{ key: 'unique:7', definition: 'template-116-steel', label: 'Steel Broadsword', quantity: '1', weight: 12, weightKilograms: 3, value: 25,
+          details: 'A steel blade.', icon: null, condition: { current: 30, maximum: 60, percentage: 50, broken: false }, identified: false,
+          gridSlot: 0, equippedSlots: [], compatibleSlots: ['right-hand'], canEquip: false, equipRefusal: 'Your class cannot use long blade weapons.',
+          stats: [{ label: 'Damage', text: '2–16', score: 9 }],
+          comparison: { item: 'unique:3', label: 'Iron Dagger', slot: 'Right hand', stats: [{ label: 'Damage', text: '1–6', score: 3.5 }] } }] },
+      worldsPack: packOf(1, [{ key: 'unique:7', text: 'Steel Broadsword', picture: '', count: 0, about: '3 kg' }]),
+    });
+    const item = f.root.querySelector('.dagger-inventory [data-pack-key="unique:7"]');
     item.dispatchEvent(new window.Event('focusin', { bubbles: true }));
-    const tip = f.root.querySelector('.dagger-inventory-tip');
+    const tip = f.root.querySelector('.dagger-inventory .dagger-worlds-pack-surface .dagger-inventory-tip');
     assert.equal(tip.hidden, false, 'Focus shows the tooltip, as hovering does.');
     assert.match(tip.textContent, /Steel Broadsword/);
     assert.match(tip.textContent, /Unidentified/);
@@ -591,14 +665,16 @@ test('an item tooltip shows published labels and values without internal templat
     assert.equal(tip.querySelector('.dagger-inventory-tip-comparison .is-better').textContent, 'Damage 1–6 · this is better');
     assert.match(tip.textContent, /Your class cannot use long blade weapons\./);
     assert.doesNotMatch(tip.textContent, /template-|unique:7/);
-    assert.equal(f.root.querySelector('.dagger-inventory-details'), null, 'There is no details panel; the tooltip is the item view.');
     // A new projection redraws a shown tooltip from the new row, and hides it when the item has gone.
-    f.publish({ inventory: { gridCapacity: 80, revision: '2', message: '', equipmentChange: null, slots: [],
-      items: [{ key: 'unique:7', definition: 'template-116-steel', label: 'Steel Broadsword', quantity: '1', weight: 12, weightKilograms: 3, value: 40,
-        details: 'A steel blade.', icon: null, condition: null, identified: true, gridSlot: 0, equippedSlots: [], compatibleSlots: [] }] } });
+    f.publish({
+      inventory: { revision: '2', message: '', equipmentChange: null, slots: [],
+        items: [{ key: 'unique:7', definition: 'template-116-steel', label: 'Steel Broadsword', quantity: '1', weight: 12, weightKilograms: 3, value: 40,
+          details: 'A steel blade.', icon: null, condition: null, identified: true, gridSlot: 0, equippedSlots: [], compatibleSlots: [] }] },
+      worldsPack: packOf(2, [{ key: 'unique:7', text: 'Steel Broadsword', picture: '', count: 0, about: '3 kg' }]),
+    });
     assert.equal(tip.hidden, false);
     assert.match(tip.textContent, /Value40 gold/);
-    f.publish({ inventory: { gridCapacity: 80, revision: '3', message: '', equipmentChange: null, slots: [], items: [] } });
+    f.publish({ inventory: { revision: '3', message: '', equipmentChange: null, slots: [], items: [] }, worldsPack: packOf(3, []) });
     assert.equal(tip.hidden, true);
   } finally { f.dispose(); }
 });
@@ -699,253 +775,31 @@ test('quick save and quick load send the product actions over the Host quick-sav
   } finally { f.dispose(); }
 });
 
-test('the action bar offers what the ruleset allows for the item it opened on, and says why not', () => {
-  const f = fixture();
-  try {
-    const row = (key, overrides) => ({ key, definition: key, label: key, quantity: '1', weight: 1, value: 1, details: '', icon: null,
-      condition: null, identified: true, gridSlot: 0, equippedSlots: [], compatibleSlots: [], ...overrides });
-    f.publish({ inventory: { gridCapacity: 80,
-      revision: '5:1', message: '', equipmentChange: null,
-      slots: [{ id: 'right-hand', label: 'Right hand', itemKey: null }, { id: 'head', label: 'Head', itemKey: null }],
-      items: [
-        row('unique:1', { gridSlot: 0, compatibleSlots: ['right-hand'], canUse: false, canEquip: false, equipRefusal: 'Your class cannot use long blade weapons.',
-          dropRefusal: 'You cannot drop a quest item.' }),
-        row('stack:potion', { gridSlot: 1, canUse: true, canEquip: false, stackable: true, quantity: '5', equipRefusal: 'This item cannot be equipped.' }),
-      ],
-    } });
-    const bar = f.root.querySelector('.dagger-inventory-actions-bar');
-    const command = name => bar.querySelector(`[data-inventory-action="${name}"]`);
-    // Enter (a click no pointer made) opens the bar above the pack.
-    assert.equal(bar.hidden, true);
-    f.root.querySelector('[data-inventory-item="unique:1"]').click();
-    assert.equal(bar.hidden, false);
-    assert.equal(command('use').disabled, true);
-    assert.equal(command('equip').disabled, true);
-    assert.equal(command('drop').disabled, true);
-    assert.equal(bar.querySelector('.dagger-inventory-actions-note').textContent,
-      'Your class cannot use long blade weapons. You cannot drop a quest item.');
-    command('cancel').click();
-    assert.equal(bar.hidden, true);
-    f.root.querySelector('[data-inventory-item="stack:potion"]').click();
-    assert.equal(command('use').disabled, false);
-    // A stack drops a chosen part of itself, bounded by what the stack holds.
-    const quantity = bar.querySelector('.dagger-stepper input');
-    assert.equal(bar.querySelector('.dagger-stepper').hidden, false);
-    assert.equal(quantity.max, '5');
-    assert.equal(quantity.value, '5');
-    bar.querySelector('[data-stepper="up"]').click();
-    assert.equal(quantity.value, '5', 'The stepper stops at the published bound.');
-    bar.querySelector('[data-stepper="down"]').click();
-    bar.querySelector('[data-stepper="down"]').click();
-    command('drop').click();
-    assert.deepEqual(f.actions.at(-1), { action: 'inventory-drop', revision: '5:1', item: 'stack:potion', amount: 3 });
-    f.root.querySelector('[data-inventory-item="stack:potion"]').click();
-    command('use').click();
-    assert.deepEqual(f.actions.at(-1), { action: 'inventory-use', revision: '5:1', item: 'stack:potion' });
-    assert.equal(bar.hidden, true, 'A command closes the bar.');
-  } finally { f.dispose(); }
-});
-
-test('inventory items drag with the pointer under capture, never a native drag session, and every cancel sends nothing', () => {
-  const f = fixture();
-  try {
-    const row = (key, overrides) => ({ key, definition: key, label: key, quantity: '1', weight: 1, value: 1, details: '', icon: null,
-      condition: null, identified: true, gridSlot: 0, equippedSlots: [], compatibleSlots: [], ...overrides });
-    f.publish({ inventory: { gridCapacity: 80,
-      revision: '6:1', message: '', equipmentChange: null,
-      slots: [{ id: 'right-hand', label: 'Right hand', itemKey: null }, { id: 'head', label: 'Head', itemKey: null }],
-      items: [row('unique:1', { gridSlot: 0, compatibleSlots: ['right-hand'], label: 'Steel sword' })],
-    } });
-    f.root.querySelector('[data-action="inventory"]').click();
-    // A native drag hangs a host that renders the page off screen, so nothing in the panel offers one.
-    assert.ok([...f.root.querySelectorAll('.dagger-inventory [draggable]')].every(element => element.draggable === false));
-    const item = f.root.querySelector('[data-inventory-item="unique:1"]');
-    const hand = f.root.querySelector('[data-inventory-equipment="right-hand"]');
-    const head = f.root.querySelector('[data-inventory-equipment="head"]');
-    let under = hand;
-    document.elementFromPoint = () => under;
-    // Under pointer capture every event of the press goes to the item that was pressed.
-    const pointer = (type, x, y) => item.dispatchEvent(new window.MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientX: x, clientY: y }));
-    const count = f.actions.length;
-
-    // A press that travels no further than the threshold is not a drag.
-    pointer('pointerdown', 10, 10);
-    pointer('pointermove', 14, 13);
-    assert.equal(f.root.querySelector('.dagger-drag-ghost'), null);
-    pointer('pointerup', 14, 13);
-
-    // Escape mid-drag releases the item and leaves the menu open.
-    pointer('pointerdown', 10, 10);
-    pointer('pointermove', 40, 40);
-    const ghost = f.root.querySelector('.dagger-menu .dagger-drag-ghost');
-    assert.ok(ghost, 'The ghost draws inside the open menu, above everything outside it.');
-    assert.equal(ghost.textContent, 'Steel sword', 'An item with no picture drags its name.');
-    assert.equal(hand.classList.contains('is-drop-target'), true);
-    assert.equal(hand.classList.contains('is-drop-valid'), true);
-    assert.equal(head.classList.contains('is-drop-invalid'), true, 'Published eligibility marks the slots that do not take it.');
-    document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true, cancelable: true }));
-    assert.equal(f.root.querySelector('.dagger-menu').open, true);
-    pointer('pointerup', 40, 40);
-    assert.equal(f.actions.length, count, 'An Escaped drag moves nothing.');
-    assert.equal(hand.classList.contains('is-drop-target'), false);
-
-    // Losing capture or window focus cancels too.
-    pointer('pointerdown', 10, 10);
-    pointer('pointermove', 40, 40);
-    item.dispatchEvent(new window.Event('lostpointercapture'));
-    pointer('pointerup', 40, 40);
-    pointer('pointerdown', 10, 10);
-    pointer('pointermove', 40, 40);
-    window.dispatchEvent(new window.Event('blur'));
-    pointer('pointerup', 40, 40);
-    assert.equal(f.actions.length, count);
-
-    // A drop on a slot that does not take the item sends nothing and says why.
-    under = head;
-    pointer('pointerdown', 10, 10);
-    pointer('pointermove', 40, 40);
-    pointer('pointerup', 40, 40);
-    assert.equal(f.actions.length, count);
-    assert.match(f.root.querySelector('.dagger-inventory-status').textContent, /Head does not take Steel sword/);
-
-    // A drop on a slot that takes it sends exactly one move, and the release is not also a click.
-    under = hand;
-    pointer('pointerdown', 10, 10);
-    pointer('pointermove', 40, 40);
-    pointer('pointerup', 40, 40);
-    item.click();
-    assert.equal(f.actions.length, count + 1);
-    assert.deepEqual(f.actions.at(-1), { action: 'inventory-move', revision: '6:1', item: 'unique:1', targetEquipment: 'right-hand' });
-  } finally { delete document.elementFromPoint; f.dispose(); }
-});
-
-test('without a pointer an item is picked up and placed: Move holds it, accept on a slot places it, Back releases it', () => {
-  const f = fixture();
-  try {
-    const row = (key, overrides) => ({ key, definition: key, label: key, quantity: '1', weight: 1, value: 1, details: '', icon: null,
-      condition: null, identified: true, gridSlot: 0, equippedSlots: [], compatibleSlots: [], ...overrides });
-    f.publish({ inventory: { gridCapacity: 80,
-      revision: '7:1', message: '', equipmentChange: null,
-      slots: [{ id: 'right-hand', label: 'Right hand', itemKey: null }, { id: 'head', label: 'Head', itemKey: null }],
-      items: [row('unique:1', { gridSlot: 0, compatibleSlots: ['right-hand'] })],
-    } });
-    f.root.querySelector('[data-action="inventory"]').click();
-    const item = f.root.querySelector('[data-inventory-item="unique:1"]');
-    const hand = f.root.querySelector('[data-inventory-equipment="right-hand"]');
-    const head = f.root.querySelector('[data-inventory-equipment="head"]');
-    const empty = f.root.querySelector('[data-inventory-grid="4"]');
-    const bar = f.root.querySelector('.dagger-inventory-actions-bar');
-    const count = f.actions.length;
-    const pickUp = () => {
-      item.focus();
-      f.pad('button-0');
-      assert.equal(bar.hidden, false, 'Accept on an item opens its actions.');
-      assert.equal(document.activeElement.closest('.dagger-inventory-actions-bar'), bar, 'Focus moves into the bar.');
-      bar.querySelector('[data-inventory-action="move"]').click();
-      assert.equal(bar.hidden, true);
-    };
-    pickUp();
-    assert.equal(f.root.querySelector('.dagger-inventory').classList.contains('is-holding'), true);
-    assert.match(f.root.querySelector('.dagger-inventory-status').textContent, /Holding unique:1: choose a slot to place it, or go back to release it/);
-    assert.equal(hand.classList.contains('is-drop-valid'), true);
-    // Back releases the held item before it would step out of the panel.
-    f.pad('button-1');
-    assert.equal(f.root.querySelector('.dagger-inventory').classList.contains('is-holding'), false);
-    assert.equal(f.root.querySelector('.dagger-inventory-root').hidden, false);
-    pickUp();
-    head.focus();
-    f.pad('button-0');
-    assert.equal(f.actions.length, count, 'A slot that does not take the item receives nothing.');
-    empty.focus();
-    f.pad('button-0');
-    assert.deepEqual(f.actions.at(-1), { action: 'inventory-move', revision: '7:1', item: 'unique:1', targetGrid: 4 });
-    // Back on the open bar closes it, and only it.
-    item.focus();
-    f.pad('button-0');
-    f.pad('button-1');
-    assert.equal(bar.hidden, true);
-    assert.equal(f.root.querySelector('.dagger-inventory-root').hidden, false);
-    // A mouse click (one a pointer pressed) still picks up for pick and place.
-    item.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, button: 0 }));
-    item.dispatchEvent(new window.MouseEvent('pointerup', { bubbles: true, button: 0 }));
-    item.click();
-    assert.equal(bar.hidden, true);
-    hand.click();
-    assert.deepEqual(f.actions.at(-1), { action: 'inventory-move', revision: '7:1', item: 'unique:1', targetEquipment: 'right-hand' });
-  } finally { f.dispose(); }
-});
-
-test('a double-click, a right-click and the controller X open the same action bar over the pack', () => {
-  const f = fixture();
-  try {
-    const row = (key, overrides) => ({ key, definition: key, label: key, quantity: '1', weight: 1, value: 1, details: '', icon: null,
-      condition: null, identified: true, gridSlot: 0, equippedSlots: [], compatibleSlots: [], ...overrides });
-    f.publish({ inventory: { gridCapacity: 80,
-      revision: '8:1', message: '', equipmentChange: null,
-      slots: [{ id: 'right-hand', label: 'Right hand', itemKey: 'unique:2', group: 'weapons' }, { id: 'left-hand', label: 'Left hand', itemKey: null, group: 'weapons' }],
-      items: [
-        row('unique:1', { gridSlot: 0, compatibleSlots: ['right-hand', 'left-hand'], canEquip: true }),
-        row('unique:2', { gridSlot: null, equippedSlots: ['right-hand'], compatibleSlots: ['right-hand'] }),
-        row('stack:potion', { gridSlot: 1, canUse: true }),
-      ],
-    } });
-    f.root.querySelector('[data-action="inventory"]').click();
-    const bar = f.root.querySelector('.dagger-inventory-actions-bar');
-    const visible = () => [...bar.querySelectorAll('button[data-inventory-action]')].filter(button => !button.hidden).map(button => button.textContent);
-    const sword = f.root.querySelector('.dagger-inventory-grid [data-inventory-item="unique:1"]');
-    // The bar sits directly above the pack grid.
-    assert.equal(f.root.querySelector('.dagger-inventory-actions').nextElementSibling, f.root.querySelector('.dagger-inventory-pack'));
-    // Right-click opens it; the window shows no native menu.
-    const opened = new window.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 30, clientY: 40 });
-    sword.dispatchEvent(opened);
-    assert.equal(opened.defaultPrevented, true);
-    assert.equal(bar.hidden, false);
-    assert.deepEqual(visible(), ['Equip', 'Use', 'Move', 'Drop', 'Cancel']);
-    assert.equal(document.activeElement, bar.querySelector('[data-inventory-action="equip"]'), 'Focus moves into the bar.');
-    // Escape closes it and leaves the menu open, with focus back on the item.
-    document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true, cancelable: true }));
-    assert.equal(bar.hidden, true);
-    assert.equal(f.root.querySelector('.dagger-menu').open, true);
-    assert.equal(document.activeElement, sword);
-    // The controller's X opens it on the focused item; Equip prefers the free compatible slot.
-    f.pad('button-2');
-    assert.equal(bar.hidden, false);
-    bar.querySelector('[data-inventory-action="equip"]').click();
-    assert.deepEqual(f.actions.at(-1), { action: 'inventory-move', revision: '8:1', item: 'unique:1', targetEquipment: 'left-hand' });
-    // A double-click opens it too: Use on the potion, Unequip on the worn sword to a free pack slot.
-    f.root.querySelector('[data-inventory-item="stack:potion"]').dispatchEvent(new window.MouseEvent('dblclick', { bubbles: true }));
-    bar.querySelector('[data-inventory-action="use"]').click();
-    assert.deepEqual(f.actions.at(-1), { action: 'inventory-use', revision: '8:1', item: 'stack:potion' });
-    f.root.querySelector('.dagger-inventory-equipment-section [data-inventory-item="unique:2"]').dispatchEvent(new window.MouseEvent('dblclick', { bubbles: true }));
-    assert.deepEqual(visible(), ['Unequip', 'Use', 'Move', 'Drop', 'Cancel']);
-    bar.querySelector('[data-inventory-action="unequip"]').click();
-    assert.deepEqual(f.actions.at(-1), { action: 'inventory-move', revision: '8:1', item: 'unique:2', targetGrid: 2 });
-    // Cancel sends nothing.
-    const count = f.actions.length;
-    sword.dispatchEvent(new window.MouseEvent('dblclick', { bubbles: true }));
-    bar.querySelector('[data-inventory-action="cancel"]').click();
-    assert.equal(f.actions.length, count);
-    assert.equal(bar.hidden, true);
-  } finally { f.dispose(); }
-});
-
-test('equipment lays out by published group around the doll, the pack filters by tab and sorts through the ruleset', () => {
+test('Worlds Pack embedded beside Paper Doll renders verbs, refusals, pointer drag, category filters, and sorting via worlds.pack', () => {
   const f = fixture();
   try {
     const row = (key, overrides) => ({ key, definition: key, label: key, quantity: '1', weight: 1, value: 1, details: '', icon: null,
       condition: null, identified: true, gridSlot: 0, equippedSlots: [], compatibleSlots: [], ...overrides });
     art.adopt({ revision: 'doll', images: [{ id: 'character.background.breton', image: 'data:image/png;base64,AA==' }] });
+    // Opening Inventory inside the Game Menu sends worlds.pack open.
+    f.root.querySelector('[data-action="inventory"]').click();
+    assert.ok(f.actions.some(a => a.act === 'open'));
+
     f.publish({
-      inventory: { gridCapacity: 80,
+      inventory: {
         revision: '10:1', message: '', equipmentChange: null,
         categories: [{ id: 'weapons-armor', label: 'Weapons & armour' }, { id: 'ingredients', label: 'Ingredients' }],
         slots: [
           { id: 'head', label: 'Helm', itemKey: null, group: 'armour' },
           { id: 'cloak1', label: 'Cloak', itemKey: null, group: 'clothing' },
-          { id: 'right-hand', label: 'Right hand', itemKey: null, group: 'weapons' },
+          { id: 'right-hand', label: 'Right hand', itemKey: 'unique:2', group: 'weapons' },
           { id: 'ring0', label: 'Ring', itemKey: null, group: 'accessories' },
         ],
-        items: [row('unique:1', { gridSlot: 0, category: 'weapons-armor' }), row('stack:herb', { gridSlot: 1, category: 'ingredients', stackable: true, quantity: '3' })],
+        items: [
+          row('unique:1', { label: 'Steel sword', category: 'weapons-armor', compatibleSlots: ['right-hand'] }),
+          row('unique:2', { label: 'Iron blade', equippedSlots: ['right-hand'], compatibleSlots: ['right-hand'] }),
+          row('stack:herb', { label: 'Herb', category: 'ingredients', stackable: true, quantity: '3' }),
+        ],
         encumbrance: { currentClassicUnits: 4000, maximumClassicUnits: 20000, canMove: true, currentKilograms: 10, maximumKilograms: 50 },
         currency: { gold: '120', lettersOfCredit: '0', accountGold: '0' },
         bank: null,
@@ -955,29 +809,84 @@ test('equipment lays out by published group around the doll, the pack filters by
           selectedMedia: [{ layer: 'background', mediaId: 'character.background.breton' }] },
         paperDoll: { width: 110, height: 184, unplaced: [], layers: [],
           background: { kind: 'background', mediaId: 'character.background.breton', x: -8, y: -7, width: 125, height: 198, clipTop: null, clipBottom: null, mask: null, maskRect: null, smooth: false, tint: null, slot: null } } },
+      worldsPack: {
+        revision: 1,
+        sides: {
+          open: null,
+          own: {
+            title: 'Your pack', holds: '10 / 50 kg', load: { has: 10, most: 50 }, columns: 6, hasPlaces: true, sort: 'Sort pack',
+            places: [
+              { key: 'unique:1', text: 'Steel sword', picture: '', count: 0, about: '3 kg', faded: false },
+              { key: 'stack:herb', text: 'Herb', picture: '', count: 3, about: '0.3 kg', faded: false },
+            ],
+            marks: [], whyNot: [],
+          },
+          worn: {
+            places: [{ id: 'right-hand', name: 'Right hand', column: 1, row: 4, holds: { key: 'unique:2', text: 'Iron blade', picture: '', count: 0, about: '2 kg' } }],
+            lines: ['120 gold'], whyNot: [],
+          },
+        },
+        onOwn: true, chosen: 0, chosenWorn: -1, many: 1, carried: null,
+        uses: [
+          { verb: 'equip', words: 'Equip', whyNot: 'Your class cannot use long blade weapons.', minded: false },
+          { verb: 'info', words: 'Info', whyNot: '', minded: false },
+          { verb: 'drop', words: 'Drop', whyNot: '', minded: false },
+        ],
+        doing: 0, filters: ['Weapons & armour', 'Ingredients'], filter: -1, said: '', keys: '',
+      },
     });
+
+    // Standalone Worlds Pack modal stays suppressed while embedded inside Inventory & equipment.
+    assert.equal(f.root.querySelector('.dagger-worlds-pack').open, false);
+
+    // Paper Doll lays out equipment slots by published group beside the embedded Worlds Pack.
     const slot = id => f.root.querySelector(`[data-inventory-equipment="${id}"]`);
     const columns = f.root.querySelectorAll('.dagger-inventory-slot-column');
-    assert.equal(slot('head').parentElement, columns[0], 'Armour runs down one side of the doll.');
-    assert.equal(slot('cloak1').parentElement, columns[1], 'Clothing and the hands run down the other.');
-    assert.equal(slot('right-hand').classList.contains('starts-group'), true, 'The hands sit apart from the clothing.');
+    assert.equal(slot('head').parentElement, columns[0]);
+    assert.equal(slot('cloak1').parentElement, columns[1]);
+    assert.equal(slot('right-hand').classList.contains('starts-group'), true);
     assert.equal(slot('ring0').parentElement, f.root.querySelector('.dagger-inventory-accessories'));
     assert.equal(slot('head').dataset.tooltip, 'Helm: empty');
-    const doll = f.root.querySelector('.dagger-inventory-doll-background img');
-    assert.equal(doll.src, 'data:image/png;base64,AA==');
+    assert.equal(f.root.querySelector('.dagger-inventory-doll-background img').src, 'data:image/png;base64,AA==');
     assert.match(f.root.querySelector('.dagger-inventory-load').textContent, /Load 10 \/ 50 kg/);
     assert.equal(f.root.querySelector('.dagger-inventory-gold').textContent, '120 gold');
-    assert.deepEqual([...f.root.querySelectorAll('[data-inventory-tab]')].map(tab => tab.textContent), ['All', 'Weapons & armour', 'Ingredients'],
-      'No bank tab without a bank.');
+
+    // No native HTML5 drag anywhere in the pack.
+    assert.ok([...f.root.querySelectorAll('.dagger-inventory [draggable]')].every(el => el.draggable === false));
+
+    // Offered verbs show refusals and dispatch worlds.pack use.
+    const equipBtn = f.root.querySelector('.dagger-inventory [data-pack-verb="equip"]');
+    const dropBtn = f.root.querySelector('.dagger-inventory [data-pack-verb="drop"]');
+    assert.equal(equipBtn.disabled, true);
+    assert.match(equipBtn.textContent, /Your class cannot use long blade weapons/);
+    dropBtn.click();
+    assert.ok(f.actions.some(a => a.act === 'use' && a.verb === 'drop' && a.key === 'unique:1'));
+
+    // Category tabs send worlds.pack filter, and Sort sends worlds.pack sort.
     f.root.querySelector('[data-inventory-tab="ingredients"]').click();
-    assert.equal(f.root.querySelector('[data-inventory-item="unique:1"]').classList.contains('is-filtered-out'), true);
-    assert.equal(f.root.querySelector('[data-inventory-item="stack:herb"]').classList.contains('is-filtered-out'), false);
-    assert.equal(f.root.querySelector('[data-inventory-item="stack:herb"] .dagger-inventory-quantity').textContent, '3');
+    assert.ok(f.actions.some(a => a.act === 'filter' && a.filter === 1));
     f.root.querySelector('[data-inventory-tab="all"]').click();
-    assert.equal(f.root.querySelector('[data-inventory-item="unique:1"]').classList.contains('is-filtered-out'), false);
-    f.root.querySelector('.dagger-inventory-sort').click();
-    assert.deepEqual(f.actions.at(-1), { action: 'inventory-sort' });
-  } finally { art.adopt({ revision: '', images: [] }); f.dispose(); }
+    assert.ok(f.actions.some(a => a.act === 'filter' && a.filter === -1));
+    f.root.querySelector('.dagger-inventory .is-own .dagger-worlds-sort').click();
+    assert.ok(f.actions.some(a => a.act === 'sort' && a.own === true));
+
+    // Clicking a worn Paper Doll slot selects that worn place via worlds.pack choose.
+    slot('right-hand').click();
+    assert.ok(f.actions.some(a => a.act === 'choose' && a.worn === 'right-hand' && a.key === 'unique:2'));
+
+    // Pointer drag from pack cell onto Paper Doll slot sends worlds.pack pick + put (dragged: true).
+    const packCell = f.root.querySelector('.dagger-inventory [data-pack-key="unique:1"]');
+    document.elementFromPoint = () => slot('right-hand');
+    packCell.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, clientX: 10, clientY: 10 }));
+    packCell.dispatchEvent(new window.MouseEvent('pointermove', { bubbles: true, cancelable: true, button: 0, buttons: 1, clientX: 50, clientY: 50 }));
+    assert.ok(f.actions.some(a => a.act === 'pick' && a.key === 'unique:1'));
+    packCell.dispatchEvent(new window.MouseEvent('pointerup', { bubbles: true, cancelable: true, button: 0, clientX: 50, clientY: 50 }));
+    assert.ok(f.actions.some(a => a.act === 'put' && a.worn === 'right-hand' && a.carries === 'unique:1' && a.dragged === true));
+
+    // Closing the Inventory panel sends worlds.pack close.
+    f.pressEscape();
+    assert.ok(f.actions.some(a => a.act === 'close'));
+  } finally { delete document.elementFromPoint; art.adopt({ revision: '', images: [] }); f.dispose(); }
 });
 
 test('the paper doll draws the ruleset\'s placed layers in order, clips the censor halves, masks beneath a helm, and takes worn art on demand', () => {
@@ -1993,64 +1902,29 @@ test('transport controls keep focus through an unchanged snapshot, and a focus f
   } finally { f.dispose(); }
 });
 
-test('actions opened on a worn item from the Bank or Storage tab bring the pack back, so the bar is never invisible', () => {
+test('selecting a worn item from Bank or Storage brings the embedded Worlds Pack back into view', () => {
   const f = fixture();
   try {
     const sword = { key: 'unique:2', definition: 'sword', label: 'Sword', quantity: '1', weight: 1, value: 1, details: '', icon: null, condition: null,
       identified: true, gridSlot: null, equippedSlots: ['right-hand'], compatibleSlots: ['right-hand'] };
     const storage = { key: 'house/1', revision: '3', items: [], storeRefusals: [] };
-    f.publish({ inventory: { gridCapacity: 80, revision: '12:1', message: '', equipmentChange: null, categories: [], items: [sword],
+    f.root.querySelector('[data-action="inventory"]').click();
+    f.publish({ inventory: { revision: '12:1', message: '', equipmentChange: null, categories: [], items: [sword],
       slots: [{ id: 'right-hand', label: 'Right hand', itemKey: 'unique:2', group: 'weapons' }],
       bank: { currentRegion: 17, currentRegionName: 'Daggerfall', currentBalance: '0', maximumNewLoan: '0', loan: null, accounts: [], actions: [] } },
-      property: { bankAvailable: true, offers: [], storage } });
-    f.root.querySelector('[data-action="inventory"]').click();
-    const bar = f.root.querySelector('.dagger-inventory-actions-bar');
+      property: { bankAvailable: true, offers: [], storage },
+      worldsPack: { revision: 1, sides: { open: null, own: { title: 'Your pack', holds: '1 / 50 kg', load: null, columns: 6, hasPlaces: true, sort: 'Sort pack',
+        places: [], marks: [], whyNot: [] } }, onOwn: true, chosen: -1, chosenWorn: 0, many: 1, carried: null,
+        uses: [{ verb: 'unequip', words: 'Unequip', whyNot: '', minded: false }], doing: 0, said: '', keys: '' } });
     const worn = f.root.querySelector('.dagger-inventory-equipment-section [data-inventory-item="unique:2"]');
     for (const tab of ['bank', 'storage']) {
       f.root.querySelector(`[data-inventory-tab="${tab}"]`).click();
       assert.equal(f.root.querySelector('.dagger-inventory-pack').hidden, true);
-      worn.focus();
       worn.click();
       assert.equal(f.root.querySelector('[data-inventory-tab="all"]').getAttribute('aria-selected'), 'true', `From ${tab}, the pack comes back.`);
-      assert.equal(f.root.querySelector('.dagger-inventory-actions').hidden, false);
-      assert.equal(bar.closest('[hidden]'), null, 'The bar that takes navigation is on screen.');
-      assert.equal(document.activeElement.closest('.dagger-inventory-actions-bar'), bar);
-      f.pad('button-1');
-      assert.equal(bar.hidden, true);
+      assert.equal(f.root.querySelector('.dagger-inventory-pack').hidden, false);
+      assert.ok(f.actions.some(a => a.act === 'choose' && a.worn === 'right-hand' && a.key === 'unique:2'));
     }
-    // A bar left open while its row is hidden would hold navigation; switching tabs closes it instead.
-    worn.click();
-    f.root.querySelector('[data-inventory-tab="bank"]').click();
-    assert.equal(bar.hidden, true);
-  } finally { f.dispose(); }
-});
-
-test('an inventory action bar closes with its panel, so navigation belongs to what is visible', () => {
-  const f = fixture();
-  try {
-    const row = (key, overrides) => ({ key, definition: key, label: key, quantity: '1', weight: 1, value: 1, details: '', icon: null,
-      condition: null, identified: true, gridSlot: 0, equippedSlots: [], compatibleSlots: [], ...overrides });
-    f.publish({ inventory: { gridCapacity: 80, revision: '9:1', message: '', equipmentChange: null, slots: [], items: [row('stack:potion', { canUse: true })] } });
-    document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true, cancelable: true }));
-    f.root.querySelector('.dagger-menu-home [data-action="inventory"]').click();
-    const bar = f.root.querySelector('.dagger-inventory-actions-bar');
-    f.root.querySelector('[data-inventory-item="stack:potion"]').focus();
-    f.pad('button-2');
-    assert.equal(bar.hidden, false);
-    f.pad('button-3');
-    assert.equal(f.root.querySelector('.dagger-character-root').hidden, false);
-    assert.equal(bar.hidden, true, 'Switching panel closes the action bar.');
-    // Back now acts on the visible panel.
-    f.pad('button-1');
-    assert.equal(f.root.querySelector('.dagger-menu-home').hidden, false);
-    // Closing the whole menu closes it too.
-    f.root.querySelector('.dagger-menu-home [data-action="inventory"]').click();
-    f.root.querySelector('[data-inventory-item="stack:potion"]').focus();
-    f.pad('button-2');
-    document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true, cancelable: true }));
-    document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true, cancelable: true }));
-    assert.equal(f.root.querySelector('.dagger-menu').open, false);
-    assert.equal(bar.hidden, true);
   } finally { f.dispose(); }
 });
 
@@ -2061,54 +1935,35 @@ test('the pack shows which light burns, names its use and counts its condition a
       condition: { current: 40, maximum: 50, percentage: 80, broken: false }, identified: true, gridSlot: 0, equippedSlots: [], compatibleSlots: [],
       canUse: true, ...overrides });
     const spent = { current: 0, maximum: 100, percentage: 0, broken: true };
-    f.publish({ inventory: { gridCapacity: 80, revision: '9:1', message: '', equipmentChange: null, slots: [], items: [
-      row('torch', { lit: true }), row('candle', { lit: false, gridSlot: 1 }), row('lantern', { lit: false, gridSlot: 2, condition: spent }),
-      row('potion', { lit: null, gridSlot: 3 })] } });
-    document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true, cancelable: true }));
-    f.root.querySelector('.dagger-menu-home [data-action="inventory"]').click();
+    f.root.querySelector('[data-action="inventory"]').click();
+    f.publish({
+      inventory: { revision: '9:1', message: '', equipmentChange: null, slots: [], items: [
+        row('torch', { lit: true }), row('candle', { lit: false }), row('lantern', { lit: false, condition: spent }), row('potion', { lit: null })] },
+      worldsPack: { revision: 1, sides: { open: null, own: { title: 'Your pack', holds: '4 / 50 kg', load: null, columns: 6, hasPlaces: true, sort: 'Sort pack',
+        places: [
+          { key: 'torch', text: 'Torch', picture: '', count: 0, about: '1 kg' },
+          { key: 'candle', text: 'Candle', picture: '', count: 0, about: '1 kg' },
+          { key: 'lantern', text: 'Lantern', picture: '', count: 0, about: '1 kg' },
+          { key: 'potion', text: 'Potion', picture: '', count: 0, about: '1 kg' },
+        ], marks: [], whyNot: [] } },
+        onOwn: true, chosen: 0, many: 1, carried: null,
+        uses: [{ verb: 'use', words: 'Extinguish', whyNot: '', minded: false }], doing: 0, said: '', keys: '' },
+    });
     const read = key => {
-      const element = f.root.querySelector(`[data-inventory-item="${key}"]`);
-      element.focus();
-      const tip = f.root.querySelector('.dagger-inventory-tip').textContent;
-      f.pad('button-2');
-      const use = Array.from(f.root.querySelectorAll('.dagger-inventory-actions-bar button')).map(button => button.textContent);
-      f.pad('button-1');
-      return { lit: element.classList.contains('is-lit'), said: element.getAttribute('aria-label').endsWith(', lit'), tip, use };
+      const element = f.root.querySelector(`.dagger-inventory [data-pack-key="${key}"]`);
+      element.dispatchEvent(new window.Event('focusin', { bubbles: true }));
+      const tip = f.root.querySelector('.dagger-inventory .dagger-worlds-pack-surface .dagger-inventory-tip').textContent;
+      return { lit: element.classList.contains('is-lit'), said: element.getAttribute('aria-label').endsWith(', lit'), tip };
     };
     const torch = read('torch');
-    assert.deepEqual([torch.lit, torch.said, torch.use.includes('Put out')], [true, true, true]);
+    assert.deepEqual([torch.lit, torch.said], [true, true]);
     assert.match(torch.tip, /Lit.*Fuel 40 \/ 50/);
     const candle = read('candle');
-    assert.deepEqual([candle.lit, candle.said, candle.use.includes('Light')], [false, false, true]);
+    assert.deepEqual([candle.lit, candle.said], [false, false]);
     assert.match(read('lantern').tip, /Nothing left to burn/);
-    const potion = read('potion');
-    assert.equal(potion.use.includes('Use'), true);
-    assert.match(potion.tip, /Condition 40 \/ 50/);
-  } finally { f.dispose(); }
-});
-
-test('the controller lights and puts out a light from the pack, with one press each', () => {
-  const f = fixture();
-  try {
-    const publish = (revision, lit) => f.publish({ inventory: { gridCapacity: 80, revision, message: '', equipmentChange: null, slots: [], items: [
-      { key: 'unique:7', definition: 'torch', label: 'Torch', quantity: '1', weight: 1, value: 1, details: '', icon: null, identified: true, gridSlot: 0,
-        condition: { current: 40, maximum: 50, percentage: 80, broken: false }, equippedSlots: [], compatibleSlots: [], canUse: true, lit }] } });
-    publish('9:1', false);
-    document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true, cancelable: true }));
-    f.root.querySelector('.dagger-menu-home [data-action="inventory"]').click();
-    const press = said => {
-      f.root.querySelector('[data-inventory-item="unique:7"]').focus();
-      f.pad('button-2');
-      // Along the bar to the light's own button, as a player reaches it.
-      for (let step = 0; step < 8 && document.activeElement.textContent !== said; step++) f.pad('button-15');
-      assert.equal(document.activeElement.textContent, said);
-      const before = f.actions.length;
-      f.pad('button-0');
-      return f.actions.slice(before).filter(action => action.action === 'inventory-use');
-    };
-    assert.deepEqual(press('Light'), [{ action: 'inventory-use', revision: '9:1', item: 'unique:7' }]);
-    publish('9:2', true);
-    assert.deepEqual(press('Put out'), [{ action: 'inventory-use', revision: '9:2', item: 'unique:7' }]);
+    assert.match(read('potion').tip, /Condition 40 \/ 50/);
+    f.root.querySelector('.dagger-inventory [data-pack-verb="use"]').click();
+    assert.ok(f.actions.some(a => a.act === 'use' && a.verb === 'use' && a.words === 'Extinguish' && a.key === 'torch'));
   } finally { f.dispose(); }
 });
 
@@ -2612,60 +2467,6 @@ test('quick start sends the draft identity and career without background fields,
     publish('Choose each trained skill once.');
     assert.equal(quickStart.disabled, true);
     assert.equal(quickStart.dataset.tooltip, 'Choose each trained skill once.');
-  } finally { f.dispose(); }
-});
-
-test('loot sits beside the pack: Take moves a chosen part of a stack or a whole item, and Take All takes everything', () => {
-  const f = fixture();
-  try {
-    const row = (key, overrides) => ({ key, definition: key, label: key, quantity: '1', weight: 1, value: 1, details: '', icon: null,
-      condition: null, identified: true, gridSlot: null, equippedSlots: [], compatibleSlots: [], ...overrides });
-    f.publish({ mode: 'modal',
-      inventory: { gridCapacity: 80, revision: '1', message: '', equipmentChange: null, slots: [], items: [row('stack:gold', { label: 'Gold', quantity: '25', stackable: true, gridSlot: 0 })],
-        encumbrance: { currentClassicUnits: 4000, maximumClassicUnits: 20000, canMove: true, currentKilograms: 10, maximumKilograms: 50 } },
-      loot: { container: '2000:1', revision: '3', title: 'Rat — loot', message: 'Choose an item to take, or take everything.',
-        items: [row('stack:5', { label: 'Arrows', quantity: '12', stackable: true, weightKilograms: .1, value: 1 }), row('unique:9', { label: 'Dagger' })] } });
-    const panel = f.root.querySelector('.dagger-loot');
-    const source = panel.querySelector('[data-transfer-side="source"]');
-    const pack = panel.querySelector('[data-transfer-side="pack"]');
-    assert.equal(document.activeElement, source.querySelector('[data-transfer-key="stack:5"]'), 'The loot screen opens on its first Take.');
-    assert.match(pack.textContent, /Gold × 25/, 'The pack pane shows what the player carries.');
-    assert.equal(pack.querySelector('button'), null, 'Nothing is put into a corpse.');
-    assert.match(panel.querySelector('.dagger-transfer-load').textContent, /Load 10 \/ 50 kg/);
-    // A stack's row states the whole stack's weight and worth from one arrow's.
-    assert.match(source.querySelector('[data-transfer-item="stack:5"]').textContent, /1\.2 kg · 12 gold/);
-    const quantity = source.querySelector('[data-transfer-item="stack:5"] .dagger-stepper input');
-    assert.equal(quantity.max, '12');
-    assert.equal(source.querySelector('[data-transfer-item="unique:9"] .dagger-stepper'), null, 'A unique item is taken whole.');
-    quantity.value = '4';
-    quantity.dispatchEvent(new window.Event('change', { bubbles: true }));
-    source.querySelector('[data-transfer-key="stack:5"]').click();
-    assert.deepEqual(f.actions.at(-1), { action: 'loot-take', container: '2000:1', revision: '3', item: 'stack:5', amount: 4 });
-    source.querySelector('[data-transfer-key="unique:9"]').click();
-    assert.deepEqual(f.actions.at(-1), { action: 'loot-take', container: '2000:1', revision: '3', item: 'unique:9', amount: 1 });
-    // Take all sits at the window's foot with Exit and Back, first in their focus order, not over the panes.
-    const takeAll = f.root.querySelector('.dagger-loot-take-all');
-    assert.equal(panel.contains(takeAll), false);
-    assert.deepEqual([...f.root.querySelectorAll('.dagger-menu-panel > button:not([hidden])')].map(button => button.textContent),
-      ['Take all', 'Exit loot', 'Back to menu']);
-    takeAll.click();
-    assert.deepEqual(f.actions.at(-1), { action: 'loot-take-all', container: '2000:1', revision: '3' });
-    f.publish({ mode: 'modal', loot: { container: '2000:1', revision: '4', title: 'Rat — loot', message: 'Took all 2 items.', items: [] } });
-    assert.equal(takeAll.disabled, true);
-    assert.match(source.textContent, /Nothing left to take/);
-  } finally { f.dispose(); }
-});
-
-test('an empty loot panel presents its owner message exactly once', () => {
-  const f = fixture();
-  try {
-    const message = 'Empty. This container remains open until Exit.';
-    f.publish({ mode: 'modal', loot: { container: '2000:1', revision: '1', title: 'Rat — loot', items: [], message } });
-    const panel = f.root.querySelector('.dagger-loot');
-    assert.equal(panel.textContent.split(message).length - 1, 1);
-    f.publish({ mode: 'modal', loot: { container: '2000:1', revision: '2', title: 'Rat — loot', items: [], message: 'Loot changed. Choose the item again.' } });
-    assert.match(panel.textContent, /Loot changed/);
-    assert.doesNotMatch(panel.textContent, /Empty\./);
   } finally { f.dispose(); }
 });
 
@@ -4652,14 +4453,18 @@ test('enchanted items shimmer in the pack and the shop, stealable stock glints, 
     const merchant = { revision: 'merchant-1', provider: 'Smith', quality: 10, gold: '100', buyAvailable: true, sellAvailable: false,
       repairAvailable: false, identifyAvailable: false, result: '', largeTradeGold: 500, playerItems: [], repairs: [], shopliftAvailable: true,
       stock: [stock('stack:plain', false), stock('unique:9', true)] };
+    f.root.querySelector('[data-action="inventory"]').click();
     const publish = glints => f.publish({ uiArtRevision: 'g1', uiArt: { revision: 'g1', images: [{ id: 'item.sword', image: png },
         { id: 'effect.glint.magic', image: png }, { id: 'effect.glint.coins', image: png },
         { id: 'refreshed.effect.glint.magic', image: webp, smooth: true }, { id: 'refreshed.effect.glint.coins', image: webp, smooth: true }] },
-      inventory: { gridCapacity: 80, revision: '1', message: '', equipmentChange: null, slots: [], items: [item('unique:1', true), item('unique:2', false)], glints },
+      inventory: { revision: '1', message: '', equipmentChange: null, slots: [], items: [item('unique:1', true), item('unique:2', false)], glints },
+      worldsPack: { revision: 1, sides: { open: null, own: { title: 'Your pack', holds: '2 / 50 kg', load: null, columns: 6, hasPlaces: true, sort: 'Sort pack',
+        places: [{ key: 'unique:1', text: 'unique:1', picture: '', count: 0, about: '1 kg' }, { key: 'unique:2', text: 'unique:2', picture: '', count: 0, about: '1 kg' }],
+        marks: [], whyNot: [] } }, onOwn: true, chosen: 0, many: 1, carried: null, uses: [], doing: 0, said: '', keys: '' },
       activation: { dialogue: { ...offering(['trade', 'Buy']), revision: 'merchant-1', targetLabel: 'Smith', greeting: 'Welcome.',
         tone: 'normal', question: null, reply: null, topics: [], diagnostics: [], merchant } } });
     publish(classic);
-    const cell = key => f.root.querySelector(`.dagger-inventory-grid [data-inventory-item="${key}"]`);
+    const cell = key => f.root.querySelector(`.dagger-inventory [data-pack-key="${key}"]`);
     assert.ok(cell('unique:1').querySelector('.dagger-glint-magic'), 'An enchanted item in the pack shimmers.');
     assert.equal(cell('unique:2').querySelector('.dagger-glint'), null, 'A plain item does not.');
     f.openService('trade');
