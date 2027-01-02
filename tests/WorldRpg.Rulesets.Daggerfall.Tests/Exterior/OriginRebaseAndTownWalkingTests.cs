@@ -1,5 +1,6 @@
 using System.Numerics;
 using Rusty.Engine;
+using Rusty.Engine.Testing;
 using WorldRpg.Kit;
 using WorldRpg.Kit.Actors;
 using WorldRpg.Kit.Ai;
@@ -149,49 +150,130 @@ public sealed class OriginRebaseAndTownWalkingTests
     }
 
     [Fact]
-    public void Hidden_indoor_npcs_are_excluded_from_walking_crowd()
+    public void Hidden_indoor_npcs_are_excluded_from_production_walking_crowd_while_active_npcs_deflect_walkers()
     {
-        DaggerfallSiteProfile charing = Assembled(DaggerfallWorldProfileIds.Exterior(Charing));
-        List<string> releases = [];
-        ContentFake content = new(releases);
-        PopulateContent(content, charing);
-        foreach (NormalizedTerrainTexture tex in charing.TerrainTextures.Values) content.Add(tex.TexturePath, tex.TextureSha256);
-        SpatialFake spatial = SpatialFake.Create(releases);
-        spatial.KeepPosition = true;
-        EngineContextFake engine = EngineContextFake.Create(content, spatial.Service, new AppearanceFake(releases));
-        DaggerfallSessionComposition composition = new(TestPayload.Definitions, charing, DaggerfallTuning.Defaults)
+        // Exercise the production DaggerfallSession walking composition (session.Steps -> WalkCrowd -> ActorCrowd)
+        // over the real Engine crowd and spatial services on a flat walkable floor:
+        // 1. Clear path baseline (no blocker).
+        // 2. Active NPC standing directly in the path (control: production crowd must deflect/yield around them).
+        // 3. Same live materialized NPC marked Hidden (indoors behind a door): walker passes straight through,
+        //    matching the clear-path trajectory.
+        DaggerfallSiteProfile template = ReadInputs(TestData.RepositoryRoot);
+        DaggerfallSiteProfile room = new(
+            new ProjectFacts(new WorldPoint(0f, 1f, -12f), new Dictionary<long, AuthoredActor>()),
+            template.Geometry, template.WorldAppearance, template.InitialLook, template.Materials,
+            new Dictionary<long, NormalizedActorSprite>(), template.MobileSprites, template.Audio,
+            template.ClassicPresentation, template.Site!.Value,
+            profileKind: DaggerfallWorldProfileKind.Interior,
+            logicalProfileId: "crowd-hidden-test-room");
+        ContentFake contentFake = new([]);
+        PopulateContent(contentFake, room);
+        string root = Path.Combine(TestData.RepositoryRoot, "content");
+        Dictionary<string, ReadOnlyMemory<byte>> files = new(StringComparer.Ordinal);
+        foreach (string path in contentFake.Paths.Order(StringComparer.Ordinal))
+            files[path] = contentFake.Body(path) ?? TestContentFiles.ReadCopy(Path.Combine(root, path.Replace('/', Path.DirectorySeparatorChar)));
+
+        using EngineTestHost host = EngineTestHost.Create(new EngineTestHostOptions { Content = files });
+        DaggerfallSession session = host.Call(real =>
         {
-            Profiles = new([charing]),
-        };
+            var perception = PerceptionFake.Create();
+            EngineContextFake engine = EngineContextFake.Create(real.Content, real.Spatial, new AppearanceFake([]),
+                perception.Service, random: LodgingRandom.Create(), worldOrigin: real.WorldOrigin, crowd: real.Crowd);
+            engine.UseAuthoredContent(real.AuthoredContent);
+            DaggerfallSessionComposition composition = new(TestPayload.Definitions, room, DaggerfallTuning.Defaults)
+            {
+                Profiles = new([room]),
+            };
+            DaggerfallSession created = DaggerfallSession.StartNew(engine.Context, composition);
+            created.ApplyProductMode(ProductMode.Playing);
 
-        using DaggerfallSession session = DaggerfallSession.StartNew(engine.Context, composition);
-        session.ApplyProductMode(ProductMode.Playing);
-        session.Update(new ProductUpdate(OuterUpdate(1), []));
+            // Admit a clean flat 40m x 40m walkable floor into the real Engine spatial session and build indoor navigation.
+            Vector3[] floorVerts = [new(-20, 0, -20), new(-20, 0, 20), new(20, 0, 20), new(20, 0, -20)];
+            _ = real.Spatial.ApplyCollisionResidency(new CollisionResidencyRequest(
+                created.Spatial.Session,
+                new[] { new StaticMeshAsset(9001, 0, 4, 0, 2) },
+                floorVerts,
+                new[] { new Triangle(0, 1, 2), new Triangle(0, 2, 3) },
+                new[] { new StaticMeshInstance(9002, 9001, new Transform(Vector3.Zero, Quaternion.Identity, Vector3.One)) },
+                ReadOnlyMemory<ulong>.Empty,
+                ReadOnlyMemory<ulong>.Empty));
+            created.State.PlayerControl.MoveTo(new Vector3(0f, 1f, -6f));
+            return created;
+        });
+        try
+        {
+            for (int tick = 1; tick <= 600 && host.Call(_ =>
+            {
+                session.Update(new ProductUpdate(OuterUpdate((ulong)tick), []));
+                return session.IndoorNavigation.Installed is null;
+            }); tick++)
+            {
+                Thread.Sleep(5);
+            }
 
-        // Register two live civilian actors: one active outdoors and one hidden indoors behind a house door.
-        DaggerfallSiteRecord site = session.Site.ActiveSite!;
-        long activeId = session.State.Npcs.RegisterCivilian(new(site.Id.Region, site.Name, string.Empty), new("breton", "Male", 0, 0, 0, 0), "civilian", ["talk"]);
-        long hiddenId = session.State.Npcs.RegisterCivilian(new(site.Id.Region, site.Name, string.Empty), new("breton", "Female", 0, 0, 0, 0), "civilian", ["talk"]);
-        WorldPoint origin = session.State.PlayerControl.Position!.Value;
-        _ = session.Civilians.Materialize(activeId, new ActorPose(origin, 0f));
-        _ = session.Civilians.Materialize(hiddenId, new ActorPose(origin with { X = origin.X + 0.2f }, 0f));
+            host.Call(ctx =>
+            {
+                _ = ctx;
+                Assert.NotNull(session.IndoorNavigation.Installed);
 
-        // Hide the indoor NPC while its entity remains materialized in ActorsState (as dusk shelter retirement does).
-        session.State.Npcs.SetPresence(hiddenId, DaggerfallNpcPresence.Hidden);
-        Assert.True(session.State.Actors.TryGet(hiddenId, out _));
-        Assert.False(session.State.Npcs.IsGameplayActive(hiddenId));
-        Assert.True(session.State.Npcs.IsGameplayActive(activeId));
+                DaggerfallSiteRecord site = session.Site.ActiveSite!;
+                long walkerId = session.State.Npcs.RegisterCivilian(new(site.Id.Region, site.Name, string.Empty), new("breton", "Male", 0, 0, 0, 0), "civilian", ["talk"]);
+                long blockerId = session.State.Npcs.RegisterCivilian(new(site.Id.Region, site.Name, string.Empty), new("breton", "Female", 0, 0, 0, 0), "civilian", ["talk"]);
 
-        // Verify the session's ActorCrowd excludes hidden indoor NPCs and retains active outdoor NPCs.
-        ActorCrowd crowd = new(session.State.Actors.Live, _ => new RustyWorlds.Walking.BodySize(0.3f, 1.8f),
-            actor => session.State.Npcs.IsGameplayActive(actor.DurableId));
-        _ = crowd.Gather(1);
-        Assert.Contains(crowd, w => w.Id == (ulong)activeId);
-        Assert.DoesNotContain(crowd, w => w.Id == (ulong)hiddenId);
+                WorldPoint start = new(0f, 0f, 0f);
+                WorldPoint goal = new(6f, 0f, 0f);
+                WorldPoint blockerPos = new(1.8f, 0f, 0f);
+                _ = session.Civilians.Materialize(walkerId, new ActorPose(start, 0f));
+                _ = session.Civilians.Materialize(blockerId, new ActorPose(blockerPos, 0f));
+                ActorState walker = session.State.Actors.Get(walkerId);
+                ActorState blocker = session.State.Actors.Get(blockerId);
 
-        // When the hidden NPC re-emerges outdoors (Active), the crowd includes them again without reallocating.
-        session.State.Npcs.SetPresence(hiddenId, DaggerfallNpcPresence.Active);
-        _ = crowd.Gather(2);
-        Assert.Contains(crowd, w => w.Id == (ulong)hiddenId);
+                ulong simStep = 700;
+                (WorldPoint End, float MaxLateral) WalkStraight(int ticks)
+                {
+                    walker.ApplyPose(new ActorPose(start, 0f));
+                    blocker.ApplyPose(new ActorPose(blockerPos, 0f));
+                    session.Steps.ForgetPlaces();
+                    float maxLat = 0f;
+                    for (int i = 0; i < ticks; i++)
+                    {
+                        simStep++;
+                        ActorNavigationRequest req = new(goal, 3.0f * 0.1f, 256, ActorNavigationMode.Ground, StepSeconds: 0.1f);
+                        _ = session.Steps.Step(walker, req, simStep);
+                        session.Steps.WalkOn(simStep, 0.1f, _ => false);
+                        maxLat = MathF.Max(maxLat, MathF.Abs(walker.Position.Z));
+                    }
+                    return (walker.Position, maxLat);
+                }
+
+                // (1) Control: Active blocker standing at (1.8, 0, 0) must deflect or impede the walker via production WalkCrowd.
+                session.State.Npcs.SetPresence(blockerId, DaggerfallNpcPresence.Active);
+                (WorldPoint activeEnd, float activeLateral) = WalkStraight(20);
+
+                // (2) Hidden indoor NPC: still materialized in ActorsState at (1.8, 0, 0), but marked Hidden.
+                session.State.Npcs.SetPresence(blockerId, DaggerfallNpcPresence.Hidden);
+                Assert.True(session.State.Actors.TryGet(blockerId, out _));
+                (WorldPoint hiddenEnd, float hiddenLateral) = WalkStraight(20);
+
+                // (3) Clear baseline: move the blocker completely out of the way (far off to the side) as Active.
+                session.State.Npcs.SetPresence(blockerId, DaggerfallNpcPresence.Active);
+                blockerPos = new(1.8f, 0f, 15f);
+                (WorldPoint clearEnd, float clearLateral) = WalkStraight(20);
+
+                // Control assertion: active blocker actually affected the walker (either lateral detour or reduced forward progress).
+                bool activeAffected = activeLateral > 0.08f || (clearEnd.X - activeEnd.X) > 0.25f;
+                Assert.True(activeAffected,
+                    $"Active blocker control failed: activeEnd={activeEnd} (lat={activeLateral:F3}) vs clearEnd={clearEnd} (lat={clearLateral:F3}).");
+
+                // Hidden indoor NPC assertion: walker passes straight past, matching the clear-path trajectory.
+                Assert.True(hiddenLateral < 0.05f, $"Expected straight path past hidden indoor NPC, got lateral deviation {hiddenLateral:F3}m.");
+                Assert.True(MathF.Abs(hiddenEnd.X - clearEnd.X) < 0.15f,
+                    $"Expected hidden indoor NPC path ({hiddenEnd}) to match clear path ({clearEnd}).");
+            });
+        }
+        finally
+        {
+            host.Call(_ => session.Dispose());
+        }
     }
 }
