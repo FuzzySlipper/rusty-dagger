@@ -67,6 +67,8 @@ class Figure:
             "JOINTS_0": append(s.j, s.b, q["J"].astype("<u2"), 5123, "VEC4"),
             "WEIGHTS_0": append(s.j, s.b, q["W"].astype("<f4"), 5126, "VEC4"),
         }
+        if "C" in q:
+            a["COLOR_0"] = append(s.j, s.b, np.c_[q["C"], np.ones(len(q["C"]))].astype("<f4"), 5126, "VEC4")
         I = append(s.j, s.b, q["I"].astype("<u4").ravel(), 5125, "SCALAR")
         return {"primitives": [{"attributes": a, "indices": I, "material": material}]}
 
@@ -110,11 +112,13 @@ class Figure:
         return len(s.j["bufferViews"]) - 1
 
     def add(s, name, q, pixels, rough=0.8):
-        """a part of its own"""
+        """a part of its own; its colours may be its points' instead of a picture"""
         j = s.j
-        j["images"].append({"mimeType": "image/png", "bufferView": s._store(pixels)})
-        j["textures"].append({"source": len(j["images"]) - 1})
-        pbr = {"baseColorTexture": {"index": len(j["textures"]) - 1}, "metallicFactor": 0, "roughnessFactor": rough}
+        pbr = {"metallicFactor": 0, "roughnessFactor": rough}
+        if pixels is not None:
+            j["images"].append({"mimeType": "image/png", "bufferView": s._store(pixels)})
+            j["textures"].append({"source": len(j["images"]) - 1})
+            pbr["baseColorTexture"] = {"index": len(j["textures"]) - 1}
         j["materials"].append({"name": name, "doubleSided": True, "pbrMetallicRoughness": pbr})
         j["meshes"].append(s._mesh(q, len(j["materials"]) - 1))
         j["nodes"].append({"name": name, "mesh": len(j["meshes"]) - 1, "skin": 0})

@@ -30,6 +30,8 @@ STAFF = FIGHT | dict.fromkeys(("combat-idle", "mage-idle"), FIGHT["idle"]) | {"a
 APART = {"attack-melee-2": "staff-strike"}
 # What a flyer plays instead: it rests and moves beating its wings, and has a perch to come down to.
 FLYER = {"idle": "walk"} | {k: k for k in ("walk", "attack-melee", "hurt", "perch", "take-off", "land")}
+# What one on all but all fours plays, every clip made on a hunched body: it has no run, and falls as it is thrown.
+PROWLER = {k: k for k in ("idle", "walk", "attack-melee", "hurt")}
 # How many rounds of a clip make the one that ships, so its blinks do not come at every step.
 TILE = {"walk": 4}
 BLINKS = {"idle": (1.4, 3.7), "walk": (2.2,), "combat-idle": (1.9, 4.4), "mage-idle": (2.3, 5.1)}
@@ -265,7 +267,7 @@ def fight(src, b, j, buf, L, man):
     """a fighter's clips, carried from the body they were made on"""
     j["animations"] = []
     f = man["fight"]
-    for name, made in (STAFF if "hold" in f else FLYER if f.get("fly") else FIGHT).items():
+    for name, made in (STAFF if "hold" in f else FLYER if f.get("fly") else PROWLER if f.get("prowl") else FIGHT).items():
         T, out = retarget.carry(
             src,
             b,
@@ -274,7 +276,8 @@ def fight(src, b, j, buf, L, man):
             name=made,
             hold=f.get("hold") if name in CARRIED else None,
             claws=f.get("claws", False),
-            fly=f.get("fly", False),
+            hunched=f.get("fly", False) or f.get("prowl", False),
+            stoop=f.get("stoop", 0),
         )
         A = {"name": name, "channels": [], "samplers": []}
 
@@ -445,7 +448,7 @@ def main(who, book, folder):
     # the blink shapes are read off the figure before they are dropped
     shaped = copy.deepcopy(src)
     dead = man.get("remains", {})
-    if "bones" in dead:
+    if "bones" in dead or "head" in man.get("beast", {}):
         moved, eyelids = blob, {}
     else:
         moved, eyelids = lids(shaped, blob)
@@ -453,6 +456,9 @@ def main(who, book, folder):
     figure = bare(shaped)
     # bones alone are all there is to see; under skin they may be fewer
     most = MOST if "flesh" in dead else MOST | {"garment.bone": 42000} if "bones" in dead else dict.fromkeys(dead.get("rags", []), TORN)
+    if "coat" in man.get("beast", {}):
+        # most of the skin is under fur
+        most = most | {"Character": 15000}
     figure, moved = lean(figure, moved, most)
     shine = man.get("light", {}).get("iris")
     if shine:

@@ -179,11 +179,12 @@ def ancestors(par, i):
         yield i
 
 
-def carry(j, b, clip, open_=0.0, close=0.0, name=None, hold=None, claws=False, fly=False):
+def carry(j, b, clip, open_=0.0, close=0.0, name=None, hold=None, claws=False, hunched=False, stoop=0.0):
     """times, {node:(path,values)} of a clip on j's skeleton, the file's first one unless it is named; open_ turns the upper arms
     out from the body, in degrees. A named clip keeps its own way over the ground and its feet's own rise; the other stands. With
     `hold` the right arm carries a staff upright: the ways its upper arm and forearm point. With `claws` the hands are empty.
-    What can `fly` was made hunched in the air, its feet hanging: the back is bent and the feet are pointed as that one's are."""
+    With `hunched` the clip's own body is bent at rest, on its toes or in the air: the back is bent and the feet are pointed as that
+    one's are; `stoop` bends the back over as many degrees further, the head looking ahead all the same."""
     sj, sb = open_glb(clip)
     a = next(q for q in sj["animations"] if name in (None, q["name"]))
     T = read(sj, sb, a["samplers"][0]["input"]).ravel().astype(float)
@@ -198,18 +199,20 @@ def carry(j, b, clip, open_=0.0, close=0.0, name=None, hold=None, claws=False, f
     M = {t: (sn.get(t if not mixamo else s if s[:4] == "Wing" else "mixamorig:" + s), to) for t, (s, to) in joints().items()}
     # a hand with no fingers of its own is given them by `claws`, and only a flyer has wings
     M = {t: (k, to) for t, (k, to) in M.items() if k is not None and t in tn}
-    if fly:
+    if hunched:
         M |= {f"foot_{x}": (M[f"foot_{x}"][0], f"ball_{x}") for x in "lr"}
         line = lambda P, n, a, b: P[n[b]][0] - P[n[a]][0]
         back = onto(line(tP0, tn, "spine_01", "neck_01"), line(sP0, sn, "mixamorig:Spine", "mixamorig:Neck"))
         neck = onto(line(tP0, tn, "neck_01", "head"), line(sP0, sn, "mixamorig:Neck", "mixamorig:Head"))
         bent = {"pelvis": 0.5 * back.as_rotvec(), "spine_01": 0.7 * back.as_rotvec(), "neck_01": 0.75 * neck.as_rotvec()}
         bent |= dict.fromkeys(("spine_02", "spine_03", "spine_04"), back.as_rotvec())
+        for t, k in (("spine_02", 0.35), ("spine_03", 0.7), ("spine_04", 1), ("neck_01", 1)):
+            bent[t] = (Ro.from_euler("x", k * stoop, degrees=True) * Ro.from_rotvec(bent[t])).as_rotvec()
     want = {}
     for t, (k, to) in M.items():
         i = tn[t]
         D = sR[k] * sR0[k].inv()
-        A = Ro.from_rotvec(bent[t]) if fly and t in bent else Ro.identity()
+        A = Ro.from_rotvec(bent[t]) if hunched and t in bent else Ro.identity()
         if to in M:
             u = tP0[tn[to]][0] - tP0[i][0]
             v = sP0[M[to][0]][0] - sP0[k][0]

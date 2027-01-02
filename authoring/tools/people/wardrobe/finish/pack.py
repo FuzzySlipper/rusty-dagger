@@ -37,6 +37,11 @@ def lean(j, b, most={}):
         "garment.collar.tails": 0.4,
         "garment.plate": 0.5,
         "garment.bone": 0.75,
+        "garment.bone.head": 0.22,
+        "garment.bone.hips": 0.4,
+        "garment.bone.eye": 1,
+        "garment.fur": 1,
+        "iris": 1,
         "garment.boots.lining.flesh": 0.12,
         "garment.strap.bandage": 0.6,
         "garment.hose": 0.2,
@@ -180,11 +185,14 @@ def pack(j, b, floor=0, glow={}):
         # what has its colour in its points instead shows the middle of that
         bare = {}
         for _, _, p, _, key, _, _ in parts:
-            if key[0] is None and "COLOR_0" in p["attributes"]:
+            if "COLOR_0" in p["attributes"]:
                 bare.setdefault(key, []).append(read(j, bytes(buf), p["attributes"]["COLOR_0"])[:, :3].astype(float))
         for key, c in bare.items():
             x, y, s = (round(v * 1024) for v in slot[key])
-            dim.paste(tuple(int(v * 255) for v in np.concatenate(c).mean(0) ** (1 / 2.2)), (x, y, x + s, y + s))
+            tone = np.concatenate(c).mean(0) ** (1 / 2.2)
+            # and what has a picture besides, that picture in those colours
+            own = dim.crop((x, y, x + s, y + s)).point([int(v * k) for k in tone for v in range(256)])
+            dim.paste(own, (x, y))
         if glow:
             # the share goes into the picture itself, beside what shines in full
             dim = dim.point([round(255 * (v / 255) * floor ** (1 / 2.2)) for v in range(256)] * 3)

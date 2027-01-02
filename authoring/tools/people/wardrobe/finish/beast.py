@@ -1,6 +1,7 @@
 """beast.py ID BOOK DIR: what no human body has, as the recipe's `beast` says. DIR/laid.glb (or pigment.glb, if there are no `remains`)
--> DIR/beast.glb: bat wings on joints of their own, claws on fingers and toes, or a tree's bark, thorns, twigs and leaves. Its light
-is painted on afterwards (light.py). Places are in the rest pose, in metres, before the recipe's `build`."""
+-> DIR/beast.glb: bat wings on joints of their own, claws on fingers and toes, a tree's bark, thorns, twigs and leaves, limbs of
+other lengths (`limbs`), or an animal's head, tail and coat (`head`, `tail`, `coat`; muzzle.py, fur.py). Its light is painted on
+afterwards (light.py). Places are in the rest pose, in metres, before the recipe's `build`."""
 
 import json
 import re
@@ -9,11 +10,13 @@ from pathlib import Path
 
 import numpy as np
 
+import fur
+import muzzle
 from glb import append, prune, read, write
 from scipy.ndimage import gaussian_filter, maximum_filter, zoom
 from scipy.spatial import cKDTree
 from light import ease, noise, normals, raster, srgb, unit
-from remains import TAU, Figure, Round, cut_along, laid_out, linear, spread
+from remains import TAU, Figure, Round, boxed, cut_along, laid_out, linear, spread
 
 UP = np.array([0, 1.0, 0])
 AHEAD = np.array([0, 0, 1.0])
@@ -633,6 +636,230 @@ def bark(fig, o, seed):
     part.finish("garment.bone.bark", colour, 2048, 0.9)
 
 
+def stretched(fig, o):
+    """limbs of other lengths, and the figure's joints with them: `o` gives for a bone, by the name of its joint without its side, how many
+    times as long and as thick it is. The foot's is measured along the ground, and the figure stands on it as before."""
+    j, B = fig.j, fig.at.at
+    ids = {n.get("name"): i for i, n in enumerate(j["nodes"])}
+    par = {c: i for i, n in enumerate(j["nodes"]) for c in n.get("children", [])}
+    up = {n: j["nodes"][par[ids[n]]].get("name") for n in fig.names if ids[n] in par}
+    ends = {"upperarm": "lowerarm", "lowerarm": "hand", "hand": "middle_01", "thigh": "calf", "calf": "foot", "foot": "ball"}
+    S, new = {}, {}
+
+    def shape(n):
+        if n not in S:
+            bone, side = n[:-2], n[-2:]
+            if bone in o:
+                d = B[ends[bone] + side] - B[n]
+                d = unit(d * ([1, 0, 1] if bone == "foot" else 1))
+                long, thick = o[bone]
+                S[n] = np.eye(3) * thick + (long - thick) * np.outer(d, d)
+            else:
+                S[n] = shape(up[n]) if fur.HELPERS.search(n) and up.get(n) in fig.names else np.eye(3)
+        return S[n]
+
+    def place(n):
+        if n not in new:
+            p = up.get(n)
+            new[n] = place(p) + shape(p) @ (B[n] - B[p]) if p in fig.names else B[n]
+        return new[n]
+
+    M = np.stack([shape(n) for n in fig.names])
+    old, now = np.stack([B[n] for n in fig.names]), np.stack([place(n) for n in fig.names])
+    moved = {}
+    for n in [n["name"] for n in j["nodes"] if "mesh" in n]:
+        q = fig.part(n)
+        P = sum(q["W"][:, k, None] * (now[q["J"][:, k]] + np.einsum("vab,vb->va", M[q["J"][:, k]], q["P"] - old[q["J"][:, k]])) for k in range(4))
+        N = sum(q["W"][:, k, None] * np.einsum("vab,vb->va", np.linalg.inv(M)[q["J"][:, k]], q["N"]) for k in range(4))
+        moved[n] = P, unit(N)
+    low = np.array([0, moved["Character"][0][:, 1].min() - fig.part("Character")["P"][:, 1].min(), 0])
+    for n, (P, N) in moved.items():
+        fig.move(n, P - low, N)
+    now[[n != "root" for n in fig.names]] -= low
+    sk = j["skins"][0]
+    bind = np.linalg.inv(read(j, bytes(fig.b), sk["inverseBindMatrices"]).reshape(-1, 4, 4).transpose(0, 2, 1).astype(float))
+    by = {}
+    for k, n in enumerate(fig.names):
+        bind[k, :3, 3] = now[k]
+        if up.get(n) in fig.names:
+            p = fig.names.index(up[n])
+            by[ids[n]] = bind[p, :3, :3].T @ ((now[k] - now[p]) - (old[k] - old[p]))
+            j["nodes"][ids[n]]["translation"] = (np.array(j["nodes"][ids[n]].get("translation", [0, 0, 0])) + by[ids[n]]).tolist()
+    sk["inverseBindMatrices"] = append(j, fig.b, np.linalg.inv(bind).transpose(0, 2, 1).reshape(-1, 16).astype("<f4"), 5126, "MAT4")
+    for a in j.get("animations", []):
+        for c in a["channels"]:
+            if c["target"]["path"] == "translation" and np.abs(by.get(c["target"]["node"], 0)).max() > 1e-6:
+                t = a["samplers"][c["sampler"]]
+                t["output"] = append(j, fig.b, (read(j, bytes(fig.b), t["output"]) + by[c["target"]["node"]]).astype("<f4"), 5126, "VEC3")
+    B.update(zip(fig.names, now))
+
+
+def gathered(J, W):
+    """the four joints that count for most among many, for each point"""
+    out = np.zeros((len(J), J.max() + 1))
+    np.add.at(out, (np.arange(len(J))[:, None], J), W)
+    J = np.argsort(-out, 1)[:, :4]
+    W = np.take_along_axis(out, J, 1)
+    return J, W / W.sum(1, keepdims=True)
+
+
+def hips(fig, body):
+    """a closed surface from the waist down between the thighs, where no skin is kept under a person's shorts"""
+    B = fig.at
+    lo, hi = B["pelvis"][1] - 0.012, B["spine_02"][1] + 0.012
+    P = body["P"]
+    mid = np.abs(P[:, 0]) < 0.24
+
+    def ring(y):
+        q = P[mid & (np.abs(P[:, 1] - y) < 0.01)]
+        z = q[:, 2].min(), q[:, 2].max()
+        return np.array([np.abs(q[:, 0]).max(), (z[1] - z[0]) / 2, (z[0] + z[1]) / 2])
+
+    low, high = ring(lo), ring(hi)
+    hip, knee = B["thigh_l"], B["calf_l"]
+
+    def form(p):
+        q = muzzle.both(p)
+        x, z, c = mix(low, high, ease(lo, hi, q[:, 1])[:, None]).T
+        # a little within the skin there is
+        d = (np.hypot(q[:, 0] / x, (q[:, 2] - c) / z) - 1) * z + 0.003
+        d = np.maximum(d, q[:, 1] - hi - 0.02)
+        d = muzzle.less(d, q[:, 1] - hip[1] + 0.045, 0.06)
+        return muzzle.join(d, muzzle.rod(q, hip * [1.10, 1, 1] - [0, 0.03, 0], mix(hip, knee, 0.62) * [1.12, 1, 1], 0.080, 0.056), 0.03)
+
+    P, I = muzzle.skinned(form, np.array([-0.26, mix(hip, knee, 0.55)[1], -0.2]), np.array([0.26, hi + 0.03, 0.26]), 0.011)
+    sets = []
+    for on in (body["P"][:, 1] < lo, body["P"][:, 1] > hi):
+        # either thigh goes with its own side
+        near = np.zeros((len(P), 24), int)
+        for e in (1, -1):
+            mine = P[:, 0] * e >= 0
+            own = np.flatnonzero(on & (body["P"][:, 0] * e > -0.012))
+            near[mine] = own[cKDTree(body["P"][own]).query(P[mine], 24)[1]]
+        sets.append((body["J"][near].reshape(len(P), -1), body["W"][near].reshape(len(P), -1)))
+    t = ease(lo, hi, P[:, 1])[:, None]
+    J, W = gathered(np.hstack([sets[0][0], sets[1][0]]), np.hstack([sets[0][1] * (1 - t), sets[1][1] * t]))
+    return dict(P=P, N=normals(P, I), I=I, J=J, W=W)
+
+
+def sheet(q, size):
+    """a surface cut into flat pieces laid on a picture of its own: the surface again, and its texels' places, ways and points"""
+    piece, ax = boxed(q["P"], q["I"], np.zeros(len(q["I"]), int))
+    key, back = np.unique(np.stack([np.repeat(piece, 3), q["I"].ravel()], 1), axis=0, return_inverse=True)
+    v = key[:, 1]
+    axis = np.zeros(piece.max() + 1, int)
+    axis[piece] = ax
+    xy = np.take_along_axis(q["P"][v], np.array([[2, 1], [0, 2], [0, 1]])[axis[key[:, 0]]], 1)
+    uv, _ = laid_out(np.split(xy, np.flatnonzero(np.diff(key[:, 0])) + 1), size)
+    return {k: q[k][v] for k in ("P", "N", "J", "W")} | dict(uv=np.concatenate(uv), I=back.reshape(-1, 3))
+
+
+def painted(q, way, coat, seed, size, over=None):
+    """the picture of a surface in its coat; `over(place, way it faces, colours)` paints on top"""
+    at, tri, a, b = raster(q["uv"], q["I"], size)
+    ww = np.stack([a, b, 1 - a - b], 1)
+    take = lambda v: np.einsum("tk,tk...->t...", ww, v[q["I"][tri]])
+    p, n = take(q["P"]), unit(take(q["N"]))
+    look = coat.look(p, n, coat.share(q, take))
+    c = fur.undercoat(p, n, unit(take(way)), look, seed)
+    return spread(size, at, c if over is None else over(p, n, c))
+
+
+def animal(fig, man, seed):
+    """a beast's head for the person's, its coat all over, and its tail"""
+    o = man["beast"]
+    B = fig.at
+    ids = {i: n.get("name") for i, n in enumerate(fig.j["nodes"])}
+    parent = {ids[c]: ids[i] for i, n in enumerate(fig.j["nodes"]) for c in n.get("children", []) if ids[i] in fig.names}
+    fig.drop(["garment", "teeth", "eye"])
+    h = o["head"]
+    k = h.get("size", 1)
+    mid = B["head"] + np.array(h.get("at", [0, 0.065, 0.015]))
+    beast = muzzle.KINDS[h["kind"]]((B["neck_01"] - mid) / k)
+    own = lambda p: (p - mid) / k
+    grown = []
+
+    # the person's head comes off at the neck, where the beast's goes down into it
+    body = fig.part("Character")
+    body = cut_along(body | {"P0": body["P"]}, B["neck_01"][1] + 0.045 - body["P"][:, 1])
+    coat = fur.Coat(o["coat"], fig.names, B.at, parent, seed)
+    way = coat.flow(body)
+    fig.put("Character", body)
+    fig.picture("Character", painted(body, way, coat, seed, 2048))
+    grown.append((body, way, coat.look(body["P"], body["N"], coat.share(body))))
+
+    q = sheet(hips(fig, body), 1024)
+    way = coat.flow(q)
+    fig.add("garment.bone.hips", q, painted(q, way, coat, seed, 1024), 0.8)
+    grown.append((q, way, coat.look(q["P"], q["N"], coat.share(q))))
+
+    P, I = muzzle.skinned(beast.form, np.array([-0.13, beast.neck[1] - 0.01, min(-0.15, beast.neck[2] - 0.09)]), np.array([0.13, 0.12, 0.23]), 0.0027)
+    q = dict(P=mid + k * P, N=normals(P, I), I=I)
+    # the jaw hangs lower than the neck begins, but ahead of it
+    down = ease(B["head"][1] + 0.02, B["neck_01"][1], q["P"][:, 1]) * ease(0.03, -0.02, P[:, 2])
+    q["J"] = np.tile([fig.names.index("head"), fig.names.index("neck_01"), 0, 0], (len(P), 1))
+    q["W"] = np.stack([1 - down, down, 0 * down, 0 * down], 1)
+    nose = mid + k * np.array([0, 0.02, 0.19])
+    way = coat.flow(q, nose)
+    look = coat.look(q["P"], q["N"], coat.share(q))
+    grown.append((q, way, look | {"bare": np.maximum(look["bare"], beast.bald(P))}))
+    q = sheet(q, 2048)
+    way = coat.flow(q, nose)
+    fig.add("garment.bone.head", q, painted(q, way, coat, seed + 1, 2048, lambda p, n, c: beast.paint(own(p), n, c, seed)), 0.7)
+
+    part = Part(fig)
+    only = part.weights({"head": 1}, 1)
+    for root, to, bend, long, thick, made in beast.teeth():
+        part.claw(1 if made == "tusk" else 0, mid + k * root, to, bend, k * long, k * thick, only, 9 if made == "tusk" else 6)
+    bone = lambda p, kind, t, n: horned(t, {"color": "#efe3c2", "root": "#a8854e"}, p)
+    part.finish("garment.bone.fangs", bone, 512, 0.4)
+
+    part = Part(fig)
+    for e in (1, -1):
+        p, i, flat, uv, face = muzzle.ear(beast, e)
+        cut = np.repeat([0, 1], len(p) // 2)
+        for f in (0, 1):
+            first = np.flatnonzero(cut == f)[0]
+            part.add(f, mid + k * p[cut == f], i[face == f] - first, flat[f] * k, uv[cut == f], part.weights({"head": 1}, (cut == f).sum()))
+    skin = {n: srgb(linear(h.get(n, c))) for n, c in dict(ear="#5a3018", tip="#b58a48", hollow="#a83a30", deep="#3a1010").items()}
+
+    def leafy(p, kind, t, n):
+        hair = noise(p * [260, 60, 260], seed + 11) * 0.5 + noise(p * [520, 120, 520], seed + 12) * 0.3
+        back = mix(skin["ear"], skin["tip"], np.clip(ease(0.35, 1.0, t[:, 0]) + 0.5 * hair, 0, 1)[:, None]) * (1 + 0.35 * hair[:, None])
+        inner = mix(skin["deep"], skin["hollow"], ease(0.0, 0.5, t[:, 0])[:, None]) * (1 + 0.2 * noise(p * 90, seed + 13)[:, None])
+        # hair grows in over the edge
+        edge = ease(0.55, 0.85, np.abs(t[:, 1]) + 0.25 * hair + 0.35 * ease(0.6, 1.0, t[:, 0]))[:, None]
+        return np.where((kind == 0)[:, None], mix(inner, skin["tip"] * (1 + 0.3 * hair[:, None]), edge), back)
+
+    part.finish("garment.bone.ears", leafy, 512, 0.8)
+
+    for e, side in ((1, "L"), (-1, "R")):
+        ball, white, iris = muzzle.eyeball(beast, e, man.get("iris", "#d8641a"))
+        ball = ball | dict(P=mid + k * ball["P"], uv=np.zeros((len(ball["P"]), 2)))
+        ball["J"], ball["W"] = part.weights({"head": 1}, len(ball["P"]))
+        fig.add("garment.bone.eye", ball | {"I": white}, None, 0.3)
+        # a roughness no other part has gives it a place of its own on the sheet
+        fig.add(f"iris.{side}", ball | {"I": iris}, None, 0.31)
+
+    if "tail" in o:
+        t = o["tail"]
+        root = B["pelvis"] + np.array(t.get("root", [0, 0.03, -0.10]))
+        line = curve([root + np.array(v) for v in ([0, 0, 0.03], *t["way"])], 21)
+        part = Part(fig)
+        part.tube(0, line, np.interp(np.linspace(0, 1, 21), [0, 0.3, 1], [t["thick"], t["thick"] * 0.8, t["thick"] * 0.25]), part.weights({"pelvis": 1}, 21), 12)
+        v = {c: np.concatenate(x) for c, x in part.q.items()}
+        q = sheet(dict(P=v["P"], N=v["N"], I=v["I"], J=v["J"], W=v["W"]), 512)
+        lie = unit(np.gradient(line, axis=0))[cKDTree(line).query(q["P"])[1]]
+        tail = fur.Coat([*o["coat"], *t["coat"]], fig.names, B.at, parent, seed + 2)
+        fig.add("garment.bone.tail", q, painted(q, lie, tail, seed + 2, 512), 0.9)
+        grown.append((q, lie, tail.look(q["P"], q["N"], tail.share(q))))
+
+    hair = [fur.tufts(*g, seed + 20 + n) for n, g in enumerate(grown)]
+    first = np.cumsum([0] + [len(x["P"]) for x in hair])
+    hair = {c: np.concatenate([x[c] + (first[n] if c == "I" else 0) for n, x in enumerate(hair)]) for c in hair[0]}
+    fig.add("garment.fur", hair, fur.strands(seed=seed), 0.95)
+
+
 def smooth(P, I, where):
     """normals of a surface whose points are doubled along the seams of its picture"""
     _, k = np.unique(where.round(5), axis=0, return_inverse=True)
@@ -648,6 +875,10 @@ def main(who, book, folder):
     man = json.loads(Path(book).read_text())["people"][who]
     o, folder = man["beast"], Path(folder)
     fig = Figure(folder / ("laid.glb" if "remains" in man else "pigment.glb"))
+    if "limbs" in o:
+        stretched(fig, o["limbs"])
+    if "coat" in o:
+        animal(fig, man, man["seed"])
     if "wings" in o:
         wings(fig, o["wings"], man["seed"])
     if "goblin" in o:

@@ -1443,6 +1443,51 @@ def upheld(parts):
         q["M"] = turn @ q["M"]
 
 
+def sky_on(N, P, occ):
+    """how much of the sky each place has, by the way it faces"""
+    sky = np.zeros(len(P), "f4")
+    tot = 0
+    GA = np.pi * (3 - 5**0.5)
+    for i in range(30):
+        y = 1 - (i + 0.5) / 30 * 1.12
+        r = np.sqrt(max(0, 1 - y * y))
+        D = np.array([r * np.cos(i * GA), y, r * np.sin(i * GA)])
+        w = 0.35 + 0.65 * max(y, 0)
+        sky += w * np.maximum(N @ D, 0) * shade_from(D, P, occ).astype("f4")
+        tot += w * 0.5
+    return sky / (tot * 0.62)
+
+
+def lamp_on(N, front, P, occ, jit, n):
+    """the lamp high to one side on what faces ahead, and its twin behind on the rest, their shadows softened by n rays"""
+    key = np.zeros(len(P), "f4")
+    for z, wt in ((1, front), (-1, 1 - front)):
+        K = np.array([-0.24, 0.86, 0.46 * z])
+        K /= np.linalg.norm(K)
+        sh = 0
+        for i in range(n):
+            sh = sh + shade_from(K + jit[i], P, occ)
+        key += wt * np.clip((N @ K + 0.16) / 1.16, 0, 1) * (0.10 + 0.90 * sh / n)
+    return key
+
+
+def furred(q, C, occ, jit, o):
+    """tufts of fur lit point by point, for their colours are their points' own; `occ` is what throws a shadow on them, and other tufts do not"""
+    N = unit(np.einsum("vab,vb->va", q["M"], q["N"]))
+    P = q["X"] + N * 0.010
+    sky = sky_on(N, P, occ)
+    key = lamp_on(N, ease(-0.30, 0.30, N[:, 2]), P, occ, jit * 0.14, 8)
+    tone = 0.58 * key + 0.42 * sky - 0.12 * np.maximum(-N[:, 1], 0)
+    lo, mid, hi = np.quantile(tone, [0.04, 0.5, 0.985])
+    want = o.get("mid_fur", 0.46)
+    tone = np.where(tone < mid, want * np.clip((tone - lo) / (mid - lo), 0.12, 1), want + (0.92 - want) * np.clip((tone - mid) / (hi - mid), 0, 1.1))
+    a, t = srgb(C[:, :3]), tone[:, None]
+    deep = np.power(a, 1.2) * np.array([0.50, 0.43, 0.38])
+    lite = a + (1 - a) * np.array([0.20, 0.16, 0.10]) * o.get("lift_fur", 1.0)
+    col = np.where(t < 0.5, deep + (a - deep) * ease(0, 0.5, t), a + (lite - a) * ease(0.5, 1, t))
+    return np.c_[np.power(col, 2.2), np.ones(len(col))]
+
+
 def run(v, book, folder):
     t0 = time.time()
     man = json.loads(Path(book).read_text())["people"][v]
@@ -1508,7 +1553,7 @@ def run(v, book, folder):
                 flush=True,
             )
     # what stands in the light: every surface, as points under 3 mm apart
-    occ = []
+    occ, smooth = [], []
     for q in parts:
         if re_eye.search(q["n"]):
             continue
@@ -1518,7 +1563,9 @@ def run(v, book, folder):
         r = np.sqrt(rng.random((len(k), 1)))
         s = rng.random((len(k), 1))
         occ.append(T[k, 0] * (1 - r) + T[k, 1] * r * (1 - s) + T[k, 2] * r * s)
-    occ = np.concatenate(occ).astype("f4")
+        if ".fur" not in q["n"]:
+            smooth.append(occ[-1])
+    occ, smooth = (np.concatenate(v).astype("f4") for v in (occ, smooth))
     maps = {}
     jit = np.random.default_rng(seed + 9).normal(0, 1, (10, 3))
     print(f"  {v} {len(occ)} points stand in the light, {time.time() - t0:.1f} s", flush=True)
@@ -1526,7 +1573,7 @@ def run(v, book, folder):
         m = j["materials"][q["p"]["material"]]
         tx = m.get("pbrMetallicRoughness", {}).get("baseColorTexture")
         nm = q["n"]
-        if tx is None or re_eye.search(nm) or nm.startswith("hair") or "lining" in nm or "shorts" in nm:
+        if tx is None or re_eye.search(nm) or nm.startswith("hair") or "lining" in nm or "shorts" in nm or ".fur" in nm:
             continue
         im = j["textures"][tx["index"]]["source"]
         bv = j["bufferViews"][j["images"][im]["bufferView"]]
@@ -1574,19 +1621,7 @@ def run(v, book, folder):
         Ng = unit(np.einsum("tab,tb->ta", M, n0))
         # the sky, the lamp high to one side, and its twin behind
         P3 = X + Ng * 0.004
-        sky = np.zeros(len(k), "f4")
-        tot = 0
-        GA = np.pi * (3 - 5**0.5)
-        for i in range(30):
-            y = 1 - (i + 0.5) / 30 * 1.12
-            r = np.sqrt(max(0, 1 - y * y))
-            D = np.array([r * np.cos(i * GA), y, r * np.sin(i * GA)])
-            w = 0.35 + 0.65 * max(y, 0)
-            c = np.maximum(N @ D, 0)
-            sky += w * c * shade_from(D, P3, occ).astype("f4")
-            tot += w * 0.5
-        sky /= tot * 0.62
-        key = np.zeros(len(k), "f4")
+        sky = sky_on(N, P3, occ)
         front = ease(-0.30, 0.30, Ng[:, 2])
         if skin or metal:
             # hollows and ridges of the features, from the difference between each place and its surroundings
@@ -1601,14 +1636,7 @@ def run(v, book, folder):
             soft = soft.reshape(-1, 3)[k]
         if skin:
             relief = ((Ng - soft) @ np.array([-0.30, 0.85, 0.35])) * head
-        for z, wt in ((1, front), (-1, 1 - front)):
-            K = np.array([-0.24, 0.86, 0.46 * z])
-            K /= np.linalg.norm(K)
-            sh = 0
-            for i in range(10 if skin else 8):
-                sh = sh + shade_from(K + jit[i] * (0.17 if skin else 0.10), P3, occ)
-            c = N @ K
-            key += wt * np.clip((c + 0.16) / 1.16, 0, 1) * (0.10 + 0.90 * sh / (10 if skin else 8))
+        key = lamp_on(N, front, P3, occ, jit * (0.17 if skin else 0.10), 10 if skin else 8)
         view = unit(Ng * [1, 0.35, 1])
         K = unit(
             np.stack(
@@ -1786,6 +1814,10 @@ def run(v, book, folder):
             f"  {v} {nm} {S}px {len(k)} texels, tone {lo:.2f} {mid:.2f} {hi:.2f}, {time.time() - t0:.1f} s", flush=True
         )
     over = {}
+    for q in parts:
+        if ".fur" in q["n"]:
+            i = q["p"]["attributes"]["COLOR_0"]
+            over[i] = furred(q, acc(j, b, i).astype("f8"), smooth, jit, o)
 
     def app(C, **kw):
         nonlocal b
