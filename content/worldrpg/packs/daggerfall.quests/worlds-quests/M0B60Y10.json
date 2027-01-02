@@ -1,0 +1,630 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "M0B60Y10",
+  "displayName": "Hunt for an Atronach",
+  "sourceFile": "M0B60Y10.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "dungeon",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_dungeon_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "newdung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_newdung_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "fire",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_fire_",
+      "target": "fire_atronach",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "flesh",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_flesh_",
+      "target": "flesh_atronach",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "iron",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_iron_",
+      "target": "iron_atronach",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "ice",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_ice_",
+      "target": "ice_atronach",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "2dung",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": true,
+      "why": "The deadline for \u0027Hunt for an Atronach\u0027 (2dung) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "map",
+        "nomap",
+        "s.04",
+        "s.05",
+        "s.06",
+        "s.07",
+        "s.01",
+        "s.10",
+        "s.11",
+        "s.12"
+      ],
+      "starts": [
+        "2dung"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "dungeon"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "map",
+            "nomap",
+            "nomap",
+            "nomap"
+          ]
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "s.04",
+            "s.05",
+            "s.06",
+            "s.07"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "ice",
+          "messageId": 1011,
+          "count": 1
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "fire",
+          "messageId": 1011,
+          "count": 1
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "flesh",
+          "messageId": 1011,
+          "count": 1
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "iron",
+          "messageId": 1011,
+          "count": 1
+        }
+      ],
+      "needs": "killed-foe(ice) and killed-foe(fire) and killed-foe(flesh) and killed-foe(iron)"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.04"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "iron",
+            "dungeon"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.05"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "ice",
+            "dungeon"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.06"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "flesh",
+            "dungeon"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.07"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "fire",
+            "dungeon"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "map",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "map"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "nomap",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "nomap"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.10",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "map"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "newdung"
+          ],
+          "step": 1
+        },
+        {
+          "kind": "say",
+          "messageId": 1080
+        }
+      ],
+      "needs": "clicked-npc(qgiver) and step-logic"
+    },
+    {
+      "name": "s.11",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "nomap"
+            }
+          ]
+        }
+      ],
+      "needs": "clicked-npc(qgiver) and step-logic"
+    },
+    {
+      "name": "s.12",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.10"
+            },
+            {
+              "op": "or",
+              "step": "s.11"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gold"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.01"
+        }
+      ]
+    }
+  ],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                We have a new client who wants someone",
+        "\u003Cce\u003E                to hunt down an atronach, an elemental",
+        "\u003Cce\u003E              golem type critter. The pay is _gold_ gold.",
+        "\u003Cce\u003E                          Are you interested?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                     You must prefer the low-risk",
+        "\u003Cce\u003E                       jobs, like hunting rats."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                  A young dandy what I have sworn to",
+        "\u003Cce\u003E                   keep unnamed, was screwing around",
+        "\u003Cce\u003E               with magic, illegally. Like a melonhead,",
+        "\u003Cce\u003E                  he up and conjures an atronach. The",
+        "\u003Cce\u003E                thing\u0027s gotta be destroyed before those",
+        "\u003Cce\u003E                Mages Guild blokes find out. The thing",
+        "\u003Cce\u003E                 fled into the depths of ___dungeon_.",
+        "\u003Cce\u003E                      If you can do this quest in",
+        "\u003Cce\u003E                    =2dung_ days, you\u0027ll get paid."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                          Bang-up job, %pct.",
+        "\u003Cce\u003E                    Those Mages Guild bananas ain\u0027t",
+        "\u003Cce\u003E                   wise to our client\u0027s shenanigans.",
+        "\u003Cce\u003E                     He\u0027ll be happy to pay up the",
+        "\u003Cce\u003E                          _gold_ gold pieces."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "\u003Cce\u003E                The Viscount\u0027s son has not been himself",
+        "\u003Cce\u003E                lately. That\u0027s what he gets for trying",
+        "\u003Cce\u003E                to learn magic. Ought to stick to what",
+        "\u003Cce\u003E                            he knows best."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "\u003Cce\u003E                  The Mages Guild has requested that",
+        "\u003Cce\u003E                         %t %rn give them the",
+        "\u003Cce\u003E                  right to punish the Viscount\u0027s son.",
+        "\u003Cce\u003E                   It seems he summoned an atronach",
+        "\u003Cce\u003E                           which went rogue."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "\u003Cce\u003E                  The Viscount\u0027s son joined the Mages",
+        "\u003Cce\u003E                 Guild recently. Wonder why he changed",
+        "\u003Cce\u003E                         his mind about them?"
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "\u003Cce\u003E                       Atronachs zero, %pcf one.",
+        "\u003Cce\u003E               You\u0027ll go far in the guild at this rate."
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "\u003Cce\u003E                  You shouldn\u0027t have taken the job to",
+        "\u003Cce\u003E               kill the atronach if you couldn\u0027t handle",
+        "\u003Cce\u003E     it. Now the Viscount\u0027s son faces charges of illegal sorcery."
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "On %qdt,",
+        " The Fighters Guild of ___qgiver_",
+        " hired me to discreetly off an atronach",
+        " some non-guild mage summoned up.",
+        " It\u0027s holed up in __dungeon_.",
+        " I have =2dung_ days to finish the task."
+      ]
+    },
+    {
+      "id": 1011,
+      "lines": [
+        "\u003Cce\u003E                         The atronach is dead.",
+        "\u003Cce\u003E                       Hopefully the Mages Guild",
+        "\u003Cce\u003E                       won\u0027t find out about it."
+      ]
+    },
+    {
+      "id": 1080,
+      "lines": [
+        "\u003Cce\u003E                       And, since you was such a",
+        "\u003Cce\u003E                     sport about it, here\u0027s a map",
+        "\u003Cce\u003E                     to a place called ___newdung_",
+        "\u003Cce\u003E                      that\u0027s supposed to be chock",
+        "\u003Cce\u003E                     full o\u0027 loot.  Knock yerself",
+        "\u003Cce\u003E                              out, %pcf."
+      ]
+    }
+  ]
+}

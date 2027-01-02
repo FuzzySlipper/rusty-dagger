@@ -1,0 +1,640 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "R0C10Y02",
+  "displayName": "Gold Smuggling",
+  "sourceFile": "R0C10Y02.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "failed"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_reward_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "item1",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_item1_",
+      "target": "gold_bar",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "item2",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_item2_",
+      "target": "magic_item",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "face",
+        "76",
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "face": 76,
+        "atHome": false
+      }
+    },
+    {
+      "name": "contact",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_contact_",
+      "target": "local_3.0",
+      "parameters": [
+        "face",
+        "80",
+        "group",
+        "remote"
+      ],
+      "person": {
+        "group": "Local_3.0",
+        "face": 80,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "thief",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_thief_",
+      "target": "spellsword",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 1,
+      "maxRange": 4,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u00271stparton\u0027 for \u0027Gold Smuggling\u0027 is due.",
+      "actions": [
+        {
+          "kind": "notify-step-came"
+        }
+      ]
+    },
+    {
+      "name": "2ndparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 1,
+      "maxRange": 4,
+      "usesTravelDuration": true,
+      "isDestinationClock": true,
+      "why": "Timed milestone \u00272ndparton\u0027 for \u0027Gold Smuggling\u0027 is due.",
+      "actions": [
+        {
+          "kind": "notify-step-came"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "pcgetsgold",
+        "queston",
+        "npcclicked",
+        "persist.177",
+        "s.10",
+        "s.12"
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "item1"
+          ]
+        },
+        {
+          "kind": "create-npc",
+          "targets": [
+            "contact"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "item2",
+            "questgiver"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "queston",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "1stparton"
+            },
+            {
+              "op": "and-not",
+              "step": "npcclicked"
+            }
+          ]
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "2ndparton"
+            }
+          ]
+        }
+      ],
+      "ends": "failed",
+      "actions": [
+        {
+          "kind": "change-repute",
+          "targets": [
+            "questgiver"
+          ],
+          "step": -20
+        }
+      ],
+      "needs": "step-logic and step-logic"
+    },
+    {
+      "name": "npcclicked",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "item1",
+            "contact"
+          ]
+        }
+      ],
+      "closes": [
+        "persist.177"
+      ],
+      "starts": [
+        "2ndparton"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1011,
+          "step": 1
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "item2"
+          ],
+          "messageId": 1030
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "persist.177",
+      "atFirst": false,
+      "on": [],
+      "repeats": true,
+      "retriggers": false,
+      "when": [],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "thief"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 300,
+            "maximumGroups": 5,
+            "chance": 25,
+            "send": false
+          }
+        }
+      ],
+      "needs": "Step \u0027persist.177\u0027"
+    },
+    {
+      "name": "yes",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.10",
+          "factValue": "yes"
+        }
+      ],
+      "opens": [
+        "s.09"
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "no",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.10",
+          "factValue": "no"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.09",
+      "atFirst": false,
+      "on": [
+        "inventory-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "have-item",
+          "symbol": "item1"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "give-item",
+          "targets": [
+            "item1",
+            "thief"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1021
+        },
+        {
+          "kind": "foe-restraint",
+          "targets": [
+            "thief"
+          ],
+          "step": 1
+        }
+      ],
+      "needs": "have-item(item1)"
+    },
+    {
+      "name": "s.10",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "thief"
+        }
+      ],
+      "opens": [
+        "yes",
+        "no"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "yes",
+            "no"
+          ],
+          "messageId": 1020
+        }
+      ],
+      "needs": "injured-foe(thief)"
+    },
+    {
+      "name": "s.12",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "queston"
+            },
+            {
+              "op": "or",
+              "step": "pcgetsgold"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "item2"
+          ]
+        },
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "item1"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                 I need someone to bring an item to a",
+        "\u003Cce\u003E                    contact of mine in ___contact_.",
+        "\u003Cce\u003E               You will receive an item in return. If you",
+        "\u003Cce\u003E             bring that item back to me, I will be happy to",
+        "\u003Cce\u003E                 reward you with _reward_ gold pieces.",
+        "\u003Cce\u003E                             Do you agree?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                No? What a shame. I was prepared to be",
+        "\u003Cce\u003E                            quite generous."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                   Very good. Take this bar of gold",
+        "\u003Cce\u003E                  and bring it to a certain =contact_",
+        "\u003Cce\u003E                   called _contact_ in a place called",
+        "\u003Cce\u003E                       __contact_ in ___contact_.",
+        "\u003Cce\u003E             You will need to move quickly. If you are not",
+        "\u003Cce\u003E                   at __contact_ in =1stparton_ days,",
+        "\u003Cce\u003E                       _contact_ will leave, and",
+        "\u003Cce\u003E               none of us will be happy. Especially you.",
+        "\u003Cce\u003E                   Very well, good luck to you, %pcf."
+      ]
+    },
+    {
+      "id": 1003,
+      "lines": [
+        "\u003Cce\u003E                You either haven\u0027t started yet or else",
+        "\u003Cce\u003E              you\u0027ve come to apologize your failure. Have",
+        "\u003Cce\u003E                      you, %pcf? Well, I am indeed",
+        "\u003Cce\u003E                disappointed, gravely disappointed. Your",
+        "\u003Cce\u003E               ineptitude has complicated matters. Well,",
+        "\u003Cce\u003E              I suppose I\u0027ll know better next time, shan\u0027t",
+        "\u003Cce\u003E                      I? Get a move on, %pcf. Now."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                   Excellent, %pcf, you\u0027ve returned",
+        "\u003Cce\u003E                   with my _item2_ as promised. Your",
+        "\u003Cce\u003E             valor and bravery are great indeed. I am sure",
+        "\u003Cce\u003E             we will appreciate your further service in the",
+        "\u003Cce\u003E                        near future. Thank you."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "\u003Cce\u003E   There was this =contact_ here recently asking if I\u0027d seen a %ra.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E   Some =contact_ was looking for a %ra with a _item1_ a while back."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "\u003Cce\u003E              Well, _questgiver_ is, I\u0027ve heard, furious",
+        "\u003Cce\u003E                         at some %ra mercenary.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E             _questgiver_ is still relying on mercenaries",
+        "\u003Cce\u003E                    and I\u0027ve heard %g\u0027s been burned."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "\u003Cce\u003E               I hear that _questgiver_ finally got some",
+        "\u003Cce\u003E                           _item2_ %g needed.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E        _questgiver_ has been singing the praises of a certain",
+        "\u003Cce\u003E                             %ra mercenary."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "Hello again, my young friend. I haven\u0027t forgotten your services.",
+        "\u003C---\u003E",
+        "Ah, %pcf. It\u0027s a pleasure to see you again."
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "\u003Cce\u003E                       Why, it\u0027s the inept %ra.",
+        "\u003Cce\u003E               You have a lot of nerve coming back here.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                      Well, if it isn\u0027t the inept",
+        "\u003Cce\u003E                      courier. Why don\u0027t you crawl",
+        "\u003Cce\u003E                             away now, hmm?"
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "%qdt:",
+        "_questgiver_",
+        " of ___questgiver_ sent me to a",
+        " contact _contact_ of ___contact_",
+        " to deliver a bar of gold to this",
+        " =contact_\u0027s base in __contact_.",
+        " The gold needs to be in %g3 hands in",
+        " =1stparton_ days for me to get my due",
+        " reward."
+      ]
+    },
+    {
+      "id": 1011,
+      "lines": [
+        "%qdt:",
+        "I delivered the gold to",
+        " _contact_, who gave me a _item2_",
+        " to take back to _questgiver_."
+      ]
+    },
+    {
+      "id": 1020,
+      "lines": [
+        "\u003Cce\u003E                      That gold bar must be quite",
+        "\u003Cce\u003E                       heavy. How about I relieve",
+        "\u003Cce\u003E                      you of it? Just hand it over",
+        "\u003Cce\u003E                          and I\u0027ll let you go."
+      ]
+    },
+    {
+      "id": 1021,
+      "lines": [
+        "\u003Cce\u003E                     Such a brave little courier.",
+        "\u003Cce\u003E                      I\u0027ll be sure to tell all my",
+        "\u003Cce\u003E                      friends how helpful you can",
+        "\u003Cce\u003E                              be to them."
+      ]
+    },
+    {
+      "id": 1030,
+      "lines": [
+        "\u003Cce\u003E                     Ah, you must be the courier.",
+        "\u003Cce\u003E                    Excellent, excellent.  Now, take",
+        "\u003Cce\u003E                   this _item2_ back to _questgiver_",
+        "\u003Cce\u003E            immediately, and %g will reward you as promised.",
+        "\u003Cce\u003E                  A pleasure doing business with you,",
+        "\u003Cce\u003E                                 %pcf!"
+      ]
+    }
+  ]
+}

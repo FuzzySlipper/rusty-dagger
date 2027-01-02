@@ -1,0 +1,439 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "60C00Y00",
+  "displayName": "Sheogorath\u0027s Quest",
+  "sourceFile": "60C00Y00.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "artifact",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_artifact_",
+      "target": "wabbajack",
+      "parameters": [
+        "artifact",
+        "anyInfo",
+        "1013"
+      ],
+      "item": {
+        "artifact": true,
+        "anyInfoMessage": "1013"
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "sheogorath",
+      "parameters": [
+        "face",
+        "112",
+        "named",
+        "anyInfo",
+        "1012"
+      ],
+      "person": {
+        "named": "Sheogorath",
+        "face": 112,
+        "atHome": false
+      }
+    },
+    {
+      "name": "qgfriend",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgfriend_",
+      "target": "innkeeper",
+      "parameters": [
+        "face",
+        "1",
+        "group",
+        "remote",
+        "anyInfo",
+        "1011",
+        "rumors",
+        "1014"
+      ],
+      "person": {
+        "group": "Innkeeper",
+        "face": 1,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "contactdung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_contactdung_",
+      "target": "dungeon3",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon3"
+      ]
+    },
+    {
+      "name": "monster",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_monster_",
+      "target": "battle_mage",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 2,
+      "maxRange": 5,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Sheogorath\u0027s Quest\u0027 (1stparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "pcgetsgold",
+        "mondead"
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "contactdung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1020,
+          "step": 0
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "monster",
+            "mondung"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "qgfriend",
+            "contactdung"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgfriend"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "mondead"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "artifact"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(qgfriend) and step-logic"
+    },
+    {
+      "name": "mondead",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "monster",
+          "count": 1
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1030
+        }
+      ],
+      "needs": "killed-foe(monster)"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgfriend",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "mondead"
+        }
+      ],
+      "messageId": 1003
+    }
+  ],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                Oh, my. I bet ye weren\u0027t expecting me!",
+        "\u003Cce\u003E               My unbrothers and nonsisters are sometimes",
+        "\u003Cce\u003E                 a bit slow, so I step in for them. Too",
+        "\u003Cce\u003E                 bad for thou. You\u0027ll just have to cut",
+        "\u003Cce\u003E                  thy deal with me. Be quick about it!",
+        "\u003Cce\u003E                 Before the hour of the pale be passed,",
+        "\u003Cce\u003E                   have I plenty to do elsewhere. So!",
+        "\u003Cce\u003E                     Power the %ra craves to rub on",
+        "\u003Cce\u003E                   the body and ease the four hundred",
+        "\u003Cce\u003E                 sores of mortal life? Yes, Sheogorath",
+        "\u003Cce\u003E                  has power, power enough to pull the",
+        "\u003Cce\u003E                  branches across the eyes of the moon",
+        "\u003Cce\u003E                 and rain blood over Tamriel. For this",
+        "\u003Cce\u003E                    power, wilt thou send someone an",
+        "\u003Cce\u003E                       invitation to tea for me?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                     La, rejected by a squalid %ra",
+        "\u003Cce\u003E                   with lice in its hair. How far has",
+        "\u003Cce\u003E                   Sheogorath risen! I shall have to",
+        "\u003Cce\u003E                    ask for a raise in my allowance.",
+        "\u003Cce\u003E                             Tirrah, %pct."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                To tea, to a tea party with me! Go, go",
+        "\u003Cce\u003E                     to a place called ___mondung_,",
+        "\u003Cce\u003E                 where the object of my gallous desires",
+        "\u003Cce\u003E                 doth trip and pose and wear blackberry",
+        "\u003Cce\u003E                  crowns. Wait ... do not invite this",
+        "\u003Cce\u003E                    battlemage to tea with me. Now I",
+        "\u003Cce\u003E                        remember. This =monster_",
+        "\u003Cce\u003E                    the name is. Kill %g2 to death,",
+        "\u003Cce\u003E                murder %g2 fatally, that\u0027s what I wish.",
+        "\u003Cce\u003E                     Then go from ___mondung_ to a",
+        "\u003Cce\u003E                 lunatic asylum called ___contactdung_",
+        "\u003Cce\u003E                         and see my =qgfriend_,",
+        "\u003Cce\u003E                       _qgfriend_. _artifact_ for",
+        "\u003Cce\u003E                you %g will have. Will wait for you for",
+        "\u003Cce\u003E                  =1stparton_ days and then will go to",
+        "\u003Cce\u003E                marry the unknown heir of Rowanda. Now I",
+        "\u003Cce\u003E                     bid you a yapow and gazeenza."
+      ]
+    },
+    {
+      "id": 1003,
+      "lines": [
+        "\u003Cce\u003E                    Excuse me, you don\u0027t know this,",
+        "\u003Cce\u003E                   but I\u0027m completely mad. And if you",
+        "\u003Cce\u003E                  don\u0027t shove off, I\u0027ll vomit on you."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                  Ah, nice of you to let me out of my",
+        "\u003Cce\u003E                 cell, madam jailer. Sheogorath changed",
+        "\u003Cce\u003E                 his mind and decided that he wanted to",
+        "\u003Cce\u003E                         take =monster_ to tea",
+        "\u003Cce\u003E                  after all. But when he found out, %g",
+        "\u003Cce\u003E                  was dead, he decided that was best.",
+        "\u003Cce\u003E                           That way =monster_",
+        "\u003Cce\u003E                 wouldn\u0027t eat all the posy pies. Before",
+        "\u003Cce\u003E                   I forget, here\u0027s _artifact_. Don\u0027t",
+        "\u003Cce\u003E                            point it at me."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "A mad battlemage is terrorizing the countryside around ___mondung_."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "\u003Cce\u003E___mondung_ is quiet now that that =monster_ moved on, but %g\u0027ll be back,",
+        "\u003Cce\u003E                              I\u0027ll wager."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "Good riddance on the battlemage =monster_ in ___mondung_. I hear %g was mad as a magister.",
+        "\u003C---\u003E",
+        "So, someone finally killed that mad battlemage in ___mondung_. Thank %god."
+      ]
+    },
+    {
+      "id": 1011,
+      "lines": [
+        "_qgfriend_ is that mad, slobbering =qgfriend_ who lives in ___contactdung_.",
+        "\u003C---\u003E",
+        "\u003Cce\u003E  _qgfriend_ is that crazy =qgfriend_ that came to town a while back.",
+        " They say %g actually lives in ___contactdung_."
+      ]
+    },
+    {
+      "id": 1012,
+      "lines": [
+        "Sheogorath is the Daedra Prince of Insanity. Not a good one to count on.",
+        "\u003C---\u003E",
+        "Sheogorath is the Mad One, the Daedra who revels in chaos and lunacy."
+      ]
+    },
+    {
+      "id": 1013,
+      "lines": [
+        "_artifact_ is an ancient artifact with wildly random magical effects.",
+        "\u003C---\u003E",
+        "_artifact_ can transform its targets into other creatures."
+      ]
+    },
+    {
+      "id": 1014,
+      "lines": [
+        "_qgfriend_ is one of the Daedra Prince Sheogorath\u0027s most loyal servants.",
+        "\u003C---\u003E",
+        "_qgfriend_ is the name of the =qgfriend_ who is a slave of Sheogorath."
+      ]
+    },
+    {
+      "id": 1020,
+      "lines": [
+        "%qdt:",
+        " The Daedra Prince Sheogorath has",
+        " promised me an artifact called _artifact_",
+        " in exchange for the death of a battlemage",
+        " named =monster_. If this battlemage,",
+        " who resides in a placed called ___mondung_,",
+        " is dead and I meet Sheogorath\u0027s contact in",
+        " ___contactdung_, _qgfriend_",
+        " will give me _artifact_. But I have to",
+        " have this all accomplished in =1stparton_ days."
+      ]
+    },
+    {
+      "id": 1030,
+      "lines": [
+        "\u003Cce\u003E                     You have dispatched =monster_",
+        "\u003Cce\u003E                    from this mortal plane.  Now to",
+        "\u003Cce\u003E                   see if Sheogorath still remembers",
+        "\u003Cce\u003E                            your agreement."
+      ]
+    }
+  ]
+}

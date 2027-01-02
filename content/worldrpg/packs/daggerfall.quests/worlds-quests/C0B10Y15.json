@@ -1,0 +1,534 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "C0B10Y15",
+  "displayName": "The Relic",
+  "sourceFile": "C0B10Y15.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "item",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_item_",
+      "target": "talisman",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_reward_",
+      "target": "magic_item",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "lich",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_lich_",
+      "target": "lich",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "qtime",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027qtime\u0027 for \u0027The Relic\u0027 is due.",
+      "opens": [
+        "s.07"
+      ]
+    },
+    {
+      "name": "shortdelay",
+      "counts": "hours",
+      "minimumSeconds": 120,
+      "maximumSeconds": 120,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 1,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027shortdelay\u0027 for \u0027The Relic\u0027 is due.",
+      "actions": [
+        {
+          "kind": "notify-step-came"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.01",
+        "s.02",
+        "s.03",
+        "pickupitem",
+        "s.06",
+        "s.08"
+      ],
+      "starts": [
+        "qtime"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1020,
+          "step": 0
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "lich",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "item",
+            "questgiver"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "lich",
+          "count": 1
+        }
+      ],
+      "needs": "killed-foe(lich)"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.01"
+            },
+            {
+              "op": "and",
+              "step": "s.02"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1035
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "questgiver"
+          ],
+          "step": 7
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "pickupitem",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "item"
+        }
+      ],
+      "starts": [
+        "shortdelay"
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1030
+        }
+      ],
+      "needs": "clicked-item(item)"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "shortdelay"
+            },
+            {
+              "op": "and-not",
+              "step": "s.02"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1040
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "inventory-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "have-item",
+          "symbol": "item"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1015
+        }
+      ],
+      "needs": "have-item(item)"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.01"
+            },
+            {
+              "op": "or",
+              "step": "qtime"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "questgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.01"
+        }
+      ],
+      "messageId": 1003
+    }
+  ],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                     %pct, __questgiver_ needs you",
+        "\u003Cce\u003E                  for a dangerous mission to retrieve",
+        "\u003Cce\u003E                    one of the lost _item_s of %god.",
+        "\u003Cce\u003E                    You will have to defy the power",
+        "\u003Cce\u003E                    of =lich_, its creator who then",
+        "\u003Cce\u003E                   betrayed the temple and sank into",
+        "\u003Cce\u003E                   evil.  He is now a lich, and still",
+        "\u003Cce\u003E                  guards the _item_.  Are you willing?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                  I understand.  A lich is a fearsome",
+        "\u003Cce\u003E                   opponent for one of your youth and",
+        "\u003Cce\u003E                     inexperience.  Perhaps as you",
+        "\u003Cce\u003E                      mature you will take this up",
+        "\u003Cce\u003E                       again.  %god go with you."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                  I admire your courage, but tremble",
+        "\u003Cce\u003E                  to think of the danger you are about",
+        "\u003Cce\u003E                   to face.  =lich_ guards his _item_",
+        "\u003Cce\u003E                   of %god in ___mondung_.  Remember,",
+        "\u003Cce\u003E                   there is no need to slay the lich,",
+        "\u003Cce\u003E                  just retrieve the _item_ and return",
+        "\u003Cce\u003E                       it to __questgiver_ here.",
+        "\u003Cce\u003E                     If we have no word from you in",
+        "\u003Cce\u003E                    =qtime_ days, we will chant the",
+        "\u003Cce\u003E                     Song of the Departed for you.",
+        "\u003Cce\u003E                    %god\u0027s blessings upon you, %pcn."
+      ]
+    },
+    {
+      "id": 1003,
+      "lines": [
+        "\u003Cce\u003E                I understand your reluctance to depart,",
+        "\u003Cce\u003E                    %pcf, but waiting will not make",
+        "\u003Cce\u003E                          the danger any less."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                   Praise to great %god!  I had not",
+        "\u003Cce\u003E                    allowed myself to hope that you",
+        "\u003Cce\u003E                        would actually succeed.",
+        "\u003Cce\u003E                     %god\u0027s favor will surely shine",
+        "\u003Cce\u003E                     upon you for this deed.  As a",
+        "\u003Cce\u003E                      small token of the Temple\u0027s",
+        "\u003Cce\u003E                     gratitude, please accept this",
+        "\u003Cce\u003E                          enchanted _reward_."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "\u003Cce\u003E        __questgiver_ hopes to recover their long-lost _item_,",
+        "\u003Cce\u003E        but who will they find willing to face the lich =lich_?"
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "\u003Cce\u003E            I hear that __questgiver_ now believes that the",
+        "\u003Cce\u003E               _item_ was never in ___mondung_ after all."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "\u003Cce\u003E         Did you hear about the %ra who went into ___mondung_",
+        "\u003Cce\u003E               and returned with __questgiver_\u0027s _item_?"
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "\u003Cce\u003E                %pcf, you are always welcome here after",
+        "\u003Cce\u003E                         you braved that lich!"
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "\u003Cce\u003E              I do not blame you for failing to retrieve",
+        "\u003Cce\u003E                 our _item_ from ___mondung_, but I am",
+        "\u003Cce\u003E              disappointed that you accepted an assignment",
+        "\u003Cce\u003E                      that you could not complete."
+      ]
+    },
+    {
+      "id": 1015,
+      "lines": [
+        "\u003Cce\u003E                A sinister voice whispers from nowhere,",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E               \u0022The _item_ does not belong to you or the",
+        "\u003Cce\u003E                   sentimental fools of __questgiver_.",
+        "\u003Cce\u003E              I therefore reclaim what is rightfully mine.\u0022",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E                          The _item_ vanishes."
+      ]
+    },
+    {
+      "id": 1020,
+      "lines": [
+        "%qdt:",
+        " __questgiver_ of ___questgiver_",
+        " has sent me to retrieve a sacred",
+        " object, a _item_, from ___mondung_.",
+        " The catch is that it is guarded by",
+        " =lich_, a lich.  I do not have to",
+        " slay =lich_, however, just retrieve",
+        " the _item_ and return to _questgiver_",
+        " within =qtime_ days."
+      ]
+    },
+    {
+      "id": 1030,
+      "lines": [
+        "\u003Cce\u003E                    This is surely __questgiver_\u0027s",
+        "\u003Cce\u003E                           long-lost _item_."
+      ]
+    },
+    {
+      "id": 1035,
+      "lines": [
+        "\u003Cce\u003E                     What?  You not only retrieved",
+        "\u003Cce\u003E                   the sacred _item_, but also killed",
+        "\u003Cce\u003E                  the evil =lich_?  You are truly one",
+        "\u003Cce\u003E                   of %god\u0027s favored ones.  You will",
+        "\u003Cce\u003E                     surely rise far in our order."
+      ]
+    },
+    {
+      "id": 1040,
+      "lines": [
+        "\u003Cce\u003E                        =lich_ hisses in fury:",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E                       \u0022You dogs of __questgiver_",
+        "\u003Cce\u003E                       will never have my _item_!",
+        "\u003Cce\u003E                        I made it and I will keep",
+        "\u003Cce\u003E                       it.  Nothing will stop me,",
+        "\u003Cce\u003E                          not even the grave.\u0022"
+      ]
+    }
+  ]
+}

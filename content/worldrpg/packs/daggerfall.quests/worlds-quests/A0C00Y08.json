@@ -1,0 +1,673 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "A0C00Y08",
+  "displayName": "The Assassin",
+  "sourceFile": "A0C00Y08.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "group",
+        "anyInfo",
+        "1030",
+        "rumors",
+        "1031"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "darkb",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_darkb_",
+      "target": "the_dark_brotherhood",
+      "parameters": [
+        "face",
+        "1",
+        "faction",
+        "remote",
+        "anyInfo",
+        "1032",
+        "rumors",
+        "1033"
+      ],
+      "person": {
+        "faction": "The_Dark_Brotherhood",
+        "face": 1,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "place",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_place_",
+      "target": "random",
+      "placeScope": "local",
+      "sites": [
+        "random"
+      ]
+    },
+    {
+      "name": "bard",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_bard_",
+      "target": "bard",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "rogue",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_rogue_",
+      "target": "rogue",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "archer",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_archer_",
+      "target": "archer",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "spellsword",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_spellsword_",
+      "target": "spellsword",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "s.00",
+      "counts": "hours",
+      "minimumSeconds": 604800,
+      "maximumSeconds": 604800,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 1,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027The Assassin\u0027 (s.00) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.11",
+        "s.06",
+        "s.07",
+        "s.10"
+      ],
+      "starts": [
+        "s.00"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "darkb",
+            "place"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.11",
+          "factValue": "s.01"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "foe-restraint",
+          "targets": [
+            "archer"
+          ],
+          "step": 1
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "archer",
+            "place"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.11",
+          "factValue": "s.02"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "foe-restraint",
+          "targets": [
+            "bard"
+          ],
+          "step": 1
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "bard",
+            "place"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.11",
+          "factValue": "s.03"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "foe-restraint",
+          "targets": [
+            "rogue"
+          ],
+          "step": 1
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "rogue",
+            "place"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.11",
+          "factValue": "s.04"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "foe-restraint",
+          "targets": [
+            "spellsword"
+          ],
+          "step": 1
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "spellsword",
+            "place"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "rogue",
+          "messageId": 1023
+        },
+        {
+          "kind": "injured-foe",
+          "symbol": "archer",
+          "messageId": 1021
+        },
+        {
+          "kind": "injured-foe",
+          "symbol": "bard",
+          "messageId": 1022
+        },
+        {
+          "kind": "injured-foe",
+          "symbol": "spellsword",
+          "messageId": 1024
+        }
+      ],
+      "needs": "injured-foe(rogue) and injured-foe(archer) and injured-foe(bard) and injured-foe(spellsword)"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "archer",
+          "count": 1
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "bard",
+          "count": 1
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "rogue",
+          "count": 1
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "spellsword",
+          "count": 1
+        }
+      ],
+      "actions": [
+        {
+          "kind": "change-repute",
+          "targets": [
+            "darkb"
+          ],
+          "step": -20
+        },
+        {
+          "kind": "legal-repute",
+          "step": -20
+        }
+      ],
+      "needs": "killed-foe(archer) and killed-foe(bard) and killed-foe(rogue) and killed-foe(spellsword)"
+    },
+    {
+      "name": "s.10",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "questgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.07"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gold"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(questgiver) and step-logic"
+    },
+    {
+      "name": "s.11",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "place"
+        }
+      ],
+      "opens": [
+        "s.01",
+        "s.02",
+        "s.03",
+        "s.04"
+      ],
+      "actions": [
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "s.01",
+            "s.02",
+            "s.03",
+            "s.04"
+          ]
+        },
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "darkb"
+          ]
+        }
+      ],
+      "needs": "pc-at(place)"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "questgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.07"
+        }
+      ],
+      "messageId": 1015
+    }
+  ],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E             My name is unimportant. All you need to know",
+        "\u003Cce\u003E               is that I need someone who isn\u0027t afraid to",
+        "\u003Cce\u003E            spill a little blood for, say, _gold_ gold. Tell",
+        "\u003Cce\u003E            me now if you\u0027re not interested. Are you willing",
+        "\u003Cce\u003E                           to take this job?",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E               Shhh! Keep your voice down. Before I say",
+        "\u003Cce\u003E              anything else, are you the kind of %ra that",
+        "\u003Cce\u003E               will kill for gold? How about _gold_ gold?",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E             I am looking for someone that won\u0027t faint at",
+        "\u003Cce\u003E            the sight of blood. Human blood. For _gold_ gold,",
+        "\u003Cce\u003E                         would you kill a man?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                           You never saw me.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E        Scram. I don\u0027t want anyone to see us talking together.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                          Fine. Be that way."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E              I want _darkb_ killed. The problem is that",
+        "\u003Cce\u003E           the Dark Brotherhood won\u0027t take the job. Something",
+        "\u003Cce\u003E           about a favor they owe. I need an independent. Do",
+        "\u003Cce\u003E           the job and get back to me within a week and I\u0027ll",
+        "\u003Cce\u003E          pay you the _gold_ gold. Just ask for _questgiver_.",
+        "\u003Cce\u003E                  I\u0027ll be waiting right here for you."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E            Revenge is mine! By the way, you had better get",
+        "\u003Cce\u003E            out of town. I hear the Brotherhood caught wind",
+        "\u003Cce\u003E                    of this. Here\u0027s your money, %pcf."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "\u003Cce\u003E                  I hear _questgiver_ hates _darkb_.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E             _darkb_ is connected to the Dark Brotherhood."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "\u003Cce\u003E             Someone slew _darkb_, and in public, no less!",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                Did you hear about the murder? _darkb_",
+        "\u003Cce\u003E                       was slain by an assassin.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E              I never did like _darkb_. I\u0027m glad someone",
+        "\u003Cce\u003E                  finally offed %g2. I hear it was the",
+        "\u003Cce\u003E                           Dark Brotherhood."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "\u003Cce\u003E               Keep your voice down. You killed _darkb_",
+        "\u003Cce\u003E            for me, and I acknowledge the debt, but I don\u0027t",
+        "\u003Cce\u003E           want people thinking I had anything to do with it."
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "\u003Cce\u003E              I hired you to do a job, but you couldn\u0027t.",
+        "\u003Cce\u003E                  All you had to do was kill _darkb_.",
+        "\u003Cce\u003E               Now it\u0027s too late, and the Dark Brotherhood",
+        "\u003Cce\u003E                   is after me. Just leave me alone."
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "%qdt:",
+        " I accepted a contract to kill _darkb_.",
+        " I have a week to get back to _questgiver_",
+        " of ___questgiver_ with the deed done."
+      ]
+    },
+    {
+      "id": 1015,
+      "lines": [
+        "\u003Cce\u003E                _darkb_ isn\u0027t dead! What kind of a fool",
+        "\u003Cce\u003E                        do you take me for, %pcf?"
+      ]
+    },
+    {
+      "id": 1021,
+      "lines": [
+        "\u003Cce\u003E                         Help! Murderer! Help!"
+      ]
+    },
+    {
+      "id": 1022,
+      "lines": [
+        "\u003Cce\u003E         Cur! What kind of assassin are you? To arms! To arms!"
+      ]
+    },
+    {
+      "id": 1023,
+      "lines": [
+        "\u003Cce\u003E                            I\u0027m hit! %oth."
+      ]
+    },
+    {
+      "id": 1024,
+      "lines": [
+        "\u003Cce\u003E          Coward! You attack me without cause or provocation."
+      ]
+    },
+    {
+      "id": 1030,
+      "lines": [
+        "\u003Cce\u003E              _questgiver_? I don\u0027t know much about %g2.",
+        "\u003Cce\u003E                           Keeps to %g2self."
+      ]
+    },
+    {
+      "id": 1031,
+      "lines": [
+        "\u003Cce\u003E          I hear _questgiver_ has some pretty shady friends.",
+        "\u003Cce\u003E                    But you didn\u0027t hear it from me."
+      ]
+    },
+    {
+      "id": 1032,
+      "lines": [
+        "\u003Cce\u003E                A fine upstanding citizen. Ask anyone."
+      ]
+    },
+    {
+      "id": 1033,
+      "lines": [
+        "\u003Cce\u003E                  _darkb_ is usually at _place_, but",
+        "\u003Cce\u003E                I wouldn\u0027t get mixed up in %g3 affairs.",
+        "\u003Cce\u003E                    Just a friendly word of advice."
+      ]
+    }
+  ]
+}

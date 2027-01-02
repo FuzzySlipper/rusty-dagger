@@ -1,0 +1,300 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "POLTURN",
+  "displayName": "The Turned Official",
+  "sourceFile": "POLTURN.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "offer",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_offer_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1011"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1011"
+      }
+    },
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "official",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_official_",
+      "target": "political",
+      "parameters": [
+        "office"
+      ],
+      "person": {
+        "atHome": false,
+        "office": "Political"
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "traveltime",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027The Turned Official\u0027 (traveltime) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "turned",
+        "paid"
+      ],
+      "starts": [
+        "traveltime"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "offer"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "turned",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "offer",
+            "official"
+          ]
+        }
+      ],
+      "stops": [
+        "traveltime"
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1005
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "paid",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "turned"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gold"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(qgiver) and step-logic"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "turned"
+        }
+      ],
+      "messageId": 1003
+    }
+  ],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E      %pcf, there is an office in _region_ that _seat_",
+        "\u003Cce\u003E      would rather had our ear than _rival_\u0027s. _official_,",
+        "\u003Cce\u003E      the _office_, keeps it. I have here our offer, under",
+        "\u003Cce\u003E      seal: what _seat_ will do for _official_ in return",
+        "\u003Cce\u003E      for a friend in that post. Put it in _official_\u0027s",
+        "\u003Cce\u003E      hands at __official_ within =traveltime_ days and",
+        "\u003Cce\u003E      bring me the answer. The _gold_ gold is yours.",
+        "\u003Cce\u003E",
+        "\u003Cce\u003E      Know this before you answer: this is a political",
+        "\u003Cce\u003E      errand, and those set against _seat_ will think",
+        "\u003Cce\u003E      the less of you for it: _against_.",
+        "\u003Cce\u003E                     Will you carry it?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E      As you wish. _official_ will keep their post either",
+        "\u003Cce\u003E               way, for a while yet."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E      Good. Find _official_ at __official_ in ___official_,",
+        "\u003Cce\u003E      and let no one else read what you carry. You have",
+        "\u003Cce\u003E      =traveltime_ days. Come back to me with the answer."
+      ]
+    },
+    {
+      "id": 1003,
+      "lines": [
+        "\u003Cce\u003E      Has _official_ read our offer yet, %pcf?"
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E      _official_ answers to _seat_ now, and no one in",
+        "\u003Cce\u003E      _region_ need know it. Well done. Here is your",
+        "\u003Cce\u003E                    _gold_ gold."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "\u003Cce\u003E      _official_ breaks the seal and reads a long while.",
+        "\u003Cce\u003E      \u0022Tell _seat_ that it has a friend in the post of",
+        "\u003Cce\u003E      _office_. Quietly, mind. I would rather _rival_",
+        "\u003Cce\u003E               did not hear of it.\u0022"
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "%qdt:",
+        " _qgiver_ of ___qgiver_ gave me the sealed offer of",
+        " _seat_ for _official_, the _office_, to turn",
+        " that office from _rival_ to _seat_. I am to put it",
+        " in _official_\u0027s hands at __official_ in",
+        " ___official_ within =traveltime_ days, then bring",
+        " back the answer. Those set against _seat_ will",
+        " think the less of me for it: _against_."
+      ]
+    },
+    {
+      "id": 1011,
+      "lines": [
+        "_official_,",
+        "   _seat_ is mindful of what you hold in _region_, and",
+        " of what it could hold for you. Answer to us, and",
+        " your post, your purse and your name will be looked",
+        " after better than _rival_ ever thought to.",
+        "                        In the name of _seat_"
+      ]
+    }
+  ]
+}

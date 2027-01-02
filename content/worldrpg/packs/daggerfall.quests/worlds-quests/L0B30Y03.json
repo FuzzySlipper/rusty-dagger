@@ -1,0 +1,509 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "L0B30Y03",
+  "displayName": "Contract on a Mage",
+  "sourceFile": "L0B30Y03.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_reward_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "face",
+        "112",
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "face": 112,
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "magery",
+      "placeScope": "remote",
+      "sites": [
+        "magery"
+      ]
+    },
+    {
+      "name": "monster1",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_monster1_",
+      "target": "sorceror",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "monster2",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_monster2_",
+      "target": "battle_mage",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "monster3",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_monster3_",
+      "target": "mage",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "monster4",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_monster4_",
+      "target": "spellsword",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 18,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Contract on a Mage\u0027 (1stparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "week",
+        "plot",
+        "time",
+        "vend",
+        "pcgetsgold",
+        "s.02"
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1020,
+          "step": 0
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "week",
+            "plot",
+            "time",
+            "vend"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "questgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.02"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(questgiver) and step-logic"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "monster1",
+          "count": 1
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "monster3",
+          "count": 1
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "monster2",
+          "count": 1
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "monster4",
+          "count": 1
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1011
+        }
+      ],
+      "needs": "killed-foe(monster1) and killed-foe(monster3) and killed-foe(monster2) and killed-foe(monster4)"
+    },
+    {
+      "name": "week",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "week"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "monster4",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "plot",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "plot"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "monster3",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "time",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "time"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "monster2",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "vend",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "vend"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "monster1",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "questgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.02"
+        }
+      ],
+      "messageId": 1003
+    }
+  ],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                  I recognize your expression, %pcf.",
+        "\u003Cce\u003E                 You are growing arrogant, egotistical,",
+        "\u003Cce\u003E                and vain. It\u0027s wonderful to see. Still,",
+        "\u003Cce\u003E                 you need to exercise your humility and",
+        "\u003Cce\u003E                  take on an assignment with dangerous",
+        "\u003Cce\u003E                   political connotations. We have a",
+        "\u003Cce\u003E                  contract on a high-ranking member of",
+        "\u003Cce\u003E                  the Mages Guild. Are you up for it?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                      Then strike that giddy grin",
+        "\u003Cce\u003E                        from your face until you",
+        "\u003Cce\u003E                         develop some bravery."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                    You don\u0027t disappoint me, %pcf.",
+        "\u003Cce\u003E                   Yes, we have been asked to account",
+        "\u003Cce\u003E                   this wizard, who by the way is no",
+        "\u003Cce\u003E                 sparkcaster. To make matters a little",
+        "\u003Cce\u003E                   more interesting, this mage never",
+        "\u003Cce\u003E                 leaves the Mages Guild -- so you must",
+        "\u003Cce\u003E                   run the risk of disturbing several",
+        "\u003Cce\u003E                  dozen of the best, most destructive",
+        "\u003Cce\u003E                  spellcasters in the realm. You will",
+        "\u003Cce\u003E                find the sorcerer in the Mages Guild in",
+        "\u003Cce\u003E                        ___mondung_. The contract",
+        "\u003Cce\u003E                     is valid for =1stparton_ days,",
+        "\u003Cce\u003E                     and then you must be back and",
+        "\u003Cce\u003E                     this wizard must be dead. Fair",
+        "\u003Cce\u003E                   luck to thee and may her infernal",
+        "\u003Cce\u003E                    highness Mephala guide thy hand",
+        "\u003Cce\u003E                               and foot."
+      ]
+    },
+    {
+      "id": 1003,
+      "lines": [
+        "\u003Cce\u003E                       The sorcerer still lives,",
+        "\u003Cce\u003E                          %pcf. Do not fail in",
+        "\u003Cce\u003E                            this assignment."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                  The proud accounter returns, hands",
+        "\u003Cce\u003E                  drenched with the blood of the hated",
+        "\u003Cce\u003E                     wizard. You have accomplished",
+        "\u003Cce\u003E                        something now, %pcf. You",
+        "\u003Cce\u003E                    have a reason to be proud. Enjoy",
+        "\u003Cce\u003E                    your _reward_ gold pieces, %pcf.",
+        "\u003Cce\u003E                     And you can keep that grin on",
+        "\u003Cce\u003E                               your face."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "Things are quiet at the Mages Guild. Makes me think of a sleeping dragon.",
+        "\u003C---\u003E",
+        "Sometime somebody\u0027s gonna do something about that wicked sorcerer."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "\u003Cce\u003E                 Well, the mage left the Mages Guild,",
+        "\u003Cce\u003E              but I\u0027m sure we\u0027ll see that scoundrel again.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E               Much more excitement than the Mages Guild",
+        "\u003Cce\u003E                 usually gets with that wizard leaving."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "I think the Mages Guild is as relieved as everyone else at the mage\u0027s death.",
+        "\u003C---\u003E",
+        "If you ask me, that wizard was a bad influence on the Mages Guild anyway."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "That __mondung_ must have been a wretched place, %pcf. How lovely."
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "\u003Cce\u003E                  You left that mage alive and still",
+        "\u003Cce\u003E                   you think you deserve my time. You",
+        "\u003Cce\u003E                     are egotistical indeed, %pcf."
+      ]
+    },
+    {
+      "id": 1020,
+      "lines": [
+        "%qdt:",
+        " My latest quarry from the Dark Brotherhood is a wizard",
+        " at the Mages Guild of __mondung_.",
+        " The mage must be dead and I, back",
+        " with the Brotherhood in ___questgiver_,",
+        " in =1stparton_ days."
+      ]
+    },
+    {
+      "id": 1011,
+      "lines": [
+        "\u003Cce\u003E                       You have slain the mage.",
+        "\u003Cce\u003E                     The Brotherhood will be proud."
+      ]
+    }
+  ]
+}

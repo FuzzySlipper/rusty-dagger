@@ -1,0 +1,369 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "S0000101",
+  "displayName": "",
+  "sourceFile": "S0000101.txt",
+  "ends": [
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "f.00",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.00_",
+      "target": "assassin",
+      "parameters": [
+        "is",
+        "3"
+      ],
+      "foe": {
+        "count": 3
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "s.01",
+      "counts": "hours",
+      "minimumSeconds": 4500,
+      "maximumSeconds": 4500,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 1,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027s.01\u0027 for \u0027S0000101\u0027 is due.",
+      "closes": [
+        "s.00"
+      ],
+      "stops": [
+        "s.01"
+      ],
+      "actions": [
+        {
+          "kind": "notify-step-came"
+        }
+      ]
+    },
+    {
+      "name": "s.02",
+      "counts": "hours",
+      "minimumSeconds": 38400000,
+      "maximumSeconds": 38400000,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 1,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027S0000101\u0027 (s.02) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.00",
+        "s.03",
+        "s.04",
+        "s.05",
+        "s.06",
+        "s.07",
+        "s.08",
+        "s.09",
+        "s.10",
+        "s.11",
+        "s.12"
+      ],
+      "starts": [
+        "s.02"
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.00"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 6000,
+            "maximumGroups": 30,
+            "chance": 5,
+            "send": false
+          }
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.00",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": true,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "f.00"
+        }
+      ],
+      "starts": [
+        "s.01"
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1015
+        }
+      ],
+      "needs": "injured-foe(f.00)"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.03\u0027"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.04\u0027"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.05\u0027"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.06\u0027"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.07\u0027"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.08\u0027"
+    },
+    {
+      "name": "s.09",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.09\u0027"
+    },
+    {
+      "name": "s.10",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.03"
+            },
+            {
+              "op": "or",
+              "step": "s.04"
+            },
+            {
+              "op": "or",
+              "step": "s.05"
+            },
+            {
+              "op": "or",
+              "step": "s.06"
+            }
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.11",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.07"
+            },
+            {
+              "op": "or",
+              "step": "s.08"
+            },
+            {
+              "op": "or",
+              "step": "s.09"
+            }
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.12",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.10"
+            },
+            {
+              "op": "or",
+              "step": "s.11"
+            }
+          ]
+        }
+      ],
+      "starts": [
+        "s.02"
+      ],
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [],
+  "globals": [
+    {
+      "globalName": "GothrydGotTotem",
+      "waitName": "s.03",
+      "globalKey": 1
+    },
+    {
+      "globalName": "KingOfWormsGotTotem",
+      "waitName": "s.04",
+      "globalKey": 2
+    },
+    {
+      "globalName": "GortwogGotTotem",
+      "waitName": "s.05",
+      "globalKey": 3
+    },
+    {
+      "globalName": "AkorithiGotTotem",
+      "waitName": "s.06",
+      "globalKey": 4
+    },
+    {
+      "globalName": "UnderkingGotTotem",
+      "waitName": "s.07",
+      "globalKey": 6
+    },
+    {
+      "globalName": "EadwyreGotTotem",
+      "waitName": "s.08",
+      "globalKey": 7
+    },
+    {
+      "globalName": "BrisiennaGotTotem",
+      "waitName": "s.09",
+      "globalKey": 8
+    }
+  ],
+  "messages": [
+    {
+      "id": 1015,
+      "lines": [
+        "\u003Cce\u003E                 King Eadwyre has sent us to kill you and",
+        "\u003Cce\u003E                 deliver the Totem to him. Prepare to",
+        "\u003Cce\u003E                              die, %pcn.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                   We want the Totem. Actually to be",
+        "\u003Cce\u003E                  precise, Queen Barenziah wants the",
+        "\u003Cce\u003E                 Totem. She\u0027s willing to pay you with",
+        "\u003Cce\u003E                 a quick death rather than a slow one.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                  You must have had bad dealings with",
+        "\u003Cce\u003E                  Wayrest. They sent us to murder you",
+        "\u003Cce\u003E                       and bring back the Totem."
+      ]
+    }
+  ]
+}

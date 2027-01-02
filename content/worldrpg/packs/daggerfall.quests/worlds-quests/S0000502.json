@@ -1,0 +1,1136 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "S0000502",
+  "displayName": "Former Student Part II",
+  "sourceFile": "S0000502.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "letter",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1030"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1030"
+      }
+    },
+    {
+      "name": "item",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_item_",
+      "target": "item",
+      "parameters": [
+        "class",
+        "1",
+        "subclass",
+        "10"
+      ],
+      "item": {
+        "artifact": false,
+        "class": 1,
+        "subclass": 10
+      }
+    },
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_reward_",
+      "target": "item",
+      "parameters": [
+        "class",
+        "4",
+        "subclass",
+        "3"
+      ],
+      "item": {
+        "artifact": false,
+        "class": 4,
+        "subclass": 3
+      }
+    },
+    {
+      "name": "rebel",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_rebel_",
+      "target": "baltham_greyman",
+      "parameters": [
+        "face",
+        "1",
+        "named"
+      ],
+      "person": {
+        "named": "Baltham_Greyman",
+        "face": 1,
+        "atHome": false
+      }
+    },
+    {
+      "name": "tavern",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_tavern_",
+      "target": "tavern",
+      "placeScope": "remote",
+      "sites": [
+        "tavern"
+      ]
+    },
+    {
+      "name": "direni1",
+      "kind": "place",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_direni1_",
+      "target": "dirennitower2",
+      "placeScope": "permanent",
+      "sites": [
+        "dirennitower2"
+      ]
+    },
+    {
+      "name": "direni2",
+      "kind": "place",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_direni2_",
+      "target": "dirennitower3",
+      "placeScope": "permanent",
+      "sites": [
+        "dirennitower3"
+      ]
+    },
+    {
+      "name": "atronach",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_atronach_",
+      "target": "iron_atronach",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "guardian",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_guardian_",
+      "target": "fire_daedra",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "monster1",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_monster1_",
+      "target": "mummy",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "monster2",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_monster2_",
+      "target": "zombie",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "s.00",
+      "counts": "hours",
+      "minimumSeconds": 2700000,
+      "maximumSeconds": 8100000,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027s.00\u0027 for \u0027Former Student Part II\u0027 is due.",
+      "opens": [
+        "s.05",
+        "readletter"
+      ],
+      "starts": [
+        "s.03"
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "item",
+            "direni2"
+          ]
+        },
+        {
+          "kind": "give-pc",
+          "targets": [
+            "letter"
+          ],
+          "messageId": 1070,
+          "step": 1
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "rebel",
+            "direni1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "s.03",
+      "counts": "hours",
+      "minimumSeconds": 2592000,
+      "maximumSeconds": 2592000,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 1,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027s.03\u0027 for \u0027Former Student Part II\u0027 is due.",
+      "actions": [
+        {
+          "kind": "notify-step-came"
+        }
+      ]
+    },
+    {
+      "name": "towertime",
+      "counts": "hours",
+      "minimumSeconds": 2700000,
+      "maximumSeconds": 2700000,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 1,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027towertime\u0027 for \u0027Former Student Part II\u0027 is due.",
+      "actions": [
+        {
+          "kind": "notify-step-came"
+        }
+      ]
+    },
+    {
+      "name": "s.18",
+      "counts": "hours",
+      "minimumSeconds": 60,
+      "maximumSeconds": 60,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 1,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027s.18\u0027 for \u0027Former Student Part II\u0027 is due.",
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1052
+        },
+        {
+          "kind": "cast-spell-on-foe",
+          "targets": [
+            "Banish_Daedra",
+            "guardian",
+            "classic"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "outgoing",
+      "counts": "hours",
+      "minimumSeconds": 5400000,
+      "maximumSeconds": 8400000,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Former Student Part II\u0027 (outgoing) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "start-quest",
+          "targets": [
+            "S0000503"
+          ]
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.10",
+        "s.01",
+        "s.04",
+        "s.06",
+        "s.07",
+        "s.08",
+        "s.09",
+        "s.11",
+        "s.12",
+        "s.13",
+        "s.14",
+        "s.16",
+        "s.17",
+        "timeup"
+      ],
+      "starts": [
+        "s.00"
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "atronach"
+        }
+      ],
+      "starts": [
+        "towertime"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1021,
+          "step": 1
+        },
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "direni1",
+            "9",
+            "204718"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "say",
+          "messageId": 1032
+        },
+        {
+          "kind": "remove-foe",
+          "targets": [
+            "atronach"
+          ]
+        }
+      ],
+      "needs": "injured-foe(atronach)"
+    },
+    {
+      "name": "readletter",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "letter"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1020,
+          "step": 0
+        }
+      ],
+      "needs": "item-used(letter)"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "rebel"
+        }
+      ],
+      "needs": "clicked-npc(rebel)"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "tavern"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1031
+        },
+        {
+          "kind": "foe-restraint",
+          "targets": [
+            "atronach"
+          ],
+          "step": 1
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "atronach",
+            "tavern"
+          ]
+        }
+      ],
+      "needs": "pc-at(tavern)"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "item"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "guardian",
+            "direni2"
+          ]
+        }
+      ],
+      "needs": "clicked-item(item)"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.04"
+            },
+            {
+              "op": "and-not",
+              "step": "s.06"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "accompany"
+      ],
+      "actions": [
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "rebel"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1041
+        },
+        {
+          "kind": "add-face",
+          "targets": [
+            "rebel",
+            "person"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "accompany",
+      "atFirst": false,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Step \u0027accompany\u0027"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "item",
+            "rebel"
+          ]
+        }
+      ],
+      "opens": [
+        "goout"
+      ],
+      "actions": [
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "rebel"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1040
+        },
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.09",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.06"
+            },
+            {
+              "op": "and",
+              "step": "accompany"
+            }
+          ]
+        }
+      ],
+      "starts": [
+        "s.18"
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1042
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.10",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "direni1"
+        }
+      ],
+      "needs": "pc-at(direni1)"
+    },
+    {
+      "name": "s.11",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.10"
+            },
+            {
+              "op": "and",
+              "step": "accompany"
+            },
+            {
+              "op": "and-not",
+              "step": "goout"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "monster2"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 420,
+            "maximumGroups": 10,
+            "chance": 20,
+            "send": false
+          }
+        },
+        {
+          "kind": "create-foe",
+          "targets": [
+            "monster1"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 300,
+            "maximumGroups": 10,
+            "chance": 20,
+            "send": false
+          }
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.12",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": true,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "monster1"
+        }
+      ],
+      "closes": [
+        "s.12"
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1050
+        },
+        {
+          "kind": "cast-spell-on-foe",
+          "targets": [
+            "Gods\u0027_Fire",
+            "monster1",
+            "classic"
+          ]
+        }
+      ],
+      "needs": "injured-foe(monster1)"
+    },
+    {
+      "name": "s.13",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": true,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "monster2"
+        }
+      ],
+      "closes": [
+        "s.13"
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1051
+        },
+        {
+          "kind": "cast-spell-on-foe",
+          "targets": [
+            "Lightning",
+            "monster2",
+            "classic"
+          ]
+        }
+      ],
+      "needs": "injured-foe(monster2)"
+    },
+    {
+      "name": "s.14",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.03"
+            },
+            {
+              "op": "and-not",
+              "step": "s.01"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.16",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when-not",
+              "step": "s.10"
+            },
+            {
+              "op": "and",
+              "step": "accompany"
+            }
+          ]
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "towertime"
+            },
+            {
+              "op": "and",
+              "step": "accompany"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1043
+        }
+      ],
+      "needs": "step-logic and step-logic"
+    },
+    {
+      "name": "s.17",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.16"
+            },
+            {
+              "op": "and",
+              "step": "s.09"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "goout"
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "goout",
+      "atFirst": false,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "starts": [
+        "outgoing"
+      ],
+      "actions": [
+        {
+          "kind": "remove-journal",
+          "step": 0
+        },
+        {
+          "kind": "remove-journal",
+          "step": 1
+        },
+        {
+          "kind": "drop-face",
+          "targets": [
+            "rebel",
+            "person"
+          ]
+        },
+        {
+          "kind": "take-item",
+          "targets": [
+            "item"
+          ]
+        }
+      ],
+      "needs": "Step \u0027goout\u0027"
+    },
+    {
+      "name": "timeup",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "towertime"
+            },
+            {
+              "op": "and-not",
+              "step": "goout"
+            }
+          ]
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.16"
+            },
+            {
+              "op": "and-not",
+              "step": "goout"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "needs": "step-logic and step-logic"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E            Here\u0027s a little something I\u0027ve been working on.",
+        "\u003Cce\u003E                    See how you like it.  I\u0027m off!"
+      ]
+    },
+    {
+      "id": 1020,
+      "lines": [
+        "%qdt:",
+        " _rebel_, the rebel mage",
+        " who was once my quarry, has",
+        " asked me to meet his messenger",
+        " in _tavern_ in __tavern_",
+        " of ____tavern_."
+      ]
+    },
+    {
+      "id": 1021,
+      "lines": [
+        "%qdt:",
+        " An atronach sent by _rebel_",
+        " informed me that he would like me",
+        " to help him explore Direnni Tower",
+        " on the Isle of Balfiera.",
+        " _rebel_ will meet me there,",
+        " somewhere."
+      ]
+    },
+    {
+      "id": 1030,
+      "lines": [
+        "%pcn:  Greetings!",
+        " ",
+        " I hope this note finds you well.",
+        " Are you interested in a little",
+        " adventure?  If so, meet my messenger",
+        " at _tavern_ in __tavern_",
+        " in ____tavern_.",
+        " ",
+        "\u003Cce\u003E                 Your partner in Unsanctioned Magery,",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E                                _rebel_"
+      ]
+    },
+    {
+      "id": 1031,
+      "lines": [
+        "\u003Cce\u003E                 A faint scent of brimstone greets you",
+        "\u003Cce\u003E                     as you walk through the door.",
+        "\u003Cce\u003E                    Is that an atronach over there?",
+        "\u003Cce\u003E                       With a note pinned to its",
+        "\u003Cce\u003E                        back saying, \u0022HIT ME\u0022?"
+      ]
+    },
+    {
+      "id": 1032,
+      "lines": [
+        "\u003Cce\u003E                     The atronach intones stonily:",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E                    \u0022Hello %pcn.  I am =atronach_,",
+        "\u003Cce\u003E                      humble servant of _rebel_.",
+        "\u003Cce\u003E                 He asks if you would like to explore",
+        "\u003Cce\u003E                 Direnni Tower on the Isle of Balfiera",
+        "\u003Cce\u003E                  with him.  A magical place full of",
+        "\u003Cce\u003E                 wonders beyond imagining.  My master",
+        "\u003Cce\u003E               will wait inside for =towertime_ days.\u0022",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E                   With that, =atronach_ disappears",
+        "\u003Cce\u003E                          in a puff of smoke."
+      ]
+    },
+    {
+      "id": 1040,
+      "lines": [
+        "\u003Cce\u003E                     %pcf, good to see you again!",
+        "\u003Cce\u003E                   You seem to have started without",
+        "\u003Cce\u003E                   me -- that chest you\u0027re carrying",
+        "\u003Cce\u003E                  is exactly the thing I was looking",
+        "\u003Cce\u003E                   for.  You don\u0027t mind if I borrow",
+        "\u003Cce\u003E                     it, do you?  Thanks so much!"
+      ]
+    },
+    {
+      "id": 1041,
+      "lines": [
+        "\u003Cce\u003E                   %pcf, I\u0027m glad you could join my",
+        "\u003Cce\u003E                  little party.  Listen, I\u0027m looking",
+        "\u003Cce\u003E                   for one specific thing, a _item_",
+        "\u003Cce\u003E                  which I believe is somewhere within",
+        "\u003Cce\u003E                 Direnni Tower.  You can keep anything",
+        "\u003Cce\u003E                 else we find, all I want is that box.",
+        "\u003Cce\u003E               Well then, let\u0027s be on our way, shall we?"
+      ]
+    },
+    {
+      "id": 1042,
+      "lines": [
+        "\u003Cce\u003E               Ah, this is the _item_ I was looking for.",
+        "\u003Cce\u003E              Hmm, I was expecting there to be some kind",
+        "\u003Cce\u003E                        of guardian... uh oh..."
+      ]
+    },
+    {
+      "id": 1043,
+      "lines": [
+        "\u003Cce\u003E                       Well then, it\u0027s been fun.",
+        "\u003Cce\u003E                        Perhaps we can do this",
+        "\u003Cce\u003E                        again sometime.  Ta ta!"
+      ]
+    },
+    {
+      "id": 1050,
+      "lines": [
+        "\u003Cce\u003E                       Take that! And that! You",
+        "\u003Cce\u003E                           moldy old thing!"
+      ]
+    },
+    {
+      "id": 1051,
+      "lines": [
+        "\u003Cce\u003E                        That\u0027s the spirit!  How",
+        "\u003Cce\u003E                     about a little of this, too!"
+      ]
+    },
+    {
+      "id": 1052,
+      "lines": [
+        "\u003Cce\u003E                      Bloody hell, let\u0027s get out",
+        "\u003Cce\u003E                        of here!  If I can just",
+        "\u003Cce\u003E                       get this spell to work..."
+      ]
+    },
+    {
+      "id": 1070,
+      "lines": [
+        "\u003Cce\u003E                A raven circles overhead, then alights",
+        "\u003Cce\u003E                 on your shoulder.  Most unusually, it",
+        "\u003Cce\u003E               is carrying an engraved card in its beak.",
+        "\u003Cce\u003E              It fixes you with one beady eye, tucks the",
+        "\u003Cce\u003E                 card into your shirt, and flaps away."
+      ]
+    }
+  ]
+}

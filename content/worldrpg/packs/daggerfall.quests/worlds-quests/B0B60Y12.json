@@ -1,0 +1,391 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "B0B60Y12",
+  "displayName": "Eternal Rest",
+  "sourceFile": "B0B60Y12.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "nobleman",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_nobleman_",
+      "target": "resident1",
+      "parameters": [
+        "group",
+        "remote"
+      ],
+      "person": {
+        "group": "Resident1",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "local",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_local_",
+      "target": "resident2",
+      "parameters": [
+        "face",
+        "1",
+        "group",
+        "local"
+      ],
+      "person": {
+        "group": "Resident2",
+        "face": 1,
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "dungeon",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_dungeon_",
+      "target": "dungeon0",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon0"
+      ]
+    },
+    {
+      "name": "monster",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_monster_",
+      "target": "mummy",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "2dung",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": true,
+      "why": "The deadline for \u0027Eternal Rest\u0027 (2dung) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.01",
+        "success"
+      ],
+      "starts": [
+        "2dung"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "dungeon"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "monster",
+            "dungeon"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "monster",
+          "messageId": 1011,
+          "count": 1
+        }
+      ],
+      "needs": "killed-foe(monster)"
+    },
+    {
+      "name": "success",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.01"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "nothing"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "local"
+          ],
+          "step": 4
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "nobleman"
+          ],
+          "step": 10
+        }
+      ],
+      "needs": "clicked-npc(qgiver) and step-logic"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.01"
+        }
+      ]
+    }
+  ],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                    Have I got a good one for you.",
+        "\u003Cce\u003E                        It seems _nobleman_ just",
+        "\u003Cce\u003E                      read about an ancient family",
+        "\u003Cce\u003E                      curse. Now %g is scared out",
+        "\u003Cce\u003E                     of %g3 mind. %G wants someone",
+        "\u003Cce\u003E                    to go destroy %g3 great, great,",
+        "\u003Cce\u003E                       great grandmother, whom %g",
+        "\u003Cce\u003E                      fears walks the earth as an",
+        "\u003Cce\u003E                      undead monstrosity. Are you",
+        "\u003Cce\u003E                           interested, %pct?",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                 This may potentially be nothing more",
+        "\u003Cce\u003E                   than a simple poke around a tomb,",
+        "\u003Cce\u003E                      but _nobleman_ has asked us",
+        "\u003Cce\u003E                    to investigate the resting place",
+        "\u003Cce\u003E                    of %g3 great, great, great grand",
+        "\u003Cce\u003E                   mother. Apparently %g had a dream",
+        "\u003Cce\u003E                    that %g had been brought to life",
+        "\u003Cce\u003E                    and would escape from the family",
+        "\u003Cce\u003E                     burial mound in =2dung_ days.",
+        "\u003Cce\u003E                   Perhaps it is all perfect rot, but",
+        "\u003Cce\u003E                   perhaps not. Will you investigate,",
+        "\u003Cce\u003E                                 %pct?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                   If you run into any knights that",
+        "\u003Cce\u003E                     might take this job, send them",
+        "\u003Cce\u003E                                 to me."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                     _nobleman_\u0027s ancient ancestor",
+        "\u003Cce\u003E                    is entombed in a mausoleum named",
+        "\u003Cce\u003E                          ___dungeon_ that was",
+        "\u003Cce\u003E                   designed to prevent graverobbing.",
+        "\u003Cce\u003E                     There is no proof she is even",
+        "\u003Cce\u003E                     undead. Odds are she\u0027s just a",
+        "\u003Cce\u003E                    corpse. If so, burn the body in",
+        "\u003Cce\u003E                    a proper funeral pyre. Get back",
+        "\u003Cce\u003E                   within =2dung_ days, or _nobleman_",
+        "\u003Cce\u003E                   says the curse will be triggered."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                     Well I\u0027ll be. I didn\u0027t figure",
+        "\u003Cce\u003E                       _nobleman_\u0027s ancestor was",
+        "\u003Cce\u003E                    really one of the walking dead!",
+        "\u003Cce\u003E                    You have saved the local people",
+        "\u003Cce\u003E                       much misery and suffering."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "_nobleman_ is a superstitious fool, but %g3 great grandmother was an odd one.",
+        "\u003C---\u003E",
+        "_nobleman_ comes from a strange family. Maybe %g3 great grandmother is a zombie."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "%kno looked into _nobleman_\u0027s story and, I guess, decided it was a hoax."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "_nobleman_\u0027s great, great grandmother was undead after all! How about that?"
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "After saving %reg from an undead menace we didn\u0027t know we had, what can I do?"
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "As a matter of fact, I know _nobleman_\u0027s story wasn\u0027t a hoax, you sluggard!",
+        "\u003C---\u003E",
+        "I happen to know there was a real monster in ___dungeon_, you dormouse!",
+        "\u003C---\u003E",
+        "You failed %kno when you failed _nobleman_, %pcf."
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "%qdt:",
+        " _qgiver_ of",
+        " ==qgiver_ in ___qgiver_",
+        " charged me with the duty of",
+        " cremating the corpse of",
+        " _nobleman_\u0027s ancient ancestor",
+        " in ___dungeon_. There is",
+        " a chance it is an undead",
+        " horror, which will need to",
+        " be put to rest. I have =2dung_",
+        " days to finish the quest."
+      ]
+    },
+    {
+      "id": 1011,
+      "lines": [
+        "\u003Cce\u003E                    The _monster_ is laid to rest.",
+        "\u003Cce\u003E                       _nobleman_ need not worry",
+        "\u003Cce\u003E                         about that curse now."
+      ]
+    }
+  ]
+}

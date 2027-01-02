@@ -1,0 +1,461 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "N0C00Y11",
+  "displayName": "Grab an Ingredient",
+  "sourceFile": "N0C00Y11.txt",
+  "ends": [
+    "came-to-nothing",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "ingredient",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_ingredient_",
+      "target": "organs",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "dungeon",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_dungeon_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "newdung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_newdung_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    }
+  ],
+  "limits": [
+    {
+      "name": "traveltime",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Grab an Ingredient\u0027 (traveltime) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    },
+    {
+      "name": "end",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Grab an Ingredient\u0027 (end) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "map",
+        "nomap",
+        "giveingredient",
+        "dummymage",
+        "s.05"
+      ],
+      "starts": [
+        "traveltime"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "dungeon"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "map",
+            "nomap",
+            "nomap"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "giveingredient",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "ingredient",
+            "qgiver"
+          ]
+        }
+      ],
+      "starts": [
+        "end"
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "nothing"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "dummymage",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "ingredient"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1040
+        }
+      ],
+      "needs": "clicked-item(ingredient)"
+    },
+    {
+      "name": "map",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "map"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "nomap",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "nomap"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "map"
+            },
+            {
+              "op": "and",
+              "step": "giveingredient"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "newdung"
+          ],
+          "step": 1
+        },
+        {
+          "kind": "say",
+          "messageId": 1080
+        }
+      ],
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                            I am _qgiver_.",
+        "\u003Cce\u003E                   As a rule, only guild members are",
+        "\u003Cce\u003E                   paid for work. However, I do have",
+        "\u003Cce\u003E                  a small task that needs to be done.",
+        "\u003Cce\u003E                    If you were to do it for free, I",
+        "\u003Cce\u003E                    would put in a good word for you",
+        "\u003Cce\u003E                    with the guild. Are you willing?",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                       I am _qgiver_. Guild work",
+        "\u003Cce\u003E                   for guild members only. However, I",
+        "\u003Cce\u003E                  do have a small job that nobody else",
+        "\u003Cce\u003E                   is willing to do. One of our more",
+        "\u003Cce\u003E                    eccentric masters is absolutely",
+        "\u003Cce\u003E                    insistent we get her a sample of",
+        "\u003Cce\u003E                       _ingredient_, which we are",
+        "\u003Cce\u003E                   fresh out of. If you got some for",
+        "\u003Cce\u003E                     me, I would be very grateful.",
+        "\u003Cce\u003E                      Your standing with the guild",
+        "\u003Cce\u003E                         would surely improve."
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                     Should have known. I am tired",
+        "\u003Cce\u003E                       of this conversation %pcn.",
+        "\u003Cce\u003E                               Good day."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                      An excellent attitude %pcf.",
+        "\u003Cce\u003E                       I need some _ingredient_.",
+        "\u003Cce\u003E                     The only specimen I know of at",
+        "\u003Cce\u003E                      the moment is to be found in",
+        "\u003Cce\u003E                         ___dungeon_. You have",
+        "\u003Cce\u003E                  =traveltime_ days to bring it back."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                     I\u0027ve seen better samples. Did",
+        "\u003Cce\u003E                   you sit on it the whole way back?",
+        "\u003Cce\u003E                     In any event, it will do. I\u0027ll",
+        "\u003Cce\u003E                    make sure that you are spoken of",
+        "\u003Cce\u003E                     with favor in the guild halls."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "That crazy mage at the Guild insists that ___dungeon_ has the best _ingredient_."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "I got a boil the other day ... but it healed.",
+        "\u003C---\u003E",
+        "I just had a three hour conversation about the weather.",
+        "\u003C---\u003E",
+        "The weather is pretty usual for this time of year.",
+        "\u003C---\u003E",
+        "It seems a trifle coolish in %cn for this time of year.",
+        "\u003C---\u003E",
+        "It sure is a lot warmer today than this time last year.",
+        "\u003C---\u003E",
+        "My great aunt is going to a specialist across the Bay.",
+        "\u003C---\u003E",
+        "It\u0027s always funny what time it gets dark around here.",
+        "\u003C---\u003E",
+        "We should erect a war statue around here.",
+        "\u003C---\u003E",
+        "The kids these days with their magic. %oth, I don\u0027t know.",
+        "\u003C---\u003E",
+        "I had the weirdest dream last night.",
+        "\u003C---\u003E",
+        "I heard a great joke. %jok",
+        "\u003C---\u003E",
+        "%jok Actually, that\u0027s a joke.",
+        "\u003C---\u003E",
+        "%jok Can you explain that to me?",
+        "\u003C---\u003E",
+        "The legal system in %reg has its good points and bad ones."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "I got a boil the other day ... but it healed.",
+        "\u003C---\u003E",
+        "I just had a three hour conversation about the weather.",
+        "\u003C---\u003E",
+        "The weather is pretty usual for this time of year.",
+        "\u003C---\u003E",
+        "It seems a trifle coolish in %cn for this time of year.",
+        "\u003C---\u003E",
+        "It sure is a lot warmer today than this time last year.",
+        "\u003C---\u003E",
+        "My great aunt is going to a specialist across the Bay.",
+        "\u003C---\u003E",
+        "It\u0027s always funny what time it gets dark around here.",
+        "\u003C---\u003E",
+        "We should erect a war statue around here.",
+        "\u003C---\u003E",
+        "The kids these days with their magic. %oth, I don\u0027t know.",
+        "\u003C---\u003E",
+        "I had the weirdest dream last night.",
+        "\u003C---\u003E",
+        "I heard a great joke. %jok",
+        "\u003C---\u003E",
+        "%jok Actually, that\u0027s a joke.",
+        "\u003C---\u003E",
+        "%jok Can you explain that to me?",
+        "\u003C---\u003E",
+        "The legal system in %reg has its good points and bad ones."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "I haven\u0027t forgotten you, %pcf. You\u0027re the %ra who got the _ingredient_."
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "\u003Cce\u003E               It wasn\u0027t a very difficult thing I asked",
+        "\u003Cce\u003E                      you to do, %pcf. Just get me",
+        "\u003Cce\u003E                 some _ingredient_. And you couldn\u0027t do",
+        "\u003Cce\u003E                      that. Why should I waste my",
+        "\u003Cce\u003E                             breath on you?"
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "%qdt:",
+        " I was asked to find a sample",
+        " of _ingredient_ that",
+        " is supposed to be hidden away",
+        " in ___dungeon_.",
+        " _qgiver_ of the Mages",
+        " Guild of ___qgiver_",
+        " gave me =traveltime_ days to get",
+        " it back to %g2."
+      ]
+    },
+    {
+      "id": 1040,
+      "lines": [
+        "\u003Cce\u003E                     This must be the _ingredient_",
+        "\u003Cce\u003E                      _qgiver_ asked you to find."
+      ]
+    },
+    {
+      "id": 1080,
+      "lines": [
+        "\u003Cce\u003E                     As a special thanks from the",
+        "\u003Cce\u003E                    Mages Guild, allow me to present",
+        "\u003Cce\u003E                   you with this map to ___newdung_.",
+        "\u003Cce\u003E                   I understand that people like you",
+        "\u003Cce\u003E                       salivate over such things."
+      ]
+    }
+  ]
+}

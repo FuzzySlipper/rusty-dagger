@@ -1,0 +1,669 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "R0C20Y22",
+  "displayName": "Business with Orcs",
+  "sourceFile": "R0C20Y22.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_reward_",
+      "target": "ruby",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "item",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_item_",
+      "target": "trinket",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "group",
+        "anyInfo",
+        "1015",
+        "rumors",
+        "1016"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "contact",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_contact_",
+      "target": "local_3.0",
+      "parameters": [
+        "group",
+        "remote"
+      ],
+      "person": {
+        "group": "Local_3.0",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "orsinium",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_orsinium_",
+      "target": "orsinium",
+      "parameters": [
+        "face",
+        "184",
+        "faction",
+        "remote",
+        "anyInfo",
+        "1012",
+        "rumors",
+        "1013"
+      ],
+      "person": {
+        "faction": "Orsinium",
+        "face": 184,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "orccastle",
+      "kind": "place",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "orcCastle",
+      "target": "orsiniumcastle3",
+      "placeScope": "permanent",
+      "sites": [
+        "orsiniumcastle3"
+      ]
+    },
+    {
+      "name": "note",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_note_",
+      "target": "orc",
+      "parameters": [
+        "is",
+        "3"
+      ],
+      "foe": {
+        "count": 3
+      }
+    },
+    {
+      "name": "f.01",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.01_",
+      "target": "orc_sergeant",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "queston",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 3,
+      "minRange": 3,
+      "maxRange": 5,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Business with Orcs\u0027 (queston) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "item"
+          ]
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "questgiver"
+          ],
+          "step": -20
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "npcclicked",
+        "s.04",
+        "persist.204",
+        "s.07",
+        "s.08"
+      ],
+      "starts": [
+        "queston"
+      ],
+      "actions": [
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "location",
+            "orccastle",
+            "person",
+            "orsinium"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "item"
+          ]
+        },
+        {
+          "kind": "create-npc",
+          "targets": [
+            "orsinium"
+          ]
+        },
+        {
+          "kind": "create-npc",
+          "targets": [
+            "contact"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "npcclicked",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "item",
+            "contact"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "orsinium"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1020
+        }
+      ],
+      "needs": "clicked-npc(orsinium)"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.08",
+          "factValue": "s.05"
+        }
+      ],
+      "closes": [
+        "persist.204"
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1022
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "orsinium"
+          ],
+          "step": 30
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "persist.204",
+      "atFirst": false,
+      "on": [],
+      "repeats": true,
+      "retriggers": false,
+      "when": [],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "note"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 300,
+            "maximumGroups": 12,
+            "chance": 35,
+            "send": false
+          }
+        },
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.01"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 600,
+            "maximumGroups": 12,
+            "chance": 35,
+            "send": false
+          }
+        }
+      ],
+      "needs": "Step \u0027persist.204\u0027"
+    },
+    {
+      "name": "bookstore",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.08",
+          "factValue": "bookstore"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "item"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1023
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "orsinium"
+          ],
+          "step": -10
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "f.01",
+          "count": 1
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "person",
+            "orsinium"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1030
+        }
+      ],
+      "needs": "killed-foe(f.01)"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "item",
+            "orsinium"
+          ]
+        }
+      ],
+      "opens": [
+        "s.05",
+        "bookstore"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "s.05",
+            "bookstore"
+          ],
+          "messageId": 1021
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                   Ah, %pcf, I am glad you\u0027re here.",
+        "\u003Cce\u003E            If you are available for hire, I am looking for",
+        "\u003Cce\u003E                 someone to purvey a special _item_ to",
+        "\u003Cce\u003E             an acquaintance of mine. The reward, I think,",
+        "\u003Cce\u003E                 you will find to be extremely liberal,",
+        "\u003Cce\u003E              to compensate for the danger of the mission.",
+        "\u003Cce\u003E                          Are you interested?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E              Really? Too busy, perhaps. That is a shame."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                     Excellent. Here\u0027s the _item_.",
+        "\u003Cce\u003E                    Now, _contact_ needs to have it",
+        "\u003Cce\u003E          in ___contact_ in =queston_ days.  That ought to be",
+        "\u003Cce\u003E               plenty of time, I hope.  _contact_ will be",
+        "\u003Cce\u003E               easy to find -- just look for a =contact_",
+        "\u003Cce\u003E                  at __contact_.  By the way, you may",
+        "\u003Cce\u003E           encounter some orcs who do not want this shipment",
+        "\u003Cce\u003E          made.  I trust you know how to deal with their kind.",
+        "\u003Cce\u003E                               Good luck."
+      ]
+    },
+    {
+      "id": 1003,
+      "lines": [
+        "\u003Cce\u003E              Speed is vital, %pcf.  Orcs have been seen",
+        "\u003Cce\u003E                prowling around ___questgiver_ at night.",
+        "\u003Cce\u003E                You had best get on the road before they",
+        "\u003Cce\u003E                             become bolder."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                   Ah, good to see you %pcf. And the",
+        "\u003Cce\u003E                 _item_ too. Excellent. Here\u0027s a little",
+        "\u003Cce\u003E               trinket for your trouble. I hope you like",
+        "\u003Cce\u003E                      red. Take care of yourself."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "_questgiver_ is still in the smuggling business, I hear.",
+        "\u003C---\u003E",
+        "\u003Cce\u003E  I hear the guards chased off a couple of orcs last night.  I wonder",
+        "\u003Cce\u003E                    what would bring them into town?"
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "Someone found a very lovely _item_ around here recently.",
+        "\u003C---\u003E",
+        "I hear _questgiver_ is mad as hell at some %ra adventurer."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "Some =contact_ was just here, waving around some _item_.",
+        "\u003C---\u003E",
+        "Some jewelry store has reported the theft of a big ruby, I hear."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "I hear that your mission was a success, %pcf. That\u0027s good. Very good.",
+        "\u003C---\u003E",
+        "I was pleased to hear of the success of the delivery. What can I do for you?"
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "\u003Cce\u003E                    You\u0027re the courier who couldn\u0027t",
+        "\u003Cce\u003E                  complete the delivery, yes? Wouldn\u0027t",
+        "\u003Cce\u003E                   I be a fool to waste my breath on",
+        "\u003Cce\u003E                    you again?  That\u0027s a rhetorical",
+        "\u003Cce\u003E                         question, by the way."
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "%qdt: ",
+        " _questgiver_ has hired me",
+        " to deliver a _item_ to someone",
+        " in ___contact_ named _contact_.",
+        " %G will meet me at __contact_",
+        " in =queston_ days to reward me if I have not",
+        " already been minced by the orcs who are also",
+        " after the _item_."
+      ]
+    },
+    {
+      "id": 1012,
+      "lines": [
+        "You don\u0027t want to have anything to do with that orc-lover from ___orsinium_.",
+        "\u003C---\u003E",
+        "_orsinium_ of ___orsinium_?  They say %g actually talks to orcs."
+      ]
+    },
+    {
+      "id": 1013,
+      "lines": [
+        "_orsinium_ is well-known in ___orsinium_ as an orc sympathizer.",
+        "\u003C---\u003E",
+        "\u003Cce\u003EI know for a fact that _orsinium_ is a filthy orc-lover.  I\u0027ve seen %g2",
+        "\u003Cce\u003E myself, meeting with the brutes outside of ___orsinium_.  %G should be run out",
+        "\u003Cce\u003E                        of town, if you ask me."
+      ]
+    },
+    {
+      "id": 1015,
+      "lines": [
+        "_questgiver_ will deny it, but they say %g\u0027s in the smuggling business.",
+        "\u003C---\u003E",
+        "\u003Cce\u003E_questgiver_ is said to be involved in a smuggling ring, bringing in loot",
+        "\u003Cce\u003E                     plundered out of old Orsinium."
+      ]
+    },
+    {
+      "id": 1016,
+      "lines": [
+        "\u003Cce\u003E_questgiver_ will bring the orcs down on all of us if he keeps dealing in",
+        "\u003Cce\u003E plunder from Orsinium.  _orsinium_ has accused _questgiver_ publicly,",
+        "\u003Cce\u003E              but nothing\u0027s been done about it, of course.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003EI don\u0027t know where _questgiver_ gets it from, but I\u0027ve seen %g2 wearing",
+        "\u003Cce\u003E some exquisite antique jewelry lately.  Ancient Orsinium craftsmanship, if",
+        "\u003Cce\u003E                           I\u0027m not mistaken."
+      ]
+    },
+    {
+      "id": 1020,
+      "lines": [
+        "\u003Cce\u003E                   I\u0027m glad you sought me out, %pcn.",
+        "\u003Cce\u003E            You should know that the _item_ you are carrying",
+        "\u003Cce\u003E       was stolen from Orsinium, the ancient capital of the orcs.",
+        "\u003Cce\u003E              _questgiver_, like most people, treats orcs",
+        "\u003Cce\u003E        as beneath contempt, hence they are forced to resort to",
+        "\u003Cce\u003E      violence to recover their stolen property.  However, I hope",
+        "\u003Cce\u003E       that you are more enlightened than your employer.  If you",
+        "\u003Cce\u003E       give me the _item_, I will see that it is returned to its",
+        "\u003Cce\u003E                            rightful owners."
+      ]
+    },
+    {
+      "id": 1021,
+      "lines": [
+        "\u003Cce\u003E                        Do you give the _item_?"
+      ]
+    },
+    {
+      "id": 1022,
+      "lines": [
+        "\u003Cce\u003E              I\u0027m glad I was right about you.  Thank you,",
+        "\u003Cce\u003E                    %pcf.  We will not forget this."
+      ]
+    },
+    {
+      "id": 1023,
+      "lines": [
+        "\u003Cce\u003E                That is most regrettable.  Well, we all",
+        "\u003Cce\u003E                 have our reasons.  I hope you can live",
+        "\u003Cce\u003E                          with this decision."
+      ]
+    },
+    {
+      "id": 1030,
+      "lines": [
+        "\u003Cce\u003E            As the orc crumples to the ground, it gasps in",
+        "\u003Cce\u003E                    a barely comprehensible accent,",
+        "\u003Cce\u003E                 \u0022_orsinium_ ... go ... _orsinium_ ...\u0022"
+      ]
+    }
+  ]
+}

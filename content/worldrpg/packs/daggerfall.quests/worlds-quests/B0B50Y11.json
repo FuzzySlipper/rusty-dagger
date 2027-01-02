@@ -1,0 +1,454 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "B0B50Y11",
+  "displayName": "The Exorcism",
+  "sourceFile": "B0B50Y11.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "nobleman",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_nobleman_",
+      "target": "province",
+      "parameters": [
+        "face",
+        "182",
+        "factiontype",
+        "remote"
+      ],
+      "person": {
+        "factionType": "Province",
+        "face": 182,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "local",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_local_",
+      "target": "resident2",
+      "parameters": [
+        "face",
+        "77",
+        "group",
+        "male",
+        "local"
+      ],
+      "person": {
+        "group": "Resident2",
+        "face": 77,
+        "gender": "male",
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "dungeon",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_dungeon_",
+      "target": "dungeon11",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon11"
+      ]
+    },
+    {
+      "name": "ghost",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_ghost_",
+      "target": "ghost",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "wraith",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_wraith_",
+      "target": "wraith",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "2dung",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": true,
+      "why": "The deadline for \u0027The Exorcism\u0027 (2dung) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.04",
+        "s.05",
+        "s.01",
+        "s.02",
+        "clearclick"
+      ],
+      "starts": [
+        "2dung"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "dungeon"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "s.04",
+            "s.05"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "wraith",
+          "messageId": 1011,
+          "count": 1
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "ghost",
+          "messageId": 1011,
+          "count": 1
+        }
+      ],
+      "needs": "killed-foe(wraith) and killed-foe(ghost)"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": true,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "nothing"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "local"
+          ],
+          "step": 4
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "nobleman"
+          ],
+          "step": 10
+        }
+      ],
+      "needs": "clicked-npc(qgiver)"
+    },
+    {
+      "name": "clearclick",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": true,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.02"
+            },
+            {
+              "op": "and-not",
+              "step": "s.01"
+            }
+          ]
+        }
+      ],
+      "closes": [
+        "s.02",
+        "clearclick"
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.04"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "wraith",
+            "dungeon"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.05"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "ghost",
+            "dungeon"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                            I am _qgiver_.",
+        "\u003Cce\u003E                        One of the local nobles,",
+        "\u003Cce\u003E                      _nobleman_, has just gotten",
+        "\u003Cce\u003E                        the deed to an abandoned",
+        "\u003Cce\u003E                      piece of property. Too late,",
+        "\u003Cce\u003E                      %g found out it is haunted.",
+        "\u003Cce\u003E                      Someone needs to go out and",
+        "\u003Cce\u003E                      banish the ghost that haunts",
+        "\u003Cce\u003E                      it. Are you willing to take",
+        "\u003Cce\u003E                             up this quest?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                        Ghosts are normally the",
+        "\u003Cce\u003E                      temple\u0027s problem. Maybe I\u0027ll",
+        "\u003Cce\u003E                      turn this one over to them."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                       _nobleman_ wants to begin",
+        "\u003Cce\u003E                    rebuilding within =2dung_ days.",
+        "\u003Cce\u003E                    %G has the deed to ___dungeon_,",
+        "\u003Cce\u003E                     where you\u0027ll find the spirit."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                       _nobleman_ will be quite",
+        "\u003Cce\u003E                      pleased. %G has even offered",
+        "\u003Cce\u003E                       to dedicate a fountain in",
+        "\u003Cce\u003E                               your name."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "_nobleman_ was crazy to accept the deed to ___dungeon_. Crazy or stupid."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "Poor _nobleman_ appealed to %kno to exorcise ___dungeon_, but they failed."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "___dungeon_ can be made into a warehouse or a summer home, thanks to %kno."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "Greetings, %pcf. After helping us with _nobleman_, what can I do for you?"
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "You failed %kno when you failed _nobleman_, %pcf. A grave disappointment."
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "%qdt:",
+        " _qgiver_ of",
+        " ==qgiver_ in ___qgiver_",
+        " pled with me to rid ___dungeon_",
+        " of a ghost that is haunting",
+        " it. I have =2dung_ days before",
+        " they need to begin",
+        " the reconstruction."
+      ]
+    },
+    {
+      "id": 1011,
+      "lines": [
+        "\u003Cce\u003E                      The ghost has been laid to",
+        "\u003Cce\u003E                        rest. _nobleman_ can now",
+        "\u003Cce\u003E                          rebuild ___dungeon_."
+      ]
+    }
+  ]
+}

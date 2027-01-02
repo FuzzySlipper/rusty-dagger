@@ -1,0 +1,586 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "O0A0AL00",
+  "displayName": "The Qualifying Examination",
+  "sourceFile": "O0A0AL00.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "clothing",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_clothing_",
+      "target": "womens_clothing",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "letter",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1024"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1024"
+      }
+    },
+    {
+      "name": "note",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_note_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1019"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1019"
+      }
+    },
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "parameters": [
+        "range",
+        "1",
+        "to",
+        "1"
+      ],
+      "item": {
+        "artifact": false,
+        "rangeLow": 1,
+        "rangeHigh": 1
+      }
+    },
+    {
+      "name": "thiefmember",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_thiefmember_",
+      "target": "the_thieves_guild",
+      "parameters": [
+        "face",
+        "88",
+        "faction",
+        "remote"
+      ],
+      "person": {
+        "faction": "The_Thieves_Guild",
+        "face": 88,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "npc",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_npc_",
+      "target": "group_6.0",
+      "parameters": [
+        "face",
+        "218",
+        "group",
+        "female",
+        "remote"
+      ],
+      "person": {
+        "group": "Group_6.0",
+        "face": 218,
+        "gender": "female",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mansion",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mansion_",
+      "target": "house1",
+      "placeScope": "remote",
+      "sites": [
+        "house1"
+      ]
+    },
+    {
+      "name": "dungeon",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_dungeon_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "endbuilding",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_endbuilding_",
+      "target": "random",
+      "placeScope": "remote",
+      "sites": [
+        "random"
+      ]
+    },
+    {
+      "name": "f.00",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.00_",
+      "target": "mage",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "traveltime",
+      "counts": "hours",
+      "minimumSeconds": 7776060,
+      "maximumSeconds": 7776060,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 1,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027The Qualifying Examination\u0027 (traveltime) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "readletter",
+        "questdone",
+        "s.03",
+        "s.05"
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "letter"
+          ],
+          "messageId": 1020,
+          "step": 1
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "thiefmember",
+            "endbuilding"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "questdone",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "clothing",
+            "thiefmember"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gold"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "dungeon"
+          ],
+          "step": 1
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "mansion"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.00"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 180,
+            "maximumGroups": 3,
+            "chance": 25,
+            "send": false
+          }
+        }
+      ],
+      "needs": "pc-at(mansion)"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "clothing",
+          "messageId": 1018
+        }
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "note"
+          ]
+        }
+      ],
+      "needs": "clicked-item(clothing)"
+    },
+    {
+      "name": "readletter",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "letter"
+        }
+      ],
+      "opens": [
+        "s.02"
+      ],
+      "starts": [
+        "traveltime"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        }
+      ],
+      "needs": "item-used(letter)"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "f.00"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1030
+        }
+      ],
+      "needs": "injured-foe(f.00)"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                Another initiate. Sometimes I wonder if",
+        "\u003Cce\u003E              the guild can hold them all. Ah, I see they",
+        "\u003Cce\u003E               sent you after a mage\u0027s _clothing_. It\u0027s a",
+        "\u003Cce\u003E                 popular choice of late. You are now a",
+        "\u003Cce\u003E               member of the Thieves Guild. Whenever you",
+        "\u003Cce\u003E              enter a town, you will know if there are any",
+        "\u003Cce\u003E               guild buildings there. Unfortunately guild",
+        "\u003Cce\u003E                  rules say I have to pay you for this",
+        "\u003Cce\u003E               worthless piece of trash because you stole",
+        "\u003Cce\u003E                    it in the service of the guild.",
+        "\u003Cce\u003E                          Here\u0027s a gold piece.",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E              Oh, I almost forgot. You are also entitled",
+        "\u003Cce\u003E             to a dungeon map. Here, let me show you where",
+        "\u003Cce\u003E                        ___dungeon_ is on yours."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "I got a boil the other day ... but it healed.",
+        "\u003C---\u003E",
+        "I just had a three hour conversation about the weather.",
+        "\u003C---\u003E",
+        "The weather is pretty usual for this time of year.",
+        "\u003C---\u003E",
+        "It seems a trifle coolish in %cn for this time of year.",
+        "\u003C---\u003E",
+        "It sure is a lot warmer today than this time last year.",
+        "\u003C---\u003E",
+        "My great aunt is going to a specialist across the Bay.",
+        "\u003C---\u003E",
+        "It\u0027s always funny what time it gets dark around here.",
+        "\u003C---\u003E",
+        "We should erect a war statue around here.",
+        "\u003C---\u003E",
+        "The kids these days with their magic. %oth, I don\u0027t know.",
+        "\u003C---\u003E",
+        "I had the weirdest dream last night.",
+        "\u003C---\u003E",
+        "I heard a great joke. %jok",
+        "\u003C---\u003E",
+        "%jok Actually, that\u0027s a joke.",
+        "\u003C---\u003E",
+        "%jok Can you explain that to me?",
+        "\u003C---\u003E",
+        "The legal system in %reg has its good points and bad ones."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "I got a boil the other day ... but it healed.",
+        "\u003C---\u003E",
+        "I just had a three hour conversation about the weather.",
+        "\u003C---\u003E",
+        "The weather is pretty usual for this time of year.",
+        "\u003C---\u003E",
+        "It seems a trifle coolish in %cn for this time of year.",
+        "\u003C---\u003E",
+        "It sure is a lot warmer today than this time last year.",
+        "\u003C---\u003E",
+        "My great aunt is going to a specialist across the Bay.",
+        "\u003C---\u003E",
+        "It\u0027s always funny what time it gets dark around here.",
+        "\u003C---\u003E",
+        "We should erect a war statue around here.",
+        "\u003C---\u003E",
+        "The kids these days with their magic. %oth, I don\u0027t know.",
+        "\u003C---\u003E",
+        "I had the weirdest dream last night.",
+        "\u003C---\u003E",
+        "I heard a great joke. %jok",
+        "\u003C---\u003E",
+        "%jok Actually, that\u0027s a joke.",
+        "\u003C---\u003E",
+        "%jok Can you explain that to me?",
+        "\u003C---\u003E",
+        "The legal system in %reg has its good points and bad ones."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "I got a boil the other day ... but it healed.",
+        "\u003C---\u003E",
+        "I just had a three hour conversation about the weather.",
+        "\u003C---\u003E",
+        "The weather is pretty usual for this time of year.",
+        "\u003C---\u003E",
+        "It seems a trifle coolish in %cn for this time of year.",
+        "\u003C---\u003E",
+        "It sure is a lot warmer today than this time last year.",
+        "\u003C---\u003E",
+        "My great aunt is going to a specialist across the Bay.",
+        "\u003C---\u003E",
+        "It\u0027s always funny what time it gets dark around here.",
+        "\u003C---\u003E",
+        "We should erect a war statue around here.",
+        "\u003C---\u003E",
+        "The kids these days with their magic. %oth, I don\u0027t know.",
+        "\u003C---\u003E",
+        "I had the weirdest dream last night.",
+        "\u003C---\u003E",
+        "I heard a great joke. %jok",
+        "\u003C---\u003E",
+        "%jok Actually, that\u0027s a joke.",
+        "\u003C---\u003E",
+        "%jok Can you explain that to me?",
+        "\u003C---\u003E",
+        "The legal system in %reg has its good points and bad ones."
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "%qdt:",
+        " I was handed a note by a beggar.",
+        " The Thieves Guild has targeted me for \u0027unapproved\u0027",
+        " criminal activity. I must either join them or become",
+        " their enemy."
+      ]
+    },
+    {
+      "id": 1020,
+      "lines": [
+        "\u003Cce\u003E                      A one-eyed beggar hands you",
+        "\u003Cce\u003E                       a letter. \u0022A woman in gray",
+        "\u003Cce\u003E                     paid me to give this to you,\u0022",
+        "\u003Cce\u003E                                he says."
+      ]
+    },
+    {
+      "id": 1018,
+      "lines": [
+        "\u003Cce\u003E                     As you pick up the _clothing_",
+        "\u003Cce\u003E                      you hear the soft rustle of",
+        "\u003Cce\u003E                        paper. A note is tucked",
+        "\u003Cce\u003E                         inside the _clothing_."
+      ]
+    },
+    {
+      "id": 1019,
+      "lines": [
+        "\u003Cce\u003E                             _thiefmember_",
+        "\u003Cce\u003E                            ___endbuilding_"
+      ]
+    },
+    {
+      "id": 1024,
+      "lines": [
+        "%pcn,",
+        "    You are a thief. Do not",
+        " try to deny it, you have",
+        " been seen in the act. There",
+        " is honor among thieves.",
+        " Either join the guild or",
+        " face the consequences. Steal",
+        " the _clothing_ from",
+        " _mansion_",
+        " in ___mansion_",
+        " if you desire to join us.",
+        " You have =traveltime_ days."
+      ]
+    },
+    {
+      "id": 1030,
+      "lines": [
+        "\u003Cce\u003E                  Thief! I\u0027ll teach you to steal from",
+        "\u003Cce\u003E                   a wizard. It will be a lesson you",
+        "\u003Cce\u003E                           won\u0027t soon forget!"
+      ]
+    }
+  ]
+}

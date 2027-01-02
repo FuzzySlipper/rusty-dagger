@@ -1,0 +1,519 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "N0B10Y01",
+  "displayName": "Atronach Hunting",
+  "sourceFile": "N0B10Y01.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_reward_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "f.00",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.00_",
+      "target": "iron_atronach",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.01",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.01_",
+      "target": "ice_atronach",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.02",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.02_",
+      "target": "fire_atronach",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.03",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.03_",
+      "target": "flesh_atronach",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Atronach Hunting\u0027 (1stparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "fire",
+        "flesh",
+        "ice",
+        "iron",
+        "pcgetsgold",
+        "mondead"
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1020,
+          "step": 0
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "fire",
+            "flesh",
+            "ice",
+            "iron"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "questgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "mondead"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(questgiver) and step-logic"
+    },
+    {
+      "name": "mondead",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "f.02",
+          "messageId": 1010,
+          "count": 1
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "f.03",
+          "messageId": 1010,
+          "count": 1
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "f.01",
+          "messageId": 1010,
+          "count": 1
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "f.00",
+          "messageId": 1010,
+          "count": 1
+        }
+      ],
+      "needs": "killed-foe(f.02) and killed-foe(f.03) and killed-foe(f.01) and killed-foe(f.00)"
+    },
+    {
+      "name": "fire",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "fire"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "f.02",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "iron",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "iron"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "f.00",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "flesh",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "flesh"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "f.03",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "ice",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "ice"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "f.01",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "questgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "mondead"
+        }
+      ],
+      "messageId": 1003
+    }
+  ],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E          Rather embarrassing, but one of our experiments has",
+        "\u003Cce\u003E           prematurely evacuated our laboratory. Even worse,",
+        "\u003Cce\u003E              it left before it was fed so it\u0027s doubtless",
+        "\u003Cce\u003E             going to be ill-tempered. Thankfully, it is a",
+        "\u003Cce\u003E             disposable creature, a common atronach. On the",
+        "\u003Cce\u003E                other hand, we certainly do not need our",
+        "\u003Cce\u003E              reputation sullied by a maddened atronach\u0027s",
+        "\u003Cce\u003E               rampage. If you\u0027d be willing to track the",
+        "\u003Cce\u003E               sad beast down and put it out of its, and",
+        "\u003Cce\u003E             our, misery, we could offer you, say, _reward_",
+        "\u003Cce\u003E                      gold in return. Interested?",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E               Actually, we have had a bit of excitement",
+        "\u003Cce\u003E               in this dull old place lately. In a rather",
+        "\u003Cce\u003E              routine atronachy class, one of the subjects",
+        "\u003Cce\u003E                managed to ... well, the details are not",
+        "\u003Cce\u003E                 important. What is, is that there\u0027s an",
+        "\u003Cce\u003E                     atronach on the loose in %reg",
+        "\u003Cce\u003E              that can easily be traced back to this Guild",
+        "\u003Cce\u003E               and our maladministration. You\u0027re the type",
+        "\u003Cce\u003E                   who could end this affair with the",
+        "\u003Cce\u003E                     minimum of embarrassment, yes?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E               A pity indeed. Well, I suppose some other",
+        "\u003Cce\u003E                    fervent adventurer will aid us."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                  You will? %oth, what a relief. The",
+        "\u003Cce\u003E               miserable creature has apparently taken up",
+        "\u003Cce\u003E               residence in a nasty little hole they call",
+        "\u003Cce\u003E                   ___mondung_. For our reputation\u0027s",
+        "\u003Cce\u003E                sake, it is essential that this be done",
+        "\u003Cce\u003E                 quickly and quietly, so if you\u0027re not",
+        "\u003Cce\u003E              able to dispatch the atronach in =1stparton_",
+        "\u003Cce\u003E                days, don\u0027t bother coming back for your",
+        "\u003Cce\u003E                           reward. Good day."
+      ]
+    },
+    {
+      "id": 1003,
+      "lines": [
+        "\u003Cce\u003E                 Am I wearing a silly hat and grinning",
+        "\u003Cce\u003E                inanely? No? Then why do you take me for",
+        "\u003Cce\u003E                  a fool? I\u0027m perfectly aware that the",
+        "\u003Cce\u003E                  atronach still lives. In the future,",
+        "\u003Cce\u003E                 do not ask for jobs you are unable or",
+        "\u003Cce\u003E                         unwilling to fulfill."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E              The hunter returns! You have saved us some",
+        "\u003Cce\u003E                  considerable discomfiture with your",
+        "\u003Cce\u003E                precipitate amelioration of our atronach",
+        "\u003Cce\u003E                 crisis. A first-rate job, all around.",
+        "\u003Cce\u003E                   Accept your gold and my gratitude."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "I hear something escaped from the Mages Guild lab the other night.",
+        "\u003C---\u003E",
+        "%oth, I saw a shape skulking in the shadows right about then."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "Well, there\u0027s a minor scandal involving the Mages Guild\u0027s lab security.",
+        "\u003C---\u003E",
+        "The Mages Guild lost another experiment apparently."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "I hear they found out that atronach was made with the soul of %t\u0027s brother!",
+        "\u003C---\u003E",
+        "A lot of people feel safer knowing that atronach is dead.",
+        "\u003C---\u003E",
+        "Everybody\u0027s talking about that atronach that %ra hunted down."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "I haven\u0027t forgotten about the atronach crisis, if that\u0027s what\u0027s concerning you."
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "\u003Cce\u003E                 I sent you to stop that atronach and",
+        "\u003Cce\u003E                     you failed. No excuses, %pcf.",
+        "\u003Cce\u003E                    Just leave me to my melancholia."
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "\u003Cce\u003E                      \u0022I would rather die than go",
+        "\u003Cce\u003E                        back to the Mages Guild",
+        "\u003Cce\u003E                      laboratory.\u0022 The life fades",
+        "\u003Cce\u003E                       from the atronach\u0027s eyes."
+      ]
+    },
+    {
+      "id": 1020,
+      "lines": [
+        "%qdt:",
+        " The Mages Guild of ___questgiver_",
+        " has hired me to find an atronach",
+        " that escaped from their laboratory.",
+        " It has laired in ___mondung_.",
+        " I need to have the creature dead and be back",
+        " in ___questgiver_ in =1stparton_ days."
+      ]
+    }
+  ]
+}

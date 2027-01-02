@@ -1,0 +1,468 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "O0B20Y02",
+  "displayName": "A Prized Item",
+  "sourceFile": "O0B20Y02.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "magicitem",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_magicitem_",
+      "target": "magic_item",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mansion",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mansion_",
+      "target": "house1",
+      "placeScope": "remote",
+      "sites": [
+        "house1"
+      ]
+    },
+    {
+      "name": "f.00",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.00_",
+      "target": "spellsword",
+      "parameters": [
+        "is",
+        "2"
+      ],
+      "foe": {
+        "count": 2
+      }
+    },
+    {
+      "name": "f.01",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.01_",
+      "target": "gargoyle",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.02",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.02_",
+      "target": "flesh_atronach",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.03",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.03_",
+      "target": "ghost",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "traveltime",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027A Prized Item\u0027 (traveltime) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.01",
+        "questdone"
+      ],
+      "starts": [
+        "traveltime"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "mansion"
+        }
+      ],
+      "opens": [
+        "guard1",
+        "guard2",
+        "guard3",
+        "guard4"
+      ],
+      "actions": [
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "guard1",
+            "guard2",
+            "guard3",
+            "guard4"
+          ]
+        }
+      ],
+      "needs": "pc-at(mansion)"
+    },
+    {
+      "name": "questdone",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "magicitem",
+            "qgiver"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gold"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "guard1",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.01",
+          "factValue": "guard1"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.00"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 240,
+            "maximumGroups": 1,
+            "chance": 10,
+            "send": false
+          }
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "guard2",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.01",
+          "factValue": "guard2"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.01"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 240,
+            "maximumGroups": 1,
+            "chance": 10,
+            "send": false
+          }
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "guard3",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.01",
+          "factValue": "guard3"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.02"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 240,
+            "maximumGroups": 1,
+            "chance": 10,
+            "send": false
+          }
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "guard4",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.01",
+          "factValue": "guard4"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.03"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 240,
+            "maximumGroups": 1,
+            "chance": 10,
+            "send": false
+          }
+        }
+      ],
+      "needs": "fact-equals"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                       Keep your voice down. My",
+        "\u003Cce\u003E                      name is ... er, just call me",
+        "\u003Cce\u003E                           _qgiver_. I have a",
+        "\u003Cce\u003E                      guild job for you. Standard",
+        "\u003Cce\u003E                        pay. Interested so far?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                      Glad I didn\u0027t tell you any",
+        "\u003Cce\u003E                     details. Now get out of here."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                         You need to steal the",
+        "\u003Cce\u003E                       _magicitem_ from _mansion_",
+        "\u003Cce\u003E                           in __mansion_. You",
+        "\u003Cce\u003E                     have =traveltime_ days or the",
+        "\u003Cce\u003E                       deal is off. Did I mention",
+        "\u003Cce\u003E                       that the place is guarded?",
+        "\u003Cce\u003E                      Could have sworn I said so."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                     Got the goods? Ah! Well done.",
+        "\u003Cce\u003E                      Standard pay for this job is",
+        "\u003Cce\u003E                    _gold_ gold pieces. Don\u0027t spend",
+        "\u003Cce\u003E                          it all in one place."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "_mansion_ in __mansion_ has an extensive collection of magical exotica."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "They moved the _magicitem_ out of _mansion_ for security\u0027s sake."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "That _magicitem_ was stolen from _mansion_. It\u0027s a real scandal."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "Surprised to see me, %pcf? Thought I\u0027d run off with the _magicitem_, maybe?"
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "\u003Cce\u003E                  They already moved the _magicitem_",
+        "\u003Cce\u003E                       out of _mansion_, %pcf. In",
+        "\u003Cce\u003E                 other words, you failed your mission.",
+        "\u003Cce\u003E                             Now, go away."
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "%qdt:",
+        " _qgiver_, (or so %g called %g2self)",
+        " of the guild contracted me to",
+        " steal the _magicitem_ from",
+        " _mansion_ in __mansion_.",
+        " I have =traveltime_ days to get",
+        " it back to %g2 in __qgiver_",
+        " in ___qgiver_."
+      ]
+    }
+  ]
+}

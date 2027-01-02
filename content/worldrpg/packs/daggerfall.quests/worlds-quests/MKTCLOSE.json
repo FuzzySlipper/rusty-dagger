@@ -1,0 +1,311 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "MKTCLOSE",
+  "displayName": "Market Closed",
+  "sourceFile": "MKTCLOSE.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "strongbox",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_strongbox_",
+      "target": "item",
+      "parameters": [
+        "class",
+        "1",
+        "template",
+        "90"
+      ],
+      "item": {
+        "artifact": false,
+        "class": 1,
+        "template": 90
+      }
+    },
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "parameters": [
+        "range",
+        "100",
+        "to",
+        "150"
+      ],
+      "item": {
+        "artifact": false,
+        "rangeLow": 100,
+        "rangeHigh": 150
+      }
+    },
+    {
+      "name": "warden",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_warden_",
+      "target": "group_6.0",
+      "parameters": [
+        "face",
+        "117",
+        "group",
+        "male",
+        "local",
+        "anyInfo",
+        "1011",
+        "rumors",
+        "1011"
+      ],
+      "person": {
+        "group": "Group_6.0",
+        "face": 117,
+        "gender": "male",
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "inn",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_inn_",
+      "target": "tavern",
+      "placeScope": "local",
+      "sites": [
+        "tavern"
+      ]
+    },
+    {
+      "name": "hideout",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_hideout_",
+      "target": "house2",
+      "placeScope": "local",
+      "sites": [
+        "house2"
+      ]
+    }
+  ],
+  "limits": [
+    {
+      "name": "dawn",
+      "counts": "hours",
+      "minimumSeconds": 75600,
+      "maximumSeconds": 75600,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027dawn\u0027 for \u0027Market Closed\u0027 is due.",
+      "opens": [
+        "reopen"
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1013
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "returned"
+      ],
+      "starts": [
+        "dawn"
+      ],
+      "actions": [
+        {
+          "kind": "world-update",
+          "worldUpdate": {
+            "kind": "location",
+            "region": 17,
+            "location": 4,
+            "variant": "closed"
+          }
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "warden",
+            "inn"
+          ]
+        },
+        {
+          "kind": "place-item",
+          "targets": [
+            "strongbox",
+            "hideout"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "location",
+            "hideout",
+            "person",
+            "warden"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1010
+        },
+        {
+          "kind": "journal",
+          "messageId": 1014,
+          "step": 0
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "returned",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "strongbox",
+            "warden"
+          ],
+          "messageId": 1012
+        }
+      ],
+      "opens": [
+        "reopen"
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gold"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "reopen",
+      "atFirst": false,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "world-update",
+          "worldUpdate": {
+            "kind": "location",
+            "region": 17,
+            "location": 4,
+            "variant": "-"
+          }
+        }
+      ],
+      "needs": "Step \u0027reopen\u0027"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1010,
+      "lines": [
+        "\u003Cce\u003E     A notice is nailed to a post across the market lane:",
+        "\u003Cce\u003E",
+        "\u003Cce\u003E               BY ORDER OF THE REEVE OF CHARING",
+        "\u003Cce\u003E      The market square is closed. A strongbox holding the",
+        "\u003Cce\u003E      stallholders\u0027 takings was stolen in the night. It will",
+        "\u003Cce\u003E      be well rewarded to whoever brings it to _warden_,",
+        "\u003Cce\u003E         the market warden, who waits at _inn_.",
+        "\u003Cce\u003E            The square opens again at first light."
+      ]
+    },
+    {
+      "id": 1011,
+      "lines": [
+        "\u003Cce\u003E   The reeve has shut the market square until that strongbox turns up.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E      _warden_ is sitting in _inn_, cursing the night watch.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E  Somebody was seen carrying a box into _hideout_ in the small hours."
+      ]
+    },
+    {
+      "id": 1012,
+      "lines": [
+        "\u003Cce\u003E               The strongbox! And the lock still whole.",
+        "\u003Cce\u003E            The reeve will be glad of this, and so am I.",
+        "\u003Cce\u003E         Here, _gold_ gold, as the notice said. I\u0027ll have",
+        "\u003Cce\u003E             those carts out of the lane within the hour."
+      ]
+    },
+    {
+      "id": 1013,
+      "lines": [
+        "\u003Cce\u003E      At first light the reeve\u0027s men drag the carts and crates",
+        "\u003Cce\u003E      out of the market lane. Charing\u0027s market square is open",
+        "\u003Cce\u003E      again, strongbox or no."
+      ]
+    },
+    {
+      "id": 1014,
+      "lines": [
+        "%qdt:",
+        " Charing\u0027s market square is barred: a strongbox",
+        " of the stallholders\u0027 takings was stolen in the",
+        " night. _warden_, the market warden, waits at",
+        " _inn_ and will reward whoever returns it.",
+        " The square opens again at first light."
+      ]
+    }
+  ]
+}

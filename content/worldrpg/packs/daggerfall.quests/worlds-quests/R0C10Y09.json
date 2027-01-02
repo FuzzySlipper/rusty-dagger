@@ -1,0 +1,456 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "R0C10Y09",
+  "displayName": "The Procurer",
+  "sourceFile": "R0C10Y09.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_reward_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "item",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_item_",
+      "target": "trinket",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "face",
+        "112",
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "face": 112,
+        "atHome": false
+      }
+    },
+    {
+      "name": "spy",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_spy_",
+      "target": "local_3.0",
+      "parameters": [
+        "face",
+        "1",
+        "group",
+        "remote",
+        "anyInfo",
+        "1011"
+      ],
+      "person": {
+        "group": "Local_3.0",
+        "face": 1,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "hidingplace",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_hidingplace_",
+      "target": "random",
+      "placeScope": "remote",
+      "sites": [
+        "random"
+      ]
+    },
+    {
+      "name": "f.00",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.00_",
+      "target": "assassin",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 2,
+      "maxRange": 5,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027The Procurer\u0027 (1stparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "item"
+          ]
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "questgiver"
+          ],
+          "step": -10
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.06",
+        "pcgetsgold",
+        "pchasitem",
+        "s.07"
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1015,
+          "step": 0
+        },
+        {
+          "kind": "reserve-place",
+          "targets": [
+            "hidingplace"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "spy",
+            "hidingplace"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "item",
+            "questgiver"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "pchasitem",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "spy"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "item"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1010
+        }
+      ],
+      "needs": "clicked-npc(spy)"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "hidingplace"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.00"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 120,
+            "maximumGroups": 4,
+            "chance": 30,
+            "send": false
+          }
+        }
+      ],
+      "needs": "pc-at(hidingplace)"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "f.00",
+          "messageId": 1020
+        }
+      ],
+      "needs": "injured-foe(f.00)"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E              Yes, I do have something for an able-bodied",
+        "\u003Cce\u003E               young %ra. It\u0027s nothing special -- just a",
+        "\u003Cce\u003E            simple errand, but it\u0027ll mean an extra _reward_",
+        "\u003Cce\u003E                        gold to you. Interested?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                   %oth, I suppose you wanted me to",
+        "\u003Cce\u003E             give you _reward_ gold for nothing. Or perhaps",
+        "\u003Cce\u003E                  you were hoping for something really",
+        "\u003Cce\u003E                   interesting? Well, you\u0027ll have to",
+        "\u003Cce\u003E                          wait for that, %pcf."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E               Good. I have a ... procurer in my employ.",
+        "\u003Cce\u003E                      A distinctive-looking =spy_",
+        "\u003Cce\u003E                      going by the name of _spy_.",
+        "\u003Cce\u003E                     Well, _spy_\u0027s found a special",
+        "\u003Cce\u003E                       _item_ of interest to me,",
+        "\u003Cce\u003E                 but the former owners have %g2 trapped",
+        "\u003Cce\u003E               somewhere in __hidingplace_. My hands are",
+        "\u003Cce\u003E                 tied officially, but you could kindly",
+        "\u003Cce\u003E                   go to __hidingplace_, find _spy_,",
+        "\u003Cce\u003E                       and bring me my _item_. Of",
+        "\u003Cce\u003E               course, if you\u0027re not back in =1stparton_",
+        "\u003Cce\u003E            days, your _reward_ gold reward will have to be",
+        "\u003Cce\u003E                forfeit. I\u0027m sure you understand. Well,",
+        "\u003Cce\u003E                 you ought to be on your way. Goodbye."
+      ]
+    },
+    {
+      "id": 1003,
+      "lines": [
+        "\u003Cce\u003E                      %pcf, you\u0027re back, which is",
+        "\u003Cce\u003E                    pleasant, but without my _item_,",
+        "\u003Cce\u003E                    which is not so pleasant. Is the",
+        "\u003Cce\u003E                    assignment too difficult for you",
+        "\u003Cce\u003E                        to understand? Go get my",
+        "\u003Cce\u003E                               _item_ and",
+        "\u003Cce\u003E                             bring it here."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                       Ah, marvelous. My _item_",
+        "\u003Cce\u003E                   returned promptly with minimum of",
+        "\u003Cce\u003E                   incident. Very good. Here is your",
+        "\u003Cce\u003E                         _reward_ gold reward."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "They\u0027re scouring __hidingplace_, looking for a rare stolen _item_.",
+        "\u003C---\u003E",
+        "There was a rare _item_ stolen from a private collection recently."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "They recovered that jewelry, and the guilty party was summarily executed.",
+        "\u003C---\u003E",
+        "The jewelry that they were looking for turned up eventually."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "They never did find that jewelry. The guards have given up.",
+        "\u003C---\u003E",
+        "\u003Cce\u003E            There was supposed to be some kind of rare gem",
+        " hidden in that stolen jewelry."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "Ah, my young champion. Still in the mercenary business, I see. That\u0027s good.",
+        "\u003C---\u003E",
+        "What may I do for you, %pcf? I haven\u0027t forgotten what you did for me."
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "I don\u0027t see why I should do anything for someone who failed me, but go on.",
+        "\u003C---\u003E",
+        "\u003Cce\u003E                    Rather plucky of you to return",
+        "\u003Cce\u003E                   after failing to get my property.",
+        "\u003Cce\u003E                             I hate pluck."
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "\u003Cce\u003E            _questgiver_ sent you?  %oth, when I heard you",
+        "\u003Cce\u003E             coming, I was afraid they had finally tracked",
+        "\u003Cce\u003E              me down.  I\u0027m glad you found me first, %pcf!",
+        "\u003Cce\u003E                       Here\u0027s the _item_. Take it",
+        "\u003Cce\u003E                          back to _questgiver_",
+        "\u003Cce\u003E                  right away -- %g needs it in just a",
+        "\u003Cce\u003E                few days.  And be careful -- the former",
+        "\u003Cce\u003E               owner\u0027s agents are turning __hidingplace_",
+        "\u003Cce\u003E              upside down looking for this little beauty."
+      ]
+    },
+    {
+      "id": 1011,
+      "lines": [
+        "I hear that =spy_ is over %di of here -- around _hidingplace_.",
+        "\u003C---\u003E",
+        "A nervous =spy_? I\u0027ve seen %g2 near _hidingplace_."
+      ]
+    },
+    {
+      "id": 1015,
+      "lines": [
+        "%qdt:",
+        "_questgiver_ of",
+        " __questgiver_, ___questgiver_,",
+        " has sent me to get a special",
+        " _item_ from someone by the name",
+        " of _spy_, who\u0027s hiding out somewhere in",
+        " __hidingplace_.  The real owners of the _item_",
+        " may try to stop me, but I must have",
+        " the _item_ in _questgiver_\u0027s",
+        " hands in =1stparton_ days, or I won\u0027t get my",
+        " _reward_ gold piece reward."
+      ]
+    },
+    {
+      "id": 1020,
+      "lines": [
+        "\u003Cce\u003E               Thanks for your help, %ra.  We knew you\u0027d",
+        "\u003Cce\u003E                lead us right to the _item_.  Now here\u0027s",
+        "\u003Cce\u003E                         your payment -- death!"
+      ]
+    }
+  ]
+}

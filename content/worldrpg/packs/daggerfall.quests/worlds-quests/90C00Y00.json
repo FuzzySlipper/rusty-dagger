@@ -1,0 +1,400 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "90C00Y00",
+  "displayName": "Vaernima\u0027s Quest",
+  "sourceFile": "90C00Y00.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "artifact",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_artifact_",
+      "target": "skull_of_corruption",
+      "parameters": [
+        "artifact",
+        "anyInfo",
+        "1014"
+      ],
+      "item": {
+        "artifact": true,
+        "anyInfoMessage": "1014"
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "vaernima",
+      "parameters": [
+        "face",
+        "112",
+        "named",
+        "anyInfo",
+        "1013"
+      ],
+      "person": {
+        "named": "Vaernima",
+        "face": 112,
+        "atHome": false
+      }
+    },
+    {
+      "name": "qgfriend",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgfriend_",
+      "target": "librarian",
+      "parameters": [
+        "group",
+        "anyInfo",
+        "1011",
+        "rumors",
+        "1012"
+      ],
+      "person": {
+        "group": "Librarian",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "monster",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_monster_",
+      "target": "lich",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 2,
+      "maxRange": 5,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Vaernima\u0027s Quest\u0027 (1stparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "pcgetsgold",
+        "mondead"
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1020,
+          "step": 0
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "monster",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgfriend"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "mondead"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "artifact"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(qgfriend) and step-logic"
+    },
+    {
+      "name": "mondead",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "monster",
+          "count": 1
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1015
+        }
+      ],
+      "needs": "killed-foe(monster)"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgfriend",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "mondead"
+        }
+      ],
+      "messageId": 1003
+    }
+  ],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                    A very wise %ra once said that",
+        "\u003Cce\u003E                   power corrupts, and absolute power",
+        "\u003Cce\u003E                   is absolutely fabulous. That\u0027s why",
+        "\u003Cce\u003E                    I am going to help you. Now, I\u0027m",
+        "\u003Cce\u003E                  sure you have certain moral problems",
+        "\u003Cce\u003E                  with murdering an innocent who never",
+        "\u003Cce\u003E                   hurt you in any way. But you\u0027ll do",
+        "\u003Cce\u003E                 it to win my Skull of Corruption, yes?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                          No? Why ... you ...",
+        "\u003Cce\u003E                        contemptible, sniveling,",
+        "\u003Cce\u003E                        virtuous, sterling piece",
+        "\u003Cce\u003E                        of goblin snot! I\u0027m not",
+        "\u003Cce\u003E                       going to waste my precious",
+        "\u003Cce\u003E                          time with anyone so",
+        "\u003Cce\u003E                           poisonously moral."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E               Grand. The particular innocent I have in",
+        "\u003Cce\u003E                      mind is a _monster_. You\u0027re",
+        "\u003Cce\u003E               probably thinking, an innocent lich? Well,",
+        "\u003Cce\u003E                    innocent to you. To me, he is a",
+        "\u003Cce\u003E                  treacherous former servant who took",
+        "\u003Cce\u003E                all the power I offered him, and ignored",
+        "\u003Cce\u003E                my orders. You will find his cadaverous",
+        "\u003Cce\u003E                        presence in ___mondung_.",
+        "\u003Cce\u003E                He\u0027s nervous, so be ready for a battle.",
+        "\u003Cce\u003E                After your victory, go to ___qgfriend_,",
+        "\u003Cce\u003E                  and look for my servant _qgfriend_,",
+        "\u003Cce\u003E                      a =qgfriend_ at __qgfriend_."
+      ]
+    },
+    {
+      "id": 1003,
+      "lines": [
+        "\u003Cce\u003E                       Why, you treacherous %ra.",
+        "\u003Cce\u003E                    Are you pretending you\u0027ve slain",
+        "\u003Cce\u003E                   the lich to get your grabby hands",
+        "\u003Cce\u003E                    on the Skull? Vaernima would be",
+        "\u003Cce\u003E                     amused, but, alas, I am under",
+        "\u003Cce\u003E                     strict orders. Come back when",
+        "\u003Cce\u003E                    you\u0027ve fulfilled your contract."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                 So, did the lich cough up a cloud of",
+        "\u003Cce\u003E                     dust when it died? _qgfriend_",
+        "\u003Cce\u003E                    here, %pcf. Vaernima will be so",
+        "\u003Cce\u003E                   pleased with the news. I hope you",
+        "\u003Cce\u003E                   won\u0027t mind if I embellish a little",
+        "\u003Cce\u003E                  about some horrible outrageous sins",
+        "\u003Cce\u003E                   you committed in your journey. Here",
+        "\u003Cce\u003E                   is _artifact_. Use it whenever you",
+        "\u003Cce\u003E                  want a target to be faced with their",
+        "\u003Cce\u003E                     darkest side. Farewell, %pcf,",
+        "\u003Cce\u003E                              but do bad."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "There is a curse on this land while that lich remains in ___mondung_.",
+        "\u003C---\u003E",
+        "If only some great hero would come to slay that ancient lich in ___mondung_."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "That lich left ___mondung_, but it\u0027s not dead. It\u0027ll be back when it\u0027s ready.",
+        "\u003C---\u003E",
+        "I\u0027m just happy that lich is gone, even if it isn\u0027t dead."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "I hear %god sent us an angel to rid ___mondung_ of that accursed lich.",
+        "\u003C---\u003E",
+        "We may never know who destroyed that lich in ___mondung_, but he\u0027s in our prayers."
+      ]
+    },
+    {
+      "id": 1011,
+      "lines": [
+        "_qgfriend_ is that creepy =qgfriend_ over at __qgfriend_ to the %di.",
+        "\u003C---\u003E",
+        "_qgfriend_ is the foul-smelling =qgfriend_ I saw at __qgfriend_."
+      ]
+    },
+    {
+      "id": 1012,
+      "lines": [
+        "_qgfriend_ is one of Vaernima\u0027s agents of corruption in %reg.",
+        "\u003C---\u003E",
+        "_qgfriend_ is one of Vaernima\u0027s dirty little spreaders of corruption."
+      ]
+    },
+    {
+      "id": 1013,
+      "lines": [
+        "Vaernima is the Daedra Lady of Corruption and Decay. Not nice to look at.",
+        "\u003C---\u003E",
+        "Vaernima is a Regent of Oblivion, and her sphere is Corruption and Decay."
+      ]
+    },
+    {
+      "id": 1014,
+      "lines": [
+        "The Skull of Corruption creates dark and oppositional duplicates of a target.",
+        "\u003C---\u003E",
+        "The Skull brings forth a target\u0027s dark half from Vaernima\u0027s plane of Oblivion."
+      ]
+    },
+    {
+      "id": 1015,
+      "lines": [
+        "\u003Cce\u003E                     You have slain the _monster_,",
+        "\u003Cce\u003E                  fulfilling your part of the bargain",
+        "\u003Cce\u003E                          with Lady Vaernima."
+      ]
+    },
+    {
+      "id": 1020,
+      "lines": [
+        "%qdt:",
+        " I have made a contract with the Daedra Prince Vaernima.",
+        " She will order her agent in ___qgfriend_",
+        " to give me her artifact, _artifact_, if",
+        " I can meet %g2 at __qgfriend_ with the",
+        " dust of a certain _monster_ on my hands",
+        " in =1stparton_ days or less.",
+        " All I know about the _monster_ is that it",
+        " lives in ___mondung_."
+      ]
+    }
+  ]
+}

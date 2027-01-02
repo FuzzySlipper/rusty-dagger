@@ -1,0 +1,692 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "A0C10Y05",
+  "displayName": "The Matchmaker",
+  "sourceFile": "A0C10Y05.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "betrothed",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_betrothed_",
+      "target": "group_7.0",
+      "parameters": [
+        "face",
+        "1",
+        "group",
+        "remote"
+      ],
+      "person": {
+        "group": "Group_7.0",
+        "face": 1,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "priest",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_priest_",
+      "target": "temple",
+      "parameters": [
+        "face",
+        "201",
+        "factiontype",
+        "remote"
+      ],
+      "person": {
+        "factionType": "Temple",
+        "face": 201,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "ruler",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_ruler_",
+      "target": "province",
+      "parameters": [
+        "factiontype",
+        "remote"
+      ],
+      "person": {
+        "factionType": "Province",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "betrothedhome",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_betrothedhome_",
+      "target": "house2",
+      "placeScope": "remote",
+      "sites": [
+        "house2"
+      ]
+    },
+    {
+      "name": "temple",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_temple_",
+      "target": "temple",
+      "placeScope": "remote",
+      "sites": [
+        "temple"
+      ]
+    },
+    {
+      "name": "f.00",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.00_",
+      "target": "burglar",
+      "parameters": [
+        "is",
+        "3"
+      ],
+      "foe": {
+        "count": 3
+      }
+    },
+    {
+      "name": "f.01",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.01_",
+      "target": "warrior",
+      "parameters": [
+        "is",
+        "2"
+      ],
+      "foe": {
+        "count": 2
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "traveltime",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 5,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027The Matchmaker\u0027 (traveltime) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "restore-npc",
+          "targets": [
+            "qgiver"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1020
+        },
+        {
+          "kind": "drop-face",
+          "targets": [
+            "betrothed",
+            "person"
+          ]
+        },
+        {
+          "kind": "drop-face",
+          "targets": [
+            "qgiver",
+            "person"
+          ]
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.03",
+        "s.02",
+        "s.01",
+        "dummy",
+        "success",
+        "questdone"
+      ],
+      "starts": [
+        "traveltime"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "qgiver"
+          ]
+        },
+        {
+          "kind": "add-face",
+          "targets": [
+            "qgiver",
+            "person"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "betrothed",
+            "betrothedhome"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "priest",
+            "temple"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "betrothed",
+          "messageId": 1011
+        }
+      ],
+      "actions": [
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "betrothed"
+          ]
+        },
+        {
+          "kind": "add-face",
+          "targets": [
+            "betrothed",
+            "person"
+          ]
+        }
+      ],
+      "needs": "clicked-npc(betrothed)"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "betrothedhome",
+          "messageId": 1014
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.00"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 60,
+            "maximumGroups": 1,
+            "chance": 15,
+            "send": false
+          }
+        }
+      ],
+      "needs": "pc-at(betrothedhome)"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "temple",
+          "messageId": 1015
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.01"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 120,
+            "maximumGroups": 1,
+            "chance": 50,
+            "send": false
+          }
+        }
+      ],
+      "needs": "pc-at(temple)"
+    },
+    {
+      "name": "dummy",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "f.01",
+          "messageId": 1012
+        },
+        {
+          "kind": "injured-foe",
+          "symbol": "f.00",
+          "messageId": 1013
+        }
+      ],
+      "needs": "injured-foe(f.01) and injured-foe(f.00)"
+    },
+    {
+      "name": "success",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "priest"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.01"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gold"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "drop-face",
+          "targets": [
+            "qgiver",
+            "person"
+          ]
+        },
+        {
+          "kind": "drop-face",
+          "targets": [
+            "betrothed",
+            "person"
+          ]
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "ruler"
+          ],
+          "step": -20
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "qgiver",
+            "temple"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "betrothed",
+            "temple"
+          ]
+        }
+      ],
+      "needs": "clicked-npc(priest) and step-logic"
+    },
+    {
+      "name": "questdone",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "success"
+            },
+            {
+              "op": "and-not",
+              "step": "s.03"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "restore-npc",
+          "targets": [
+            "qgiver"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "priest",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.01"
+        }
+      ]
+    }
+  ],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                    I am betrothed to _betrothed_.",
+        "\u003Cce\u003E                  My great misfortune is that _ruler_",
+        "\u003Cce\u003E                    has other plans for _betrothed_.",
+        "\u003Cce\u003E                My only hope is to get %g2 to the temple",
+        "\u003Cce\u003E               and complete the marriage ceremony before",
+        "\u003Cce\u003E                  _ruler_ catches us. Will you protect",
+        "\u003Cce\u003E                   me while I get my betrothed to the",
+        "\u003Cce\u003E               temple? I can pay you _gold_ gold pieces.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                    In __betrothedhome_, my darling",
+        "\u003Cce\u003E                    _betrothed_ awaits me, tormented",
+        "\u003Cce\u003E                  by the tyranny of the cruel _ruler_.",
+        "\u003Cce\u003E                    I cannot sleep while _betrothed_",
+        "\u003Cce\u003E                is so imprisoned, but I fear the agents",
+        "\u003Cce\u003E                    of _ruler_, who work to keep us",
+        "\u003Cce\u003E                     apart. Will you go with me to",
+        "\u003Cce\u003E                    __betrothedhome_ and protect me?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                  Alas, I shall have to find another",
+        "\u003Cce\u003E                     guardian to protect my beloved",
+        "\u003Cce\u003E                        _betrothed_ from _ruler_"
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                     My gratitude will be endless,",
+        "\u003Cce\u003E                     %pcn. Quickly, let us away to",
+        "\u003Cce\u003E                      get _betrothed_. We can find",
+        "\u003Cce\u003E                         %g2 at _betrothedhome_",
+        "\u003Cce\u003E                          in __betrothedhome_."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                   %pcf, we are indebted to you. Now",
+        "\u003Cce\u003E                     that the ceremony is underway,",
+        "\u003Cce\u003E                    _ruler_ cannot prevent it. Here",
+        "\u003Cce\u003E               are the _gold_ gold pieces I promised you."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "\u003Cce\u003E                    _ruler_ must be trying to build",
+        "\u003Cce\u003E               a harem. I hear %g just sent %g3 guardsmen",
+        "\u003Cce\u003E                      out to pick up _betrothed_."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "\u003Cce\u003E                    I hear that _betrothed_ joined",
+        "\u003Cce\u003E                  _ruler_\u0027s harem. Not much difference",
+        "\u003Cce\u003E               between that and kidnapping if you ask me."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "\u003Cce\u003E                     _qgiver_ and _betrothed_ just",
+        "\u003Cce\u003E                got married. Isn\u0027t that wonderful news?"
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "\u003Cce\u003E                 _betrothed_ and I thank you. Without",
+        "\u003Cce\u003E                your help, %g would have been forced to",
+        "\u003Cce\u003E                             marry _ruler_."
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "\u003Cce\u003E                  I have lost my _betrothed_ forever!",
+        "\u003Cce\u003E                   %G has been forced to wed _ruler_.",
+        "\u003Cce\u003E                 And you want me to help you? Get out!"
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "%qdt:",
+        " _qgiver_ of ___qgiver_",
+        " asked me to escort %g2 to",
+        " __betrothedhome_ to find",
+        " _betrothed_. _qgiver_",
+        " is betrothed to _betrothed_,",
+        " but _ruler_ wants to",
+        " kill _qgiver_ to prevent",
+        " the marriage. They are to",
+        " be wed at _temple_",
+        " in __temple_."
+      ]
+    },
+    {
+      "id": 1011,
+      "lines": [
+        "\u003Cce\u003E                      Ah, my beloved _betrothed_!",
+        "\u003Cce\u003E                           %pcn has agreed to",
+        "\u003Cce\u003E                        protect us from _ruler_.",
+        "\u003Cce\u003E                          Quickly, %pcn, take",
+        "\u003Cce\u003E                             us to _temple_",
+        "\u003Cce\u003E                             at __temple_."
+      ]
+    },
+    {
+      "id": 1012,
+      "lines": [
+        "\u003Cce\u003E                       We are under orders from",
+        "\u003Cce\u003E                           _ruler_ to prevent",
+        "\u003Cce\u003E                     this marriage. If _betrothed_",
+        "\u003Cce\u003E                       comes with us now, nobody",
+        "\u003Cce\u003E                             will get hurt."
+      ]
+    },
+    {
+      "id": 1013,
+      "lines": [
+        "\u003Cce\u003E                           So, _qgiver_, you",
+        "\u003Cce\u003E                       have hired some puny runt",
+        "\u003Cce\u003E                        to protect you. _ruler_",
+        "\u003Cce\u003E                       will not be happy that you",
+        "\u003Cce\u003E                        resisted him. Step aside",
+        "\u003Cce\u003E                      and let us take _betrothed_.",
+        "\u003Cce\u003E                       It can only get worse for",
+        "\u003Cce\u003E                                  you."
+      ]
+    },
+    {
+      "id": 1014,
+      "lines": [
+        "\u003Cce\u003E                           _qgiver_ whispers",
+        "\u003Cce\u003E                         excitedly, \u0022Yes!  This",
+        "\u003Cce\u003E                      is the place where _ruler_\u0027s",
+        "\u003Cce\u003E                     thugs are holding my beloved.",
+        "\u003Cce\u003E                            We must hurry!\u0022"
+      ]
+    },
+    {
+      "id": 1015,
+      "lines": [
+        "\u003Cce\u003E                             \u0022%oth,\u0022 cries",
+        "\u003Cce\u003E                           _qgiver_, \u0022here is",
+        "\u003Cce\u003E                         _temple_!  Now we just",
+        "\u003Cce\u003E                         need _priest_ to marry",
+        "\u003Cce\u003E                        us and _betrothed_ will",
+        "\u003Cce\u003E                          be out of _ruler_\u0027s",
+        "\u003Cce\u003E                            reach for good!\u0022"
+      ]
+    },
+    {
+      "id": 1020,
+      "lines": [
+        "\u003Cce\u003E                     _qgiver_ shakes %g2 head with",
+        "\u003Cce\u003E                  disgust. \u0022I\u0027ll have to try to save",
+        "\u003Cce\u003E                      _betrothed_ myself, I guess.",
+        "\u003Cce\u003E                        You let me down, %pcf.\u0022"
+      ]
+    }
+  ]
+}

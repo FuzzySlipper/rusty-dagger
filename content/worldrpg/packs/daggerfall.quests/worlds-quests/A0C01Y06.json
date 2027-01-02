@@ -1,0 +1,690 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "A0C01Y06",
+  "displayName": "An Unexpected Journey Part II",
+  "sourceFile": "A0C01Y06.txt",
+  "ends": [
+    "came-to-nothing",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "master",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_master_",
+      "target": "group_6.0",
+      "parameters": [
+        "face",
+        "1",
+        "group",
+        "local",
+        "anyInfo",
+        "1020",
+        "rumors",
+        "1021"
+      ],
+      "person": {
+        "group": "Group_6.0",
+        "face": 1,
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "dungeon",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_dungeon_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "meetingplace",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_meetingplace_",
+      "target": "tavern",
+      "placeScope": "local",
+      "sites": [
+        "tavern"
+      ]
+    },
+    {
+      "name": "hidingplace",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_hidingplace_",
+      "target": "house1",
+      "placeScope": "remote",
+      "sites": [
+        "house1"
+      ]
+    },
+    {
+      "name": "mmaster",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mmaster_",
+      "target": "orc_shaman",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "escapetime",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 5,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027An Unexpected Journey Part II\u0027 (escapetime) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    },
+    {
+      "name": "shortdelay",
+      "counts": "hours",
+      "minimumSeconds": 60,
+      "maximumSeconds": 60,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027shortdelay\u0027 for \u0027An Unexpected Journey Part II\u0027 is due.",
+      "actions": [
+        {
+          "kind": "notify-step-came"
+        }
+      ]
+    },
+    {
+      "name": "s.13",
+      "counts": "hours",
+      "minimumSeconds": 86400,
+      "maximumSeconds": 86400,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 1,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027An Unexpected Journey Part II\u0027 (s.13) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "clickonenemy",
+        "traitordead",
+        "teleportpc",
+        "hittraitor",
+        "foundme",
+        "findtraitor"
+      ],
+      "starts": [
+        "escapetime"
+      ],
+      "actions": [
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "location",
+            "hidingplace"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "master",
+            "meetingplace"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "clickonenemy",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "master",
+          "messageId": 1012
+        }
+      ],
+      "starts": [
+        "shortdelay"
+      ],
+      "actions": [
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "master"
+          ]
+        },
+        {
+          "kind": "cast-spell-on-foe",
+          "targets": [
+            "Shield",
+            "mmaster",
+            "classic"
+          ]
+        },
+        {
+          "kind": "cast-spell-on-foe",
+          "targets": [
+            "Spell_Reflection",
+            "mmaster",
+            "classic"
+          ]
+        },
+        {
+          "kind": "cast-spell-on-foe",
+          "targets": [
+            "Free_Action",
+            "mmaster",
+            "classic"
+          ]
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "mmaster",
+            "meetingplace"
+          ]
+        }
+      ],
+      "needs": "clicked-npc(master)"
+    },
+    {
+      "name": "traitordead",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "mmaster",
+          "count": 1
+        }
+      ],
+      "starts": [
+        "s.13"
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "nothing"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "killed-foe(mmaster)"
+    },
+    {
+      "name": "teleportpc",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when-not",
+              "step": "traitordead"
+            },
+            {
+              "op": "and",
+              "step": "shortdelay"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "s.12"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "dungeon"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1011,
+          "step": 1
+        },
+        {
+          "kind": "say",
+          "messageId": 1035
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "mmaster",
+            "hidingplace"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "master",
+            "hidingplace"
+          ]
+        },
+        {
+          "kind": "teleport-place",
+          "targets": [
+            "dungeon"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "hittraitor",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "mmaster"
+        }
+      ],
+      "needs": "injured-foe(mmaster)"
+    },
+    {
+      "name": "foundme",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.12"
+            },
+            {
+              "op": "and",
+              "step": "hittraitor"
+            },
+            {
+              "op": "and",
+              "step": "teleportpc"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1014
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "findtraitor",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "teleportpc"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1030,
+          "step": 2
+        },
+        {
+          "kind": "say",
+          "messageId": 1013
+        }
+      ],
+      "needs": "clicked-npc(qgiver) and step-logic"
+    },
+    {
+      "name": "s.12",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "hidingplace"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "master"
+          ]
+        }
+      ],
+      "needs": "pc-at(hidingplace)"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "teleportpc"
+        }
+      ]
+    }
+  ],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                         My name is _qgiver_.",
+        "\u003Cce\u003E                My master has asked me to find a brave",
+        "\u003Cce\u003E                 adventurer for a dangerous mission. I",
+        "\u003Cce\u003E                cannot tell you more, other than to say",
+        "\u003Cce\u003E                that it is worth _gold_ gold pieces to",
+        "\u003Cce\u003E                 whoever succeeds. Are you interested?",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                   Call me _qgiver_. I know someone",
+        "\u003Cce\u003E                 that may have some work of interest.",
+        "\u003Cce\u003E                 There\u0027s _gold_ gold in it for whoever",
+        "\u003Cce\u003E                            can do the job."
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                   I shall seek elsewhere for a hero",
+        "\u003Cce\u003E                     to fulfill my master\u0027s quest."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                    Go to _meetingplace_. There you",
+        "\u003Cce\u003E                    will find my master, _master_.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                  Ask for _master_ in _meetingplace_",
+        "\u003Cce\u003E                    and %g will have a job for you."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                 =mmaster_ is dead.  Your enemies will",
+        "\u003Cce\u003E                  think twice before attempting such",
+        "\u003Cce\u003E                           treachery again."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "\u003Cce\u003E                I heard that an orc was spotted in town",
+        "\u003Cce\u003E                     today. I hope they catch him."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "\u003Cce\u003E                  Did you hear the one about the %ra",
+        "\u003Cce\u003E                 that got teleported to the bottom of",
+        "\u003Cce\u003E               a dungeon? It\u0027s really funny! Oh. Sorry."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "\u003Cce\u003E                   Hey! You\u0027re that %ra that killed",
+        "\u003Cce\u003E                   the orc witch doctor! Good work!"
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "\u003Cce\u003E                Ok, Ok. I guess I owe you one for that",
+        "\u003Cce\u003E             incident with the orc shaman. He was magicked",
+        "\u003Cce\u003E                      to look like a regular guy."
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "\u003Cce\u003E                 Just stay away! I didn\u0027t mean to get",
+        "\u003Cce\u003E              anyone hurt. That orc was magicked to look",
+        "\u003Cce\u003E               like a regular guy. It\u0027s not my fault he",
+        "\u003Cce\u003E                    teleported you into a dungeon."
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "%qdt:",
+        " I met _qgiver_ in ___qgiver_,",
+        " who told me %g3 master,",
+        " _master_, would pay _gold_ gold",
+        " pieces for an unknown but certainly",
+        " dangerous task. %G1 is staying in",
+        " _meetingplace_ in __meetingplace_."
+      ]
+    },
+    {
+      "id": 1011,
+      "lines": [
+        "%qdt:",
+        " The traitor =mmaster_, disguised as",
+        " _master_, magicked me",
+        " to ___dungeon_. If I ever",
+        " get out, %g will regret our next meeting."
+      ]
+    },
+    {
+      "id": 1012,
+      "lines": [
+        "\u003Cce\u003E                Know me for who I really am. I am your",
+        "\u003Cce\u003E                   mortal enemy, =mmaster_! I have a",
+        "\u003Cce\u003E                    special fate in store for you."
+      ]
+    },
+    {
+      "id": 1013,
+      "lines": [
+        "\u003Cce\u003E                    Don\u0027t hurt me, %pcn! I didn\u0027t",
+        "\u003Cce\u003E               know what _master_ was planning. I ain\u0027t",
+        "\u003Cce\u003E               got no beef with you, honest. %G didn\u0027t",
+        "\u003Cce\u003E                   tell me nothin\u0027, I swear, %g just",
+        "\u003Cce\u003E                 paid me to send you to %g2. It\u0027s %g2",
+        "\u003Cce\u003E                   you want, not me, right? I hear",
+        "\u003Cce\u003E                     %g\u0027s moved to __hidingplace_.",
+        "\u003Cce\u003E                          Look for %g2 there."
+      ]
+    },
+    {
+      "id": 1014,
+      "lines": [
+        "\u003Cce\u003E                   I don\u0027t know how you escaped from",
+        "\u003Cce\u003E                   ___dungeon_, %pcf. It won\u0027t do you",
+        "\u003Cce\u003E                   much good, though. Prepare to die!"
+      ]
+    },
+    {
+      "id": 1020,
+      "lines": [
+        "\u003Cce\u003E                   _master_? No, I don\u0027t think %g\u0027s",
+        "\u003Cce\u003E                           from around here.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                   _master_ is new in town. I\u0027m not",
+        "\u003Cce\u003E                         sure where %g\u0027s from."
+      ]
+    },
+    {
+      "id": 1021,
+      "lines": [
+        "\u003Cce\u003E                 _master_ has been asking around about",
+        "\u003Cce\u003E                               some %ra.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E               _master_ is staying here in town. I hear",
+        "\u003Cce\u003E               %g\u0027s been asking a lot of questions about",
+        "\u003Cce\u003E               a %ra. You\u0027re a %ra, aren\u0027t you? Maybe",
+        "\u003Cce\u003E                        %g was looking for you?"
+      ]
+    },
+    {
+      "id": 1030,
+      "lines": [
+        "%qdt:",
+        " I have learned that =mmaster_",
+        " is now hiding out in __hidingplace_."
+      ]
+    },
+    {
+      "id": 1035,
+      "lines": [
+        "The orc shaman\u0027s chanting rises."
+      ]
+    }
+  ]
+}

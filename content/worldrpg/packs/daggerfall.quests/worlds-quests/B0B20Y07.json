@@ -1,0 +1,333 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "B0B20Y07",
+  "displayName": "More Trouble with Orcs",
+  "sourceFile": "B0B20Y07.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "local",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_local_",
+      "target": "resident2",
+      "parameters": [
+        "face",
+        "1",
+        "group",
+        "local"
+      ],
+      "person": {
+        "group": "Resident2",
+        "face": 1,
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "dungeon",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_dungeon_",
+      "target": "dungeon1",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon1"
+      ]
+    },
+    {
+      "name": "monster",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_monster_",
+      "target": "orc_sergeant",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "2dung",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": true,
+      "why": "The deadline for \u0027More Trouble with Orcs\u0027 (2dung) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.01",
+        "success"
+      ],
+      "starts": [
+        "2dung"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "dungeon"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "monster",
+            "dungeon"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "monster",
+          "messageId": 1011,
+          "count": 1
+        }
+      ],
+      "needs": "killed-foe(monster)"
+    },
+    {
+      "name": "success",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.01"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "nothing"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "local"
+          ],
+          "step": 4
+        }
+      ],
+      "needs": "clicked-npc(qgiver) and step-logic"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.01"
+        }
+      ]
+    }
+  ],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                     Let me introduce myself. I am",
+        "\u003Cce\u003E                         _qgiver_ of ==qgiver_.",
+        "\u003Cce\u003E                      Seems there is a bandit band",
+        "\u003Cce\u003E                     of orcs holed up around here.",
+        "\u003Cce\u003E                         The glory of %reg will",
+        "\u003Cce\u003E                     go to whomever wipes them out.",
+        "\u003Cce\u003E                       Can I count on you, %pcf?",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                     The orcs are moving into fair",
+        "\u003Cce\u003E                        %reg, befouling the land",
+        "\u003Cce\u003E                    as they progress. Will you help",
+        "\u003Cce\u003E                         us in this purgation?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                      You\u0027re my fourth rejection",
+        "\u003Cce\u003E                     today. Seems like nobody wants",
+        "\u003Cce\u003E                        to tackle orcs any more."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                     You don\u0027t need to kill every",
+        "\u003Cce\u003E                      single orc in the band. Just",
+        "\u003Cce\u003E                      get a decent number of them",
+        "\u003Cce\u003E                       and be sure to kill their",
+        "\u003Cce\u003E                           leader, =monster_.",
+        "\u003Cce\u003E                         I happen to know that",
+        "\u003Cce\u003E                          they are holed up in",
+        "\u003Cce\u003E                         __dungeon_. If you\u0027re",
+        "\u003Cce\u003E                     not back in =2dung_ days, I\u0027ll",
+        "\u003Cce\u003E                        sing your praises at the",
+        "\u003Cce\u003E                           funeral ceremony."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                     Good show! The merchants are",
+        "\u003Cce\u003E                      already telling me how happy",
+        "\u003Cce\u003E                      they are with the orcs gone.",
+        "\u003Cce\u003E                     You are a credit to the Order."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "The orcs of __dungeon_ are all but destroying normal caravan routes.",
+        "\u003C---\u003E",
+        "The __dungeon_ orcs used to be fairly peaceful. They sure ain\u0027t anymore."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "The orcs moved on, all on their own. But I bet that they\u0027ll be back."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "The %kno saved %reg from the __dungeon_ orcs. The hero was a %ra knight."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "I\u0027d be happy to be of service, o Orc Destroyer."
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "Oh, hello, %pct. I\u0027d be happier to see you if that orc business was successful."
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "%qdt:",
+        " _qgiver_ of",
+        " ==qgiver_ in ___qgiver_",
+        " gave me the task of wiping",
+        " out an orc band that makes",
+        " its home in __dungeon_.",
+        " In particular I must get the",
+        " leader, a certain _monster_.",
+        " I need to get back to %g2",
+        " in =2dung_ days or %g will",
+        " assume I\u0027m dead."
+      ]
+    },
+    {
+      "id": 1011,
+      "lines": [
+        "\u003Cce\u003E                      You have killed =monster_.",
+        "\u003Cce\u003E                      Without a leader, these orcs",
+        "\u003Cce\u003E                  will never be more than a nuisance."
+      ]
+    }
+  ]
+}

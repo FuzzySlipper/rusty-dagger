@@ -1,0 +1,483 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "M0B30Y03",
+  "displayName": "Hunt for a Daedroth",
+  "sourceFile": "M0B30Y03.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_reward_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "newdung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_newdung_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "monster",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_monster_",
+      "target": "daedroth",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Hunt for a Daedroth\u0027 (1stparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "map",
+        "nomap",
+        "pcgetsgold",
+        "mondead",
+        "s.07",
+        "s.08",
+        "s.09"
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1030,
+          "step": 0
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "map",
+            "nomap",
+            "nomap",
+            "map"
+          ]
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "monster",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "questgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "mondead"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(questgiver) and step-logic"
+    },
+    {
+      "name": "mondead",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "monster",
+          "messageId": 1020,
+          "count": 1
+        }
+      ],
+      "needs": "killed-foe(monster)"
+    },
+    {
+      "name": "map",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "map"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "nomap",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "nomap"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "map"
+            },
+            {
+              "op": "and",
+              "step": "pcgetsgold"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "newdung"
+          ],
+          "step": 1
+        },
+        {
+          "kind": "say",
+          "messageId": 1080
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "nomap"
+            },
+            {
+              "op": "and",
+              "step": "pcgetsgold"
+            }
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.09",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.07"
+            },
+            {
+              "op": "or",
+              "step": "s.08"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "questgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "mondead"
+        }
+      ],
+      "messageId": 1003
+    }
+  ],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                   Something\u0027s come up. I don\u0027t know",
+        "\u003Cce\u003E                   who else could handle it but you,",
+        "\u003Cce\u003E                          %pcf. There\u0027s this",
+        "\u003Cce\u003E                      bad critter in ___mondung_,",
+        "\u003Cce\u003E                   a Daedroth. Now, I ain\u0027t lying --",
+        "\u003Cce\u003E                   no one knows why it\u0027s there, but",
+        "\u003Cce\u003E                 everyone wants it gone. For _reward_",
+        "\u003Cce\u003E                   gold, you think you could handle",
+        "\u003Cce\u003E                               it, %pcf?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                       I don\u0027t blame you, %pcf.",
+        "\u003Cce\u003E                      I wouldn\u0027t wanna take on a",
+        "\u003Cce\u003E                           Daedroth either."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                   Hey, alright, your funeral, %pcf.",
+        "\u003Cce\u003E                  Listen, knock off that Daedroth and",
+        "\u003Cce\u003E                 get back here in =1stparton_ days for",
+        "\u003Cce\u003E                  your reward. I don\u0027t know how long",
+        "\u003Cce\u003E                that thing\u0027s gonna be around, so you\u0027re",
+        "\u003Cce\u003E                   gonna want to move your ass. And",
+        "\u003Cce\u003E                      listen to me on this, %pcf --",
+        "\u003Cce\u003E                 go prepared for a hell of a fight."
+      ]
+    },
+    {
+      "id": 1003,
+      "lines": [
+        "\u003Cce\u003E                   Are you waiting for that Daedroth",
+        "\u003Cce\u003E                       to die of old age, %pcf?"
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                       Hey, you\u0027re a better %ra",
+        "\u003Cce\u003E                    than me, %pcf. Daedroth-killer.",
+        "\u003Cce\u003E                     I like it. Here\u0027s your gold."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "I don\u0027t know what that big lizard thing is in ___mondung_, but I don\u0027t like it.",
+        "\u003C---\u003E",
+        "Everyone\u0027s talking about that big, nasty thing over in ___mondung_."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "I don\u0027t know what happened to that Daedroth. It\u0027s still around here somewhere.",
+        "\u003C---\u003E",
+        "Liked it best when I knew where the Daedroth was. I don\u0027t know where\u0027s safe."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "Thank %god the Fighters Guild is around to take care of Daedroths.",
+        "\u003C---\u003E",
+        "I wonder what that big nasty lizard thing was anyway."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "\u003Cce\u003E                 You\u0027re the %ra that slew the Daedroth",
+        "\u003Cce\u003E                        in ___mondung_ for me.",
+        "\u003Cce\u003E                        Let me shake your hand."
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "\u003Cce\u003E                  Failure is not taken lightly in the",
+        "\u003Cce\u003E                Fighters Guild. If you couldn\u0027t handle",
+        "\u003Cce\u003E                 a Daedroth, you shouldn\u0027t have taken",
+        "\u003Cce\u003E                 the job. I\u0027ve got better things to do",
+        "\u003Cce\u003E                  than waste my time talking to you."
+      ]
+    },
+    {
+      "id": 1020,
+      "lines": [
+        "\u003Cce\u003E                         The Daedroth is dead."
+      ]
+    },
+    {
+      "id": 1030,
+      "lines": [
+        "%qdt:",
+        " The Fighters Guild in",
+        " ___questgiver_ will pay me _reward_ gold pieces",
+        " if I slay the Daedroth in ___mondung_ in",
+        " =1stparton_ days or less."
+      ]
+    },
+    {
+      "id": 1080,
+      "lines": [
+        "\u003Cce\u003E                 Since you didn\u0027t even blink at offing",
+        "\u003Cce\u003E               a Daedroth, take this map to ___newdung_.",
+        "\u003Cce\u003E                  Plenty of fun for a %pct like you."
+      ]
+    }
+  ]
+}

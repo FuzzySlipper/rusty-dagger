@@ -1,0 +1,316 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "R0C10Y11",
+  "displayName": "Contraband Goods",
+  "sourceFile": "R0C10Y11.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_reward_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "item",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_item_",
+      "target": "ring",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "group",
+        "anyInfo",
+        "1011"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "qgfriend",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgfriend_",
+      "target": "local_3.0",
+      "parameters": [
+        "group",
+        "remote",
+        "anyInfo",
+        "1012"
+      ],
+      "person": {
+        "group": "Local_3.0",
+        "scope": "remote",
+        "atHome": false
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "queston",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 1,
+      "maxRange": 4,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Contraband Goods\u0027 (queston) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "item"
+          ]
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "questgiver"
+          ],
+          "step": -30
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "pcgetsgold"
+      ],
+      "starts": [
+        "queston"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1015,
+          "step": 0
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "item"
+          ]
+        },
+        {
+          "kind": "create-npc",
+          "targets": [
+            "qgfriend"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "item",
+            "qgfriend"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                   You are not by any chance free to",
+        "\u003Cce\u003E                    run a little errand for me? It\u0027s",
+        "\u003Cce\u003E                   very simple, I would do it myself",
+        "\u003Cce\u003E                     or have one of my runners take",
+        "\u003Cce\u003E                   care of it, but we are all so very",
+        "\u003Cce\u003E                 busy. It would mean an extra _reward_",
+        "\u003Cce\u003E                    gold pieces. That\u0027s not too bad.",
+        "\u003Cce\u003E                           Are you available?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                         No? %god save me from",
+        "\u003Cce\u003E                            idle %ra hands."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                   What luck. Now, take this _item_",
+        "\u003Cce\u003E                         and go to ___qgfriend_",
+        "\u003Cce\u003E                     to a place called __qgfriend_.",
+        "\u003Cce\u003E                       There\u0027s an odd =qgfriend_",
+        "\u003Cce\u003E                        there named _qgfriend_.",
+        "\u003Cce\u003E                       Give %g2 the _item_ and %g",
+        "\u003Cce\u003E                    will give you the _reward_ gold.",
+        "\u003Cce\u003E                    Oh, and you need to be there in",
+        "\u003Cce\u003E                  =queston_ days, but that should not",
+        "\u003Cce\u003E                  be a problem. You have sturdy young",
+        "\u003Cce\u003E                       legs. Off with you, what."
+      ]
+    },
+    {
+      "id": 1003,
+      "lines": [
+        "\u003Cce\u003E                          You look like %pcf,",
+        "\u003Cce\u003E                        but you can\u0027t be.  %pcn",
+        "\u003Cce\u003E                     is on the way to ___qgfriend_."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                  _questgiver_ hired you as a runner?",
+        "\u003Cce\u003E                  Ah, the _item_ I\u0027ve been expecting.",
+        "\u003Cce\u003E                Very good. Here\u0027s your gold. Thank you."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "_questgiver_ is still in the smuggling business, I hear.",
+        "\u003C---\u003E",
+        "There\u0027s been an extraordinary increase in smuggling lately."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "I heard someone came across a _item_ out in the middle of nowhere.",
+        "\u003C---\u003E",
+        "_questgiver_ is mad as hell at some incompetent %ra courier."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "Some =qgfriend_ was just here, waving around some _item_.",
+        "\u003C---\u003E",
+        "\u003Cce\u003E             I guess _questgiver_ didn\u0027t steal that _item_",
+        "\u003Cce\u003E                      after all, or else %g ate it."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "I recognize those sturdy young legs. How are you, my old courier?",
+        "\u003C---\u003E",
+        "Come back to visit your old employer, have you, %pcf?"
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "\u003Cce\u003E                      I remember you. You\u0027re the",
+        "\u003Cce\u003E                       %ra who failed that simple",
+        "\u003Cce\u003E                     delivery assignment.  %oth, I",
+        "\u003Cce\u003E                         have no time for you."
+      ]
+    },
+    {
+      "id": 1011,
+      "lines": [
+        "%G\u0027s a thoroughly-respectable ruler, with kleptomaniac tendencies.",
+        "\u003C---\u003E",
+        "A big-time jewelry smuggler, from what I hear."
+      ]
+    },
+    {
+      "id": 1012,
+      "lines": [
+        "One of _questgiver_\u0027s fences. _qgfriend_ practically lives at __qgfriend_.",
+        "\u003C---\u003E",
+        "That =qgfriend_? _qgfriend_ is a fence for a den of smugglers at __qgfriend_."
+      ]
+    },
+    {
+      "id": 1015,
+      "lines": [
+        "%qdt:",
+        "_questgiver_ of",
+        " __questgiver_ has asked me",
+        " to deliver a certain _item_ to",
+        " an associate named _qgfriend_.",
+        " _qgfriend_\u0027s current haunt is",
+        " __qgfriend_ in ___qgfriend_,",
+        " a journey of about =queston_ days.",
+        " That\u0027s how long I have, anyway."
+      ]
+    }
+  ]
+}

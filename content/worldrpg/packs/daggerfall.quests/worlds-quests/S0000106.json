@@ -1,0 +1,591 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "S0000106",
+  "displayName": "",
+  "sourceFile": "S0000106.txt",
+  "ends": [
+    "came-to-nothing",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "gothryd",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_gothryd_",
+      "target": "king_gothryd",
+      "parameters": [
+        "named",
+        "atHome"
+      ],
+      "person": {
+        "named": "King_Gothryd",
+        "atHome": true
+      }
+    },
+    {
+      "name": "eadwyre",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_eadwyre_",
+      "target": "king_eadwyre",
+      "parameters": [
+        "named",
+        "atHome"
+      ],
+      "person": {
+        "named": "King_Eadwyre",
+        "atHome": true
+      }
+    },
+    {
+      "name": "akorithi",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_akorithi_",
+      "target": "queen_akorithi",
+      "parameters": [
+        "face",
+        "240",
+        "named",
+        "atHome"
+      ],
+      "person": {
+        "named": "Queen_Akorithi",
+        "face": 240,
+        "atHome": true
+      }
+    },
+    {
+      "name": "magesguild",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_magesguild_",
+      "target": "the_mages_guild",
+      "parameters": [
+        "face",
+        "97",
+        "faction",
+        "remote"
+      ],
+      "person": {
+        "faction": "The_Mages_Guild",
+        "face": 97,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "fightersguild",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_fightersguild_",
+      "target": "the_fighters_guild",
+      "parameters": [
+        "face",
+        "72",
+        "faction",
+        "remote"
+      ],
+      "person": {
+        "faction": "The_Fighters_Guild",
+        "face": 72,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "thievesguild",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_thievesguild_",
+      "target": "the_thieves_guild",
+      "parameters": [
+        "face",
+        "1",
+        "faction",
+        "remote"
+      ],
+      "person": {
+        "faction": "The_Thieves_Guild",
+        "face": 1,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "darkbrother",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_darkbrother_",
+      "target": "the_dark_brotherhood",
+      "parameters": [
+        "face",
+        "201",
+        "faction",
+        "remote"
+      ],
+      "person": {
+        "faction": "The_Dark_Brotherhood",
+        "face": 201,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "kynareth",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_kynareth_",
+      "target": "the_temple_of_kynareth",
+      "parameters": [
+        "face",
+        "1",
+        "faction",
+        "remote"
+      ],
+      "person": {
+        "faction": "The_Temple_of_Kynareth",
+        "face": 1,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "stendarr",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_stendarr_",
+      "target": "the_temple_of_stendarr",
+      "parameters": [
+        "face",
+        "217",
+        "faction",
+        "remote"
+      ],
+      "person": {
+        "faction": "The_Temple_of_Stendarr",
+        "face": 217,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "julianos",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_julianos_",
+      "target": "the_school_of_julianos",
+      "parameters": [
+        "faction",
+        "remote"
+      ],
+      "person": {
+        "faction": "The_School_of_Julianos",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mara",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_mara_",
+      "target": "the_benevolence_of_mara",
+      "parameters": [
+        "face",
+        "1",
+        "faction",
+        "remote"
+      ],
+      "person": {
+        "faction": "The_Benevolence_of_Mara",
+        "face": 1,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "dibella",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_dibella_",
+      "target": "the_house_of_dibella",
+      "parameters": [
+        "face",
+        "1",
+        "faction",
+        "remote"
+      ],
+      "person": {
+        "faction": "The_House_of_Dibella",
+        "face": 1,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "akatosh",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_akatosh_",
+      "target": "the_akatosh_chantry",
+      "parameters": [
+        "face",
+        "97",
+        "faction",
+        "remote"
+      ],
+      "person": {
+        "faction": "The_Akatosh_Chantry",
+        "face": 97,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "arkay",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_arkay_",
+      "target": "the_order_of_arkay",
+      "parameters": [
+        "face",
+        "1",
+        "faction",
+        "remote"
+      ],
+      "person": {
+        "faction": "The_Order_of_Arkay",
+        "face": 1,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "zen",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_zen_",
+      "target": "the_resolution_of_z\u0027en",
+      "parameters": [
+        "face",
+        "1",
+        "faction",
+        "remote"
+      ],
+      "person": {
+        "faction": "The_Resolution_of_Z\u0027en",
+        "face": 1,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "merchants",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_merchants_",
+      "target": "the_merchants",
+      "parameters": [
+        "face",
+        "1",
+        "faction",
+        "remote"
+      ],
+      "person": {
+        "faction": "The_Merchants",
+        "face": 1,
+        "scope": "remote",
+        "atHome": false
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "delay",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027S0000106\u0027 (delay) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "change-repute",
+          "targets": [
+            "akatosh"
+          ],
+          "step": 100
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "akorithi"
+          ],
+          "step": 100
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "arkay"
+          ],
+          "step": 100
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "darkbrother"
+          ],
+          "step": 100
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "dibella"
+          ],
+          "step": 100
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "eadwyre"
+          ],
+          "step": 100
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "fightersguild"
+          ],
+          "step": 100
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "gothryd"
+          ],
+          "step": 100
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "julianos"
+          ],
+          "step": 100
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "kynareth"
+          ],
+          "step": 100
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "magesguild"
+          ],
+          "step": 100
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "mara"
+          ],
+          "step": 100
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "merchants"
+          ],
+          "step": 100
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "stendarr"
+          ],
+          "step": 100
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "thievesguild"
+          ],
+          "step": 100
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "zen"
+          ],
+          "step": 100
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "starts": [
+        "delay"
+      ],
+      "needs": "Quest begins"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": []
+    },
+    {
+      "id": 1001,
+      "lines": []
+    },
+    {
+      "id": 1002,
+      "lines": []
+    },
+    {
+      "id": 1003,
+      "lines": []
+    },
+    {
+      "id": 1004,
+      "lines": []
+    },
+    {
+      "id": 1005,
+      "lines": []
+    },
+    {
+      "id": 1006,
+      "lines": []
+    },
+    {
+      "id": 1007,
+      "lines": []
+    },
+    {
+      "id": 1008,
+      "lines": []
+    },
+    {
+      "id": 1009,
+      "lines": []
+    }
+  ]
+}

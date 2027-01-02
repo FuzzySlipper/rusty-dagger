@@ -1,0 +1,417 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "L0B10Y03",
+  "displayName": "Unauthorized Absence",
+  "sourceFile": "L0B10Y03.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "contact",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_contact_",
+      "target": "innkeeper",
+      "parameters": [
+        "face",
+        "176",
+        "group"
+      ],
+      "person": {
+        "group": "Innkeeper",
+        "face": 176,
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon8",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon8"
+      ]
+    },
+    {
+      "name": "target",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_target_",
+      "target": "vampire",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "queston",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Unauthorized Absence\u0027 (queston) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "reward",
+        "s.02",
+        "s.03",
+        "s.04"
+      ],
+      "starts": [
+        "queston"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "target",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "reward",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.04"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "nothing"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(qgiver) and step-logic"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "contact"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1012,
+          "step": 1
+        },
+        {
+          "kind": "say",
+          "messageId": 1011
+        }
+      ],
+      "needs": "clicked-npc(contact)"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "target",
+          "messageId": 1013
+        }
+      ],
+      "needs": "injured-foe(target)"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "target",
+          "messageId": 1014,
+          "count": 1
+        }
+      ],
+      "needs": "killed-foe(target)"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.04"
+        }
+      ]
+    }
+  ],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                   The Brotherhood prides itself on",
+        "\u003Cce\u003E                   always knowing where each Brother",
+        "\u003Cce\u003E                   is at all times. I could tell you",
+        "\u003Cce\u003E                   where you were last Tirdas within",
+        "\u003Cce\u003E                 a foot of dirt. One of our Brothers,",
+        "\u003Cce\u003E                  however, has disappeared and while",
+        "\u003Cce\u003E                  on assignment. You will attempt to",
+        "\u003Cce\u003E                            find =target_,",
+        "\u003Cce\u003E                  and, unless %g has suitable excuse",
+        "\u003Cce\u003E                   for %g3 absence, you will account",
+        "\u003Cce\u003E                    %g2. I trust you have time for",
+        "\u003Cce\u003E                              this, yes?",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                  As you know, no one ever leaves the",
+        "\u003Cce\u003E                   Dark Brotherhood. One Brother has",
+        "\u003Cce\u003E                   disappeared on assignment, and we",
+        "\u003Cce\u003E                         must know if =target_",
+        "\u003Cce\u003E                    is dead or alive. You have been",
+        "\u003Cce\u003E                      picked for this assignment."
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                     Truly? Well, I suppose you\u0027re",
+        "\u003Cce\u003E                   entitled to refuse an occasional",
+        "\u003Cce\u003E                              assignment."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                          Good. =target_ has",
+        "\u003Cce\u003E                      a cousin in ___contact_ --",
+        "\u003Cce\u003E                          a =contact_ called",
+        "\u003Cce\u003E                             _contact_ who",
+        "\u003Cce\u003E                   generally can be found at a place",
+        "\u003Cce\u003E                        called __contact_. Talk",
+        "\u003Cce\u003E                  to %g2 -- firmly -- and find where",
+        "\u003Cce\u003E                %g3 cousin is. I\u0027ll give you =queston_",
+        "\u003Cce\u003E                  days to take care of this business",
+        "\u003Cce\u003E                              and return."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                            =target_ was a",
+        "\u003Cce\u003E                   vampire? Well, that does explain",
+        "\u003Cce\u003E                    things. If you haven\u0027t already,",
+        "\u003Cce\u003E                      you\u0027ll want to get yourself",
+        "\u003Cce\u003E                   healed at a temple, so you don\u0027t",
+        "\u003Cce\u003E                         end up in =target_\u0027s",
+        "\u003Cce\u003E                         bloodsucking family."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "Nobody, but nobody, doublecrosses the Dark Brotherhood.",
+        "\u003C---\u003E",
+        "=target_ supposedly went after some baron somewhere in %reg before %g vanished."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "Some say that =target_ is dead. But others have seen %g2 ... at night only."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "Funny, the Brotherhood offing that bloodsucker. You\u0027d think they\u0027d get along.",
+        "\u003C---\u003E",
+        "Apparently, =target_\u0027s last target was more than %g expected him to be."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "Hello, %pcf. I hope you\u0027ve had a priest look at you after that vampire battle."
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "\u003Cce\u003E                     I have nothing but scorn for",
+        "\u003Cce\u003E                   those who fail their assignments.",
+        "\u003Cce\u003E                        Begone with you, %pcf."
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "%qdt:",
+        " _qgiver_ of the Dark Brotherhood,",
+        " in ___qgiver_ wants me to track",
+        " down a Brother who disappeared,",
+        " and, if no reasonable explanation",
+        " is offered, to do the accounting.",
+        " This character, named =target_,",
+        " has a cousin living in ___contact_,",
+        " a =contact_ named _contact_.",
+        " I have =queston_ days to find what",
+        " this cousin knows, track =target_",
+        " down, and get back to __qgiver_."
+      ]
+    },
+    {
+      "id": 1011,
+      "lines": [
+        "\u003Cce\u003E                     I haven\u0027t heard from =target_",
+        "\u003Cce\u003E              since %g went off looking for that baron in",
+        "\u003Cce\u003E                     ___mondung_. Weird character,",
+        "\u003Cce\u003E               that baron. Never came around during the",
+        "\u003Cce\u003E               day, lived in that creepy place. It\u0027s no",
+        "\u003Cce\u003E               wonder someone wanted him dead. Still, if",
+        "\u003Cce\u003E                 someone was going to stop my cousin\u0027s",
+        "\u003Cce\u003E              career in the Brotherhood, I wouldn\u0027t have",
+        "\u003Cce\u003E                    expected him to be that skinny,",
+        "\u003Cce\u003E                              pale baron."
+      ]
+    },
+    {
+      "id": 1012,
+      "lines": [
+        "%qdt:",
+        " _contact_ told me that",
+        " =target_ went to",
+        " ___mondung_, looking for",
+        " some mysterious baron for an accounting.",
+        " ___mondung_ will be my next stop."
+      ]
+    },
+    {
+      "id": 1013,
+      "lines": [
+        "\u003Cce\u003E                      \u0022Let me share with you the",
+        "\u003Cce\u003E                    immortality the baron gave me,\u0022",
+        "\u003Cce\u003E                           =target_ hisses."
+      ]
+    },
+    {
+      "id": 1014,
+      "lines": [
+        "\u003Cce\u003E                         The Vampire, =target_",
+        "\u003Cce\u003E                          is at last at rest."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,504 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "D0B00Y00",
+  "displayName": "Avenge the Dragons",
+  "sourceFile": "D0B00Y00.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_reward_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "archer",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_archer_",
+      "target": "archer",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "spellsword",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_spellsword_",
+      "target": "spellsword",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "knight",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_knight_",
+      "target": "knight",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "ranger",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_ranger_",
+      "target": "ranger",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Avenge the Dragons\u0027 (1stparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.05",
+        "s.06",
+        "s.07",
+        "s.08",
+        "pcgetsgold",
+        "mondead"
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1030,
+          "step": 0
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "s.05",
+            "s.06",
+            "s.07",
+            "s.08"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "questgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "mondead"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(questgiver) and step-logic"
+    },
+    {
+      "name": "mondead",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "spellsword",
+          "messageId": 1020,
+          "count": 1
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "ranger",
+          "messageId": 1020,
+          "count": 1
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "knight",
+          "messageId": 1020,
+          "count": 1
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "archer",
+          "messageId": 1020,
+          "count": 1
+        }
+      ],
+      "needs": "killed-foe(spellsword) and killed-foe(ranger) and killed-foe(knight) and killed-foe(archer)"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.05"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "spellsword",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.06"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "ranger",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.07"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "knight",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.08"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "archer",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "questgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "mondead"
+        }
+      ],
+      "messageId": 1003
+    }
+  ],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                  If you are, by chance, looking for",
+        "\u003Cce\u003E               work, an easy _reward_ gold pieces, I just",
+        "\u003Cce\u003E                    might have a job for you. It\u0027ll",
+        "\u003Cce\u003E                   involve some combat, but you look",
+        "\u003Cce\u003E                      like you wouldn\u0027t mind that.",
+        "\u003Cce\u003E                   Does it sound like a possibility?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                  I see. Well, that is disappointing."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                  Very good. You know that Akatosh is",
+        "\u003Cce\u003E                   the God of Time, but He is also a",
+        "\u003Cce\u003E                   Dragon God, and we hold dragons as",
+        "\u003Cce\u003E                  our holy symbol. One of the members",
+        "\u003Cce\u003E                  of our fighting order, the Order of",
+        "\u003Cce\u003E                 the Hour, has apparently gone berserk",
+        "\u003Cce\u003E                   and taken to attacking our dragons",
+        "\u003Cce\u003E                 right in our sacred grove. Of course,",
+        "\u003Cce\u003E                   the murderer must be stopped. You",
+        "\u003Cce\u003E                     will find the dragonslayer in",
+        "\u003Cce\u003E                      a place called ___mondung_.",
+        "\u003Cce\u003E                    If you are not successful within",
+        "\u003Cce\u003E                =1stparton_ days, we will send the Order",
+        "\u003Cce\u003E                     of the Hour in and your reward",
+        "\u003Cce\u003E                     will be forfeited. May Akatosh",
+        "\u003Cce\u003E                        bless you in your quest."
+      ]
+    },
+    {
+      "id": 1003,
+      "lines": [
+        "\u003Cce\u003E                    You had best move along, %pcf.",
+        "\u003Cce\u003E                 You do not have very much more time to",
+        "\u003Cce\u003E                        kill that dragonslayer."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                   I am glad to see you back, %pcf.",
+        "\u003Cce\u003E                   And your mission was a success. As",
+        "\u003Cce\u003E                 promised, here are your _reward_ gold.",
+        "\u003Cce\u003E                      Thank you for your service."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "The Akatosh Chantry\u0027s pretty angry that one of their own is a dragonslayer.",
+        "\u003C---\u003E",
+        "I say that sneak has every right to kill dragons. Nasty violent creatures."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "It\u0027s a good thing that the dragonslayer got away.",
+        "\u003C---\u003E",
+        "Now more dragons will be killed.",
+        "\u003C---\u003E",
+        "I hear the Order of the Hour is chasing the dragonslayer across %reg."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "I wonder if the Akatosh Chantry is going to try and stop every dragonslayer.",
+        "\u003C---\u003E",
+        "Ah, it\u0027s getting so you can\u0027t even slay a dragon anymore without trouble."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "What can I do for the great protector of the dragons, %pcf?"
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "I trusted you to slay that dragonslayer, %pcf. Never shall I do that again."
+      ]
+    },
+    {
+      "id": 1020,
+      "lines": [
+        "\u003Cce\u003E                   \u0022The Akatosh Chanty...wins. All I",
+        "\u003Cce\u003E                     ever...wanted to...do was free",
+        "\u003Cce\u003E                            the...dragons.\u0022",
+        "\u003Cce\u003E                       The dragonslayer is dead."
+      ]
+    },
+    {
+      "id": 1030,
+      "lines": [
+        "%qdt:",
+        " The Akatosh Chantry has asked me",
+        " to hunt down someone who has been",
+        " attacking the dragons in their sacred grove.",
+        " I need to go to ___mondung_,",
+        " kill the dragonslayer, and be",
+        " back at the Chantry in ___questgiver_",
+        " in =1stparton_ days."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,3981 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "K0C00Y06",
+  "displayName": "A Mix-Up",
+  "sourceFile": "K0C00Y06.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "failed"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "necromancerletter",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_necromancerletter_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1018"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1018"
+      }
+    },
+    {
+      "name": "underkingletter",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_underkingletter_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1019"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1019"
+      }
+    },
+    {
+      "name": "thievesguildletter",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_thievesguildletter_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1020"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1020"
+      }
+    },
+    {
+      "name": "antipriestletter",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_antipriestletter_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1021"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1021"
+      }
+    },
+    {
+      "name": "antimerchantletter",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_antimerchantletter_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1022"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1022"
+      }
+    },
+    {
+      "name": "antinobleletter",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_antinobleletter_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1023"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1023"
+      }
+    },
+    {
+      "name": "antithiefletter",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_antithiefletter_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1024"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1024"
+      }
+    },
+    {
+      "name": "gem",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_gem_",
+      "target": "gem",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "almightyletter",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_almightyletter_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1033"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1033"
+      }
+    },
+    {
+      "name": "thiefevidenceletter",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_thiefevidenceletter_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1051"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1051"
+      }
+    },
+    {
+      "name": "merchantevidenceletter",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_merchantevidenceletter_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1048"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1048"
+      }
+    },
+    {
+      "name": "priestevidenceletter",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_priestevidenceletter_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1050"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1050"
+      }
+    },
+    {
+      "name": "nobleevidenceletter",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_nobleevidenceletter_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1049"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1049"
+      }
+    },
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_reward_",
+      "target": "trinket",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group",
+        "anyInfo",
+        "1011"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "priest",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_priest_",
+      "target": "temple",
+      "parameters": [
+        "factiontype",
+        "local",
+        "anyInfo",
+        "1014"
+      ],
+      "person": {
+        "factionType": "Temple",
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "noble",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_noble_",
+      "target": "knightly_guard",
+      "parameters": [
+        "face",
+        "174",
+        "factiontype",
+        "female",
+        "local",
+        "anyInfo",
+        "1013"
+      ],
+      "person": {
+        "factionType": "Knightly_Guard",
+        "face": 174,
+        "gender": "female",
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "merchant",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_merchant_",
+      "target": "the_merchants",
+      "parameters": [
+        "face",
+        "86",
+        "faction",
+        "female",
+        "local",
+        "anyInfo",
+        "1012"
+      ],
+      "person": {
+        "faction": "The_Merchants",
+        "face": 86,
+        "gender": "female",
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "thief",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_thief_",
+      "target": "the_thieves_guild",
+      "parameters": [
+        "face",
+        "190",
+        "faction",
+        "female",
+        "local",
+        "anyInfo",
+        "1015"
+      ],
+      "person": {
+        "faction": "The_Thieves_Guild",
+        "face": 190,
+        "gender": "female",
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "witness",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_witness_",
+      "target": "innkeeper",
+      "parameters": [
+        "face",
+        "1",
+        "group",
+        "local",
+        "anyInfo",
+        "1016"
+      ],
+      "person": {
+        "group": "Innkeeper",
+        "face": 1,
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "necromancer",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "necromancer",
+      "target": "the_necromancers",
+      "parameters": [
+        "faction",
+        "remote"
+      ],
+      "person": {
+        "faction": "The_Necromancers",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "underking",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "underking",
+      "target": "agents_of_the_underking",
+      "parameters": [
+        "faction",
+        "remote"
+      ],
+      "person": {
+        "faction": "Agents_of_The_Underking",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "tg",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_tg_",
+      "target": "the_thieves_guild",
+      "parameters": [
+        "faction",
+        "remote"
+      ],
+      "person": {
+        "faction": "The_Thieves_Guild",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "thiefhouse",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_thiefhouse_",
+      "target": "house2",
+      "placeScope": "local",
+      "sites": [
+        "house2"
+      ]
+    },
+    {
+      "name": "withouse",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_withouse_",
+      "target": "generalstore",
+      "placeScope": "local",
+      "sites": [
+        "generalstore"
+      ]
+    },
+    {
+      "name": "inn",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_inn_",
+      "target": "tavern",
+      "placeScope": "local",
+      "sites": [
+        "tavern"
+      ]
+    },
+    {
+      "name": "merchanthome",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_merchanthome_",
+      "target": "generalstore",
+      "placeScope": "remote",
+      "sites": [
+        "generalstore"
+      ]
+    },
+    {
+      "name": "noblehome",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_noblehome_",
+      "target": "house1",
+      "placeScope": "remote",
+      "sites": [
+        "house1"
+      ]
+    },
+    {
+      "name": "priesthome",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_priesthome_",
+      "target": "temple",
+      "placeScope": "remote",
+      "sites": [
+        "temple"
+      ]
+    },
+    {
+      "name": "thiefhome",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_thiefhome_",
+      "target": "tavern",
+      "placeScope": "remote",
+      "sites": [
+        "tavern"
+      ]
+    },
+    {
+      "name": "guard",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_guard_",
+      "target": "warrior",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "guard2",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_guard2_",
+      "target": "knight",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "guard3",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_guard3_",
+      "target": "rogue",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "guard4",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_guard4_",
+      "target": "spellsword",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "letterarrivaltime",
+      "counts": "hours",
+      "minimumSeconds": 1500,
+      "maximumSeconds": 3000,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027letterarrivaltime\u0027 for \u0027A Mix-Up\u0027 is due.",
+      "opens": [
+        "friendofthievesguild",
+        "friendofnecros",
+        "friendofunderking"
+      ]
+    },
+    {
+      "name": "questtimelimit",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 5,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027questtimelimit\u0027 for \u0027A Mix-Up\u0027 is due.",
+      "opens": [
+        "illkeepthatgem"
+      ]
+    },
+    {
+      "name": "delay",
+      "counts": "hours",
+      "minimumSeconds": 60,
+      "maximumSeconds": 60,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 1,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027delay\u0027 for \u0027A Mix-Up\u0027 is due.",
+      "actions": [
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "qgiver"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1100
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "merchantguilty",
+        "nobleguilty",
+        "priestguilty",
+        "thiefguilty",
+        "havereadwitnessletter",
+        "latenight",
+        "priestnight",
+        "priestdayletter",
+        "merchantnight",
+        "merchantdayletter",
+        "noblenight",
+        "nobledayletter",
+        "thiefdayletter",
+        "thiefnight",
+        "nobodyismyfriend",
+        "makehelpfulletterarrive",
+        "clickonwitness",
+        "firstwitnessdiscussion",
+        "secondwitnessdiscussion",
+        "giveantipriestletter",
+        "giveantimerchantletter",
+        "giveantinobleletter",
+        "giveantithiefletter",
+        "revealthiefhonestmistake",
+        "revealnoblehonestmistake",
+        "revealmerchanthonestmistake",
+        "revealpriesthonestmistake",
+        "revealthiefannoyingwitness",
+        "revealpriestannoyingwitness",
+        "revealmerchantannoyingwitness",
+        "revealnobleannoyingwitness",
+        "retrievegem",
+        "readincriminatingletter",
+        "makevictimreturn",
+        "deliverlettertothief",
+        "deliverlettertomerchant",
+        "deliverlettertopriest",
+        "deliverlettertonoble",
+        "noevidenceconfrontation",
+        "victory",
+        "clickmerchant",
+        "clicknoble",
+        "clickpriest",
+        "clickthief",
+        "clickanyone",
+        "revenge",
+        "youhavefailed"
+      ],
+      "starts": [
+        "questtimelimit",
+        "delay",
+        "letterarrivaltime"
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "guard"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 60,
+            "maximumGroups": 1,
+            "chance": 100,
+            "send": false
+          }
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "necromancer"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "tg"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "thief"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "location",
+            "withouse",
+            "person",
+            "witness"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "underking"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "location",
+            "thiefhouse",
+            "person",
+            "merchant"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "priest"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "noble"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "merchantguilty",
+            "nobleguilty",
+            "priestguilty",
+            "thiefguilty"
+          ]
+        },
+        {
+          "kind": "legal-repute",
+          "step": -15
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "noble",
+            "noblehome"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "merchant",
+            "merchanthome"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "witness",
+            "inn"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "priest",
+            "priesthome"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "thief",
+            "thiefhome"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "priestguilty",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "priestguilty"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "merchantguilty",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "merchantguilty"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "nobleguilty",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "nobleguilty"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "thiefguilty",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "thiefguilty"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "latenight",
+      "atFirst": false,
+      "on": [
+        "hour-changed"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "daily-from",
+          "minMinute": 0,
+          "maxMinute": 120
+        }
+      ],
+      "needs": "daily-from"
+    },
+    {
+      "name": "priestnight",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "priestguilty"
+            },
+            {
+              "op": "and",
+              "step": "latenight"
+            },
+            {
+              "op": "and",
+              "step": "secondwitnessdiscussion"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-npc",
+          "targets": [
+            "priest",
+            "thiefhouse"
+          ]
+        },
+        {
+          "kind": "restore-npc",
+          "targets": [
+            "priest"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "priestdayletter",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "priestguilty"
+            },
+            {
+              "op": "and-not",
+              "step": "latenight"
+            },
+            {
+              "op": "and",
+              "step": "secondwitnessdiscussion"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "priestevidenceletter",
+            "thiefhouse"
+          ]
+        },
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "priest"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "merchantnight",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "merchantguilty"
+            },
+            {
+              "op": "and",
+              "step": "latenight"
+            },
+            {
+              "op": "and",
+              "step": "secondwitnessdiscussion"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-npc",
+          "targets": [
+            "merchant",
+            "thiefhouse"
+          ]
+        },
+        {
+          "kind": "restore-npc",
+          "targets": [
+            "merchant"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "merchantdayletter",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "merchantguilty"
+            },
+            {
+              "op": "and-not",
+              "step": "latenight"
+            },
+            {
+              "op": "and",
+              "step": "secondwitnessdiscussion"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "merchantevidenceletter",
+            "thiefhouse"
+          ]
+        },
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "merchant"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "noblenight",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "nobleguilty"
+            },
+            {
+              "op": "and",
+              "step": "latenight"
+            },
+            {
+              "op": "and",
+              "step": "secondwitnessdiscussion"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-npc",
+          "targets": [
+            "noble",
+            "thiefhouse"
+          ]
+        },
+        {
+          "kind": "restore-npc",
+          "targets": [
+            "noble"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "nobledayletter",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "nobleguilty"
+            },
+            {
+              "op": "and-not",
+              "step": "latenight"
+            },
+            {
+              "op": "and",
+              "step": "secondwitnessdiscussion"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "nobleevidenceletter",
+            "thiefhouse"
+          ]
+        },
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "noble"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "thiefdayletter",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "thiefguilty"
+            },
+            {
+              "op": "and-not",
+              "step": "latenight"
+            },
+            {
+              "op": "and",
+              "step": "secondwitnessdiscussion"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "thiefevidenceletter",
+            "thiefhouse"
+          ]
+        },
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "thief"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "thiefnight",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "thiefguilty"
+            },
+            {
+              "op": "and",
+              "step": "latenight"
+            },
+            {
+              "op": "and",
+              "step": "secondwitnessdiscussion"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-npc",
+          "targets": [
+            "thief",
+            "thiefhouse"
+          ]
+        },
+        {
+          "kind": "restore-npc",
+          "targets": [
+            "thief"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "friendofthievesguild",
+      "atFirst": false,
+      "on": [
+        "repute-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "repute-exceeds",
+          "targets": [
+            "tg",
+            "friendofthievesguild"
+          ],
+          "count": 10
+        }
+      ],
+      "opens": [
+        "havereadthievesguildletter"
+      ],
+      "closes": [
+        "friendofnecros",
+        "friendofunderking"
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "thievesguildletter"
+          ],
+          "messageId": 1017,
+          "step": 1
+        }
+      ],
+      "needs": "repute-exceeds"
+    },
+    {
+      "name": "havereadthievesguildletter",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "thievesguildletter"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1028,
+          "step": 1
+        }
+      ],
+      "needs": "item-used(thievesguildletter)"
+    },
+    {
+      "name": "friendofnecros",
+      "atFirst": false,
+      "on": [
+        "repute-changed"
+      ],
+      "repeats": true,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "repute-exceeds",
+          "targets": [
+            "necromancer",
+            "friendofnecros"
+          ],
+          "count": 10
+        }
+      ],
+      "opens": [
+        "havereadnecromancerletter"
+      ],
+      "closes": [
+        "friendofunderking"
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "necromancerletter"
+          ],
+          "messageId": 1017,
+          "step": 1
+        }
+      ],
+      "needs": "repute-exceeds"
+    },
+    {
+      "name": "havereadnecromancerletter",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "necromancerletter"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1026,
+          "step": 1
+        }
+      ],
+      "needs": "item-used(necromancerletter)"
+    },
+    {
+      "name": "friendofunderking",
+      "atFirst": false,
+      "on": [
+        "repute-changed"
+      ],
+      "repeats": true,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "repute-exceeds",
+          "targets": [
+            "underking",
+            "friendofunderking"
+          ],
+          "count": 10
+        }
+      ],
+      "opens": [
+        "havereadunderkingletter"
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "underkingletter"
+          ],
+          "messageId": 1017,
+          "step": 1
+        }
+      ],
+      "needs": "repute-exceeds"
+    },
+    {
+      "name": "havereadunderkingletter",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "underkingletter"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1027,
+          "step": 1
+        }
+      ],
+      "needs": "item-used(underkingletter)"
+    },
+    {
+      "name": "nobodyismyfriend",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when-not",
+              "step": "friendofnecros"
+            },
+            {
+              "op": "and-not",
+              "step": "friendofunderking"
+            },
+            {
+              "op": "and-not",
+              "step": "friendofthievesguild"
+            }
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "makehelpfulletterarrive",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "nobodyismyfriend"
+            },
+            {
+              "op": "and",
+              "step": "letterarrivaltime"
+            }
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "clickonwitness",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": true,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "witness"
+        }
+      ],
+      "needs": "clicked-npc(witness)"
+    },
+    {
+      "name": "firstwitnessdiscussion",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "clickonwitness"
+            },
+            {
+              "op": "and-not",
+              "step": "havereadwitnessletter"
+            }
+          ]
+        }
+      ],
+      "closes": [
+        "clickonwitness"
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "guard2"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 60,
+            "maximumGroups": 1,
+            "chance": 100,
+            "send": false
+          }
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "almightyletter"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1025
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "witness",
+            "withouse"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "havereadwitnessletter",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "almightyletter"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1034,
+          "step": 3
+        }
+      ],
+      "needs": "item-used(almightyletter)"
+    },
+    {
+      "name": "secondwitnessdiscussion",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "clickonwitness"
+            },
+            {
+              "op": "and",
+              "step": "havereadwitnessletter"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "honestmistake",
+        "annoyingwitness"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "honestmistake",
+            "annoyingwitness"
+          ]
+        },
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "witness"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "giveantipriestletter",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "priestguilty"
+            },
+            {
+              "op": "and",
+              "step": "makehelpfulletterarrive"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "antipriestlog"
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "antipriestletter"
+          ],
+          "messageId": 1017,
+          "step": 1
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "antipriestlog",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "antipriestletter"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1029,
+          "step": 2
+        }
+      ],
+      "needs": "item-used(antipriestletter)"
+    },
+    {
+      "name": "giveantimerchantletter",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "merchantguilty"
+            },
+            {
+              "op": "and",
+              "step": "makehelpfulletterarrive"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "antimerchantlog"
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "antimerchantletter"
+          ],
+          "messageId": 1017,
+          "step": 1
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "antimerchantlog",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "antimerchantletter"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1030,
+          "step": 2
+        }
+      ],
+      "needs": "item-used(antimerchantletter)"
+    },
+    {
+      "name": "giveantinobleletter",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "nobleguilty"
+            },
+            {
+              "op": "and",
+              "step": "makehelpfulletterarrive"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "antinoblelog"
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "antinobleletter"
+          ],
+          "messageId": 1017,
+          "step": 1
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "antinoblelog",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "antinobleletter"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1031,
+          "step": 2
+        }
+      ],
+      "needs": "item-used(antinobleletter)"
+    },
+    {
+      "name": "giveantithiefletter",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "thiefguilty"
+            },
+            {
+              "op": "and",
+              "step": "makehelpfulletterarrive"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "antithieflog"
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "antithiefletter"
+          ],
+          "messageId": 1017,
+          "step": 1
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "antithieflog",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "antithiefletter"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1032,
+          "step": 2
+        }
+      ],
+      "needs": "item-used(antithiefletter)"
+    },
+    {
+      "name": "annoyingwitness",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:secondwitnessdiscussion",
+          "factValue": "annoyingwitness"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "honestmistake",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:secondwitnessdiscussion",
+          "factValue": "honestmistake"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "revealthiefhonestmistake",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "honestmistake"
+            },
+            {
+              "op": "and",
+              "step": "thiefguilty"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1046,
+          "step": 4
+        },
+        {
+          "kind": "say",
+          "messageId": 1038
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "revealnoblehonestmistake",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "honestmistake"
+            },
+            {
+              "op": "and",
+              "step": "nobleguilty"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1044,
+          "step": 4
+        },
+        {
+          "kind": "say",
+          "messageId": 1036
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "revealmerchanthonestmistake",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "honestmistake"
+            },
+            {
+              "op": "and",
+              "step": "merchantguilty"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1043,
+          "step": 4
+        },
+        {
+          "kind": "say",
+          "messageId": 1035
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "revealpriesthonestmistake",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "honestmistake"
+            },
+            {
+              "op": "and",
+              "step": "priestguilty"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1045,
+          "step": 4
+        },
+        {
+          "kind": "say",
+          "messageId": 1037
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "revealthiefannoyingwitness",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "thiefguilty"
+            },
+            {
+              "op": "and",
+              "step": "annoyingwitness"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1094,
+          "step": 4
+        },
+        {
+          "kind": "say",
+          "messageId": 1042
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "revealpriestannoyingwitness",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "priestguilty"
+            },
+            {
+              "op": "and",
+              "step": "annoyingwitness"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1093,
+          "step": 4
+        },
+        {
+          "kind": "say",
+          "messageId": 1041
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "revealmerchantannoyingwitness",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "merchantguilty"
+            },
+            {
+              "op": "and",
+              "step": "annoyingwitness"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1091,
+          "step": 4
+        },
+        {
+          "kind": "say",
+          "messageId": 1039
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "revealnobleannoyingwitness",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "nobleguilty"
+            },
+            {
+              "op": "and",
+              "step": "annoyingwitness"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1092,
+          "step": 4
+        },
+        {
+          "kind": "say",
+          "messageId": 1040
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "retrievegem",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "gem"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1047
+        }
+      ],
+      "needs": "clicked-item(gem)"
+    },
+    {
+      "name": "readincriminatingletter",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "priestevidenceletter"
+        },
+        {
+          "kind": "clicked-item",
+          "symbol": "thiefevidenceletter"
+        },
+        {
+          "kind": "clicked-item",
+          "symbol": "merchantevidenceletter"
+        },
+        {
+          "kind": "clicked-item",
+          "symbol": "nobleevidenceletter"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1052
+        }
+      ],
+      "needs": "clicked-item(priestevidenceletter) and clicked-item(thiefevidenceletter) and clicked-item(merchantevidenceletter) and clicked-item(nobleevidenceletter)"
+    },
+    {
+      "name": "makevictimreturn",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "deliverlettertomerchant"
+            },
+            {
+              "op": "or",
+              "step": "deliverlettertonoble"
+            },
+            {
+              "op": "or",
+              "step": "deliverlettertopriest"
+            },
+            {
+              "op": "or",
+              "step": "deliverlettertothief"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1059,
+          "step": 5
+        },
+        {
+          "kind": "restore-npc",
+          "targets": [
+            "qgiver"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "deliverlettertothief",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "nobleevidenceletter",
+            "thief"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1053
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "deliverlettertomerchant",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "thiefevidenceletter",
+            "merchant"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1054
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "deliverlettertopriest",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "merchantevidenceletter",
+            "priest"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1055
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "deliverlettertonoble",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "priestevidenceletter",
+            "noble"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1056
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "noevidenceconfrontation",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "clickanyone"
+            },
+            {
+              "op": "and-not",
+              "step": "makevictimreturn"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "reminderwitness"
+      ],
+      "closes": [
+        "clickmerchant",
+        "clicknoble",
+        "clickpriest",
+        "clickthief"
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "guard3"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 60,
+            "maximumGroups": 1,
+            "chance": 100,
+            "send": false
+          }
+        },
+        {
+          "kind": "say",
+          "messageId": 1057
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "reminderwitness",
+      "atFirst": false,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1061,
+          "step": 2
+        }
+      ],
+      "needs": "Step \u0027reminderwitness\u0027"
+    },
+    {
+      "name": "victory",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "gem",
+            "qgiver"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "legal-repute",
+          "step": -200
+        },
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "qgiver"
+          ],
+          "step": 10
+        },
+        {
+          "kind": "legal-repute",
+          "step": 105
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "clickmerchant",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": true,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "merchant"
+        }
+      ],
+      "needs": "clicked-npc(merchant)"
+    },
+    {
+      "name": "clicknoble",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": true,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "noble"
+        }
+      ],
+      "needs": "clicked-npc(noble)"
+    },
+    {
+      "name": "clickpriest",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": true,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "priest"
+        }
+      ],
+      "needs": "clicked-npc(priest)"
+    },
+    {
+      "name": "clickthief",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": true,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "thief"
+        }
+      ],
+      "needs": "clicked-npc(thief)"
+    },
+    {
+      "name": "clickanyone",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "clickmerchant"
+            },
+            {
+              "op": "or",
+              "step": "clicknoble"
+            },
+            {
+              "op": "or",
+              "step": "clickpriest"
+            },
+            {
+              "op": "or",
+              "step": "clickthief"
+            }
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "revenge",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "clicknoble"
+            },
+            {
+              "op": "and",
+              "step": "deliverlettertothief"
+            }
+          ]
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "clickpriest"
+            },
+            {
+              "op": "and",
+              "step": "deliverlettertonoble"
+            }
+          ]
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "clickmerchant"
+            },
+            {
+              "op": "and",
+              "step": "deliverlettertopriest"
+            }
+          ]
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "clickthief"
+            },
+            {
+              "op": "and",
+              "step": "deliverlettertomerchant"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "guard4"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 60,
+            "maximumGroups": 1,
+            "chance": 100,
+            "send": false
+          }
+        },
+        {
+          "kind": "say",
+          "messageId": 1058
+        }
+      ],
+      "needs": "step-logic and step-logic and step-logic and step-logic"
+    },
+    {
+      "name": "illkeepthatgem",
+      "atFirst": false,
+      "on": [
+        "inventory-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "have-item",
+          "symbol": "gem"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "gem"
+          ]
+        }
+      ],
+      "needs": "have-item(gem)"
+    },
+    {
+      "name": "youhavefailed",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "questtimelimit"
+            },
+            {
+              "op": "and-not",
+              "step": "victory"
+            }
+          ]
+        }
+      ],
+      "ends": "failed",
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1060
+        },
+        {
+          "kind": "restore-npc",
+          "targets": [
+            "qgiver"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                          %oth, you look like",
+        "\u003Cce\u003E                            that %ra, %pcn.",
+        "\u003Cce\u003E                          Is that you, %pcf?",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                       You\u0027re not by any chance",
+        "\u003Cce\u003E                            %pcn, are you?",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                       Wait a minute. You\u0027re not",
+        "\u003Cce\u003E                            %pcn, are you?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                     All right then. Just curious.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                           Good. No offense."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E      \u0022Thief! You\u0027re the one who stole my _gem_! _guard_! Kill!\u0022",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E                As you hear the accusation, you know it",
+        "\u003Cce\u003E                to be false. Mayhap you have filched a",
+        "\u003Cce\u003E                gem from time to time, but there is no",
+        "\u003Cce\u003E                 way this one should be pinned on you.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                \u0022You\u0027ve got a lot of nerve coming back",
+        "\u003Cce\u003E                      here after taking my _gem_!",
+        "\u003Cce\u003E                    My associate =guard_ will take",
+        "\u003Cce\u003E                      care of your business now.\u0022",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E                Something is clearly wrong. This person",
+        "\u003Cce\u003E                  has no reason to be upset with you."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                    \u0022So, it wasn\u0027t you who stole my",
+        "\u003Cce\u003E                          _gem_ at all. %oth,",
+        "\u003Cce\u003E                  I feel ashamed for wrongly accusing",
+        "\u003Cce\u003E                     you. Here, please accept this",
+        "\u003Cce\u003E                        _reward_ as my apology.",
+        "\u003Cce\u003E                    I\u0027ll make certain that the %cn",
+        "\u003Cce\u003E                      guards know that you\u0027re an",
+        "\u003Cce\u003E                            innocent %ra.\u0022",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E                   You know in your heart that even",
+        "\u003Cce\u003E                  if _qgiver_ speaks on your behalf,",
+        "\u003Cce\u003E                your reputation will never be the same."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "They always have the best information in _inn_, __inn_.",
+        "\u003C---\u003E",
+        "_inn_ of __inn_ is the only place I\u0027d go for really choice information.",
+        "\u003C---\u003E",
+        "When they find that %ra thief, there\u0027s going to be a real hanging party.",
+        "\u003C---\u003E",
+        "Poor _qgiver_, but that %ra\u0027s gonna pay twice the price of that _gem_."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "All evidence definitely points to %pcn as the ___qgiver_ thief.",
+        "\u003C---\u003E",
+        "_qgiver_ is continuing the search for that %ra, almost obsessively."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "It turned out that %pcn was innocent of the ___qgiver_ robbery.",
+        "\u003C---\u003E",
+        "That %ra mercenary was proven innocent of the ___qgiver_ robbery."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "I still feel terrible about wrongly accusing you, %pcf."
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "\u003Cce\u003E                           Thief! Thief! Get",
+        "\u003Cce\u003E                     out or I\u0027ll call the guards!"
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "%qdt:",
+        " _qgiver_, a",
+        " =qgiver_ in __qgiver_ of",
+        " ___qgiver_ suddenly accused me of",
+        " burglary, that I stole %g3 _gem_. I am,",
+        " naturally, innocent, but it would appear",
+        " that I will have to prove it if I want to",
+        " show my face in %reg again."
+      ]
+    },
+    {
+      "id": 1011,
+      "lines": [
+        "Poor _qgiver_ lost %g3 _gem_. A witness saw a %ra, like you, at __qgiver_.",
+        "\u003C---\u003E",
+        "_qgiver_ is still trying to track down the %ra adventurer who stole that gem."
+      ]
+    },
+    {
+      "id": 1012,
+      "lines": [
+        "_merchant_ is a hard-working, basically honest __merchanthome_ merchant.",
+        "\u003C---\u003E",
+        "Not one to overcharge customers, that _merchant_. At least not too much.",
+        "\u003C---\u003E",
+        "_merchant_, eh? You\u0027ll find %g2 over in _merchanthome_, __merchanthome_ this time of day.",
+        "\u003C---\u003E",
+        "If you listened to _priest_, _merchant_ is a blight on all of %reg.",
+        "\u003C---\u003E",
+        "_merchant_ gets along with most everyone, but %g doesn\u0027t like _thief_."
+      ]
+    },
+    {
+      "id": 1013,
+      "lines": [
+        "_noble_ is of the royal house of __noblehome_. %oth, %g3 family has ruled forever.",
+        "\u003C---\u003E",
+        "_noble_ is a typical member of %g3 class -- decadent, ruthless, arrogant.",
+        "\u003C---\u003E",
+        "_noble_ spends %g3 time over in the _noblehome_, __noblehome_ this time of day.",
+        "\u003C---\u003E",
+        "_thief_ isn\u0027t too fond of _noble_, but most everyone else is.",
+        "\u003C---\u003E",
+        "_noble_ has had a longstanding disdain for ==priest_ and _priest_ specifically"
+      ]
+    },
+    {
+      "id": 1014,
+      "lines": [
+        "_priest_ is a cleric of ==priest_, of course, and quite a zealous one too.",
+        "\u003C---\u003E",
+        "_priest_ has risen above the scandals that plagued %g3 early days in ==priest_.",
+        "\u003C---\u003E",
+        "_priest_ usually can be found in meditation at _priesthome_, __priesthome_ right about now.",
+        "\u003C---\u003E",
+        "Most everyone in __priesthome_, except _noble_, greatly respects _priest_.",
+        "\u003C---\u003E",
+        "The only person _priest_ obviously dislikes is that =merchant_, _merchant_."
+      ]
+    },
+    {
+      "id": 1015,
+      "lines": [
+        "_thief_, well, %g\u0027s a retired jewel thief. Or semi-retired, as I understand.",
+        "\u003C---\u003E",
+        "_thief_ used to be quite a jewel thief in __thiefhome_ once upon a time.",
+        "\u003C---\u003E",
+        "Someone told me that _thief_ lurks about _thiefhome_ this time everyday.",
+        "\u003C---\u003E",
+        "_merchant_ doesn\u0027t believe that _thief_ has reformed %g3 life at all.",
+        "\u003C---\u003E",
+        "_thief_ dislikes _noble_, despite the =noble_\u0027s aristocratic blood."
+      ]
+    },
+    {
+      "id": 1016,
+      "lines": [
+        "_witness_ is the name of that =witness_ who saw the theft at __qgiver_.",
+        "\u003C---\u003E",
+        "_witness_ is just a =witness_. You can find %g2 over in __witness_, ___witness_."
+      ]
+    },
+    {
+      "id": 1017,
+      "lines": [
+        "\u003Cce\u003E             A ragged beggar boy suddenly thrusts a letter",
+        "\u003Cce\u003E            in your hands and disappears before you have a",
+        "\u003Cce\u003E                        second to question him."
+      ]
+    },
+    {
+      "id": 1018,
+      "lines": [
+        "My Dear, Dear %pcn,",
+        " ",
+        "    Sorry for this inelegant but expediential means of",
+        " communication. Our enemies have made quite a mess of",
+        " your, well, shall we say, not-quite-but-almost snow white",
+        " life. As much as we respect and admire thievery, as you",
+        " did not commit these particular honors, we think it best",
+        " that you expose the true architect to the eyes and",
+        " nooses of the admiring public.",
+        "     The person with whom it would be most efficacious",
+        " for you to speak is _witness_, a",
+        " =witness_ you may find lolling about",
+        " _inn_. You will probably not",
+        " find %g2 the friendliest of persons. After all, %g is",
+        " the witness who saw you at __qgiver_\u0027s,",
+        " stealing the _gem_. Nevertheless, with a little",
+        " effort, you might gain some information from the",
+        " encounter.",
+        "     Good luck, my dear. There is surely nothing more",
+        " tiresome than being accused of an act of wanton,",
+        " diabolic avarice for which you are uncharacteristically",
+        " innocent.",
+        "\u003Cce\u003E                          -- The Necromancers"
+      ]
+    },
+    {
+      "id": 1019,
+      "lines": [
+        "Dear %pcf,",
+        " ",
+        "      We know all about being falsely accused of crimes,",
+        " but we are seldom in a position to combat the accusations.",
+        " In your case, we are at least aware of the name of one of",
+        " your accusers -- _witness_. I do",
+        " not know if %g is working for one of your enemies or ours,",
+        " or is a completely innocent pawn, but %g was allegedly the",
+        " witness to the burglary at __qgiver_.",
+        "       Be careful speaking with _witness_ --",
+        " %g may have powerful friends. Your best bet may be in",
+        " speaking with %g2 in public. I understand that %g frequents",
+        " _inn_ in __inn_.",
+        " ",
+        "\u003Cce\u003E                              The Agents"
+      ]
+    },
+    {
+      "id": 1020,
+      "lines": [
+        "%pcf,",
+        " ",
+        "      Awright, this is gonna be a quick note, but your",
+        " pals in the Thieves Guild want to help you out. Now",
+        " we don\u0027t know who actually took that _gem_",
+        " from __qgiver_, but we know you didn\u0027t.",
+        " Let\u0027s face it -- if you had taken that _gem_,",
+        " you wouldn\u0027t be in near as much trouble. You\u0027re a",
+        " smart kid, smart enough to get away with it. But",
+        " someone is framing you.",
+        "       The person who identified a %ra",
+        " who looked like you stealing the _gem_ was a",
+        " certain =witness_ by the name of",
+        " _witness_. Couldn\u0027t tell you whether %g\u0027s",
+        " telling the truth or not, whether %g saw someone",
+        " who looked like you or not, but we figure you can",
+        " make those inquiries yourself. You can find this",
+        " _witness_ in a tavern",
+        " called _inn_ right in __inn_.",
+        " Just watch out for yourself. This ain\u0027t a game.",
+        " ",
+        "\u003Cce\u003E                           The Thieves Guild"
+      ]
+    },
+    {
+      "id": 1021,
+      "lines": [
+        "Dear Friend,",
+        " ",
+        "      I know you didn\u0027t do it. You didn\u0027t steal",
+        " that _gem_ outta __qgiver_",
+        " any more than I did. Who do I suspect? Well,",
+        " there\u0027s this =priest_",
+        " in __priesthome_ who would be",
+        " just as happy stealing gems and framing people",
+        " as I would be drinking a cool ale on a hot",
+        " summertide day.",
+        "      I don\u0027t have any evidence, but you might",
+        " wanna check into %g2. The name of this cleric",
+        " is _priest_. Good luck.",
+        " ",
+        "\u003Cce\u003E                               A Friend"
+      ]
+    },
+    {
+      "id": 1022,
+      "lines": [
+        "%pcn,",
+        " ",
+        "     You dont know me and I dont owe you any",
+        " favors and even after this you dont owe me",
+        " nothing, you unnderstand? I used to work for",
+        " this =merchant_ by a name",
+        " of _merchant_. Now %g was a",
+        " crazy one, %g was. Always trying to find a",
+        " way to get rich. And always quick to blame",
+        " someone else when %g got caught with %g3",
+        " hands in the cookie jar. That\u0027s how I got",
+        " put away.",
+        "     If I was you Id look to see if my old",
+        " freind had something to do with the steeling",
+        " at __qgiver_.",
+        " ",
+        "\u003Cce\u003E                               A Friend"
+      ]
+    },
+    {
+      "id": 1023,
+      "lines": [
+        "Dear %pcn,",
+        " ",
+        "     Please forgive this intrusion. I am",
+        " quite certain that your mind is on other",
+        " subjects than polite chitchat, so I will",
+        " come right to the point. I do not believe",
+        " that you were responsible for the burglary",
+        " in __qgiver_, but unless",
+        " you prove yourself innocent, you will be",
+        " forevermore persecuted for it.",
+        "     There is a =noble_",
+        " of my acquaintance who I believe knows more",
+        " about the affair than most. It may be that",
+        " %g even arranged or even committed the",
+        " crime. I can say no more, except that %g3",
+        " name is _noble_ and %g lives",
+        " in __noblehome_.",
+        "     And one final thing: %g has very",
+        " powerful friends. Do not face %g2 at a",
+        " disadvantage.",
+        " ",
+        "\u003Cce\u003E                               A Friend"
+      ]
+    },
+    {
+      "id": 1024,
+      "lines": [
+        "Dear %pcn,",
+        " ",
+        "      Perhaps it would interest you to know",
+        " that there is at least one person who doesn\u0027t",
+        " think you did it. Or maybe I should say",
+        " two people in __thiefhome_",
+        " don\u0027t think you did it. Me and the one who",
+        " did it -- a =thief_ who",
+        " did do the burglary.",
+        "      Now, the truth is that I don\u0027t have any",
+        " proof, but _thief_, that\u0027s",
+        " the =thief_, has done that",
+        " kind of jewel-robbing before. %oth, %g",
+        " even spent time in jail for it.",
+        "      So, maybe _thief_ didn\u0027t",
+        " do it. Maybe. But if %g didn\u0027t, I can tell",
+        " you this -- %g knows more about who really",
+        " did it than you do. So if you want to find",
+        " out who did it and who\u0027s framing you, go",
+        " find this _thief_ and",
+        " ask %g2 some questions.",
+        "\u003Cce\u003E                               A Friend"
+      ]
+    },
+    {
+      "id": 1025,
+      "lines": [
+        "\u003Cce\u003E                  \u0022It\u0027s you! You\u0027re the one who robbed",
+        "\u003Cce\u003E                          __qgiver_! Guards!",
+        "\u003Cce\u003E                                Guards!\u0022",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E                _witness_ slips you a note as %g flees.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                        \u0022It\u0027s the %ra who robbed",
+        "\u003Cce\u003E                     __qgiver_! Somebody help me!\u0022",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E                _witness_ slips you a note as %g flees."
+      ]
+    },
+    {
+      "id": 1026,
+      "lines": [
+        "%qdt:",
+        " I received a letter",
+        " from the Necromancers, telling me about",
+        " the =witness_ who supposedly",
+        " saw me in __qgiver_, stealing",
+        " the _gem_. The person\u0027s name is",
+        " _witness_ and %g frequents",
+        " _inn_."
+      ]
+    },
+    {
+      "id": 1027,
+      "lines": [
+        "%qdt:",
+        " The Agents of the",
+        " Underking sent me a letter, identifying",
+        " the =witness_ who said",
+        " %g saw a %ra like me stealing",
+        " the _gem_ from __qgiver_.",
+        " _witness_ may be an innocent",
+        " pawn or an agent of one of my enemies. I",
+        " will not know until I speak with %g2",
+        " at _inn_ here in",
+        " __inn_."
+      ]
+    },
+    {
+      "id": 1028,
+      "lines": [
+        "%qdt:",
+        " The Thieves Guild",
+        " sent me a letter, letting me know that",
+        " they know that I\u0027m innocent of the",
+        " burglary. They also mentioned the name",
+        " of the =witness_ who",
+        " said %g saw me stealing that _gem_.",
+        " _witness_ frequents a",
+        " tavern called _inn_.",
+        " I should pay my respects."
+      ]
+    },
+    {
+      "id": 1029,
+      "lines": [
+        "%qdt:",
+        " I received a letter",
+        " from an anonymous friend, identifying",
+        " a =priest_ named",
+        " _priest_ as a possible",
+        " agent behind the _gem_ burglary",
+        " for which I\u0027ve been framed."
+      ]
+    },
+    {
+      "id": 1030,
+      "lines": [
+        "%qdt:",
+        " Someone sent me a",
+        " letter about a =merchant_",
+        " named _merchant_ who would",
+        " be just the type to steal that _gem_",
+        " and set me up to take the punishment."
+      ]
+    },
+    {
+      "id": 1031,
+      "lines": [
+        "%qdt:",
+        " According to a letter",
+        " I was sent anonymously, there is an aristocrat",
+        " named _noble_ in __noblehome_",
+        " who may know quite a bit about what really",
+        " happened at __qgiver_."
+      ]
+    },
+    {
+      "id": 1032,
+      "lines": [
+        "%qdt:",
+        " I was sent a letter",
+        " from an anonymous source identifying",
+        " someone named _thief_",
+        " as a notorious jewel-thief living right",
+        " in __thiefhome_. Even if %g",
+        " didn\u0027t actually rob __qgiver_,",
+        " a conference may reveal who did."
+      ]
+    },
+    {
+      "id": 1033,
+      "lines": [
+        "%pcn,",
+        " ",
+        "     Meet me at _withouse_",
+        "\t  here in __withouse_.",
+        " ",
+        "\u003Cce\u003E                               _witness_"
+      ]
+    },
+    {
+      "id": 1034,
+      "lines": [
+        "%qdt:",
+        " _witness_",
+        " apparently slipped me a note when I",
+        " talked to %g2 and %g called for the",
+        " guards. I have been asked to meet %g2",
+        " at a place called _withouse_."
+      ]
+    },
+    {
+      "id": 1035,
+      "lines": [
+        "\u003Cce\u003E                      Thank %god you got my note.",
+        "\u003Cce\u003E               I\u0027m sorry about calling the guard, but I",
+        "\u003Cce\u003E               couldn\u0027t be seen talking to you. Listen,",
+        "\u003Cce\u003E                I can\u0027t talk long, but I know now that",
+        "\u003Cce\u003E                you didn\u0027t do it. I told the truth when",
+        "\u003Cce\u003E                      I said I saw a %ra like you",
+        "\u003Cce\u003E                   stealing the _gem_ at __qgiver_,",
+        "\u003Cce\u003E                but then I saw something else. There\u0027s",
+        "\u003Cce\u003E                         this =merchant_ named",
+        "\u003Cce\u003E                       _merchant_ who, I guess,",
+        "\u003Cce\u003E               found out that you were in town and hired",
+        "\u003Cce\u003E               someone who looks a lot like you to steal",
+        "\u003Cce\u003E                      the _gem_ and hide it away.",
+        "\u003Cce\u003E                If you want to clear your name, get the",
+        "\u003Cce\u003E                        gem out of ___mondung_,",
+        "\u003Cce\u003E                        where _merchant_ has it",
+        "\u003Cce\u003E               stashed, or see if you can find any other",
+        "\u003Cce\u003E                       evidence in _thiefhouse_,",
+        "\u003Cce\u003E                      where _merchant_ hangs out.",
+        "\u003Cce\u003E                      Now, I gotta go. Good luck."
+      ]
+    },
+    {
+      "id": 1036,
+      "lines": [
+        "\u003Cce\u003E                Listen, you gotta believe me. I really",
+        "\u003Cce\u003E               saw a %ra like you take the _gem_, and I",
+        "\u003Cce\u003E              thought it was you. But that\u0027s before I saw",
+        "\u003Cce\u003E                   _noble_\u0027s cousin in __noblehome_.",
+        "\u003Cce\u003E              That kid looks almost exactly like you, and",
+        "\u003Cce\u003E                     I happen to know that _noble_",
+        "\u003Cce\u003E                    sent %g3 cousin to ___mondung_",
+        "\u003Cce\u003E                just recently. It\u0027d be a great place to",
+        "\u003Cce\u003E                  stash a _gem_. The only other good",
+        "\u003Cce\u003E                     choice would be _thiefhouse_,",
+        "\u003Cce\u003E                     where _noble_ stays at night.",
+        "\u003Cce\u003E               As soon as I saw that cousin, I knew you",
+        "\u003Cce\u003E                were innocent. But you\u0027re going to have",
+        "\u003Cce\u003E                to get the evidence yourself. I have to",
+        "\u003Cce\u003E                      go now. Good luck, friend."
+      ]
+    },
+    {
+      "id": 1037,
+      "lines": [
+        "\u003Cce\u003E               I wasn\u0027t lying when I said I saw someone",
+        "\u003Cce\u003E               who looked like you steal that _gem_ from",
+        "\u003Cce\u003E                    __qgiver_. Then I saw that %ra",
+        "\u003Cce\u003E                   again at _priesthome_, talking to",
+        "\u003Cce\u003E                     _priest_, one of the priests",
+        "\u003Cce\u003E                there. I overheard the two of them say",
+        "\u003Cce\u003E                     something about ___mondung_,",
+        "\u003Cce\u003E                   and I then followed that %ra down",
+        "\u003Cce\u003E                         to _thiefhouse_. From",
+        "\u003Cce\u003E                  there, the %ra went to ___mondung_.",
+        "\u003Cce\u003E                 A few minutes later, you came into my",
+        "\u003Cce\u003E                 tavern. No one will believe your and",
+        "\u003Cce\u003E                       my word against _priest_.",
+        "\u003Cce\u003E              You\u0027re going to have to find some evidence,",
+        "\u003Cce\u003E                       either at ___mondung_ or",
+        "\u003Cce\u003E                      _thiefhouse_ to clear your",
+        "\u003Cce\u003E                   name. Now, I must go. Good luck."
+      ]
+    },
+    {
+      "id": 1038,
+      "lines": [
+        "\u003Cce\u003E               I guess you got my note. I\u0027m really sorry",
+        "\u003Cce\u003E                 all this happened, %pcf, but I really",
+        "\u003Cce\u003E              did see someone who looked exactly like you",
+        "\u003Cce\u003E                  steal the _gem_ from __qgiver_. The",
+        "\u003Cce\u003E            person who did it was a master of disguise -- a",
+        "\u003Cce\u003E                      master thief named _thief_.",
+        "\u003Cce\u003E            Shortly after the burglary, I was walking past",
+        "\u003Cce\u003E                      _thiefhouse_ when I heard a",
+        "\u003Cce\u003E            voice which I recognized as the thief\u0027s, saying",
+        "\u003Cce\u003E                something about a stash in ___mondung_.",
+        "\u003Cce\u003E             When I saw who was speaking, I recognized the",
+        "\u003Cce\u003E                     renowned _thief_. These days",
+        "\u003Cce\u003E              %g is a respectable member of the community",
+        "\u003Cce\u003E               and it will take evidence to convict %g2.",
+        "\u003Cce\u003E              I can\u0027t help you there, but I imagine what",
+        "\u003Cce\u003E                      you need is in _thiefhouse_",
+        "\u003Cce\u003E                      and ___mondung_. Good luck."
+      ]
+    },
+    {
+      "id": 1039,
+      "lines": [
+        "\u003Cce\u003E                 You got my note, I see. Listen, %pcf,",
+        "\u003Cce\u003E               I know that you didn\u0027t burgle __qgiver_,",
+        "\u003Cce\u003E           but you have to understand that my life won\u0027t be",
+        "\u003Cce\u003E           worth a silver if they see us talking. I work for",
+        "\u003Cce\u003E                       _merchant_, which may not",
+        "\u003Cce\u003E             mean anything to you, but believe you me, %g",
+        "\u003Cce\u003E                 practically runs __merchanthome_. If",
+        "\u003Cce\u003E             you want to clear your name and implicate my",
+        "\u003Cce\u003E              boss, you\u0027re going to have to get some hard",
+        "\u003Cce\u003E             evidence. If I were you, I\u0027d either leave the",
+        "\u003Cce\u003E                 region, or look for something on %g2",
+        "\u003Cce\u003E                      at _thiefhouse_, %g3 house",
+        "\u003Cce\u003E                  in town, or ___mondung_, %g3 secret",
+        "\u003Cce\u003E              treasure trove. Now, I gotta go. You never",
+        "\u003Cce\u003E                             saw me, %pcf."
+      ]
+    },
+    {
+      "id": 1040,
+      "lines": [
+        "\u003Cce\u003E                  Listen and listen carefully, %pcf.",
+        "\u003Cce\u003E            This is what happened. I witnessed the burglary",
+        "\u003Cce\u003E                   at __qgiver_, but I knew that if",
+        "\u003Cce\u003E           I told the truth about who really did it, no one",
+        "\u003Cce\u003E           would believe me and I\u0027d probably get hanged for",
+        "\u003Cce\u003E            treason. So, I told everyone a stranger did it.",
+        "\u003Cce\u003E            Specifically, you. The real burglar is someone",
+        "\u003Cce\u003E                      beyond suspicion -- _noble_",
+        "\u003Cce\u003E               of the royal house of %reg. You\u0027re going",
+        "\u003Cce\u003E             to need some evidence to prove it and I\u0027m not",
+        "\u003Cce\u003E             going to stick my neck out any more. The only",
+        "\u003Cce\u003E            other thing I can tell you is that, during the",
+        "\u003Cce\u003E                       weekends, _noble_ spends",
+        "\u003Cce\u003E                      %g3 time at ___mondung_ and",
+        "\u003Cce\u003E                      at night, at _thiefhouse_.",
+        "\u003Cce\u003E            Hope you can find some evidence in one of those",
+        "\u003Cce\u003E                   places. Good luck and I\u0027m sorry."
+      ]
+    },
+    {
+      "id": 1041,
+      "lines": [
+        "\u003Cce\u003E                   Hi, %pcf. I couldn\u0027t talk to you",
+        "\u003Cce\u003E             at the tavern -- it was too public. I really",
+        "\u003Cce\u003E              was a witness of the burglary at __qgiver_.",
+        "\u003Cce\u003E           In fact, I did it. But the one who paid me to do",
+        "\u003Cce\u003E           it and the one who said I should blame a stranger",
+        "\u003Cce\u003E                        for it was _priest_, a",
+        "\u003Cce\u003E                    priest of ==priest_. Obviously,",
+        "\u003Cce\u003E            no one\u0027s going to believe you if you just come",
+        "\u003Cce\u003E            out and say it. You\u0027re going to need evidence.",
+        "\u003Cce\u003E                I can tell you that I stashed the _gem_",
+        "\u003Cce\u003E                  in a place called ___mondung_, but",
+        "\u003Cce\u003E           just getting the gem back isn\u0027t going to convince",
+        "\u003Cce\u003E                   anyone. Check out _thiefhouse_ --",
+        "\u003Cce\u003E                  _priest_ spends a lot of time there",
+        "\u003Cce\u003E             at night. Maybe you can find something on %g2",
+        "\u003Cce\u003E              there. Now, I have to go. I\u0027ll deny all of",
+        "\u003Cce\u003E                   this conversation, but right now,",
+        "\u003Cce\u003E                       I\u0027ll wish you good luck."
+      ]
+    },
+    {
+      "id": 1042,
+      "lines": [
+        "\u003Cce\u003E                  No, I know you didn\u0027t do it, %pcf.",
+        "\u003Cce\u003E                    It was a =thief_ by the name of",
+        "\u003Cce\u003E                 _thief_. Most people in __thiefhouse_",
+        "\u003Cce\u003E            know %g used to be a thief, but they all think",
+        "\u003Cce\u003E              %g\u0027s retired to a life of public service. I",
+        "\u003Cce\u003E              can tell you %g hasn\u0027t. You see, %g picks a",
+        "\u003Cce\u003E             stranger in town to blame all %g3 burglaries",
+        "\u003Cce\u003E             on so %g remains above reproach. I\u0027d love to",
+        "\u003Cce\u003E             see %g2 caught, but you\u0027re going to need some",
+        "\u003Cce\u003E               hard evidence. Most nights %g stays at a",
+        "\u003Cce\u003E                      place called _thiefhouse_,",
+        "\u003Cce\u003E             so I\u0027d look either there or %g3 old hideout,",
+        "\u003Cce\u003E                     ___mondung_. Watch yourself,",
+        "\u003Cce\u003E                         %pcf, and good luck."
+      ]
+    },
+    {
+      "id": 1043,
+      "lines": [
+        "%qdt:",
+        " _witness_",
+        " told me that _merchant_",
+        " was really responsible for the burglary,",
+        " but I\u0027ll need hard evidence to convince",
+        " anyone. I may need to go to both",
+        " _thiefhouse_ and",
+        " ___mondung_ to find all",
+        " I need."
+      ]
+    },
+    {
+      "id": 1044,
+      "lines": [
+        "%qdt:",
+        " _witness_",
+        " told me that a noble, _noble_",
+        " actually engineered the burglary, but, as",
+        " %g is so far above suspicion, I\u0027ll need",
+        " to find some evidence. The two places",
+        " suggested were _thiefhouse_,",
+        " where _noble_ frequents at",
+        " night, and ___mondung_."
+      ]
+    },
+    {
+      "id": 1045,
+      "lines": [
+        "%qdt:",
+        " _witness_",
+        " confessed that %g knew who committed the",
+        " burglary and that it wasn\u0027t me. On the other",
+        " hand, _priest_, the true",
+        " engineer behind it, will be difficult to",
+        " convict. The two places where I might find",
+        " evidence, _witness_ says,",
+        " are _thiefhouse_ and",
+        " ___mondung_."
+      ]
+    },
+    {
+      "id": 1046,
+      "lines": [
+        "%qdt:",
+        " _thief_,",
+        " a notorious but supposedly retired jewel",
+        " thief was responsible for the burglary for",
+        " which I\u0027ve been framed, at least, according",
+        " to _witness_. Further,",
+        " %g says, _thief_ is now",
+        " so well-respected, I\u0027ll need hard evidence",
+        " to convict %g2. I might be able to find",
+        " this evidence in _thiefhouse_",
+        " or ___mondung_, or both places."
+      ]
+    },
+    {
+      "id": 1047,
+      "lines": [
+        "\u003Cce\u003E                          You have found the",
+        "\u003Cce\u003E                            _gem_ that was",
+        "\u003Cce\u003E                        stolen from __qgiver_."
+      ]
+    },
+    {
+      "id": 1048,
+      "lines": [
+        "_merchant_",
+        " __merchanthome_",
+        " ",
+        " Dear _merchant_,",
+        " ",
+        "      I hope everything in __merchanthome_",
+        " is fine and that you and your family are in good",
+        " health. The weather, I understand, is clement,",
+        " so I must commend you on ordering it for my",
+        " visit.",
+        "      On to business. You mentioned in your last",
+        " letter that you were interested in a discount",
+        " for my services because the _gem_ is not",
+        " of top quality and you have already found a",
+        " convenient scapegoat for the crime. I agree to",
+        " your terms, provided that you make certain that",
+        " this %ra mercenary is the fool you",
+        " suggest. If the worm turns, you know as well as",
+        " I do, that it\u0027s every man for himself. And if",
+        " that =priest_ _priest_",
+        " gets involved, %g can destroy the whole affair.",
+        "      I will see you soon, my friend.",
+        "\u003Cce\u003E                                 -- %n"
+      ]
+    },
+    {
+      "id": 1049,
+      "lines": [
+        "_noble_",
+        " __noblehome_",
+        " ",
+        " My Darling _noble_,",
+        " ",
+        "    What a crafty, wicked thing you are. Don\u0027t",
+        " think for a minute that I didn\u0027t suspect you",
+        " were behind poor _qgiver_\u0027s",
+        " misfortune. It was very sweet of you to get",
+        " the _gem_ I wanted, but I somehow",
+        " thought that you were going to pay for it.",
+        "    I don\u0027t want you to think I\u0027m unappreciative,",
+        " my dearest darling, but if that _gem_",
+        " is taken out of ___mondung_",
+        " and anyone traces it to me, you won\u0027t even be",
+        " able to count how many fingers\u0027ll be pointing",
+        " at you. I\u0027d watch out particularly for that",
+        " nasty little _thief_.",
+        " This is the sort of blackmail %g\u0027d love.",
+        "    Nevertheless, the _gem_ was a very",
+        " sweet thought and I thank you.",
+        "\u003Cce\u003E                                 Love,",
+        "\u003Cce\u003E                                  %n"
+      ]
+    },
+    {
+      "id": 1050,
+      "lines": [
+        "_priest_",
+        " __priesthome_",
+        " ",
+        " Dear _priest_,",
+        " ",
+        "      Ignore my last letter where I applauded you",
+        " for your enormous contribution to ==priest_.",
+        " That _gem_ that you said was a donation",
+        " was stolen from _qgiver_. If",
+        " it becomes known that the gem was stolen for our",
+        " temple, our prestige in %reg would",
+        " greatly suffer. _noble_ already",
+        " hates us, and with %g3 influence on the royal",
+        " family, ==priest_ will have",
+        " much for which to answer.",
+        "      We will discuss at our next meeting what",
+        " appropriate castigation this situation merits.",
+        " Do not think of challenging the temple.",
+        " ",
+        "\u003Cce\u003E                          Yours Regretfully,",
+        "\u003Cce\u003E                                  %n",
+        "\u003Cce\u003E                               ==priest_"
+      ]
+    },
+    {
+      "id": 1051,
+      "lines": [
+        "_thief_",
+        " __thiefhome_",
+        " ",
+        " My Dear _thief_,",
+        " ",
+        "    So, you\u0027re back in business, are you? When I",
+        " heard about the affair at __qgiver_,",
+        " I had a pleasant rush of nostalgia. Shall I ever",
+        " fully forget the good old days when the two of us",
+        " were partners? Surely no more than I shall forget",
+        " when you framed me for a jewelry job in precisely",
+        " the same way you\u0027re framing that %ra",
+        " mercenary. That was at _merchant_\u0027s",
+        " business, wasn\u0027t it?",
+        "    Don\u0027t worry, this is not a blackmail note. I",
+        " will not tell anyone a word ... unless, of course,",
+        " they ask. Naturally, my memory may fade should you",
+        " tell me where in ___mondung_",
+        " you hide that _gem_.",
+        "    Please write back with your own reminiscences.",
+        " ",
+        "\u003Cce\u003E                                  %n"
+      ]
+    },
+    {
+      "id": 1052,
+      "lines": [
+        "\u003Cce\u003E                This does seem to be some incriminating",
+        "\u003Cce\u003E                evidence. Hopefully you can locate some",
+        "\u003Cce\u003E                 friend of _qgiver_ who can convince %g2",
+        "\u003Cce\u003E                 to come out of hiding after reading it."
+      ]
+    },
+    {
+      "id": 1053,
+      "lines": [
+        "\u003Cce\u003E                   _noble_ was behind that burglary?",
+        "\u003Cce\u003E             Well, well, well. Here\u0027s what you need to do.",
+        "\u003Cce\u003E              I\u0027ll talk to %g3 family -- they\u0027ll be eager",
+        "\u003Cce\u003E                to defuse this situation as cleanly as",
+        "\u003Cce\u003E                    possible. You get the _gem_ to",
+        "\u003Cce\u003E                       _qgiver_ in __qgiver_, so",
+        "\u003Cce\u003E                  %g\u0027s happy. What an amateur burglar",
+        "\u003Cce\u003E                           that _noble_ is."
+      ]
+    },
+    {
+      "id": 1054,
+      "lines": [
+        "\u003Cce\u003E                       So _thief_ was behind the",
+        "\u003Cce\u003E               burglary that nearly ruined my business,",
+        "\u003Cce\u003E              eh? And now %g\u0027s trying to frame you. Well,",
+        "\u003Cce\u003E                I\u0027ll speak to the authorities and this",
+        "\u003Cce\u003E                 friend of %g3. All I need from you is",
+        "\u003Cce\u003E                   that _gem_. Bring it to _qgiver_",
+        "\u003Cce\u003E                     in __qgiver_ and that\u0027ll not",
+        "\u003Cce\u003E                   only clear you, but improve your",
+        "\u003Cce\u003E                         reputation with %g2."
+      ]
+    },
+    {
+      "id": 1055,
+      "lines": [
+        "\u003Cce\u003E                   Blessed %god, this is no forgery!",
+        "\u003Cce\u003E                   The writer is correct. _merchant_",
+        "\u003Cce\u003E                   has reason to fear me. ==priest_",
+        "\u003Cce\u003E                   will see to it that _merchant_ is",
+        "\u003Cce\u003E          brought to the proper authorities, but we must see",
+        "\u003Cce\u003E           to it that you are not considered to be any kind",
+        "\u003Cce\u003E                  of accomplice. If you get the _gem_",
+        "\u003Cce\u003E                   and bring it to _qgiver_, we can",
+        "\u003Cce\u003E              be assured of %g3 goodwill, which we need.",
+        "\u003Cce\u003E                        Hurry to __qgiver_ with",
+        "\u003Cce\u003E                           that _gem_, %pcf."
+      ]
+    },
+    {
+      "id": 1056,
+      "lines": [
+        "\u003Cce\u003E                    You got this out of _priest_\u0027s",
+        "\u003Cce\u003E                      cell in _thiefhouse_? %oth,",
+        "\u003Cce\u003E                  it\u0027s priceless! Quickly, now, %pcf,",
+        "\u003Cce\u003E                      get that _gem_ to _qgiver_",
+        "\u003Cce\u003E                 and I\u0027ll spread the word around that",
+        "\u003Cce\u003E                      the true thief of __qgiver_",
+        "\u003Cce\u003E                       is a priest of ==priest_!"
+      ]
+    },
+    {
+      "id": 1057,
+      "lines": [
+        "\u003Cce\u003E                      You\u0027re the thief _witness_",
+        "\u003Cce\u003E                     told everyone about! Guards!",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                         Guards! It\u0027s the %ra",
+        "\u003Cce\u003E                         _witness_ identified",
+        "\u003Cce\u003E                             as the thief!",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                      I have nothing to say to a",
+        "\u003Cce\u003E                     common jewel thief. _witness_",
+        "\u003Cce\u003E                    told me all about you. Guards!",
+        "\u003Cce\u003E                                Guards!"
+      ]
+    },
+    {
+      "id": 1058,
+      "lines": [
+        "\u003Cce\u003E                         You mindless %ra! Why",
+        "\u003Cce\u003E                  couldn\u0027t you be content with being",
+        "\u003Cce\u003E                        a scapegoat? _guard4_!",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                       Why couldn\u0027t you just get",
+        "\u003Cce\u003E                 out of %reg and have left everything",
+        "\u003Cce\u003E                           alone, %ra? %oth,",
+        "\u003Cce\u003E                         you\u0027ll wish you had!"
+      ]
+    },
+    {
+      "id": 1059,
+      "lines": [
+        "%qdt:",
+        " The true thief will be exposed and punished,",
+        " but first I need to get the _gem_",
+        " back to _qgiver_ in __qgiver_."
+      ]
+    },
+    {
+      "id": 1060,
+      "lines": [
+        "\u003Cce\u003E                 After all this time, there is nothing",
+        "\u003Cce\u003E             you can do easily to salvage your reputation",
+        "\u003Cce\u003E                          in ___qgiver_. You",
+        "\u003Cce\u003E                would be best to give the place a wide",
+        "\u003Cce\u003E                         berth for some time."
+      ]
+    },
+    {
+      "id": 1061,
+      "lines": [
+        "%qdt:",
+        " I was informed that someone named",
+        " _witness_ has been blaming me",
+        " for the theft of the _gem_.",
+        " I should search for this person."
+      ]
+    },
+    {
+      "id": 1091,
+      "lines": [
+        "%qdt:",
+        " I met with _witness_ who",
+        " told me that the one behind the stolen _gem_",
+        " is indeed _merchant_. %G spends",
+        " %g3 nights at home, in _thiefhouse_",
+        " of ___thiefhouse_,",
+        " and has a stash at ___mondung_.",
+        " I may get out of this mess yet."
+      ]
+    },
+    {
+      "id": 1092,
+      "lines": [
+        "%qdt:",
+        " I met with _witness_ who",
+        " told me that the one behind the stolen _gem_",
+        " is indeed _noble_. %G spends",
+        " %g3 nights at home, in _thiefhouse_",
+        " of ___thiefhouse_,",
+        " and has a stash at ___mondung_.",
+        " I may get out of this mess yet."
+      ]
+    },
+    {
+      "id": 1093,
+      "lines": [
+        "%qdt:",
+        " I met with _witness_ who",
+        " told me that the one behind the stolen _gem_",
+        " is indeed _priest_. %G spends",
+        " %g3 nights at home, in _thiefhouse_",
+        " of ___thiefhouse_,",
+        " and has a stash at ___mondung_.",
+        " I may get out of this mess yet."
+      ]
+    },
+    {
+      "id": 1094,
+      "lines": [
+        "%qdt:",
+        " I met with _witness_ who",
+        " told me that the one behind the stolen _gem_",
+        " is indeed _thief_. %G spends",
+        " %g3 nights at home, in _thiefhouse_",
+        " of ___thiefhouse_,",
+        " and has a stash at ___mondung_.",
+        " I may get out of this mess yet."
+      ]
+    },
+    {
+      "id": 1100,
+      "lines": [
+        "\u003Cce\u003E              You notice _qgiver_ sneak out of the door."
+      ]
+    }
+  ]
+}

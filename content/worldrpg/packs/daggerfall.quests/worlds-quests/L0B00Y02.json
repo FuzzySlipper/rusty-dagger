@@ -1,0 +1,528 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "L0B00Y02",
+  "displayName": "Disagreeable Competition",
+  "sourceFile": "L0B00Y02.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "letter",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1011"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1011"
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "face",
+        "110",
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "face": 110,
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "stronghold",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_stronghold_",
+      "target": "dungeon2",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon2"
+      ]
+    },
+    {
+      "name": "assassin",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_assassin_",
+      "target": "assassin",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "boss",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_boss_",
+      "target": "knight",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "queston",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 5,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Disagreeable Competition\u0027 (queston) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.05",
+        "s.03",
+        "s.04",
+        "s.06",
+        "s.07"
+      ],
+      "starts": [
+        "queston"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "give-item",
+          "targets": [
+            "letter",
+            "assassin"
+          ]
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "boss",
+            "stronghold"
+          ]
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "assassin",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "assassin",
+          "count": 1
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1013
+        }
+      ],
+      "needs": "killed-foe(assassin)"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "boss",
+          "count": 1
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1014
+        }
+      ],
+      "needs": "killed-foe(boss)"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "letter"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "stronghold"
+          ],
+          "step": 1
+        },
+        {
+          "kind": "journal",
+          "messageId": 1012,
+          "step": 1
+        }
+      ],
+      "needs": "item-used(letter)"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.03"
+            },
+            {
+              "op": "and-not",
+              "step": "s.04"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1015
+        }
+      ],
+      "needs": "clicked-npc(qgiver) and step-logic"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.03"
+            },
+            {
+              "op": "and",
+              "step": "s.04"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "nothing"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(qgiver) and step-logic"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.03"
+        },
+        {
+          "op": "and-not",
+          "step": "s.04"
+        }
+      ]
+    }
+  ],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                 There is another assassination group",
+        "\u003Cce\u003E                      budding in %reg, which must",
+        "\u003Cce\u003E                 be crushed before it can bloom. I want",
+        "\u003Cce\u003E                 you to move in, account the assassin,",
+        "\u003Cce\u003E                 and then the man or woman who ordered",
+        "\u003Cce\u003E                  the assassination. You do have time",
+        "\u003Cce\u003E                        for this endeavor, yes?",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                 The Dark Brotherhood has been the sole",
+        "\u003Cce\u003E                 assassin\u0027s guild in Tamriel since the",
+        "\u003Cce\u003E                   Second Era. We intend to keep that",
+        "\u003Cce\u003E                monopoly. There is a freelance assassin",
+        "\u003Cce\u003E                who has been flaunting us for some time,",
+        "\u003Cce\u003E                         but =assassin_\u0027s luck",
+        "\u003Cce\u003E                  has ended. I want you to teach %g2 a",
+        "\u003Cce\u003E                 permanent lesson, and then repeat the",
+        "\u003Cce\u003E                    lesson for %g3 foolish employer."
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                    No? How strange and troubling."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                   Good. Now then, we know that the",
+        "\u003Cce\u003E                         assassin, =assassin_,",
+        "\u003Cce\u003E                  has pursued %g3 quarry to a dungeon",
+        "\u003Cce\u003E                         called ___mondung_. If",
+        "\u003Cce\u003E                  you have not found any clues to the",
+        "\u003Cce\u003E                  employer\u0027s whereabouts, return here.",
+        "\u003Cce\u003E                   I would, of course, prefer for you",
+        "\u003Cce\u003E                         to account =assassin_",
+        "\u003Cce\u003E                   and %g3 employer both, but I\u0027d be",
+        "\u003Cce\u003E                    reasonably satisfied with merely",
+        "\u003Cce\u003E                    the freelancer\u0027s death. Take no",
+        "\u003Cce\u003E                     longer than =queston_ days for",
+        "\u003Cce\u003E                           both accountings."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                       Excellent, %pct. We would",
+        "\u003Cce\u003E               have been happy with just the termination",
+        "\u003Cce\u003E                       of =assassin_, but now the",
+        "\u003Cce\u003E                        acquaintances of =boss_",
+        "\u003Cce\u003E                will know that the Dark Brotherhood does",
+        "\u003Cce\u003E                 not take well to amateur competition."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "That =assassin_ has been a freelance assassin in %reg for years now.",
+        "\u003C---\u003E",
+        "=assassin_ isn\u0027t the best in the business, but %g has a lot of enthusiasm."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "=assassin_ just proves you can work outside of the Brotherhood.",
+        "\u003C---\u003E",
+        "Apparently the Brotherhood can\u0027t stop all the freelancers in Tamriel."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "=boss_ thought %g could save a few gold pieces by hiring =assassin_ ... idiot.",
+        "\u003C---\u003E",
+        "It just doesn\u0027t pay to use assassins other than the Brotherhood, ask =boss_."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "And how are you, slayer of the rogue _assassin_?"
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "\u003Cce\u003E             You\u0027re that worthless thug who can\u0027t account",
+        "\u003Cce\u003E                 a bumbling freelancer like =assassin_.",
+        "\u003Cce\u003E                  Why should I waste my breath on you?"
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "%qdt:",
+        " _qgiver_ of the Dark",
+        " Brotherhood in ___qgiver_",
+        " has me paying a visit on =assassin_,",
+        " a competing assassin, where %g is completing a contract",
+        " in ___mondung_. If I can find any",
+        " clues about =assassin_\u0027s employer,",
+        " I am to account him or her also.",
+        " Either way, the whole bloody business needs",
+        " to be done in =queston_ days."
+      ]
+    },
+    {
+      "id": 1011,
+      "lines": [
+        "After slaying %n,",
+        " go to ___stronghold_ in",
+        " the wilderness of %reg",
+        " for your reward.",
+        " ",
+        " ",
+        " =boss_"
+      ]
+    },
+    {
+      "id": 1012,
+      "lines": [
+        "%qdt:",
+        " I found a note on =assassin_\u0027s body.",
+        " %G3 employer is =boss_, and %g3",
+        " stronghold is ___stronghold_."
+      ]
+    },
+    {
+      "id": 1013,
+      "lines": [
+        "\u003Cce\u003E                      You have slain =assassin_.",
+        "\u003Cce\u003E                    The Brotherhood will be pleased."
+      ]
+    },
+    {
+      "id": 1014,
+      "lines": [
+        "\u003Cce\u003E                    =boss_ has joined %g3 employee.",
+        "\u003Cce\u003E                    The Brotherhood will be pleased."
+      ]
+    },
+    {
+      "id": 1015,
+      "lines": [
+        "\u003Cce\u003E                 We would have preferred it if you had",
+        "\u003Cce\u003E                         accounted =assassin_\u0027s",
+        "\u003Cce\u003E                 boss as well. But it\u0027s enough to know",
+        "\u003Cce\u003E                         that =assassin_ can no",
+        "\u003Cce\u003E                    longer be counted as part of the",
+        "\u003Cce\u003E                              competition."
+      ]
+    }
+  ]
+}

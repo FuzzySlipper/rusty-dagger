@@ -22,6 +22,8 @@ internal static class Program
         ReliefBakeCommand.Command,
         // One-time extraction of Arena2 people placements into the owned daggerfall.people pack.
         PeopleExtractCommand.Command,
+        // Offline conversion of classic Daggerfall quests into native Rusty Worlds worlds-quest.v1 files.
+        QuestConvertCommand.Command,
         // Local image-generation reference sets (never product content).
         ReferenceExportCommands.Items,
         ReferenceExportCommands.Spells,

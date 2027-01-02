@@ -1,0 +1,520 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "B0C00Y13",
+  "displayName": "The Infested House",
+  "sourceFile": "B0C00Y13.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "house",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_house_",
+      "target": "house",
+      "placeScope": "local",
+      "sites": [
+        "house"
+      ]
+    },
+    {
+      "name": "spiders",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_spiders_",
+      "target": "spider",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "rats",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_rats_",
+      "target": "giant_rat",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "scorpions",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_scorpions_",
+      "target": "giant_scorpion",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "bats",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_bats_",
+      "target": "giant_bat",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "oneday",
+      "counts": "hours",
+      "minimumSeconds": 86400,
+      "maximumSeconds": 86400,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 1,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027The Infested House\u0027 (oneday) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.01",
+        "success",
+        "s.03"
+      ],
+      "starts": [
+        "oneday"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "house"
+        }
+      ],
+      "opens": [
+        "s.04",
+        "s.05",
+        "s.06",
+        "s.07"
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1012
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "s.04",
+            "s.05",
+            "s.06",
+            "s.07"
+          ]
+        }
+      ],
+      "needs": "pc-at(house)"
+    },
+    {
+      "name": "success",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.03"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "nothing"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(qgiver) and step-logic"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "bats",
+          "count": 6
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "rats",
+          "count": 7
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "scorpions",
+          "count": 3
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "spiders",
+          "count": 3
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1011
+        }
+      ],
+      "needs": "killed-foe(bats) and killed-foe(rats) and killed-foe(scorpions) and killed-foe(spiders)"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.01",
+          "factValue": "s.04"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "bats"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 120,
+            "maximumGroups": 8,
+            "chance": 100,
+            "send": false
+          }
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.01",
+          "factValue": "s.05"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "rats"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 120,
+            "maximumGroups": 10,
+            "chance": 100,
+            "send": false
+          }
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.01",
+          "factValue": "s.06"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "scorpions"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 180,
+            "maximumGroups": 4,
+            "chance": 100,
+            "send": false
+          }
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:s.01",
+          "factValue": "s.07"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "spiders"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 180,
+            "maximumGroups": 4,
+            "chance": 100,
+            "send": false
+          }
+        }
+      ],
+      "needs": "fact-equals"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.03"
+        }
+      ]
+    }
+  ],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                        Why should I trust you,",
+        "\u003Cce\u003E                          %pcn? I suppose some",
+        "\u003Cce\u003E                       small trial of arms is in",
+        "\u003Cce\u003E                      order. I certainly wouldn\u0027t",
+        "\u003Cce\u003E                      give you anything important,",
+        "\u003Cce\u003E                        seeing as you are not a",
+        "\u003Cce\u003E                     member of this knightly order.",
+        "\u003Cce\u003E                        I own a building that is",
+        "\u003Cce\u003E                        infested with creatures.",
+        "\u003Cce\u003E                       Kill them for me and maybe",
+        "\u003Cce\u003E                    I\u0027ll put in a good word for you."
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                     I guess I\u0027ll just have to do",
+        "\u003Cce\u003E                      it myself. You are even more",
+        "\u003Cce\u003E                       worthless than I thought."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                      I am only giving you 1 day",
+        "\u003Cce\u003E                      to clean _house_ out. After",
+        "\u003Cce\u003E                      that, I\u0027ll just do it myself",
+        "\u003Cce\u003E                    and tell everyone what a coward",
+        "\u003Cce\u003E                            you really are."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                        Quite acceptable %pcn.",
+        "\u003Cce\u003E                      I\u0027ll put in a good word for",
+        "\u003Cce\u003E                      you with my knightly order."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "Very strange sounds come out of the _house_.",
+        "\u003C---\u003E",
+        "_qgiver_\u0027s house has really gone to Oblivion."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "Poor _qgiver_ has to hire an exterminator.",
+        "\u003C---\u003E",
+        "It\u0027s going to cost _qgiver_ to clean that house."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "_house_ is finally at peace.",
+        "\u003C---\u003E",
+        "Those critters are out of _house_ at last."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "Well, you did clean out my house. What do you need?"
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "You can\u0027t even kill a few critters. Don\u0027t waste my time.",
+        "\u003C---\u003E",
+        "I wouldn\u0027t waste my breath talking to a lickspittle."
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "%qdt:",
+        " In ___qgiver_,",
+        " I met _qgiver_ of the knightly order.",
+        " I can curry favor with the knights",
+        " if I rid _house_ in __house_",
+        " of its infestation for %g2."
+      ]
+    },
+    {
+      "id": 1011,
+      "lines": [
+        "\u003Cce\u003E                You have cleaned out _qgiver_\u0027s house."
+      ]
+    },
+    {
+      "id": 1012,
+      "lines": [
+        "\u003Cce\u003E  You hear scratching noises coming from the walls.",
+        "\u003Cce\u003E  The creatures will most certainly react poorly",
+        "\u003Cce\u003E  to your intrusion on their territory."
+      ]
+    }
+  ]
+}

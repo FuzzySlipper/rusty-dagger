@@ -1,0 +1,530 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "L0B60Y10",
+  "displayName": "The Veteran",
+  "sourceFile": "L0B60Y10.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_reward_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "face",
+        "112",
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "face": 112,
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "weaponstore",
+      "placeScope": "remote",
+      "sites": [
+        "weaponstore"
+      ]
+    },
+    {
+      "name": "f.00",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.00_",
+      "target": "ancient_vampire",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.01",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.01_",
+      "target": "ranger",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.02",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.02_",
+      "target": "monk",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.03",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.03_",
+      "target": "barbarian",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 18,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027The Veteran\u0027 (1stparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.06",
+        "s.07",
+        "s.08",
+        "onehour",
+        "pcgetsgold",
+        "s.02",
+        "s.11"
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1020,
+          "step": 0
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "s.06",
+            "s.07",
+            "s.08",
+            "onehour"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "questgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.02"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(questgiver) and step-logic"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "f.00",
+          "messageId": 1021,
+          "count": 1
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "f.03",
+          "messageId": 1021,
+          "count": 1
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "f.02",
+          "messageId": 1021,
+          "count": 1
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "f.01",
+          "messageId": 1021,
+          "count": 1
+        }
+      ],
+      "needs": "killed-foe(f.00) and killed-foe(f.03) and killed-foe(f.02) and killed-foe(f.01)"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.06"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "f.00",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.07"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "f.01",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.08"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "f.02",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "onehour",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "onehour"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "f.03",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.11",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "f.03",
+          "messageId": 1022
+        },
+        {
+          "kind": "injured-foe",
+          "symbol": "f.02",
+          "messageId": 1022
+        },
+        {
+          "kind": "injured-foe",
+          "symbol": "f.01",
+          "messageId": 1022
+        },
+        {
+          "kind": "injured-foe",
+          "symbol": "f.00",
+          "messageId": 1023
+        }
+      ],
+      "needs": "injured-foe(f.03) and injured-foe(f.02) and injured-foe(f.01) and injured-foe(f.00)"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "questgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.02"
+        }
+      ],
+      "messageId": 1003
+    }
+  ],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                  This could be a tough one, even for",
+        "\u003Cce\u003E                    you %pcf. It\u0027s one of the best",
+        "\u003Cce\u003E                     fighters in all of %reg. Are",
+        "\u003Cce\u003E                      you sure you want this job?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                   Don\u0027t blame you a bit. This could",
+        "\u003Cce\u003E                        be a bit too dangerous."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                  Somehow I thought you might try for",
+        "\u003Cce\u003E     this one. It\u0027s your funeral. This mark is no arena gladiator.",
+        "\u003Cce\u003E                   We\u0027re talking about a veteran of",
+        "\u003Cce\u003E                 the Betony war. Killed 9 men, if the",
+        "\u003Cce\u003E                  stories are right. Go to _mondung_",
+        "\u003Cce\u003E                     in ___mondung_. You\u0027ll be able",
+        "\u003Cce\u003E                  to identify the mark easily because",
+        "\u003Cce\u003E                   of the limp. A spear in the knee",
+        "\u003Cce\u003E                  during the war caused it. Get back",
+        "\u003Cce\u003E                       here in =1stparton_ days."
+      ]
+    },
+    {
+      "id": 1003,
+      "lines": [
+        "\u003Cce\u003E                   I don\u0027t know who you think you\u0027ve",
+        "\u003Cce\u003E                   killed, but it wasn\u0027t the target.",
+        "\u003Cce\u003E                      Get back to ___mondung_ and",
+        "\u003Cce\u003E                  finish what we were contracted for."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                    What a battle! I heard about it",
+        "\u003Cce\u003E                 already. Street gossip is faster than",
+        "\u003Cce\u003E              a horse you know. Here\u0027s the _reward_ gold",
+        "\u003Cce\u003E                       pieces for the job, %pcf."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "Such a shame, what\u0027s happening in Daggerfall."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "I hear the queen is pregnant. At least that\u0027s what everyone is saying."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "Did you hear about that war hero? Killed in a duel. What a shame."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "Your battle with that war hero is still being told %pcn."
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "You failed in your contract to kill the war hero. The Brotherhood never forgets failure."
+      ]
+    },
+    {
+      "id": 1020,
+      "lines": [
+        "%qdt:",
+        " My contract for the Dark Brotherhood",
+        " in ___questgiver_ is a war hero at _mondung_,",
+        " in ___mondung_. The deed must be",
+        " done in =1stparton_ days."
+      ]
+    },
+    {
+      "id": 1021,
+      "lines": [
+        "\u003Cce\u003E                 \u0022You have succeeded...where all...the",
+        "\u003Cce\u003E               soldiers in the...war of Betony failed.\u0022",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E                   The contract has been fulfilled."
+      ]
+    },
+    {
+      "id": 1022,
+      "lines": [
+        "\u003Cce\u003E                   \u0022Do not think me a cripple, just",
+        "\u003Cce\u003E                   because I have a limp. I\u0027ll still",
+        "\u003Cce\u003E                       tear you limb from limb!\u0022"
+      ]
+    },
+    {
+      "id": 1023,
+      "lines": [
+        "\u003Cce\u003E                   This isn\u0027t a man! It\u0027s a vampire!"
+      ]
+    }
+  ]
+}

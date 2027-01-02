@@ -1,0 +1,360 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "C0C00Y13",
+  "displayName": "An Errand",
+  "sourceFile": "C0C00Y13.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "religitem",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_religitem_",
+      "target": "religious",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "priest",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_priest_",
+      "target": "group_5.0",
+      "parameters": [
+        "group",
+        "remote"
+      ],
+      "person": {
+        "group": "Group_5.0",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "enemy",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_enemy_",
+      "target": "local_4.0",
+      "parameters": [
+        "face",
+        "176",
+        "group",
+        "remote"
+      ],
+      "person": {
+        "group": "Local_4.0",
+        "face": 176,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "thief",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_thief_",
+      "target": "thief",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "spellsword",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_spellsword_",
+      "target": "spellsword",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "traveltime",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 1,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027An Errand\u0027 (traveltime) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "change-repute",
+          "targets": [
+            "qgiver"
+          ],
+          "step": -5
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "questdone",
+        "s.02"
+      ],
+      "starts": [
+        "traveltime"
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "thief"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 720,
+            "maximumGroups": 2,
+            "chance": 5,
+            "send": false
+          }
+        },
+        {
+          "kind": "create-foe",
+          "targets": [
+            "spellsword"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 720,
+            "maximumGroups": 2,
+            "chance": 5,
+            "send": false
+          }
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "religitem"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "questdone",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "religitem",
+            "priest"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "nothing"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "spellsword",
+          "messageId": 1011
+        },
+        {
+          "kind": "injured-foe",
+          "symbol": "thief",
+          "messageId": 1011
+        }
+      ],
+      "needs": "injured-foe(spellsword) and injured-foe(thief)"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                       Blessings upon you, %pcn,",
+        "\u003Cce\u003E                     even though you are a heathen",
+        "\u003Cce\u003E                        and do not patronize our",
+        "\u003Cce\u003E                         temple. I am _qgiver_.",
+        "\u003Cce\u003E                      So you are looking to curry",
+        "\u003Cce\u003E                         favor with __qgiver_.",
+        "\u003Cce\u003E                        Deliver this _religitem_",
+        "\u003Cce\u003E                          to ___priest_ within",
+        "\u003Cce\u003E                      =traveltime_ days and I can",
+        "\u003Cce\u003E                           speak well of you."
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                     It is your loss. Ask not for",
+        "\u003Cce\u003E                      the favor of this temple any",
+        "\u003Cce\u003E                            time soon, %pcn."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                       Here is the _religitem_.",
+        "\u003Cce\u003E                          Take it to _priest_",
+        "\u003Cce\u003E                      of __priest_ in ___priest_.",
+        "\u003Cce\u003E                     Oh, I almost forgot to mention",
+        "\u003Cce\u003E                        that a rival temple may",
+        "\u003Cce\u003E                      send out thugs to stop you."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                       The god\u0027s favor upon you",
+        "\u003Cce\u003E                         %pcn. This _religitem_",
+        "\u003Cce\u003E                         is sorely needed here."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "It\u0027s a race between two temples for that _religitem_."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "_priest_ never got %g3 _religitem_ and _qgiver_ is wroth."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "_priest_ and __qgiver_ managed to get that _religitem_ thanks to a brave %ra."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "%god bless you, of course I remember %pcf. How are you, my child?"
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "_priest_ never got the _religitem_ and I am not amused."
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "%qdt:",
+        " _qgiver_, of __qgiver_,",
+        " has given me a charge to",
+        " deliver the _religitem_",
+        " to _priest_ in __priest_ in",
+        " ___priest_. It must be there within =traveltime_ days."
+      ]
+    },
+    {
+      "id": 1011,
+      "lines": [
+        "\u003Cce\u003E                         That _religitem_ will",
+        "\u003Cce\u003E                      never make it to __priest_.",
+        "\u003Cce\u003E                        Instead, I shall deliver",
+        "\u003Cce\u003E                            them your head!"
+      ]
+    }
+  ]
+}

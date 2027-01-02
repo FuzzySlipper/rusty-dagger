@@ -1,0 +1,1602 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "B0B81Y02",
+  "displayName": "The Lost Artifact",
+  "sourceFile": "B0B81Y02.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "i.01",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_I.01_",
+      "target": "warlocks_ring",
+      "parameters": [
+        "artifact"
+      ],
+      "item": {
+        "artifact": true
+      }
+    },
+    {
+      "name": "i.02",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_I.02_",
+      "target": "necromancers_amulet",
+      "parameters": [
+        "artifact"
+      ],
+      "item": {
+        "artifact": true
+      }
+    },
+    {
+      "name": "i.03",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_I.03_",
+      "target": "chrysamere",
+      "parameters": [
+        "artifact"
+      ],
+      "item": {
+        "artifact": true
+      }
+    },
+    {
+      "name": "i.04",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_I.04_",
+      "target": "staff_of_magnus",
+      "parameters": [
+        "artifact"
+      ],
+      "item": {
+        "artifact": true
+      }
+    },
+    {
+      "name": "map",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_map_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1020"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1020"
+      }
+    },
+    {
+      "name": "i.06",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_I.06_",
+      "target": "item",
+      "parameters": [
+        "class",
+        "17",
+        "subclass",
+        "13"
+      ],
+      "item": {
+        "artifact": false,
+        "class": 17,
+        "subclass": 13
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "wizard",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_wizard_",
+      "target": "spellcaster",
+      "parameters": [
+        "face",
+        "1",
+        "group",
+        "remote"
+      ],
+      "person": {
+        "group": "Spellcaster",
+        "face": 1,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "dungeon",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_dungeon_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "dungeon2",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_dungeon2_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "mageguild",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mageguild_",
+      "target": "magery",
+      "placeScope": "remote",
+      "sites": [
+        "magery"
+      ]
+    },
+    {
+      "name": "dungeon3",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_dungeon3_",
+      "target": "dungeon0",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon0"
+      ]
+    },
+    {
+      "name": "f.00",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.00_",
+      "target": "ancient_lich",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.01",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.01_",
+      "target": "lich",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "ghost",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_ghost_",
+      "target": "wraith",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "battlemage",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_battlemage_",
+      "target": "battle_mage",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "2dung",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": true,
+      "why": "Timed milestone \u00272dung\u0027 for \u0027The Lost Artifact\u0027 is due.",
+      "actions": [
+        {
+          "kind": "notify-step-came"
+        }
+      ]
+    },
+    {
+      "name": "s.30",
+      "counts": "hours",
+      "minimumSeconds": 15600000,
+      "maximumSeconds": 15600000,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 1,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027The Lost Artifact\u0027 (s.30) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "ancientlich",
+        "lich",
+        "artifact1",
+        "artifact2",
+        "artifact3",
+        "artifact4",
+        "s.01",
+        "s.02",
+        "success",
+        "clearclick",
+        "s.14",
+        "s.15",
+        "s.16",
+        "potion",
+        "s.18",
+        "totemreward2",
+        "s.26",
+        "s.27",
+        "s.28",
+        "s.29",
+        "questdone",
+        "s.32",
+        "s.33"
+      ],
+      "starts": [
+        "2dung"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "dungeon"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "ancientlich",
+            "lich",
+            "lich"
+          ]
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "artifact1",
+            "artifact2",
+            "artifact3",
+            "artifact4"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "f.01",
+          "messageId": 1011,
+          "count": 1
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "f.00",
+          "messageId": 1011,
+          "count": 1
+        }
+      ],
+      "opens": [
+        "readmap"
+      ],
+      "needs": "killed-foe(f.01) and killed-foe(f.00)"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": true,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        }
+      ],
+      "needs": "clicked-npc(qgiver)"
+    },
+    {
+      "name": "success",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.02"
+            },
+            {
+              "op": "and",
+              "step": "s.01"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "nothing"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "remove-journal",
+          "step": 0
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "clearclick",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": true,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.02"
+            },
+            {
+              "op": "and-not",
+              "step": "s.01"
+            }
+          ]
+        }
+      ],
+      "closes": [
+        "s.02",
+        "clearclick"
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "ancientlich",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "ancientlich"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "give-item",
+          "targets": [
+            "map",
+            "f.00"
+          ]
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "f.00",
+            "dungeon"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "lich",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "lich"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "give-item",
+          "targets": [
+            "map",
+            "f.01"
+          ]
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "f.01",
+            "dungeon"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "artifact1",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "artifact1"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "i.03",
+            "mageguild"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "artifact2",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "artifact2"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "i.02",
+            "mageguild"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "artifact3",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "artifact3"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "i.04",
+            "mageguild"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "artifact4",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "artifact4"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "i.01",
+            "mageguild"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "readmap",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "map"
+        }
+      ],
+      "starts": [
+        "s.30"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "dungeon2"
+          ],
+          "step": 1
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "wizard",
+            "dungeon2"
+          ]
+        }
+      ],
+      "needs": "item-used(map)"
+    },
+    {
+      "name": "s.14",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "wizard"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "artifact1"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "yes",
+        "no"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "yes",
+            "no"
+          ],
+          "messageId": 1031
+        }
+      ],
+      "needs": "clicked-npc(wizard) and step-logic"
+    },
+    {
+      "name": "s.15",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "wizard"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "artifact2"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "yes",
+        "no"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "yes",
+            "no"
+          ],
+          "messageId": 1032
+        }
+      ],
+      "needs": "clicked-npc(wizard) and step-logic"
+    },
+    {
+      "name": "s.16",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "wizard"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "artifact3"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "yes",
+        "no"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "yes",
+            "no"
+          ],
+          "messageId": 1033
+        }
+      ],
+      "needs": "clicked-npc(wizard) and step-logic"
+    },
+    {
+      "name": "potion",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "wizard"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "artifact4"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "yes",
+        "no"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "yes",
+            "no"
+          ],
+          "messageId": 1034
+        }
+      ],
+      "needs": "clicked-npc(wizard) and step-logic"
+    },
+    {
+      "name": "s.18",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "i.02"
+        },
+        {
+          "kind": "clicked-item",
+          "symbol": "i.03"
+        },
+        {
+          "kind": "clicked-item",
+          "symbol": "i.01"
+        },
+        {
+          "kind": "clicked-item",
+          "symbol": "i.04"
+        }
+      ],
+      "needs": "clicked-item(i.02) and clicked-item(i.03) and clicked-item(i.01) and clicked-item(i.04)"
+    },
+    {
+      "name": "yes",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.14",
+          "factValue": "yes"
+        },
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.15",
+          "factValue": "yes"
+        },
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.16",
+          "factValue": "yes"
+        },
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:potion",
+          "factValue": "yes"
+        }
+      ],
+      "opens": [
+        "s.25"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "dungeon3"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "say",
+          "messageId": 1035
+        },
+        {
+          "kind": "journal",
+          "messageId": 1041,
+          "step": 1
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "i.06"
+          ]
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "ghost",
+            "dungeon3"
+          ]
+        }
+      ],
+      "needs": "fact-equals and fact-equals and fact-equals and fact-equals"
+    },
+    {
+      "name": "no",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.14",
+          "factValue": "no"
+        },
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.15",
+          "factValue": "no"
+        },
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.16",
+          "factValue": "no"
+        },
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:potion",
+          "factValue": "no"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1030
+        }
+      ],
+      "needs": "fact-equals and fact-equals and fact-equals and fact-equals"
+    },
+    {
+      "name": "totemreward2",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "ghost",
+          "count": 1
+        }
+      ],
+      "opens": [
+        "s.24"
+      ],
+      "needs": "killed-foe(ghost)"
+    },
+    {
+      "name": "s.24",
+      "atFirst": false,
+      "on": [
+        "inventory-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "have-item",
+          "symbol": "i.06"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1042,
+          "step": 2
+        },
+        {
+          "kind": "say",
+          "messageId": 1040
+        }
+      ],
+      "needs": "have-item(i.06)"
+    },
+    {
+      "name": "s.25",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "mageguild"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "battlemage"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 300,
+            "maximumGroups": 5,
+            "chance": 50,
+            "send": false
+          }
+        }
+      ],
+      "needs": "pc-at(mageguild)"
+    },
+    {
+      "name": "s.26",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "artifact1"
+            },
+            {
+              "op": "and",
+              "step": "s.18"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "i.03"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.27",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "artifact2"
+            },
+            {
+              "op": "and",
+              "step": "s.18"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "i.02"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.28",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "artifact3"
+            },
+            {
+              "op": "and",
+              "step": "s.18"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "i.04"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.29",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "artifact4"
+            },
+            {
+              "op": "and",
+              "step": "s.18"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "i.01"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "questdone",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "2dung"
+            },
+            {
+              "op": "and-not",
+              "step": "readmap"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.32",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "clearclick"
+            },
+            {
+              "op": "and",
+              "step": "2dung"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1028
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.33",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.26"
+            },
+            {
+              "op": "or",
+              "step": "s.27"
+            },
+            {
+              "op": "or",
+              "step": "s.28"
+            },
+            {
+              "op": "or",
+              "step": "s.29"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                         I am _qgiver_ of this",
+        "\u003Cce\u003E                     knightly order. I have a most",
+        "\u003Cce\u003E                       dangerous quest %pcf. You",
+        "\u003Cce\u003E                     are one of the few that could",
+        "\u003Cce\u003E                    possibly take it on. A lich is",
+        "\u003Cce\u003E                     raising an army of undead. We",
+        "\u003Cce\u003E                     need someone to go in and put",
+        "\u003Cce\u003E                             a stop to it."
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                          I understand, %pcn.",
+        "\u003Cce\u003E                    This is too dangerous even for",
+        "\u003Cce\u003E                    you. There are one or two other",
+        "\u003Cce\u003E                     heroes that might be able to",
+        "\u003Cce\u003E                    pull this one off. I\u0027ll go ask",
+        "\u003Cce\u003E                                 them."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                    You are brave indeed. The lich",
+        "\u003Cce\u003E                       has made ___dungeon_ into",
+        "\u003Cce\u003E                    its lair. Go there and destroy",
+        "\u003Cce\u003E                    the foul thing. In =2dung_ days",
+        "\u003Cce\u003E                    we will send out someone else,",
+        "\u003Cce\u003E                        should you not return."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                        Hail to the hero, %pcn!",
+        "\u003Cce\u003E                       Well done! Your name shall",
+        "\u003Cce\u003E                     be recorded in the histories."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "%reg is bracing itself for the Lich\u0027s onslaught.",
+        "\u003C---\u003E",
+        "All %reg is praying that ==qgiver_ can kill that Lich."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "The Lich has temporarily left ___dungeon_. Temporarily.",
+        "\u003C---\u003E",
+        "The Lich will return to ___dungeon_. That\u0027s a certainty."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "%reg is saved, and we have ==qgiver_ to thank.",
+        "\u003C---\u003E",
+        "A %ra knight from ==qgiver_ defeated that Arch-Lich."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "It\u0027d be rude of me not to help the rescuer of %reg, eh?"
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "You\u0027re lucky that Lich didn\u0027t destroy all %reg, %pcf.",
+        "\u003C---\u003E",
+        "%reg was in serious danger from that Lich. And you didn\u0027t care."
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "%qdt:",
+        " _qgiver_ of",
+        " ==qgiver_ in ___qgiver_",
+        " charged me with the duty of",
+        " destroying the lich of",
+        " ___dungeon_. I have =2dung_",
+        " days to finish the task."
+      ]
+    },
+    {
+      "id": 1011,
+      "lines": [
+        "\u003Cce\u003E                       The lich is dead. Without",
+        "\u003Cce\u003E                       his magical support, the",
+        "\u003Cce\u003E                      army of undead will return",
+        "\u003Cce\u003E                             to the grave."
+      ]
+    },
+    {
+      "id": 1020,
+      "lines": [
+        "...have found a clue at last!",
+        " I dare not even name the lost",
+        " artifact of ancient power that",
+        " it points toward. It is too",
+        " late for me. I will die down",
+        " here in ___dungeon2_,",
+        " lost among its dark passageways.",
+        " First, I will hide my clue.",
+        " If I cannot..."
+      ]
+    },
+    {
+      "id": 1028,
+      "lines": [
+        "\u003Cce\u003E                        Sorry, %pcn. You didn\u0027t",
+        "\u003Cce\u003E                     come back for so long that we",
+        "\u003Cce\u003E                    thought you were dead. Another",
+        "\u003Cce\u003E                    guild member took up the quest."
+      ]
+    },
+    {
+      "id": 1030,
+      "lines": [
+        "\u003Cce\u003E                   You trudged all the way down here",
+        "\u003Cce\u003E                   to speak to me and now you don\u0027t",
+        "\u003Cce\u003E                   want to continue? Inconceivable!",
+        "\u003Cce\u003E                         Get out of my sight!"
+      ]
+    },
+    {
+      "id": 1031,
+      "lines": [
+        "\u003Cce\u003E                     A pox upon you for disturbing",
+        "\u003Cce\u003E                       me %pcn. %oth, of course",
+        "\u003Cce\u003E                I know your name, and no I\u0027m not going",
+        "\u003Cce\u003E                   to tell you mine. What\u0027s the use",
+        "\u003Cce\u003E                    in bein\u0027 a wizard if you can\u0027t",
+        "\u003Cce\u003E                    know things normal folks don\u0027t.",
+        "\u003Cce\u003E                   I also know why you\u0027re here. You",
+        "\u003Cce\u003E                      want Chrysamere, except you",
+        "\u003Cce\u003E                   didn\u0027t know it by name, did you?",
+        "\u003Cce\u003E                     The only way you\u0027re gonna get",
+        "\u003Cce\u003E                   it is if you do me a favor first."
+      ]
+    },
+    {
+      "id": 1032,
+      "lines": [
+        "\u003Cce\u003E                     A pox upon you for disturbing",
+        "\u003Cce\u003E                       me %pcn. %oth, of course",
+        "\u003Cce\u003E                  I know your name. What\u0027s the use in",
+        "\u003Cce\u003E                   bein\u0027 a wizard if you can\u0027t know",
+        "\u003Cce\u003E                     things normal folks don\u0027t. I",
+        "\u003Cce\u003E                    also know why you\u0027re here. You",
+        "\u003Cce\u003E                    want The Necromancer\u0027s Amulet,",
+        "\u003Cce\u003E                     except you didn\u0027t know it by",
+        "\u003Cce\u003E                      name, did you? The only way",
+        "\u003Cce\u003E                     you\u0027re gonna get it is if you",
+        "\u003Cce\u003E                         do me a favor first."
+      ]
+    },
+    {
+      "id": 1033,
+      "lines": [
+        "\u003Cce\u003E                     A pox upon you for disturbing",
+        "\u003Cce\u003E                       me %pcn. %oth, of course",
+        "\u003Cce\u003E                  I know your name. What\u0027s the use in",
+        "\u003Cce\u003E                   bein\u0027 a wizard if you can\u0027t know",
+        "\u003Cce\u003E                     things normal folks don\u0027t. I",
+        "\u003Cce\u003E                    also know why you\u0027re here. You",
+        "\u003Cce\u003E                   want The Staff of Magnus, except",
+        "\u003Cce\u003E                    you didn\u0027t know it by name, did",
+        "\u003Cce\u003E                  you? The only way you\u0027re gonna get",
+        "\u003Cce\u003E                   it is if you do me a favor first."
+      ]
+    },
+    {
+      "id": 1034,
+      "lines": [
+        "\u003Cce\u003E                     A pox upon you for disturbing",
+        "\u003Cce\u003E                       me %pcn. %oth, of course",
+        "\u003Cce\u003E                  I know your name. What\u0027s the use in",
+        "\u003Cce\u003E                   bein\u0027 a wizard if you can\u0027t know",
+        "\u003Cce\u003E                     things normal folks don\u0027t. I",
+        "\u003Cce\u003E                     also know why you\u0027re here. You",
+        "\u003Cce\u003E                    want The Warlock\u0027s Ring, except",
+        "\u003Cce\u003E                    you didn\u0027t know it by name, did",
+        "\u003Cce\u003E                  you? The only way you\u0027re gonna get",
+        "\u003Cce\u003E                   it is if you do me a favor first."
+      ]
+    },
+    {
+      "id": 1035,
+      "lines": [
+        "\u003Cce\u003E                    You see, I don\u0027t actually know",
+        "\u003Cce\u003E                   where your artifact is. My great",
+        "\u003Cce\u003E                    grandfather once sought for it.",
+        "\u003Cce\u003E                   According to family history, when",
+        "\u003Cce\u003E                   he found it the Mages Guild took",
+        "\u003Cce\u003E                   it from him and hid it somewhere.",
+        "\u003Cce\u003E                   His spirit has never rested easy",
+        "\u003Cce\u003E                    since. If you have this lock of",
+        "\u003Cce\u003E                   my hair with you when his spirit",
+        "\u003Cce\u003E                    is put to rest, he may tell you",
+        "\u003Cce\u003E                     where to find what you seek.",
+        "\u003Cce\u003E                        He haunts ___dungeon3_."
+      ]
+    },
+    {
+      "id": 1040,
+      "lines": [
+        "\u003Cce\u003E                    You hold a token of my lineage,",
+        "\u003Cce\u003E                     a bit of hair from one of my",
+        "\u003Cce\u003E                    decendants. Know ye that I have",
+        "\u003Cce\u003E                     wandered these halls for long",
+        "\u003Cce\u003E                    decades waiting for this sign.",
+        "\u003Cce\u003E                       Go to the _mageguild_ in",
+        "\u003Cce\u003E                        __mageguild_. There you",
+        "\u003Cce\u003E                      will find what I once lost."
+      ]
+    },
+    {
+      "id": 1041,
+      "lines": [
+        "%qdt:",
+        " I have found _wizard_ in",
+        " ___dungeon2_. I now must",
+        " seek %g3 great grandfather in",
+        " ___dungeon3_,",
+        " who may be able to tell me the location",
+        " of the artifact. _wizard_ has also given",
+        " me a lock of %g3 hair so that I may lay him",
+        " to rest."
+      ]
+    },
+    {
+      "id": 1042,
+      "lines": [
+        "%qdt:",
+        " _wizard_\u0027s great grandfather has told me",
+        " that I can find the artifact at _mageguild_",
+        " in __mageguild_."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,448 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "S0000103",
+  "displayName": "",
+  "sourceFile": "S0000103.txt",
+  "ends": [
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "f.00",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.00_",
+      "target": "vampire",
+      "parameters": [
+        "is",
+        "3"
+      ],
+      "foe": {
+        "count": 3
+      }
+    },
+    {
+      "name": "f.01",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.01_",
+      "target": "ancient_vampire",
+      "parameters": [
+        "is",
+        "2"
+      ],
+      "foe": {
+        "count": 2
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "s.01",
+      "counts": "hours",
+      "minimumSeconds": 4500,
+      "maximumSeconds": 4500,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 1,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027s.01\u0027 for \u0027S0000103\u0027 is due.",
+      "closes": [
+        "s.00"
+      ],
+      "stops": [
+        "s.01"
+      ],
+      "actions": [
+        {
+          "kind": "notify-step-came"
+        }
+      ]
+    },
+    {
+      "name": "s.02",
+      "counts": "hours",
+      "minimumSeconds": 3840000,
+      "maximumSeconds": 3840000,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 1,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027S0000103\u0027 (s.02) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.00",
+        "s.03",
+        "persist.57",
+        "s.05",
+        "s.06",
+        "s.07",
+        "s.08",
+        "s.09",
+        "s.10",
+        "s.11",
+        "s.12",
+        "s.13",
+        "s.14"
+      ],
+      "starts": [
+        "s.02"
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.00",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": true,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "f.01"
+        },
+        {
+          "kind": "injured-foe",
+          "symbol": "f.00"
+        }
+      ],
+      "starts": [
+        "s.01"
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1015
+        }
+      ],
+      "needs": "injured-foe(f.01) and injured-foe(f.00)"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "hour-changed"
+      ],
+      "repeats": true,
+      "retriggers": true,
+      "when": [
+        {
+          "kind": "daily-from",
+          "minMinute": 250,
+          "maxMinute": 1250
+        }
+      ],
+      "closes": [
+        "persist.57"
+      ],
+      "needs": "daily-from"
+    },
+    {
+      "name": "persist.57",
+      "atFirst": false,
+      "on": [],
+      "repeats": true,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.04"
+      ],
+      "needs": "Step \u0027persist.57\u0027"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.00"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 86400,
+            "maximumGroups": 20,
+            "chance": 5,
+            "send": false
+          }
+        },
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.01"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 86400,
+            "maximumGroups": 10,
+            "chance": 3,
+            "send": false
+          }
+        }
+      ],
+      "needs": "Step \u0027s.04\u0027"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.05\u0027"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.06\u0027"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.07\u0027"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.08\u0027"
+    },
+    {
+      "name": "s.09",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.09\u0027"
+    },
+    {
+      "name": "s.10",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.10\u0027"
+    },
+    {
+      "name": "s.11",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.11\u0027"
+    },
+    {
+      "name": "s.12",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.05"
+            },
+            {
+              "op": "or",
+              "step": "s.06"
+            },
+            {
+              "op": "or",
+              "step": "s.07"
+            },
+            {
+              "op": "or",
+              "step": "s.08"
+            }
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.13",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.09"
+            },
+            {
+              "op": "or",
+              "step": "s.10"
+            },
+            {
+              "op": "or",
+              "step": "s.11"
+            }
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.14",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.12"
+            },
+            {
+              "op": "or",
+              "step": "s.13"
+            }
+          ]
+        }
+      ],
+      "starts": [
+        "s.02"
+      ],
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [],
+  "globals": [
+    {
+      "globalName": "GothrydGotTotem",
+      "waitName": "s.05",
+      "globalKey": 1
+    },
+    {
+      "globalName": "KingOfWormsGotTotem",
+      "waitName": "s.06",
+      "globalKey": 2
+    },
+    {
+      "globalName": "GortwogGotTotem",
+      "waitName": "s.07",
+      "globalKey": 3
+    },
+    {
+      "globalName": "AkorithiGotTotem",
+      "waitName": "s.08",
+      "globalKey": 4
+    },
+    {
+      "globalName": "UnderkingGotTotem",
+      "waitName": "s.09",
+      "globalKey": 6
+    },
+    {
+      "globalName": "EadwyreGotTotem",
+      "waitName": "s.10",
+      "globalKey": 7
+    },
+    {
+      "globalName": "BrisiennaGotTotem",
+      "waitName": "s.11",
+      "globalKey": 8
+    }
+  ],
+  "messages": [
+    {
+      "id": 1015,
+      "lines": [
+        "\u003Cce\u003E                  None may defy the King of Worms and",
+        "\u003Cce\u003E                  live to tell of it. You have denied",
+        "\u003Cce\u003E                    him the Totem of Tiber Septim.",
+        "\u003Cce\u003E                  Therefore I will slay you and bring",
+        "\u003Cce\u003E                              it to him.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                 I will take the Totem and drink from",
+        "\u003Cce\u003E               your veins on this night. Just surrender",
+        "\u003Cce\u003E                  and it will be relatively painless.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                  The King of Worms wants the Totem.",
+        "\u003Cce\u003E                   Since he has no reason to believe",
+        "\u003Cce\u003E                 that you might give it to him of your",
+        "\u003Cce\u003E                 own free will, I am here to kill you."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,764 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "S0000988",
+  "displayName": "Mantella Revealed",
+  "sourceFile": "S0000988.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "letter1",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter1_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1010"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1010"
+      }
+    },
+    {
+      "name": "letter2",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter2_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1011"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1011"
+      }
+    },
+    {
+      "name": "letter3",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter3_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1012"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1012"
+      }
+    },
+    {
+      "name": "darkb",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_darkb_",
+      "target": "dark_plotters",
+      "parameters": [
+        "face",
+        "1",
+        "faction",
+        "remote"
+      ],
+      "person": {
+        "faction": "Dark_Plotters",
+        "face": 1,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "lhotun",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_lhotun_",
+      "target": "prince_lhotun",
+      "parameters": [
+        "named",
+        "atHome"
+      ],
+      "person": {
+        "named": "Prince_Lhotun",
+        "atHome": true
+      }
+    },
+    {
+      "name": "vampires",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_vampires_",
+      "target": "vampire_clan",
+      "parameters": [
+        "face",
+        "113",
+        "factiontype",
+        "remote"
+      ],
+      "person": {
+        "factionType": "Vampire_Clan",
+        "face": 113,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "gortwog",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_gortwog_",
+      "target": "gortwog",
+      "parameters": [
+        "face",
+        "144",
+        "named",
+        "atHome"
+      ],
+      "person": {
+        "named": "Gortwog",
+        "face": 144,
+        "atHome": true
+      }
+    },
+    {
+      "name": "underking",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_underking_",
+      "target": "the_underking",
+      "parameters": [
+        "named"
+      ],
+      "person": {
+        "named": "The_Underking",
+        "atHome": false
+      }
+    },
+    {
+      "name": "aubk-i",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_aubk-i_",
+      "target": "queen_aubk-i",
+      "parameters": [
+        "named",
+        "atHome"
+      ],
+      "person": {
+        "named": "Queen_Aubk-i",
+        "atHome": true
+      }
+    },
+    {
+      "name": "thievesguild",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_thievesguild_",
+      "target": "the_thieves_guild",
+      "parameters": [
+        "face",
+        "1",
+        "faction",
+        "remote"
+      ],
+      "person": {
+        "faction": "The_Thieves_Guild",
+        "face": 1,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "kingofworms",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_kingofworms_",
+      "target": "king_of_worms",
+      "parameters": [
+        "named",
+        "atHome"
+      ],
+      "person": {
+        "named": "King_of_Worms",
+        "atHome": true
+      }
+    },
+    {
+      "name": "elysana",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_elysana_",
+      "target": "princess_elysana",
+      "parameters": [
+        "named",
+        "atHome"
+      ],
+      "person": {
+        "named": "Princess_Elysana",
+        "atHome": true
+      }
+    },
+    {
+      "name": "witches",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_witches_",
+      "target": "witches_coven",
+      "parameters": [
+        "face",
+        "1",
+        "factiontype",
+        "remote"
+      ],
+      "person": {
+        "factionType": "Witches_Coven",
+        "face": 1,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "magesguild",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_magesguild_",
+      "target": "the_mages_guild",
+      "parameters": [
+        "face",
+        "13",
+        "faction",
+        "male",
+        "remote"
+      ],
+      "person": {
+        "faction": "The_Mages_Guild",
+        "face": 13,
+        "gender": "male",
+        "scope": "remote",
+        "atHome": false
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "delay",
+      "counts": "hours",
+      "minimumSeconds": 86400,
+      "maximumSeconds": 86400,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 1,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Mantella Revealed\u0027 (delay) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.00",
+        "s.01",
+        "s.02",
+        "s.03",
+        "s.05"
+      ],
+      "actions": [
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "darkb"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "gortwog"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "kingofworms"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "magesguild"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "thievesguild"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "vampires"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "witches"
+          ]
+        },
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "underking"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.00",
+      "atFirst": false,
+      "on": [
+        "repute-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "repute-exceeds",
+          "targets": [
+            "darkb",
+            "s.00"
+          ],
+          "count": 50
+        },
+        {
+          "kind": "repute-exceeds",
+          "targets": [
+            "lhotun",
+            "s.00"
+          ],
+          "count": 25
+        },
+        {
+          "kind": "repute-exceeds",
+          "targets": [
+            "vampires",
+            "s.00"
+          ],
+          "count": 10
+        },
+        {
+          "kind": "repute-exceeds",
+          "targets": [
+            "gortwog",
+            "s.00"
+          ],
+          "count": 25
+        }
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "letter1"
+          ],
+          "messageId": 1020,
+          "step": 1
+        }
+      ],
+      "needs": "repute-exceeds and repute-exceeds and repute-exceeds and repute-exceeds"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "repute-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "repute-exceeds",
+          "targets": [
+            "underking",
+            "s.01"
+          ],
+          "count": 5
+        },
+        {
+          "kind": "repute-exceeds",
+          "targets": [
+            "aubk-i",
+            "s.01"
+          ],
+          "count": 25
+        },
+        {
+          "kind": "repute-exceeds",
+          "targets": [
+            "thievesguild",
+            "s.01"
+          ],
+          "count": 50
+        }
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "letter2"
+          ],
+          "messageId": 1020,
+          "step": 1
+        }
+      ],
+      "needs": "repute-exceeds and repute-exceeds and repute-exceeds"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "repute-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "repute-exceeds",
+          "targets": [
+            "kingofworms",
+            "s.02"
+          ],
+          "count": 15
+        },
+        {
+          "kind": "repute-exceeds",
+          "targets": [
+            "elysana",
+            "s.02"
+          ],
+          "count": 25
+        },
+        {
+          "kind": "repute-exceeds",
+          "targets": [
+            "witches",
+            "s.02"
+          ],
+          "count": 25
+        },
+        {
+          "kind": "repute-exceeds",
+          "targets": [
+            "magesguild",
+            "s.02"
+          ],
+          "count": 50
+        }
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "letter3"
+          ],
+          "messageId": 1020,
+          "step": 1
+        }
+      ],
+      "needs": "repute-exceeds and repute-exceeds and repute-exceeds and repute-exceeds"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.00"
+            },
+            {
+              "op": "or",
+              "step": "s.01"
+            },
+            {
+              "op": "or",
+              "step": "s.02"
+            }
+          ]
+        }
+      ],
+      "starts": [
+        "delay"
+      ],
+      "actions": [
+        {
+          "kind": "start-quest",
+          "targets": [
+            "S0000009"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "ends": "completed",
+      "needs": "Global link \u0027s.05\u0027"
+    }
+  ],
+  "reminders": [],
+  "globals": [
+    {
+      "globalName": "FinishedMantellanCrux",
+      "waitName": "s.05",
+      "globalKey": 36
+    }
+  ],
+  "messages": [
+    {
+      "id": 1010,
+      "lines": [
+        "Dear %pcf,",
+        " ",
+        " You have probably not heard the fairy tale of",
+        " Numidium, but you need to.",
+        " ",
+        " The legend dates back to the earliest parts of",
+        " the Third Era.",
+        " ",
+        " Numidium was supposed to be a giant so big his",
+        " hands could knock the moons from the sky. I do",
+        " not recall from the stories whether Numidium was",
+        " supposed to be good or bad, but the legends used",
+        " to scare me as a child.",
+        " ",
+        " The legends are, in fact, true. There was a",
+        " Numidium, and, if situations continue, he will",
+        " come again. The Totem of Tiber Septim is used",
+        " to control Numidium. However, legend has it that",
+        " great Numidium lost his Mantellan heart,",
+        " whatever that is, in the final battle with Tiber",
+        " Septim\u0027s Battlemage. Until his heart is found,",
+        " the Totem is useless.",
+        " ",
+        "\u003Cce\u003E                               A Friend"
+      ]
+    },
+    {
+      "id": 1011,
+      "lines": [
+        "Dear %pcf,",
+        " ",
+        " Numidium was Tiber Septim\u0027s secret weapon in his",
+        " bid for supreme power: a thousand-foot-tall automaton,",
+        " a golem or an atronach of sorts powered by a gem called",
+        " the Mantella. The Mantella was infused with the life",
+        " force of Tiber Septim\u0027s Imperial Battlemage, and with",
+        " it, Septim crushed all who stood in his way. After the",
+        " complete and total defeat of all his opponents, Septim",
+        " began using Numidium to crush the neutral royal families",
+        " of Tamriel so that he could enthrone only persons he",
+        " knew to be loyal. His Imperial Battlemage was furious",
+        " at this use of his creation, and fought to reclaim the",
+        " Mantella. In the ensuing battle, both the created and",
+        " the creator were vanquished: the heart they shared",
+        " blown out of this reality into the netherworld they",
+        " call Aetherius. Numidium\u0027s body was scattered throughout",
+        " Tamriel and the Imperial Battlemage, without his life",
+        " force went into a semi-slumber in a subterranean vault.",
+        " In the centuries that followed, the Emperor\u0027s elite",
+        " soldiers, for generation after generation, collected the",
+        " pieces of the Numidium and became known as the Blades.",
+        " Tiber Septim\u0027s Imperial Battlemage became known as the",
+        " Underking, and sent his forces out to find the Mantella.",
+        " ",
+        " Be warned, therefore. Those who search for the Totem of",
+        " Tiber Septim are searching for the mechanism the first",
+        " Emperor of Tamriel used to control Numidium. Should",
+        " Numidium return, he or she who holds the Totem will",
+        " control Tamriel\u0027s fate.",
+        " ",
+        "\u003Cce\u003E                               A Friend"
+      ]
+    },
+    {
+      "id": 1012,
+      "lines": [
+        "Dear %pcf,",
+        " ",
+        " I must tell you about the Totem of Tiber Septim, which",
+        " all covet. You must know the truth about what you are asked.",
+        " ",
+        " The Totem was crafted by the original Imperial Battlemage",
+        " of Tamriel, by order of Tiber Septim. It is essentially a",
+        " means of controlling a gargantuan creature called the",
+        " Numidium. Without it, the Numidium would simply not",
+        " function. The Imperial Battlemage placed a seal on the",
+        " Totem so that anyone not of Septim lineage or possessing",
+        " a special supernatural affinity, such as himself, would be",
+        " instantly killed if they attempted to use it. The Totem,",
+        " with the rest of Numidium, was lost during the epic battle",
+        " between the Imperial Battlemage and his own creation.",
+        " ",
+        "\u003Cce\u003E                               A Friend"
+      ]
+    },
+    {
+      "id": 1020,
+      "lines": [
+        "\u003Cce\u003E       You are approached by a young page who smiles in recognition",
+        "\u003Cce\u003E        and does not ask your name before he hands you a letter",
+        "\u003Cce\u003E         addressed to you. To all of your questions, he merely",
+        "\u003Cce\u003E                responds with a blank look and a smile.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E             A letter is pressed into your hand. You spin",
+        "\u003Cce\u003E            to see who gave it to you. You catch a glimpse",
+        "\u003Cce\u003E                of livery that vanishes into the crowd.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E              A page steps forward saying \u0022Letter for you",
+        "\u003Cce\u003E                     %pcn,\u0022 and hands you a note.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E              A courier steps up to you with a letter in",
+        "\u003Cce\u003E               hand. \u0022I was told to give this letter to",
+        "\u003Cce\u003E                someone fitting your description,\u0022 says",
+        "\u003Cce\u003E               the courier. As you take it, the courier",
+        "\u003Cce\u003E                     turns and walks quickly away.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                Reaching into your pack for something to",
+        "\u003Cce\u003E             eat, you spy a note. It wasn\u0027t there before.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E             A red-faced courier startles you with a cry of",
+        "\u003Cce\u003E                  \u0022Letter for %pcn! Hey that must be",
+        "\u003Cce\u003E                 you. Here, take this. Gotta go. Other",
+        "\u003Cce\u003E                        deliveries to be made.\u0022"
+      ]
+    }
+  ]
+}

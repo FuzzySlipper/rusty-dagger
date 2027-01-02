@@ -1,0 +1,623 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "B0B00Y00",
+  "displayName": "The Princess",
+  "sourceFile": "B0B00Y00.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "letter31",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "letter31",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1014"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1014"
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "lady",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_lady_",
+      "target": "noble",
+      "parameters": [
+        "face",
+        "2",
+        "group",
+        "female",
+        "local"
+      ],
+      "person": {
+        "group": "Noble",
+        "face": 2,
+        "gender": "female",
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "vamp",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_vamp_",
+      "target": "vampire_clan",
+      "parameters": [
+        "face",
+        "40",
+        "factiontype",
+        "local"
+      ],
+      "person": {
+        "factionType": "Vampire_Clan",
+        "face": 40,
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon8",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon8"
+      ]
+    },
+    {
+      "name": "monster",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_monster_",
+      "target": "vampire",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "imp0",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "imp0",
+      "target": "giant_rat",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "2mondung",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": true,
+      "why": "The deadline for \u0027The Princess\u0027 (2mondung) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    },
+    {
+      "name": "s.07",
+      "counts": "hours",
+      "minimumSeconds": 36000,
+      "maximumSeconds": 144000,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027s.07\u0027 for \u0027The Princess\u0027 is due.",
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "letter31"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1011
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.05",
+        "s.03",
+        "s.01",
+        "s.02",
+        "s.04",
+        "s.09"
+      ],
+      "starts": [
+        "2mondung"
+      ],
+      "actions": [
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "vamp"
+          ]
+        },
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "monster",
+            "mondung"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "lady",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.04"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "nothing"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(qgiver) and step-logic"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "monster",
+          "count": 1
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1012
+        }
+      ],
+      "needs": "killed-foe(monster)"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "mondung"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "imp0"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 2400,
+            "maximumGroups": 100,
+            "chance": 15,
+            "send": false
+          }
+        }
+      ],
+      "needs": "pc-at(mondung)"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "lady"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "lady"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1015
+        },
+        {
+          "kind": "add-face",
+          "targets": [
+            "lady",
+            "person"
+          ]
+        }
+      ],
+      "needs": "clicked-npc(lady)"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "repute-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "repute-exceeds",
+          "targets": [
+            "vamp",
+            "s.05"
+          ],
+          "count": 20
+        }
+      ],
+      "starts": [
+        "s.07"
+      ],
+      "needs": "repute-exceeds"
+    },
+    {
+      "name": "s.09",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.04"
+            },
+            {
+              "op": "and",
+              "step": "2mondung"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1013
+        }
+      ],
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.04"
+        }
+      ],
+      "messageId": 1003
+    }
+  ],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                       %pcf, the Princess _lady_",
+        "\u003Cce\u003E                 has been captured from our protection,",
+        "\u003Cce\u003E                   and it is the responsibility of us",
+        "\u003Cce\u003E                 knights to rescue her. Unfortunately,",
+        "\u003Cce\u003E                  many of our members are off fighting",
+        "\u003Cce\u003E                  in the war. In the truest spirit of",
+        "\u003Cce\u003E                  chivalry, will you go to rescue the",
+        "\u003Cce\u003E                  princess from the _monster_ who has",
+        "\u003Cce\u003E                             captured her?",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                    The war has busied the order to",
+        "\u003Cce\u003E                  such a degree that important duties",
+        "\u003Cce\u003E                  such as protecting the virtue of the",
+        "\u003Cce\u003E                         noblewomen of %reg has",
+        "\u003Cce\u003E                  fallen rather by the wayside. There",
+        "\u003Cce\u003E                    is literally no one available to",
+        "\u003Cce\u003E                         rescue Princess _lady_",
+        "\u003Cce\u003E                   who was carried off the other day.",
+        "\u003Cce\u003E                       Are you free for this most",
+        "\u003Cce\u003E                           worthy of quests?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                   Ah, that is not the spirit of our",
+        "\u003Cce\u003E                 order. There is nothing more important",
+        "\u003Cce\u003E                    to us than protecting the virtue",
+        "\u003Cce\u003E                            of the innocent."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                  You will? I must say, your heart is",
+        "\u003Cce\u003E                brave. A _monster_ is a fearsome foe. Be",
+        "\u003Cce\u003E                certain to prepare for a battle. Do not",
+        "\u003Cce\u003E                  be foolhardy -- we care only for the",
+        "\u003Cce\u003E                rescue of the princess. If the _monster_",
+        "\u003Cce\u003E                  can be left alone, leave him. And if",
+        "\u003Cce\u003E              you are not returned in =2mondung_ days, we",
+        "\u003Cce\u003E                 will assume that you have failed, and",
+        "\u003Cce\u003E                  someone will be sent in your place.",
+        "\u003Cce\u003E                  I am certain you do not want someone",
+        "\u003Cce\u003E                 else to earn the honor of the rescue.",
+        "\u003Cce\u003E                      May %god bless your journey",
+        "\u003Cce\u003E                            to ___mondung_."
+      ]
+    },
+    {
+      "id": 1003,
+      "lines": [
+        "\u003Cce\u003E                         Hurry, %pcf. You only",
+        "\u003Cce\u003E                       have =2mondung_ days left."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                      Princess _lady_, may I more",
+        "\u003Cce\u003E                 officially introduce you to your good",
+        "\u003Cce\u003E                             rescuer, %pcn.",
+        "\u003Cce\u003E                You have done a fine and honorable thing",
+        "\u003Cce\u003E                 this day, my friend, and it shall not",
+        "\u003Cce\u003E                             be forgotten."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "Poor Princess _lady_. When her father gets to ___qgiver_, he will be furious.",
+        "\u003C---\u003E",
+        "_qgiver_ promised Princess _lady_\u0027s father that she would be protected."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "The Princess managed to escape ___mondung_ by herself. Some knightly valor.",
+        "\u003C---\u003E",
+        "The Princess just wandered in ___qgiver_ by herself, pale from blood loss."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "The knights are celebrating the heroism of the great %ra who rescued _lady_.",
+        "\u003C---\u003E",
+        "Lady _lady_ has begun writing poetry about the valorous %ra who rescued her."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "Greetings, %pct. You\u0027ll be happy to know that Lady _lady_ is doing well."
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "What a fiasco that Lady _lady_ affair was. I imagine you want it behind you."
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "%qdt:",
+        " _qgiver_ of __qgiver_",
+        " in ___qgiver_ has given me a quest",
+        " to rescue the fair Lady _lady_",
+        " from ___mondung_, where she",
+        " has been captured and imprisoned by a _monster_.",
+        " I have =2mondung_ days to rescue her before someone",
+        " else is sent to win my honor and glory."
+      ]
+    },
+    {
+      "id": 1011,
+      "lines": [
+        "\u003Cce\u003E             A small, thin, pale little boy hisses at you",
+        "\u003Cce\u003E              and slips a note into your hand. He vanishes",
+        "\u003Cce\u003E                   almost the moment you notice him."
+      ]
+    },
+    {
+      "id": 1012,
+      "lines": [
+        "\u003Cce\u003E                  You have just slain the _monster_,",
+        "\u003Cce\u003E                   the stuff of _lady_\u0027s nightmares."
+      ]
+    },
+    {
+      "id": 1013,
+      "lines": [
+        "\u003Cce\u003E                        Lady _lady_ leaves you,",
+        "\u003Cce\u003E                   intent on making her own way home."
+      ]
+    },
+    {
+      "id": 1014,
+      "lines": [
+        "Dear %pcf,",
+        " ",
+        "      If you were hesitating in that quest out of",
+        " reasonable fear that your dear friends, the _monster_s",
+        " of %reg would not want you to foil the",
+        " rather lascivious plans of one of its order, do not",
+        " fear. =monster_ is about",
+        " as precious to our cold hearts as a puddle of month-",
+        " old spew.",
+        "      Enjoy yourself. And, if you are so inclined,",
+        " enjoy _lady_.",
+        " ",
+        "\u003Cce\u003E                           Your Dear Friends,",
+        "\u003Cce\u003E                        The Oldest Power in %reg"
+      ]
+    },
+    {
+      "id": 1015,
+      "lines": [
+        "\u003Cce\u003E                       \u0022You\u0027re %pcf! Thank %god!",
+        "\u003Cce\u003E                            I\u0027m Lady _lady_,",
+        "\u003Cce\u003E                      let\u0027s get out of here now.\u0022"
+      ]
+    }
+  ]
+}

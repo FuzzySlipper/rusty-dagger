@@ -1,0 +1,811 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "S0000016",
+  "displayName": "Journey to Aetherius",
+  "sourceFile": "S0000016.txt",
+  "ends": [
+    "completed"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "l.00",
+      "kind": "place",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_L.00_",
+      "target": "mantellancrux",
+      "placeScope": "permanent",
+      "sites": [
+        "mantellancrux"
+      ]
+    },
+    {
+      "name": "shedungent",
+      "kind": "place",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_shedungent_",
+      "target": "shedungent1",
+      "placeScope": "permanent",
+      "sites": [
+        "shedungent1"
+      ]
+    }
+  ],
+  "limits": [
+    {
+      "name": "delay",
+      "counts": "hours",
+      "minimumSeconds": 60,
+      "maximumSeconds": 60,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 1,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027delay\u0027 for \u0027Journey to Aetherius\u0027 is due.",
+      "actions": [
+        {
+          "kind": "play-video",
+          "targets": [
+            "3"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1050
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.01",
+        "s.02",
+        "s.03",
+        "s.04",
+        "s.05",
+        "s.06",
+        "s.07",
+        "s.08",
+        "s.09",
+        "s.10",
+        "s.11",
+        "s.12",
+        "s.13",
+        "s.14",
+        "s.15",
+        "s.16",
+        "s.18",
+        "s.19",
+        "s.20",
+        "s.21"
+      ],
+      "actions": [
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "location",
+            "l.00"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "say",
+          "messageId": 1012
+        },
+        {
+          "kind": "teleport-place",
+          "targets": [
+            "l.00"
+          ],
+          "markerIndex": 0
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "starts": [
+        "delay"
+      ],
+      "actions": [
+        {
+          "kind": "teleport-place",
+          "targets": [
+            "shedungent"
+          ],
+          "markerIndex": 0
+        }
+      ],
+      "needs": "Global link \u0027s.01\u0027"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.20"
+            },
+            {
+              "op": "and",
+              "step": "s.21"
+            }
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.03\u0027"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.04\u0027"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.05\u0027"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.06\u0027"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.07\u0027"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.08\u0027"
+    },
+    {
+      "name": "s.09",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.01"
+            },
+            {
+              "op": "and",
+              "step": "s.02"
+            },
+            {
+              "op": "and",
+              "step": "delay"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "play-video",
+          "targets": [
+            "14"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.10",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.01"
+            },
+            {
+              "op": "and",
+              "step": "s.03"
+            },
+            {
+              "op": "and",
+              "step": "delay"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "play-video",
+          "targets": [
+            "10"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.11",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.01"
+            },
+            {
+              "op": "and",
+              "step": "s.04"
+            },
+            {
+              "op": "and",
+              "step": "delay"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "play-video",
+          "targets": [
+            "6"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.12",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.01"
+            },
+            {
+              "op": "and",
+              "step": "s.05"
+            },
+            {
+              "op": "and",
+              "step": "delay"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "play-video",
+          "targets": [
+            "8"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.13",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.01"
+            },
+            {
+              "op": "and",
+              "step": "s.06"
+            },
+            {
+              "op": "and",
+              "step": "delay"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "play-video",
+          "targets": [
+            "9"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.14",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.01"
+            },
+            {
+              "op": "and",
+              "step": "s.07"
+            },
+            {
+              "op": "and",
+              "step": "delay"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "play-video",
+          "targets": [
+            "15"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.15",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.01"
+            },
+            {
+              "op": "and",
+              "step": "s.08"
+            },
+            {
+              "op": "and",
+              "step": "delay"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "play-video",
+          "targets": [
+            "7"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.16",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.18"
+            },
+            {
+              "op": "or",
+              "step": "s.19"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1020
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.18",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.09"
+            },
+            {
+              "op": "or",
+              "step": "s.10"
+            },
+            {
+              "op": "or",
+              "step": "s.11"
+            },
+            {
+              "op": "or",
+              "step": "s.12"
+            }
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.19",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.13"
+            },
+            {
+              "op": "or",
+              "step": "s.14"
+            },
+            {
+              "op": "or",
+              "step": "s.15"
+            }
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.20",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when-not",
+              "step": "s.03"
+            },
+            {
+              "op": "and-not",
+              "step": "s.04"
+            },
+            {
+              "op": "and-not",
+              "step": "s.05"
+            }
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.21",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when-not",
+              "step": "s.06"
+            },
+            {
+              "op": "and-not",
+              "step": "s.07"
+            },
+            {
+              "op": "and-not",
+              "step": "s.08"
+            }
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [],
+  "globals": [
+    {
+      "globalName": "FinishedMantellanCrux",
+      "waitName": "s.01",
+      "globalKey": 36
+    },
+    {
+      "globalName": "GothrydGotTotem",
+      "waitName": "s.02",
+      "globalKey": 1
+    },
+    {
+      "globalName": "BrisiennaGotTotem",
+      "waitName": "s.03",
+      "globalKey": 8
+    },
+    {
+      "globalName": "KingOfWormsGotTotem",
+      "waitName": "s.04",
+      "globalKey": 2
+    },
+    {
+      "globalName": "GortwogGotTotem",
+      "waitName": "s.05",
+      "globalKey": 3
+    },
+    {
+      "globalName": "AkorithiGotTotem",
+      "waitName": "s.06",
+      "globalKey": 4
+    },
+    {
+      "globalName": "UnderkingGotTotem",
+      "waitName": "s.07",
+      "globalKey": 6
+    },
+    {
+      "globalName": "EadwyreGotTotem",
+      "waitName": "s.08",
+      "globalKey": 7
+    },
+    {
+      "globalName": "GothrydEnding",
+      "waitName": "s.09",
+      "globalKey": 11
+    },
+    {
+      "globalName": "BrisiennaEnding",
+      "waitName": "s.10",
+      "globalKey": 18
+    },
+    {
+      "globalName": "KingOfWormsEnding",
+      "waitName": "s.11",
+      "globalKey": 12
+    },
+    {
+      "globalName": "GortwogEnding",
+      "waitName": "s.12",
+      "globalKey": 13
+    },
+    {
+      "globalName": "AkorithiEnding",
+      "waitName": "s.13",
+      "globalKey": 14
+    },
+    {
+      "globalName": "UnderkingEnding",
+      "waitName": "s.14",
+      "globalKey": 16
+    },
+    {
+      "globalName": "EadwyreEnding",
+      "waitName": "s.15",
+      "globalKey": 17
+    }
+  ],
+  "messages": [
+    {
+      "id": 1010,
+      "lines": [
+        "%qdt:",
+        " Nulfaga has sent me to the Mantellan Crux",
+        " to find the Mantella, the heart of the great",
+        " Numidium. It is supposed to be a big, green",
+        " gem. All I have to do is touch it."
+      ]
+    },
+    {
+      "id": 1012,
+      "lines": [
+        "\u003Cce\u003E              Only Crowned Heads will hold the Totem True",
+        "\u003Cce\u003E           First is One Who Killed, But Did Not Kill Another",
+        "\u003Cce\u003E            Second is One Who Is Two Devoured By Its Young",
+        "\u003Cce\u003E             Third is One Who Made One Slave and Many Free",
+        "\u003Cce\u003E             Fourth and Fifth are Two Who Compete for Mud",
+        "\u003Cce\u003E            Sixth is One Who Brings a Home to the Homeless",
+        "\u003Cce\u003E        Seventh is One Who Lords All, But Does Not Lord At All",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E          I do not know who of these seven is most worthy of",
+        "\u003Cce\u003E          the Power, for too long have I let my passions make",
+        "\u003Cce\u003E          me mad. Sometimes the fate of a world hangs on the",
+        "\u003Cce\u003E           decision of one person. You have chosen who will",
+        "\u003Cce\u003E          command great Numidium. You bear the burden for the",
+        "\u003Cce\u003E                             consequences.",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E         I send you now to the Mantellan Crux, the safeguarded",
+        "\u003Cce\u003E           prison of the Mantella. Look for a green jewel of",
+        "\u003Cce\u003E           unusual size. Merely touch the Mantella and it is",
+        "\u003Cce\u003E            freed. You will be transported back to my side."
+      ]
+    },
+    {
+      "id": 1020,
+      "lines": [
+        "\u003Cce\u003E                   Your work is done, %pcn. The world",
+        "\u003Cce\u003E            is no longer as it once was. Such is the way of",
+        "\u003Cce\u003E             things. Oh, and if you tell my lich statue to",
+        "\u003Cce\u003E              shut up, the door to my chamber will open."
+      ]
+    },
+    {
+      "id": 1050,
+      "lines": [
+        "\u003Cce\u003E                  Nulfaga cackles, \u0022Not so fast, %pcn.",
+        "\u003Cce\u003E          Don\u0027t you want to see the result of your handiwork?",
+        "\u003Cce\u003E           Look now into the Book of the Time. Read upon its",
+        "\u003Cce\u003E            pages the history of what shall pass within the",
+        "\u003Cce\u003E           next few days. Read fate as it shall be recorded",
+        "\u003Cce\u003E                       upon the Elder Scrolls.\u0022"
+      ]
+    }
+  ]
+}

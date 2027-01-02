@@ -1,0 +1,566 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "R0C11Y03",
+  "displayName": "The Heartless Daedra",
+  "sourceFile": "R0C11Y03.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired",
+    "failed"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_reward_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "item",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_item_",
+      "target": "daedra_heart",
+      "parameters": [
+        "anyInfo",
+        "1013"
+      ],
+      "item": {
+        "artifact": false,
+        "anyInfoMessage": "1013"
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "face",
+        "112",
+        "group",
+        "anyInfo",
+        "1012"
+      ],
+      "person": {
+        "group": "Questor",
+        "face": 112,
+        "atHome": false
+      }
+    },
+    {
+      "name": "chemist",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_chemist_",
+      "target": "chemist",
+      "parameters": [
+        "group",
+        "remote",
+        "anyInfo",
+        "1011"
+      ],
+      "person": {
+        "group": "Chemist",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "dummydaedra",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_dummydaedra_",
+      "target": "daedra",
+      "parameters": [
+        "face",
+        "102",
+        "factiontype",
+        "female",
+        "remote"
+      ],
+      "person": {
+        "factionType": "Daedra",
+        "face": 102,
+        "gender": "female",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "daedra",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_daedra_",
+      "target": "daedroth",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 2,
+      "maxRange": 5,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u00271stparton\u0027 for \u0027The Heartless Daedra\u0027 is due.",
+      "actions": [
+        {
+          "kind": "notify-step-came"
+        }
+      ]
+    },
+    {
+      "name": "2ndparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 2,
+      "maxRange": 5,
+      "usesTravelDuration": true,
+      "isDestinationClock": true,
+      "why": "The deadline for \u0027The Heartless Daedra\u0027 (2ndparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "change-repute",
+          "targets": [
+            "questgiver"
+          ],
+          "step": -30
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "pcgetsgold",
+        "npcclicked",
+        "persist.190",
+        "queston",
+        "s.06",
+        "s.07"
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1015,
+          "step": 0
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "item"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.06"
+            },
+            {
+              "op": "and",
+              "step": "npcclicked"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "npcclicked",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "item",
+            "chemist"
+          ]
+        }
+      ],
+      "closes": [
+        "persist.190"
+      ],
+      "starts": [
+        "2ndparton"
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1010
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "dummydaedra"
+          ],
+          "step": -20
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "persist.190",
+      "atFirst": false,
+      "on": [],
+      "repeats": true,
+      "retriggers": false,
+      "when": [],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "daedra"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 300,
+            "maximumGroups": 10,
+            "chance": 33,
+            "send": false
+          }
+        }
+      ],
+      "needs": "Step \u0027persist.190\u0027"
+    },
+    {
+      "name": "queston",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "1stparton"
+            },
+            {
+              "op": "and-not",
+              "step": "npcclicked"
+            }
+          ]
+        }
+      ],
+      "ends": "failed",
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "item"
+          ]
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "questgiver"
+          ],
+          "step": -30
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "questgiver"
+        }
+      ],
+      "needs": "clicked-npc(questgiver)"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "daedra",
+          "messageId": 1020
+        }
+      ],
+      "needs": "injured-foe(daedra)"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E             I have an acquaintance, an alchemist of some",
+        "\u003Cce\u003E                    skill by the name of _chemist_.",
+        "\u003Cce\u003E               In order to complete a project of mine, %g",
+        "\u003Cce\u003E               needs a rather rare item -- the heart of a",
+        "\u003Cce\u003E              daedra. I won\u0027t lie to you; the daedra want",
+        "\u003Cce\u003E              this heart back, and you may encounter some",
+        "\u003Cce\u003E               of them along the way. Are you willing to",
+        "\u003Cce\u003E                risk this, in reward for a generous fee?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E               I\u0027m disappointed, but I can\u0027t say I don\u0027t",
+        "\u003Cce\u003E               understand. Volunteering for an assignment",
+        "\u003Cce\u003E              involving the daedra certainly requires more",
+        "\u003Cce\u003E               bravery and valor than is commonly seen in",
+        "\u003Cce\u003E                            %ra adventurers."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E             You will? Then good luck to you. Here is the",
+        "\u003Cce\u003E               daedra\u0027s heart. If it is not in my friend",
+        "\u003Cce\u003E                 _chemist_\u0027s hands in =1stparton_ days,",
+        "\u003Cce\u003E                it will be too old to be used. After you",
+        "\u003Cce\u003E               have delivered it, return for your reward.",
+        "\u003Cce\u003E                 Good luck and godspeed to ___chemist_."
+      ]
+    },
+    {
+      "id": 1003,
+      "lines": [
+        "\u003Cce\u003E             You don\u0027t think I know you haven\u0027t delivered",
+        "\u003Cce\u003E                  the daedra\u0027s heart to my alchemist?",
+        "\u003Cce\u003E               I hope you don\u0027t expect a reward for your",
+        "\u003Cce\u003E            obvious failure. Without a fresh daedra\u0027s heart,",
+        "\u003Cce\u003E            the project will be delayed once again. Blast it",
+        "\u003Cce\u003E                           back to Oblivion!"
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                  Outstanding job, %pcf. I knew those",
+        "\u003Cce\u003E           daedralings wouldn\u0027t slow you down. Your superior",
+        "\u003Cce\u003E            skill has been duly noted. Thank you and here is",
+        "\u003Cce\u003E                    the =reward_ gold we agreed on."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "Dire portents have been read in the sky. The daedric stars glow bright.",
+        "\u003C---\u003E",
+        "The Cabal at the Mages Guild say the daedra are active tonight."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "The daedra appear to be sated, from all astrological signs.",
+        "\u003C---\u003E",
+        "I could almost smell sulphur in the air, but it seems to be gone now."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "Lot of activity at _chemist_\u0027s shop. A big experiment in progress, they say.",
+        "\u003C---\u003E",
+        "_questgiver_ is very happy with a surprisingly reliable %ra mercenary."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "And what can I do for my brave young %ra?",
+        "\u003C---\u003E",
+        "Hail, hero. I hope you\u0027re not worried about those daedra holding a grudge."
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "\u003Cce\u003E                  I was disappointed by your failure",
+        "\u003Cce\u003E                 to deliver that daedra heart. I expect",
+        "\u003Cce\u003E                 you thought I had forgotten about it.",
+        "\u003Cce\u003E                  That\u0027s the only explanation for your",
+        "\u003Cce\u003E                      decision to return to court."
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "\u003Cce\u003E             Oh, marvelous. An outstanding aortas daedrae,",
+        "\u003Cce\u003E               with minimal decomposition. Hurry back to",
+        "\u003Cce\u003E                        _questgiver_ now, %pcf.",
+        "\u003Cce\u003E                There\u0027s a lot on %g3 mind, and if you\u0027re",
+        "\u003Cce\u003E                  not back in =2ndparton_ days, %g may",
+        "\u003Cce\u003E                         forget you even left."
+      ]
+    },
+    {
+      "id": 1011,
+      "lines": [
+        "_chemist_? Resembles a sort of =chemist_? I think %g\u0027s %di of here.",
+        "\u003C---\u003E",
+        "There\u0027s an alchemist named _chemist_ who works for _questgiver_ %di of here."
+      ]
+    },
+    {
+      "id": 1012,
+      "lines": [
+        "_questgiver_? Why, %g\u0027s a noble. Involved in some daedric activity lately.",
+        "\u003C---\u003E",
+        "_questgiver_\u0027s a noble, %di of here.",
+        "\u003C---\u003E",
+        "Like so many other nobles, _questgiver_ has about a dozen projects brewing.",
+        "\u003C---\u003E",
+        "_questgiver_ has a lot of faith in alchemistry, like a lot of nobles do."
+      ]
+    },
+    {
+      "id": 1013,
+      "lines": [
+        "A daedra\u0027s heart. It never spoils, but some recipes call for it to be fresh.",
+        "\u003C---\u003E",
+        "The heart of a daedra. Not the sort of thing daedra like in mortals\u0027 hands."
+      ]
+    },
+    {
+      "id": 1015,
+      "lines": [
+        "%qdt:",
+        " _questgiver_ of",
+        " ___questgiver_ asked me",
+        " to bring the heart of a daedra to",
+        " %g3 alchemist in __chemist_ of",
+        " ___chemist_. This alchemist",
+        " is a =chemist_ named",
+        " _chemist_, and if I can get",
+        " to %g2 with all the daedra trying",
+        " to stop me, and get there within",
+        " =1stparton_ days, _questgiver_",
+        " will give me my reward upon my",
+        " return to __questgiver_."
+      ]
+    },
+    {
+      "id": 1020,
+      "lines": [
+        "\u003Cce\u003E                       The daedra hisses, \u0022%pcn,",
+        "\u003Cce\u003E                      you meddle in affairs beyond",
+        "\u003Cce\u003E                      your ken.  Yes, your name is",
+        "\u003Cce\u003E                   now known to us.  And we will not",
+        "\u003Cce\u003E                      rest until the heart of our",
+        "\u003Cce\u003E                     brother is back in our hands.",
+        "\u003Cce\u003E                    Prepare to fulfill your destiny,",
+        "\u003Cce\u003E                               mortal...\u0022"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,473 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "S0000003",
+  "displayName": "Freeing Medora",
+  "sourceFile": "S0000003.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "declined",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "horn",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "horn",
+      "target": "horn",
+      "parameters": [
+        "used",
+        "1020"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1020"
+      }
+    },
+    {
+      "name": "magicitem",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_magicitem_",
+      "target": "magic_item",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "medora",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_medora_",
+      "target": "medora",
+      "parameters": [
+        "named",
+        "atHome"
+      ],
+      "person": {
+        "named": "Medora",
+        "atHome": true
+      }
+    },
+    {
+      "name": "nulfaga",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_nulfaga_",
+      "target": "nulfaga",
+      "parameters": [
+        "named",
+        "atHome"
+      ],
+      "person": {
+        "named": "Nulfaga",
+        "atHome": true
+      }
+    },
+    {
+      "name": "huntstart",
+      "kind": "place",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_huntstart_",
+      "target": "shedungent4",
+      "placeScope": "permanent",
+      "sites": [
+        "shedungent4"
+      ]
+    }
+  ],
+  "limits": [
+    {
+      "name": "2shedungent",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": true,
+      "why": "The deadline for \u0027Freeing Medora\u0027 (2shedungent) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "yes",
+        "no",
+        "s.09",
+        "s.10"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "yes",
+            "no"
+          ],
+          "messageAlias": "QuestorOffer"
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "yes",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:begin",
+          "factValue": "yes"
+        }
+      ],
+      "starts": [
+        "2shedungent"
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "horn",
+            "huntstart"
+          ],
+          "markerIndex": 1
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "huntstart",
+            "16",
+            "50966"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "say",
+          "messageAlias": "AcceptQuest"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "no",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:begin",
+          "factValue": "no"
+        }
+      ],
+      "ends": "declined",
+      "actions": [
+        {
+          "kind": "say",
+          "messageAlias": "RefuseQuest"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.09",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.09\u0027"
+    },
+    {
+      "name": "s.10",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "horn",
+            "medora"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "magicitem"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "start-quest",
+          "targets": [
+            "S0000018"
+          ]
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "medora"
+          ],
+          "step": 10
+        },
+        {
+          "kind": "mute-npc",
+          "targets": [
+            "medora"
+          ]
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "nulfaga",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.09"
+        }
+      ],
+      "messageAlias": "QuestorPostsuccess"
+    }
+  ],
+  "globals": [
+    {
+      "globalName": "LiftedCurse",
+      "waitName": "s.09",
+      "globalKey": 0
+    },
+    {
+      "globalName": "MedoraGotHorn",
+      "waitName": "s.10",
+      "globalKey": 9
+    }
+  ],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                      Greetings, %pcf. I am Medora",
+        "\u003Cce\u003E               Direnni, former sorceress to the court of",
+        "\u003Cce\u003E               Daggerfall. I have an interest in helping",
+        "\u003Cce\u003E               you in your aim to exorcise the spirit of",
+        "\u003Cce\u003E               King Lysandus, but I can do little in my",
+        "\u003Cce\u003E               present circumstances. If you would pay a",
+        "\u003Cce\u003E                 visit to a certain other sorceress, I",
+        "\u003Cce\u003E               can lift the curse on Direnni Tower. Will",
+        "\u003Cce\u003E                       you do this for me, %pcf?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                You refuse someone very much in need of",
+        "\u003Cce\u003E                     your help, %pcf. I hope your",
+        "\u003Cce\u003E                    conscience will give you peace."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                     I will be in your debt, %pcf.",
+        "\u003Cce\u003E                   Nulfaga, the mother of my former",
+        "\u003Cce\u003E                  Lord Lysandus is a renowned mystic,",
+        "\u003Cce\u003E                  but I have heard whispers that the",
+        "\u003Cce\u003E                  loss of her son has turned her mad",
+        "\u003Cce\u003E                   with grief. If this is not true,",
+        "\u003Cce\u003E                   she can and will help me. I need",
+        "\u003Cce\u003E                   a certain rare item, the horn of",
+        "\u003Cce\u003E                  a Great Unicorn to break the curse",
+        "\u003Cce\u003E                    on Direnni Tower. If Nulfaga is",
+        "\u003Cce\u003E                    indeed mad, you must search her",
+        "\u003Cce\u003E                     castle for this horn yourself",
+        "\u003Cce\u003E                    and bring it back to me. I will",
+        "\u003Cce\u003E                expect you back in =2shedungent_ days."
+      ]
+    },
+    {
+      "id": 1003,
+      "lines": [
+        "\u003Cce\u003E                   Without that horn, I cannot help",
+        "\u003Cce\u003E                           you at all, %pcf."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                You have succeeded in a most dangerous",
+        "\u003Cce\u003E                      enterprise, %pcf, but many",
+        "\u003Cce\u003E                more such trials await you. By bringing",
+        "\u003Cce\u003E                the horn to me, you have helped me lift",
+        "\u003Cce\u003E               the curse the Queen Dowager placed on my",
+        "\u003Cce\u003E                 tower. I hope I can count on you for",
+        "\u003Cce\u003E                    further aid. For now, take this",
+        "\u003Cce\u003E                      _magicitem_ as your reward."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "No one will go near the Isle of Balfiera since the Queen of Oblivion arrived.",
+        "\u003C---\u003E",
+        "Balfiera was once an exclusive resort. Now it is the land of the dead."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "The fairy lady was supposedly trapped there by the evil of her own spellcraft.",
+        "\u003C---\u003E",
+        "%god\u0027s curse is on the former Witch of Daggerfall, damned forever in Balfiera."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "A great hero saved the poor Lady of Balfiera from the curse of a wicked queen.",
+        "\u003C---\u003E",
+        "A %ra has lifted the curse on the Lady of Balfiera and restored the land."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "\u003Cce\u003E               United thoughts and counsels, equal hope",
+        "\u003Cce\u003E              And hazard in the once glorious enterprise",
+        "\u003Cce\u003E              Joined with me once, now misery hath joined",
+        "\u003Cce\u003E               In equal ruin! Eternal, eternal, eternal",
+        "\u003Cce\u003E               ruin. Oh, my child, why wouldst thou not",
+        "\u003Cce\u003E              listen, thy ear, thy glorious mortal face,",
+        "\u003Cce\u003E                 thy throat, and the arrow. Oh misery.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                 Choosing out few words most horrible,",
+        "\u003Cce\u003E               Let none them read! Verses, verses frame",
+        "\u003Cce\u003E               which with and other spells like terrible",
+        "\u003Cce\u003E                curses Heaven! Curse Oblivion! My boy!",
+        "\u003Cce\u003E                My boy is dead and let Tamriel tremble",
+        "\u003Cce\u003E                 until he and I findeth peace denied.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E            Say, what strange motive, Goddess! could compel",
+        "\u003Cce\u003E             an arrow to my beloved Lysandus\u0027 bare throat?",
+        "\u003Cce\u003E              Did he die there mourned and blessed or are",
+        "\u003Cce\u003E              my pretty birdies all turned to graywings?",
+        "\u003Cce\u003E             I search the afterworld, the underworld, and",
+        "\u003Cce\u003E             the world-between and no where do I find the",
+        "\u003Cce\u003E                lightness of my son. Oh, madness to thy",
+        "\u003Cce\u003E                       breast I cling suckling!",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                We are only like dead walls or vaulted",
+        "\u003Cce\u003E               graves, that, ruined, yield no echo. Oh,",
+        "\u003Cce\u003E                this gloomy world, in what a shadow or",
+        "\u003Cce\u003E                deep pit of darkness doth, womanish and",
+        "\u003Cce\u003E               fearful, mankind live. How came Lysandus",
+        "\u003Cce\u003E               by his death? In a mist, I know not how.",
+        "\u003Cce\u003E               Oblivion not come yet? I\u0027ll it nearer by",
+        "\u003Cce\u003E               a perspective, or make a glass that shall",
+        "\u003Cce\u003E              set all the world on fire upon an instant.",
+        "\u003Cce\u003E               I cannot sleep; my pillow is stuffed with",
+        "\u003Cce\u003E                        a litter of porcupines."
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "\u003Cce\u003E               Of course I will give Medora the horn of",
+        "\u003Cce\u003E               the Great Unicorn. She was a favorite of",
+        "\u003Cce\u003E                    my beloved Lysandus, after all."
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "%qdt:",
+        " Medora, the former court sorceress of",
+        " Daggerfall, has sent me to Shedungent in",
+        " the Wrothgarian Mountains. Shedungent is",
+        " home to Nulfaga, mother of Lysandus.",
+        " There I must retrieve the horn of the",
+        " Great Unicorn. If Nulfaga is unable to",
+        " help, I must search her castle Shedungent",
+        " for the horn myself. I have =2shedungent_ days",
+        " to return to Direnni Tower."
+      ]
+    },
+    {
+      "id": 1020,
+      "lines": [
+        "\u003Cce\u003E                  The delicate, spiraled horn curves",
+        "\u003Cce\u003E                  slightly before ending in a deadly,",
+        "\u003Cce\u003E                   sharp point. You had always heard",
+        "\u003Cce\u003E                   that unicorn horns were of purest",
+        "\u003Cce\u003E                  alabaster ivory. This one seems to",
+        "\u003Cce\u003E                         be more like silver."
+      ]
+    }
+  ]
+}

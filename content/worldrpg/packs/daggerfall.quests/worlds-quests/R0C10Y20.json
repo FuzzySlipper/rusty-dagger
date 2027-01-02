@@ -1,0 +1,372 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "R0C10Y20",
+  "displayName": "A Rare Ingredient",
+  "sourceFile": "R0C10Y20.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_reward_",
+      "target": "gem",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "item1",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_item1_",
+      "target": "turquoise",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "item2",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_item2_",
+      "target": "skin",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "face",
+        "72",
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "face": 72,
+        "atHome": false
+      }
+    },
+    {
+      "name": "contact",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_contact_",
+      "target": "chemist",
+      "parameters": [
+        "face",
+        "80",
+        "group",
+        "remote"
+      ],
+      "person": {
+        "group": "Chemist",
+        "face": 80,
+        "scope": "remote",
+        "atHome": false
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 1,
+      "maxRange": 4,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027A Rare Ingredient\u0027 (1stparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "item2"
+          ]
+        },
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "item1"
+          ]
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "questgiver"
+          ],
+          "step": -20
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "pcgetsgold",
+        "pchasitem2"
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1015,
+          "step": 0
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "item1"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "item2",
+            "questgiver"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "pchasitem2",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "item1",
+            "contact"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "item2"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1010
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                  How would you like to have a lovely",
+        "\u003Cce\u003E                    _reward_ from my treasury, %pcf?",
+        "\u003Cce\u003E                  My alchemist has ordered a very rare",
+        "\u003Cce\u003E                  ingredient he needs for an important",
+        "\u003Cce\u003E                   experiment and we need someone to",
+        "\u003Cce\u003E                   pick it up. Do you think you could",
+        "\u003Cce\u003E                           handle that, %pcf?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                      Well, that\u0027s odd. You might",
+        "\u003Cce\u003E                   try not to have such a mercenary\u0027s",
+        "\u003Cce\u003E                              heart, %pcf."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                        Excellent, %pcf, I knew",
+        "\u003Cce\u003E                      you would be game. Take this",
+        "\u003Cce\u003E                       _item1_ down to __contact_",
+        "\u003Cce\u003E                        in ___contact_. There\u0027s",
+        "\u003Cce\u003E                           a =contact_ there",
+        "\u003Cce\u003E                       by the name of _contact_.",
+        "\u003Cce\u003E                    Ask %g2 to give you the _item2_",
+        "\u003Cce\u003E                        %g\u0027s brought up from the",
+        "\u003Cce\u003E                   south. Make sure you\u0027re there and",
+        "\u003Cce\u003E                  back in =1stparton_ days. All righty",
+        "\u003Cce\u003E                        then, %pcf. I\u0027m relying",
+        "\u003Cce\u003E                           on you. Don\u0027t make",
+        "\u003Cce\u003E                             me regret it."
+      ]
+    },
+    {
+      "id": 1003,
+      "lines": [
+        "\u003Cce\u003E                          The _item2_, %pcf?",
+        "\u003Cce\u003E                      Remember? And don\u0027t dawdle."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                    Good timing, %pcf. My alchemist",
+        "\u003Cce\u003E                   will be so pleased -- it is a most",
+        "\u003Cce\u003E                   excellent _item2_. As I promised,",
+        "\u003Cce\u003E                         here is your _reward_.",
+        "\u003Cce\u003E                           Pretty, isn\u0027t it?"
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "_questgiver_\u0027s alchemist once refused a chip of ebonium -- it wasn\u0027t \u0022fresh\u0022.",
+        "\u003C---\u003E",
+        "_questgiver_\u0027s alchemist always requires very fresh elements. Don\u0027t know why."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "_questgiver_ is having trouble with %g3 alchemist. Very temperamental, I hear.",
+        "\u003C---\u003E",
+        "A whole batch of _questgiver_\u0027s alchemist\u0027s potions had to be thrown away."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "Really strange smells coming out of _questgiver_\u0027s palace lately, you notice?",
+        "\u003C---\u003E",
+        "I saw this puff of red smoke rise out of _questgiver_\u0027s palace like a bird."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "Don\u0027t think for a minute I\u0027ve forgotten you, %pcf. How are you, friend?",
+        "\u003C---\u003E",
+        "My alchemist wanted to thank you personally, %pcf, but he\u0027s busy. How are you?"
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "\u003Cce\u003E                    If my alchemist were here, he\u0027d",
+        "\u003Cce\u003E                         demand the _item2_ you",
+        "\u003Cce\u003E                  were to retrieve, and then brain you",
+        "\u003Cce\u003E                    with it. But, as it is, consider",
+        "\u003Cce\u003E                      this a warning. Do not fail",
+        "\u003Cce\u003E                       me in the future, should I",
+        "\u003Cce\u003E                          need your services.",
+        "\u003Cce\u003E                              That is all."
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "\u003Cce\u003E                      And you must be %pcf, sent",
+        "\u003Cce\u003E                         by _questgiver_, yes?",
+        "\u003Cce\u003E                      Well, here\u0027s that _item2_ %g",
+        "\u003Cce\u003E                   wanted. You better hurry back with",
+        "\u003Cce\u003E                  it -- %g3 alchemist has very strong",
+        "\u003Cce\u003E                    feelings about the freshness of",
+        "\u003Cce\u003E                   ingredients. Misplaced, of course.",
+        "\u003Cce\u003E                     _item2_ doesn\u0027t spoil. Still,",
+        "\u003Cce\u003E                    you know what they say about one",
+        "\u003Cce\u003E                   man\u0027s poison ... Now hurry along."
+      ]
+    },
+    {
+      "id": 1015,
+      "lines": [
+        "%qdt:",
+        "I will be given a _reward_",
+        " by _questgiver_ of __questgiver_,",
+        " ___questgiver_, if I get a",
+        " fresh _item2_ for %g2 from",
+        " _contact_ in =1stparton_ days or",
+        " less. _contact_ is in __contact_",
+        " in ___contact_."
+      ]
+    }
+  ]
+}

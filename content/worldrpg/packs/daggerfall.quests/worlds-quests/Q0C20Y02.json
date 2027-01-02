@@ -1,0 +1,374 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "Q0C20Y02",
+  "displayName": "An Expensive Purchase",
+  "sourceFile": "Q0C20Y02.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_reward_",
+      "target": "gem",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "magicitem",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_magicitem_",
+      "target": "magic_item",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "face",
+        "112",
+        "group",
+        "anyInfo",
+        "1011"
+      ],
+      "person": {
+        "group": "Questor",
+        "face": 112,
+        "atHome": false
+      }
+    },
+    {
+      "name": "other",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_other_",
+      "target": "knightly_guard",
+      "parameters": [
+        "factiontype",
+        "remote"
+      ],
+      "person": {
+        "factionType": "Knightly_Guard",
+        "scope": "remote",
+        "atHome": false
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 1,
+      "maxRange": 4,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027An Expensive Purchase\u0027 (1stparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "magicitem"
+          ]
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "pcgetsgold",
+        "pchasitem"
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1025,
+          "step": 0
+        },
+        {
+          "kind": "create-npc",
+          "targets": [
+            "other"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "magicitem",
+            "questgiver"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "pchasitem",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "other",
+          "targets": [
+            "other",
+            "s.07"
+          ]
+        }
+      ],
+      "opens": [
+        "s.07"
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "magicitem"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1010
+        }
+      ],
+      "needs": "clicked-npc(other)"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "otherwise:pchasitem",
+          "factValue": "s.07"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1020
+        }
+      ],
+      "needs": "fact-equals"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                   Thou art friend to ==questgiver_,",
+        "\u003Cce\u003E                          this we know. But to",
+        "\u003Cce\u003E                   help thee, a spell must be woven,",
+        "\u003Cce\u003E                    a spell that first must destroy",
+        "\u003Cce\u003E                     before it createth. Wilt thou",
+        "\u003Cce\u003E                       bring to us a _magicitem_",
+        "\u003Cce\u003E                     for our brew, so thou might be",
+        "\u003Cce\u003E                       blessed by its ruination?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                   Too employed art thou to do this",
+        "\u003Cce\u003E                   task, even knowing its importance?",
+        "\u003Cce\u003E                   Unfortunate for ==questgiver_, and",
+        "\u003Cce\u003E                      unfortunate for thee, %pcn."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                        The _magicitem_ we need",
+        "\u003Cce\u003E                   is held by ==other_. We require it",
+        "\u003Cce\u003E              before the day has dawned =1stparton_ times.",
+        "\u003Cce\u003E                  ==other_ can be found in ___other_.",
+        "\u003Cce\u003E                           Ask after _other_.",
+        "\u003Cce\u003E                   Let the gods and spirits guide thy",
+        "\u003Cce\u003E                              feet, %pcf."
+      ]
+    },
+    {
+      "id": 1003,
+      "lines": [
+        "\u003Cce\u003E                        The _magicitem_, %pcf.",
+        "\u003Cce\u003E                           Hast thou forgot?"
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                    Ah, there is the _magicitem_ we",
+        "\u003Cce\u003E                 need for our spell. Quickly, sisters,",
+        "\u003Cce\u003E                   rend it and rip it and boil it in",
+        "\u003Cce\u003E                     a covered tub. Here have we a",
+        "\u003Cce\u003E                       lump of _reward_ for thee,",
+        "\u003Cce\u003E                        %pcn, to thank thee for",
+        "\u003Cce\u003E                          thy speed and valor."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "Remember that time when the Witches transformed our old %t into a snail?",
+        "\u003C---\u003E",
+        "The only thing worse than meeting ==questgiver_ is invoking their ire."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "I heard a howl in the woods last night. I\u0027d say the Witches are on a rampage.",
+        "\u003C---\u003E",
+        "Smell that sour smell in the breeze? That means ==questgiver_ are angry."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "They say ==questgiver_ have been celebrating the completion of some scheme.",
+        "\u003C---\u003E",
+        "You can get drunk on the smell in the air. A blessing from happy witches."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "Dost thou like thy _reward_, %pcf? It suits thee, I think."
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "\u003Cce\u003E                   Hast thou forgot the _magicitem_?",
+        "\u003Cce\u003E                      %oth, \u0027tis too late now. But",
+        "\u003Cce\u003E                  the ==questgiver_ art disappointed,",
+        "\u003Cce\u003E                          %pcf. Truly, we are."
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "\u003Cce\u003E                       The _magicitem_ you want?",
+        "\u003Cce\u003E                         Yours for a thousand.",
+        "\u003Cce\u003E                        Very good, here you go."
+      ]
+    },
+    {
+      "id": 1011,
+      "lines": [
+        "She is a very wise woman of ==questgiver_.",
+        "\u003C---\u003E",
+        "She\u0027s a woman not to be trifled with from ==questgiver_."
+      ]
+    },
+    {
+      "id": 1020,
+      "lines": [
+        "\u003Cce\u003E                        I ain\u0027t givin\u0027 up this",
+        "\u003Cce\u003E                          _magicitem_ for less",
+        "\u003Cce\u003E                         than 1000 gold pieces.",
+        "\u003Cce\u003E                        And I\u0027m only willin\u0027 ta",
+        "\u003Cce\u003E                       do that for ==questgiver_."
+      ]
+    },
+    {
+      "id": 1025,
+      "lines": [
+        "%qdt:",
+        " _questgiver_ of",
+        " ==questgiver_ has sent me",
+        " off to get a _magicitem_",
+        " held by ==other_, by",
+        " a =other_ named _other_",
+        " in ___other_. I have",
+        " =1stparton_ days to get the",
+        " _magicitem_ and get back to",
+        " ___questgiver_."
+      ]
+    }
+  ]
+}

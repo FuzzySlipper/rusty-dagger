@@ -1,0 +1,2555 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "S0000008",
+  "displayName": "Who Gets the Totem",
+  "sourceFile": "S0000008.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "letter",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1011"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1011"
+      }
+    },
+    {
+      "name": "totem",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_totem_",
+      "target": "totem",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "totemletter1",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "totemLetter1",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1020"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1020"
+      }
+    },
+    {
+      "name": "letter4",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter4_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1022"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1022"
+      }
+    },
+    {
+      "name": "totemletter3",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "totemLetter3",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1024"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1024"
+      }
+    },
+    {
+      "name": "totemletter4",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "totemLetter4",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1023"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1023"
+      }
+    },
+    {
+      "name": "totemletter5",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "totemLetter5",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1021"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1021"
+      }
+    },
+    {
+      "name": "totemreward1",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "totemReward1",
+      "target": "gold",
+      "parameters": [
+        "range",
+        "25000",
+        "to",
+        "25000"
+      ],
+      "item": {
+        "artifact": false,
+        "rangeLow": 25000,
+        "rangeHigh": 25000
+      }
+    },
+    {
+      "name": "goldgoth",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_goldgoth_",
+      "target": "gold",
+      "parameters": [
+        "range",
+        "10000",
+        "to",
+        "10000"
+      ],
+      "item": {
+        "artifact": false,
+        "rangeLow": 10000,
+        "rangeHigh": 10000
+      }
+    },
+    {
+      "name": "artifact2",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_artifact2_",
+      "target": "necromancers_amulet",
+      "parameters": [
+        "artifact"
+      ],
+      "item": {
+        "artifact": true
+      }
+    },
+    {
+      "name": "totemletter6",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "totemLetter6",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1025"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1025"
+      }
+    },
+    {
+      "name": "artifact4",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_artifact4_",
+      "target": "warlocks_ring",
+      "parameters": [
+        "artifact"
+      ],
+      "item": {
+        "artifact": true
+      }
+    },
+    {
+      "name": "i.12",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_I.12_",
+      "target": "chrysamere",
+      "parameters": [
+        "artifact"
+      ],
+      "item": {
+        "artifact": true
+      }
+    },
+    {
+      "name": "totemreward2",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "totemReward2",
+      "target": "gold",
+      "parameters": [
+        "range",
+        "25000",
+        "to",
+        "25000"
+      ],
+      "item": {
+        "artifact": false,
+        "rangeLow": 25000,
+        "rangeHigh": 25000
+      }
+    },
+    {
+      "name": "totemreward3",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "totemReward3",
+      "target": "gold",
+      "parameters": [
+        "range",
+        "25000",
+        "to",
+        "25000"
+      ],
+      "item": {
+        "artifact": false,
+        "rangeLow": 25000,
+        "rangeHigh": 25000
+      }
+    },
+    {
+      "name": "totemreward4",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "totemReward4",
+      "target": "gold",
+      "parameters": [
+        "range",
+        "25000",
+        "to",
+        "25000"
+      ],
+      "item": {
+        "artifact": false,
+        "rangeLow": 25000,
+        "rangeHigh": 25000
+      }
+    },
+    {
+      "name": "brisienna",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "Brisienna",
+      "target": "lady_brisienna",
+      "parameters": [
+        "face",
+        "1",
+        "named"
+      ],
+      "person": {
+        "named": "Lady_Brisienna",
+        "face": 1,
+        "atHome": false
+      }
+    },
+    {
+      "name": "gothryd",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_Gothryd_",
+      "target": "king_gothryd",
+      "parameters": [
+        "named",
+        "atHome"
+      ],
+      "person": {
+        "named": "King_Gothryd",
+        "atHome": true
+      }
+    },
+    {
+      "name": "eadwyre",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "Eadwyre",
+      "target": "king_eadwyre",
+      "parameters": [
+        "named",
+        "atHome"
+      ],
+      "person": {
+        "named": "King_Eadwyre",
+        "atHome": true
+      }
+    },
+    {
+      "name": "akorithi",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_Akorithi_",
+      "target": "queen_akorithi",
+      "parameters": [
+        "named",
+        "atHome"
+      ],
+      "person": {
+        "named": "Queen_Akorithi",
+        "atHome": true
+      }
+    },
+    {
+      "name": "gortwog",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "Gortwog",
+      "target": "gortwog",
+      "parameters": [
+        "named",
+        "atHome"
+      ],
+      "person": {
+        "named": "Gortwog",
+        "atHome": true
+      }
+    },
+    {
+      "name": "underking",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_Underking_",
+      "target": "agents_of_the_underking",
+      "parameters": [
+        "face",
+        "1",
+        "faction",
+        "remote"
+      ],
+      "person": {
+        "faction": "Agents_of_The_Underking",
+        "face": 1,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "kingoworms",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_Kingoworms_",
+      "target": "king_of_worms",
+      "parameters": [
+        "named",
+        "atHome"
+      ],
+      "person": {
+        "named": "King_of_Worms",
+        "atHome": true
+      }
+    },
+    {
+      "name": "nulfaga",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_nulfaga_",
+      "target": "nulfaga",
+      "parameters": [
+        "named",
+        "atHome"
+      ],
+      "person": {
+        "named": "Nulfaga",
+        "atHome": true
+      }
+    },
+    {
+      "name": "daggerfall",
+      "kind": "place",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_daggerfall_",
+      "target": "daggerfallcastle2",
+      "placeScope": "permanent",
+      "sites": [
+        "daggerfallcastle2"
+      ]
+    },
+    {
+      "name": "tavern",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_tavern_",
+      "target": "tavern",
+      "placeScope": "remote",
+      "sites": [
+        "tavern"
+      ]
+    },
+    {
+      "name": "temple",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_temple_",
+      "target": "temple",
+      "placeScope": "remote",
+      "sites": [
+        "temple"
+      ]
+    },
+    {
+      "name": "newplace",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_newplace_",
+      "target": "house2",
+      "placeScope": "remote",
+      "sites": [
+        "house2"
+      ]
+    },
+    {
+      "name": "shedungent",
+      "kind": "place",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_shedungent_",
+      "target": "shedungent2",
+      "placeScope": "permanent",
+      "sites": [
+        "shedungent2"
+      ]
+    },
+    {
+      "name": "knights",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_knights_",
+      "target": "knight",
+      "parameters": [
+        "is",
+        "3"
+      ],
+      "foe": {
+        "count": 3
+      }
+    },
+    {
+      "name": "mage",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mage_",
+      "target": "battle_mage",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "brisiennafirstletter",
+      "counts": "hours",
+      "minimumSeconds": 604800,
+      "maximumSeconds": 1209600,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027brisiennafirstletter\u0027 for \u0027Who Gets the Totem\u0027 is due.",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "letter"
+          ],
+          "messageId": 1070,
+          "step": 1
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "brisienna",
+            "tavern"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "delay",
+      "counts": "hours",
+      "minimumSeconds": 120,
+      "maximumSeconds": 120,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 1,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027delay\u0027 for \u0027Who Gets the Totem\u0027 is due.",
+      "starts": [
+        "oneyear"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1017,
+          "step": 1
+        },
+        {
+          "kind": "say",
+          "messageId": 1015
+        }
+      ]
+    },
+    {
+      "name": "oneyear",
+      "counts": "hours",
+      "minimumSeconds": 31622400,
+      "maximumSeconds": 31622400,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027oneyear\u0027 for \u0027Who Gets the Totem\u0027 is due.",
+      "actions": [
+        {
+          "kind": "take-item",
+          "targets": [
+            "totem"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1057
+        }
+      ]
+    },
+    {
+      "name": "akorithiletter",
+      "counts": "hours",
+      "minimumSeconds": 604800,
+      "maximumSeconds": 1209600,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027akorithiletter\u0027 for \u0027Who Gets the Totem\u0027 is due.",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "totemletter1"
+          ],
+          "messageId": 1030,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "name": "eadwyreletter",
+      "counts": "hours",
+      "minimumSeconds": 604800,
+      "maximumSeconds": 1209600,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027eadwyreletter\u0027 for \u0027Who Gets the Totem\u0027 is due.",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "totemletter5"
+          ],
+          "messageId": 1031,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "name": "orcletter",
+      "counts": "hours",
+      "minimumSeconds": 259200,
+      "maximumSeconds": 777600,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027orcletter\u0027 for \u0027Who Gets the Totem\u0027 is due.",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "letter4"
+          ],
+          "messageId": 1032,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "name": "kowletter",
+      "counts": "hours",
+      "minimumSeconds": 604800,
+      "maximumSeconds": 1209600,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027kowletter\u0027 for \u0027Who Gets the Totem\u0027 is due.",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "totemletter4"
+          ],
+          "messageId": 1033,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "name": "underkingletter",
+      "counts": "hours",
+      "minimumSeconds": 259200,
+      "maximumSeconds": 604800,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027underkingletter\u0027 for \u0027Who Gets the Totem\u0027 is due.",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "totemletter3"
+          ],
+          "messageId": 1034,
+          "step": 1
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "underking",
+            "temple"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "brisiennasecondletter",
+      "counts": "hours",
+      "minimumSeconds": 604800,
+      "maximumSeconds": 1209600,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027brisiennasecondletter\u0027 for \u0027Who Gets the Totem\u0027 is due.",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "totemletter6"
+          ],
+          "messageId": 1070,
+          "step": 1
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "holdtotem",
+        "indaggerfall",
+        "meetladyb",
+        "clicktotem",
+        "activatechoice",
+        "akorithirevenge",
+        "eadwyrerevenge",
+        "gortwogrevenge",
+        "injknight",
+        "kowrevenge",
+        "underkingrevenge",
+        "completesurrender",
+        "invalidsurrender",
+        "s.30",
+        "s.32",
+        "s.33",
+        "s.34",
+        "s.35",
+        "s.36",
+        "deliveredtotem",
+        "advancequest",
+        "totemspeaks",
+        "questcleanup",
+        "givetogothryd"
+      ],
+      "starts": [
+        "brisiennafirstletter"
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "meetladyb",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "brisienna"
+        }
+      ],
+      "opens": [
+        "brisyes",
+        "brisno"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "brisyes",
+            "brisno"
+          ],
+          "messageAlias": "QuestorOffer"
+        }
+      ],
+      "needs": "clicked-npc(brisienna)"
+    },
+    {
+      "name": "brisyes",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:meetladyb",
+          "factValue": "brisyes"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "totem",
+            "daggerfall"
+          ],
+          "markerIndex": 5
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "say",
+          "messageAlias": "AcceptQuest"
+        },
+        {
+          "kind": "add-questor",
+          "targets": [
+            "brisienna"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "brisno",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:meetladyb",
+          "factValue": "brisno"
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "say",
+          "messageAlias": "RefuseQuest"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "clicktotem",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "totem"
+        }
+      ],
+      "starts": [
+        "delay"
+      ],
+      "needs": "clicked-item(totem)"
+    },
+    {
+      "name": "indaggerfall",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "daggerfall"
+        }
+      ],
+      "needs": "pc-at(daggerfall)"
+    },
+    {
+      "name": "activatechoice",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when-not",
+              "step": "indaggerfall"
+            },
+            {
+              "op": "and",
+              "step": "clicktotem"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "happyakor",
+        "happyead",
+        "happywog",
+        "happyunk",
+        "happykow"
+      ],
+      "starts": [
+        "brisiennasecondletter"
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "knights"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 78000,
+            "maximumGroups": 100,
+            "chance": 100,
+            "send": false
+          }
+        },
+        {
+          "kind": "add-questor",
+          "targets": [
+            "gortwog"
+          ]
+        },
+        {
+          "kind": "add-questor",
+          "targets": [
+            "akorithi"
+          ]
+        },
+        {
+          "kind": "add-questor",
+          "targets": [
+            "gothryd"
+          ]
+        },
+        {
+          "kind": "add-questor",
+          "targets": [
+            "eadwyre"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "brisienna",
+            "newplace"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "happyakor",
+      "atFirst": false,
+      "on": [
+        "repute-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "repute-exceeds",
+          "targets": [
+            "akorithi",
+            "happyakor"
+          ],
+          "count": 5
+        }
+      ],
+      "starts": [
+        "akorithiletter"
+      ],
+      "needs": "repute-exceeds"
+    },
+    {
+      "name": "akorithirevenge",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when-not",
+              "step": "happyakor"
+            },
+            {
+              "op": "and",
+              "step": "activatechoice"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "start-quest",
+          "targets": [
+            "S0000100"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "happyead",
+      "atFirst": false,
+      "on": [
+        "repute-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "repute-exceeds",
+          "targets": [
+            "eadwyre",
+            "happyead"
+          ],
+          "count": 15
+        }
+      ],
+      "starts": [
+        "eadwyreletter"
+      ],
+      "needs": "repute-exceeds"
+    },
+    {
+      "name": "eadwyrerevenge",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when-not",
+              "step": "happyead"
+            },
+            {
+              "op": "and",
+              "step": "activatechoice"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "start-quest",
+          "targets": [
+            "S0000101"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "happywog",
+      "atFirst": false,
+      "on": [
+        "repute-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "repute-exceeds",
+          "targets": [
+            "gortwog",
+            "happywog"
+          ],
+          "count": 10
+        }
+      ],
+      "starts": [
+        "orcletter"
+      ],
+      "needs": "repute-exceeds"
+    },
+    {
+      "name": "happyunk",
+      "atFirst": false,
+      "on": [
+        "repute-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "repute-exceeds",
+          "targets": [
+            "underking",
+            "happyunk"
+          ],
+          "count": 0
+        }
+      ],
+      "starts": [
+        "underkingletter"
+      ],
+      "needs": "repute-exceeds"
+    },
+    {
+      "name": "happykow",
+      "atFirst": false,
+      "on": [
+        "repute-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "repute-exceeds",
+          "targets": [
+            "kingoworms",
+            "happykow"
+          ],
+          "count": 0
+        }
+      ],
+      "starts": [
+        "kowletter"
+      ],
+      "needs": "repute-exceeds"
+    },
+    {
+      "name": "gortwogrevenge",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when-not",
+              "step": "happywog"
+            },
+            {
+              "op": "and",
+              "step": "activatechoice"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "start-quest",
+          "targets": [
+            "S0000102"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "injknight",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "knights"
+        }
+      ],
+      "opens": [
+        "surrenderchoice",
+        "resistsurrender"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "surrenderchoice",
+            "resistsurrender"
+          ],
+          "messageId": 1040
+        }
+      ],
+      "needs": "injured-foe(knights)"
+    },
+    {
+      "name": "kowrevenge",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when-not",
+              "step": "happykow"
+            },
+            {
+              "op": "and",
+              "step": "activatechoice"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "start-quest",
+          "targets": [
+            "S0000103"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "underkingrevenge",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when-not",
+              "step": "happyunk"
+            },
+            {
+              "op": "and",
+              "step": "activatechoice"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "start-quest",
+          "targets": [
+            "S0000104"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "surrenderchoice",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:injknight",
+          "factValue": "surrenderchoice"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "resistsurrender",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:injknight",
+          "factValue": "resistsurrender"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1041
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "holdtotem",
+      "atFirst": false,
+      "on": [
+        "inventory-changed"
+      ],
+      "repeats": true,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "have-item",
+          "symbol": "totem"
+        }
+      ],
+      "needs": "have-item(totem)"
+    },
+    {
+      "name": "completesurrender",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "holdtotem"
+            },
+            {
+              "op": "and",
+              "step": "surrenderchoice"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "giventodaggerfall",
+        "s.31"
+      ],
+      "actions": [
+        {
+          "kind": "take-item",
+          "targets": [
+            "totem"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1042
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "giventodaggerfall",
+      "atFirst": false,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Step \u0027giventodaggerfall\u0027"
+    },
+    {
+      "name": "invalidsurrender",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "surrenderchoice"
+            },
+            {
+              "op": "and-not",
+              "step": "holdtotem"
+            },
+            {
+              "op": "and-not",
+              "step": "giventodaggerfall"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1043
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.30",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "totem",
+            "akorithi"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "totemreward4"
+          ]
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "totemreward3"
+          ]
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "totemreward2"
+          ]
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "totemreward1"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1050
+        },
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "totemreward3"
+          ]
+        },
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "totemreward2"
+          ]
+        },
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "totemreward4"
+          ]
+        },
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "totemreward1"
+          ]
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.31",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.31\u0027"
+    },
+    {
+      "name": "s.32",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "totem",
+            "brisienna"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "artifact4"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1056
+        },
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "artifact4"
+          ]
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.33",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "totem",
+            "kingoworms"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "start-quest",
+          "targets": [
+            "S0000106"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1054
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.34",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "totem",
+            "gortwog"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "i.12"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1052
+        },
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "i.12"
+          ]
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.35",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "totem",
+            "underking"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "artifact2"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1055
+        },
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "artifact2"
+          ]
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.36",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "totem",
+            "eadwyre"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "mage"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 0,
+            "maximumGroups": 5,
+            "chance": 100,
+            "send": false
+          }
+        },
+        {
+          "kind": "say",
+          "messageId": 1051
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "deliveredtotem",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.30"
+            },
+            {
+              "op": "or",
+              "step": "s.31"
+            },
+            {
+              "op": "or",
+              "step": "s.32"
+            },
+            {
+              "op": "or",
+              "step": "s.33"
+            },
+            {
+              "op": "or",
+              "step": "s.34"
+            },
+            {
+              "op": "or",
+              "step": "s.35"
+            },
+            {
+              "op": "or",
+              "step": "s.36"
+            }
+          ]
+        }
+      ],
+      "closes": [
+        "holdtotem"
+      ],
+      "stops": [
+        "oneyear"
+      ],
+      "actions": [
+        {
+          "kind": "remove-foe",
+          "targets": [
+            "knights"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "advancequest",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "nulfaga"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "deliveredtotem"
+            },
+            {
+              "op": "and",
+              "step": "activatechoice"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "start-quest",
+          "targets": [
+            "S0000016"
+          ]
+        }
+      ],
+      "needs": "clicked-npc(nulfaga) and step-logic"
+    },
+    {
+      "name": "totemspeaks",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "deliveredtotem"
+            },
+            {
+              "op": "and",
+              "step": "activatechoice"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1060
+        },
+        {
+          "kind": "journal",
+          "messageId": 1061,
+          "step": 1
+        },
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "shedungent"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "questcleanup",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "oneyear"
+            },
+            {
+              "op": "or",
+              "step": "advancequest"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "drop-questor",
+          "targets": [
+            "akorithi"
+          ]
+        },
+        {
+          "kind": "drop-questor",
+          "targets": [
+            "brisienna"
+          ]
+        },
+        {
+          "kind": "drop-questor",
+          "targets": [
+            "eadwyre"
+          ]
+        },
+        {
+          "kind": "drop-questor",
+          "targets": [
+            "gortwog"
+          ]
+        },
+        {
+          "kind": "drop-questor",
+          "targets": [
+            "gothryd"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "givetogothryd",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "totem",
+            "gothryd"
+          ]
+        }
+      ],
+      "opens": [
+        "s.31"
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "goldgoth"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1053
+        },
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "goldgoth"
+          ]
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "nulfaga",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "deliveredtotem"
+        }
+      ]
+    }
+  ],
+  "globals": [
+    {
+      "globalName": "AkorithiGotTotem",
+      "waitName": "s.30",
+      "globalKey": 4
+    },
+    {
+      "globalName": "GothrydGotTotem",
+      "waitName": "s.31",
+      "globalKey": 1
+    },
+    {
+      "globalName": "BrisiennaGotTotem",
+      "waitName": "s.32",
+      "globalKey": 8
+    },
+    {
+      "globalName": "KingOfWormsGotTotem",
+      "waitName": "s.33",
+      "globalKey": 2
+    },
+    {
+      "globalName": "GortwogGotTotem",
+      "waitName": "s.34",
+      "globalKey": 3
+    },
+    {
+      "globalName": "UnderkingGotTotem",
+      "waitName": "s.35",
+      "globalKey": 6
+    },
+    {
+      "globalName": "EadwyreGotTotem",
+      "waitName": "s.36",
+      "globalKey": 7
+    }
+  ],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                     %pcf, I\u0027m glad you could meet",
+        "\u003Cce\u003E               me here. The Blades and your emperor need",
+        "\u003Cce\u003E                you again. You may or may not be aware",
+        "\u003Cce\u003E                that the Totem of Tiber Septim has been",
+        "\u003Cce\u003E               found. For a brief time Lord Woodborne of",
+        "\u003Cce\u003E                Wayrest had it. Where he got it from is",
+        "\u003Cce\u003E                still a mystery. The Blades mounted an",
+        "\u003Cce\u003E                assault upon Woodborne Hall to retrieve",
+        "\u003Cce\u003E                it. Although the Hall fell, many of our",
+        "\u003Cce\u003E                         number fell with it.",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E                 We sacked the Woodborne Hall, but the",
+        "\u003Cce\u003E               Totem was gone. I have reason to believe",
+        "\u003Cce\u003E               that Gothryd has the Totem. The Blades no",
+        "\u003Cce\u003E                longer have the men to mount an assault",
+        "\u003Cce\u003E                 on Castle Daggerfall. You have shown",
+        "\u003Cce\u003E                yourself to be quite adept at getting in",
+        "\u003Cce\u003E               and out of these places. Would you go into",
+        "\u003Cce\u003E               Castle Daggerfall and retrieve the Totem",
+        "\u003Cce\u003E                           of Tiber Septim?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                These are dark times, indeed. If Gothryd",
+        "\u003Cce\u003E                gets the Mantella as well, Tamriel will",
+        "\u003Cce\u003E                      be thrown into a civil war."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                   I knew I could count on you, %pcf.",
+        "\u003Cce\u003E              The Totem is most likely in the Daggerfall",
+        "\u003Cce\u003E                  treasury. It is a huge room, quite",
+        "\u003Cce\u003E                unmistakable. I am leaving in a couple",
+        "\u003Cce\u003E                of days. I shall send word to you where",
+        "\u003Cce\u003E               you can meet me after you get the Totem.",
+        "\u003Cce\u003E                  Should you succeed, the Emperor has",
+        "\u003Cce\u003E                    instructed me to gift you with",
+        "\u003Cce\u003E                an artifact of great power and renown.",
+        "\u003Cce\u003E                             _artifact4_!"
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "%qdt:",
+        " Lady Brisienna has asked me to bring her",
+        " the Totem of Tiber Septim. It is hidden",
+        " in the treasury of Castle Daggerfall.",
+        " She fears that assassins are after her,",
+        " and will send me a letter revealing her",
+        " current whereabouts when I escape the",
+        " castle. Whoever holds the Totem has the",
+        " potential to control mighty Numidium and",
+        " forge a new empire, just like Tiber Septim",
+        " did so long ago."
+      ]
+    },
+    {
+      "id": 1011,
+      "lines": [
+        "%pcn,",
+        " ",
+        " Come at once to __tavern_ in",
+        " ____tavern_. I will be waiting at",
+        " _tavern_ for you. The fate",
+        " of the empire could be at stake.",
+        " ",
+        "\u003Cce\u003E                           -- Lady Brisienna"
+      ]
+    },
+    {
+      "id": 1015,
+      "lines": [
+        "\u003Cce\u003E                    A voice in your head intones...",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E                     \u0022You are %pcn. You are my new",
+        "\u003Cce\u003E            host. Know this now and resolutely. You are not",
+        "\u003Cce\u003E            worthy to carry the Totem of Tiber Septim. Only",
+        "\u003Cce\u003E             those of his blood line may carry me. I will",
+        "\u003Cce\u003E            give you a year and a day to accomplish this.\u0022"
+      ]
+    },
+    {
+      "id": 1017,
+      "lines": [
+        "%qdt:",
+        " The Totem of Tiber Septim spoke to me in my",
+        " head! It claims that only those with royal",
+        " blood can lay claim to the Totem. It has given",
+        " me one year and one day to decide who shall",
+        " be its true wielder."
+      ]
+    },
+    {
+      "id": 1020,
+      "lines": [
+        "%pcn,",
+        " ",
+        " You are on a quest to retrieve the Totem of",
+        " Tiber Septim. Do not deny it. My spies have",
+        " confirmed this. The Totem is not for commoners,",
+        " and you cannot use it. Bring the Totem to me",
+        " and I will pay you 100,000 gold pieces.",
+        " It is a king\u0027s ransom by any measure.",
+        " ",
+        " You should be warned, neither Wayrest nor",
+        " Daggerfall are loyal to the throne. I am the",
+        " only regent on the Iliac Bay that can be trusted.",
+        " The others will only use it to destroy me.",
+        " ",
+        "\u003Cce\u003E                               Akorithi",
+        "\u003Cce\u003E                           Queen of Sentinel"
+      ]
+    },
+    {
+      "id": 1021,
+      "lines": [
+        "Noble %pcf,",
+        " ",
+        " My ears have picked up rumors that you are",
+        " searching for the Totem of Tiber Septim. I",
+        " too have hunted for this wondrous artifact",
+        " for many years. Should you find it, I would",
+        " pay you a healthy ransom, enough to buy your",
+        " own ship. I will match or exceed any price",
+        " that Gothryd or Akorithi might offer. Never",
+        " forget your real friends.",
+        " ",
+        "\u003Cce\u003E                             King Eadwyre,",
+        "\u003Cce\u003E                              of Wayrest"
+      ]
+    },
+    {
+      "id": 1022,
+      "lines": [
+        "%pcn,",
+        " ",
+        " You are not orcish. How could you possibly",
+        " understand what it is like? My people are",
+        " treated like barbarians. Slaughtered upon",
+        " sight. Is it so unusual that we respond in",
+        " kind? Violence begets violence.",
+        " ",
+        " I aspire to raise my race from the mire. I",
+        " will bring them to equal standing with the",
+        " other races of Tamriel. To do this I must",
+        " have the Totem of Tiber Septim. I will not",
+        " insult you by promising that no blood will",
+        " be shed. I do swear by my crown and by my",
+        " heirs I shall not attempt to hold sway",
+        " beyond the borders of Orsinium. My goal is",
+        " not to conquer Tamriel, but to create the",
+        " orcish homeland. I am in possession of an",
+        " artifact that I am sure you would want to",
+        " possess. It is yours if you but give me",
+        " the Totem of Tiber Septim.",
+        " ",
+        "\u003Cce\u003E                     -- Gortwog, Warlord and King"
+      ]
+    },
+    {
+      "id": 1023,
+      "lines": [
+        "%pcn,",
+        " ",
+        " You will soon have the Totem of Tiber Septim",
+        " in your hands. It is foreseen in the stars,",
+        " and I have read them. Know you this. All of",
+        " mortal stature are filled with pride and greed.",
+        " To give the Totem to any of them is to let",
+        " loose mortal vanity upon this world. They will",
+        " destroy the very thing they covet.",
+        "    I have no earthly desires. I have no mortal",
+        " pride, no petty greed. Only one such as I",
+        " can wield the Totem safely, for I would take",
+        " it into the Aetherius and leave behind this",
+        " earthly shell. So long as the Totem exists,",
+        " it is a danger to all on Tamriel. Bring me",
+        " the Totem and I will safeguard the world.",
+        "    I will not offer you gold or gems. I will",
+        " offer you what only I can give. Fame. Your",
+        " reputation throughout Tamriel will soar.",
+        " ",
+        "\u003Cce\u003E                       Lord of the Necromancers,",
+        "\u003Cce\u003E                           King of the Worms"
+      ]
+    },
+    {
+      "id": 1024,
+      "lines": [
+        "%pcn,",
+        " ",
+        " Centuries ago, Tiber Septim ruled the land",
+        " and forged an empire with great Numidium. The",
+        " secret of Numidium\u0027s power lies in its heart,",
+        " carried within the Mantella. It is the heart",
+        " of Tiber Septim\u0027s battlemage. It is my heart. It",
+        " is my Mantella. It is my Totem. It belongs to",
+        " me, and to none other.",
+        " ",
+        " I have won and lost an empire. I have no desire",
+        " to tamper further with mortal affairs. I have in",
+        " my possession the _artifact2_, one of the",
+        " world\u0027s greatest artifacts. You may have it",
+        " in exchange for the Totem.",
+        " ",
+        " My most loyal agent will await your arrival in",
+        " __temple_ of ____temple_,",
+        " at _temple_.",
+        " ",
+        "\u003Cce\u003E                               Underking"
+      ]
+    },
+    {
+      "id": 1025,
+      "lines": [
+        "%pcn,",
+        " ",
+        " If you are reading this, you must have gotten",
+        " the Totem and escaped from the dungeons of",
+        " Castle Daggerfall. I am in __newplace_,",
+        " of ____newplace_ at _newplace_.",
+        " Bring the Totem there as soon as possible.",
+        "\u003Cce\u003E ",
+        "                      -- Lady Brisienna"
+      ]
+    },
+    {
+      "id": 1030,
+      "lines": [
+        "\u003Cce\u003E            A page dressed in the livery of Sentinel hands",
+        "\u003Cce\u003E                you a letter, and silently walks away."
+      ]
+    },
+    {
+      "id": 1031,
+      "lines": [
+        "\u003Cce\u003E             A portly man bearing the standard of Wayrest",
+        "\u003Cce\u003E               approaches you with a letter. His somber",
+        "\u003Cce\u003E              expression never changes, and he speaks not",
+        "\u003Cce\u003E             a word. He leaves as silently as he arrived."
+      ]
+    },
+    {
+      "id": 1032,
+      "lines": [
+        "\u003Cce\u003E             A heavily-cloaked figure shuffles toward you.",
+        "\u003Cce\u003E             As you prepare to defend yourself, a gnarled",
+        "\u003Cce\u003E            green hand shoots forth with a letter. Stunned,",
+        "\u003Cce\u003E              you do nothing as the figure shuffles away."
+      ]
+    },
+    {
+      "id": 1033,
+      "lines": [
+        "\u003Cce\u003E            A hand grips your wrist from behind. Spinning,",
+        "\u003Cce\u003E             you open your mouth to shout for the guards.",
+        "\u003Cce\u003E           A skeletal hand stuffs a letter into your mouth.",
+        "\u003Cce\u003E            The heavily-robed skeleton releases your wrist",
+        "\u003Cce\u003E             and turns away, unnoticed by other passersby."
+      ]
+    },
+    {
+      "id": 1034,
+      "lines": [
+        "\u003Cce\u003E              A letter floats through the air toward you.",
+        "\u003Cce\u003E              Strangely, nobody else seems to notice it.",
+        "\u003Cce\u003E                The letter tucks itself into your pack."
+      ]
+    },
+    {
+      "id": 1040,
+      "lines": [
+        "\u003Cce\u003E              Hand over the Totem, or we\u0027ll slaughter you",
+        "\u003Cce\u003E             where you stand. Well? Are you going to give",
+        "\u003Cce\u003E                it to us, or make us take it from you?"
+      ]
+    },
+    {
+      "id": 1041,
+      "lines": [
+        "\u003Cce\u003E                   Then we\u0027ll just have to take it."
+      ]
+    },
+    {
+      "id": 1042,
+      "lines": [
+        "\u003Cce\u003E                 Coward. Now get lost. Oh yeah. I was",
+        "\u003Cce\u003E                    told you should go see Nalfuga,",
+        "\u003Cce\u003E                           whoever that is."
+      ]
+    },
+    {
+      "id": 1043,
+      "lines": [
+        "\u003Cce\u003E               You don\u0027t even have it?! Now I\u0027m going to",
+        "\u003Cce\u003E                   kill you just for the fun of it."
+      ]
+    },
+    {
+      "id": 1050,
+      "lines": [
+        "\u003Cce\u003E             The Totem of Tiber Septim! It is a priceless",
+        "\u003Cce\u003E             artifact. I shall guard it well and keep the",
+        "\u003Cce\u003E              rebellious powers of Daggerfall and Wayrest",
+        "\u003Cce\u003E                 in check. Take your reward, %pcf. You",
+        "\u003Cce\u003E              have earned it tenfold. You must keep your",
+        "\u003Cce\u003E              keen eyes open for the Mantella. Any rumors",
+        "\u003Cce\u003E              must be hunted down with vigor. Without the",
+        "\u003Cce\u003E                    Mantella, the Totem is useless."
+      ]
+    },
+    {
+      "id": 1051,
+      "lines": [
+        "\u003Cce\u003E              Fool! Did you really think I would pay you",
+        "\u003Cce\u003E                     for the Totem? Kill the %ra!"
+      ]
+    },
+    {
+      "id": 1052,
+      "lines": [
+        "\u003Cce\u003E               A nation of Orcs is within my grasp. You",
+        "\u003Cce\u003E               have given my people a chance at freedom,",
+        "\u003Cce\u003E                     %pcn. Should you ever recover",
+        "\u003Cce\u003E                the Mantella itself, I shall reward you",
+        "\u003Cce\u003E                          thrice over for it."
+      ]
+    },
+    {
+      "id": 1053,
+      "lines": [
+        "\u003Cce\u003E             I see you have come to your senses. I should",
+        "\u003Cce\u003E           have you slain, but I have more honor than that.",
+        "\u003Cce\u003E           Instead I shall reward you. Here, take _goldgoth_",
+        "\u003Cce\u003E            gold pieces for your turnabout loyalty. Deliver",
+        "\u003Cce\u003E             the Mantella to me, and my trust in you will",
+        "\u003Cce\u003E                        be once again restored."
+      ]
+    },
+    {
+      "id": 1054,
+      "lines": [
+        "\u003Cce\u003E               The Totem! At last it is within my grasp.",
+        "\u003Cce\u003E                   You have done well, %pcf. I shall",
+        "\u003Cce\u003E                remember this when I have transformed.",
+        "\u003Cce\u003E               Search now for the Mantella. Without it,",
+        "\u003Cce\u003E               the Totem is worthless. In the mean time,",
+        "\u003Cce\u003E                   enjoy the adoration of the world."
+      ]
+    },
+    {
+      "id": 1055,
+      "lines": [
+        "\u003Cce\u003E                The Underking will be most pleased. He",
+        "\u003Cce\u003E               has searched many lifetimes for this lost",
+        "\u003Cce\u003E             item. I have been instructed to give you this",
+        "\u003Cce\u003E             object. Use it wisely. Should you ever locate",
+        "\u003Cce\u003E               the Mantella, the Underking would be most",
+        "\u003Cce\u003E                             appreciative."
+      ]
+    },
+    {
+      "id": 1056,
+      "lines": [
+        "\u003Cce\u003E             Your Emperor will be most grateful. The Totem",
+        "\u003Cce\u003E              could have started a civil war in the wrong",
+        "\u003Cce\u003E                  hands. Thank you %pcf. Now you must",
+        "\u003Cce\u003E               away to Nulfaga. She holds the key to the",
+        "\u003Cce\u003E             Mantella. Free the Mantella, and the Emperor",
+        "\u003Cce\u003E              controls Great Numidium through the Totem."
+      ]
+    },
+    {
+      "id": 1057,
+      "lines": [
+        "\u003Cce\u003E   You check among your belongings",
+        "\u003Cce\u003E   and find that the Totem is gone."
+      ]
+    },
+    {
+      "id": 1060,
+      "lines": [
+        "\u003Cce\u003E               The unmistakable voice of Nulfaga speaks",
+        "\u003Cce\u003E              softly in your head, \u0022I see that the Totem",
+        "\u003Cce\u003E              has found its way into the hands of someone",
+        "\u003Cce\u003E               with royal blood. I think it is time you",
+        "\u003Cce\u003E               paid me another visit here in Shedungent",
+        "\u003Cce\u003E                   %pcn. Your work is not yet done.\u0022"
+      ]
+    },
+    {
+      "id": 1061,
+      "lines": [
+        "%qdt:",
+        " _nulfaga_ has summoned me to ___shedungent_",
+        " in the ____shedungent_",
+        " regarding the matter of the Totem."
+      ]
+    },
+    {
+      "id": 1070,
+      "lines": [
+        "\u003Cce\u003E               A cheerful young woman hands you a letter",
+        "\u003Cce\u003E                    and then walks away, whistling."
+      ]
+    }
+  ]
+}

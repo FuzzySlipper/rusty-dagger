@@ -1,0 +1,1292 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "K0C00Y07",
+  "displayName": "The Ransom",
+  "sourceFile": "K0C00Y07.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "gem",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_gem_",
+      "target": "gem",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "parameters": [
+        "range",
+        "5",
+        "to",
+        "25"
+      ],
+      "item": {
+        "artifact": false,
+        "rangeLow": 5,
+        "rangeHigh": 25
+      }
+    },
+    {
+      "name": "map",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_map_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1015"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1015"
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "victim",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_victim_",
+      "target": "group_7.0",
+      "parameters": [
+        "face",
+        "1",
+        "group",
+        "local"
+      ],
+      "person": {
+        "group": "Group_7.0",
+        "face": 1,
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "kidnapper",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_kidnapper_",
+      "target": "the_thieves_guild",
+      "parameters": [
+        "face",
+        "36",
+        "faction",
+        "male",
+        "remote"
+      ],
+      "person": {
+        "faction": "The_Thieves_Guild",
+        "face": 36,
+        "gender": "male",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "thug",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_thug_",
+      "target": "rogue",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "queston",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027The Ransom\u0027 (queston) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "if-have-item",
+          "targets": [
+            "gem"
+          ],
+          "thenActions": [
+            {
+              "kind": "make-permanent",
+              "targets": [
+                "gem"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    },
+    {
+      "name": "2ransom",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 1,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": true,
+      "why": "Timed milestone \u00272ransom\u0027 for \u0027The Ransom\u0027 is due.",
+      "actions": [
+        {
+          "kind": "notify-step-came"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.08",
+        "s.02",
+        "s.06",
+        "s.09",
+        "reward",
+        "s.11",
+        "s.12",
+        "s.13",
+        "qgclicked",
+        "s.16",
+        "s.17",
+        "s.18",
+        "s.19",
+        "s.21",
+        "s.22",
+        "givereward"
+      ],
+      "starts": [
+        "2ransom",
+        "queston"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "gem"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "victim",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "gem",
+            "kidnapper"
+          ]
+        }
+      ],
+      "opens": [
+        "s.05"
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.06",
+          "factValue": "s.03"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1019
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.05",
+          "factValue": "s.04"
+        },
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.06",
+          "factValue": "s.04"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "thug"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 60,
+            "maximumGroups": 1,
+            "chance": 100,
+            "send": false
+          }
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "gem"
+          ]
+        },
+        {
+          "kind": "give-item",
+          "targets": [
+            "map",
+            "thug"
+          ]
+        },
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "kidnapper"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1013
+        }
+      ],
+      "needs": "fact-equals and fact-equals"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "repute-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "repute-exceeds",
+          "targets": [
+            "kidnapper",
+            "s.05"
+          ],
+          "count": 10
+        }
+      ],
+      "opens": [
+        "s.07",
+        "s.04"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "s.07",
+            "s.04"
+          ],
+          "messageId": 1012
+        }
+      ],
+      "needs": "repute-exceeds"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.02"
+            },
+            {
+              "op": "and-not",
+              "step": "s.05"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "s.03",
+        "s.04"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "s.03",
+            "s.04"
+          ],
+          "messageId": 1011
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.05",
+          "factValue": "s.07"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "gem"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1018
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "map"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "item-used(map)"
+    },
+    {
+      "name": "s.09",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "victim"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "victim"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1014
+        },
+        {
+          "kind": "add-face",
+          "targets": [
+            "victim",
+            "person"
+          ]
+        }
+      ],
+      "needs": "clicked-npc(victim)"
+    },
+    {
+      "name": "reward",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.11"
+            },
+            {
+              "op": "and",
+              "step": "s.09"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1099
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "qgiver"
+          ],
+          "step": 15
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "kidnapper"
+          ],
+          "step": -10
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.11",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": true,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "gem",
+            "qgiver"
+          ]
+        }
+      ],
+      "closes": [
+        "qgclicked"
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.12",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.11"
+            },
+            {
+              "op": "and-not",
+              "step": "s.09"
+            },
+            {
+              "op": "and-not",
+              "step": "s.04"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "gem"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.13",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.11"
+            },
+            {
+              "op": "and-not",
+              "step": "s.09"
+            },
+            {
+              "op": "and",
+              "step": "s.04"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1016
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "qgclicked",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": true,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        }
+      ],
+      "opens": [
+        "s.15"
+      ],
+      "needs": "clicked-npc(qgiver)"
+    },
+    {
+      "name": "s.15",
+      "atFirst": false,
+      "on": [
+        "inventory-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "have-item",
+          "symbol": "gem"
+        }
+      ],
+      "needs": "have-item(gem)"
+    },
+    {
+      "name": "s.16",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "qgclicked"
+            },
+            {
+              "op": "and-not",
+              "step": "s.15"
+            },
+            {
+              "op": "and",
+              "step": "s.09"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1017
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "qgiver"
+          ],
+          "step": 8
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.17",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "qgclicked"
+            },
+            {
+              "op": "and",
+              "step": "s.07"
+            }
+          ]
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "qgclicked"
+            },
+            {
+              "op": "and",
+              "step": "s.03"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1020
+        }
+      ],
+      "needs": "step-logic and step-logic"
+    },
+    {
+      "name": "s.18",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when-not",
+              "step": "s.15"
+            },
+            {
+              "op": "or-not",
+              "step": "s.09"
+            },
+            {
+              "op": "or-not",
+              "step": "s.03"
+            },
+            {
+              "op": "or-not",
+              "step": "s.07"
+            }
+          ]
+        }
+      ],
+      "closes": [
+        "qgclicked"
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.19",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "queston"
+            },
+            {
+              "op": "and",
+              "step": "s.09"
+            },
+            {
+              "op": "and-not",
+              "step": "qgclicked"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1021
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.21",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "queston"
+            },
+            {
+              "op": "and-not",
+              "step": "s.09"
+            },
+            {
+              "op": "and-not",
+              "step": "s.07"
+            },
+            {
+              "op": "and-not",
+              "step": "s.17"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1022
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "qgiver"
+          ],
+          "step": -5
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.22",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when-not",
+              "step": "s.09"
+            },
+            {
+              "op": "and",
+              "step": "s.11"
+            }
+          ]
+        }
+      ],
+      "closes": [
+        "s.11"
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "gem"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "givereward",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "reward"
+            },
+            {
+              "op": "or",
+              "step": "s.16"
+            },
+            {
+              "op": "or",
+              "step": "s.17"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gold"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                       My poor darling _victim_",
+        "\u003Cce\u003E                has been kidnapped by the Thieves Guild.",
+        "\u003Cce\u003E                           Could you help me?",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                    The Thieves Guild has taken my",
+        "\u003Cce\u003E                       dearest _victim_ away from",
+        "\u003Cce\u003E             me and now they\u0027re demanding a ransom. I need",
+        "\u003Cce\u003E                 someone to bring my lover back to me,",
+        "\u003Cce\u003E                       any way they can. Please,",
+        "\u003Cce\u003E                           will you help me?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                        You have a cold heart,",
+        "\u003Cce\u003E                          %pcf. I guess I will",
+        "\u003Cce\u003E                    have to face these kidnappers on",
+        "\u003Cce\u003E                                my own.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                        Then I\u0027ll find someone",
+        "\u003Cce\u003E                              else, %pcn."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                   I can\u0027t pay you very much, %pcf.",
+        "\u003Cce\u003E             I used most of my gold to buy this gem for the",
+        "\u003Cce\u003E              ransom, but you can have the remainder of my",
+        "\u003Cce\u003E              savings, _gold_ gold pieces, when my dearest",
+        "\u003Cce\u003E                       _victim_ is back with me.",
+        "\u003Cce\u003E                  The kidnappers want the _gem_ to be",
+        "\u003Cce\u003E                      delivered to __kidnapper_ in",
+        "\u003Cce\u003E                   ___kidnapper_ and I am to take no",
+        "\u003Cce\u003E              longer than =2ransom_ days. At __kidnapper_,",
+        "\u003Cce\u003E                    I am to look for a =kidnapper_,",
+        "\u003Cce\u003E                       whose name\u0027s _kidnapper_.",
+        "\u003Cce\u003E                     Nothing matters but _victim_\u0027s",
+        "\u003Cce\u003E           safety, but if you ensure that without paying the",
+        "\u003Cce\u003E              ransom, I\u0027ll be very grateful. Like I said,",
+        "\u003Cce\u003E                   it\u0027s all I have. Good luck and may",
+        "\u003Cce\u003E                            %god Bless You.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                     Thank %god. Here\u0027s the _gem_",
+        "\u003Cce\u003E               the kidnappers want for ransom. If you can",
+        "\u003Cce\u003E                     find a way to rescue _victim_",
+        "\u003Cce\u003E               without paying the ransom, I would be very",
+        "\u003Cce\u003E             grateful. After buying that gem, my savings is",
+        "\u003Cce\u003E             almost entirely gone. You can, of course, have",
+        "\u003Cce\u003E                     _gold_ gold, once _victim_ has",
+        "\u003Cce\u003E            returned -- that will make my life savings gone",
+        "\u003Cce\u003E             entirely, but it\u0027ll be worth it. If the ransom",
+        "\u003Cce\u003E               must be paid, be sure to take no more than",
+        "\u003Cce\u003E              =2ransom_ days to do it. The kidnappers have",
+        "\u003Cce\u003E                     an agent in __kidnapper_ over",
+        "\u003Cce\u003E                    in ___kidnapper_, a =kidnapper_",
+        "\u003Cce\u003E                   named _kidnapper_. Once =2ransom_",
+        "\u003Cce\u003E           days have passed, %g will send word to %g3 friends",
+        "\u003Cce\u003E                   where-ever they\u0027re keeping _victim_",
+        "\u003Cce\u003E              and they\u0027ll kill %g2. Please don\u0027t let that",
+        "\u003Cce\u003E                       happen. Good luck, friend."
+      ]
+    },
+    {
+      "id": 1099,
+      "lines": [
+        "\u003Cce\u003E                          _victim_! Oh, thank",
+        "\u003Cce\u003E                   %god you\u0027re alive. And, good %pcf,",
+        "\u003Cce\u003E                 you didn\u0027t even use the ransom _gem_.",
+        "\u003Cce\u003E                 I cannot thank you enough. Here is the",
+        "\u003Cce\u003E                   _gold_ gold I promised, but it is",
+        "\u003Cce\u003E                   hardly enough. You have my deepest",
+        "\u003Cce\u003E                         gratitude, my friend."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                    Take it. It\u0027s yours my friend."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "_qgiver_ can scarcely afford to pay _victim_\u0027s ransom.",
+        "\u003C---\u003E",
+        "_victim_\u0027s kidnapping has scared everyone in ___qgiver_."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "The thieves who kidnapped _victim_ will probably never come to justice."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "_victim_ was rescued from the thieves by a wonderful %ra mercenary."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "You rescued _victim_, %pcf. Of course, I\u0027ll help you any way I can."
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "\u003Cce\u003E                    Listen, I don\u0027t want to talk to",
+        "\u003Cce\u003E                   you or anyone else right now. Why",
+        "\u003Cce\u003E                         don\u0027t you get stuffed?"
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "%qdt:",
+        " _qgiver_ of",
+        " __qgiver_, ___qgiver_",
+        " has sent me with a _gem_ to",
+        " ransom %g3 lover, _victim_",
+        " from the Thieves Guild. The ransom",
+        " must be paid in =2ransom_ days or they",
+        " will kill _victim_.",
+        " _kidnapper_ is the agent",
+        " of the kidnappers who awaits me in",
+        " __kidnapper_ in ___kidnapper_.",
+        " Of course, _qgiver_",
+        " wants me, if possible, to rescue %g3",
+        " lover without paying the ransom."
+      ]
+    },
+    {
+      "id": 1011,
+      "lines": [
+        "\u003Cce\u003E                         Do you give the _gem_",
+        "\u003Cce\u003E                            to _kidnapper_?"
+      ]
+    },
+    {
+      "id": 1012,
+      "lines": [
+        "\u003Cce\u003E                   You\u0027re %pcf, aintcha? The Thieves",
+        "\u003Cce\u003E                 Guild\u0027s fond of you, kid. Oh, %oth, I",
+        "\u003Cce\u003E                    see. You\u0027re working for _qgiver_",
+        "\u003Cce\u003E              to make sure %g pays us with no funny stuff,",
+        "\u003Cce\u003E                                 right?"
+      ]
+    },
+    {
+      "id": 1013,
+      "lines": [
+        "\u003Cce\u003E                         _victim_ will pay for",
+        "\u003Cce\u003E                      your stupidity! %oth, %g\u0027ll",
+        "\u003Cce\u003E                   be dead before =queston_ days have",
+        "\u003Cce\u003E                            passed! =thug_!",
+        "\u003Cce\u003E                          Rip this %ra apart!",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                           =thug_! Kill this",
+        "\u003Cce\u003E                     very stupid %ra while I do the",
+        "\u003Cce\u003E                           same to _victim_."
+      ]
+    },
+    {
+      "id": 1014,
+      "lines": [
+        "\u003Cce\u003E                          _qgiver_ sent you?",
+        "\u003Cce\u003E                        %oth, thank %god! Quick,",
+        "\u003Cce\u003E                         let\u0027s get out of here!"
+      ]
+    },
+    {
+      "id": 1015,
+      "lines": [
+        "=thug_,",
+        " ",
+        "      The Guild could use your muscle on a",
+        " fairly routine kidnapping. The name of the",
+        " victim is _victim_",
+        " and after you\u0027ve taken %g2 from %g3 home in",
+        " __qgiver_ in ___qgiver_,",
+        " go to ___mondung_.",
+        "      Directions to ___mondung_",
+        " follow. I hope this isn\u0027t too difficult a",
+        " plan for you.",
+        " ",
+        "\u003Cce\u003E                              _kidnapper_"
+      ]
+    },
+    {
+      "id": 1016,
+      "lines": [
+        "\u003Cce\u003E                         %pcf, I sure hope you",
+        "\u003Cce\u003E                  know what you\u0027re doing. I\u0027m glad to",
+        "\u003Cce\u003E                      have my _gem_ back, but not",
+        "\u003Cce\u003E                      at the expense of _victim_.",
+        "\u003Cce\u003E                    If %g gets killed, do not expect",
+        "\u003Cce\u003E                             my gratitude."
+      ]
+    },
+    {
+      "id": 1017,
+      "lines": [
+        "\u003Cce\u003E                         _victim_! Thank %god",
+        "\u003Cce\u003E                    you\u0027re all right! Thank you, my",
+        "\u003Cce\u003E                   friend. I wish you didn\u0027t have to",
+        "\u003Cce\u003E                         pay the ransom, %pcf,",
+        "\u003Cce\u003E                    but it\u0027s most important that my",
+        "\u003Cce\u003E                            dear _victim_ is",
+        "\u003Cce\u003E                        back. Here is the _gold_",
+        "\u003Cce\u003E                        gold pieces I promised."
+      ]
+    },
+    {
+      "id": 1018,
+      "lines": [
+        "\u003Cce\u003E                    No wonder the Guild likes you.",
+        "\u003Cce\u003E                  I\u0027ll make sure they hear about this",
+        "\u003Cce\u003E                         too, %pcf. Now, go on",
+        "\u003Cce\u003E                          back to _qgiver_ and",
+        "\u003Cce\u003E                         tell %g2 that _victim_",
+        "\u003Cce\u003E                      will be there shortly. Nice",
+        "\u003Cce\u003E                        doing business with you."
+      ]
+    },
+    {
+      "id": 1019,
+      "lines": [
+        "\u003Cce\u003E                        Ah, good. Let _qgiver_",
+        "\u003Cce\u003E                         know that %g3 _victim_",
+        "\u003Cce\u003E                       will be safe in ___qgiver_",
+        "\u003Cce\u003E                        very shortly. Farewell."
+      ]
+    },
+    {
+      "id": 1020,
+      "lines": [
+        "\u003Cce\u003E                           Yes, _victim_ was",
+        "\u003Cce\u003E                   delivered just before you arrived,",
+        "\u003Cce\u003E                       %pcf. Thank you for facing",
+        "\u003Cce\u003E                       that dreadful _kidnapper_",
+        "\u003Cce\u003E                    for me. Here is the _gold_ gold",
+        "\u003Cce\u003E                           pieces I promised."
+      ]
+    },
+    {
+      "id": 1021,
+      "lines": [
+        "\u003Cce\u003E                          _victim_ tells you",
+        "\u003Cce\u003E                    %g can find %g3 way to %g3 lover",
+        "\u003Cce\u003E                          _qgiver_ from here,",
+        "\u003Cce\u003E                     thanks you, and sprints away."
+      ]
+    },
+    {
+      "id": 1022,
+      "lines": [
+        "\u003Cce\u003E                           By now, _victim_",
+        "\u003Cce\u003E                            is surely dead."
+      ]
+    }
+  ]
+}

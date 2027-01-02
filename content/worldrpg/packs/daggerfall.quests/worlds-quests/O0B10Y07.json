@@ -1,0 +1,425 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "O0B10Y07",
+  "displayName": "The Noble\u0027s Jewelry",
+  "sourceFile": "O0B10Y07.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "jewelry",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_jewelry_",
+      "target": "trinket",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "palace",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_palace_",
+      "target": "palace",
+      "placeScope": "remote",
+      "sites": [
+        "palace"
+      ]
+    },
+    {
+      "name": "f.00",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.00_",
+      "target": "knight",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "battlemage",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_battlemage_",
+      "target": "battle_mage",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.02",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.02_",
+      "target": "archer",
+      "parameters": [
+        "is",
+        "3"
+      ],
+      "foe": {
+        "count": 3
+      }
+    },
+    {
+      "name": "f.03",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.03_",
+      "target": "gargoyle",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "2palace",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": true,
+      "why": "The deadline for \u0027The Noble\u0027s Jewelry\u0027 (2palace) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.02",
+        "s.01",
+        "s.04"
+      ],
+      "starts": [
+        "2palace"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "jewelry",
+            "qgiver"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "nothing"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "qgiver"
+          ],
+          "step": 5
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "palace"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.03"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 660,
+            "maximumGroups": 3,
+            "chance": 15,
+            "send": false
+          }
+        },
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.00"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 600,
+            "maximumGroups": 10,
+            "chance": 15,
+            "send": false
+          }
+        },
+        {
+          "kind": "create-foe",
+          "targets": [
+            "battlemage"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 720,
+            "maximumGroups": 5,
+            "chance": 15,
+            "send": false
+          }
+        },
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.02"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 780,
+            "maximumGroups": 20,
+            "chance": 15,
+            "send": false
+          }
+        }
+      ],
+      "needs": "pc-at(palace)"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "jewelry"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1020
+        },
+        {
+          "kind": "say",
+          "messageId": 1015
+        }
+      ],
+      "needs": "clicked-item(jewelry)"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.01"
+        }
+      ],
+      "messageId": 1003
+    }
+  ],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                      We have had our eye on you",
+        "\u003Cce\u003E                          %pcf. Never mind who",
+        "\u003Cce\u003E                      \u0022we\u0022 are. You\u0027re an up-and-",
+        "\u003Cce\u003E                      coming member of this guild.",
+        "\u003Cce\u003E                      If you were to do a special",
+        "\u003Cce\u003E                       job for us, for no pay, we",
+        "\u003Cce\u003E                      might look favorably on you",
+        "\u003Cce\u003E                             in the future.",
+        "\u003Cce\u003E                            What do you say?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                       Watch your back, you dirty",
+        "\u003Cce\u003E                            little turncoat!"
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                    Your assignment is very simple.",
+        "\u003Cce\u003E                          The %rt in __palace_",
+        "\u003Cce\u003E                   has recently \u0022bought\u0022 a _jewelry_",
+        "\u003Cce\u003E                of decent enough worksmanship that we\u0027re",
+        "\u003Cce\u003E                innerested in taking a closer look. Yer",
+        "\u003Cce\u003E             gonna have precisely =2palace_ days to find a",
+        "\u003Cce\u003E             way into the palace, abscond with said bauble,",
+        "\u003Cce\u003E              and be back here. Not impossible for a true",
+        "\u003Cce\u003E                member of the Thieves Guild. So, what\u0027re",
+        "\u003Cce\u003E                         you waiting for, %pcf?",
+        "\u003Cce\u003E                             Off with you!"
+      ]
+    },
+    {
+      "id": 1003,
+      "lines": [
+        "\u003Cce\u003E                         I said, off with you!"
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                        Congratulations, %pcf.",
+        "\u003Cce\u003E                       You\u0027ll be hearing from us",
+        "\u003Cce\u003E                           not long from now."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "%t %rn is evidently proud of %g3 new _jewelry_. Everyone wants to see it.",
+        "\u003C---\u003E",
+        "Security is up in _palace_, apparently because of the new _jewelry_."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "The %t\u0027s men managed to recover that _jewelry_ after the botched burglary.",
+        "\u003C---\u003E",
+        "The Thieves Guild wouldn\u0027t botch such an opportunity to get the _jewelry_."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "The Thieves Guild is getting pretty daring, stealing directly from the %t.",
+        "\u003C---\u003E",
+        "The Thieves Guild has successfully hidden the identity of the _palace_ burglar."
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "%qdt:",
+        " To gain influence in the Thieves Guild,",
+        " I have agreed to break into",
+        " _palace_, the %t\u0027s palace",
+        " in __palace_ and steal the",
+        " %t\u0027s new _jewelry_. I have =2palace_ days to",
+        " have the _jewelry_ in _qgiver_\u0027s",
+        " hands in ___qgiver_."
+      ]
+    },
+    {
+      "id": 1015,
+      "lines": [
+        "\u003Cce\u003E                        You have the _jewelry_",
+        "\u003Cce\u003E                       you have been sent to get."
+      ]
+    },
+    {
+      "id": 1020,
+      "lines": [
+        "\u003Cce\u003E                        This must be the piece!"
+      ]
+    }
+  ]
+}

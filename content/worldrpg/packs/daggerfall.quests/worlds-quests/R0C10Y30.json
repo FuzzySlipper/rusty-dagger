@@ -1,0 +1,232 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "R0C10Y30",
+  "displayName": "Charter of Restoration",
+  "sourceFile": "R0C10Y30.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_reward_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "exile",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_exile_",
+      "target": "exiledprovince",
+      "parameters": [
+        "office"
+      ],
+      "person": {
+        "atHome": false,
+        "office": "ExiledProvince"
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "limit",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 1,
+      "maxRange": 4,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Charter of Restoration\u0027 (limit) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "change-repute",
+          "targets": [
+            "qgiver"
+          ],
+          "step": -5
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "qgclicked"
+      ],
+      "starts": [
+        "limit"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "qgclicked",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "restore-office",
+          "targets": [
+            "exile"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1004
+        },
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(qgiver)"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E         Loyalists of the old court have petitioned for the",
+        "\u003Cce\u003E         return of _exile_ from exile. Will you carry the",
+        "\u003Cce\u003E         charter of restoration for _reward_ gold pieces?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E         Then _exile_ must wait longer in the shadows."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E         Confirm the charter with me once you are ready to",
+        "\u003Cce\u003E         proclaim _exile_ restored to the provincial seat."
+      ]
+    },
+    {
+      "id": 1003,
+      "lines": [
+        "\u003Cce\u003E         The loyalists still await word on _exile_, %pcf."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E         The charter is proclaimed! _exile_ has been recalled",
+        "\u003Cce\u003E         from exile and restored to office. Take your _reward_ gold."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "Loyalists are petitioning the court to recall _exile_ from exile."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "The petition to restore _exile_ came to nothing."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "The court has proclaimed _exile_ restored to office."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "Thank you for backing the restoration of _exile_."
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "The charter lapsed before you returned, %pcf."
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "%qdt:",
+        " _qgiver_ has asked me to confirm",
+        " the charter restoring _exile_",
+        " from exile to the provincial seat."
+      ]
+    }
+  ]
+}

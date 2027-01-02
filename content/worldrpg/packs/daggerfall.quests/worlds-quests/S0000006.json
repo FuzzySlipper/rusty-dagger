@@ -1,0 +1,1077 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "S0000006",
+  "displayName": "Elysana\u0027s Robe",
+  "sourceFile": "S0000006.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "declined",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "i.00",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_I.00_",
+      "target": "formal_cloak",
+      "parameters": [
+        "anyInfo",
+        "QuestorPostsuccess",
+        "used",
+        "QuestorPostfailure"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "QuestorPostfailure",
+        "anyInfoMessage": "QuestorPostsuccess"
+      }
+    },
+    {
+      "name": "jewelry",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_jewelry_",
+      "target": "trinket",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "i.04",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_I.04_",
+      "target": "dead_body",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "elysana",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_elysana_",
+      "target": "princess_elysana",
+      "parameters": [
+        "named",
+        "atHome"
+      ],
+      "person": {
+        "named": "Princess_Elysana",
+        "atHome": true
+      }
+    },
+    {
+      "name": "castellian",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "Castellian",
+      "target": "lord_castellian",
+      "parameters": [
+        "face",
+        "1",
+        "named",
+        "anyInfo",
+        "1030"
+      ],
+      "person": {
+        "named": "Lord_Castellian",
+        "face": 1,
+        "atHome": false
+      }
+    },
+    {
+      "name": "casfort",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_casfort_",
+      "target": "house1",
+      "placeScope": "remote",
+      "sites": [
+        "house1"
+      ]
+    },
+    {
+      "name": "f.00",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.00_",
+      "target": "daedra_seducer",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.01",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.01_",
+      "target": "knight",
+      "parameters": [
+        "is",
+        "2"
+      ],
+      "foe": {
+        "count": 2
+      }
+    },
+    {
+      "name": "f.02",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.02_",
+      "target": "spellsword",
+      "parameters": [
+        "is",
+        "2"
+      ],
+      "foe": {
+        "count": 2
+      }
+    },
+    {
+      "name": "f.03",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.03_",
+      "target": "daedra_seducer",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.04",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.04_",
+      "target": "daedroth",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "f.05",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.05_",
+      "target": "daedroth",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "s.04",
+      "counts": "hours",
+      "minimumSeconds": 14400,
+      "maximumSeconds": 14400,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027s.04\u0027 for \u0027Elysana\u0027s Robe\u0027 is due.",
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.02"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 3180,
+            "maximumGroups": 20,
+            "chance": 15,
+            "send": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "queston",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Elysana\u0027s Robe\u0027 (queston) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "when"
+        },
+        {
+          "kind": "drop-questor",
+          "targets": [
+            "elysana"
+          ]
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "yes",
+        "no",
+        "deadbody",
+        "pcgetsgold",
+        "s.03",
+        "s.06",
+        "s.10",
+        "s.13",
+        "greklith",
+        "s.15",
+        "s.17",
+        "s.18",
+        "s.19",
+        "s.20",
+        "s.21"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "yes",
+            "no"
+          ],
+          "messageAlias": "QuestorOffer"
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "elysana"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.03"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "s.07"
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "jewelry"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "elysana"
+          ],
+          "step": 10
+        },
+        {
+          "kind": "drop-questor",
+          "targets": [
+            "elysana"
+          ]
+        }
+      ],
+      "needs": "clicked-npc(elysana) and step-logic"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "i.00"
+        }
+      ],
+      "needs": "item-used(i.00)"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "i.00",
+            "castellian"
+          ],
+          "messageId": 1022
+        }
+      ],
+      "opens": [
+        "s.12"
+      ],
+      "starts": [
+        "s.04"
+      ],
+      "actions": [
+        {
+          "kind": "place-item",
+          "targets": [
+            "i.04",
+            "casfort"
+          ]
+        },
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "castellian"
+          ]
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "deadbody",
+      "atFirst": false,
+      "on": [
+        "inventory-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "have-item",
+          "symbol": "i.04"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "take-item",
+          "targets": [
+            "i.04"
+          ]
+        }
+      ],
+      "needs": "have-item(i.04)"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.06\u0027"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "ends": "completed",
+      "needs": "Global link \u0027s.07\u0027"
+    },
+    {
+      "name": "yes",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:begin",
+          "factValue": "yes"
+        }
+      ],
+      "opens": [
+        "s.02"
+      ],
+      "starts": [
+        "queston"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "i.00"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageAlias": "AcceptQuest"
+        },
+        {
+          "kind": "add-questor",
+          "targets": [
+            "elysana"
+          ]
+        },
+        {
+          "kind": "reserve-place",
+          "targets": [
+            "casfort"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "castellian",
+            "casfort"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "no",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:begin",
+          "factValue": "no"
+        }
+      ],
+      "ends": "declined",
+      "actions": [
+        {
+          "kind": "say",
+          "messageAlias": "RefuseQuest"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.10",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "f.03",
+          "messageId": 1020
+        },
+        {
+          "kind": "injured-foe",
+          "symbol": "f.04"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1020
+        }
+      ],
+      "needs": "injured-foe(f.03) and injured-foe(f.04)"
+    },
+    {
+      "name": "s.12",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "casfort"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.01"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 120,
+            "maximumGroups": 4,
+            "chance": 50,
+            "send": false
+          }
+        }
+      ],
+      "needs": "pc-at(casfort)"
+    },
+    {
+      "name": "s.13",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "f.00"
+        },
+        {
+          "kind": "injured-foe",
+          "symbol": "f.05"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1023
+        },
+        {
+          "kind": "foe-restraint",
+          "targets": [
+            "f.00"
+          ],
+          "step": 1
+        }
+      ],
+      "needs": "injured-foe(f.00) and injured-foe(f.05)"
+    },
+    {
+      "name": "greklith",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "f.01",
+          "messageId": 1021
+        },
+        {
+          "kind": "injured-foe",
+          "symbol": "f.02",
+          "messageId": 1021
+        }
+      ],
+      "needs": "injured-foe(f.01) and injured-foe(f.02)"
+    },
+    {
+      "name": "s.15",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "f.03",
+          "count": 3
+        }
+      ],
+      "needs": "killed-foe(f.03)"
+    },
+    {
+      "name": "s.17",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.17\u0027"
+    },
+    {
+      "name": "s.18",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when-not",
+              "step": "s.17"
+            },
+            {
+              "op": "and",
+              "step": "s.02"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.03"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 60,
+            "maximumGroups": 3,
+            "chance": 20,
+            "send": false
+          }
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.19",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.17"
+            },
+            {
+              "op": "and",
+              "step": "s.02"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.04"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 60,
+            "maximumGroups": 3,
+            "chance": 20,
+            "send": false
+          }
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.20",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when-not",
+              "step": "s.17"
+            },
+            {
+              "op": "and",
+              "step": "s.12"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.00"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 60,
+            "maximumGroups": 3,
+            "chance": 50,
+            "send": false
+          }
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.21",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.17"
+            },
+            {
+              "op": "and",
+              "step": "s.12"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "f.05"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 60,
+            "maximumGroups": 32768,
+            "chance": 100,
+            "send": false
+          }
+        }
+      ],
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "elysana",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.03"
+        }
+      ]
+    }
+  ],
+  "globals": [
+    {
+      "globalName": "UnknownElysanna",
+      "waitName": "s.06",
+      "globalKey": 21
+    },
+    {
+      "globalName": "ElysannaSatisfied",
+      "waitName": "s.07",
+      "globalKey": 25
+    },
+    {
+      "globalName": "UnknownHelseth",
+      "waitName": "s.17",
+      "globalKey": 42
+    }
+  ],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                      Hello, %pcf. I am Elysana,",
+        "\u003Cce\u003E               King Eadwyre\u0027s child and heir apparent to",
+        "\u003Cce\u003E                Wayrest. Perhaps you could help me out",
+        "\u003Cce\u003E               of a bit of an embarrassing predicament.",
+        "\u003Cce\u003E                The senior member of the elder council,",
+        "\u003Cce\u003E               my father\u0027s good friend Lord Castellian,",
+        "\u003Cce\u003E                has left court on holiday and I forgot",
+        "\u003Cce\u003E                to return a cloak I borrowed from him.",
+        "\u003Cce\u003E                If it isn\u0027t too much of a bore to you,",
+        "\u003Cce\u003E                 would you mind bringing it to him in",
+        "\u003Cce\u003E                    ___casfort_? I could offer you",
+        "\u003Cce\u003E                    a lovely _jewelry_ as payment."
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                             No? Oh, %oth."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                 How frightfully nice of you to help a",
+        "\u003Cce\u003E               silly girl like myself. Here\u0027s the robe.",
+        "\u003Cce\u003E                 Now, it\u0027s very important that milord",
+        "\u003Cce\u003E                Castellian has the robe soon. He is at",
+        "\u003Cce\u003E                     one of his houses, _casfort_",
+        "\u003Cce\u003E               in ___casfort_. Lord Castellian shouldn\u0027t",
+        "\u003Cce\u003E               be too hard to find, just ask around for",
+        "\u003Cce\u003E                   him or for _casfort_ and give him",
+        "\u003Cce\u003E                the robe. I do really appreciate this,",
+        "\u003Cce\u003E                       %pcf. It really shouldn\u0027t",
+        "\u003Cce\u003E              take you longer than =queston_ days to get",
+        "\u003Cce\u003E                      to ___casfort_ and back, so",
+        "\u003Cce\u003E                          I\u0027ll see you then."
+      ]
+    },
+    {
+      "id": 1003,
+      "lines": [
+        "\u003Cce\u003E                I know Lord Castellian doesn\u0027t have his",
+        "\u003Cce\u003E                 robe yet, and he\u0027s not a patient man."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E             Oh, how marvelous you are. Here, let me give",
+        "\u003Cce\u003E               you the _jewelry_ I promised you. I hope",
+        "\u003Cce\u003E             Lord Castellian appreciates the extra work I",
+        "\u003Cce\u003E               put into the robe. It is a real attention-",
+        "\u003Cce\u003E              getter now. Let me give you something more",
+        "\u003Cce\u003E                  than the _jewelry_, %pcf. My father",
+        "\u003Cce\u003E             is very interested in a certain ancient relic",
+        "\u003Cce\u003E               called the Totem of Tiber Septim. He has",
+        "\u003Cce\u003E             spies all over the place looking for it. When",
+        "\u003Cce\u003E             they find it, my father will need someone to",
+        "\u003Cce\u003E             secure it. Obviously, whoever he chooses will",
+        "\u003Cce\u003E              be fabulously well-rewarded. I\u0027ll give him",
+        "\u003Cce\u003E                your name. That is the least I can do."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "Lord Castellian is backing legislation which will make Helseth heir apparent.",
+        "\u003C---\u003E",
+        "Princess Elysana is out of favor with the senior member of the elder council."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "Lord Castellian returned to Castle Wayrest from _casfort_. Holiday\u0027s over.",
+        "\u003C---\u003E",
+        "Princess Elysana does not look happy to see Lord Castellian back from holiday."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "Lord Castellian has disappeared from _casfort_ where he was on holiday.",
+        "\u003C---\u003E",
+        "King Eadwyre is suspecting foul play in the disappearance of Lord Castellian."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "Beautiful robes. Nothing particularly unusual about them.",
+        "\u003C---\u003E",
+        "Excellent craftsmanship. Someone put a lot of heart into the embroidery."
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "Some kind of daedric incantations embroidered into the cloth.",
+        "\u003C---\u003E",
+        "A daedra summoning ritual has been embroidered into this robe."
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "%qdt:",
+        " Princess Elysana has asked me to bring a",
+        " robe to the elder member of the Wayrest",
+        " Elder Council, Lord Castellian at his",
+        " manor in ___casfort_, _casfort_.",
+        " I need to be back at Castle Wayrest",
+        " in =queston_ days."
+      ]
+    },
+    {
+      "id": 1020,
+      "lines": [
+        "\u003Cce\u003E                     Fool! Some enterprising soul",
+        "\u003Cce\u003E                       has given you a robe that",
+        "\u003Cce\u003E                       summoned me to slay you.",
+        "\u003Cce\u003E                            How delicious!"
+      ]
+    },
+    {
+      "id": 1021,
+      "lines": [
+        "\u003Cce\u003E                       Death to the traitor that",
+        "\u003Cce\u003E                     assassinated Lord Castellian!",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                       You shall pay for killing",
+        "\u003Cce\u003E                            my liege lord.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                     Assassin! Lord Castellian was",
+        "\u003Cce\u003E                    the best of men. You shall die",
+        "\u003Cce\u003E                           for what you did."
+      ]
+    },
+    {
+      "id": 1022,
+      "lines": [
+        "\u003Cce\u003E                   \u0022A gift from Lady Elysana. Thank",
+        "\u003Cce\u003E                         you, %pcn. It fits me",
+        "\u003Cce\u003E                            like a glove.\u0022",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E                    You feel a tearing sound, as if",
+        "\u003Cce\u003E                   the fabric of reality were being",
+        "\u003Cce\u003E                             ripped open."
+      ]
+    },
+    {
+      "id": 1023,
+      "lines": [
+        "\u003Cce\u003E                     Leave this place, little %ra.",
+        "\u003Cce\u003E                      We have come to claim Lord",
+        "\u003Cce\u003E                    Castellian. You have done your",
+        "\u003Cce\u003E                    part by delivering his funeral",
+        "\u003Cce\u003E                       shroud which summoned us."
+      ]
+    },
+    {
+      "id": 1030,
+      "lines": [
+        "Lord Castellian is the most powerful council member of Wayrest.",
+        "\u003C---\u003E",
+        "They say that Princess Elysana has little love for Lord Castellian.",
+        "\u003C---\u003E",
+        "Lord Castellian makes no secret of his desire to wed Princess Elysana."
+      ]
+    }
+  ]
+}

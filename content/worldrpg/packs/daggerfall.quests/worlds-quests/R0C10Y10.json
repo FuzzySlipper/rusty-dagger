@@ -1,0 +1,296 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "R0C10Y10",
+  "displayName": "Weapon Supply",
+  "sourceFile": "R0C10Y10.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "weapon",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_weapon_",
+      "target": "weapon",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_reward_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "face",
+        "112",
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "face": 112,
+        "atHome": false
+      }
+    },
+    {
+      "name": "contact",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_contact_",
+      "target": "local_3.0",
+      "parameters": [
+        "group",
+        "remote"
+      ],
+      "person": {
+        "group": "Local_3.0",
+        "scope": "remote",
+        "atHome": false
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "queston",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 1,
+      "minRange": 1,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Weapon Supply\u0027 (queston) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "weapon"
+          ]
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "questgiver"
+          ],
+          "step": -20
+        },
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "pcgetsgold"
+      ],
+      "starts": [
+        "queston"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "weapon"
+          ]
+        },
+        {
+          "kind": "create-npc",
+          "targets": [
+            "contact"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "weapon",
+            "contact"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E               If you are interested in earning _reward_",
+        "\u003Cce\u003E                    gold for doing nothing more than",
+        "\u003Cce\u003E                    delivering a little parcel to an",
+        "\u003Cce\u003E                      agent of mine, speak up now.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                I could use the services of someone of",
+        "\u003Cce\u003E               moderate talent, above-average discretion,",
+        "\u003Cce\u003E                 and willingness to assume the position",
+        "\u003Cce\u003E                  of a lowly courier for _reward_ gold",
+        "\u003Cce\u003E                      pieces. Are you that person?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                 Really? Too busy, perhaps? Your loss."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                    Excellent. Here\u0027s the _weapon_.",
+        "\u003Cce\u003E                    Now, _contact_ needs to have it",
+        "\u003Cce\u003E                      in ___contact_ in =queston_",
+        "\u003Cce\u003E            days. That ought to be just enough time, I hope.",
+        "\u003Cce\u003E                    You will recognize _contact_ --",
+        "\u003Cce\u003E                       just look for a =contact_.",
+        "\u003Cce\u003E                        Good luck and thank you."
+      ]
+    },
+    {
+      "id": 1003,
+      "lines": [
+        "\u003Cce\u003E             Couldn\u0027t accomplish a simple little delivery,",
+        "\u003Cce\u003E                %pcf? I certainly hope you weren\u0027t still",
+        "\u003Cce\u003E                          expecting a reward."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                   Ah, good to see you %pcf. And the",
+        "\u003Cce\u003E                  _weapon_, too. Excellent. Here\u0027s the",
+        "\u003Cce\u003E                _reward_ gold pieces I believe you were",
+        "\u003Cce\u003E                       promised by _questgiver_."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "_questgiver_ is still in the smuggling business, I hear.",
+        "\u003C---\u003E",
+        "There\u0027s been an extraordinary increase in smuggling lately."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "Someone found a very lovely _weapon_ around here recently.",
+        "\u003C---\u003E",
+        "I hear _questgiver_ is mad as hell at some %ra adventurer."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "Someone named _contact_ has been waving around some _weapon_.",
+        "\u003C---\u003E",
+        "The smuggling of religious artifacts is apparently the big new crime."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "Oh, it\u0027s my old courier. How charming. How may I help you?",
+        "\u003C---\u003E",
+        "You look familiar. You made a little delivery for me recently, didn\u0027t you?"
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "\u003Cce\u003E                     You look almost exactly like",
+        "\u003Cce\u003E                      a %ra who failed a delivery",
+        "\u003Cce\u003E                     for me. Curious. Go away now."
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "%qdt:",
+        " _questgiver_ of",
+        " __questgiver_, ___questgiver_",
+        " has sent me to deliver a _weapon_",
+        " to an ally named _contact_.",
+        " I need to have the _weapon_ in",
+        " _contact_\u0027s hands in =queston_",
+        " days. The =contact_",
+        " can apparently be found in a place called",
+        " __contact_ in ___contact_."
+      ]
+    }
+  ]
+}

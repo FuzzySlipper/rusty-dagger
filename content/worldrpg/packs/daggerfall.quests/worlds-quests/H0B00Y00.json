@@ -1,0 +1,500 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "H0B00Y00",
+  "displayName": "A Powerful Spirit",
+  "sourceFile": "H0B00Y00.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_reward_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon4",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon4"
+      ]
+    },
+    {
+      "name": "wraith",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_wraith_",
+      "target": "wraith",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "ghost",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_ghost_",
+      "target": "ghost",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "zombie",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_zombie_",
+      "target": "zombie",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "mummy",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mummy_",
+      "target": "mummy",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027A Powerful Spirit\u0027 (1stparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.05",
+        "s.06",
+        "s.07",
+        "s.08",
+        "pcgetsgold",
+        "mondead"
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "s.05",
+            "s.06",
+            "s.07",
+            "s.08"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "questgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "mondead"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(questgiver) and step-logic"
+    },
+    {
+      "name": "mondead",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "mummy",
+          "messageId": 1020,
+          "count": 1
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "ghost",
+          "messageId": 1020,
+          "count": 1
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "wraith",
+          "messageId": 1020,
+          "count": 1
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "zombie",
+          "messageId": 1020,
+          "count": 1
+        }
+      ],
+      "needs": "killed-foe(mummy) and killed-foe(ghost) and killed-foe(wraith) and killed-foe(zombie)"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.05"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "ghost",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.06"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "mummy",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.07"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "zombie",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.08"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-foe",
+          "targets": [
+            "wraith",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "questgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "mondead"
+        }
+      ],
+      "messageId": 1003
+    }
+  ],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E              The whole philosophy of the Benevolence of",
+        "\u003Cce\u003E                 Mara forbids us to harm another living",
+        "\u003Cce\u003E                creature willingly. We do, however, have",
+        "\u003Cce\u003E                a situation that unfortunately calls for",
+        "\u003Cce\u003E                direct and fatal action. If we agreed to",
+        "\u003Cce\u003E              pay you _reward_ gold, would you be prepared",
+        "\u003Cce\u003E                  to destroy an unclean spirit that is",
+        "\u003Cce\u003E                  haunting one of our sacred shrines?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                  It is an assignment of considerable",
+        "\u003Cce\u003E                 danger, but I\u0027m disappointed that you",
+        "\u003Cce\u003E                       will not even consider it."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                 There is an abandoned temple, not too",
+        "\u003Cce\u003E                   far from here called ___mondung_.",
+        "\u003Cce\u003E               It has been sacred to our Benevolence for",
+        "\u003Cce\u003E                centuries. We do not worship there, but",
+        "\u003Cce\u003E             we attempt to keep it free of evil influence.",
+        "\u003Cce\u003E                Unfortunately, the spirit that haunts it",
+        "\u003Cce\u003E                is too powerful for us to repel. If you",
+        "\u003Cce\u003E                  are not back in =1stparton_ days, we",
+        "\u003Cce\u003E               will assume that you have failed and send",
+        "\u003Cce\u003E               the Maran Knights instead. Obviously, your",
+        "\u003Cce\u003E                  reward will then be forfeit. Go with",
+        "\u003Cce\u003E                      the blessing of the Goddess."
+      ]
+    },
+    {
+      "id": 1003,
+      "lines": [
+        "\u003Cce\u003E                       Why do you linger, %pcf?",
+        "\u003Cce\u003E                The spirit still desecrates our temple."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                 You have done a great service to the",
+        "\u003Cce\u003E                       Benevolence of Mara, %pcf.",
+        "\u003Cce\u003E                     A favor that will not soon be",
+        "\u003Cce\u003E                  forgotten. Enjoy your _reward_ gold",
+        "\u003Cce\u003E                           -- you deserve it."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "That ___mondung_ has always been creepy. Now it\u0027s supposed to be haunted.",
+        "\u003C---\u003E",
+        "As far as I\u0027m concerned, leave the haunt alone. No one goes near it anyway."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "I wish they had just left ___mondung_ alone. Now the wraith\u0027s out here with us.",
+        "\u003C---\u003E",
+        "Typical. They chase the ghosts out to where they can do real harm."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "You know, even with ___mondung_ free of ghosts, I ain\u0027t going there.",
+        "\u003C---\u003E",
+        "The Benevolence of Mara\u0027s happy that their ___mondung_ is clean again."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "After trudging through ___mondung_ for us, the least I can do is say hello."
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "___mondung_ is still cursed with spirits, damn you, %pcf!"
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "%qdt:",
+        " _questgiver_ of",
+        " ___questgiver_ asked me to",
+        " rid ___mondung_, a holy",
+        " place for the Benevolence of Mara,",
+        " of a haunting spirit of some sort.",
+        " I have =1stparton_ days to cleanse",
+        " ___mondung_ of its haunt."
+      ]
+    },
+    {
+      "id": 1020,
+      "lines": [
+        "\u003Cce\u003E                  \u0022My spirit will now rest at peace.\u0022",
+        "\u003Cce\u003E                     ___mondung_ has been cleansed."
+      ]
+    }
+  ]
+}

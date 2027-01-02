@@ -1,0 +1,468 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "M0B00Y15",
+  "displayName": "Hunt for Giant Rodents",
+  "sourceFile": "M0B00Y15.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_reward_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "house",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_house_",
+      "target": "random",
+      "placeScope": "local",
+      "sites": [
+        "random"
+      ]
+    },
+    {
+      "name": "monster",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_monster_",
+      "target": "giant_bat",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    },
+    {
+      "name": "rats",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_rats_",
+      "target": "giant_rat",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "2dung",
+      "counts": "hours",
+      "minimumSeconds": 86400,
+      "maximumSeconds": 86400,
+      "flag": 1,
+      "minRange": 0,
+      "maxRange": 1,
+      "usesTravelDuration": false,
+      "isDestinationClock": true,
+      "why": "The deadline for \u0027Hunt for Giant Rodents\u0027 (2dung) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "monster1",
+        "monster2",
+        "mondead",
+        "s.02"
+      ],
+      "starts": [
+        "2dung"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "house"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "monster1",
+            "monster2"
+          ]
+        },
+        {
+          "kind": "reserve-place",
+          "targets": [
+            "house"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "mondead",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "rats",
+          "count": 4
+        },
+        {
+          "kind": "killed-foe",
+          "symbol": "monster",
+          "count": 4
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1020
+        }
+      ],
+      "needs": "killed-foe(rats) and killed-foe(monster)"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "mondead"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(qgiver) and step-logic"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "house"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1011
+        },
+        {
+          "kind": "create-foe",
+          "targets": [
+            "rats"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 120,
+            "maximumGroups": 7,
+            "chance": 100,
+            "send": false
+          }
+        }
+      ],
+      "needs": "pc-at(house)"
+    },
+    {
+      "name": "monster1",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "monster1"
+        }
+      ],
+      "opens": [
+        "s.04"
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "monster2",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "monster2"
+        }
+      ],
+      "opens": [
+        "s.07"
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "house"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1012
+        },
+        {
+          "kind": "create-foe",
+          "targets": [
+            "monster"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 120,
+            "maximumGroups": 7,
+            "chance": 100,
+            "send": false
+          }
+        }
+      ],
+      "needs": "pc-at(house)"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "mondead"
+        }
+      ]
+    }
+  ],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                            I am _qgiver_.",
+        "\u003Cce\u003E                I have a relatively menial job, if you",
+        "\u003Cce\u003E                are willing to take it. Actually, some",
+        "\u003Cce\u003E                members prefer these jobs because they",
+        "\u003Cce\u003E                pay just as well as the more difficult",
+        "\u003Cce\u003E                ones. A house here in town is infested",
+        "\u003Cce\u003E                by giant rodents. The wife claims they",
+        "\u003Cce\u003E                 are rats, the husband claims they are",
+        "\u003Cce\u003E                bats. Either way, they want them gone.",
+        "\u003Cce\u003E                          Are you interested?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                  Obviously you have no love for the",
+        "\u003Cce\u003E                 Fighters Guild. I will make sure to",
+        "\u003Cce\u003E                   tell them what you really think."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                    The bats have infested _house_.",
+        "\u003Cce\u003E                 Go there and kill them all and you\u0027ll",
+        "\u003Cce\u003E                 get your pay. I can only give you one",
+        "\u003Cce\u003E                        day to finish this one."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                    Killing bats, even giant ones,",
+        "\u003Cce\u003E                    doesn\u0027t take much skill, but it",
+        "\u003Cce\u003E                          pays the same, eh?"
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "\u003Cce\u003E                   Some idiot didn\u0027t repair her roof",
+        "\u003Cce\u003E                   for a couple of months. Now she\u0027s",
+        "\u003Cce\u003E                     got giant bats in her house."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "\u003Cce\u003E                   Did you hear about the woman that",
+        "\u003Cce\u003E                    had to abandon her home? It was",
+        "\u003Cce\u003E                    overrun with giant bats and she",
+        "\u003Cce\u003E                  didn\u0027t have enough gold to pay the",
+        "\u003Cce\u003E                     Fighters Guild to kill them."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "\u003Cce\u003E                 I heard the Fighters Guild sent some",
+        "\u003Cce\u003E                   %ra over to kill the bats in that",
+        "\u003Cce\u003E                 woman\u0027s home. Cost her a bundle, but",
+        "\u003Cce\u003E                 I suppose it\u0027s better than abandoning",
+        "\u003Cce\u003E                               her home."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "\u003Cce\u003E                  So you killed the giant bats. Don\u0027t",
+        "\u003Cce\u003E                  get too full of yourself. They were",
+        "\u003Cce\u003E                           only giant bats."
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "\u003Cce\u003E                 You couldn\u0027t even take care of giant",
+        "\u003Cce\u003E                     bats. You are hopeless %pcn."
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "%qdt:",
+        " The Fighters Guild of ___qgiver_",
+        " has asked me rid _house_",
+        " of the giant rats or bats that have",
+        " infested it. I have one day to get it done."
+      ]
+    },
+    {
+      "id": 1011,
+      "lines": [
+        "\u003Cce\u003E  You faintly hear the sound of several rats\u0027 claws",
+        "\u003Cce\u003E  scratching the ground. They seem to be drawing closer."
+      ]
+    },
+    {
+      "id": 1012,
+      "lines": [
+        "\u003Cce\u003E  You faintly hear the sound of several bats chittering.",
+        "\u003Cce\u003E  They seem to be drawing closer."
+      ]
+    },
+    {
+      "id": 1020,
+      "lines": [
+        "\u003Cce\u003E                That\u0027s most of them. The Fighters Guild",
+        "\u003Cce\u003E                     won\u0027t quibble over the rest."
+      ]
+    }
+  ]
+}

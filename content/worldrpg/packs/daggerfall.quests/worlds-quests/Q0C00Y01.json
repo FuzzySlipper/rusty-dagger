@@ -1,0 +1,401 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "Q0C00Y01",
+  "displayName": "The Libel",
+  "sourceFile": "Q0C00Y01.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "document",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_document_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1012"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1012"
+      }
+    },
+    {
+      "name": "mitem",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_mitem_",
+      "target": "magic_item",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "daedra",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_daedra_",
+      "target": "daedra",
+      "parameters": [
+        "face",
+        "80",
+        "factiontype",
+        "remote"
+      ],
+      "person": {
+        "factionType": "Daedra",
+        "face": 80,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "temple",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_temple_",
+      "target": "temple",
+      "placeScope": "remote",
+      "sites": [
+        "temple"
+      ]
+    },
+    {
+      "name": "guardian",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_guardian_",
+      "target": "spellsword",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "queston",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027The Libel\u0027 (queston) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.01",
+        "s.02",
+        "reward"
+      ],
+      "starts": [
+        "queston"
+      ],
+      "actions": [
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "person",
+            "daedra"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "document"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "guardian"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 60,
+            "maximumGroups": 1,
+            "chance": 100,
+            "send": false
+          }
+        },
+        {
+          "kind": "say",
+          "messageId": 1011
+        }
+      ],
+      "needs": "clicked-item(document)"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "guardian"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1013
+        }
+      ],
+      "needs": "injured-foe(guardian)"
+    },
+    {
+      "name": "reward",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "document",
+            "qgiver"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "mitem"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                      We would use thee to find",
+        "\u003Cce\u003E                  a perfidious document circulated by",
+        "\u003Cce\u003E                  our enemies in an effort to suppress",
+        "\u003Cce\u003E                 our coven. I know wherein this packet",
+        "\u003Cce\u003E                  of printed lies has been placed, but",
+        "\u003Cce\u003E                   we need someone like thee to fight",
+        "\u003Cce\u003E                 its guardian and bring it to us. Wilt",
+        "\u003Cce\u003E                      thou assist ==qgiver_ thus?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                         Wilt thou not? %oth,",
+        "\u003Cce\u003E                      then do not ask for favor of",
+        "\u003Cce\u003E                               ==qgiver_."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                   Wilt thou? Then you will have our",
+        "\u003Cce\u003E                most unconfuted gratitude. The document",
+        "\u003Cce\u003E                    lies in a temple, here in %reg,",
+        "\u003Cce\u003E                      in a town called __temple_.",
+        "\u003Cce\u003E                      _temple_ keeps it somewhere,",
+        "\u003Cce\u003E                perhaps behind locked doors, guarded by",
+        "\u003Cce\u003E                  a _guardian_ of unquestioned power.",
+        "\u003Cce\u003E                If thou wilt bring the document here, to",
+        "\u003Cce\u003E                   me, I will give to thee a _mitem_",
+        "\u003Cce\u003E                of the coven\u0027s manufacture. Return in no",
+        "\u003Cce\u003E                       later than =queston_ days."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                  Ah, the accursed document. Thou art",
+        "\u003Cce\u003E                 to be commended for thy service to our",
+        "\u003Cce\u003E                     sisterhood, %pct. Here is the",
+        "\u003Cce\u003E                        _mitem_ I promised thee.",
+        "\u003Cce\u003E                    The gratitude of ==qgiver_ need",
+        "\u003Cce\u003E                      not be physical to be felt."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "Have you read the next History of ==qgiver_. Shocking!"
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "The History of ==qgiver_ is being reproduced in the Imperial City."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "Some have read the History of ==qgiver_, but the only copy disappeared."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "Art thou pleased with thy _mitem_, %pcf? Thou surely didst deserve it."
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "\u003Cce\u003E                      The accursed document hath",
+        "\u003Cce\u003E                    gone to the Imperial City to be",
+        "\u003Cce\u003E                      reproduced for the ignorant",
+        "\u003Cce\u003E                           masses, %pcf. Thou",
+        "\u003Cce\u003E                         hast failed ==qgiver_.",
+        "\u003Cce\u003E                          Go from this place."
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "%qdt:",
+        " I have agreed to get a document",
+        " about ==qgiver_ from _temple_",
+        " in __temple_ and return with it",
+        " in =queston_ days or less. The document",
+        " will likely be guarded by a _guardian_."
+      ]
+    },
+    {
+      "id": 1011,
+      "lines": [
+        "\u003Cce\u003E                    This is apparently the document",
+        "\u003Cce\u003E                         that ==qgiver_ wanted."
+      ]
+    },
+    {
+      "id": 1012,
+      "lines": [
+        "Among the more fiendish practices of the",
+        " ==qgiver_ is the rite they",
+        " perform in honor of ==daedra_.",
+        " The flesh of a newborn infant is boiled over",
+        " the flames of burning brimstone for three and",
+        " a half days until it is hard and leathery.",
+        " The resultant fiber is sewn over the head of",
+        " a black cat, who is kept in a cage until it",
+        " has chewed through the caul or has died of",
+        " suffocation. If the cat dies, the witches",
+        " know that ==daedra_ will",
+        " not answer their entreaties, but if the cat",
+        " lives, ==qgiver_ may ask",
+        " ==daedra_ for anything -- the",
+        " death or mutilation of princes, economic",
+        " catastrophe, famine, plague, war ..."
+      ]
+    },
+    {
+      "id": 1013,
+      "lines": [
+        "\u003Cce\u003E                     Pawn of the Fiends! Slave of",
+        "\u003Cce\u003E                           the ==qgiver_! The",
+        "\u003Cce\u003E                         Righteous Hand of %god",
+        "\u003Cce\u003E                            will smite thee!"
+      ]
+    }
+  ]
+}

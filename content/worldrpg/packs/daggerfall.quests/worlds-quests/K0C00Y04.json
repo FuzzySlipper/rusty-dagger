@@ -1,0 +1,652 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "K0C00Y04",
+  "displayName": "Two Cowards",
+  "sourceFile": "K0C00Y04.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "dueler",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_dueler_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1011"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1011"
+      }
+    },
+    {
+      "name": "lovgold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_lovgold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "lover",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_lover_",
+      "target": "group_7.0",
+      "parameters": [
+        "group",
+        "local"
+      ],
+      "person": {
+        "group": "Group_7.0",
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "competitor",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_competitor_",
+      "target": "group_7.1",
+      "parameters": [
+        "group",
+        "local"
+      ],
+      "person": {
+        "group": "Group_7.1",
+        "scope": "local",
+        "atHome": false
+      }
+    },
+    {
+      "name": "arena",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_arena_",
+      "target": "house2",
+      "placeScope": "local",
+      "sites": [
+        "house2"
+      ]
+    },
+    {
+      "name": "loverhome",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_loverhome_",
+      "target": "house",
+      "placeScope": "local",
+      "sites": [
+        "house"
+      ]
+    },
+    {
+      "name": "duelist",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_duelist_",
+      "target": "spellsword",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "queston",
+      "counts": "hours",
+      "minimumSeconds": 264000,
+      "maximumSeconds": 516000,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Two Cowards\u0027 (queston) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.01",
+        "s.02",
+        "s.03",
+        "qgclicked",
+        "reward",
+        "persist.271"
+      ],
+      "starts": [
+        "queston"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "get-item",
+          "targets": [
+            "dueler"
+          ]
+        },
+        {
+          "kind": "place-npc",
+          "targets": [
+            "lover",
+            "loverhome"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "duelist",
+          "count": 1
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1014
+        }
+      ],
+      "needs": "killed-foe(duelist)"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "dueler",
+            "competitor"
+          ]
+        }
+      ],
+      "opens": [
+        "s.04"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1016,
+          "step": 1
+        },
+        {
+          "kind": "say",
+          "messageId": 1012
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "duelist",
+            "arena"
+          ]
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "dueler",
+            "lover"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "lovgold"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1015
+        },
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "lovgold"
+          ]
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "arena"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1013
+        }
+      ],
+      "needs": "pc-at(arena)"
+    },
+    {
+      "name": "qgclicked",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": true,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        }
+      ],
+      "needs": "clicked-npc(qgiver)"
+    },
+    {
+      "name": "reward",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "qgclicked"
+            },
+            {
+              "op": "and",
+              "step": "s.01"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gold"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "persist.271",
+      "atFirst": false,
+      "on": [],
+      "repeats": true,
+      "retriggers": false,
+      "when": [],
+      "closes": [
+        "qgclicked"
+      ],
+      "needs": "Step \u0027persist.271\u0027"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                 I\u0027m in an embarrassing predicament, I",
+        "\u003Cce\u003E                       fear. _lover_ and I have",
+        "\u003Cce\u003E                had ... an understanding, but %g3 lover",
+        "\u003Cce\u003E                 is being distressingly old-fashioned",
+        "\u003Cce\u003E                 about it. I have been challenged to a",
+        "\u003Cce\u003E                     duel. Luckily, _competitor_,",
+        "\u003Cce\u003E                 that\u0027s my rival\u0027s name, doesn\u0027t know",
+        "\u003Cce\u003E                 what I look like. You could stand in",
+        "\u003Cce\u003E                 for me. For _gold_ gold pieces, would",
+        "\u003Cce\u003E                      you? I\u0027d be very grateful.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                        This =competitor_ here",
+        "\u003Cce\u003E                   in %cn has sent me a challenge. I",
+        "\u003Cce\u003E                  guess the word has gone around that",
+        "\u003Cce\u003E                 I have ruined the honor of %g3 lover,",
+        "\u003Cce\u003E                        _lover_. Not that most",
+        "\u003Cce\u003E                     of %reg hasn\u0027t been with old",
+        "\u003Cce\u003E                       _lover_ first. Basically,",
+        "\u003Cce\u003E                I need someone like you to impersonate",
+        "\u003Cce\u003E                   me in the duel. Would _gold_ gold",
+        "\u003Cce\u003E                     pieces interest you in this?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                      No? That is too bad. Well,",
+        "\u003Cce\u003E                     I probably should get someone",
+        "\u003Cce\u003E                        who looks more like me,",
+        "\u003Cce\u003E                                anyhow."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                      Good show, %pcf. Bring this",
+        "\u003Cce\u003E                     reply to _competitor_. You\u0027ll",
+        "\u003Cce\u003E                    find %g2 over in __competitor_.",
+        "\u003Cce\u003E                   I\u0027ll expect you back in =queston_",
+        "\u003Cce\u003E                      days, victorious, for your",
+        "\u003Cce\u003E                        just reward. Good luck,",
+        "\u003Cce\u003E                              my friend."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                    Honor is restored, eh, my fine",
+        "\u003Cce\u003E                        %ra? Here\u0027s your _gold_",
+        "\u003Cce\u003E                   gold pieces. And now, I should go",
+        "\u003Cce\u003E                          visit dear _lover_",
+        "\u003Cce\u003E                  and tell %g2 of the ordeal ... with",
+        "\u003Cce\u003E                   certain alterations of the facts,",
+        "\u003Cce\u003E                              of course."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "_lover_, they say, has caused more deaths than any plague.",
+        "\u003C---\u003E",
+        "_lover_\u0027s last lover died in %g3 arms, trying to satisfy %g3 ... appetite.",
+        "\u003C---\u003E",
+        "If _lover_ finds out they\u0027re fighting a duel over %g2 ... %oth, that\u0027ll be it."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "_lover_ has left _competitor_ and _qgiver_ too.",
+        "\u003C---\u003E",
+        "It\u0027s all over between _lover_, _competitor_, and _qgiver_."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "_lover_ and _qgiver_ are together again. It\u0027s so romantic.",
+        "\u003C---\u003E",
+        "_qgiver_ killed a =competitor_, all for the love of _lover_."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "I\u0027d be honored to help you, %pcf. And we all know about honor, don\u0027t we?"
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "You were supposed to impersonate me, idiot! Or don\u0027t you remember?"
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "%qdt:",
+        " _qgiver_",
+        " of __qgiver_, ___qgiver_",
+        " has been challenged to a duel and has",
+        " sent me to impersonate %g2. I am to",
+        " bring %g3 reply to _competitor_\u0027s",
+        " challenge and fight the duel. I can find this",
+        " _competitor_ in __competitor_",
+        " here in ___competitor_. After",
+        " the duel, I am to return and collect my",
+        " reward from _qgiver_ in",
+        " __qgiver_. All for the",
+        " love of _lover_."
+      ]
+    },
+    {
+      "id": 1011,
+      "lines": [
+        "\u003Cce\u003E                      I, _qgiver_ of ___qgiver_,",
+        "\u003Cce\u003E                   do hereby answer your challenge.",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E                  As is my right by the formal rules",
+        "\u003Cce\u003E                   of combat, I will call the place",
+        "\u003Cce\u003E                  where we shall meet. That place is",
+        "\u003Cce\u003E                       here and the time is now.",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E                   This contract is legally binding.",
+        "\u003Cce\u003E                    To refuse to meet its challenge",
+        "\u003Cce\u003E                     without formal apology is to",
+        "\u003Cce\u003E                       sacrifice honor evermore.",
+        "\u003Cce\u003E                                    ",
+        "\u003Cce\u003E                        _qgiver_ of ___qgiver_"
+      ]
+    },
+    {
+      "id": 1012,
+      "lines": [
+        "\u003Cce\u003E                       You\u0027re, uh, _qgiver_? You",
+        "\u003Cce\u003E                 must be looking for the other person",
+        "\u003Cce\u003E                         named _competitor_, a",
+        "\u003Cce\u003E                      real tough, uh, _duelist_.",
+        "\u003Cce\u003E                      You\u0027ll find %g2 in _arena_.",
+        "\u003Cce\u003E                        Good luck, _qgiver_. I",
+        "\u003Cce\u003E                             hope you win!",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                        If you\u0027re _qgiver_ ...",
+        "\u003Cce\u003E                       %oth, I\u0027ll meet you over",
+        "\u003Cce\u003E                       in _arena_. Let me just,",
+        "\u003Cce\u003E                       ah, get into my _duelist_",
+        "\u003Cce\u003E                             clothes. Bye!"
+      ]
+    },
+    {
+      "id": 1013,
+      "lines": [
+        "\u003Cce\u003E                          You\u0027re in _arena_,",
+        "\u003Cce\u003E                      where _competitor_ said %g",
+        "\u003Cce\u003E                            would meet you."
+      ]
+    },
+    {
+      "id": 1014,
+      "lines": [
+        "\u003Cce\u003E                       In the guise of _qgiver_,",
+        "\u003Cce\u003E                     you have slain a _duelist_ in",
+        "\u003Cce\u003E                      the guise of _competitor_.",
+        "\u003Cce\u003E                     You have merely to return to",
+        "\u003Cce\u003E                      your employer and honor is",
+        "\u003Cce\u003E                               restored."
+      ]
+    },
+    {
+      "id": 1015,
+      "lines": [
+        "\u003Cce\u003E                  This is preposterous! On one hand,",
+        "\u003Cce\u003E                       _competitor_ is a perfect",
+        "\u003Cce\u003E                      boor to challenge _qgiver_",
+        "\u003Cce\u003E                to a duel. On the other, what a perfect",
+        "\u003Cce\u003E                        coward _qgiver_ is for",
+        "\u003Cce\u003E                  sending you in %g3 place. Thank you",
+        "\u003Cce\u003E                  for bringing this to my attention.",
+        "\u003Cce\u003E                  Neither shall have me, but you may",
+        "\u003Cce\u003E                 have _lovgold_ gold pieces since that",
+        "\u003Cce\u003E                       fool promised to pay you.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                 This is too romantic! Just imagine --",
+        "\u003Cce\u003E                       _competitor_ and _qgiver_",
+        "\u003Cce\u003E               tearing each other to pieces over little",
+        "\u003Cce\u003E                   me. %oth, as thoughtful a gesture",
+        "\u003Cce\u003E                as that is, I cannot let it be. I will",
+        "\u003Cce\u003E                       leave ___lover_ forever,",
+        "\u003Cce\u003E                  but first, please accept _lovgold_",
+        "\u003Cce\u003E                   gold pieces to replace that which",
+        "\u003Cce\u003E                   _qgiver_ offered you. I can\u0027t let",
+        "\u003Cce\u003E             you be poor just because no duel will occur.",
+        "\u003Cce\u003E                         Fare thee well, %pcf.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                Let me get this straight. That idiotic",
+        "\u003Cce\u003E                      _competitor_ is jealous of",
+        "\u003Cce\u003E                        me and _qgiver_ and has",
+        "\u003Cce\u003E              challenged %g2 to a duel. And that infernal",
+        "\u003Cce\u003E                     coward _qgiver_ has sent you",
+        "\u003Cce\u003E               to pretend to be %g2 in this duel? Is it",
+        "\u003Cce\u003E                any wonder that I don\u0027t love either of",
+        "\u003Cce\u003E                 them? I\u0027ll take care of this. Here\u0027s",
+        "\u003Cce\u003E                 _lovgold_ gold pieces instead of what",
+        "\u003Cce\u003E                         _qgiver_ offered you.",
+        "\u003Cce\u003E                        There will be no duel."
+      ]
+    },
+    {
+      "id": 1016,
+      "lines": [
+        "%qdt:",
+        " _competitor_ ran off when I",
+        " gave %g2 the reply to %g3 challenge.",
+        " The duel is still to take place,",
+        " in one form or the other,",
+        " at _arena_ here in __arena_."
+      ]
+    }
+  ]
+}

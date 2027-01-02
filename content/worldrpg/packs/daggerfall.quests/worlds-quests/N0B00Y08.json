@@ -1,0 +1,426 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "N0B00Y08",
+  "displayName": "Cast the Sleep spell",
+  "sourceFile": "N0B00Y08.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "warrior",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_warrior_",
+      "target": "group_5.0",
+      "parameters": [
+        "face",
+        "219",
+        "group",
+        "female",
+        "remote"
+      ],
+      "person": {
+        "group": "Group_5.0",
+        "face": 219,
+        "gender": "female",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "witch",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_witch_",
+      "target": "witches_coven",
+      "parameters": [
+        "face",
+        "218",
+        "factiontype",
+        "female",
+        "remote"
+      ],
+      "person": {
+        "factionType": "Witches_Coven",
+        "face": 218,
+        "gender": "female",
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "castle",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_castle_",
+      "target": "house1",
+      "placeScope": "remote",
+      "sites": [
+        "house1"
+      ]
+    },
+    {
+      "name": "f.00",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_F.00_",
+      "target": "warrior",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "queston",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Cast the Sleep spell\u0027 (queston) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.05",
+        "reward"
+      ],
+      "starts": [
+        "queston"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "foe-restraint",
+          "targets": [
+            "f.00"
+          ],
+          "step": 1
+        },
+        {
+          "kind": "reserve-place",
+          "targets": [
+            "castle"
+          ]
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "f.00",
+            "castle"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "reward",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "out"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gold"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "witch"
+          ],
+          "step": -5
+        }
+      ],
+      "needs": "clicked-npc(qgiver) and step-logic"
+    },
+    {
+      "name": "out",
+      "atFirst": false,
+      "on": [
+        "spell-cast"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "cast-spell-do",
+          "targets": [
+            "Sleep",
+            "out"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1011
+        }
+      ],
+      "needs": "cast-spell-do"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "entered-site",
+        "exited-site"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "pc-at",
+          "symbol": "castle"
+        }
+      ],
+      "opens": [
+        "out"
+      ],
+      "needs": "pc-at(castle)"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "out"
+        }
+      ]
+    }
+  ],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                          Noble _warrior_ has",
+        "\u003Cce\u003E                  sponsored the Guild in many of our",
+        "\u003Cce\u003E                   enterprises, and as we have made",
+        "\u003Cce\u003E                   enemies, so has %g. We have word",
+        "\u003Cce\u003E                   from %g2 courier that a witch has",
+        "\u003Cce\u003E                  cursed %g2 with unending insomnia.",
+        "\u003Cce\u003E                    A simple Sleep spell would cure",
+        "\u003Cce\u003E                    %g2 -- perhaps you are willing",
+        "\u003Cce\u003E                     and able to cast it? I would",
+        "\u003Cce\u003E                    willingly pay you _gold_ gold.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                   If you are capable of casting the",
+        "\u003Cce\u003E                   standard circinate spell Sleep, a",
+        "\u003Cce\u003E                    friend of the Guild is in need.",
+        "\u003Cce\u003E                          _warrior_ has been",
+        "\u003Cce\u003E                     cursed and is in need of that",
+        "\u003Cce\u003E                       somniferous spell. I can",
+        "\u003Cce\u003E                     offer you _gold_ gold pieces",
+        "\u003Cce\u003E                     in exchange for this service."
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                        I see. %oth, Sleep is a",
+        "\u003Cce\u003E                   relatively simple spell. It would",
+        "\u003Cce\u003E                   probably do you well to learn it."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                  Very good. Now, I told the courier",
+        "\u003Cce\u003E                  that we wouldn\u0027t use any spell but",
+        "\u003Cce\u003E                          Sleep on _warrior_.",
+        "\u003Cce\u003E                  Given %g2 previous experience with",
+        "\u003Cce\u003E                  cursed spells, you can hardly blame",
+        "\u003Cce\u003E                   %g2 for this anxiety. You\u0027ll find",
+        "\u003Cce\u003E                         _warrior_ in _castle_",
+        "\u003Cce\u003E                        in __castle_. _warrior_",
+        "\u003Cce\u003E                   will be the well-armored one. Be",
+        "\u003Cce\u003E                 certain to be back in =queston_ days,",
+        "\u003Cce\u003E                    with our friend in sound sopor."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                         I hear that _warrior_",
+        "\u003Cce\u003E                   dropped into sublime torpescence",
+        "\u003Cce\u003E                    right on %g3 feet. I do hope %g",
+        "\u003Cce\u003E                  wakes before next New Life. As for",
+        "\u003Cce\u003E                         you, my fine %ra, you",
+        "\u003Cce\u003E                   have certainly earned your _gold_",
+        "\u003Cce\u003E                             gold pieces."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "Poor _warrior_ has been awake for days. I think %g3 sanity is going.",
+        "\u003C---\u003E",
+        "The witch who cursed _warrior_ with sleeplessness really did a job on %g2."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "_warrior_ and the Mages Guild are at odds. They couldn\u0027t help %g2.",
+        "\u003C---\u003E",
+        "_warrior_ made peace with the witches, but hasn\u0027t forgiven the Mages Guild."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "_warrior_ is still sleeping, I hear. Now they\u0027re afraid %g\u0027ll never wake up.",
+        "\u003C---\u003E",
+        "The witch who cursed _warrior_ has vowed vengeance on the man who cured %g2."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "You helped us maintain good relations with _warrior_. What may I do for you?"
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "\u003Cce\u003E               You failed the Guild when you failed our",
+        "\u003Cce\u003E                         friend _warrior_. Go",
+        "\u003Cce\u003E               from here. Perhaps in time I may forgive",
+        "\u003Cce\u003E                              thee, %pcn."
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "%qdt:",
+        " I have agreed to cast Sleep",
+        " on _warrior_, a patron",
+        " of the Mages Guild of",
+        " ___qgiver_. I have =queston_",
+        " days to get to _castle_",
+        " in __castle_ where",
+        " _warrior_ lives, cast",
+        " the spell successfully, and return",
+        " to _qgiver_ in the",
+        " Mages Guild."
+      ]
+    },
+    {
+      "id": 1011,
+      "lines": [
+        "\u003Cce\u003E                            _warrior_ falls",
+        "\u003Cce\u003E                     into a profound sleep, still",
+        "\u003Cce\u003E                             on %g3 feet."
+      ]
+    }
+  ]
+}

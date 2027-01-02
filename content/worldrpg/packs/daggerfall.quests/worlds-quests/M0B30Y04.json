@@ -1,0 +1,489 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "M0B30Y04",
+  "displayName": "Fighters Lich",
+  "sourceFile": "M0B30Y04.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_reward_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "newdung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_newdung_",
+      "target": "dungeon14",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon14"
+      ]
+    },
+    {
+      "name": "monster",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_monster_",
+      "target": "lich",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Fighters Lich\u0027 (1stparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "map",
+        "nomap",
+        "pcgetsgold",
+        "s.01",
+        "mondead",
+        "s.07",
+        "s.08"
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1030,
+          "step": 0
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "map",
+            "nomap",
+            "nomap",
+            "map"
+          ]
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "monster",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "questgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "mondead"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(questgiver) and step-logic"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "monster"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1020
+        }
+      ],
+      "needs": "injured-foe(monster)"
+    },
+    {
+      "name": "mondead",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "monster",
+          "count": 1
+        }
+      ],
+      "needs": "killed-foe(monster)"
+    },
+    {
+      "name": "map",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "map"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "nomap",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "nomap"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "map"
+            },
+            {
+              "op": "and",
+              "step": "pcgetsgold"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "newdung"
+          ],
+          "step": 1
+        },
+        {
+          "kind": "say",
+          "messageId": 1080
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "nomap"
+            },
+            {
+              "op": "and",
+              "step": "pcgetsgold"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "questgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "mondead"
+        }
+      ],
+      "messageId": 1003
+    }
+  ],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                         Listen, %pcf, if you",
+        "\u003Cce\u003E                  hadn\u0027t already done a bunch of jobs",
+        "\u003Cce\u003E                    for us already, I wouldn\u0027t even",
+        "\u003Cce\u003E                    suggest this, but there\u0027s a job",
+        "\u003Cce\u003E                     I don\u0027t even want to tell you",
+        "\u003Cce\u003E                   about. It sounds like crying for",
+        "\u003Cce\u003E               the moon, and more dangerous. It\u0027s offing",
+        "\u003Cce\u003E                  a lich in ___mondung_. And it only",
+        "\u003Cce\u003E              pays _reward_ gold. You\u0027re not interested,",
+        "\u003Cce\u003E                               are you?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                         Thank %god you got a",
+        "\u003Cce\u003E                     little sense left. We\u0027ll just",
+        "\u003Cce\u003E                     let that lich do whatever the",
+        "\u003Cce\u003E                      hell it wants to do. That\u0027s",
+        "\u003Cce\u003E                             fine with me."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                 Aw, I knew I shouldn\u0027t have mentioned",
+        "\u003Cce\u003E                 it. Listen, if you\u0027re really gonna do",
+        "\u003Cce\u003E                   this, get the best stuff you can",
+        "\u003Cce\u003E                 get, magic stuff, ebony blades, what",
+        "\u003Cce\u003E                  have you. This lich has to cross to",
+        "\u003Cce\u003E                 Oblivion in =1stparton_ days, and you",
+        "\u003Cce\u003E                  gotta be back here within that time",
+        "\u003Cce\u003E               to get your reward. You\u0027re unbelievable,",
+        "\u003Cce\u003E                     %pcf. Good luck. You\u0027re gonna",
+        "\u003Cce\u003E                               need it."
+      ]
+    },
+    {
+      "id": 1003,
+      "lines": [
+        "\u003Cce\u003E                   Takin\u0027 a little break before the",
+        "\u003Cce\u003E                           lich-hunt, %pcf?",
+        "\u003Cce\u003E                       Just don\u0027t wait too long."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                   I didn\u0027t expect to see you again,",
+        "\u003Cce\u003E                        %pcf, no foolin\u0027. %god",
+        "\u003Cce\u003E                 must be lookin\u0027 out after you. Here\u0027s",
+        "\u003Cce\u003E                     your _reward_ gold. Enjoy it."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "I hear some stupid %ra\u0027s going to take on the lich in ___mondung_.",
+        "\u003C---\u003E",
+        "Everyone\u0027s placing bets on that %ra that\u0027s going after that lich in ___mondung_."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "That lich is still out there somewhere, and it\u0027s not happy with us.",
+        "\u003C---\u003E",
+        "I wish they had just left that lich alone. They just made it mad."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "Someone actually killed that lich! I thought liches were immortal.",
+        "\u003C---\u003E",
+        "I lost money betting against that %ra that went to kill that lich."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "\u003Cce\u003E                  The lich slayer has returned! What",
+        "\u003Cce\u003E                   will it be now? Dragons? Daedra?"
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "\u003Cce\u003E                 I wouldn\u0027t have taken a job to face a",
+        "\u003Cce\u003E                  lich. Never understood why you did.",
+        "\u003Cce\u003E                 Now you just look stupid because you",
+        "\u003Cce\u003E                       weren\u0027t able to kill it."
+      ]
+    },
+    {
+      "id": 1020,
+      "lines": [
+        "\u003Cce\u003E                      Puny mortal! You should not",
+        "\u003Cce\u003E                      have attempted to interfere",
+        "\u003Cce\u003E                    with the affairs of the undead.",
+        "\u003Cce\u003E                       Now I shall add you to my",
+        "\u003Cce\u003E                          collection of slain",
+        "\u003Cce\u003E                           %ra mercenaries."
+      ]
+    },
+    {
+      "id": 1030,
+      "lines": [
+        "%qdt:",
+        " The Fighters Guild",
+        " of ___questgiver_ has hired me to",
+        " slay a lich in =1stparton_ days or less.",
+        " The lich\u0027s lair is a place called",
+        " ___mondung_."
+      ]
+    },
+    {
+      "id": 1080,
+      "lines": [
+        "\u003Cce\u003E                  Here, take this map to ___newdung_.",
+        "\u003Cce\u003E                 Should be just the kind of thing that",
+        "\u003Cce\u003E             a lich-killer like you does before breakfast."
+      ]
+    }
+  ]
+}

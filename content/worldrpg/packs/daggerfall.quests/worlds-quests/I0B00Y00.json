@@ -1,0 +1,358 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "I0B00Y00",
+  "displayName": "A Special Plant",
+  "sourceFile": "I0B00Y00.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_reward_",
+      "target": "common_symbol",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "item",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_item_",
+      "target": "large_plant",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "face",
+        "112",
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "face": 112,
+        "atHome": false
+      }
+    },
+    {
+      "name": "chemist",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_chemist_",
+      "target": "chemist",
+      "parameters": [
+        "group",
+        "remote"
+      ],
+      "person": {
+        "group": "Chemist",
+        "scope": "remote",
+        "atHome": false
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 1,
+      "maxRange": 4,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027A Special Plant\u0027 (1stparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "npcclicked",
+        "qgclicked",
+        "s.06"
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1030,
+          "step": 0
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "npcclicked",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "chemist",
+          "messageId": 1010
+        }
+      ],
+      "actions": [
+        {
+          "kind": "get-item",
+          "targets": [
+            "item"
+          ]
+        }
+      ],
+      "needs": "clicked-npc(chemist)"
+    },
+    {
+      "name": "qgclicked",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "item",
+            "questgiver"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "npcclicked"
+            },
+            {
+              "op": "and",
+              "step": "1stparton"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "make-permanent",
+          "targets": [
+            "item"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "questgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "qgclicked"
+        }
+      ],
+      "messageId": 1003
+    }
+  ],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                    Our healer needs some sort of a",
+        "\u003Cce\u003E                   special plant, called _item_, for",
+        "\u003Cce\u003E                     his healing potions. I cannot",
+        "\u003Cce\u003E                     offer you much, but I can give",
+        "\u003Cce\u003E                   you the holy symbol of the Temple",
+        "\u003Cce\u003E                     of Stendarr if you\u0027d bring us",
+        "\u003Cce\u003E                    some _item_ for our sacred duty."
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                    Unfortunately, such is a common",
+        "\u003Cce\u003E                    response. We cannot offer great",
+        "\u003Cce\u003E                      piles of gold and jewelry to",
+        "\u003Cce\u003E                     entice questers. Nevertheless,",
+        "\u003Cce\u003E                     I am particularly disappointed",
+        "\u003Cce\u003E                        in you, %pcf. I expected",
+        "\u003Cce\u003E                           a nobler response."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                  You have a kind heart indeed, %pcf.",
+        "\u003Cce\u003E                  The _item_ we need is at a place in",
+        "\u003Cce\u003E                     ___chemist_ called __chemist_.",
+        "\u003Cce\u003E                           A =chemist_ named",
+        "\u003Cce\u003E                         _chemist_ will give it",
+        "\u003Cce\u003E                   to us for free if you are there in",
+        "\u003Cce\u003E                    =1stparton_ days or less. Please",
+        "\u003Cce\u003E                    do hurry, %pcf. We have a great",
+        "\u003Cce\u003E                    many injured innocents to heal."
+      ]
+    },
+    {
+      "id": 1003,
+      "lines": [
+        "\u003Cce\u003E                    I am always happy to talk with",
+        "\u003Cce\u003E                         thee, %pcf, but please",
+        "\u003Cce\u003E                       do not delay in getting us",
+        "\u003Cce\u003E                              that _item_."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                    Is that _item_ you have, %pcf?",
+        "\u003Cce\u003E                   Oh, thank Stendarr. Please accept",
+        "\u003Cce\u003E                      our humble offering of this",
+        "\u003Cce\u003E                          symbol of our order."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "The Temple of Stendarr is the only purely philanthropic order I can think of.",
+        "\u003C---\u003E",
+        "Mother waits for the healer at the Temple of Stendarr. Her condition is bad."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "My sister died waiting for that damned healer at the Temple of Stendarr.",
+        "\u003C---\u003E",
+        "I hear the Temple\u0027s healer couldn\u0027t get the herbs he needed in time."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "They had a few scary moments at the Temple. More injured people than usual.",
+        "\u003C---\u003E",
+        "The god Stendarr was watching over His Temple, that\u0027s for certain."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "It would be unkind not to speak with one who brought us the _item_, %pcf."
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "I will control my temper, but didst thou forget the _item_, %pcf?",
+        "\u003C---\u003E",
+        "Perhaps you\u0027d like to speak to those who died because you did not get the _item_."
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "\u003Cce\u003E                     Here\u0027s the _item_, %pcf. Now",
+        "\u003Cce\u003E                    hurry back to the Temple. There are",
+        "\u003Cce\u003E                    many there waiting to be healed."
+      ]
+    },
+    {
+      "id": 1030,
+      "lines": [
+        "%qdt:",
+        " The Temple of Stendarr in",
+        " ___questgiver_ has offered me",
+        " the symbol of their order if I would",
+        " find some _item_ and deliver it to them",
+        " in =1stparton_ days.",
+        " Someone named _chemist_ in",
+        " ___chemist_ in a place called",
+        " __chemist_ is willing to give some",
+        " if I am able to get there in time."
+      ]
+    }
+  ]
+}

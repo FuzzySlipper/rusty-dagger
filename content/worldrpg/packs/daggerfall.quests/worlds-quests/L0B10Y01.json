@@ -1,0 +1,333 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "L0B10Y01",
+  "displayName": "A Fateful Song",
+  "sourceFile": "L0B10Y01.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_reward_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "questgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_questgiver_",
+      "target": "questor",
+      "parameters": [
+        "face",
+        "112",
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "face": 112,
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "monster",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_monster_",
+      "target": "bard",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 18,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027A Fateful Song\u0027 (1stparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "pcgetsgold",
+        "s.02"
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1020,
+          "step": 0
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "monster",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "questgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.02"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(questgiver) and step-logic"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "monster",
+          "count": 1
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1010
+        }
+      ],
+      "needs": "killed-foe(monster)"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "questgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.02"
+        }
+      ],
+      "messageId": 1003
+    }
+  ],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                Here\u0027s a rather amusing accounting that",
+        "\u003Cce\u003E               may appeal to your morbid sense of humor.",
+        "\u003Cce\u003E                   Seems there\u0027s this untalented bard",
+        "\u003Cce\u003E                   with a penchant for rude limericks",
+        "\u003Cce\u003E                 about former patrons. As it turns out,",
+        "\u003Cce\u003E                %g3 knowledge of genealogy was lacking,",
+        "\u003Cce\u003E                 and %g sang a song about an incestuous",
+        "\u003Cce\u003E                 duke to %g3 new patroness, the duke\u0027s",
+        "\u003Cce\u003E                daughter. Interested in accounting this",
+        "\u003Cce\u003E               uncouth artiste for _reward_ gold pieces?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                  Did I misunderstand you, or did you",
+        "\u003Cce\u003E                  really say no? How do you expect to",
+        "\u003Cce\u003E                    appreciate the rich tapestry of",
+        "\u003Cce\u003E                    humanity if you don\u0027t have time",
+        "\u003Cce\u003E                      to butcher a lousy musician?"
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                I thought it would appeal. Apparently,",
+        "\u003Cce\u003E                   the bard is aware of our contract",
+        "\u003Cce\u003E                 and is hiding in a dismal hole called",
+        "\u003Cce\u003E                              ___mondung_.",
+        "\u003Cce\u003E                     Shouldn\u0027t be more than a minor",
+        "\u003Cce\u003E                   scuffle, but do not let down your",
+        "\u003Cce\u003E                   guard. A desperate songster can be",
+        "\u003Cce\u003E                  an unpredictable adversary. Be back",
+        "\u003Cce\u003E                     in =1stparton_ days to collect",
+        "\u003Cce\u003E                    your accounting fee. Good luck."
+      ]
+    },
+    {
+      "id": 1003,
+      "lines": [
+        "\u003Cce\u003E                     I\u0027m willing to bet that bard",
+        "\u003Cce\u003E                     is not launched into Oblivion",
+        "\u003Cce\u003E                       yet. But you\u0027re here. That",
+        "\u003Cce\u003E                    seems odd to me. Does it to you?"
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                  Ah, did you stay to hear the final",
+        "\u003Cce\u003E                note from that boorish instrumentalist?",
+        "\u003Cce\u003E                Here\u0027s your cut for being the instrument",
+        "\u003Cce\u003E                         of the bard\u0027s requiem:",
+        "\u003Cce\u003E                      _reward_ gold pieces. Enjoy."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "I wonder whether that duke really did have incest with his daughter.",
+        "\u003C---\u003E",
+        "That poor _monster_ couldn\u0027t even carry a tune anyhow."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "Well, =monster_ may have moved on but we\u0027ll always remember %g3 songs.",
+        "\u003C---\u003E",
+        "I hear that duchess is madder than a magister about the bard getting away."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "They say you can still hear =monster_\u0027s mocking song in the breeze at night.",
+        "\u003C---\u003E",
+        "I, for one, am happy that =monster_\u0027s dead; %g was an awful bore."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "Ah, hello, %pcf. \u0027Tis music to my eyes to see thee again."
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "\u003Cce\u003E                      How can I greet thee, %pcf?",
+        "\u003Cce\u003E                You have failed to slay the bard. A very",
+        "\u003Cce\u003E                   sour note on your record, indeed."
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "\u003Cce\u003E                       You have slain =monster_."
+      ]
+    },
+    {
+      "id": 1020,
+      "lines": [
+        "%qdt:",
+        " The Dark Brotherhood has sent me to assassinate",
+        " a bard by the name of =monster_ and be",
+        " back to _questgiver_ of ___questgiver_",
+        " in =1stparton_ days. This bard is apparently",
+        " in hiding in a dungeon",
+        " called ___mondung_."
+      ]
+    }
+  ]
+}

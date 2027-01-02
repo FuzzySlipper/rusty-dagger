@@ -1,0 +1,353 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "Q0C00Y06",
+  "displayName": "Problems with Vampires",
+  "sourceFile": "Q0C00Y06.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "reward",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_reward_",
+      "target": "magic_item",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "witch",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_witch_",
+      "target": "questor",
+      "parameters": [
+        "face",
+        "44",
+        "group",
+        "anyInfo",
+        "1011",
+        "rumors",
+        "1012"
+      ],
+      "person": {
+        "group": "Questor",
+        "face": 44,
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon8",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon8"
+      ]
+    },
+    {
+      "name": "vamprival",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_vamprival_",
+      "target": "ancient_vampire",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "1stparton",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027Problems with Vampires\u0027 (1stparton) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "falseaide0",
+        "s.01"
+      ],
+      "starts": [
+        "1stparton"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1015,
+          "step": 0
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "vamprival",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "falseaide0",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "witch"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.01"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "reward"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(witch) and step-logic"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "vamprival",
+          "count": 1
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1020
+        }
+      ],
+      "needs": "killed-foe(vamprival)"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "witch",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.01"
+        }
+      ],
+      "messageId": 1003
+    }
+  ],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                 We have a potential problem, I fear.",
+        "\u003Cce\u003E                 A vampire ancient hateful of witches",
+        "\u003Cce\u003E                  hath moved into an abandoned castle",
+        "\u003Cce\u003E                  in our territory. Obviously this is",
+        "\u003Cce\u003E                   a situation we must remedy, doth",
+        "\u003Cce\u003E                           thou agree, %pcf?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                    I can understand thy fear. Only",
+        "\u003Cce\u003E                   the very able or the very foolish",
+        "\u003Cce\u003E                    would agree to slay a vampiric",
+        "\u003Cce\u003E                               ancient."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                   Wouldst thou? And yet, a vampiric",
+        "\u003Cce\u003E                    ancient is no feeble adversary.",
+        "\u003Cce\u003E                     Do not go into battle without",
+        "\u003Cce\u003E                     preparation. This creature is",
+        "\u003Cce\u003E                          called =vamprival_,",
+        "\u003Cce\u003E                    and its new sanctuary is called",
+        "\u003Cce\u003E                    ___mondung_. Thou wilt find it",
+        "\u003Cce\u003E                           in ____mondung_.",
+        "\u003Cce\u003E                     I will expect ye back here in",
+        "\u003Cce\u003E                      =1stparton_ nights. Do not",
+        "\u003Cce\u003E                       get thyself killed, %pcf."
+      ]
+    },
+    {
+      "id": 1003,
+      "lines": [
+        "\u003Cce\u003E                      Perhaps you were hoping for",
+        "\u003Cce\u003E                            =vamprival_ to",
+        "\u003Cce\u003E                       commit suicide? Unlikely.",
+        "\u003Cce\u003E                       You must be the agent of",
+        "\u003Cce\u003E                              %g3 death."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                  We could almost hear the screams of",
+        "\u003Cce\u003E                     that ancient from here, %pcf.",
+        "\u003Cce\u003E                   Thou hast the witches\u0027 gratitude."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "There\u0027s been a lot of activity at ___mondung_, but it\u0027s been abandoned for years.",
+        "\u003C---\u003E",
+        "That =vamprival_ is an aristocrat. Says %g\u0027s cleaning up ___mondung_ and %reg."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "=vamprival_ finally moved out of ___mondung_, I hear. No place for an aristocrat.",
+        "\u003C---\u003E",
+        "Now that =vamprival_ moved out of ___mondung_, %g\u0027s over at the palace a lot."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "It turns out that nice =vamprival_ was a vampire! I had no idea!",
+        "\u003C---\u003E",
+        "Thank %god that wonderful %ra mercenary killed the vampire in ___mondung_."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "We have not forgot =vamprival_, %pcf. What may we do for thee?"
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "\u003Cce\u003E                        =vamprival_ still walks",
+        "\u003Cce\u003E                  the night, feeding on our sisters.",
+        "\u003Cce\u003E                    Thou should have said that thou",
+        "\u003Cce\u003E                    could not defeat it. Go from us",
+        "\u003Cce\u003E                   now. We would not speak further."
+      ]
+    },
+    {
+      "id": 1011,
+      "lines": [
+        "_witch_ is a very nice and intelligent =witch_ at __witch_.",
+        "\u003C---\u003E",
+        "_witch_ is that nice =witch_ you\u0027ll find at __witch_, %di of here."
+      ]
+    },
+    {
+      "id": 1012,
+      "lines": [
+        "_witch_ is a witch of ___witch_.",
+        "\u003C---\u003E",
+        "_witch_ is a ___witch_ witch, a =witch_."
+      ]
+    },
+    {
+      "id": 1015,
+      "lines": [
+        "%qdt:",
+        " _witch_ of",
+        " ___witch_ has sent me to slay",
+        " a vampire ancient bent on the destruction",
+        " of the witches of %reg. I",
+        " have promised to have the undead creature",
+        " in ___mondung_ permanently dead in",
+        " =1stparton_ days and be back in ___witch_."
+      ]
+    },
+    {
+      "id": 1020,
+      "lines": [
+        "\u003Cce\u003E                      You have slain =vamprival_."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,288 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "C0B10Y06",
+  "displayName": "The Expiatory Sacrifice",
+  "sourceFile": "C0B10Y06.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "ingredient",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_ingredient_",
+      "target": "organs",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "dungeon",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_dungeon_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    }
+  ],
+  "limits": [
+    {
+      "name": "traveltime",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027The Expiatory Sacrifice\u0027 (traveltime) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "questdone",
+        "s.02"
+      ],
+      "starts": [
+        "traveltime"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "dungeon"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "questdone",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "toting-item-clicked-npc",
+          "targets": [
+            "ingredient",
+            "qgiver"
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gold"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "toting-item-clicked-npc"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "clicked-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-item",
+          "symbol": "ingredient"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1011
+        }
+      ],
+      "needs": "clicked-item(ingredient)"
+    }
+  ],
+  "reminders": [],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                They tell me that you are quite loyal to",
+        "\u003Cce\u003E                the temple. I need you to perform a vital",
+        "\u003Cce\u003E                   task for us. %god has become angry",
+        "\u003Cce\u003E                 with us. You need not concern yourself",
+        "\u003Cce\u003E                  with why. Our only hope is to hold a",
+        "\u003Cce\u003E                rite of atonement. We need _ingredient_",
+        "\u003Cce\u003E                  for the ceremony. My sources tell me",
+        "\u003Cce\u003E                 that some can be found in ___dungeon_.",
+        "\u003Cce\u003E                        Will you bring it to us?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                      Your loyalty to the temple",
+        "\u003Cce\u003E                        is not what I thought it",
+        "\u003Cce\u003E                               was, %pcn."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                       The ceremony must be held",
+        "\u003Cce\u003E                     within =traveltime_ days. The",
+        "\u003Cce\u003E                         temple will reward you",
+        "\u003Cce\u003E                       with _gold_ gold for this.",
+        "\u003Cce\u003E                      Only untainted _ingredient_",
+        "\u003Cce\u003E                        will do. %god\u0027s blessing",
+        "\u003Cce\u003E                        is upon you so that you",
+        "\u003Cce\u003E                         will know it when you",
+        "\u003Cce\u003E                                find it."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                      You have it? _ingredient_!",
+        "\u003Cce\u003E                         %god will be pacified.",
+        "\u003Cce\u003E                      You have done well. Here is",
+        "\u003Cce\u003E                              your reward."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "Things have been rather ... tense around __qgiver_ lately.",
+        "\u003C---\u003E",
+        "There was supposedly an unauthorized orgy in __qgiver_.",
+        "\u003C---\u003E",
+        "Someone spoke %god\u0027s name backwards in a ceremony at __qgiver_."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "__qgiver_ is still out of favor with their god."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "__qgiver_ is back in favor with their god."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "You have pacified %god, %pct. Of course, how can I help you?"
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "While %god hates __qgiver_, I shall hate thee, %pct."
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "%qdt:",
+        " _qgiver_ of __qgiver_,",
+        " in ___qgiver_, told me that %g3 god was",
+        " angered. %G needs untainted",
+        " _ingredient_ from ___dungeon_",
+        " for a rite of atonement. It",
+        " must be in _qgiver_\u0027s",
+        " hands at __qgiver_",
+        " within =traveltime_ days."
+      ]
+    },
+    {
+      "id": 1011,
+      "lines": [
+        "\u003Cce\u003E                      This is it! I can feel the",
+        "\u003Cce\u003E                      purity of the _ingredient_.",
+        "\u003Cce\u003E                         Now to get it back to",
+        "\u003Cce\u003E                               _qgiver_."
+      ]
+    }
+  ]
+}

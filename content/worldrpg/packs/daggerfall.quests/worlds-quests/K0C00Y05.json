@@ -1,0 +1,977 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "K0C00Y05",
+  "displayName": "The Lost Child",
+  "sourceFile": "K0C00Y05.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "letter11",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_letter11_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1011"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1011"
+      }
+    },
+    {
+      "name": "gold",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_gold_",
+      "target": "gold",
+      "item": {
+        "artifact": false
+      }
+    },
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "knight",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_knight_",
+      "target": "the_fighters_guild",
+      "parameters": [
+        "face",
+        "216",
+        "faction",
+        "remote"
+      ],
+      "person": {
+        "faction": "The_Fighters_Guild",
+        "face": 216,
+        "scope": "remote",
+        "atHome": false
+      }
+    },
+    {
+      "name": "child",
+      "kind": "person",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_child_",
+      "target": "children",
+      "parameters": [
+        "faction",
+        "female"
+      ],
+      "person": {
+        "faction": "Children",
+        "gender": "female",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondung_",
+      "target": "dungeon1",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon1"
+      ]
+    },
+    {
+      "name": "childlocale",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_childlocale_",
+      "target": "house2",
+      "placeScope": "local",
+      "sites": [
+        "house2"
+      ]
+    },
+    {
+      "name": "warrior",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_warrior_",
+      "target": "knight",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "queston",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 5,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027The Lost Child\u0027 (queston) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    },
+    {
+      "name": "s.04",
+      "counts": "hours",
+      "minimumSeconds": 6000,
+      "maximumSeconds": 24000,
+      "flag": 0,
+      "minRange": 0,
+      "maxRange": 0,
+      "usesTravelDuration": false,
+      "isDestinationClock": false,
+      "why": "Timed milestone \u0027s.04\u0027 for \u0027The Lost Child\u0027 is due.",
+      "opens": [
+        "s.05"
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "letter11"
+          ],
+          "messageId": 1012,
+          "step": 1
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "metal",
+        "s.01",
+        "altsafe",
+        "s.06",
+        "s.07",
+        "s.08",
+        "s.10",
+        "reward",
+        "s.13",
+        "s.14",
+        "s.15"
+      ],
+      "starts": [
+        "queston"
+      ],
+      "actions": [
+        {
+          "kind": "dialog-link",
+          "targets": [
+            "location",
+            "childlocale",
+            "person",
+            "child"
+          ]
+        },
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondung"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "metal",
+            "s.01"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "s.01"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "place-npc",
+          "targets": [
+            "child",
+            "mondung"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "metal",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "metal"
+        }
+      ],
+      "opens": [
+        "s.03"
+      ],
+      "actions": [
+        {
+          "kind": "place-npc",
+          "targets": [
+            "child",
+            "childlocale"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "repute-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "repute-exceeds",
+          "targets": [
+            "knight",
+            "s.03"
+          ],
+          "count": 10
+        }
+      ],
+      "starts": [
+        "s.04"
+      ],
+      "needs": "repute-exceeds"
+    },
+    {
+      "name": "altsafe",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "metal"
+            },
+            {
+              "op": "and-not",
+              "step": "s.03"
+            }
+          ]
+        }
+      ],
+      "opens": [
+        "s.01"
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "used-item"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "item-used",
+          "symbol": "letter11"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1013,
+          "step": 1
+        }
+      ],
+      "needs": "item-used(letter11)"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "knight"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add-dialog",
+          "targets": [
+            "location",
+            "childlocale"
+          ]
+        },
+        {
+          "kind": "journal",
+          "messageId": 1019,
+          "step": 2
+        },
+        {
+          "kind": "say",
+          "messageId": 1014
+        }
+      ],
+      "needs": "clicked-npc(knight)"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "clicked-npc"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "child"
+        }
+      ],
+      "opens": [
+        "s.09",
+        "no"
+      ],
+      "actions": [
+        {
+          "kind": "prompt",
+          "targets": [
+            "s.09",
+            "no"
+          ],
+          "messageId": 1017
+        }
+      ],
+      "needs": "clicked-npc(child)"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.09"
+            },
+            {
+              "op": "and",
+              "step": "s.04"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "create-foe",
+          "targets": [
+            "warrior"
+          ],
+          "foeSpawn": {
+            "intervalSeconds": 1260,
+            "maximumGroups": 10,
+            "chance": 20,
+            "send": false
+          }
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "knight"
+          ],
+          "step": -15
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.09",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.07",
+          "factValue": "s.09"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "hide-npc",
+          "targets": [
+            "child"
+          ]
+        },
+        {
+          "kind": "say",
+          "messageId": 1015
+        },
+        {
+          "kind": "add-face",
+          "targets": [
+            "child",
+            "person"
+          ]
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.10",
+      "atFirst": false,
+      "on": [
+        "injured-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "injured-foe",
+          "symbol": "warrior"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1018
+        }
+      ],
+      "needs": "injured-foe(warrior)"
+    },
+    {
+      "name": "reward",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.09"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "gold"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "drop-face",
+          "targets": [
+            "child",
+            "person"
+          ]
+        }
+      ],
+      "needs": "clicked-npc(qgiver) and step-logic"
+    },
+    {
+      "name": "s.13",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.01"
+            },
+            {
+              "op": "and",
+              "step": "reward"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "change-repute",
+          "targets": [
+            "knight"
+          ],
+          "step": 5
+        },
+        {
+          "kind": "change-repute",
+          "targets": [
+            "qgiver"
+          ],
+          "step": 15
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.14",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "queston"
+            },
+            {
+              "op": "and",
+              "step": "s.06"
+            },
+            {
+              "op": "and-not",
+              "step": "s.08"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "change-repute",
+          "targets": [
+            "knight"
+          ],
+          "step": 20
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.15",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "queston"
+            },
+            {
+              "op": "and",
+              "step": "s.09"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1016
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "no",
+      "atFirst": false,
+      "on": [
+        "prompt-answered"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "prompt:s.07",
+          "factValue": "no"
+        }
+      ],
+      "needs": "fact-equals"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "s.09"
+        }
+      ]
+    }
+  ],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                 I\u0027ve appealed to The Fighters Guild,",
+        "\u003Cce\u003E               but they apparently have their hands too",
+        "\u003Cce\u003E               full rescuing high-born damsels and lads",
+        "\u003Cce\u003E                in distress to bother themselves with a",
+        "\u003Cce\u003E                  low-born child\u0027s disappearance. But",
+        "\u003Cce\u003E                       my _child_ is all I have.",
+        "\u003Cce\u003E                    Please, you\u0027ll find %g2 for me,",
+        "\u003Cce\u003E                         won\u0027t you, my friend?",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                  Those infernal orcs have stolen my",
+        "\u003Cce\u003E              little cousin and our so-called protectors,",
+        "\u003Cce\u003E                  The Fighters Guild, refuse to take",
+        "\u003Cce\u003E                       me seriously. _child_ is",
+        "\u003Cce\u003E                     just a =child_, not worthy of",
+        "\u003Cce\u003E                 their attention, but %g\u0027s all I have.",
+        "\u003Cce\u003E                  Please, good %ra, will you help me?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                    A heart of stone, just like The",
+        "\u003Cce\u003E                      Fighters Guild. What is an",
+        "\u003Cce\u003E                  innocent child\u0027s life worth, anyhow?"
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                   Thank you, thank you. I can give",
+        "\u003Cce\u003E                  you _gold_ gold pieces if you find",
+        "\u003Cce\u003E                        _child_ -- that\u0027s all I",
+        "\u003Cce\u003E                  have. Now, these orcs that took %g2",
+        "\u003Cce\u003E                  are the ones camped out in stinking",
+        "\u003Cce\u003E                      ___mondung_. I need to know",
+        "\u003Cce\u003E                        whether _child_ is all",
+        "\u003Cce\u003E                 right in =queston_ days or I\u0027ll send",
+        "\u003Cce\u003E                 someone else. Please don\u0027t reduce me",
+        "\u003Cce\u003E                      to that. %god go with you,",
+        "\u003Cce\u003E                              good %pcn."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                        _child_, oh thank %god!",
+        "\u003Cce\u003E                       %oth, my good, good %pcn,",
+        "\u003Cce\u003E                    you are my savior. Here, here\u0027s",
+        "\u003Cce\u003E                       your _gold_ gold pieces."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "_qgiver_ is quite distraught over the disappearance of _child_."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "_qgiver_ has given up ever finding _child_ again."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "_qgiver_ and _child_ are reunited again, thanks to a %ra mercenary."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "You brought _child_ back to me, %pcf. What can I help you with in return?"
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "\u003Cce\u003E                     Don\u0027t you remember me, %pcf?",
+        "\u003Cce\u003E                          _qgiver_? You said",
+        "\u003Cce\u003E                        you\u0027d get _child_ back",
+        "\u003Cce\u003E                     for me, but failed to. I have",
+        "\u003Cce\u003E                        nothing to say to you.",
+        "\u003Cce\u003E                            Go to Oblivion."
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "%qdt:",
+        " _qgiver_",
+        " of __qgiver_, ___qgiver_",
+        " has sent me to rescue %g3",
+        " little cousin, _child_.",
+        " Apparently, %g is being held by a",
+        " group of orcs in ___mondung_.",
+        " I have =queston_ days to save the child."
+      ]
+    },
+    {
+      "id": 1011,
+      "lines": [
+        "                             __knight_",
+        "                              ___knight_",
+        " ",
+        " Dear %pcn,",
+        " ",
+        "      _child_ has not been",
+        " kidnapped by any tribe of orcs or any",
+        " such thing. In fact, %g is with us, as",
+        " protection against _qgiver_,",
+        " who is a notorious drunk. If you want to",
+        " see for yourself, with your own eyes,",
+        " come on over to __knight_.",
+        " ",
+        "                            Yours respectfully,",
+        " ",
+        "                            _knight_"
+      ]
+    },
+    {
+      "id": 1012,
+      "lines": [
+        "\u003Cce\u003E                   A courier bearing the heraldry of",
+        "\u003Cce\u003E                  The Fighters Guild appears at your",
+        "\u003Cce\u003E                      side. He hands you a letter",
+        "\u003Cce\u003E                           and hurries off."
+      ]
+    },
+    {
+      "id": 1013,
+      "lines": [
+        "%qdt:",
+        " I received a letter",
+        " from _knight_ a knight",
+        " of The Fighters Guild, who says %g",
+        " has the child I am supposed to rescue out",
+        " of ___mondung_. According to",
+        " _knight_, _child_ has",
+        " been taken out of _qgiver_\u0027s",
+        " custody because the =qgiver_",
+        " is a drunk. If I want to see for myself,",
+        " _knight_ is in __knight_",
+        " in ___knight_."
+      ]
+    },
+    {
+      "id": 1014,
+      "lines": [
+        "\u003Cce\u003E                 I guess you received my letter, %pcf.",
+        "\u003Cce\u003E             That\u0027s good. I\u0027d hate it if you, for all the",
+        "\u003Cce\u003E               best intentions, got involved in a pretty",
+        "\u003Cce\u003E                       nasty situation. _child_",
+        "\u003Cce\u003E                   is _qgiver_\u0027s cousin, all right,",
+        "\u003Cce\u003E                   but more importantly, the =child_",
+        "\u003Cce\u003E              is heir to their grandparents\u0027 fortune. For",
+        "\u003Cce\u003E                %g3 safety\u0027s sake, we\u0027ve moved %g2 to a",
+        "\u003Cce\u003E                  place in __childlocale_. I suppose",
+        "\u003Cce\u003E                   I can tell you -- _childlocale_.",
+        "\u003Cce\u003E              You\u0027ll improve your already good reputation",
+        "\u003Cce\u003E               with The Fighters Guild if you just leave",
+        "\u003Cce\u003E                         little _child_ alone."
+      ]
+    },
+    {
+      "id": 1015,
+      "lines": [
+        "\u003Cce\u003E                           Hi, I\u0027m _child_.",
+        "\u003Cce\u003E                         I\u0027m seven years old.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                        Hi. My name is _child_.",
+        "\u003Cce\u003E               Want to hear a joke? Okay, here it goes.",
+        "\u003Cce\u003E                                 %jok.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                    My gramdaddy\u0027s richer than you.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                    Hello, I\u0027m not supposed to talk",
+        "\u003Cce\u003E                 to strangers. But if I don\u0027t talk to",
+        "\u003Cce\u003E                   strangers, then there\u0027s no one to",
+        "\u003Cce\u003E                          talk to. My name is",
+        "\u003Cce\u003E                               _child_.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                      Hello, are you a %ra? I am",
+        "\u003Cce\u003E                     too, and my name is _child_."
+      ]
+    },
+    {
+      "id": 1016,
+      "lines": [
+        "\u003Cce\u003E                           _child_ runs away",
+        "\u003Cce\u003E                     when you turn away from %g2."
+      ]
+    },
+    {
+      "id": 1017,
+      "lines": [
+        "\u003Cce\u003E                         Do you take _child_?"
+      ]
+    },
+    {
+      "id": 1018,
+      "lines": [
+        "\u003Cce\u003E                    The warrior bears the heraldry",
+        "\u003Cce\u003E                        of The Fighters Guild."
+      ]
+    },
+    {
+      "id": 1019,
+      "lines": [
+        "%qdt:",
+        " I have met with _knight_ of",
+        " The Fighters Guild. %G told me that",
+        " _child_ is being kept in safety at",
+        " _childlocale_ in __childlocale_."
+      ]
+    }
+  ]
+}

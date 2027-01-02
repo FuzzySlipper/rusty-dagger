@@ -1,0 +1,441 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "B0C00Y05",
+  "displayName": "The Traitor",
+  "sourceFile": "B0C00Y05.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed",
+    "expired"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "qgiver",
+      "kind": "person",
+      "atFirst": true,
+      "shared": true,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "actor-died"
+      ],
+      "sourceSpelling": "_qgiver_",
+      "target": "questor",
+      "parameters": [
+        "group"
+      ],
+      "person": {
+        "group": "Questor",
+        "atHome": false
+      }
+    },
+    {
+      "name": "mondun",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_mondun_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "newdung",
+      "kind": "place",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_newdung_",
+      "target": "dungeon",
+      "placeScope": "remote",
+      "sites": [
+        "dungeon"
+      ]
+    },
+    {
+      "name": "monster",
+      "kind": "foe",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": false,
+      "on": [],
+      "sourceSpelling": "_monster_",
+      "target": "nightblade",
+      "parameters": [
+        "is"
+      ],
+      "foe": {
+        "count": 1
+      }
+    }
+  ],
+  "limits": [
+    {
+      "name": "queston",
+      "counts": "hours",
+      "minimumSeconds": 0,
+      "maximumSeconds": 0,
+      "flag": 17,
+      "minRange": 0,
+      "maxRange": 2,
+      "usesTravelDuration": true,
+      "isDestinationClock": false,
+      "why": "The deadline for \u0027The Traitor\u0027 (queston) has passed.",
+      "ends": "expired",
+      "actions": [
+        {
+          "kind": "notify-expired"
+        }
+      ]
+    }
+  ],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "map",
+        "nomap",
+        "pcgetsgold",
+        "mondead",
+        "s.07",
+        "s.08"
+      ],
+      "starts": [
+        "queston"
+      ],
+      "actions": [
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "mondun"
+          ],
+          "step": 0
+        },
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        },
+        {
+          "kind": "pick-one-of",
+          "targets": [
+            "map",
+            "nomap",
+            "nomap"
+          ]
+        },
+        {
+          "kind": "place-foe",
+          "targets": [
+            "monster",
+            "mondun"
+          ]
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "pcgetsgold",
+      "atFirst": false,
+      "on": [
+        "clicked-npc",
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "clicked-npc",
+          "symbol": "qgiver"
+        },
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "mondead"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "nothing"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "clicked-npc(qgiver) and step-logic"
+    },
+    {
+      "name": "mondead",
+      "atFirst": false,
+      "on": [
+        "killed-foe"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "killed-foe",
+          "symbol": "monster",
+          "messageId": 1011,
+          "count": 1
+        }
+      ],
+      "needs": "killed-foe(monster)"
+    },
+    {
+      "name": "map",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "map"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "nomap",
+      "atFirst": false,
+      "on": [
+        "fact-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "fact-equals",
+          "factKey": "pick:begin",
+          "factValue": "nomap"
+        }
+      ],
+      "needs": "fact-equals"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "map"
+            },
+            {
+              "op": "and",
+              "step": "pcgetsgold"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1080
+        },
+        {
+          "kind": "reveal-place",
+          "targets": [
+            "newdung"
+          ],
+          "step": 0
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when-not",
+              "step": "map"
+            },
+            {
+              "op": "and",
+              "step": "pcgetsgold"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "needs": "step-logic"
+    }
+  ],
+  "reminders": [
+    {
+      "npc": "qgiver",
+      "when": [
+        {
+          "op": "when-not",
+          "step": "mondead"
+        }
+      ],
+      "messageId": 1003
+    }
+  ],
+  "globals": [],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "\u003Cce\u003E                  You are not yet a trusted member of",
+        "\u003Cce\u003E                       our knightly order, %pcn.",
+        "\u003Cce\u003E                   However, I think I know a way you",
+        "\u003Cce\u003E                     can earn our trust. There is a",
+        "\u003Cce\u003E                  traitor to the order in ___qgiver_,",
+        "\u003Cce\u003E                     a dastardly _monster_ who has",
+        "\u003Cce\u003E                   betrayed us to our enemies. Death",
+        "\u003Cce\u003E                   is a fair punishment for treason,",
+        "\u003Cce\u003E                       don\u0027t you think %pcn? Will",
+        "\u003Cce\u003E                       you do this for the order?"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "\u003Cce\u003E                     Don\u0027t expect any favors from",
+        "\u003Cce\u003E                   this knightly order anytime soon."
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "\u003Cce\u003E                      The traitor is a _monster_",
+        "\u003Cce\u003E                     named =monster_ who is hiding",
+        "\u003Cce\u003E                        like a craven coward in",
+        "\u003Cce\u003E                              ___mondun_.",
+        "\u003Cce\u003E                        If you have not returned",
+        "\u003Cce\u003E                    in =queston_ days, our trust is",
+        "\u003Cce\u003E                     forfeit and another will take",
+        "\u003Cce\u003E                              your place."
+      ]
+    },
+    {
+      "id": 1003,
+      "lines": [
+        "\u003Cce\u003E                 The _monster_ is not dead. Do not try",
+        "\u003Cce\u003E                       to convince me otherwise."
+      ]
+    },
+    {
+      "id": 1004,
+      "lines": [
+        "\u003Cce\u003E                       Maybe you are not as bad",
+        "\u003Cce\u003E                         as they say. %pcn, you",
+        "\u003Cce\u003E                      have earned a bit of respect",
+        "\u003Cce\u003E                       with this knightly order."
+      ]
+    },
+    {
+      "id": 1005,
+      "lines": [
+        "That _monster_ ran off to ___mondun_ like the hounds of hell were behind him.",
+        "\u003C---\u003E",
+        "_qgiver_ can\u0027t just let =monster_ go after what %g did to the knightly order."
+      ]
+    },
+    {
+      "id": 1006,
+      "lines": [
+        "=monster_ is apparently tougher than _qgiver_ thought. What an escape.",
+        "\u003C---\u003E",
+        "=monster_ has moved north I hear, but %g3 memory still plagues the order."
+      ]
+    },
+    {
+      "id": 1007,
+      "lines": [
+        "=monster_\u0027s story just proves it. You don\u0027t play around with the ==qgiver_.",
+        "\u003C---\u003E",
+        "I always thought the Order would be more merciful to a dolt like =monster_."
+      ]
+    },
+    {
+      "id": 1008,
+      "lines": [
+        "I\u0027d be happy to help you however I can, killer."
+      ]
+    },
+    {
+      "id": 1009,
+      "lines": [
+        "Your heart is too soft, %pcf. Don\u0027t waste my time."
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "%qdt:",
+        " _qgiver_ of ___qgiver_",
+        " has sent me to find and slay a _monster_",
+        " called =monster_ who is slinking",
+        " around in ___mondun_. I have",
+        " =queston_ days to accomplish this."
+      ]
+    },
+    {
+      "id": 1011,
+      "lines": [
+        "\u003Cce\u003E               You have killed =monster_, the _monster_.",
+        "\u003Cce\u003E                   The knightly order will be proud."
+      ]
+    },
+    {
+      "id": 1080,
+      "lines": [
+        "\u003Cce\u003E                    As a token of our appreciation,",
+        "\u003Cce\u003E                 please accept this map to ___newdung_,",
+        "\u003Cce\u003E                  a foul, vermin-infested hole by all",
+        "\u003Cce\u003E                   accounts.  Just the kind of place",
+        "\u003Cce\u003E                     a budding knight should enjoy",
+        "\u003Cce\u003E                              cleaning up."
+      ]
+    }
+  ]
+}

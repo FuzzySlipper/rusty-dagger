@@ -1,0 +1,1705 @@
+{
+  "format": "worlds-quest.v1",
+  "name": "S0000999",
+  "displayName": "Main Quest Backbone",
+  "sourceFile": "S0000999.txt",
+  "ends": [
+    "came-to-nothing",
+    "completed"
+  ],
+  "nothingEnd": "came-to-nothing",
+  "parts": [
+    {
+      "name": "i.00",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_I.00_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1040"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1040"
+      }
+    },
+    {
+      "name": "i.01",
+      "kind": "item",
+      "atFirst": true,
+      "shared": false,
+      "mayLack": false,
+      "canBeLost": true,
+      "on": [
+        "item-lost"
+      ],
+      "sourceSpelling": "_I.01_",
+      "target": "letter",
+      "parameters": [
+        "used",
+        "1041"
+      ],
+      "item": {
+        "artifact": false,
+        "usedMessage": "1041"
+      }
+    }
+  ],
+  "limits": [],
+  "waits": [
+    {
+      "name": "begin",
+      "atFirst": true,
+      "on": [],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "opens": [
+        "s.00",
+        "s.01",
+        "s.02",
+        "s.03",
+        "s.04",
+        "s.05",
+        "s.06",
+        "s.07",
+        "s.08",
+        "s.09",
+        "s.10",
+        "s.11",
+        "s.12",
+        "s.13",
+        "s.14",
+        "s.15",
+        "s.16",
+        "s.17",
+        "s.18",
+        "s.19",
+        "s.20",
+        "s.21",
+        "s.22",
+        "s.23",
+        "s.24",
+        "s.25",
+        "s.26",
+        "s.27",
+        "s.28",
+        "s.29",
+        "s.30",
+        "s.31",
+        "s.32",
+        "s.33",
+        "s.34",
+        "s.35",
+        "s.36",
+        "s.37",
+        "s.38",
+        "s.39",
+        "s.40",
+        "s.41",
+        "s.42",
+        "s.43",
+        "s.44",
+        "s.45",
+        "s.46",
+        "s.47",
+        "s.48",
+        "s.50",
+        "s.57",
+        "s.58"
+      ],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1010,
+          "step": 0
+        }
+      ],
+      "needs": "Quest begins"
+    },
+    {
+      "name": "s.00",
+      "atFirst": false,
+      "on": [
+        "world-state-changed"
+      ],
+      "repeats": true,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "npc-available",
+          "symbol": "Prince_Lhotun"
+        }
+      ],
+      "needs": "npc-available(Prince_Lhotun)"
+    },
+    {
+      "name": "s.01",
+      "atFirst": false,
+      "on": [
+        "world-state-changed"
+      ],
+      "repeats": true,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "npc-available",
+          "symbol": "Prince_Helseth"
+        }
+      ],
+      "needs": "npc-available(Prince_Helseth)"
+    },
+    {
+      "name": "s.02",
+      "atFirst": false,
+      "on": [
+        "world-state-changed"
+      ],
+      "repeats": true,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "npc-available",
+          "symbol": "Medora"
+        }
+      ],
+      "needs": "npc-available(Medora)"
+    },
+    {
+      "name": "s.03",
+      "atFirst": false,
+      "on": [
+        "world-state-changed"
+      ],
+      "repeats": true,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "npc-available",
+          "symbol": "Princess_Morgiah"
+        }
+      ],
+      "needs": "npc-available(Princess_Morgiah)"
+    },
+    {
+      "name": "s.04",
+      "atFirst": false,
+      "on": [
+        "world-state-changed"
+      ],
+      "repeats": true,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "npc-available",
+          "symbol": "Queen_Aubk-i"
+        }
+      ],
+      "needs": "npc-available(Queen_Aubk-i)"
+    },
+    {
+      "name": "s.05",
+      "atFirst": false,
+      "on": [
+        "world-state-changed"
+      ],
+      "repeats": true,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "npc-available",
+          "symbol": "Princess_Elysana"
+        }
+      ],
+      "needs": "npc-available(Princess_Elysana)"
+    },
+    {
+      "name": "s.06",
+      "atFirst": false,
+      "on": [
+        "world-state-changed"
+      ],
+      "repeats": true,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "npc-available",
+          "symbol": "Cyndassa"
+        }
+      ],
+      "needs": "npc-available(Cyndassa)"
+    },
+    {
+      "name": "s.07",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.47"
+            },
+            {
+              "op": "and",
+              "step": "s.48"
+            }
+          ]
+        }
+      ],
+      "ends": "completed",
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.08",
+      "atFirst": false,
+      "on": [
+        "repute-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "when-repute",
+          "targets": [
+            "cyndassa"
+          ],
+          "count": 0
+        }
+      ],
+      "needs": "when-repute"
+    },
+    {
+      "name": "s.09",
+      "atFirst": false,
+      "on": [
+        "repute-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "when-repute",
+          "targets": [
+            "princess_elysana"
+          ],
+          "count": 0
+        }
+      ],
+      "needs": "when-repute"
+    },
+    {
+      "name": "s.10",
+      "atFirst": false,
+      "on": [
+        "repute-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "when-repute",
+          "targets": [
+            "queen_aubk-i"
+          ],
+          "count": 0
+        }
+      ],
+      "needs": "when-repute"
+    },
+    {
+      "name": "s.11",
+      "atFirst": false,
+      "on": [
+        "repute-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "when-repute",
+          "targets": [
+            "princess_morgiah"
+          ],
+          "count": 0
+        }
+      ],
+      "needs": "when-repute"
+    },
+    {
+      "name": "s.12",
+      "atFirst": false,
+      "on": [
+        "repute-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "when-repute",
+          "targets": [
+            "medora"
+          ],
+          "count": 0
+        }
+      ],
+      "needs": "when-repute"
+    },
+    {
+      "name": "s.13",
+      "atFirst": false,
+      "on": [
+        "repute-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "when-repute",
+          "targets": [
+            "prince_helseth"
+          ],
+          "count": 0
+        }
+      ],
+      "needs": "when-repute"
+    },
+    {
+      "name": "s.14",
+      "atFirst": false,
+      "on": [
+        "repute-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "when-repute",
+          "targets": [
+            "prince_lhotun"
+          ],
+          "count": 0
+        }
+      ],
+      "needs": "when-repute"
+    },
+    {
+      "name": "s.15",
+      "atFirst": false,
+      "on": [
+        "level-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "level-completed",
+          "count": 5
+        }
+      ],
+      "needs": "level-completed"
+    },
+    {
+      "name": "s.16",
+      "atFirst": false,
+      "on": [
+        "level-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "level-completed",
+          "count": 4
+        }
+      ],
+      "needs": "level-completed"
+    },
+    {
+      "name": "s.17",
+      "atFirst": false,
+      "on": [
+        "level-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "level-completed",
+          "count": 8
+        }
+      ],
+      "needs": "level-completed"
+    },
+    {
+      "name": "s.18",
+      "atFirst": false,
+      "on": [
+        "level-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "level-completed",
+          "count": 3
+        }
+      ],
+      "needs": "level-completed"
+    },
+    {
+      "name": "s.19",
+      "atFirst": false,
+      "on": [
+        "level-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "level-completed",
+          "count": 3
+        }
+      ],
+      "needs": "level-completed"
+    },
+    {
+      "name": "s.20",
+      "atFirst": false,
+      "on": [
+        "level-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "level-completed",
+          "count": 6
+        }
+      ],
+      "needs": "level-completed"
+    },
+    {
+      "name": "s.21",
+      "atFirst": false,
+      "on": [
+        "level-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "level-completed",
+          "count": 5
+        }
+      ],
+      "needs": "level-completed"
+    },
+    {
+      "name": "s.22",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.04"
+            },
+            {
+              "op": "and",
+              "step": "s.10"
+            },
+            {
+              "op": "and-not",
+              "step": "s.19"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1032
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.23",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": true,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.06"
+            },
+            {
+              "op": "and",
+              "step": "s.08"
+            },
+            {
+              "op": "and-not",
+              "step": "s.21"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1034
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.24",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.05"
+            },
+            {
+              "op": "and",
+              "step": "s.09"
+            },
+            {
+              "op": "and-not",
+              "step": "s.20"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1032
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.25",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.01"
+            },
+            {
+              "op": "and",
+              "step": "s.13"
+            },
+            {
+              "op": "and-not",
+              "step": "s.16"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1032
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.26",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.00"
+            },
+            {
+              "op": "and",
+              "step": "s.14"
+            },
+            {
+              "op": "and-not",
+              "step": "s.15"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1032
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.27",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": true,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.02"
+            },
+            {
+              "op": "and",
+              "step": "s.12"
+            },
+            {
+              "op": "and-not",
+              "step": "s.17"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1036
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.28",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.03"
+            },
+            {
+              "op": "and",
+              "step": "s.11"
+            },
+            {
+              "op": "and-not",
+              "step": "s.18"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1032
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.29",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.04"
+            },
+            {
+              "op": "and-not",
+              "step": "s.10"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1031
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.30",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": true,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.06"
+            },
+            {
+              "op": "and-not",
+              "step": "s.08"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1033
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.31",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.05"
+            },
+            {
+              "op": "and-not",
+              "step": "s.09"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1031
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.32",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.01"
+            },
+            {
+              "op": "and-not",
+              "step": "s.13"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1031
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.33",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.00"
+            },
+            {
+              "op": "and-not",
+              "step": "s.14"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1031
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.34",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": true,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.02"
+            },
+            {
+              "op": "and-not",
+              "step": "s.12"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1035
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.35",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.03"
+            },
+            {
+              "op": "and-not",
+              "step": "s.11"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "say",
+          "messageId": 1031
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.36",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.10"
+            },
+            {
+              "op": "and",
+              "step": "s.19"
+            },
+            {
+              "op": "and",
+              "step": "s.04"
+            }
+          ]
+        }
+      ],
+      "closes": [
+        "s.04"
+      ],
+      "actions": [
+        {
+          "kind": "start-quest",
+          "targets": [
+            "S0000005"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.37",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.06"
+            },
+            {
+              "op": "and",
+              "step": "s.08"
+            },
+            {
+              "op": "and",
+              "step": "s.21"
+            }
+          ]
+        }
+      ],
+      "closes": [
+        "s.30",
+        "s.23",
+        "s.06"
+      ],
+      "actions": [
+        {
+          "kind": "start-quest",
+          "targets": [
+            "S0000007"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.38",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.05"
+            },
+            {
+              "op": "and",
+              "step": "s.09"
+            },
+            {
+              "op": "and",
+              "step": "s.20"
+            },
+            {
+              "op": "and-not",
+              "step": "s.47"
+            }
+          ]
+        }
+      ],
+      "closes": [
+        "s.05"
+      ],
+      "actions": [
+        {
+          "kind": "start-quest",
+          "targets": [
+            "S0000006"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.39",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.01"
+            },
+            {
+              "op": "and",
+              "step": "s.13"
+            },
+            {
+              "op": "and",
+              "step": "s.16"
+            },
+            {
+              "op": "and-not",
+              "step": "s.43"
+            }
+          ]
+        }
+      ],
+      "closes": [
+        "s.01"
+      ],
+      "actions": [
+        {
+          "kind": "start-quest",
+          "targets": [
+            "S0000002"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.40",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.00"
+            },
+            {
+              "op": "and",
+              "step": "s.14"
+            },
+            {
+              "op": "and",
+              "step": "s.15"
+            }
+          ]
+        }
+      ],
+      "closes": [
+        "s.00"
+      ],
+      "actions": [
+        {
+          "kind": "start-quest",
+          "targets": [
+            "S0000001"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.41",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.02"
+            },
+            {
+              "op": "and",
+              "step": "s.12"
+            },
+            {
+              "op": "and",
+              "step": "s.17"
+            }
+          ]
+        }
+      ],
+      "closes": [
+        "s.34",
+        "s.27",
+        "s.02"
+      ],
+      "actions": [
+        {
+          "kind": "start-quest",
+          "targets": [
+            "S0000003"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.42",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.03"
+            },
+            {
+              "op": "and",
+              "step": "s.11"
+            },
+            {
+              "op": "and",
+              "step": "s.18"
+            }
+          ]
+        }
+      ],
+      "closes": [
+        "s.03"
+      ],
+      "actions": [
+        {
+          "kind": "start-quest",
+          "targets": [
+            "S0000004"
+          ]
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.43",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.43\u0027"
+    },
+    {
+      "name": "s.44",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "actions": [
+        {
+          "kind": "journal",
+          "messageId": 1011,
+          "step": 1
+        }
+      ],
+      "needs": "Global link \u0027s.44\u0027"
+    },
+    {
+      "name": "s.45",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.14"
+            },
+            {
+              "op": "and",
+              "step": "s.15"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "i.00"
+          ],
+          "messageId": 1026,
+          "step": 1
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.46",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.11"
+            },
+            {
+              "op": "and",
+              "step": "s.18"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "kind": "give-pc",
+          "targets": [
+            "i.01"
+          ],
+          "messageId": 1026,
+          "step": 1
+        }
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.47",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.47\u0027"
+    },
+    {
+      "name": "s.48",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.48\u0027"
+    },
+    {
+      "name": "s.50",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": true,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.50\u0027"
+    },
+    {
+      "name": "s.57",
+      "atFirst": false,
+      "on": [
+        "fact-changed",
+        "global-changed",
+        "step-came"
+      ],
+      "repeats": true,
+      "retriggers": false,
+      "when": [
+        {
+          "kind": "step-logic",
+          "terms": [
+            {
+              "op": "when",
+              "step": "s.50"
+            }
+          ]
+        }
+      ],
+      "closes": [
+        "s.50",
+        "s.57"
+      ],
+      "needs": "step-logic"
+    },
+    {
+      "name": "s.58",
+      "atFirst": false,
+      "on": [
+        "global-changed"
+      ],
+      "repeats": false,
+      "retriggers": false,
+      "when": [],
+      "needs": "Global link \u0027s.58\u0027"
+    }
+  ],
+  "reminders": [],
+  "globals": [
+    {
+      "globalName": "ElysannaSatisfied",
+      "waitName": "s.43",
+      "globalKey": 25
+    },
+    {
+      "globalName": "MetLadyBrisienna",
+      "waitName": "s.44",
+      "globalKey": 31
+    },
+    {
+      "globalName": "MyniseraSatisfied",
+      "waitName": "s.47",
+      "globalKey": 29
+    },
+    {
+      "globalName": "LiftedCurse",
+      "waitName": "s.48",
+      "globalKey": 0
+    },
+    {
+      "globalName": "TookTheCure",
+      "waitName": "s.50",
+      "globalKey": 5
+    },
+    {
+      "globalName": "OpenedShapeshifters",
+      "waitName": "s.58",
+      "globalKey": 10
+    }
+  ],
+  "messages": [
+    {
+      "id": 1000,
+      "lines": [
+        "Error: Questtext 1000 called on MAIN.Q"
+      ]
+    },
+    {
+      "id": 1001,
+      "lines": [
+        "Error: Questtext 1001 called on MAIN.Q"
+      ]
+    },
+    {
+      "id": 1002,
+      "lines": [
+        "Error: Questtext 1002 called on MAIN.Q"
+      ]
+    },
+    {
+      "id": 1003,
+      "lines": [
+        "Error: Questtext 1003 called on MAIN.Q"
+      ]
+    },
+    {
+      "id": 1010,
+      "lines": [
+        "%qdt:",
+        " I am on a mission from the emperor to investigate",
+        " the shade of King Lysandus. His spirit has been",
+        " haunting the city of Daggerfall. The emperor",
+        " himself has charged me with the duty of laying",
+        " his ghost to rest.",
+        "    There is also the minor matter of a letter",
+        " he sent to the Queen of Daggerfall. If I should",
+        " find out what happened to the letter, he would be",
+        " most appreciative.",
+        "    Before landing in Daggerfall, a sudden storm",
+        " capsized the ship. I barely made it into this cave."
+      ]
+    },
+    {
+      "id": 1011,
+      "lines": [
+        "%qdt:",
+        " I met with Lady Brisienna in a tavern room. She",
+        " told me that the three major powers of the Iliac",
+        " bay are Daggerfall, Wayrest, and Sentinel. If I",
+        " am to investigate the mystery of Lysandus\u0027 ghost,",
+        " I should start by speaking with the royal families",
+        " of these fiefdoms."
+      ]
+    },
+    {
+      "id": 1026,
+      "lines": [
+        "\u003Cce\u003E       You are approached by a young page who smiles in recognition",
+        "\u003Cce\u003E        and does not ask your name before he hands you a letter",
+        "\u003Cce\u003E         addressed to you. To all of your questions, he merely",
+        "\u003Cce\u003E                responds with a blank look and a smile.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E             A letter is pressed into your hand. You spin",
+        "\u003Cce\u003E            to see who gave it to you. You catch a glimpse",
+        "\u003Cce\u003E                of livery that vanishes into the crowd.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E              A page steps forward saying \u0022Letter for you",
+        "\u003Cce\u003E                     %pcn,\u0022 and hands you a note.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E              A courier steps up to you with a letter in",
+        "\u003Cce\u003E               hand. \u0022I was told to give this letter to",
+        "\u003Cce\u003E                someone fitting your description,\u0022 says",
+        "\u003Cce\u003E               the courier. As you take it, the courier",
+        "\u003Cce\u003E                     turns and walks quickly away.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E               Reaching into your pack for something to",
+        "\u003Cce\u003E             eat, you spy a note. It wasn\u0027t there before.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E             A red-faced courier startles you with a cry of",
+        "\u003Cce\u003E                  \u0022Letter for %pcn! Hey that must be",
+        "\u003Cce\u003E                 you. Here, take this. Gotta go. Other",
+        "\u003Cce\u003E                        deliveries to be made.\u0022"
+      ]
+    },
+    {
+      "id": 1031,
+      "lines": [
+        "\u003Cce\u003E                        %pcn, I have a special",
+        "\u003Cce\u003E              task in mind for you. However, to be blunt",
+        "\u003Cce\u003E             you have yet to prove yourself to me. I don\u0027t",
+        "\u003Cce\u003E               know if I can trust you yet. I will watch",
+        "\u003Cce\u003E            your actions and how you conduct yourself with",
+        "\u003Cce\u003E             other members of my court and my family. That",
+        "\u003Cce\u003E            will tell me if you have the proper character.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E              Your bravery and skill are beyond reproach.",
+        "\u003Cce\u003E             If I felt I could trust you, I would send you",
+        "\u003Cce\u003E            on a particularly-sensitive mission. Come back",
+        "\u003Cce\u003E            and visit me when you\u0027ve shown I can trust you."
+      ]
+    },
+    {
+      "id": 1032,
+      "lines": [
+        "\u003Cce\u003E                      %pcn, I have a special task",
+        "\u003Cce\u003E            that would be perfect for you. However, I would",
+        "\u003Cce\u003E            just be signing your death warrant if I were to",
+        "\u003Cce\u003E            give it to you now. When you are more skillful,",
+        "\u003Cce\u003E              return to me and I may give it to you then.",
+        "                                     \u003C---\u003E",
+        "\u003Cce\u003E                   It\u0027s really too bad, %pcf. I have",
+        "\u003Cce\u003E             a special assignment that requires someone I",
+        "\u003Cce\u003E            trust, such as yourself. However, it also needs",
+        "\u003Cce\u003E            someone of greater skill in order to survive it.",
+        "\u003Cce\u003E             Come back and visit me when you have improved",
+        "\u003Cce\u003E                        your skills some more."
+      ]
+    },
+    {
+      "id": 1033,
+      "lines": [
+        "\u003Cce\u003E                      %pcn, you might be just the",
+        "\u003Cce\u003E               person ta help me. But I don\u0027t trusts ya",
+        "\u003Cce\u003E                well \u0027nuff yet. If I hears that you are",
+        "\u003Cce\u003E                 a standup %ra, maybe you should come",
+        "\u003Cce\u003E                        back and ask me again."
+      ]
+    },
+    {
+      "id": 1034,
+      "lines": [
+        "\u003Cce\u003E                    I could sure use yer help, %pcn.",
+        "\u003Cce\u003E               But you just ain\u0027t tough enough ta handle",
+        "\u003Cce\u003E              what I gotta have done. You get better and",
+        "\u003Cce\u003E                           then come see me."
+      ]
+    },
+    {
+      "id": 1035,
+      "lines": [
+        "\u003Cce\u003E                I have delicate matters that might need",
+        "\u003Cce\u003E               your touch. First you must prove yourself",
+        "\u003Cce\u003E               worthy. Return to me when you have earned",
+        "\u003Cce\u003E                  the trust to deserve my patronage."
+      ]
+    },
+    {
+      "id": 1036,
+      "lines": [
+        "\u003Cce\u003E              You are trustworthy, that I know. However,",
+        "\u003Cce\u003E              to be blunt, you are unskilled. Should you",
+        "\u003Cce\u003E               gain greater skill and become a deadlier",
+        "\u003Cce\u003E               opponent, I think I could give some very",
+        "\u003Cce\u003E                           interesting work."
+      ]
+    },
+    {
+      "id": 1040,
+      "lines": [
+        "%pcn,",
+        " ",
+        "    Greetings and salutations. I hope your trip",
+        " was uneventful. They say that you are keenly",
+        " interested in the haunting of Daggerfall. My",
+        " father and King Lysandus were somewhat close.",
+        " Should you come visit me, I might be able to shed",
+        " some light upon recent events involving Lysandus.",
+        " ",
+        " Prince Lhotun,",
+        " Castle Sentinel"
+      ]
+    },
+    {
+      "id": 1041,
+      "lines": [
+        "Dear %pcf,",
+        " ",
+        "    My eyes and ears abroad say that you are",
+        " interested in the fate of a certain letter.",
+        " Any emperor should not be so careless, nor should",
+        " a queen. You really should come visit me in",
+        " Castle Wayrest. I have some most interesting",
+        " tidbits that I am sure you would enjoy hearing.",
+        " ",
+        "\u003Cce\u003E                              -- Morgiah",
+        "\u003Cce\u003E                          Princess of Wayrest"
+      ]
+    }
+  ]
+}
