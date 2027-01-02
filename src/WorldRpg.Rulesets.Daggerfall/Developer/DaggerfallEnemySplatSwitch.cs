@@ -307,7 +307,7 @@ internal sealed class DaggerfallEnemySplatSwitch(
         letGo = false;
         HashSet<EnemySplatFigure> drawn = [.. crowd?.DrawnFigures ?? []];
         List<Exception>? failures = null;
-        foreach (var (key, opened) in characters.Where(p => !enabled || !drawn.Contains(p.Value.Figure) || p.Key.Variant != Drawn(splats!.Characters[p.Key.Id])).ToArray())
+        foreach (var (key, opened) in characters.Where(p => !enabled || !drawn.Contains(p.Value.Figure)).ToArray())
         {
             characters.Remove(key);
             try { opened.Appearance.Dispose(); }

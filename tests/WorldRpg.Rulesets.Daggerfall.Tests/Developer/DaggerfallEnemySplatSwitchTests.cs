@@ -635,6 +635,36 @@ public sealed class DaggerfallEnemySplatSwitchTests
         Assert.Equal(3, animation.OpenedPaths.Count);
     }
 
+    [Fact]
+    public void TrimUnused_keeps_visible_gaussian_fallback_when_declared_hybrid_cannot_open_and_releases_once_absent()
+    {
+        DaggerfallSplatEnemies enemies = Art().SplatEnemies!;
+        DaggerfallSplatEnemy bear = enemies.Characters["creature-004"];
+        AnimationRecorder animation = AnimationRecorder.Create();
+        animation.Clips = Clips(enemies);
+        animation.Unopenable.Add(bear.Bodies["hybrid"].Path);
+        List<string> warnings = [];
+        using DaggerfallEnemySplatSwitch sw = Switch(enemies, animation, warn: warnings.Add);
+
+        // TrimUnused runs on site entry before the snapshot shows the bear via its gaussian fallback.
+        sw.TrimUnused();
+        Appearance? fallback = sw.Show(800, 80, 4, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null)?.Appearance;
+        Assert.NotNull(fallback);
+        Assert.Equal([bear.Bodies["gaussians"].Path], animation.OpenedPaths);
+        sw.Publishing();
+        sw.Settle();
+        Assert.Equal(0, animation.ReleasedAppearances);
+        Assert.Same(fallback, sw.Show(800, 80, 4, null, null, Doing(ActorActivityKind.Idle, 0), false, null, null)?.Appearance);
+        sw.Publishing();
+        sw.Settle();
+
+        // Once the bear is no longer drawn after a site change, its gaussian fallback is released.
+        sw.TrimUnused();
+        sw.Publishing();
+        sw.Settle();
+        Assert.Equal(1, animation.ReleasedAppearances);
+    }
+
     /// <summary>
     /// An enemy whose content names a held arm (#11370: a staff painted in hand swung back over the shoulder in the shared run)
     /// holds that arm as painted while it rests: each joint from the shoulder to the hand at its rest turn within its parent,
