@@ -789,7 +789,14 @@ internal sealed partial class DaggerfallSession
                 swimming: swimming,
                 dungeonDiscoveries: dungeonDiscoveries,
                 dungeonActions: dungeonActions,
-                dialogueWorld: new DaggerfallDialogueWorldState(saved?.DialogueWorld));
+                dialogueWorld: new DaggerfallDialogueWorldState(saved?.DialogueWorld),
+                worldsQuests: new DaggerfallWorldsQuests(new DaggerfallWorldsQuestHooks(
+                    WriteGlobal: (key, value) => variables.WriteGlobal(key, value),
+                    ReadGlobal: key => variables.ReadGlobal(key),
+                    GrantGold: gold => currency.ReceiveGold(gold),
+                    PlayVideo: video => Cinematics?.Play(video),
+                    CureLycanthropy: () => _lycanthropy?.Cure(fromQuest: true) ?? false,
+                    CureVampirism: () => _vampirism?.Cure(fromQuest: true) ?? false)));
             _restPlaces = new DaggerfallRestPlaces(State.Lodging, State.Property, State.GuildMembership);
             _movement = new DaggerfallPlayerMovement(_input, _spatial, _locomotion, _climbing, _levitation, State.Swimming, State.PlayerControl,
                 State.Actors, State.Character, State.SkillUses, State.Effects, State.Transport, _random, _tuning.Locomotion, _tuning.Time.GameSecondsPerRealSecond,
@@ -1878,7 +1885,8 @@ internal sealed partial class DaggerfallSession
                 SocialJournal,
                 SpeechBubbles,
                 _tuning.Camera,
-                WorldsUi);
+                WorldsUi,
+                State.WorldsQuests);
             DaggerfallHeldWorkbench heldWorkbench = new(composition.HeldArt, tuning.Attacks, tuning.Viewmodel.Style, () => _appearance, () =>
             {
                 if (!_inAdmittedUpdate && !_disposed) PublishPresentation();

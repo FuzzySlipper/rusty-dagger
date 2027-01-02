@@ -88,6 +88,8 @@ internal sealed record DaggerfallSavePayload(
     /// <summary>Every current quest instance; an empty collection is meaningful current state.</summary>
     [JsonRequired]
     public DaggerfallQuestInstancesSave Quests { get; init; } = new([]);
+    /// <summary>Curated Daggerfall quests running on Rusty Worlds <c>Questing</c> (DEC-14).</summary>
+    public DaggerfallWorldsQuestsSave WorldsQuests { get; init; } = DaggerfallWorldsQuestsSave.Empty;
     /// <summary>Sparse office overrides (office -> holder, previous holder, cause); empty when untouched.</summary>
     [JsonRequired]
     public DaggerfallOfficeLedgerSave OfficeLedger { get; init; } = DaggerfallOfficeLedgerSave.Empty;
@@ -1244,6 +1246,7 @@ internal sealed record DaggerfallSavePayload(
         PoliticalBoard?.Validate();
         ArgumentNullException.ThrowIfNull(Quests);
         Quests.Validate();
+        WorldsQuests?.Validate();
         ArgumentNullException.ThrowIfNull(Doors);
         foreach (DaggerfallDoorSave door in Doors) { ArgumentNullException.ThrowIfNull(door); door.Validate(); }
         ArgumentNullException.ThrowIfNull(DungeonMotion);
@@ -1675,6 +1678,7 @@ internal sealed record DaggerfallVariablesSave(DaggerfallVariableSave[] Entries)
 [JsonSerializable(typeof(DaggerfallIdentifyRequest))]
 [JsonSerializable(typeof(DaggerfallInfectionsSave))]
 [JsonSerializable(typeof(DaggerfallSavePayload))]
+[JsonSerializable(typeof(DaggerfallWorldsQuestsSave))]
 [JsonSerializable(typeof(DaggerfallStatsSave))]
 [JsonSerializable(typeof(DaggerfallNotebookSave))]
 [JsonSerializable(typeof(DaggerfallCharacterSave))]

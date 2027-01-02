@@ -197,6 +197,7 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
             PendingIdentify = PendingIdentify(),
             Tutorial = Tutorial(),
             Quests = State.Quests.Capture(),
+            WorldsQuests = State.WorldsQuests.Capture(),
             OfficeLedger = OfficeLedger(),
             WorldConditions = WorldConditions(),
             WordSpread = WordSpread(),
@@ -1210,6 +1211,7 @@ internal sealed class DaggerfallSessionPersistence : IDaggerfallSiteDeltas
         _swimming.Restore(saved.Swimming);
         State.LevelUps.Restore(saved.LevelUp);
         State.Quests.Restore(saved.Quests);
+        if (saved.WorldsQuests is { } worldsQuests) State.WorldsQuests.Restore(worldsQuests);
 
         ApplyInventory(saved.Inventory, State.Inventory, State.Equipment, DaggerfallItemOwner.Player);
         _pack.RestoreLayout(saved.Pack);
